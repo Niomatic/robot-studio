@@ -264,6 +264,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     // Solid geometry (CAD kernel).
     'solid.define': (p: { module: unknown; place?: boolean; assemblyId?: string }) => solids.defineModule(p.module, 'ui', { place: p.place, assemblyId: p.assemblyId }),
     'solid.preview': async (p: { features: unknown }) => (await solids.derive(p.features)).derived,
+    'solid.topology': (p: { moduleId: string }) => solids.topology(p.moduleId),
     'solid.importStep': async (p: { assemblyId?: string }) => {
       if (!hooks.pickOpenFile) throw new Error('Importing files needs the desktop app.');
       const path = await hooks.pickOpenFile(undefined, 'step');

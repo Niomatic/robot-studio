@@ -72,6 +72,42 @@ export interface SolidDerived {
   triangles: number;
 }
 
+/** A face of a solid, in the part's own frame. */
+export interface FaceInfo {
+  kind: 'plane' | 'cylinder' | 'other';
+  /** Plane: a point in the middle of the face. Cylinder: the middle of its axis. */
+  center: Vec3;
+  /** Plane: the outward normal. Cylinder: the direction of its axis. Other: the outward normal in the middle. */
+  axis: Vec3;
+  area_mm2: number;
+  /** Cylinder: its radius, and whether it is a hole (material around it) or a shaft / boss. */
+  radius?: number;
+  hole?: boolean;
+}
+
+/** An edge of a solid, in the part's own frame. */
+export interface EdgeInfo {
+  kind: 'line' | 'circle' | 'other';
+  length_mm: number;
+  start: Vec3;
+  end: Vec3;
+  /** Circle or arc: its centre and radius. */
+  center?: Vec3;
+  radius?: number;
+}
+
+/** The faces and edges of a solid, and which pieces of its display mesh belong to each. */
+export interface Topology {
+  faces: FaceInfo[];
+  edges: EdgeInfo[];
+  /** Per face: [first index, number of indices] into the mesh's triangle indices. */
+  faceRanges: [number, number][];
+  /** Per edge: [first segment, number of segments] of the mesh's edge lines. */
+  edgeRanges: [number, number][];
+  /** Triangle indices of the mesh these ranges were made for — a different number means a different mesh. */
+  indices: number;
+}
+
 export interface SolidDef {
   features: Feature[];
   /** Display colour, "#rrggbb". */

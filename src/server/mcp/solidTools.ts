@@ -1,6 +1,9 @@
+import { Vector3 } from 'three';
 import { z } from 'zod';
+import { poseMatrix, roundVec } from '@core/math';
+import type { FaceInfo } from '@core/solid';
 import { TEMPLATE_MATERIALS } from '@core/templates';
-import { CATEGORY_LABEL, PROCESS_LABEL, type Category, type ManufacturingProcess } from '@core/types';
+import { CATEGORY_LABEL, PROCESS_LABEL, type Category, type ManufacturingProcess, type Vec3 } from '@core/types';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { settleWithin } from './settle';
 
@@ -142,5 +145,37 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
       input: { moduleId: z.string(), format: z.enum(['step', 'stl']) },
     },
     (a) => settleWithin(solids.export(a.moduleId, a.format), 'The export', 'export_part again'),
+  );
+
+  tool(
+    'get_faces',
+    {
+      description:
+        "The faces and edges of a part as the CAD kernel measures them: every flat face (a point in its middle, its outward normal, its area), every cylindrical face (the middle and direction of its axis, its radius, and whether it is a hole or a shaft / boss), and — with edges=true — every edge (length; centre and radius of round ones). Give a module id for the part's own frame, or a part id to get the same in world coordinates as the part stands in the robot. Use it to find where a hole or a mounting face really is before giving a part a port (create_solid_part / define_module \"ports\") or checking a fit.",
+      input: {
+        module: z.string().optional().describe("Module id — coordinates in the part's own frame"),
+        part: z.string().optional().describe('Part id, e.g. "P3" — world coordinates'),
+        kind: z.enum(['plane', 'cylinder', 'hole', 'shaft']).optional().describe('Only faces of this kind'),
+        edges: z.boolean().optional().describe('Also list the edges (can be long)'),
+      },
+    },
+    async (a) => {
+      const part = a.part ? store.project.parts.find((p) => p.id === a.part) : undefined;
+      if (a.part && !part) throw new Error(`Part "${a.part}" does not exist.`);
+      const moduleId = part?.moduleId ?? a.module;
+      if (!moduleId) throw new Error('Give a module id or a part id.');
+      const found = await settleWithin(solids.topology(moduleId), 'Measuring the faces', 'get_faces again');
+      if ('pending' in found) return found;
+      const pose = part ? poseMatrix(part.position, part.rotation) : null;
+      const point = (v: Vec3): Vec3 => (pose ? roundVec(new Vector3(...v).applyMatrix4(pose).toArray() as Vec3) : v);
+      const direction = (v: Vec3): Vec3 => (pose ? roundVec(new Vector3(...v).transformDirection(pose).toArray() as Vec3) : v);
+      const wanted = (f: FaceInfo) => !a.kind || (a.kind === 'plane' ? f.kind === 'plane' : f.kind === 'cylinder' && (a.kind === 'cylinder' || (a.kind === 'hole') === !!f.hole));
+      return {
+        module: moduleId,
+        frame: part ? `world, as ${part.id} stands` : "the part's own",
+        faces: found.faces.map((f, index) => ({ index, ...f, center: point(f.center), axis: direction(f.axis) })).filter(wanted),
+        ...(a.edges ? { edges: found.edges.map((e, index) => ({ index, ...e, start: point(e.start), end: point(e.end), ...(e.center ? { center: point(e.center) } : {}) })) } : { edge_count: found.edges.length }),
+      };
+    },
   );
 }

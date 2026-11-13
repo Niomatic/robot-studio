@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { normalizeModule } from '@core/project';
-import { normalizeFeatures, stepAssets, type Feature, type SolidDerived } from '@core/solid';
+import { normalizeFeatures, stepAssets, type Feature, type SolidDerived, type Topology } from '@core/solid';
+import { moduleFeatures } from '@core/solidShape';
 import { densityOf } from '@core/templates';
 import type { Geometry, ModuleDef } from '@core/types';
 import type { ExportFormat, KernelApi } from '../kernel/Kernel';
@@ -12,6 +13,7 @@ import type { ProjectStore } from '../store';
 const KERNEL_TAG = 'occt8/replicad-1.2.1/mesh-1';
 const MAX_STEP_BYTES = 80 * 1024 * 1024;
 const MESHES_IN_MEMORY = 64;
+const TOPOLOGIES_KEPT = 200;
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
 const sha = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -33,12 +35,33 @@ export class SolidService {
   readonly exportsDir: string;
   private derivedByHash = new Map<string, SolidDerived>();
   private meshByHash = new Map<string, Uint8Array>();
+  private topologies = new Map<string, Promise<Topology>>();
 
   constructor(private store: ProjectStore, private kernel: KernelApi, dataDir: string) {
     this.assetsDir = join(dataDir, 'assets');
     this.meshDir = join(dataDir, 'cache', 'mesh');
     this.exportsDir = join(dataDir, 'exports');
     for (const dir of [this.assetsDir, this.meshDir, this.exportsDir]) mkdirSync(dir, { recursive: true });
+  }
+
+  /**
+   * The faces and edges of a module's solid, in the module's own frame. Works for any
+   * module — a catalog part's simple shape is turned into a solid first — but only a part
+   * with solid geometry of its own is *drawn* from the mesh the face ranges refer to.
+   */
+  topology(moduleId: string): Promise<Topology> {
+    const def = this.store.lookup(moduleId);
+    if (!def) throw new Error(`Module "${moduleId}" is not in the catalog or the project.`);
+    const features = moduleFeatures(def);
+    const key = sha(JSON.stringify(features));
+    let known = this.topologies.get(key);
+    if (!known) {
+      if (this.topologies.size >= TOPOLOGIES_KEPT) this.topologies.clear();
+      known = this.kernel.topology(features, this.assetsFor(features));
+      this.topologies.set(key, known);
+      known.catch(() => this.topologies.delete(key));
+    }
+    return known;
   }
 
   // ───────────── building ─────────────

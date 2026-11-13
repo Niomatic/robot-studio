@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Feature } from '@core/solid';
+import type { Feature, Topology } from '@core/solid';
 import { WorkerHost } from '../threads/WorkerHost';
 import { localKernel, type BuildResult, type ExportFormat, type KernelApi, type PairQuery, type PairResult } from './Kernel';
 
@@ -19,6 +19,10 @@ class WorkerKernel implements KernelApi {
 
   exportAs(features: Feature[], assets: Record<string, Uint8Array>, format: ExportFormat): Promise<Uint8Array> {
     return this.host.call('exportAs', [features, assets, format]) as Promise<Uint8Array>;
+  }
+
+  topology(features: Feature[], assets: Record<string, Uint8Array>): Promise<Topology> {
+    return this.host.call('topology', [features, assets]) as Promise<Topology>;
   }
 
   interference(shapes: Record<string, Feature[]>, assets: Record<string, Uint8Array>, pairs: PairQuery[]): Promise<PairResult[]> {
