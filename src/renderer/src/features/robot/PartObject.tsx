@@ -30,6 +30,8 @@ export function PartObject({ part, def, look, showPorts, origin = [0, 0, 0] }: P
         look === 'ghost'
           ? undefined
           : (e) => {
+              // The cursor travelled between press and release: that was a drag, not a pick.
+              if (e.delta > 3) return;
               e.stopPropagation();
               select([part.id], e.shiftKey || e.ctrlKey);
             }

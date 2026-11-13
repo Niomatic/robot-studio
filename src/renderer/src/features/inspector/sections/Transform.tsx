@@ -2,7 +2,7 @@ import { Lock, LockOpen } from 'lucide-react';
 import { holderOf } from '@core/constraints';
 import type { PartInstance, Vec3 } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
-import { NumberField } from '@/ui/common';
+import { NumberField } from '@/ui/NumberField';
 
 /** Where a part is, as numbers. Typed in only for a part nothing holds. */
 

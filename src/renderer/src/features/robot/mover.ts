@@ -29,7 +29,7 @@ function jointMover(project: Project, lookup: ModuleLookup, mate: JointMate, sub
   const at = portWorld(a, port);
   const { name, min, max, type } = mate.joint;
   const unit = type === 'revolute' ? '°' : ' mm';
-  return { kind: 'joint', mate, anchor: at.position, axis: at.axis, hint: `${subject} moves with joint ${name} · drag the ${type === 'revolute' ? 'ring to turn' : 'arrow to slide'} it (${min}${unit} … ${max}${unit})` };
+  return { kind: 'joint', mate, anchor: at.position, axis: at.axis, hint: `${subject} moves with joint ${name} · drag the part${type === 'revolute' ? ' or the ring to turn' : ' or the arrow to slide'} it (${min}${unit} … ${max}${unit})` };
 }
 
 const moved = (m: Matrix4, pivot: Vec3): boolean => {

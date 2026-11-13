@@ -1,7 +1,7 @@
 import { Unlink } from 'lucide-react';
 import type { ModuleDef, Net, PartInstance } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
-import { netColor } from '@/ui/common';
+import { netColor } from '@/ui/netColor';
 
 /** The electrical pins of a part and the net each is on. */
 

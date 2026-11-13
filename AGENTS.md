@@ -401,7 +401,8 @@ src/
                     Toasts, ErrorBoundary — the frame around every place
     src/features/   one folder per thing the window does:
       robot/        the 3D view: Assembly3D, mover (what the selection may move),
-                    JointHandle, GroupMover, CameraRig, PartObject, Breadcrumb
+                    JointMover (useBodyDrag + bodyTravel: drag a part by its body;
+                    JointHandle: the ring), GroupMover, CameraRig, PartObject, Breadcrumb
       wiring/       schematic        board/   PCB        code/   firmware editor and program flow
       parts/        mechanical design (templates, kernel preview, custom parts)
       outline/      the robot's tree and the "Add part" catalogue
@@ -519,7 +520,7 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | Firmware | Per-controller source files in **Monaco, the editor of VS Code** (C++ / Python, find, folding, multi-cursor, the command palette on F1), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`. |
 | Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
-| Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view the selection shows the one thing it can move — the **ring of the joint** it hangs on (it turns only about that axis, within its limits), or the gizmo of the whole group of parts fixed together — and the hint says which. Position fields of a held part are read-only. |
+| Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. The joint's ring does the same; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware; no interference, every joint free over its declared travel, design rules clean. |
@@ -563,8 +564,10 @@ pointing at the right line, checks, BOM). It passes.
   materials) is still primitives.
 - Constraints: a part is held by the first mate it was mounted with; a part mounted by
   two mates (a closed loop) is not solved; there is no "put it back on its mate" for a
-  project that was edited before mates held; a held part cannot be dragged directly by
-  its body — the joint's ring (or the group's gizmo) is the handle.
+  project that was edited before mates held; dragging a part by its body turns only
+  the one joint it hangs on (no inverse kinematics over several joints at once), and the
+  part has to be selected first (a drag on anything else orbits the camera); a group of
+  parts fixed together is moved by its gizmo, not by its body.
 - Hierarchy limits: copies of a sub-assembly are **independent** (editing one leg does
   not change the other five — there are no linked instances yet); a sub-assembly has no
   frame of its own and no numeric move field in the UI (gizmo and MCP only); the
@@ -642,6 +645,10 @@ pointing at the right line, checks, BOM). It passes.
   is not. What to do: after touching the renderer's store, the server or the Electron
   shell, capture the owner's window **and look at the picture** before saying the app
   is fine. `/health` only proves the server is up.
+- A click is not a drag: `PartObject` ignores a click whose cursor travelled more than
+  3 px (`e.delta`), otherwise orbiting or dragging a joint re-selects whatever is under
+  the cursor on release. Anything that starts a drag from a part must also switch the
+  orbit controls off for its duration (`useBodyDrag`).
 - A new runtime dependency (like `@mujoco/mujoco`) needs a restart of `npm run dev`:
   the list of packages kept external is read once, and a package bundled by mistake
   cannot find its `.wasm`.
@@ -709,13 +716,14 @@ you pick this up half-way, continue from the first item not ticked; tick items h
 they are finished and verified.
 
    N1. ✔ Mates hold and joints constrain dragging (brief 32) — `core/constraints.ts`,
-       `views/assembly/{mover,JointHandle,GroupMover,handleTravel}`. Verified by tests
-       and by dragging a knee ring in a sandbox: only that joint turned.
+       `features/robot/{mover,JointMover,useBodyDrag,bodyTravel,JointHandle,GroupMover}`.
+       Verified by tests and in a sandbox: dragging a lower leg by its body, and by the
+       knee's ring, turned only that joint; the camera stayed still.
    N2. ✔ `core/commands.ts` (556 → 105 lines) and `server/mcp.ts` (692 → 130) split by
        domain; the tool list is byte-identical before and after.
    N3. ◐ UI redesign (brief 31): the mock-up is `docs/ui-mockup.html`; the new shell is
-       built (section 5b) and the renderer reorganised — still open: the Wiring and
-       Board places keep their old canvases until N5, `ui/common.tsx` is not split.
+       built (section 5b) and the renderer reorganised (`ui/` is one control per file)
+       — still open: the Wiring and Board places keep their old canvases until N5.
    N4. ✔ Code editor on Monaco, VS Code's editor: `features/code/{monaco.ts,Editor.tsx}`;
        CodeMirror removed.
    N5. ☐ Schematic and PCB on an open-source EDA core (briefs 29, 33): evaluate from
@@ -816,7 +824,6 @@ How the two fit together here:
 - `src/renderer/src/features/board/Pcb.tsx`, `features/wiring/Schematic.tsx` (≈365 lines
   each) — canvas, gestures and toolbars mixed; they are to be replaced or rebuilt on the
   EDA core (roadmap N5), so do not polish them — replace them.
-- `src/renderer/src/ui/common.tsx` — several unrelated controls in one file.
 - `src/renderer/src/styles/app.css` — one long sheet; move rules next to the feature
   they style when a feature is touched.
 - `mcp/assemblyTools.ts` and `mcp/solidTools.ts` still define their own `vec3` /

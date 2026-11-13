@@ -4,7 +4,7 @@ import { assemblyPath, childAssemblies, partsIn, subtreeIds } from '@core/assemb
 import { buildBom, totalMass } from '@core/checks';
 import type { Assembly } from '@core/types';
 import { dispatch, useApp, useLookup } from '@/state/store';
-import { TextField } from '@/ui/common';
+import { TextField } from '@/ui/TextField';
 
 /** "Robot › Leg 1 › Foot" for pickers and breadcrumbs. */
 export const assemblyLabel = (project: Parameters<typeof assemblyPath>[0], id: string): string =>

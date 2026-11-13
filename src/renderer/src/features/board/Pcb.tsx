@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { footprintSize } from '@core/geometry';
 import { pcbPads, ratsnest, type PcbPad } from '@core/pcb';
 import type { PcbSide, Vec2 } from '@core/types';
-import { NumberField, netColor } from '@/ui/common';
+import { NumberField } from '@/ui/NumberField';
+import { netColor } from '@/ui/netColor';
 import { dispatch, useApp, useLookup } from '@/state/store';
 
 const saved = { x: 60, y: 60, k: 6, fitted: false };

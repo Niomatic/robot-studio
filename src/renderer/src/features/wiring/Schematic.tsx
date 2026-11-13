@@ -2,7 +2,7 @@ import { Scan, Workflow } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react';
 import { SCH, symbolLayout, type SymbolLayout } from '@core/schematic';
 import type { ModuleDef, Net, PartInstance, PinRef } from '@core/types';
-import { AUTO_NET, netColor } from '@/ui/common';
+import { AUTO_NET, netColor } from '@/ui/netColor';
 import { dispatch, useApp, useLookup } from '@/state/store';
 
 interface Sym {

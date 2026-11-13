@@ -1,5 +1,5 @@
 import { CATEGORY_LABEL, PROCESS_LABEL, type ModuleDef } from '@core/types';
-import { CategoryIcon } from '@/ui/common';
+import { CategoryIcon } from '@/ui/CategoryIcon';
 
 /** What kind of thing a module is — its category, whether it is bought or made — and its description. */
 

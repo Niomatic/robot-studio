@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import { searchModules } from '@core/catalog';
 import { CATEGORY_LABEL, type Category, type ModuleDef } from '@core/types';
 import { dispatch, request, useApp } from '@/state/store';
-import { CategoryIcon, moduleSummary } from '@/ui/common';
+import { CategoryIcon } from '@/ui/CategoryIcon';
+import { moduleSummary } from '@/ui/moduleText';
 
 /** Adds one instance of a module — into the sub-assembly the user is working in, if any — and selects it. */
 export async function addModule(moduleId: string): Promise<void> {

@@ -1,7 +1,8 @@
 import { Trash2, Unlink } from 'lucide-react';
 import type { Net } from '@core/types';
 import { dispatch } from '@/state/store';
-import { AUTO_NET, TextField, netColor } from '@/ui/common';
+import { TextField } from '@/ui/TextField';
+import { AUTO_NET, netColor } from '@/ui/netColor';
 
 /** One net: its name and the pins it joins. */
 

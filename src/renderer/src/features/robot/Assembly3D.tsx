@@ -4,14 +4,14 @@ import { Boxes, Magnet, Move3d, Rotate3d, Scan, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isInside, partsIn } from '@core/assembly';
 import { partWorldBounds, unionBounds } from '@core/geometry';
-import { poseAt } from '@core/joints';
+import { movingParts, poseAt } from '@core/joints';
 import type { PartInstance, Vec3 } from '@core/types';
 import { dispatch, useApp, useIssues, useLookup } from '@/state/store';
 import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
 import { Breadcrumb } from '@/features/robot/Breadcrumb';
 import { CameraRig, savedView } from '@/features/robot/CameraRig';
 import { GroupMover } from '@/features/robot/GroupMover';
-import { JointHandle } from '@/features/robot/JointHandle';
+import { JointMover } from '@/features/robot/JointMover';
 import { moverFor } from '@/features/robot/mover';
 import { PartObject, type PartLook } from '@/features/robot/PartObject';
 
@@ -80,7 +80,9 @@ export function Assembly3D() {
     const posed = preview?.get(part.id);
     return def ? <PartObject key={part.id} part={posed ? { ...part, ...posed } : part} def={def} look={lookOf(part)} showPorts={part.id === primary} origin={origin} /> : null;
   };
-  const carried = mover.kind === 'group' ? mover.ids : null;
+  // Parts the mover carries are drawn inside it: a group fixed together, or everything beyond a joint.
+  const carried = useMemo(() => (mover.kind === 'group' ? mover.ids : mover.kind === 'joint' ? new Set(movingParts(project, mover.mate)) : null), [project, mover]);
+  const riding = carried ? project.parts.filter((p) => carried.has(p.id)) : [];
 
   return (
     <div className="view">
@@ -99,8 +101,8 @@ export function Assembly3D() {
         <GroundGrid />
         <OriginTriad />
         {project.parts.filter((p) => !carried?.has(p.id)).map((p) => draw(p))}
-        {mover.kind === 'group' && <GroupMover mover={mover}>{mover.parts.map((p) => draw(p, mover.pivot))}</GroupMover>}
-        {mover.kind === 'joint' && <JointHandle mate={mover.mate} anchor={mover.anchor} axis={mover.axis} />}
+        {mover.kind === 'group' && <GroupMover mover={mover}>{riding.map((p) => draw(p, mover.pivot))}</GroupMover>}
+        {mover.kind === 'joint' && <JointMover mover={mover}>{riding.map((p) => draw(p))}</JointMover>}
         {clashes.map((issue, i) => (
           <mesh key={i} position={issue.at} renderOrder={20}>
             <sphereGeometry args={[2.4, 16, 12]} />

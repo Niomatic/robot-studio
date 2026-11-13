@@ -1,6 +1,6 @@
 import { TEMPLATES, TEMPLATE_MATERIALS, type PartTemplate } from '@core/templates';
 import { PROCESS_LABEL, type ManufacturingProcess } from '@core/types';
-import { NumberField } from '@/ui/common';
+import { NumberField } from '@/ui/NumberField';
 
 /** What the user has chosen for the part being designed. */
 export interface Design {

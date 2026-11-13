@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { ModuleDef, PartInstance } from '@core/types';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { PORT_COLORS } from '@/three/build';
-import { NumberField } from '@/ui/common';
+import { NumberField } from '@/ui/NumberField';
 
 /** The mechanical ports of a part, the mates it is in, and a form to mount it onto another part. */
 

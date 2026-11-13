@@ -1,7 +1,7 @@
 import { Bug, ChevronDown, FilePlus, FolderOpen, Save } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { dispatch, request, useApp } from '@/state/store';
-import { TextField } from '@/ui/common';
+import { TextField } from '@/ui/TextField';
 
 /** The project's name in the top bar; clicking it opens what can be done with the project as a whole. */
 export function ProjectMenu() {

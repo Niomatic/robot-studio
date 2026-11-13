@@ -2,7 +2,7 @@ import { Check, ChevronRight, Circle, CircleAlert, Hammer, Info, Loader, Lock, U
 import { useEffect, useMemo, useState } from 'react';
 import { programSteps, type ProgramStep, type StepAction, type StepId, type StepState } from '@core/programFlow';
 import type { ModuleDef, PartInstance } from '@core/types';
-import { TextField } from '@/ui/common';
+import { TextField } from '@/ui/TextField';
 import { dispatch, request, useApp } from '@/state/store';
 
 const ICON: Record<StepState, typeof Check> = { ok: Check, todo: Circle, blocked: Lock, running: Loader, error: CircleAlert, info: Info };

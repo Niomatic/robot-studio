@@ -1,7 +1,7 @@
 import { Copy, Trash2 } from 'lucide-react';
 import type { ModuleDef, PartInstance } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
-import { TextField } from '@/ui/common';
+import { TextField } from '@/ui/TextField';
 import { assemblyLabel } from './AssemblyInspector';
 import { BelongsTo } from './sections/BelongsTo';
 import { Disclosure } from './sections/Disclosure';

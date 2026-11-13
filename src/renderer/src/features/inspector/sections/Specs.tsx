@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { boundsSize, geometryBounds } from '@core/geometry';
 import type { ModuleDef } from '@core/types';
-import { specLabel } from '@/ui/common';
+import { specLabel } from '@/ui/moduleText';
 
 /** The data sheet of a module: its specifications, envelope, mass and standard. */
 
