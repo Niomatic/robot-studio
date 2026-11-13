@@ -25,7 +25,7 @@ export class ProjectStore extends EventEmitter {
   filePath: string;
   library: ModuleDef[] = [];
   libraryErrors: LibraryError[] = [];
-  ui: UiState = { workspace: 'assembly', selection: [], focus: null };
+  ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null };
   activity: ActivityEntry[] = [];
 
   /** True when nothing had ever been saved in this data folder: a first run. */
@@ -234,7 +234,7 @@ export class ProjectStore extends EventEmitter {
     this.undoStack = [];
     this.redoStack = [];
     this.coalesce = null;
-    this.ui = { ...this.ui, selection: [] };
+    this.ui = { ...this.ui, selection: [], playing: null };
     this.writeState();
     this.commit(project, origin);
     this.flush();
@@ -282,6 +282,7 @@ export class ProjectStore extends EventEmitter {
       workspace: patch.workspace ?? this.ui.workspace,
       selection: patch.selection ? patch.selection.filter((id) => ids.has(id)) : this.ui.selection,
       focus: focus !== null && this.project.assemblies.some((a) => a.id === focus) ? focus : null,
+      playing: patch.playing === undefined ? this.ui.playing : this.project.motions.some((m) => m.id === patch.playing) ? patch.playing : null,
     };
     this.emit('ui', this.ui, origin);
     return this.ui;

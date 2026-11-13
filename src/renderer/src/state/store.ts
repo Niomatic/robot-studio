@@ -49,6 +49,10 @@ interface AppState {
   snap: boolean;
   /** Joint values being tried on a slider (by mate id): drawn at once, stored only when let go. */
   jointPreview: Record<string, number> | null;
+  /** The 3D view is showing a moment of a motion, not the pose the robot stands in: nothing can be dragged. */
+  motionShown: boolean;
+  /** The motion an agent (or this window) asked to be played; the Motion place follows it. */
+  playingMotion: string | null;
   /** Parts changed by the most recent agent command — flashed in the views. */
   agentTouched: { ids: string[]; at: number };
   toasts: Toast[];
@@ -64,6 +68,8 @@ interface AppState {
   setFocusAssembly(id: string | null): void;
   setFocusModule(id: string | null): void;
   setJointPreview(values: Record<string, number> | null): void;
+  setMotionShown(shown: boolean): void;
+  setPlayingMotion(id: string | null): void;
   setTransformMode(m: TransformMode): void;
   toggleSnap(): void;
   toast(kind: Toast['kind'], text: string): void;
@@ -97,6 +103,8 @@ export const useApp = create<AppState>((set, get) => ({
   focusAssembly: null,
   focusModule: null,
   jointPreview: null,
+  motionShown: false,
+  playingMotion: null,
   transformMode: 'translate',
   snap: true,
   agentTouched: { ids: [], at: 0 },
@@ -144,6 +152,14 @@ export const useApp = create<AppState>((set, get) => ({
   setFocusModule(id) {
     if (id && get().selection.length) get().select([]);
     set({ focusModule: id, ...(id ? { selectedNet: null, selectedAssembly: null } : {}) });
+  },
+  setMotionShown(shown) {
+    if (get().motionShown !== shown) set({ motionShown: shown });
+  },
+  setPlayingMotion(id) {
+    if (get().playingMotion === id) return;
+    set({ playingMotion: id });
+    void client.call('ui.update', { playing: id }).catch(() => undefined);
   },
   setJointPreview(values) {
     set({ jointPreview: values });
@@ -217,7 +233,7 @@ client.onPush((msg) => {
         approvals: msg.approvals,
         diagnostics: msg.diagnostics,
         // After a reconnect keep what the user was looking at; on first load follow the server.
-        ...(s.project ? {} : { workspace: msg.ui.workspace, selection: msg.ui.selection, focusAssembly: msg.ui.focus }),
+        ...(s.project ? {} : { workspace: msg.ui.workspace, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing }),
       });
       break;
     case 'project': {
@@ -243,7 +259,7 @@ client.onPush((msg) => {
       useApp.setState({ activity: [...s.activity.slice(-299), msg.entry] });
       break;
     case 'ui':
-      useApp.setState({ workspace: msg.ui.workspace, selection: msg.ui.selection, focusAssembly: msg.ui.focus, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
+      useApp.setState({ workspace: msg.ui.workspace, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
       break;
     case 'firmware':
       useApp.setState({ firmware: msg.state });

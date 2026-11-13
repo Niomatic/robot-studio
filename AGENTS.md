@@ -466,6 +466,8 @@ src/
       outline/      the robot's tree and the "Add part" catalogue
       inspector/    Inspector (router) + one file per kind of selection + sections/
       insight/      ChecksPanel, ActivityFeed, BomTable (the drawer's contents)
+      motion/       MotionView (the robot + the bar), MotionBar (controls), Track (the
+                    time line), usePlayback (the clock; shows a moment as a preview)
       agent/        McpDialog, ApprovalDialog
     src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing)
     src/three/      scene helpers, kernel meshes
@@ -530,8 +532,11 @@ The mock-up is `docs/ui-mockup.html`. The window answers three questions at all 
 - **The robot's outline leads.** The left panel is the robot (sub-assemblies, parts);
   everything starts folded, the selection is unfolded to, and the fasteners of each
   level are one line. The parts catalogue opens from "Add part" and closes again.
-- **Five places with plain names** — Robot, Wiring, Board, Code, Parts (the engineer's
-  word is the tooltip). A new place is one entry in `app/workspaces.ts`.
+- **Six places with plain names** — Robot, Motion, Wiring, Board, Code, Parts (the
+  engineer's word is the tooltip). A new place is one entry in `app/workspaces.ts`.
+- **Each place says what to do next in one row.** Board: its state in words, "Route
+  board", "Order files". Motion: Play, the time line, "Record pose". Wiring: the list
+  of connections. A second row of controls is a sign the place is doing two jobs.
 - **The right panel shows what the selection needs**: what it is, how it moves (the
   joint's slider, or what it is fixed to), how it is wired or made. Numbers, ports,
   pins and the data sheet are under "Details". Do not add always-visible fields.
@@ -581,11 +586,12 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
 | Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. The joint's ring does the same; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
+| Motion place | The robot in 3D with its motions under it: pick a motion, **Play** it on the model's own joints (the body is held still), drag the time cursor over the keyframes, change the speed. To make or change one: **Edit this moment** puts the robot in the pose shown, the robot is posed by dragging its parts or with the sliders, and **Record pose** stores it at the time cursor. **Test** plays the motion through the real solids and says where parts collide. While a moment of a motion is shown nothing can be dragged and the sliders wait — the picture is not the robot's pose. Agents show a motion to the person with `play_motion`. |
 | Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 78 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 79 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
 | Tests | `npm test` (vitest, headless, 91 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking without contact, its board routed and exportable. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
@@ -603,11 +609,14 @@ pointing at the right line, checks, BOM). It passes.
   simulator, no stepper actuator, no IMU / camera simulation; it runs in the server's
   thread; the robot is simulated where it is modelled, so a pose whose feet are off the
   ground "falls" by that distance.
-- Motions: **the window does not show or play them yet** — they are written, read and
-  tested by agents over MCP only (the Motion place is the next step); the walk is played
-  with the body held still (the feet slide back) and is not run in the physics engine;
-  `check_motion` runs on request, not after every change; interpolation is linear in
-  joint space; inverse kinematics is not yet used for dragging in the 3D view.
+- Motions: played as kinematics with the body held still (in a walk the feet slide
+  back where the real robot would move forward) — **not run in the physics engine**;
+  the time line shows keyframes as marks only (no curve per joint, no dragging a
+  keyframe to another time, no copy / paste); a keyframe recorded in the window always
+  holds every joint; `check_motion` / "Test" runs on request, not after every change
+  (about half a minute for the walk the first time); interpolation is linear in joint
+  space; inverse kinematics is not yet used for dragging in the 3D view ("drag the foot,
+  the leg follows"); firmware is not generated from a motion.
 - Joints: the automatic travel test moves one joint at a time (use `check_motion` for
   limbs that move together);
   fasteners are left out of it; there is no clearance (minimum distance) check, only
@@ -725,6 +734,10 @@ pointing at the right line, checks, BOM). It passes.
   every board tool answers "The EDA core is not installed" — run `npm install` (its
   postinstall fills `eda/`). A new worker entry (`eda-worker`) needs a restart of
   `npm run dev`; until then the app routes in the server's own thread.
+- The Browser pane's coordinate clicks miss when a viewport size is emulated on the tab
+  (a click "on the time line" landed elsewhere and looked like a broken control). Click
+  by element ref, or dispatch the pointer event from the page, or test at the pane's own
+  size. A WebGL view in a background tab also stays black until something redraws it.
 - A click is not a drag: `PartObject` ignores a click whose cursor travelled more than
   3 px (`e.delta`), otherwise orbiting or dragging a joint re-selects whatever is under
   the cursor on release. Anything that starts a drag from a part must also switch the
@@ -789,9 +802,9 @@ The owner's order (brief 20): **mechanical and 3D first**, on open-source cores 
       actuator (a position actuator with a quantised, rate-limited set-point);
    c. ◐ a slider per joint with live preview, and motions as data (keyframes, checks,
       collision test, inverse kinematics, the hexapod's walk — all over MCP) are done —
-      **still open:** the Motion place in the window (the list of motions, a timeline,
-      playback, "record this pose"), playback in the simulator, a gait run in the
-      simulator before it is flashed.
+      and the **Motion place** (play, time line, edit a moment, record a pose, test for
+      collisions) are done — **still open:** playback in the simulator, a gait run in
+      the simulator before it is flashed, curves per joint on the time line.
    The reference hexapod (section 6c) is the test case for every step.
 **The unattended run of the night of 2026-11-13 (briefs 29–34) — order of work.** If
 you pick this up half-way, continue from the first item not ticked; tick items here as

@@ -417,15 +417,17 @@ export interface BomLine {
   manufacturing?: Manufacturing;
 }
 
-export type Workspace = 'assembly' | 'schematic' | 'pcb' | 'code' | 'mechanical';
+export type Workspace = 'assembly' | 'motion' | 'schematic' | 'pcb' | 'code' | 'mechanical';
 
-export const WORKSPACES: Workspace[] = ['assembly', 'schematic', 'pcb', 'code', 'mechanical'];
+export const WORKSPACES: Workspace[] = ['assembly', 'motion', 'schematic', 'pcb', 'code', 'mechanical'];
 
 export interface UiState {
   workspace: Workspace;
   selection: string[];
   /** Sub-assembly the view is drilled into; null = the whole robot. */
   focus: string | null;
+  /** The motion being played in the window (its id); null = none. */
+  playing: string | null;
 }
 
 export interface ActivityEntry {

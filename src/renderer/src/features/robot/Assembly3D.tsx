@@ -12,7 +12,7 @@ import { Breadcrumb } from '@/features/robot/Breadcrumb';
 import { CameraRig, savedView } from '@/features/robot/CameraRig';
 import { GroupMover } from '@/features/robot/GroupMover';
 import { JointMover } from '@/features/robot/JointMover';
-import { moverFor } from '@/features/robot/mover';
+import { moverFor, type Mover } from '@/features/robot/mover';
 import { PartObject, type PartLook } from '@/features/robot/PartObject';
 
 /** The robot in 3D: select parts, move what the mates and joints allow, and drill into the hierarchy. */
@@ -25,6 +25,7 @@ export function Assembly3D() {
   const snap = useApp((s) => s.snap);
   const agentTouched = useApp((s) => s.agentTouched);
   const jointPreview = useApp((s) => s.jointPreview);
+  const motionShown = useApp((s) => s.motionShown);
   const select = useApp((s) => s.select);
   const selectAssembly = useApp((s) => s.selectAssembly);
   const setMode = useApp((s) => s.setTransformMode);
@@ -37,7 +38,11 @@ export function Assembly3D() {
   const primary = selection[selection.length - 1];
 
   // What the selection may move: a joint, a group of parts fixed together, or nothing.
-  const mover = useMemo(() => moverFor(project, lookup, selectedAssembly, primary), [project, lookup, selectedAssembly, primary]);
+  const mover = useMemo<Mover>(
+    // A moment of a motion is a picture of the robot, not its pose: there is nothing to grab.
+    () => (motionShown ? { kind: 'none', hint: 'Showing a moment of the motion · “Edit this moment” puts the robot in this pose so it can be changed' } : moverFor(project, lookup, selectedAssembly, primary)),
+    [project, lookup, selectedAssembly, primary, motionShown],
+  );
   const inAssembly = useMemo(() => new Set(selectedAssembly ? partsIn(project, selectedAssembly).map((p) => p.id) : []), [project, selectedAssembly]);
   // While a joint is dragged (its handle here, or its slider) the robot is drawn in that pose; the project is untouched.
   const preview = useMemo(() => (jointPreview ? poseAt(project, lookup, jointPreview) : null), [project, lookup, jointPreview]);

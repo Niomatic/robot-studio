@@ -8,6 +8,7 @@ import type { UiState } from '@core/types';
 import { ApprovalBroker } from './Approvals';
 import { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
+import { motionOf } from '@core/motion';
 import { BoardService } from './board/BoardService';
 import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
 import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
@@ -229,6 +230,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'ui.update': (p: Partial<UiState>) => store.setUi(p, 'ui'),
     'project.new': (p: { name?: string }) => store.newProject(p?.name, 'ui'),
     'project.sample': (p: { id?: string }) => samples.open(p?.id ?? 'hexapod', 'ui'),
+    'motion.check': (p: { motion: string }) => motions.check(store.project, store.lookup, motionOf(store.project, p.motion)),
     'board.route': () => board.autoroute('ui'),
     'board.export': () => board.exportFabrication(),
     'board.kicad': () => board.exportKicad(),

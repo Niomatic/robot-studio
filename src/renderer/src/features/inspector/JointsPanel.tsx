@@ -6,6 +6,8 @@ import { dispatch, useApp } from '@/state/store';
 export function JointSlider({ mate, bare = false }: { mate: JointMate; bare?: boolean }) {
   const { joint } = mate;
   const setPreview = useApp((s) => s.setJointPreview);
+  // While a moment of a motion is shown the sliders would fight it: they wait.
+  const motionShown = useApp((s) => s.motionShown);
   const [live, setLive] = useState(joint.value);
   useEffect(() => setLive(joint.value), [joint.value]);
   const commit = () => {
@@ -21,6 +23,7 @@ export function JointSlider({ mate, bare = false }: { mate: JointMate; bare?: bo
         max={joint.max}
         step={1}
         value={live}
+        disabled={motionShown}
         onChange={(e) => {
           const v = Number(e.target.value);
           setLive(v);

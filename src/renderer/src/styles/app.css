@@ -410,6 +410,32 @@ textarea.input { height: auto; padding: 7px 9px; resize: vertical; }
 .tray-head { width: 100%; border: 0; background: none; cursor: pointer; display: flex; align-items: center; gap: 6px; text-align: left; }
 .tray-all { margin: 0 8px 8px; justify-content: center; }
 
+/* ───────────── motion ───────────── */
+.motion-place { position: absolute; inset: 0; }
+.motion-stage { position: absolute; inset: 0 0 104px 0; }
+.motion-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 6px; background: var(--bg-1); border-top: 1px solid var(--line); }
+.motion-bar.empty-bar { flex-direction: row; align-items: center; justify-content: center; gap: 14px; font-size: 12.5px; }
+.motion-controls { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.motion-controls > * { flex: none; }
+.motion-controls .sep { width: 1px; height: 18px; background: var(--line); margin: 0 6px; flex: none; }
+.motion-controls .input { height: 24px; }
+.motion-controls .motion-name { width: 150px; }
+.motion-controls select.speed { width: 58px; }
+.motion-controls .grow { flex: 1 1 0; min-width: 0; }
+.motion-controls .clock { font: 12px var(--mono); color: var(--text); padding: 0 6px; white-space: nowrap; }
+.motion-controls .btn.record { color: var(--err); border-color: rgba(242, 85, 90, 0.45); }
+.motion-controls .btn.record:hover { background: rgba(242, 85, 90, 0.12); }
+.motion-controls .btn.play { min-width: 74px; justify-content: center; }
+.track { position: relative; height: 42px; cursor: pointer; touch-action: none; user-select: none; }
+.track-rail { position: absolute; left: 0; right: 0; top: 13px; height: 6px; border-radius: 3px; background: var(--bg-3); }
+.track-length { position: absolute; left: 0; top: 13px; height: 6px; border-radius: 3px; background: var(--accent-soft); border: 1px solid var(--accent); box-sizing: border-box; }
+.track-tick { position: absolute; top: 25px; transform: translateX(-50%); font: 10px var(--mono); color: var(--text-3); pointer-events: none; }
+.track-tick::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1px; height: 5px; background: var(--line-strong); }
+.track-key { position: absolute; top: 9px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg); background: var(--text-2); border: 2px solid var(--bg-1); box-sizing: content-box; }
+.track-key.on { background: var(--accent); }
+.track-cursor { position: absolute; top: 2px; width: 2px; height: 28px; margin-left: -1px; background: var(--accent-hover); pointer-events: none; }
+.track-cursor::before { content: ''; position: absolute; left: -4px; top: -2px; border: 5px solid transparent; border-top-color: var(--accent-hover); }
+
 /* ───────────── code ───────────── */
 .code-layout { position: absolute; inset: 0; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
 .file-pane { border-right: 1px solid var(--line); background: var(--bg-1); overflow-y: auto; }

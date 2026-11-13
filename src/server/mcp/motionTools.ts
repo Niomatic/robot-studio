@@ -91,6 +91,18 @@ export function registerMotionTools(tool: ToolRegistrar, ctx: McpContext, run: (
   );
 
   tool(
+    'play_motion',
+    {
+      description: 'Show a motion to the person at the window: switches to the Motion place and plays it there (kinematics only: the body is held still). With stop=true playback ends and the robot is shown in its own pose again.',
+      input: { motion: z.string().optional().describe('Motion id or name'), stop: z.boolean().optional() },
+    },
+    (a) => {
+      if (a.stop || !a.motion) return store.setUi({ playing: null }, 'mcp');
+      return store.setUi({ workspace: 'motion', playing: motionOf(store.project, a.motion).id }, 'mcp');
+    },
+  );
+
+  tool(
     'check_motion',
     {
       description:
