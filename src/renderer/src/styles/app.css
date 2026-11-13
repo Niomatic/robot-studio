@@ -396,10 +396,6 @@ textarea.input { height: auto; padding: 7px 9px; resize: vertical; }
 .editor-head { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--bg-1); flex: none; }
 .editor-head .path { font: 12px var(--mono); }
 .editor-host { flex: 1; min-height: 0; overflow: hidden; }
-.editor-host .cm-editor { height: 100%; font-size: 13px; }
-.editor-host .cm-scroller { font-family: var(--mono); line-height: 1.55; }
-.editor-host .cm-editor.cm-focused { outline: none; }
-.cm-content { user-select: text; }
 
 /* program flow: source → running board */
 .program { flex: none; border-top: 1px solid var(--line); background: var(--bg-1); padding: 8px 12px; display: flex; flex-direction: column; gap: 7px; }

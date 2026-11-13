@@ -1,23 +1,6 @@
-import { indentWithTab } from '@codemirror/commands';
-import { cpp } from '@codemirror/lang-cpp';
-import { python } from '@codemirror/lang-python';
-import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
-import { EditorState } from '@codemirror/state';
-import { oneDark } from '@codemirror/theme-one-dark';
-import { EditorView, keymap } from '@codemirror/view';
-import { basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
 import type { BuildDiagnostic } from '@core/protocol';
-
-const chrome = EditorView.theme(
-  {
-    '&': { backgroundColor: 'var(--bg-0)', height: '100%' },
-    '.cm-gutters': { backgroundColor: 'var(--bg-0)', border: 'none', color: 'var(--text-3)' },
-    '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--text-2)' },
-    '.cm-activeLine': { backgroundColor: 'rgba(255,255,255,0.025)' },
-  },
-  { dark: true },
-);
+import { languageId, monaco, studioTheme } from './monaco';
 
 export interface Reveal {
   line: number;
@@ -30,7 +13,7 @@ interface EditorProps {
   value: string;
   language: 'cpp' | 'python';
   readOnly: boolean;
-  /** Compiler messages for this file, shown in the gutter and under the text. */
+  /** Compiler messages for this file, shown in the margin and under the text. */
   diagnostics: BuildDiagnostic[];
   reveal: Reveal | null;
   /** Called with the full text after every local edit. */
@@ -41,73 +24,77 @@ interface EditorProps {
   lastSent(): string | null;
 }
 
-/** Offset of a 1-based line/column, clamped to the document. */
-function offsetOf(state: EditorState, line: number, column = 1): { from: number; to: number } {
-  const l = state.doc.line(Math.min(Math.max(1, line), state.doc.lines));
-  const from = Math.min(l.from + Math.max(0, column - 1), l.to);
-  return { from: from < l.to ? from : l.from, to: l.to };
-}
-
-/** One source file in CodeMirror. Create it with a `key` per file: it is not reused across files. */
+/** One source file in Monaco. Create it with a `key` per file: it is not reused across files. */
 export function Editor({ value, language, readOnly, diagnostics, reveal, onEdit, isPending, lastSent }: EditorProps) {
   const host = useRef<HTMLDivElement>(null);
-  const viewRef = useRef<EditorView | null>(null);
+  const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const remote = useRef(false);
   const onEditRef = useRef(onEdit);
   onEditRef.current = onEdit;
 
   useEffect(() => {
-    const view = new EditorView({
-      parent: host.current!,
-      state: EditorState.create({
-        doc: value,
-        extensions: [
-          basicSetup,
-          keymap.of([indentWithTab]),
-          language === 'python' ? python() : cpp(),
-          lintGutter(),
-          oneDark,
-          chrome,
-          EditorState.readOnly.of(readOnly),
-          EditorView.editable.of(!readOnly),
-          EditorView.updateListener.of((u) => {
-            if (u.docChanged && !remote.current) onEditRef.current(u.state.doc.toString());
-          }),
-        ],
-      }),
+    const editor = monaco.editor.create(host.current!, {
+      value,
+      language: languageId(language),
+      readOnly,
+      theme: studioTheme(),
+      automaticLayout: true,
+      minimap: { enabled: false },
+      fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--mono').trim(),
+      fontSize: 13,
+      tabSize: 2,
+      scrollBeyondLastLine: false,
+      renderLineHighlight: 'line',
+      fixedOverflowWidgets: true,
     });
-    viewRef.current = view;
+    editorRef.current = editor;
+    const changes = editor.onDidChangeModelContent(() => {
+      if (!remote.current) onEditRef.current(editor.getValue());
+    });
     return () => {
-      view.destroy();
-      viewRef.current = null;
+      changes.dispose();
+      editor.getModel()?.dispose();
+      editor.dispose();
+      editorRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Text changed on the server (an agent wrote the file, undo/redo, regenerated pin map).
   useEffect(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    const current = view.state.doc.toString();
-    if (current === value || isPending() || value === lastSent()) return;
+    const model = editorRef.current?.getModel();
+    if (!model) return;
+    if (model.getValue() === value || isPending() || value === lastSent()) return;
     remote.current = true;
-    view.dispatch({ changes: { from: 0, to: current.length, insert: value } });
+    // An edit rather than setValue: the cursor and the editor's own undo history survive.
+    model.pushEditOperations([], [{ range: model.getFullModelRange(), text: value }], () => null);
     remote.current = false;
   }, [value, isPending, lastSent]);
 
   useEffect(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    const marks: Diagnostic[] = diagnostics.map((d) => ({ ...offsetOf(view.state, d.line, d.column), severity: d.severity, message: d.message }));
-    view.dispatch(setDiagnostics(view.state, marks));
+    const model = editorRef.current?.getModel();
+    if (!model) return;
+    const markers = diagnostics.map((d) => {
+      const line = Math.min(Math.max(1, d.line), model.getLineCount());
+      return {
+        startLineNumber: line,
+        startColumn: Math.min(d.column ?? 1, model.getLineMaxColumn(line)),
+        endLineNumber: line,
+        endColumn: model.getLineMaxColumn(line),
+        message: d.message,
+        severity: d.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
+      };
+    });
+    monaco.editor.setModelMarkers(model, 'build', markers);
   }, [diagnostics, value]);
 
   useEffect(() => {
-    const view = viewRef.current;
-    if (!view || !reveal) return;
-    const { from } = offsetOf(view.state, reveal.line, reveal.column);
-    view.dispatch({ selection: { anchor: from }, effects: EditorView.scrollIntoView(from, { y: 'center' }) });
-    view.focus();
+    const editor = editorRef.current;
+    if (!editor || !reveal) return;
+    const line = Math.min(Math.max(1, reveal.line), editor.getModel()?.getLineCount() ?? 1);
+    editor.setPosition({ lineNumber: line, column: reveal.column ?? 1 });
+    editor.revealLineInCenter(line);
+    editor.focus();
   }, [reveal]);
 
   return <div className="editor-host" ref={host} />;

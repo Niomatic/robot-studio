@@ -286,7 +286,7 @@ the version pinned exactly.
 | Hand-off to NVIDIA Isaac Sim | `export_mjcf` writes the model (boxes, no meshes yet); Isaac Sim imports MJCF directly | Export exists; the import into Isaac Sim has not been tried |
 | Firmware toolchain | `arduino-cli` 1.6.0 | In use, verified |
 | Agent protocol | `@modelcontextprotocol/sdk` | In use |
-| Code editor | CodeMirror 6 today. Candidate: Monaco, the editor of VS Code (owner's suggestion) | Not evaluated yet |
+| Code editor | **Monaco** 0.57.0, the editor of VS Code (`monaco-editor`, MIT, version pinned), behind `features/code/monaco.ts` | **In use**, verified here 2026-11-13 (dev window and production build) |
 | Schematic / PCB | Home-grown today. Candidates: KiCad file formats, `kicad-cli`, KiCanvas | Not evaluated yet |
 
 Notes that decide how they are used:
@@ -516,7 +516,7 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | 3D Assembly | Z-up scene, select, move/rotate gizmo with snapping, numeric transform, port markers, port-to-port mating (children follow their parent), hide/lock, duplicate, fit view. |
 | Schematic | Symbols generated from module pins, column auto-layout, click-pin-to-pin wiring, power/ground and long nets as labels, drag symbols, net rename/delete. |
 | PCB | Carrier board outline, footprints from pin positions, drag / rotate, auto-place, ratsnest, manual two-layer trace routing, trace delete. |
-| Firmware | Per-controller source files in a code editor (C++ / Python highlighting), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`. |
+| Firmware | Per-controller source files in **Monaco, the editor of VS Code** (C++ / Python, find, folding, multi-cursor, the command palette on F1), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`. |
 | Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
 | Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view the selection shows the one thing it can move — the **ring of the joint** it hangs on (it turns only about that axis, within its limits), or the gizmo of the whole group of parts fixed together — and the hint says which. Position fields of a held part are read-only. |
@@ -645,6 +645,14 @@ pointing at the right line, checks, BOM). It passes.
 - A new runtime dependency (like `@mujoco/mujoco`) needs a restart of `npm run dev`:
   the list of packages kept external is read once, and a package bundled by mistake
   cannot find its `.wasm`.
+- Monaco: (1) this version's import paths are `monaco-editor/editor/editor.api`,
+  `monaco-editor/features/register.all`, `monaco-editor/languages/definitions/<lang>/register`
+  and the worker `monaco-editor/editor/editor.worker?worker` — older paths
+  (`esm/vs/editor/edcore.main`, `basic-languages/…`) do not exist; (2) a colour Monaco
+  cannot parse is drawn **bright red** — the theme was defined when the module loaded,
+  before the stylesheet with the tokens was applied, so every token read as empty.
+  Define the theme when the first editor opens; (3) keyboard shortcuts of the window
+  must ignore keys typed inside `.monaco-editor`.
 - Very long shell commands are cut off by the tool that runs them (a heredoc of a few
   kilobytes ended mid-way, twice). Put long patch scripts in a file and run the file.
 - A mate does not define the spin of the part about the mated axis: `solveMate` turns
@@ -708,7 +716,8 @@ they are finished and verified.
    N3. ◐ UI redesign (brief 31): the mock-up is `docs/ui-mockup.html`; the new shell is
        built (section 5b) and the renderer reorganised — still open: the Wiring and
        Board places keep their old canvases until N5, `ui/common.tsx` is not split.
-   N4. ☐ Code editor on Monaco, VS Code's editor (brief 29).
+   N4. ✔ Code editor on Monaco, VS Code's editor: `features/code/{monaco.ts,Editor.tsx}`;
+       CodeMirror removed.
    N5. ☐ Schematic and PCB on an open-source EDA core (briefs 29, 33): evaluate from
        primary sources and spike before adopting; then routing and manufacturing export
        for the hexapod's carrier board.
@@ -718,7 +727,8 @@ they are finished and verified.
    Do it piecewise, with each feature that touches a file.
 6. **Multiple PCBs** (brief 14) and the **system flow view** (brief 15); evaluate KiCad's
    formats and tools before extending the home-grown schematic / PCB code.
-7. **Code editor**: evaluate Monaco (VS Code's editor) against today's CodeMirror.
+7. **Code editor** — *done 2026-11-13*: Monaco. Still open: language intelligence
+   (clangd / a language server for completion and go-to-definition), a serial monitor.
 8. **UI pass** (brief 9, 17): minimal, hierarchy-first layout.
 
 ---
