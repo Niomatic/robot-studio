@@ -125,3 +125,6 @@ export type BoardSite = keyof typeof ON_BOARD;
 /** Stance the firmware walks in: feet this far out from the coxa axis and this far below the femur axis. */
 export const STANCE = { reach: 110, height: 95, lift: 30 } as const;
 
+/** The tripod gait: seconds for one full cycle, the longest step a foot takes, and the stride of the sample's walk motion (mm). */
+export const GAIT = { period: 0.8, maxStride: 60, demoStride: 50 } as const;
+

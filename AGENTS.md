@@ -364,6 +364,9 @@ src/
     schematic.ts    schematic symbol layout
     templates.ts    parametric mechanical part templates
     joints.ts       joints = mates that keep one freedom; forward kinematics (poseAt)
+    motion.ts       motions = joints over time: keyframes, interpolation, sampling, speeds
+    motionChecks.ts what is wrong with a motion without simulating it (limits, speed, loop)
+    ik.ts           inverse kinematics of one limb, solved numerically on the robot's joints
     constraints.ts  mates hold: what holds a part, and the one way it can still move
     interference.ts which pairs to test, relative poses, how a clash is worded (no kernel)
     diagnostics.ts  issue identity, what appeared / was resolved, the diagnostics log
@@ -382,7 +385,8 @@ src/
     diagnostics/    DiagnosticsService (runs the analyzers after every change, logs, tells
                     agents) and its analyzers: RuleAnalyzer, InterferenceAnalyzer (kernel),
                     JointSweepAnalyzer (every joint through its travel). New analyses are
-                    added here as an Analyzer.
+                    added here as an Analyzer. MotionSweep plays a motion through the
+                    solids on request (check_motion).
     samples/        SampleService: builds a sample in memory and opens it as a project
     sim/            SimEngine: MuJoCo. The only file that may import @mujoco/mujoco.
     kernel/         Open CASCADE behind KernelApi: occt (loader), evaluate (features →
@@ -522,11 +526,12 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
 | Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. The joint's ring does the same; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
+| Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 64 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 59 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole, including standing in the physics engine. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 72 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 87 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole, including standing in the physics engine. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -543,8 +548,13 @@ pointing at the right line, checks, BOM). It passes.
   simulator, no stepper actuator, no IMU / camera simulation; it runs in the server's
   thread; the robot is simulated where it is modelled, so a pose whose feet are off the
   ground "falls" by that distance.
-- Joints: no named poses or animation; the travel
-  test moves one joint at a time, so two legs swung toward each other are not caught;
+- Motions: **the window does not show or play them yet** — they are written, read and
+  tested by agents over MCP only (the Motion place is the next step); the walk is played
+  with the body held still (the feet slide back) and is not run in the physics engine;
+  `check_motion` runs on request, not after every change; interpolation is linear in
+  joint space; inverse kinematics is not yet used for dragging in the 3D view.
+- Joints: the automatic travel test moves one joint at a time (use `check_motion` for
+  limbs that move together);
   fasteners are left out of it; there is no clearance (minimum distance) check, only
   interference; a part that is positioned but not mated to anything does not follow
   its joint.
@@ -707,9 +717,11 @@ The owner's order (brief 20): **mechanical and 3D first**, on open-source cores 
       diagnostics and `export_mjcf` are done — **still open:** meshes from the kernel in
       place of boxes, part-to-part contact, the engine in a worker thread, a stepper
       actuator (a position actuator with a quantised, rate-limited set-point);
-   c. ◐ a slider per joint with live preview is done — **still open:** the Motion
-      workspace itself: named poses, motions on a timeline, playback of the kinematics
-      and of the simulation, a gait run in the simulator before it is flashed.
+   c. ◐ a slider per joint with live preview, and motions as data (keyframes, checks,
+      collision test, inverse kinematics, the hexapod's walk — all over MCP) are done —
+      **still open:** the Motion place in the window (the list of motions, a timeline,
+      playback, "record this pose"), playback in the simulator, a gait run in the
+      simulator before it is flashed.
    The reference hexapod (section 6c) is the test case for every step.
 **The unattended run of the night of 2026-11-13 (briefs 29–34) — order of work.** If
 you pick this up half-way, continue from the first item not ticked; tick items here as

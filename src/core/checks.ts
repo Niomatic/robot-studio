@@ -1,11 +1,12 @@
 import { isInside } from './assembly';
+import { motionIssues } from './motionChecks';
 import type { BomLine, Issue, ModuleLookup, PinDef, Project } from './types';
 
 const order = { error: 0, warning: 1, info: 2 } as const;
 
 /**
  * Design rule checks that need no geometry kernel: supplies, grounds, net conflicts, mate
- * fits, the PCB. Parts occupying the same space are found by the server's interference
+ * fits, the PCB, motions. Parts occupying the same space are found by the server's interference
  * analysis on the real solids (src/server/diagnostics), not here.
  */
 export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
@@ -122,6 +123,8 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
       issues.push({ severity: 'info', code: 'pcb.unplaced', message: `${missing.length} wired part(s) are not placed on the board: ${missing.map((p) => p.id).join(', ')}.`, parts: missing.map((p) => p.id) });
     }
   }
+
+  issues.push(...motionIssues(project, lookup));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);
 }

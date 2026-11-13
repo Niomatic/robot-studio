@@ -2,8 +2,10 @@ import { Assembler, type Run } from './assembler';
 import { buildElectronics } from './electronics';
 import { esp32Firmware } from './firmware/esp32';
 import { piFirmware } from './firmware/pi';
+import { walkCycle } from './gait';
 import { buildBody, buildLegs } from './mechanics';
 import { hexapodParts, type PartInput } from './parts';
+import type { ModuleLookup, Project } from '../../types';
 
 /**
  * The reference robot: an 18-servo hexapod that is complete in every view. It is built
@@ -38,8 +40,14 @@ export function moduleInput(part: PartInput): Record<string, unknown> {
 
 export const hexapodModules = (): Record<string, unknown>[] => hexapodParts().map(moduleInput);
 
-/** Builds the robot into a project whose made parts (hexapodModules) are already defined. */
-export function buildHexapod(run: Run): void {
+/** The name of the sample's walk, as the tests and the firmware notes refer to it. */
+export const WALK = 'Walk forward';
+
+/**
+ * Builds the robot into a project whose made parts (hexapodModules) are already defined.
+ * `look` gives the project as it stands, for the steps that are worked out on the model itself.
+ */
+export function buildHexapod(run: Run, look: () => { project: Project; lookup: ModuleLookup }): void {
   const asm = new Assembler(run);
   const body = buildBody(asm);
   const legs = buildLegs(asm, body);
@@ -47,5 +55,7 @@ export function buildHexapod(run: Run): void {
   for (const [partId, files] of [[esp32, esp32Firmware()], [pi, piFirmware()]] as const) {
     for (const [path, content] of Object.entries(files)) run({ type: 'firmware.write', partId, path, content });
   }
+  const { project, lookup } = look();
+  run({ type: 'motion.set', name: WALK, loop: true, keyframes: walkCycle(project, lookup, legs) });
   run({ type: 'project.meta', name: HEXAPOD.name, description: HEXAPOD.description });
 }

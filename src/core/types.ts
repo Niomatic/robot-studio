@@ -306,6 +306,24 @@ export interface Joint {
   actuator?: string;
 }
 
+/** One moment of a motion: where the joints it mentions stand at that time. */
+export interface Keyframe {
+  /** Seconds from the start of the motion. */
+  at: number;
+  /** Joint values by mate id (degrees or mm). */
+  joints: Record<string, number>;
+}
+
+/** A motion: the robot's joints over time — a pose, a gesture, one cycle of a gait. */
+export interface Motion {
+  id: string;
+  name: string;
+  /** Plays again from the start when it ends (the last keyframe should then equal the first). */
+  loop: boolean;
+  /** In order of time. */
+  keyframes: Keyframe[];
+}
+
 export type PcbSide = 'top' | 'bottom';
 
 export interface PcbPlacement {
@@ -349,6 +367,7 @@ export interface Project {
   parts: PartInstance[];
   nets: Net[];
   mates: Mate[];
+  motions: Motion[];
   pcb: Pcb;
   firmware: FirmwareFile[];
   createdAt: string;

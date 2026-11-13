@@ -142,6 +142,7 @@ const servos = SERVOS.map((s) => {
       stall_torque_kgcm: s.torqueKgCm,
       stall_torque_Nm: Math.round(s.torqueKgCm * 0.0980665 * 1000) / 1000,
       speed: s.speed,
+      speed_dps: Math.round(60 / Number.parseFloat(s.speed)),
       supply_V: `${s.vmin}–${s.vmax}`,
       stall_current_A: s.stall,
       travel_deg: 180,

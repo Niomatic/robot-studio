@@ -1,4 +1,4 @@
-import { COXA, FEMUR, LEGS, STANCE, TIBIA, TRAVEL } from '../dims';
+import { COXA, FEMUR, GAIT, LEGS, STANCE, TIBIA, TRAVEL } from '../dims';
 import { channelOf } from '../electronics';
 
 /**
@@ -47,8 +47,8 @@ const uint8_t DRIVER_ADDRESS[2] = {0x40, 0x41};
 const float STANCE_REACH_MM = ${f(STANCE.reach)};
 const float STANCE_HEIGHT_MM = ${f(STANCE.height)};
 const float STEP_LIFT_MM = ${f(STANCE.lift)};
-const float STEP_PERIOD_S = 0.8f;    // one full tripod cycle
-const float MAX_STRIDE_MM = 60.0f;   // longest step a foot takes
+const float STEP_PERIOD_S = ${f(GAIT.period)};    // one full tripod cycle
+const float MAX_STRIDE_MM = ${f(GAIT.maxStride)};   // longest step a foot takes
 `;
 
 const servos = `#pragma once

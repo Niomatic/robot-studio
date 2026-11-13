@@ -2,15 +2,20 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Vector3 } from 'three';
 import { buildBom, totalMass } from '@core/checks';
+import { chainTo, pointAt } from '@core/ik';
 import { joints } from '@core/joints';
+import { motionDuration, motionJoints, motionOf, motionSpeeds, valuesAt } from '@core/motion';
 import { generatePinMap, pinAssignments } from '@core/pinmap';
 import { makeLookup } from '@core/project';
-import { LEGS, TRAVEL } from '@core/samples/hexapod/dims';
+import { WALK } from '@core/samples/hexapod';
+import { GAIT, LEGS, STANCE, TRAVEL } from '@core/samples/hexapod/dims';
 import { channelOf } from '@core/samples/hexapod/electronics';
 import type { Issue, ModuleLookup, Project } from '@core/types';
 import { InterferenceAnalyzer } from '../diagnostics/InterferenceAnalyzer';
 import { JointSweepAnalyzer } from '../diagnostics/JointSweepAnalyzer';
+import { MotionSweep } from '../diagnostics/MotionSweep';
 import { PhysicsAnalyzer } from '../diagnostics/PhysicsAnalyzer';
 import { ruleAnalyzer } from '../diagnostics/RuleAnalyzer';
 import { localKernel } from '../kernel/Kernel';
@@ -137,6 +142,39 @@ describe('sample: Hexapod H1', () => {
     const reports = await sweep.sweep(project, lookup);
     report('travel', reports);
     expect(reports.filter((r) => r.collisions.length).map((r) => `${r.name}: ${r.collisions.map((c) => `${c.value}° ${c.hit.a}×${c.hit.b} ${c.hit.volume_mm3}`).join(', ')}`)).toEqual([]);
+  }, 1_800_000);
+
+  it('has a walk: the tripod gait of the firmware, as a motion every servo can follow', () => {
+    const walk = motionOf(project, WALK);
+    expect(walk.loop).toBe(true);
+    expect(motionDuration(walk)).toBe(GAIT.period);
+    expect(motionJoints(walk)).toHaveLength(18);
+    expect(valuesAt(walk, GAIT.period)).toEqual(valuesAt(walk, 0)); // it ends where it starts
+    // How high each foot is at a moment, worked out on the model's own joints.
+    const feet = project.parts.filter((p) => p.moduleId === 'hexapod.foot');
+    const heights = (at: number) =>
+      feet.map((foot) => {
+        const chain = chainTo(project, lookup, foot.id);
+        const pose = valuesAt(walk, at);
+        return pointAt(chain, new Vector3(foot.position[0], foot.position[1], 0), chain.map((l) => pose[l.mate.id])).z;
+      });
+    const lifted = (at: number) => LEGS.filter((_, i) => heights(at)[i] > 5).map((leg) => leg.id);
+    // one tripod carries the robot while the other swings, at the height the firmware lifts to
+    expect(lifted(GAIT.period * 0.25)).toEqual(['L2', 'R1', 'R3']);
+    expect(lifted(GAIT.period * 0.75)).toEqual(['L1', 'L3', 'R2']);
+    for (const [i, z] of heights(GAIT.period * 0.25).entries()) expect(z).toBeCloseTo(['L2', 'R1', 'R3'].includes(LEGS[i].id) ? STANCE.lift : 0, 0);
+    // no servo is asked to turn faster than a DS3218 can (375 °/s without load)
+    const fastest = Math.max(...motionSpeeds(walk).map((s) => s.speed));
+    report('walk', { fastest, keyframes: walk.keyframes });
+    expect(fastest).toBeLessThan(375);
+    expect((ruleAnalyzer.analyze(project, lookup, never) as Issue[]).filter((i) => i.code.startsWith('motion.'))).toEqual([]);
+  });
+
+  it('walks without any part touching another', async () => {
+    const found = await new MotionSweep(interference).check(project, lookup, motionOf(project, WALK));
+    report('walk-collisions', found);
+    expect(found.complete).toBe(true);
+    expect(found.collisions.map((c) => `${c.at} s: ${c.hit.a}×${c.hit.b} ${c.hit.volume_mm3}`)).toEqual([]);
   }, 1_800_000);
 
   it('stands in the physics engine, every servo holding its joint with torque to spare', async () => {

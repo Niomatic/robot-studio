@@ -9,6 +9,7 @@ import { ApprovalBroker } from './Approvals';
 import { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
 import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
+import { MotionSweep } from './diagnostics/MotionSweep';
 import { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
 import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
 import { FirmwareService } from './firmware/FirmwareService';
@@ -110,10 +111,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const samples = new SampleService(store, solids);
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
   const travel = new JointSweepAnalyzer(interference);
+  const motions = new MotionSweep(interference);
   const physics = new PhysicsAnalyzer();
   const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [physics, travel]);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
-  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open('hexapod', 'load').catch((e) => console.error('[robot-studio] could not build the sample robot:', e));
 

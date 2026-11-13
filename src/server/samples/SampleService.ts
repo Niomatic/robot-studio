@@ -1,5 +1,5 @@
 import { applyCommand, type Command } from '@core/commands';
-import { createProject } from '@core/project';
+import { createProject, makeLookup } from '@core/project';
 import { HEXAPOD, buildHexapod, hexapodModules } from '@core/samples/hexapod';
 import type { Project } from '@core/types';
 import type { SolidService } from '../solids/SolidService';
@@ -24,7 +24,7 @@ export class SampleService {
       return out.result;
     };
     for (const input of hexapodModules()) run({ type: 'module.define', module: (await this.solids.prepare(input)).def });
-    buildHexapod(run);
+    buildHexapod(run, () => ({ project, lookup: makeLookup(project, this.store.libraryLookup) }));
     return project;
   }
 

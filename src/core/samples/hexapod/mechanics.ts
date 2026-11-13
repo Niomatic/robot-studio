@@ -76,6 +76,8 @@ export interface Leg {
   id: string;
   group: string;
   servos: { coxa: string; femur: string; tibia: string };
+  /** The part that touches the ground. */
+  foot: string;
 }
 
 export function buildLeg(asm: Assembler, body: Body, leg: LegSpec): Leg {
@@ -127,12 +129,12 @@ export function buildLeg(asm: Assembler, body: Body, leg: LegSpec): Leg {
   servoScrews(asm, tibiaServo, tibiaGroup);
   asm.nut(asm.screw('m3x8', `${tibia}.pivot`, tibiaGroup), ACROSS.pivotSeat - ACROSS.wall[0] - M3.nut / 2, tibiaGroup, { yaw: leg.dir });
   const sole: Vec3 = [knee, 0, AXIS_Z - TIBIA + 8];
-  asm.fixed(PART.foot, tibiaGroup, `${leg.id} foot`, inLeg(at(sole)), `${tibia}.foot`, 'seat');
+  const foot = asm.fixed(PART.foot, tibiaGroup, `${leg.id} foot`, inLeg(at(sole)), `${tibia}.foot`, 'seat');
 
   asm.joint(coxaJoint, `${leg.id} coxa`, TRAVEL.coxa, coxaServo);
   asm.joint(femurJoint, `${leg.id} femur`, TRAVEL.femur, femurServo);
   asm.joint(tibiaJoint, `${leg.id} tibia`, TRAVEL.tibia, tibiaServo);
-  return { id: leg.id, group, servos: { coxa: coxaServo, femur: femurServo, tibia: tibiaServo } };
+  return { id: leg.id, group, servos: { coxa: coxaServo, femur: femurServo, tibia: tibiaServo }, foot };
 }
 
 export const buildLegs = (asm: Assembler, body: Body): Leg[] => LEGS.map((leg) => buildLeg(asm, body, leg));
