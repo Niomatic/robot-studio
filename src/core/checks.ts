@@ -1,5 +1,6 @@
 import { isInside } from './assembly';
 import { motionIssues } from './motionChecks';
+import { ratsnest } from './pcb';
 import type { BomLine, Issue, ModuleLookup, PinDef, Project } from './types';
 
 const order = { error: 0, warning: 1, info: 2 } as const;
@@ -120,7 +121,16 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
   if (placed.length) {
     const missing = project.parts.filter((p) => lookup(p.moduleId)?.pins?.length && !project.pcb.placements[p.id] && project.nets.some((n) => n.nodes.some((nd) => nd.partId === p.id)));
     if (missing.length) {
-      issues.push({ severity: 'info', code: 'pcb.unplaced', message: `${missing.length} wired part(s) are not placed on the board: ${missing.map((p) => p.id).join(', ')}.`, parts: missing.map((p) => p.id) });
+      issues.push({ severity: 'info', code: 'pcb.unplaced', message: `${missing.length} wired part${missing.length > 1 ? 's are' : ' is'} not on the board (${missing.slice(0, 6).map((p) => p.id).join(', ')}${missing.length > 6 ? ' …' : ''}) and so ${missing.length > 1 ? 'are' : 'is'} joined to it by cables. Place the ones that belong on the board.`, parts: missing.map((p) => p.id) });
+    }
+  }
+
+  // A board that has been started (some copper on it) but still has open connections.
+  if (project.pcb.traces.length) {
+    const open = ratsnest(project, lookup);
+    if (open.length) {
+      const nets = [...new Set(open.map((l) => l.net))];
+      issues.push({ severity: 'warning', code: 'pcb.unrouted', message: `${open.length} connection${open.length > 1 ? 's' : ''} on the board ${open.length > 1 ? 'are' : 'is'} not routed yet (${nets.slice(0, 4).join(', ')}${nets.length > 4 ? ` and ${nets.length - 4} more nets` : ''}). Route the board again, or draw the missing traces.`, net: nets[0] });
     }
   }
 

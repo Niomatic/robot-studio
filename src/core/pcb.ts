@@ -1,5 +1,21 @@
 import { DEG2RAD, round } from './math';
-import type { ModuleLookup, PcbPlacement, PcbSide, Project, Vec2 } from './types';
+import type { ModuleLookup, Net, PcbPlacement, PcbSide, Project, Vec2 } from './types';
+
+/**
+ * How the board is made, mm: what a low-cost two-layer fabricator builds without extra
+ * cost (JLCPCB's standard service asks for ≥ 0.127 mm tracks and gaps and ≥ 0.3 mm
+ * holes; these values keep a comfortable margin). Pads are for 2.54 mm pin headers.
+ */
+export const PCB_RULES = { signalWidth: 0.25, powerWidth: 0.6, clearance: 0.2, edgeClearance: 0.5, padDrill: 1.0, padDiameter: 1.7, viaDrill: 0.4, viaDiameter: 0.8, thickness: 1.6 } as const;
+
+/** A net that carries supply current (any supply or ground pin on it) and so gets the wider track. */
+export function isSupplyNet(project: Project, lookup: ModuleLookup, net: Net): boolean {
+  return net.nodes.some((node) => {
+    const part = project.parts.find((p) => p.id === node.partId);
+    const kind = part && lookup(part.moduleId)?.pins?.find((pin) => pin.id === node.pinId)?.kind;
+    return kind === 'power_in' || kind === 'power_out' || kind === 'ground';
+  });
+}
 
 /**
  * Board position of a module pad.

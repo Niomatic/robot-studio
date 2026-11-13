@@ -52,6 +52,26 @@ debugged against.
 
 ![Hexapod H1](docs/hexapod-h1.jpg)
 
+## The circuit board
+
+The **Board** place holds the carrier board that joins the electronic modules. *Route
+board* draws all the copper on two layers in a few seconds; the board then says in words
+whether it is ready ("Routed · ready to order") or what is wrong, with a red mark where a
+fabrication rule is broken. *Order files* writes what a board house builds from — Gerber
+layers, the drill file (also zipped), a parts list and the part positions.
+
+Routing, the design-rule check and the Gerber / KiCad writers are
+[tscircuit](https://github.com/tscircuit/tscircuit) (MIT), pinned in the `eda/` folder
+and installed with `npm install`. Agents use `autoroute_pcb`, `check_pcb`, `export_pcb`
+and `export_kicad`.
+
+## Motions
+
+A motion is the robot's joints over time: keyframes, with even movement in between. The
+sample carries *Walk forward*, one cycle of the firmware's tripod gait. Agents write
+motions with `set_motion`, test them for speed and for collisions with `check_motion`,
+and pose the robot at any moment with `pose_from_motion`.
+
 ## Design feedback
 
 After every change Robot Studio analyses the design and keeps one list of issues, in the

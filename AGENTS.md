@@ -287,7 +287,8 @@ the version pinned exactly.
 | Firmware toolchain | `arduino-cli` 1.6.0 | In use, verified |
 | Agent protocol | `@modelcontextprotocol/sdk` | In use |
 | Code editor | **Monaco** 0.57.0, the editor of VS Code (`monaco-editor`, MIT, version pinned), behind `features/code/monaco.ts` | **In use**, verified here 2026-11-13 (dev window and production build) |
-| Schematic / PCB | Home-grown today. Candidates: KiCad file formats, `kicad-cli`, KiCanvas | Not evaluated yet |
+| PCB routing, design-rule check, fabrication files, KiCad hand-off | **tscircuit**: `@tscircuit/core` 0.0.2360 with `@tscircuit/capacity-autorouter` 0.0.1087 (autorouter), `@tscircuit/checks` 0.0.277 (DRC), `circuit-json-to-gerber` 0.0.123, `circuit-json-to-kicad` 0.0.275 — all MIT, pinned exactly in their own folder `eda/`, behind `EdaApi` (`src/server/eda`); **circuit-json** is the interchange format (`src/core/boardCircuit.ts`) | **In use**, verified here 2026-11-14 (tests; the hexapod's board routed, rule-clean, exported) |
+| Schematic drawing | Home-grown (interactive sheet). KiCad schematic export through `circuit-json-to-kicad` is possible but not built | Home-grown |
 
 Notes that decide how they are used:
 
@@ -338,7 +339,45 @@ Notes that decide how they are used:
     for rigidly joined neighbours. Joint limits are soft — clamp the command
     (`inheritrange="1"`). Warnings are silent: poll `data.warning`.
   - Stable recipe: `integrator="implicitfast"`, joint `armature`, `<position kp kv>`.
-- Sources: <https://github.com/sgenoud/replicad>,
+- **EDA core (tscircuit), as evaluated and measured** (spike 2026-11-13, kept outside
+  the repo):
+  - Why it: the only open-source EDA stack that runs in Node / Electron without an
+    install — autorouter, DRC, Gerber and KiCad writers are all JavaScript working on
+    one JSON format. KiCad itself has no headless autorouter and `kicad-cli` needs a
+    ~900 MB install; Freerouting (GPL-3, a 19 MB native CLI, DSN in / SES out) is the
+    fallback router as a sidecar process if tscircuit's ever fails us.
+  - **It lives in `eda/`, not in the app's dependencies.** These packages are 0.0.x,
+    publish many versions a day, declare their peers as `*` and import packages they
+    do not declare (ten had to be added by hand). `eda/package.json` pins every one
+    exactly (the set the spike verified); `eda/index.mjs` is the only door, imported by
+    path from `src/server/eda/sidecar.ts` so everything resolves from `eda/node_modules`.
+    The root `postinstall` installs it (`--legacy-peer-deps`: they ask for TypeScript 5
+    and zod 3 as peers). To upgrade: change versions in `eda/package.json` as one set,
+    run the tests — never let one float.
+  - **The router never reports failure and does not guarantee clearance.** Its answer
+    is judged by the design-rule check and by our own ratsnest, every time
+    (`BoardService.autoroute`).
+  - Its defaults are not manufacturable (0.15 mm tracks, 0.2 / 0.3 mm vias): the rules
+    are always given explicitly, from `PCB_RULES` in `src/core/pcb.ts`. `minTraceWidth`
+    is the width the router falls back to, so it is set to the signal width.
+  - Routing goes through `@tscircuit/core` (elements in, circuit-json out — the path
+    that came out rule-clean); the bare solver fed by hand left a 0.13 mm gap in the
+    spike. Checks and exports read circuit-json written from **our own** board model,
+    so hand-drawn copper is checked and exported like routed copper.
+  - Conventions: theirs is mm from the board centre, +Y up; ours mm from the top-left
+    corner, +Y down. Parts are handed over unrotated with absolute pad positions, so no
+    rotation or mirror convention has to agree. A segment takes the width of its start
+    point. A `pcb_via` must name a trace of its own net or the checks call it a short.
+    Net names may only hold letters, digits and `_`.
+  - Measured: the hexapod's board (6 modules, 9 nets) routes in 2–3 s, 41–49 traces,
+    11–17 vias, rule-clean; routing is deterministic for the same input. The route
+    blocks its thread — it runs in a worker (`eda-worker`).
+  - `autorouter: 'auto_local'` only. `'auto_cloud'` would send the board to a server.
+  - Not done: the KiCad file has not been opened in KiCad; the Gerbers have not been
+    sent to a fabricator (the spike's were parsed and rendered with tracespace: sizes,
+    drills and outline were right); `circuit-to-svg`, the React viewers and the
+    schematic layout of tscircuit are not used.
+- Sources: <https://github.com/tscircuit/tscircuit>, <https://github.com/sgenoud/replicad>,
   <https://github.com/google-deepmind/mujoco/blob/main/wasm/README.md>,
   <https://docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/import_mjcf.html>.
 
@@ -347,6 +386,7 @@ Notes that decide how they are used:
 ## 3. Architecture
 
 ```
+eda/           The EDA core's own package folder (pinned tscircuit set). See section 2b.
 src/
   core/        Pure TypeScript. No Electron, no DOM, no Node APIs. Shared by everything.
     types.ts        Project / ModuleDef / Assembly / PartInstance / Net / Mate / Pcb … (the schema)
@@ -362,6 +402,9 @@ src/
     sketch.ts       a controller's files as a compilable sketch; compiler message parser
     programFlow.ts  the guided "Program" steps and port choice (shared by UI and MCP)
     schematic.ts    schematic symbol layout
+    pcb.ts          pads in board coordinates, open connections (ratsnest), fabrication rules
+    boardCircuit.ts the board as a routing job and as circuit-json (for the EDA core)
+    boardFiles.ts   the board's parts list and positions as CSV
     templates.ts    parametric mechanical part templates
     joints.ts       joints = mates that keep one freedom; forward kinematics (poseAt)
     motion.ts       motions = joints over time: keyframes, interpolation, sampling, speeds
@@ -386,9 +429,15 @@ src/
                     agents) and its analyzers: RuleAnalyzer, InterferenceAnalyzer (kernel),
                     JointSweepAnalyzer (every joint through its travel). New analyses are
                     added here as an Analyzer. MotionSweep plays a motion through the
-                    solids on request (check_motion).
+                    solids on request (check_motion). BoardAnalyzer: the board's copper
+                    against the fabrication rules.
     samples/        SampleService: builds a sample in memory and opens it as a project
     sim/            SimEngine: MuJoCo. The only file that may import @mujoco/mujoco.
+    eda/            the EDA core (tscircuit) behind EdaApi: sidecar (loads eda/index.mjs),
+                    route (board → autorouter → our copper), Eda (check / Gerber / KiCad),
+                    worker + EdaClient. The only folder that knows which packages answer.
+    board/          BoardService: autoroute, design-rule check, fabrication and KiCad export
+    threads/        WorkerHost + serve: a heavy engine in a worker thread (kernel, EDA)
     kernel/         Open CASCADE behind KernelApi: occt (loader), evaluate (features →
                     shape), Kernel (build / export), worker + KernelClient (worker thread).
                     The only folder that may import replicad.
@@ -407,13 +456,17 @@ src/
       robot/        the 3D view: Assembly3D, mover (what the selection may move),
                     JointMover (useBodyDrag + bodyTravel: drag a part by its body;
                     JointHandle: the ring), GroupMover, CameraRig, PartObject, Breadcrumb
-      wiring/       schematic        board/   PCB        code/   firmware editor and program flow
+      wiring/       schematic        code/   firmware editor and program flow
+      board/        the PCB: BoardView (composition), BoardSheet (the drawing),
+                    BoardToolbar, BoardActions (route / order), PartsTray,
+                    useFootprintDrag, useRouting (copper by hand, with vias)
       parts/        mechanical design (templates, kernel preview, custom parts)
       outline/      the robot's tree and the "Add part" catalogue
       inspector/    Inspector (router) + one file per kind of selection + sections/
       insight/      ChecksPanel, ActivityFeed, BomTable (the drawer's contents)
       agent/        McpDialog, ApprovalDialog
-    src/ui/         shared controls        src/three/   scene helpers, kernel meshes
+    src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing)
+    src/three/      scene helpers, kernel meshes
     src/styles/     tokens.css (the only place colours are defined), app.css, shell.css
 ```
 
@@ -520,7 +573,7 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | Buy / make | A module either is a standard part to **buy** or carries `manufacturing` (process: 3D print, CNC, laser cut, sheet metal; material; note) and is a custom part to **make**. The BOM is split accordingly and can be limited to one sub-assembly. |
 | 3D Assembly | Z-up scene, select, move/rotate gizmo with snapping, numeric transform, port markers, port-to-port mating (children follow their parent), hide/lock, duplicate, fit view. |
 | Schematic | Symbols generated from module pins, column auto-layout, click-pin-to-pin wiring, power/ground and long nets as labels, drag symbols, net rename/delete. |
-| PCB | Carrier board outline, footprints from pin positions, drag / rotate, auto-place, ratsnest, manual two-layer trace routing, trace delete. |
+| PCB | A two-layer carrier board: outline, footprints from pin positions, drag / rotate, auto-place, open connections (ratsnest). **Route board** draws all the copper automatically (tscircuit's autorouter, local, a few seconds): supply nets wider than signals, vias where a track changes layer — one undo brings the old copper back. The copper is **checked against fabrication rules** after every change (`pcb.*` issues with a red mark on the board, and `pcb.unrouted` for open connections). **Order files** writes Gerber layers, the drill file, a zip of them, a parts list and positions; `export_kicad` writes a KiCad 9 board. Copper can also be drawn by hand (X), with a via where it changes layer (V). In the window the board says its state in words ("Routed · ready to order"). Agents: `autoroute_pcb`, `check_pcb`, `add_pcb_via`, `export_pcb`, `export_kicad`. |
 | Firmware | Per-controller source files in **Monaco, the editor of VS Code** (C++ / Python, find, folding, multi-cursor, the command palette on F1), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`. |
 | Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
@@ -528,10 +581,10 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
 | Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
-| Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware; no interference, every joint free over its declared travel, design rules clean. |
+| Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 72 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 87 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole, including standing in the physics engine. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 77 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 91 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking without contact, its board routed and exportable. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -558,8 +611,11 @@ pointing at the right line, checks, BOM). It passes.
   fasteners are left out of it; there is no clearance (minimum distance) check, only
   interference; a part that is positioned but not mated to anything does not follow
   its joint.
-- The reference hexapod: its carrier board is **placed but not routed** (22 connections
-  open) and cannot be exported for ordering; the ESP32 build of its firmware has not
+- The reference hexapod: its carrier board is a **carrier for modules** (pin-header
+  footprints for the ESP32, the Pi, two servo drivers, the IMU and the regulator; the
+  servos, battery and UBECs join by cable) — its Gerbers have not been reviewed by a
+  person or sent to a fabricator, it has no mounting holes, connectors for the cables,
+  silkscreen text or copper pours; the ESP32 build of its firmware has not
   been run (the board package is not installed — the same code compiles for an AVR
   Mega with the Wi-Fi part left out); nothing has been built or run on hardware; there
   is no battery-voltage monitor (no resistors in the catalog); servo direction signs
@@ -587,7 +643,12 @@ pointing at the right line, checks, BOM). It passes.
   but were not installed or built here; no serial monitor; no external (ISP / SWD)
   programmers; no PlatformIO.
 - STL / mesh import; Gerber and BOM-file export.
-- PCB: no clearance DRC, vias, copper pours or autorouter; the board is not shown in 3D.
+- PCB: pads are all through-hole pin-header pads of one size (no SMD footprints, no
+  footprint library); two layers only; no copper pours, mounting holes, board outline
+  other than a rectangle, silkscreen or keep-outs; fabrication rules are fixed
+  (`PCB_RULES`), not editable per project; one board per robot (brief 14 open); the
+  board is not shown in 3D; the router gives up silently on a board that is too dense —
+  it is told apart only by the open connections and rule errors it leaves.
 - Schematic: single sheet; no passive components (resistors, capacitors, connectors) in
   the catalog yet.
 - Windows installer / packaging (electron-builder). `npm run build` compiles, but no
@@ -655,6 +716,11 @@ pointing at the right line, checks, BOM). It passes.
   is not. What to do: after touching the renderer's store, the server or the Electron
   shell, capture the owner's window **and look at the picture** before saying the app
   is fine. `/health` only proves the server is up.
+- The EDA core is loaded by **path** (`eda/index.mjs`), with `/* @vite-ignore */` on
+  the dynamic import so the bundler leaves it alone. If `eda/node_modules` is missing
+  every board tool answers "The EDA core is not installed" — run `npm install` (its
+  postinstall fills `eda/`). A new worker entry (`eda-worker`) needs a restart of
+  `npm run dev`; until then the app routes in the server's own thread.
 - A click is not a drag: `PartObject` ignores a click whose cursor travelled more than
   3 px (`e.delta`), otherwise orbiting or dragging a joint re-selects whatever is under
   the cursor on release. Anything that starts a drag from a part must also switch the
@@ -738,9 +804,11 @@ they are finished and verified.
        — still open: the Wiring and Board places keep their old canvases until N5.
    N4. ✔ Code editor on Monaco, VS Code's editor: `features/code/{monaco.ts,Editor.tsx}`;
        CodeMirror removed.
-   N5. ☐ Schematic and PCB on an open-source EDA core (briefs 29, 33): evaluate from
-       primary sources and spike before adopting; then routing and manufacturing export
-       for the hexapod's carrier board.
+   N5. ◐ Schematic and PCB on an open-source EDA core (briefs 29, 33): evaluated and
+       spiked (section 2b); the **PCB is on tscircuit** — autoroute, design-rule check,
+       Gerber / drill / KiCad export, vias in the model, the Board place rebuilt in
+       small files, the hexapod's carrier board routed and exportable. Still open: the
+       Wiring place (see its entry below).
    N6. ☐ Verify (tests, the owner's window looked at), update this file, commit and push.
 
 5. **Code structure pass** (brief 18): what is left under "Known debt" in section 8.
@@ -833,9 +901,9 @@ How the two fit together here:
 
 - Done 2026-11-13: `core/commands.ts` and `server/mcp.ts` are split by domain; the
   inspector is one file per kind of selection.
-- `src/renderer/src/features/board/Pcb.tsx`, `features/wiring/Schematic.tsx` (≈365 lines
-  each) — canvas, gestures and toolbars mixed; they are to be replaced or rebuilt on the
-  EDA core (roadmap N5), so do not polish them — replace them.
+- `src/renderer/src/features/wiring/Schematic.tsx` (≈365 lines) — canvas, gestures and
+  toolbars mixed; rebuild it in small files on `ui/useSheetView`, the way
+  `features/board/` was.
 - `src/renderer/src/styles/app.css` — one long sheet; move rules next to the feature
   they style when a feature is touched.
 - `mcp/assemblyTools.ts` and `mcp/solidTools.ts` still define their own `vec3` /

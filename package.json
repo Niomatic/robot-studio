@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "mcp:smoke": "node scripts/mcp-smoke.mjs",
     "test": "vitest run",
-    "sandbox": "node scripts/sandbox.mjs"
+    "sandbox": "node scripts/sandbox.mjs",
+    "postinstall": "npm install --prefix eda --legacy-peer-deps --no-audit --no-fund"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

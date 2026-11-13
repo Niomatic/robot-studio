@@ -85,11 +85,12 @@ export function uniqueNetName(p: Project, wanted: string, selfId: string): strin
   return candidate;
 }
 
-/** Drops nets that no longer join at least two pins, and the traces of nets that are gone. */
+/** Drops nets that no longer join at least two pins, and the copper of nets that are gone. */
 export function pruneNets(p: Project): void {
   p.nets = p.nets.filter((n) => n.nodes.length >= 2);
   const alive = new Set(p.nets.map((n) => n.id));
   p.pcb.traces = p.pcb.traces.filter((t) => alive.has(t.netId));
+  p.pcb.vias = p.pcb.vias.filter((v) => alive.has(v.netId));
 }
 
 /** Removes parts together with everything that referred to them: wiring, mates, firmware, PCB placement. */

@@ -1,17 +1,24 @@
+import type { RoutedTrace, RoutedVia } from '../boardCircuit';
 import { footprintSize } from '../geometry';
 import { round } from '../math';
+import { PCB_RULES } from '../pcb';
 import type { ModuleLookup, PcbSide, Project, Vec2 } from '../types';
 import { defOf, findNet, nextSeqId, partOf } from './shared';
 
-/** Commands on the carrier board: outline, footprint placement, traces. */
+/** Commands on the carrier board: outline, footprint placement, traces and vias. */
 export type PcbCommand =
   | { type: 'pcb.board'; width?: number; height?: number }
   | { type: 'pcb.place'; partId: string; x: number; y: number; rotation?: number; side?: PcbSide }
   | { type: 'pcb.unplace'; partId: string }
   | { type: 'pcb.autoplace' }
   | { type: 'pcb.trace.add'; net: string; points: Vec2[]; layer?: PcbSide; width?: number }
+  /** Removes traces and vias by id. */
   | { type: 'pcb.trace.remove'; ids: string[] }
-  | { type: 'pcb.trace.clear'; net?: string };
+  /** Removes the traces and vias of one net, or of the whole board. */
+  | { type: 'pcb.trace.clear'; net?: string }
+  | { type: 'pcb.via.add'; net: string; at: Vec2; drill?: number; diameter?: number }
+  /** Replaces all the copper of the board at once — what the autorouter hands back. */
+  | { type: 'pcb.route.set'; traces: RoutedTrace[]; vias: RoutedVia[] };
 
 type Result = Record<string, unknown>;
 
@@ -92,20 +99,48 @@ function addTrace(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.trace.add' }
   return { id, net: net.name };
 }
 
+const isPoint = (q: unknown): q is Vec2 => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);
+
+function addVia(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.via.add' }>): Result {
+  const net = findNet(p, cmd.net);
+  if (!isPoint(cmd.at)) throw new Error('at must be an [x, y] position in board mm.');
+  const drill = cmd.drill ?? PCB_RULES.viaDrill;
+  const diameter = cmd.diameter ?? PCB_RULES.viaDiameter;
+  if (!(drill >= 0.2 && diameter >= drill + 0.2 && diameter <= 5)) throw new Error('A via needs a hole of at least 0.2 mm and copper at least 0.2 mm wider than the hole (at most 5 mm).');
+  const id = nextSeqId(p.pcb.vias, 'VI');
+  p.pcb.vias.push({ id, netId: net.id, at: [round(cmd.at[0], 3), round(cmd.at[1], 3)], drill, diameter });
+  return { id, net: net.name };
+}
+
+function setRoute(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.route.set' }>): Result {
+  if (!Array.isArray(cmd.traces) || !Array.isArray(cmd.vias)) throw new Error('traces and vias must be lists.');
+  const traces = cmd.traces.map((t, i) => {
+    if (!Array.isArray(t.points) || t.points.length < 2 || !t.points.every(isPoint)) throw new Error(`Trace ${i + 1} needs at least two [x, y] points.`);
+    return { id: `TR${i + 1}`, netId: findNet(p, t.net).id, layer: t.layer === 'bottom' ? ('bottom' as const) : ('top' as const), width: round(t.width, 3), points: t.points.map((q) => [round(q[0], 3), round(q[1], 3)] as Vec2) };
+  });
+  const vias = cmd.vias.map((v, i) => {
+    if (!isPoint(v.at)) throw new Error(`Via ${i + 1} needs an [x, y] position.`);
+    return { id: `VI${i + 1}`, netId: findNet(p, v.net).id, at: [round(v.at[0], 3), round(v.at[1], 3)] as Vec2, drill: round(v.drill, 3), diameter: round(v.diameter, 3) };
+  });
+  p.pcb.traces = traces;
+  p.pcb.vias = vias;
+  return { traces: traces.length, vias: vias.length };
+}
+
 function removeTraces(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.trace.remove' }>): Result {
   const gone = new Set(cmd.ids);
-  const before = p.pcb.traces.length;
+  const before = p.pcb.traces.length + p.pcb.vias.length;
   p.pcb.traces = p.pcb.traces.filter((t) => !gone.has(t.id));
-  return { removed: before - p.pcb.traces.length };
+  p.pcb.vias = p.pcb.vias.filter((v) => !gone.has(v.id));
+  return { removed: before - p.pcb.traces.length - p.pcb.vias.length };
 }
 
 function clearTraces(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.trace.clear' }>): Result {
-  const before = p.pcb.traces.length;
-  if (cmd.net !== undefined) {
-    const net = findNet(p, cmd.net);
-    p.pcb.traces = p.pcb.traces.filter((t) => t.netId !== net.id);
-  } else p.pcb.traces = [];
-  return { removed: before - p.pcb.traces.length };
+  const before = p.pcb.traces.length + p.pcb.vias.length;
+  const keep = cmd.net === undefined ? null : findNet(p, cmd.net).id;
+  p.pcb.traces = keep ? p.pcb.traces.filter((t) => t.netId !== keep) : [];
+  p.pcb.vias = keep ? p.pcb.vias.filter((v) => v.netId !== keep) : [];
+  return { removed: before - p.pcb.traces.length - p.pcb.vias.length };
 }
 
 export function applyPcbCommand(p: Project, cmd: PcbCommand, lookup: ModuleLookup): Result {
@@ -124,5 +159,9 @@ export function applyPcbCommand(p: Project, cmd: PcbCommand, lookup: ModuleLooku
       return removeTraces(p, cmd);
     case 'pcb.trace.clear':
       return clearTraces(p, cmd);
+    case 'pcb.via.add':
+      return addVia(p, cmd);
+    case 'pcb.route.set':
+      return setRoute(p, cmd);
   }
 }

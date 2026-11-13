@@ -1,7 +1,7 @@
 import { Boxes, CircuitBoard, CodeXml, Workflow, Wrench, type LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { Workspace } from '@core/types';
-import { Pcb } from '@/features/board/Pcb';
+import { BoardView } from '@/features/board/BoardView';
 import { FirmwareView } from '@/features/code/FirmwareView';
 import { Mechanical } from '@/features/parts/MechanicalView';
 import { Assembly3D } from '@/features/robot/Assembly3D';
@@ -21,7 +21,7 @@ export interface WorkspaceInfo {
 export const WORKSPACE_LIST: WorkspaceInfo[] = [
   { id: 'assembly', label: 'Robot', formal: '3D assembly', icon: Boxes, view: Assembly3D },
   { id: 'schematic', label: 'Wiring', formal: 'Schematic', icon: Workflow, view: Schematic },
-  { id: 'pcb', label: 'Board', formal: 'Circuit board (PCB)', icon: CircuitBoard, view: Pcb },
+  { id: 'pcb', label: 'Board', formal: 'Circuit board (PCB)', icon: CircuitBoard, view: BoardView },
   { id: 'code', label: 'Code', formal: 'Firmware', icon: CodeXml, view: FirmwareView },
   { id: 'mechanical', label: 'Parts', formal: 'Mechanical design', icon: Wrench, view: Mechanical },
 ];

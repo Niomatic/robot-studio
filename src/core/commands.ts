@@ -69,6 +69,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'pcb.trace.add':
     case 'pcb.trace.remove':
     case 'pcb.trace.clear':
+    case 'pcb.via.add':
+    case 'pcb.route.set':
       result = applyPcbCommand(p, cmd, lookup);
       break;
 

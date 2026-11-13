@@ -6,9 +6,12 @@ import { useApp, useIssues } from '@/state/store';
 
 const SEVERITY_ICON = { error: CircleAlert, warning: TriangleAlert, info: Info } as const;
 
-/** Selects the parts an issue is about and shows them in the robot view. */
+const onBoard = (issue: Issue): boolean => issue.code.startsWith('pcb.');
+
+/** Goes to where an issue is: the board for a board issue, otherwise its parts in the robot view. */
 function show(issue: Issue): void {
   const s = useApp.getState();
+  if (onBoard(issue)) return s.setWorkspace('pcb');
   if (!issue.parts?.length) return;
   s.setWorkspace('assembly');
   s.setFocusAssembly(null);
@@ -22,8 +25,8 @@ function IssueRow({ issue, resolved = false }: { issue: Issue; resolved?: boolea
       <Icon size={14} className={resolved ? 'sev-ok' : `sev-${issue.severity}`} />
       <span style={{ userSelect: 'text' }}>{issue.message}</span>
       <span className="code">{issue.code}</span>
-      {!resolved && !!issue.parts?.length && (
-        <button className="btn ghost sm" title="Select the parts involved and show them in the robot view" onClick={() => show(issue)}>
+      {!resolved && (!!issue.parts?.length || onBoard(issue)) && (
+        <button className="btn ghost sm" title={onBoard(issue) ? 'Go to the board' : 'Select the parts involved and show them in the robot view'} onClick={() => show(issue)}>
           Show
         </button>
       )}

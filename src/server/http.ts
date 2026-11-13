@@ -8,10 +8,13 @@ import type { UiState } from '@core/types';
 import { ApprovalBroker } from './Approvals';
 import { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
+import { BoardService } from './board/BoardService';
+import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
 import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from './diagnostics/MotionSweep';
 import { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
 import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
+import { createEda } from './eda/EdaClient';
 import { FirmwareService } from './firmware/FirmwareService';
 import { createKernel } from './kernel/KernelClient';
 import { SampleService } from './samples/SampleService';
@@ -108,14 +111,16 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const firmware = new FirmwareService(store, opts.dataDir);
   const kernel = createKernel();
   const solids = new SolidService(store, kernel, opts.dataDir);
-  const samples = new SampleService(store, solids);
+  const eda = createEda();
+  const board = new BoardService(store, eda, solids.exportsDir);
+  const samples = new SampleService(store, solids, eda);
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
   const travel = new JointSweepAnalyzer(interference);
   const motions = new MotionSweep(interference);
   const physics = new PhysicsAnalyzer();
-  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [physics, travel]);
+  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), physics, travel]);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
-  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, board, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open('hexapod', 'load').catch((e) => console.error('[robot-studio] could not build the sample robot:', e));
 
@@ -224,6 +229,16 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'ui.update': (p: Partial<UiState>) => store.setUi(p, 'ui'),
     'project.new': (p: { name?: string }) => store.newProject(p?.name, 'ui'),
     'project.sample': (p: { id?: string }) => samples.open(p?.id ?? 'hexapod', 'ui'),
+    'board.route': () => board.autoroute('ui'),
+    'board.export': () => board.exportFabrication(),
+    'board.kicad': () => board.exportKicad(),
+    'exports.reveal': (p: { path?: string }) => {
+      if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      // Only what Robot Studio wrote itself is ever opened.
+      if (!p?.path?.startsWith(solids.exportsDir)) throw new Error('Not an export of Robot Studio.');
+      hooks.revealPath(p.path);
+      return { path: p.path };
+    },
     'project.open': async () => {
       if (!hooks.pickOpenFile) throw new Error('Opening files needs the desktop app.');
       const path = await hooks.pickOpenFile(store.projectsDir, 'project');

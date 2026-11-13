@@ -342,12 +342,23 @@ export interface PcbTrace {
   points: Vec2[];
 }
 
+/** A plated hole that joins the two copper layers of one net. */
+export interface PcbVia {
+  id: string;
+  netId: string;
+  at: Vec2;
+  /** Hole and copper diameter, mm. */
+  drill: number;
+  diameter: number;
+}
+
 /** PCB coordinates: mm, origin at the board's top-left corner, +Y down. */
 export interface Pcb {
   width: number;
   height: number;
   placements: Record<string, PcbPlacement>;
   traces: PcbTrace[];
+  vias: PcbVia[];
 }
 
 export interface FirmwareFile {
@@ -386,6 +397,8 @@ export interface Issue {
   net?: string;
   /** Where in the world the problem is (mechanical issues). */
   at?: Vec3;
+  /** Where on the board the problem is (board issues), in board mm. */
+  board?: Vec2;
   /** Shared volume of an interference. */
   volume_mm3?: number;
   /** The joint (mate id) a motion problem belongs to. */

@@ -23,7 +23,7 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
       }),
       nets: p.nets.map((n) => ({ name: n.name, pins: n.nodes.map((nd) => `${nd.partId}.${nd.pinId}`) })),
       mates: p.mates.map((m) => ({ id: m.id, a: `${m.a.partId}.${m.a.portId}`, b: `${m.b.partId}.${m.b.portId}`, offset: m.offset, flip: m.flip, angle: m.angle, ...(m.joint ? { joint: m.joint } : {}) })),
-      pcb: { width: p.pcb.width, height: p.pcb.height, placed: Object.keys(p.pcb.placements), traces: p.pcb.traces.length },
+      pcb: { width: p.pcb.width, height: p.pcb.height, placed: Object.keys(p.pcb.placements), traces: p.pcb.traces.length, vias: p.pcb.vias.length },
       firmware: p.firmware.map((f) => `${f.partId}:${f.path}`),
       customModules: p.customModules.map((m) => m.id),
       issues: { ...countIssues(ctx.diagnostics.state.issues), ...(ctx.diagnostics.state.pending ? { pending: true } : {}) },

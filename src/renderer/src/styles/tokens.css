@@ -27,6 +27,8 @@
   --net-signal: #5cc8ff;
   --copper-top: #e0564f;
   --copper-bottom: #4b83e6;
+  --pad-idle: #c9a227;
+  --via: #d9dde6;
 
   --radius: 8px;
   --radius-sm: 5px;

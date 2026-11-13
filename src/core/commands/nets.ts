@@ -58,7 +58,7 @@ function connect(p: Project, cmd: Extract<NetCommand, { type: 'net.connect' }>, 
     if (other === net) continue;
     for (const nd of other.nodes) if (!net.nodes.some((x) => samePin(x, nd))) net.nodes.push(nd);
     if ((!net.name || AUTO_NET.test(net.name)) && other.name && !AUTO_NET.test(other.name)) net.name = other.name;
-    for (const t of p.pcb.traces) if (t.netId === other.id) t.netId = net.id;
+    for (const copper of [...p.pcb.traces, ...p.pcb.vias]) if (copper.netId === other.id) copper.netId = net.id;
     p.nets = p.nets.filter((n) => n !== other);
   }
   for (const r of refs) if (!net.nodes.some((x) => samePin(x, r))) net.nodes.push(r);

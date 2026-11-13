@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Command } from '@core/commands';
 import type { ToolInfo } from '@core/protocol';
 import type { ApprovalBroker } from './Approvals';
+import type { BoardService } from './board/BoardService';
 import type { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import type { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import type { MotionSweep } from './diagnostics/MotionSweep';
@@ -42,6 +43,7 @@ export interface McpContext {
   diagnostics: DiagnosticsService;
   travel: JointSweepAnalyzer;
   motions: MotionSweep;
+  board: BoardService;
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
   approvals: ApprovalBroker;

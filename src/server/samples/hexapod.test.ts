@@ -3,10 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
+import { boardCircuit } from '@core/boardCircuit';
 import { buildBom, totalMass } from '@core/checks';
 import { chainTo, pointAt } from '@core/ik';
 import { joints } from '@core/joints';
 import { motionDuration, motionJoints, motionOf, motionSpeeds, valuesAt } from '@core/motion';
+import { PCB_RULES, pcbPads, ratsnest } from '@core/pcb';
 import { generatePinMap, pinAssignments } from '@core/pinmap';
 import { makeLookup } from '@core/project';
 import { WALK } from '@core/samples/hexapod';
@@ -18,6 +20,7 @@ import { JointSweepAnalyzer } from '../diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from '../diagnostics/MotionSweep';
 import { PhysicsAnalyzer } from '../diagnostics/PhysicsAnalyzer';
 import { ruleAnalyzer } from '../diagnostics/RuleAnalyzer';
+import { localEda } from '../eda/Eda';
 import { localKernel } from '../kernel/Kernel';
 import { SolidService } from '../solids/SolidService';
 import { ProjectStore } from '../store';
@@ -44,7 +47,7 @@ beforeAll(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'robot-studio-hexapod-'));
   const store = new ProjectStore(dataDir);
   const solids = new SolidService(store, localKernel, dataDir);
-  project = await new SampleService(store, solids).buildHexapod();
+  project = await new SampleService(store, solids, localEda).buildHexapod();
   lookup = makeLookup(project, store.libraryLookup);
   interference = new InterferenceAnalyzer(localKernel, (f) => solids.assetsFor(f));
 }, 300_000);
@@ -114,6 +117,29 @@ describe('sample: Hexapod H1', () => {
     expect(seen.size).toBe(18);
     expect(Object.keys(project.pcb.placements)).toHaveLength(6);
   });
+
+  it('has a carrier board that is routed, keeps the fabrication rules and can be ordered', async () => {
+    // every connection between the six modules on the board is copper now
+    expect(ratsnest(project, lookup)).toEqual([]);
+    expect(project.pcb.traces.length).toBeGreaterThan(20);
+    for (const via of project.pcb.vias) expect([via.drill, via.diameter]).toEqual([PCB_RULES.viaDrill, PCB_RULES.viaDiameter]);
+    const widths = (net: string) => project.pcb.traces.filter((t) => t.netId === project.nets.find((n) => n.name === net)!.id).map((t) => t.width);
+    expect(Math.max(...widths('GND'))).toBeCloseTo(PCB_RULES.powerWidth, 2);
+    expect(Math.max(...widths('I2C_SDA'))).toBeCloseTo(PCB_RULES.signalWidth, 2);
+    // all copper stays on the board
+    for (const t of project.pcb.traces) for (const [x, y] of t.points) expect(x > 0 && x < project.pcb.width && y > 0 && y < project.pcb.height).toBe(true);
+
+    const circuit = boardCircuit(project, lookup);
+    const problems = await localEda.check(circuit, project.pcb);
+    report('board', { traces: project.pcb.traces.length, vias: project.pcb.vias.length, problems });
+    expect(problems).toEqual([]);
+
+    const files = await localEda.gerbers(circuit);
+    expect(Object.keys(files)).toHaveLength(10);
+    const drill = Object.entries(files).find(([name]) => name.endsWith('.drl'))![1];
+    expect((drill.match(/^X-?[\d.]+Y-?[\d.]+$/gm) ?? []).length).toBe(pcbPads(project, lookup).length + project.pcb.vias.length);
+    if (process.env.HEXAPOD_REPORT) for (const [name, text] of Object.entries(files)) writeFileSync(`${process.env.HEXAPOD_REPORT}.${name}`, text);
+  }, 300_000);
 
   it('carries firmware for both computers, written from the same numbers as the model', () => {
     const files = (moduleId: string) => {

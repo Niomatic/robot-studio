@@ -18,6 +18,8 @@ export default defineConfig({
           index: resolve(__dirname, 'src/main/index.ts'),
           // The CAD kernel runs in a worker thread; it needs its own file next to the main bundle.
           'kernel-worker': resolve(__dirname, 'src/server/kernel/worker.ts'),
+          // So does the EDA core: routing a board blocks its thread for seconds.
+          'eda-worker': resolve(__dirname, 'src/server/eda/worker.ts'),
         },
       },
     },
