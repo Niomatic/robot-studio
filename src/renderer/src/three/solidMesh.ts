@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { decodeMesh } from '@core/meshCodec';
 import { TEMPLATE_MATERIALS } from '@core/templates';
 import type { MaterialKind, ModuleDef } from '@core/types';
-import { client } from '../api';
-import type { BuiltMesh } from './build';
+import { client } from '@/state/api';
+import type { BuiltMesh } from '@/three/build';
 
 /**
  * Display geometry of solid parts. The CAD kernel lives in the server; the UI fetches

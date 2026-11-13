@@ -395,10 +395,21 @@ src/
                     FirmwareService (orchestration only)
   main/        Electron shell: starts the server, opens the window, native dialogs.
   renderer/    React UI. A *client* of the server over WebSocket. Holds no authority.
-    src/views/      assembly/ (3D), firmware/, mechanical/, Schematic, Pcb
-    src/three/      scene building; solidMesh.ts fetches kernel meshes (GET /mesh/<hash>)
-    src/components/ TopBar, Library, tree/ (hierarchy), Inspector, AssemblyInspector, BottomPanel,
-                    ChecksPanel (open issues + history), JointsPanel (a slider per joint) …
+    src/app/        App (the window's composition), workspaces.ts (the places), shortcuts.ts
+    src/state/      store.ts (zustand), api.ts (the WebSocket client)
+    src/shell/      TopBar, ProjectMenu, Pills (health, agent), StatusStrip, BottomDrawer,
+                    Toasts, ErrorBoundary — the frame around every place
+    src/features/   one folder per thing the window does:
+      robot/        the 3D view: Assembly3D, mover (what the selection may move),
+                    JointHandle, GroupMover, CameraRig, PartObject, Breadcrumb
+      wiring/       schematic        board/   PCB        code/   firmware editor and program flow
+      parts/        mechanical design (templates, kernel preview, custom parts)
+      outline/      the robot's tree and the "Add part" catalogue
+      inspector/    Inspector (router) + one file per kind of selection + sections/
+      insight/      ChecksPanel, ActivityFeed, BomTable (the drawer's contents)
+      agent/        McpDialog, ApprovalDialog
+    src/ui/         shared controls        src/three/   scene helpers, kernel meshes
+    src/styles/     tokens.css (the only place colours are defined), app.css, shell.css
 ```
 
 ### Rules that follow from this layout
@@ -408,7 +419,9 @@ src/
 - The **server owns the project**. The renderer never mutates its copy; it sends
   `dispatch(command)` and re-renders when the server broadcasts the new project.
   Optimistic local state is allowed only for in-flight gestures (dragging).
-- The renderer talks to the server **only** through `src/renderer/src/api.ts`
+- Renderer files import each other through the `@/` alias (`@/state/store`), never by
+  relative paths across folders, so a file can move without breaking its users.
+- The renderer talks to the server **only** through `src/renderer/src/state/api.ts`
   (WebSocket). There is deliberately no Electron IPC/preload: the same UI runs inside the
   Electron window and in a plain browser tab at `http://localhost:5173`, which is how
   agents preview it.
@@ -448,6 +461,28 @@ in the Mechanical workspace and in the `create_parametric_part` MCP tool automat
 ---
 
 ## 5. UI standards ("modern UI")
+
+### 5b. The redesigned window (brief 31) — what every screen must keep
+
+The mock-up is `docs/ui-mockup.html`. The window answers three questions at all times:
+**where am I in the robot, what can I do here, is anything wrong.**
+
+- **The robot's outline leads.** The left panel is the robot (sub-assemblies, parts);
+  everything starts folded, the selection is unfolded to, and the fasteners of each
+  level are one line. The parts catalogue opens from "Add part" and closes again.
+- **Five places with plain names** — Robot, Wiring, Board, Code, Parts (the engineer's
+  word is the tooltip). A new place is one entry in `app/workspaces.ts`.
+- **The right panel shows what the selection needs**: what it is, how it moves (the
+  joint's slider, or what it is fixed to), how it is wired or made. Numbers, ports,
+  pins and the data sheet are under "Details". Do not add always-visible fields.
+- **Health in words**: the pill in the top bar says Ready / N problems; the drawer lists
+  each one as a sentence with "Show". The drawer is closed until asked for.
+- **The agent is visible**: the teal pill (connected / working), teal flashes on what
+  it changed, its calls in the drawer.
+- A new control has to earn its place: if it is not needed for most selections it goes
+  under a fold or into a menu. No toolbar may grow past one row.
+
+### 5a. General
 
 - Dark, dense, professional CAD/EDA look. Design tokens live in
   `src/renderer/src/styles/tokens.css`; use the variables, never hard-code colours.
@@ -668,9 +703,11 @@ they are finished and verified.
    N1. ✔ Mates hold and joints constrain dragging (brief 32) — `core/constraints.ts`,
        `views/assembly/{mover,JointHandle,GroupMover,handleTravel}`. Verified by tests
        and by dragging a knee ring in a sandbox: only that joint turned.
-   N2. ☐ Split `core/commands.ts` and `server/mcp.ts` by domain (brief 30).
-   N3. ☐ UI redesign (brief 31): mock-up in `docs/ui-mockup.html` first, then the new
-       shell — renderer organised as `shell/`, `features/<workspace>/`, `ui/`.
+   N2. ✔ `core/commands.ts` (556 → 105 lines) and `server/mcp.ts` (692 → 130) split by
+       domain; the tool list is byte-identical before and after.
+   N3. ◐ UI redesign (brief 31): the mock-up is `docs/ui-mockup.html`; the new shell is
+       built (section 5b) and the renderer reorganised — still open: the Wiring and
+       Board places keep their old canvases until N5, `ui/common.tsx` is not split.
    N4. ☐ Code editor on Monaco, VS Code's editor (brief 29).
    N5. ☐ Schematic and PCB on an open-source EDA core (briefs 29, 33): evaluate from
        primary sources and spike before adopting; then routing and manufacturing export
@@ -764,11 +801,13 @@ How the two fit together here:
 
 ### Known debt (written before this standard — split these by job, roadmap item 5)
 
-- `src/core/commands.ts` — most commands still sit in one switch → one file per domain
-  under `commands/` (`parts`, `nets`, `mates`, `pcb`, `firmware`, `modules`), the way
-  `commands/assemblies.ts` already is.
-- `src/server/mcp.ts` — most tools still sit in one function → one registrar per domain
-  under `mcp/`, the way `assemblyTools.ts` and `firmwareTools.ts` already are.
-- `src/renderer/src/components/Inspector.tsx` — five inspectors in one file.
-- `src/renderer/src/views/Pcb.tsx`, `Schematic.tsx` — canvas, gestures and toolbars
-  mixed; extract the pan/zoom + drag gesture they both re-implement.
+- Done 2026-11-13: `core/commands.ts` and `server/mcp.ts` are split by domain; the
+  inspector is one file per kind of selection.
+- `src/renderer/src/features/board/Pcb.tsx`, `features/wiring/Schematic.tsx` (≈365 lines
+  each) — canvas, gestures and toolbars mixed; they are to be replaced or rebuilt on the
+  EDA core (roadmap N5), so do not polish them — replace them.
+- `src/renderer/src/ui/common.tsx` — several unrelated controls in one file.
+- `src/renderer/src/styles/app.css` — one long sheet; move rules next to the feature
+  they style when a feature is touched.
+- `mcp/assemblyTools.ts` and `mcp/solidTools.ts` still define their own `vec3` /
+  `categories`; they should import `mcp/schemas.ts`.

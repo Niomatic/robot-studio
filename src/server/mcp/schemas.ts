@@ -1,0 +1,79 @@
+import { z } from 'zod';
+import { CATEGORY_LABEL, PROCESS_LABEL, type Category, type ManufacturingProcess } from '@core/types';
+
+/** Zod shapes that several tool files share. */
+
+export const vec3 = z.tuple([z.number(), z.number(), z.number()]);
+export const vec2 = z.tuple([z.number(), z.number()]);
+export const categories = Object.keys(CATEGORY_LABEL) as [Category, ...Category[]];
+export const processes = Object.keys(PROCESS_LABEL) as [ManufacturingProcess, ...ManufacturingProcess[]];
+
+const shapeSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('box'), size: vec3.describe('[x, y, z] size in mm') }),
+  z.object({ type: z.literal('cylinder'), radius: z.number(), height: z.number(), radiusTop: z.number().optional().describe('Set for a cone/taper') }),
+  z.object({ type: z.literal('tube'), outerRadius: z.number(), innerRadius: z.number(), height: z.number() }),
+  z.object({ type: z.literal('sphere'), radius: z.number() }),
+  z.object({
+    type: z.literal('extrude'),
+    points: z.array(vec2).describe('Closed XY outline, counter-clockwise'),
+    height: z.number(),
+    circles: z.array(vec3).optional().describe('Round through-holes as [x, y, radius]'),
+    holes: z.array(z.array(vec2)).optional().describe('Polygonal through-holes'),
+  }),
+]);
+
+export const moduleSchema = z.object({
+  id: z.string().describe('Unique id, lowercase, e.g. "custom.gripper-jaw"'),
+  name: z.string(),
+  category: z.enum(categories).optional().describe('Defaults to "custom"'),
+  subcategory: z.string().optional(),
+  description: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  specs: z.record(z.string(), z.union([z.number(), z.string()])).optional().describe('Datasheet values, e.g. {"bore_mm": 8}'),
+  mass_g: z.number().optional(),
+  geometry: z.object({
+    primitives: z.array(
+      z.object({
+        shape: shapeSchema,
+        position: vec3.optional().describe('Centre of the primitive, mm'),
+        rotation: vec3.optional().describe('Euler XYZ degrees'),
+        color: z.string().optional().describe('"#rrggbb"'),
+        material: z.enum(['metal', 'plastic', 'rubber', 'pcb']).optional(),
+      }),
+    ),
+  }),
+  pins: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string().optional(),
+        kind: z.enum(['power_in', 'power_out', 'ground', 'io', 'input', 'output', 'passive']),
+        functions: z.array(z.string()).optional(),
+        gpio: z.string().optional().describe('Firmware pin token, e.g. "13" or "A0"'),
+        voltage: z.number().optional().describe('Output voltage of a power_out pin'),
+        vmin: z.number().optional(),
+        vmax: z.number().optional(),
+        side: z.enum(['left', 'right']).optional(),
+        pos: vec2.optional().describe('Pad position in the footprint, mm, +Y up'),
+      }),
+    )
+    .optional(),
+  ports: z
+    .array(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['shaft', 'bore', 'face', 'hole', 'axis']),
+        position: vec3,
+        axis: vec3.describe('Outward direction'),
+        diameter: z.number().optional(),
+        length: z.number().optional(),
+        note: z.string().optional(),
+      }),
+    )
+    .optional(),
+  programmable: z.object({ platform: z.string(), fqbn: z.string().optional(), logicVoltage: z.number() }).optional(),
+  manufacturing: z
+    .object({ process: z.enum(processes), material: z.string().optional(), note: z.string().optional() })
+    .optional()
+    .describe('Give this for a custom part that has to be made; leave it out for a standard part that is bought'),
+});

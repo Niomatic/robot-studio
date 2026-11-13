@@ -2,8 +2,8 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { ModuleDef } from '@core/types';
-import { MATERIALS, MATERIALS_GHOST, PORT_COLORS, buildModule } from './build';
-import { EDGE_MATERIAL, useSolid } from './solidMesh';
+import { MATERIALS, MATERIALS_GHOST, PORT_COLORS, buildModule } from '@/three/build';
+import { EDGE_MATERIAL, useSolid } from '@/three/solidMesh';
 
 /** Studio lighting built from light panels (no network HDRI), so metal parts get real reflections. */
 export function StudioLights() {

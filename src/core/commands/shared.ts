@@ -1,5 +1,5 @@
 import { decomposePose, poseMatrix, roundVec } from '../math';
-import type { ModuleDef, ModuleLookup, PartInstance, Project, Vec3 } from '../types';
+import type { ModuleDef, ModuleLookup, Net, PartInstance, Project, Vec3 } from '../types';
 
 /** Building blocks shared by the command handlers. They mutate the (already cloned) project they are given. */
 
@@ -16,6 +16,12 @@ export function defOf(lookup: ModuleLookup, moduleId: string): ModuleDef {
   const def = lookup(moduleId);
   if (!def) throw new Error(`Module "${moduleId}" is not in the catalog. Use search_catalog to find valid module ids.`);
   return def;
+}
+
+export function findNet(p: Project, idOrName: string): Net {
+  const net = p.nets.find((n) => n.id === idOrName) ?? p.nets.find((n) => n.name === idOrName);
+  if (!net) throw new Error(`Net "${idOrName}" does not exist. Nets: ${p.nets.map((n) => n.name).join(', ') || 'none'}.`);
+  return net;
 }
 
 /** Next free designator with this prefix: U1, U2 … */

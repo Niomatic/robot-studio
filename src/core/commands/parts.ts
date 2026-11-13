@@ -1,0 +1,142 @@
+import { whyHeld } from '../constraints';
+import { boundsOverlap, geometryBounds, partWorldBounds } from '../geometry';
+import { isFiniteVec3, poseMatrix, round, roundVec } from '../math';
+import { defaultFirmware } from '../pinmap';
+import { nextSchematicSlot } from '../schematic';
+import { CATEGORY_REF_PREFIX, type Bounds, type ModuleDef, type ModuleLookup, type PartInstance, type Project, type Vec3 } from '../types';
+import { assemblyOf } from './assemblies';
+import { attachedParts, defOf, movePart, nextPartId, partOf, removeParts } from './shared';
+
+/** Commands on single parts: place, change, delete, copy. */
+export type PartCommand =
+  | { type: 'part.add'; moduleId: string; name?: string; position?: Vec3; rotation?: Vec3; assemblyId?: string }
+  | {
+      type: 'part.update';
+      id: string;
+      patch: { name?: string; position?: Vec3; rotation?: Vec3; schematic?: { x: number; y: number }; visible?: boolean; locked?: boolean };
+      /** Parts mated onto this one always move with it; `false` is refused when there are any. */
+      moveAttached?: boolean;
+    }
+  | { type: 'part.remove'; ids: string[] }
+  | { type: 'part.duplicate'; id: string };
+
+type Result = Record<string, unknown>;
+
+/** A clear spot on the ground plane near the origin, with the part resting on z = 0. */
+function freeSpot(p: Project, lookup: ModuleLookup, def: ModuleDef, rotation: Vec3): Vec3 {
+  const local = geometryBounds(def.geometry, poseMatrix([0, 0, 0], rotation));
+  const cx = (local.min[0] + local.max[0]) / 2;
+  const cy = (local.min[1] + local.max[1]) / 2;
+  const occupied: Bounds[] = [];
+  for (const part of p.parts) {
+    const d = lookup(part.moduleId);
+    if (d) occupied.push(partWorldBounds(d, part));
+  }
+  const gap = 10;
+  const step = 20;
+  const fits = (x: number, y: number): boolean => {
+    const b: Bounds = {
+      min: [local.min[0] + x - gap, local.min[1] + y - gap, -1e6],
+      max: [local.max[0] + x + gap, local.max[1] + y + gap, 1e6],
+    };
+    return !occupied.some((o) => boundsOverlap(b, o));
+  };
+  for (let r = 0; r <= 80; r++) {
+    for (let iy = -r; iy <= r; iy++) {
+      for (let ix = -r; ix <= r; ix++) {
+        if (Math.max(Math.abs(ix), Math.abs(iy)) !== r) continue;
+        const x = ix * step - cx;
+        const y = -iy * step - cy;
+        if (fits(x, y)) return roundVec([x, y, -local.min[2]]);
+      }
+    }
+  }
+  return roundVec([-cx, -cy, -local.min[2]]);
+}
+
+function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup: ModuleLookup): Result {
+  const def = defOf(lookup, cmd.moduleId);
+  if (cmd.position !== undefined && !isFiniteVec3(cmd.position)) throw new Error('position must be [x, y, z] in mm.');
+  if (cmd.rotation !== undefined && !isFiniteVec3(cmd.rotation)) throw new Error('rotation must be [rx, ry, rz] in degrees.');
+  const rotation: Vec3 = cmd.rotation ?? [0, 0, 0];
+  if (cmd.assemblyId !== undefined) assemblyOf(p, cmd.assemblyId);
+  const id = nextPartId(p, def.refPrefix ?? CATEGORY_REF_PREFIX[def.category]);
+  const part: PartInstance = {
+    id,
+    moduleId: def.id,
+    name: cmd.name?.trim() || def.name,
+    ...(cmd.assemblyId ? { assemblyId: cmd.assemblyId } : {}),
+    position: cmd.position ? roundVec(cmd.position) : freeSpot(p, lookup, def, rotation),
+    rotation: roundVec(rotation),
+  };
+  if (def.pins?.length) part.schematic = nextSchematicSlot(p, lookup, def);
+  p.parts.push(part);
+  if (def.programmable) {
+    const file = defaultFirmware(part, def);
+    p.firmware.push({ partId: id, ...file });
+  }
+  return { id, moduleId: def.id, position: part.position, rotation: part.rotation };
+}
+
+function update(p: Project, cmd: Extract<PartCommand, { type: 'part.update' }>): Result {
+  const part = partOf(p, cmd.id);
+  const { patch } = cmd;
+  if (patch.name !== undefined) {
+    if (!patch.name.trim()) throw new Error('Part name cannot be empty.');
+    part.name = patch.name.trim();
+  }
+  if (patch.position !== undefined && !isFiniteVec3(patch.position)) throw new Error('position must be [x, y, z] in mm.');
+  if (patch.rotation !== undefined && !isFiniteVec3(patch.rotation)) throw new Error('rotation must be [rx, ry, rz] in degrees.');
+  if (patch.position !== undefined || patch.rotation !== undefined) {
+    // Mates hold: a mounted part moves with what it is mounted on, and what is mounted on it moves with it.
+    const held = whyHeld(p, part.id);
+    if (held) throw new Error(held);
+    if (cmd.moveAttached === false && attachedParts(p, part.id).length) {
+      throw new Error(`${part.id} has parts mated onto it (${attachedParts(p, part.id).slice(0, 6).join(', ')}…); they move with it. Remove their mates first to leave them behind.`);
+    }
+    movePart(p, part, patch.position ?? part.position, patch.rotation ?? part.rotation, true);
+  }
+  if (patch.schematic !== undefined) part.schematic = { x: round(patch.schematic.x, 1), y: round(patch.schematic.y, 1) };
+  if (patch.visible !== undefined) part.visible = patch.visible;
+  if (patch.locked !== undefined) part.locked = patch.locked;
+  return { id: part.id, position: part.position, rotation: part.rotation };
+}
+
+function remove(p: Project, cmd: Extract<PartCommand, { type: 'part.remove' }>): Result {
+  if (!cmd.ids.length) throw new Error('No part ids given.');
+  for (const id of cmd.ids) partOf(p, id);
+  removeParts(p, cmd.ids);
+  return { removed: cmd.ids };
+}
+
+function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate' }>, lookup: ModuleLookup): Result {
+  const src = partOf(p, cmd.id);
+  const def = defOf(lookup, src.moduleId);
+  const id = nextPartId(p, def.refPrefix ?? CATEGORY_REF_PREFIX[def.category]);
+  const b = partWorldBounds(def, src);
+  const copy: PartInstance = {
+    id,
+    moduleId: src.moduleId,
+    name: src.name,
+    ...(src.assemblyId ? { assemblyId: src.assemblyId } : {}),
+    position: roundVec([src.position[0] + (b.max[0] - b.min[0]) + 10, src.position[1], src.position[2]]),
+    rotation: src.rotation,
+  };
+  if (def.pins?.length) copy.schematic = nextSchematicSlot(p, lookup, def);
+  p.parts.push(copy);
+  if (def.programmable) p.firmware.push({ partId: id, ...defaultFirmware(copy, def) });
+  return { id, position: copy.position };
+}
+
+export function applyPartCommand(p: Project, cmd: PartCommand, lookup: ModuleLookup): Result {
+  switch (cmd.type) {
+    case 'part.add':
+      return add(p, cmd, lookup);
+    case 'part.update':
+      return update(p, cmd);
+    case 'part.remove':
+      return remove(p, cmd);
+    case 'part.duplicate':
+      return duplicate(p, cmd, lookup);
+  }
+}

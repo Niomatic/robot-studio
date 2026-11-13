@@ -1,0 +1,109 @@
+import type { ModuleLookup, Net, PinRef, Project } from '../types';
+import { AUTO_NET, defOf, findNet, nextAutoNetName, nextSeqId, partOf, pruneNets, uniqueNetName } from './shared';
+
+/** Commands on the wiring: nets that join pins. */
+export type NetCommand =
+  | { type: 'net.connect'; pins: PinRef[]; name?: string; net?: string }
+  | { type: 'net.disconnect'; pins: PinRef[] }
+  | { type: 'net.remove'; net: string }
+  | { type: 'net.rename'; net: string; name: string };
+
+type Result = Record<string, unknown>;
+
+const samePin = (a: PinRef, b: PinRef) => a.partId === b.partId && a.pinId === b.pinId;
+
+function checkPin(p: Project, lookup: ModuleLookup, ref: PinRef): void {
+  const part = partOf(p, ref.partId);
+  const def = defOf(lookup, part.moduleId);
+  if (!def.pins?.some((x) => x.id === ref.pinId)) {
+    const pins = def.pins?.map((x) => x.id).join(', ') || 'none (this part has no electrical pins)';
+    throw new Error(`Pin "${ref.partId}.${ref.pinId}" does not exist. Pins of ${ref.partId}: ${pins}.`);
+  }
+}
+
+function voltageLabel(v: number): string {
+  const whole = Math.trunc(v);
+  const frac = Math.round((v - whole) * 10);
+  return frac ? `${whole}V${frac}` : `${whole}V`;
+}
+
+function suggestNetName(p: Project, lookup: ModuleLookup, net: Net): string {
+  let power: number | undefined;
+  let ground = false;
+  for (const nd of net.nodes) {
+    const part = p.parts.find((x) => x.id === nd.partId);
+    const pin = part && lookup(part.moduleId)?.pins?.find((x) => x.id === nd.pinId);
+    if (pin?.kind === 'ground') ground = true;
+    if (pin?.kind === 'power_out' && pin.voltage !== undefined) power ??= pin.voltage;
+  }
+  if (ground) return uniqueNetName(p, 'GND', net.id);
+  if (power !== undefined) return uniqueNetName(p, voltageLabel(power), net.id);
+  return nextAutoNetName(p, net.id);
+}
+
+function connect(p: Project, cmd: Extract<NetCommand, { type: 'net.connect' }>, lookup: ModuleLookup): Result {
+  const refs: PinRef[] = [];
+  for (const r of cmd.pins) if (!refs.some((x) => samePin(x, r))) refs.push({ partId: r.partId, pinId: r.pinId });
+  refs.forEach((r) => checkPin(p, lookup, r));
+  const target = cmd.net !== undefined ? findNet(p, cmd.net) : undefined;
+  if (!target && refs.length < 2) throw new Error('Give at least two pins to connect, or name an existing net to add a single pin to it.');
+  if (!refs.length) throw new Error('No pins given.');
+  const touched = p.nets.filter((n) => n !== target && n.nodes.some((nd) => refs.some((r) => samePin(r, nd))));
+  let net = target ?? touched.shift();
+  if (!net) {
+    net = { id: nextSeqId(p.nets, 'N'), name: '', nodes: [] };
+    p.nets.push(net);
+  }
+  for (const other of touched) {
+    if (other === net) continue;
+    for (const nd of other.nodes) if (!net.nodes.some((x) => samePin(x, nd))) net.nodes.push(nd);
+    if ((!net.name || AUTO_NET.test(net.name)) && other.name && !AUTO_NET.test(other.name)) net.name = other.name;
+    for (const t of p.pcb.traces) if (t.netId === other.id) t.netId = net.id;
+    p.nets = p.nets.filter((n) => n !== other);
+  }
+  for (const r of refs) if (!net.nodes.some((x) => samePin(x, r))) net.nodes.push(r);
+  if (cmd.name) net.name = uniqueNetName(p, cmd.name, net.id);
+  else if (!net.name || AUTO_NET.test(net.name)) net.name = suggestNetName(p, lookup, net);
+  return { net: net.name, netId: net.id, pins: net.nodes.map((nd) => `${nd.partId}.${nd.pinId}`) };
+}
+
+function disconnect(p: Project, cmd: Extract<NetCommand, { type: 'net.disconnect' }>, lookup: ModuleLookup): Result {
+  if (!cmd.pins.length) throw new Error('No pins given.');
+  const removed: string[] = [];
+  for (const r of cmd.pins) {
+    checkPin(p, lookup, r);
+    for (const n of p.nets) {
+      const before = n.nodes.length;
+      n.nodes = n.nodes.filter((nd) => !samePin(nd, r));
+      if (n.nodes.length !== before) removed.push(`${r.partId}.${r.pinId}`);
+    }
+  }
+  pruneNets(p);
+  return { disconnected: removed };
+}
+
+function remove(p: Project, cmd: Extract<NetCommand, { type: 'net.remove' }>): Result {
+  const net = findNet(p, cmd.net);
+  p.nets = p.nets.filter((n) => n !== net);
+  pruneNets(p);
+  return { removed: net.name };
+}
+
+function rename(p: Project, cmd: Extract<NetCommand, { type: 'net.rename' }>): Result {
+  const net = findNet(p, cmd.net);
+  net.name = uniqueNetName(p, cmd.name, net.id);
+  return { netId: net.id, net: net.name };
+}
+
+export function applyNetCommand(p: Project, cmd: NetCommand, lookup: ModuleLookup): Result {
+  switch (cmd.type) {
+    case 'net.connect':
+      return connect(p, cmd, lookup);
+    case 'net.disconnect':
+      return disconnect(p, cmd, lookup);
+    case 'net.remove':
+      return remove(p, cmd);
+    case 'net.rename':
+      return rename(p, cmd);
+  }
+}

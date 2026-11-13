@@ -1,0 +1,98 @@
+import { z } from 'zod';
+import { attachedParts, type Command } from '@core/commands';
+import { partWorldBounds } from '@core/geometry';
+import { portWorld } from '@core/mate';
+import type { McpContext, ToolRegistrar } from '../mcp';
+import { vec3 } from './schemas';
+
+/** add_part stands alone: the tool list has it ahead of the sub-assembly tools, and the other part tools after them. */
+export function registerAddPartTool(tool: ToolRegistrar, run: (cmd: Command) => Record<string, unknown>): void {
+  tool(
+    'add_part',
+    {
+      description: 'Place a catalog module in the assembly. Without a position the part is put on a free spot of the ground plane. Returns the new part id.',
+      write: true,
+      input: {
+        moduleId: z.string(),
+        name: z.string().optional(),
+        position: vec3.optional().describe('[x, y, z] mm'),
+        rotation: vec3.optional().describe('Euler XYZ degrees'),
+        assemblyId: z.string().optional().describe('Sub-assembly the part belongs to (see create_assembly); omit for the robot\'s top level'),
+      },
+    },
+    (a) => run({ type: 'part.add', moduleId: a.moduleId, name: a.name, position: a.position, rotation: a.rotation, assemblyId: a.assemblyId }),
+  );
+}
+
+/** MCP tools for single parts: inspect, rename or move, delete, copy. */
+export function registerPartTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
+  const { store } = ctx;
+
+  tool(
+    'get_part',
+    { description: 'Everything about one part: pose, world bounding box, each pin with its net, each mechanical port in WORLD coordinates, and what is mated to it.', input: { partId: z.string() } },
+    (a) => {
+      const p = store.project;
+      const part = p.parts.find((x) => x.id === a.partId);
+      if (!part) throw new Error(`Part "${a.partId}" does not exist. Parts: ${p.parts.map((x) => x.id).join(', ') || 'none'}.`);
+      const def = store.lookup(part.moduleId);
+      if (!def) throw new Error(`Module "${part.moduleId}" of ${part.id} is missing from the catalog.`);
+      const netOf = (pinId: string) => p.nets.find((n) => n.nodes.some((nd) => nd.partId === part.id && nd.pinId === pinId));
+      return {
+        id: part.id,
+        name: part.name,
+        module: { id: def.id, name: def.name, category: def.category, specs: def.specs },
+        position: part.position,
+        rotation: part.rotation,
+        worldBounds: partWorldBounds(def, part),
+        pins: def.pins?.map((pin) => {
+          const net = netOf(pin.id);
+          return {
+            id: pin.id,
+            kind: pin.kind,
+            ...(pin.functions ? { functions: pin.functions } : {}),
+            ...(pin.voltage !== undefined ? { voltage: pin.voltage } : {}),
+            ...(pin.vmin !== undefined ? { vmin: pin.vmin, vmax: pin.vmax } : {}),
+            ...(net ? { net: net.name, connectedTo: net.nodes.filter((nd) => !(nd.partId === part.id && nd.pinId === pin.id)).map((nd) => `${nd.partId}.${nd.pinId}`) } : {}),
+          };
+        }),
+        ports: def.ports?.map((port) => {
+          const w = portWorld(part, port);
+          const mates = p.mates.filter((m) => (m.a.partId === part.id && m.a.portId === port.id) || (m.b.partId === part.id && m.b.portId === port.id));
+          return {
+            id: port.id,
+            kind: port.kind,
+            worldPosition: w.position,
+            worldAxis: w.axis,
+            ...(port.diameter !== undefined ? { diameter: port.diameter } : {}),
+            ...(port.length !== undefined ? { length: port.length } : {}),
+            ...(port.note ? { note: port.note } : {}),
+            ...(mates.length ? { mates: mates.map((m) => `${m.id}: ${m.a.partId}.${m.a.portId} ← ${m.b.partId}.${m.b.portId}`) } : {}),
+          };
+        }),
+        attachedParts: attachedParts(p, part.id),
+        firmware: p.firmware.filter((f) => f.partId === part.id).map((f) => f.path),
+      };
+    },
+  );
+
+  tool(
+    'update_part',
+    {
+      description: 'Rename or move a part. Position/rotation are absolute world values; everything mated onto the part moves with it. A part that is itself mated onto another is held there and cannot be moved this way — the error says what to move instead (the part it is fixed to, or its joint with move_joints).',
+      write: true,
+      input: { partId: z.string(), name: z.string().optional(), position: vec3.optional(), rotation: vec3.optional(), moveAttached: z.boolean().optional() },
+    },
+    (a) => run({ type: 'part.update', id: a.partId, patch: { name: a.name, position: a.position, rotation: a.rotation }, moveAttached: a.moveAttached }),
+  );
+
+  tool(
+    'remove_parts',
+    { description: 'Delete parts. Their wiring, mates, PCB placement and firmware go with them.', write: true, input: { partIds: z.array(z.string()).min(1) } },
+    (a) => run({ type: 'part.remove', ids: a.partIds }),
+  );
+
+  tool('duplicate_part', { description: 'Copy a part (same module and orientation, placed beside the original, not wired).', write: true, input: { partId: z.string() } }, (a) =>
+    run({ type: 'part.duplicate', id: a.partId }),
+  );
+}

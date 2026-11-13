@@ -1,0 +1,78 @@
+/* The shell of the window: its sizes, the top bar's project button and pills, the
+   outline's "Add part", the doors of the status line and the drawer they open. */
+
+:root {
+  --topbar-h: 46px;
+  --status-h: 28px;
+  --left-w: 272px;
+  --right-w: 300px;
+}
+
+/* ───────────── top bar ───────────── */
+.project-btn {
+  display: flex; align-items: center; gap: 6px; max-width: 280px; height: 30px; padding: 0 9px;
+  border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text); font-weight: 600; cursor: pointer;
+}
+.project-btn:hover { background: var(--bg-2); border-color: var(--line); }
+.project-btn .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-btn svg { color: var(--text-3); flex: none; }
+.menu .input { width: 100%; }
+
+.pill {
+  display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--text-2); font-size: 12px; font-weight: 600;
+}
+.pill:hover { filter: brightness(1.18); }
+.pill.ok { color: var(--ok); }
+.pill.idle { color: var(--text-3); }
+.pill.warn { color: var(--warn); border-color: rgba(245, 165, 36, 0.4); background: rgba(245, 165, 36, 0.1); }
+.pill.bad { color: var(--err); border-color: rgba(242, 85, 90, 0.45); background: rgba(242, 85, 90, 0.12); }
+.pill.agent { color: var(--agent); border-color: rgba(45, 212, 191, 0.35); background: var(--agent-soft); }
+.pill.agent.off { color: var(--text-3); border-color: var(--line); background: var(--bg-2); }
+.pill .dot.pulse { animation: pulse 1.2s ease-out infinite; }
+
+/* ───────────── outline ───────────── */
+.add-part {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 7px; margin: 10px; height: 34px;
+  border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+}
+.add-part:hover { background: var(--accent-hover); }
+.panel-foot { flex: none; padding: 8px 12px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 11.5px; }
+
+/* ───────────── status line and drawer ───────────── */
+.statusbar .door {
+  display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border: 0; border-radius: 5px;
+  background: transparent; color: var(--text-3); font-size: 11.5px; cursor: pointer; white-space: nowrap;
+}
+.statusbar .door:hover, .statusbar .door.on { background: var(--bg-3); color: var(--text); }
+.statusbar .door b { font: 600 10.5px var(--mono); color: var(--text-2); }
+.statusbar .door.err, .statusbar .door.err b { color: var(--err); }
+.statusbar .path { direction: ltr; max-width: 260px; }
+
+.bottom { height: 232px; }
+.issue-row { cursor: default; }
+.issue-row .btn { flex: none; margin-left: 10px; }
+
+/* The outline reads by name; the designator follows quietly. */
+.tree-item .ref { min-width: 0; margin-left: auto; font-weight: 500; font-size: 11px; color: var(--text-3); }
+.tree-item .name { flex: 1; }
+.tree-item .name.asm { flex: 1; }
+
+/* ───────────── inspector ───────────── */
+.disclosure { border-bottom: 1px solid var(--line); }
+.disclosure > summary {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; list-style: none;
+  font-size: 11px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2);
+}
+.disclosure > summary::before { content: '›'; font-size: 14px; line-height: 1; color: var(--text-3); transition: transform 0.12s; }
+.disclosure[open] > summary::before { transform: rotate(90deg); }
+.disclosure > summary:hover { color: var(--text); }
+.disclosure > summary span { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-3); }
+.disclosure > .section:last-child { border-bottom: 0; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.stats > div { padding: 8px 10px; border-radius: 8px; background: var(--bg-2); color: var(--text-3); font-size: 11.5px; }
+.stats b { display: block; color: var(--text); font-size: 15px; font-weight: 650; }
+a.link { color: var(--accent); cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 500; }
+a.link:hover { color: var(--accent-hover); }
+.joint-row.bare { grid-template-columns: minmax(0, 1fr) 44px; }
+.badge { white-space: nowrap; }
