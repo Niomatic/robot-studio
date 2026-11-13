@@ -65,12 +65,28 @@ Routing, the design-rule check and the Gerber / KiCad writers are
 and installed with `npm install`. Agents use `autoroute_pcb`, `check_pcb`, `export_pcb`
 and `export_kicad`.
 
+![The Board place](docs/board.jpg)
+
+The **Wiring** place shows the same connections as a schematic: every part a symbol
+with its connected pins, every connection by name in a list — point at one and it
+lights up on the sheet.
+
+![The Wiring place](docs/wiring.jpg)
+
 ## Motions
 
 A motion is the robot's joints over time: keyframes, with even movement in between. The
-sample carries *Walk forward*, one cycle of the firmware's tripod gait. Agents write
-motions with `set_motion`, test them for speed and for collisions with `check_motion`,
-and pose the robot at any moment with `pose_from_motion`.
+sample carries *Walk forward*, one cycle of the firmware's tripod gait. In the **Motion**
+place it plays on the robot; *Edit this moment* puts the robot in the pose shown, and
+*Record pose* stores the pose you gave it at the time cursor. Agents write motions with
+`set_motion`, test them for speed and for collisions with `check_motion`, and show one
+with `play_motion`.
+
+![The Motion place](docs/motion.jpg)
+
+In the 3D view a part that hangs on a joint is dragged by its body and moves only as
+that joint allows; hold **Shift** and the whole limb follows — drag a foot and the leg
+bends to reach.
 
 ## Design feedback
 

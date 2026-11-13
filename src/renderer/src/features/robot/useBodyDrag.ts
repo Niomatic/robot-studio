@@ -1,11 +1,12 @@
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
-import { Raycaster, Vector2, Vector3 } from 'three';
+import { Plane, Raycaster, Vector2, Vector3, type Object3D } from 'three';
+import { chainTo, reach } from '@core/ik';
 import type { JointMate } from '@core/joints';
 import type { Vec3 } from '@core/types';
-import { useApp } from '@/state/store';
+import { useApp, useLookup } from '@/state/store';
 import { continued, grabTravel } from '@/features/robot/bodyTravel';
-import { useJointPose } from '@/features/robot/useJointPose';
+import { usePosePreview } from '@/features/robot/useJointPose';
 
 /** Smaller cursor movements than this are a click, not a drag (px). */
 const SLOP = 3;
@@ -16,16 +17,26 @@ interface BodyDrag {
   onPointerOut(): void;
 }
 
+/** The part a mesh belongs to (PartObject writes it on its group). */
+function partOf(object: Object3D | null): string | undefined {
+  for (let o = object; o; o = o.parent) if (o.userData.part) return o.userData.part as string;
+  return undefined;
+}
+
 /**
- * Lets the parts a joint carries be dragged by their bodies: the point that was grabbed
- * follows the cursor, but only the way the joint allows. `taken` says the cursor is on
- * something that has the drag already (the joint's ring).
+ * Lets the parts a joint carries be dragged by their bodies. A plain drag moves the one
+ * joint the selection hangs on: the grabbed point follows the cursor around (or along)
+ * that joint's axis. A Shift-drag moves the whole limb: every joint between the grabbed
+ * part and the body turns so that the grabbed point follows the cursor (inverse
+ * kinematics). Either way nothing leaves its joints or their limits. `taken` says the
+ * cursor is on something that has the drag already (the joint's ring).
  */
 export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, taken: () => boolean): BodyDrag {
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as { enabled: boolean } | null;
-  const pose = useJointPose(mate);
+  const lookup = useLookup();
+  const pose = usePosePreview();
   const stop = useRef<(() => void) | null>(null);
   const cursorOn = (style: string) => {
     gl.domElement.style.cursor = style;
@@ -51,6 +62,11 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, taken: ()
       const grabbed = e.point.clone();
       const from = new Vector2(e.nativeEvent.clientX, e.nativeEvent.clientY);
       const raycaster = new Raycaster();
+      // Shift: the limb. Its joints, and the plane the grabbed point is dragged in (facing the camera).
+      const part = e.nativeEvent.shiftKey ? partOf(e.object) : undefined;
+      const limb = part ? chainTo(useApp.getState().project!, lookup, part) : [];
+      const facing = new Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new Vector3()), grabbed);
+      let reached: number[] | undefined;
       let travelled = 0;
       let dragging = false;
       // Orbiting would fight the drag; it comes back when the part is let go.
@@ -62,10 +78,18 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, taken: ()
         dragging = true;
         const box = gl.domElement.getBoundingClientRect();
         raycaster.setFromCamera(new Vector2(((ev.clientX - box.left) / box.width) * 2 - 1, 1 - ((ev.clientY - box.top) / box.height) * 2), camera);
+        if (limb.length > 1) {
+          const target = raycaster.ray.intersectPlane(facing, new Vector3());
+          if (!target) return;
+          reached = reach(limb, grabbed, target, reached).values;
+          pose.show(Object.fromEntries(limb.map((link, i) => [link.mate.id, Math.round(reached![i] * 10) / 10])));
+          return;
+        }
         const now = grabTravel(joint.type, pivot, direction, grabbed, raycaster.ray);
         if (now === null) return;
         travelled = joint.type === 'revolute' ? continued(now, travelled) : now;
-        pose.show(travelled, useApp.getState().snap ? 5 : 1);
+        const step = useApp.getState().snap ? 5 : 1;
+        pose.show({ [mate.id]: Math.min(joint.max, Math.max(joint.min, Math.round((joint.value + travelled) / step) * step)) });
       };
       const up = () => {
         stop.current?.();

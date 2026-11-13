@@ -26,6 +26,7 @@ export function PartObject({ part, def, look, showPorts, origin = [0, 0, 0] }: P
       position={[part.position[0] - origin[0], part.position[1] - origin[1], part.position[2] - origin[2]]}
       rotation={[part.rotation[0] * DEG2RAD, part.rotation[1] * DEG2RAD, part.rotation[2] * DEG2RAD]}
       visible={part.visible !== false}
+      userData={{ part: part.id }}
       onClick={
         look === 'ghost'
           ? undefined

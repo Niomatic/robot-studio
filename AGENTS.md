@@ -565,7 +565,7 @@ The mock-up is `docs/ui-mockup.html`. The window answers three questions at all 
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagnostics, joints, reference hexapod)._
+_Last updated: 2026-11-14 (the night run: mates hold and parts drag along their joints, inverse kinematics, motions and the Motion place, the PCB on tscircuit with routing / rule check / Gerber, the Wiring and Board places rebuilt, Monaco)._
 
 ### Built and verified
 
@@ -584,7 +584,7 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | Firmware | Per-controller source files in **Monaco, the editor of VS Code** (C++ / Python, find, folding, multi-cursor, the command palette on F1), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`. |
 | Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
-| Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. The joint's ring does the same; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
+| Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. **Shift-drag moves the whole limb**: every joint between the grabbed part and the body turns so that the grabbed point follows the cursor (inverse kinematics, `src/core/ik.ts`) — drag a foot and the leg follows. The joint's ring turns one joint too; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
 | Motion place | The robot in 3D with its motions under it: pick a motion, **Play** it on the model's own joints (the body is held still), drag the time cursor over the keyframes, change the speed. To make or change one: **Edit this moment** puts the robot in the pose shown, the robot is posed by dragging its parts or with the sliders, and **Record pose** stores it at the time cursor. **Test** plays the motion through the real solids and says where parts collide. While a moment of a motion is shown nothing can be dragged and the sliders wait — the picture is not the robot's pose. Agents show a motion to the person with `play_motion`. |
 | Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
@@ -615,8 +615,7 @@ pointing at the right line, checks, BOM). It passes.
   keyframe to another time, no copy / paste); a keyframe recorded in the window always
   holds every joint; `check_motion` / "Test" runs on request, not after every change
   (about half a minute for the walk the first time); interpolation is linear in joint
-  space; inverse kinematics is not yet used for dragging in the 3D view ("drag the foot,
-  the leg follows"); firmware is not generated from a motion.
+  space; firmware is not generated from a motion.
 - Joints: the automatic travel test moves one joint at a time (use `check_motion` for
   limbs that move together);
   fasteners are left out of it; there is no clearance (minimum distance) check, only
@@ -641,10 +640,11 @@ pointing at the right line, checks, BOM). It passes.
   materials) is still primitives.
 - Constraints: a part is held by the first mate it was mounted with; a part mounted by
   two mates (a closed loop) is not solved; there is no "put it back on its mate" for a
-  project that was edited before mates held; dragging a part by its body turns only
-  the one joint it hangs on (no inverse kinematics over several joints at once), and the
-  part has to be selected first (a drag on anything else orbits the camera); a group of
-  parts fixed together is moved by its gizmo, not by its body.
+  project that was edited before mates held; a part has to be selected before it
+  can be dragged (a drag on anything else orbits the camera); Shift-drag places the
+  grabbed point only (the foot's angle is whatever the joints give), in a plane facing
+  the camera, and does not avoid collisions while dragging — the diagnostics report them
+  afterwards; a group of parts fixed together is moved by its gizmo, not by its body.
 - Hierarchy limits: copies of a sub-assembly are **independent** (editing one leg does
   not change the other five — there are no linked instances yet); a sub-assembly has no
   frame of its own and no numeric move field in the UI (gizmo and MCP only); the
@@ -813,15 +813,18 @@ they are finished and verified.
    N1. ✔ Mates hold and joints constrain dragging (brief 32) — `core/constraints.ts`,
        `features/robot/{mover,JointMover,useBodyDrag,bodyTravel,JointHandle,GroupMover}`.
        Verified by tests and in a sandbox: dragging a lower leg by its body, and by the
-       knee's ring, turned only that joint; the camera stayed still.
+       knee's ring, turned only that joint; a Shift-drag of the foot moved coxa, femur
+       and tibia together; the camera stayed still.
    N2. ✔ `core/commands.ts` (556 → 105 lines) and `server/mcp.ts` (692 → 130) split by
        domain; the tool list is byte-identical before and after.
-   N3. ◐ UI redesign (brief 31): the mock-up is `docs/ui-mockup.html`; the new shell is
-       built (section 5b) and the renderer reorganised (`ui/` is one control per file)
-       — still open: the Wiring and Board places keep their old canvases until N5.
+   N3. ✔ UI redesign (brief 31): the mock-up is `docs/ui-mockup.html` (the shell); the
+       new shell is built (section 5b), the renderer reorganised, and the Wiring, Board
+       and Motion places rebuilt in small files — `docs/wiring.jpg`, `docs/board.jpg`,
+       `docs/motion.jpg` show them as built. They were built without a mock-up of their
+       own; the owner has not reviewed them yet.
    N4. ✔ Code editor on Monaco, VS Code's editor: `features/code/{monaco.ts,Editor.tsx}`;
        CodeMirror removed.
-   N5. ◐ Schematic and PCB on an open-source EDA core (briefs 29, 33): evaluated and
+   N5. ✔ Schematic and PCB on an open-source EDA core (briefs 29, 33): evaluated and
        spiked (section 2b); the **PCB is on tscircuit** — autoroute, design-rule check,
        Gerber / drill / KiCad export, vias in the model, the Board place rebuilt in
        small files, the hexapod's carrier board routed and exportable. The **Wiring
@@ -829,7 +832,15 @@ they are finished and verified.
        highlight, tidy up) and stays home-grown: tscircuit's schematic renderer draws a
        static picture, and a sheet people wire by clicking pins has to be interactive.
        Still open: a KiCad schematic export, passive components.
-   N6. ☐ Verify (tests, the owner's window looked at), update this file, commit and push.
+   N6. ✔ Verified 2026-11-14: 91 tests, the production build, the read-only smoke
+       test, every new place looked at in a sandbox, the owner's window looked at after
+       the last restart; committed and pushed.
+
+   What the night did **not** do, in the owner's order of importance: face / edge
+   picking in 3D and a feature editor for people (roadmap 3f, 3g); motions in the
+   physics engine; the ESP32 build of the sample's firmware (needs the owner's yes to
+   download the board package); several PCBs and the system flow view (briefs 14, 15);
+   a review of the Gerbers by a person.
 
 5. **Code structure pass** (brief 18): what is left under "Known debt" in section 8.
    Do it piecewise, with each feature that touches a file.
