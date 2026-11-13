@@ -3,6 +3,7 @@ import type { ModuleDef, PartInstance, Vec3 } from '@core/types';
 import { useApp } from '@/state/store';
 import { MATERIALS, MATERIALS_AGENT, MATERIALS_GHOST, MATERIALS_PROBLEM, MATERIALS_SELECTED } from '@/three/build';
 import { ModuleMeshes, PortMarkers } from '@/three/Scene';
+import { FaceHighlight, useFacePick } from '@/features/robot/facePick';
 
 /** normal · selected · agent (just changed by an agent) · problem (collides with another part) · ghost (outside the sub-assembly being looked at). */
 export type PartLook = 'normal' | 'selected' | 'agent' | 'problem' | 'ghost';
@@ -21,6 +22,8 @@ interface PartObjectProps {
 /** One part in the 3D scene. Ghosts have no click handler, so they never block what is behind them. */
 export function PartObject({ part, def, look, showPorts, origin = [0, 0, 0] }: PartObjectProps) {
   const select = useApp((s) => s.select);
+  const faces = useFacePick(part.id, def);
+  const ghost = look === 'ghost';
   return (
     <group
       position={[part.position[0] - origin[0], part.position[1] - origin[1], part.position[2] - origin[2]]}
@@ -28,17 +31,23 @@ export function PartObject({ part, def, look, showPorts, origin = [0, 0, 0] }: P
       visible={part.visible !== false}
       userData={{ part: part.id }}
       onClick={
-        look === 'ghost'
+        ghost
           ? undefined
           : (e) => {
               // The cursor travelled between press and release: that was a drag, not a pick.
               if (e.delta > 3) return;
               e.stopPropagation();
+              // In pick mode the click also picks the face it landed on.
+              faces?.pick(e);
               select([part.id], e.shiftKey || e.ctrlKey);
             }
       }
+      onPointerMove={ghost ? undefined : faces?.onPointerMove}
+      onPointerOut={ghost ? undefined : faces?.onPointerOut}
     >
       <ModuleMeshes def={def} materials={LOOK[look]} />
+      {faces && faces.hover !== null && <FaceHighlight def={def} face={faces.hover} strong={false} />}
+      {faces && faces.picked !== null && <FaceHighlight def={def} face={faces.picked} strong />}
       {showPorts && <PortMarkers def={def} />}
     </group>
   );

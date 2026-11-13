@@ -1,6 +1,6 @@
 import { GizmoHelper, GizmoViewport, OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Boxes, Magnet, Move3d, Rotate3d, Scan, Trash2 } from 'lucide-react';
+import { Boxes, Magnet, MousePointerClick, Move3d, Rotate3d, Scan, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isInside, partsIn } from '@core/assembly';
 import { partWorldBounds, unionBounds } from '@core/geometry';
@@ -26,6 +26,8 @@ export function Assembly3D() {
   const agentTouched = useApp((s) => s.agentTouched);
   const jointPreview = useApp((s) => s.jointPreview);
   const motionShown = useApp((s) => s.motionShown);
+  const pickMode = useApp((s) => s.pickMode);
+  const togglePickMode = useApp((s) => s.togglePickMode);
   const select = useApp((s) => s.select);
   const selectAssembly = useApp((s) => s.selectAssembly);
   const setMode = useApp((s) => s.setTransformMode);
@@ -135,6 +137,9 @@ export function Assembly3D() {
         <button className="icon-btn" title="Fit view (F)" onClick={() => setFitSignal((n) => n + 1)}>
           <Scan size={16} />
         </button>
+        <button className={`icon-btn ${pickMode ? 'on' : ''}`} title="Pick faces (P): point at a made part to light up its faces, click one to see what it is and to make it a mounting point" onClick={togglePickMode}>
+          <MousePointerClick size={16} />
+        </button>
         <div className="sep" />
         <button className="icon-btn" title="Delete selected parts (Del)" disabled={!selection.length} onClick={() => void dispatch({ type: 'part.remove', ids: selection })}>
           <Trash2 size={16} />
@@ -154,7 +159,7 @@ export function Assembly3D() {
           </div>
         </div>
       ) : (
-        <div className="view-hint">{mover.hint ?? 'Left-drag orbit · right-drag pan · scroll zoom · click a part to select'}</div>
+        <div className="view-hint">{pickMode ? 'Picking faces · point at a made part and click a face · P leaves' : (mover.hint ?? 'Left-drag orbit · right-drag pan · scroll zoom · click a part to select')}</div>
       )}
     </div>
   );

@@ -49,6 +49,10 @@ interface AppState {
   snap: boolean;
   /** Joint values being tried on a slider (by mate id): drawn at once, stored only when let go. */
   jointPreview: Record<string, number> | null;
+  /** The 3D view picks faces: a click on a solid part picks the face under the cursor. */
+  pickMode: boolean;
+  /** The face that was picked: which part, and its index among the faces of that part's solid. */
+  pickedFace: { partId: string; face: number } | null;
   /** The 3D view is showing a moment of a motion, not the pose the robot stands in: nothing can be dragged. */
   motionShown: boolean;
   /** The motion an agent (or this window) asked to be played; the Motion place follows it. */
@@ -69,6 +73,8 @@ interface AppState {
   setFocusModule(id: string | null): void;
   setJointPreview(values: Record<string, number> | null): void;
   setMotionShown(shown: boolean): void;
+  togglePickMode(): void;
+  setPickedFace(picked: { partId: string; face: number } | null): void;
   setPlayingMotion(id: string | null): void;
   setTransformMode(m: TransformMode): void;
   toggleSnap(): void;
@@ -104,6 +110,8 @@ export const useApp = create<AppState>((set, get) => ({
   focusModule: null,
   jointPreview: null,
   motionShown: false,
+  pickMode: false,
+  pickedFace: null,
   playingMotion: null,
   transformMode: 'translate',
   snap: true,
@@ -152,6 +160,12 @@ export const useApp = create<AppState>((set, get) => ({
   setFocusModule(id) {
     if (id && get().selection.length) get().select([]);
     set({ focusModule: id, ...(id ? { selectedNet: null, selectedAssembly: null } : {}) });
+  },
+  togglePickMode() {
+    set({ pickMode: !get().pickMode, pickedFace: null });
+  },
+  setPickedFace(picked) {
+    set({ pickedFace: picked });
   },
   setMotionShown(shown) {
     if (get().motionShown !== shown) set({ motionShown: shown });

@@ -8,6 +8,7 @@ import { Disclosure } from './sections/Disclosure';
 import { Mating } from './sections/Mating';
 import { ModuleHeader } from './sections/ModuleHeader';
 import { Motion } from './sections/Motion';
+import { PickedFace } from './sections/PickedFace';
 import { Pins } from './sections/Pins';
 import { Specs } from './sections/Specs';
 import { Transform } from './sections/Transform';
@@ -62,6 +63,7 @@ export function PartInspector({ part, def }: { part: PartInstance; def: ModuleDe
         <ModuleHeader def={def} />
       </div>
       <Motion part={part} />
+      <PickedFace part={part} def={def} />
       {def.pins?.length ? <Wiring part={part} def={def} /> : null}
       {def.manufacturing?.note && (
         <div className="section">

@@ -48,6 +48,7 @@ export function useShortcuts(): void {
         if (key === 'w' || key === 'g') s.setTransformMode('translate');
         else if (key === 'e' || key === 'r') s.setTransformMode('rotate');
         else if (key === 'f') window.dispatchEvent(new CustomEvent('rs:fit'));
+        else if (key === 'p') s.togglePickMode();
       }
     };
     window.addEventListener('keydown', onKey);

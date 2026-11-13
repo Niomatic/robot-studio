@@ -414,6 +414,7 @@ src/
     interference.ts which pairs to test, relative poses, how a clash is worded (no kernel)
     diagnostics.ts  issue identity, what appeared / was resolved, the diagnostics log
     solidShape.ts   any module as a feature list (catalog shapes → solids)
+    facePort.ts     a face of a solid in words, and as a mounting point (port)
     mjcf.ts         the robot as a MuJoCo model: bodies from rigid mates, hinges from joints
     samples/hexapod the reference robot, built by code (section 6c)
     solid.ts        the feature list a solid is made of (schema + validation, no kernel)
@@ -454,6 +455,7 @@ src/
                     Toasts, ErrorBoundary — the frame around every place
     src/features/   one folder per thing the window does:
       robot/        the 3D view: Assembly3D, mover (what the selection may move),
+                    facePick (pick mode: the face under the cursor, the picked face),
                     JointMover (useBodyDrag + bodyTravel: drag a part by its body;
                     JointHandle: the ring), GroupMover, CameraRig, PartObject, Breadcrumb
       wiring/       the schematic: WiringView (composition), wiringModel (symbols, nets as
@@ -577,6 +579,7 @@ _Last updated: 2026-11-14 (the night run: mates hold and parts drag along their 
 | User library | JSON module files dropped into the library folder are loaded and hot-reloaded; agents can add to it with `define_module` (`scope: "library"`). |
 | Hierarchy | Robot → nested **sub-assemblies** → parts. Create / group / rename / re-parent, move parts between them (also by drag and drop in the tree), move or rotate a whole sub-assembly rigidly, **deep-copy** one (parts, nested groups, firmware, and the mates and nets that lie inside it), dissolve or delete. *Open* a sub-assembly to drill in: everything else becomes a faint ghost, the camera frames it, a breadcrumb shows where you are. |
 | Solid geometry (CAD kernel) | Custom parts are real **B-rep solids** built by Open CASCADE from a feature list (`src/core/solid.ts`): box, cylinder, extrude and revolve of rect / circle / polygon sketches (add, cut or intersect), sphere, hole, fillet, chamfer, shell, translate, rotate, imported STEP, and `body` (a sub-body built on its own, then combined). The kernel measures volume, centre of mass, bounds and the **inertia tensor** (mass = volume × material density × the print's `fill`) and produces the display mesh with feature edges. Seven of the eight parametric templates are expressed this way (real bend radius, drilled holes, chamfered shaft ends). **STEP import** turns a vendor model into a module; **STEP and STL export** write a part for CNC or 3D printing. In the Mechanical workspace the preview is the kernel's solid, live. |
+| Faces and edges | The kernel tells what every face and edge of a solid is (`kernel.topology`): a flat face with its centre, outward normal and area; a cylindrical face with its axis, radius and whether it is a **hole or a shaft**; an edge with its length, and centre and radius when it is round. Agents read them with `get_faces` (in the part's own frame, or in world coordinates for a placed part) — also for catalog parts. In the 3D view **Pick faces** (P) lights up the face of a made part under the cursor; a click picks it, the inspector says what it is ("Hole Ø3.4 · 10 mm deep") and **Make it a mounting point** adds a port there, so other parts can be mounted on a real face or hole. |
 | Buy / make | A module either is a standard part to **buy** or carries `manufacturing` (process: 3D print, CNC, laser cut, sheet metal; material; note) and is a custom part to **make**. The BOM is split accordingly and can be limited to one sub-assembly. |
 | 3D Assembly | Z-up scene, select, move/rotate gizmo with snapping, numeric transform, port markers, port-to-port mating (children follow their parent), hide/lock, duplicate, fit view. |
 | Wiring (schematic) | Every electrical part is a symbol generated from its pins; a short signal is a wire, supplies, grounds and long nets are coloured labels on each pin. A symbol shows **only its connected pins** (a 40-pin board stays a small box; "All pins" shows the free ones to connect a new one). The **Connections** list names every net, power first: pointing at one lights it up on the sheet and fades the rest, clicking selects it. Click a pin, then another, to connect them; drag symbols; **Tidy up** (`tidy_schematic`) puts everything back in columns — supplies, controllers, drivers and sensors, motors (many motors wrap into a block). |
@@ -591,8 +594,8 @@ _Last updated: 2026-11-14 (the night run: mates hold and parts drag along their 
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 79 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 91 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking without contact, its board routed and exportable. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 80 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 100 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking without contact, its board routed and exportable. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -633,7 +636,11 @@ pointing at the right line, checks, BOM). It passes.
 - CAD kernel limits: **the standard-part catalog is still drawn from simple shapes** (no
   STEP models are bundled; import them); a person can only edit solids through the
   parametric templates — free feature lists are edited by agents over MCP, there is no
-  sketch / feature editor in the UI; no face or edge picking in the 3D view; no 3MF; STEP import
+  sketch / feature editor in the UI; faces can be picked only on made parts (catalog
+  parts are drawn from simple shapes, not from the kernel's mesh), edges cannot be
+  picked in the window yet (agents get them from `get_faces`), a picked face is not yet
+  used to *start* a mate or a sketch, and the hole-or-shaft test assumes the cylinder
+  has a round rim; no 3MF; STEP import
   brings geometry only (no names, colours, sub-assemblies, and no mate ports unless
   given); imported STEP files live in the app's data folder, not inside the project
   file, so a project moved to another computer loses them; the wheel template (two
@@ -738,6 +745,10 @@ pointing at the right line, checks, BOM). It passes.
   (a click "on the time line" landed elsewhere and looked like a broken control). Click
   by element ref, or dispatch the pointer event from the page, or test at the pane's own
   size. A WebGL view in a background tab also stays black until something redraws it.
+- A patch script that inserts JSX attributes must put them **inside** the opening
+  tag: one that landed after the `>` left `PartObject.tsx` unparsable for a minute, in
+  the owner's live window. For JSX, rewrite the element (or the file) instead of
+  splicing text into it, and check the dev server still serves the file.
 - A click is not a drag: `PartObject` ignores a click whose cursor travelled more than
   3 px (`e.delta`), otherwise orbiting or dragging a joint re-selects whatever is under
   the cursor on release. Anything that starts a drag from a part must also switch the
@@ -789,8 +800,10 @@ The owner's order (brief 20): **mechanical and 3D first**, on open-source cores 
    e. ✔ volume, centre of mass, mass and inertia tensor come from the solids; real
       interference on the solids replaced the bounding boxes — a clearance (minimum
       distance) check is still open (`measureDistanceBetween` exists in the kernel);
-   f. ☐ face and edge picking in the 3D view (needed for mates on real faces and for
-      2D sketches);
+   f. ◐ faces and edges are measured by the kernel and given to agents (`get_faces`);
+      faces of made parts are picked in the 3D view and become mounting points —
+      **still open:** edge picking in the window, picking on catalog parts, mating
+      straight from two picked faces, sketching on a picked face;
    g. ☐ a feature editor for people (sketch → extrude, fillet … in the UI), and STEP
       models for the standard-part catalog.
 4. **Joints and Motion Studio** (brief 13, 22, 24) on MuJoCo (section 2b):
@@ -836,8 +849,8 @@ they are finished and verified.
        test, every new place looked at in a sandbox, the owner's window looked at after
        the last restart; committed and pushed.
 
-   What the night did **not** do, in the owner's order of importance: face / edge
-   picking in 3D and a feature editor for people (roadmap 3f, 3g); motions in the
+   What the night did **not** do, in the owner's order of importance: a feature
+   editor for people and the rest of face / edge picking (roadmap 3f, 3g); motions in the
    physics engine; the ESP32 build of the sample's firmware (needs the owner's yes to
    download the board package); several PCBs and the system flow view (briefs 14, 15);
    a review of the Gerbers by a person.
