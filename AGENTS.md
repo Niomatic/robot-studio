@@ -456,7 +456,9 @@ src/
       robot/        the 3D view: Assembly3D, mover (what the selection may move),
                     JointMover (useBodyDrag + bodyTravel: drag a part by its body;
                     JointHandle: the ring), GroupMover, CameraRig, PartObject, Breadcrumb
-      wiring/       schematic        code/   firmware editor and program flow
+      wiring/       the schematic: WiringView (composition), wiringModel (symbols, nets as
+                    wires or labels — pure), SymbolBox, NetLines, NetList, useSymbolDrag
+      code/         firmware editor and program flow
       board/        the PCB: BoardView (composition), BoardSheet (the drawing),
                     BoardToolbar, BoardActions (route / order), PartsTray,
                     useFootprintDrag, useRouting (copper by hand, with vias)
@@ -572,7 +574,7 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | Solid geometry (CAD kernel) | Custom parts are real **B-rep solids** built by Open CASCADE from a feature list (`src/core/solid.ts`): box, cylinder, extrude and revolve of rect / circle / polygon sketches (add, cut or intersect), sphere, hole, fillet, chamfer, shell, translate, rotate, imported STEP, and `body` (a sub-body built on its own, then combined). The kernel measures volume, centre of mass, bounds and the **inertia tensor** (mass = volume × material density × the print's `fill`) and produces the display mesh with feature edges. Seven of the eight parametric templates are expressed this way (real bend radius, drilled holes, chamfered shaft ends). **STEP import** turns a vendor model into a module; **STEP and STL export** write a part for CNC or 3D printing. In the Mechanical workspace the preview is the kernel's solid, live. |
 | Buy / make | A module either is a standard part to **buy** or carries `manufacturing` (process: 3D print, CNC, laser cut, sheet metal; material; note) and is a custom part to **make**. The BOM is split accordingly and can be limited to one sub-assembly. |
 | 3D Assembly | Z-up scene, select, move/rotate gizmo with snapping, numeric transform, port markers, port-to-port mating (children follow their parent), hide/lock, duplicate, fit view. |
-| Schematic | Symbols generated from module pins, column auto-layout, click-pin-to-pin wiring, power/ground and long nets as labels, drag symbols, net rename/delete. |
+| Wiring (schematic) | Every electrical part is a symbol generated from its pins; a short signal is a wire, supplies, grounds and long nets are coloured labels on each pin. A symbol shows **only its connected pins** (a 40-pin board stays a small box; "All pins" shows the free ones to connect a new one). The **Connections** list names every net, power first: pointing at one lights it up on the sheet and fades the rest, clicking selects it. Click a pin, then another, to connect them; drag symbols; **Tidy up** (`tidy_schematic`) puts everything back in columns — supplies, controllers, drivers and sensors, motors (many motors wrap into a block). |
 | PCB | A two-layer carrier board: outline, footprints from pin positions, drag / rotate, auto-place, open connections (ratsnest). **Route board** draws all the copper automatically (tscircuit's autorouter, local, a few seconds): supply nets wider than signals, vias where a track changes layer — one undo brings the old copper back. The copper is **checked against fabrication rules** after every change (`pcb.*` issues with a red mark on the board, and `pcb.unrouted` for open connections). **Order files** writes Gerber layers, the drill file, a zip of them, a parts list and positions; `export_kicad` writes a KiCad 9 board. Copper can also be drawn by hand (X), with a via where it changes layer (V). In the window the board says its state in words ("Routed · ready to order"). Agents: `autoroute_pcb`, `check_pcb`, `add_pcb_via`, `export_pcb`, `export_kicad`. |
 | Firmware | Per-controller source files in **Monaco, the editor of VS Code** (C++ / Python, find, folding, multi-cursor, the command palette on F1), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`. |
 | Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
@@ -583,7 +585,7 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 77 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 78 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
 | Tests | `npm test` (vitest, headless, 91 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking without contact, its board routed and exportable. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
@@ -649,8 +651,10 @@ pointing at the right line, checks, BOM). It passes.
   (`PCB_RULES`), not editable per project; one board per robot (brief 14 open); the
   board is not shown in 3D; the router gives up silently on a board that is too dense —
   it is told apart only by the open connections and rule errors it leaves.
-- Schematic: single sheet; no passive components (resistors, capacitors, connectors) in
-  the catalog yet.
+- Wiring: a single sheet; wires are simple three-segment paths (no routing around
+  symbols — a wire that would cross one becomes labels); no buses, no hierarchy by
+  sub-assembly; no KiCad schematic export; no passive components (resistors, capacitors,
+  connectors) in the catalog yet.
 - Windows installer / packaging (electron-builder). `npm run build` compiles, but no
   installer is produced.
 - Unit tests for nets, mates, PCB, checks and the firmware commands (the tests cover
@@ -807,8 +811,11 @@ they are finished and verified.
    N5. ◐ Schematic and PCB on an open-source EDA core (briefs 29, 33): evaluated and
        spiked (section 2b); the **PCB is on tscircuit** — autoroute, design-rule check,
        Gerber / drill / KiCad export, vias in the model, the Board place rebuilt in
-       small files, the hexapod's carrier board routed and exportable. Still open: the
-       Wiring place (see its entry below).
+       small files, the hexapod's carrier board routed and exportable. The **Wiring
+       place is rebuilt** in small files (connected-pins view, connection list with
+       highlight, tidy up) and stays home-grown: tscircuit's schematic renderer draws a
+       static picture, and a sheet people wire by clicking pins has to be interactive.
+       Still open: a KiCad schematic export, passive components.
    N6. ☐ Verify (tests, the owner's window looked at), update this file, commit and push.
 
 5. **Code structure pass** (brief 18): what is left under "Known debt" in section 8.
@@ -901,9 +908,6 @@ How the two fit together here:
 
 - Done 2026-11-13: `core/commands.ts` and `server/mcp.ts` are split by domain; the
   inspector is one file per kind of selection.
-- `src/renderer/src/features/wiring/Schematic.tsx` (≈365 lines) — canvas, gestures and
-  toolbars mixed; rebuild it in small files on `ui/useSheetView`, the way
-  `features/board/` was.
 - `src/renderer/src/styles/app.css` — one long sheet; move rules next to the feature
   they style when a feature is touched.
 - `mcp/assemblyTools.ts` and `mcp/solidTools.ts` still define their own `vec3` /

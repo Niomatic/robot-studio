@@ -28,4 +28,5 @@ export function registerNetTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
 
   tool('rename_net', { description: 'Rename a net (by current name or id).', write: true, input: { net: z.string(), name: z.string() } }, (a) => run({ type: 'net.rename', net: a.net, name: a.name }));
   tool('remove_net', { description: 'Delete a whole net (by name or id).', write: true, input: { net: z.string() } }, (a) => run({ type: 'net.remove', net: a.net }));
+  tool('tidy_schematic', { description: 'Put every symbol of the wiring sheet back in tidy columns (supplies, controllers, drivers and sensors, motors). Nothing electrical changes.', write: true }, () => run({ type: 'schematic.arrange' }));
 }

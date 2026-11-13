@@ -49,6 +49,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'net.disconnect':
     case 'net.remove':
     case 'net.rename':
+    case 'schematic.arrange':
       result = applyNetCommand(p, cmd, lookup);
       break;
 

@@ -1,12 +1,15 @@
+import { arrangeSchematic } from '../schematic';
 import type { ModuleLookup, Net, PinRef, Project } from '../types';
 import { AUTO_NET, defOf, findNet, nextAutoNetName, nextSeqId, partOf, pruneNets, uniqueNetName } from './shared';
 
-/** Commands on the wiring: nets that join pins. */
+/** Commands on the wiring: nets that join pins, and where the symbols sit on the sheet. */
 export type NetCommand =
   | { type: 'net.connect'; pins: PinRef[]; name?: string; net?: string }
   | { type: 'net.disconnect'; pins: PinRef[] }
   | { type: 'net.remove'; net: string }
-  | { type: 'net.rename'; net: string; name: string };
+  | { type: 'net.rename'; net: string; name: string }
+  /** Puts every symbol of the wiring sheet back in tidy columns. */
+  | { type: 'schematic.arrange' };
 
 type Result = Record<string, unknown>;
 
@@ -95,6 +98,12 @@ function rename(p: Project, cmd: Extract<NetCommand, { type: 'net.rename' }>): R
   return { netId: net.id, net: net.name };
 }
 
+function arrange(p: Project, lookup: ModuleLookup): Result {
+  const places = arrangeSchematic(p, lookup);
+  for (const part of p.parts) if (places[part.id]) part.schematic = places[part.id];
+  return { arranged: Object.keys(places).length };
+}
+
 export function applyNetCommand(p: Project, cmd: NetCommand, lookup: ModuleLookup): Result {
   switch (cmd.type) {
     case 'net.connect':
@@ -105,5 +114,7 @@ export function applyNetCommand(p: Project, cmd: NetCommand, lookup: ModuleLooku
       return remove(p, cmd);
     case 'net.rename':
       return rename(p, cmd);
+    case 'schematic.arrange':
+      return arrange(p, lookup);
   }
 }

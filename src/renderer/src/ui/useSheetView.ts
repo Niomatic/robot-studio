@@ -19,6 +19,7 @@ interface Pan {
 export interface SheetView {
   ref: RefObject<SVGSVGElement | null>;
   view: SheetPlace;
+  setView(view: SheetPlace): void;
   /** The `transform` of the group everything on the sheet is drawn in. */
   transform: string;
   /** A window position as a sheet position. */
@@ -50,6 +51,7 @@ export function useSheetView(remembered: SheetPlace, zoom: { min: number; max: n
   return {
     ref,
     view,
+    setView,
     transform: `translate(${view.x},${view.y}) scale(${view.k})`,
     toSheet(clientX, clientY) {
       const r = ref.current!.getBoundingClientRect();
