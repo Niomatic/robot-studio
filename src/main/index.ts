@@ -28,16 +28,32 @@ app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 async function captureScreenshot(maxWidth: number, workspace?: string): Promise<{ data: Buffer; mimeType: string }> {
   if (!win || win.isDestroyed()) throw new Error('The Robot Studio window is not open.');
   if (win.isMinimized()) win.restore();
-  const settle = `new Promise((done) => {
-    const deadline = Date.now() + 4000;
-    const tick = () => {
-      const now = document.querySelector('.app')?.dataset.workspace;
-      if (${workspace ? `now === ${JSON.stringify(workspace)}` : 'true'} || Date.now() > deadline) setTimeout(() => done(now), 350);
-      else setTimeout(tick, 60);
-    };
-    tick();
-  })`;
-  await win.webContents.executeJavaScript(settle, true).catch(() => undefined);
+  // Resolves with the workspace on screen once it is the wanted one (or time is up), or null when the studio is not drawn at all.
+  const look = (ms: number): Promise<string | null> =>
+    win!.webContents
+      .executeJavaScript(
+        `new Promise((done) => {
+          const deadline = Date.now() + ${ms};
+          const tick = () => {
+            const now = document.querySelector('.app')?.dataset.workspace ?? null;
+            if (now && ${workspace ? `now === ${JSON.stringify(workspace)}` : 'true'}) setTimeout(() => done(now), 350);
+            else if (Date.now() > deadline) done(now);
+            else setTimeout(tick, 60);
+          };
+          tick();
+        })`,
+        true,
+      )
+      .catch(() => null);
+  let shown = await look(4000);
+  if (shown === null) {
+    // The window is up but the studio is not on it (stuck connecting, or a failed load): load it afresh once.
+    const loaded = new Promise<void>((done) => win!.webContents.once('did-finish-load', () => done()));
+    win.webContents.reload();
+    await Promise.race([loaded, new Promise<void>((done) => setTimeout(done, 8000))]);
+    shown = await look(10000);
+  }
+  if (shown === null) throw new Error('The Robot Studio window is not showing the studio — it is still connecting to its server. Nothing was captured; check that "npm run dev" is running.');
   win.webContents.invalidate();
   let image = await win.webContents.capturePage();
   const size = image.getSize();
@@ -78,8 +94,17 @@ function createWindow(port: number): void {
   });
 
   const query = { port: String(port) };
-  if (isDev) void win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/?port=${port}`);
-  else void win.loadFile(join(__dirname, '../renderer/index.html'), { query });
+  const load = () => {
+    if (!win || win.isDestroyed()) return;
+    if (isDev) void win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/?port=${port}`).catch(() => undefined);
+    else void win.loadFile(join(__dirname, '../renderer/index.html'), { query }).catch(() => undefined);
+  };
+  // In development the page comes from the dev server, which may not be up yet or may be restarting: keep trying instead of staying blank.
+  win.webContents.on('did-fail-load', (_e, code, _description, _url, isMainFrame) => {
+    if (isMainFrame && code !== -3) setTimeout(load, 1000); // -3: a load that was replaced by a newer one
+  });
+  win.webContents.on('render-process-gone', () => setTimeout(load, 500));
+  load();
 }
 
 async function main(): Promise<void> {

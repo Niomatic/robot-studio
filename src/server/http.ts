@@ -265,14 +265,23 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'approval.answer': (p: { id: number; allow: boolean; remember?: boolean }) => approvals.answer(p.id, p.allow, p.remember),
   };
 
-  wss.on('connection', (ws) => {
+  /** Everything a window needs to draw the studio. Sent when a socket connects, and again whenever the window asks. */
+  const greet = (ws: WebSocket) =>
     send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, ...store.state });
+
+  wss.on('connection', (ws) => {
+    greet(ws);
     ws.on('message', async (data) => {
       let req: ClientRequest;
       try {
         req = JSON.parse(String(data));
       } catch {
         return;
+      }
+      // A window whose state was lost (its code was hot-swapped) asks for the greeting again instead of waiting forever.
+      if (req.method === 'hello') {
+        greet(ws);
+        return send(ws, { type: 'reply', id: req.id, ok: true, result: null });
       }
       const fn = methods[req.method];
       try {

@@ -98,6 +98,16 @@ leg, claw-shaped lower legs):
 25. **It must be beautiful.** The first design is a showpiece. Decorative covers may be
     designed to make it beautiful, but they must never restrict the robot's motion.
 
+Added by the owner on 2026-11-13 (seventh and eighth messages):
+
+26. **A copy on GitHub.** The project is kept in a private GitHub repository
+    (`origin`, branch `main`). Commit and push when the owner asks.
+27. **Open on the project that was open last.** Starting the app shows the project the
+    owner was last in — at the moment the hexapod sample — not an empty one.
+28. **The live window must be live.** The desktop window is how the owner watches the
+    work as it happens. It must never sit on a loading screen while the app is running;
+    if it does, that is a defect to fix at once, before anything else.
+
 Open point from this message: brief 10 says *stepper motors*, the photo and every real
 walking hexapod use **servos**. The flagship sample follows the photo (servos). Ask the
 owner before designing a stepper-driven leg. The word "فلاپ" in the message is taken
@@ -471,6 +481,9 @@ pointing at the right line, checks, BOM). It passes.
   given); imported STEP files live in the app's data folder, not inside the project
   file, so a project moved to another computer loses them; the wheel template (two
   materials) is still primitives.
+- Mates do not hold: dragging a mated part with the gizmo pulls it off the part it is
+  mounted on (the diagnostics then show the clash, but nothing stops or warns before
+  the move), and there is no "put it back on its mate".
 - Hierarchy limits: copies of a sub-assembly are **independent** (editing one leg does
   not change the other five — there are no linked instances yet); a sub-assembly has no
   frame of its own and no numeric move field in the UI (gizmo and MCP only); the
@@ -537,10 +550,17 @@ pointing at the right line, checks, BOM). It passes.
   over the original (as the Edit tool does), and after a scripted edit check that
   `http://localhost:5173` still renders. A window that failed to load does not recover
   by itself — reload it, or restart the sandbox.
-- The UI's store module must not be hot-swapped: a fresh copy starts empty and waits
-  for a greeting the server only sends on connect, so the window sat on "Connecting…"
-  after every edit of `store.ts` (it now reloads the page instead). If a window shows
-  "Connecting…" while `/health` answers, reload it.
+- **The owner's window sat on "Connecting…" for a long time and nobody noticed.** The
+  UI's store is filled by a greeting the server sends once, when the socket connects.
+  Editing `store.ts` hot-swapped an empty store into the running window; `/health` and
+  every MCP call kept answering, and `capture_view` returned a picture of the loading
+  screen without complaint — a picture that was not looked at. What is in place now: a
+  store that comes to life on an open socket asks for the greeting again (`hello`);
+  a change to `store.ts` reloads the page; the window retries a failed load;
+  `capture_view` reloads a window that is not showing the studio and fails if it still
+  is not. What to do: after touching the renderer's store, the server or the Electron
+  shell, capture the owner's window **and look at the picture** before saying the app
+  is fine. `/health` only proves the server is up.
 - A new runtime dependency (like `@mujoco/mujoco`) needs a restart of `npm run dev`:
   the list of packages kept external is read once, and a package bundled by mistake
   cannot find its `.wasm`.
@@ -635,7 +655,8 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
 ## 7. Working rules for agents
 
 - Run `npm run typecheck` before you say something is done. Run the app and look at it
-  (or call the MCP tool `capture_view`) before you say a UI change works.
+  (or call the MCP tool `capture_view` and look at the image it returns) before you say
+  a UI change works — and before you say the owner's window is showing anything.
 - `npm test` runs the headless tests (core logic and an MCP end-to-end run on a private
   server). New logic gets a test there. `npm run mcp:smoke` checks the *running* app;
   keep both passing.

@@ -178,9 +178,11 @@ function changedParts(prev: Project | null, next: Project): string[] {
 
 client.onStatus((connected) => useApp.setState({ connected }));
 
-// Everything in the store arrived when the socket connected. A hot-swapped copy of this
-// module would start empty and wait for a greeting that is not sent twice, leaving the
-// window on "Connecting…" — so a change to this file reloads the page instead.
+// The server greets a socket once, when it connects, with everything the window shows.
+// A store that comes to life after that — this module hot-swapped in development — would
+// sit on "Connecting…" for ever, so it asks for the greeting again; and a change to this
+// file reloads the page, so no component keeps talking to the store it replaced.
+if (client.isOpen) void client.call('hello').catch(() => undefined);
 if (import.meta.hot) import.meta.hot.accept(() => window.location.reload());
 
 client.onPush((msg) => {

@@ -70,8 +70,15 @@ class StudioClient {
     return () => this.pushListeners.delete(fn);
   }
 
+  /** True while the socket to the server is open. */
+  get isOpen(): boolean {
+    return this.ws?.readyState === WebSocket.OPEN;
+  }
+
+  /** Reports the connection now, and every time it changes. */
   onStatus(fn: StatusListener): () => void {
     this.statusListeners.add(fn);
+    fn(this.isOpen);
     return () => this.statusListeners.delete(fn);
   }
 }
