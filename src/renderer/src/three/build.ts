@@ -1,0 +1,139 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { poseMatrix } from '@core/math';
+import type { Geometry, MaterialKind, ModuleDef, Shape } from '@core/types';
+
+/** Turns the declarative primitives of a module into GPU geometry: one merged mesh per material kind. */
+
+export interface BuiltMesh {
+  material: MaterialKind;
+  geometry: THREE.BufferGeometry;
+}
+
+const segments = (radius: number) => Math.max(16, Math.min(64, Math.round(radius * 2.5 + 14)));
+
+function shapeGeometry(shape: Shape): THREE.BufferGeometry {
+  switch (shape.type) {
+    case 'box':
+      return new THREE.BoxGeometry(shape.size[0], shape.size[1], shape.size[2]);
+    case 'cylinder': {
+      const g = new THREE.CylinderGeometry(shape.radiusTop ?? shape.radius, shape.radius, shape.height, segments(shape.radius));
+      g.rotateX(Math.PI / 2); // three's cylinder runs along Y; ours along Z
+      return g;
+    }
+    case 'sphere':
+      return new THREE.SphereGeometry(shape.radius, 28, 18);
+    case 'tube': {
+      const s = new THREE.Shape();
+      s.absarc(0, 0, shape.outerRadius, 0, Math.PI * 2, false);
+      if (shape.innerRadius > 0) {
+        const hole = new THREE.Path();
+        hole.absarc(0, 0, shape.innerRadius, 0, Math.PI * 2, true);
+        s.holes.push(hole);
+      }
+      const g = new THREE.ExtrudeGeometry(s, { depth: shape.height, bevelEnabled: false, curveSegments: segments(shape.outerRadius) });
+      g.translate(0, 0, -shape.height / 2);
+      return g;
+    }
+    case 'extrude': {
+      const s = new THREE.Shape();
+      shape.points.forEach(([x, y], i) => (i === 0 ? s.moveTo(x, y) : s.lineTo(x, y)));
+      s.closePath();
+      for (const [x, y, r] of shape.circles ?? []) {
+        const hole = new THREE.Path();
+        hole.absarc(x, y, r, 0, Math.PI * 2, true);
+        s.holes.push(hole);
+      }
+      for (const poly of shape.holes ?? []) {
+        const hole = new THREE.Path();
+        poly.forEach(([x, y], i) => (i === 0 ? hole.moveTo(x, y) : hole.lineTo(x, y)));
+        hole.closePath();
+        s.holes.push(hole);
+      }
+      const g = new THREE.ExtrudeGeometry(s, { depth: shape.height, bevelEnabled: false, curveSegments: 20 });
+      g.translate(0, 0, -shape.height / 2);
+      return g;
+    }
+  }
+}
+
+const color = new THREE.Color();
+
+export function buildGeometry(geometry: Geometry): BuiltMesh[] {
+  const groups = new Map<MaterialKind, THREE.BufferGeometry[]>();
+  for (const prim of geometry.primitives) {
+    let g = shapeGeometry(prim.shape);
+    if (g.index) {
+      const flat = g.toNonIndexed();
+      g.dispose();
+      g = flat;
+    }
+    g.deleteAttribute('uv');
+    g.applyMatrix4(poseMatrix(prim.position, prim.rotation));
+    color.set(prim.color ?? '#8c9097');
+    const n = g.getAttribute('position').count;
+    const colors = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const kind = prim.material ?? 'plastic';
+    const list = groups.get(kind);
+    if (list) list.push(g);
+    else groups.set(kind, [g]);
+  }
+  const out: BuiltMesh[] = [];
+  for (const [material, list] of groups) {
+    const merged = list.length === 1 ? list[0] : mergeGeometries(list, false);
+    if (list.length > 1) list.forEach((g) => g.dispose());
+    if (!merged) continue;
+    merged.computeBoundingSphere();
+    merged.computeBoundingBox();
+    out.push({ material, geometry: merged });
+  }
+  return out;
+}
+
+const cache = new WeakMap<ModuleDef, BuiltMesh[]>();
+
+/** Cached per module definition object; catalog modules are built once per session. */
+export function buildModule(def: ModuleDef): BuiltMesh[] {
+  let built = cache.get(def);
+  if (!built) {
+    built = buildGeometry(def.geometry);
+    cache.set(def, built);
+  }
+  return built;
+}
+
+function makeMaterials(emissive: number | null): Record<MaterialKind, THREE.MeshStandardMaterial> {
+  const base = (metalness: number, roughness: number) => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, metalness, roughness });
+    if (emissive !== null) {
+      m.emissive = new THREE.Color(emissive);
+      m.emissiveIntensity = 0.42;
+    }
+    return m;
+  };
+  return { metal: base(0.82, 0.36), plastic: base(0.02, 0.58), rubber: base(0, 0.95), pcb: base(0.12, 0.62) };
+}
+
+export const MATERIALS = makeMaterials(null);
+export const MATERIALS_SELECTED = makeMaterials(0x2f6fe8);
+export const MATERIALS_AGENT = makeMaterials(0x1fa893);
+/** Parts that collide with another part. */
+export const MATERIALS_PROBLEM = makeMaterials(0xc8323a);
+
+/** Parts outside the sub-assembly being looked at: a faint, see-through shell that keeps the context. */
+const ghost = new THREE.MeshBasicMaterial({ color: 0x8c96ab, transparent: true, opacity: 0.07, depthWrite: false });
+export const MATERIALS_GHOST: typeof MATERIALS = { metal: ghost, plastic: ghost, rubber: ghost, pcb: ghost } as unknown as typeof MATERIALS;
+
+export const PORT_COLORS: Record<string, string> = {
+  shaft: '#ffb020',
+  bore: '#5cc8ff',
+  face: '#51cf66',
+  hole: '#c084fc',
+  axis: '#f472b6',
+};

@@ -1,0 +1,409 @@
+/**
+ * Robot Studio — project schema.
+ *
+ * Conventions: millimetres, degrees, Z-up right-handed world, Euler XYZ rotations.
+ * Everything in this file is plain JSON-serialisable data.
+ */
+
+import type { SolidDef } from './solid';
+
+export type Vec2 = [number, number];
+export type Vec3 = [number, number, number];
+
+export const PROJECT_FORMAT = 'robot-studio/1';
+
+// ───────────────────────────── Geometry ─────────────────────────────
+
+export type MaterialKind = 'metal' | 'plastic' | 'rubber' | 'pcb';
+
+/**
+ * Declarative solid primitives. Every primitive is centred on its `position`;
+ * cylinder / tube / extrude run along local +Z.
+ */
+export type Shape =
+  | { type: 'box'; size: Vec3 }
+  | { type: 'cylinder'; radius: number; height: number; radiusTop?: number }
+  | { type: 'tube'; outerRadius: number; innerRadius: number; height: number }
+  | { type: 'sphere'; radius: number }
+  | {
+      type: 'extrude';
+      /** Closed outline in the XY plane (counter-clockwise). */
+      points: Vec2[];
+      height: number;
+      /** Circular through-holes: [x, y, radius]. */
+      circles?: Vec3[];
+      /** Polygonal through-holes. */
+      holes?: Vec2[][];
+    };
+
+export interface Primitive {
+  shape: Shape;
+  position?: Vec3;
+  /** Euler XYZ, degrees. */
+  rotation?: Vec3;
+  color?: string;
+  material?: MaterialKind;
+}
+
+export interface Geometry {
+  primitives: Primitive[];
+}
+
+export interface Bounds {
+  min: Vec3;
+  max: Vec3;
+}
+
+// ───────────────────────────── Modules ─────────────────────────────
+
+export type Domain = 'mechanical' | 'electronic' | 'electromechanical';
+
+export type Category =
+  | 'bearing'
+  | 'motor'
+  | 'controller'
+  | 'driver'
+  | 'sensor'
+  | 'power'
+  | 'comms'
+  | 'display'
+  | 'fastener'
+  | 'structure'
+  | 'transmission'
+  | 'linear'
+  | 'wheel'
+  | 'custom';
+
+export const CATEGORY_LABEL: Record<Category, string> = {
+  bearing: 'Bearings',
+  motor: 'Motors',
+  controller: 'Controllers',
+  driver: 'Drivers',
+  sensor: 'Sensors',
+  power: 'Power',
+  comms: 'Communication',
+  display: 'Displays',
+  fastener: 'Fasteners',
+  structure: 'Structure',
+  transmission: 'Transmission',
+  linear: 'Linear motion',
+  wheel: 'Wheels',
+  custom: 'Custom parts',
+};
+
+export const CATEGORY_REF_PREFIX: Record<Category, string> = {
+  bearing: 'B',
+  motor: 'M',
+  controller: 'U',
+  driver: 'DRV',
+  sensor: 'S',
+  power: 'PS',
+  comms: 'RF',
+  display: 'DS',
+  fastener: 'F',
+  structure: 'ST',
+  transmission: 'T',
+  linear: 'L',
+  wheel: 'W',
+  custom: 'P',
+};
+
+export type PinKind = 'power_in' | 'power_out' | 'ground' | 'io' | 'input' | 'output' | 'passive';
+
+export interface PinDef {
+  /** Unique within the module, e.g. "D13", "VIN", "GND". */
+  id: string;
+  name: string;
+  kind: PinKind;
+  /** Alternate functions: PWM, ADC, I2C_SDA, I2C_SCL, UART_TX, UART_RX, SPI_MOSI … */
+  functions?: string[];
+  /** Token used in firmware for this pin, e.g. "13", "A0". */
+  gpio?: string;
+  /** Nominal output voltage (power_out pins). */
+  voltage?: number;
+  /** Accepted supply range (power_in pins). */
+  vmin?: number;
+  vmax?: number;
+  /** Preferred side on the schematic symbol. */
+  side?: 'left' | 'right';
+  /** Pad position in the module footprint, mm, origin at module centre, +Y up. */
+  pos?: Vec2;
+}
+
+export type PortKind = 'shaft' | 'bore' | 'face' | 'hole' | 'axis';
+
+/** A mechanical interface: a point and an outward direction in module space. */
+export interface MechPort {
+  id: string;
+  kind: PortKind;
+  position: Vec3;
+  axis: Vec3;
+  diameter?: number;
+  length?: number;
+  note?: string;
+}
+
+export interface Programmable {
+  /** arduino-avr | esp32 | rp2040 | linux */
+  platform: string;
+  /** Fully-qualified board name for arduino-cli, when applicable. */
+  fqbn?: string;
+  logicVoltage: number;
+  /** How code gets onto the chip, and what the person has to have or do for it. */
+  upload?: { via: UploadVia; note: string };
+}
+
+/** usb: the board's own bootloader over a USB cable. programmer: needs an external tool. on-device: files are copied to the board's OS. */
+export type UploadVia = 'usb' | 'programmer' | 'on-device';
+
+export const UPLOAD_VIA_LABEL: Record<UploadVia, string> = {
+  usb: 'USB cable, no programmer needed',
+  programmer: 'External programmer required',
+  'on-device': 'Copied to the board, not flashed',
+};
+
+export type SpecValue = number | string;
+
+export interface ModuleDef {
+  id: string;
+  name: string;
+  domain: Domain;
+  category: Category;
+  subcategory?: string;
+  description?: string;
+  manufacturer?: string;
+  /** Governing standard, e.g. "ISO 15", "NEMA ICS 16". */
+  standard?: string;
+  tags?: string[];
+  /** Datasheet-style properties. Keys are snake_case with the unit as suffix. */
+  specs: Record<string, SpecValue>;
+  mass_g?: number;
+  geometry: Geometry;
+  pins?: PinDef[];
+  ports?: MechPort[];
+  /** PCB courtyard (mm). Derived from the geometry when omitted. */
+  footprint?: { width: number; height: number };
+  programmable?: Programmable;
+  refPrefix?: string;
+  /** Where the definition came from. */
+  source?: 'builtin' | 'library' | 'project';
+  /** Present when the module was generated from a parametric template. */
+  parametric?: { template: string; params: Record<string, number>; material?: string };
+  /** How this part is made. Present = a custom part to manufacture; absent = a standard part to buy. */
+  manufacturing?: Manufacturing;
+  /**
+   * Real solid geometry (a feature list replayed by the CAD kernel). When present it is
+   * what is drawn, measured and exported; `geometry` then only stands in where the pure
+   * core needs a rough shape (placement, quick overlap checks).
+   */
+  solid?: SolidDef;
+}
+
+export type ManufacturingProcess = '3d-print' | 'cnc' | 'laser-cut' | 'sheet-metal' | 'other';
+
+export const PROCESS_LABEL: Record<ManufacturingProcess, string> = {
+  '3d-print': '3D print',
+  cnc: 'CNC machining',
+  'laser-cut': 'Laser cut',
+  'sheet-metal': 'Sheet metal',
+  other: 'Other',
+};
+
+export interface Manufacturing {
+  process: ManufacturingProcess;
+  material?: string;
+  /** How much of the volume is material, 0–1: a 3D print's walls and infill. Mass = volume × density × fill. */
+  fill?: number;
+  /** Anything the maker needs to know: infill, tolerance, finish … */
+  note?: string;
+}
+
+export type ModuleLookup = (id: string) => ModuleDef | undefined;
+
+// ───────────────────────────── Project ─────────────────────────────
+
+/**
+ * A sub-assembly: a named group of parts (and of further sub-assemblies) inside the robot.
+ * The robot itself is the root and has no Assembly record. Parts keep world coordinates;
+ * an assembly has no frame of its own — moving it moves its parts.
+ */
+export interface Assembly {
+  /** Designator; unique and immutable (A1, A2 …). */
+  id: string;
+  name: string;
+  /** Containing sub-assembly; absent when it sits directly under the robot. */
+  parentId?: string;
+  description?: string;
+}
+
+export interface PartInstance {
+  /** Reference designator; unique and immutable (U1, M2, B3 …). */
+  id: string;
+  moduleId: string;
+  name: string;
+  /** Sub-assembly this part belongs to; absent when it sits directly under the robot. */
+  assemblyId?: string;
+  position: Vec3;
+  rotation: Vec3;
+  /** Symbol position on the schematic sheet (parts with pins only). */
+  schematic?: { x: number; y: number };
+  visible?: boolean;
+  locked?: boolean;
+  /** Firmware target overrides for a controller (board variant, upload port). */
+  build?: { fqbn?: string; port?: string };
+}
+
+export interface PinRef {
+  partId: string;
+  pinId: string;
+}
+
+export interface Net {
+  id: string;
+  name: string;
+  nodes: PinRef[];
+}
+
+export interface PortRef {
+  partId: string;
+  portId: string;
+}
+
+/**
+ * A mate attaches part `b` to part `a`: b's port is brought onto a's port.
+ * Moving `a` afterwards carries `b` (and everything mated to `b`) with it.
+ */
+export interface Mate {
+  id: string;
+  a: PortRef;
+  b: PortRef;
+  /** Distance along a's port axis, mm. */
+  offset: number;
+  /** Reverse b's axis relative to the default alignment. */
+  flip: boolean;
+  /** Extra rotation of b about the shared axis, degrees. */
+  angle: number;
+  /** Present = this mate is a joint: b keeps one freedom relative to a. */
+  joint?: Joint;
+}
+
+export type JointType = 'revolute' | 'prismatic';
+
+/**
+ * The one freedom a jointed mate keeps: turning about the axis of a's port (revolute,
+ * degrees, right-hand rule) or sliding along it (prismatic, mm). Values are measured
+ * from the pose the mate was made in.
+ */
+export interface Joint {
+  type: JointType;
+  /** Unique label, e.g. "L1 femur". Firmware and motions refer to joints by it. */
+  name: string;
+  min: number;
+  max: number;
+  /** Where the joint stands now. */
+  value: number;
+  /** The part that drives it (a servo, a motor), when it is driven. */
+  actuator?: string;
+}
+
+export type PcbSide = 'top' | 'bottom';
+
+export interface PcbPlacement {
+  x: number;
+  y: number;
+  /** Degrees, counter-clockwise seen from the top. */
+  rotation: number;
+  side: PcbSide;
+}
+
+export interface PcbTrace {
+  id: string;
+  netId: string;
+  layer: PcbSide;
+  width: number;
+  points: Vec2[];
+}
+
+/** PCB coordinates: mm, origin at the board's top-left corner, +Y down. */
+export interface Pcb {
+  width: number;
+  height: number;
+  placements: Record<string, PcbPlacement>;
+  traces: PcbTrace[];
+}
+
+export interface FirmwareFile {
+  /** Controller part this file belongs to. */
+  partId: string;
+  path: string;
+  content: string;
+}
+
+export interface Project {
+  format: typeof PROJECT_FORMAT;
+  id: string;
+  name: string;
+  description: string;
+  customModules: ModuleDef[];
+  assemblies: Assembly[];
+  parts: PartInstance[];
+  nets: Net[];
+  mates: Mate[];
+  pcb: Pcb;
+  firmware: FirmwareFile[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ───────────────────────────── Derived data ─────────────────────────────
+
+export type Severity = 'error' | 'warning' | 'info';
+
+export interface Issue {
+  severity: Severity;
+  code: string;
+  message: string;
+  parts?: string[];
+  net?: string;
+  /** Where in the world the problem is (mechanical issues). */
+  at?: Vec3;
+  /** Shared volume of an interference. */
+  volume_mm3?: number;
+  /** The joint (mate id) a motion problem belongs to. */
+  joint?: string;
+}
+
+export interface BomLine {
+  moduleId: string;
+  name: string;
+  category: Category;
+  quantity: number;
+  refs: string[];
+  mass_g?: number;
+  /** buy = standard part; make = custom part to manufacture. */
+  sourcing: 'buy' | 'make';
+  manufacturing?: Manufacturing;
+}
+
+export type Workspace = 'assembly' | 'schematic' | 'pcb' | 'code' | 'mechanical';
+
+export const WORKSPACES: Workspace[] = ['assembly', 'schematic', 'pcb', 'code', 'mechanical'];
+
+export interface UiState {
+  workspace: Workspace;
+  selection: string[];
+  /** Sub-assembly the view is drilled into; null = the whole robot. */
+  focus: string | null;
+}
+
+export interface ActivityEntry {
+  id: number;
+  time: string;
+  tool: string;
+  summary: string;
+  /** True when the call changed the project. */
+  write: boolean;
+  ok: boolean;
+  ms: number;
+  error?: string;
+}

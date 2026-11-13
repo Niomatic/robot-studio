@@ -1,0 +1,301 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { WebSocket, WebSocketServer } from 'ws';
+import type { Command } from '@core/commands';
+import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type ServerInfo, type ServerPush } from '@core/protocol';
+import type { UiState } from '@core/types';
+import { ApprovalBroker } from './Approvals';
+import { DiagnosticsService } from './diagnostics/DiagnosticsService';
+import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
+import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
+import { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
+import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
+import { FirmwareService } from './firmware/FirmwareService';
+import { createKernel } from './kernel/KernelClient';
+import { SampleService } from './samples/SampleService';
+import { SolidService } from './solids/SolidService';
+import { createMcpServer, describeTools, type McpContext } from './mcp';
+import { ProjectStore } from './store';
+
+export type FileKind = 'project' | 'step' | 'stl';
+
+/** Native capabilities supplied by the desktop shell. All optional: the server also runs headless. */
+export interface ServerHooks {
+  captureScreenshot?: McpContext['captureScreenshot'];
+  /** `startDir` is where the dialog opens; `kind` chooses the file types offered. */
+  pickOpenFile?: (startDir: string | undefined, kind: FileKind) => Promise<string | null>;
+  pickSaveFile?: (suggestedName: string, kind: FileKind) => Promise<string | null>;
+  revealPath?: (path: string) => void;
+}
+
+export interface ServerOptions {
+  dataDir: string;
+  version: string;
+  port?: number;
+  hooks?: ServerHooks;
+  /** Open the reference robot when this data folder has never held a project (the app's first run). */
+  firstRunSample?: boolean;
+}
+
+export interface StudioServer {
+  port: number;
+  store: ProjectStore;
+  info: ServerInfo;
+  close(): Promise<void>;
+}
+
+const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+/** Only this machine may talk to the server: guards against DNS rebinding and drive-by web pages. */
+function isLocalRequest(req: IncomingMessage): boolean {
+  const host = (req.headers.host ?? '').replace(/:\d+$/, '').toLowerCase();
+  if (!LOOPBACK.has(host)) return false;
+  const origin = req.headers.origin;
+  if (!origin || origin === 'null' || origin.startsWith('file://')) return true;
+  try {
+    return LOOPBACK.has(new URL(origin).hostname.toLowerCase()) || new URL(origin).hostname === '::1';
+  } catch {
+    return false;
+  }
+}
+
+function readBody(req: IncomingMessage, limit = 8 * 1024 * 1024): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks: Buffer[] = [];
+    req.on('data', (c: Buffer) => {
+      size += c.length;
+      if (size > limit) {
+        reject(new Error('Request body too large'));
+        req.destroy();
+      } else chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+const json = (res: ServerResponse, status: number, body: unknown) => {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(body));
+};
+
+const rpcError = (res: ServerResponse, status: number, message: string) => json(res, status, { jsonrpc: '2.0', error: { code: -32000, message }, id: null });
+
+function listen(server: Server, port: number): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const tryPort = (p: number, attemptsLeft: number) => {
+      const onError = (err: NodeJS.ErrnoException) => {
+        if (err.code === 'EADDRINUSE' && attemptsLeft > 0) tryPort(p + 1, attemptsLeft - 1);
+        else reject(err);
+      };
+      server.once('error', onError);
+      server.listen(p, '127.0.0.1', () => {
+        server.off('error', onError);
+        resolve((server.address() as AddressInfo).port); // the real port: tests ask for 0 = any free one
+      });
+    };
+    tryPort(port, 10);
+  });
+}
+
+export async function startServer(opts: ServerOptions): Promise<StudioServer> {
+  const store = new ProjectStore(opts.dataDir);
+  const hooks = opts.hooks ?? {};
+  const wss = new WebSocketServer({ noServer: true });
+  const firmware = new FirmwareService(store, opts.dataDir);
+  const kernel = createKernel();
+  const solids = new SolidService(store, kernel, opts.dataDir);
+  const samples = new SampleService(store, solids);
+  const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
+  const travel = new JointSweepAnalyzer(interference);
+  const physics = new PhysicsAnalyzer();
+  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [physics, travel]);
+  const approvals = new ApprovalBroker(() => wss.clients.size > 0);
+  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  void firmware.refresh();
+  if (opts.firstRunSample && store.fresh) void samples.open('hexapod', 'load').catch((e) => console.error('[robot-studio] could not build the sample robot:', e));
+
+  const http = createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+      if (!isLocalRequest(req)) return rpcError(res, 403, 'Robot Studio only accepts connections from this machine.');
+
+      if (url.pathname === '/health') {
+        return json(res, 200, { name: 'robot-studio', version: opts.version, mcp: MCP_PATH, project: store.project.name, parts: store.project.parts.length });
+      }
+
+      // Display meshes of solid parts, fetched by the UI. The hash names one exact geometry, so it can be cached forever.
+      const mesh = /^\/mesh\/([a-f0-9]{24})$/.exec(url.pathname);
+      if (mesh && req.method === 'GET') {
+        const data = await solids.mesh(mesh[1]);
+        if (!data) return json(res, 404, { error: 'No such mesh' });
+        res.writeHead(200, {
+          'content-type': 'application/octet-stream',
+          'content-length': data.byteLength,
+          'cache-control': 'public, max-age=31536000, immutable',
+          ...(req.headers.origin ? { 'access-control-allow-origin': req.headers.origin } : {}), // already checked to be local
+        });
+        return void res.end(data);
+      }
+
+      if (url.pathname === MCP_PATH) {
+        if (req.method !== 'POST') {
+          res.setHeader('allow', 'POST');
+          return rpcError(res, 405, 'Method not allowed. This MCP endpoint is stateless: use POST.');
+        }
+        let body: unknown;
+        try {
+          body = JSON.parse(await readBody(req));
+        } catch {
+          return rpcError(res, 400, 'Body must be valid JSON.');
+        }
+        // Stateless Streamable HTTP: a fresh server + transport per request, so a restart
+        // of the app never leaves agents holding a dead session.
+        const server = createMcpServer(mcpCtx);
+        const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+        res.on('close', () => {
+          void transport.close();
+          void server.close();
+        });
+        await server.connect(transport);
+        await transport.handleRequest(req, res, body);
+        return;
+      }
+
+      json(res, 404, { error: 'Not found' });
+    } catch (e) {
+      console.error('[robot-studio] request failed:', e);
+      if (!res.headersSent) rpcError(res, 500, 'Internal server error');
+    }
+  });
+
+  const port = await listen(http, opts.port ?? DEFAULT_PORT);
+
+  const info: ServerInfo = {
+    version: opts.version,
+    port,
+    mcpUrl: `http://127.0.0.1:${port}${MCP_PATH}`,
+    dataDir: opts.dataDir,
+    libraryDir: store.libraryDir,
+    tools: describeTools(mcpCtx),
+    desktop: !!hooks.pickOpenFile,
+  };
+
+  // ───────────── UI sync over WebSocket ─────────────
+
+  const send = (ws: WebSocket, msg: ServerPush) => {
+    if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+  };
+  const broadcast = (msg: ServerPush, except?: WebSocket) => {
+    const text = JSON.stringify(msg);
+    for (const ws of wss.clients) if (ws !== except && ws.readyState === WebSocket.OPEN) ws.send(text);
+  };
+
+  http.on('upgrade', (req, socket, head) => {
+    const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+    if (url.pathname !== UI_SOCKET_PATH || !isLocalRequest(req)) {
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
+  });
+
+  store.on('project', (origin: string) => broadcast({ type: 'project', origin, ...store.state }));
+  store.on('catalog', () => broadcast({ type: 'catalog', catalog: store.catalog, libraryErrors: store.libraryErrors }));
+  store.on('activity', (entry) => broadcast({ type: 'activity', entry }));
+  store.on('view', (action: 'fit') => broadcast({ type: 'view', action }));
+  diagnostics.on('change', () => broadcast({ type: 'diagnostics', state: diagnostics.state }));
+  firmware.on('state', () => broadcast({ type: 'firmware', state: firmware.state }));
+  firmware.on('log', (jobId: number, text: string) => broadcast({ type: 'job-log', jobId, text }));
+  approvals.on('change', () => broadcast({ type: 'approvals', requests: approvals.requests }));
+  // UI state set by an agent goes to every window; state reported by a window is not echoed back.
+  store.on('ui', (ui: UiState, origin: string) => {
+    if (origin !== 'ui') broadcast({ type: 'ui', ui });
+  });
+
+  const methods: Record<string, (params: any) => unknown | Promise<unknown>> = {
+    dispatch: (p: { cmd: Command }) => store.dispatch(p.cmd, 'ui'),
+    undo: () => store.undo('ui'),
+    redo: () => store.redo('ui'),
+    'ui.update': (p: Partial<UiState>) => store.setUi(p, 'ui'),
+    'project.new': (p: { name?: string }) => store.newProject(p?.name, 'ui'),
+    'project.sample': (p: { id?: string }) => samples.open(p?.id ?? 'hexapod', 'ui'),
+    'project.open': async () => {
+      if (!hooks.pickOpenFile) throw new Error('Opening files needs the desktop app.');
+      const path = await hooks.pickOpenFile(store.projectsDir, 'project');
+      if (!path) return { cancelled: true };
+      store.openFile(path, 'ui');
+      return { path };
+    },
+    'project.saveAs': async () => {
+      if (!hooks.pickSaveFile) throw new Error('Saving a copy needs the desktop app.');
+      const path = await hooks.pickSaveFile(`${store.project.name.replace(/[^\w\- ]+/g, '').trim() || 'robot'}.rsproj`, 'project');
+      if (!path) return { cancelled: true };
+      store.saveAs(path, 'ui');
+      return { path };
+    },
+    'library.reveal': () => {
+      if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      hooks.revealPath(store.libraryDir);
+      return { path: store.libraryDir };
+    },
+    'library.define': (p: { module: unknown }) => ({ id: store.defineLibraryModule(p.module).id }),
+    // Solid geometry (CAD kernel).
+    'solid.define': (p: { module: unknown; place?: boolean; assemblyId?: string }) => solids.defineModule(p.module, 'ui', { place: p.place, assemblyId: p.assemblyId }),
+    'solid.preview': async (p: { features: unknown }) => (await solids.derive(p.features)).derived,
+    'solid.importStep': async (p: { assemblyId?: string }) => {
+      if (!hooks.pickOpenFile) throw new Error('Importing files needs the desktop app.');
+      const path = await hooks.pickOpenFile(undefined, 'step');
+      return path ? solids.importStep(path, {}, 'ui', { place: true, assemblyId: p?.assemblyId }) : { cancelled: true };
+    },
+    'solid.export': async (p: { moduleId: string; format: 'step' | 'stl' }) => {
+      if (!hooks.pickSaveFile) throw new Error('Exporting files needs the desktop app.');
+      const name = store.lookup(p.moduleId)?.name ?? 'part';
+      const path = await hooks.pickSaveFile(`${name.replace(/[^\w\- ]+/g, '').trim() || 'part'}.${p.format}`, p.format);
+      return path ? solids.export(p.moduleId, p.format, path) : { cancelled: true };
+    },
+    // Firmware: started from the window, so no approval step — the click is the approval.
+    'firmware.refresh': () => firmware.refresh(),
+    'firmware.installToolchain': () => firmware.installToolchain(),
+    'firmware.installCore': (p: { partId: string }) => firmware.installCoreFor(p.partId),
+    'firmware.build': (p: { partId: string }) => firmware.build(p.partId),
+    'firmware.upload': (p: { partId: string }) => firmware.upload(p.partId),
+    'approval.answer': (p: { id: number; allow: boolean; remember?: boolean }) => approvals.answer(p.id, p.allow, p.remember),
+  };
+
+  wss.on('connection', (ws) => {
+    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, ...store.state });
+    ws.on('message', async (data) => {
+      let req: ClientRequest;
+      try {
+        req = JSON.parse(String(data));
+      } catch {
+        return;
+      }
+      const fn = methods[req.method];
+      try {
+        if (!fn) throw new Error(`Unknown method "${req.method}"`);
+        send(ws, { type: 'reply', id: req.id, ok: true, result: (await fn(req.params)) ?? null });
+      } catch (e) {
+        send(ws, { type: 'reply', id: req.id, ok: false, error: e instanceof Error ? e.message : String(e) });
+      }
+    });
+    ws.on('error', () => undefined);
+  });
+
+  return {
+    port,
+    store,
+    info,
+    close: () =>
+      new Promise<void>((resolve) => {
+        store.flush();
+        for (const ws of wss.clients) ws.terminate();
+        wss.close();
+        http.close(() => resolve());
+        http.closeAllConnections?.();
+      }),
+  };
+}

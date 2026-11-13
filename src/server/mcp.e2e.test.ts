@@ -1,0 +1,218 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { decodeMesh } from '@core/meshCodec';
+import { startServer, type StudioServer } from './http';
+
+/**
+ * Drives a private server (temporary data folder, any free port) through MCP exactly as an
+ * agent would. Nothing here touches the running app or the user's projects.
+ */
+
+let dataDir: string;
+let server: StudioServer;
+let client: Client;
+
+beforeAll(async () => {
+  dataDir = mkdtempSync(join(tmpdir(), 'robot-studio-test-'));
+  server = await startServer({ dataDir, version: 'test', port: 0 });
+  client = new Client({ name: 'e2e', version: '1' });
+  await client.connect(new StreamableHTTPClientTransport(new URL(server.info.mcpUrl)));
+});
+
+afterAll(async () => {
+  await client.close();
+  await server.close();
+  try {
+    rmSync(dataDir, { recursive: true, force: true });
+  } catch {
+    /* Windows may still hold the watched folder for a moment; the OS cleans temp later */
+  }
+});
+
+async function raw(name: string, args: Record<string, unknown> = {}) {
+  return (await client.callTool({ name, arguments: args })) as { isError?: boolean; content: { type: string; text?: string }[] };
+}
+
+async function call<T = any>(name: string, args: Record<string, unknown> = {}): Promise<T> {
+  const r = await raw(name, args);
+  const text = r.content.find((c) => c.type === 'text')?.text ?? '';
+  if (r.isError) throw new Error(`${name}: ${text}`);
+  return JSON.parse(text) as T;
+}
+
+describe('MCP: building a legged robot out of sub-assemblies', () => {
+  it('offers the hierarchy tools', async () => {
+    const names = (await client.listTools()).tools.map((t) => t.name);
+    expect(names).toEqual(expect.arrayContaining(['list_assemblies', 'create_assembly', 'move_to_assembly', 'transform_assembly', 'duplicate_assembly', 'remove_assembly']));
+  });
+
+  it('builds one leg, then copies it around the body', async () => {
+    const body = await call('create_assembly', { name: 'Body' });
+    const plate = await call('create_parametric_part', { template: 'disc', name: 'Body plate', material: 'pla', params: { diameter: 160, thickness: 4 }, assemblyId: body.id });
+    expect(plate.manufacturing).toEqual({ process: '3d-print', material: 'PLA' });
+
+    const leg = await call('create_assembly', { name: 'Leg 1' });
+    const motor = await call('add_part', { moduleId: 'motor.stepper.nema17-40', assemblyId: leg.id, position: [100, 0, 40], rotation: [0, 90, 0] });
+    const bearing = await call('add_part', { moduleId: 'bearing.ball.625zz', assemblyId: leg.id });
+    await call('mate_parts', { a: `${motor.id}.shaft`, b: `${bearing.id}.bore`, offset: 8 });
+
+    // five more legs, each a copy turned 60° further around the body centre
+    for (let i = 1; i < 6; i++) {
+      const copy = await call('duplicate_assembly', { assemblyId: leg.id, translate: [0, 0, 0], name: `Leg ${i + 1}` });
+      await call('transform_assembly', { assemblyId: copy.id, rotate: [0, 0, 60 * i], pivot: [0, 0, 0] });
+    }
+
+    const tree = await call('list_assemblies');
+    expect(tree.children.map((c: any) => c.name)).toEqual(['Body', 'Leg 1', 'Leg 2', 'Leg 3', 'Leg 4', 'Leg 5', 'Leg 6']);
+    expect(tree.children.every((c: any) => c.mass_g > 0)).toBe(true);
+
+    const project = await call('get_project');
+    expect(project.parts).toHaveLength(13); // plate + 6 × (motor + bearing)
+    expect(project.mates).toHaveLength(6); // every copied bearing is still mated to its own motor
+
+    // Leg 4 is Leg 1 turned 180° about the centre: its motor sits on the opposite side
+    const leg4 = tree.children.find((c: any) => c.name === 'Leg 4');
+    const motor4 = project.parts.find((p: any) => p.assembly === leg4.id && p.module === 'motor.stepper.nema17-40');
+    expect(motor4.position[0]).toBeCloseTo(-100, 1);
+    expect(motor4.position[1]).toBeCloseTo(0, 1);
+  });
+
+  it('splits the bill of materials into buy and make, per sub-assembly too', async () => {
+    const bom = await call('get_bom');
+    expect(bom.make.map((l: any) => l.name)).toEqual(['Body plate']);
+    expect(bom.buy.find((l: any) => l.moduleId === 'motor.stepper.nema17-40').quantity).toBe(6);
+    expect(bom.parts).toBe(13);
+
+    const legs = (await call('list_assemblies')).children.filter((c: any) => c.name.startsWith('Leg'));
+    const legBom = await call('get_bom', { assemblyId: legs[0].id });
+    expect(legBom.parts).toBe(2);
+    expect(legBom.make).toEqual([]);
+  });
+
+  it('lets an agent point the user at one sub-assembly', async () => {
+    const leg = (await call('list_assemblies')).children.find((c: any) => c.name === 'Leg 2');
+    expect((await call('set_ui_state', { focus: leg.id })).focus).toBe(leg.id);
+    expect((await call('set_ui_state', { focus: '' })).focus).toBeNull();
+  });
+
+  it('designs a real solid part, serves its mesh and exports it for manufacturing', async () => {
+    const bracket = await call('create_solid_part', {
+      name: 'Sensor bracket',
+      material: 'petg',
+      features: [
+        { op: 'box', size: [40, 20, 4], center: [0, 0, 2] },
+        { op: 'box', size: [4, 20, 30], center: [-18, 0, 15] },
+        { op: 'fillet', radius: 3, edges: { direction: 'Y', near: [-16, 0, 4] } },
+        { op: 'hole', diameter: 3.2, at: [10, 0, 4] },
+      ],
+      ports: [{ id: 'base', kind: 'face', position: [0, 0, 0], axis: [0, 0, -1] }],
+    });
+    expect(bracket.volume_mm3).toBeGreaterThan(40 * 20 * 4 + 4 * 20 * 26 - 40); // two legs minus the hole, plus the fillet
+    expect(bracket.bounds).toEqual({ min: [-20, -10, 0], max: [20, 10, 30] });
+    expect(bracket.mass_g).toBeCloseTo((bracket.volume_mm3 * 1.27) / 1000, 1); // PETG, 1.27 g/cm³
+
+    const solid = await call('get_solid', { moduleId: bracket.moduleId });
+    expect(solid.features).toHaveLength(4);
+    const res = await fetch(`http://127.0.0.1:${server.port}/mesh/${solid.measured.hash}`);
+    expect(res.status).toBe(200);
+    const mesh = decodeMesh(await res.arrayBuffer());
+    expect(mesh.indices.length).toBe(solid.measured.triangles * 3);
+
+    // it is a "make" part in the BOM, with the mass the kernel measured
+    const line = (await call('get_bom')).make.find((l: any) => l.moduleId === bracket.moduleId);
+    expect(line).toMatchObject({ quantity: 1, manufacturing: { process: '3d-print', material: 'PETG' } });
+
+    const step = await call('export_part', { moduleId: bracket.moduleId, format: 'step' });
+    expect(readFileSync(step.path, 'utf8').startsWith('ISO-10303-21;')).toBe(true);
+    expect((await call('export_part', { moduleId: bracket.moduleId, format: 'stl' })).bytes).toBeGreaterThan(84);
+
+    // a STEP file comes back in as a standard part with the same volume
+    const imported = await call('import_step', { path: step.path, name: 'Vendor bracket', mass_g: 12 });
+    expect(imported.volume_mm3).toBeCloseTo(bracket.volume_mm3, 0);
+    expect((await call('get_bom')).buy.some((l: any) => l.name === 'Vendor bracket')).toBe(true);
+
+    const bad = await raw('create_solid_part', { name: 'Broken', features: [{ op: 'box', size: [10, 10, 10] }, { op: 'fillet', radius: 50 }] });
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0].text).toMatch(/features\[1\] \(fillet\)/);
+    const primitive = await raw('export_part', { moduleId: 'bearing.ball.608zz', format: 'step' });
+    expect(primitive.content[0].text).toMatch(/no exact geometry to export/);
+  });
+
+  it('tells the agent when its change makes two parts collide, and when that is fixed', async () => {
+    // A bearing sitting on its motor shaft shares no volume with it — bounding boxes used to say otherwise.
+    const start = await call('run_checks');
+    expect(start.pending).toBeUndefined();
+    expect(start.issues.filter((i: any) => i.code === 'assembly.interference')).toEqual([]);
+
+    const first = await call('add_part', { moduleId: 'motor.stepper.nema17-40', position: [500, 0, 0] });
+    expect(first.design_feedback?.new_issues ?? []).toEqual([]);
+    const second = await call('add_part', { moduleId: 'motor.stepper.nema17-40', position: [530, 0, 0] });
+    const [hit] = second.design_feedback.new_issues;
+    expect(hit).toMatchObject({ severity: 'error', code: 'assembly.interference', parts: expect.arrayContaining([first.id, second.id]) });
+    expect(hit.volume_mm3).toBeGreaterThan(12 * 42 * 38); // the two 42.3 mm bodies overlap by 12.3 mm
+    expect(hit.at[0]).toBeCloseTo(515, 0);
+    expect((await call('run_checks')).ok).toBe(false);
+
+    const moved = await call('update_part', { partId: second.id, position: [560, 0, 0] });
+    expect(moved.design_feedback.resolved).toHaveLength(1);
+    expect(moved.design_feedback.open.errors).toBe(0);
+
+    const { log } = await call('get_diagnostic_log');
+    const mine = log.filter((e: any) => e.origin === 'mcp');
+    expect(mine.at(-2).appeared[0].code).toBe('assembly.interference');
+    expect(mine.at(-1).resolved[0].code).toBe('assembly.interference');
+    await call('remove_parts', { partIds: [first.id, second.id] });
+  });
+
+  it('finds where a joint jams by moving it through its travel', async () => {
+    const box = (size: number[], position: number[]) => ({ shape: { type: 'box', size }, position });
+    await call('define_module', { module: { id: 'test.pivot', name: 'Pivot base', geometry: { primitives: [box([40, 40, 10], [0, 0, 5])] }, ports: [{ id: 'axle', kind: 'shaft', position: [0, 0, 10], axis: [0, 0, 1], diameter: 5 }] } });
+    await call('define_module', { module: { id: 'test.arm', name: 'Swing arm', geometry: { primitives: [box([100, 10, 4], [50, 0, 2])] }, ports: [{ id: 'bore', kind: 'bore', position: [0, 0, 0], axis: [0, 0, 1], diameter: 5 }] } });
+    await call('define_module', { module: { id: 'test.post', name: 'Post', geometry: { primitives: [box([10, 10, 60], [0, 0, 30])] } } });
+    const base = await call('add_part', { moduleId: 'test.pivot', position: [800, 0, 0] });
+    const arm = await call('add_part', { moduleId: 'test.arm' });
+    // a post standing where the arm arrives after a quarter turn to the left
+    const post = await call('add_part', { moduleId: 'test.post', position: [800, 70, 0] });
+    const mate = await call('mate_parts', { a: `${base.id}.axle`, b: `${arm.id}.bore` });
+    const joint = await call('set_joint', { mateId: mate.id, name: 'swing', min: -90, max: 90 });
+    expect(joint.moves).toEqual([arm.id]);
+
+    const travel = (await call('check_joint_travel', { joints: ['swing'] })).joints[0];
+    expect(travel.collisions.map((c: any) => c.value)).toEqual([90]);
+    expect(travel.collisions[0].hit).toMatchObject({ volume_mm3: 400 }); // 10 × 10 mm of post through the 4 mm arm
+    expect(travel.free).toEqual({ from: -90, to: 75 });
+
+    const checks = await call('run_checks');
+    const jam = checks.issues.find((i: any) => i.code === 'joint.collision');
+    expect(jam).toMatchObject({ severity: 'error', joint: mate.id, parts: expect.arrayContaining([arm.id, post.id]) });
+    expect(jam.message).toMatch(/swing .* cannot use its travel .* at 90°/);
+
+    // moving into the post is refused by nothing — it is reported, with the place
+    const moved = await call('move_joints', { values: { swing: 90 } });
+    expect(moved.design_feedback.new_issues.some((i: any) => i.code === 'assembly.interference' && i.parts.includes(post.id))).toBe(true);
+    await call('move_joints', { values: { swing: 0 } });
+
+    // a travel that stops short of the post is clean
+    await call('set_joint', { mateId: mate.id, min: -90, max: 75 });
+    expect((await call('run_checks')).issues.filter((i: any) => i.code.startsWith('joint.') || i.code === 'assembly.interference')).toEqual([]);
+    expect((await call('list_joints')).joints).toMatchObject([{ id: mate.id, name: 'swing', min: -90, max: 75, value: 0, unit: '°' }]);
+    await call('remove_parts', { partIds: [base.id, arm.id, post.id] });
+  });
+
+  it('dissolves a sub-assembly without deleting its parts, and reports bad ids clearly', async () => {
+    const leg = (await call('list_assemblies')).children.find((c: any) => c.name === 'Leg 6');
+    const before = (await call('get_project')).parts.length;
+    await call('remove_assembly', { assemblyId: leg.id });
+    const after = await call('get_project');
+    expect(after.parts).toHaveLength(before);
+    expect(after.assemblies.some((a: any) => a.id === leg.id)).toBe(false);
+
+    const bad = await raw('transform_assembly', { assemblyId: 'A99', translate: [1, 0, 0] });
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0].text).toMatch(/does not exist/);
+  });
+});

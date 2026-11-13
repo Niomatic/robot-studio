@@ -1,0 +1,51 @@
+import { Assembler, type Run } from './assembler';
+import { buildElectronics } from './electronics';
+import { esp32Firmware } from './firmware/esp32';
+import { piFirmware } from './firmware/pi';
+import { buildBody, buildLegs } from './mechanics';
+import { hexapodParts, type PartInput } from './parts';
+
+/**
+ * The reference robot: an 18-servo hexapod that is complete in every view. It is built
+ * by code, through the same commands an agent uses, so it can be rebuilt at any time and
+ * serves as the project the software is tested against.
+ */
+export const HEXAPOD = {
+  id: 'hexapod',
+  name: 'Hexapod H1',
+  description:
+    'Six-legged walking robot, 18 × DS3218 servos (three joints per leg), ESP32 gait controller with Wi-Fi, Raspberry Pi Zero 2 W with a camera for vision, 2S LiPo. The body plates, brackets, femurs, tibias and feet are 3D printed; everything else is a standard part. Built in the pose all joints call 0: femurs level, tibias straight down.',
+} as const;
+
+/** A made part of the sample as the module input the solid service builds. */
+export function moduleInput(part: PartInput): Record<string, unknown> {
+  return {
+    id: part.id,
+    name: part.name,
+    domain: 'mechanical',
+    category: 'custom',
+    subcategory: 'Hexapod H1',
+    description: part.description,
+    tags: ['hexapod', 'custom', 'solid'],
+    specs: { material: part.material },
+    refPrefix: 'P',
+    ...(part.mass_g !== undefined ? { mass_g: part.mass_g } : {}),
+    manufacturing: { process: part.process, material: part.material, note: part.note, ...(part.fill ? { fill: part.fill } : {}) },
+    solid: { features: part.features, color: part.color },
+    ports: part.ports,
+  };
+}
+
+export const hexapodModules = (): Record<string, unknown>[] => hexapodParts().map(moduleInput);
+
+/** Builds the robot into a project whose made parts (hexapodModules) are already defined. */
+export function buildHexapod(run: Run): void {
+  const asm = new Assembler(run);
+  const body = buildBody(asm);
+  const legs = buildLegs(asm, body);
+  const { esp32, pi } = buildElectronics(asm, run, body, legs);
+  for (const [partId, files] of [[esp32, esp32Firmware()], [pi, piFirmware()]] as const) {
+    for (const [path, content] of Object.entries(files)) run({ type: 'firmware.write', partId, path, content });
+  }
+  run({ type: 'project.meta', name: HEXAPOD.name, description: HEXAPOD.description });
+}

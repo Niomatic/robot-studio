@@ -1,0 +1,327 @@
+import { isFiniteVec3 } from './math';
+import { normalizeFeatures } from './solid';
+import {
+  CATEGORY_LABEL,
+  PROCESS_LABEL,
+  PROJECT_FORMAT,
+  type Assembly,
+  type Category,
+  type MechPort,
+  type ModuleDef,
+  type ModuleLookup,
+  type PinDef,
+  type PinKind,
+  type PortKind,
+  type Primitive,
+  type Project,
+  type Shape,
+} from './types';
+
+export const newId = (): string => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+export function createProject(name = 'Untitled robot'): Project {
+  const now = new Date().toISOString();
+  return {
+    format: PROJECT_FORMAT,
+    id: newId(),
+    name,
+    description: '',
+    customModules: [],
+    assemblies: [],
+    parts: [],
+    nets: [],
+    mates: [],
+    pcb: { width: 100, height: 80, placements: {}, traces: [] },
+    firmware: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Resolves module ids: project-local custom modules first, then the shared library. */
+export function makeLookup(project: Project, library: ModuleLookup): ModuleLookup {
+  const local = new Map(project.customModules.map((m) => [m.id, m]));
+  return (id) => local.get(id) ?? library(id);
+}
+
+// ───────────────────────────── Module validation ─────────────────────────────
+
+const PIN_KINDS: PinKind[] = ['power_in', 'power_out', 'ground', 'io', 'input', 'output', 'passive'];
+const PORT_KINDS: PortKind[] = ['shaft', 'bore', 'face', 'hole', 'axis'];
+const MATERIALS = ['metal', 'plastic', 'rubber', 'pcb'];
+
+const num = (v: unknown, what: string, min = -Infinity): number => {
+  if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${what} must be a finite number.`);
+  if (v < min) throw new Error(`${what} must be ≥ ${min}.`);
+  return v;
+};
+
+const pos = (v: unknown, what: string): number => {
+  const n = num(v, what);
+  if (n <= 0) throw new Error(`${what} must be greater than 0.`);
+  return n;
+};
+
+function normalizeShape(s: any, where: string): Shape {
+  if (!s || typeof s !== 'object') throw new Error(`${where}: shape is missing.`);
+  switch (s.type) {
+    case 'box':
+      if (!isFiniteVec3(s.size) || s.size.some((n: number) => n <= 0)) throw new Error(`${where}: box.size must be [x, y, z] with positive numbers.`);
+      return { type: 'box', size: s.size };
+    case 'cylinder': {
+      const out: Shape = { type: 'cylinder', radius: pos(s.radius, `${where}: cylinder.radius`), height: pos(s.height, `${where}: cylinder.height`) };
+      if (s.radiusTop !== undefined) out.radiusTop = num(s.radiusTop, `${where}: cylinder.radiusTop`, 0);
+      return out;
+    }
+    case 'tube': {
+      const outer = pos(s.outerRadius, `${where}: tube.outerRadius`);
+      const inner = num(s.innerRadius, `${where}: tube.innerRadius`, 0);
+      if (inner >= outer) throw new Error(`${where}: tube.innerRadius must be smaller than outerRadius.`);
+      return { type: 'tube', outerRadius: outer, innerRadius: inner, height: pos(s.height, `${where}: tube.height`) };
+    }
+    case 'sphere':
+      return { type: 'sphere', radius: pos(s.radius, `${where}: sphere.radius`) };
+    case 'extrude': {
+      const isPt = (p: any) => Array.isArray(p) && p.length === 2 && p.every((n: any) => typeof n === 'number' && Number.isFinite(n));
+      if (!Array.isArray(s.points) || s.points.length < 3 || !s.points.every(isPt)) throw new Error(`${where}: extrude.points must be at least three [x, y] points.`);
+      const out: Shape = { type: 'extrude', points: s.points, height: pos(s.height, `${where}: extrude.height`) };
+      if (s.circles !== undefined) {
+        if (!Array.isArray(s.circles) || !s.circles.every((c: any) => isFiniteVec3(c) && c[2] > 0)) throw new Error(`${where}: extrude.circles must be [x, y, radius] triples.`);
+        if (s.circles.length) out.circles = s.circles;
+      }
+      if (s.holes !== undefined) {
+        if (!Array.isArray(s.holes) || !s.holes.every((h: any) => Array.isArray(h) && h.length >= 3 && h.every(isPt))) throw new Error(`${where}: extrude.holes must be polygons of [x, y] points.`);
+        if (s.holes.length) out.holes = s.holes;
+      }
+      return out;
+    }
+    default:
+      throw new Error(`${where}: unknown shape type "${s.type}". Use box, cylinder, tube, sphere or extrude.`);
+  }
+}
+
+function normalizePrimitive(p: any, i: number): Primitive {
+  const where = `geometry.primitives[${i}]`;
+  const out: Primitive = { shape: normalizeShape(p?.shape, where) };
+  if (p.position !== undefined) {
+    if (!isFiniteVec3(p.position)) throw new Error(`${where}: position must be [x, y, z].`);
+    out.position = p.position;
+  }
+  if (p.rotation !== undefined) {
+    if (!isFiniteVec3(p.rotation)) throw new Error(`${where}: rotation must be [rx, ry, rz] in degrees.`);
+    out.rotation = p.rotation;
+  }
+  if (p.color !== undefined) {
+    if (typeof p.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(p.color)) throw new Error(`${where}: color must be a "#rrggbb" string.`);
+    out.color = p.color;
+  }
+  if (p.material !== undefined) {
+    if (!MATERIALS.includes(p.material)) throw new Error(`${where}: material must be one of ${MATERIALS.join(', ')}.`);
+    out.material = p.material;
+  }
+  return out;
+}
+
+function normalizePins(list: any): PinDef[] {
+  if (!Array.isArray(list)) throw new Error('pins must be an array.');
+  const ids = new Set<string>();
+  return list.map((p, i) => {
+    const id = String(p?.id ?? p?.name ?? '');
+    if (!/^[A-Za-z0-9_+\-]+$/.test(id)) throw new Error(`pins[${i}]: id "${id}" may only contain letters, digits, "_", "+" and "-".`);
+    if (ids.has(id)) throw new Error(`pins[${i}]: duplicate pin id "${id}".`);
+    ids.add(id);
+    if (!PIN_KINDS.includes(p.kind)) throw new Error(`pins[${i}] (${id}): kind must be one of ${PIN_KINDS.join(', ')}.`);
+    const out: PinDef = { id, name: String(p.name ?? id), kind: p.kind };
+    if (Array.isArray(p.functions) && p.functions.length) out.functions = p.functions.map(String);
+    if (p.gpio !== undefined) out.gpio = String(p.gpio);
+    for (const k of ['voltage', 'vmin', 'vmax'] as const) if (p[k] !== undefined) out[k] = num(p[k], `pins[${i}].${k}`);
+    if (p.side === 'left' || p.side === 'right') out.side = p.side;
+    if (Array.isArray(p.pos) && p.pos.length === 2 && p.pos.every((n: any) => Number.isFinite(n))) out.pos = [p.pos[0], p.pos[1]];
+    return out;
+  });
+}
+
+function normalizePorts(list: any): MechPort[] {
+  if (!Array.isArray(list)) throw new Error('ports must be an array.');
+  const ids = new Set<string>();
+  return list.map((p, i) => {
+    const id = String(p?.id ?? '');
+    if (!/^[A-Za-z0-9_]+$/.test(id)) throw new Error(`ports[${i}]: id "${id}" may only contain letters, digits and "_".`);
+    if (ids.has(id)) throw new Error(`ports[${i}]: duplicate port id "${id}".`);
+    ids.add(id);
+    if (!PORT_KINDS.includes(p.kind)) throw new Error(`ports[${i}] (${id}): kind must be one of ${PORT_KINDS.join(', ')}.`);
+    if (!isFiniteVec3(p.position)) throw new Error(`ports[${i}] (${id}): position must be [x, y, z].`);
+    if (!isFiniteVec3(p.axis) || Math.hypot(...(p.axis as number[])) < 1e-6) throw new Error(`ports[${i}] (${id}): axis must be a non-zero [x, y, z] direction.`);
+    const len = Math.hypot(...(p.axis as number[]));
+    const out: MechPort = { id, kind: p.kind, position: p.position, axis: [p.axis[0] / len, p.axis[1] / len, p.axis[2] / len] };
+    if (p.diameter !== undefined) out.diameter = pos(p.diameter, `ports[${i}].diameter`);
+    if (p.length !== undefined) out.length = pos(p.length, `ports[${i}].length`);
+    if (p.note !== undefined) out.note = String(p.note);
+    return out;
+  });
+}
+
+/** Validates untrusted module data (MCP input, library files) and returns a clean ModuleDef. */
+export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDef {
+  if (!raw || typeof raw !== 'object') throw new Error('Module definition must be an object.');
+  const id = String(raw.id ?? '');
+  if (!/^[a-z0-9][a-z0-9._-]{1,79}$/.test(id)) throw new Error(`Module id "${id}" is invalid: use 2–80 lowercase letters, digits, ".", "_" or "-".`);
+  const name = String(raw.name ?? '').trim();
+  if (!name) throw new Error('Module name is required.');
+  const category: Category = raw.category ?? 'custom';
+  if (!(category in CATEGORY_LABEL)) throw new Error(`Unknown category "${category}". Use one of: ${Object.keys(CATEGORY_LABEL).join(', ')}.`);
+  const prims = raw.geometry?.primitives;
+  if (!Array.isArray(prims) || prims.length === 0) throw new Error('geometry.primitives must contain at least one primitive.');
+  if (prims.length > 2000) throw new Error('geometry.primitives is limited to 2000 primitives.');
+
+  const pins = raw.pins !== undefined ? normalizePins(raw.pins) : undefined;
+  const ports = raw.ports !== undefined ? normalizePorts(raw.ports) : undefined;
+  const domain = raw.domain ?? (pins?.length ? (ports?.length ? 'electromechanical' : 'electronic') : 'mechanical');
+  if (!['mechanical', 'electronic', 'electromechanical'].includes(domain)) throw new Error(`Unknown domain "${domain}".`);
+
+  const specs: Record<string, number | string> = {};
+  for (const [k, v] of Object.entries(raw.specs ?? {})) {
+    if (typeof v === 'number' || typeof v === 'string') specs[k] = v;
+  }
+
+  const out: ModuleDef = {
+    id,
+    name,
+    domain,
+    category,
+    specs,
+    geometry: { primitives: prims.map(normalizePrimitive) },
+    source,
+  };
+  for (const k of ['subcategory', 'description', 'manufacturer', 'standard', 'refPrefix'] as const) {
+    if (raw[k] !== undefined) out[k] = String(raw[k]);
+  }
+  if (out.refPrefix && !/^[A-Z]{1,4}$/.test(out.refPrefix)) throw new Error('refPrefix must be 1–4 capital letters.');
+  if (Array.isArray(raw.tags)) out.tags = raw.tags.map(String);
+  if (raw.mass_g !== undefined) out.mass_g = num(raw.mass_g, 'mass_g', 0);
+  if (pins?.length) out.pins = pins;
+  if (ports?.length) out.ports = ports;
+  if (raw.footprint) out.footprint = { width: pos(raw.footprint.width, 'footprint.width'), height: pos(raw.footprint.height, 'footprint.height') };
+  if (raw.programmable) {
+    out.programmable = {
+      platform: String(raw.programmable.platform ?? 'arduino-avr'),
+      logicVoltage: num(raw.programmable.logicVoltage ?? 5, 'programmable.logicVoltage'),
+      ...(raw.programmable.fqbn ? { fqbn: String(raw.programmable.fqbn) } : {}),
+      ...(['usb', 'programmer', 'on-device'].includes(raw.programmable.upload?.via) ? { upload: { via: raw.programmable.upload.via, note: String(raw.programmable.upload.note ?? '') } } : {}),
+    };
+  }
+  if (raw.manufacturing) {
+    if (!(raw.manufacturing.process in PROCESS_LABEL)) throw new Error(`manufacturing.process must be one of ${Object.keys(PROCESS_LABEL).join(', ')}.`);
+    out.manufacturing = {
+      process: raw.manufacturing.process,
+      ...(raw.manufacturing.material ? { material: String(raw.manufacturing.material) } : {}),
+      ...(Number.isFinite(raw.manufacturing.fill) && raw.manufacturing.fill > 0 && raw.manufacturing.fill <= 1 ? { fill: raw.manufacturing.fill } : {}),
+      ...(raw.manufacturing.note ? { note: String(raw.manufacturing.note) } : {}),
+    };
+  }
+  if (raw.solid) {
+    const d = raw.solid.derived;
+    // Derived data is only trusted when it is complete; otherwise the kernel recomputes it.
+    const derived = d && typeof d.hash === 'string' && isFiniteVec3(d.bounds?.min) && isFiniteVec3(d.bounds?.max) && isFiniteVec3(d.centerOfMass) && Number.isFinite(d.volume_mm3);
+    out.solid = {
+      features: normalizeFeatures(raw.solid.features),
+      ...(typeof raw.solid.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.solid.color) ? { color: raw.solid.color } : {}),
+      ...(derived
+        ? {
+            derived: {
+              hash: d.hash,
+              bounds: d.bounds,
+              volume_mm3: d.volume_mm3,
+              centerOfMass: d.centerOfMass,
+              ...(Array.isArray(d.inertia) && d.inertia.length === 6 && d.inertia.every(Number.isFinite) ? { inertia: d.inertia } : {}),
+              triangles: Number(d.triangles) || 0,
+            },
+          }
+        : {}),
+    };
+  }
+  if (raw.parametric && typeof raw.parametric.template === 'string') {
+    out.parametric = {
+      template: raw.parametric.template,
+      params: { ...(raw.parametric.params ?? {}) },
+      ...(raw.parametric.material ? { material: String(raw.parametric.material) } : {}),
+    };
+  }
+  return out;
+}
+
+// ───────────────────────────── Project loading ─────────────────────────────
+
+/** Keeps well-formed sub-assemblies; a parent that is missing or would form a loop is dropped (the item moves to the top level). */
+function normalizeAssemblies(raw: unknown): Assembly[] {
+  if (!Array.isArray(raw)) return [];
+  const list: Assembly[] = [];
+  for (const a of raw) {
+    if (!a || typeof a.id !== 'string' || list.some((x) => x.id === a.id)) continue;
+    list.push({
+      id: a.id,
+      name: typeof a.name === 'string' && a.name.trim() ? a.name : a.id,
+      ...(typeof a.parentId === 'string' ? { parentId: a.parentId } : {}),
+      ...(typeof a.description === 'string' && a.description ? { description: a.description } : {}),
+    });
+  }
+  for (const a of list) {
+    const seen = new Set([a.id]);
+    for (let cur: Assembly | undefined = a; cur?.parentId; cur = list.find((x) => x.id === cur!.parentId)) {
+      if (seen.has(cur.parentId) || !list.some((x) => x.id === cur!.parentId)) {
+        delete cur.parentId;
+        break;
+      }
+      seen.add(cur.parentId);
+    }
+  }
+  return list;
+}
+
+/** Accepts a parsed project file, fills in anything missing and drops dangling references. */
+export function normalizeProject(raw: any): Project {
+  if (!raw || typeof raw !== 'object') throw new Error('Not a Robot Studio project file.');
+  if (typeof raw.format !== 'string' || !raw.format.startsWith('robot-studio/')) throw new Error('Not a Robot Studio project file (missing "format").');
+  const base = createProject(typeof raw.name === 'string' ? raw.name : 'Untitled robot');
+  const p: Project = {
+    ...base,
+    id: typeof raw.id === 'string' ? raw.id : base.id,
+    description: typeof raw.description === 'string' ? raw.description : '',
+    customModules: Array.isArray(raw.customModules) ? raw.customModules.map((m: any) => normalizeModule(m, 'project')) : [],
+    assemblies: normalizeAssemblies(raw.assemblies),
+    parts: Array.isArray(raw.parts) ? raw.parts.filter((x: any) => x && typeof x.id === 'string' && typeof x.moduleId === 'string') : [],
+    nets: Array.isArray(raw.nets) ? raw.nets : [],
+    mates: Array.isArray(raw.mates) ? raw.mates : [],
+    pcb: {
+      width: Number(raw.pcb?.width) || base.pcb.width,
+      height: Number(raw.pcb?.height) || base.pcb.height,
+      placements: raw.pcb?.placements && typeof raw.pcb.placements === 'object' ? raw.pcb.placements : {},
+      traces: Array.isArray(raw.pcb?.traces) ? raw.pcb.traces : [],
+    },
+    firmware: Array.isArray(raw.firmware) ? raw.firmware : [],
+    createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : base.createdAt,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : base.updatedAt,
+  };
+  const assemblyIds = new Set(p.assemblies.map((a) => a.id));
+  for (const part of p.parts) {
+    if (!isFiniteVec3(part.position)) part.position = [0, 0, 0];
+    if (!isFiniteVec3(part.rotation)) part.rotation = [0, 0, 0];
+    if (typeof part.name !== 'string') part.name = part.id;
+    if (part.assemblyId !== undefined && !assemblyIds.has(part.assemblyId)) delete part.assemblyId;
+  }
+  const ids = new Set(p.parts.map((x) => x.id));
+  p.nets = p.nets
+    .map((n) => ({ ...n, nodes: (n.nodes ?? []).filter((nd) => ids.has(nd.partId)) }))
+    .filter((n) => n.nodes.length >= 2);
+  p.mates = p.mates.filter((m) => ids.has(m.a?.partId) && ids.has(m.b?.partId));
+  // A joint that is not fully described (a hand-edited or older file) goes back to being a rigid mate.
+  for (const m of p.mates) {
+    const j = m.joint;
+    if (j && !((j.type === 'revolute' || j.type === 'prismatic') && typeof j.name === 'string' && [j.min, j.max, j.value].every(Number.isFinite))) delete m.joint;
+  }
+  p.firmware = p.firmware.filter((f) => ids.has(f.partId));
+  for (const k of Object.keys(p.pcb.placements)) if (!ids.has(k)) delete p.pcb.placements[k];
+  const netIds = new Set(p.nets.map((n) => n.id));
+  p.pcb.traces = p.pcb.traces.filter((t) => netIds.has(t.netId));
+  return p;
+}

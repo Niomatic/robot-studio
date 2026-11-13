@@ -1,0 +1,42 @@
+/* Design tokens — the only place colours, radii and fonts are defined. */
+:root {
+  --bg-0: #0b0d11; /* canvas / app background */
+  --bg-1: #11141b; /* panels */
+  --bg-2: #171b24; /* inputs, cards */
+  --bg-3: #1f2430; /* hover */
+  --bg-4: #283041; /* pressed / active */
+  --line: #222838;
+  --line-strong: #323b4f;
+
+  --text: #e1e6f0;
+  --text-2: #9ca6ba;
+  --text-3: #66708a;
+
+  --accent: #4c8dff; /* selection, primary actions */
+  --accent-hover: #6aa1ff;
+  --accent-soft: rgba(76, 141, 255, 0.16);
+  --agent: #2dd4bf; /* anything done by an AI agent over MCP */
+  --agent-soft: rgba(45, 212, 191, 0.13);
+
+  --ok: #3ecf8e;
+  --warn: #f5a524;
+  --err: #f2555a;
+
+  --net-power: #ff6b6b;
+  --net-ground: #7c8aa5;
+  --net-signal: #5cc8ff;
+  --copper-top: #e0564f;
+  --copper-bottom: #4b83e6;
+
+  --radius: 8px;
+  --radius-sm: 5px;
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+
+  --font: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+  --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace;
+
+  --topbar-h: 44px;
+  --status-h: 26px;
+  --left-w: 292px;
+  --right-w: 312px;
+}

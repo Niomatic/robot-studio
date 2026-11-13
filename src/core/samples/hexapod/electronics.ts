@@ -1,0 +1,81 @@
+import { Matrix4 } from 'three';
+import type { PinRef } from '../../types';
+import type { Assembler, Run } from './assembler';
+import { BOARD, LEGS, ON_BOARD, SOCKET, TOP, type BoardSite } from './dims';
+import { at } from './kit';
+import type { Body, Leg } from './mechanics';
+
+/**
+ * The electrical side of the hexapod: the boards on the controller board, the two servo
+ * regulators, every wire, and the carrier board's outline and placement.
+ *
+ * Power: the 2S pack feeds two 6 V UBECs — one per bank of nine servos, so no driver
+ * board carries the current of all eighteen — and a 5 V regulator for the two computers.
+ * Signals: the ESP32 talks I²C to both PCA9685 drivers and the IMU, and UART to the Pi.
+ */
+
+const UBEC = 'power.regulator.ubec-6v-10a';
+const SEGMENTS = ['coxa', 'femur', 'tibia'] as const;
+
+export interface Electronics {
+  esp32: string;
+  pi: string;
+}
+
+/** Driver channel of a joint: three per leg, in the order of LEGS on each side. */
+export const channelOf = (legId: string, segment: (typeof SEGMENTS)[number]): { side: 'L' | 'R'; channel: number } => {
+  const side = legId[0] as 'L' | 'R';
+  const row = LEGS.filter((l) => l.id[0] === side).findIndex((l) => l.id === legId);
+  return { side, channel: row * 3 + SEGMENTS.indexOf(segment) };
+};
+
+export function buildElectronics(asm: Assembler, run: Run, body: Body, legs: Leg[]): Electronics {
+  const boardTop = TOP + BOARD.lift + BOARD.thickness;
+  const id = {} as Record<BoardSite, string>;
+  for (const site of Object.keys(ON_BOARD) as BoardSite[]) {
+    const { module, name, at: xy, turn } = ON_BOARD[site];
+    const pose = new Matrix4().makeRotationZ((turn * Math.PI) / 180).setPosition(xy[0], xy[1], boardTop + SOCKET);
+    id[site] = asm.fixed(module, body.electronics, name, pose, `${body.board}.site_${site}`, 'seat', SOCKET);
+  }
+  const ubecLeft = asm.fixed(UBEC, body.electronics, 'Servo supply, left legs (6 V)', at([-35, 0, TOP]), `${body.topPlate}.ubec_1`, 'seat');
+  const ubecRight = asm.fixed(UBEC, body.electronics, 'Servo supply, right legs (6 V)', at([35, 0, TOP]), `${body.topPlate}.ubec_2`, 'seat');
+  const { battery } = body;
+
+  const pin = (text: string): PinRef => ({ partId: text.slice(0, text.indexOf('.')), pinId: text.slice(text.indexOf('.') + 1) });
+  const wire = (name: string, ...pins: string[]) => run({ type: 'net.connect', name, pins: pins.map(pin) });
+  const servos = (side: 'L' | 'R') => legs.filter((l) => l.id[0] === side).flatMap((l) => SEGMENTS.map((s) => ({ leg: l.id, segment: s, part: l.servos[s] })));
+  const { esp32, pi, driverLeft, driverRight, imu, buck } = id;
+
+  // ── power
+  wire('VBAT', `${battery}.+`, `${ubecLeft}.IN+`, `${ubecRight}.IN+`, `${buck}.IN+`);
+  wire('+6V_LEFT', `${ubecLeft}.OUT+`, `${driverLeft}.V+`, ...servos('L').map((s) => `${s.part}.V+`));
+  wire('+6V_RIGHT', `${ubecRight}.OUT+`, `${driverRight}.V+`, ...servos('R').map((s) => `${s.part}.V+`));
+  wire('+5V', `${buck}.OUT+`, `${esp32}.VIN`, `${pi}.5V`);
+  wire('+3V3', `${esp32}.3V3`, `${driverLeft}.VCC`, `${driverRight}.VCC`, `${imu}.VCC`);
+  wire(
+    'GND',
+    `${battery}.-`, `${ubecLeft}.IN-`, `${ubecLeft}.OUT-`, `${ubecRight}.IN-`, `${ubecRight}.OUT-`, `${buck}.IN-`, `${buck}.OUT-`,
+    `${esp32}.GND`, `${pi}.GND`, `${driverLeft}.GND`, `${driverRight}.GND`, `${imu}.GND`,
+    ...legs.flatMap((l) => SEGMENTS.map((s) => `${l.servos[s]}.GND`)),
+  );
+
+  // ── signals
+  wire('I2C_SDA', `${esp32}.D21`, `${driverLeft}.SDA`, `${driverRight}.SDA`, `${imu}.SDA`);
+  wire('I2C_SCL', `${esp32}.D22`, `${driverLeft}.SCL`, `${driverRight}.SCL`, `${imu}.SCL`);
+  wire('SERVO_EN', `${esp32}.D25`, `${driverLeft}.OE`, `${driverRight}.OE`);
+  wire('IMU_INT', `${esp32}.D34`, `${imu}.INT`);
+  wire('ESP_TO_PI', `${esp32}.TX2`, `${pi}.GPIO15`);
+  wire('PI_TO_ESP', `${esp32}.RX2`, `${pi}.GPIO14`);
+  for (const side of ['L', 'R'] as const) {
+    const driver = side === 'L' ? driverLeft : driverRight;
+    for (const s of servos(side)) wire(`${s.leg}_${s.segment.toUpperCase()}`, `${driver}.PWM${channelOf(s.leg, s.segment).channel}`, `${s.part}.SIG`);
+  }
+
+  // ── the carrier board: what is soldered or socketed on it, where
+  run({ type: 'pcb.board', width: BOARD.width, height: BOARD.height });
+  for (const site of Object.keys(ON_BOARD) as BoardSite[]) {
+    const { at: xy, turn } = ON_BOARD[site];
+    run({ type: 'pcb.place', partId: id[site], x: xy[0] + BOARD.width / 2, y: BOARD.height / 2 - xy[1], rotation: turn });
+  }
+  return { esp32, pi };
+}

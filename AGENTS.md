@@ -1,0 +1,691 @@
+# Robot Studio — AI Agent Guideline
+
+This file is the single source of truth for every AI agent (and human) that works on this
+repository. Read it fully before changing anything. If the owner gives a new requirement,
+**add it to section 1 in the same change** so it is never lost.
+
+---
+
+## 1. Owner's brief (what the product must be)
+
+The owner writes in Persian. Reply to the owner in Persian; keep code, identifiers, UI
+strings and this document in English.
+
+### 1.1 Requirements, as stated by the owner
+
+1. **Product**: "Robot Studio" — an environment where **hardware modules** (electronics)
+   and **mechanical modules** are placed together to build **custom robots**.
+2. **Workspaces** the product must have:
+   - a **3D environment** (assembly),
+   - a **schematic** environment,
+   - a **board (PCB)** environment,
+   - **board programming** (firmware coding for the boards),
+   - **mechanical design**.
+3. **Modules**: standard parts — ball bearings, roller bearings, motors, etc. — must be
+   addable **as modules**, and the software must *understand* them (typed data: pins,
+   mechanical ports, specs), not just show a picture.
+4. **Core purpose**: the app has a **built-in MCP server**. AI agents connect to it and
+   operate the studio. Everything a human can do in the UI should be doable by an agent
+   through MCP.
+5. **Platform**: desktop application; it must run on **Windows**.
+6. **Live development**: while the code is being written the app runs **live** (hot reload),
+   so the owner sees every change immediately.
+7. **This guideline**: everything the owner says is recorded here, so any agent can finish
+   the work, stay on course and not drift.
+8. **Quality bar**: a **modern UI** and a **complete, well-organised, extensible
+   structure**. No throw-away prototypes, no dead stubs presented as features.
+
+Added by the owner on 2026-11-13 (third message):
+
+9. **The AI is the designer; the human must understand it at a glance.** Agents do the
+   design work through MCP. The app's job for the human is to make that work *easy to
+   read and follow* — including **live**: every part an agent adds or edits appears in
+   the window as it happens.
+10. **North-star scenario.** Judge the product by whether a real robot can be designed
+    end to end, for example: a **six-legged robot** with stepper motors, a camera and
+    Wi-Fi, doing on-board image processing, path finding and walking — at reasonable
+    cost and buildable with a 3D printer. Build the tools such a robot needs.
+11. **Hierarchy.** A robot is one top-level assembly made of **sub-assemblies**; each
+    sub-assembly owns its own parts (and may nest). The user can move through this
+    hierarchy and look inside every level.
+12. **Standard vs custom parts.** Standard parts (bearings, motors, fasteners …) are
+    bought. Custom parts are designed here and **manufactured** — 3D printing, CNC or
+    anything else — and carry material and process information.
+13. **Motion Studio.** A place to define motions / animations and to **simulate basic
+    motion**. It must be mechanically real: built on a strong, standard, open-source
+    physics engine, not hand-waved animation. Full physical simulation is *not* the goal
+    now; for advanced simulation the project connects to NVIDIA's simulator.
+14. **Several PCBs.** One robot may need multiple boards; the model and UI must allow it.
+15. **Firmware per chip / board, shown as a flow.** Each chipset and PCB has its own
+    firmware; how they relate is shown as a flowchart a person can follow.
+16. **Guided programming.** Pressing "Program" walks the checks for the user: is a
+    programmer / board connected, which programmer does this chip need, and what to do
+    if something is missing.
+17. **UI/UX.** Very minimal and compact, tidy, hierarchical and user-friendly.
+18. **Code.** Strongly hierarchical, small classes and files, light, very clean and
+    tidy. See section 8.
+19. **Coding skill.** <https://github.com/DietrichGebert/ponytail> is the coding skill of
+    this project (installed under `.claude/skills/`, see section 8).
+
+Added by the owner on 2026-11-13 (fourth and fifth messages):
+
+20. **Mechanical and 3D come first.** In this first phase the mechanical / 3D side is
+    what matters most, and it has to become *really* complete and professional.
+21. **Integrate, do not reinvent.** For the core — physical calculation, modelling, 3D
+    solid modelling, and later the code editor and schematic / PCB — build on very
+    famous, very powerful, standard **open-source** projects instead of writing them
+    from zero. The owner's own example: use VS Code (open source) for the coding part.
+    Robot Studio is the *integrated* environment around such cores. See section 2b.
+
+Added by the owner on 2026-11-13 (sixth message, sent with a photo of an 18-servo
+hexapod built from black plates and servo brackets — two body plates, three joints per
+leg, claw-shaped lower legs):
+
+22. **Order of work.** Finish the CAD depth first (real interference checks, inertia,
+    face / edge picking), then go on to Motion.
+23. **A flagship sample on first load.** A fresh install opens on a really strong, real
+    sample: a **six-legged robot** with its joints, a strong frame and precisely made
+    plates, modelled on real hexapods (the photo; look the specifications up). It must
+    be complete in every view — mechanical, schematic, PCB, firmware — and it must
+    *work*: its firmware builds and can be programmed, its PCB can be ordered, its
+    standard parts can be bought, and its custom parts can be 3D printed or otherwise
+    made. It is also the project the software is **debugged against** as it grows, so it
+    is generated by code and covered by tests (section 6c).
+24. **Mechanical diagnostics that reach the agent.** The mechanical / 3D side must find
+    interferences, jams and physically wrong design, **log** them, and **tell the
+    connected AI agent through MCP**, so the agent that is designing understands "this
+    collides here, this joint jams there" and corrects it. Built modularly.
+25. **It must be beautiful.** The first design is a showpiece. Decorative covers may be
+    designed to make it beautiful, but they must never restrict the robot's motion.
+
+Open point from this message: brief 10 says *stepper motors*, the photo and every real
+walking hexapod use **servos**. The flagship sample follows the photo (servos). Ask the
+owner before designing a stepper-driven leg. The word "فلاپ" in the message is taken
+to mean the plates / cover panels of the robot.
+
+### 1.2 Original wording (Persian, verbatim)
+
+> میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
+> که توش ماژولای سخت افزاری، ماژولای منظورم الکترونیک و ماژولای مکانیکی درش قرار بگیرن و
+> هدفش اینه که بشه باهاش ربات‌های کاستوم ساخت. محیط سه‌بعدی داشته باشه، محیط شماتیک داشته
+> باشه، برد، کدنویسی برد، و طراحی مکانیکی، قطعات استاندارد مثل بولبرینگا، رولبرینگا،
+> موتورها، همه اینا بشه به صورت ماژول بهش اد کرد و بشناسه اینا. و عملا کارکرد اصلش اینه که
+> یه MCP سرور داخلی داره که AI ایجنت ها بهش وصل میشن و میتونن باش کار کنن. قاعدتا این
+> نرم افزار باید تحت دیسکتاپ اجرا بتونه بشه، مثلا تحت ویندوز. ما الان میخوایم اجراش بکنیم،
+> وقتی هم که کدنویسیشو میکنیم اجرا میکنیم، میخوام لایو اجرا بشه که بتونم تغییرات و …
+
+> دقت بکن که الان تو باید این چیزایی که من بهت میگم تحت عنوان یه AI Agent Guideline داخل
+> این فولدر پروژه قرار بدی تا هرچی من میگم تو ذهنت بمونه AI Agent های دیگه هم که باش کار
+> میکنن بتونن کار رو کامل در بیارن و توی مسیر درست برن، از مسیر منحرف [ن]شن. قاعدتا UI
+> مدرن و ساختار کامل میخوام و قابل …
+
+(Both messages were cut off mid-sentence by the owner; do not invent the missing part —
+ask if it matters.)
+
+Third message (2026-11-13, complete):
+
+> ببین قاعدتا AI با این محیط کار میکنه دیگه، و خب برای انسان باید خیلی راحت باشه فهم و
+> درکش. یه باید هدفمون رو اینطوری بزنیم که بگیم خب ما یه ربات میخوایم طراحی بکنیم و
+> ابزارهایی که لازم براش رو درست بکنیم. مثلا یه ربات مثلا 6 پا با استپ موتور و دوربین و
+> اتصال مثلا وای فای و اینها میخوایم داشته باشه، خب که بتونه پرش تصویر کنه، مسیرش رو
+> پیدا بکنه و حرکت بکنه، خب با استپ موتور و اینا، با هزینه معقول، با 3D پرینتر و اینا
+> بشه ساخت. خب ببین این اولا خب یه مکانیک کلی اسمبلی داره، ولی این اسمبلی ساب اسمبلی
+> هایی داره که اون هر ساب اسمبلی میتونه پارت های خودش رو داشته باشه. یه سری پارت ها
+> مکانیکال هم، بولبرینگ، رولبرینگ، اینا استاندارد گرفته میشن هستن. یک سری دیگه کاستوم
+> دیزاین میشن، باید با 3D پرینتر یا CNC یا هر چیزی درست بشه که خب اینا میتونن متریال و
+> چیزهای مختلف داشته باشن. بعد یه قسمت موشن استودیو داره، یه قسمت ممکنه چندین تا PCB
+> لازم داشته باشه این بورد، و خب باید این قابلیت‌ها در نظر گرفته بشه، و فریم‌ور هر کدوم
+> از این چیپست‌ها و PCB و اینها هم خب متناسب باهاش ارتباط داره که اینا میتونه به صورت
+> فلوچارتی بهش وصل بشه که طرف بفهمه چیه. مثلا دکمه‌شو میزنه پروگرام بکنه، بره چک بکنه
+> پروگرامر وصله نیست، چه پروگرامری اصلا میخواد. اینها رو میتونه در حقیقت پشتیبانی بکنه.
+> و در حقیقت حالا اون اسمبلی و 3D کلی و اینا. بعد این ساختار و UI UX و هایراکی خیلی
+> مرتب و یوزر فرندلی و کاربر بتونه باش راحت ارتباط برقرار کنه، حتی بتونه شاید سری موشن
+> ها رو سیمولیت بکنه. و خب قاعدتا قرار نیست یه موشن فیزیکی کامل رو ما تو این سیمولیت
+> بکنیم الان، ولی یه حرکت های ابتدایی اینا قراره سیمولیت بشه. حالا اگر مثلا خیلی دیگه
+> ادوانس بخواد سیمولیشن انجام بده، میتونه وصل بشه به نرم افزار مدل سازی که انویدیا
+> داده، ولی در حد اولیه اینا میتونه یه سری مثلا انیمیشن و اینا هم براش تعریف بشه،
+> مکانیکال واقعی باشن دیگه، یعنی یه بیس انجین فیزیکال اوپن سورس قوی خیلی استاندارد خفن
+> رو داشته باشه، و یوآیش خیلی مینیمال و جمع و جور باشه، ولی این هایراکی هر کدوم بتونه
+> توشون حرکت کنه و ببینه، چون عملا AI داره اینجا دیزاین رو انجام میده دیگه. حتی لایو
+> دیزاین هم نشون میده، یعنی با MCP وقتی AI وصل میشه و ادیت رو انجام میده و پارتا رو اد
+> میکنه و اینها، بتونه اونجا حتی به صورت لایو توی ربات استودیو بعد بتونه ببینه. برای
+> کدی که می‌نویسی خیلی هایراکی داشته باشه، کلاس اصلا بزرگ و کد نویسیش سنگین و اینها
+> نباشن، بعد کد نویسی خیلی خیلی ترتمیز و مرتب باشه. و حتی این پروژه‌ای که من میدم رو
+> میتونی بگیری و به عنوان اسکیل کد نویسی این پروژه اد بکنی:
+> https://github.com/DietrichGebert/ponytail/tree/main
+
+Fourth and fifth messages (2026-11-13). Note: "تویدی" is taken to mean 3D ("تری‌دی");
+if the owner meant 2D (sketches / drawings), that belongs to the same mechanical CAD work.
+
+> ببین بخش مکانیکی و تویدی خیلی الان مهم هستش در مرحله اول، باید اون واقعا کامل و
+> حرفه‌ای بشه. برای بخش کور محاسبات فیزیکال و مدل سازی و حتی مدل سازی سه‌بعدی و حتی بعدا
+> برای بخش کدنویسی و شماتیک پی سی بی، میتونی از کدهای اوپن سورس بسیار معروف و بسیار قوی
+> و استاندارد استفاده بکنی. که نخوایم همیشه رو هی از صفر بسازیم. دقیقا این یک فضای
+> مجتمع هست برای طراحی.
+
+> مثلا ممکنه برای بخش کد نویسی از VS Code بخوای استفاده بکنی که اوپن سورسه، یه همچین
+> ایده هایی میخوام داشته باشی دیگه. چرخ و اختراع نکنی.
+
+Sixth message (2026-11-13, with the hexapod photo):
+
+> ببين قدم بعدی همون چیزی که گفتی رو میتونی اجرا بکنی و بعدش هم بری سر وقت موشن، ولی یه
+> چیزی که برای من مهمه در آن بخش مکانیکی یه بخش بسیار مهمه، این نرم افزار هست، اینه که
+> این لود اولش یه سمپل واقعا خوب و قوی داشته باشه، یعنی یه ربات 6 پا با مفصل‌های مختلف،
+> مثل چیزی که حالا تو تصویر می‌بینی یا اگه تو اینترنت هم سرچ کنی متوجه میشه که اسپک این
+> 6 پاها چی هستش. شیش پا با فریم قوی، با فلاپ‌های دقیق، که بعدا حتی بشه خب این نرم افزار
+> قسمت 3 بعدیش عملا باید این تداخلات، گیر و گورا، اینا رو لاگ بکنه، مشخص کنه که AI
+> ایجنتی که بهش وصل میشه داره دیزاین انجام ده بفهمه که آقا اینجا مثلا فیزیکش غلطه،
+> اینجا گیر میکنه از نظر مکانیکی. همه اینا باید به هر حال براش تمهید اندیشیده بشه،
+> ماژولار باشه، لاگ بشه، به AI ایجنت گفته بشه، از طریق MCP و اینها. ولی دیزاین اول
+> میخوام واقعا یه چیز شاهکار زیبا فوق‌العاده باشه، حتی فلاپ هایی هم بعدا میتونید براش
+> طراحی بکنید که زیباش بکنه، ولی محدود نکنید حرکتشو. و یه چیز واقعی مهمه، چیزی که بعدا
+> با گسترش نرم افزار و قابلیت هاش هم دیباگش بکنیم، نرم افزار هم نرم افزار قدرت هم در
+> نهایت چیز سمپلی که روش هست، لود میشه، از نظر مکانیکال، شماتیک، PCB، فریمور، مکانیکال
+> کامل باشه، کار بکنه، یعنی بعدا بتونیم حتی فایل های اجراییش رو بسازیم، کدش رو بیلد
+> بکنیم، پروگرام بکنیم، PCB رو سفارش بدیم برای ساخت، قسمت های مکانیکیش رو بخریم و قسمت
+> هایی که لازم ساخته بشه رو 3D پرینت بشه یا هر چیزی که هستش ساخته بشه.
+
+---
+
+## 2. Product principles (do not drift from these)
+
+1. **One model, many views.** There is exactly one project document. The 3D assembly, the
+   schematic, the PCB, the firmware and the BOM are *views of the same data*. Adding a
+   motor in 3D makes its pins appear in the schematic and its footprint in the PCB tray.
+   Never create a second, view-private copy of project data.
+2. **Agents are first-class users.** Every mutation goes through a *command*
+   (`src/core/commands.ts`). The UI and the MCP server both dispatch the same commands.
+   When you add a feature: add the command first, then the MCP tool, then the UI. A
+   feature that exists only in the UI is unfinished.
+3. **Modules are data, not code.** A module (bearing, motor, MCU board, bracket …) is a
+   JSON-serialisable `ModuleDef`: specs, declarative 3D geometry, electrical pins,
+   mechanical ports. Anyone — the built-in catalog, a JSON file in the user library, an
+   agent through MCP — can add one. Never special-case a module id in view code.
+4. **Real engineering data.** Catalog dimensions and pinouts come from standards and
+   datasheets (ISO 15 bearings, NEMA frames, real board pinouts). If you are not sure of
+   a value, look it up; do not guess silently. Mark approximations in `description`.
+5. **Honest state.** If something is not implemented, it is absent or clearly labelled —
+   never a button that does nothing.
+6. **Live by default.** `npm run dev` must always work and hot-reload. Do not merge a
+   change that breaks the dev loop.
+7. **Integrate, do not reinvent.** Robot Studio is the integrated environment; its
+   engines are standard open-source projects. Before writing a core capability
+   (geometry kernel, physics, code editor, EDA, file formats), look for the established
+   open-source project that already does it and wrap it behind our command layer. We
+   write the model, the commands, the MCP tools and the UI that tie them together —
+   not another kernel. Check a candidate's maintenance, licence and how it runs inside
+   Electron *from its primary sources* before adopting it; record the decision in 2b.
+
+---
+
+## 2b. Open-source foundations (principle 7 in practice)
+
+What each core capability is built on. "Selected" means chosen from research against
+primary sources on 2026-11-13 but **not yet run in this app** — the first step of
+adopting it is a small spike inside Electron on Windows, behind our own interface, with
+the version pinned exactly.
+
+| Capability | Built on | State |
+| --- | --- | --- |
+| 3D rendering | three.js + react-three-fiber / drei | In use |
+| Solid modelling (B-rep, booleans, fillets, STEP) | **Open CASCADE (OCCT 8)** through `replicad` 1.2.1 + `replicad-opencascadejs` (WASM, versions pinned), in a Node worker thread owned by the server, behind `KernelApi` (`src/server/kernel`) | **In use**, verified here 2026-11-13 |
+| Physics / motion | **MuJoCo** 4.0.1 through Google DeepMind's official `@mujoco/mujoco` WASM package (single-thread build, version pinned), behind `src/server/sim/SimEngine.ts`; MJCF (`src/core/mjcf.ts`) as the model format | **In use** for the standing analysis, verified here 2026-11-13 (tests, and inside the Electron main process) |
+| Hand-off to NVIDIA Isaac Sim | `export_mjcf` writes the model (boxes, no meshes yet); Isaac Sim imports MJCF directly | Export exists; the import into Isaac Sim has not been tried |
+| Firmware toolchain | `arduino-cli` 1.6.0 | In use, verified |
+| Agent protocol | `@modelcontextprotocol/sdk` | In use |
+| Code editor | CodeMirror 6 today. Candidate: Monaco, the editor of VS Code (owner's suggestion) | Not evaluated yet |
+| Schematic / PCB | Home-grown today. Candidates: KiCad file formats, `kicad-cli`, KiCanvas | Not evaluated yet |
+
+Notes that decide how they are used:
+
+- **Solid modelling.** Geometry is stored as a *feature list* in the project and
+  re-evaluated by the kernel; B-rep and meshes are a cache, never the source of truth.
+  Faces and edges are referenced by finders (direction, plane, point), never by index.
+  It runs in a worker thread rather than an Electron `utilityProcess` because the server
+  must also run without Electron (the headless tests); nothing outside
+  `src/server/kernel` may import `replicad`. Measured here: kernel ready in ~0.2 s, a
+  filleted and drilled part built, meshed and exported in ~0.3 s.
+  Known gaps to fill ourselves: the inertia tensor (six axis calls), names / colours on
+  STEP import, and 3MF export (from the mesh). Licence: replicad is MIT, the OCCT WASM is
+  LGPL-2.1 with the OCCT exception — ship the `.wasm` as a separate, replaceable file and
+  include the notice. Biggest risk: the JS/WASM layer has very few maintainers — hence
+  our own `Kernel` interface in front of it. Same-kernel fallbacks: `libcascade`, `brepjs`.
+  Rejected: Manifold and JSCAD (mesh-only, no STEP), a bundled Python/CadQuery or
+  FreeCAD (hundreds of MB), truck and Fornjot (immature / discontinued).
+- **Physics.** MuJoCo is the only candidate with official JS bindings, reduced-coordinate
+  robot dynamics and a built-in MJCF/URDF reader. The bindings are young and call Windows
+  "experimental", so the spike comes first; keep it behind a `SimEngine` interface.
+  Runner-up if the spike fails: PhysX (`physx-js-webidl`). Rapier is out for now: its
+  reduced-coordinate joints have no motors in the JS API. MuJoCo has no stepper-motor
+  actuator; steppers are modelled as a position actuator with a quantised, rate-limited
+  set-point. Do not write USD ourselves.
+- **MuJoCo, as measured in the spike** (scripts kept outside the repo; these are the
+  facts to build on):
+  - Package `@mujoco/mujoco` 4.0.1, Apache-2.0, ESM only, ~11 MB `.wasm`; keep it
+    *external* (not bundled) so it finds its `.wasm`; load with
+    `const mujoco = await (await import('@mujoco/mujoco')).default()`. Use the
+    single-thread build — the `/mt` build starts one thread per CPU (500 MB) and is no
+    faster. Never use the unscoped npm package `mujoco` (not DeepMind's).
+  - Init 40–60 ms; an 18-joint hexapod compiles in 2–10 ms and steps in ~0.03 ms
+    (dt 2 ms); `mj_kinematics` + `mj_collision` tests a pose in <0.01 ms.
+  - Load from a string: `MjModel.from_xml_string(xml, vfs)`; binary STL through
+    `vfs.addBuffer('name.stl', bytes)` (the extension is required; at most 200 000
+    faces). Mass and inertia come from the true mesh volume, but **collision uses the
+    convex hull** — exact interference stays the CAD kernel's job.
+  - SI units (m, kg, rad in the API; XML angles are degrees): convert from mm. Z-up like
+    ours. Quaternions are w, x, y, z.
+  - Nothing is garbage-collected: `delete()` MjData, MjModel, MjVFS, `data.contact` and
+    each `contact.get(i)`, and every `data.body()/jnt()` accessor — but **never**
+    `data.warning` (that aborts the process). Typed-array views (`data.qpos` …) die when
+    the heap grows: re-read them, never cache. `<size memory="1M"/>` keeps an MjData
+    from reserving 14 MiB.
+  - Enums need `.value` (`mjtObj.mjOBJ_BODY.value`). Touching an unexported runtime
+    member (e.g. `mujoco.HEAPF64`) aborts the module.
+  - A body fixed to the world still collides with its child: add `<contact><exclude>`
+    for rigidly joined neighbours. Joint limits are soft — clamp the command
+    (`inheritrange="1"`). Warnings are silent: poll `data.warning`.
+  - Stable recipe: `integrator="implicitfast"`, joint `armature`, `<position kp kv>`.
+- Sources: <https://github.com/sgenoud/replicad>,
+  <https://github.com/google-deepmind/mujoco/blob/main/wasm/README.md>,
+  <https://docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/import_mjcf.html>.
+
+---
+
+## 3. Architecture
+
+```
+src/
+  core/        Pure TypeScript. No Electron, no DOM, no Node APIs. Shared by everything.
+    types.ts        Project / ModuleDef / Assembly / PartInstance / Net / Mate / Pcb … (the schema)
+    commands.ts     applyCommand(project, command) → new project   (the ONLY mutation path)
+    commands/       one file per domain (assemblies.ts is the model) + shared.ts helpers
+    assembly.ts     questions about the robot → sub-assembly → part tree
+    geometry.ts     declarative primitives → bounds
+    math.ts         transforms (mm, degrees, Z-up)
+    mate.ts         port-to-port mating maths
+    checks.ts       design rule checks (electrical + mechanical)
+    bom.ts          bill of materials
+    pinmap.ts       firmware pin map generated from the nets
+    sketch.ts       a controller's files as a compilable sketch; compiler message parser
+    programFlow.ts  the guided "Program" steps and port choice (shared by UI and MCP)
+    schematic.ts    schematic symbol layout
+    templates.ts    parametric mechanical part templates
+    joints.ts       joints = mates that keep one freedom; forward kinematics (poseAt)
+    interference.ts which pairs to test, relative poses, how a clash is worded (no kernel)
+    diagnostics.ts  issue identity, what appeared / was resolved, the diagnostics log
+    solidShape.ts   any module as a feature list (catalog shapes → solids)
+    mjcf.ts         the robot as a MuJoCo model: bodies from rigid mates, hinges from joints
+    samples/hexapod the reference robot, built by code (section 6c)
+    solid.ts        the feature list a solid is made of (schema + validation, no kernel)
+    meshCodec.ts    binary mesh format shared by the server and the 3D view
+    catalog/        built-in module library (bearings, motors, electronics, hardware)
+  server/      Node only (no Electron imports). Owns the live project.
+    store.ts        ProjectStore: state, undo/redo, autosave, user library
+    http.ts         HTTP server on 127.0.0.1: POST /mcp (agents) + WS /ui (the UI)
+    mcp.ts          MCP tool definitions — thin wrappers over commands/queries
+    mcp/            one tool file per domain (firmwareTools.ts is the model to follow)
+    Approvals.ts    agent requests that wait for the user's yes/no
+    diagnostics/    DiagnosticsService (runs the analyzers after every change, logs, tells
+                    agents) and its analyzers: RuleAnalyzer, InterferenceAnalyzer (kernel),
+                    JointSweepAnalyzer (every joint through its travel). New analyses are
+                    added here as an Analyzer.
+    samples/        SampleService: builds a sample in memory and opens it as a project
+    sim/            SimEngine: MuJoCo. The only file that may import @mujoco/mujoco.
+    kernel/         Open CASCADE behind KernelApi: occt (loader), evaluate (features →
+                    shape), Kernel (build / export), worker + KernelClient (worker thread).
+                    The only folder that may import replicad.
+    solids/         SolidService: derives and caches solids, serves meshes by hash,
+                    STEP import, STEP / STL export
+    firmware/       arduino-cli: releases (pinned downloads), CliLocator, CliInstaller,
+                    ArduinoCli (process wrapper), SketchWorkspace, CompileOutput,
+                    FirmwareService (orchestration only)
+  main/        Electron shell: starts the server, opens the window, native dialogs.
+  renderer/    React UI. A *client* of the server over WebSocket. Holds no authority.
+    src/views/      assembly/ (3D), firmware/, mechanical/, Schematic, Pcb
+    src/three/      scene building; solidMesh.ts fetches kernel meshes (GET /mesh/<hash>)
+    src/components/ TopBar, Library, tree/ (hierarchy), Inspector, AssemblyInspector, BottomPanel,
+                    ChecksPanel (open issues + history), JointsPanel (a slider per joint) …
+```
+
+### Rules that follow from this layout
+
+- `src/core` must stay pure and deterministic. It may import `three` **only for maths**
+  (Vector3/Quaternion/Matrix4). No rendering code, no I/O.
+- The **server owns the project**. The renderer never mutates its copy; it sends
+  `dispatch(command)` and re-renders when the server broadcasts the new project.
+  Optimistic local state is allowed only for in-flight gestures (dragging).
+- The renderer talks to the server **only** through `src/renderer/src/api.ts`
+  (WebSocket). There is deliberately no Electron IPC/preload: the same UI runs inside the
+  Electron window and in a plain browser tab at `http://localhost:5173`, which is how
+  agents preview it.
+- The MCP endpoint is **stateless Streamable HTTP** on `127.0.0.1` only, with Host/Origin
+  checks. Do not bind to `0.0.0.0`, do not add remote access without the owner asking.
+
+### Conventions (also what MCP clients are told)
+
+- Units: **millimetres** and **degrees**. World is **Z-up**, right-handed.
+- Rotations are Euler XYZ in degrees.
+- Geometry primitives are **centred on their `position`**; cylinder / tube / extrude axis
+  is local **+Z**.
+- Part ids are reference designators (`U1`, `M2`, `B3`) and never change. Pins are
+  addressed as `PART.PIN` (`U1.D13`), mechanical ports as `PART.PORT` (`M1.shaft`).
+- Motors: output shaft along +Z, mounting face at z = 0.
+
+---
+
+## 4. How to add things (follow the path, do not invent a new one)
+
+**A new catalog module** → add it to the right file in `src/core/catalog/` using the
+helpers in `catalog/helpers.ts`. Give it specs, geometry, pins (with footprint positions)
+and ports. It then works in every view and over MCP with no other change.
+
+**A new capability** (e.g. "route a trace", "add a joint"):
+1. extend the schema in `core/types.ts` (keep old project files loading — see
+   `normalizeProject`),
+2. add a command in `core/commands.ts`,
+3. expose it as an MCP tool in `server/mcp.ts` with a precise description and zod schema,
+4. build the UI for it,
+5. add a check in `core/checks.ts` if it can be wrong,
+6. update section 6 of this file.
+
+**A new parametric mechanical part** → add a template in `core/templates.ts`. It appears
+in the Mechanical workspace and in the `create_parametric_part` MCP tool automatically.
+
+---
+
+## 5. UI standards ("modern UI")
+
+- Dark, dense, professional CAD/EDA look. Design tokens live in
+  `src/renderer/src/styles/tokens.css`; use the variables, never hard-code colours.
+- One accent colour for selection/primary actions, a second one reserved for
+  agent/MCP activity so the owner can always see what an agent did.
+- Every workspace has: a clear empty state that says what to do next, keyboard shortcuts
+  for the frequent actions, and visible feedback for agent-driven changes.
+- No modal dialogs for routine work. No layout jumps. No horizontal scrolling.
+- UI text in English, short, sentence case.
+
+---
+
+## 6. Status
+
+Kept current by whoever changes the code. Update it in the same change as the code.
+
+<!-- STATUS:BEGIN -->
+_Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagnostics, joints, reference hexapod)._
+
+### Built and verified
+
+| Area | What works |
+| --- | --- |
+| Desktop shell | Electron window on Windows; `npm run dev` gives hot reload for the UI and auto-restart for the main process / server. The same UI also runs at `http://localhost:5173` in a browser. |
+| Project core | One JSON project (`.rsproj`), command-based edits, undo/redo, autosave, new / open / save-a-copy. |
+| Module catalog | 157 built-in modules with real dimensions and pinouts (servos have drilled tabs and a hollow spline, so screws and horns fit without clashing; boards and packs have a `seat` port to mount them by): 44 bearings (deep-groove, flanged, needle, cylindrical, tapered, thrust, linear, pillow block), 17 motors (NEMA 14/17/23 steppers, RC servos, DC gear motors, BLDC), 6 controllers (Uno, Nano, ESP32, Pico, Pi 4, Pi Zero 2 W), 7 drivers, 8 sensors (incl. Pi Camera Module 3), power (incl. a 6 V servo UBEC and 2S / 3S packs), radio, display, 34 fasteners, extrusions, rods, rails, pulleys, couplings, lead screws, wheels. |
+| User library | JSON module files dropped into the library folder are loaded and hot-reloaded; agents can add to it with `define_module` (`scope: "library"`). |
+| Hierarchy | Robot → nested **sub-assemblies** → parts. Create / group / rename / re-parent, move parts between them (also by drag and drop in the tree), move or rotate a whole sub-assembly rigidly, **deep-copy** one (parts, nested groups, firmware, and the mates and nets that lie inside it), dissolve or delete. *Open* a sub-assembly to drill in: everything else becomes a faint ghost, the camera frames it, a breadcrumb shows where you are. |
+| Solid geometry (CAD kernel) | Custom parts are real **B-rep solids** built by Open CASCADE from a feature list (`src/core/solid.ts`): box, cylinder, extrude and revolve of rect / circle / polygon sketches (add, cut or intersect), sphere, hole, fillet, chamfer, shell, translate, rotate, imported STEP, and `body` (a sub-body built on its own, then combined). The kernel measures volume, centre of mass, bounds and the **inertia tensor** (mass = volume × material density × the print's `fill`) and produces the display mesh with feature edges. Seven of the eight parametric templates are expressed this way (real bend radius, drilled holes, chamfered shaft ends). **STEP import** turns a vendor model into a module; **STEP and STL export** write a part for CNC or 3D printing. In the Mechanical workspace the preview is the kernel's solid, live. |
+| Buy / make | A module either is a standard part to **buy** or carries `manufacturing` (process: 3D print, CNC, laser cut, sheet metal; material; note) and is a custom part to **make**. The BOM is split accordingly and can be limited to one sub-assembly. |
+| 3D Assembly | Z-up scene, select, move/rotate gizmo with snapping, numeric transform, port markers, port-to-port mating (children follow their parent), hide/lock, duplicate, fit view. |
+| Schematic | Symbols generated from module pins, column auto-layout, click-pin-to-pin wiring, power/ground and long nets as labels, drag symbols, net rename/delete. |
+| PCB | Carrier board outline, footprints from pin positions, drag / rotate, auto-place, ratsnest, manual two-layer trace routing, trace delete. |
+| Firmware | Per-controller source files in a code editor (C++ / Python highlighting), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`. |
+| Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
+| Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
+| Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
+| Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
+| Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware; no interference, every joint free over its declared travel, design rules clean. |
+| Analysis | Bill of materials with mass, split into buy and make. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 64 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 59 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole, including standing in the physics engine. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
+
+`npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
+results (mate geometry, net naming, pin map, program flow, real compile, a compile error
+pointing at the right line, checks, BOM). It passes.
+
+### Not built yet (do not present these as existing)
+
+- Everything still open in the roadmap (section 6b): the Motion workspace (named
+  motions, a timeline, playback), multiple PCBs, the system flow view, the minimal
+  hierarchy-first UI.
+- Physics: **only standing is simulated.** Parts are boxes of their size and mass that
+  touch the ground but not each other; there is no walking or motion playback in the
+  simulator, no stepper actuator, no IMU / camera simulation; it runs in the server's
+  thread; the robot is simulated where it is modelled, so a pose whose feet are off the
+  ground "falls" by that distance.
+- Joints: no named poses or animation; the travel
+  test moves one joint at a time, so two legs swung toward each other are not caught;
+  fasteners are left out of it; there is no clearance (minimum distance) check, only
+  interference; a part that is positioned but not mated to anything does not follow
+  its joint.
+- The reference hexapod: its carrier board is **placed but not routed** (22 connections
+  open) and cannot be exported for ordering; the ESP32 build of its firmware has not
+  been run (the board package is not installed — the same code compiles for an AVR
+  Mega with the Wi-Fi part left out); nothing has been built or run on hardware; there
+  is no battery-voltage monitor (no resistors in the catalog); servo direction signs
+  and neutral trims in `config.h` are placeholders to calibrate on a real robot.
+- CAD kernel limits: **the standard-part catalog is still drawn from simple shapes** (no
+  STEP models are bundled; import them); a person can only edit solids through the
+  parametric templates — free feature lists are edited by agents over MCP, there is no
+  sketch / feature editor in the UI; no face or edge picking in the 3D view; no 3MF; STEP import
+  brings geometry only (no names, colours, sub-assemblies, and no mate ports unless
+  given); imported STEP files live in the app's data folder, not inside the project
+  file, so a project moved to another computer loses them; the wheel template (two
+  materials) is still primitives.
+- Hierarchy limits: copies of a sub-assembly are **independent** (editing one leg does
+  not change the other five — there are no linked instances yet); a sub-assembly has no
+  frame of its own and no numeric move field in the UI (gizmo and MCP only); the
+  schematic and PCB views do not follow the opened sub-assembly.
+- Firmware: **uploading has never been run against real hardware** (no board was
+  connected when it was written); the ESP32 and RP2040 board packages are allow-listed
+  but were not installed or built here; no serial monitor; no external (ISP / SWD)
+  programmers; no PlatformIO.
+- STL / mesh import; Gerber and BOM-file export.
+- PCB: no clearance DRC, vias, copper pours or autorouter; the board is not shown in 3D.
+- Schematic: single sheet; no passive components (resistors, capacitors, connectors) in
+  the catalog yet.
+- Windows installer / packaging (electron-builder). `npm run build` compiles, but no
+  installer is produced.
+- Unit tests for nets, mates, PCB, checks and the firmware commands (the tests cover
+  the hierarchy, the kernel and one MCP end-to-end run).
+- UI is English only.
+
+### Things that bit us (read before you repeat them)
+
+- `Element.scrollIntoView()` returns a Promise in current Chromium. Never write
+  `useEffect(() => el.scrollIntoView())` — React treats the returned Promise as a
+  clean-up function and the whole tree crashes. Use a block body.
+- Editing anything in `src/core`, `src/server` or `src/main` restarts the Electron main
+  process in dev. The project is autosaved and reloads, but undo history and the agent
+  activity log are in memory and reset.
+- If `node_modules/electron/dist` is missing after `npm install` (the binary download
+  did not run), run `node node_modules/electron/install.js`.
+- A covered Electron window stops painting by default; `src/main/index.ts` disables that
+  on purpose so `capture_view` is never stale. Do not remove those switches.
+- `capture_view` waits for `.app[data-workspace]` to match before capturing. Keep that
+  attribute on the root element.
+- The toolchain is TypeScript 7 / Vite 8 / Electron 45 / React 19. `tsc` is only used for
+  type-checking (`npm run typecheck`); Vite does the builds.
+- MCP clients drop a tool call after about a minute. Anything that can run longer
+  (installs, a first build, waiting for the user's approval) must answer early with
+  "pending" and let the agent poll — see `settleWithin` in
+  `src/server/mcp/firmwareTools.ts`. Do not add a tool that just awaits a long job.
+- Never guess a serial port. On this machine COM4/COM5 exist with no board attached;
+  `choosePort` in `src/core/programFlow.ts` only auto-selects a port the toolchain has
+  identified as the right board, and otherwise asks.
+- Downloads are pinned or allow-listed in `src/server/firmware/releases.ts`. Module data
+  and agents must never be able to supply a download URL.
+- **A half-saved change can take the running app down.** The dev watcher rebuilds after
+  every single file write. On 2026-11-13 an edit that called a function was saved a
+  moment before the edit that imported it; the app failed at start-up, electron-vite
+  ended the whole dev session, and the owner's window stayed closed for ten minutes
+  until it was noticed. `scripts/dev.mjs` now restarts the app after a failed start, so
+  the next save heals it — but still: when a change spans files, write the *provider*
+  (new file, import, export) before the *caller*, and check `/health` after editing
+  `src/main` or `src/server`.
+- A sandbox started on a data folder that another sandbox still holds exits at once with
+  code 0 (Electron's single-instance lock) — and your MCP calls then reach the *old*
+  instance and its old code. Stop the previous one first; find it with
+  `netstat -ano | findstr :7811` (`Get-NetTCPConnection` missed it here).
+- The sandbox loads its UI from the dev server: if `npm run dev` is not running, its
+  window is blank and screenshots are black. Check `http://localhost:5173` first.
+- `electron.vite.config.ts` is read once: after changing it (for example adding the
+  kernel worker entry) restart `npm run dev`, or the new file is never built.
+- **A file rewritten in place can be served empty.** A script that opens a source file
+  for writing truncates it first; the dev server's watcher read `motors.ts` in that
+  instant, cached an empty module, and every window went black with "does not provide
+  an export named …" until the file changed again. Write to a temp file and rename it
+  over the original (as the Edit tool does), and after a scripted edit check that
+  `http://localhost:5173` still renders. A window that failed to load does not recover
+  by itself — reload it, or restart the sandbox.
+- The UI's store module must not be hot-swapped: a fresh copy starts empty and waits
+  for a greeting the server only sends on connect, so the window sat on "Connecting…"
+  after every edit of `store.ts` (it now reloads the page instead). If a window shows
+  "Connecting…" while `/health` answers, reload it.
+- A new runtime dependency (like `@mujoco/mujoco`) needs a restart of `npm run dev`:
+  the list of packages kept external is read once, and a package bundled by mistake
+  cannot find its `.wasm`.
+- Very long shell commands are cut off by the tool that runs them (a heredoc of a few
+  kilobytes ended mid-way, twice). Put long patch scripts in a file and run the file.
+- A mate does not define the spin of the part about the mated axis: `solveMate` turns
+  part b the least it can from where it already is. Place a part with the right
+  rotation first, then mate it; the sample's assembler checks that the mate did not
+  move it.
+- A touching fit must share no volume: threads are modelled at their nominal diameter
+  (an M3 screw in a nut, a standoff, or a hole meant to be tapped is Ø3 in a Ø3 bore).
+  A part modelled without its holes (a board, a servo tab) makes every screw through
+  it an interference.
+- The Browser pane and the Electron window are the owner's views. For a demo, a
+  screenshot or a destructive experiment use `npm run sandbox` (port 7811) or the
+  headless tests, not the owner's project.
+<!-- STATUS:END -->
+
+---
+
+## 6b. Roadmap (owner's brief → work, in order)
+
+Each item is done through the path in section 4: schema → command → MCP tool → UI →
+check → status. Do not start an item by building its UI.
+
+The owner's order (brief 20): **mechanical and 3D first**, on open-source cores (brief 21).
+
+1. **Firmware build / upload with a guided Program flow** — *done 2026-11-13* (brief 16);
+   upload still needs a run against a real board.
+2. **Assembly hierarchy** — *done 2026-11-13* (brief 11, 12): sub-assemblies, drill-in,
+   group move, deep copy, buy / make BOM. Linked instances are not built.
+3. **Real CAD kernel** (brief 20, 21; section 2b) — *a to d done 2026-11-13*:
+   a. ✔ Open CASCADE through `replicad`, in a worker thread behind `KernelApi`;
+   b. ✔ geometry as a feature list, templates re-expressed on it;
+   c. ✔ STEP import (geometry only);
+   d. ✔ STEP and STL export — 3MF still open;
+   e. ✔ volume, centre of mass, mass and inertia tensor come from the solids; real
+      interference on the solids replaced the bounding boxes — a clearance (minimum
+      distance) check is still open (`measureDistanceBetween` exists in the kernel);
+   f. ☐ face and edge picking in the 3D view (needed for mates on real faces and for
+      2D sketches);
+   g. ☐ a feature editor for people (sketch → extrude, fillet … in the UI), and STEP
+      models for the standard-part catalog.
+4. **Joints and Motion Studio** (brief 13, 22, 24) on MuJoCo (section 2b):
+   a. ✔ joints with limits and actuators on top of mates, forward kinematics, the joint
+      travel test, the MuJoCo spike;
+   b. ◐ MJCF generation from the project, the `SimEngine`, the standing analysis in
+      diagnostics and `export_mjcf` are done — **still open:** meshes from the kernel in
+      place of boxes, part-to-part contact, the engine in a worker thread, a stepper
+      actuator (a position actuator with a quantised, rate-limited set-point);
+   c. ◐ a slider per joint with live preview is done — **still open:** the Motion
+      workspace itself: named poses, motions on a timeline, playback of the kinematics
+      and of the simulation, a gait run in the simulator before it is flashed.
+   The reference hexapod (section 6c) is the test case for every step.
+5. **Code structure pass** (brief 18): what is left under "Known debt" in section 8.
+   Do it piecewise, with each feature that touches a file.
+6. **Multiple PCBs** (brief 14) and the **system flow view** (brief 15); evaluate KiCad's
+   formats and tools before extending the home-grown schematic / PCB code.
+7. **Code editor**: evaluate Monaco (VS Code's editor) against today's CodeMirror.
+8. **UI pass** (brief 9, 17): minimal, hierarchy-first layout.
+
+---
+
+## 6c. The reference robot (brief 23, 25)
+
+**Hexapod H1** is the sample a fresh install opens on, and the project the software is
+debugged against. It is not a saved file: `src/core/samples/hexapod` builds it through
+ordinary commands (`buildHexapod`), its made parts through the kernel, and
+`src/server/samples/hexapod.test.ts` rebuilds it and checks it whole on every test run.
+
+- `dims.ts` holds every dimension, with the sources of the proportions; `parts.ts` the
+  nine made parts as feature lists with their ports; `mechanics.ts` the body, the six
+  legs, every fastener and the 18 joints; `electronics.ts` the boards, the wiring and
+  the board layout; `firmware/` the two programs, written from the same numbers.
+- What it is: 18 × DS3218 servos, three joints per leg (coxa 40, femur 80, tibia 125 mm),
+  every joint held on both sides (horn on one, an F693ZZ bearing on the other), two
+  printed body plates on standoffs, a carrier board above them, a 2S pack between them,
+  ESP32 for the gait and Wi-Fi, Pi Zero 2 W with a camera for vision. About 2.5 kg.
+- What must stay true (the tests assert it): no two parts share volume; every joint is
+  free over its declared travel (coxa ±45°, femur ±90°, tibia −60 … +90°, found with
+  `check_joint_travel`); the design rules pass; the feet stand on z = 0; the firmware's
+  geometry, travel and channel table match the model.
+- Changing it: edit the numbers or features, run `npm test`, then look at it in a
+  sandbox (a fresh sandbox opens it). Do not hand-edit a saved copy and call it the
+  sample.
+- It is meant to grow with the software — routing its board, simulating its gait,
+  covers that make it beautiful without limiting a joint (brief 25): each new capability
+  is tried on it first, and what it cannot do yet is listed under "Not built yet".
+
+---
+
+## 7. Working rules for agents
+
+- Run `npm run typecheck` before you say something is done. Run the app and look at it
+  (or call the MCP tool `capture_view`) before you say a UI change works.
+- `npm test` runs the headless tests (core logic and an MCP end-to-end run on a private
+  server). New logic gets a test there. `npm run mcp:smoke` checks the *running* app;
+  keep both passing.
+- Do not add a dependency for something that is 30 lines of code.
+- Do not rename part ids, command types, or MCP tool names without the owner's say-so —
+  saved projects and agents depend on them.
+- Never commit, push, or delete user data unless the owner asks. That includes every
+  file in the app's `projects` folder — **also demo projects a test created**: the owner
+  may have opened and edited one. (An agent deleted a superseded demo file on
+  2026-11-13 that had been modified after the test wrote it. Do not repeat this.)
+- `npm run mcp:smoke -- --demo` switches the running app to a new project. Do not run
+  it while the owner may be working in the window; the read-only `npm run mcp:smoke` is
+  always safe.
+- When the owner states a new requirement or preference, record it in section 1.
+
+---
+
+## 8. Code standard
+
+The owner's rule: **strongly hierarchical, small classes and files, light, very clean.**
+The coding skill is **Ponytail** — read `.claude/skills/ponytail/SKILL.md` before any
+coding task and apply it (agents without skill support: read that file directly). Use
+`ponytail-review` on a change before calling it done, and `ponytail-audit` for the repo.
+
+How the two fit together here:
+
+- **One job per file, one job per class.** Split by job, never by line count. A file
+  that mixes jobs gets split even if it is short; a long table of catalog data does not.
+- **A folder per domain**, small files inside it, e.g. `src/server/firmware/` holds one
+  class per responsibility (locating the tool, installing it, running it, writing the
+  sketch, orchestrating a job). New domains follow that shape.
+- **No god objects.** A service orchestrates; it does not also parse, download and
+  render. Pure logic goes to `src/core` as functions; I/O stays in `src/server`.
+- **The smallest complete change** (Ponytail): reuse what the codebase has, no
+  speculative options or wrappers, no dependency for a few lines. Where the owner asked
+  for a capability, build all of it; where nobody asked, build none of it.
+- **Checks travel with logic.** New non-trivial logic (a parser, geometry, a state
+  machine) ships with a test or an assert in `npm run mcp:smoke`.
+- **Comments say why**, in one line. A deliberate shortcut is marked
+  `// shortcut: <the limit>, <when to upgrade>`.
+- Never cut: validation of MCP / file input, anything that could lose the user's
+  project, anything that moves real hardware (uploads, motion) without the user knowing.
+
+### Known debt (written before this standard — split these by job, roadmap item 5)
+
+- `src/core/commands.ts` — most commands still sit in one switch → one file per domain
+  under `commands/` (`parts`, `nets`, `mates`, `pcb`, `firmware`, `modules`), the way
+  `commands/assemblies.ts` already is.
+- `src/server/mcp.ts` — most tools still sit in one function → one registrar per domain
+  under `mcp/`, the way `assemblyTools.ts` and `firmwareTools.ts` already are.
+- `src/renderer/src/components/Inspector.tsx` — five inspectors in one file.
+- `src/renderer/src/views/Pcb.tsx`, `Schematic.tsx` — canvas, gestures and toolbars
+  mixed; extract the pan/zoom + drag gesture they both re-implement.

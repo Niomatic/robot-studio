@@ -1,0 +1,50 @@
+import { joints } from '@core/joints';
+import { buildMjcf } from '@core/mjcf';
+import type { Issue, ModuleLookup, Project } from '@core/types';
+import { simulateStand, type StandReport } from '../sim/SimEngine';
+import type { Analyzer } from './Analyzer';
+
+/** A joint that needs this share of its servo's stall torque just to stand will run hot. */
+const HOT_PCT = 70;
+
+/**
+ * Stands the robot up in the physics engine, in the pose it is modelled in, and reports
+ * what is physically wrong with it: it falls over, or a servo cannot hold its joint.
+ * Only robots with driven joints are simulated.
+ */
+export class PhysicsAnalyzer implements Analyzer {
+  readonly id = 'physics';
+
+  async stand(project: Project, lookup: ModuleLookup, seconds?: number): Promise<StandReport> {
+    return simulateStand(buildMjcf(project, lookup), seconds);
+  }
+
+  async analyze(project: Project, lookup: ModuleLookup): Promise<Issue[]> {
+    if (!joints(project).some((m) => m.joint.actuator)) return [];
+    let report: StandReport;
+    try {
+      report = await this.stand(project, lookup);
+    } catch (e) {
+      return [{ severity: 'info', code: 'physics.unchecked', message: `The robot could not be simulated: ${e instanceof Error ? e.message : String(e)}` }];
+    }
+    const issues: Issue[] = [];
+    if (report.fell) {
+      issues.push({ severity: 'error', code: 'physics.falls', message: `The robot does not stand in this pose: within ${report.seconds} s its body sank ${report.dropped_mm} mm and tipped ${report.tilt_deg}° (simulated, ${report.mass_kg} kg).` });
+    }
+    for (const j of report.joints) {
+      if (j.load_pct === undefined || j.load_pct < HOT_PCT) continue;
+      const stalled = j.load_pct >= 100;
+      const mate = project.mates.find((m) => m.id === j.id);
+      issues.push({
+        severity: stalled ? 'error' : 'warning',
+        code: 'physics.overload',
+        message: stalled
+          ? `Joint ${j.name} cannot hold this pose: it needs ${j.holding} N·m and its servo stalls at ${j.stall_Nm} N·m.`
+          : `Joint ${j.name} needs ${j.load_pct} % of its servo's stall torque (${j.holding} of ${j.stall_Nm} N·m) just to stand — it will run hot.`,
+        joint: j.id,
+        ...(mate?.joint?.actuator ? { parts: [mate.joint.actuator] } : {}),
+      });
+    }
+    return issues;
+  }
+}

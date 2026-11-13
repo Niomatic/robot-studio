@@ -1,0 +1,368 @@
+import type { Feature } from '../../solid';
+import type { MechPort, Vec2, Vec3 } from '../../types';
+import { ACROSS, BEARING, BOARD, BOARD_POSTS, BODY_OUTLINE, BRACKET, COLORS, COXA, FEMUR, FEMUR_POST, FRAME_POSTS, GAP, HORN, LEGS, LOBE, M3, MAST, ON_BOARD, PLATE, SERVO, TIBIA, TOP, type BoardSite, type LegSpec } from './dims';
+import { barXZ, block, drill, facePort, nutPocket, roundY, roundZ, screwSeat } from './kit';
+
+/**
+ * The parts of the reference hexapod that are made rather than bought, each as a feature
+ * list for the CAD kernel plus the ports the assembly mates them by. Hole tables are
+ * written once and used for both: the hole in the solid and the port a screw goes into.
+ */
+
+export const PART = {
+  topPlate: 'hexapod.plate-top',
+  bottomPlate: 'hexapod.plate-bottom',
+  bracket: 'hexapod.coxa-bracket',
+  femurPlate: 'hexapod.femur-plate',
+  femurFrame: 'hexapod.femur-frame',
+  tibia: 'hexapod.tibia',
+  foot: 'hexapod.foot',
+  board: 'hexapod.controller-board',
+  mast: 'hexapod.camera-mast',
+} as const;
+
+export interface PartInput {
+  id: string;
+  name: string;
+  description: string;
+  material: 'PETG' | 'TPU' | 'FR-4';
+  process: '3d-print' | 'other';
+  note: string;
+  color: string;
+  features: Feature[];
+  ports: MechPort[];
+  /** Only for materials whose density Robot Studio does not know. */
+  mass_g?: number;
+  /** Share of the volume that is plastic once printed (walls plus infill). */
+  fill?: number;
+}
+
+const PRINT = 'PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill.';
+/** About what that recipe leaves of a small structural part — an estimate; weigh a print to refine it. */
+const PRINT_FILL = 0.6;
+const THROUGH = PLATE + 2;
+
+/** A point given in a leg's frame, in the robot's XY plane. */
+function legXY(leg: LegSpec, x: number, y: number): Vec2 {
+  const a = (leg.dir * Math.PI) / 180;
+  return [leg.at[0] + x * Math.cos(a) - y * Math.sin(a), leg.at[1] + x * Math.sin(a) + y * Math.cos(a)];
+}
+
+/** Features written in a leg's frame, moved to where that leg is. */
+const onLeg = (leg: LegSpec, features: Feature[], mode?: 'cut'): Feature => ({
+  op: 'body',
+  features: [...features, { op: 'rotate', angle: leg.dir }, { op: 'translate', by: [leg.at[0], leg.at[1], 0] }],
+  ...(mode ? { mode } : {}),
+});
+
+/** A hole down through a plate whose top face is z = 0. */
+const through = (diameter: number, xy: Vec2): Feature => drill(diameter, [xy[0], xy[1], 1], [0, 0, -1], THROUGH);
+
+/** The four mounting holes of a coxa servo, in the leg frame. */
+const SERVO_HOLES: Vec2[] = [-1, 1].flatMap((sx) => [-1, 1].map((sy): Vec2 => [-SERVO.shaftX + sx * SERVO.holeX, sy * SERVO.holeY]));
+
+/** Both plates share one outline: the central body and a round-ended mount reaching out to each coxa axis. */
+const plateOutline = (): Feature[] => [
+  { op: 'extrude', sketch: { type: 'polygon', points: BODY_OUTLINE }, height: PLATE, offset: -PLATE },
+  ...LEGS.map((leg) => onLeg(leg, [block([-59, 0], [-LOBE, LOBE], [-PLATE, 0]), roundZ(LOBE, [0, 0], [-PLATE, 0])])),
+];
+
+function topPlate(): PartInput {
+  const window = SERVO.L / 2 + 0.4;
+  return {
+    id: PART.topPlate,
+    name: 'Top plate',
+    description: 'Upper body plate. The six coxa servos hang through it by their mounting tabs; the controller board stands above it on four standoffs.',
+    material: 'PETG',
+    process: '3d-print',
+    fill: PRINT_FILL,
+    note: `${PRINT} Print flat, top face down.`,
+    color: COLORS.frame,
+    features: [
+      ...plateOutline(),
+      ...LEGS.map((leg) => onLeg(leg, [block([-SERVO.shaftX - window, -SERVO.shaftX + window], [-SERVO.W / 2 - 0.4, SERVO.W / 2 + 0.4], [-PLATE - 1, 1])], 'cut')),
+      ...LEGS.flatMap((leg) => SERVO_HOLES.map((h) => through(M3.clear, legXY(leg, h[0], h[1])))),
+      // servo leads come up through these to the driver boards
+      ...LEGS.map((leg) => through(9, legXY(leg, -46, 0))),
+      ...[...FRAME_POSTS, ...BOARD_POSTS, [MAST.x - 4, 8] as Vec2, [MAST.x - 4, -8] as Vec2].map((p) => through(M3.clear, p)),
+      block([-11, 11], [-12, 12], [-PLATE - 1, 1], 'cut'),
+    ],
+    ports: [
+      ...LEGS.map((leg) => facePort(`servo_${leg.id}`, [...legXY(leg, -SERVO.shaftX, 0), 0], [0, 0, 1], `Seat of the ${leg.label} coxa servo`)),
+      ...FRAME_POSTS.flatMap((p, i) => [facePort(`post_${i + 1}`, [p[0], p[1], -PLATE], [0, 0, -1]), screwSeat(`post_screw_${i + 1}`, [p[0], p[1], 0], [0, 0, 1])]),
+      ...BOARD_POSTS.flatMap((p, i) => [facePort(`board_post_${i + 1}`, [p[0], p[1], 0], [0, 0, 1]), screwSeat(`board_screw_${i + 1}`, [p[0], p[1], -PLATE], [0, 0, -1])]),
+      facePort('mast', [MAST.x, 0, 0], [0, 0, 1], 'Camera mast'),
+      facePort('ubec_1', [-35, 0, 0], [0, 0, 1]),
+      facePort('ubec_2', [35, 0, 0], [0, 0, 1]),
+    ],
+  };
+}
+
+function bottomPlate(): PartInput {
+  // Seat of each pivot screw: the lower face of the bearing in the bracket's bottom arm, below this plate.
+  const pivotSeat = BRACKET.armBottom[1] - (BEARING.width - BEARING.flange) + PLATE + GAP;
+  return {
+    id: PART.bottomPlate,
+    name: 'Bottom plate',
+    description: 'Lower body plate. It carries the battery and the lower pivot of each coxa joint, so every leg is held above and below.',
+    material: 'PETG',
+    process: '3d-print',
+    fill: PRINT_FILL,
+    note: `${PRINT} Print flat.`,
+    color: COLORS.frame,
+    features: [
+      ...plateOutline(),
+      ...LEGS.map((leg) => through(M3.close, leg.at)),
+      ...FRAME_POSTS.map((p) => through(M3.clear, p)),
+      // slots for the battery strap, and windows under the pack
+      ...[-1, 1].flatMap((sx) => [-1, 1].map((sy) => block([sx * 20 - 10, sx * 20 + 10], [sy * 26 - 1.75, sy * 26 + 1.75], [-PLATE - 1, 1], 'cut'))),
+      ...[-46, 0, 46].map((x): Feature => ({ op: 'extrude', sketch: { type: 'rect', width: 36, height: 22, radius: 6, at: [x, 0] }, height: THROUGH, offset: -PLATE - 1, mode: 'cut' })),
+    ],
+    ports: [
+      ...FRAME_POSTS.flatMap((p, i) => [facePort(`post_${i + 1}`, [p[0], p[1], 0], [0, 0, 1]), screwSeat(`post_screw_${i + 1}`, [p[0], p[1], -PLATE], [0, 0, -1])]),
+      ...LEGS.map((leg) => screwSeat(`pivot_${leg.id}`, [leg.at[0], leg.at[1], pivotSeat], [0, 0, -1])),
+      facePort('battery', [0, 0, 0], [0, 0, 1]),
+    ],
+  };
+}
+
+/** Screw seats for a horn: one in the middle, four around it. `spread` lists the two in-plane axes of the pattern. */
+function hornSeats(prefix: string, centre: Vec3, u: Vec3, v: Vec3, outward: Vec3): MechPort[] {
+  const offset = (axis: Vec3, k: number): Vec3 => [centre[0] + axis[0] * k, centre[1] + axis[1] * k, centre[2] + axis[2] * k];
+  return [
+    screwSeat(`${prefix}_c`, centre, outward),
+    screwSeat(`${prefix}_1`, offset(u, HORN.bolt), outward),
+    screwSeat(`${prefix}_2`, offset(u, -HORN.bolt), outward),
+    screwSeat(`${prefix}_3`, offset(v, HORN.bolt), outward),
+    screwSeat(`${prefix}_4`, offset(v, -HORN.bolt), outward),
+  ];
+}
+
+/** The five holes of a horn pattern drilled from `ports` (their seats), `depth` deep. */
+const hornHoles = (ports: MechPort[], depth: number): Feature[] =>
+  ports.map((p, i) => drill(i === 0 ? M3.clear : M3.close, p.position, [-p.axis[0], -p.axis[1], -p.axis[2]], depth));
+
+/** Window and screw holes for a servo standing in a flange that lies in the XZ plane, its case centred on (x, z). */
+function servoFlangeCuts(x: number, z: number): Feature[] {
+  const [y0, y1] = ACROSS.flange;
+  return [
+    block([x - SERVO.W / 2 - 0.4, x + SERVO.W / 2 + 0.4], [y0 - 1, y1 + 1], [z - SERVO.L / 2 - 0.4, z + SERVO.L / 2 + 0.4], 'cut'),
+    ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => drill(M3.clear, [x + sx * SERVO.holeY, y1, z + sz * SERVO.holeX], [0, -1, 0], y1 - y0 + 1))),
+  ];
+}
+
+/** Hole and captive-nut pocket for a pivot screw coming through the back wall at (x, z). */
+function pivotCuts(x: number, z: number): Feature[] {
+  const [y0, y1] = ACROSS.wall;
+  return [drill(M3.close, [x, y1, z], [0, -1, 0], y1 - y0 + 0.5), nutPocket(M3.nutAcrossFlats + 0.3, [x, z], [y0 - 0.1, y0 + M3.nut + 0.1])];
+}
+
+function coxaBracket(): PartInput {
+  const { armTop, armBottom, armHalfWidth: w, web, reach, axisZ, servoZ } = BRACKET;
+  const horn = hornSeats('horn', [0, 0, armTop[1]], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+  const wallTop = axisZ + 21;
+  return {
+    id: PART.bracket,
+    name: 'Coxa bracket',
+    description:
+      'Joins a leg to the body. Its two arms reach over the coxa servo horn and under the bottom plate, so the leg turns on the servo above and on a bearing below; the outer side holds the femur servo upright and gives the femur its far-side pivot.',
+    material: 'PETG',
+    process: '3d-print',
+    fill: PRINT_FILL,
+    note: `${PRINT} Print with the web on the bed. Press an M3 nut into the pocket behind the femur pivot before fitting the servo.`,
+    color: COLORS.bracket,
+    features: [
+      block([0, web[1]], [-w, w], armTop),
+      roundZ(w, [0, 0], armTop),
+      block([0, web[1]], [-w, w], armBottom),
+      roundZ(w, [0, 0], armBottom),
+      block(web, [-w, ACROSS.wall[1]], [armBottom[0], armTop[1]]),
+      // the flange the femur servo is screwed to, and the wall behind the servo that carries its pivot
+      block([web[0] + 2, reach], ACROSS.flange, [servoZ - 31, servoZ + 31]),
+      block([web[0] + 2, reach], ACROSS.wall, [servoZ - 31, wallTop]),
+      ...servoFlangeCuts(COXA, servoZ),
+      ...pivotCuts(COXA, axisZ),
+      ...hornHoles(horn, armTop[1] - armTop[0] + 0.5),
+      drill(BEARING.od, [0, 0, armBottom[1]], [0, 0, -1], armBottom[1] - armBottom[0] + 0.5),
+      { op: 'fillet', radius: 6, edges: { direction: 'Y', near: [reach, ACROSS.flange[0] + 2, servoZ + 31] } },
+      { op: 'fillet', radius: 6, edges: { direction: 'Y', near: [reach, ACROSS.flange[0] + 2, servoZ - 31] } },
+      { op: 'fillet', radius: 6, edges: { direction: 'Y', near: [reach, ACROSS.wall[0] + 2, wallTop] } },
+      { op: 'fillet', radius: 6, edges: { direction: 'Y', near: [reach, ACROSS.wall[0] + 2, servoZ - 31] } },
+    ],
+    ports: [
+      facePort('horn', [0, 0, armTop[0]], [0, 0, -1], 'Sits on the coxa servo horn'),
+      ...horn,
+      { id: 'bearing', kind: 'bore', position: [0, 0, armBottom[1] + BEARING.flange - BEARING.width / 2], axis: [0, 0, -1], diameter: BEARING.od, note: 'Lower coxa pivot, flange up' },
+      facePort('femur_servo', [COXA, ACROSS.flange[0], servoZ], [0, -1, 0], 'Tabs of the femur servo'),
+      screwSeat('femur_pivot', [COXA, ACROSS.pivotSeat, axisZ], [0, 1, 0]),
+    ],
+  };
+}
+
+/** The truss both femur sides share, spanning `y`: a boss at each joint, a chord between them and two rising to the post. */
+function femurTruss(y: readonly [number, number]): Feature[] {
+  const post: Vec2 = [FEMUR_POST.x, FEMUR_POST.z];
+  return [roundY(13, [0, 0], y), roundY(12, [FEMUR, 0], y), roundY(9, post, y), block([0, FEMUR], y, [-5, 5]), barXZ([0, 0], post, 11, y), barXZ(post, [FEMUR, 0], 11, y)];
+}
+
+function femurPlate(): PartInput {
+  const [y0, y1] = ACROSS.plateA;
+  const hip = hornSeats('horn', [0, y0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]);
+  const knee = hornSeats('knee', [FEMUR, y0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]);
+  const post: Vec3 = [FEMUR_POST.x, y0, FEMUR_POST.z];
+  return {
+    id: PART.femurPlate,
+    name: 'Femur plate (drive side)',
+    description: 'Drive side of the femur: bolted to the femur servo horn at one end and to the tibia servo horn at the other, and screwed to the femur frame through the post.',
+    material: 'PETG',
+    process: '3d-print',
+    fill: PRINT_FILL,
+    note: `${PRINT} Print flat.`,
+    color: COLORS.accent,
+    features: [...femurTruss(ACROSS.plateA), ...hornHoles([...hip, ...knee], y1 - y0 + 0.5), drill(M3.clear, post, [0, 1, 0], y1 - y0 + 0.5)],
+    ports: [
+      facePort('horn', [0, y1, 0], [0, 1, 0], 'Sits on the femur servo horn'),
+      ...hip,
+      facePort('knee', [FEMUR, y1, 0], [0, 1, 0], 'Carries the tibia servo horn'),
+      ...knee,
+      facePort('post', [post[0], y1, post[2]], [0, 1, 0]),
+      screwSeat('post_screw', post, [0, -1, 0]),
+    ],
+  };
+}
+
+function femurFrame(): PartInput {
+  const [y0, y1] = ACROSS.plateB;
+  const { x, z, radius } = FEMUR_POST;
+  const postEnd = ACROSS.plateA[1];
+  // The post screw (M3 × 16 from the drive side) ends in a nut dropped into this slot.
+  const nutY = postEnd + 16 - PLATE - 4.3;
+  return {
+    id: PART.femurFrame,
+    name: 'Femur frame (bearing side)',
+    description: 'Bearing side of the femur with the post that ties the two sides together. A flanged bearing at each end runs on the pivot screws of the coxa bracket and of the tibia.',
+    material: 'PETG',
+    process: '3d-print',
+    fill: PRINT_FILL,
+    note: `${PRINT} Print with the plate on the bed, post up. Press the two F693ZZ bearings in from the inside, flange first.`,
+    color: COLORS.accent,
+    features: [
+      ...femurTruss(ACROSS.plateB),
+      roundY(radius, [x, z], [postEnd, y0 + 1]),
+      ...[0, FEMUR].map((bx) => drill(BEARING.od, [bx, y1, 0], [0, -1, 0], y1 - y0 + 0.5)),
+      drill(M3.close, [x, postEnd, z], [0, 1, 0], 14),
+      block([x - 2.9, x + 2.9], [nutY - M3.nut / 2 - 0.1, nutY + M3.nut / 2 + 0.1], [z - 3.5, z + radius + 1], 'cut'),
+    ],
+    ports: [
+      facePort('post', [x, postEnd, z], [0, -1, 0], 'End of the post, against the femur plate'),
+      { id: 'bearing_hip', kind: 'bore', position: [0, ACROSS.bearing, 0], axis: [0, 1, 0], diameter: BEARING.od },
+      { id: 'bearing_knee', kind: 'bore', position: [FEMUR, ACROSS.bearing, 0], axis: [0, 1, 0], diameter: BEARING.od },
+    ],
+  };
+}
+
+/** Outline of the tibia blade in its XZ plane, top edge under the servo cradle, down to the peg the foot pushes onto. */
+const BLADE: Vec2[] = [[-14, -43], [14, -43], [17, -62], [15, -86], [10, -102], [6, -112], [-6, -112], [-7.5, -100], [-9, -84], [-11.5, -62]];
+const BLADE_WINDOW: Vec2[] = [[-7, -51], [8, -51], [11, -62], [9.5, -84], [-3.5, -84], [-6.5, -62]];
+/** The blade ends here; the foot covers the rest of the way to the ground. */
+const BLADE_END = -112;
+
+function tibia(): PartInput {
+  const servoZ = -SERVO.shaftX;
+  const box: readonly [number, number] = [ACROSS.flange[0], ACROSS.wall[1]];
+  return {
+    id: PART.tibia,
+    name: 'Tibia',
+    description: 'Lower leg. The tibia servo stands in the cradle at the top with its horn bolted to the femur; the blade below ends in a peg for the foot.',
+    material: 'PETG',
+    process: '3d-print',
+    fill: PRINT_FILL,
+    note: `${PRINT} Print on its side (blade flat on the bed) for strength along the leg. Press an M3 nut into the pocket behind the pivot before fitting the servo.`,
+    color: COLORS.bracket,
+    features: [
+      block([-14, 14], ACROSS.flange, [-45, 21]),
+      block([-14, 14], ACROSS.wall, [-45, 14]),
+      block([-14, 14], box, [-45, -41]),
+      block([SERVO.W / 2 + 0.6, 14], box, [-45, 14]),
+      ...servoFlangeCuts(0, servoZ),
+      ...pivotCuts(0, 0),
+      { op: 'extrude', sketch: { type: 'polygon', points: BLADE }, plane: 'XZ', offset: -5, height: 10 },
+      { op: 'extrude', sketch: { type: 'polygon', points: BLADE_WINDOW }, plane: 'XZ', offset: -6, height: 12, mode: 'cut' },
+      roundZ(3, [0, 0], [BLADE_END - 10, BLADE_END + 0.5]),
+    ],
+    ports: [
+      facePort('servo', [0, ACROSS.flange[0], servoZ], [0, -1, 0], 'Tabs of the tibia servo'),
+      screwSeat('pivot', [0, ACROSS.pivotSeat, 0], [0, 1, 0]),
+      facePort('foot', [0, 0, BLADE_END], [0, 0, -1]),
+    ],
+  };
+}
+
+function foot(): PartInput {
+  // A ball flattened on top, with a socket for the tibia peg; its sole is TIBIA below the knee axis.
+  const radius = 8;
+  const top = TIBIA + BLADE_END - radius;
+  return {
+    id: PART.foot,
+    name: 'Foot',
+    description: 'Soft foot that pushes onto the tibia peg: grip on smooth floors and a little give at every step.',
+    material: 'TPU',
+    process: '3d-print',
+    fill: 0.5,
+    note: 'TPU 95A, 3 perimeters, 20 % infill. Print with the socket up.',
+    color: COLORS.foot,
+    features: [{ op: 'sphere', radius }, block([-radius, radius], [-radius, radius], [top, radius + 1], 'cut'), drill(6, [0, 0, top], [0, 0, -1], 10)],
+    ports: [facePort('seat', [0, 0, top], [0, 0, 1])],
+  };
+}
+
+function controllerBoard(): PartInput {
+  const { width, height, thickness } = BOARD;
+  return {
+    id: PART.board,
+    name: 'Controller board (PCB)',
+    description: 'The carrier board designed in the PCB workspace, as it sits in the robot: it holds the ESP32, both servo drivers, the IMU, the 5 V regulator and the Raspberry Pi. This solid is its stand-in in 3D.',
+    material: 'FR-4',
+    process: 'other',
+    note: 'Two-layer FR-4, 1.6 mm. Order it from the board data of the PCB workspace, not from this solid.',
+    color: COLORS.board,
+    mass_g: Math.round(width * height * thickness * 1.85e-3),
+    features: [block([-width / 2, width / 2], [-height / 2, height / 2], [0, thickness]), ...BOARD_POSTS.map((p) => drill(M3.close, [p[0], p[1], thickness + 1], [0, 0, -1], thickness + 2))],
+    ports: [
+      ...BOARD_POSTS.flatMap((p, i) => [facePort(`post_${i + 1}`, [p[0], p[1], 0], [0, 0, -1]), screwSeat(`screw_${i + 1}`, [p[0], p[1], thickness], [0, 0, 1])]),
+      ...(Object.keys(ON_BOARD) as BoardSite[]).map((site) => facePort(`site_${site}`, [ON_BOARD[site].at[0], ON_BOARD[site].at[1], thickness], [0, 0, 1], ON_BOARD[site].name)),
+    ],
+  };
+}
+
+/** Camera Module 3 mounting holes, as seen from the front of the mast: across (y) and up from the camera centre (z). */
+const CAMERA_HOLES: Vec2[] = [[-10.5, -9.93], [10.5, -9.93], [-10.5, 2.57], [10.5, 2.57]];
+
+function cameraMast(): PartInput {
+  const z = MAST.cameraZ;
+  return {
+    id: PART.mast,
+    name: 'Camera mast',
+    description: 'Holds the camera at the front of the body, looking forward, with room behind the board for its ribbon connector.',
+    material: 'PETG',
+    process: '3d-print',
+    fill: PRINT_FILL,
+    note: `${PRINT} Print with the upright's back on the bed.`,
+    color: COLORS.bracket,
+    features: [
+      block([-10, 10], [-14, 14], [0, 4]),
+      block([6, 10], [-14, 14], [0, 38]),
+      { op: 'extrude', sketch: { type: 'polygon', points: [[-8, 3], [7, 3], [7, 30]] }, plane: 'XZ', offset: -2, height: 4 },
+      ...CAMERA_HOLES.map((h): Feature => ({ op: 'cylinder', radius: 2, height: 3.5, base: [9.5, h[0], z + h[1]], axis: [1, 0, 0] })),
+      ...CAMERA_HOLES.map((h) => drill(2.2, [13, h[0], z + h[1]], [-1, 0, 0], 7.5)),
+      ...[-8, 8].map((y) => drill(M3.clear, [-4, y, 4], [0, 0, -1], 4.5)),
+    ],
+    ports: [facePort('base', [0, 0, 0], [0, 0, -1]), screwSeat('screw_1', [-4, 8, 4], [0, 0, 1]), screwSeat('screw_2', [-4, -8, 4], [0, 0, 1]), facePort('camera', [13, 0, z], [1, 0, 0], 'Back of the camera board')],
+  };
+}
+
+/** Every made part of the hexapod, ready to be built by the kernel. */
+export const hexapodParts = (): PartInput[] => [topPlate(), bottomPlate(), coxaBracket(), femurPlate(), femurFrame(), tibia(), foot(), controllerBoard(), cameraMast()];
+
+/** Height of the top plate's top face — the level every body part is placed from. */
+export const TOP_Z = TOP;

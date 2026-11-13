@@ -1,0 +1,140 @@
+import type { DiagnosticsState } from './diagnostics';
+import type { ActivityEntry, ModuleDef, Project, UiState } from './types';
+
+/** Wire protocol between the UI (WebSocket client) and the studio server. */
+
+export const DEFAULT_PORT = 7801;
+export const UI_SOCKET_PATH = '/ui';
+export const MCP_PATH = '/mcp';
+
+export interface ToolInfo {
+  name: string;
+  description: string;
+  write: boolean;
+}
+
+export interface ServerInfo {
+  version: string;
+  port: number;
+  mcpUrl: string;
+  dataDir: string;
+  libraryDir: string;
+  tools: ToolInfo[];
+  /** True when native features (file dialogs, screenshots) are available. */
+  desktop: boolean;
+}
+
+export interface ProjectState {
+  project: Project;
+  rev: number;
+  canUndo: boolean;
+  canRedo: boolean;
+  filePath: string;
+}
+
+export interface LibraryError {
+  file: string;
+  error: string;
+}
+
+// ───────────── firmware toolchain ─────────────
+
+export interface ToolchainPort {
+  address: string;
+  label: string;
+  protocol?: string;
+  /** Board recognised on this port, when the toolchain can identify it. */
+  board?: string;
+  fqbn?: string;
+}
+
+export interface ToolchainStatus {
+  /** True when a working arduino-cli was found. */
+  available: boolean;
+  path?: string;
+  version?: string;
+  /** True when it is the copy Robot Studio installed in its own data folder. */
+  managed: boolean;
+  /** The pinned release Robot Studio can install itself on this platform, if any. */
+  installable: { version: string; sizeBytes: number; source: string } | null;
+  /** Installed board platforms, e.g. arduino:avr. */
+  cores: { id: string; version: string }[];
+  ports: ToolchainPort[];
+  error?: string;
+}
+
+export interface BuildDiagnostic {
+  /** Path relative to the controller's sketch, e.g. "main.ino". */
+  file: string;
+  line: number;
+  column?: number;
+  severity: 'error' | 'warning';
+  message: string;
+}
+
+export interface BuildResult {
+  ok: boolean;
+  /** True when the compile step succeeded (an upload can still fail afterwards). */
+  compiled: boolean;
+  action: 'build' | 'upload';
+  partId: string;
+  fqbn: string;
+  port?: string;
+  diagnostics: BuildDiagnostic[];
+  /** Bytes used / available, when the toolchain reports them. */
+  size?: { flash: number; flashMax?: number; ram?: number; ramMax?: number };
+  /** One-line outcome for humans and agents. */
+  summary: string;
+  log: string;
+  durationMs: number;
+  finishedAt: string;
+}
+
+export type JobKind = 'build' | 'upload' | 'install-cli' | 'install-core';
+
+export interface JobInfo {
+  id: number;
+  kind: JobKind;
+  partId?: string;
+  label: string;
+  startedAt: string;
+}
+
+export interface FirmwareState {
+  toolchain: ToolchainStatus;
+  /** The one toolchain job running right now, if any. */
+  job: JobInfo | null;
+  /** Latest build/upload outcome per controller. */
+  results: Record<string, BuildResult>;
+  /** Why the most recent job stopped, when it failed outright (cleared when the next job starts). */
+  lastFailure?: { label: string; message: string };
+}
+
+/** Something an agent asked for that the user has to allow in the window. */
+export interface ApprovalRequest {
+  id: number;
+  kind: 'upload' | 'install';
+  title: string;
+  detail: string;
+}
+
+export type ServerPush =
+  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState } & ProjectState)
+  | ({ type: 'project'; origin: string } & ProjectState)
+  | { type: 'firmware'; state: FirmwareState }
+  | { type: 'diagnostics'; state: DiagnosticsState }
+  | { type: 'job-log'; jobId: number; text: string }
+  | { type: 'approvals'; requests: ApprovalRequest[] }
+  /** A one-off request to the 3D view, e.g. an agent asking to frame everything before a screenshot. */
+  | { type: 'view'; action: 'fit' }
+  | { type: 'catalog'; catalog: ModuleDef[]; libraryErrors: LibraryError[] }
+  | { type: 'activity'; entry: ActivityEntry }
+  | { type: 'ui'; ui: UiState }
+  | { type: 'reply'; id: number; ok: true; result: unknown }
+  | { type: 'reply'; id: number; ok: false; error: string };
+
+export interface ClientRequest {
+  id: number;
+  method: string;
+  params?: unknown;
+}
