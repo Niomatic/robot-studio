@@ -1,5 +1,6 @@
 import { applyAssemblyCommand, assemblyOf, type AssemblyCommand } from './commands/assemblies';
 import { applyJointCommand, type JointCommand } from './commands/joints';
+import { whyHeld } from './constraints';
 import { AUTO_NET, attachedParts, defOf, movePart, nextAutoNetName, nextPartId, nextSeqId, partOf, pruneNets, removeParts, uniqueNetName } from './commands/shared';
 import { boundsOverlap, footprintSize, geometryBounds, partWorldBounds } from './geometry';
 import { solveMate } from './mate';
@@ -34,7 +35,7 @@ export type Command =
       type: 'part.update';
       id: string;
       patch: { name?: string; position?: Vec3; rotation?: Vec3; schematic?: { x: number; y: number }; visible?: boolean; locked?: boolean };
-      /** Carry parts mated onto this one along (default true). */
+      /** Parts mated onto this one always move with it; `false` is refused when there are any. */
       moveAttached?: boolean;
     }
   | { type: 'part.remove'; ids: string[] }
@@ -207,7 +208,13 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       if (patch.position !== undefined && !isFiniteVec3(patch.position)) throw new Error('position must be [x, y, z] in mm.');
       if (patch.rotation !== undefined && !isFiniteVec3(patch.rotation)) throw new Error('rotation must be [rx, ry, rz] in degrees.');
       if (patch.position !== undefined || patch.rotation !== undefined) {
-        movePart(p, part, patch.position ?? part.position, patch.rotation ?? part.rotation, cmd.moveAttached !== false);
+        // Mates hold: a mounted part moves with what it is mounted on, and what is mounted on it moves with it.
+        const held = whyHeld(p, part.id);
+        if (held) throw new Error(held);
+        if (cmd.moveAttached === false && attachedParts(p, part.id).length) {
+          throw new Error(`${part.id} has parts mated onto it (${attachedParts(p, part.id).slice(0, 6).join(', ')}…); they move with it. Remove their mates first to leave them behind.`);
+        }
+        movePart(p, part, patch.position ?? part.position, patch.rotation ?? part.rotation, true);
       }
       if (patch.schematic !== undefined) part.schematic = { x: round(patch.schematic.x, 1), y: round(patch.schematic.y, 1) };
       if (patch.visible !== undefined) part.visible = patch.visible;

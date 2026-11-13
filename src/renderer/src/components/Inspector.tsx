@@ -1,6 +1,7 @@
 import { Copy, Link2, Lock, LockOpen, Plus, Trash2, Unlink, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { buildBom, totalMass } from '@core/checks';
+import { holderOf } from '@core/constraints';
 import { boundsSize, geometryBounds } from '@core/geometry';
 import { CATEGORY_LABEL, PROCESS_LABEL, type ModuleDef, type Net, type PartInstance, type Vec3 } from '@core/types';
 import { dispatch, useApp, useIssues, useLookup } from '../store';
@@ -71,6 +72,8 @@ function ModuleHeader({ def }: { def: ModuleDef }) {
 }
 
 function Transform({ part }: { part: PartInstance }) {
+  // A part mounted on another is held there: its place follows from the mate, so it is shown but not typed in.
+  const hold = useApp((s) => holderOf(s.project!, part.id));
   const set = (key: 'position' | 'rotation', i: number, v: number) => {
     const next = [...part[key]] as Vec3;
     next[i] = v;
@@ -95,12 +98,17 @@ function Transform({ part }: { part: PartInstance }) {
             {['X', 'Y', 'Z'].map((axis, i) => (
               <div className="axis" key={axis}>
                 <span>{axis}</span>
-                <NumberField value={part[key][i]} step={key === 'position' ? 1 : 15} disabled={part.locked} onCommit={(v) => set(key, i, v)} />
+                <NumberField value={part[key][i]} step={key === 'position' ? 1 : 15} disabled={part.locked || !!hold} onCommit={(v) => set(key, i, v)} />
               </div>
             ))}
           </div>
         </div>
       ))}
+      {hold && (
+        <p className="desc" style={{ margin: '6px 0 0' }}>
+          {hold.joint ? `Moves with joint ${hold.joint.name}: drag its ring in the 3D view.` : `Fixed to ${hold.a.partId}: it moves with what it is mounted on.`}
+        </p>
+      )}
     </div>
   );
 }

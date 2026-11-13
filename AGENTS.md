@@ -108,6 +108,27 @@ Added by the owner on 2026-11-13 (seventh and eighth messages):
     work as it happens. It must never sit on a loading screen while the app is running;
     if it does, that is a defect to fix at once, before anything else.
 
+Added by the owner on 2026-11-13 (ninth message — an overnight, unattended run: "do it
+all automatically until morning and do not keep asking me"):
+
+29. **Finish the plan on open-source cores.** Schematic, PCB and the code editor are to
+    stand on famous, strong open-source libraries and projects, not on home-grown code —
+    the code editor on VS Code's (Monaco). "There surely is a strong open-source core
+    library for these; use it."
+30. **Fast to develop, for agents too.** The software must stay quick to change:
+    everything modular, an orderly folder hierarchy, classes never large, one clean and
+    consistent structure — so that an AI agent (and the owner's own agent) can update,
+    run and extend it quickly.
+31. **A complete UI redesign: very professional, yet simple.** First a mock-up, then the
+    implementation. Someone who knows little about robotics, electronics or mechanics
+    must be able to use it without getting lost among buttons and options.
+32. **Mechanical first — joints are constraints.** Once joints are defined, dragging an
+    element in the 3D view must not move it freely up, down, sideways or turn it: it
+    moves only as its joints allow, staying connected. Written to a clean standard.
+33. **Schematic and PCB**: a clean, intuitive schematic UI; a standard PCB workspace.
+34. **For agents and for beginners alike**: an agent can work with it easily, and so can
+    any user.
+
 Open point from this message: brief 10 says *stepper motors*, the photo and every real
 walking hexapod use **servos**. The flagship sample follows the photo (servos). Ask the
 owner before designing a stepper-driven leg. The word "فلاپ" in the message is taken
@@ -175,6 +196,28 @@ if the owner meant 2D (sketches / drawings), that belongs to the same mechanical
 
 > مثلا ممکنه برای بخش کد نویسی از VS Code بخوای استفاده بکنی که اوپن سورسه، یه همچین
 > ایده هایی میخوام داشته باشی دیگه. چرخ و اختراع نکنی.
+
+Ninth message (2026-11-13, late evening; dictated):
+
+> حالا ازت میخوام که باقی پلن رو اجرا بکنی و خب باقی پلن شامل این بود که برای بخش PCB
+> شماتیک و کد ادیتور از لایبرری های و پروژه های آماده معروف خیلی قوی استفاده بکنیم که چرخ
+> رو نخوایم از ابتدا اختراع کنیم. مثلا برای بخش کدینگ قشنگ میشه از VS Code استفاده کرد،
+> VS Code هم اوپن سورسه. و باید جوری طراحی نرم افزار رو انجام بدی که دیولوپش همچنان خیلی
+> سریع بمونه، یعنی همه چی ماژولار باشه، مرتب باشه، هایراکی فولدر بندی، کلاسایی که تعریف
+> میشه به هیچ وجه بزرگ و گنده نباشن، و ساختار خیلی منظم و تمیز و یکپارچه‌ای داشته باشه
+> که کدنویسی و ران کردن و دیولوپش خیلی سریع و ساده باشه که بتونه AI ایجنت ها سریع نرم
+> افزار رو بتونن آپدیت بکنن. [...] و همچنین شامل ریدیزاین کامل UI برنامه باشه که به شدت
+> UI حرفه‌ای ولی ساده‌ای داشته باشه. یعنی باید اول براش موکاپ تهیه کنیم و بعد هم اجراش
+> کنیم. و چون میخوام اتومات این کار رو تا صبح انجام بدی، [...] هی از من نپرسی، همه کارا
+> رو اتومات همینطور پیش برو. و دقت کن مهمترین چیزی که برای من اهمیت داره در وهله اول بخش
+> مکانیکاله؛ مثلا فرض کن وقتی جوینت ها تعریف میشن، اگر کاربر رفت یه المنت رو درگ کرد
+> بالا پایین کرد، اگر جوینت بهش وصله، قاعدتا نباید فری بالا پایین بره یا چپ و راست یا
+> روتیت کنه، باید متصل به جوینت ها و با اون کانسترینت های جوینت ها تغییر بکنه. [...]
+> برای بخش شماتیک UI خیلی خوب و تمیز و اینتیوتیو داشته باشه. برای بخش PCB همینطور
+> استاندارد باشه، قاعدتا حتما برای اینها یه کور لایبرری اوپن سورس خیلی قوی وجود داره.
+> ازشون استفاده کن و یه ربات استودیو درست کن که AI ایجنت باش بتونه راحت کار بکنه و هر
+> کاربری که حتی دانش خیلی زیادی هم در مورد روباتیک و الکترونیک و مکانیک نداره به راحتی
+> بتونه کار بکنه، نه اینکه گنگ و گیج بشه تو کلی دکمه و آپشن.
 
 Sixth message (2026-11-13, with the hexapod photo):
 
@@ -321,6 +364,7 @@ src/
     schematic.ts    schematic symbol layout
     templates.ts    parametric mechanical part templates
     joints.ts       joints = mates that keep one freedom; forward kinematics (poseAt)
+    constraints.ts  mates hold: what holds a part, and the one way it can still move
     interference.ts which pairs to test, relative poses, how a clash is worded (no kernel)
     diagnostics.ts  issue identity, what appeared / was resolved, the diagnostics log
     solidShape.ts   any module as a feature list (catalog shapes → solids)
@@ -440,6 +484,7 @@ _Last updated: 2026-11-13 (v0.1.0: firmware build, hierarchy, CAD kernel, diagno
 | Firmware | Per-controller source files in a code editor (C++ / Python highlighting), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`. |
 | Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
+| Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view the selection shows the one thing it can move — the **ring of the joint** it hangs on (it turns only about that axis, within its limits), or the gizmo of the whole group of parts fixed together — and the hint says which. Position fields of a held part are read-only. |
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware; no interference, every joint free over its declared travel, design rules clean. |
@@ -481,9 +526,10 @@ pointing at the right line, checks, BOM). It passes.
   given); imported STEP files live in the app's data folder, not inside the project
   file, so a project moved to another computer loses them; the wheel template (two
   materials) is still primitives.
-- Mates do not hold: dragging a mated part with the gizmo pulls it off the part it is
-  mounted on (the diagnostics then show the clash, but nothing stops or warns before
-  the move), and there is no "put it back on its mate".
+- Constraints: a part is held by the first mate it was mounted with; a part mounted by
+  two mates (a closed loop) is not solved; there is no "put it back on its mate" for a
+  project that was edited before mates held; a held part cannot be dragged directly by
+  its body — the joint's ring (or the group's gizmo) is the handle.
 - Hierarchy limits: copies of a sub-assembly are **independent** (editing one leg does
   not change the other five — there are no linked instances yet); a sub-assembly has no
   frame of its own and no numeric move field in the UI (gizmo and MCP only); the
@@ -615,6 +661,22 @@ The owner's order (brief 20): **mechanical and 3D first**, on open-source cores 
       workspace itself: named poses, motions on a timeline, playback of the kinematics
       and of the simulation, a gait run in the simulator before it is flashed.
    The reference hexapod (section 6c) is the test case for every step.
+**The unattended run of the night of 2026-11-13 (briefs 29–34) — order of work.** If
+you pick this up half-way, continue from the first item not ticked; tick items here as
+they are finished and verified.
+
+   N1. ✔ Mates hold and joints constrain dragging (brief 32) — `core/constraints.ts`,
+       `views/assembly/{mover,JointHandle,GroupMover,handleTravel}`. Verified by tests
+       and by dragging a knee ring in a sandbox: only that joint turned.
+   N2. ☐ Split `core/commands.ts` and `server/mcp.ts` by domain (brief 30).
+   N3. ☐ UI redesign (brief 31): mock-up in `docs/ui-mockup.html` first, then the new
+       shell — renderer organised as `shell/`, `features/<workspace>/`, `ui/`.
+   N4. ☐ Code editor on Monaco, VS Code's editor (brief 29).
+   N5. ☐ Schematic and PCB on an open-source EDA core (briefs 29, 33): evaluate from
+       primary sources and spike before adopting; then routing and manufacturing export
+       for the hexapod's carrier board.
+   N6. ☐ Verify (tests, the owner's window looked at), update this file, commit and push.
+
 5. **Code structure pass** (brief 18): what is left under "Known debt" in section 8.
    Do it piecewise, with each feature that touches a file.
 6. **Multiple PCBs** (brief 14) and the **system flow view** (brief 15); evaluate KiCad's

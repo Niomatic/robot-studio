@@ -1,5 +1,6 @@
 import { Matrix4 } from 'three';
 import { partsIn, subtreeIds } from '../assembly';
+import { outsideHolds } from '../constraints';
 import { partWorldBounds, unionBounds } from '../geometry';
 import { decomposePose, isFiniteVec3, poseMatrix, quatFromEulerDeg, roundVec } from '../math';
 import { nextSchematicSlot } from '../schematic';
@@ -88,6 +89,12 @@ function transform(p: Project, cmd: Extract<AssemblyCommand, { type: 'assembly.t
   if (!members.length) throw new Error(`${a.id} (${a.name}) has no parts to move.`);
   // Parts mated onto a member ride along even when they live elsewhere, as they do when a single part moves.
   const ids = new Set(members.flatMap((m) => [m.id, ...attachedParts(p, m.id)]));
+  // Mates hold: a sub-assembly mounted on something outside it cannot be moved away from it.
+  const [hold] = outsideHolds(p, ids);
+  if (hold) {
+    const how = hold.joint ? `Use move_joints on joint "${hold.joint.name}" (${hold.id}) to move it` : 'Move what it is mounted on';
+    throw new Error(`${a.id} (${a.name}) is mounted on ${hold.a.partId} through ${hold.b.partId} (mate ${hold.id}), so it cannot be moved on its own. ${how}, or remove that mate first.`);
+  }
   const [tx, ty, tz] = vec(cmd.translate, 'translate');
   const [px, py, pz] = cmd.pivot ? vec(cmd.pivot, 'pivot') : centreOf(members, lookup);
   const delta = new Matrix4()

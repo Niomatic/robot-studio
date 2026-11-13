@@ -447,7 +447,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   tool(
     'update_part',
     {
-      description: 'Rename or move a part. Position/rotation are absolute world values. Parts mated onto this one move with it unless moveAttached is false.',
+      description: 'Rename or move a part. Position/rotation are absolute world values; everything mated onto the part moves with it. A part that is itself mated onto another is held there and cannot be moved this way — the error says what to move instead (the part it is fixed to, or its joint with move_joints).',
       write: true,
       input: { partId: z.string(), name: z.string().optional(), position: vec3.optional(), rotation: vec3.optional(), moveAttached: z.boolean().optional() },
     },
