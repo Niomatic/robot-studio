@@ -27,6 +27,13 @@
 .is-electron .topbar .status { padding-right: 140px; }
 .brand-mark { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; color: #fff; background: linear-gradient(135deg, var(--accent), #7c5cff); }
 .brand-name { padding-left: 7px; color: var(--text-3); white-space: nowrap; }
+/* "Robot Studio" is the way to the Home page (brief 102). */
+.brand-home { display: flex; align-items: center; height: 34px; padding: 0 9px 0 4px; border: 0; border-radius: var(--radius-sm); background: transparent; font: inherit; cursor: pointer; }
+.brand-home:hover { background: var(--bg-3); }
+.brand-home:hover .brand-name, .brand-home.active .brand-name { color: var(--text); }
+.brand-home.active { background: var(--accent-soft); }
+.brand-home.active .brand-name { font-weight: 600; }
+.brand-slash { padding: 0 1px; color: var(--text-3); }
 .project-btn {
   display: flex; align-items: center; gap: 6px; max-width: 280px; height: 32px; padding: 0 8px;
   border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font-weight: 600; cursor: pointer;

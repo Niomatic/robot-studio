@@ -1,5 +1,6 @@
 import type { DriveFrame } from './drive';
 import type { DiagnosticsState } from './diagnostics';
+import type { ProjectSummary } from './projectSummary';
 import type { ActivityEntry, ModuleDef, Project, UiState } from './types';
 
 /** Wire protocol between the UI (WebSocket client) and the studio server. */
@@ -46,6 +47,22 @@ export interface ProjectState {
 export interface LibraryError {
   file: string;
   error: string;
+}
+
+/** A project opened lately, as the Home page lists it. */
+export interface RecentProject {
+  path: string;
+  /** When it was last opened in the studio. */
+  openedAt: string;
+  /** When its file last changed; null when the file is gone. */
+  modifiedAt: string | null;
+  /** The project open right now. */
+  current: boolean;
+  /** Readable, gone from where it was, or a file the studio cannot read. */
+  state: 'ok' | 'missing' | 'unreadable';
+  summary: ProjectSummary | null;
+  /** A picture of the robot as it was last left (a data URL), when one was taken. */
+  thumbnail: string | null;
 }
 
 // ───────────── firmware toolchain ─────────────

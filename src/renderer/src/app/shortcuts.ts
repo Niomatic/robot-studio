@@ -19,6 +19,12 @@ export function useShortcuts(): void {
         return;
       }
       if (typing(e.target as HTMLElement | null)) return;
+      // On the Home page there is no place to act on: Escape goes back, a number goes to that place.
+      if (s.home) {
+        if (e.key === 'Escape') s.setHome(false);
+        else if (!e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key) && WORKSPACE_LIST[Number(e.key) - 1]) s.setWorkspace(WORKSPACE_LIST[Number(e.key) - 1].id);
+        return;
+      }
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
       if (mod && key === 'z') {

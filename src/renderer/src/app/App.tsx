@@ -1,6 +1,7 @@
 import { AddDialog } from '@/features/add/AddDialog';
 import { ApprovalDialog } from '@/features/agent/ApprovalDialog';
 import { McpDialog } from '@/features/agent/McpDialog';
+import { HomeView } from '@/features/home/HomeView';
 import { Inspector } from '@/features/inspector/Inspector';
 import { Outline } from '@/features/outline/Outline';
 import { ErrorBoundary } from '@/shell/ErrorBoundary';
@@ -20,6 +21,7 @@ export function App() {
   const ready = useApp((s) => s.project !== null && s.info !== null);
   const connected = useApp((s) => s.connected);
   const workspace = useApp((s) => s.workspace);
+  const home = useApp((s) => s.home);
   const port = useApp((s) => s.info?.port);
   useShortcuts();
 
@@ -32,18 +34,19 @@ export function App() {
       <TopBar />
       <main className="stage">
         <div className="workspace">
-          <ErrorBoundary name="This place" resetKey={workspace}>
-            <View />
+          <ErrorBoundary name={home ? 'Home' : 'This place'} resetKey={home ? 'home' : workspace}>
+            {home ? <HomeView /> : <View />}
           </ErrorBoundary>
         </div>
       </main>
-      {placeOf(workspace) === 'assembly' && (
+      {/* On the Home page no panel floats: there is no place under it. */}
+      {!home && placeOf(workspace) === 'assembly' && (
         <ErrorBoundary name="The outline">
           <Outline />
         </ErrorBoundary>
       )}
       {/* Controls has its own panel where the card would be; Project shows files and Build its sheets, not what is selected. */}
-      {workspace !== 'controls' && workspace !== 'project' && workspace !== 'build' && (
+      {!home && workspace !== 'controls' && workspace !== 'project' && workspace !== 'build' && (
         <ErrorBoundary name="The inspector">
           <Inspector />
         </ErrorBoundary>

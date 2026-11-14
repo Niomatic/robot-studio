@@ -28,6 +28,7 @@ import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
 import { createEda } from './eda/EdaClient';
 import { FirmwareService } from './firmware/FirmwareService';
 import { createKernel } from './kernel/KernelClient';
+import { RecentProjects } from './recent/RecentProjects';
 import { SampleService } from './samples/SampleService';
 import { SolidService } from './solids/SolidService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
@@ -132,6 +133,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const eda = createEda();
   const board = new BoardService(store, eda, solids.exportsDir);
   const samples = new SampleService(store, solids, eda, opts.samplesDir);
+  // The projects opened lately, for the Home page and for agents.
+  const recent = new RecentProjects(store, opts.dataDir);
   // Everything it takes to build the robot, written into one folder (the Build place).
   const build = new BuildService(store, solids, board, firmware, solids.exportsDir);
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
@@ -144,7 +147,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const wires = new WireService(store, solids, opts.dataDir);
   const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), physics, travel]);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
-  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, board, build, wires, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, wires, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -259,6 +262,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     // The project as its package: what the Project place lists, and one of its files as it would be saved now.
     'project.files': () => store.listing(),
     'project.file': (p: { path: string }) => ({ path: p.path, text: store.fileText(p.path)?.slice(0, MAX_PREVIEW_CHARS) ?? null }),
+    // The Home page: the projects opened lately, and a picture of the one being left.
+    'recent.list': () => recent.list(),
+    'recent.open': (p: { path: string }) => recent.open(p.path, 'ui'),
+    'recent.forget': (p: { path: string }) => recent.forget(p.path),
+    'recent.thumbnail': (p: { image: string }) => recent.saveThumbnail(p.image),
     'motion.check': (p: { motion: string }) => motions.check(store.project, store.lookup, motionOf(store.project, p.motion)),
     'wires.settle': (p?: { ids?: string[] }) => wires.settle(p?.ids, 'ui'),
     'wires.shapes': (p?: { values?: Record<string, number> }) => wires.shapes(p?.values),

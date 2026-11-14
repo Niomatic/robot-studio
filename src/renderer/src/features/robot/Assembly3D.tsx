@@ -9,6 +9,8 @@ import { movingParts, poseAt } from '@core/joints';
 import { isRouted, routeLine, routeWorld } from '@core/routes';
 import { wireLook } from '@core/wires';
 import type { GroupView, PartInstance, Vec3 } from '@core/types';
+import type { Group } from 'three';
+import { SnapshotSource } from '@/features/home/snapshot';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
 import { SCENE } from '@/three/theme';
@@ -53,6 +55,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
   const card = useCard();
 
   const [fitSignal, setFitSignal] = useState(0);
+  // The robot itself (parts and wires), for the picture the Home page keeps of it.
+  const robot = useRef<Group>(null);
   const [flash, setFlash] = useState<string[]>([]);
   const primary = selection[selection.length - 1];
 
@@ -167,7 +171,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         {/* A simulated robot is kept in the middle: the ground slides away under it instead. */}
         <GroundGrid theme={theme} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} />
         {!sim && <OriginTriad />}
-        <group position={sim ? [0, 0, sim.position[2]] : [0, 0, 0]} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]}>
+        <SnapshotSource robot={robot} />
+        <group ref={robot} position={sim ? [0, 0, sim.position[2]] : [0, 0, 0]} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]}>
           {project.parts.filter((p) => !carried?.has(p.id)).map((p) => draw(p))}
           <Wires wires={wires} onPick={(id, add) => select([id], add)} />
           {mover.kind === 'group' && <GroupMover mover={mover}>{riding.map((p) => draw(p, mover.pivot))}</GroupMover>}

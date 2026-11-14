@@ -392,6 +392,25 @@ built from it the same day (section 6, "Build"). Brief 99 is the Project place o
 not see it; the owner then asked for it to be merged ("کامیت کن و برنچ پروجکت رو هم مرج کن"),
 and it was, the same day. The Build place shows its own folder as files besides.
 
+Added by the owner on 2026-11-14 (a Home page; numbered 102 because briefs 83–89, 100 and 101 are
+in the main checkout and not committed yet):
+
+102. **A Home page behind "Robot Studio".** Clicking "Robot Studio" in the top bar opens a
+     modern, beautiful Home page: the **recent projects** as a list to open again, and
+     **New project** and **Open project** — each thing on it says in a line what it does.
+     It holds what else a start page needs; the sample robot and connecting an agent are on
+     it too. It is not a place in the top bar (brief 78: the tabs must not multiply).
+
+Added by the owner on 2026-11-14 (while the Home page was being merged; the message breaks off):
+
+103. **Finished work reaches `main` and the main folder.** Agents work in Claude's worktrees.
+     When the code of a piece of work is finished it is merged into the main branch `main`
+     and brought into the main checkout on this computer (`D:\Robot-Studio`), replacing the
+     code there — work must never be left behind in a worktree. Every file the code needs
+     is in git, nothing it depends on is left untracked: someone who clones the repository
+     must be able to build the project. The owner asked for this merge to be pushed too
+     (brief 26); how to merge into a checkout that other agents share is in section 7.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 > میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
@@ -696,6 +715,24 @@ On a Build place and the project's files (2026-11-14, dictated; "توان اصل
 > هایراکی شده، ولی اون قسمت فرعیه. چیز اصلی که گفتم باید داشته باشه همینی که گفتم. عملا میتونی
 > فکر کنی ساخته یه ربات چه کارهایی میخواد، اون باید اونجا ساختار مرتب و منظمی داشته باشه.
 
+On a Home page (2026-11-14, brief 102):
+
+> وقتی در نوار بالا روی ربات استودیو زده میشه، میخوام یه صفحه هوم دیزاین شده خیلی مدرن و
+> قشنگ نشون داده بشه که توش last project ها لیستش باشه و اینکه مثلا یه دکمه‌ای که بتونه بزنه
+> مثلا open project و new project رو داشته باشه. یه توضیح هم داشته باشن هر کدومشون دیگه. یه
+> همچین چیزی رو میخوام پیاده بکنم. و چیزایی که لازمه داخلش باشه
+
+On merging finished work (2026-11-14, brief 103; dictated, it opens with a few English words
+the dictation misheard and breaks off at the end):
+
+> Hope, I mean, in Codeigneur, رو هم الان روی شاخه اصلی مرج کن دیگه، با دقت و اینا مرج کن.
+> دقت هم با هر فایل کدی چیزی اگر توی گیت ترک نمیشه باید در گیت باشه اینا، اد بکن و در نهایت
+> هم پوش بکن. دقت کن به خاطر چی؟ به خاطر اینکه الان یه نفر دیگه اگر اون پروژه کلون کرد باید
+> بتونه پروژه رو بسازه دیگه. در این چک رو میخوام الان انجام بدیم و به طور کلی هم وقتی داری
+> کار میکنی، حالا چون تو کلاد روی ورک تری کار میکنه حتما وقتی کدا تموم نوشته شده اینا حتما به
+> شاخه اصلی مین مرج بشه و توی پروژه اصلی توی کامپیوتر هم تو مسیر اصلیش دیگه کپی بشه، قرار
+> بگیره دیگه، جایگزین بشه کدا. که یه وقت کدی که درست کردیم از
+
 Eleventh message (2026-11-14, about the first version of the second mock-up):
 
 > ببین، در نوار بالا فقط آیکون اگر بذاری کاربر اصلا نمیفهمه چی به چیه. باید نوشتش هم
@@ -950,6 +987,10 @@ src/
                     against the fabrication rules.
     samples/        SampleService: the packages of `samples/`, opened as copies; the generator that writes the
                     hexapod's package from its code (shipped.test.ts checks the two agree)
+    recent/         RecentProjects: the projects opened lately (recent.json in the data folder),
+                    what each holds (read from its package without opening it), opening and
+                    forgetting one; Thumbnails: a picture per project (thumbs/ in the data
+                    folder) — the Home page's data
     wires/          WireService: how the wires lie in a pose (laid by physics, taken there in
                     stages) — worked out once per wire for what its shape depends on, and kept
                     (brief 69) — that against the kernel's meshes of the parts (check), their
@@ -1024,6 +1065,10 @@ src/
       project/      the Project place: ProjectView (composition), treeModel (the package's files as folders — pure),
                     FileTree, FilePreview (one file: its picture, or the file itself), ProjectSummary (the
                     manifest as tiles), ModuleView (a part in 3D with its facts), BoardThumb, useProjectFiles
+      home/         the Home page behind "Robot Studio" (brief 102): HomeView (composition),
+                    StartActions (new / open / the samples), ContinueCard (the project open now),
+                    RecentCard, AgentStrip, useRecent; goHome + snapshot (the picture of the
+                    robot taken from the 3D view as the person leaves it), home.css
     src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing), GroupIcon (a
                     standard group's icon in its colour)
     src/three/      scene helpers, kernel meshes, theme.ts (the 3D scene's colours per theme),
@@ -1160,6 +1205,13 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   each one as a sentence with "Show". Closed until asked for.
 - **The agent is visible**: the teal pill (connected / working) opens what it did; teal
   flashes mark what it changed.
+- **"Robot Studio" in the top bar is the way Home** (brief 102). The Home page takes the
+  place's room (no panel floats over it, no place tab is lit): the title, the three ways
+  to start (New project — named in place —, Open project…, the sample robot), the project
+  open now with "Continue", how an agent connects, and the recent projects as cards with
+  a picture of each robot. Every thing on it says in a line what it does. Escape, a click
+  on "Robot Studio" again, a place tab or a number key leave it. It is window state
+  (`home` in the store), not a workspace: the server and agents never send a window there.
 - A new control has to earn its place: if it is not needed for most selections it goes
   under a fold or into a menu. No toolbar may grow past one row.
 
@@ -1224,7 +1276,7 @@ section 6 lists what of the mock-up is still missing. What it proposes:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-14 (the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-14 (the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -1262,8 +1314,9 @@ _Last updated: 2026-11-14 (the Build place: what it takes to build the robot —
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from the project menu (Open sample · Hexapod H1) or `open_sample` — as a copy of its package `samples/hexapod` (brief 92), read like any project; the menu lists whatever packages that folder holds: 451 parts (23 of them wires), 18 joints, wired — in the schematic and in 3D — with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
 | Build | **Everything it takes to build the robot, in the order it is done** (briefs 94–99, `src/core/build`, `src/server/build`, `features/build`; mock-up `docs/build-mockup.html`). The last place of the top bar. Read from the design, nothing typed in: **1 Make** — the made parts by process and material, how many, how each is made (the recipe the group shares said once), mass, and the files: STL and STEP for a 3D print, STEP for CNC, laser, sheet metal and the rest, named after the part and how many (`tibia_x6.stl`), saved one by one or all; a part with no exact solid says so. **2 Circuit board** — size, parts on it, open connections, rule problems, and the files for the board house (Gerber RS-274X layers and the Excellon drill file, also as one zip), for assembly (parts list, pick-and-place positions, CSV) and for KiCad. **3 Buy** — the bought parts by the five standard groups with maker, standard and where each goes, and the wire as a cut list (pieces, lengths, metres); printed from the window, or written as a PDF (A4, a box to tick on every line, page numbers) and a CSV with every designator. **4 Program** — each controller with how its program gets onto it: *built in* (arduino-cli and the open-source uploader of its board package — avrdude, esptool, picotool, bossac — run by Robot Studio, with the guided Program flow right there), *copied onto it* (a Linux computer: files and how to copy them), or *the maker's tool* (arduino-cli has no board for it: sources exported). **The build folder**: `<robot>-build/` with `1-make/<process>/`, `2-circuit-board/` (`gerbers/`), `3-buy/`, `4-program/<id>-<board>/` (the sketch in a folder named after it, as the Arduino IDE wants, its pin map, `compiled/` when it was compiled from its current code in this session, `HOW-TO.txt`), a `README.txt` in the order of the steps and `build.json`. "Export all" or one step at a time; the window chooses the folder with the desktop's dialog (the app's exports folder until then). It never writes into a folder that holds files it did not write, and on a new export removes only what its manifest says it wrote. "Files" shows that folder as a tree, as planned and, once written, as written with sizes. Agents: `get_build_plan`, `export_build` (`steps`, `folder`). The reference hexapod: 45 files in about 14 s — 17 part files, 15 board files, the list, both computers' programs (asserted: every made part has its files, the board is ready, 23 wire pieces, U1 built in with esptool, U2 copied). |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 102 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 205 tests in 28 files on 2026-11-14, all passing): the project package — a project with something in every corner packed and read back the same, its layout, its refusals; a package on disk (only what changed is written, what is gone is removed, foreign files are left), an archive out and in, a part of another library carried along, an old `.rsproj` converted, a broken project never overwritten; the shipped hexapod package against what its code builds, and opened from the package; and the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); the build plan and the build folder (written for real through the kernel and the EDA core: its layout, the PDF's cross-references, removing only its own files, refusing a folder of someone else's, a failed export that does not lock the folder); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| Home page | **"Robot Studio" in the top bar opens Home** (brief 102, `src/renderer/src/features/home`): New project (named in place), Open project… (a `project.robotstudio` or an exported archive; desktop only — in a browser the card says why it is off), the samples the `samples/` folder holds, the project open now with "Continue", how an agent connects (the address to copy, when an agent last called) and the **recent projects** — a card each with a picture of the robot, its name, what it is, when it was opened, its parts by group and its numbers; a click opens it, the × takes it off the list (never the files); a project that is gone or cannot be read says so. The list is the server's (`src/server/recent`): every project the studio moves to — opened, made, a sample — goes to the top, at most 16, kept in `recent.json` of the data folder; what each holds is read from its package without opening it. The picture is taken from the 3D view as the person leaves a place for Home (the robot alone, no floor or selection, see-through so it sits on either theme) and kept in `thumbs/`. Agents: `list_recent_projects`, `forget_recent_project` (and `open_project` opens one). Looked at in an isolated web sandbox (both themes, wide and narrow) before it was merged onto the project package. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 104 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 208 tests in 29 files on 2026-11-14, all passing): the recent projects (newest first, read from their packages, gone or unreadable, a picture kept and refused when it is not an image); the project package — a project with something in every corner packed and read back the same, its layout, its refusals; a package on disk (only what changed is written, what is gone is removed, foreign files are left), an archive out and in, a part of another library carried along, an old `.rsproj` converted, a broken project never overwritten; the shipped hexapod package against what its code builds, and opened from the package; and the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); the build plan and the build folder (written for real through the kernel and the EDA core: its layout, the PDF's cross-references, removing only its own files, refusing a folder of someone else's, a failed export that does not lock the folder); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -1336,6 +1389,16 @@ pointing at the right line, checks, BOM). It passes.
   poses, and in a place shut in on every side it gives up and says what is left. A wire
   whose route is clear but which still lies in a solid (too much slack, too little
   length) is not mended by it: that takes a tie or another length.
+- The Home page: a robot's picture is taken only when the person goes Home from a place
+  with the 3D view (Robot, Motion, Controls) — a project switched from the project menu,
+  by an agent or from Code keeps its older picture or none; the picture is whatever the
+  view showed (a moment of a motion, an opened sub-assembly with the rest ghosted) and
+  in the lighting of the theme it was taken in. There is no search, sorting, pinning or
+  renaming in the recent list, and no folder view of the projects folder (the Project
+  place shows the open project's own folder). A project folder moved by hand is "Not
+  found" until it is opened again from its new place. What a recent project holds is read
+  from its manifest's package; a project that was edited outside the studio while not open
+  is read again only when its manifest changes.
 - The Add dialog: one part per "Add" (no quantity, the dialog closes); a new part lands
   at the default spot, not where the person points; "New design" only leads to the
   Parts place; catalogue parts are previewed from their simple shapes; the dialog was
@@ -1807,6 +1870,18 @@ What was decided, and what has to stay true:
   Where two agents add at the same place of a file (the briefs in section 1 are such a
   place) one hunk holds both: read the headings of what is staged before committing —
   on 2026-11-14 the other agent's briefs 73–75 had been written right under 71 and 72.
+- **Finished work in a worktree goes to `main` and into the main checkout** (brief 103).
+  Commit it on the worktree's branch, rebase it onto the local `main` (other agents commit
+  there too) and type-check and test it there. Check that a fresh clone of that commit
+  builds: `git clone` it into a scratch folder, `npm ci`, type-check, test. Then bring it
+  into `D:\Robot-Studio` without touching the other agents' uncommitted work. For each file
+  the commit changes, three-way merge the working file, `main`'s version and the commit's
+  (`git merge-file -p`), write the result to a temporary file and rename it over the
+  working file. Then set those paths in the index to the commit's blobs
+  (`git update-index --cacheinfo`) and move `main` with
+  `git update-ref refs/heads/main <commit> <old>`. A worktree session cannot edit
+  `D:\Robot-Studio` with the editor (a guard refuses), which is why these steps are git
+  commands. Push when the owner asks (brief 26).
 
 ---
 

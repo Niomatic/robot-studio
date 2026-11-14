@@ -40,6 +40,8 @@ interface AppState {
   diagnostics: DiagnosticsState | null;
 
   workspace: Workspace;
+  /** The Home page is shown in place of the place (brief 102); going to any place closes it. */
+  home: boolean;
   /** Dark or light window. The server remembers it, so it survives a restart and an agent can set it. */
   theme: Theme;
   /** A selected part shows its summary; this opens all of its details. Kept while moving from part to part. */
@@ -79,6 +81,7 @@ interface AppState {
   codeTarget: { partId: string; path: string; line: number } | null;
 
   setWorkspace(w: Workspace): void;
+  setHome(open: boolean): void;
   setTheme(theme: Theme): void;
   setPartDetails(open: boolean): void;
   setGroupView(group: PartGroup, view: GroupView): void;
@@ -120,6 +123,7 @@ export const useApp = create<AppState>((set, get) => ({
   diagnostics: null,
 
   workspace: 'assembly',
+  home: false,
   theme: 'dark',
   partDetails: false,
   groupView: {},
@@ -148,9 +152,13 @@ export const useApp = create<AppState>((set, get) => ({
     if (target) get().setWorkspace('code');
   },
   setWorkspace(w) {
+    if (get().home) set({ home: false });
     if (get().workspace === w) return;
     set({ workspace: w });
     void client.call('ui.update', { workspace: w }).catch(() => undefined);
+  },
+  setHome(open) {
+    set({ home: open });
   },
   setTheme(theme) {
     if (get().theme === theme) return;
@@ -315,6 +323,8 @@ client.onPush((msg) => {
       useApp.setState({ activity: [...s.activity.slice(-299), msg.entry] });
       break;
     case 'ui':
+      // An agent that shows a place takes the window off the Home page.
+      if (msg.ui.workspace !== s.workspace) useApp.setState({ home: false });
       useApp.setState({ workspace: msg.ui.workspace, theme: msg.ui.theme, groupView: msg.ui.groups ?? {}, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
       break;
     case 'sim':

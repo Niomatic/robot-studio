@@ -30,6 +30,8 @@ import { registerAddPartTool, registerPartTools } from './mcp/partTools';
 import { registerPcbTools } from './mcp/pcbTools';
 import { registerPhysicsTools } from './mcp/physicsTools';
 import { registerProjectTools } from './mcp/projectTools';
+import { registerRecentTools } from './mcp/recentTools';
+import type { RecentProjects } from './recent/RecentProjects';
 import { registerSolidTools } from './mcp/solidTools';
 import { registerWindowTools } from './mcp/windowTools';
 import type { SampleService } from './samples/SampleService';
@@ -47,6 +49,8 @@ export interface McpContext {
   store: ProjectStore;
   solids: SolidService;
   samples: SampleService;
+  /** The projects opened lately (the Home page's list); absent in contexts built without one. */
+  recent?: RecentProjects;
   diagnostics: DiagnosticsService;
   travel: JointSweepAnalyzer;
   motions: MotionSweep;
@@ -119,6 +123,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   // The order of these calls is the order of the tool list, for agents and in the UI.
   registerProjectTools(tool, ctx, run);
   registerPackageTools(tool, ctx);
+  registerRecentTools(tool, ctx);
   registerCatalogTools(tool, ctx, run);
   registerSolidTools(tool, ctx);
   registerAddPartTool(tool, run);
