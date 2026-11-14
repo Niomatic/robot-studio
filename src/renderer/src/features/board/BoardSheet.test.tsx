@@ -1,0 +1,59 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, it } from 'vitest';
+import { createProject } from '@core/project';
+import type { PcbPad } from '@core/pcb';
+import { DEFAULT_PCB_VIEW } from '@core/pcbView';
+import type { ModuleDef } from '@core/types';
+import { BoardSheet } from './BoardSheet';
+
+it('isolates only the active copper layer, dims foreign nets and reveals pad identity at readable zoom', () => {
+  const project = createProject('Display');
+  project.pcb.traces = [{ id: 'T1', netId: 'N1', layer: 'top', width: .25, points: [[1, 1], [5, 5]] }, { id: 'T2', netId: 'N2', layer: 'top', width: .25, points: [[8, 1], [8, 5]] }, { id: 'T3', netId: 'N1', layer: 'bottom', width: .25, points: [[1, 1], [5, 5]] }];
+  const props = { project, lookup: () => undefined, pads: [{ key: 'J1.1', number: '1', partId: 'J1', pinId: 'VCC', name: 'Supply', side: 'top' as const, x: 1, y: 1, size: [1.7, 1.7] as [number, number], drill: 1, shape: 'circle' as const, rotation: 90, netId: 'N1', net: 'VCC' }], rats: [], selection: [], copper: null, draft: null, cursor: null, marks: [], onFootprint() {}, onPad() {}, onCopper() {} };
+  const view = { ...DEFAULT_PCB_VIEW, focusedNetId: 'N1', singleLayer: true, showPadLabels: true };
+  const markup = renderToStaticMarkup(<svg><BoardSheet {...props} view={view} scale={15} /></svg>);
+  expect(markup).toContain('data-copper-layer="top"');
+  expect(markup).not.toContain('data-copper-layer="bottom"');
+  expect(markup).toContain('opacity:0.12');
+  expect(markup).toContain('class="pcb-pad-label"');
+  expect(markup).toContain('1 · VCC');
+  const overview = renderToStaticMarkup(<svg><BoardSheet {...props} view={view} scale={4} /></svg>);
+  expect(overview).not.toContain('class="pcb-pad-label"');
+  const hidden = renderToStaticMarkup(<svg><BoardSheet {...props} view={{ ...view, hiddenLayers: ['top'] }} scale={15} /></svg>);
+  expect(hidden).not.toContain('data-copper-layer=');
+});
+
+it('uses layer copper and common plated-pad colors while retaining physical shapes, drills and pad identities', () => {
+  const project = createProject('EDA appearance');
+  const module: ModuleDef = { id: 'connector', name: 'Connector', domain: 'electronic', category: 'connector', specs: {}, geometry: { primitives: [] }, footprint: { width: 10, height: 6 } };
+  project.parts = [{ id: 'J1', name: 'Connector', moduleId: module.id, position: [0, 0, 0], rotation: [0, 0, 0] }];
+  project.pcb.placements.J1 = { x: 14, y: 20, rotation: 270, side: 'bottom' };
+  project.pcb.traces = [{ id: 'T1', netId: 'N1', layer: 'top', width: .3, points: [[1, 2], [14, 2]] }, { id: 'T2', netId: 'N2', layer: 'bottom', width: .75, points: [[3, 4], [18, 4]] }];
+  project.pcb.vias = [{ id: 'V1', netId: 'N1', at: [12, 8], diameter: 1.4, drill: .8 }];
+  const pads: PcbPad[] = [
+    { key: 'J1.1', number: '1', partId: 'J1', pinId: 'VCC', name: 'Supply', side: 'bottom', x: 10, y: 20, size: [2.2, 1.8], drill: 1, shape: 'rect', rotation: 270, netId: 'N1', net: 'VCC' },
+    { key: 'J1.JP3.1', number: 'JP3.1', partId: 'J1', pinId: 'GND', name: 'Ground', side: 'bottom', x: 14, y: 20, size: [2.4, 1.6], drill: .9, shape: 'oval', rotation: 270, netId: 'N2', net: 'GND' },
+    { key: 'J1.3', number: '3', partId: 'J1', pinId: 'NC', name: 'Unused', side: 'bottom', x: 18, y: 20, size: [1.7, 1.7], drill: .8, shape: 'circle', rotation: 270 },
+  ];
+  const before = JSON.stringify({ project, pads });
+  const props = { project, lookup: () => module, pads, rats: [], selection: [], copper: null, draft: null, cursor: null, marks: [], onFootprint() {}, onPad() {}, onCopper() {} };
+  const markup = renderToStaticMarkup(<svg><BoardSheet {...props} view={DEFAULT_PCB_VIEW} scale={15} /></svg>);
+  expect(markup).toContain('class="pcb-eda-drawing"');
+  expect(markup).toContain('class="fp-body" pointer-events="all"');
+  expect(markup).toContain('stroke:var(--copper-top)');
+  expect(markup).toContain('stroke:var(--copper-bottom);opacity:0.72');
+  expect(markup).toContain('stroke-width="0.3"');
+  expect(markup).toContain('stroke-width="0.75"');
+  expect(markup).toContain('points="1,2 14,2"');
+  expect(markup.match(/fill:var\(--pcb-2d-pad\)/g)).toHaveLength(3);
+  expect(markup).not.toContain('hsl(');
+  expect(markup).toContain('translate(10,20) rotate(-270)');
+  expect(markup).toContain('width="2.2" height="1.8" rx="0"');
+  expect(markup).toContain('width="2.4" height="1.6" rx="0.8"');
+  expect(markup).toContain('class="pad-hole" r="0.5"');
+  expect(markup).toContain('data-first-pad="J1.1"');
+  expect(markup).not.toContain('data-first-pad="J1.JP3.1"');
+  expect(JSON.stringify({ project, pads })).toBe(before);
+  const noReferences = renderToStaticMarkup(<svg><BoardSheet {...props} view={{ ...DEFAULT_PCB_VIEW, showReferences: false }} scale={15} /></svg>);
+  expect(noReferences).not.toContain('data-first-pad=');
+});

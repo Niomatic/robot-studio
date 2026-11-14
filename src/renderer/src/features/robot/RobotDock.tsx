@@ -44,7 +44,7 @@ export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
             <SlidersHorizontal size={15} /> Pose
           </button>
         )}
-        <button className={`tool ${pickMode ? 'on' : ''}`} title="Pick faces (P): point at a made part to light up its faces, click one to see what it is and to make it a mounting point" onClick={togglePickMode}>
+        <button className={`tool ${pickMode ? 'on' : ''}`} title="Pick faces (P): point at a part to inspect its faces. Custom parts can also gain mounting points." onClick={togglePickMode}>
           <MousePointerClick size={15} /> Pick faces
         </button>
         <button className="tool" title="Fit the view (F)" onClick={onFit}>

@@ -1,0 +1,45 @@
+{
+  "job": {
+    "id": "172e3a67-d687-4ec9-8005-6071f27751db",
+    "kind": "model",
+    "format": "glb",
+    "status": "completed",
+    "source": {
+      "projectId": "msavvtoianal",
+      "revision": 0,
+      "catalogHash": "a7c68d01d3a6253a8f3726f453523cdbebfc2eb638492ada9edf1031983529f9",
+      "boardId": "PCB1"
+    },
+    "folder": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-spa9bt",
+    "startedAt": "2026-11-14T13:57:24.802Z",
+    "result": {
+      "format": "glb",
+      "path": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-spa9bt\\robot.glb",
+      "bytes": 6519084,
+      "board": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-spa9bt\\robot.kicad_pcb",
+      "stackup": {
+        "copperLayers": 4,
+        "thickness": 1.6,
+        "copperThickness": 0.035,
+        "solderMaskColor": "green"
+      },
+      "warnings": [
+        "The model contains the actual board, copper and holes. Catalog component 3D models are not attached to these generic carrier footprints."
+      ]
+    },
+    "finishedAt": "2026-11-14T13:57:28.551Z",
+    "stale": false
+  },
+  "worldBoundsMetres": [
+    0.0016300009999999996,
+    0.09999999999999999,
+    0.16
+  ],
+  "download": {
+    "bytes": 6519084,
+    "sha256": "4a48289ee8f0dc89165f6c787b4796441f09cce8cd2cad27f9949d8d71841fa9",
+    "contentDisposition": "attachment; filename*=UTF-8''robot.glb",
+    "outsideExportStatus": 404
+  },
+  "savedProjectUnchanged": true
+}

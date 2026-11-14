@@ -1,0 +1,2574 @@
+{
+  "sourceHash": "ddaa4a12f79924275f12dbdbd685fc4270e1efc40d321f87c560826a3f2df67b",
+  "method": "The two sandbox-blocked files are replaced by their same-snapshot host-permission rerun. All other baseline file results are retained.",
+  "environmentOnlyFailures": [
+    "MCP temporary localhost connect EACCES",
+    "Windows temporary junction creation EPERM"
+  ],
+  "retriedFiles": [
+    "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp.e2e.test.ts",
+    "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts"
+  ],
+  "summary": {
+    "files": 77,
+    "tests": 424,
+    "passed": 423,
+    "failed": 0,
+    "skipped": 1,
+    "failedFiles": []
+  },
+  "skippedCases": [
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/CompilationDatabase.test.ts",
+      "name": "controller compilation database records a real installed Arduino target when explicitly enabled",
+      "status": "skipped",
+      "evidence": "baseline"
+    }
+  ],
+  "cases": [
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "assembly hierarchy nests sub-assemblies and finds their parts",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "assembly hierarchy groups existing parts into a new sub-assembly",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "assembly hierarchy refuses to put a sub-assembly inside itself",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "moving a sub-assembly rotates every part about the pivot and then translates",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "moving a sub-assembly carries a part mated onto a member even when it lives outside",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "duplicating a sub-assembly copies parts, nested groups, firmware-free wiring and mates that lie inside",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "removing a sub-assembly dissolves by default: contents move up one level",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "removing a sub-assembly deletes the parts and their wiring when asked",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "bill of materials separates parts to buy from parts to make, and can be limited to a sub-assembly",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "loading a project file repairs a broken hierarchy instead of failing",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/assembly.test.ts",
+      "name": "loading a project file gives old files an empty hierarchy",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership opens legacy single-board projects without duplicating their canonical copper",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership keeps board layouts, copper and routing inputs independent while sharing one net graph",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership derives shared-net wire bundles including off-board pins without inventing connector parts",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership adds a sheet member atomically and keeps automatic placement on that board",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership retargets merged nets and removes deleted-net copper on every board",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership clears affected local copper on reassignment/removal and preserves other boards",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership never places a foreign member or draws copper for a wholly foreign net",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership disconnects a pin without invalidating copper on the other board",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership arranges only the requested sheet and preserves the legacy all-symbol command",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership validates all assignment members before changing any board or copper",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership preserves an unaffected local route when deleting parts from several boards together",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership rejects malformed additional layouts and resolves duplicate membership on reopen",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership rejects the reserved unassigned view sentinel as a physical board ID on import",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/boards.test.ts",
+      "name": "electrical board ownership round-trips independent layouts and supports undo/redo through the ordinary store",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/clearance.test.ts",
+      "name": "clearance query helpers includes near separated parts, touching and overlap without testing distant boxes",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/clearance.test.ts",
+      "name": "clearance query helpers rejects an invalid minimum gap",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/clearance.test.ts",
+      "name": "clearance query helpers locates an insufficient gap in world coordinates and leaves an adequate gap alone",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/clearance.test.ts",
+      "name": "clearance query helpers keeps failed checks distinct from zero clearance and reports overlap even for a zero requested gap",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/constraints.test.ts",
+      "name": "mates hold knows what holds a part and how it can still move",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/constraints.test.ts",
+      "name": "mates hold refuses to pull a mounted part off its mate, and says what to move instead",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/constraints.test.ts",
+      "name": "mates hold moves what is fixed together as one, and never leaves mated parts behind",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/constraints.test.ts",
+      "name": "mates hold refuses to move a sub-assembly away from what it is mounted on",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/controls.test.ts",
+      "name": "inputs linked to what the robot does reads an input the way a person does",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/controls.test.ts",
+      "name": "inputs linked to what the robot does links a key to a motion, a motor or stop, one link per input",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/controls.test.ts",
+      "name": "inputs linked to what the robot does refuses an input it cannot read, a motion that is not there and a step that is no step",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/controls.test.ts",
+      "name": "inputs linked to what the robot does drops a link when its motion is removed",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/controls.test.ts",
+      "name": "a motion told as a flow keeps steps with their moment and the code behind them, and finds the live step and its lines",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/controls.test.ts",
+      "name": "a motion told as a flow refuses code that is not in the file, and warns when the code is rewritten later",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/deviceSymbols.test.ts",
+      "name": "actual device symbol ports retains every catalog actuator terminal, including servo power and six-pin encoder connections",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/deviceSymbols.test.ts",
+      "name": "actual device symbol ports keeps unknown six/eight-wire motor pins without inventing winding connections or connector numbers",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/deviceSymbols.test.ts",
+      "name": "actual device symbol ports maps the real positive battery role to the long plate regardless of source array order",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/electricalRole.test.ts",
+      "name": "classifies real robot devices without confusing regulators, batteries or PCB components",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/electricalRole.test.ts",
+      "name": "accepts explicit sourced electrical roles and rejects invalid untrusted metadata",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/facePort.test.ts",
+      "name": "a face as a mounting point says what a face is in a line",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/facePort.test.ts",
+      "name": "a face as a mounting point makes a flat face a face port in its middle, pointing out of the part",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/facePort.test.ts",
+      "name": "a face as a mounting point makes a hole a hole port at its mouth, with its diameter and depth",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/facePort.test.ts",
+      "name": "a face as a mounting point makes a round surface a shaft port on its axis",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/facePort.test.ts",
+      "name": "a face as a mounting point offers nothing for a face that is neither flat nor round",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/groups.test.ts",
+      "name": "the five standard groups puts every catalog module in a group, by its category",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/groups.test.ts",
+      "name": "the five standard groups lets a module say its own group, and refuses one that does not exist",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/groups.test.ts",
+      "name": "the five standard groups moves a part to another group and back to the group of its module",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/groups.test.ts",
+      "name": "the five standard groups drops a group it does not know when a project file is loaded",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/groups.test.ts",
+      "name": "the five standard groups asks a cable or hose for how tightly it may bend",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/groups.test.ts",
+      "name": "the five standard groups keeps only real groups and real ways of drawing them",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/ik.test.ts",
+      "name": "inverse kinematics finds the joints a part hangs on, from the body outwards",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/ik.test.ts",
+      "name": "inverse kinematics agrees with the robot about where a point goes when joints move",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/ik.test.ts",
+      "name": "inverse kinematics brings the hand to a target inside its reach",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/ik.test.ts",
+      "name": "inverse kinematics stays inside the joints' travel and says how far it fell short",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/joints.test.ts",
+      "name": "joints turns the part beyond a joint, and everything hanging on it",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/joints.test.ts",
+      "name": "joints gives the same pose whatever order the joints are moved in, and comes back to where it started",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/joints.test.ts",
+      "name": "joints previews a pose without changing the project",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/joints.test.ts",
+      "name": "joints refuses values outside the travel and limits that exclude where the joint stands",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/joints.test.ts",
+      "name": "joints samples a travel at both ends, where it stands, and in between",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/motion.test.ts",
+      "name": "motions stores keyframes by joint id, in order of time",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/motion.test.ts",
+      "name": "motions moves a joint evenly between the keyframes that mention it",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/motion.test.ts",
+      "name": "motions refuses a keyframe outside a joint's travel, and says which",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/motion.test.ts",
+      "name": "motions records the pose the robot stands in when a keyframe is given no joints",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/motion.test.ts",
+      "name": "motions renames, repeats and removes a motion",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/motion.test.ts",
+      "name": "motions forgets a joint that stops existing",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/motion.test.ts",
+      "name": "motions samples a motion finely enough to test what happens between keyframes",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/motion.test.ts",
+      "name": "motions finds the fastest stretch of each joint",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/motion.test.ts",
+      "name": "motions reports a repeating motion that does not end where it starts, and limits that moved under it",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "the line of a wire is straight between two points",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "the line of a wire turns a corner as an arc of the radius it is laid with",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "the line of a wire bends tighter where the runs are too short for the arc, and says so",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "wires as parts lays a wire through places on other parts and counts it as wiring",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "wires as parts follows the parts it is tied to",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "wires as parts reports a corner tighter than the wire allows",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "wires as parts refuses a route that is not one",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "wires as parts cannot be moved like a solid part, only laid along another route",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "wires as parts goes when the parts it was tied to go, in a command and in a loaded file",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/routes.test.ts",
+      "name": "wires as parts is copied with a sub-assembly onto the copies of the parts it was tied to",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematic.test.ts",
+      "name": "compact schematic arrangement keeps full-module anchors fixed when unused pins are hidden",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematic.test.ts",
+      "name": "compact schematic arrangement keeps vertical polar terminals and shared strokes aligned independent of pin array order",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematic.test.ts",
+      "name": "compact schematic arrangement reserves reference and full role-label clearance when Tidy packs modules",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematic.test.ts",
+      "name": "compact schematic arrangement removes empty controller columns from a power/capacitor/connector sheet without changing manual positions",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides recognises motor.servo.ds3218 from metadata even with an unrelated ID",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides recognises motor.stepper.nema17-40 from metadata even with an unrelated ID",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides recognises motor.dc.n20-6v-100rpm from metadata even with an unrelated ID",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides recognises motor.bldc.2212-920kv from metadata even with an unrelated ID",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides recognises controller.esp32-devkit-v1 from metadata even with an unrelated ID",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides recognises passive.resistor.mrs25-1000 from metadata even with an unrelated ID",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides recognises battery and sensor metadata and keeps an unknown actuator generic",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides uses the real homogeneous actuator type for the group, with generic mixed/empty fallback and explicit group settings last",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides shows the single actual battery avatar for its group, while explicit group overrides win without changing part inheritance",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides inherits group settings, applies instance settings last, and resets without touching engineering data",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides persists board, group and part settings across save/reopen, including the implicit first board",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides can suppress an inherited bitmap per part while preserving the group image and normal inheritance on reset",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides rejects missing, mechanical and unknown-group targets atomically",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides fails closed on invalid stored display metadata: {\"icon\":\"unknown\"}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides fails closed on invalid stored display metadata: {\"color\":\"red\"}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides fails closed on invalid stored display metadata: {\"color\":\"#1234\"}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides fails closed on invalid stored display metadata: {\"imageDataUrl\":\"https://example.test/avatar.png\"}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides fails closed on invalid stored display metadata: {\"unexpected\":true}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides fails closed on invalid stored display metadata: null",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides fails closed on invalid stored display metadata: undefined",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearance.test.ts",
+      "name": "schematic avatar defaults and overrides validates stored appearances without requiring an external library lookup",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata accepts a real small png bitmap without I/O",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata accepts a real small jpeg bitmap without I/O",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata accepts a real small webp bitmap without I/O",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata rejects unsafe image sources and malformed base64: https://example.test/avatar.png",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata rejects unsafe image sources and malformed base64: file:///avatar.png",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata rejects unsafe image sources and malformed base64: data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata rejects unsafe image sources and malformed base64: data:text/html;base64,PHNjcmlwdD4=",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata rejects unsafe image sources and malformed base64: data:image/png;base64,AAAA=",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata rejects unsafe image sources and malformed base64: data:image/png;base64,AB==",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata checks the declared MIME against actual content and rejects truncated containers",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata bounds compressed bytes and declared decoded dimensions",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata does not let a small extended WebP canvas conceal a larger encoded frame",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicAppearanceImage.test.ts",
+      "name": "embedded schematic avatar metadata checks every WebP frame declaration before a later small frame could replace its dimensions",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicLocation.test.ts",
+      "name": "follows endpoints to their actual page or dedicated device group",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions patches independent node moves, supports individual/default resets, and preserves every engineering field",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions persists exact absolute coordinates across reopen while legacy projects keep default positions implicit",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions rejects a stale project or any stale target before applying another valid node from the same batch",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions compares the moved node atomically while allowing a concurrent change to another node",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions rejects malformed expectations, expectations outside the patch and reset-all preconditions that name another target",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions fails closed on invalid stored coordinates: {\"x\":null,\"y\":0}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions fails closed on invalid stored coordinates: {\"x\":null,\"y\":0}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions fails closed on invalid stored coordinates: {\"x\":0,\"y\":-100001}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions fails closed on invalid stored coordinates: {\"x\":\"20\",\"y\":10}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions fails closed on invalid stored coordinates: {\"x\":10}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions fails closed on invalid stored coordinates: {\"x\":10,\"y\":20,\"z\":30}",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions fails closed on invalid stored coordinates: null",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions prunes a removed board at command time and on reopen without replacing the other diagram positions",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicOverview.test.ts",
+      "name": "persisted System Overview positions bounds record size and rejects malformed persisted containers or unknown node-key syntax",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board projects an old board into its implicit first sheet without changing physical state",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board moves drawing membership while keeping copper, wiring and 3D poses unchanged",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board renames sheets without changing stable identities and rehomes removed pages predictably",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board keeps page IDs scoped to their board and rejects cross-board drawing moves atomically",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board validates an atomic physical-board/page move before clearing any old copper",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board drops stale sheet references after a board move and an explicit unassignment",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board tidies only the requested page, leaving all other drawing positions untouched",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board adds and duplicates a part directly on its target drawing page",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board duplicates a legacy board-mounted assembly onto the same page without occupying slots from another page",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board round-trips sheet metadata and membership while cleaning dangling page references",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicSheets.test.ts",
+      "name": "several schematic sheets of one physical board restores drawing membership through ordinary undo and redo without changing the PCB",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicView.test.ts",
+      "name": "keeps legacy navigation working and selects a stable first page for new board navigation",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicView.test.ts",
+      "name": "recovers after sheet/board deletion and clears a device assembly filter when changing sections",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/schematicView.test.ts",
+      "name": "keeps all actuators on one canvas even for legacy assembly navigation",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/symbols.test.ts",
+      "name": "standard schematic symbols keeps generic modules opt-in and rejects unsafe or unrecognized symbol data",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/symbols.test.ts",
+      "name": "standard schematic symbols requires exact real pin IDs, including connector third pins, independent of array order",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/symbols.test.ts",
+      "name": "standard schematic symbols resistor has finite bounded strokes and every connection lands on a drawn lead",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/symbols.test.ts",
+      "name": "standard schematic symbols capacitor has finite bounded strokes and every connection lands on a drawn lead",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/symbols.test.ts",
+      "name": "standard schematic symbols capacitor-polarized has finite bounded strokes and every connection lands on a drawn lead",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/symbols.test.ts",
+      "name": "standard schematic symbols connector-2 has finite bounded strokes and every connection lands on a drawn lead",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/symbols.test.ts",
+      "name": "standard schematic symbols connector-3 has finite bounded strokes and every connection lands on a drawn lead",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wireClash.test.ts",
+      "name": "a point and a solid knows inside from outside",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wireClash.test.ts",
+      "name": "a point and a solid measures to the surface: negative inside, with the nearest point",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wireClash.test.ts",
+      "name": "a wire and the solids around it finds the stretch that runs through a solid: where, how long, how deep, and the way out",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wireClash.test.ts",
+      "name": "a wire and the solids around it tells a wire pressed into a solid from one lying on it",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wireClash.test.ts",
+      "name": "a wire and the solids around it takes the overlap at an end with the part the wire joins as its connection, not as a clash",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wireClash.test.ts",
+      "name": "a wire and the solids around it does not take a wire that comes back into the part it left as connected there",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wireClash.test.ts",
+      "name": "a wire and the solids around it follows a solid that is turned and moved",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wireClash.test.ts",
+      "name": "moving a roughly laid wire clear ties it down on the solid it ran through, just outside it, and leaves the ends alone",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "the distance grid of a solid is negative inside and positive outside, by how far the surface is",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "the distance grid of a solid knows the way out from deep inside a thick solid",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "a wire as a chain is as long as the line it was laid along, plus its slack where its ties can move apart",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "a wire as a chain lies straight when it is exactly as long as the way between its ties",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "a wire as a chain hangs when its ties come nearer, and keeps its length",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "a wire as a chain says by how much it is too short when its ties go farther apart than it is long",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "a wire as a chain comes to rest on a solid under it instead of hanging through it",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "a wire as a chain goes round a solid that stands in its way",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "a wire as a chain does not bend tighter than it may",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wirePhysics.test.ts",
+      "name": "a wire as a chain settles quickly from how it lay a moment ago",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wires.test.ts",
+      "name": "a wire is as long as its route where it runs along one body",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wires.test.ts",
+      "name": "a wire has a little to spare where it crosses a joint, whatever pose the robot was left in",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wires.test.ts",
+      "name": "a wire is long enough for the whole travel of a joint it crosses",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wires.test.ts",
+      "name": "a wire takes the length it is given, and says when that is shorter than its route",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wires.test.ts",
+      "name": "a wire changes to another size and keeps its route",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wires.test.ts",
+      "name": "the kinds of wire in the catalogue has single wire and pairs in standard sizes, a servo lead and a hose",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/wires.test.ts",
+      "name": "the kinds of wire in the catalogue says of every kind how thick it is and how tightly it may bend, and thicker wire is thicker",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp.e2e.test.ts",
+      "name": "MCP: building a legged robot out of sub-assemblies offers the hierarchy tools",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp.e2e.test.ts",
+      "name": "MCP: building a legged robot out of sub-assemblies builds one leg, then copies it around the body",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp.e2e.test.ts",
+      "name": "MCP: building a legged robot out of sub-assemblies splits the bill of materials into buy and make, per sub-assembly too",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp.e2e.test.ts",
+      "name": "MCP: building a legged robot out of sub-assemblies lets an agent point the user at one sub-assembly",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp.e2e.test.ts",
+      "name": "MCP: building a legged robot out of sub-assemblies designs a real solid part, serves its mesh and exports it for manufacturing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp.e2e.test.ts",
+      "name": "MCP: building a legged robot out of sub-assemblies tells the agent when its change makes two parts collide, and when that is fixed",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp.e2e.test.ts",
+      "name": "MCP: building a legged robot out of sub-assemblies finds where a joint jams by moving it through its travel",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp.e2e.test.ts",
+      "name": "MCP: building a legged robot out of sub-assemblies dissolves a sub-assembly without deleting its parts, and reports bad ids clearly",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/storeRecovery.test.ts",
+      "name": "startup recovery protects rejected project files keeps malformed sheet bytes intact after editing recovery (remembered=true)",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/storeRecovery.test.ts",
+      "name": "startup recovery protects rejected project files keeps malformed sheet bytes intact after editing recovery (remembered=false)",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/storeRecovery.test.ts",
+      "name": "startup recovery protects rejected project files does not remember a recovery file until its first successful publication",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/catalog/passives.test.ts",
+      "name": "sourced passive and connector catalog finds all capacitor technologies by their standard category and subtype",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/catalog/passives.test.ts",
+      "name": "sourced passive and connector catalog round-trips serializable data with real pad positions, sourcing and matching symbol terminals",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/catalog/passives.test.ts",
+      "name": "sourced passive and connector catalog distinguishes nonpolar ceramic from aluminum and tantalum without making negative pins ground",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/core/commands/schematicPosition.test.ts",
+      "name": "schematic placement changes drawing coordinates without moving a physical part and rejects corrupt input atomically",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/board/multiBoard.test.ts",
+      "name": "independent board integration clears a deleted board from shared UI state and preserves its parts through undo",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/board/multiBoard.test.ts",
+      "name": "independent board integration routes and checks only the selected board, keeping the primary copper untouched",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/board/multiBoard.test.ts",
+      "name": "independent board integration exports board-specific native schematics with local cable-net endpoints only",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/eda/eda.test.ts",
+      "name": "EDA core describes the board as a routing job in our own coordinates",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/eda/eda.test.ts",
+      "name": "EDA core routes every connection, passes the design rules, and writes fabrication files",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/eda/eda.test.ts",
+      "name": "EDA core finds copper drawn too close to another net",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/eda/route.test.ts",
+      "name": "keeps the fabrication clearance after routed coordinates are quantized",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/eda/route.test.ts",
+      "name": "does not report a dense or incomplete route as clean when its engine leaves copper open",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/distance.test.ts",
+      "name": "kernel: exact distance and closest solid points measures a separated gap with one closest point on each solid",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/distance.test.ts",
+      "name": "kernel: exact distance and closest solid points distinguishes touching, intersecting and contained solids",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/distance.test.ts",
+      "name": "kernel: exact distance and closest solid points uses the rotated solid and returns both points in the first solid frame",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/distance.test.ts",
+      "name": "kernel: exact distance and closest solid points measures the actual gap inside a bore even though the bounding boxes overlap",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/distance.test.ts",
+      "name": "kernel: exact distance and closest solid points does not consume cached shapes or alter existing interference queries",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/distance.test.ts",
+      "name": "kernel: exact distance and closest solid points names an unbuildable shape without turning failure into zero distance or stopping the batch",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/interference.test.ts",
+      "name": "kernel: catalog shapes as solids turns every kind of simple shape into a solid of the right volume",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/interference.test.ts",
+      "name": "kernel: catalog shapes as solids places a turned and shifted shape exactly where the drawing code does",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/interference.test.ts",
+      "name": "kernel: catalog shapes as solids builds every module of the built-in catalog as one solid",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/interference.test.ts",
+      "name": "kernel: catalog shapes as solids measures the inertia of a box about its centre of mass",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/interference.test.ts",
+      "name": "kernel: interference between two solids measures the shared volume and says where it is",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/interference.test.ts",
+      "name": "kernel: interference between two solids reports nothing for parts that only touch, or that are apart",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/interference.test.ts",
+      "name": "kernel: interference between two solids accepts a shaft in a bore of its own diameter, and catches one that is too thick",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/interference.test.ts",
+      "name": "kernel: interference between two solids follows the relative pose of the pair, not where the pair is in the world",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/interference.test.ts",
+      "name": "kernel: interference between two solids names the shape that cannot be built instead of failing the whole batch",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: building solids from features measures a plain box exactly",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: building solids from features drills through holes and blind holes",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: building solids from features fillets and chamfers the selected edges only",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: building solids from features extrudes every plane toward its positive axis",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: building solids from features adds, cuts and intersects shapes",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: building solids from features revolves a profile and shells a body",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: building solids from features moves and turns the body",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: building solids from features says which feature failed, in words",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: parametric templates plate: the solid matches the quick shape",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: parametric templates l_bracket: the solid matches the quick shape",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: parametric templates nema17_mount: the solid matches the quick shape",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: parametric templates disc: the solid matches the quick shape",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: parametric templates shaft: the solid matches the quick shape",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: parametric templates spacer: the solid matches the quick shape",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: parametric templates spur_gear: the solid matches the quick shape",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: meshes and files produces a display mesh with feature edges",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/kernel.test.ts",
+      "name": "kernel: meshes and files writes STEP that reads back as the same solid, and binary STL",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/topology.test.ts",
+      "name": "kernel: faces and edges tells the faces of a drilled plate: six planes and the wall of the hole",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/topology.test.ts",
+      "name": "kernel: faces and edges tells a shaft from a hole",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/topology.test.ts",
+      "name": "kernel: faces and edges tells the edges: straight ones with their length, round ones with centre and radius",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kernel/topology.test.ts",
+      "name": "kernel: faces and edges says which triangles and which edge lines of the display mesh show each face and edge",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/devices-native.test.ts",
+      "name": "native motor circles and battery plates preserve every actual external terminal",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/hierarchy-native.test.ts",
+      "name": "exports stable board/page children, all root devices and UUID mappings without mutating the document",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/hierarchy-native.test.ts",
+      "name": "publishes all pages together and rejects every unsafe filename before writing",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/hierarchy-native.test.ts",
+      "name": "native KiCad reads the complete hierarchy with exact cross-page/global endpoint sets",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/identity.test.ts",
+      "name": "fails closed when the converter returns duplicate-number on otherwise valid symbol/library pins",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/identity.test.ts",
+      "name": "fails closed when the converter returns duplicate-uuid on otherwise valid symbol/library pins",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/identity.test.ts",
+      "name": "fails closed when the converter returns missing-uuid on otherwise valid symbol/library pins",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/KicadService.test.ts",
+      "name": "KiCad service jobs exports a structurally validated schematic even when KiCad is not installed",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/KicadService.test.ts",
+      "name": "KiCad service jobs returns immediately then records an actionable missing-tool failure",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/KicadService.test.ts",
+      "name": "KiCad service jobs marks library edits stale even without a project revision change",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/KicadService.test.ts",
+      "name": "KiCad service jobs reads violation exit code 5, identifies stale results and does not overwrite the project",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/KicadService.test.ts",
+      "name": "KiCad service jobs checks and exports fabrication with native KiCad commands",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/KicadService.test.ts",
+      "name": "KiCad service jobs cancels running work and permits a subsequent job",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/KicadService.test.ts",
+      "name": "KiCad service jobs aborts active jobs when the owning server closes",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/KicadService.test.ts",
+      "name": "KiCad service jobs never certifies an invalid or contradictory native rule-check report",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/locator.test.ts",
+      "name": "KiCad CLI locator uses only a trusted override and reports unsupported versions",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/locator.test.ts",
+      "name": "KiCad CLI locator reports a broken explicit override without silently selecting another binary",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/locator.test.ts",
+      "name": "KiCad CLI locator continues searching after finding an unsupported version",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/native-h1.test.ts",
+      "name": "native KiCad preserves every H1 net endpoint and reports actual ERC/DRC/fabrication results",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/native.test.ts",
+      "name": "native KiCad reads the generated schematic and board and exports their netlist/Gerbers",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/process.test.ts",
+      "name": "KiCad child process passes spaces and shell metacharacters literally",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/process.test.ts",
+      "name": "KiCad child process returns actionable start failures and bounds a stalled process",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/process.test.ts",
+      "name": "KiCad child process cancels an active process and rejects starting after cancellation",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/report.test.ts",
+      "name": "KiCad report mapping reads sheet-nested ERC violations, maps UUIDs and scales coordinates",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/report.test.ts",
+      "name": "KiCad report mapping includes unconnected PCB items and never mistakes an unknown schema for a clean report",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/schematic.test.ts",
+      "name": "KiCad schematic adapter exports real library symbols, electrical pins and named connections without changing the project",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/schematic.test.ts",
+      "name": "KiCad schematic adapter rejects dangling pin references rather than silently dropping connections",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/kicad/symbols-native.test.ts",
+      "name": "native KiCad keeps resistor, capacitor polarity, connector and generic-module endpoints exact",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 is a body and six legs of three joints each",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 stands on the ground with every foot the same distance from its hip",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 has no two parts in the same space",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 passes the design rules",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 is wired: two servo rails, a logic rail, I²C to both drivers, and one driver channel per joint",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 is wired in 3D: a lead from every servo to its driver channel and the power leads, lying easy and following the legs",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 has no lead running through a solid: every wire is clear of the parts, except where it joins one",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 has a carrier board that is routed, keeps the fabrication rules and can be ordered",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 carries firmware for both computers, written from the same numbers as the model",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 can move every joint through its whole travel without jamming",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 has a walk: the tripod gait of the firmware, as a motion every servo can follow",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 walks without any part touching another",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 stands in the physics engine, every servo holding its joint with torque to spare",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 walks in the physics engine: its gait motions move the body and keep it on its feet",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/samples/hexapod.test.ts",
+      "name": "sample: Hexapod H1 lists what to buy and what to make, at a weight the servos can carry",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdClient.test.ts",
+      "name": "clangd JSON-RPC process transport bounds an ignored request, kills the process and rejects every pending request",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdClient.test.ts",
+      "name": "clangd JSON-RPC process transport rejects pending work when the process crashes and rejects host edit requests",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdClient.test.ts",
+      "name": "clangd JSON-RPC process transport sends protocol cancellation and disposes a live process without invoking its crash callback",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdClient.test.ts",
+      "name": "clangd JSON-RPC process transport bounds startup if initialize never answers",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdClient.test.ts",
+      "name": "clangd JSON-RPC process transport reports an unavailable executable and refuses work before initialization",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdClient.test.ts",
+      "name": "clangd JSON-RPC process transport requests a forced clangd rebuild only when dependencies changed",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdClient.test.ts",
+      "name": "clangd JSON-RPC process transport completes a project header, finds a definition and publishes diagnostics with the actual pinned binary",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdLocator.test.ts",
+      "name": "clangd executable location uses the explicit host override before managed tools and keeps paths with spaces intact",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdLocator.test.ts",
+      "name": "clangd executable location finds a managed installation and an explicit PATH entry",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/ClangdLocator.test.ts",
+      "name": "clangd executable location reports a timed-out or unusable executable instead of claiming availability",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/CompilationDatabase.test.ts",
+      "name": "controller compilation database maps the generated sketch command to .ino and retains actual board flags without running its compiler",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/CompilationDatabase.test.ts",
+      "name": "controller compilation database reuses flags for body edits, regenerates them for directives or target changes and isolates controllers",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/CompilationDatabase.test.ts",
+      "name": "controller compilation database labels missing or failed board context as generic and explains how to recover",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/CompilationDatabase.test.ts",
+      "name": "controller compilation database refreshes upgraded SDK include paths within a minute even while cached queries stay active",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/CompilationDatabase.test.ts",
+      "name": "controller compilation database rejects shell command strings and plugin flags instead of interpreting them",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/CompilationDatabase.test.ts",
+      "name": "controller compilation database records a real installed Arduino target when explicitly enabled",
+      "status": "skipped",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageService.test.ts",
+      "name": "code intelligence service validates targets and coordinates without storing source overlays",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageService.test.ts",
+      "name": "code intelligence service completes a header symbol, maps its definition and follows source edits",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageService.test.ts",
+      "name": "code intelligence service reopens the controller workspace after its main .ino is renamed",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageService.test.ts",
+      "name": "code intelligence service uses regenerated compiler flags without changing source text",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces isolates project/controller sources and includes the pin map generated from the actual wiring",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces writes only changed source files and removes only previously mirrored deleted headers",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path ../escape.h before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path lib/../../escape.h before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path /escape.h before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path C:\\escape.h before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path C:escape.h before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path \\\\server\\share\\escape.h before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path motor.h:stream before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path lib/NUL.h before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path lib/file.h. before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path compile_commands.json before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects unsafe source path .clangd before writing",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces rejects Windows case collisions and symbolic-link destinations",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces keeps the source URI stable when the controller target changes",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces identifies compiler context changes independently from source body edits",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/language/LanguageWorkspace.test.ts",
+      "name": "stable controller language workspaces uses the real clangd on a mirrored .ino file without claiming Arduino board support",
+      "status": "passed",
+      "evidence": "host-environment-delta"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/clearance.test.ts",
+      "name": "placed-part clearance reports exact world points and a shortfall without editing the project",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/clearance.test.ts",
+      "name": "placed-part clearance rejects invalid targets and gaps before calling the kernel",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/clearance.test.ts",
+      "name": "placed-part clearance marks a snapshot stale if the design changes during measurement",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/clearance.test.ts",
+      "name": "placed-part clearance marks changed library geometry stale even when the project revision did not change",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/defineGuard.test.ts",
+      "name": "refuses a stale caller or an edit made while the kernel builds",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/snapshot.test.ts",
+      "name": "solid geometry snapshots serves aligned geometry for a catalog bearing and a custom plate without changing either module",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/snapshot.test.ts",
+      "name": "solid geometry snapshots shares concurrent builds, keeps stable hashes across service restarts and serves the cached bytes",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/snapshot.test.ts",
+      "name": "solid geometry snapshots invalidates a changed shape and refuses stale topology even when the triangle counts match",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/snapshot.test.ts",
+      "name": "solid geometry snapshots binds the hash to mesh bytes and topology contents rather than only their counts",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/snapshot.test.ts",
+      "name": "solid geometry snapshots rejects unknown modules and missing STEP assets, including after a snapshot was cached",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/solids/snapshot.test.ts",
+      "name": "solid geometry snapshots retries after a failed kernel build without poisoning the snapshot cache",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/electricalTools.test.ts",
+      "name": "robot-specific schematic MCP navigation lists four groups and cross-lists one mounted bought module without creating internal sheets or duplicate parts",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/electricalTools.test.ts",
+      "name": "robot-specific schematic MCP navigation recovers shared MCP state after selected page, board and assembly deletion",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/electricalTools.test.ts",
+      "name": "robot-specific schematic MCP navigation rejects an invalid sheet file before replacing a currently open project",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/pcbTools.test.ts",
+      "name": "check_pcb source consistency keeps the original open connections when routing changes during the check",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/pcbTools.test.ts",
+      "name": "check_pcb source consistency retains frozen pad geometry and refuses a pass when a used library changes without a project revision",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/pcbTools.test.ts",
+      "name": "check_pcb source consistency passes an unchanged primary board with explicit provenance when boardId is omitted",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/schematicAppearanceTools.test.ts",
+      "name": "sets an avatar through MCP with shared undo/redo and no changes to its module pinout",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/schematicAppearanceTools.test.ts",
+      "name": "reads effective inheritance compactly and returns embedded image data only on explicit request",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/schematicOverviewTools.test.ts",
+      "name": "reads canonical keys, batches positions in one undo step and preserves independent later patches",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/schematicOverviewTools.test.ts",
+      "name": "rejects project switches and deleted boards, with undo restoring the board and its saved position",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/schematicOverviewTools.test.ts",
+      "name": "rejects a raced same-node drag through MCP while keeping unrelated agent edits",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/schematicTools.test.ts",
+      "name": "schematic sheet MCP tools creates and reads real page membership with original remote net references",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/server/mcp/schematicTools.test.ts",
+      "name": "schematic sheet MCP tools keeps the physical board and nets intact through rename, page assignment and page removal",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/three/topology.test.ts",
+      "name": "hash-bound CAD face selection refuses a reply for definition B when the caller captured A, so undo cannot reuse B under the A key",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/three/topology.test.ts",
+      "name": "hash-bound CAD face selection maps actual triangle offsets across face ranges and refuses missing or invalid triangles",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/three/topology.test.ts",
+      "name": "hash-bound CAD face selection accepts a face only on the same part and exact geometry snapshot",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/three/topology.test.ts",
+      "name": "hash-bound CAD face selection rejects stale hashes even when counts and array indices happen to match",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/three/tubes.test.ts",
+      "name": "wires as one mesh of tubes gives a path a ring at each point and one between, and joins them with two triangles a side",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/three/tubes.test.ts",
+      "name": "wires as one mesh of tubes faces outwards all the way round a bend, without twisting",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/three/tubes.test.ts",
+      "name": "wires as one mesh of tubes keeps several tubes in one mesh and says whose a triangle is",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/three/tubes.test.ts",
+      "name": "wires as one mesh of tubes is written again in place when the tubes only moved, and made anew when one changed its length",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/robot/bodyTravel.test.ts",
+      "name": "dragging a part by its body turns the joint so the grabbed point follows the cursor around the axis",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/robot/bodyTravel.test.ts",
+      "name": "dragging a part by its body ignores how far the cursor is from the axis: only the direction counts",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/robot/bodyTravel.test.ts",
+      "name": "dragging a part by its body still turns the joint when its circle is seen edge-on, by pulling along the tangent",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/robot/bodyTravel.test.ts",
+      "name": "dragging a part by its body has nothing to turn by when the part is grabbed on the axis",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/robot/bodyTravel.test.ts",
+      "name": "dragging a part by its body slides a prismatic joint by the cursor movement along its axis",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/robot/bodyTravel.test.ts",
+      "name": "dragging a part by its body keeps counting through half a turn instead of jumping to the other side",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/robot/handleTravel.test.ts",
+      "name": "joint handle reads a turn of the ring as degrees about the joint axis",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/robot/handleTravel.test.ts",
+      "name": "joint handle turns the same way the joint does: right-handed about the axis",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/robot/handleTravel.test.ts",
+      "name": "joint handle reads a slide as mm along the axis, ignoring any drift across it",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/outline/treeModel.test.ts",
+      "name": "the outline: groups first starts as the five groups, folded, each with its count",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/outline/treeModel.test.ts",
+      "name": "the outline: groups first opens a group onto its sub-assemblies and parts, and leaves out sub-assemblies that hold nothing of it",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/outline/treeModel.test.ts",
+      "name": "the outline: groups first counts only the parts of the group inside a sub-assembly",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/outline/treeModel.test.ts",
+      "name": "the outline: groups first unfolds to a part: its group, its sub-assemblies there, and the screw fold for a screw",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/outline/treeModel.test.ts",
+      "name": "the outline: groups first follows a part that was moved to another group",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/outline/treeModel.test.ts",
+      "name": "the outline: groups first lists the wires as they are: no sub-assemblies under Wires",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/outline/treeModel.test.ts",
+      "name": "the outline: groups first unfolds to a sub-assembly in the first group it has parts of, an empty one under Structure",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewDefault.test.ts",
+      "name": "routes all four actual H1 bundles using the exact UI detail-first helper, without remote header labels",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewDefault.test.ts",
+      "name": "keeps modest, non-overlapping H1 drag previews connected through the exact UI helper",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewDrag.test.ts",
+      "name": "overview drag source guards captures the raw persisted override rather than a view default and tolerates another node moving",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewDrag.test.ts",
+      "name": "overview drag source guards rejects a same-node move, override removal, project switch or board removal",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewDrag.test.ts",
+      "name": "overview drag source guards distinguishes an absent override from a saved zero and allows matching live values",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewDrag.test.ts",
+      "name": "overview drag source guards moves in sheet coordinates, snaps on release and bounds negative and extreme values",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewLayout.test.ts",
+      "name": "system overview layout retains independent boards and expands the drawing without mutating source data",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewLayout.test.ts",
+      "name": "system overview layout keeps two-board layouts compact without moving the shared device groups down another rail",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewLayout.test.ts",
+      "name": "system overview layout routes every member of a shared hyperedge, with ports on the visible figures and finite curves",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewLayout.test.ts",
+      "name": "system overview layout separates parallel signal and power paths and tolerates a concurrently removed endpoint",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewRouting.test.ts",
+      "name": "overview obstacle routing routes every default group without passing through full images or captions",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewRouting.test.ts",
+      "name": "overview obstacle routing keeps all batch labels clear of each other and every node annotation",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewRouting.test.ts",
+      "name": "overview obstacle routing places every dock outside its complete square image and joins every label leader to the actual route graph",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewRouting.test.ts",
+      "name": "overview obstacle routing recomputes from arbitrary drag preview positions and keeps intervening unrelated hardware clear",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewRouting.test.ts",
+      "name": "overview obstacle routing returns an honest fallback for overlapping hardware or a concurrently removed endpoint",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewRouting.test.ts",
+      "name": "overview obstacle routing keeps full-square photos, long caption lines and lower rows separate in the default two-board view",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewView.test.ts",
+      "name": "overview shared positions and camera applies a preview to only its target and leaves saved data, default peers and source nets intact",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewView.test.ts",
+      "name": "overview shared positions and camera lays out defaults using the actual detail captions before placing lower hardware",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/overviewView.test.ts",
+      "name": "overview shared positions and camera frames negative and far-away saved positions from real extents instead of a fixed canvas",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicAppearanceDraft.test.ts",
+      "name": "merges an open color edit with the latest agent avatar changes without touching project data",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicAppearanceDraft.test.ts",
+      "name": "distinguishes suppressing a group image from clearing a field back to inheritance",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicBundles.test.ts",
+      "name": "system overview visual bundles groups identical complete endpoint sets independently of endpoint order, retaining every original net and pin",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicBundles.test.ts",
+      "name": "system overview visual bundles keeps multi-node nets separate from a pair even when they share the same first two endpoints",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicBundles.test.ts",
+      "name": "system overview visual bundles uses actual pin kinds with ground taking priority, without merging distinct rail identities or inferring from names",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicBundles.test.ts",
+      "name": "system overview visual bundles uses the whole global net for semantic type, preserves unknown endpoints and has collision-safe stable bundle IDs",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicCamera.test.ts",
+      "name": "opens a large saved H1 at readable scale, while Fit intentionally frames the complete sheet",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicCamera.test.ts",
+      "name": "centres a chosen component at readable scale clear of both navigation and details",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "orthogonal schematic wiring routes around an intervening component instead of replacing a short connection with flags",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "orthogonal schematic wiring connects four terminals and marks real shared branches",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "orthogonal schematic wiring does not turn duplicate collinear strokes or another net crossing into junctions",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "orthogonal schematic wiring avoids an unrelated terminal and falls back when an escape is blocked",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "orthogonal schematic wiring routes successive module pins across earlier trunks without sharing them or inventing junctions",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "orthogonal schematic wiring starts and ends on the true top/bottom terminals of a vertical component",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "schematic net annotation semantics derives power/ground from actual pins and keeps exact names, without guessing from a net label",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "schematic net annotation semantics uses a remote ground pin to classify the visible passive endpoint without changing the global net",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "schematic net annotation semantics prints a named local signal above its wire without a flag box",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "schematic net annotation semantics uses compact triangle signal-ground glyphs and plain text instead of pills or protective-earth bars",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "schematic net annotation semantics falls back to plain power names where saved terminals are too tightly clustered",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "schematic net annotation semantics includes reserved module annotation bounds when framing a sheet",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "schematic net annotation semantics keeps signal wires out of the reference and multiline module captions",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "schematic net annotation semantics separates nearby routed net names instead of stacking text on adjacent trunks",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "name": "schematic net annotation semantics removes an earlier wire name when a later fallback/power label needs that text area",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicScope.test.ts",
+      "name": "keeps device groups separate from board drawings without changing PCB ownership or global wiring",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicScope.test.ts",
+      "name": "packs a three-actuator group into two readable columns instead of a tall schematic column",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicScope.test.ts",
+      "name": "keeps motors from different mechanical assemblies on the same unchanged drawing projection",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicScope.test.ts",
+      "name": "derives nonoverlapping module inventory positions across pages and handles a removed page safely",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicUi.test.ts",
+      "name": "four-group schematic projections cross-lists mounted modules without duplicating their electrical endpoints or changing PCB membership",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicUi.test.ts",
+      "name": "four-group schematic projections filters board drawings only in the view while device inventories retain the same source parts",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicUi.test.ts",
+      "name": "four-group schematic projections connection choices respect the four groups and reject removed boards, parts and pins",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/schematicUi.test.ts",
+      "name": "four-group schematic projections keeps one actuator document while retaining explicit filters for other device inventories",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/wiringModel.test.ts",
+      "name": "shared schematic sheet contract keeps every standard terminal visible and aligned to the drawn lead, including polarity",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/wiringModel.test.ts",
+      "name": "shared schematic sheet contract tidies passives near the controller and connectors beside the supply, rather than the motor bank",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/wiringModel.test.ts",
+      "name": "shared schematic sheet contract shows remote endpoints as off-sheet labels while retaining the exact global net identity",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/wiringModel.test.ts",
+      "name": "shared schematic sheet contract moving a component to this board reveals the same net as a local wire in one shared model",
+      "status": "passed",
+      "evidence": "baseline"
+    },
+    {
+      "file": "D:/Robot-Studio/.worktrees/verification-build/src/renderer/src/features/wiring/wiringModel.test.ts",
+      "name": "shared schematic sheet contract clears invalid connection choices after a live board removal, part move or pin change",
+      "status": "passed",
+      "evidence": "baseline"
+    }
+  ]
+}

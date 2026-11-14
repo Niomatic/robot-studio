@@ -6,6 +6,15 @@
  */
 
 import type { SolidDef } from './solid';
+import type { PcbEngineeringSpec } from './pcbEngineeringSpec';
+import type { SchematicSymbol } from './symbols';
+import type { ElectricalRole, SchematicSection } from './electricalRole';
+import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicAppearance';
+import type { SchematicOverviewLayout } from './schematicOverview';
+import type { PcbCopperLayer, PcbStackup, PcbRuleOverrides, PcbMountingHole } from './pcbConfiguration';
+import type { PcbViewSettings } from './pcbView';
+import type { PcbFootprint } from './pcbFootprint';
+export type { PcbCopperLayer } from './pcbConfiguration';
 
 export type Vec2 = [number, number];
 export type Vec3 = [number, number, number];
@@ -74,6 +83,8 @@ export type Category =
   | 'driver'
   | 'sensor'
   | 'power'
+  | 'passive'
+  | 'connector'
   | 'comms'
   | 'display'
   | 'fastener'
@@ -91,6 +102,8 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   driver: 'Drivers',
   sensor: 'Sensors',
   power: 'Power',
+  passive: 'Passive components',
+  connector: 'Connectors',
   comms: 'Communication',
   display: 'Displays',
   fastener: 'Fasteners',
@@ -109,6 +122,8 @@ export const CATEGORY_REF_PREFIX: Record<Category, string> = {
   driver: 'DRV',
   sensor: 'S',
   power: 'PS',
+  passive: 'R',
+  connector: 'J',
   comms: 'RF',
   display: 'DS',
   fastener: 'F',
@@ -194,9 +209,13 @@ export interface ModuleDef {
   mass_g?: number;
   geometry: Geometry;
   pins?: PinDef[];
+  /** Compact standard symbol shared by the catalog, sheet and native handoff. */
+  schematicSymbol?: SchematicSymbol;
+  /** Electrical inventory role, separate from mechanical groups and PCB membership. */
+  electricalRole?: ElectricalRole;
   ports?: MechPort[];
   /** PCB courtyard (mm). Derived from the geometry when omitted. */
-  footprint?: { width: number; height: number };
+  footprint?: PcbFootprint;
   programmable?: Programmable;
   refPrefix?: string;
   /** Where the definition came from. */
@@ -213,13 +232,14 @@ export interface ModuleDef {
   solid?: SolidDef;
 }
 
-export type ManufacturingProcess = '3d-print' | 'cnc' | 'laser-cut' | 'sheet-metal' | 'other';
+export type ManufacturingProcess = '3d-print' | 'cnc' | 'laser-cut' | 'sheet-metal' | 'pcb' | 'other';
 
 export const PROCESS_LABEL: Record<ManufacturingProcess, string> = {
   '3d-print': '3D print',
   cnc: 'CNC machining',
   'laser-cut': 'Laser cut',
   'sheet-metal': 'Sheet metal',
+  pcb: 'PCB fabrication',
   other: 'Other',
 };
 
@@ -228,9 +248,42 @@ export interface Manufacturing {
   material?: string;
   /** How much of the volume is material, 0–1: a 3D print's walls and infill. Mass = volume × density × fill. */
   fill?: number;
-  /** Anything the maker needs to know: infill, tolerance, finish … */
+  /** Anything the maker needs to know: infill, print orientation, what to press in … */
+  note?: string;
+  /** General tolerance of every size that states none of its own: an ISO 2768-1 class (core/drawing/tolerance.ts). */
+  tolerance?: ToleranceClass;
+  /** Roughness asked of every surface that states none of its own: Ra in µm. */
+  ra_um?: number;
+  /** Surface treatment in words: "as printed", "black anodised". */
+  finish?: string;
+  /** Tolerances of single features, found by what they are (never by an index). */
+  tolerances?: FeatureTolerance[];
+  /** Revision of its drawing, for the maker to quote. */
+  revision?: string;
+}
+
+/** ISO 2768-1: fine, medium, coarse, very coarse. */
+export type ToleranceClass = 'f' | 'm' | 'c' | 'v';
+
+/**
+ * A tolerance on the round faces of one diameter: every hole (or shaft) of `diameter` —
+ * or, with `near`, only the one whose axis passes through that point of the part's own frame.
+ */
+export interface FeatureTolerance {
+  feature: 'hole' | 'shaft';
+  diameter: number;
+  near?: Vec3;
+  /** ISO 286 tolerance class: "H7" on a hole, "g6" on a shaft. */
+  fit?: string;
+  /** Or its limit deviations in mm: [upper, lower]. */
+  limits?: [number, number];
+  /** Roughness of this surface, Ra in µm. */
+  ra_um?: number;
   note?: string;
 }
+
+/** How the views of a drawing are laid out: first angle (ISO, Europe and Asia) or third angle (ASME, North America). */
+export type Projection = 'first' | 'third';
 
 export type ModuleLookup = (id: string) => ModuleDef | undefined;
 
@@ -257,6 +310,12 @@ export interface PartInstance {
   name: string;
   /** Sub-assembly this part belongs to; absent when it sits directly under the robot. */
   assemblyId?: string;
+  /** Electrical sheet membership; older PCB placements can supply it when absent. */
+  boardId?: string;
+  /** Drawing sheet inside its physical board; absent means that board's first sheet. */
+  schematicSheetId?: string;
+  /** Display-only identity for electrical overview/tree; does not change module internals. */
+  schematicAppearance?: SchematicAppearance;
   /** Its standard group, when that is not the group of its module. */
   group?: PartGroup;
   /**
@@ -432,12 +491,12 @@ export interface PcbPlacement {
 export interface PcbTrace {
   id: string;
   netId: string;
-  layer: PcbSide;
+  layer: PcbCopperLayer;
   width: number;
   points: Vec2[];
 }
 
-/** A plated hole that joins the two copper layers of one net. */
+/** A through plated hole that joins every enabled copper layer of one net. */
 export interface PcbVia {
   id: string;
   netId: string;
@@ -454,6 +513,12 @@ export interface Pcb {
   placements: Record<string, PcbPlacement>;
   traces: PcbTrace[];
   vias: PcbVia[];
+  /** Omitted fields retain the original two-layer 1.6 mm carrier defaults. */
+  stackup?: PcbStackup;
+  rules?: Partial<PcbRuleOverrides>;
+  holes?: PcbMountingHole[];
+  /** Explicit calculation assumptions and rail budgets; physical qualification is separate. */
+  engineering?: PcbEngineeringSpec;
 }
 
 export interface FirmwareFile {
@@ -461,6 +526,24 @@ export interface FirmwareFile {
   partId: string;
   path: string;
   content: string;
+}
+
+/** A named drawing page; electrical connectivity remains in Project.nets. */
+export interface SchematicSheet {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+/** The first board uses Project.pcb; later boards own their layout here. */
+export interface Board {
+  id: string;
+  name: string;
+  description?: string;
+  /** Drawing pages only; all sheets share this board's components, nets and PCB. */
+  sheets?: SchematicSheet[];
+  appearance?: SchematicAppearance;
+  pcb?: Pcb;
 }
 
 export interface Project {
@@ -479,7 +562,15 @@ export interface Project {
   /** How commands reach the robot. Optional: old projects have none. */
   connections?: Connection[];
   pcb: Pcb;
+  /** Optional for old projects. First-board metadata does not duplicate Project.pcb. */
+  boards?: Board[];
+  /** Inherited visual defaults for electrical groups. */
+  schematicAppearance?: Partial<Record<SchematicAppearanceGroup, SchematicAppearance>>;
+  /** Saved diagram arrangement, independent of physical part poses and PCB placements. */
+  schematicOverview?: SchematicOverviewLayout;
   firmware: FirmwareFile[];
+  /** The projection method of this project's drawings; first angle when absent. */
+  projection?: Projection;
   createdAt: string;
   updatedAt: string;
 }
@@ -498,6 +589,8 @@ export interface Issue {
   at?: Vec3;
   /** Where on the board the problem is (board issues), in board mm. */
   board?: Vec2;
+  /** Independent PCB/schematic board this finding belongs to. */
+  boardId?: string;
   /** Shared volume of an interference. */
   volume_mm3?: number;
   /** The joint (mate id) a motion problem belongs to. */
@@ -525,6 +618,13 @@ export type Theme = 'dark' | 'light';
 
 export interface UiState {
   workspace: Workspace;
+  pcbView?: Partial<PcbViewSettings>;
+  /** Physical board selected for PCB and control-board schematics. */
+  boardId?: string | null;
+  schematicSection?: SchematicSection;
+  schematicSheetId?: string | null;
+  /** Optional assembly filter in the dedicated actuator/battery/module inventories. */
+  schematicAssemblyId?: string | null;
   selection: string[];
   /** Sub-assembly the view is drilled into; null = the whole robot. */
   focus: string | null;

@@ -18,6 +18,20 @@ The Robot Studio window opens. UI changes hot-reload; changes to the core, the s
 the Electron shell restart the app automatically. The same UI is also served at
 `http://localhost:5173` for a browser.
 
+For verification while the owner keeps working, leave Vite running and start a
+separate Node backend:
+
+```bash
+npm run sandbox:web
+```
+
+Open the printed web URL in a background browser. This creates no Electron window,
+uses a fresh disposable data directory and a separate MCP port (7831 by default),
+and builds its workers under `.tools/web-sandbox`, away from the live `out/`.
+UI changes still hot-reload; restart this command after backend changes. Native
+file dialogs, screenshots of Electron and hardware programming need their own
+checks; browser verification does not certify those capabilities.
+
 ## Connect an AI agent
 
 While the app is open it serves MCP (Streamable HTTP) on this machine only:
@@ -64,20 +78,32 @@ of each file. The standard is [docs/project-format.md](docs/project-format.md).
 
 ## The circuit board
 
-The **Board** place holds the carrier board that joins the electronic modules. *Route
-board* draws all the copper on two layers in a few seconds; the board then says in words
-whether it is ready ("Routed · ready to order") or what is wrong, with a red mark where a
-fabrication rule is broken. *Order files* writes what a board house builds from — Gerber
-layers, the drill file (also zipped), a parts list and the part positions.
+The **PCB** place holds independent control boards with 2/4/6-layer stacks, real pads,
+mounting holes and interactive 3D review. *Route again* uses local Freerouting and
+KiCad, retaining requested widths and rejecting native rule violations. *Manufacture*
+exports Gerbers, plated/nonplated drills, editable KiCad sources and local libraries,
+component models, assembly instructions and engineering/ERC/DRC reports in a portable
+ZIP. File generation, process/electrical readiness and physical hardware qualification
+are separate; a completed export is not certification or a manufacturing order.
 
-Routing, the design-rule check and the Gerber / KiCad writers are
-[tscircuit](https://github.com/tscircuit/tscircuit) (MIT), pinned in the `eda/` folder
-and installed with `npm install`. Agents use `autoroute_pcb`, `check_pcb`, `export_pcb`
-and `export_kicad`.
+Routing uses [Freerouting](https://github.com/freerouting/freerouting) 2.5.0 (GPL-3.0)
+and KiCad 10.0.8's native DSN/SES bridge. The verified runtime is optional and portable;
+see [setup and licences](third_party/freerouting/README.md). The reference H1 opens
+with exact-request-guarded, native-checked copper even without those tools.
+[tscircuit](https://github.com/tscircuit/tscircuit) (MIT), pinned in `eda/`, supplies
+interchange checks and writers. Agents use `get_pcb_configuration`, `autoroute_pcb`,
+`check_pcb`, `export_kicad_fabrication` and `export_pcb_3d`. Sourced footprint/model
+accuracy and acceptance evidence are recorded in [PCB v2 verification](docs/verification/2026-11-14-pcb-v2.md).
 
-![The Board place](docs/board.jpg)
+The checked H1 prototype outputs are available as a
+[fabrication package](docs/verification/pcb-v2/H1-carrier-fabrication.zip),
+[STEP assembly](docs/verification/pcb-v2/H1-carrier.step) and
+[GLB assembly](docs/verification/pcb-v2/H1-carrier.glb). Read the package's engineering
+and assembly conditions before ordering; hardware qualification remains pending.
 
-The **Wiring** place shows the same connections as a schematic: every part a symbol
+![The PCB place](docs/verification/pcb-v2-3d-dark.jpg)
+
+The **Schematic** place shows the same connections as a schematic: every part a symbol
 with its connected pins, every connection by name in a list — point at one and it
 lights up on the sheet.
 

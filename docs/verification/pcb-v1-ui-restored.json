@@ -1,0 +1,19 @@
+{
+  "projectId": "msavvtoianal",
+  "restoredToConfiguredBaseline": true,
+  "excludedFields": [
+    "updatedAt"
+  ],
+  "parts": 452,
+  "nets": 30,
+  "boards": 2,
+  "traces": 50,
+  "vias": 17,
+  "pcb": {
+    "copperLayers": 4,
+    "thickness": 1.6,
+    "copperThickness": 0.035,
+    "solderMaskColor": "green"
+  },
+  "mountingHoles": 4
+}

@@ -1,0 +1,48 @@
+{
+  "sourceHash": "31ac7cdf56933fce29c82d84b566d339b9ccb6973684656b5ab86a0839e46976",
+  "commands": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T14:16:57.815Z",
+      "endedUtc": "2026-11-14T14:16:58.887Z",
+      "elapsedSeconds": 1.072,
+      "exitCode": 0,
+      "logPath": "D:\\Robot-Studio\\.worktrees\\verification-build\\qa-pcb-v1\\pcb-v1-qa-typecheck.log"
+    },
+    {
+      "name": "tests",
+      "command": "npm test -- --reporter=default --reporter=json --outputFile=D:\\Robot-Studio\\.worktrees\\verification-build\\qa-pcb-v1\\pcb-v1-qa-tests.json",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T14:17:02.553Z",
+      "endedUtc": "2026-11-14T14:19:37.872Z",
+      "elapsedSeconds": 155.319,
+      "exitCode": 0,
+      "logPath": "D:\\Robot-Studio\\.worktrees\\verification-build\\qa-pcb-v1\\pcb-v1-qa-tests.log",
+      "summary": {
+        "files": 90,
+        "suites": 172,
+        "passed": 477,
+        "failed": 0,
+        "skipped": 1,
+        "success": true
+      }
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T14:19:46.968Z",
+      "endedUtc": "2026-11-14T14:19:48.656Z",
+      "elapsedSeconds": 1.688,
+      "exitCode": 0,
+      "logPath": "D:\\Robot-Studio\\.worktrees\\verification-build\\qa-pcb-v1\\pcb-v1-qa-build.log"
+    }
+  ],
+  "verifiedUtc": "2026-11-14T14:20:03.032Z",
+  "snapshotHashAfter": "31ac7cdf56933fce29c82d84b566d339b9ccb6973684656b5ab86a0839e46976",
+  "snapshotDrift": [],
+  "rootSourceHashAfter": "31ac7cdf56933fce29c82d84b566d339b9ccb6973684656b5ab86a0839e46976",
+  "rootSourceDrift": []
+}

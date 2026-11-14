@@ -1,0 +1,86 @@
+{
+  "passed": true,
+  "package": "@salusoft89/planegcs",
+  "version": "1.3.0",
+  "portCommit": "9d26baef0b240fe0eef4186d4e5e5e66ec3620b7",
+  "freecadCommit": "5f8eac49f31626354ee69bf40616bac801ca5560",
+  "runtime": {
+    "node": "22.14.0",
+    "electron": null,
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "tolerance": {
+    "lengthMm": 0.000001,
+    "angleRad": 1e-8
+  },
+  "timingMs": {
+    "initialization": 9.228200000000001,
+    "total": 39.901199999999996
+  },
+  "explicitSolverDeletion": true,
+  "cases": [
+    {
+      "name": "rectangle-40x20",
+      "status": 0,
+      "dof": 0,
+      "conflicting": [],
+      "redundant": [],
+      "partiallyRedundant": [],
+      "maxPositionErrorMm": 0
+    },
+    {
+      "name": "edit-width-50-stable-ids",
+      "status": 0,
+      "dof": 0,
+      "conflicting": [],
+      "redundant": [],
+      "partiallyRedundant": [],
+      "maxPositionErrorMm": 0
+    },
+    {
+      "name": "underconstrained-one-dof",
+      "status": 0,
+      "dof": 1,
+      "conflicting": [],
+      "redundant": [],
+      "partiallyRedundant": []
+    },
+    {
+      "name": "conflicting-width-40-and-50",
+      "status": 2,
+      "dof": -1,
+      "conflicting": [
+        "13",
+        "15"
+      ],
+      "redundant": [],
+      "partiallyRedundant": [],
+      "applied": false
+    },
+    {
+      "name": "circle-radius-six",
+      "status": 0,
+      "dof": 0,
+      "conflicting": [],
+      "redundant": [],
+      "partiallyRedundant": [],
+      "radiusErrorMm": 0
+    },
+    {
+      "name": "two-lines-pi-over-three",
+      "status": 0,
+      "dof": 0,
+      "conflicting": [],
+      "redundant": [],
+      "partiallyRedundant": [],
+      "angleErrorRad": 0,
+      "maxPositionErrorMm": 2.842170943040401e-14
+    },
+    {
+      "name": "clear-rebuild-after-conflict",
+      "iterations": 100,
+      "maxPositionErrorMm": 0
+    }
+  ]
+}

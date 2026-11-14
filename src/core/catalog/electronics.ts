@@ -751,6 +751,7 @@ function lipo(cells: number, mah: number, size: [number, number, number], mass: 
   const [L, W, H] = size;
   return builtin({
     id: `power.battery.lipo-${cells}s-${mah}`,
+    electricalRole: 'battery',
     name: `LiPo battery ${cells}S ${mah} mAh (${v} V)`,
     domain: 'electronic',
     category: 'power',

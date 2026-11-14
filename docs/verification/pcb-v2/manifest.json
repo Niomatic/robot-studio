@@ -1,0 +1,31 @@
+{
+  "board": "Hexapod H1 controller carrier PCB1",
+  "scope": "Reference prototype fabrication files; see assembly and engineering conditions before ordering.",
+  "fabricationEntries": 67,
+  "segments": 127,
+  "vias": 1,
+  "readiness": {
+    "ready": true,
+    "processReady": true,
+    "electricalReady": true,
+    "hardwareValidated": false
+  },
+  "files": [
+    {
+      "file": "H1-carrier-fabrication.zip",
+      "bytes": 1061585,
+      "sha256": "018f1698143fa5d3e6a4dd35f84e96753cf2bb6d75a7a196681da7652a7ac2bc"
+    },
+    {
+      "file": "H1-carrier.step",
+      "bytes": 7012144,
+      "sha256": "5867fdcd8674c01e804e427b4e2bef9a024338dcc6b0c14f0715a31b89158a90"
+    },
+    {
+      "file": "H1-carrier.glb",
+      "bytes": 6155344,
+      "sha256": "2666a8cdf7e87934d0f5b898c1e3a320517a2c5c5c149df752c4825f9ba4e291"
+    }
+  ],
+  "verification": "../2026-11-14-pcb-v2.md"
+}

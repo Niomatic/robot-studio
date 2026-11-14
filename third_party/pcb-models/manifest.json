@@ -1,0 +1,706 @@
+{
+  "adafruit-815-revc": {
+    "id": "adafruit-815-revc",
+    "name": "Adafruit 815 rev C vendor assembly",
+    "fileName": "adafruit-815-revc.step",
+    "sha256": "71200cd8d6e03f5cd99293314124ca0f2c97ded824d0acda33f065fa140c3f6a",
+    "bytes": 1803975,
+    "previewSha256": "eacd5f13411ab0dbac40640ef575d022b2109e49a79f191aff0069893b2cce41",
+    "previewBytes": 1202748,
+    "bounds": {
+      "min": [
+        -1.905,
+        -6.477,
+        -2.01
+      ],
+      "max": [
+        60.325,
+        18.923,
+        10.09
+      ]
+    },
+    "accuracy": "vendor",
+    "license": "MIT",
+    "noticeFile": "ADAFRUIT-LICENSE.txt",
+    "source": {
+      "url": "https://github.com/adafruit/Adafruit_CAD_Parts/blob/9f2a89f3d5c3491886d58cb7fe83385417563cf4/815%20Servo%20Driver%2016%20Channel/815%20Servo%20Driver%2016%20Channel.step",
+      "revision": "9f2a89f3d5c3491886d58cb7fe83385417563cf4"
+    }
+  },
+  "kicad-pinsocket-1x05-p254-vertical": {
+    "id": "kicad-pinsocket-1x05-p254-vertical",
+    "name": "KiCad nominal pinsocket-1x05-p254-vertical",
+    "fileName": "kicad-pinsocket-1x05-p254-vertical.step",
+    "sha256": "c65e07a9f21343c3a79efcdc9c439aab14cb7f68bb491c08d95d1fdc007b20e1",
+    "bytes": 110190,
+    "previewSha256": "b6993d4ff4c7486838b5211daceca30097686be5b9aae1032065ec190481f3f3",
+    "previewBytes": 77720,
+    "bounds": {
+      "min": [
+        -1.27,
+        -11.43,
+        -3.1
+      ],
+      "max": [
+        1.27,
+        1.27,
+        8.5
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x05_P2.54mm_Vertical.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "kicad-pinsocket-1x06-p254-vertical": {
+    "id": "kicad-pinsocket-1x06-p254-vertical",
+    "name": "KiCad nominal pinsocket-1x06-p254-vertical",
+    "fileName": "kicad-pinsocket-1x06-p254-vertical.step",
+    "sha256": "e2c12b7d840a927c9ecbbc30b30daffec4c4c3c2bb950dda98a971dc59fdc0f4",
+    "bytes": 130279,
+    "previewSha256": "a54bd775010fb77c0813db045e6c8eb17630407558cdcc0be0e76ba1abad6af5",
+    "previewBytes": 92476,
+    "bounds": {
+      "min": [
+        -1.27,
+        -13.97,
+        -3.1
+      ],
+      "max": [
+        1.27,
+        1.27,
+        8.5
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x06_P2.54mm_Vertical.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "kicad-pinsocket-1x19-p254-vertical": {
+    "id": "kicad-pinsocket-1x19-p254-vertical",
+    "name": "KiCad nominal pinsocket-1x19-p254-vertical",
+    "fileName": "kicad-pinsocket-1x19-p254-vertical.step",
+    "sha256": "0af41344242feb15b748964c82325c9162056021f27df6085bed1b6faf1507b1",
+    "bytes": 391025,
+    "previewSha256": "65bd35bfe13e0fa52d6192b8815afbea59c8324190da98d5af10cbe0d37bcda8",
+    "previewBytes": 279824,
+    "bounds": {
+      "min": [
+        -1.27,
+        -46.99,
+        -3.1
+      ],
+      "max": [
+        1.27,
+        1.27,
+        8.5
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x19_P2.54mm_Vertical.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "kicad-pinsocket-2x20-p254-vertical": {
+    "id": "kicad-pinsocket-2x20-p254-vertical",
+    "name": "KiCad nominal pinsocket-2x20-p254-vertical",
+    "fileName": "kicad-pinsocket-2x20-p254-vertical.step",
+    "sha256": "964ca9c969824b42d3f7412f7b3692eaecd9c9e99f66ed085d9548475f676d5a",
+    "bytes": 842942,
+    "previewSha256": "14632c1f22eada9fadff6ad93aafe648ca6547b1ae1e4e9e0f3128e3af400123",
+    "previewBytes": 589360,
+    "bounds": {
+      "min": [
+        -3.81,
+        -49.53,
+        -3.1
+      ],
+      "max": [
+        1.27,
+        1.27,
+        8.5
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x20_P2.54mm_Vertical.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "kicad-pinheader-1x05-p254-vertical": {
+    "id": "kicad-pinheader-1x05-p254-vertical",
+    "name": "KiCad nominal pinheader-1x05-p254-vertical",
+    "fileName": "kicad-pinheader-1x05-p254-vertical.step",
+    "sha256": "f03b716e453f6d4f2a111a227c671d96f92708e72a5a663cd4889296d021f4c3",
+    "bytes": 180757,
+    "previewSha256": "f734cb7bebcdd21f021d563eb2af38e280abcb4f00f4a1be2e83c601f5a3a7de",
+    "previewBytes": 66600,
+    "bounds": {
+      "min": [
+        -1.27,
+        -11.43,
+        -3
+      ],
+      "max": [
+        1.27,
+        1.27,
+        8.54
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x05_P2.54mm_Vertical.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "kicad-pinheader-1x06-p254-vertical": {
+    "id": "kicad-pinheader-1x06-p254-vertical",
+    "name": "KiCad nominal pinheader-1x06-p254-vertical",
+    "fileName": "kicad-pinheader-1x06-p254-vertical.step",
+    "sha256": "d6113af109a14a67c50dcefd1cfc7b43b59b59afa85d808b2319e2452da91318",
+    "bytes": 215953,
+    "previewSha256": "5fadab8bd4a6f8d57115c49ba7ebe50a8ef174213215d1ebe1b1c7f5a83be1d3",
+    "previewBytes": 79368,
+    "bounds": {
+      "min": [
+        -1.27,
+        -13.97,
+        -3
+      ],
+      "max": [
+        1.27,
+        1.27,
+        8.54
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x06_P2.54mm_Vertical.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "kicad-pinheader-1x19-p254-vertical": {
+    "id": "kicad-pinheader-1x19-p254-vertical",
+    "name": "KiCad nominal pinheader-1x19-p254-vertical",
+    "fileName": "kicad-pinheader-1x19-p254-vertical.step",
+    "sha256": "63d8798ceed593cbe756d87d79cdea62fb8010bed72363a93b879ce28521061b",
+    "bytes": 686474,
+    "previewSha256": "8dbaaf2bf3fc10409bc9540552bbebccd1c4337823f96542848b115df76613f3",
+    "previewBytes": 246348,
+    "bounds": {
+      "min": [
+        -1.27,
+        -46.99,
+        -3
+      ],
+      "max": [
+        1.27,
+        1.27,
+        8.54
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x19_P2.54mm_Vertical.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "kicad-pinheader-2x20-p254-vertical": {
+    "id": "kicad-pinheader-2x20-p254-vertical",
+    "name": "KiCad nominal pinheader-2x20-p254-vertical",
+    "fileName": "kicad-pinheader-2x20-p254-vertical.step",
+    "sha256": "3e3ee5e050716acbc8e6e4fc2778dce66ea1c9b17bdf6583ec399dabef67e264",
+    "bytes": 1251227,
+    "previewSha256": "8d29b92f8c34b7a17785b542c8d8247a98e9ef6fba85202d5dc1640276f6b5b4",
+    "previewBytes": 450348,
+    "bounds": {
+      "min": [
+        -1.27,
+        -49.53,
+        -3
+      ],
+      "max": [
+        3.81,
+        1.27,
+        8.54
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x20_P2.54mm_Vertical.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "kicad-phoenix-mkds-2-p508": {
+    "id": "kicad-phoenix-mkds-2-p508",
+    "name": "Phoenix Contact MKDS 1,5/2-5,08 (1715721), nominal library model",
+    "fileName": "kicad-phoenix-mkds-2-p508.step",
+    "sha256": "2684469b03d2dd46f26862eb86eb283215344c311dd485db877e7139b5381497",
+    "bytes": 70419,
+    "previewSha256": "d2fa3534be0946e29563b1110403fb14569d8bf0352a415aba67f5f37c179be6",
+    "previewBytes": 61584,
+    "bounds": {
+      "min": [
+        -3.28,
+        -4.6,
+        -3.5
+      ],
+      "max": [
+        7.62,
+        5.2,
+        13.8
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/TerminalBlock_Phoenix.3dshapes/TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "kicad-resistor-din0207-p1016": {
+    "id": "kicad-resistor-din0207-p1016",
+    "name": "DIN0207 axial resistor, 10.16 mm pitch, nominal library model",
+    "fileName": "kicad-resistor-din0207-p1016.step",
+    "sha256": "85bdadc9190739c38429da06b1d9c76ccf33aef9a0794a2e7a9dd5b58d9d05fe",
+    "bytes": 24557,
+    "previewSha256": "18db26bb267a8d28a636c7dcc6812d8500de8a2f0a849a4711b310facbd9769f",
+    "previewBytes": 49236,
+    "bounds": {
+      "min": [
+        -0.3,
+        -1.25,
+        -3
+      ],
+      "max": [
+        10.46,
+        1.25,
+        2.5
+      ]
+    },
+    "accuracy": "library",
+    "license": "CC-BY-SA-4.0 with KiCad library design exception",
+    "noticeFile": "KICAD-LICENSE.txt",
+    "source": {
+      "url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/blob/master/Resistor_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.step",
+      "revision": "Installed KiCad 10.0.8 library snapshot; content pinned by SHA256"
+    }
+  },
+  "samtec-ssw-119-01-g-s": {
+    "id": "samtec-ssw-119-01-g-s",
+    "name": "samtec-ssw-119-01-g-s",
+    "fileName": "samtec-ssw-119-01-g-s.step",
+    "sha256": "3bcd3a3c702c14135b406bd4a89ac6a56f294b6286d2690fd7d1ead3e575db03",
+    "bytes": 576723,
+    "previewSha256": "9972ee6d68d38a21912a969722c14f2881a60f9c3a2a90f24756e7f110fc373a",
+    "previewBytes": 102792,
+    "bounds": {
+      "min": [
+        -1.205,
+        -47.245,
+        -2.64
+      ],
+      "max": [
+        1.205,
+        1.525,
+        8.51
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Contact springs and detailed tail profiles are omitted.",
+      "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+      "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models.",
+      "Socket openings show only the minimum .635-square mating-post space to the specified maximum insertion depth; spring geometry and certified insertion clearance are not represented."
+    ]
+  },
+  "samtec-ssw-106-01-g-s": {
+    "id": "samtec-ssw-106-01-g-s",
+    "name": "samtec-ssw-106-01-g-s",
+    "fileName": "samtec-ssw-106-01-g-s.step",
+    "sha256": "f12e0ca818e0a1bdb0be49b10d5d69f03731b16d23cd227dca02ac55f6c85d8d",
+    "bytes": 189949,
+    "previewSha256": "4a45c828987f54cceb5904c905153fe740e40fbf8e82162368162a2a828582a9",
+    "previewBytes": 35036,
+    "bounds": {
+      "min": [
+        -1.205,
+        -14.225,
+        -2.64
+      ],
+      "max": [
+        1.205,
+        1.525,
+        8.51
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Contact springs and detailed tail profiles are omitted.",
+      "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+      "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models.",
+      "Socket openings show only the minimum .635-square mating-post space to the specified maximum insertion depth; spring geometry and certified insertion clearance are not represented."
+    ]
+  },
+  "samtec-ssw-105-01-g-s": {
+    "id": "samtec-ssw-105-01-g-s",
+    "name": "samtec-ssw-105-01-g-s",
+    "fileName": "samtec-ssw-105-01-g-s.step",
+    "sha256": "2efc9dfb8e0beaf1efb2ff0acc5aa9c5511ca3c39a9d4204a6cc315f792414a8",
+    "bytes": 160613,
+    "previewSha256": "473e013147d4531c2d599aef7a8aa98e4c9d7bfdb3e8fc1eedcfe88b9250fe9f",
+    "previewBytes": 29824,
+    "bounds": {
+      "min": [
+        -1.205,
+        -11.685,
+        -2.64
+      ],
+      "max": [
+        1.205,
+        1.525,
+        8.51
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Contact springs and detailed tail profiles are omitted.",
+      "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+      "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models.",
+      "Socket openings show only the minimum .635-square mating-post space to the specified maximum insertion depth; spring geometry and certified insertion clearance are not represented."
+    ]
+  },
+  "samtec-ssw-120-01-g-d": {
+    "id": "samtec-ssw-120-01-g-d",
+    "name": "samtec-ssw-120-01-g-d",
+    "fileName": "samtec-ssw-120-01-g-d.step",
+    "sha256": "c16c468d031f08af89371e7aacdccad6dd6c05f56027497a10b399b2312af7b7",
+    "bytes": 1220275,
+    "previewSha256": "648cf25cd7853ac85e5b846068981b1e0e42e8f1b41bf56dd01c92b2b341988c",
+    "previewBytes": 212684,
+    "bounds": {
+      "min": [
+        -1.205,
+        -49.785,
+        -2.64
+      ],
+      "max": [
+        3.745,
+        1.525,
+        8.51
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Contact springs and detailed tail profiles are omitted.",
+      "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+      "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models.",
+      "Socket openings show only the minimum .635-square mating-post space to the specified maximum insertion depth; spring geometry and certified insertion clearance are not represented."
+    ]
+  },
+  "samtec-htsw-119-07-g-s": {
+    "id": "samtec-htsw-119-07-g-s",
+    "name": "samtec-htsw-119-07-g-s",
+    "fileName": "samtec-htsw-119-07-g-s.step",
+    "sha256": "c87bd7677e7b2020975d4eef65af6fe4604c84d024e426e6bb4854e183d8bab9",
+    "bytes": 602498,
+    "previewSha256": "c04867c5182b64a462515c2ae26d7f4fd085369c7190a5d1e3691378c572828d",
+    "previewBytes": 102520,
+    "bounds": {
+      "min": [
+        -1.24,
+        -46.99,
+        -2.54
+      ],
+      "max": [
+        1.24,
+        1.27,
+        8.38
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Contact springs and detailed tail profiles are omitted.",
+      "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+      "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+    ]
+  },
+  "samtec-htsw-106-07-g-s": {
+    "id": "samtec-htsw-106-07-g-s",
+    "name": "samtec-htsw-106-07-g-s",
+    "fileName": "samtec-htsw-106-07-g-s.step",
+    "sha256": "d4bd30b4ec4a4a1f354284a09d82970241fb0e185030a563ecaa6f3984e9c535",
+    "bytes": 198169,
+    "previewSha256": "195e9174719fe029ff626f0fb530e532b2c7fc39eb91fe3b808194313c987887",
+    "previewBytes": 34848,
+    "bounds": {
+      "min": [
+        -1.24,
+        -13.97,
+        -2.54
+      ],
+      "max": [
+        1.24,
+        1.27,
+        8.38
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Contact springs and detailed tail profiles are omitted.",
+      "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+      "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+    ]
+  },
+  "samtec-htsw-105-07-g-s": {
+    "id": "samtec-htsw-105-07-g-s",
+    "name": "samtec-htsw-105-07-g-s",
+    "fileName": "samtec-htsw-105-07-g-s.step",
+    "sha256": "1baa8bfada8ff7d49702cd992be7e28733127340fe2ff5be471619df0196af1b",
+    "bytes": 167437,
+    "previewSha256": "1100adf236e933bdac1edac1535732dbc857fc4aa148afd4188cf84e725d6d55",
+    "previewBytes": 29484,
+    "bounds": {
+      "min": [
+        -1.24,
+        -11.43,
+        -2.54
+      ],
+      "max": [
+        1.24,
+        1.27,
+        8.38
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Contact springs and detailed tail profiles are omitted.",
+      "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+      "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+    ]
+  },
+  "samtec-htsw-120-07-g-d": {
+    "id": "samtec-htsw-120-07-g-d",
+    "name": "samtec-htsw-120-07-g-d",
+    "fileName": "samtec-htsw-120-07-g-d.step",
+    "sha256": "68203a0f38fb0e60e5fbe914ec524f136063ed74ec1332c08bbc5218f865b42f",
+    "bytes": 1275275,
+    "previewSha256": "2ee8e1c5a3e70bba45ca4969003893eeb1447fbcc79a97f96d970f0acf5e15f3",
+    "previewBytes": 212436,
+    "bounds": {
+      "min": [
+        -1.24,
+        -49.53,
+        -2.54
+      ],
+      "max": [
+        3.78,
+        1.27,
+        8.38
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Contact springs and detailed tail profiles are omitted.",
+      "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+      "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+    ]
+  },
+  "espressif-esp32-devkitc-32ue": {
+    "id": "espressif-esp32-devkitc-32ue",
+    "name": "espressif-esp32-devkitc-32ue",
+    "fileName": "espressif-esp32-devkitc-32ue.step",
+    "sha256": "faa6c16eb07f2fd48c5f4eb1821b996066c24078c49a4335704247fffcb060aa",
+    "bytes": 15639,
+    "previewSha256": "e86bb49ce1053e51218043bbe543bc7241f7be9942b23201c218b100797f5f41",
+    "previewBytes": 3732,
+    "bounds": {
+      "min": [
+        -13.97,
+        -24.13,
+        0
+      ],
+      "max": [
+        13.97,
+        24.13,
+        1.6
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Official XY board dimensions; nominal 1.6 mm substrate thickness is not source-verified.",
+      "Component bodies and factory header posts are not represented; this model cannot certify whole-module height or component clearance."
+    ]
+  },
+  "raspberry-pi-zero-2w": {
+    "id": "raspberry-pi-zero-2w",
+    "name": "raspberry-pi-zero-2w",
+    "fileName": "raspberry-pi-zero-2w.step",
+    "sha256": "0e15a84812a0c7be70074043ba97bb2d08e6a5dcf6a78af9ec12a36d6305a9a4",
+    "bytes": 34718,
+    "previewSha256": "268de36c43e3ea96e8913f7e71ce768bda819d1f15964bc3b8095848a2121e15",
+    "previewBytes": 16912,
+    "bounds": {
+      "min": [
+        -32.5,
+        -15,
+        0
+      ],
+      "max": [
+        32.5,
+        15,
+        1.6
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-mechanical-drawing.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Official XY outline and mounting-hole pattern; nominal 1.6 mm substrate thickness is not source-verified.",
+      "ICs, connectors and whole-module Z envelope are not represented; not a component-clearance model."
+    ]
+  },
+  "adafruit-mpu6050-3886": {
+    "id": "adafruit-mpu6050-3886",
+    "name": "adafruit-mpu6050-3886",
+    "fileName": "adafruit-mpu6050-3886.step",
+    "sha256": "e067cad9677a66f2e7cec64081d86957a6687510341934f0ea09896efd6475e7",
+    "bytes": 34726,
+    "previewSha256": "506c239c9858d023ef2d26b7a4f99cd0d2c51c9f1566d06aa5a06b5053b244c4",
+    "previewBytes": 16928,
+    "bounds": {
+      "min": [
+        -12.7,
+        -8.89,
+        0
+      ],
+      "max": [
+        12.7,
+        8.89,
+        4.6
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://www.adafruit.com/product/3886",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Dimensioned conservative full-board envelope uses the manufacturer 4.6 mm overall height without headers; released EAGLE supplies XY and four 2.5 mm mounting holes.",
+      "Internal component positions, separate substrate thickness and detailed components are not represented."
+    ]
+  },
+  "pololu-d24v50f5-2851": {
+    "id": "pololu-d24v50f5-2851",
+    "name": "pololu-d24v50f5-2851",
+    "fileName": "pololu-d24v50f5-2851.step",
+    "sha256": "dff297c4d4ca848cc03d1d34869534543af79def4318f0954a4d1f2f306e2a7f",
+    "bytes": 25292,
+    "previewSha256": "e11d785a581871369d2bcf9746c534acda710707722639cf2fc48bfafe16ea97",
+    "previewBytes": 10272,
+    "bounds": {
+      "min": [
+        -8.89,
+        -10.16,
+        -1.1
+      ],
+      "max": [
+        8.89,
+        10.16,
+        7.67
+      ]
+    },
+    "accuracy": "dimensioned-envelope",
+    "license": "Original Robot Studio geometry; project distribution terms",
+    "noticeFile": "ROBOT-STUDIO-NOTICE.txt",
+    "source": {
+      "url": "https://www.pololu.com/file/0J1436/d24v50f5-step-down-voltage-regulator-dimensions.pdf",
+      "revision": "Source-dimensioned model recipe in dimensioned-sources.json; content pinned by SHA256"
+    },
+    "notes": [
+      "Original conservative profile envelope: sourced 1.57 mm substrate, maximum 6.1 mm above substrate top and 1.1 mm underside protrusion.",
+      "Full XY profile deliberately reserves the maximum height everywhere; it does not invent chip positions. Official vendor STEP is not redistributed because no reuse license was found."
+    ]
+  }
+}

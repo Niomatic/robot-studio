@@ -1,0 +1,31 @@
+import type { PinDef } from '../../types';
+import { builtin, box, cyl, COLOR, SEAT } from '../helpers';
+import { carrierPad, courtyard } from './common';
+
+const terminalPins: PinDef[] = [{ id: 'VBAT', name: 'VBAT+ (fused logic branch)', kind: 'passive', pos: [-2.54, 0] }, { id: 'GND', name: 'GND', kind: 'ground', pos: [2.54, 0] }];
+const terminalPads = terminalPins.map((pin, i) => ({ ...carrierPad(String(i + 1), pin.id, pin.pos!, i === 0), size: [2.6, 2.6] as [number, number], drill: 1.3 }));
+export const PHOENIX_LOGIC_INPUT = builtin({
+  id: 'connector.phoenix.mkds-1715721', name: 'Phoenix MKDS 1,5/2-5,08 (logic power input)', manufacturer: 'Phoenix Contact', domain: 'electronic', category: 'connector', subcategory: 'Screw terminal',
+  description: 'Exact 5.08 mm two-position MKDS terminal, MPN 1715721. Used only for the separately fused 2S logic branch; servo power remains outside the carrier. The matching native model is from the licensed KiCad library.',
+  specs: { mpn: '1715721', pitch_mm: 5.08, positions: 2, body_mm: '10.16×9.8×13.8', logic_branch_design_A: 3.5, external_branch_fuse_A: 4, strip_length_mm: 7, screw_torque_Nm: '0.5–0.6' }, mass_g: 2.74,
+  geometry: { primitives: [box([10.16, 9.8, 13.8], [0, 0, 6.9], COLOR.pcbGreen, 'plastic'), ...terminalPins.map((pin) => box([.9, .9, 3.5], [...pin.pos!, -1.75], COLOR.gold, 'metal'))] }, pins: terminalPins, ports: [SEAT],
+  footprint: { width: 10.16, height: 9.8, name: 'Phoenix_MKDS_1715721_P508', pads: terminalPads, courtyard: [[-6.32, -5.1], [5.58, -5.1], [5.58, 5.7], [-6.32, 5.7]], models: [{ assetId: 'kicad-phoenix-mkds-2-p508', offset: [-2.54, 0, 0], rotation: [0, 0, 0] }], provenance: { manufacturer: 'Phoenix Contact', mpn: '1715721', revision: 'MKDS 1,5/2-5,08; 2026 catalog', url: 'https://www.phoenixcontact.com/en-pc/products/pcb-terminal-block-mkds-15-2-508-1715721' }, assembly: ['Pin 1: positive 2S logic branch after an external 4 A fast fuse and undervoltage cutoff at or above 6.8 V. Pin 2: battery negative/common ground. Logic design load is 3.5 A; servo power bypasses the carrier.', 'Use 7 mm wire stripping and 0.5–0.6 N·m screw torque. Keep the front wire entry and screwdriver approach clear. The courtyard includes the library model wire-entry flange.', 'Use 1715721 at 5.08 mm pitch. Phoenix 1751248 is a different 3.5 mm product and does not fit.'] },
+});
+
+const resistorPins: PinDef[] = [{ id: '1', name: '1', kind: 'passive', pos: [-5.08, 0] }, { id: '2', name: '2', kind: 'passive', pos: [5.08, 0] }];
+export const VISHAY_OE_PULLUP = builtin({
+  id: 'passive.vishay.mrs25-1k', name: 'Vishay MRS25 1 kΩ ±1% OE pull-up', manufacturer: 'Vishay', domain: 'electronic', category: 'passive', subcategory: 'Metal film resistor',
+  description: 'MRS25000C1001FCT00, 1 kΩ ±1%, 0.6 W at 70°C, formed to 10.16 mm lead pitch. Maximum body envelope 6.5×Ø2.5 mm. Fits the DIN 0207 mounting pattern; the library model is a nominal body, not vendor-detailed CAD.',
+  specs: { mpn: 'MRS25000C1001FCT00', resistance_ohm: 1000, tolerance_pct: 1, rated_power_W: .6, body_length_max_mm: 6.5, body_diameter_max_mm: 2.5, lead_diameter_mm: .6, lead_pitch_mm: 10.16 }, mass_g: .22,
+  schematicSymbol: { kind: 'resistor', value: '1 kΩ · 1%' },
+  geometry: { primitives: [cyl(1.25, 6.5, [0, 0, 1.65], COLOR.pcbBlue, 'plastic', { rotation: [0, 90, 0] }), box([10.16, .6, .6], [0, 0, 1.65], COLOR.steel, 'metal'), ...resistorPins.map((pin) => cyl(.3, 4, [...pin.pos!, -.35], COLOR.steel, 'metal'))] }, pins: resistorPins, ports: [SEAT],
+  footprint: { width: 11.8, height: 3.5, name: 'Vishay_MRS25_1K_P1016', pads: resistorPins.map((pin, i) => ({ ...carrierPad(String(i + 1), pin.id, pin.pos!, i === 0), size: [1.6, 1.6] as [number, number], drill: .8 })), courtyard: courtyard(11.8, 3.5), models: [{ assetId: 'kicad-resistor-din0207-p1016', offset: [-5.08, 0, 0], rotation: [0, 0, 0] }], provenance: { manufacturer: 'Vishay', mpn: 'MRS25000C1001FCT00', revision: 'Datasheet 28724; formed 10.16 mm pitch', url: 'https://www.vishay.com/docs/28724/mrs16m25.pdf' }, assembly: ['Fit between 3V3 and SERVO_EN/OE. Two Adafruit 10 kΩ pull-downs equal 5 kΩ, giving nominal OE = 0.833×VCC while the MCU resets.', 'PCA9685 OE HIGH requires 0.7×VDD. The 1 kΩ pull-up retains margin with 1% pull-up and 5% module pull-down variation. LOW drive sinks about 3.3 mA.', 'Form leads to 10.16 mm without pulling the body seals. This is a pull-up, not a series servo-signal resistor.'] },
+});
+
+export const TAOGLAS_WIFI_ANTENNA = builtin({
+  id: 'comms.antenna.taoglas-fxp73-ufl', name: 'Taoglas FXP73.07.0100A Wi-Fi antenna', refPrefix: 'ANT', manufacturer: 'Taoglas', domain: 'electronic', category: 'comms', subcategory: '2.4 GHz antenna',
+  description: 'Purchased 47×7×0.1 mm adhesive flex antenna with 100 mm Ø1.13 cable and I-PEX MHF I/U.FL-compatible connector. The flex envelope omits cable routing and connector detail; no antenna copper is manufactured on the carrier.',
+  specs: { mpn: 'FXP73.07.0100A', band: '2.4 GHz Wi-Fi/Bluetooth', connector: 'I-PEX MHF I (U.FL-compatible)', impedance_ohm: 50, flex_mm: '47×7×0.1', cable_length_mm: 100, cable_diameter_mm: 1.13 },
+  geometry: { primitives: [box([47, 7, .1], [0, 0, .05], COLOR.black, 'plastic')] }, pins: [{ id: 'RF', name: 'RF centre contact', kind: 'passive' }, { id: 'GND', name: 'Coax shield', kind: 'ground' }], ports: [SEAT, { id: 'adhesive', kind: 'face', position: [0, 0, .1], axis: [0, 0, 1], note: 'Top adhesive face of the 0.1 mm flex envelope; RF feed/connector coordinates are not specified.' }],
+  footprint: { width: 47, height: 7, name: 'Taoglas_FXP73_OffCarrier', pads: [], offboardPins: ['RF', 'GND'], provenance: { manufacturer: 'Taoglas', mpn: 'FXP73.07.0100A', revision: 'SPE-11-8-048', url: 'https://www.taoglas.com/datasheets/FXP73.07.0100A.pdf' }, assembly: ['Connect the supplied I-PEX MHF I plug to the ESP32-WROOM-32UE receptacle. No extra RF pigtail is needed; 100 mm coax is included.', 'Bond to a nonmetallic surface away from conductors. Do not place over the carrier ground plane or fold the active flex section.', 'Route the coax without sharp folds, provide strain relief, and check range in the assembled enclosure. The flex rectangle does not certify RF performance.'] },
+});

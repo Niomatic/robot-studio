@@ -1,0 +1,7 @@
+{
+  "name": "robot-studio-planegcs-spike",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node probe.mjs", "test:electron": "node run-electron.mjs" },
+  "dependencies": { "@salusoft89/planegcs": "1.3.0" }
+}

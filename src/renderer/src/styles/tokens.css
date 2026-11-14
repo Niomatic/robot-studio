@@ -29,6 +29,7 @@
   --group-electronics: #4cc38a;
   --group-wiring: #f0719b;
   --group-cover: #a48bf5;
+  --group-control: #5ab8f5; /* the two groups under the line of the outline: controls, connections (brief 84) */
 
   --ok: #3ecf8e;
   --warn: #f5a524;
@@ -43,6 +44,25 @@
   --copper-top: #e0564f;
   --copper-bottom: #4b83e6;
   --pad-idle: #c9a227;
+  --pcb-canvas: #111a25;
+  --pcb-2d-board: #20242cf2;
+  --pcb-2d-edge: #b9c1cf;
+  --pcb-2d-courtyard: #b9b99d;
+  --pcb-2d-silk: #e0dfc7;
+  --pcb-2d-pad: #d7b962;
+  --pcb-2d-drill: #0d1118;
+  --pcb-2d-airwire: #9ca9bd;
+  --pcb-grid: #2a3544;
+  --pcb-substrate: #163a2e;
+  --pcb-outline: #b8b17c;
+  --pcb-courtyard: #96b9ab;
+  --pcb-body: #b6d5c506;
+  --pcb-silkscreen: #dcebe3;
+  --pcb-label: #91a9b5;
+  --pcb-inner-1: #bd89e8;
+  --pcb-inner-2: #e3a755;
+  --pcb-inner-3: #66b8b1;
+  --pcb-inner-4: #d77eaf;
   --via: #d9dde6;
 
   /* schematic symbols */
@@ -53,6 +73,17 @@
   --sym-head-on: #1d2c4c;
   --pin-line: #56627f;
   --pin-dot: #7d8aa8;
+
+  --sch-paper: #141e2a;
+  --sch-grid: #1c2936;
+  --sch-grid-major: #273647;
+  --sch-ink: #e0e6ef;
+  --sch-symbol: #a9c5ff;
+  --sch-body: #30352d;
+  --sch-border: #a5a88e;
+  --sch-wire: #8eb4ff;
+  --sch-power: #f0a69b;
+  --sch-muted: #94a3b5;
 
   --radius: 10px;
   --radius-sm: 7px;
@@ -92,6 +123,7 @@
   --group-electronics: #12855a;
   --group-wiring: #cf3d73;
   --group-cover: #6d4fd6;
+  --group-control: #1b7fc4;
 
   --ok: #15993f;
   --warn: #c96a04;
@@ -104,6 +136,25 @@
   --net-ground: #6b7689;
   --net-signal: #1d8fd1;
   --copper-top: #d6453d;
+  --pcb-canvas: #e9eef4;
+  --pcb-2d-board: #292e38f5;
+  --pcb-2d-edge: #717e93;
+  --pcb-2d-courtyard: #c8c6ab;
+  --pcb-2d-silk: #e6e3c9;
+  --pcb-2d-pad: #e0bc60;
+  --pcb-2d-drill: #10151d;
+  --pcb-2d-airwire: #a4aec0;
+  --pcb-grid: #c8d2df;
+  --pcb-substrate: #cfe1d5;
+  --pcb-outline: #7c845a;
+  --pcb-courtyard: #4e7868;
+  --pcb-body: #5d827509;
+  --pcb-silkscreen: #294d40;
+  --pcb-label: #607887;
+  --pcb-inner-1: #8b53b9;
+  --pcb-inner-2: #a87528;
+  --pcb-inner-3: #287f77;
+  --pcb-inner-4: #aa5081;
   --copper-bottom: #2f6fe0;
 
   --sym-body: #ffffff;
@@ -113,6 +164,17 @@
   --sym-head-on: #e3ecff;
   --pin-line: #9aa3b2;
   --pin-dot: #7d8797;
+
+  --sch-paper: #fffef8;
+  --sch-grid: #efeee7;
+  --sch-grid-major: #dedfd7;
+  --sch-ink: #252c35;
+  --sch-symbol: #203c8e;
+  --sch-body: #fffedb;
+  --sch-border: #9c956e;
+  --sch-wire: #244d9c;
+  --sch-power: #9b3530;
+  --sch-muted: #6e7783;
 
   --shadow: 0 8px 26px rgba(16, 24, 40, 0.11), 0 0 0 0.5px rgba(16, 24, 40, 0.1);
 

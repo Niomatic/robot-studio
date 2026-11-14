@@ -141,6 +141,9 @@ async function main(): Promise<void> {
     archive: [{ name: 'Robot Studio project archive', extensions: ['zip'] }],
     step: [{ name: 'STEP model', extensions: ['step', 'stp'] }],
     stl: [{ name: 'STL mesh', extensions: ['stl'] }],
+    pdf: [{ name: 'PDF drawing', extensions: ['pdf'] }],
+    svg: [{ name: 'SVG drawing', extensions: ['svg'] }],
+    dxf: [{ name: 'DXF drawing', extensions: ['dxf'] }],
   };
   server = await startServer({
     dataDir: app.getPath('userData'),
@@ -183,7 +186,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
-  server?.store.flush();
+  void server?.close();
 });
 
 main().catch((e) => {

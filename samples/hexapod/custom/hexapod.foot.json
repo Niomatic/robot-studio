@@ -36,7 +36,18 @@
     "process": "3d-print",
     "material": "TPU",
     "fill": 0.5,
-    "note": "TPU 95A, 3 perimeters, 20 % infill. Print with the socket up."
+    "note": "TPU 95A, 3 perimeters, 20 % infill. Print with the socket up.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 6,
+        "limits": [0, -0.2],
+        "note": "push fit on the tibia peg"
+      }
+    ]
   },
   "solid": {
     "features": [

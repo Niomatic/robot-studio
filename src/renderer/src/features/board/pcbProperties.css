@@ -1,0 +1,28 @@
+.pcb-footprint-details { margin: 16px 0; }
+.pcb-footprint-status { padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; color: var(--text-2); font-size: 11px; }
+.pcb-footprint-status.sourced { color: var(--ok); background: var(--ok-soft); }
+.pcb-footprint-status.unverified { color: var(--warn); background: var(--warn-soft); }
+.pcb-footprint-status > span { display: block; color: var(--text-3); font-size: 10px; margin-top: 5px; }
+.pcb-property-fold { border-bottom: 1px solid var(--line); }
+.pcb-property-fold > summary { padding: 13px 0; color: var(--text-2); font-size: 11px; cursor: pointer; }
+.pcb-property-fold > summary > span { margin-left: 5px; color: var(--text-3); font: 10px var(--mono); }
+.pcb-property-fold[open] > summary { color: var(--text); }
+.pcb-context .pcb-property-fold dl { margin: 3px 0 14px; gap: 10px 8px; grid-template-columns: minmax(70px, 1fr) minmax(0, 1.4fr); }
+.pcb-property-fold dd { overflow-wrap: anywhere; }
+.pcb-property-fold a { color: var(--accent); display: inline-flex; align-items: center; gap: 2px; }
+.pcb-property-fold dd small { display: block; color: var(--text-3); font-size: 9px; margin-top: 4px; }
+.pcb-property-row { display: contents; }
+.pcb-property-warning { color: var(--warn); font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+.pcb-property-pads { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 14px; font: 10px var(--mono); }
+.pcb-property-pads caption { text-align: left; color: var(--text-3); padding: 2px 0 10px; font: 9px var(--font); }
+.pcb-property-pads :is(th, td) { text-align: left; vertical-align: top; padding: 7px 3px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.pcb-property-pads thead th { color: var(--text-3); font: 9px var(--font); }
+.pcb-property-pads tbody th { color: var(--text); font-weight: 500; }
+.pcb-property-pads td { color: var(--text-2); }
+.pcb-property-pads small { display: block; color: var(--text-3); font-size: 9px; margin-top: 4px; }
+.pcb-property-model { padding: 2px 0 12px; }
+.pcb-property-model + .pcb-property-model { padding-top: 14px; border-top: 1px solid var(--line); }
+.pcb-property-model > strong { display: block; font-size: 11px; font-weight: 550; line-height: 1.5; }
+.pcb-property-model > span { display: block; color: var(--text-3); font-size: 10px; line-height: 1.5; margin: 5px 0 12px; }
+.pcb-property-notes { padding-left: 15px; color: var(--text-2); font-size: 10px; line-height: 1.7; }
+.pcb-property-notes li + li { margin-top: 6px; }

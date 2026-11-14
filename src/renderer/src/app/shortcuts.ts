@@ -10,6 +10,8 @@ export function useShortcuts(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const s = useApp.getState();
+      // Schematic dialogs own their keyboard, including Escape in an input and Delete.
+      if (document.querySelector('[role="dialog"][data-schematic-dialog], [role="dialog"][data-pcb-dialog]')) return;
       // A dialog is in front: Escape closes it, also from one of its fields, and no other key
       // reaches what is behind it (Delete would remove the selected parts).
       if (s.addDialog || s.mcpDialog) {

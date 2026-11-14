@@ -3,4 +3,5 @@
 export { RootCircuit, createElement } from '@tscircuit/core';
 export { runAllRoutingChecks } from '@tscircuit/checks';
 export { convertCircuitJsonToGerberFiles } from 'circuit-json-to-gerber';
-export { CircuitJsonToKicadPcbConverter, CircuitJsonToKicadSchConverter } from 'circuit-json-to-kicad';
+export { CircuitJsonToKicadPcbConverter, CircuitJsonToKicadSchConverter, CircuitJsonToKicadProConverter } from 'circuit-json-to-kicad';
+export { KicadSch, KicadPcb, Stackup, StackupLayer, TextEffectsJustify, parseKicadMod, PcbNet, SymbolLibId } from 'kicadts';

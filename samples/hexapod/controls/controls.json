@@ -57,7 +57,7 @@
       "id": "IN6",
       "action": {
         "kind": "joint",
-        "mate": "MT63",
+        "mate": "MT59",
         "step": -5
       },
       "input": "key:KeyZ",
@@ -67,7 +67,7 @@
       "id": "IN7",
       "action": {
         "kind": "joint",
-        "mate": "MT63",
+        "mate": "MT59",
         "step": 5
       },
       "input": "key:KeyX",

@@ -1,0 +1,1828 @@
+{
+  "capturedUtc": "2026-11-14T13:12:55.018Z",
+  "baseline": "c973505c591d2eb6552741d8e63608fae8d2426b",
+  "source": "D:\\Robot-Studio",
+  "snapshot": "D:\\Robot-Studio\\.worktrees\\verification-build",
+  "sourceHash": "ddaa4a12f79924275f12dbdbd685fc4270e1efc40d321f87c560826a3f2df67b",
+  "fileCount": 445,
+  "artwork": [
+    {
+      "path": "src/renderer/src/assets/hardware-v6/battery-v1.webp",
+      "hash": "219dd1413a0f6b24ef5d41736eff8c2c253a01daa80e5b277d61ea307d054cd6"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/bldc-v1.webp",
+      "hash": "686d619cdb452e92acba2bd626c78bf9a9f477806e46ba1cf30821c525b2a342"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/board-v1.webp",
+      "hash": "5ad25637062874532b049cf4c9601f1456a6122521c854ace1525fb8f8f9ffaf"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/dc-v1.webp",
+      "hash": "05b5c1efb292ef7b2a81f7e8980ba3d989b4646e5fa1ecf2525348a3e96ae310"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/module-v1.webp",
+      "hash": "d7df9781c1126b38eb24491c0b8ed033fb633f1f1ef99f719e97e06072fe9749"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/sensor-v1.webp",
+      "hash": "a1b387dab59d42ce207f96c9a6c6e3fb13e6b135fb30a0b9a829bf84c88c22d2"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/servo-v1.webp",
+      "hash": "806e142abbb58c72e401b0f8fd072751742a7dd89a32b54f803770ae7aa896ed"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/stepper-v1.webp",
+      "hash": "eda11202fee094f89f86223bfb5407f23edb7c0cbbb6ee3cd9c6af6aa2cbb172"
+    }
+  ],
+  "removedStaleSnapshotFiles": [
+    "src\\renderer\\src\\features\\robot\\WireObject.tsx"
+  ],
+  "rootDriftAtCopy": [],
+  "files": [
+    {
+      "path": "eda/index.mjs",
+      "hash": "c63697d04d03767d8c7a2d8507a3b9a0cc4e4f858f8c74639e82d0df11f90e1c"
+    },
+    {
+      "path": "eda/package-lock.json",
+      "hash": "4c1244123e80420046dc288b817d152b7eea666870ed7f5b53df7e8ae08e3709"
+    },
+    {
+      "path": "eda/package.json",
+      "hash": "b3c2f6b48e0af450382219ca117c9e112fbf4bc4a775f9a8ffb0932cdbf95158"
+    },
+    {
+      "path": "electron.vite.config.ts",
+      "hash": "64278108ec30f8a7444e16da747f59939f9feb0f6fd3d05918512a345a68cd7f"
+    },
+    {
+      "path": "package-lock.json",
+      "hash": "ab303f4f0e9cb6c7d91bcf63c1fd7a22320b63f550cfec98409fcb0f510b8a8c"
+    },
+    {
+      "path": "package.json",
+      "hash": "d171e30646698369317c3993831798a4dbae27a60b8ae6c896beb0a3c5b9f38d"
+    },
+    {
+      "path": "scripts/dev.mjs",
+      "hash": "f733cc6c9c344b637484d782378a918b7a2ba408b8382fbebcc208871e3b8782"
+    },
+    {
+      "path": "scripts/mcp-call.mjs",
+      "hash": "1fb7c908ad81391889fe83b8058b89b96d047ac4a0a44e6dba91afe093f9ec39"
+    },
+    {
+      "path": "scripts/mcp-smoke.mjs",
+      "hash": "4771fce7c03a5008b5c5b751e1232ea050a6ff93c47ace1489e6d9c2177e57ca"
+    },
+    {
+      "path": "scripts/sandbox.mjs",
+      "hash": "128c92e2ce18a3ecb497eb07836844589b3b26f190168affd6844db94b2e7757"
+    },
+    {
+      "path": "scripts/web-sandbox.mjs",
+      "hash": "54c6fc9ec1d069838592a7d88f6ed3af182f29b12093ec80169974a3b8f647c3"
+    },
+    {
+      "path": "src/core/assembly.test.ts",
+      "hash": "407690c388002f1f6420ca3786b0d1a1d432de8987e84986b1691221888da048"
+    },
+    {
+      "path": "src/core/assembly.ts",
+      "hash": "d85014910f2158ce79c855d33a880f1ce4c2b3f20c2f2aa8f576e7263659c507"
+    },
+    {
+      "path": "src/core/boardChecks.ts",
+      "hash": "93670cfb3488ae5a46463a58978563c9fa390b14b9b403d3cb8823b9fcb71f19"
+    },
+    {
+      "path": "src/core/boardCircuit.ts",
+      "hash": "fb3cf8efaf0e34390e58a8cac2c4151f1afb9ddea3aab03d8fa257a116de9ee9"
+    },
+    {
+      "path": "src/core/boardFiles.ts",
+      "hash": "6c85dd4ccb132bacc62d247c8e872fe275e01f1e5963d6cbce507f0777a841bb"
+    },
+    {
+      "path": "src/core/boards.test.ts",
+      "hash": "3684b10df5810bf1567c271a3934ce02fb747df5bd08fa744c9af9cdd595aeef"
+    },
+    {
+      "path": "src/core/boards.ts",
+      "hash": "7102908ddfbbb2ee9ab14fd0eb4a0701ad14a18ff0d861159996527a3f427a50"
+    },
+    {
+      "path": "src/core/catalog/bearings.ts",
+      "hash": "6d671ae481ac13cddbb716a10d0d1b87d43186b659363dbc5fe223d5e90f797e"
+    },
+    {
+      "path": "src/core/catalog/electronics.ts",
+      "hash": "267e6e56816dbbff27306e062bc572f50df4dad428f58604a81f0588ba8b9514"
+    },
+    {
+      "path": "src/core/catalog/hardware.ts",
+      "hash": "fc04a319e1856565c20e5e470cadc4292abad0539b300f831daaee47377680b9"
+    },
+    {
+      "path": "src/core/catalog/helpers.ts",
+      "hash": "e4369f4e0399b623ea215859664abe8918305cf8a482335b09c9f5e9f942b2f3"
+    },
+    {
+      "path": "src/core/catalog/index.ts",
+      "hash": "7e06cbf78501af9959e52e27447cb8a41f19b875cee8b1fd2b59722e559d61d1"
+    },
+    {
+      "path": "src/core/catalog/motors.ts",
+      "hash": "5405a349f1c4443fae5c497b201b0b0dd7f798f053a6e645aa171d62ef33b0c0"
+    },
+    {
+      "path": "src/core/catalog/passives.test.ts",
+      "hash": "aa484acafeea73ac94cc6d8cdb7d54e48fc73d26c613ffcc853464e68263d200"
+    },
+    {
+      "path": "src/core/catalog/passives.ts",
+      "hash": "348213cbe979088107fa891c53ed7e28f59828d631ffbc1a7c8a5efbcf8da927"
+    },
+    {
+      "path": "src/core/catalog/wires.ts",
+      "hash": "b65fc4db17af0c735b720b59999d811ae5e93a04b8f153b276594543a3ba5859"
+    },
+    {
+      "path": "src/core/checks.ts",
+      "hash": "bb37bd862855a9135c72f821712ee22750638ad2fe400c6ac3856ed669832f58"
+    },
+    {
+      "path": "src/core/clearance.test.ts",
+      "hash": "67f1595c0401df05f819bba22ae69aab94c5a571156aa80e3475e14856afe193"
+    },
+    {
+      "path": "src/core/clearance.ts",
+      "hash": "16c5a900ead4a56ae770c6c256a143156c314cf6d947a2423b4b27944aac7427"
+    },
+    {
+      "path": "src/core/commands.ts",
+      "hash": "0473af0ae778a3b4e06e2ab66266b4aa4c82e57f8dc5d7ca76cfb414956a293b"
+    },
+    {
+      "path": "src/core/commands/assemblies.ts",
+      "hash": "e9f955503f6cb09723613b7ec1638dd9ff79ed870149eecd589334e5f55066de"
+    },
+    {
+      "path": "src/core/commands/boards.ts",
+      "hash": "def6917123ab78872d5113ae853744976a39fff7e49db11b8b67d07d3b0f221f"
+    },
+    {
+      "path": "src/core/commands/controls.ts",
+      "hash": "8ac940ea5cf4e55ff59f7f9e6ebc080091a3f7e484bc20ace28cbde3f613f866"
+    },
+    {
+      "path": "src/core/commands/firmware.ts",
+      "hash": "1a6311e0307b6cdb6e09442a804c5d048bf95a11dfd2a3f12085b1604a61fc02"
+    },
+    {
+      "path": "src/core/commands/groups.ts",
+      "hash": "2711c7b9ea14590d7809637415329563c318b5049fcbdaa784fd850ccfedd6b1"
+    },
+    {
+      "path": "src/core/commands/joints.ts",
+      "hash": "2448cfe6c2e1861dec0502ae600979134c38e9fe0717bd7f94131e3d02efdde6"
+    },
+    {
+      "path": "src/core/commands/mates.ts",
+      "hash": "b58ca088f894efba8f6207af7a4d90a2d507a3517ccef16416cf50dc7cc4743a"
+    },
+    {
+      "path": "src/core/commands/modules.ts",
+      "hash": "72ac529469990c1e6d6050ac9f015b6b35e190b07b5d254dff84cd14fb3b073c"
+    },
+    {
+      "path": "src/core/commands/motions.ts",
+      "hash": "db364dac63bf301607e5a85cf5d38a1ed281168c8dcec2300e3f5d87b2d5fad8"
+    },
+    {
+      "path": "src/core/commands/nets.ts",
+      "hash": "5faff16787985fb11d3fce7a7ab8d794bacd5b321093b73675a843996cf751bf"
+    },
+    {
+      "path": "src/core/commands/parts.ts",
+      "hash": "21ac2e7c010c58b3c818a52f3e79e7ce5d14ee16d77b2958f6c6b22f65ff5e00"
+    },
+    {
+      "path": "src/core/commands/pcb.ts",
+      "hash": "628edef6a1286100f9eb19a31c7c0163332617a79ff9264fc122997068783d41"
+    },
+    {
+      "path": "src/core/commands/project.ts",
+      "hash": "032e6581de50a6b64b5f934fcbbf6b02500a73720d49f4dcd1104103b28d457a"
+    },
+    {
+      "path": "src/core/commands/schematicAppearance.ts",
+      "hash": "9b1252c5df87f5f49e015bdf245422459ade3feeb3b4510ac6e705286e50944f"
+    },
+    {
+      "path": "src/core/commands/schematicOverview.ts",
+      "hash": "d46f318daa51b186058e512e466d4bdfc57e7ce95fbc8eac37c2a8ffdde1724b"
+    },
+    {
+      "path": "src/core/commands/schematicPosition.test.ts",
+      "hash": "e03d7e87fa12716d05196d61c0b0d8a3c991be63b42ff0fd0bfe9e87af849d39"
+    },
+    {
+      "path": "src/core/commands/schematicSheets.ts",
+      "hash": "3a4d900a8f3700c21504d1950d501fefdadec0a022d7505654eb86c8c7170090"
+    },
+    {
+      "path": "src/core/commands/shared.ts",
+      "hash": "770c8917a2efb4076759b506eb2667fc8023d78bb5c86b7aa5b7670e5f76ff9c"
+    },
+    {
+      "path": "src/core/commands/wires.ts",
+      "hash": "686f30c298e9063cabc116e2552e657cae1ade4db88630faa9e619f3b6558f64"
+    },
+    {
+      "path": "src/core/constraints.test.ts",
+      "hash": "507ce244473a33cddcbc7d7cbb18f48c8dbcac640bfe12d0cd4dc40ff87c9611"
+    },
+    {
+      "path": "src/core/constraints.ts",
+      "hash": "8fefd39d404d66af5ff8b9ba2e3dd1e83aed7f9874cbb128d97097bf9eb4588f"
+    },
+    {
+      "path": "src/core/controls.test.ts",
+      "hash": "23ce64c86e0b2906319b6ff1895584c0c49cdd94d7fa126d658d3bbac436e0e0"
+    },
+    {
+      "path": "src/core/controls.ts",
+      "hash": "f59ba08a6abfe3502fb129af9125f814555fa04fe2b12b7c372e0dc9169fd4e7"
+    },
+    {
+      "path": "src/core/deviceSymbols.test.ts",
+      "hash": "a8fadd243aca39d93119ac43c31767c1ce50db439f2783261f2458363bbc5a8a"
+    },
+    {
+      "path": "src/core/deviceSymbols.ts",
+      "hash": "c78495af5425f96ccacf7f2913a70601b6b316bcf0a51db5098da5e990b57cd6"
+    },
+    {
+      "path": "src/core/diagnostics.ts",
+      "hash": "7863583dd47749353b7deb634bcc9692c7b9f453fca540c4aa9476e71a68e349"
+    },
+    {
+      "path": "src/core/distanceField.ts",
+      "hash": "f13a02e00fd6f81a297aabbf001c08c00b76138d75e94b97a6564f8c6f7427e4"
+    },
+    {
+      "path": "src/core/drive.ts",
+      "hash": "0d0a693e030b266a78c33c71384a8171228140aa759e4bfff9c1713fdda50d19"
+    },
+    {
+      "path": "src/core/electricalRole.test.ts",
+      "hash": "39f0ff7a97abf9c69c02ad0e030f20165059388f718e3da5d8dccb14e46925ce"
+    },
+    {
+      "path": "src/core/electricalRole.ts",
+      "hash": "a33a225e2dfad2d11a5c1653ec0dc2c7b8a5685aae77eb321e6d661888b3b1fe"
+    },
+    {
+      "path": "src/core/facePort.test.ts",
+      "hash": "cb3a3ce2deaac752cff6a210614d61ccac50e9740215636cd97def99970d2aac"
+    },
+    {
+      "path": "src/core/facePort.ts",
+      "hash": "6b5ad2fc185234ffb406d97a01bf9ac2c2a8382ef3d930fcc104d55da5454c13"
+    },
+    {
+      "path": "src/core/flow.ts",
+      "hash": "fbc4674e06fe10958b1c39243b739a54061710664c60741bd65d3aba4e7f1f2d"
+    },
+    {
+      "path": "src/core/geometry.ts",
+      "hash": "2cd6f66ec466fd616c54dcb0f51e73f93778c3e7f0c1165ad543713d96c8263c"
+    },
+    {
+      "path": "src/core/groups.test.ts",
+      "hash": "714ef372bafe5c69dfb26825651858a02fc7ac0b687fb8e81c01458c1d481ff7"
+    },
+    {
+      "path": "src/core/groups.ts",
+      "hash": "076a140f52fca7625d1562c323ab4db24ccdad2fbbc863943ba74a11794cf414"
+    },
+    {
+      "path": "src/core/ik.test.ts",
+      "hash": "d6970b0c7a2d5e2094760842710f80b03010eaca16b1e623f225f1709ceff61d"
+    },
+    {
+      "path": "src/core/ik.ts",
+      "hash": "f6b277515c2538a1cf2e4d419c7657ce5d6ba663a5c8ec2785f5f7ff40966bfa"
+    },
+    {
+      "path": "src/core/interference.ts",
+      "hash": "cf993f9bed011c1d4e4b78dabda82e6244f521800cd5686af663f8e0b2d1af59"
+    },
+    {
+      "path": "src/core/joints.test.ts",
+      "hash": "b5ba435e54e65ba90d2ffa22a9534d43a88bcb23e9355d654f6346db35f96a61"
+    },
+    {
+      "path": "src/core/joints.ts",
+      "hash": "bc96f91f5c9f691e5294a929989b1f3d5b99e06c2cce444a0eb00666ae977d82"
+    },
+    {
+      "path": "src/core/mate.ts",
+      "hash": "50efda35c9847cb28e3d6eb3fdb17fc7c3a4dd7f3372e97cd119d603a75a1d65"
+    },
+    {
+      "path": "src/core/math.ts",
+      "hash": "3f005dbfb6535897f8ee8f59a7aeb570370d44829bc2dbc20579671ca1831d74"
+    },
+    {
+      "path": "src/core/meshCodec.ts",
+      "hash": "9f7fd1554a17915d884d3c42310e64464ae86ffed98dc73abe375bdb286fe579"
+    },
+    {
+      "path": "src/core/meshField.ts",
+      "hash": "3408604427492f5611433055c6c51ab3bb8a3e5acfbf13978b516e45288481f6"
+    },
+    {
+      "path": "src/core/mjcf.ts",
+      "hash": "5d69e40866b99db47c11e04fb35ffa9eb64b66cc8d82ed2967cc68d30f56ab7d"
+    },
+    {
+      "path": "src/core/motion.test.ts",
+      "hash": "c80154723bd9d8e2e43de471b96a77852af0735170343ccc57aabb1234d86b1d"
+    },
+    {
+      "path": "src/core/motion.ts",
+      "hash": "5b1882c51c207436ce95ac8280360f898af2367e2591d934f7ad91f398785838"
+    },
+    {
+      "path": "src/core/motionChecks.ts",
+      "hash": "9f095e991caeaf5f649d6fe3ea4f6ea8671154647f71fa39a0e94ebcec03212e"
+    },
+    {
+      "path": "src/core/pcb.ts",
+      "hash": "0fa9be2b02050c44c5e965585de2ba351dee2e55ca3a25a4fa544b357968569c"
+    },
+    {
+      "path": "src/core/pinmap.ts",
+      "hash": "7b1044eae0f7e413508f3b8a0354ec07d44df5c6c529325c60b7db992144feaf"
+    },
+    {
+      "path": "src/core/programFlow.ts",
+      "hash": "a4dabaded4179d720032e57908c2a6162514c72e43169523ea7325bc85a9237a"
+    },
+    {
+      "path": "src/core/project.ts",
+      "hash": "100eb415a9914d1963d4e1f2b8274b8e9449475a2deabc149cf075d8968c82c5"
+    },
+    {
+      "path": "src/core/protocol.ts",
+      "hash": "4d4a1d3357fb9d8e1f910531c2bf1fec14d182df1cbf3f217972ce73fc5890cb"
+    },
+    {
+      "path": "src/core/routes.test.ts",
+      "hash": "2c383548f9adebef71148a69b059be341414c33a2c4071be4c6f96d5600df1e3"
+    },
+    {
+      "path": "src/core/routes.ts",
+      "hash": "30e444946abd9fa4c09177849d32f96bbd56c5d8b23dd4c0b46e18e305e2204f"
+    },
+    {
+      "path": "src/core/samples/hexapod/assembler.ts",
+      "hash": "9dedc197c0ad53585e00da3ca649a852075113bccc6b676266393400e66cde84"
+    },
+    {
+      "path": "src/core/samples/hexapod/behaviour.ts",
+      "hash": "082d7adeb6df2c75153d5cf1ee16b12e6d7ba54bbcf770f530aaf7dd13380fd7"
+    },
+    {
+      "path": "src/core/samples/hexapod/dims.ts",
+      "hash": "4c5384d53d360b29ffe20b71e4fe3c214a25f69819e85d48e64e1971a4276d06"
+    },
+    {
+      "path": "src/core/samples/hexapod/electronics.ts",
+      "hash": "a29c71e57e4522f89f8efc0988a67be5d6b752d331321cfb4a0fca9dfb649fda"
+    },
+    {
+      "path": "src/core/samples/hexapod/firmware/esp32.ts",
+      "hash": "07ed813b46db798bb772d1a95299fc16b67a3c80029ddc5654dca6a8556f297f"
+    },
+    {
+      "path": "src/core/samples/hexapod/firmware/pi.ts",
+      "hash": "ca015467cc6d403da2493165928bbf14efedef7e0bee7b8e0535e2acc56bf257"
+    },
+    {
+      "path": "src/core/samples/hexapod/gait.ts",
+      "hash": "73e49f126859a98b65e66fc54ecce4d75ff7915295ef757e0ad76f42b6eda09b"
+    },
+    {
+      "path": "src/core/samples/hexapod/index.ts",
+      "hash": "e98e3c227fc421a67d2cd3a8f98a557a5692bc90e8599a13e0c1df2f2acf3fae"
+    },
+    {
+      "path": "src/core/samples/hexapod/kit.ts",
+      "hash": "c06756016425acb6529d9b1b8dac76620af810aab2afca7c2a706fde26cca996"
+    },
+    {
+      "path": "src/core/samples/hexapod/mechanics.ts",
+      "hash": "793f881ca26e969c4326d4b845d78599cdfb4483bc63453a9f7ac036d7d53876"
+    },
+    {
+      "path": "src/core/samples/hexapod/parts.ts",
+      "hash": "0b470d36cf527107f357005ba0ba098df5ccedcbe5fb36d3e5f88513a54bf761"
+    },
+    {
+      "path": "src/core/samples/hexapod/schematics.ts",
+      "hash": "2cc4b725eb0d145a9b04d2a22b334afc9a0ae529fb9d65c198888e1487c59be0"
+    },
+    {
+      "path": "src/core/samples/hexapod/wires.ts",
+      "hash": "7032dcdbf6f492585db8131830375f657adfa464619c9eec652206a6fdf9f311"
+    },
+    {
+      "path": "src/core/schematic.test.ts",
+      "hash": "e1d5836b2c2567147f397bd58f1b294162a07ebe73bdfb65b981eb3850257536"
+    },
+    {
+      "path": "src/core/schematic.ts",
+      "hash": "7e8ee66d7db5cfc70236d22a1a0776d168fc6f0d31ed0e72a3c948215da69f2b"
+    },
+    {
+      "path": "src/core/schematicAppearance.test.ts",
+      "hash": "67083e785ba77a956e193071d6ce19b18fb1867f15953e39197046534896c89a"
+    },
+    {
+      "path": "src/core/schematicAppearance.ts",
+      "hash": "67d0424e62f850e94e41f1365ac5de363c0fb4989cb882040cb144ad59dc7e37"
+    },
+    {
+      "path": "src/core/schematicAppearanceImage.test.ts",
+      "hash": "091f386617d3ef1024dcf1ab82399e907aece3735b94f005d06fbea5005e382c"
+    },
+    {
+      "path": "src/core/schematicAppearanceImage.ts",
+      "hash": "fd0a82d23568b44f60590263eb3badc5d67e46f9a558e3c29acd3b2590e5cd00"
+    },
+    {
+      "path": "src/core/schematicLocation.test.ts",
+      "hash": "cd6a59199cbda1f648ebcb995f1d602a69e499adff5370fb5075ce60216cf126"
+    },
+    {
+      "path": "src/core/schematicLocation.ts",
+      "hash": "6213a9da79423c1152fbf7274712a5a3b9a176730dec9cc12a6b1e49fce21088"
+    },
+    {
+      "path": "src/core/schematicOverview.test.ts",
+      "hash": "8a7f4e4d266cf12f0a67399cb9cf1d5a9fa6610d1808f04045c41613f5946b50"
+    },
+    {
+      "path": "src/core/schematicOverview.ts",
+      "hash": "da34f254dc93b51a9e362f9123b43e2dcb06ac6b014ae890c92e4f4dd569fa22"
+    },
+    {
+      "path": "src/core/schematicSheets.test.ts",
+      "hash": "37743deea3bc832f54abb809f2528444bd9f795b6c179bb6b786eead6f95536a"
+    },
+    {
+      "path": "src/core/schematicSheets.ts",
+      "hash": "d1da0284e8f4c7928a91cd110b8f1860a02741831d5f132ec513b3ef6ab4dfe8"
+    },
+    {
+      "path": "src/core/schematicView.test.ts",
+      "hash": "e3711e713a6e673cf5a68e088e2bc1b64fc38be44c538ade7949b80028931c16"
+    },
+    {
+      "path": "src/core/schematicView.ts",
+      "hash": "07466c6dee546e84d69d24e6f15104861f6b7f93a9bd4ce656a10dfd74004e08"
+    },
+    {
+      "path": "src/core/sketch.ts",
+      "hash": "44b74f86692a1d48778e3d9f68e232c5536a08f60096d16d47be121e44943618"
+    },
+    {
+      "path": "src/core/solid.ts",
+      "hash": "e1c10e0abc5c364392052cc740c3e07b421a54bc3bbb269823ed68d488a2cf2d"
+    },
+    {
+      "path": "src/core/solidShape.ts",
+      "hash": "9dbd08566be6a5a670ec33c7c7c648405dff4c202fb04f33034b4a7a61a6ecf0"
+    },
+    {
+      "path": "src/core/symbols.test.ts",
+      "hash": "aea64416818a97d1c806e4f93cd2e1ec4a16e322f384e1a218af1b0c8fe5d633"
+    },
+    {
+      "path": "src/core/symbols.ts",
+      "hash": "ec4a0eda28fa45410194a68c6cd00d8558a5ad8d962b5a92bee55f9915363af7"
+    },
+    {
+      "path": "src/core/templates.ts",
+      "hash": "ea8e9b9339a8ec017e167b402a9a469a3fe2e2c45f965a88e1e25de64d9cb489"
+    },
+    {
+      "path": "src/core/testing/arm.ts",
+      "hash": "bce7684a213cc32fb47eb1eab43d3af2bba2c491db5abec4db230ab6f777a19a"
+    },
+    {
+      "path": "src/core/types.ts",
+      "hash": "bad937d5d2f8862aa65a751ed04fb13980d2aa475ab28e01e900a86a56444371"
+    },
+    {
+      "path": "src/core/wireClash.test.ts",
+      "hash": "3176a345e49917bfa3ebe90821c77f67aa98b6182368ca496c476bacdd158670"
+    },
+    {
+      "path": "src/core/wireClash.ts",
+      "hash": "feddbed9e6f235b4040ddf0535b4813dc712937be8872da42654cadb881902d2"
+    },
+    {
+      "path": "src/core/wirePhysics.test.ts",
+      "hash": "4241aa762b953ef3fd26e91da63c7384113f3fe86c6d04c886abe71a1820c64a"
+    },
+    {
+      "path": "src/core/wirePhysics.ts",
+      "hash": "b06f64aef926bdbfd2c93340706d5369b7465c3f2794f80281d31cd8e8798e10"
+    },
+    {
+      "path": "src/core/wires.test.ts",
+      "hash": "3e00168a8eb884a7a7128e92ed9b21163629cafed2e9b22f30dea5db74a177cd"
+    },
+    {
+      "path": "src/core/wires.ts",
+      "hash": "0aeda262fceffe721d7f1302549cb270a637c7481eff149208a7b5a71cf964c7"
+    },
+    {
+      "path": "src/main/index.ts",
+      "hash": "c73dee86418bc94dd2da396d0bbc143443970d24316b6b09abf71cd7d67b80c8"
+    },
+    {
+      "path": "src/renderer/index.html",
+      "hash": "3a6847f01b52d70379bdcc1add8b3c3a95e028b094a44779883a15aeaa6173a5"
+    },
+    {
+      "path": "src/renderer/src/app/App.tsx",
+      "hash": "b98653f2cd803c305794e7018fbe278d424e16767eff35283c6af1c054b6aba8"
+    },
+    {
+      "path": "src/renderer/src/app/shortcuts.ts",
+      "hash": "89b79d0f806173d6243889b87142d60bd17f9c8d1ea0049131c6489d3d259031"
+    },
+    {
+      "path": "src/renderer/src/app/workspaces.ts",
+      "hash": "756906bbc9841ab466fe6df8234d3832e1b05c14929f5a68686ebb0b71d6b0a6"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/battery-v1.webp",
+      "hash": "219dd1413a0f6b24ef5d41736eff8c2c253a01daa80e5b277d61ea307d054cd6"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/bldc-v1.webp",
+      "hash": "686d619cdb452e92acba2bd626c78bf9a9f477806e46ba1cf30821c525b2a342"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/board-v1.webp",
+      "hash": "5ad25637062874532b049cf4c9601f1456a6122521c854ace1525fb8f8f9ffaf"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/dc-v1.webp",
+      "hash": "05b5c1efb292ef7b2a81f7e8980ba3d989b4646e5fa1ecf2525348a3e96ae310"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/module-v1.webp",
+      "hash": "d7df9781c1126b38eb24491c0b8ed033fb633f1f1ef99f719e97e06072fe9749"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/sensor-v1.webp",
+      "hash": "a1b387dab59d42ce207f96c9a6c6e3fb13e6b135fb30a0b9a829bf84c88c22d2"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/servo-v1.webp",
+      "hash": "806e142abbb58c72e401b0f8fd072751742a7dd89a32b54f803770ae7aa896ed"
+    },
+    {
+      "path": "src/renderer/src/assets/hardware-v6/stepper-v1.webp",
+      "hash": "eda11202fee094f89f86223bfb5407f23edb7c0cbbb6ee3cd9c6af6aa2cbb172"
+    },
+    {
+      "path": "src/renderer/src/features/add/AddDialog.tsx",
+      "hash": "73fa63f74a6cc9ae482eca833b95538ad4bb1f03df948883d15bd96781a0c6f6"
+    },
+    {
+      "path": "src/renderer/src/features/add/CatalogFilters.tsx",
+      "hash": "26b009ad4e53aa3198de0236b76bf43e6a99cac2152846bc76b1d5cdc78f2138"
+    },
+    {
+      "path": "src/renderer/src/features/add/CatalogList.tsx",
+      "hash": "54e7c271e5df2812cb669e36a495d8c09a980ac6594b1349d369cf8d67bcefd3"
+    },
+    {
+      "path": "src/renderer/src/features/add/CatalogPicker.tsx",
+      "hash": "566a5df7795465549238a88b29e02b30ae587a0ad3d3c3ce45f3367f58cd6283"
+    },
+    {
+      "path": "src/renderer/src/features/add/ModuleDetails.tsx",
+      "hash": "d278817b27d1242bfa27ff5c83d3de0c549bb215253d317e9904d2787c562cd9"
+    },
+    {
+      "path": "src/renderer/src/features/add/NewAssembly.tsx",
+      "hash": "55e77144af7eb6e0ec75d1d86ab51895ef3e4e2905b45ff5ed0efdc43cf17a37"
+    },
+    {
+      "path": "src/renderer/src/features/add/NewDesign.tsx",
+      "hash": "4c67fc3d0e66e89295bdb1707c200ec6b4882b4f4cc12f2b8a7546170c453ee8"
+    },
+    {
+      "path": "src/renderer/src/features/add/add.css",
+      "hash": "e25a5b49ac9c3d92b725aa7e8210b4ad923af9cd23ebbd974a7efd6d98fe0848"
+    },
+    {
+      "path": "src/renderer/src/features/add/addModule.ts",
+      "hash": "43e5a0357095086e584f078747c631759ce3489bf34256e5ce1ebced8bec1b3e"
+    },
+    {
+      "path": "src/renderer/src/features/agent/ApprovalDialog.tsx",
+      "hash": "8d550bc380358606e60de876fad40bf39dc8c40f5e469afbce42b4f2ffcab708"
+    },
+    {
+      "path": "src/renderer/src/features/agent/McpDialog.tsx",
+      "hash": "f2c22e4ca64b38124b17dcf0c6409cc4cca6c6c773107829288f073c4d6b7e2b"
+    },
+    {
+      "path": "src/renderer/src/features/board/BoardActions.tsx",
+      "hash": "2902829eb8bc2ecba9c8508ad90f1971177a0905edc4bb01bef32ae28fa994d5"
+    },
+    {
+      "path": "src/renderer/src/features/board/BoardSheet.tsx",
+      "hash": "5934ba84f995871d5f94800f308811a4045885b33237f07a54ce7ce723febaf1"
+    },
+    {
+      "path": "src/renderer/src/features/board/BoardToolbar.tsx",
+      "hash": "1c0c2da2f0fc57ec85716ce93a9d1d747e404a132a7c4ece9ff04930987f3387"
+    },
+    {
+      "path": "src/renderer/src/features/board/BoardView.tsx",
+      "hash": "aedf240802657ab055b709a135572f78557712568dda50940bef467da7063a49"
+    },
+    {
+      "path": "src/renderer/src/features/board/PartsTray.tsx",
+      "hash": "eb2ed172a25229525d0d35dca2b9291c652cf5d2c4cac34e633e14f99adcb799"
+    },
+    {
+      "path": "src/renderer/src/features/board/useFootprintDrag.ts",
+      "hash": "405a8424c280d82acb4c9ef55aedb8e82a9105145e5bc634ac68cbd158d24b21"
+    },
+    {
+      "path": "src/renderer/src/features/board/useRouting.ts",
+      "hash": "1d54cd12e9c4ec115a4493c2879b3a91ba9240bd57883170ec7e570232b5d610"
+    },
+    {
+      "path": "src/renderer/src/features/code/BuildOutput.tsx",
+      "hash": "3c418148ac46a25d5234e7c2f34cc55e9ca45e818c33f6b8cc06c11686e09716"
+    },
+    {
+      "path": "src/renderer/src/features/code/Editor.tsx",
+      "hash": "2867876b504389a3aa82a8894235e229d6166a86c6616dc5795d68267a5d3f10"
+    },
+    {
+      "path": "src/renderer/src/features/code/FilePane.tsx",
+      "hash": "c9cf1b2ec35d047d2b8a02413f9816530699fa3de063334f1c6781b5591aeb82"
+    },
+    {
+      "path": "src/renderer/src/features/code/FirmwareView.tsx",
+      "hash": "421c4166bd5a47190270594e08e74595bcfada592d225966fbede93cec45aad6"
+    },
+    {
+      "path": "src/renderer/src/features/code/ProgramPanel.tsx",
+      "hash": "183319149547ba644b0a14a62e2407587c88d94243d38a0c8d6e3c63596392cb"
+    },
+    {
+      "path": "src/renderer/src/features/code/intelligence.ts",
+      "hash": "c6ac0b0d9a48baffa29a93f5e65c6cee0f2983c0fa5bc9cd41e8ac2d61df0791"
+    },
+    {
+      "path": "src/renderer/src/features/code/monaco.ts",
+      "hash": "8fd19a13d3c74e6497cb0538aa2944dfc22cb055a2180edf3e46fe20c4408fe7"
+    },
+    {
+      "path": "src/renderer/src/features/controls/ControlList.tsx",
+      "hash": "863186c2b267885639b1f85eede482019279e21601ebca4bdd25633c4f6aebe1"
+    },
+    {
+      "path": "src/renderer/src/features/controls/ControlsView.tsx",
+      "hash": "82ab90f077910bd79b3fc14038509d9e65d858d2edb51607bbda27aa8d9c412f"
+    },
+    {
+      "path": "src/renderer/src/features/controls/DeviceViews.tsx",
+      "hash": "52e6c4055a3257033e035d12a5671cd0871eb427e9c43e77b1db8bf0c2ac646a"
+    },
+    {
+      "path": "src/renderer/src/features/controls/controls.css",
+      "hash": "7bfad8c6dd70c542b4546a90e6c9d4544c8e66f8d49a492d3dc9a258b5a02248"
+    },
+    {
+      "path": "src/renderer/src/features/controls/useDrive.ts",
+      "hash": "4f80bd8423fc285dd409098e77a8e55b91a7a107d269dc8d5fd4bec7c662e531"
+    },
+    {
+      "path": "src/renderer/src/features/controls/usePhysics.ts",
+      "hash": "db9f05185d6dfad8de54d84d3ac7e48f8adbfa8d745890a5fd882ee1a582b363"
+    },
+    {
+      "path": "src/renderer/src/features/insight/ActivityFeed.tsx",
+      "hash": "fe9ca77d975c8e5f6f73089587c1080fa3e45ccd34b7fac4823daafbc2a6e203"
+    },
+    {
+      "path": "src/renderer/src/features/insight/BomTable.tsx",
+      "hash": "d89d72de25bd0309f07636b66c8488678ab5a87b8191f51cb7b356fdc85805cc"
+    },
+    {
+      "path": "src/renderer/src/features/insight/ChecksPanel.tsx",
+      "hash": "e9e49d5c34fde63ef88a5888bba989093acf6daab7b01bbbd069c9558c666460"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/AssemblyInspector.tsx",
+      "hash": "d017adfa566f0ebb551fe5ce1f1da7fea22ad8cff9f262c56c2efe6cd05882f9"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/Inspector.tsx",
+      "hash": "49bc46802c585f0430a1e702e107dd63d15de8cf07a21e145e3705f00e1ebe2d"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/JointsPanel.tsx",
+      "hash": "b39136a894e0abd371ff4b68a91f5300e5c6cca44d7d4b2ef6391d311c23d8d4"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/NetInspector.tsx",
+      "hash": "5e6157e1accf441a6ef638a6ef2a85b7734f674f7b1f06777d00de5026e3f570"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/PartCard.tsx",
+      "hash": "43e631c4256b941527d1fd242773ef15f3fe0fadd36ad26497826c55fe9864c6"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/inspector.css",
+      "hash": "8e9cb5a4b7bd0bd7018257774e982d3ff59e08dac1dc170052240be9a9ccb2b4"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/BelongsTo.tsx",
+      "hash": "db7e503b46faffebfb00baceac55065c6eb16b910082ac3af56b8cf87ecc373f"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/Disclosure.tsx",
+      "hash": "43679382aebffe8d54c8757036d313ed6f9fb5838aafd7bb8531981f7b34acce"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/Group.tsx",
+      "hash": "bb679b91b6f33bdeb3ce773ebb394da2b4f5aea85b2520c470dc6a8dfdfa1820"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/HowMade.tsx",
+      "hash": "1b1f1d5de96fb5ebab07e5b3f479400736ec2ea72619afd5c2b324e8db02105e"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/Mating.tsx",
+      "hash": "a4b732a465d1ea203d557daf3523ab0fbe20a706f18964c1d86e5cd1556c8205"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/Motion.tsx",
+      "hash": "03a674239f1a762d75c41cefb5b87969c2c25e5ec1bebe9d20672f51c3420c9e"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/PickedFace.tsx",
+      "hash": "7d52b95afdc04b5be5c0d1eb72c10b2e1942afc1d937f810722fe9ee1af732ba"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/Pins.tsx",
+      "hash": "3f65953f19f34e36c88bfdbac7016d097866fab0ce0f7cd66122f17ce2538fe3"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/Program.tsx",
+      "hash": "08b06c45a1310df738ae93edda7a539ce6e7ff580151dbc113063fc53b219ffd"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/Specs.tsx",
+      "hash": "e51af2dd922bbd0e0f143578816a4af9c8fd109708ab93d5559b3158cef876fa"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/Transform.tsx",
+      "hash": "665a47853f147e6adb3cfef23e1195bca080f7f4c38bda9ff51c99be77807322"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/Wire.tsx",
+      "hash": "cdf68cbc141ebf70e6a802da613f9eae3a0f7b991a0e72cc25344a917a007bda"
+    },
+    {
+      "path": "src/renderer/src/features/inspector/sections/WiredTo.tsx",
+      "hash": "0d224fc06ecebcc1ed1112985f5d43e6cd92197eba4c14503f1e15f3edb28547"
+    },
+    {
+      "path": "src/renderer/src/features/motion/Flow.tsx",
+      "hash": "e2dbe4fa42fe299c3a4de5219b874a22c57b209dfc2933efdf45d5f755d2b0a9"
+    },
+    {
+      "path": "src/renderer/src/features/motion/MotionBar.tsx",
+      "hash": "90e7e4a3bfbd17ccd4b0cde3837927434cd4a275346c5f610c6f5cf3c805e447"
+    },
+    {
+      "path": "src/renderer/src/features/motion/MotionView.tsx",
+      "hash": "dd4cad944536de85cba18bdc7c876ead2824c6695ef6fa626474045e442b64db"
+    },
+    {
+      "path": "src/renderer/src/features/motion/Track.tsx",
+      "hash": "91f9dcebec7e90346c383102249cab1697aea8e0662e3335a7889e10588e519e"
+    },
+    {
+      "path": "src/renderer/src/features/motion/flow.css",
+      "hash": "8aaa181f158cd543a6ef8b16adcf6205389d84187a12e39900e0ce22366c5043"
+    },
+    {
+      "path": "src/renderer/src/features/motion/usePlayback.ts",
+      "hash": "9e925f7d90bfb27f3039d7cd129e11ee01d334646c8bfc347eb39a5d1a640d8e"
+    },
+    {
+      "path": "src/renderer/src/features/outline/AssemblyRow.tsx",
+      "hash": "99930322309aafbf6e982b4978699dc63ae7713d3d74179e61e2092608822edd"
+    },
+    {
+      "path": "src/renderer/src/features/outline/AssemblyTree.tsx",
+      "hash": "f838e3f537a19af572b16594a289256bfe1abd558ad9283a85f6d3a5c3e8b19b"
+    },
+    {
+      "path": "src/renderer/src/features/outline/GroupRow.tsx",
+      "hash": "91655e11924f4014764e20e8fae1dd25de05ee8e9bd9527af5e259a43f433e1e"
+    },
+    {
+      "path": "src/renderer/src/features/outline/Outline.tsx",
+      "hash": "c6584ef3982f2b1b5a460f121102a2c340ea78a6233ee6def72e6a8da8202148"
+    },
+    {
+      "path": "src/renderer/src/features/outline/PartRow.tsx",
+      "hash": "85fecc141c97fc93bc8aba8c02f373e67a1bf6fac8aab9059a26039bb61ed93a"
+    },
+    {
+      "path": "src/renderer/src/features/outline/outline.css",
+      "hash": "adc7412fe089b233a1e59132e1045fbfbc71a994940d2f1678c2194c6a9e662c"
+    },
+    {
+      "path": "src/renderer/src/features/outline/treeModel.test.ts",
+      "hash": "a96d07f7af74c5eb1c5142ff61629d58f0f89f4151cea1a601febcba56d2b681"
+    },
+    {
+      "path": "src/renderer/src/features/outline/treeModel.ts",
+      "hash": "e1d89d71e04482ffb1faa1f4f00a0d5c924756ca8fcc1d61e6548607abb7fcfe"
+    },
+    {
+      "path": "src/renderer/src/features/outline/useTreeDrop.ts",
+      "hash": "9d63fcd2b213c5dfc1b6e497f9d50be790239bbe86c050273100feee63917e7f"
+    },
+    {
+      "path": "src/renderer/src/features/parts/CustomParts.tsx",
+      "hash": "89e39709cbd89437df1166fdc5fcdb3415f6f68d75565c1bb96a2d4bdc26b1c6"
+    },
+    {
+      "path": "src/renderer/src/features/parts/MechanicalView.tsx",
+      "hash": "0cf26dd4999993694ab57a162d539f3c93dc9d9a2e94619fa724329e89cb5f1a"
+    },
+    {
+      "path": "src/renderer/src/features/parts/PartPreview.tsx",
+      "hash": "1f6fc8387c7c241cc85712b8bc02222707b77ee500b5f5147dd1f46a98bbbd2b"
+    },
+    {
+      "path": "src/renderer/src/features/parts/TemplateForm.tsx",
+      "hash": "f255957500151738a24f4bf3b6940ad57697449f96e158cde14ccb4aa37a2144"
+    },
+    {
+      "path": "src/renderer/src/features/robot/Assembly3D.tsx",
+      "hash": "1d72e349812f0fcf12731bef3c3476463554c71d3a2179c44e7e9cf37672cd0d"
+    },
+    {
+      "path": "src/renderer/src/features/robot/Breadcrumb.tsx",
+      "hash": "ef88fd4787e14aa87a0623817a276af12a29bcc12abfd30c89e7f2a9c21787a4"
+    },
+    {
+      "path": "src/renderer/src/features/robot/CameraRig.tsx",
+      "hash": "251fe4d2aaa5c29226bb68de04413535559b4c3ba36136591364b31fd4d05baa"
+    },
+    {
+      "path": "src/renderer/src/features/robot/GroupMover.tsx",
+      "hash": "22c9ced639fbca85210c4b0131742831e2e15055890df02b63e05e1143b66110"
+    },
+    {
+      "path": "src/renderer/src/features/robot/JointHandle.tsx",
+      "hash": "328fb9a9c06e725ca2cb1e150cb406e6657a4ba2e07c14cae0fbe8f7b5096686"
+    },
+    {
+      "path": "src/renderer/src/features/robot/JointMover.tsx",
+      "hash": "df7af1adfefc37e1983ea82ec9f37238dd60b54d75867bed3e67b8579e22d3d4"
+    },
+    {
+      "path": "src/renderer/src/features/robot/PartObject.tsx",
+      "hash": "35e17c183fbad434e42d2312ae08b5d517373cf12f715430f6c6ade56c7cad76"
+    },
+    {
+      "path": "src/renderer/src/features/robot/RobotDock.tsx",
+      "hash": "01915f4783099bb9ed480aab40a8ddf30accdc45ce5d7fa571a089cb83a649fb"
+    },
+    {
+      "path": "src/renderer/src/features/robot/ViewOffset.tsx",
+      "hash": "65c2e68ed30d96e5c0dc16f66b024f56216225dba66779f2449d451710f4fd3a"
+    },
+    {
+      "path": "src/renderer/src/features/robot/Wires.tsx",
+      "hash": "405881d2a46383fc7fe60b629aa780b0e1b40b4cf7e145417f27a1a681b94006"
+    },
+    {
+      "path": "src/renderer/src/features/robot/bodyTravel.test.ts",
+      "hash": "4fd39b50b405b862477f6fced37d1abc9faf6f66fbf457db6bb21631eff5637b"
+    },
+    {
+      "path": "src/renderer/src/features/robot/bodyTravel.ts",
+      "hash": "c0455ad8bd82c345a304bc98183546fdd7dd5ea5ce1d62aab537f599d0ecfddd"
+    },
+    {
+      "path": "src/renderer/src/features/robot/facePick.tsx",
+      "hash": "29570976d61c4980501545eb665501e26646acdeaec75adc20a0447d64e3eab5"
+    },
+    {
+      "path": "src/renderer/src/features/robot/handleTravel.test.ts",
+      "hash": "97c1e1a8b972d904bdb81283a830941fc153374834cccf4343c13c7e5b29f8b5"
+    },
+    {
+      "path": "src/renderer/src/features/robot/handleTravel.ts",
+      "hash": "0c376d86a31f188227a371514184842e649afa730cfe6bac5f7cbecfa3bdcf95"
+    },
+    {
+      "path": "src/renderer/src/features/robot/mover.ts",
+      "hash": "cc812a802e1d188aabc59bc90db452b942b2b461b6fdf4b5d357571a7235e860"
+    },
+    {
+      "path": "src/renderer/src/features/robot/useBodyDrag.ts",
+      "hash": "e2d69a2e75acf26fc29b3720459812ca2f714375c326a0f856d6fce7af990570"
+    },
+    {
+      "path": "src/renderer/src/features/robot/useJointPose.ts",
+      "hash": "59224ed070cee3e88e9193badd46447b3cf79bf1442faad03b74b5cb2afdc810"
+    },
+    {
+      "path": "src/renderer/src/features/robot/useWireShapes.ts",
+      "hash": "1408413d3956448d7652cbb14e87c809d005f9e23cfb4fc8027d3e9996bad107"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/HardwareAvatar.tsx",
+      "hash": "0e75fa95124694788d391616b7756c07fa9b939d776640adb0066ee432d2554a"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/NetLines.tsx",
+      "hash": "0543b907a3da9a0d5174eb0b8f1f53b7dd46dc2547b8adfee72b3dce0d219cda"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/NetList.tsx",
+      "hash": "4cd228c98dfb0b4a7a8a52ed31d9c21fe7a3bc70bab130ca0a4fb54a7f8e01ba"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/OverviewBundle.tsx",
+      "hash": "4dc8b9f8e62d13f80e94aca4ab36322b83457a0037211c0f0e9fe11de19b4f5b"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/OverviewBundleDetails.tsx",
+      "hash": "ed2d795ca451f5a385ad35e5ca6b2e1eee4fb53028363c4c38a9cb6e2c39774c"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/OverviewHardware.tsx",
+      "hash": "a89e35a614983976839bdc067e7e04bdc53987290173dd7b0f3ca442df78065f"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicAddDialog.tsx",
+      "hash": "628cb426b94c0aa465aa581e1194d259babacd6d79c4d1682d3b28d692f0bca4"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicAppearanceDialog.tsx",
+      "hash": "60a9a8f5e4dd6cdc3d2fa6006467d9ba3d0a04129a1f2ab3a9c14956863aab75"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicConnectionDialog.tsx",
+      "hash": "d9d5d095401f4591f157796ffe127c538b2388bc6e5b47ebb10f14ddbfa7f463"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicDialogs.tsx",
+      "hash": "ddba3f14c1a5fb8928197dd7ec0fc684bf7509f6ff326f9ad06e04dc846a5b98"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicIcons.tsx",
+      "hash": "85f92201c6bd911d848f3273ed0870ba026d95580e66ea3ec71931b155305a40"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicManageDialog.tsx",
+      "hash": "f92d9d0fbbcc7f6e050cd1a0e9efe518fdde5646a10b33afcd0be0c98c718baf"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicModal.tsx",
+      "hash": "7d4093798ea3be726a066d3d09b695e064f587859e1a0fd0ea9cbb58ff517594"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicOrganizeDialog.tsx",
+      "hash": "3b1bd838d7df76ea60cbfc90a3e54bdbf4783a5b811b1095d8af97fc8b2db502"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicOverview.tsx",
+      "hash": "93ef58485515cf5cda18f12f15823edbdadd2a8e859d59cfdcc4e8c822e4d1ba"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SchematicSheet.tsx",
+      "hash": "a13da2d87327765924d3aa7e167fae4d8e7501412c253a7b176fae471c2ba822"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SheetNavigator.tsx",
+      "hash": "d9f472c6d5e669a70ef2bc79e57f989fb5c5a8edde83e6d80c2002317f96b72b"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SheetTabs.tsx",
+      "hash": "2ad97c251b79859d5b3c8bb6c12c8798e924f0660c14adb81cbd0a3cb2b816bd"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SymbolBox.tsx",
+      "hash": "2e9e99183e2e44880c37228621bc5253525b6ac5b184928d1a41c48deee744f9"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/SymbolGraphic.tsx",
+      "hash": "93370ffc983ca80f71e62bd35caa0767bc26e667834124059437ab8852588b5c"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/WiringView.tsx",
+      "hash": "a2b6f0861a209ceae2824dda9c6abd51c175a65aa9e1c7a2dd82961ad236f98e"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/hardwareArtwork.ts",
+      "hash": "0cfca8ff25f2ca1b06a9c24318fa308d781f130c449a5bd409ab8768696b14a4"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/hardwareAvatar.css",
+      "hash": "f7cb7ebacd6874ccdae4be11e05cc889a43c65e8f1a1293fd02ec4bb5a2f6f28"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewDefault.test.ts",
+      "hash": "8fc6132bc46dcbf10f4375dfc63ec3324be6a148953243cabeb27a6b2d1c098c"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewDrag.test.ts",
+      "hash": "08a7239ad31e99d521a3d908acfa764a755157f355a8b4fee58efeefb697d61c"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewDrag.ts",
+      "hash": "6d92808e1c4ebd00622e27b5d49d601ba4a065838a852b0548f3fd2d61f02857"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewGeometry.ts",
+      "hash": "83df6dcc455ce79ea01d081900926ff744357bd3ad41cdd7e7134590b240ba20"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewLabels.ts",
+      "hash": "2248bc0f072a543488221ff6001e13d48d4688da2bdf34fc6d3f8baf9e6c1565"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewLayout.test.ts",
+      "hash": "d581e265e961310fe1b2fbe409ae8ffef0da73852468d671d4217def588412dd"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewLayout.ts",
+      "hash": "ab1c862a9ac7d5c179a5b56938e952225a86782f0ad9e8815e421bc4d93cb81f"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewRouting.test.ts",
+      "hash": "062ad1990d8d34c72d69769bed3e9c4775a62f2e8ef88326d43dbe99066e5a2c"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewRouting.ts",
+      "hash": "653f1cdf96aca049eacbcef249bfc772b936c6ccc6fba6518a5babba002415d9"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewView.test.ts",
+      "hash": "19a5342462e90cf13241782b5d4b95873642ef4f997603516b7866690974d742"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewView.ts",
+      "hash": "24cd90402f01b1e2c34a303e2f15aa47263bfcb97b97ae82a669588323e45998"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/overviewVisibility.ts",
+      "hash": "21e708a92f1a0bfedb77cfb7f41f3a80ca5adddb5fc18adba92656e2350926f6"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicAppearance.css",
+      "hash": "a6d35d0e8c360dc33837156422f3dccfa70be474a38f601378759f81c0948e69"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicAppearanceDraft.test.ts",
+      "hash": "368fc770ab60807982f2e6a1a261924f6dfbd540a613d13bf34ea513849402a4"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicAppearanceDraft.ts",
+      "hash": "6b0037bd05131b5c18e21316e48b0b0a8dcbdf5ac2c23a1f5487589396d36b7e"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicAvatarFile.ts",
+      "hash": "aec00e01bb7a684f49f786a0cd1450dff98ddfc76d9c4d50a49776666652dc93"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicBundles.test.ts",
+      "hash": "0b2155e45a61464dd8ca1e10a30e1c277a3f9ad4256a8f8184f58926e713d3fe"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicBundles.ts",
+      "hash": "149b68fbc4f5b3f77192335ae9f7acefb4d63a171df68412d2ddbc9519a81a95"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicCamera.test.ts",
+      "hash": "1db7da33479977ee05833465c538ae4d385fe869ad166c3cce1bad728934bbe0"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicCamera.ts",
+      "hash": "990a6f85aebf252cf8ac40bdb9fc613426f2456d8cd0a2d8a6ef39ba373aea24"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicHierarchy.css",
+      "hash": "f2590bec3776335656db85d2e4442a4d7d18f4b95a2d31ab279c769b0956aaca"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicOverview.css",
+      "hash": "f179432b6953c68bd9a1467436cb376d07340d217d9f5022f82e8b1685448c1f"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicRouting.test.ts",
+      "hash": "54f2eb81020a0846c2d9bc824dc4d16eda77e9c5264162e25b5aa085a774adc1"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicRouting.ts",
+      "hash": "8a299fc3bf262a9ca027394ee13b213d8f81e3c34374844b588ce6b04f2f2596"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicScope.test.ts",
+      "hash": "481680643545b8488406c7f77c2aeea9d73a8803f9a2108448f1990a302c0ff9"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicScope.ts",
+      "hash": "21e71bb4c3e8ecebeb5ab6893354e79cf92632905b05a69413a7b5da8fd78b5d"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicSheet.css",
+      "hash": "3b7c13fd9da4c217d50dec235552f6c90efa93f12348a01f59c458e55bf42370"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicSystem.ts",
+      "hash": "67e9a065924c615425fd8eddbd2379a68ab5df0a84635655ebad45adcfa691eb"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicUi.test.ts",
+      "hash": "90de77a67b0e6f0d90adebcac3783f5940956645186daa9ffc0d93bad1732808"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/schematicUi.ts",
+      "hash": "5394c0382e8229f0555af2afc295cbabc4730325fa5727c1820fc46a7e519306"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/sheetView.css",
+      "hash": "3112d837e85d134ddc66b7e6c01cb7a11862e62974a5970ccc8e69e315323a47"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/showSchematicPart.ts",
+      "hash": "6b6381c943a4bb89b7ed1add6772f022af67cfcbeadf0ee42bc7dee34da267ca"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/useOverviewDrag.ts",
+      "hash": "0f484e07003b830fd252771241818f064621c2e08e884450b1079c64280d8d8f"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/useSymbolDrag.ts",
+      "hash": "1d80f7e567df6b867a7b75404aa9df66a0683e30ffd2da2d2e8975d7095e5581"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/wiring.css",
+      "hash": "bf1c6511514d6110f23109e692498f32d0386d92ee9314c1171e01ce4d1e1de4"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/wiringModel.test.ts",
+      "hash": "ebe686901861d3b4e1fa99e458964bfcfa0711b15b23d12a0b06e0b2e4612520"
+    },
+    {
+      "path": "src/renderer/src/features/wiring/wiringModel.ts",
+      "hash": "c0b5bf832eb5f67de80169969eaa1fefba566ed7c05f7187986e09bbecfa7036"
+    },
+    {
+      "path": "src/renderer/src/main.tsx",
+      "hash": "636d23adc9903edca7314e5d6ff76e70c98d7956631955ab8531ebb2e9735b31"
+    },
+    {
+      "path": "src/renderer/src/shell/ErrorBoundary.tsx",
+      "hash": "ce1e579078bb2866816a34526eaaf281783752a68e56086f39ca708a41b4c809"
+    },
+    {
+      "path": "src/renderer/src/shell/InsightPanel.tsx",
+      "hash": "a8cb3c4727cdeb24c910d798579249d922604b71eb583573f40ceefbf76ff420"
+    },
+    {
+      "path": "src/renderer/src/shell/Pills.tsx",
+      "hash": "b495233b6c4be6a5212e2b21ce4172ed3697e8d8a37288f7f59c0d5b4efe1e14"
+    },
+    {
+      "path": "src/renderer/src/shell/ProjectMenu.tsx",
+      "hash": "dd49714ccc391e579cc1853593980c942c2b5a07edacc44570097254e7baa8a4"
+    },
+    {
+      "path": "src/renderer/src/shell/Toasts.tsx",
+      "hash": "8830dd9f1adfd638e3d46b2a7c1b115c46db69a4f6bc9f1e5d47878559d2e23d"
+    },
+    {
+      "path": "src/renderer/src/shell/TopBar.tsx",
+      "hash": "1c3c1721e10c389a3c17d0746dfe75111ef47ac314507b992b284558e8a35ed3"
+    },
+    {
+      "path": "src/renderer/src/state/api.ts",
+      "hash": "cb1e21902eb58e270e73625262c896472c50150b34b437498cbcc7c9a3c10bc4"
+    },
+    {
+      "path": "src/renderer/src/state/store.ts",
+      "hash": "de9270ac838020e8b3ead709cc5be485fea5039d4add94a162b1dafdc49056dc"
+    },
+    {
+      "path": "src/renderer/src/styles/app.css",
+      "hash": "94594164f0eb98424307620928d3290298c678eedb07a7058b95379ba2d1780e"
+    },
+    {
+      "path": "src/renderer/src/styles/shell.css",
+      "hash": "f89a4e72b1aeefe9e41727a242844fa1e94ad5a4dd6bbd6a2e479b3e484b4998"
+    },
+    {
+      "path": "src/renderer/src/styles/tokens.css",
+      "hash": "f52264b672b2016619731573982adfebc783c6ae8da73626b55cf6e8da224a0d"
+    },
+    {
+      "path": "src/renderer/src/three/Scene.tsx",
+      "hash": "f7737ac6f93a6f6744efac6b14cfe3b865ec605678707b1f7a3d1c81149fd7d4"
+    },
+    {
+      "path": "src/renderer/src/three/build.ts",
+      "hash": "14c394a9ab75422d4b9ac8bc340406541d923f779859f5635e8643298491ebf8"
+    },
+    {
+      "path": "src/renderer/src/three/solidMesh.ts",
+      "hash": "16de18a9f6cf4ce174c6ec853362a7ca98c30c49156bd522f7d37dc9a3c01e5b"
+    },
+    {
+      "path": "src/renderer/src/three/theme.ts",
+      "hash": "f9c644696504cce286e4228852115ba84fc0a8bbbe66cbcf70a31f79c54a3379"
+    },
+    {
+      "path": "src/renderer/src/three/topology.test.ts",
+      "hash": "40bac929fce2f2b4c12f43a865b1ce1e1f8f6700929a6c3c497c67df5b691ed4"
+    },
+    {
+      "path": "src/renderer/src/three/topology.ts",
+      "hash": "fd858a1316ddb1c5ff53af639a73918ec531fa1dfc44da5c5f753171f0ec27d0"
+    },
+    {
+      "path": "src/renderer/src/three/tubes.test.ts",
+      "hash": "8a77ddf3cbcf7c77a3ba117301e5104a350224dab908fc262d8f49e3b1b11ba6"
+    },
+    {
+      "path": "src/renderer/src/three/tubes.ts",
+      "hash": "fb53fc1de6b86a54900faafca185e589add106bfa6d8ec42c22f235f08e385e2"
+    },
+    {
+      "path": "src/renderer/src/ui/CategoryIcon.tsx",
+      "hash": "0258cdce688f46bf288a8fbade4637608a4e0d0a6895668f7843320e439498d3"
+    },
+    {
+      "path": "src/renderer/src/ui/GroupIcon.tsx",
+      "hash": "b124c9d8fee46a1dcda8030ba10fc3a2fb38cdf387586206458d683bec749cef"
+    },
+    {
+      "path": "src/renderer/src/ui/NumberField.tsx",
+      "hash": "c3a33d477e4bba668783d7ac4531e35e7fc49698914493c2cd6bb747c84ab7fa"
+    },
+    {
+      "path": "src/renderer/src/ui/TextField.tsx",
+      "hash": "4d699d1b2e9d9862e44ad84c7cc562623198bca7760d6c54c2ec2c3b0931120f"
+    },
+    {
+      "path": "src/renderer/src/ui/moduleText.ts",
+      "hash": "65f4755da769e6080ebdc6733e2aa90534c54ed9be4896e79498da53706ecd15"
+    },
+    {
+      "path": "src/renderer/src/ui/netColor.ts",
+      "hash": "1295d38b7c49ab7914969e7c6d5d2255caea8839db6de9bf9570600b4ee12f6c"
+    },
+    {
+      "path": "src/renderer/src/ui/useSheetView.ts",
+      "hash": "6dbc512393b823dbfee396252f7e2eee9c2b3d9240bb1df9f0bbc2249118114f"
+    },
+    {
+      "path": "src/server/Approvals.ts",
+      "hash": "efbb21d4852b01b420d04888fcab298b457565cd63895bff5c55279a9e435833"
+    },
+    {
+      "path": "src/server/board/BoardService.ts",
+      "hash": "d6a49f06c8312a5ff95f25250f61e9f65270f0a3816d8f24837e8607a4ab6c8a"
+    },
+    {
+      "path": "src/server/board/multiBoard.test.ts",
+      "hash": "3fa2b3cddc9ba1d217588104532adce00180ba36eb9995b72ac0ebb1bcf66686"
+    },
+    {
+      "path": "src/server/board/zip.ts",
+      "hash": "77600e9bf135a09dd37c419486585de49cd194659879228c60a47479ac02b89c"
+    },
+    {
+      "path": "src/server/diagnostics/Analyzer.ts",
+      "hash": "dd9afda164b1280c7d18bd9235f1c9c1444704803ec081585a31162b07365626"
+    },
+    {
+      "path": "src/server/diagnostics/BoardAnalyzer.ts",
+      "hash": "d1d543ad91440178a42395915b399aed8816020029c484b85ee4a867d3895c9e"
+    },
+    {
+      "path": "src/server/diagnostics/DiagnosticsService.ts",
+      "hash": "2e5bd95e8a00bf632095ee5b723f1d895a5e228eb065a384849b79819d29185a"
+    },
+    {
+      "path": "src/server/diagnostics/InterferenceAnalyzer.ts",
+      "hash": "4e4ffc2503708872c0a7d31c60ddd224f727c918201752267ccde62d851531d5"
+    },
+    {
+      "path": "src/server/diagnostics/JointSweepAnalyzer.ts",
+      "hash": "6323a8c950511c7259b23c3280b5e077a0f4b604462e955e5b631edc9ec8cdc9"
+    },
+    {
+      "path": "src/server/diagnostics/MotionSweep.ts",
+      "hash": "abf1f72644548a32c4b493567e4886df53566a96d7d39c416d32361e1b247db7"
+    },
+    {
+      "path": "src/server/diagnostics/PhysicsAnalyzer.ts",
+      "hash": "84ed7061e45648ac3af0aa72383a0c093930410c6d83912becdbb173556be1a7"
+    },
+    {
+      "path": "src/server/diagnostics/RuleAnalyzer.ts",
+      "hash": "6890a4038139d4fc9c8ce1e122b44fb775d238d2dab7c625167cc486bb80eaa9"
+    },
+    {
+      "path": "src/server/diagnostics/WireAnalyzer.ts",
+      "hash": "24e59569616aff7cda2e5749243c234ce82a136b0f9240c0fff3eef462c8f6c4"
+    },
+    {
+      "path": "src/server/eda/Eda.ts",
+      "hash": "86b01c4d72df5c484bf7542309a74f79e6969343a88a15823d5d6baf1d860683"
+    },
+    {
+      "path": "src/server/eda/EdaClient.ts",
+      "hash": "5f1b58d9ff2a59ecdfebdffc9db3ce497ce7245cdb2e528f41ddb8a57cb898dd"
+    },
+    {
+      "path": "src/server/eda/eda.test.ts",
+      "hash": "dcd827993d1f21857549a647ae60d77fcd22d890c5c2547cb88b1ba32124f362"
+    },
+    {
+      "path": "src/server/eda/route.test.ts",
+      "hash": "d2293a8d5c5f3df11187bfaaae67dce45ed7db109844ca5bc94e0b3b3b0896bf"
+    },
+    {
+      "path": "src/server/eda/route.ts",
+      "hash": "83c6c7bbe7d91b04c9201c48bbb759c7cd51f43cd5b4218befd54990f8c15a55"
+    },
+    {
+      "path": "src/server/eda/sidecar.ts",
+      "hash": "caf9d0bdaa03ac124cde332c464fb341d0372d32fe053efe56608848459fd2fa"
+    },
+    {
+      "path": "src/server/eda/worker.ts",
+      "hash": "f986259a738579f7c234cc4fdcb5ffd5fc644fa09ed3af9891ab1ef8bcee6d5a"
+    },
+    {
+      "path": "src/server/firmware/ArduinoCli.ts",
+      "hash": "2eb155fc640af10720b2b59a2612ec90b8dd0799265a842d0dbb99b0fdb706f5"
+    },
+    {
+      "path": "src/server/firmware/CliInstaller.ts",
+      "hash": "7870576ab453d7444a43cc9ee30f246fb794d828e79e4a328057f7bb3e2e16e5"
+    },
+    {
+      "path": "src/server/firmware/CliLocator.ts",
+      "hash": "21979b207350e6989f09c1fbd46472bb513e175b76b42b99948c45d712295a15"
+    },
+    {
+      "path": "src/server/firmware/CompileOutput.ts",
+      "hash": "89cc4d2af01be9aa6829e0b65ce9d70a8351d63434fbecbd8215f889bd180a9c"
+    },
+    {
+      "path": "src/server/firmware/FirmwareService.ts",
+      "hash": "32c9801aff18cfb0165815315fd02d5cbc1c92e8a1484220d54c5314eec9e7c8"
+    },
+    {
+      "path": "src/server/firmware/SketchWorkspace.ts",
+      "hash": "00f275f4764ff2584da10e18d8998dd8c062fc525a88aec2aa70b07649b713bb"
+    },
+    {
+      "path": "src/server/firmware/process.ts",
+      "hash": "eef9c5ec1ab070eb9cbdb36009ec6e3a9ccaab2b493293ea2bcc6400faa3aa8b"
+    },
+    {
+      "path": "src/server/firmware/releases.ts",
+      "hash": "76a44ba3d06babffa96e8697f99b61810d9c8537dfcbe0af3e3ba6cbd6e5fe75"
+    },
+    {
+      "path": "src/server/http.ts",
+      "hash": "796f8d33738768b3ca25c7db61f7c050f9f7b954fe81aa2d00ee3fbbe1a9c36b"
+    },
+    {
+      "path": "src/server/kernel/Kernel.ts",
+      "hash": "2db434d9330a02fb44a898089632a4208ba15e4dfccef7c5701fa8448160a3bf"
+    },
+    {
+      "path": "src/server/kernel/KernelClient.ts",
+      "hash": "a529beaac6a9326cd5881d5ac341b3b4f4a1876c8ef3dfd01d4ea326dff78067"
+    },
+    {
+      "path": "src/server/kernel/distance.test.ts",
+      "hash": "bad73f45cb09bd2a13170561f14f58e9787aeac19c96c993fec3d01963c7985d"
+    },
+    {
+      "path": "src/server/kernel/evaluate.ts",
+      "hash": "e62bcee992930c93339077cd6876bb082d956b1f8fbe3d891a4356ce0a0c7add"
+    },
+    {
+      "path": "src/server/kernel/interference.test.ts",
+      "hash": "95d291ac808838700f7701b322cbaf48c52d6eaf7250e4ee81dfd0639ba730be"
+    },
+    {
+      "path": "src/server/kernel/kernel.test.ts",
+      "hash": "6f3ab47c525b2991057d220beaebcd5a70a255440d274a3d4cfd9492cfc0cbb9"
+    },
+    {
+      "path": "src/server/kernel/occt.ts",
+      "hash": "045a0ec03bff861428f692b0d63e2b281f553686dde056763361b967a542d5a6"
+    },
+    {
+      "path": "src/server/kernel/pairDistance.ts",
+      "hash": "583bc2f73093aadbbbff82b6c2010b9954c86ab1061ac74f7247f4e80599cfe4"
+    },
+    {
+      "path": "src/server/kernel/topology.test.ts",
+      "hash": "bd9a6d1491e71302e3f2e82a5988af4d4a4b095aef518293fcc30ee640dfc125"
+    },
+    {
+      "path": "src/server/kernel/worker.ts",
+      "hash": "f573b519c7160591424cf02a4b3add54c9f589477770a4d4bd9822ab7868108c"
+    },
+    {
+      "path": "src/server/kicad/KicadService.test.ts",
+      "hash": "73aaabbb809aa3b764189dc5e3a6ce05f7721b7abdef3fd8ae3270bb72e2c1e3"
+    },
+    {
+      "path": "src/server/kicad/KicadService.ts",
+      "hash": "ef4d8152fe46186d43e06800762626a952f054c5f8b3b5187827bd2c396298e2"
+    },
+    {
+      "path": "src/server/kicad/devices-native.test.ts",
+      "hash": "d8c43bbeb9bdd9b5fc24c1e9c6d43164fe07e665e1e62b90afd9837194c83587"
+    },
+    {
+      "path": "src/server/kicad/fixture.ts",
+      "hash": "dfdadb9fa9c2d2e34d8f0e613c1b892133d5cbb8266c777a125656bd898cf7e0"
+    },
+    {
+      "path": "src/server/kicad/hierarchy-native.test.ts",
+      "hash": "b147517dad8da6425800eeef6b719713532b7657d1a3465434b8fc92b438fe7d"
+    },
+    {
+      "path": "src/server/kicad/identity.test.ts",
+      "hash": "3ee381fcbb76b3cd283563b4a5acfe084d4095bba6d7c88ed214569e54f06517"
+    },
+    {
+      "path": "src/server/kicad/locator.test.ts",
+      "hash": "a327eeb2d867d1641c4c6baac67889134ca9582f83834d8826279f4fd5a4edd5"
+    },
+    {
+      "path": "src/server/kicad/locator.ts",
+      "hash": "e03531b9b8bfb8c0eb9a41411c47fcbc2d1751c6bbda3cec3083863994622abc"
+    },
+    {
+      "path": "src/server/kicad/native-h1.test.ts",
+      "hash": "fce59997c1f272dd70e78bb409f6b630981da93dde775f8b3f7c44f23faa18ed"
+    },
+    {
+      "path": "src/server/kicad/native.test.ts",
+      "hash": "517291f78ca17fef71b2d63bd188b10f6a6cf3936bdd0255ad05da7d0a594525"
+    },
+    {
+      "path": "src/server/kicad/process.test.ts",
+      "hash": "7959a9737119775b6e49d4883275ed7526e900a9ec6725d8a6f68a9575fbc66f"
+    },
+    {
+      "path": "src/server/kicad/process.ts",
+      "hash": "a8b903425f296122ed374b4761fddd0edf468978e45c81d832e47085844a0e38"
+    },
+    {
+      "path": "src/server/kicad/report.test.ts",
+      "hash": "fe62d65bf4843a98f20716e575b317a0ac4752b02a88964416f393502e5b2473"
+    },
+    {
+      "path": "src/server/kicad/report.ts",
+      "hash": "57441a4b492694df7043b67c27204b413c512d6fdcbb4fac2f80d4131bf9bce9"
+    },
+    {
+      "path": "src/server/kicad/schematic.test.ts",
+      "hash": "29cc5225358f93dd071af4271321e08f101f204b1f4e98afb10e70535f0153ac"
+    },
+    {
+      "path": "src/server/kicad/schematic.ts",
+      "hash": "677d7472dd1ea56135541da5ffcec3dec0512365a87ba5d2a93b36c28275b1eb"
+    },
+    {
+      "path": "src/server/kicad/snapshot.ts",
+      "hash": "8583770795ea238ac8fcbf72f1f1393c6262cbd92614595d118d8478ae12105d"
+    },
+    {
+      "path": "src/server/kicad/symbols-native.test.ts",
+      "hash": "6102308231a69ee09cfbc6d5bea36a7cbe2f18fc4f89aedbb33b68a3d520ff57"
+    },
+    {
+      "path": "src/server/language/ClangdClient.test.ts",
+      "hash": "79de37875feeaa57157b1b26450077b86bc40fb7d57e424f3951e91c4b71f7a4"
+    },
+    {
+      "path": "src/server/language/ClangdClient.ts",
+      "hash": "09348865b7197f8f4204c73a3a73a53bb68a3d5a602f428dac67db1dbac517b1"
+    },
+    {
+      "path": "src/server/language/ClangdLocator.test.ts",
+      "hash": "9f47549af5b5358e795801fc91ca09dc9a5b469bc188dbf3cf06aacde2325060"
+    },
+    {
+      "path": "src/server/language/ClangdLocator.ts",
+      "hash": "eb3d4e1440218d35f1b54629affb378c414b580d01b6eddc341b69007dfdfd17"
+    },
+    {
+      "path": "src/server/language/CompilationDatabase.test.ts",
+      "hash": "65b8a7f60c289e91522a0bed16252beb31922600a37add327d91739766d6b059"
+    },
+    {
+      "path": "src/server/language/CompilationDatabase.ts",
+      "hash": "7c9b0011da137283eedbf52c05a44732135afb312103f78a7d0c3da2ba3ba744"
+    },
+    {
+      "path": "src/server/language/LanguageService.test.ts",
+      "hash": "a8691830daf33f32fc89718393fa7b2083b8eba4dfe7616b9bf60ef6820e86c3"
+    },
+    {
+      "path": "src/server/language/LanguageService.ts",
+      "hash": "c10159d32b20e6b6589b4952fb0960d3f74e73aeaa92454be4e5b02033674374"
+    },
+    {
+      "path": "src/server/language/LanguageWorkspace.test.ts",
+      "hash": "a50f7a13167e2f812dd31a0f044a5ddab555869ee58f3056a688dbd6169b6af5"
+    },
+    {
+      "path": "src/server/language/LanguageWorkspace.ts",
+      "hash": "c5350f152103203532f6584752f5b966922f09f895a4601896f515aa3c1c27f6"
+    },
+    {
+      "path": "src/server/mcp.e2e.test.ts",
+      "hash": "771176120e64873448f646c36cba0178aef2ec21ff21961630318927d8286632"
+    },
+    {
+      "path": "src/server/mcp.ts",
+      "hash": "49e95a646f96cc50eafc5a54ea0523ac90c076f546e1fadc6689f8194ff54bcc"
+    },
+    {
+      "path": "src/server/mcp/analysisTools.ts",
+      "hash": "eed758613aca0663a3de72da001c874be4afe73eb97190c478eb40feeab38272"
+    },
+    {
+      "path": "src/server/mcp/assemblyTools.ts",
+      "hash": "109dc7e1575d6f15244c1a2e393d8abc155802f257f3610fdb5fd0d966ada712"
+    },
+    {
+      "path": "src/server/mcp/boardTools.ts",
+      "hash": "beb009285d49e9aaab8bb7a1464be3d5d311f04180a407725d93549b5207ebd7"
+    },
+    {
+      "path": "src/server/mcp/catalogTools.ts",
+      "hash": "7552cdeb1cbd831ad21596e67f3a5b142d1769970046ab6a790abcdc0b4c516a"
+    },
+    {
+      "path": "src/server/mcp/clearanceTools.ts",
+      "hash": "7d1b02ad6acaa6c5dd915e57de6b9c0ac8fe20489cf7180af665727ebbf689ce"
+    },
+    {
+      "path": "src/server/mcp/controlTools.ts",
+      "hash": "051b1c184a460e6c1bc1fd2f8732942a8a753e5ae363259bf7378715108a1c8e"
+    },
+    {
+      "path": "src/server/mcp/electricalTools.test.ts",
+      "hash": "463a13daf9c349d6d9f9423b145861f3b37ff12bf5260ae05e30bccb5f4bf7db"
+    },
+    {
+      "path": "src/server/mcp/electricalTools.ts",
+      "hash": "78d5fcc5413ed5fd295b6c1cc413932f2ec5245a69330195abf1fae1c440e705"
+    },
+    {
+      "path": "src/server/mcp/firmwareFileTools.ts",
+      "hash": "aa683aa99dd5a1eaa0d7cf0946efa49d87326d0c01f7ef0ea603f2cb0e2ca9ea"
+    },
+    {
+      "path": "src/server/mcp/firmwareTools.ts",
+      "hash": "31b199891fb9fd8f4b1dfd9f27ea8a85ad1d79a3c9634385bb070e0ea26dbdc2"
+    },
+    {
+      "path": "src/server/mcp/groupTools.ts",
+      "hash": "9e4ec7cc7fcdd6e1f70d97b90d7d9943ba490da383aadc25612459f1f7a3c51e"
+    },
+    {
+      "path": "src/server/mcp/instructions.ts",
+      "hash": "a8b9c49585e0baafae08a1d66f53e3e81787cb9537ca4dc3f7be73306dbcd195"
+    },
+    {
+      "path": "src/server/mcp/jointTools.ts",
+      "hash": "4fa54ae7253771fc99f3d11ed00584d2c0fe88de255cbd88f0a93c273a232f82"
+    },
+    {
+      "path": "src/server/mcp/kicadTools.ts",
+      "hash": "b30619e52cb1d89c9039a8984868ae2ab7d972a01c6fdcaada7c9d8143c6867c"
+    },
+    {
+      "path": "src/server/mcp/languageTools.ts",
+      "hash": "98428c3afa37fd37d2520519126cde29330bec1d7fdba0ac0fd725f912828d37"
+    },
+    {
+      "path": "src/server/mcp/mateTools.ts",
+      "hash": "5290f749bbe19f6f9d7e02dbbfec18a22221d382ff83fa7d8d01d0df89984ba7"
+    },
+    {
+      "path": "src/server/mcp/motionTools.ts",
+      "hash": "893bb0cf84e8209da469fe509db4e2084beb30426140ca25fa726c4e7204cfc3"
+    },
+    {
+      "path": "src/server/mcp/netTools.ts",
+      "hash": "a546f6cfdfd310230309ac4862c6b2503a8307a8654fb671da77ad69fc5ccca9"
+    },
+    {
+      "path": "src/server/mcp/partTools.ts",
+      "hash": "550297f062ebf8fd903f40f5564c04b3cbd23defb995045084c8dd4dbe935f75"
+    },
+    {
+      "path": "src/server/mcp/pcbTools.test.ts",
+      "hash": "43d43a390ef8a48ae6a903bbb8eae1c2f4a18bf8598acaed1a9391775d257de4"
+    },
+    {
+      "path": "src/server/mcp/pcbTools.ts",
+      "hash": "77fc7cd17a5b6451ecc5e1c5387412be40665e43b74f23a2db02c9a580060031"
+    },
+    {
+      "path": "src/server/mcp/physicsTools.ts",
+      "hash": "e0b5c8463f84efb38ac9f8a2d5a36120606a50043fb9600e6aedbf6b649f33ec"
+    },
+    {
+      "path": "src/server/mcp/projectTools.ts",
+      "hash": "e4f5848bf8c1b8f5334b443a65f81ed36fb1c1c362c0cfc3f1bf59fdd5870718"
+    },
+    {
+      "path": "src/server/mcp/refs.ts",
+      "hash": "36e9f54cf2caed4e423f5886ec4891114a00367e69367f38dcbf21ded1648621"
+    },
+    {
+      "path": "src/server/mcp/schemas.ts",
+      "hash": "e8f187fa21c6a769b6c3c70de2e315d322273aa17ed9a7a5121b1c0ec32943ca"
+    },
+    {
+      "path": "src/server/mcp/schematicAppearanceTools.test.ts",
+      "hash": "256ea2a11cbf0a17b9f469d615e8220faa3f7fc67bb6fa73959fb2f6a7d5f179"
+    },
+    {
+      "path": "src/server/mcp/schematicAppearanceTools.ts",
+      "hash": "4a0f8958d4957e2502f4b2ff977c14033f61bd132d001333e63708f7524e6a4d"
+    },
+    {
+      "path": "src/server/mcp/schematicOverviewTools.test.ts",
+      "hash": "a59ea8f584185dd01fdcb21910bbabbd18b515d4769a71a34acfbac961a8a901"
+    },
+    {
+      "path": "src/server/mcp/schematicOverviewTools.ts",
+      "hash": "d5a678cd65d0a43fcf0a3c29de94dd708bc4bccfa258e98c1534fb783ad8b59c"
+    },
+    {
+      "path": "src/server/mcp/schematicTools.test.ts",
+      "hash": "f27c1d8a34f36bfe2c8ce95f5b6390290a776c39dd69143e79de0c9dc2091c45"
+    },
+    {
+      "path": "src/server/mcp/schematicTools.ts",
+      "hash": "d932b67163ddaf88adda8597e6c8a15ee0de4325c68298e15547c7ca2aa47a27"
+    },
+    {
+      "path": "src/server/mcp/settle.ts",
+      "hash": "923de59acef3ac8565d7d472788dc8edd88b193f57adf7d6d76b0c8d38634159"
+    },
+    {
+      "path": "src/server/mcp/solidTools.ts",
+      "hash": "f5bca9854af8fcde707154daf6a12f0b10586d49017c41e60e26d31dd627b272"
+    },
+    {
+      "path": "src/server/mcp/windowTools.ts",
+      "hash": "e5f4979aa644211bfed0f9549e53c671444aa2710d70207261141b1510518a59"
+    },
+    {
+      "path": "src/server/mcp/wireTools.ts",
+      "hash": "5ba63c7f1239e4adc6ebb975bd400786565370fa5e216afb9c748fc608725277"
+    },
+    {
+      "path": "src/server/samples/SampleService.ts",
+      "hash": "636236e5e81a6f2545640c091bb2bdf578492dd9d93fd2fa09f9e67644f85db5"
+    },
+    {
+      "path": "src/server/samples/hexapod.test.ts",
+      "hash": "77acb36c4dcf01d977d865e45532570d8e997faf1a297e6cda3a407cc30e8ff7"
+    },
+    {
+      "path": "src/server/sim/DriveApi.ts",
+      "hash": "bfb049e2f41e22e5a4359f71bbf3732d09a282a8c1f0a5ba8a36dafd97e767f1"
+    },
+    {
+      "path": "src/server/sim/DriveClient.ts",
+      "hash": "25c2bdf3411f6ccd3bc27a5bb1bb2a79163ad48b15d619a910d7f07b44425e4d"
+    },
+    {
+      "path": "src/server/sim/DriveService.ts",
+      "hash": "0d937dfb3d7adf454142e2b8a04d0aef414b55827ca97ad9c64bf9c139549019"
+    },
+    {
+      "path": "src/server/sim/SimEngine.ts",
+      "hash": "e8a133d23df836bce5d4aedbc2edd3f2d2430805764c265d0b906d137c64f26b"
+    },
+    {
+      "path": "src/server/sim/worker.ts",
+      "hash": "07a6d039370e3aac0b8c367b87f6d37908153e654ab4d4e5e767ccfa17b20939"
+    },
+    {
+      "path": "src/server/solids/ClearanceService.ts",
+      "hash": "fe50495c4fd43374769cb897ea778a1e7bc8da699a009c5fe8944c7451af3f28"
+    },
+    {
+      "path": "src/server/solids/SolidService.ts",
+      "hash": "895b53b7452d5914841ccd801e59c45e139c70d9352b50dbab6f84a2249d1a6d"
+    },
+    {
+      "path": "src/server/solids/clearance.test.ts",
+      "hash": "a0cac72880262f801827272022dfa66826a4e1c20d4fc28ccb2bc93cca224f4e"
+    },
+    {
+      "path": "src/server/solids/defineGuard.test.ts",
+      "hash": "9cd3336205e07e4c7fe6d049aaa553f41c8fd88f2ce0e7dcb40d342cce6119bd"
+    },
+    {
+      "path": "src/server/solids/snapshot.test.ts",
+      "hash": "8b794ebe5b0506b9661431932bac84e4f936fb5d702cc03f3d7aaa0f245613d8"
+    },
+    {
+      "path": "src/server/store.ts",
+      "hash": "d0cbe0ef09ba9d09cc299f143d7f2e32a4a04332eb904d189514ee516e757759"
+    },
+    {
+      "path": "src/server/storeRecovery.test.ts",
+      "hash": "a4c90e0b8fbbecc1d47f1c099919970b19d0baeae3eb21702dc23b6b243ab23e"
+    },
+    {
+      "path": "src/server/threads/WorkerHost.ts",
+      "hash": "e30fdb2673737de2f2c38d744fcf82bdf818e3fe8f5a82be638b52a392288676"
+    },
+    {
+      "path": "src/server/threads/serve.ts",
+      "hash": "31288d66b7fd304fe674706c1caaa9939ae86911f5ca788e42586ec86e64b88b"
+    },
+    {
+      "path": "src/server/web.ts",
+      "hash": "14c7cef061f1f9944a74b16e860fb252c4e56dd272519b4b3cc2d08028de70ee"
+    },
+    {
+      "path": "src/server/wires/WireService.ts",
+      "hash": "3001bdae39a5c25cbc87add458790b8143c26126f158ce2baca3513ff8feedbb"
+    },
+    {
+      "path": "third_party/kicad-symbols/LICENSE.md",
+      "hash": "45d2bce75e5a4208f5afb01b8fb2c406e700371c4fe2b5f5cd5c443d46db4d8f"
+    },
+    {
+      "path": "third_party/kicad-symbols/NOTICE.md",
+      "hash": "4b12bb65eeeba54a454c427b8ca11b1da203643e13fa870552b151b20e034a10"
+    },
+    {
+      "path": "tsconfig.json",
+      "hash": "a08b8adee7886b5d03bc202dba7d8cfef211e08522f2cf79526a0ca2ee0ec01e"
+    },
+    {
+      "path": "vitest.config.mts",
+      "hash": "e0b569fdd0fd7c41b7424a72676bc0cb49d02f72c14135dbd002e6bc471881ee"
+    }
+  ]
+}

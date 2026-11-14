@@ -1,0 +1,9 @@
+{
+  "icon": "sensor",
+  "color": "#527fda",
+  "hasImage": true,
+  "imageBytes": 12684,
+  "nets": 30,
+  "pcbUnchanged": true,
+  "concurrentIconPreserved": true
+}

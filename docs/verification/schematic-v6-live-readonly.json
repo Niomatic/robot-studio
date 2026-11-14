@@ -1,0 +1,10 @@
+{
+  "endpoint": "http://127.0.0.1:7801/mcp",
+  "command": "npm run mcp:smoke",
+  "readOnly": true,
+  "passed": true,
+  "tools": 125,
+  "project": "Hexapod H1",
+  "parts": 451,
+  "checks": ["tools/list", "get_project", "catalog bearing search", "catalog motor search", "608ZZ dimensions", "invalid module validation", "solid templates"]
+}

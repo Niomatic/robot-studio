@@ -1,0 +1,581 @@
+{
+  "id": "sensor.adafruit.mpu6050-3886",
+  "name": "Adafruit MPU-6050 #3886",
+  "manufacturer": "Adafruit",
+  "domain": "electronic",
+  "category": "sensor",
+  "subcategory": "IMU",
+  "description": "Sourced25.4×17.78 mm STEMMA QT breakout with two6-pin rows12.70 mm apart. VCC is the logical alias of the physical VIN pin;3Vo is an output and must not be tied to the carrier3V3 output. Component interiors are omitted from the dimensioned substrate model.",
+  "specs": {
+    "mpn": "3886",
+    "axes": 6,
+    "interface": "I2C",
+    "i2c_address": "0x68 /0x69",
+    "supply_V": "3–5",
+    "board_mm": "25.4×17.78",
+    "carrier_gap_mm": 12
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [10.16, -8.89],
+            [10.817, -8.803],
+            [11.43, -8.55],
+            [11.956, -8.146],
+            [12.36, -7.62],
+            [12.613, -7.007],
+            [12.7, -6.35],
+            [12.7, 6.35],
+            [12.613, 7.007],
+            [12.36, 7.62],
+            [11.956, 8.146],
+            [11.43, 8.55],
+            [10.817, 8.803],
+            [10.16, 8.89],
+            [-10.16, 8.89],
+            [-10.817, 8.803],
+            [-11.43, 8.55],
+            [-11.956, 8.146],
+            [-12.36, 7.62],
+            [-12.613, 7.007],
+            [-12.7, 6.35],
+            [-12.7, -6.35],
+            [-12.613, -7.007],
+            [-12.36, -7.62],
+            [-11.956, -8.146],
+            [-11.43, -8.55],
+            [-10.817, -8.803],
+            [-10.16, -8.89]
+          ],
+          "height": 1.6,
+          "circles": [
+            [-6.35, -6.35, 0.51],
+            [-3.8099999999999996, -6.35, 0.51],
+            [-1.2699999999999996, -6.35, 0.51],
+            [1.2700000000000005, -6.35, 0.51],
+            [3.8100000000000005, -6.35, 0.51],
+            [6.35, -6.35, 0.51],
+            [-6.35, 6.35, 0.51],
+            [-3.8099999999999996, 6.35, 0.51],
+            [-1.2699999999999996, 6.35, 0.51],
+            [1.2700000000000005, 6.35, 0.51],
+            [3.8100000000000005, 6.35, 0.51],
+            [6.35, 6.35, 0.51],
+            [-10.16, -6.35, 1.25],
+            [10.16, -6.35, 1.25],
+            [10.16, 6.35, 1.25],
+            [-10.16, 6.35, 1.25]
+          ]
+        },
+        "position": [0, 0, 0.8],
+        "color": "#1a1d22",
+        "material": "pcb"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-6.35, -6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-6.35, -6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-3.8099999999999996, -6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-3.8099999999999996, -6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-1.2699999999999996, -6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-1.2699999999999996, -6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [1.2700000000000005, -6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [1.2700000000000005, -6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [3.8100000000000005, -6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [3.8100000000000005, -6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [6.35, -6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [6.35, -6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-6.35, 6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-6.35, 6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-3.8099999999999996, 6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-3.8099999999999996, 6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-1.2699999999999996, 6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-1.2699999999999996, 6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [1.2700000000000005, 6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [1.2700000000000005, 6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [3.8100000000000005, 6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [3.8100000000000005, 6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [6.35, 6.35, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [6.35, 6.35, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      }
+    ]
+  },
+  "pins": [
+    {
+      "id": "VCC",
+      "name": "VIN",
+      "kind": "power_in",
+      "vmin": 3,
+      "vmax": 5,
+      "pos": [-6.35, -6.35],
+      "side": "left"
+    },
+    {
+      "id": "3VO",
+      "name": "3Vo (regulator output)",
+      "kind": "power_out",
+      "voltage": 3.3,
+      "pos": [-3.8099999999999996, -6.35],
+      "side": "left"
+    },
+    {
+      "id": "GND",
+      "name": "GND",
+      "kind": "ground",
+      "pos": [-1.2699999999999996, -6.35],
+      "side": "left"
+    },
+    {
+      "id": "SCL",
+      "name": "SCL",
+      "kind": "io",
+      "functions": ["I2C_SCL"],
+      "pos": [1.2700000000000005, -6.35],
+      "side": "left"
+    },
+    {
+      "id": "SDA",
+      "name": "SDA",
+      "kind": "io",
+      "functions": ["I2C_SDA"],
+      "pos": [3.8100000000000005, -6.35],
+      "side": "left"
+    },
+    {
+      "id": "INT",
+      "name": "INT",
+      "kind": "output",
+      "pos": [6.35, -6.35],
+      "side": "left"
+    },
+    {
+      "id": "AD0",
+      "name": "AD0",
+      "kind": "input",
+      "pos": [-6.35, 6.35],
+      "side": "right"
+    },
+    {
+      "id": "FSYNC",
+      "name": "FSYNC",
+      "kind": "input",
+      "pos": [-3.8099999999999996, 6.35],
+      "side": "right"
+    },
+    {
+      "id": "SCL_EXT",
+      "name": "SCL_EXT",
+      "kind": "io",
+      "pos": [-1.2699999999999996, 6.35],
+      "side": "right"
+    },
+    {
+      "id": "SDA_EXT",
+      "name": "SDA_EXT",
+      "kind": "io",
+      "pos": [1.2700000000000005, 6.35],
+      "side": "right"
+    },
+    {
+      "id": "CLKIN",
+      "name": "CLKIN",
+      "kind": "input",
+      "pos": [3.8100000000000005, 6.35],
+      "side": "right"
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Underside"
+    },
+    {
+      "id": "mount1",
+      "kind": "hole",
+      "position": [-10.16, -6.35, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    },
+    {
+      "id": "mount2",
+      "kind": "hole",
+      "position": [10.16, -6.35, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    },
+    {
+      "id": "mount3",
+      "kind": "hole",
+      "position": [10.16, 6.35, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    },
+    {
+      "id": "mount4",
+      "kind": "hole",
+      "position": [-10.16, 6.35, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    }
+  ],
+  "footprint": {
+    "width": 25.4,
+    "height": 17.78,
+    "name": "Adafruit_3886_DualRow_Carrier",
+    "pads": [
+      {
+        "number": "JP3.1",
+        "pinId": "VCC",
+        "at": [-6.35, -6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "rect"
+      },
+      {
+        "number": "JP3.2",
+        "pinId": "3VO",
+        "at": [-3.8099999999999996, -6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP3.3",
+        "pinId": "GND",
+        "at": [-1.2699999999999996, -6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP3.4",
+        "pinId": "SCL",
+        "at": [1.2700000000000005, -6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP3.5",
+        "pinId": "SDA",
+        "at": [3.8100000000000005, -6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP3.6",
+        "pinId": "INT",
+        "at": [6.35, -6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP2.1",
+        "pinId": "AD0",
+        "at": [-6.35, 6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP2.2",
+        "pinId": "FSYNC",
+        "at": [-3.8099999999999996, 6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP2.3",
+        "pinId": "SCL_EXT",
+        "at": [-1.2699999999999996, 6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP2.4",
+        "pinId": "SDA_EXT",
+        "at": [1.2700000000000005, 6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP2.5",
+        "pinId": "CLKIN",
+        "at": [3.8100000000000005, 6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP2.6",
+        "pinId": "GND",
+        "at": [6.35, 6.35],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      }
+    ],
+    "holes": [
+      {
+        "id": "mount1",
+        "at": [-10.16, -6.35],
+        "diameter": 2.5
+      },
+      {
+        "id": "mount2",
+        "at": [10.16, -6.35],
+        "diameter": 2.5
+      },
+      {
+        "id": "mount3",
+        "at": [10.16, 6.35],
+        "diameter": 2.5
+      },
+      {
+        "id": "mount4",
+        "at": [-10.16, 6.35],
+        "diameter": 2.5
+      }
+    ],
+    "courtyard": [
+      [-13.2, -9.39],
+      [13.2, -9.39],
+      [13.2, 9.39],
+      [-13.2, 9.39]
+    ],
+    "models": [
+      {
+        "assetId": "adafruit-mpu6050-3886",
+        "offset": [0, 0, 12],
+        "rotation": [0, 0, 0]
+      },
+      {
+        "assetId": "samtec-ssw-106-01-g-s",
+        "offset": [-6.35, -6.35, 0],
+        "rotation": [0, 0, 90]
+      },
+      {
+        "assetId": "samtec-htsw-106-07-g-s",
+        "offset": [-6.35, -6.35, 12],
+        "rotation": [180, 0, 90]
+      },
+      {
+        "assetId": "samtec-ssw-106-01-g-s",
+        "offset": [-6.35, 6.35, 0],
+        "rotation": [0, 0, 90]
+      },
+      {
+        "assetId": "samtec-htsw-106-07-g-s",
+        "offset": [-6.35, 6.35, 12],
+        "rotation": [180, 0, 90]
+      }
+    ],
+    "provenance": {
+      "manufacturer": "Adafruit",
+      "mpn": "3886",
+      "revision": "EAGLE blob d5ed5e629f8704068be3e8f00dcbc087844df193",
+      "url": "https://github.com/adafruit/Adafruit-MPU6050-PCB/blob/master/Adafruit%20MPU6050.brd"
+    },
+    "assembly": ["Carrier: 2× SSW-106-01-G-S, 12.70 mm row spacing. Fit 2× HTSW-106-07-G-S underneath the module.", "Use 12 mm insulating round supports of at most 4 mm outside diameter with M2 through-bolts. Larger hex supports/washers can touch the adjacent socket housing. No M3 screws in Ø2.5 mm holes.", "VIN receives carrier 3V3; leave 3Vo unconnected. It is a regulator output, not a supply input.", "Leave auxiliary/clock/sync pins unused unless needed; preserve the factory 0x68 address configuration.", "Source CAD: Adafruit Industries/Bryan Siepert, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD."]
+  }
+}

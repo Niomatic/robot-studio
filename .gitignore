@@ -7,3 +7,7 @@ release/
 Thumbs.db
 .vite/
 *.tsbuildinfo
+.tools/
+.worktrees/
+spikes/constraints/vendor/
+spikes/constraints/build/

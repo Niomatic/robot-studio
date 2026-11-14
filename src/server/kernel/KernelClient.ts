@@ -1,8 +1,10 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import type { DistanceResult } from '@core/clearance';
+import type { DrawingGeometry, ViewRequest } from '@core/drawing/types';
 import type { Feature, Topology } from '@core/solid';
 import { WorkerHost } from '../threads/WorkerHost';
-import { localKernel, type BuildResult, type ExportFormat, type KernelApi, type PairQuery, type PairResult } from './Kernel';
+import { localKernel, type BuildResult, type ExportFormat, type KernelApi, type PairQuery, type PairResult, type SnapshotResult } from './Kernel';
 
 /** The kernel in a worker thread, so a heavy boolean or a large STEP file never stalls the server. */
 class WorkerKernel implements KernelApi {
@@ -17,6 +19,10 @@ class WorkerKernel implements KernelApi {
     return this.host.call('build', [features, assets]) as Promise<BuildResult>;
   }
 
+  snapshot(features: Feature[], assets: Record<string, Uint8Array>): Promise<SnapshotResult> {
+    return this.host.call('snapshot', [features, assets]) as Promise<SnapshotResult>;
+  }
+
   exportAs(features: Feature[], assets: Record<string, Uint8Array>, format: ExportFormat): Promise<Uint8Array> {
     return this.host.call('exportAs', [features, assets, format]) as Promise<Uint8Array>;
   }
@@ -27,6 +33,14 @@ class WorkerKernel implements KernelApi {
 
   interference(shapes: Record<string, Feature[]>, assets: Record<string, Uint8Array>, pairs: PairQuery[]): Promise<PairResult[]> {
     return this.host.call('interference', [shapes, assets, pairs]) as Promise<PairResult[]>;
+  }
+
+  distance(shapes: Record<string, Feature[]>, assets: Record<string, Uint8Array>, pairs: PairQuery[]): Promise<DistanceResult[]> {
+    return this.host.call('distance', [shapes, assets, pairs]) as Promise<DistanceResult[]>;
+  }
+
+  drawing(features: Feature[], assets: Record<string, Uint8Array>, views: ViewRequest[]): Promise<DrawingGeometry> {
+    return this.host.call('drawing', [features, assets, views]) as Promise<DrawingGeometry>;
   }
 }
 

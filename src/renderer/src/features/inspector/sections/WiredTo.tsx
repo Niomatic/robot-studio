@@ -1,13 +1,13 @@
 import type { ModuleDef, PartInstance } from '@core/types';
 import { useApp } from '@/state/store';
 import { netColor } from '@/ui/netColor';
+import { showSchematicPart } from '@/features/wiring/showSchematicPart';
 
 const SHOWN = 8;
 
 /** What a part is wired to, connection by connection, and the way to the schematic. */
 export function WiredTo({ part, def }: { part: PartInstance; def: ModuleDef }) {
   const project = useApp((s) => s.project)!;
-  const setWorkspace = useApp((s) => s.setWorkspace);
   const nameOf = (id: string) => project.parts.find((p) => p.id === id)?.name ?? id;
   const rows = project.nets
     .filter((net) => net.nodes.some((n) => n.partId === part.id))
@@ -16,7 +16,7 @@ export function WiredTo({ part, def }: { part: PartInstance; def: ModuleDef }) {
     <div className="section">
       <div className="section-title">
         Wired to
-        <a className="link right" onClick={() => setWorkspace('schematic')}>
+        <a className="link right" onClick={() => showSchematicPart(part.id)}>
           Open schematic
         </a>
       </div>

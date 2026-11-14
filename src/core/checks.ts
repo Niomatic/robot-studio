@@ -1,7 +1,8 @@
 import { isInside } from './assembly';
 import { groupIssues } from './groups';
 import { motionIssues } from './motionChecks';
-import { ratsnest } from './pcb';
+import { boardIssues } from './boardChecks';
+import { drawingIssues } from './drawing/checks';
 import type { BomLine, Issue, ModuleLookup, PinDef, Project } from './types';
 import { wireIssues } from './wires';
 
@@ -118,27 +119,12 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
     }
   }
 
-  // ── PCB
-  const placed = Object.keys(project.pcb.placements);
-  if (placed.length) {
-    const missing = project.parts.filter((p) => lookup(p.moduleId)?.pins?.length && !project.pcb.placements[p.id] && project.nets.some((n) => n.nodes.some((nd) => nd.partId === p.id)));
-    if (missing.length) {
-      issues.push({ severity: 'info', code: 'pcb.unplaced', message: `${missing.length} wired part${missing.length > 1 ? 's are' : ' is'} not on the board (${missing.slice(0, 6).map((p) => p.id).join(', ')}${missing.length > 6 ? ' …' : ''}) and so ${missing.length > 1 ? 'are' : 'is'} joined to it by cables. Place the ones that belong on the board.`, parts: missing.map((p) => p.id) });
-    }
-  }
-
-  // A board that has been started (some copper on it) but still has open connections.
-  if (project.pcb.traces.length) {
-    const open = ratsnest(project, lookup);
-    if (open.length) {
-      const nets = [...new Set(open.map((l) => l.net))];
-      issues.push({ severity: 'warning', code: 'pcb.unrouted', message: `${open.length} connection${open.length > 1 ? 's' : ''} on the board ${open.length > 1 ? 'are' : 'is'} not routed yet (${nets.slice(0, 4).join(', ')}${nets.length > 4 ? ` and ${nets.length - 4} more nets` : ''}). Route the board again, or draw the missing traces.`, net: nets[0] });
-    }
-  }
+  issues.push(...boardIssues(project, lookup));
 
   issues.push(...motionIssues(project, lookup));
   issues.push(...groupIssues(project, lookup));
   issues.push(...wireIssues(project, lookup));
+  issues.push(...drawingIssues(project, lookup));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);
 }

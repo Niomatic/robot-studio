@@ -15,21 +15,21 @@
       "holds": "project",
       "kind": "assembly",
       "title": "Assembly",
-      "summary": "451 parts in 26 sub-assemblies"
+      "summary": "476 parts in 27 sub-assemblies"
     },
     {
       "path": "mechanical/mates.json",
       "holds": "project",
       "kind": "mates",
       "title": "Mates and joints",
-      "summary": "427 mates, 18 joints"
+      "summary": "436 mates, 18 joints"
     },
     {
       "path": "mechanical/wires.json",
       "holds": "parts",
       "kind": "wires",
       "title": "Wires",
-      "summary": "23 wires"
+      "summary": "39 wires"
     },
     {
       "path": "mechanical/motions/MO1.json",
@@ -68,28 +68,34 @@
       "holds": "project",
       "kind": "nets",
       "title": "Netlist",
-      "summary": "30 nets"
+      "summary": "31 nets"
     },
     {
       "path": "electrical/schematic/sheet.json",
       "holds": "parts",
       "kind": "schematic",
       "title": "Schematic sheet",
-      "summary": "27 symbols"
+      "summary": "30 symbols"
+    },
+    {
+      "path": "electrical/boards.json",
+      "holds": "project",
+      "kind": "data",
+      "title": "Boards"
     },
     {
       "path": "electrical/pcb/board.json",
       "holds": "project",
       "kind": "pcb",
       "title": "Board",
-      "summary": "160 × 100 mm · 6 footprints · 49 tracks"
+      "summary": "160 × 100 mm · 8 footprints · 127 tracks"
     },
     {
       "path": "code/U1/main.ino",
       "holds": "code",
       "kind": "code",
       "title": "main.ino",
-      "summary": "93 lines",
+      "summary": "96 lines",
       "controller": "U1",
       "file": "main.ino"
     },
@@ -116,7 +122,7 @@
       "holds": "code",
       "kind": "code",
       "title": "servos.h",
-      "summary": "49 lines",
+      "summary": "53 lines",
       "controller": "U1",
       "file": "servos.h"
     },
@@ -229,7 +235,7 @@
       "holds": "module",
       "kind": "custom",
       "title": "Controller board (PCB)",
-      "summary": "Other · FR-4",
+      "summary": "PCB fabrication · FR-4",
       "id": "hexapod.controller-board",
       "scope": "project"
     },
@@ -243,40 +249,22 @@
       "scope": "project"
     },
     {
-      "path": "library/controller/controller.esp32-devkit-v1.json",
+      "path": "custom/hexapod.top-cover.json",
       "holds": "module",
-      "kind": "library",
-      "title": "ESP32 DevKit V1 (30-pin)",
-      "summary": "Controllers",
-      "id": "controller.esp32-devkit-v1",
-      "scope": "library"
+      "kind": "custom",
+      "title": "Top cover",
+      "summary": "3D print · PETG",
+      "id": "hexapod.top-cover",
+      "scope": "project"
     },
     {
-      "path": "library/controller/controller.raspberry-pi-zero-2w.json",
+      "path": "custom/hexapod.cover-line.json",
       "holds": "module",
-      "kind": "library",
-      "title": "Raspberry Pi Zero 2 W",
-      "summary": "Controllers",
-      "id": "controller.raspberry-pi-zero-2w",
-      "scope": "library"
-    },
-    {
-      "path": "library/driver/driver.servo.pca9685.json",
-      "holds": "module",
-      "kind": "library",
-      "title": "PCA9685 16-channel PWM / servo driver",
-      "summary": "Drivers",
-      "id": "driver.servo.pca9685",
-      "scope": "library"
-    },
-    {
-      "path": "library/sensor/sensor.imu.mpu6050.json",
-      "holds": "module",
-      "kind": "library",
-      "title": "MPU-6050 IMU (GY-521)",
-      "summary": "Sensors",
-      "id": "sensor.imu.mpu6050",
-      "scope": "library"
+      "kind": "custom",
+      "title": "Cover line",
+      "summary": "3D print · PETG",
+      "id": "hexapod.cover-line",
+      "scope": "project"
     },
     {
       "path": "library/sensor/sensor.camera.rpi-camera-3.json",
@@ -297,21 +285,84 @@
       "scope": "library"
     },
     {
-      "path": "library/power/power.regulator.lm2596-5v.json",
-      "holds": "module",
-      "kind": "library",
-      "title": "LM2596 buck converter (set to 5 V)",
-      "summary": "Power",
-      "id": "power.regulator.lm2596-5v",
-      "scope": "library"
-    },
-    {
       "path": "library/power/power.regulator.ubec-6v-10a.json",
       "holds": "module",
       "kind": "library",
       "title": "Servo UBEC 6 V 10 A (switching)",
       "summary": "Power",
       "id": "power.regulator.ubec-6v-10a",
+      "scope": "library"
+    },
+    {
+      "path": "library/controller/controller.espressif.esp32-devkitc-32ue.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Espressif ESP32-DevKitC-32UE",
+      "summary": "Controllers",
+      "id": "controller.espressif.esp32-devkitc-32ue",
+      "scope": "library"
+    },
+    {
+      "path": "library/controller/controller.raspberry-pi.zero-2w-carrier.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Raspberry Pi Zero 2 W (underside GPIO header)",
+      "summary": "Controllers",
+      "id": "controller.raspberry-pi.zero-2w-carrier",
+      "scope": "library"
+    },
+    {
+      "path": "library/driver/driver.adafruit.pca9685-815-revc.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Adafruit PCA9685 servo driver #815 rev C",
+      "summary": "Drivers",
+      "id": "driver.adafruit.pca9685-815-revc",
+      "scope": "library"
+    },
+    {
+      "path": "library/sensor/sensor.adafruit.mpu6050-3886.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Adafruit MPU-6050 #3886",
+      "summary": "Sensors",
+      "id": "sensor.adafruit.mpu6050-3886",
+      "scope": "library"
+    },
+    {
+      "path": "library/power/power.pololu.d24v50f5-2851.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Pololu D24V50F5 5V regulator #2851",
+      "summary": "Power",
+      "id": "power.pololu.d24v50f5-2851",
+      "scope": "library"
+    },
+    {
+      "path": "library/connector/connector.phoenix.mkds-1715721.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Phoenix MKDS 1,5/2-5,08 (logic power input)",
+      "summary": "Connectors",
+      "id": "connector.phoenix.mkds-1715721",
+      "scope": "library"
+    },
+    {
+      "path": "library/passive/passive.vishay.mrs25-1k.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Vishay MRS25 1 kΩ ±1% OE pull-up",
+      "summary": "Passive components",
+      "id": "passive.vishay.mrs25-1k",
+      "scope": "library"
+    },
+    {
+      "path": "library/comms/comms.antenna.taoglas-fxp73-ufl.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Taoglas FXP73.07.0100A Wi-Fi antenna",
+      "summary": "Communication",
+      "id": "comms.antenna.taoglas-fxp73-ufl",
       "scope": "library"
     },
     {
@@ -414,12 +465,39 @@
       "scope": "library"
     },
     {
+      "path": "library/fastener/fastener.standoff.m3x35-mf.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×35 hex standoff (male–female)",
+      "summary": "Fasteners",
+      "id": "fastener.standoff.m3x35-mf",
+      "scope": "library"
+    },
+    {
       "path": "library/transmission/transmission.horn.servo-25t-disc.json",
       "holds": "module",
       "kind": "library",
       "title": "Servo horn 25T aluminium disc",
       "summary": "Transmission",
       "id": "transmission.horn.servo-25t-disc",
+      "scope": "library"
+    },
+    {
+      "path": "library/wire/wire.single.26awg.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Wire 26 AWG",
+      "summary": "Wires",
+      "id": "wire.single.26awg",
+      "scope": "library"
+    },
+    {
+      "path": "library/wire/wire.pair.20awg.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Wire pair 20 AWG (red / black)",
+      "summary": "Wires",
+      "id": "wire.pair.20awg",
       "scope": "library"
     },
     {
@@ -438,15 +516,6 @@
       "title": "Wire pair 14 AWG (red / black)",
       "summary": "Wires",
       "id": "wire.pair.14awg",
-      "scope": "library"
-    },
-    {
-      "path": "library/wire/wire.servo-lead.22awg.json",
-      "holds": "module",
-      "kind": "library",
-      "title": "Servo lead, 3 × 22 AWG",
-      "summary": "Wires",
-      "id": "wire.servo-lead.22awg",
       "scope": "library"
     }
   ]

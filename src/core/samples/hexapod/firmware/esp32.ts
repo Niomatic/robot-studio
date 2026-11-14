@@ -60,12 +60,15 @@ const servos = `#pragma once
 namespace servos {
 
 const uint8_t MODE1 = 0x00, PRESCALE = 0xFE, LED0_ON_L = 0x06;
+static bool healthy = true;  // an I2C fault stays latched until reset
+inline void fault() { healthy = false; digitalWrite(PIN_SERVO_EN, HIGH); }
 
 inline void write8(uint8_t address, uint8_t reg, uint8_t value) {
+  if (!healthy) return;
   Wire.beginTransmission(address);
   Wire.write(reg);
   Wire.write(value);
-  Wire.endTransmission();
+  if (Wire.endTransmission() != 0) fault();
 }
 
 // 50 Hz frames: prescale = 25 MHz / (4096 * 50 Hz) - 1 = 121.
@@ -79,6 +82,7 @@ inline void begin() {
 }
 
 inline void writeMicroseconds(uint8_t driver, uint8_t channel, float us) {
+  if (!healthy) return;
   uint16_t off = (uint16_t)(constrain(us, 500.0f, 2500.0f) * 4096.0f / 20000.0f);
   Wire.beginTransmission(DRIVER_ADDRESS[driver]);
   Wire.write(LED0_ON_L + 4 * channel);
@@ -86,7 +90,7 @@ inline void writeMicroseconds(uint8_t driver, uint8_t channel, float us) {
   Wire.write((uint8_t)0);
   Wire.write((uint8_t)(off & 0xFF));
   Wire.write((uint8_t)(off >> 8));
-  Wire.endTransmission();
+  if (Wire.endTransmission() != 0) fault();
 }
 
 // joint: 0 coxa, 1 femur, 2 tibia. The angle is clamped to the joint's travel.
@@ -267,8 +271,8 @@ void readLines(Stream &in) {
 }
 
 void setup() {
+  digitalWrite(PIN_SERVO_EN, HIGH);   // preload the disabled level before enabling the output driver
   pinMode(PIN_SERVO_EN, OUTPUT);
-  digitalWrite(PIN_SERVO_EN, HIGH);   // outputs off until the first pose has been sent
   Serial.begin(115200);
 #if defined(ARDUINO_ARCH_ESP32)
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
@@ -280,11 +284,13 @@ void setup() {
 #endif
   Wire.setClock(400000);
   servos::begin();
-  gait::update(0);                     // the standing pose
-  digitalWrite(PIN_SERVO_EN, LOW);     // servos on
+  const bool standing = gait::update(0);
+  if (standing && servos::healthy) digitalWrite(PIN_SERVO_EN, LOW);
+  else { servos::healthy = false; Serial.println("Servo outputs disabled: pose or I2C initialization failed."); }
 }
 
 void loop() {
+  if (!servos::healthy) { digitalWrite(PIN_SERVO_EN, HIGH); delay(10); return; }
   readLines(PI_LINK);
 #if defined(ARDUINO_ARCH_ESP32)
   int size = udp.parsePacket();
@@ -298,7 +304,8 @@ void loop() {
   uint32_t now = millis();
   if (now - lastCommandAt > COMMAND_TIMEOUT_MS) gait::command = gait::Command();
   if (now - lastFrameAt >= FRAME_MS) {
-    gait::update((now - lastFrameAt) / 1000.0f);
+    if (!gait::update((now - lastFrameAt) / 1000.0f)) servos::healthy = false;
+    if (!servos::healthy) digitalWrite(PIN_SERVO_EN, HIGH);
     lastFrameAt = now;
   }
 }

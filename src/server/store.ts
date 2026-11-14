@@ -2,6 +2,8 @@ import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, watch, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { BUILTIN_CATALOG } from '@core/catalog';
+import { schematicNavigation } from '@core/schematicView';
+import { pcbViewState } from '@core/pcbView';
 import { applyCommand, type Command } from '@core/commands';
 import { groupViews } from '@core/groups';
 import { MANIFEST_NAME, packProject, toJson, type Package, type PackageListing } from '@core/package';
@@ -50,6 +52,7 @@ export class ProjectStore extends EventEmitter {
   private coalesce: { key: string; at: number } | null = null;
   private saveTimer: NodeJS.Timeout | null = null;
   private dirty = false;
+  private recoveryPending = false;
   private folder: PackageFolder;
   private packed: { rev: number; pkg: Package } | null = null;
   private libraryMap = new Map<string, ModuleDef>();
@@ -81,6 +84,9 @@ export class ProjectStore extends EventEmitter {
     this.filePath = this.folder.manifestPath;
     this.project = opened?.project ?? createProject();
     this.carry(opened?.carried ?? []);
+    this.ui.pcbView = pcbViewState(this.project);
+    // A project that could not be read: the folder its stand-in is saved in is not remembered until something is saved there.
+    this.recoveryPending = !opened && !!candidate;
     if (opened?.converted) {
       // A project from before packages: its folder is written now, and is the one remembered.
       this.dirty = true;
@@ -217,6 +223,8 @@ export class ProjectStore extends EventEmitter {
     const ids = new Set(project.parts.map((p) => p.id));
     if (this.ui.selection.some((id) => !ids.has(id))) this.ui = { ...this.ui, selection: this.ui.selection.filter((id) => ids.has(id)) };
     if (this.ui.focus && !project.assemblies.some((a) => a.id === this.ui.focus)) this.ui = { ...this.ui, focus: null };
+    this.ui = { ...this.ui, ...schematicNavigation(project, this.ui) };
+    this.ui.pcbView = pcbViewState(project, this.ui.pcbView, undefined, this.ui.boardId ?? undefined);
     this.scheduleSave();
     this.emit('project', origin);
   }
@@ -258,7 +266,8 @@ export class ProjectStore extends EventEmitter {
 
   private writeState(): void {
     try {
-      writeFileSync(join(this.dataDir, 'state.json'), JSON.stringify({ lastFile: this.filePath, theme: this.ui.theme }, null, 2), 'utf8');
+      const state = { ...this.readState(), ...(!this.recoveryPending ? { lastFile: this.filePath } : {}), theme: this.ui.theme };
+      writeFileSync(join(this.dataDir, 'state.json'), JSON.stringify(state, null, 2), 'utf8');
     } catch {
       /* non-fatal */
     }
@@ -288,6 +297,10 @@ export class ProjectStore extends EventEmitter {
     try {
       this.folder.write(this.pack(), (name) => this.asset(name));
       this.dirty = false;
+      if (this.recoveryPending) {
+        this.recoveryPending = false;
+        this.writeState();
+      }
     } catch (e) {
       console.error('[robot-studio] autosave failed:', (e as Error).message);
     }
@@ -363,7 +376,8 @@ export class ProjectStore extends EventEmitter {
     this.undoStack = [];
     this.redoStack = [];
     this.coalesce = null;
-    this.ui = { ...this.ui, selection: [], playing: null };
+    this.ui = { ...this.ui, selection: [], playing: null, boardId: null, schematicSection: 'overview', schematicSheetId: null, schematicAssemblyId: null };
+    this.recoveryPending = false;
     const had = this.carried.length;
     this.carry(carried);
     if (had || this.carried.length) this.emit('catalog');
@@ -409,8 +423,12 @@ export class ProjectStore extends EventEmitter {
   setUi(patch: Partial<UiState>, origin: string): UiState {
     const ids = new Set(this.project.parts.map((p) => p.id));
     const focus = patch.focus === undefined ? this.ui.focus : patch.focus;
+    const navigation = schematicNavigation(this.project, this.ui, patch);
+    const pcbView = pcbViewState(this.project, this.ui.pcbView, patch.pcbView, navigation.boardId ?? undefined);
     this.ui = {
       workspace: patch.workspace ?? this.ui.workspace,
+      ...navigation,
+      pcbView,
       selection: patch.selection ? patch.selection.filter((id) => ids.has(id)) : this.ui.selection,
       focus: focus !== null && this.project.assemblies.some((a) => a.id === focus) ? focus : null,
       playing: patch.playing === undefined ? this.ui.playing : this.project.motions.some((m) => m.id === patch.playing) ? patch.playing : null,

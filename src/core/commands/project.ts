@@ -1,7 +1,7 @@
-import type { Project } from '../types';
+import type { Project, Projection } from '../types';
 
-/** Commands on the project itself. */
-export type ProjectCommand = { type: 'project.meta'; name?: string; description?: string };
+/** Commands on the project itself. `projection` is how the views of its drawings are laid out. */
+export type ProjectCommand = { type: 'project.meta'; name?: string; description?: string; projection?: Projection };
 
 export function applyProjectCommand(p: Project, cmd: ProjectCommand): Record<string, unknown> {
   if (cmd.name !== undefined) {
@@ -9,5 +9,9 @@ export function applyProjectCommand(p: Project, cmd: ProjectCommand): Record<str
     p.name = cmd.name.trim();
   }
   if (cmd.description !== undefined) p.description = cmd.description;
-  return { name: p.name };
+  if (cmd.projection !== undefined) {
+    if (cmd.projection !== 'first' && cmd.projection !== 'third') throw new Error('projection must be "first" (ISO) or "third" (ASME).');
+    p.projection = cmd.projection;
+  }
+  return { name: p.name, projection: p.projection ?? 'first' };
 }

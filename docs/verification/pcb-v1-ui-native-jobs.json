@@ -1,0 +1,531 @@
+{
+  "jobs": [
+    {
+      "id": "c42eab57-0b33-4cd0-9034-141af7611c6f",
+      "kind": "drc",
+      "status": "completed",
+      "source": {
+        "projectId": "msavvtoianal",
+        "revision": 6,
+        "catalogHash": "a7c68d01d3a6253a8f3726f453523cdbebfc2eb638492ada9edf1031983529f9",
+        "boardId": "PCB1"
+      },
+      "folder": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-n5PJrj",
+      "startedAt": "2026-11-14T14:18:19.673Z",
+      "result": {
+        "ok": false,
+        "version": "10.0.8",
+        "findings": [
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "U1"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "2faa5506-76f3-b9ba-1d91-c87a3bd028c6",
+                "description": "Footprint U1",
+                "at": [
+                  55,
+                  100
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "U2"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "7d6e4820-504a-7ec1-2326-b56209fd13fd",
+                "description": "Footprint U2",
+                "at": [
+                  137,
+                  100
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "DRV1"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "4090c8e0-256a-1de1-749a-fb5e0ea0149d",
+                "description": "Footprint DRV1",
+                "at": [
+                  90,
+                  64
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "DRV2"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "3293f168-26cd-ffd8-7fd0-0ee8266e1da8",
+                "description": "Footprint DRV2",
+                "at": [
+                  90,
+                  136
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "S2"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "0952d04e-6e02-9252-1aa8-0b0e5cad5792",
+                "description": "Footprint S2",
+                "at": [
+                  92.5,
+                  100
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "PS1"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "4c323a1e-0d2f-b722-6691-a862400c665e",
+                "description": "Footprint PS1",
+                "at": [
+                  152,
+                  64
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "686c6718-0604-64f8-5c63-9d28413460b8",
+                "description": "Footprint <no reference designator>",
+                "at": [
+                  25,
+                  55
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "0cd00340-40af-369f-71d1-8f82245255a3",
+                "description": "Footprint <no reference designator>",
+                "at": [
+                  175,
+                  55
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "4f6beaa0-4e2c-1340-143b-eee076a3f100",
+                "description": "Footprint <no reference designator>",
+                "at": [
+                  175,
+                  145
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "104eebc0-25b6-a9c1-3b1e-67c2508625c3",
+                "description": "Footprint <no reference designator>",
+                "at": [
+                  25,
+                  145
+                ]
+              }
+            ]
+          }
+        ],
+        "reportPath": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-n5PJrj\\drc.json",
+        "board": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-n5PJrj\\robot.kicad_pcb",
+        "coordinates": "KiCad PCB file coordinates, mm"
+      },
+      "finishedAt": "2026-11-14T14:18:22.261Z",
+      "stale": false
+    },
+    {
+      "id": "e9f99114-5273-40f6-8603-ff09ae231319",
+      "kind": "fabrication",
+      "status": "completed",
+      "source": {
+        "projectId": "msavvtoianal",
+        "revision": 6,
+        "catalogHash": "a7c68d01d3a6253a8f3726f453523cdbebfc2eb638492ada9edf1031983529f9",
+        "boardId": "PCB1"
+      },
+      "folder": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg",
+      "startedAt": "2026-11-14T14:18:34.296Z",
+      "result": {
+        "ok": false,
+        "zip": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\fabrication.zip",
+        "board": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\robot.kicad_pcb",
+        "schematic": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\schematic\\robot.kicad_sch",
+        "reportPath": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\drc.json",
+        "findings": [
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "U1"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "2faa5506-76f3-b9ba-1d91-c87a3bd028c6",
+                "description": "Footprint U1",
+                "at": [
+                  55,
+                  100
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "U2"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "7d6e4820-504a-7ec1-2326-b56209fd13fd",
+                "description": "Footprint U2",
+                "at": [
+                  137,
+                  100
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "DRV1"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "4090c8e0-256a-1de1-749a-fb5e0ea0149d",
+                "description": "Footprint DRV1",
+                "at": [
+                  90,
+                  64
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "DRV2"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "3293f168-26cd-ffd8-7fd0-0ee8266e1da8",
+                "description": "Footprint DRV2",
+                "at": [
+                  90,
+                  136
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "S2"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "0952d04e-6e02-9252-1aa8-0b0e5cad5792",
+                "description": "Footprint S2",
+                "at": [
+                  92.5,
+                  100
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [
+              "PS1"
+            ],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "4c323a1e-0d2f-b722-6691-a862400c665e",
+                "description": "Footprint PS1",
+                "at": [
+                  152,
+                  64
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "686c6718-0604-64f8-5c63-9d28413460b8",
+                "description": "Footprint <no reference designator>",
+                "at": [
+                  25,
+                  55
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "0cd00340-40af-369f-71d1-8f82245255a3",
+                "description": "Footprint <no reference designator>",
+                "at": [
+                  175,
+                  55
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "4f6beaa0-4e2c-1340-143b-eee076a3f100",
+                "description": "Footprint <no reference designator>",
+                "at": [
+                  175,
+                  145
+                ]
+              }
+            ]
+          },
+          {
+            "code": "kicad.drc.lib_footprint_issues",
+            "severity": "warning",
+            "message": "The current configuration does not include the footprint library 'tscircuit'",
+            "excluded": false,
+            "parts": [],
+            "nets": [],
+            "items": [
+              {
+                "uuid": "104eebc0-25b6-a9c1-3b1e-67c2508625c3",
+                "description": "Footprint <no reference designator>",
+                "at": [
+                  25,
+                  145
+                ]
+              }
+            ]
+          }
+        ],
+        "bom": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\bom.csv",
+        "positions": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\positions.csv",
+        "stackup": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\stackup.json",
+        "gerbers": [
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-B_Cu.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-B_Mask.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-B_Paste.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-B_Silkscreen.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-Edge_Cuts.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-F_Cu.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-F_Mask.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-F_Paste.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-F_Silkscreen.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-In1_Cu.gbr",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\gerbers\\robot-In2_Cu.gbr"
+        ],
+        "drills": [
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\drill\\robot-NPTH.drl",
+          "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-oBnXBg\\drill\\robot-PTH.drl"
+        ],
+        "unrouted": 0,
+        "warnings": [
+          "Symbols represent the catalog modules and their external pins; circuitry inside purchased modules is not expanded.",
+          "Unconnected pins are kept open for ERC; export alone does not certify electrical correctness.",
+          "The fabrication schematic and BOM contain only modules placed on this carrier board; off-board parts are omitted.",
+          "The stack is generic equal-gap FR4; confirm materials and layer thicknesses with the fabricator.",
+          "KiCad reports rule violations. Review drc.json before ordering.",
+          "Fabrication output requires review; it has not been approved or sent to a manufacturer."
+        ]
+      },
+      "finishedAt": "2026-11-14T14:18:36.565Z",
+      "stale": false
+    },
+    {
+      "id": "cd3db4f2-7d0c-42b5-a601-6d073f72ca74",
+      "kind": "model",
+      "format": "step",
+      "status": "completed",
+      "source": {
+        "projectId": "msavvtoianal",
+        "revision": 6,
+        "catalogHash": "a7c68d01d3a6253a8f3726f453523cdbebfc2eb638492ada9edf1031983529f9",
+        "boardId": "PCB1"
+      },
+      "folder": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-W0QmGt",
+      "startedAt": "2026-11-14T14:21:46.171Z",
+      "result": {
+        "format": "step",
+        "path": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-W0QmGt\\robot.step",
+        "bytes": 4491550,
+        "board": "D:\\Robot-Studio\\.tools\\verification\\pcb-v1-data-dB3RIv\\exports\\hexapod-h1-controller-carrier-kicad-W0QmGt\\robot.kicad_pcb",
+        "stackup": {
+          "copperLayers": 4,
+          "thickness": 1.6,
+          "copperThickness": 0.035,
+          "solderMaskColor": "green"
+        },
+        "warnings": [
+          "The model contains the actual board, copper and holes. Catalog component 3D models are not attached to these generic carrier footprints."
+        ]
+      },
+      "finishedAt": "2026-11-14T14:21:47.798Z",
+      "stale": false
+    }
+  ],
+  "download": {
+    "path": "C:/Users/Mehrdad Pajuhaan/Downloads/fabrication.zip",
+    "bytes": 54429,
+    "sha256": "d5c763642ef3483e9b8f97413feeb234bbd3df0d107a0110b6c0d42c1e42334a",
+    "identical": true,
+    "entries": [
+      "source.json",
+      "README.txt",
+      "bom.csv",
+      "positions.csv",
+      "stackup.json",
+      "robot.kicad_pcb",
+      "robot.kicad_pro",
+      "drc.json",
+      "gerbers/robot-B_Cu.gbr",
+      "gerbers/robot-B_Mask.gbr",
+      "gerbers/robot-B_Paste.gbr",
+      "gerbers/robot-B_Silkscreen.gbr",
+      "gerbers/robot-Edge_Cuts.gbr",
+      "gerbers/robot-F_Cu.gbr",
+      "gerbers/robot-F_Mask.gbr",
+      "gerbers/robot-F_Paste.gbr",
+      "gerbers/robot-F_Silkscreen.gbr",
+      "gerbers/robot-In1_Cu.gbr",
+      "gerbers/robot-In2_Cu.gbr",
+      "gerbers/robot-job.gbrjob",
+      "drill/robot-NPTH.drl",
+      "drill/robot-PTH.drl"
+    ]
+  },
+  "step": {
+    "bytes": 4491550,
+    "iso10303": true,
+    "solidBrep": true
+  }
+}

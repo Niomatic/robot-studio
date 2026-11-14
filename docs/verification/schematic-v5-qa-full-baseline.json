@@ -1,0 +1,32 @@
+{
+  "SnapshotSHA256": "7A15849C39C08C275BD6F242DAA1EB6C56C7DD2E5FB758F5F4CF5345B78F587C",
+  "SnapshotChanged": [],
+  "SnapshotExtra": [],
+  "RootDrift": [
+    "src\\server\\wires\\WireService.ts"
+  ],
+  "RootExtra": [],
+  "Critical": [
+    {
+      "Path": "src\\core\\schematicSheets.ts",
+      "SnapshotSHA256": "D1DA0284E8F4C7928A91CD110B8F1860A02741831D5F132EC513B3EF6AB4DFE8",
+      "RootMatches": true
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\WiringView.tsx",
+      "SnapshotSHA256": "D79ADD875867C8D311DA2C6E6964356F4F037C6CD58AF1C8858C6A3065E23DB4",
+      "RootMatches": true
+    },
+    {
+      "Path": "src\\server\\kicad\\schematic.ts",
+      "SnapshotSHA256": "677D7472DD1EA56135541DA5FFCEC3DEC0512365A87BA5D2A93B36C28275B1EB",
+      "RootMatches": true
+    }
+  ],
+  "Typecheck": "passed",
+  "Build": "passed",
+  "TestFiles": 70,
+  "TestsPassed": 384,
+  "TestsSkipped": 1,
+  "TestDurationSeconds": 151.7
+}

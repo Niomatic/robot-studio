@@ -1,0 +1,88 @@
+import { boardById, projectBoards } from './boards';
+import { electricalRole, partsForElectricalRole } from './electricalRole';
+import { validateSchematicImageDataUrl } from './schematicAppearanceImage';
+import type { ModuleDef, ModuleLookup, Project } from './types';
+
+export { MAX_SCHEMATIC_IMAGE_BYTES, MAX_SCHEMATIC_IMAGE_DIMENSION } from './schematicAppearanceImage';
+export const SCHEMATIC_AVATAR_ICONS = ['board', 'module', 'sensor', 'component', 'motor', 'dc-motor', 'bldc', 'stepper', 'servo', 'battery'] as const;
+export type SchematicAvatarIcon = typeof SCHEMATIC_AVATAR_ICONS[number];
+export const SCHEMATIC_APPEARANCE_GROUPS = ['boards', 'actuators', 'batteries', 'modules'] as const;
+export type SchematicAppearanceGroup = typeof SCHEMATIC_APPEARANCE_GROUPS[number];
+export interface SchematicAppearance { icon?: SchematicAvatarIcon; color?: string; imageDataUrl?: string | null }
+export type SchematicAppearanceTarget = { kind: 'board' | 'part' | 'group'; id: string };
+export type ResolvedSchematicAppearance = SchematicAppearance & { icon: SchematicAvatarIcon };
+
+const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+export const isSchematicAppearanceGroup = (value: unknown): value is SchematicAppearanceGroup => SCHEMATIC_APPEARANCE_GROUPS.includes(value as SchematicAppearanceGroup);
+
+export function validateSchematicAppearance(value: unknown): SchematicAppearance {
+  if (!record(value) || Object.keys(value).some((key) => !['icon', 'color', 'imageDataUrl'].includes(key))) throw new Error('Schematic appearance accepts only icon, color and imageDataUrl.');
+  const appearance: SchematicAppearance = {};
+  if (value.icon !== undefined) {
+    if (!SCHEMATIC_AVATAR_ICONS.includes(value.icon as SchematicAvatarIcon)) throw new Error(`Avatar icon must be one of ${SCHEMATIC_AVATAR_ICONS.join(', ')}.`);
+    appearance.icon = value.icon as SchematicAvatarIcon;
+  }
+  if (value.color !== undefined) {
+    if (typeof value.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(value.color)) throw new Error('Avatar color must be a six-digit hexadecimal color such as #3674a4.');
+    appearance.color = value.color.toLowerCase();
+  }
+  if (value.imageDataUrl !== undefined) appearance.imageDataUrl = value.imageDataUrl === null ? null : validateSchematicImageDataUrl(value.imageDataUrl);
+  return appearance;
+}
+
+/** Defaults use real module metadata and external terminals, never catalog IDs. */
+export function defaultSchematicIcon(def: ModuleDef | undefined): SchematicAvatarIcon {
+  const role = electricalRole(def);
+  if (!def) return 'module';
+  if (role === 'battery') return 'battery';
+  if (role === 'actuator') {
+    const type = typeof def.specs.motor_type === 'string' ? def.specs.motor_type.toLowerCase() : '';
+    if (type === 'stepper' || typeof def.specs.step_angle_deg === 'number') return 'stepper';
+    if (type === 'bldc' || type === 'brushless' || typeof def.specs.kv_rpm_per_V === 'number') return 'bldc';
+    if (type === 'servo' || (def.pins?.some((pin) => pin.kind === 'ground') && def.pins.some((pin) => pin.kind === 'power_in') && def.pins.some((pin) => pin.functions?.includes('PWM')))) return 'servo';
+    if (type === 'dc' || typeof def.specs.no_load_rpm === 'number' || typeof def.specs.encoder_ppr === 'number') return 'dc-motor';
+    return 'motor';
+  }
+  return def.category === 'sensor' ? 'sensor' : def.category === 'controller' || def.programmable ? 'board' : role === 'component' ? 'component' : 'module';
+}
+
+export function schematicAppearanceGroup(project: Project, lookup: ModuleLookup, target: SchematicAppearanceTarget): SchematicAppearanceGroup {
+  if (!record(target) || typeof target.id !== 'string') throw new Error('Give an existing schematic appearance target.');
+  if (target.kind === 'group') {
+    if (!isSchematicAppearanceGroup(target.id)) throw new Error(`Schematic appearance group must be one of ${SCHEMATIC_APPEARANCE_GROUPS.join(', ')}.`);
+    return target.id;
+  }
+  if (target.kind === 'board') { boardById(project, target.id); return 'boards'; }
+  if (target.kind !== 'part') throw new Error('Schematic appearance target kind must be board, part or group.');
+  const part = project.parts.find((part) => part.id === target.id);
+  if (!part) throw new Error(`Part "${target.id}" does not exist.`);
+  const role = electricalRole(lookup(part.moduleId));
+  if (!role) throw new Error(`${part.id} has no declared electrical pins and cannot have a schematic avatar.`);
+  return role === 'actuator' ? 'actuators' : role === 'battery' ? 'batteries' : role === 'component' ? 'boards' : 'modules';
+}
+
+export function resolvedSchematicAppearance(project: Project, lookup: ModuleLookup, target: SchematicAppearanceTarget): ResolvedSchematicAppearance {
+  const group = schematicAppearanceGroup(project, lookup, target);
+  const part = target.kind === 'part' ? project.parts.find((part) => part.id === target.id)! : undefined;
+  let defaults: ResolvedSchematicAppearance = { icon: part ? defaultSchematicIcon(lookup(part.moduleId)) : group === 'boards' ? 'board' : group === 'actuators' ? 'motor' : group === 'batteries' ? 'battery' : 'module' };
+  if (target.kind === 'group' && group === 'actuators') {
+    const icons = partsForElectricalRole(project, lookup, 'actuator').map((part) => defaultSchematicIcon(lookup(part.moduleId)));
+    if (icons.length && icons.every((icon) => icon === icons[0])) defaults.icon = icons[0];
+  }
+  if (target.kind === 'group' && group === 'batteries') {
+    const batteries = partsForElectricalRole(project, lookup, 'battery');
+    if (batteries.length === 1) defaults = resolvedSchematicAppearance(project, lookup, { kind: 'part', id: batteries[0].id });
+  }
+  const own = target.kind === 'board' ? boardById(project, target.id).appearance : part?.schematicAppearance;
+  return { ...defaults, ...project.schematicAppearance?.[group], ...own };
+}
+
+/** File normalization validates display data without requiring currently installed library modules. */
+export function normalizeSchematicAppearance(project: Project): void {
+  if (project.schematicAppearance !== undefined) {
+    if (!record(project.schematicAppearance) || Object.keys(project.schematicAppearance).some((group) => !isSchematicAppearanceGroup(group))) throw new Error('Project schematic appearance accepts only boards, actuators, batteries and modules.');
+    for (const group of SCHEMATIC_APPEARANCE_GROUPS) if (project.schematicAppearance[group] !== undefined) project.schematicAppearance[group] = validateSchematicAppearance(project.schematicAppearance[group]);
+  }
+  for (const board of projectBoards(project)) if (board.appearance !== undefined) board.appearance = validateSchematicAppearance(board.appearance);
+  for (const part of project.parts) if (part.schematicAppearance !== undefined) part.schematicAppearance = validateSchematicAppearance(part.schematicAppearance);
+}

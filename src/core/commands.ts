@@ -1,4 +1,5 @@
 import { applyAssemblyCommand, type AssemblyCommand } from './commands/assemblies';
+import { applyBoardCommand, type BoardCommand } from './commands/boards';
 import { applyControlCommand, type ControlCommand } from './commands/controls';
 import { applyFirmwareCommand, type FirmwareCommand } from './commands/firmware';
 import { applyGroupCommand, type GroupCommand } from './commands/groups';
@@ -9,7 +10,12 @@ import { applyMotionCommand, type MotionCommand } from './commands/motions';
 import { applyNetCommand, type NetCommand } from './commands/nets';
 import { applyPartCommand, type PartCommand } from './commands/parts';
 import { applyPcbCommand, type PcbCommand } from './commands/pcb';
+import { applyPcbConfigurationCommand, type PcbConfigurationCommand } from './commands/pcbConfiguration';
 import { applyProjectCommand, type ProjectCommand } from './commands/project';
+import { applySchematicSheetCommand, type SchematicSheetCommand } from './commands/schematicSheets';
+import { applySchematicAppearanceCommand, type SchematicAppearanceCommand } from './commands/schematicAppearance';
+import { applyOverviewLayoutCommand, type OverviewLayoutCommand } from './commands/schematicOverview';
+import { normalizeSchematicOverview } from './schematicOverview';
 import { attachedParts } from './commands/shared';
 import { applyWireCommand, type WireCommand } from './commands/wires';
 import { pruneControls } from './controls';
@@ -22,7 +28,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | ControlCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | FirmwareCommand | ProjectCommand | WireCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand;
 
 export type CommandType = Command['type'];
 
@@ -43,6 +49,29 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   let result: Record<string, unknown>;
 
   switch (cmd.type) {
+    case 'pcb.configure':
+      result = applyPcbConfigurationCommand(p, cmd);
+      break;
+    case 'overview.layout.set':
+      result = applyOverviewLayoutCommand(p, cmd);
+      break;
+    case 'schematic.appearance.set':
+      result = applySchematicAppearanceCommand(p, cmd, lookup);
+      break;
+    case 'schematic.sheet.create':
+    case 'schematic.sheet.update':
+    case 'schematic.sheet.remove':
+    case 'schematic.sheet.assign':
+      result = applySchematicSheetCommand(p, cmd);
+      break;
+    case 'board.create':
+    case 'board.update':
+    case 'board.remove':
+    case 'board.assign':
+      result = applyBoardCommand(p, cmd, lookup);
+      if (cmd.type === 'board.remove') normalizeSchematicOverview(p);
+      break;
+
     case 'part.add':
     case 'part.update':
     case 'part.remove':
@@ -65,6 +94,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
 
     case 'module.define':
     case 'module.remove':
+    case 'module.tolerances':
       result = applyModuleCommand(p, cmd, library);
       break;
 
@@ -73,6 +103,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'pcb.unplace':
     case 'pcb.autoplace':
     case 'pcb.trace.add':
+    case 'pcb.path.add':
     case 'pcb.trace.remove':
     case 'pcb.trace.clear':
     case 'pcb.via.add':

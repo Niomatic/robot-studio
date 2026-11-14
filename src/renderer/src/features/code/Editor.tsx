@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { BuildDiagnostic } from '@core/protocol';
 import { useApp } from '@/state/store';
 import { languageId, monaco, studioTheme } from './monaco';
+import { attachIntelligence } from './intelligence';
 
 export interface Reveal {
   line: number;
@@ -11,6 +12,7 @@ export interface Reveal {
 }
 
 interface EditorProps {
+  sourceFile?: { partId: string; path: string };
   value: string;
   language: 'cpp' | 'python';
   readOnly: boolean;
@@ -26,7 +28,7 @@ interface EditorProps {
 }
 
 /** One source file in Monaco. Create it with a `key` per file: it is not reused across files. */
-export function Editor({ value, language, readOnly, diagnostics, reveal, onEdit, isPending, lastSent }: EditorProps) {
+export function Editor({ sourceFile, value, language, readOnly, diagnostics, reveal, onEdit, isPending, lastSent }: EditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const remote = useRef(false);
@@ -53,13 +55,17 @@ export function Editor({ value, language, readOnly, diagnostics, reveal, onEdit,
       fixedOverflowWidgets: true,
     });
     editorRef.current = editor;
+    const stopIntelligence = language === 'cpp' && sourceFile ? attachIntelligence(editor, sourceFile.partId, sourceFile.path) : () => undefined;
     const changes = editor.onDidChangeModelContent(() => {
       if (!remote.current) onEditRef.current(editor.getValue());
     });
     return () => {
+      stopIntelligence();
       changes.dispose();
-      editor.getModel()?.dispose();
+      const model = editor.getModel();
+      editor.setModel(null);
       editor.dispose();
+      model?.dispose();
       editorRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

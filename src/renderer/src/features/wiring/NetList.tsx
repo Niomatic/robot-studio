@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { netTitle, type NetView } from '@/features/wiring/wiringModel';
 
 interface NetListProps {
-  views: NetView[];
+  views: Pick<NetView, 'net' | 'color' | 'supply'>[];
   selected: string | null;
   onPick(netId: string): void;
   onHover(netId: string | null): void;
@@ -33,11 +33,11 @@ export function NetList({ views, selected, onPick, onHover }: NetListProps) {
             <div key={group.title}>
               <div className="net-group">{group.title}</div>
               {group.nets.map(({ net, color }) => (
-                <div key={net.id} className={`tree-item ${selected === net.id ? 'selected' : ''}`} onPointerEnter={() => onHover(net.id)} onClick={() => onPick(net.id)}>
+                <button key={net.id} className={`tree-item ${selected === net.id ? 'selected' : ''}`} onPointerEnter={() => onHover(net.id)} onFocus={() => onHover(net.id)} onBlur={() => onHover(null)} onClick={() => onPick(net.id)}>
                   <span className="net-dot" style={{ background: color }} />
                   <span className="name">{netTitle(net)}</span>
                   <span className="ref">{net.nodes.length}</span>
-                </div>
+                </button>
               ))}
             </div>
           ))}

@@ -6,6 +6,24 @@ repository. Read it fully before changing anything. If the owner gives a new req
 
 ---
 
+## 0. The goal (read this first)
+
+**Any robot — up to humanoids and other very complex machines — designed completely by AI
+agents working through Robot Studio.** Its mechanics, its electronics and its programs are
+one integrated design, and with it comes the package to make it: manufacturing drawings
+that state the material, the tolerances and what each process needs (CNC milling, CNC
+turning, laser cutting, acrylic and other sheet, 3D printing …). The agents write the
+design; the person sees it, edits it and controls it in the window. Robot Studio is not
+meant to become SolidWorks or Altium Designer — it is meant to design *robots* better and
+more professionally than any of them (briefs 85–87).
+
+How far the software is from this is measured in `docs/progress-report.html`: the areas the
+goal needs, the milestones of each, and what is done. When the owner says "evaluate", that
+report is brought up to date (section 7). Read it before choosing what to build next: the
+largest gaps are what the goal waits for.
+
+---
+
 ## 1. Owner's brief (what the product must be)
 
 The owner writes in Persian. Reply to the owner in Persian; keep code, identifiers, UI
@@ -277,6 +295,59 @@ build it" to brief 56):
     physics, and the AI with the physics finds the way it should lie. In the hexapod
     as wired now, the wires are drawn at 80 % of the diameter they had.
 
+Added by the owner on 2026-11-14 (schematic readability, with an Altium-style reference image):
+
+59. **Use the familiar language of professional schematics.** The previous sheet looked
+    childish and made components hard to recognise. Use unmistakable standard R/C and
+    power/ground symbols, readable reference designators and values, pin names and
+    available pin numbers, orderly orthogonal wiring and meaningful junction dots.
+    Whole purchased modules must remain identifiable as modules; do not invent their
+    internal circuits or add fictional discrete parts to make a drawing look complete.
+60. **Mock up the schematic again, then implement and inspect it.** Use the attached
+    regulator schematic as a visual readability reference, improve on its organisation,
+    and verify actual rendered scale and styles in the running web app. The mock-up is
+    `docs/schematic-mockup-v3.html`. Preserve the concurrent UI agent's work and the live
+    desktop; verification uses an isolated background browser and disposable data.
+
+Added by the owner on 2026-11-14 (robot-specific schematic groups and multiple sheets):
+
+61. **The schematic has four standard robot groups.** Control boards, Actuators,
+    Batteries and Modules form the navigation, with clear icons and a tidy hierarchy,
+    consistent with the 3D place. Several control boards and many devices are supported.
+62. **One control board may have several drawing sheets.** Its sheets appear under the
+    board in the tree and as bottom tabs, like an EDA editor. Parts and cross-sheet nets
+    remain one project and one board; a drawing page never creates another PCB.
+63. **Actuators and batteries have dedicated device views.** Show recognisable motor
+    and battery symbols with their actual connection pins. Organise many devices by
+    the robot's existing assemblies; do not create arbitrary editable schematic-sheet
+    trees inside each actuator or battery. Keep them available for real wiring.
+64. **Modules are predefined purchased devices.** Replace the vague Off-board parts
+    label with Modules. Their supplied pinout/internal definition is read-only in the
+    schematic; people can inspect and connect their external pins and mount the same
+    module on a control board. Do not create a second copy of that part or pretend its
+    internal circuitry is editable. Board-mounted modules may also appear in Modules.
+65. **Schematic actions use proper dialogs and clear menus.** Add, create a board or a
+    sheet, rename and organise through a coherent dialog/menu flow, matching the 3D
+    Add experience. Clicking navigation must not unexpectedly turn it into a textbox.
+    Mock up the revised structure before implementing its UI; retain both themes.
+
+Added by the owner on 2026-11-14 (System Overview and actuator navigation refinement):
+
+66. **System Overview must be a designed, meaningful visual.** Replace plain boxes and
+    thin angular net lines with a polished modern robot-system composition. Use
+    recognisable hardware avatars and clearer, thicker curved connection bundles;
+    make it easy to understand what is connected and why. Connection meaning and
+    counts come from actual project nets, not decorative invented data. Mock up first.
+67. **Hardware avatars have useful defaults and can be customised.** Boards may carry
+    a custom image/avatar. Batteries and actuators have recognisable predefined
+    avatars; different motor kinds (DC, brushless, stepper, servo) should be legible
+    at a glance in the hierarchy. Allow users and agents to customise their visuals.
+68. **One actuator page, direct actuator rows.** Remove "All actuators". Actual
+    actuators sit directly under Actuators, with motor-specific/customisable icons.
+    All of them share one canvas; clicking a row selects and focuses/zooms that
+    actuator on the same page. This refines brief 63's presentation: mechanical
+    assembly ownership remains in the project, but does not split this device canvas.
+
 Added by the owner on 2026-11-14 (two messages while the wire work was being committed):
 
 69. **Wires cost next to nothing.** Working out where the wires lie must be very
@@ -303,6 +374,36 @@ Added by the owner on 2026-11-14 (on the first version of the dashed wires):
     not solid against line. The owner chose solid ("Yes, solid tubes"). This replaces
     the dashed lines of briefs 70 and 71; brief 69 (next to no cost) stands, and so does
     the wish to be able to animate wires later.
+
+Added by the owner on 2026-11-14 (draggable System Overview and generated hardware art):
+
+73. **Arrange System Overview by dragging hardware.** Boards and device groups can be
+    dragged into a clearer diagram arrangement. Save drawing positions in the shared
+    project, with Undo/Redo, reset and matching MCP operations. Dragging never moves
+    physical parts or PCB footprints. Preserve concurrent agent edits.
+74. **Connections remain visible and understandable.** Route overview bundles around
+    hardware images and their captions, using clearly visible docking points. Re-route
+    as the diagram is arranged; avoid lines hidden behind images and ambiguous links.
+    Keep the useful Power, Control and Actuators separation.
+75. **Use high-quality generated hardware imagery.** Use the image-generation tool for
+    detailed 3D/isometric or high-quality schematic-style board, module and motor
+    illustrations. Keep the image library lightweight, portable and customisable;
+    these identity illustrations do not replace actual engineering data or pinouts.
+76. **Overview connections use quiet leader callouts.** Abstract bus and power/ground
+    annotations use colored dots, short text and an angled/straight leader like a
+    scientific chart, without visible label cards. Reserve text and leader space so
+    annotations never overlap. Selecting a connection still reveals the actual
+    schematic-style endpoint and net details.
+
+Added by the owner on 2026-11-14 (professional PCB design and manufacturing):
+
+77. **A professional PCB workspace on strong open-source cores.** Modernise PCB
+    design to a mature engineering-tool standard, using Altium Designer as a quality
+    reference. Include a real interactive 3D board mode, meaningful layer/stackup
+    controls and standard files for PCB fabrication. All views and exports use the
+    same board model and real copper, placements and holes. Integrate established
+    open-source engines rather than inventing a PCB core; preserve multiple boards,
+    command/MCP parity, other agents' changes and the live development window.
 
 Added by the owner on 2026-11-14 (interrupting the work on the cover — Controls):
 
@@ -338,6 +439,61 @@ Added by the owner on 2026-11-14 (while the Controls work was being committed �
     (File → Open sample robot, `open_sample`), and not only to the project that happens
     to be open. It is the starting point for the agents who develop the app after us.
 
+Added by the owner on 2026-11-14 (a cover for the hexapod — said before the message on Controls,
+briefs 78–80, which interrupted the work on it; the message breaks off):
+
+83. **The hexapod wears a cover.** A cover ("فلاپ") is made for this robot: beautiful, but
+    very chic and professional — over its top, for instance. The rest of the robot needs
+    none. It is also there so that covers (the Covers group) have been tried on a really
+    good design. Brief 25 stands: a cover never limits the robot's motion.
+
+Added by the owner on 2026-11-14 (on the Controls section of the outline, as it was first built):
+
+84. **Controls and Connections are groups like the robot's.** In the outline the two look
+    and work like the groups above them: a row each, which opens when it is clicked.
+
+Added by the owner on 2026-11-14 (the main goal of the project, and a progress report):
+
+85. **The main goal: any robot, designed by AI with this software.** Every robot can be
+    built with it — mechanics, electronics and programming integrated — and all of it is
+    written by AI agents; a person can see it, edit it and even control it, so it has a
+    UI, but it is not meant to be SolidWorks and not meant to be Altium Designer. It has
+    to design robots very well and professionally, better than all of them — up to
+    humanoid robots and very complex, advanced robots, designed completely by AIs plus
+    this software. This is the main goal of the project; every agent works toward it
+    (section 0).
+86. **Designed includes how it is made.** The output holds the technical drawings for
+    manufacturing: the material, even the manufacturing tolerances, everything according
+    to the process — CNC, laser cutting, acrylic (plexiglass) sheet, CNC milling, CNC
+    turning — stated on the drawing.
+87. **A progress report that is kept, and "evaluate".** Where the software stands on the
+    way to that goal is assessed and recorded as a file: `docs/progress-report.html` —
+    English, one page, a very modern design, the progress of each area shown clearly.
+    Every time the owner says "evaluate", the state is assessed again and the report is
+    updated (section 7).
+
+Added by the owner on 2026-11-14 (asked which projection the first manufacturing drawings
+should use; the answer was "Keep first angle"):
+
+88. **Drawings are first-angle by default.** A manufacturing drawing is laid out in
+    first-angle projection (ISO) unless its project says otherwise; a project can still
+    be switched to third-angle (`set_project_info`, or the switch in the Drawing dialog).
+
+Open point on brief 86 (asked of the owner on 2026-11-14, not answered yet): which general
+tolerance class a made part gets when nobody chooses. None is assumed: a made part
+without one is reported, and the reference robot's printed parts carry ISO 2768-c.
+
+Added by the owner on 2026-11-14 (accurate components and a manufacturable sample PCB):
+
+89. **Real footprints, real component models and an orderable H1 board.** Replace
+    generic carrier footprints and illustrative PCB component seating with sourced,
+    dimensionally verified footprints and aligned 3D models for the sample's actual
+    purchased variants. Resolve genuine KiCad findings rather than hiding them, and
+    generate a self-contained, checked fabrication/assembly package. Include the
+    physical connectors, mounting and engineering checks needed to make the board;
+    do not equate a successful file export with a proven robot. Preserve other
+    agents' work and the healthy live window; use disposable background test data.
+
 Added by the owner on 2026-11-14 (a standard for the project itself; the message breaks off
 after "design it first and then"):
 
@@ -367,7 +523,7 @@ opens. Open point: whether a project should pin its copy of the standard parts (
 the app's library is live — see section 6d).
 
 Added by the owner on 2026-11-14 (a Build place, and the project's files; "design it first,
-then build it"). Numbered from 94: briefs 83–89 are in the main checkout, not merged here yet.
+then build it"). Numbered from 94, after the main checkout's 83–89 and the project package's 90–93.
 
 94. **A Build place, last in the top bar.** "Build" (or "Make"): going in, everything it
     takes to build this robot is there, worked out automatically from what the design
@@ -391,6 +547,26 @@ built from it the same day (section 6, "Build"). Brief 99 is the Project place o
 90–93: it had been built on its own branch and was not merged, which is why the owner did
 not see it; the owner then asked for it to be merged ("کامیت کن و برنچ پروجکت رو هم مرج کن"),
 and it was, the same day. The Build place shows its own folder as files besides.
+
+Added by the owner on 2026-11-14 (Altium-style PCB interaction; written as brief 90 and renumbered 100 when the
+project package (90–93) and the Build place (94–99), numbered earlier on their branches, were
+merged into main the same evening):
+
+100. **PCB should feel like Altium Designer within our actual core's abilities.**
+    Use its mature PCB navigation, contextual properties, layer/view controls and
+    design/check/output workflow as the UI and interaction reference. Implement
+    working controls on the integrated open-source cores; unsupported Altium
+    features must never appear as functioning tools. Mock up before implementation,
+    retain both themes, agent parity and independent physical boards.
+
+Added by the owner on 2026-11-14 (PCB appearance and reference render):
+
+101. **The board itself must look close to Altium in both 2D and 3D.** This is a
+     rendering requirement, beyond the surrounding panels: familiar 2D copper,
+     pads, outlines and text; realistic 3D board surfaces, exposed metal, component
+     materials, light and shadow. The supplied detailed white-PCB image is the visual
+     quality reference, not a request to replace the robot's real circuit or invent
+     components. Preserve engineering geometry and disclose incomplete source models.
 
 Added by the owner on 2026-11-14 (a Home page; numbered 102 because briefs 83–89, 100 and 101 are
 in the main checkout and not committed yet):
@@ -660,6 +836,41 @@ On the sample (2026-11-14, dictated):
 > راحت همیشه لود بشه. حالا ای ایجنت های بعدی که خواستن اپ رو دیولپ بکنن حداقل یه استارت
 > پوینتی داشته باشن برای این ربات.
 
+On the Controls section of the outline (2026-11-14, dictated; "کنترلرز" is Controls):
+
+> دقت کن این گروه کنترلرز و کانکشنز عملا باید مثل گروه‌های اون بالای ربات باشن دیگه، یعنی وقتی
+> روش زده میشه اکسپند بشن.
+
+On the main goal and the progress report (2026-11-14, dictated; "Hoppe modeling in" and
+"اسپارک" are slips of the dictation whose words are not clear, "هدف آیه" is taken as
+"the goal", "گل" is "goal"):
+
+> Hoppe modeling in اپ رو گسترش میدیم. هدف آیه هم اینه که هر رباتی رو بشه با این ساخت بخش
+> مکانیکی، بخش الکترونیک، بخش برنامه‌نویسی مجتمع باشن و عملا توسط AI هم قراره همه اینا
+> نوشته بشه. ولی خب بعد قابل دیدن و ادیت و حتی کنترل اینا باشه دیگه، UI داشته باشه، ولی
+> قرار نیست مثلا مثل سالید ورک باشه، قرار نیست آلتیوم دیزاین باشه. ولی ربات رو میخوام خیلی
+> خوب و حرفه‌ای بهتر از همه اونا بتونه طراحی کنه. ببین در راستای این هدف و رسیدن به جایی
+> که رباتای حتی انسان نما و رباتای بسیار پیچیده بتونیم طراحی بکنیم، کجای مسیر هستیم،
+> ارزیابی چیه، یه گزارش پیشرفتم میخوام درست بکنیم و ثبتش کنیم فایلو که به صورت یه HTML
+> انگلیسی باشه خیلی طراحی مدرن وان پیج ریپورت باشه، توش به صورت پروگرس و اینها چیزایی که
+> هست رو بزنیم و وقتی هم که پیشرفت میکنیم ارزیابی میکنیم مثلا اون یه آپدیتی بشه. هر بار
+> گفتم ارزیابی بکن، و خیلی با UI خیلی روشنی بتونیم پیشرفت رو ببینیم، مقدار پروگرسی که
+> اینا داره، تا برسیم به اون حدی که گفتم هیومانوید و رباتای خیلی پیشرفته خفن رو هوش‌های
+> مصنوعی به اضافه این نرم افزار بتونن کامل طراحی بکنن، یعنی بخش مکانیکی، ساخت نقشه‌های
+> فنی ساخت، مشخص کردن متریال مشخص کردن حتی تلورانس‌های ساخت، همه چی بر اساس اینکه مثلا
+> CNC لیزر ماده پلکسی فرز CNC تراشکاری، همه اینا میخوام مشخص در خروجی نقش فنی داده بشه.
+> اسپارک یه همچین سطحی از کار میخوام برسیم. یه ارزیابی کن ببین تو چه سطحی هستیم، و البته
+> این رو به عنوان گل اصلی هدف اصلی این پروژه هم در فایل ایجنت ثبت بکن که حالا AI ایجنت
+> دیگه هم کار خواستم کنم بدونن دنبال چی هستیم دیگه در نهایت.
+
+On a cover for the hexapod (2026-11-14, dictated, before the message on Controls; it breaks
+off after "یه طراحی خیلی خوب"; "فلاپ" is a cover, as in brief 48):
+
+> حالا ازت میخوام که برای این اه، رباته اه، به اصطلاح چیزم درست کنی، اه، فلاپ هم درست بکنی.
+> یه فلاپ قشنگ باشه ولی خیلی شیک و حرفه‌ای باشه، مثلا میتونه قسمت رویش مثلا قرار بگیره. حالا
+> قسمت دیگهش رو نمیخواد براش فلاپ درست کنی، ولی برای اینکه حتما فلاپ و کاور و اینم یه چکی
+> شده باشه، خوبه که یه طراحی خیلی خوب
+
 On the project package (2026-11-14, dictated; "آن زیپ" is unzip, "است‌ها" assets, "تبع" is
 taken as "tab"; the message breaks off):
 
@@ -809,8 +1020,12 @@ the version pinned exactly.
 | Firmware toolchain | `arduino-cli` 1.6.0 | In use, verified |
 | Agent protocol | `@modelcontextprotocol/sdk` | In use |
 | Code editor | **Monaco** 0.57.0, the editor of VS Code (`monaco-editor`, MIT, version pinned), behind `features/code/monaco.ts`; native **clangd** 23.1.0 over Microsoft's `vscode-jsonrpc` 8.2.1, behind `src/server/language` | **In use**; native completion, diagnostics and project-header definitions tested; completion/F12 verified in background web UI on 2026-11-14. Real installed-board context remains a separate gate. |
-| PCB routing, design-rule check, fabrication files, KiCad hand-off | **tscircuit**: `@tscircuit/core` 0.0.2360 with `@tscircuit/capacity-autorouter` 0.0.1087 (autorouter), `@tscircuit/checks` 0.0.277 (DRC), `circuit-json-to-gerber` 0.0.123, `circuit-json-to-kicad` 0.0.275 — all MIT, pinned exactly in their own folder `eda/`, behind `EdaApi` (`src/server/eda`); **circuit-json** is the interchange format (`src/core/boardCircuit.ts`) | **In use**, verified here 2026-11-14 (tests; the hexapod's board routed, rule-clean, exported) |
-| Schematic drawing and native EDA validation | The interactive sheet remains local; native schematic generation uses the pinned `circuit-json-to-kicad` converter. **KiCad** 10.0.8 CLI is isolated behind `src/server/kicad` for ERC, DRC and fabrication. | **In use**, native small-fixture and fresh H1 tests passed on 2026-11-14. All 30 H1 nets match their native endpoints; unresolved ERC/library findings keep fabrication uncertified. |
+| PCB routing | **Freerouting** 2.5.0 (GPL-3.0) with a pinned portable **Temurin** 25.0.5+8 runtime, using official **KiCad** 10.0.8 Python DSN/SES export/import, behind `server/eda/freerouting`. Separate headless processes; no GUI, API server, analytics or cloud routing. | **Integrated**, actual H1 proof: 127 segments / 1 via, only the requested 0.25 / 1.0 mm widths, zero native DRC/open/parity and zero internal DRC/current-screen failures. Automatic neckdown is off. The optional runtime fails explicitly if missing; the exact-request-guarded H1 reference copper opens without it. The native Graal executable was rejected after real serialization failures. |
+| PCB interchange, design-rule check, fabrication files, KiCad hand-off | **tscircuit** `@tscircuit/core` 0.0.2360, `@tscircuit/checks` 0.0.277, `circuit-json-to-gerber` 0.0.123, `circuit-json-to-kicad` 0.0.275 (MIT, pinned in `eda/`); **circuit-json** is the interchange format. **kicadts** 0.0.53 writes native stacks/rules; **KiCad** 10.0.8 CLI checks DRC, carrier/source ERC and schematic parity and exports fabrication/STEP/GLB. | **In use** for 2/4/6-layer boards. Exact physical pads, duplicate logical-ground contacts, NPTH, local symbol/footprint libraries, model assets and assembly notes are retained in portable native packages. Readiness screens actual copper/via/PTH geometry against explicit engineering assumptions; file generation, process/electrical readiness and physical validation are separate. See `docs/verification/2026-11-14-pcb-v2.md`. |
+| Live PCB 3D review | **three.js / react-three-fiber / drei**, behind `features/board/three`; the same physical pads, drilled substrate, copper layers and component transforms as native KiCad. A pinned library of 23 licensed STEP/GLB assets uses lazy local previews; no arbitrary project model paths or runtime downloads. | **In use**. Source/vendor geometry is distinguished from nominal library or source-dimensioned envelopes in the UI and export manifests. Eight native/live transform poses were checked. Full manufacturer detail is not available for every purchased module; these limits are explicit rather than fictional component interiors. |
+| Schematic drawing and native EDA validation | The interactive sheet remains local; native board/page hierarchy generation uses the pinned `circuit-json-to-kicad` converter and `kicadts`. **KiCad** 10.0.8 CLI is isolated behind `src/server/kicad`. Native fabrication includes a physical mating-contact carrier schematic and the complete logical system schematic, each with matching local libraries and audited intentional-unused-pin policy. | **In use**. H1 has 31 system nets and three board pages. Actual carrier and whole-system ERC, library/footprint checks and schematic-to-copper parity are release gates; no finding exclusions turn a failure into readiness. Process/electrical checks do not constitute physical hardware qualification. |
+| Multi-board sheets and standard component symbols | One global net graph; board membership and independent PCB layouts in `core/boards.ts`. Compact vectors adapted from KiCad's Device and Connector_Generic libraries, behind `core/symbols.ts`; retained licence/attribution in `third_party/kicad-symbols/`. | **In use**, verified 2026-11-14: overview → board sheets, eight sourced THT component variants, board-scoped routing/check/export and native KiCad standard-symbol netlist/SVG tests. No new runtime dependency. |
+| Manufacturing drawings: views, sections, tolerances, sheets | Views and sections by **Open CASCADE's hidden-line removal** (`HLRBRep_Algo`) through the pinned `replicad` (`makeProjectedEdges`), behind `KernelApi.drawing` (`src/server/kernel/drawing.ts`) — no new dependency. Tolerances from the tables of **ISO 2768-1** and **ISO 286-1** (`core/drawing/tolerance.ts`). Sheets written by small writers of our own in `core/drawing`: SVG, PDF 1.4 (the reader's own Helvetica, nothing embedded) and DXF R12. | **In use**, verified 2026-11-14: the eleven sheets of the hexapod's made parts drawn, exported and looked at (the PDFs opened by Ghostscript, an independent reader); 18 tolerance classes checked against the published tables at 8 sizes each. Not there: geometric tolerances, dimensions beyond overall sizes and holes, detail views, assembly drawings. Evidence, with the eleven sheets: `docs/verification/2026-11-14-drawings-v1.md`. |
 | Parametric sketch and general assembly solvers | PlaneGCS through **`@salusoft89/planegcs` 1.3.0** WASM; separate **OndselSolver** native spike | **Spikes passed**, not product features. Reproducible probes and licensing/provenance notes are in `spikes/constraints/README.md`; sketch authoring and closed-loop assembly integration remain open. |
 
 Notes that decide how they are used:
@@ -900,6 +1115,34 @@ Notes that decide how they are used:
     sent to a fabricator (the spike's were parsed and rendered with tracespace: sizes,
     drills and outline were right); `circuit-to-svg`, the React viewers and the
     schematic layout of tscircuit are not used.
+- **Drawings, as decided and measured** (2026-11-14):
+  - Why the kernel we have: `replicad` already wraps OCCT's exact hidden-line removal
+    (`makeProjectedEdges(shape, camera, withHidden)`), so views cost no dependency. A
+    view takes 4–15 ms on a plate; the whole sheet of the hexapod's top plate (five
+    views, 44 holes probed at both ends) about 7 s, most parts under 1.5 s.
+    `HLRBRep_PolyAlgo` and `BRepClass3d_SolidClassifier` are not in this WASM build.
+  - The camera: `new ProjectionCamera([0, 0, 0], out, right)` — `out` is the direction
+    *toward the viewer*; a point p lands on paper at (p · right, p · (out × right)).
+  - The projection names most arcs and straight silhouettes `BSPLINE_CURVE`. Every edge
+    that is not a `LINE` is therefore sampled and measured — a line, an arc of a circle,
+    else its points — which is what keeps circles circles in the DXF a laser reads.
+  - The hidden edges repeat the visible ones they lie under: dropped in the core.
+  - `face.outerWire()` and `innerWires()` use up the face: call them on `face.clone()`.
+    The edges of a wire come in no order: the core joins them end to end.
+  - Through or blind: with no point classifier, a 0.02 mm box just beyond each end of a
+    hole is intersected with the solid — material there means the end is closed.
+  - Why writers of our own for the files: a sheet is six kinds of marks (line, arc,
+    polyline, filled arrowhead, text) and each writer is under 80 lines; pdfkit or jsPDF
+    would add megabytes for font embedding we do not use, and R12 is the DXF every CAM
+    and laser program reads. If embedded fonts, PDF/A or layers in the PDF are ever
+    needed, pdfkit (MIT) is the library to take.
+  - The tolerance tables were transcribed — ISO 2768-1 table 1; ISO 286-1 grades IT4 …
+    IT13, shafts d e f g h js k m n p and the holes of the same letters by the standard's
+    rule (ES = −ei + Δ, with its exceptions), sizes up to 500 mm — and checked against
+    scans of the standards themselves (IS 2102-1:1993 and IS 919-1 / -2:1993, identical
+    adoptions of the ISO texts) and a second published table. A class outside that set
+    is refused, never estimated. Not transcribed: ISO 2768-1 tables 2 and 3 (radii,
+    angles), ISO 2768-2, other letters and grades.
 - Sources: <https://github.com/tscircuit/tscircuit>, <https://github.com/sgenoud/replicad>,
   <https://github.com/google-deepmind/mujoco/blob/main/wasm/README.md>,
   <https://docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/import_mjcf.html>.
@@ -969,6 +1212,13 @@ src/
                     project, by what each file holds), folders (what each standard folder is, in words)
     solid.ts        the feature list a solid is made of (schema + validation, no kernel)
     meshCodec.ts    binary mesh format shared by the server and the 3D view
+    drawing/        the manufacturing drawing of a made part, pure: tolerance (ISO 2768-1 classes,
+                    ISO 286 classes as limits, validation), views (which views and from where, where
+                    the section is cut), bores (holes and bosses out of the kernel's cylindrical
+                    faces; which tolerance finds which), holes (the hole table), layout + sheet +
+                    titleBlock + dimension + hatch (the A3 sheet as marks), svg / pdf / dxf (the sheet
+                    as a file), outline (the flat DXF a laser cuts by), checks (a made part without a
+                    general tolerance)
     catalog/        built-in module library (bearings, motors, electronics, hardware)
   server/      Node only (no Electron imports). Owns the live project.
     store.ts        ProjectStore: state, undo/redo, autosave into the project's package, user library
@@ -984,7 +1234,8 @@ src/
                     JointSweepAnalyzer (every joint through its travel). New analyses are
                     added here as an Analyzer. MotionSweep plays a motion through the
                     solids on request (check_motion). BoardAnalyzer: the board's copper
-                    against the fabrication rules.
+                    against the fabrication rules. ToleranceAnalyzer: a tolerance that no
+                    longer finds its hole on the solid.
     samples/        SampleService: the packages of `samples/`, opened as copies; the generator that writes the
                     hexapod's package from its code (shipped.test.ts checks the two agree)
     recent/         RecentProjects: the projects opened lately (recent.json in the data folder),
@@ -1006,10 +1257,13 @@ src/
     board/          BoardService: autoroute, design-rule check, fabrication and KiCad export
     threads/        WorkerHost + serve: a heavy engine in a worker thread (kernel, EDA)
     kernel/         Open CASCADE behind KernelApi: occt (loader), evaluate (features →
-                    shape), Kernel (build / export), worker + KernelClient (worker thread).
-                    The only folder that may import replicad.
+                    shape), Kernel (build / export), drawing (views by hidden-line removal,
+                    sections, how far each cylindrical face runs), worker + KernelClient
+                    (worker thread). The only folder that may import replicad.
     solids/         SolidService: derives and caches solids, serves meshes by hash,
-                    STEP import, STEP / STL export
+                    STEP import, STEP / STL export. DrawingService: the drawing of a part
+                    (kernel views → the core's sheet), written as SVG / PDF / DXF, and the
+                    flat outline of a sheet part
     build/          BuildService: writes the build folder — made parts through the kernel, the
                     board through the EDA core, the shopping list, each controller's sketch and
                     compiled program — only into a folder it made, removing only what its own
@@ -1048,7 +1302,7 @@ src/
                     control or a connection), addModule
       inspector/    Inspector (the card of what is selected; none when nothing is), PartCard (summary,
                     then "All details"), one file per other kind of selection, sections/ (HowMade,
-                    Program, WiredTo, Motion, Mating, Pins, Wire …), inspector.css
+                    Program, WiredTo, Motion, Mating, Pins, Wire, Drawing …), inspector.css
       insight/      ChecksPanel, ActivityFeed, BomTable (what the InsightPanel shows)
       motion/       MotionView (the robot + the bar), MotionBar (controls), Flow (the motion as
                     steps, with the code behind each), Track (the time line), usePlayback (the
@@ -1056,7 +1310,8 @@ src/
       controls/     control mode of the Robot place: ControlsView, DeviceViews (keyboard, gamepad),
                     ControlList, useDrive (keys and a gamepad give their controls, as a preview),
                     usePhysics (the Physics switch: the server's drive follows the preview);
-                    ControlOutline (the controls and connections in the robot's outline)
+                    ControlOutline + ControlGroup (the controls and the connections as two groups
+                    of the robot's outline, which open like the groups above them)
       agent/        McpDialog, ApprovalDialog
       build/        the Build place: BuildView (composition), BuildPanel (the steps, or the folder
                     as files: FileTree; the build folder and "Export all"), one sheet per step —
@@ -1198,9 +1453,12 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   Controls. In control mode: Controls (to leave), the Physics switch (on by default; it
   is nowhere else), and what the drive is doing in places of fixed width, so nothing
   jumps while the numbers run.
-- **The outline ends with what the robot can be told** (brief 79): under a line, the
-  section Controls — one line for each control with the keys and sticks that give it —
-  and under it Connections. A click says what a row does and lets it be taken away.
+- **The outline ends with what the robot can be told** (briefs 79, 84): under a line, two
+  more groups — **Controls**, one line for each control with the keys and sticks that
+  give it, and **Connections** — which look and work like the groups above them: a row
+  with its icon and its count, folded until it is clicked. A group opens by itself when
+  something is added to it. A click on a row inside says what it does and lets it be
+  taken away. Their colour is the `--group-control` token.
 - **Health in words**: the pill in the top bar says Ready / N problems; a click lists
   each one as a sentence with "Show". Closed until asked for.
 - **The agent is visible**: the teal pill (connected / working) opens what it did; teal
@@ -1276,7 +1534,7 @@ section 6 lists what of the mock-up is still missing. What it proposes:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-14 (the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-14 (the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: manufacturing drawings with tolerances for made parts; the hexapod's top cover; wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -1286,10 +1544,10 @@ _Last updated: 2026-11-14 (the Home page and the list of recent projects; before
 | Project core | One project, command-based edits, undo/redo, autosave, new / open / export. On disk it is a **package** — see the next two rows and section 6d. |
 | Project package | **A project is a folder in a standard layout with one manifest, `project.robotstudio`, that names every file** (briefs 90, 91; `docs/project-format.md`, `src/core/package`, `src/server/package`): `mechanical/` (assembly, mates, wires, one file per motion), `electrical/schematic/` (netlist, sheet), `electrical/pcb/` (the board), `code/<controller>/` (the real source files), `controls/`, `custom/` (one file per part designed here), `library/<category>/` (a copy of every standard part the robot uses) and `assets/models/` (imported STEP files — they now travel with the project). The project in memory is still one document: the package is that document told in files, and reading it back gives the same project (asserted on a project with something in every corner, and on the whole hexapod). Autosave writes only the files that changed, each whole (temporary file, then rename), the manifest last; it removes the text files the project no longer has and never touches a file it did not list. **Export** writes the package as one plain `.zip` (`<name>.robotstudio.zip`: the hexapod is 52 files, 72 KB); **Open** takes the manifest (the dialog filters by `.robotstudio`), a project folder, such an archive (unpacked into the projects folder), or a `.rsproj` from before (converted into a folder beside it; the old file is left). A package that cannot be read is refused whole — a missing file, a path that leaves the folder, a newer format — and is never overwritten by an empty project. A part of somebody else's library comes with the package and is used from it. Agents: `list_project_files`, `read_project_file`, `export_project`, `open_project`. |
 | Project place | The seventh place (brief 93): on the left the project folder as it is saved — the standard folders, every file with its name and size, the library folded; on the right the file that is picked: the manifest as one tile per standard folder, a part (custom or standard) turning in 3D with its facts and numbers, the board drawn with its copper, a source file as text — and **File** shows any of them as the file itself. "Open in …" leads to the place that works on it; Open…, Export… and the folder are at the bottom. It is built from the manifest alone, so a file the standard gains appears by itself. |
-| Module catalog | 157 built-in modules with real dimensions and pinouts (servos have drilled tabs and a hollow spline, so screws and horns fit without clashing; boards and packs have a `seat` port to mount them by): 44 bearings (deep-groove, flanged, needle, cylindrical, tapered, thrust, linear, pillow block), 17 motors (NEMA 14/17/23 steppers, RC servos, DC gear motors, BLDC), 6 controllers (Uno, Nano, ESP32, Pico, Pi 4, Pi Zero 2 W), 7 drivers, 8 sensors (incl. Pi Camera Module 3), power (incl. a 6 V servo UBEC and 2S / 3S packs), radio, display, 34 fasteners, extrusions, rods, rails, pulleys, couplings, lead screws, wheels. |
+| Module catalog | 188 built-in modules with real dimensions and pinouts (servos have drilled tabs and a hollow spline, so screws and horns fit without clashing; boards and packs have a `seat` port to mount them by): 44 bearings (deep-groove, flanged, needle, cylindrical, tapered, thrust, linear, pillow block), 17 motors (NEMA 14/17/23 steppers, RC servos, DC gear motors, BLDC), 6 controllers (Uno, Nano, ESP32, Pico, Pi 4, Pi Zero 2 W), 7 drivers, 8 sensors (incl. Pi Camera Module 3), power (incl. a 6 V servo UBEC and 2S / 3S packs), radio, display, 41 fasteners (seven of them male–female standoffs, M3 × 10 … 40: a stud below, a tapped hole above), extrusions, rods, rails, pulleys, couplings, lead screws, wheels, 16 kinds of wire, 8 passives and connectors. |
 | User library | JSON module files dropped into the library folder are loaded and hot-reloaded; agents can add to it with `define_module` (`scope: "library"`). |
 | Hierarchy | Robot → nested **sub-assemblies** → parts. Create / group / rename / re-parent, move parts between them (also by drag and drop in the tree), move or rotate a whole sub-assembly rigidly, **deep-copy** one (parts, nested groups, firmware, and the mates and nets that lie inside it), dissolve or delete. *Open* a sub-assembly to drill in: everything else becomes a faint ghost, the camera frames it, a breadcrumb shows where you are. |
-| Standard groups | Every part of every robot is in one of five groups (brief 48, `src/core/groups.ts`): **Structure**, **Motion**, **Electronics**, **Wires** (called "Wiring and piping" until brief 58; its id stays `wiring`), **Covers**. A part is in the group of its module — which comes from the module's category, or from `group` on the module — unless `set_part_group` (`part.group`) puts that one part elsewhere; so a robot is always fully grouped, also one made before groups existed. The outline **starts with the five groups** (brief 52), each with its icon, its colour, its count and an **eye** that shows it, makes it see-through (clicks pass through it), or hides it in every 3D view; a group opens onto its sub-assemblies and parts, parts dragged onto a group row join that group, and the part card names the group (and changes it, under "Numbers"). The view of the groups is window state the server holds (`UiState.groups`, not remembered across restarts): `show_group` sets it for an agent, `list_groups` gives the groups with the rule that decides each, and what is in one. **Agents are told** in the server's instructions that mechanical design is done in these groups and how to decide. A wire whose kind does not say how tightly it bends (`specs.min_bend_radius_mm`) is reported (`group.flex`). The hexapod: 363 structure, 54 motion, 11 electronics, 23 wiring, no covers. |
+| Standard groups | Every part of every robot is in one of five groups (brief 48, `src/core/groups.ts`): **Structure**, **Motion**, **Electronics**, **Wires** (called "Wiring and piping" until brief 58; its id stays `wiring`), **Covers**. A part is in the group of its module — which comes from the module's category, or from `group` on the module — unless `set_part_group` (`part.group`) puts that one part elsewhere; so a robot is always fully grouped, also one made before groups existed. The outline **starts with the five groups** (brief 52), each with its icon, its colour, its count and an **eye** that shows it, makes it see-through (clicks pass through it), or hides it in every 3D view; a group opens onto its sub-assemblies and parts, parts dragged onto a group row join that group, and the part card names the group (and changes it, under "Numbers"). The view of the groups is window state the server holds (`UiState.groups`, not remembered across restarts): `show_group` sets it for an agent, `list_groups` gives the groups with the rule that decides each, and what is in one. **Agents are told** in the server's instructions that mechanical design is done in these groups and how to decide. A wire whose kind does not say how tightly it bends (`specs.min_bend_radius_mm`) is reported (`group.flex`). The hexapod: 367 structure, 54 motion, 11 electronics, 23 wires, 2 covers (its top cover and the line inlaid in it). |
 | Wires | **A wire is a thing of its own** (briefs 54–58, `src/core/wires.ts`): a **kind**, a **route** and a **length**. Its kind is a module of the Wires group — the catalogue has single wire in nine standard sizes (28 … 12 AWG), pairs in five, a servo lead and an air tube, each with its thickness and the tightest bend it allows — and is changed for another size at any time (`set_wire`, or the select on its card) while its route stays. Its route (`src/core/routes.ts`) is where it starts, where it ends and where it is tied down on the way, each place on another part: a pin (where its plug sits), a port, or a point in that part's frame; the two ends are enough. Its length is its own: the length it was given, or what its route needs over the whole travel of the joints it crosses, plus a tenth. Wires are not organised like the structure: no sub-assembly holds one, the outline lists them plainly under **Wires**, a wire is inside an opened sub-assembly when a part it is tied to is, it is copied with a sub-assembly that holds the part it starts or ends on, and it goes when the part at either end goes. **How a wire lies is found by physics** (brief 56, `src/core/wirePhysics.ts`, `src/server/wires`): a chain of points 4 mm apart that keeps its length, bends no tighter than its kind allows, hangs under gravity, is held where it is tied and is pushed out of the solids (each solid a grid of distances, `src/core/distanceField.ts`). **It costs next to nothing** (brief 69): the server lays a wire once for what its shape depends on — the wire itself, where its ties are, the solids near it — and keeps it, so a robot that stands still computes nothing and its wires do not stir, a change elsewhere (a net, another leg) leaves a wire as it is, and the same pose always gives the same shape. The window asks only when the robot or the pose shown has been still for a quarter of a second; while a pose is changing — a joint being dragged, a motion playing, the physics drive — nothing is worked out and each wire is carried along by the parts it is tied to. **Wires are drawn solid, and all together** (brief 72, `src/renderer/src/three/tubes.ts`): every wire a six-sided tube as thick as it really is, lit like the parts and highlighted like them when selected, changed by the agent or in the way of something — but all wires that are shown one way are one mesh, so as a rule one draw for the whole robot, and when they move the same buffers are written again; a new mesh is made only when a wire comes, goes or changes its length. A click on a wire in the 3D view selects it. The card of a wire says its kind (to choose), its length (to set, or "Auto"), what its route needs and what it has to spare, its ends, its ties and its tightest corner. Agents: `add_wire`, `route_wire`, `set_wire`, `list_wires`, and a paragraph in the server's instructions. The reference hexapod is wired: 18 servo leads (212–397 mm; a tibia lead has some 85 mm to spare for the three joints it crosses) and 5 power leads, drawn at 80 % of the thickness they first had (brief 58). |
 | Wiring diagnostics | **A wire cannot run through a solid, and the studio says where it does** (brief 55, `src/core/wireClash.ts`, `src/server/wires`). Every wire is tested **as it lies** against the solids of the robot — the kernel's own meshes of the parts, where they stand: each stretch whose centre line is inside a solid is found with the part, how far along the wire it starts, its length, how deep it goes, the place in world coordinates and the shortest move that would clear it there; and a wire that cannot reach says by how many millimetres it is **too short** (`short_mm`). **The two ends are connections**: the overlap an end has with the part it joins (a plug on its pins, a lead coming out of a servo) is listed as a fact and never as a clash; the same part met again farther along is one. To a pose the wires are *taken*, not dropped: laid as the robot is built, then the joints go there in stages and each wire follows from how it lay. It runs after every change (`wire.through`, `wire.short`; the wire and the part turn red in the 3D view with a marker at the place) and an agent's change is answered with it in `design_feedback`; only the wires whose ties or nearby solids changed are laid again, the rest is answered from what is kept. The design rules add a corner laid tighter than the kind allows (`wire.bend`) and a wire given a length shorter than its own route (`wire.short`). Agents ask in full with **`check_wiring`** — one wire or all, standing or also at eight moments of a motion — and decide themselves what to do. **Settling** (brief 57): `settle_wires`, or "Move it clear" on the card, mends a roughly laid route: beside the middle of each stretch of the laid line that is in a solid it looks all round for the nearest free space and ties the wire down there, on that solid, again and again. The reference hexapod's wires are clear and reach, standing and at four moments of its walk (asserted). |
 | Adding | One button under the outline, **Add** (A), opens the dialog "Add to the robot" (brief 53) with three kinds, each said in a line: **Part** — the catalogue (standard parts and the parts made for this robot) narrowed by standard group and kind, searched, with the picked part turning in 3D beside its description and numbers, a choice of the sub-assembly it goes into, and "Add to the robot" (or + / a double-click on a row); **Sub-assembly** — what one is, its name, what it sits inside, and whether the selected parts go into it; **New design** — what the Parts place makes, and the way there. Escape closes it from anywhere; while it is open no other key reaches the robot behind it. The list that took the outline's place and the catalogue card on the right are gone. |
@@ -1297,38 +1555,99 @@ _Last updated: 2026-11-14 (the Home page and the list of recent projects; before
 | Faces and edges | The kernel tells what every face and edge of a solid is (`kernel.topology`): a flat face with its centre, outward normal and area; a cylindrical face with its axis, radius and whether it is a **hole or a shaft**; an edge with its length, and centre and radius when it is round. Agents read them with `get_faces` (in the part's own frame, or in world coordinates for a placed part) — also for catalog parts. In the 3D view **Pick faces** (P) lights up the face of a made part under the cursor; a click picks it, the inspector says what it is ("Hole Ø3.4 · 10 mm deep") and **Make it a mounting point** adds a port there, so other parts can be mounted on a real face or hole. |
 | Buy / make | A module either is a standard part to **buy** or carries `manufacturing` (process: 3D print, CNC, laser cut, sheet metal; material; note) and is a custom part to **make**. The BOM is split accordingly and can be limited to one sub-assembly. |
 | 3D Assembly | Z-up scene, select, move/rotate gizmo with snapping, numeric transform, port markers, port-to-port mating (children follow their parent), hide/lock, duplicate, fit view. |
-| Wiring (schematic) | Every electrical part is a symbol generated from its pins; a short signal is a wire, supplies, grounds and long nets are coloured labels on each pin. A symbol shows **only its connected pins** (a 40-pin board stays a small box; "All pins" shows the free ones to connect a new one). The **Connections** list names every net, power first: pointing at one lights it up on the sheet and fades the rest, clicking selects it. Click a pin, then another, to connect them; drag symbols; **Tidy up** (`tidy_schematic`) puts everything back in columns — supplies, controllers, drivers and sensors, motors (many motors wrap into a block). |
-| PCB | A two-layer carrier board: outline, footprints from pin positions, drag / rotate, auto-place, open connections (ratsnest). **Route board** draws all the copper automatically (tscircuit's autorouter, local, a few seconds): supply nets wider than signals, vias where a track changes layer — one undo brings the old copper back. The copper is **checked against fabrication rules** after every change (`pcb.*` issues with a red mark on the board, and `pcb.unrouted` for open connections). **Order files** writes Gerber layers, the drill file, a zip of them, a parts list and positions; `export_kicad` writes a KiCad 9 board. Copper can also be drawn by hand (X), with a via where it changes layer (V). In the window the board says its state in words ("Routed · ready to order"). Agents: `autoroute_pcb`, `check_pcb`, `add_pcb_via`, `export_pcb`, `export_kicad`. |
+| Schematic | Four robot-specific groups: Control boards, Actuators, Batteries and Modules, following reviewed v4/v5/v6 mockups. Physical boards own named drawing pages in a nested tree and bottom tabs, sharing one PCB and the global net graph. Actuators are direct device rows on one canvas; row clicks focus a motor without filtering by mechanical assembly. System Overview uses eight generated hardware-family illustrations and curved power/ground/signal bundles with exact-net inspection. Boards/groups support drag arrangement, shared drawing positions, Undo/Redo, reset and reopen through the same guarded UI/MCP command; concurrent other-node edits are preserved. Borderless colored-dot leader callouts reserve text/image/caption space, with one finite exterior annotation-column retry for tight arrangements. Physical parts, copper and net data remain unchanged. Typed icon/accent/portable-photo overrides for boards, electrical parts and groups have shared UI/MCP resolution, history and persistence. Purchased modules expose predefined pinouts and editable external connections/mounting, cross-listed without copying parts. Proper Add/Manage/Connect/rename/customize dialogs retain focus, isolate shortcuts, reject stale targets and preserve untouched concurrent edits. Conventional symbols, fixed anchors, named remote connections, readable opening scale, explicit Fit/100%/zoom and net-to-page navigation remain. Native KiCad exports the real page hierarchy with shared symbol geometry and exact pin identities. Fresh H1 has three carrier pages; saved legacy boards keep SCH1 until explicitly reorganised. Evidence: `docs/verification/2026-11-14-schematic-v6.md`. |
+| PCB | Board-scoped **2D Layout / 3D Board**, with Altium-style PCB navigation and contextual Properties (brief 100, mockup `docs/pcb-workspace-mockup-v3.html`). Search Nets, Components and Layers; inspect actual logical pins, physical pad numbers, copper and open connections; highlight a net, frame it or a component/copper item, clear the highlight, isolate the active copper layer and show pad numbers/net labels at readable zoom. Both themes use shared PCB tokens. Keys 2/3 change PCB view locally, Shift+S isolates a layer, F fits; editable fields/dialogs retain their keyboard. Properties keep guarded numeric placement and show actual footprint provenance, physical pads, module holes, assembly notes and model accuracy. Canonical `pcb.configure` defines rectangular dimensions, 2/4/6 copper layers, equal-gap FR4 thickness, mask, routing rules and NPTH; field-level guards preserve concurrent changes. Placement, settings and complete multilayer paths retain atomic Undo and stale-source/CAS guards. Local **Freerouting** handles autorouting; tscircuit supplies local checks/interchange; native **KiCad** supplies DRC/ERC/parity and fabrication, portable source and STEP/GLB jobs. The same physical pads, copper, holes and sourced/nominal/envelope model transforms serve UI and output; model limits remain explicit. Jobs retain cancellation and stale-download protection. `set_ui_state.pcbView` exposes `focusedNetId`, `singleLayer` and `showPadLabels`, with board-scoped validation and stale focus recovery. Push/shove, SMT footprint authoring, pours, blind/buried vias, differential-pair tuning and impedance-qualified stacks are not implemented. Evidence: `docs/verification/2026-11-14-pcb-altium-ui.md`, plus the native-core verification. |
 | Firmware | Per-controller source files in **Monaco, the editor of VS Code** (C++ / Python, find, folding, multi-cursor, the command palette on F1), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`, and on 2026-11-14 for `esp32:esp32:esp32doit-devkit-v1` (esp32 core 3.3.12, installed through the app's own approval dialog): the hexapod's gait controller, Wi-Fi included, builds without a warning — 927 860 bytes (71 % of flash), about two minutes the first time. |
 | Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
-| Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
+| Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams; the other joints stay where they stand, and when one of them is away from rest and moves one of the two parts that meet, the issue says so ("It depends on the pose: M6 moves with L2 coxa, which stands at 45°") and `check_joint_travel` lists it as `posed`. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
 | Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. **Shift-drag moves the whole limb**: every joint between the grabbed part and the body turns so that the grabbed point follows the cursor (inverse kinematics, `src/core/ik.ts`) — drag a foot and the leg follows. The joint's ring turns one joint too; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
 | The window | The second redesign (section 5b): a bar across the top with the seven places by name; the place fills the window; the outline, the card of what is selected and what the pills open float over it. **Dark and light** themes (the 3D scene, the schematic and Monaco follow; remembered across restarts; `set_ui_state` sets it). The status strip and the always-open inspector are gone: their content is in the project menu, the pills' panel and the Pose popover. |
 | Part card | Selecting a part shows a summary — what it is, made or bought, mass, how many, where a board's program stands, how it moves. **All details** opens how it is made (process, material, fill, STL / STEP export), the program on a board (build state, the steps onto the board, files, "Open the code" at that board), what it is wired to, and the numbers. |
-| Controls | **What the robot can be told to do** (`src/core/controls.ts`, briefs 37, 78–81). A control is more general than a motion: it plays a motion (while held, or once), moves one motor (a step per press), stops the robot — or is a **command a board handles by itself** (a lamp, a sound, an algorithm: the board, the words it is sent, and optionally the file and the piece of its code that handles them, checked to be there). A keyboard key, a gamepad button or a stick may give a control from the window; one without is given over a connection only. **Connections** are how commands reach the robot — Wi-Fi, Bluetooth, a cable, a server on the Internet, a radio link — each with the board that listens; a control may say which it arrives by. Agents: `set_control`, `list_controls`, `remove_control`, `set_connection`, `remove_connection`; a control goes when its motion, joint or board goes. In the window the controls and connections are a section of the **robot's outline**, under a line (one row per control, with every key and stick that gives it), and **Add** makes a control or a connection by hand. **Control mode** — the Controls button of the Robot dock; Controls is no longer a place in the top bar — draws the keyboard and a gamepad with their links and lets the real keyboard and a real gamepad (Gamepad API) give them on the robot — as a preview: nothing is stored and no hardware moves. The reference hexapod has seven controls — forward, back, turn left, turn right, stop, and two that nudge one coxa — on W / S / A / D, Space, Z / X and the sticks, and two connections to its gait controller: Wi-Fi (a line of text on UDP port 4210) and the serial link from the vision computer. **Physics** (a switch in control mode, on by default — briefs 47, 78): the robot is put into MuJoCo as it is built, under gravity on the ground, and the servos chase what the keys ask for — it really walks, turns, slips or falls, and the dock says how far it went, how much it leans and how hard the servos work. Nothing of it runs while the switch is off; while on, the server steps the engine (every 20 ms, in a worker thread once `sim-worker` is built) and sends frames, the window only draws them. It stops by itself when the design changes or the window stops asking. |
+| Controls | **What the robot can be told to do** (`src/core/controls.ts`, briefs 37, 78–81). A control is more general than a motion: it plays a motion (while held, or once), moves one motor (a step per press), stops the robot — or is a **command a board handles by itself** (a lamp, a sound, an algorithm: the board, the words it is sent, and optionally the file and the piece of its code that handles them, checked to be there). A keyboard key, a gamepad button or a stick may give a control from the window; one without is given over a connection only. **Connections** are how commands reach the robot — Wi-Fi, Bluetooth, a cable, a server on the Internet, a radio link — each with the board that listens; a control may say which it arrives by. Agents: `set_control`, `list_controls`, `remove_control`, `set_connection`, `remove_connection`; a control goes when its motion, joint or board goes. In the window the controls and the connections are two groups of the **robot's outline**, under a line: they open with a click like the groups above them (brief 84; one row per control, with every key and stick that gives it), and **Add** makes a control or a connection by hand. **Control mode** — the Controls button of the Robot dock; Controls is no longer a place in the top bar — draws the keyboard and a gamepad with their links and lets the real keyboard and a real gamepad (Gamepad API) give them on the robot — as a preview: nothing is stored and no hardware moves. The reference hexapod has seven controls — forward, back, turn left, turn right, stop, and two that nudge one coxa — on W / S / A / D, Space, Z / X and the sticks, and two connections to its gait controller: Wi-Fi (a line of text on UDP port 4210) and the serial link from the vision computer. **Physics** (a switch in control mode, on by default — briefs 47, 78): the robot is put into MuJoCo as it is built, under gravity on the ground, and the servos chase what the keys ask for — it really walks, turns, slips or falls, and the dock says how far it went, how much it leans and how hard the servos work. Nothing of it runs while the switch is off; while on, the server steps the engine (every 20 ms, in a worker thread once `sim-worker` is built) and sends frames, the window only draws them. It stops by itself when the design changes or the window stops asking. |
 | Motion flows | A motion can be told as a flow (`set_motion_flow`, `src/core/flow.ts`): what starts it, its steps with the moments they are live, what ends it — each with the code that does it (a controller's file and a piece of its text, checked to be there). The Motion place shows the flow where the time line is (Flow / Timeline), lights the step the robot is in while it plays, and opens the code behind a step — as the file stands now, with "Open in Code" at that line. A rewritten piece of code is reported (`motion.flow_code`). The hexapod's four gait motions (walk forward / backward, turn left / right) carry a flow that points into `gait.h` and `main.ino`. |
 | Motion place | The robot in 3D with its motions under it: pick a motion, **Play** it on the model's own joints (the body is held still), drag the time cursor over the keyframes, change the speed. To make or change one: **Edit this moment** puts the robot in the pose shown, the robot is posed by dragging its parts or with the sliders, and **Record pose** stores it at the time cursor. **Test** plays the motion through the real solids and says where parts collide. While a moment of a motion is shown nothing can be dragged and the sliders wait — the picture is not the robot's pose. Agents show a motion to the person with `play_motion`. |
 | Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. **A motion can be run in the engine** (`simulate_motion`): the servos follow the motion's keyframes and the answer says how far the body went, how much it turned and leaned, the peak servo load and whether it fell — the hexapod's walk moves it 492 mm in 4 s (five cycles of 2 × 50 mm), backward the same, a turn 116°, leaning under 1°, servos at 44 % at most (asserted in the sample's test). The same drive is what Controls shows live with Physics on. |
-| Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from the project menu (Open sample · Hexapod H1) or `open_sample` — as a copy of its package `samples/hexapod` (brief 92), read like any project; the menu lists whatever packages that folder holds: 451 parts (23 of them wires), 18 joints, wired — in the schematic and in 3D — with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
+| Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from the project menu (Open sample · Hexapod H1) or `open_sample` — as a copy of its package `samples/hexapod` (brief 92), read like any project; the menu lists whatever packages that folder holds: 457 parts (23 of them wires, 2 covers), 18 joints, wired — in the schematic and in 3D — with firmware, its carrier board routed and rule-clean, a walk as a motion, a cover over its electronics that no leg can reach; no interference, every joint free over its declared travel, design rules clean. |
+| Covers | The reference hexapod wears a **top cover** (brief 83, `src/core/samples/hexapod/covers.ts`): a low canopy over the electronics — a 2 mm printed shell (PETG, printed roof-down, no supports) in the outline of a shield, narrow over the camera and widest beside the middle legs (218 × 132 mm), with a bevelled edge, a rim of 4 mm, hexagonal vents over the two computers and an orange line inlaid in a groove of the roof (a made part of its own). It stands on four M3 × 35 male–female standoffs whose studs go through the controller board into the board's own standoffs — they took the place of the four screws that held the board — and four screws hold it from above; its roof is 35 mm above the board, 210.6 mm above the ground. Both parts are in the **Covers** group, so that group's eye shows, fades or hides them. **It limits nothing** (brief 25): no interference, every joint free over its travel, the servo leads turn in under its rim and stay clear standing and walking, and a test puts all six legs at once into eighteen poses — femurs half and fully raised, hips at both ends and in the middle, lower legs folded each way — in which nothing may touch it. The camera looks out under its nose: the edge is 66° above the camera's axis, outside its field of view (worked out from the model's numbers, not tested). The catalogue gained male–female standoffs (M3 × 10 … 40) for it, and `create_solid_part` takes a `group`, a `color` and a manufacturing `note`, so an agent can make a cover as the sample does — the owner's open project got its cover that way, through MCP. |
+| Manufacturing drawings | **A made part has a drawing a workshop can work from** (brief 86, first version; `src/core/drawing`, `src/server/solids/DrawingService.ts`). How exact a part has to be is data on its `manufacturing`: a **general tolerance** (an ISO 2768-1 class: f, m, c, v), **tolerances on single holes and shafts** — found by what they are (kind, diameter, and a point on the axis to mean one of several), never by an index, each an **ISO 286 class** ("H7", "g6": letters d–h, js, k, m, n, p in grades 5–13, worked out to limits by the standard's rules) or explicit limits, with roughness and a note — a general roughness (Ra), a finish in words and a revision. They survive an edit of the part (`module.define` keeps them). The drawing itself is derived, like a mesh, and stored nowhere: the kernel projects the views with hidden lines told apart (OCCT hidden-line removal) and measures every cylindrical face (how long, how far round, whether a hole is blind); the pure core lays out **one A3 sheet** at the largest standard scale that fits — the main view (looking along the axis most holes run along, else along the thinnest side), the plan and side views in **first-angle or third-angle** arrangement (a setting of the project, first-angle by default), a **section A–A** through the hole that matters most with its cut faces hatched, an isometric view, centre lines, the **overall dimensions**, every **hole and round boss tagged and tabled** (diameter, through or how deep, how many, its fit with the limits that follow, its place from a marked corner of its view), notes, and a **title block** (title, drawing number, revision, material, process, general tolerance, surface, mass, how many the robot has, project, scale, projection symbol, date). It is written as **SVG, PDF and DXF**; a sheet part's **flat outline** — the section half-way through its thickness, lines and arcs as such — as DXF for a laser, with a warning when the part is more than its outline. Agents: `set_tolerances`, `get_drawing` (the drawing as data: sizes with what the general class allows, holes with fits, limits and places, warnings), `export_drawing` (one part or every made part of the robot), `export_part` format "dxf", `tolerance` on `create_solid_part`, `projection` on `set_project_info`, and a paragraph in the server's instructions. Checks: a made part without a general tolerance (`drawing.no_tolerance`), and a tolerance that finds nothing on the solid (`drawing.unmatched`, on the real solid after every change). In the window: the part card's "How it is made" chooses the general class, lists the tolerances of its own and opens **Drawing** — the sheet in the ink and paper of the theme, the projection switch, and PDF / SVG / DXF to save. The reference hexapod's eleven made parts carry tolerances (ISO 2768-c for the prints; screw holes H12 / H13 as ISO 273 has them; bearing seats −0.05 / −0.15 for a press fit) and each has a sheet without a warning (asserted). |
 | Analysis | Bill of materials with mass, split into buy and make. |
 | Build | **Everything it takes to build the robot, in the order it is done** (briefs 94–99, `src/core/build`, `src/server/build`, `features/build`; mock-up `docs/build-mockup.html`). The last place of the top bar. Read from the design, nothing typed in: **1 Make** — the made parts by process and material, how many, how each is made (the recipe the group shares said once), mass, and the files: STL and STEP for a 3D print, STEP for CNC, laser, sheet metal and the rest, named after the part and how many (`tibia_x6.stl`), saved one by one or all; a part with no exact solid says so. **2 Circuit board** — size, parts on it, open connections, rule problems, and the files for the board house (Gerber RS-274X layers and the Excellon drill file, also as one zip), for assembly (parts list, pick-and-place positions, CSV) and for KiCad. **3 Buy** — the bought parts by the five standard groups with maker, standard and where each goes, and the wire as a cut list (pieces, lengths, metres); printed from the window, or written as a PDF (A4, a box to tick on every line, page numbers) and a CSV with every designator. **4 Program** — each controller with how its program gets onto it: *built in* (arduino-cli and the open-source uploader of its board package — avrdude, esptool, picotool, bossac — run by Robot Studio, with the guided Program flow right there), *copied onto it* (a Linux computer: files and how to copy them), or *the maker's tool* (arduino-cli has no board for it: sources exported). **The build folder**: `<robot>-build/` with `1-make/<process>/`, `2-circuit-board/` (`gerbers/`), `3-buy/`, `4-program/<id>-<board>/` (the sketch in a folder named after it, as the Arduino IDE wants, its pin map, `compiled/` when it was compiled from its current code in this session, `HOW-TO.txt`), a `README.txt` in the order of the steps and `build.json`. "Export all" or one step at a time; the window chooses the folder with the desktop's dialog (the app's exports folder until then). It never writes into a folder that holds files it did not write, and on a new export removes only what its manifest says it wrote. "Files" shows that folder as a tree, as planned and, once written, as written with sizes. Agents: `get_build_plan`, `export_build` (`steps`, `folder`). The reference hexapod: 45 files in about 14 s — 17 part files, 15 board files, the list, both computers' programs (asserted: every made part has its files, the board is ready, 23 wire pieces, U1 built in with esptool, U2 copied). |
 | Home page | **"Robot Studio" in the top bar opens Home** (brief 102, `src/renderer/src/features/home`): New project (named in place), Open project… (a `project.robotstudio` or an exported archive; desktop only — in a browser the card says why it is off), the samples the `samples/` folder holds, the project open now with "Continue", how an agent connects (the address to copy, when an agent last called) and the **recent projects** — a card each with a picture of the robot, its name, what it is, when it was opened, its parts by group and its numbers; a click opens it, the × takes it off the list (never the files); a project that is gone or cannot be read says so. The list is the server's (`src/server/recent`): every project the studio moves to — opened, made, a sample — goes to the top, at most 16, kept in `recent.json` of the data folder; what each holds is read from its package without opening it. The picture is taken from the 3D view as the person leaves a place for Home (the robot alone, no floor or selection, see-through so it sits on either theme) and kept in `thumbs/`. Agents: `list_recent_projects`, `forget_recent_project` (and `open_project` opens one). Looked at in an isolated web sandbox (both themes, wide and narrow) before it was merged onto the project package. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 104 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 208 tests in 29 files on 2026-11-14, all passing): the recent projects (newest first, read from their packages, gone or unreadable, a picture kept and refused when it is not an image); the project package — a project with something in every corner packed and read back the same, its layout, its refusals; a package on disk (only what changed is written, what is gone is removed, foreign files are left), an archive out and in, a part of another library carried along, an old `.rsproj` converted, a broken project never overwritten; the shipped hexapod package against what its code builds, and opened from the package; and the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); the build plan and the build folder (written for real through the kernel and the EDA core: its layout, the PDF's cross-references, removing only its own files, refusing a folder of someone else's, a failed export that does not lock the folder); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 139 tools (135 counted on the running app, 2026-11-14, the Build place's two and the Home page's two) covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 732 tests in 127 files on 2026-11-14, after the Build place and the project package were merged into main — 704 pass, 27 are skipped, and `samples/firmwareSafety.test.ts` fails: its native C++ host build writes no log on this machine, the same before the merge): the project package and the build folder (see their rows); the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, wearing a cover that no leg touches with the joints of all legs moved together, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
 results (mate geometry, net naming, pin map, program flow, real compile, a compile error
 pointing at the right line, checks, BOM). It passes.
 
+**PCB v2 acceptance, brief 89 (2026-11-14).** The generated H1 now has 476 parts,
+39 wires, eight mounted sourced carrier interfaces, 31 system nets, and checked
+127-segment/one-via reference copper. Full native rerouting also passes with 123
+segments/one via. Exact pads, NPTH, mating/header assemblies, current budgets,
+source courtyard routing, local libraries and models reach the same native board.
+Native DRC, parity, carrier/system ERC and engineering failures are zero. The
+self-contained 67-file fabrication ZIP and STEP/GLB are in
+`docs/verification/pcb-v2/`; model accuracy, assembly and fabricator conditions are
+explicit. Hardware validation is false; some model details are dimensional envelopes
+or nominal, and current Arduino cross-compilation was not available. The immutable
+core acceptance passed 693 tests/one intentional skip in 124 files, typecheck and
+isolated production build. Later concurrent UI/Build/Package changes have a separate
+bounded typecheck/build record, not that full-suite claim. A subsequent privileged
+MSVC run of the current firmware safety fixture passed all four cases; the earlier
+restricted run described in the Tests row failed before creating its compiler log.
+See `docs/verification/2026-11-14-pcb-v2.md` for exact source hashes and coverage.
+The owner's existing 457-part project was not overwritten; open the sample to load
+the new reference. The live window remains healthy.
+
+**PCB rendering (brief 101, 2026-11-14).** The board canvas itself now uses familiar
+EDA colors and fine outlines in 2D, and satin mask faces, FR4 edges, plated pads,
+masked traces, local studio reflections and shadows in 3D. Actual copper, pads,
+bores and component transforms are unchanged. CAD faces batch by material (the
+Adafruit 815 model: 2,087 draws to 18 with identical bounds/triangles). Derived IDs
+and corner marks are explicitly review artwork, controlled by `showReferences`;
+native export remains the source of fabrication silkscreen. Source material colors
+are preserved, and only exact substrate-envelope matches inherit a declared PCB
+color. Detailed Pi/ESP32 and several other component interiors are still absent;
+envelopes remain identified. Mockup: `docs/pcb-rendering-mockup-v4.html`.
+Evidence: `docs/verification/2026-11-14-pcb-rendering-v4.md` (745 full-suite passes,
+one optional skip; final rendering delta 122 passes; typecheck, isolated build,
+live read-only smoke and dark/light 2D/3D browser inspection passed).
+
 ### Not built yet (do not present these as existing)
 
+- The remaining roadmap gates below. Delivered features are listed under Built
+  and verified; executable firmware-flow graphs and hardware validation remain open.
+- Manufacturing drawings are a first version. **Dimensions**: only the three overall
+  sizes and the holes and round bosses (diameter, depth, place) — no radii, chamfers,
+  slots, angles, distances between features, no thread call-outs; the sheet says so in a
+  note and points at the STEP file. A hole that is square to none of the three views is
+  on no table (the sheet and `get_drawing` warn). **Tolerances**: on round holes and
+  shafts only — none on a length, a thickness or a distance; no geometric tolerances
+  (ISO 1101), no datums, no stack-up across mates; ISO 286 letters d–h, js, k, m, n, p
+  in grades 5–13 up to 500 mm, and of ISO 2768-1 only the linear table (not radii,
+  chamfers or angles, not part 2). Nothing checks that a class is one the process can
+  hold, nor that a hole and the shaft mated into it have fits that go together.
+  **Views**: always main, plan, side, one section and an isometric view on one A3
+  sheet — no detail or auxiliary views, no broken views, no choice of views by the
+  person; the section is always cut square to the main view's up direction (a hole that
+  runs along it is not sectioned); small features of a large part crowd at 1 : 2 (the
+  hole tags of the hexapod's top plate touch); half the sheet is often empty. Roughness
+  is written as "Ra 3.2", not as the ISO 21920 symbol on the surface. The dimension
+  layout avoids nothing: a tag can stand on a line. **Files**: SVG, PDF and DXF R12;
+  the PDF uses the reader's Helvetica (no embedded font, not PDF/A); no 3MF, no flat
+  pattern of a bent part, no turning profile. The outline for a laser has no kerf
+  allowance. No assembly drawing, exploded view or parts table. Tolerances are set by
+  agents (and the general class in the part card): there is no way in the window to put
+  a fit on a hole, and no drawing for a catalogue part drawn from simple shapes. The
+  sheets were looked at as exported files and in an isolated web sandbox in both
+  themes; no workshop has worked from one.
 - Build: no prices, shops or order links (the catalogue has none — the list says what and
   how many, not where); no 3MF, DXF or drawings among the make files (the drawings of
-  brief 86 are in the main checkout and belong in step 1 once merged); one circuit board
-  (several boards, brief 14, are in the main checkout); the board's assembly files are our
+  brief 86 exist and belong in step 1); only the primary circuit board is written (a robot
+  with several boards, brief 14, gets the files of one); the board's assembly files are our
   own CSV, not a given house's template (JLCPCB's BOM / CPL columns); a compiled program
   goes into the export only when it was compiled in this session from the code it has now
   — Export does not compile; the window learns of an export an agent made only when the
@@ -1338,9 +1657,6 @@ pointing at the right line, checks, BOM). It passes.
   (ImageMagick) and in a web sandbox, not printed on paper, and not in the owner's
   Electron window; mechanical assembly instructions (what goes on first) are not a step.
 
-- Everything still open in the roadmap (section 6b): the Motion workspace (named
-  motions, a timeline, playback), multiple PCBs, the system flow view, the minimal
-  hierarchy-first UI.
 - Physics: standing, a motion (`simulate_motion`) and the live drive in Controls are
   simulated — **on a simple model.** Parts are boxes of their size and mass that touch
   the ground but not each other (a leg can pass through a leg); the servos are ideal
@@ -1350,7 +1666,16 @@ pointing at the right line, checks, BOM). It passes.
   whose feet are off the ground "falls" by that distance. The live drive always starts
   from the pose all joints call 0, and its worker thread (`sim-worker`) exists only
   after `npm run dev` was restarted — until then it steps in the server's thread.
-- Standard groups: the hexapod has no covers yet, so one of its five groups is empty;
+- The hexapod's cover: only the top is covered (the owner asked for no more), by one shell
+  218 × 132 mm — it has not been printed, and a bed smaller than that needs it cut in
+  two; it comes off with four screws (no clip or hinge), and it has no opening for a
+  switch, a plug or a status light; whether it shades the camera is worked out from the
+  model's numbers, not tested; the test of combined poses moves all legs alike (eighteen
+  poses), not every leg by itself; the cover is a box of its size in the MuJoCo model
+  like every part. In the owner's open project the cover's standoffs are mated onto the
+  board's screw holes with `flip` — the board module saved there has no `cover_post`
+  ports, which the sample's has; the pose is the same.
+- Standard groups:
   `min_bend_radius_mm` is what the wire physics bends a wire by, no more (a hose is not
   simulated as a hose); the Parts place and the BOM are not split by group; the view
   of the groups and what is unfolded in the outline are not remembered across restarts;
@@ -1411,7 +1736,9 @@ pointing at the right line, checks, BOM). It passes.
   (about half a minute for the walk the first time); interpolation is linear in joint
   space; firmware is not generated from a motion.
 - Joints: the automatic travel test moves one joint at a time (use `check_motion` for
-  limbs that move together);
+  limbs that move together), the others where they stand: a jam that only a neighbour's
+  pose causes is still an error — it names that joint, but the built pose is not tested
+  as well to tell it apart from a fault of the design;
   fasteners are left out of it; there is no clearance (minimum distance) check, only
   interference; a part that is positioned but not mated to anything does not follow
   its joint.
@@ -1466,24 +1793,28 @@ pointing at the right line, checks, BOM). It passes.
   connected when it was written); the RP2040 board package is allow-listed but was
   not installed or built here; no serial monitor; no external (ISP / SWD)
   programmers; no PlatformIO.
-- STL / mesh import; Gerber and BOM-file export.
-- PCB: pads are all through-hole pin-header pads of one size (no SMD footprints, no
-  footprint library); two layers only; no copper pours, mounting holes, board outline
-  other than a rectangle, silkscreen or keep-outs; fabrication rules are fixed
-  (`PCB_RULES`), not editable per project; one board per robot (brief 14 open); the
-  board is not shown in 3D; the router gives up silently on a board that is too dense —
-  it is told apart only by the open connections and rule errors it leaves.
-- Wiring: a single sheet; wires are simple three-segment paths (no routing around
-  symbols — a wire that would cross one becomes labels); no buses, no hierarchy by
-  sub-assembly; no KiCad schematic import; no passive components (resistors, capacitors,
-  connectors) in the catalog yet.
-- The second redesign, what is still missing from the mock-up: Schematic, PCB, Code and
+- STL / mesh import.
+- PCB: no interactive SMT footprint editor, copper pours, push/shove routing,
+  arbitrary board outline, blind/buried vias, differential-pair length tuning or
+  impedance-qualified stackup. Existing fabrication/assembly exports, 2/4/6-layer
+  configuration, sourced physical pads/NPTH, native checks and interactive 3D are
+  delivered; do not describe the old generic-pad/two-layer-only prototype as current.
+- Schematic: board/page hierarchy and dedicated assembly-filtered device inventories;
+  bounded orthogonal routing avoids bodies, annotations and unrelated leads, with exact
+  named-label fallback for blocked connections; no manually authored wire vertices or
+  buses; no KiCad schematic import. Purchased module interiors are predefined, not
+  editable circuit sheets. The initial lightweight standard library
+  has eight sourced resistor/capacitor/connector variants; more footprints and parts
+  remain follow-on work. Physical cable routing and a cable BOM are not inferred from
+  the overview's electrical net bundles.
+- The second redesign, what is still missing from the mock-up: PCB, Code and
   Parts keep their earlier inner layout (their own tool rows and side panels) inside the
   new frame; panels do not fold away in a narrow window (the outline, Connections,
   Program); Motion has no list of motions as a card (a drop-down picks one); the 3D view
   has no Top / Front / Side buttons (the axes gizmo turns the view); catalog parts keep
-  their colours in the light theme, where black parts read heavy; the production build
-  (`electron-vite build`) was not re-run after this change.
+  their colours in the light theme, where black parts read heavy. Schematic now has its
+  own v4 inner layout and two-theme acceptance; production verification runs in the
+  isolated checkout so it cannot overwrite the live `out/`.
 - Controls: a control made in the window is made whole (the Add dialog has no way to
   change one afterwards — remove it and add it again, or ask the agent), and the dialog
   does not take the file and code of a command, only the board and the words; a key
@@ -1655,6 +1986,20 @@ pointing at the right line, checks, BOM). It passes.
   (`three/tubes.ts`). And a picture taken while the camera is still easing after a zoom
   gives coordinates that are stale a moment later: wait for the view to stand before
   clicking by coordinate.
+- **An inline SVG does not inherit `color` past its own `color` attribute.** The sheet
+  is written with `color="#000"` so that it is black when opened by itself; shown inline
+  in the window it stayed black on the dark paper until the style sheet set `color` on
+  the `svg` element itself (a rule on the element beats its attribute; a value inherited
+  from the parent does not). The same holds for `fill` and `stroke` given as attributes.
+- **A dialog opened from a floating panel is trapped in that panel's layer.** The
+  inspector card floats in a stacking context of its own, so a `position: fixed`
+  backdrop rendered inside it sat under the top bar. Render such a dialog with
+  `createPortal(…, document.body)` (the theme lives on `:root`, so the tokens follow).
+- **A threshold meant for one case catches another.** "Goes all the way round" was first
+  98 % of the turn; a hole crossed by another hole has lost more of its wall than that
+  and vanished from the table. Loosened to 70 % it then called the round end of an arm a
+  boss. Holes and bosses have different thresholds (`ROUND` in `core/drawing/bores.ts`),
+  and both cases are in the tests.
 <!-- STATUS:END -->
 
 ---
@@ -1663,6 +2008,14 @@ pointing at the right line, checks, BOM). It passes.
 
 Each item is done through the path in section 4: schema → command → MCP tool → UI →
 check → status. Do not start an item by building its UI.
+
+The roadmap below grew feature by feature. What the goal (section 0) still waits for is
+measured in `docs/progress-report.html`; at its first evaluation (2026-11-14) the largest
+gaps were, in this order: technical drawings and tolerances (brief 86 — a first version
+was built the same day: item 11 below), mechanisms a humanoid needs (closed loops, more kinds of joint, linked and
+mirrored sub-assemblies, parameters across parts), actuators and components for large
+robots, dynamics and control for balance, and proof on real hardware (nothing designed
+here has been built).
 
 The owner's order (brief 20): **mechanical and 3D first**, on open-source cores (brief 21).
 
@@ -1722,7 +2075,9 @@ they are finished and verified.
        place is rebuilt** in small files (connected-pins view, connection list with
        highlight, tidy up) and stays home-grown: tscircuit's schematic renderer draws a
        static picture, and a sheet people wire by clicking pins has to be interactive.
-       Still open: a KiCad schematic export, passive components.
+       Added 2026-11-14: native KiCad schematic export, standard passive/connector
+       vectors and sourced catalog entries, independent board sheets/layouts and
+       the system connection overview. Native fabrication still requires review.
    N6. ✔ Verified 2026-11-14: 91 tests, the production build, the read-only smoke
        test, every new place looked at in a sandbox, the owner's window looked at after
        the last restart; committed and pushed.
@@ -1735,8 +2090,10 @@ they are finished and verified.
 
 5. **Code structure pass** (brief 18): what is left under "Known debt" in section 8.
    Do it piecewise, with each feature that touches a file.
-6. **Multiple PCBs** (brief 14) and the **system flow view** (brief 15); evaluate KiCad's
-   formats and tools before extending the home-grown schematic / PCB code.
+6. **Multiple PCBs** (brief 14): implemented 2026-11-14 with named board sheets,
+   independent layouts, shared cable-net overview and board-scoped native exports.
+   Real footprint libraries and physical cable routing remain follow-on work.
+   The **system firmware flow view** (brief 15) remains a separate ticket.
 7. **Code editor** — *done 2026-11-13*: Monaco. Still open: language intelligence
    (clangd / a language server for completion and go-to-definition), a serial monitor.
 8. **UI pass** (brief 9, 17): minimal, hierarchy-first layout.
@@ -1756,6 +2113,21 @@ they are finished and verified.
    layout of Schematic / PCB / Code / Parts, panels that fold in a narrow window, the
    list of motions as a card, an editor for links and flows in the window, Test drive
    on a real robot over Wi-Fi.
+11. **Manufacturing drawings** (brief 86) — *first version built 2026-11-14:* typed
+    tolerances on a made part (ISO 2768-1 class, ISO 286 fits or limits on holes and
+    shafts found by what they are, roughness, finish, revision), views and a section
+    from the kernel's hidden-line removal, one A3 sheet per made part with overall sizes,
+    a hole table and a title block, written as SVG / PDF / DXF, the flat DXF outline of a
+    sheet part, the checks, the MCP tools and the look at the sheet in the part card.
+    **Still open**, roughly in the order a workshop would miss them: dimensions of every
+    feature (radii, chamfers, slots, distances, threads) placed without overlap;
+    tolerances on lengths and geometric tolerances with datums (ISO 1101); detail and
+    auxiliary views, a choice of section; fits checked across a mate and tolerance
+    stack-up; a check that the process can hold what is asked; 3MF with print settings,
+    flat patterns, turning profiles, kerf; assembly drawings with balloons and a parts
+    table; an editor for tolerances in the window; a part made from a sheet by a real
+    workshop.
+
 12. **The Build place** (briefs 94–99) — *mock-up and first version 2026-11-14:* ✔ the
     plan read from the design, ✔ the build folder and Export all, ✔ make files, ✔ board
     files, ✔ shopping list as PDF / CSV / print, ✔ how each controller is programmed, with
@@ -1774,22 +2146,28 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
 `src/server/samples/hexapod.test.ts` rebuilds it and checks it whole on every test run.
 
 - `dims.ts` holds every dimension, with the sources of the proportions; `parts.ts` the
-  nine made parts as feature lists with their ports; `mechanics.ts` the body, the six
-  legs, every fastener and the 18 joints; `electronics.ts` the boards, the wiring and
+  eleven made parts as feature lists with their ports; `mechanics.ts` the body, the six
+  legs, every fastener and the 18 joints; `covers.ts` the top cover on its standoffs; `electronics.ts` the boards, the wiring and
   the board layout; `firmware/` the two programs, written from the same numbers.
 - What it is: 18 × DS3218 servos, three joints per leg (coxa 40, femur 80, tibia 125 mm),
   every joint held on both sides (horn on one, an F693ZZ bearing on the other), two
   printed body plates on standoffs, a carrier board above them, a 2S pack between them,
+  a printed cover over the electronics on four standoffs of its own (brief 83),
   ESP32 for the gait and Wi-Fi, Pi Zero 2 W with a camera for vision. About 2.5 kg.
 - What must stay true (the tests assert it): no two parts share volume; every joint is
   free over its declared travel (coxa ±45°, femur ±90°, tibia −60 … +90°, found with
-  `check_joint_travel`); the design rules pass; the feet stand on z = 0; the firmware's
-  geometry, travel and channel table match the model.
+  `check_joint_travel`); no leg touches the cover with the joints of all legs moved
+  together; the wires are clear and reach, standing and walking; the design rules pass;
+  the feet stand on z = 0; the firmware's geometry, travel and channel table match the
+  model.
 - Changing it: edit the numbers or features, run `npm test`, then look at it in a
   sandbox (a fresh sandbox opens it). Do not hand-edit a saved copy and call it the
   sample. **The code comes first** (brief 82): what the robot gains is written into
   `src/core/samples/hexapod` and tested there; the owner's open project is brought up to
   it afterwards through MCP, never the other way round.
+- It is meant to grow with the software — routing its board, simulating its gait, more
+  covers than the one over its top, none of them limiting a joint (brief 25): each new capability
+
 - **It is opened from its package** (brief 92): `samples/hexapod` is the robot as a project package, and
   that is what the app opens — as a copy, through the same reader as any project. `npm run samples`
   writes the package from the code; `src/server/samples/shipped.test.ts` fails when the two differ (the
@@ -1856,6 +2234,15 @@ What was decided, and what has to stay true:
   it while the owner may be working in the window; the read-only `npm run mcp:smoke` is
   always safe.
 - When the owner states a new requirement or preference, record it in section 1.
+- **"Evaluate" means: bring `docs/progress-report.html` up to date** (brief 87). The
+  page works out every percentage from the milestones in its `REPORT` data — a number
+  is never typed in. Re-score each milestone against the code and the tests as they are
+  (run the tests, count, look — not from memory, and never upward without evidence);
+  when the goal needs something the list does not hold, add the milestone rather than
+  let the list flatter the number; update the facts; append a snapshot to `history`
+  (date, commit, the overall figure and each area's) and keep the old ones; then look
+  at the page in both themes. Tell the owner what moved and why.
+
 - After changing `src/core/samples`, the catalog parts a sample uses, or the package layout, run
   `npm run samples` — the app opens the samples from `samples/`, not from the code.
 - **The checkout is shared, a commit is not.** Several agents work in this one folder,

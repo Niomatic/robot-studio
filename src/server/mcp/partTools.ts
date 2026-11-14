@@ -18,9 +18,11 @@ export function registerAddPartTool(tool: ToolRegistrar, run: (cmd: Command) => 
         position: vec3.optional().describe('[x, y, z] mm'),
         rotation: vec3.optional().describe('Euler XYZ degrees'),
         assemblyId: z.string().optional().describe('Sub-assembly the part belongs to (see create_assembly); omit for the robot\'s top level'),
+        boardId: z.string().optional().describe('Independent electrical board membership (see list_boards)'),
+        schematicSheetId: z.string().optional().describe('Drawing sheet within boardId; requires an explicit boardId'),
       },
     },
-    (a) => run({ type: 'part.add', moduleId: a.moduleId, name: a.name, position: a.position, rotation: a.rotation, assemblyId: a.assemblyId }),
+    (a) => run({ type: 'part.add', moduleId: a.moduleId, name: a.name, position: a.position, rotation: a.rotation, assemblyId: a.assemblyId, boardId: a.boardId, schematicSheetId: a.schematicSheetId }),
   );
 }
 
@@ -44,6 +46,9 @@ export function registerPartTools(tool: ToolRegistrar, ctx: McpContext, run: (cm
         module: { id: def.id, name: def.name, category: def.category, specs: def.specs },
         position: part.position,
         rotation: part.rotation,
+        ...(part.schematic ? { schematic: part.schematic } : {}),
+        ...(part.boardId ? { boardId: part.boardId } : {}),
+        ...(part.schematicSheetId ? { schematicSheetId: part.schematicSheetId } : {}),
         worldBounds: partWorldBounds(def, part),
         pins: def.pins?.map((pin) => {
           const net = netOf(pin.id);
@@ -79,11 +84,11 @@ export function registerPartTools(tool: ToolRegistrar, ctx: McpContext, run: (cm
   tool(
     'update_part',
     {
-      description: 'Rename or move a part. Position/rotation are absolute world values; everything mated onto the part moves with it. A part that is itself mated onto another is held there and cannot be moved this way — the error says what to move instead (the part it is fixed to, or its joint with move_joints).',
+      description: 'Rename or move a part. schematic sets its 2D drawing position in sheet units without moving the physical part. Position/rotation are absolute world values; everything mated onto the part moves with it. A part that is itself mated onto another is held there and cannot be moved this way — the error says what to move instead (the part it is fixed to, or its joint with move_joints).',
       write: true,
-      input: { partId: z.string(), name: z.string().optional(), position: vec3.optional(), rotation: vec3.optional(), moveAttached: z.boolean().optional() },
+      input: { partId: z.string(), name: z.string().optional(), position: vec3.optional(), rotation: vec3.optional(), schematic: z.object({ x: z.number(), y: z.number() }).optional(), moveAttached: z.boolean().optional() },
     },
-    (a) => run({ type: 'part.update', id: a.partId, patch: { name: a.name, position: a.position, rotation: a.rotation }, moveAttached: a.moveAttached }),
+    (a) => run({ type: 'part.update', id: a.partId, patch: { name: a.name, position: a.position, rotation: a.rotation, schematic: a.schematic }, moveAttached: a.moveAttached }),
   );
 
   tool(

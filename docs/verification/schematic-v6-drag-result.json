@@ -1,0 +1,22 @@
+{
+  "layout": {
+    "projectId": "msavvtoianal",
+    "positions": {
+      "board:PCB1": {
+        "x": 440,
+        "y": 170
+      }
+    },
+    "nodeKeys": [
+      "board:PCB1",
+      "board:PCB2",
+      "actuators",
+      "batteries",
+      "modules"
+    ]
+  },
+  "engineeringDataUnchanged": true,
+  "parts": 452,
+  "nets": 30,
+  "boardDragStayedOnOverview": true
+}

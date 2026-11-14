@@ -5,6 +5,7 @@ import { applyCommand, type Command } from '@core/commands';
 import { createProject, makeLookup } from '@core/project';
 import type { SampleInfo } from '@core/protocol';
 import { HEXAPOD, buildHexapod, hexapodModules } from '@core/samples/hexapod';
+import { h1ReferenceRouting } from '@core/samples/hexapod/pcbRouting';
 import type { Project } from '@core/types';
 import type { EdaApi } from '../eda/Eda';
 import { PackageFolder } from '../package/PackageFolder';
@@ -55,7 +56,8 @@ export class SampleService {
     };
     for (const input of hexapodModules()) run({ type: 'module.define', module: (await this.solids.prepare(input)).def });
     buildHexapod(run, () => ({ project, lookup: makeLookup(project, this.store.libraryLookup) }));
-    const routed = await this.eda.route(routeRequest(project, makeLookup(project, this.store.libraryLookup)));
+    const request = routeRequest(project, makeLookup(project, this.store.libraryLookup));
+    const routed = h1ReferenceRouting(request) ?? await this.eda.route(request);
     run({ type: 'pcb.route.set', traces: routed.traces, vias: routed.vias });
     return project;
   }

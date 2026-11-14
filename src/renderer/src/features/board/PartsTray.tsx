@@ -1,38 +1,24 @@
-import { ChevronDown, ChevronRight, LayoutGrid } from 'lucide-react';
+import { Crosshair, Search } from 'lucide-react';
 import { useState } from 'react';
-import type { PartInstance, Pcb } from '@core/types';
-import { dispatch } from '@/state/store';
+import type { ModuleLookup, PartInstance, Pcb } from '@core/types';
 
-/**
- * The wired parts that are not on this board — servos, the battery and whatever else is
- * joined by cables. Folded away once the board has parts: most of them are meant to stay off it.
- */
-export function PartsTray({ parts, pcb }: { parts: PartInstance[]; pcb: Pcb }) {
-  const empty = Object.keys(pcb.placements).length === 0;
-  const [open, setOpen] = useState(empty);
-  if (!parts.length) return null;
-  return (
-    <div className="tray">
-      <button className="panel-head tray-head" onClick={() => setOpen(!open)}>
-        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        Not on this board
-        <span className="count">{parts.length}</span>
-      </button>
-      {open && (
-        <>
-          <div className="tray-list">
-            {parts.map((p) => (
-              <div key={p.id} className="tree-item" title="Click to put it at the centre of the board" onClick={() => void dispatch({ type: 'pcb.place', partId: p.id, x: pcb.width / 2, y: pcb.height / 2 })}>
-                <span className="ref">{p.id}</span>
-                <span className="name">{p.name}</span>
-              </div>
-            ))}
-          </div>
-          <button className="btn ghost sm tray-all" onClick={() => void dispatch({ type: 'pcb.autoplace' })}>
-            <LayoutGrid size={13} /> Place them all in rows
-          </button>
-        </>
-      )}
-    </div>
-  );
+interface Props { parts: PartInstance[]; pcb: Pcb; lookup: ModuleLookup; selection: string[]; onPick(id: string): void; onPlace(id: string): void; onSchematic(): void; onFocus?(id: string): void }
+
+/** Board membership is explicit; external devices are never silently auto-assigned. */
+export function PartsTray({ parts, pcb, lookup, selection, onPick, onPlace, onSchematic, onFocus }: Props) {
+  const [query, setQuery] = useState('');
+  const members = parts.filter((part) => lookup(part.moduleId)?.pins?.length);
+  const search = query.trim().toLocaleLowerCase();
+  const rows = members.filter((part) => [part.id, part.name, lookup(part.moduleId)?.name ?? part.moduleId].some((text) => text.toLocaleLowerCase().includes(search)));
+  const placed = members.filter((part) => !!pcb.placements[part.id]).length;
+  return <div className="pcb-components">
+    <label className="pcb-panel-search"><Search size={13} /><input aria-label="Search PCB components" placeholder="Search components…" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+    <div className="pcb-panel-summary"><span>{members.length} components</span><span>{placed} placed · {members.length - placed} unplaced</span></div>
+    {rows.map((part) => {
+      const placement = pcb.placements[part.id];
+      return <div className="pcb-component-entry" key={part.id}><button className={'pcb-component-row ' + (selection.includes(part.id) ? 'active' : '')} aria-pressed={selection.includes(part.id)} title={part.id + ' · ' + part.name} onClick={() => onPick(part.id)} onDoubleClick={() => placement && onFocus?.(part.id)}><code>{part.id}</code><span>{part.name}<small>{placement ? (placement.side === 'top' ? 'Top' : 'Bottom') + ' · ' + placement.rotation + '°' : 'Unplaced'}</small></span></button>{!placement ? <button className="btn sm" onClick={() => onPlace(part.id)}>Place</button> : onFocus && <button className="icon-btn sm" aria-label={'Focus component ' + part.id} title="Zoom to component" onClick={() => onFocus(part.id)}><Crosshair size={12} /></button>}</div>;
+    })}
+    {!rows.length && <p className="pcb-note">{members.length ? 'No components match this search.' : 'This board has no assigned electrical components.'}</p>}
+    <button className="btn sm ghost" onClick={onSchematic}>Add in Schematic</button><p className="pcb-note">Only this board’s components are listed. Place an assigned component to add its physical footprint.</p>
+  </div>;
 }

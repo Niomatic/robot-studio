@@ -30,6 +30,7 @@ const mass = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${Math
  */
 export function PartCard({ part, def }: { part: PartInstance; def: ModuleDef }) {
   const project = useApp((s) => s.project)!;
+  const workspace = useApp((s) => s.workspace);
   const details = useApp((s) => s.partDetails);
   const setDetails = useApp((s) => s.setPartDetails);
   const select = useApp((s) => s.select);
@@ -74,7 +75,7 @@ export function PartCard({ part, def }: { part: PartInstance; def: ModuleDef }) 
         </div>
         {def.programmable && <ProgramState part={part} />}
       </div>
-      {isRouted(part) ? <Wire part={part} def={def} /> : <Motion part={part} />}
+      {isRouted(part) ? <Wire part={part} def={def} /> : workspace !== 'schematic' && <Motion part={part} />}
       <PickedFace part={part} def={def} />
       {details && (
         <>

@@ -67,6 +67,22 @@ export function nutPocket(acrossFlats: number, xz: Vec2, y: Range): Feature {
   return { op: 'extrude', sketch: { type: 'polygon', points }, plane: 'XZ', offset: y[0], height: y[1] - y[0], mode: 'cut' };
 }
 
+/** A convex outline (counter-clockwise) moved inwards by `by` on every side. */
+export function inset(points: Vec2[], by: number): Vec2[] {
+  const n = points.length;
+  // Every side moved in along its left normal; a corner is where two neighbours then meet.
+  const side = (i: number) => {
+    const a = points[i], b = points[(i + 1) % n];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return { p: [a[0] - ((b[1] - a[1]) / length) * by, a[1] + ((b[0] - a[0]) / length) * by], d: [b[0] - a[0], b[1] - a[1]] };
+  };
+  return points.map((_, i): Vec2 => {
+    const u = side((i - 1 + n) % n), v = side(i);
+    const s = ((v.p[0] - u.p[0]) * v.d[1] - (v.p[1] - u.p[1]) * v.d[0]) / (u.d[0] * v.d[1] - u.d[1] * v.d[0]);
+    return [Math.round((u.p[0] + s * u.d[0]) * 1000) / 1000, Math.round((u.p[1] + s * u.d[1]) * 1000) / 1000];
+  });
+}
+
 // ───────────── ports ─────────────
 
 /** Where a screw goes in: its head seats at `position` and the thread runs against `outward`. */

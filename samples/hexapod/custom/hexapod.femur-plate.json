@@ -127,7 +127,24 @@
     "process": "3d-print",
     "material": "PETG",
     "fill": 0.6,
-    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print flat."
+    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print flat.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.2,
+        "fit": "H12",
+        "note": "M3 close clearance"
+      },
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance"
+      }
+    ]
   },
   "solid": {
     "features": [

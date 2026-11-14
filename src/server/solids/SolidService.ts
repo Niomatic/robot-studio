@@ -13,15 +13,26 @@ import type { ProjectStore } from '../store';
 const KERNEL_TAG = 'occt8/replicad-1.2.1/mesh-1';
 const MAX_STEP_BYTES = 80 * 1024 * 1024;
 const MESHES_IN_MEMORY = 64;
-const TOPOLOGIES_KEPT = 200;
+const SNAPSHOTS_KEPT = 200;
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
 const sha = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
 
 export interface DefineOptions {
   /** Also add one instance to the assembly. */
   place?: boolean;
   assemblyId?: string;
+  /** Optional caller snapshot, checked again after the asynchronous kernel build. */
+  source?: { projectId: string; revision: number };
+}
+
+/** Mesh and topology are derived together; hash identifies their exact immutable contents. */
+export interface GeometrySnapshot {
+  moduleId: string;
+  featureIdentity: string;
+  hash: string;
+  derived: SolidDerived;
+  topology: Topology;
 }
 
 /**
@@ -34,7 +45,7 @@ export class SolidService {
   readonly exportsDir: string;
   private derivedByHash = new Map<string, SolidDerived>();
   private meshByHash = new Map<string, Uint8Array>();
-  private topologies = new Map<string, Promise<Topology>>();
+  private snapshots = new Map<string, Promise<Omit<GeometrySnapshot, 'moduleId' | 'featureIdentity'>>>();
 
   constructor(private store: ProjectStore, private kernel: KernelApi, dataDir: string) {
     this.meshDir = join(dataDir, 'cache', 'mesh');
@@ -42,24 +53,36 @@ export class SolidService {
     for (const dir of [this.meshDir, this.exportsDir]) mkdirSync(dir, { recursive: true });
   }
 
-  /**
-   * The faces and edges of a module's solid, in the module's own frame. Works for any
-   * module — a catalog part's simple shape is turned into a solid first — but only a part
-   * with solid geometry of its own is *drawn* from the mesh the face ranges refer to.
-   */
-  topology(moduleId: string): Promise<Topology> {
+  /** Catalog primitives and custom solids share this read-only snapshot; no module is changed. */
+  async geometry(moduleId: string): Promise<GeometrySnapshot> {
     const def = this.store.lookup(moduleId);
     if (!def) throw new Error(`Module "${moduleId}" is not in the catalog or the project.`);
-    const features = moduleFeatures(def);
-    const key = sha(JSON.stringify(features));
-    let known = this.topologies.get(key);
+    const featureIdentity = JSON.stringify(moduleFeatures(def));
+    const features = normalizeFeatures(JSON.parse(featureIdentity));
+    const assets = this.assetsFor(features);
+    const key = sha(KERNEL_TAG + JSON.stringify(features) + Object.keys(assets).sort().map((name) => `${name}:${sha(assets[name])}`).join('|'));
+    let known = this.snapshots.get(key);
     if (!known) {
-      if (this.topologies.size >= TOPOLOGIES_KEPT) this.topologies.clear();
-      known = this.kernel.topology(features, this.assetsFor(features));
-      this.topologies.set(key, known);
-      known.catch(() => this.topologies.delete(key));
+      if (this.snapshots.size >= SNAPSHOTS_KEPT) this.snapshots.clear();
+      known = this.kernel.snapshot(features, assets).then((built) => {
+        // Counts alone cannot detect a different triangulation or a different assignment of faces.
+        const hash = sha(key + sha(built.mesh) + JSON.stringify(built.topology)).slice(0, 24);
+        const derived: SolidDerived = { ...built.derived, hash };
+        this.remember(hash, built.mesh);
+        writeFileSync(join(this.meshDir, `${hash}.rsm`), built.mesh);
+        return { hash, derived, topology: built.topology };
+      });
+      this.snapshots.set(key, known);
+      known.catch(() => { if (this.snapshots.get(key) === known) this.snapshots.delete(key); });
     }
-    return known;
+    return structuredClone({ moduleId, featureIdentity, ...await known });
+  }
+
+  /** Optional hash binding refuses stale picks after the module's geometry changes. */
+  async topology(moduleId: string, expectedHash?: string): Promise<Topology> {
+    const snapshot = await this.geometry(moduleId);
+    if (expectedHash !== undefined && snapshot.hash !== expectedHash) throw new Error(`The geometry of "${moduleId}" changed; request its current geometry before picking.`);
+    return snapshot.topology;
   }
 
   // ───────────── building ─────────────
@@ -132,7 +155,14 @@ export class SolidService {
    * stores it in the project.
    */
   async defineModule(raw: unknown, origin: string, opts: DefineOptions = {}): Promise<Record<string, unknown>> {
+    const source = opts.source ?? { projectId: this.store.project.id, revision: this.store.rev };
+    if (typeof source.projectId !== 'string' || !Number.isInteger(source.revision) || source.revision < 0) throw new Error('A source project ID and non-negative revision are required.');
+    const requireCurrent = () => {
+      if (source.projectId !== this.store.project.id || source.revision !== this.store.rev) throw new Error('The design changed while this part was being prepared. Nothing was stored; pick or edit the current part and retry.');
+    };
+    requireCurrent();
     const { def, derived } = await this.prepare(raw);
+    requireCurrent();
     const defined = this.store.dispatch({ type: 'module.define', module: def }, origin);
     const out: Record<string, unknown> = { moduleId: def.id, replaced: defined.replaced, usedBy: defined.usedBy, volume_mm3: derived.volume_mm3, bounds: derived.bounds, centerOfMass: derived.centerOfMass, mass_g: def.mass_g };
     if (opts.place) out.part = this.store.dispatch({ type: 'part.add', moduleId: def.id, ...(opts.assemblyId ? { assemblyId: opts.assemblyId } : {}) }, origin);

@@ -1,9 +1,11 @@
 import { whyHeld } from '../constraints';
+import { boardById, boardOfPart } from '../boards';
 import { boundsOverlap, geometryBounds, partWorldBounds } from '../geometry';
 import { isFiniteVec3, poseMatrix, round, roundVec } from '../math';
 import { defaultFirmware } from '../pinmap';
 import { checkedRoute } from '../routes';
 import { nextSchematicSlot } from '../schematic';
+import { projectForSchematicSheet, schematicSheetById, schematicSheetOfPart } from '../schematicSheets';
 import { CATEGORY_REF_PREFIX, type Bounds, type ModuleDef, type ModuleLookup, type PartInstance, type Project, type RoutePoint, type Vec3 } from '../types';
 import { checkedLength } from '../wires';
 import { assemblyOf } from './assemblies';
@@ -12,7 +14,7 @@ import { attachedParts, defOf, movePart, nextPartId, partOf, removeParts } from 
 /** Commands on single parts: place, change, delete, copy. */
 export type PartCommand =
   /** `route` makes the part a wire that runs through those places (core/routes.ts): it then has no position and no sub-assembly of its own, and may be given its `length` (mm). */
-  | { type: 'part.add'; moduleId: string; name?: string; position?: Vec3; rotation?: Vec3; assemblyId?: string; route?: RoutePoint[]; length?: number }
+  | { type: 'part.add'; moduleId: string; name?: string; position?: Vec3; rotation?: Vec3; assemblyId?: string; boardId?: string; schematicSheetId?: string; route?: RoutePoint[]; length?: number }
   | {
       type: 'part.update';
       id: string;
@@ -59,6 +61,14 @@ function freeSpot(p: Project, lookup: ModuleLookup, def: ModuleDef, rotation: Ve
 
 function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup: ModuleLookup): Result {
   const def = defOf(lookup, cmd.moduleId);
+  if (cmd.boardId !== undefined) {
+    boardById(p, cmd.boardId);
+    if (!def.pins?.length) throw new Error('Only a part with electrical pins can be added to a board sheet.');
+  }
+  if (cmd.schematicSheetId !== undefined) {
+    if (!cmd.boardId) throw new Error('schematicSheetId requires a physical boardId.');
+    schematicSheetById(p, cmd.boardId, cmd.schematicSheetId);
+  }
   if (cmd.position !== undefined && !isFiniteVec3(cmd.position)) throw new Error('position must be [x, y, z] in mm.');
   if (cmd.rotation !== undefined && !isFiniteVec3(cmd.rotation)) throw new Error('rotation must be [rx, ry, rz] in degrees.');
   const rotation: Vec3 = cmd.rotation ?? [0, 0, 0];
@@ -71,12 +81,14 @@ function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup
     moduleId: def.id,
     name: cmd.name?.trim() || def.name,
     ...(cmd.assemblyId && !route ? { assemblyId: cmd.assemblyId } : {}),
+    ...(cmd.boardId !== undefined ? { boardId: cmd.boardId } : {}),
+    ...(cmd.schematicSheetId !== undefined ? { schematicSheetId: cmd.schematicSheetId } : {}),
     position: route ? [0, 0, 0] : cmd.position ? roundVec(cmd.position) : freeSpot(p, lookup, def, rotation),
     rotation: roundVec(rotation),
     ...(route ? { route } : {}),
     ...(route && cmd.length !== undefined ? { length: checkedLength(cmd.length) } : {}),
   };
-  if (def.pins?.length) part.schematic = nextSchematicSlot(p, lookup, def);
+  if (def.pins?.length) part.schematic = nextSchematicSlot(cmd.boardId === undefined ? p : projectForSchematicSheet(p, cmd.boardId, cmd.schematicSheetId), lookup, def);
   p.parts.push(part);
   if (def.programmable) {
     const file = defaultFirmware(part, def);
@@ -104,7 +116,12 @@ function update(p: Project, cmd: Extract<PartCommand, { type: 'part.update' }>):
     }
     movePart(p, part, patch.position ?? part.position, patch.rotation ?? part.rotation, true);
   }
-  if (patch.schematic !== undefined) part.schematic = { x: round(patch.schematic.x, 1), y: round(patch.schematic.y, 1) };
+  if (patch.schematic !== undefined) {
+    if (!patch.schematic || !Number.isFinite(patch.schematic.x) || !Number.isFinite(patch.schematic.y)) throw new Error('schematic must contain finite x and y sheet coordinates.');
+    const x = round(patch.schematic.x, 1), y = round(patch.schematic.y, 1);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('schematic coordinates are too large to store as finite values.');
+    part.schematic = { x, y };
+  }
   if (patch.visible !== undefined) part.visible = patch.visible;
   if (patch.locked !== undefined) part.locked = patch.locked;
   return { id: part.id, position: part.position, rotation: part.rotation };
@@ -122,18 +139,22 @@ function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate
   const def = defOf(lookup, src.moduleId);
   const id = nextPartId(p, def.refPrefix ?? CATEGORY_REF_PREFIX[def.category]);
   const b = partWorldBounds(def, src);
+  const boardId = boardOfPart(p, src.id);
+  const sheet = schematicSheetOfPart(p, src.id);
   const copy: PartInstance = {
     id,
     moduleId: src.moduleId,
     name: src.name,
     ...(src.assemblyId ? { assemblyId: src.assemblyId } : {}),
+    ...(boardId ? { boardId } : {}),
+    ...(sheet ? { schematicSheetId: sheet.sheetId } : {}),
     position: src.route ? src.position : roundVec([src.position[0] + (b.max[0] - b.min[0]) + 10, src.position[1], src.position[2]]),
     rotation: src.rotation,
     // A copied wire starts on the same route; lay it where it belongs with wire.route.
     ...(src.route ? { route: structuredClone(src.route) } : {}),
     ...(src.length !== undefined ? { length: src.length } : {}),
   };
-  if (def.pins?.length) copy.schematic = nextSchematicSlot(p, lookup, def);
+  if (def.pins?.length) copy.schematic = nextSchematicSlot(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, def);
   p.parts.push(copy);
   if (def.programmable) p.firmware.push({ partId: id, ...defaultFirmware(copy, def) });
   return { id, position: copy.position };

@@ -1,0 +1,2806 @@
+{
+  "version": "10.0.8",
+  "netEndpointEquality": true,
+  "nets": 30,
+  "parts": 428,
+  "erc": {
+    "id": "d40d81df-af95-418a-b09d-703249114a4d",
+    "kind": "erc",
+    "status": "completed",
+    "source": {
+      "projectId": "h1ixdksoq5o5",
+      "revision": 0
+    },
+    "folder": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-qr9vng",
+    "startedAt": "2026-11-14T08:42:14.869Z",
+    "result": {
+      "ok": false,
+      "version": "10.0.8",
+      "findings": [
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "BT1"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "ad1d40e1-a81a-4a5f-a381-67c46d428ace",
+              "description": "Symbol BT1 Pin 2 [-, Power input, Line]",
+              "at": [
+                87.63,
+                83.82
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "df37db04-d059-435a-bd3f-21ddc1d34e95",
+              "description": "Symbol U1 Pin 1 [EN, Input, Line]",
+              "at": [
+                107.95,
+                81.28
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_driven",
+          "severity": "error",
+          "message": "Input pin not driven by any Output pins",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "df37db04-d059-435a-bd3f-21ddc1d34e95",
+              "description": "Symbol U1 Pin 1 [EN, Input, Line]",
+              "at": [
+                107.95,
+                81.28
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "0b0db549-fcda-441b-aa62-9a2fcf7d0f41",
+              "description": "Symbol U1 Pin 2 [VP, Input, Line]",
+              "at": [
+                107.95,
+                83.82
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_driven",
+          "severity": "error",
+          "message": "Input pin not driven by any Output pins",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "0b0db549-fcda-441b-aa62-9a2fcf7d0f41",
+              "description": "Symbol U1 Pin 2 [VP, Input, Line]",
+              "at": [
+                107.95,
+                83.82
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "68b01ca4-d3f9-42a1-afe6-e51de0efe455",
+              "description": "Symbol U1 Pin 3 [VN, Input, Line]",
+              "at": [
+                107.95,
+                86.36
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_driven",
+          "severity": "error",
+          "message": "Input pin not driven by any Output pins",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "68b01ca4-d3f9-42a1-afe6-e51de0efe455",
+              "description": "Symbol U1 Pin 3 [VN, Input, Line]",
+              "at": [
+                107.95,
+                86.36
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "4f1a4859-63bc-40a3-b8da-521d4d2eef8c",
+              "description": "Symbol U1 Pin 5 [D35, Input, Line]",
+              "at": [
+                107.95,
+                92.71
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_driven",
+          "severity": "error",
+          "message": "Input pin not driven by any Output pins",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "4f1a4859-63bc-40a3-b8da-521d4d2eef8c",
+              "description": "Symbol U1 Pin 5 [D35, Input, Line]",
+              "at": [
+                107.95,
+                92.71
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "9efe2789-b138-404a-af5f-f25e01ba648a",
+              "description": "Symbol U1 Pin 6 [D32, Bidirectional, Line]",
+              "at": [
+                107.95,
+                95.25
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "c27a9301-8382-47a5-9206-a173d85a6c82",
+              "description": "Symbol U1 Pin 7 [D33, Bidirectional, Line]",
+              "at": [
+                107.95,
+                99.06
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "0d5abe3d-86ee-4dfe-8fbf-0db58692e457",
+              "description": "Symbol U1 Pin 9 [D26, Bidirectional, Line]",
+              "at": [
+                107.95,
+                105.41
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "2a74c468-989d-4701-ae90-75928f2e7764",
+              "description": "Symbol U1 Pin 10 [D27, Bidirectional, Line]",
+              "at": [
+                107.95,
+                107.95
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "98a5e315-17e1-47e9-9f04-f176cccacd0c",
+              "description": "Symbol U1 Pin 11 [D14, Bidirectional, Line]",
+              "at": [
+                107.95,
+                110.49
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "58e64a0c-b46a-42f3-b58f-da261f757a73",
+              "description": "Symbol U1 Pin 12 [D12, Bidirectional, Line]",
+              "at": [
+                107.95,
+                113.03
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "ca679ddc-f825-4709-9d3f-7989dccbd8f6",
+              "description": "Symbol U1 Pin 13 [D13, Bidirectional, Line]",
+              "at": [
+                107.95,
+                116.84
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "0e4b65d5-fe21-4b14-a4b5-3794c5773597",
+              "description": "Symbol U2 Pin 1 [3V3, Power output, Line]",
+              "at": [
+                107.95,
+                140.97
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "b9e9ed86-d196-42d0-96db-bd7f2104bfb8",
+              "description": "Symbol U2 Pin 3 [GPIO2, Bidirectional, Line]",
+              "at": [
+                107.95,
+                144.78
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "6214f2bd-0b47-411f-b1dc-92281bb5377f",
+              "description": "Symbol U2 Pin 5 [GPIO3, Bidirectional, Line]",
+              "at": [
+                107.95,
+                147.32
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "1f80b767-16d6-40d8-a833-ee813e0d9529",
+              "description": "Symbol U2 Pin 7 [GPIO4, Bidirectional, Line]",
+              "at": [
+                107.95,
+                149.86
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "bb5f51f6-7f3f-412b-8e19-5651dd66f24d",
+              "description": "Symbol U2 Pin 9 [GND, Power input, Line]",
+              "at": [
+                107.95,
+                153.67
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "bb5f51f6-7f3f-412b-8e19-5651dd66f24d",
+              "description": "Symbol U2 Pin 9 [GND, Power input, Line]",
+              "at": [
+                107.95,
+                153.67
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "bb175123-352c-4b4e-90dd-b68016fec1dd",
+              "description": "Symbol U2 Pin 11 [GPIO17, Bidirectional, Line]",
+              "at": [
+                107.95,
+                156.21
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "691fad3b-f26d-4252-a3dd-31aef0deebc5",
+              "description": "Symbol U2 Pin 13 [GPIO27, Bidirectional, Line]",
+              "at": [
+                107.95,
+                158.75
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "0d139a72-7070-46e4-9a5b-0a8ae65b2741",
+              "description": "Symbol U2 Pin 15 [GPIO22, Bidirectional, Line]",
+              "at": [
+                107.95,
+                161.29
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "2e769eb5-0558-4292-8e51-6360a41af7d4",
+              "description": "Symbol U2 Pin 17 [3V3, Power output, Line]",
+              "at": [
+                107.95,
+                165.1
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "d12b18cc-c993-4a1c-b384-e3a8aba7c246",
+              "description": "Symbol U2 Pin 19 [GPIO10, Bidirectional, Line]",
+              "at": [
+                107.95,
+                167.64
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "685063d6-9af1-461b-9872-f41778427a25",
+              "description": "Symbol U2 Pin 21 [GPIO9, Bidirectional, Line]",
+              "at": [
+                107.95,
+                171.45
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "430152d3-662f-4419-be17-65578bd297ee",
+              "description": "Symbol U2 Pin 23 [GPIO11, Bidirectional, Line]",
+              "at": [
+                107.95,
+                173.99
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "84215470-f2f9-4eee-8f70-408652d2eef6",
+              "description": "Symbol U2 Pin 25 [GND, Power input, Line]",
+              "at": [
+                107.95,
+                177.8
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "84215470-f2f9-4eee-8f70-408652d2eef6",
+              "description": "Symbol U2 Pin 25 [GND, Power input, Line]",
+              "at": [
+                107.95,
+                177.8
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "b431a55b-5529-42d7-9776-ed3aa42b3dd7",
+              "description": "Symbol U2 Pin 27 [ID_SD, Bidirectional, Line]",
+              "at": [
+                107.95,
+                180.34
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "c8d01843-ce8f-4beb-8433-513e77328fc6",
+              "description": "Symbol U2 Pin 29 [GPIO5, Bidirectional, Line]",
+              "at": [
+                107.95,
+                182.88
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "c4b2e809-ab56-4e76-9a19-d8e5acd0755d",
+              "description": "Symbol U2 Pin 31 [GPIO6, Bidirectional, Line]",
+              "at": [
+                107.95,
+                185.42
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "42931b43-941c-4f75-b6fd-39425ee541be",
+              "description": "Symbol U2 Pin 33 [GPIO13, Bidirectional, Line]",
+              "at": [
+                107.95,
+                189.23
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "54c8cbfd-6aba-4339-ba07-1a91c6b0763b",
+              "description": "Symbol U2 Pin 35 [GPIO19, Bidirectional, Line]",
+              "at": [
+                107.95,
+                191.77
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "c2206469-7e0c-4914-a1a1-919956081f55",
+              "description": "Symbol U2 Pin 37 [GPIO26, Bidirectional, Line]",
+              "at": [
+                107.95,
+                194.31
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "dd0dd0f1-582e-490d-ba89-d80bbb7f0da2",
+              "description": "Symbol U2 Pin 39 [GND, Power input, Line]",
+              "at": [
+                107.95,
+                196.85
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "dd0dd0f1-582e-490d-ba89-d80bbb7f0da2",
+              "description": "Symbol U2 Pin 39 [GND, Power input, Line]",
+              "at": [
+                107.95,
+                196.85
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "8c65df26-8791-48da-b59f-97de5d4e5104",
+              "description": "Symbol U1 Pin 16 [D23, Bidirectional, Line]",
+              "at": [
+                138.43,
+                81.28
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "de3b553a-7f21-43a1-ad05-0b0f021fc9cf",
+              "description": "Symbol U1 Pin 18 [TX0, Bidirectional, Line]",
+              "at": [
+                138.43,
+                86.36
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "b1428699-31a9-45d0-86eb-7762d1bdeffe",
+              "description": "Symbol U1 Pin 19 [RX0, Bidirectional, Line]",
+              "at": [
+                138.43,
+                90.17
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "8b459525-08c1-498e-8474-461702afa6ef",
+              "description": "Symbol U1 Pin 21 [D19, Bidirectional, Line]",
+              "at": [
+                138.43,
+                95.25
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "98c4f05e-896b-4267-a38e-5a910b7ad7e4",
+              "description": "Symbol U1 Pin 22 [D18, Bidirectional, Line]",
+              "at": [
+                138.43,
+                99.06
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "fb483da3-ddeb-4b74-adac-99069ffe99e3",
+              "description": "Symbol U1 Pin 23 [D5, Bidirectional, Line]",
+              "at": [
+                138.43,
+                101.6
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "36dad120-948a-4ca7-bf0e-e837e459de50",
+              "description": "Symbol U1 Pin 26 [D4, Bidirectional, Line]",
+              "at": [
+                138.43,
+                110.49
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "fd92fb59-c786-42ce-9d81-c208c3e3cb55",
+              "description": "Symbol U1 Pin 27 [D2, Bidirectional, Line]",
+              "at": [
+                138.43,
+                113.03
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "f46e3027-c2ca-4998-88ea-6433a47b7f80",
+              "description": "Symbol U1 Pin 28 [D15, Bidirectional, Line]",
+              "at": [
+                138.43,
+                116.84
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "3f404b59-d5ea-4e4b-87c7-d22caa92c0b1",
+              "description": "Symbol U1 Pin 29 [GND, Power input, Line]",
+              "at": [
+                138.43,
+                119.38
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "3f404b59-d5ea-4e4b-87c7-d22caa92c0b1",
+              "description": "Symbol U1 Pin 29 [GND, Power input, Line]",
+              "at": [
+                138.43,
+                119.38
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "be786557-9b5b-473d-a85e-a6b2895ea5e3",
+              "description": "Symbol U2 Pin 4 [5V, Power input, Line]",
+              "at": [
+                140.97,
+                144.78
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "be786557-9b5b-473d-a85e-a6b2895ea5e3",
+              "description": "Symbol U2 Pin 4 [5V, Power input, Line]",
+              "at": [
+                140.97,
+                144.78
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "5f86675d-a184-43d5-bab8-f33f781f0fbb",
+              "description": "Symbol U2 Pin 12 [GPIO18, Bidirectional, Line]",
+              "at": [
+                140.97,
+                156.21
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "4708ee96-d4e2-4e8e-93d4-80b8b8806b50",
+              "description": "Symbol U2 Pin 14 [GND, Power input, Line]",
+              "at": [
+                140.97,
+                158.75
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "4708ee96-d4e2-4e8e-93d4-80b8b8806b50",
+              "description": "Symbol U2 Pin 14 [GND, Power input, Line]",
+              "at": [
+                140.97,
+                158.75
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "17c9f4a2-536a-4e63-bfef-8bce48bf89b4",
+              "description": "Symbol U2 Pin 16 [GPIO23, Bidirectional, Line]",
+              "at": [
+                140.97,
+                161.29
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "9220c54d-e67d-48a4-b6f1-02c9e3f9e749",
+              "description": "Symbol U2 Pin 18 [GPIO24, Bidirectional, Line]",
+              "at": [
+                140.97,
+                165.1
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "7325a586-2848-4777-823a-7fc4868c7082",
+              "description": "Symbol U2 Pin 20 [GND, Power input, Line]",
+              "at": [
+                140.97,
+                167.64
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "7325a586-2848-4777-823a-7fc4868c7082",
+              "description": "Symbol U2 Pin 20 [GND, Power input, Line]",
+              "at": [
+                140.97,
+                167.64
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "024a5116-4464-474a-86ce-d70529cbef41",
+              "description": "Symbol U2 Pin 22 [GPIO25, Bidirectional, Line]",
+              "at": [
+                140.97,
+                171.45
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "acc6536a-0150-4fda-9aef-585efef76fe8",
+              "description": "Symbol U2 Pin 24 [GPIO8, Bidirectional, Line]",
+              "at": [
+                140.97,
+                173.99
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "fb6ba6a1-13ac-4a48-a8f1-4fb93e430803",
+              "description": "Symbol U2 Pin 26 [GPIO7, Bidirectional, Line]",
+              "at": [
+                140.97,
+                177.8
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "e90e11c4-7790-4bc5-a0cb-239605bbd2ce",
+              "description": "Symbol U2 Pin 28 [ID_SC, Bidirectional, Line]",
+              "at": [
+                140.97,
+                180.34
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "3f1f2129-4f76-4171-927c-b3fa5dd4460f",
+              "description": "Symbol U2 Pin 30 [GND, Power input, Line]",
+              "at": [
+                140.97,
+                182.88
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "3f1f2129-4f76-4171-927c-b3fa5dd4460f",
+              "description": "Symbol U2 Pin 30 [GND, Power input, Line]",
+              "at": [
+                140.97,
+                182.88
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "3e42f55a-6c81-4e3c-9421-76395aa1f1c6",
+              "description": "Symbol U2 Pin 32 [GPIO12, Bidirectional, Line]",
+              "at": [
+                140.97,
+                185.42
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "8b270c4f-6d32-45cc-83d3-073d0664591e",
+              "description": "Symbol U2 Pin 34 [GND, Power input, Line]",
+              "at": [
+                140.97,
+                189.23
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.power_pin_not_driven",
+          "severity": "error",
+          "message": "Input Power pin not driven by any Output Power pins",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [
+            "N6"
+          ],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "8b270c4f-6d32-45cc-83d3-073d0664591e",
+              "description": "Symbol U2 Pin 34 [GND, Power input, Line]",
+              "at": [
+                140.97,
+                189.23
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "3827bb11-3f7a-4f67-a90f-5ffd40b457f9",
+              "description": "Symbol U2 Pin 36 [GPIO16, Bidirectional, Line]",
+              "at": [
+                140.97,
+                191.77
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "04b1e7a4-8042-4c40-842a-e83944e3c835",
+              "description": "Symbol U2 Pin 38 [GPIO20, Bidirectional, Line]",
+              "at": [
+                140.97,
+                194.31
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "3f535f6e-6e84-4203-ae14-c59fb0893f84",
+              "description": "Symbol U2 Pin 40 [GPIO21, Bidirectional, Line]",
+              "at": [
+                140.97,
+                196.85
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "a5beb907-9018-4855-8b3e-0de51f26ab34",
+              "description": "Symbol DRV1 Pin 16 [PWM9, Output, Line]",
+              "at": [
+                195.58,
+                107.95
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "a730fcce-eb5f-43c5-b2f0-a7e105cdbcca",
+              "description": "Symbol DRV1 Pin 17 [PWM10, Output, Line]",
+              "at": [
+                195.58,
+                110.49
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "5fec1e1b-aa24-402e-a1a9-39a4a6733b75",
+              "description": "Symbol DRV1 Pin 18 [PWM11, Output, Line]",
+              "at": [
+                195.58,
+                113.03
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "3f156812-3add-4776-8f7e-fe244b9a8415",
+              "description": "Symbol DRV1 Pin 19 [PWM12, Output, Line]",
+              "at": [
+                195.58,
+                116.84
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "0367f5a6-2a36-44ff-bfcd-3d822fff4131",
+              "description": "Symbol DRV1 Pin 20 [PWM13, Output, Line]",
+              "at": [
+                195.58,
+                119.38
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "1b5246e5-088c-4a55-8a1c-54169d25aa21",
+              "description": "Symbol DRV1 Pin 21 [PWM14, Output, Line]",
+              "at": [
+                195.58,
+                123.19
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "06d9518d-8624-4b08-9047-aa818ea47ba3",
+              "description": "Symbol DRV1 Pin 22 [PWM15, Output, Line]",
+              "at": [
+                195.58,
+                125.73
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "5d947013-d0a9-4d49-8fa5-949c58c9bb61",
+              "description": "Symbol DRV2 Pin 16 [PWM9, Output, Line]",
+              "at": [
+                195.58,
+                171.45
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "104edde3-dc1c-46ab-8804-c393df01d982",
+              "description": "Symbol DRV2 Pin 17 [PWM10, Output, Line]",
+              "at": [
+                195.58,
+                173.99
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "09ab1c6c-968a-4a76-ba1e-82156bf93fef",
+              "description": "Symbol DRV2 Pin 18 [PWM11, Output, Line]",
+              "at": [
+                195.58,
+                177.8
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "3f08143e-2433-49a7-a0e0-0a74db892432",
+              "description": "Symbol DRV2 Pin 19 [PWM12, Output, Line]",
+              "at": [
+                195.58,
+                180.34
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "97b22792-0c52-4bcb-8d8e-cd8db79049d3",
+              "description": "Symbol DRV2 Pin 20 [PWM13, Output, Line]",
+              "at": [
+                195.58,
+                182.88
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "a51849b4-4aaf-47f8-8ec0-f3c91d3970b0",
+              "description": "Symbol DRV2 Pin 21 [PWM14, Output, Line]",
+              "at": [
+                195.58,
+                185.42
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "463bb88a-f078-4f4c-b8e2-4715ad9835d7",
+              "description": "Symbol DRV2 Pin 22 [PWM15, Output, Line]",
+              "at": [
+                195.58,
+                189.23
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "S2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "942fa882-20c6-49ee-96d4-0f5d3b7fc2a3",
+              "description": "Symbol S2 Pin 5 [XDA, Bidirectional, Line]",
+              "at": [
+                195.58,
+                207.01
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "S2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "7455c092-245f-417c-b5b6-e9ab5bec11dd",
+              "description": "Symbol S2 Pin 6 [XCL, Bidirectional, Line]",
+              "at": [
+                195.58,
+                210.82
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_connected",
+          "severity": "error",
+          "message": "Pin not connected",
+          "excluded": false,
+          "parts": [
+            "S2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "c006b288-6638-4e53-b0e9-86a46abde44f",
+              "description": "Symbol S2 Pin 7 [AD0, Input, Line]",
+              "at": [
+                195.58,
+                213.36
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.pin_not_driven",
+          "severity": "error",
+          "message": "Input pin not driven by any Output pins",
+          "excluded": false,
+          "parts": [
+            "S2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "c006b288-6638-4e53-b0e9-86a46abde44f",
+              "description": "Symbol S2 Pin 7 [AD0, Input, Line]",
+              "at": [
+                195.58,
+                213.36
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "BT1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "a1f80a1a-017e-4c84-80b4-c9f9890b318b",
+              "description": "Symbol BT1 [U_LiPo_battery_2S_5000_mAh_7_4_V]",
+              "at": [
+                72.39,
+                82.55
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "PS1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "e37e9d27-c6bc-49c5-8602-0b5e380957d9",
+              "description": "Symbol PS1 [U_LM2596_buck_converter_set_to_5_V]",
+              "at": [
+                72.39,
+                102.87
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "PS2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "cb4eb239-9024-48b7-b6d3-715c4fd558d1",
+              "description": "Symbol PS2 [U_Servo_UBEC_6_V_10_A_switching]",
+              "at": [
+                72.39,
+                124.46
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "PS3"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "c99ad59d-0af7-4142-8ec2-03f205b91460",
+              "description": "Symbol PS3 [U_Servo_UBEC_6_V_10_A_switching]",
+              "at": [
+                72.39,
+                146.05
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "f5125119-9fcc-4615-ac93-ce27f7e0e212",
+              "description": "Symbol U1 [U_ESP32_DevKit_V1_30-pin]",
+              "at": [
+                123.19,
+                101.6
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "e9ef2140-7e1b-4687-b453-c7ed58892a46",
+              "description": "Symbol U2 [U_Raspberry_Pi_Zero_2_W]",
+              "at": [
+                124.46,
+                168.91
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "ccc18806-ae72-4a9c-9d09-398fb449f519",
+              "description": "Symbol DRV1 [U_PCA9685_16-channel_PWM_servo_dri...]",
+              "at": [
+                180.34,
+                102.87
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "a188f8ed-5e92-4f25-8fd2-f10632befa4f",
+              "description": "Symbol DRV2 [U_PCA9685_16-channel_PWM_servo_dri...]",
+              "at": [
+                180.34,
+                166.37
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "S2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "fbbfb5d1-a9dc-4e6d-8258-7811f94c2481",
+              "description": "Symbol S2 [U_MPU-6050_IMU_GY-521]",
+              "at": [
+                180.34,
+                212.09
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M1"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "65cd1883-e261-4ea3-9f99-6994f0b15f99",
+              "description": "Symbol M1 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                231.14,
+                83.82
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M2"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "9afce255-0ed2-4d0a-8eb6-34931c0c9c66",
+              "description": "Symbol M2 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                231.14,
+                107.95
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M3"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "814ab560-a4a1-4ae5-837e-89531e4a0aa2",
+              "description": "Symbol M3 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                231.14,
+                132.08
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M4"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "733b22d9-5eb3-4750-9dab-8113fef69680",
+              "description": "Symbol M4 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                231.14,
+                156.21
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M5"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "d595a003-95bd-4366-9af6-055c3ed5cf68",
+              "description": "Symbol M5 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                231.14,
+                180.34
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M6"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "0f880c70-71d6-4f52-88b2-1bf3f9af4aba",
+              "description": "Symbol M6 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                270.51,
+                83.82
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M7"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "62390fb8-ef59-4104-8c29-e84eb0659ac8",
+              "description": "Symbol M7 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                270.51,
+                107.95
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M8"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "83238b6f-8a3f-43ae-b7f7-31ed6aab0441",
+              "description": "Symbol M8 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                270.51,
+                132.08
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M9"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "b9dfa449-a800-4221-a4ea-9217b3b6628b",
+              "description": "Symbol M9 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                270.51,
+                156.21
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M10"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "6b647940-e5a2-4be5-9066-0349cf09e333",
+              "description": "Symbol M10 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                270.51,
+                180.34
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M11"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "e73874e3-4e30-4206-bc87-5ee7c470dda7",
+              "description": "Symbol M11 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                308.61,
+                83.82
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M12"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "0ca0658d-8a86-4710-88c2-d7f0e6f3aea4",
+              "description": "Symbol M12 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                308.61,
+                107.95
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M13"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "f4baab77-3ecb-4dc4-a3d6-0d08c9f66e80",
+              "description": "Symbol M13 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                308.61,
+                132.08
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M14"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "afb8ad53-e56d-4b9e-b59d-810cfc0300b2",
+              "description": "Symbol M14 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                308.61,
+                156.21
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M15"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "1a013a68-ec57-4a35-8a7d-a4fa814b1ed4",
+              "description": "Symbol M15 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                308.61,
+                180.34
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M16"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "763a470d-a8b9-4e1c-aefb-696b778dddb6",
+              "description": "Symbol M16 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                347.98,
+                83.82
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M17"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "330c53fc-cc01-4a38-ae8a-ec70f5a2788f",
+              "description": "Symbol M17 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                347.98,
+                107.95
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.erc.lib_symbol_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the symbol library 'Device'",
+          "excluded": false,
+          "parts": [
+            "M18"
+          ],
+          "nets": [],
+          "sheet": "/",
+          "items": [
+            {
+              "uuid": "df80657d-af8f-4fbb-9427-61f4b5aaa2b6",
+              "description": "Symbol M18 [U_DS3218_digital_servo_20_kg]",
+              "at": [
+                347.98,
+                132.08
+              ]
+            }
+          ]
+        }
+      ],
+      "reportPath": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-qr9vng\\erc.json",
+      "schematic": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-qr9vng\\robot.kicad_sch",
+      "warnings": [
+        "Symbols represent the catalog modules and their external pins; circuitry inside purchased modules is not expanded.",
+        "Unconnected pins are kept open for ERC; export alone does not certify electrical correctness."
+      ],
+      "coordinates": "KiCad schematic sheet, mm"
+    },
+    "finishedAt": "2026-11-14T08:42:16.027Z",
+    "stale": false
+  },
+  "drc": {
+    "id": "51c81480-0162-4b82-bdf5-15c46985e1b1",
+    "kind": "drc",
+    "status": "completed",
+    "source": {
+      "projectId": "h1ixdksoq5o5",
+      "revision": 0
+    },
+    "folder": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-YL3Sny",
+    "startedAt": "2026-11-14T08:42:16.062Z",
+    "result": {
+      "ok": false,
+      "version": "10.0.8",
+      "findings": [
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "2faa5506-76f3-b9ba-1d91-c87a3bd028c6",
+              "description": "Footprint U1",
+              "at": [
+                55,
+                100
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "7d6e4820-504a-7ec1-2326-b56209fd13fd",
+              "description": "Footprint U2",
+              "at": [
+                137,
+                100
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "4090c8e0-256a-1de1-749a-fb5e0ea0149d",
+              "description": "Footprint DRV1",
+              "at": [
+                90,
+                64
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "3293f168-26cd-ffd8-7fd0-0ee8266e1da8",
+              "description": "Footprint DRV2",
+              "at": [
+                90,
+                136
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "S2"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "0952d04e-6e02-9252-1aa8-0b0e5cad5792",
+              "description": "Footprint S2",
+              "at": [
+                92.5,
+                100
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "PS1"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "4c323a1e-0d2f-b722-6691-a862400c665e",
+              "description": "Footprint PS1",
+              "at": [
+                152,
+                64
+              ]
+            }
+          ]
+        }
+      ],
+      "reportPath": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-YL3Sny\\drc.json",
+      "board": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-YL3Sny\\robot.kicad_pcb",
+      "coordinates": "KiCad PCB file coordinates, mm"
+    },
+    "finishedAt": "2026-11-14T08:42:16.858Z",
+    "stale": false
+  },
+  "fabrication": {
+    "id": "907f03dd-61df-4ac8-839b-1bfce8071e57",
+    "kind": "fabrication",
+    "status": "completed",
+    "source": {
+      "projectId": "h1ixdksoq5o5",
+      "revision": 0
+    },
+    "folder": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn",
+    "startedAt": "2026-11-14T08:42:16.864Z",
+    "result": {
+      "ok": false,
+      "board": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\robot.kicad_pcb",
+      "schematic": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\robot.kicad_sch",
+      "reportPath": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\drc.json",
+      "findings": [
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "U1"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "2faa5506-76f3-b9ba-1d91-c87a3bd028c6",
+              "description": "Footprint U1",
+              "at": [
+                55,
+                100
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "U2"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "7d6e4820-504a-7ec1-2326-b56209fd13fd",
+              "description": "Footprint U2",
+              "at": [
+                137,
+                100
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "DRV1"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "4090c8e0-256a-1de1-749a-fb5e0ea0149d",
+              "description": "Footprint DRV1",
+              "at": [
+                90,
+                64
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "DRV2"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "3293f168-26cd-ffd8-7fd0-0ee8266e1da8",
+              "description": "Footprint DRV2",
+              "at": [
+                90,
+                136
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "S2"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "0952d04e-6e02-9252-1aa8-0b0e5cad5792",
+              "description": "Footprint S2",
+              "at": [
+                92.5,
+                100
+              ]
+            }
+          ]
+        },
+        {
+          "code": "kicad.drc.lib_footprint_issues",
+          "severity": "warning",
+          "message": "The current configuration does not include the footprint library 'tscircuit'",
+          "excluded": false,
+          "parts": [
+            "PS1"
+          ],
+          "nets": [],
+          "items": [
+            {
+              "uuid": "4c323a1e-0d2f-b722-6691-a862400c665e",
+              "description": "Footprint PS1",
+              "at": [
+                152,
+                64
+              ]
+            }
+          ]
+        }
+      ],
+      "bom": "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\bom.csv",
+      "gerbers": [
+        "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\gerbers\\robot-B_Cu.gbr",
+        "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\gerbers\\robot-B_Mask.gbr",
+        "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\gerbers\\robot-B_Silkscreen.gbr",
+        "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\gerbers\\robot-Edge_Cuts.gbr",
+        "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\gerbers\\robot-F_Cu.gbr",
+        "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\gerbers\\robot-F_Mask.gbr",
+        "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\gerbers\\robot-F_Silkscreen.gbr"
+      ],
+      "drills": [
+        "D:\\Robot-Studio\\.worktrees\\a4-kicad\\src\\server\\kicad\\.native-output\\robot-kicad-native-h1-VdrPB8\\exports\\hexapod-h1-kicad-JLrBNn\\drill\\robot.drl"
+      ],
+      "unrouted": 0,
+      "warnings": [
+        "Symbols represent the catalog modules and their external pins; circuitry inside purchased modules is not expanded.",
+        "Unconnected pins are kept open for ERC; export alone does not certify electrical correctness.",
+        "The fabrication schematic and BOM contain only modules placed on this carrier board; off-board parts are omitted.",
+        "KiCad reports rule violations. Review drc.json before ordering.",
+        "Fabrication output requires review; it has not been approved or sent to a manufacturer."
+      ]
+    },
+    "finishedAt": "2026-11-14T08:42:19.083Z",
+    "stale": false
+  }
+}

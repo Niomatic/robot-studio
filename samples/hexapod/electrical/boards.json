@@ -1,0 +1,22 @@
+{
+  "boards": [
+    {
+      "id": "PCB1",
+      "name": "Controller carrier",
+      "sheets": [
+        {
+          "id": "SCH1",
+          "name": "Control & vision"
+        },
+        {
+          "id": "SCH2",
+          "name": "Servo interfaces"
+        },
+        {
+          "id": "SCH3",
+          "name": "Power input"
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { decomposePose, poseMatrix, roundVec } from '../math';
+import { boardLayout, projectBoards, pruneBoardCopper } from '../boards';
 import type { ModuleDef, ModuleLookup, Net, PartInstance, Project, Vec3 } from '../types';
 
 /** Building blocks shared by the command handlers. They mutate the (already cloned) project they are given. */
@@ -89,17 +90,27 @@ export function uniqueNetName(p: Project, wanted: string, selfId: string): strin
 export function pruneNets(p: Project): void {
   p.nets = p.nets.filter((n) => n.nodes.length >= 2);
   const alive = new Set(p.nets.map((n) => n.id));
-  p.pcb.traces = p.pcb.traces.filter((t) => alive.has(t.netId));
-  p.pcb.vias = p.pcb.vias.filter((v) => alive.has(v.netId));
+  for (const board of projectBoards(p)) {
+    const pcb = boardLayout(p, board.id);
+    pcb.traces = pcb.traces.filter((t) => alive.has(t.netId));
+    pcb.vias = pcb.vias.filter((v) => alive.has(v.netId));
+    pruneBoardCopper(p, pcb);
+  }
 }
 
 /** Removes parts together with everything that referred to them: wiring, mates, firmware, PCB placement. */
 export function removeParts(p: Project, ids: string[]): void {
   const gone = new Set(ids);
+  for (const board of projectBoards(p)) {
+    const pcb = boardLayout(p, board.id);
+    const affected = new Set(p.nets.filter((net) => net.nodes.some((node) => gone.has(node.partId) && pcb.placements[node.partId])).map((net) => net.id));
+    pcb.traces = pcb.traces.filter((trace) => !affected.has(trace.netId));
+    pcb.vias = pcb.vias.filter((via) => !affected.has(via.netId));
+  }
   p.parts = p.parts.filter((x) => !gone.has(x.id));
   for (const n of p.nets) n.nodes = n.nodes.filter((nd) => !gone.has(nd.partId));
   p.mates = p.mates.filter((m) => !gone.has(m.a.partId) && !gone.has(m.b.partId));
   p.firmware = p.firmware.filter((f) => !gone.has(f.partId));
-  for (const id of gone) delete p.pcb.placements[id];
+  for (const board of projectBoards(p)) for (const id of gone) delete boardLayout(p, board.id).placements[id];
   pruneNets(p);
 }

@@ -1,0 +1,15 @@
+{
+  "source": "A2 final frozen routing handoff; exact approved H1 fixture and overviewViewNodes helper",
+  "fixture": { "parts": 452, "nets": 30, "nodes": 5, "bundles": 4 },
+  "defaultRouted": 4,
+  "modestDragPreviews": 20,
+  "routedBundleResults": 80,
+  "blocked": [],
+  "warmMilliseconds": { "mean": 10.90, "p95": 15.24, "max": 15.24 },
+  "defaultBounds": { "x0": 38.5, "y0": 28, "x1": 992.5, "y1": 634.5 },
+  "routingPlansMaximum": 2,
+  "visibilityLimits": { "boxes": 128, "gridPoints": 40000, "visits": 12000 },
+  "labelAxisCandidatesMaximum": 48,
+  "targetedTests": { "passed": 72, "files": 14 },
+  "typecheckPassed": true
+}

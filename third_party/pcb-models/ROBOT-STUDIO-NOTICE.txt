@@ -1,0 +1,15 @@
+Robot Studio source-dimensioned model assets
+
+These original geometric models were constructed by Robot Studio from the factual
+dimensions cited in dimensioned-sources.json. They are supplied under the same
+distribution terms as Robot Studio, and are not manufacturer-supplied CAD files.
+Manufacturer names and part numbers identify the mating interfaces only.
+
+Samtec SSW and HTSW models preserve sourced nominal housing dimensions, terminal
+pitch and maximum terminal envelopes. Detailed contacts, spring shapes and lead
+forming are omitted. Socket cavities depict only the minimum mating-post space;
+these models do not certify mechanical insertion or electrical performance.
+
+Read each asset's accuracy notes and source dimensions before manufacturing or
+using its envelope for a clearance decision. Nominal or unavailable dimensions
+must not be interpreted as measured manufacturer geometry.

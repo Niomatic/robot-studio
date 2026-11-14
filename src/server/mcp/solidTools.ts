@@ -1,9 +1,10 @@
 import { Vector3 } from 'three';
 import { z } from 'zod';
+import { PART_GROUPS } from '@core/groups';
 import { poseMatrix, roundVec } from '@core/math';
 import type { FaceInfo } from '@core/solid';
 import { TEMPLATE_MATERIALS } from '@core/templates';
-import { CATEGORY_LABEL, PROCESS_LABEL, type Category, type ManufacturingProcess, type Vec3 } from '@core/types';
+import { CATEGORY_LABEL, PROCESS_LABEL, type Category, type ManufacturingProcess, type PartGroup, type Vec3 } from '@core/types';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { settleWithin } from './settle';
 
@@ -53,6 +54,10 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 
 /** MCP tools for parts with real solid geometry (Open CASCADE). */
 export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
+  tool('get_geometry', {
+    description: 'Get one immutable Open CASCADE geometry snapshot for any catalog or custom module. Its hash binds the exact display mesh, topology face/edge ranges and measured properties together. Read mesh bytes from /mesh/<hash>. Queries never modify module definitions or the saved project.',
+    input: { moduleId: z.string().min(1) },
+  }, (a) => settleWithin(ctx.solids.geometry(a.moduleId), 'Building the geometry snapshot', 'get_geometry again'));
   const { store, solids } = ctx;
 
   tool(
@@ -73,6 +78,10 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
         process: z.enum(processes).optional().describe('Default: the usual process for the material'),
         fill: z.number().gt(0).max(1).optional().describe('Share of the volume that is material, for a 3D print with infill (e.g. 0.6); the mass is scaled by it. Default 1 = solid'),
         category: z.enum(categories).optional().describe('Default "custom"'),
+        group: z.enum(PART_GROUPS as [PartGroup, ...PartGroup[]]).optional().describe('Its standard group (see list_groups). Default: structure; say "cover" for a shell, a panel or a guard'),
+        color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe('"#rrggbb". Default: the colour of the material'),
+        note: z.string().optional().describe('How to make it: print orientation, layers, finish'),
+        tolerance: z.enum(['f', 'm', 'c', 'v']).optional().describe('General tolerance of its drawing, ISO 2768-1: fine, medium, coarse, very coarse (see set_tolerances, which also puts fits on single holes). A part edited by its moduleId keeps the tolerances it has'),
         description: z.string().optional(),
         ports: z.array(port).optional(),
         place: z.boolean().optional().describe('Default true'),
@@ -88,12 +97,13 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
         domain: 'mechanical',
         category: a.category ?? 'custom',
         subcategory: 'Custom · Solid',
+        ...(a.group ? { group: a.group } : {}),
         ...(a.description ? { description: a.description } : {}),
         tags: ['custom', 'solid', material.id],
         specs: { material: material.name },
         refPrefix: 'P',
-        manufacturing: { process: a.process ?? material.process, material: material.name, ...(a.fill ? { fill: a.fill } : {}) },
-        solid: { features: a.features, color: material.color },
+        manufacturing: { process: a.process ?? material.process, material: material.name, ...(a.note ? { note: a.note } : {}), ...(a.fill ? { fill: a.fill } : {}), ...(a.tolerance ? { tolerance: a.tolerance } : {}) },
+        solid: { features: a.features, color: a.color ?? material.color },
         ...(a.ports?.length ? { ports: a.ports } : {}),
       };
       return settleWithin(solids.defineModule(module, 'mcp', { place: a.place !== false, assemblyId: a.assemblyId }), `Building ${a.name}`, 'get_project');
@@ -140,11 +150,16 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
   tool(
     'export_part',
     {
-      description: 'Write a solid part to a file for manufacturing: "step" (exact geometry — CNC, other CAD) or "stl" (mesh — 3D printing). The file goes to Robot Studio\'s exports folder; the path is returned.',
+      description:
+        'Write a solid part to a file for manufacturing: "step" (exact geometry — CNC, other CAD), "stl" (mesh — 3D printing) or "dxf" (the flat outline a laser, water jet or router cuts a sheet part by: the section half-way through its thickness at 1 : 1, lines and arcs as such; the answer warns when the part is more than its outline — a step, a pocket, a chamfer). The file goes to Robot Studio\'s exports folder; the path is returned. The drawing with dimensions and tolerances is export_drawing.',
       write: true,
-      input: { moduleId: z.string(), format: z.enum(['step', 'stl']) },
+      input: { moduleId: z.string(), format: z.enum(['step', 'stl', 'dxf']) },
     },
-    (a) => settleWithin(solids.export(a.moduleId, a.format), 'The export', 'export_part again'),
+    (a) => {
+      if (a.format !== 'dxf') return settleWithin(solids.export(a.moduleId, a.format), 'The export', 'export_part again');
+      if (!ctx.drawings) throw new Error('Outlines are not available in this session.');
+      return settleWithin(ctx.drawings.outline(a.moduleId), 'The export', 'export_part again');
+    },
   );
 
   tool(

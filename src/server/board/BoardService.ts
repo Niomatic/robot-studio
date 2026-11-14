@@ -1,12 +1,21 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { boardCircuit, routeRequest, type DrcFinding, type RouteSummary } from '@core/boardCircuit';
 import { boardBomCsv, boardPositionsCsv } from '@core/boardFiles';
 import { ratsnest } from '@core/pcb';
+import { boardById, projectForBoard } from '@core/boards';
+import { pcbConfiguration } from '@core/pcbConfiguration';
 import type { ModuleLookup, Project } from '@core/types';
 import type { EdaApi } from '../eda/Eda';
 import type { ProjectStore } from '../store';
 import { zipFiles } from './zip';
+import { configureNativeBoard, nativeDrcRules, nativeProject } from '../kicad/board';
+import { catalogIdentity, designSnapshot } from '../kicad/snapshot';
+import { nativeFootprintBundle, writeFootprintBundle } from '../kicad/footprintBundle';
+import { resolvePcbModel } from '../pcbModels';
+import { carrierSchematic } from '../kicad/carrierSchematic';
+import { carrierFiles, writeCarrierFiles } from '../kicad/carrierFiles';
+import { generateSchematic } from '../kicad/schematic';
 
 const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'robot';
 
@@ -20,65 +29,117 @@ export class BoardService {
   constructor(private store: ProjectStore, private eda: EdaApi, private exportsDir: string) {}
 
   /** Routes every connection of the board anew and stores the copper as one change (one undo). */
-  async autoroute(origin: string): Promise<RouteSummary> {
-    const { project, lookup } = this.store;
+  async autoroute(origin: string, boardId?: string): Promise<RouteSummary> {
+    const source = this.store.project;
+    const selected = boardById(source, boardId);
+    const project = projectForBoard(source, selected.id);
+    const lookup = this.store.lookup;
     const job = routeRequest(project, lookup);
     if (!job.nets.length) throw new Error('Nothing to route: no net has two or more pins on the board. Place the wired parts on the board first (autoplace_pcb).');
     const rev = this.store.rev;
-    const routed = await this.eda.route(job);
-    if (this.store.rev !== rev) throw new Error('The design changed while the board was being routed; nothing was stored. Route it again.');
-    this.store.dispatch({ type: 'pcb.route.set', traces: routed.traces, vias: routed.vias }, origin);
-    const unrouted = ratsnest(this.store.project, this.store.lookup).map((l) => ({ net: l.net, from: l.fromPad, to: l.toPad }));
-    const problems = await this.check();
-    return { nets: job.nets.length, traces: routed.traces.length, vias: routed.vias.length, ms: routed.ms, unrouted, problems, ok: !unrouted.length && !problems.length };
+    const catalogHash = catalogIdentity(this.store);
+    const routed = await this.eda.route(job, { toolsDir: join(dirname(this.exportsDir), 'tools') });
+    if (this.store.rev !== rev || this.store.project.id !== source.id || catalogIdentity(this.store) !== catalogHash || JSON.stringify(routeRequest(projectForBoard(this.store.project, selected.id), this.store.lookup)) !== JSON.stringify(job)) throw new Error('The design changed while the board was being routed; nothing was stored. Route it again.');
+    this.store.dispatch({ type: 'pcb.route.set', boardId: selected.id, traces: routed.traces, vias: routed.vias }, origin);
+    const routedProject = this.store.project;
+    const routedLookup = this.store.lookup;
+    const revision = this.store.rev;
+    const routingKey = JSON.stringify(routeRequest(projectForBoard(routedProject, selected.id), routedLookup));
+    const unrouted = ratsnest(projectForBoard(routedProject, selected.id), routedLookup).map((l) => ({ net: l.net, from: l.fromPad, to: l.toPad }));
+    const problems = await this.check(routedProject, routedLookup, selected.id);
+    const stale = this.store.project.id !== source.id || this.store.rev !== revision || catalogIdentity(this.store) !== catalogHash || JSON.stringify(routeRequest(projectForBoard(this.store.project, selected.id), this.store.lookup)) !== routingKey;
+    return { source: { projectId: source.id, revision, boardId: selected.id }, stale, nets: job.nets.length, traces: routed.traces.length, vias: routed.vias.length, ms: routed.ms, unrouted, problems, ok: !stale && !unrouted.length && !problems.length };
   }
 
   /** The design-rule check of the copper as it is now. The answer for an unchanged board is remembered. */
-  async check(project: Project = this.store.project, lookup: ModuleLookup = this.store.lookup): Promise<DrcFinding[]> {
-    if (!project.pcb.traces.length) return [];
+  async check(source: Project = this.store.project, lookup: ModuleLookup = this.store.lookup, boardId?: string): Promise<DrcFinding[]> {
+    const project = projectForBoard(source, boardId);
+    if (!Object.keys(project.pcb.placements).length && !project.pcb.holes?.length) return [];
     const circuit = boardCircuit(project, lookup);
     const key = JSON.stringify(circuit);
     if (this.checked?.key !== key) this.checked = { key, findings: await this.eda.check(circuit, project.pcb) };
     return this.checked.findings;
   }
 
-  /** What a board house needs, in memory: Gerber layers and the drill file, the parts list and the positions — and what is wrong with them. */
-  async fabricationFiles(): Promise<{ gerbers: Record<string, string>; tables: Record<string, string>; warnings: string[] }> {
-    const { project, lookup } = this.store;
+  /** Writes what a board house needs: Gerber layers and the drill file (also zipped), the parts list and the positions. */
+  async exportFabrication(boardId?: string) {
+    const selected = boardById(this.store.project, boardId);
+    const snapshot = designSnapshot(this.store, selected.id);
+    const { project, lookup, source } = snapshot;
     if (!Object.keys(project.pcb.placements).length) throw new Error('There is nothing on the board yet. Place the parts first.');
     const gerbers = await this.eda.gerbers(boardCircuit(project, lookup));
-    const tables = { 'bom.csv': boardBomCsv(project, lookup), 'positions.csv': boardPositionsCsv(project) };
+    const name = slug(`${project.name}-${selected.id}-${selected.name}`);
+    mkdirSync(this.exportsDir, { recursive: true });
+    const folder = mkdtempSync(join(this.exportsDir, `${name}-board-`));
+    const tables = { 'bom.csv': boardBomCsv(project, lookup), 'positions.csv': boardPositionsCsv(project), 'stackup.json': JSON.stringify(pcbConfiguration(project.pcb), null, 2) };
+    for (const [file, text] of Object.entries({ ...gerbers, ...tables })) writeFileSync(join(folder, file), text, 'utf8');
+    const zip = join(folder, `${name}-gerbers.zip`);
+    writeFileSync(zip, zipFiles({ ...gerbers, ...tables }));
     const open = ratsnest(project, lookup).length;
-    const problems = await this.check();
+    const problems = await this.check(project, lookup, selected.id);
     const warnings = [
       ...(open ? [`${open} connection(s) are not routed: the board would not work as it is.`] : []),
       ...(problems.length ? [`The design-rule check reports ${problems.length} problem(s); see run_checks.`] : []),
+      'Generic carrier footprints and equal-gap FR4 stack require fabrication review; electrical ratings and impedance are not certified.',
+    ];
+    const stale = source.projectId !== this.store.project.id || source.revision !== this.store.rev || source.catalogHash !== catalogIdentity(this.store);
+    return { folder, zip, files: [...Object.keys(gerbers), ...Object.keys(tables)], warnings, source, stale };
+  }
+
+  /** What a board house needs, in memory, for the Build place: Gerber layers and the drill file, the parts list, the positions and the stack-up — and what is wrong with them. */
+  async fabricationFiles(boardId?: string): Promise<{ gerbers: Record<string, string>; tables: Record<string, string>; warnings: string[] }> {
+    const selected = boardById(this.store.project, boardId);
+    const { project, lookup } = designSnapshot(this.store, selected.id);
+    if (!Object.keys(project.pcb.placements).length) throw new Error('There is nothing on the board yet. Place the parts first.');
+    const gerbers = await this.eda.gerbers(boardCircuit(project, lookup));
+    const tables = { 'bom.csv': boardBomCsv(project, lookup), 'positions.csv': boardPositionsCsv(project), 'stackup.json': JSON.stringify(pcbConfiguration(project.pcb), null, 2) };
+    const open = ratsnest(project, lookup).length;
+    const problems = await this.check(project, lookup, selected.id);
+    const warnings = [
+      ...(open ? [`${open} connection(s) are not routed: the board would not work as it is.`] : []),
+      ...(problems.length ? [`The design-rule check reports ${problems.length} problem(s); see run_checks.`] : []),
+      'Generic carrier footprints and equal-gap FR4 stack require fabrication review; electrical ratings and impedance are not certified.',
     ];
     return { gerbers, tables, warnings };
   }
 
-  /** Writes what a board house needs: Gerber layers and the drill file (also zipped), the parts list and the positions. */
-  async exportFabrication(): Promise<{ folder: string; zip: string; files: string[]; warnings: string[] }> {
-    const { gerbers, tables, warnings } = await this.fabricationFiles();
-    const name = slug(this.store.project.name);
-    const folder = join(this.exportsDir, `${name}-board`);
-    mkdirSync(folder, { recursive: true });
-    for (const [file, text] of Object.entries({ ...gerbers, ...tables })) writeFileSync(join(folder, file), text, 'utf8');
-    const zip = join(folder, `${name}-gerbers.zip`);
-    writeFileSync(zip, zipFiles(gerbers));
-    return { folder, zip, files: [...Object.keys(gerbers), ...Object.keys(tables)], warnings };
-  }
-
-  /** The board as the text of a KiCad file. */
-  async kicadText(): Promise<string> {
-    const { project, lookup } = this.store;
+  /** One board as the text of a KiCad board file, for the Build place (exportKicad writes the whole KiCad project). */
+  async kicadText(boardId?: string): Promise<string> {
+    const { project, lookup } = designSnapshot(this.store, boardById(this.store.project, boardId).id);
     return this.eda.kicadPcb(boardCircuit(project, lookup));
   }
 
   /** Writes the board as a KiCad file, for work beyond what Robot Studio does. */
-  async exportKicad(): Promise<{ path: string }> {
-    const path = join(this.exportsDir, `${slug(this.store.project.name)}.kicad_pcb`);
-    writeFileSync(path, await this.kicadText(), 'utf8');
-    return { path };
+  async exportKicad(boardId?: string) {
+    const selected = boardById(this.store.project, boardId);
+    const { project, lookup, source } = designSnapshot(this.store, selected.id);
+    mkdirSync(this.exportsDir, { recursive: true });
+    const folder = mkdtempSync(join(this.exportsDir, `${slug(`${project.name}-${selected.id}`)}-board-`));
+    const path = join(folder, 'robot.kicad_pcb');
+    const circuit = boardCircuit(project, lookup);
+    const bundle = await nativeFootprintBundle(await configureNativeBoard(await this.eda.kicadPcb(circuit), project.pcb), project, lookup, resolvePcbModel);
+    writeFileSync(path, bundle.text, 'utf8');
+    writeFootprintBundle(folder, bundle.files);
+    const projectPath = join(folder, 'robot.kicad_pro');
+    const projectText = await nativeProject(circuit, project.pcb);
+    writeFileSync(projectPath, projectText, 'utf8');
+    const drcRules = nativeDrcRules(project.pcb);
+    writeFileSync(join(folder, 'robot.kicad_dru'), drcRules);
+    const files: Record<string, string | Buffer> = { 'robot.kicad_pcb': bundle.text, 'robot.kicad_pro': projectText, 'robot.kicad_dru': drcRules, ...bundle.files };
+    let schematic: string | undefined;
+    if (Object.keys(project.pcb.placements).length) {
+      const carrier = carrierSchematic(project, lookup);
+      const generated = await generateSchematic(carrier.project, carrier.lookup, { physicalPinIds: true, markUnused: true, footprintNames: bundle.footprintNames });
+      schematic = writeCarrierFiles(folder, generated);
+      Object.assign(files, carrierFiles(generated));
+    }
+    const metadata = {
+      'source.json': JSON.stringify({ ...source, footprintsVerified: bundle.verified, warnings: bundle.warnings }, null, 2),
+      'README.txt': 'Robot Studio self-contained KiCad project\n\nOpen robot.kicad_pro or robot.kicad_pcb. Keep the local .pretty/.kicad_sym libraries, library tables and3dmodels directory beside the project.\n\nThis is an editable source handoff, not a fabrication approval. Run native DRC/ERC and review source ratings before ordering. Asset provenance, hashes and accuracy: assets.json. Licence notices: asset-notices.txt.\n',
+    };
+    for (const [name, text] of Object.entries(metadata)) writeFileSync(join(folder, name), text, { encoding: 'utf8', flag: 'wx' });
+    const zip = join(folder, 'native-kicad.zip');
+    writeFileSync(zip, zipFiles({ ...files, ...metadata }), { flag: 'wx' });
+    return { path, projectPath, schematic, zip, source, warnings: bundle.warnings, stale: source.projectId !== this.store.project.id || source.revision !== this.store.rev || source.catalogHash !== catalogIdentity(this.store) };
   }
 }

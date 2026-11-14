@@ -1,15 +1,16 @@
 import type { CircuitElement, DrcFinding, RouteRequest, RouteResult } from '@core/boardCircuit';
-import { route } from './route';
+import { routeNative } from './freerouting/route';
 import { loadEda } from './sidecar';
 
 /**
  * What Robot Studio asks of its EDA core. Boards go in as a routing job or as
  * circuit-json (src/core/boardCircuit.ts); nothing outside this folder knows which
- * packages answer. Today that is tscircuit (see eda/package.json for the pinned set).
+ * packages answer. KiCad/Freerouting route native copper; tscircuit supplies the
+ * interchange checks and writers (see eda/package.json for that pinned set).
  */
 export interface EdaApi {
-  /** Autoroutes a board on two layers. The router does not judge its own work: run `check` on the result. */
-  route(request: RouteRequest): Promise<RouteResult>;
+  /** Headless native routing with a strict KiCad DRC gate; optional tools fail explicitly. */
+  route(request: RouteRequest, options?: { toolsDir?: string }): Promise<RouteResult>;
   /** Design-rule check of the copper: clearances, shorts, overlaps. Positions are in circuit-json coordinates turned back to ours by the caller's board size. */
   check(circuit: CircuitElement[], size: { width: number; height: number }): Promise<DrcFinding[]>;
   /** Gerber X2 layers and an Excellon drill file, by file name. */
@@ -35,8 +36,8 @@ const plain = (message: string): string =>
 type Point = { x: number; y: number };
 
 export const localEda: EdaApi = {
-  async route(request) {
-    return route(await loadEda(), request);
+  async route(request, options) {
+    return routeNative(request, options?.toolsDir);
   },
 
   async check(circuit, size) {

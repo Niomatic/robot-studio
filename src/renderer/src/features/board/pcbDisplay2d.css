@@ -1,0 +1,15 @@
+/* Editor colors encode copper layers; the physical mask belongs to the 3D view. */
+.pcb-workspace .pcb-eda-drawing .board-outline { fill: var(--pcb-2d-board); stroke: var(--pcb-2d-edge); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
+.pcb-workspace .pcb-eda-drawing .fp-body { fill: none; stroke: var(--pcb-2d-courtyard); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.pcb-workspace .pcb-eda-drawing .fp.selected .fp-body { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5px; }
+.pcb-workspace .pcb-eda-drawing .fp-ref { fill: var(--pcb-2d-silk); font-weight: 500; paint-order: stroke; stroke: var(--pcb-2d-drill); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.pcb-workspace .pcb-eda-drawing .pad { fill: var(--pcb-2d-pad); stroke: var(--pcb-2d-drill); }
+.pcb-workspace .pcb-eda-drawing .pad-hole { fill: var(--pcb-2d-drill); }
+.pcb-workspace .pcb-eda-drawing .via-ring { fill: var(--pcb-2d-pad); stroke: var(--pcb-2d-drill); }
+.pcb-workspace .pcb-eda-drawing .via.focused .via-ring { stroke: var(--accent); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
+.pcb-workspace .pcb-eda-drawing .via.selected .via-ring { fill: var(--accent); }
+.pcb-workspace .pcb-eda-drawing circle.pcb-hole, .pcb-workspace .pcb-eda-drawing .pcb-hole > circle { fill: var(--pcb-2d-drill); stroke: var(--pcb-2d-courtyard); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.pcb-workspace .pcb-eda-drawing .pcb-hole-label { fill: var(--pcb-2d-silk); stroke: none; opacity: .7; }
+.pcb-workspace .pcb-eda-drawing .pcb-pad-label { fill: var(--pcb-2d-silk); stroke: var(--pcb-2d-drill); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.pcb-workspace .pcb-eda-drawing .pcb-first-pad { fill: var(--pcb-2d-silk); }
+.pcb-workspace .pcb-eda-drawing .rats { stroke-dasharray: none; }

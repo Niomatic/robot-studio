@@ -54,6 +54,8 @@ const BY_CATEGORY: Record<Category, PartGroup> = {
   driver: 'electronics',
   sensor: 'electronics',
   power: 'electronics',
+  passive: 'electronics',
+  connector: 'electronics',
   comms: 'electronics',
   display: 'electronics',
   fastener: 'structure',

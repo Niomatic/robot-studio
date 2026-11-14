@@ -1,0 +1,23 @@
+{
+  "port": 7801,
+  "readOnly": true,
+  "name": "Hexapod H1",
+  "parts": 457,
+  "nets": 30,
+  "boards": 1,
+  "pcb": {
+    "width": 160,
+    "height": 100,
+    "placed": [
+      "U1",
+      "U2",
+      "DRV1",
+      "DRV2",
+      "S2",
+      "PS1"
+    ],
+    "traces": 50,
+    "vias": 17
+  },
+  "tools": 132
+}

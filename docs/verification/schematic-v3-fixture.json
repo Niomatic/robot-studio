@@ -1,0 +1,212 @@
+{
+  "url": "http://127.0.0.1:7831/mcp",
+  "ids": {
+    "input": "J1",
+    "regulator": "PS1",
+    "resistor": "R1",
+    "ceramic": "C1",
+    "aluminum": "C2",
+    "tantalum": "C3",
+    "output": "J2"
+  },
+  "project": {
+    "name": "Schematic readability fixture",
+    "description": "A visual verification fixture using real catalog modules and passives. External input source is not modelled. Not fabrication-reviewed.",
+    "file": "D:\\Robot-Studio\\.tools\\verification\\schematic-v3-data\\projects\\schematic-readability-fixture-20261114-101216.rsproj",
+    "assemblies": [],
+    "boards": [
+      {
+        "id": "PCB1",
+        "name": "Main board"
+      }
+    ],
+    "parts": [
+      {
+        "id": "J1",
+        "name": "1×2 pin header · 2.54 mm",
+        "module": "connector.header.wr-phd-1x2",
+        "category": "connector",
+        "group": "electronics",
+        "boardId": "PCB1",
+        "assembly": null,
+        "position": [
+          0,
+          0,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "PS1",
+        "name": "LM2596 buck converter (set to 5 V)",
+        "module": "power.regulator.lm2596-5v",
+        "category": "power",
+        "group": "electronics",
+        "boardId": "PCB1",
+        "assembly": null,
+        "position": [
+          -40,
+          40,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "R1",
+        "name": "220 Ω resistor · 1% · 0.6 W",
+        "module": "passive.resistor.mrs25-220",
+        "category": "passive",
+        "group": "electronics",
+        "boardId": "PCB1",
+        "assembly": null,
+        "position": [
+          0,
+          20,
+          2.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "C1",
+        "name": "100 nF ceramic capacitor · 50 V",
+        "module": "passive.capacitor.c315-100nf-50v",
+        "category": "passive",
+        "group": "electronics",
+        "boardId": "PCB1",
+        "assembly": null,
+        "position": [
+          20,
+          20,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "C2",
+        "name": "100 µF aluminum electrolytic · 35 V",
+        "module": "passive.capacitor.eeu-fr-100uf-35v",
+        "category": "passive",
+        "group": "electronics",
+        "boardId": "PCB1",
+        "assembly": null,
+        "position": [
+          -20,
+          0,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "C3",
+        "name": "10 µF tantalum capacitor · 16 V",
+        "module": "passive.capacitor.t350-10uf-16v",
+        "category": "passive",
+        "group": "electronics",
+        "boardId": "PCB1",
+        "assembly": null,
+        "position": [
+          20,
+          0,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "J2",
+        "name": "1×2 pin header · 2.54 mm",
+        "module": "connector.header.wr-phd-1x2",
+        "category": "connector",
+        "group": "electronics",
+        "boardId": "PCB1",
+        "assembly": null,
+        "position": [
+          -20,
+          -20,
+          3
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "nets": [
+      {
+        "name": "VIN",
+        "pins": [
+          "J1.1",
+          "PS1.IN+",
+          "C2.1"
+        ]
+      },
+      {
+        "name": "GND",
+        "pins": [
+          "J1.2",
+          "PS1.IN-",
+          "PS1.OUT-",
+          "C1.2",
+          "C2.2",
+          "C3.2",
+          "J2.2"
+        ]
+      },
+      {
+        "name": "+5V",
+        "pins": [
+          "PS1.OUT+",
+          "R1.1"
+        ]
+      },
+      {
+        "name": "FILTER_OUT",
+        "pins": [
+          "R1.2",
+          "C1.1",
+          "C3.1",
+          "J2.1"
+        ]
+      }
+    ],
+    "mates": [],
+    "pcb": {
+      "width": 100,
+      "height": 80,
+      "placed": [],
+      "traces": 0,
+      "vias": 0
+    },
+    "firmware": [],
+    "customModules": [],
+    "issues": {
+      "errors": 0,
+      "warnings": 1,
+      "info": 0
+    }
+  }
+}

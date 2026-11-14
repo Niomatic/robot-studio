@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Studio — Progress report</title>
+<!--
+  The progress of Robot Studio toward its goal (AGENTS.md, section 0; briefs 85–87).
+  One file, no dependencies: open it in a browser, or start the "mockup" entry of .claude/launch.json and open
+  http://localhost:5180/progress-report.html
+
+  TO UPDATE IT ("evaluate", AGENTS.md section 7): change the REPORT data in the script below — the state of each
+  milestone, the facts, and one more entry in `history` — and nothing else. Every percentage on the page is worked
+  out from the milestones; none is typed in. `snapshot()` in the browser console prints the history entry to append.
+-->
+<style>
+  :root {
+    --bg: #f2f4f7; --surface: #ffffff; --surface-2: #f5f6f9; --line: rgba(16, 24, 40, 0.09); --line-strong: rgba(16, 24, 40, 0.17);
+    --text: #161a22; --text-2: #4d586c; --text-3: #6b7486;
+    --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.09); --track: #dbe6fd;
+    --ok: #12803c; --part: #2563eb; --glow: rgba(37, 99, 235, 0.10);
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.06);
+    --font: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+    --mono: 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --bg: #0a0c10; --surface: #15181e; --surface-2: #1b1f27; --line: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.15);
+      --text: #e6e9f0; --text-2: #a3abba; --text-3: #7f8898;
+      --accent: #4f8cff; --accent-soft: rgba(79, 140, 255, 0.13); --track: #1d2c4c;
+      --ok: #3ecf8e; --part: #6fa2ff; --glow: rgba(79, 140, 255, 0.16);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme='dark'] {
+    --bg: #0a0c10; --surface: #15181e; --surface-2: #1b1f27; --line: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.15);
+    --text: #e6e9f0; --text-2: #a3abba; --text-3: #7f8898;
+    --accent: #4f8cff; --accent-soft: rgba(79, 140, 255, 0.13); --track: #1d2c4c;
+    --ok: #3ecf8e; --part: #6fa2ff; --glow: rgba(79, 140, 255, 0.16);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 28px 24px 72px; }
+  h1, h2, h3, p { margin: 0; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* ── the bar across the top */
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; flex: none; }
+  .mark svg { width: 17px; height: 17px; stroke: #fff; }
+  .top .name { margin-right: auto; font-weight: 650; letter-spacing: -0.01em; }
+  .top .name span { color: var(--text-3); font-weight: 500; }
+  .top .meta { color: var(--text-2); font-size: 13px; text-align: right; }
+  .icon-btn { width: 34px; height: 34px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); display: grid; place-items: center; cursor: pointer; flex: none; }
+  .icon-btn:hover { background: var(--surface-2); }
+  .icon-btn svg { width: 16px; height: 16px; stroke: var(--text-2); }
+
+  /* ── the goal and the one number */
+  .hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr); gap: 36px; padding: 34px 36px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+  .hero::before { content: ''; position: absolute; right: -120px; top: -160px; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); pointer-events: none; }
+  .label { color: var(--text-3); font-size: 11.5px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+  .hero h1 { margin-top: 10px; font-size: 30px; line-height: 1.18; font-weight: 650; letter-spacing: -0.022em; text-wrap: balance; }
+  .hero .goal { margin-top: 14px; color: var(--text-2); max-width: 62ch; }
+  .hero .goal + .goal { margin-top: 8px; }
+  .score { position: relative; display: flex; flex-direction: column; justify-content: center; }
+  .figure { margin-top: 6px; font-size: 76px; line-height: 1; font-weight: 650; letter-spacing: -0.04em; }
+  .figure small { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-2); margin-left: 2px; }
+  .score .says { margin-top: 8px; color: var(--text-2); }
+  .score .meter { margin-top: 18px; height: 10px; }
+  .score .foot { margin-top: 12px; color: var(--text-3); font-size: 12.5px; line-height: 1.45; }
+  .stage-chip { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; padding: 5px 11px 5px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--text); font-size: 13px; font-weight: 550; align-self: flex-start; }
+  .stage-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+  /* ── a ratio against its whole: the unfilled part is a lighter step of the same blue */
+  .meter { position: relative; height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .meter > i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--accent); min-width: 3px; transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .meter.none > i { min-width: 0; }
+
+  /* ── headline numbers */
+  .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .tile { padding: 16px 18px 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .tile .value { margin-top: 4px; font-size: 27px; line-height: 1.15; font-weight: 650; letter-spacing: -0.02em; }
+  .tile .what { margin-top: 3px; color: var(--text-2); font-size: 12.5px; line-height: 1.4; }
+
+  section.block { margin-top: 46px; }
+  .block > header { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+  .block h2 { font-size: 20px; font-weight: 650; letter-spacing: -0.015em; }
+  .block > header p { color: var(--text-2); font-size: 14px; margin-top: 3px; max-width: 70ch; }
+  .block > header .tools { margin-left: auto; display: flex; gap: 8px; flex: none; }
+
+  .seg { display: inline-flex; padding: 3px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+  .seg button { height: 28px; padding: 0 11px; border: 0; border-radius: 7px; background: none; color: var(--text-2); font-size: 13px; cursor: pointer; }
+  .seg button[aria-pressed='true'] { background: var(--accent-soft); color: var(--text); font-weight: 550; }
+  .ghost { height: 36px; padding: 0 13px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--text-2); font-size: 13px; cursor: pointer; }
+  .ghost:hover, .seg button:hover { color: var(--text); }
+
+  /* ── the path: six stages */
+  .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  .stage { position: relative; padding: 0 14px 0 0; }
+  .stage .dot { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line-strong); background: var(--bg); color: var(--text-3); font-size: 13px; font-weight: 650; }
+  .stage::before { content: ''; position: absolute; left: 30px; right: 0; top: 14px; height: 2px; background: var(--line-strong); }
+  .stage:last-child::before { display: none; }
+  .stage.reached .dot { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .stage.reached .dot svg { width: 15px; height: 15px; stroke: #fff; }
+  .stage.reached::before { background: var(--accent); }
+  .stage.next .dot { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+  .stage .state { margin-top: 12px; color: var(--text-3); font-size: 11px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; }
+  .stage.next .state { color: var(--accent); }
+  .stage h3 { margin-top: 2px; font-size: 14.5px; font-weight: 650; line-height: 1.3; }
+  .stage p { margin-top: 5px; color: var(--text-2); font-size: 12.8px; line-height: 1.45; }
+  .stage.ahead h3 { color: var(--text-2); }
+
+  /* ── progress by area: a name, a bar and a figure per row, the bars aligned */
+  .areas { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .group-name { padding: 14px 20px 6px; color: var(--text-3); font-size: 11.5px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+  .area + .group-name { border-top: 1px solid var(--line); margin-top: 6px; }
+  .area > button { width: 100%; display: grid; grid-template-columns: 16px minmax(0, 300px) minmax(120px, 1fr) 54px 92px; align-items: center; gap: 14px; padding: 11px 20px; border: 0; background: none; text-align: left; cursor: pointer; }
+  .area > button:hover { background: var(--surface-2); }
+  .area .chev { width: 14px; height: 14px; stroke: var(--text-3); transition: transform 0.15s; }
+  .area.open .chev { transform: rotate(90deg); }
+  .area .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .area .pct { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .area .count { text-align: right; color: var(--text-3); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .area .body { display: none; padding: 2px 20px 18px 50px; }
+  .area.open .body { display: block; }
+  .area .about { color: var(--text-2); font-size: 13.5px; margin-bottom: 10px; max-width: 80ch; }
+  .items { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .items li { display: grid; grid-template-columns: 18px minmax(0, 1fr) 70px; gap: 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.8px; }
+  .items .note { display: block; margin-top: 1px; color: var(--text-3); font-size: 12.5px; line-height: 1.45; }
+  .items .st { text-align: right; color: var(--text-3); font-size: 12px; white-space: nowrap; padding-top: 1px; }
+  .items li.done .st { color: var(--ok); font-weight: 600; }
+  .items li.partial .st { color: var(--part); font-weight: 600; }
+  .items li.todo .txt { color: var(--text-2); }
+  .ico { width: 16px; height: 16px; margin-top: 2px; flex: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 20px 14px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 12.5px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .ico { margin: 0; }
+
+  /* ── what is missing, and what to do next */
+  .gaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .gap { padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .gap .rank { color: var(--text-3); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .gap h3 { margin-top: 2px; font-size: 15.5px; font-weight: 650; line-height: 1.3; }
+  .gap p { margin-top: 6px; color: var(--text-2); font-size: 13.5px; }
+  .gap .refs { margin-top: 12px; display: grid; gap: 7px; }
+  .gap .ref { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px 10px; align-items: center; font-size: 12.5px; color: var(--text-2); }
+  .gap .ref b { text-align: right; color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .gap .ref .meter { grid-column: 1 / -1; height: 5px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; counter-reset: step; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 13px 0; border-top: 1px solid var(--line-strong); }
+  .steps li::before { content: counter(step); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--text); font-size: 12.5px; font-weight: 650; }
+  .steps h3 { font-size: 14.5px; font-weight: 650; }
+  .steps p { margin-top: 2px; color: var(--text-2); font-size: 13.3px; }
+
+  /* ── the evaluations so far */
+  .card { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+  .trend { padding: 16px 20px 4px; }
+  .trend svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); }
+  .trend .grid { stroke: var(--line); }
+  .trend .axis { fill: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .trend .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .trend .pt { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .trend .hit { fill: transparent; cursor: default; }
+  .trend .end { fill: var(--text); font-size: 12px; font-weight: 650; }
+  .first { padding: 14px 20px; color: var(--text-2); font-size: 13.5px; border-bottom: 1px solid var(--line); }
+  .stale { margin: 14px 20px 0; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 13.3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--text-3); font-size: 11.5px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; padding: 12px 20px 8px; }
+  td { padding: 10px 20px; border-top: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td .sub { display: block; color: var(--text-3); font-size: 12.5px; }
+  .up { color: var(--ok); font-weight: 600; }
+
+  .method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 36px; color: var(--text-2); font-size: 13.8px; }
+  .method h3 { color: var(--text); font-size: 14.5px; font-weight: 650; margin-bottom: 4px; }
+  .method code { font: 12.5px var(--mono); padding: 1px 5px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); }
+  footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line-strong); color: var(--text-3); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 24px; }
+
+  .tip { position: fixed; z-index: 10; max-width: 300px; padding: 9px 12px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 12.5px; line-height: 1.45; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+  .tip b { display: block; font-weight: 650; }
+
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; padding: 26px 24px; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stages { grid-template-columns: 1fr; gap: 0; }
+    .stage { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 14px; padding: 0 0 20px; }
+    .stage::before { left: 14px; right: auto; top: 30px; bottom: 0; width: 2px; height: auto; }
+    .stage .dot { grid-row: 1 / span 3; }
+    .stage .state { margin-top: 2px; }
+    .gaps, .steps, .method { grid-template-columns: 1fr; }
+    .block > header { flex-wrap: wrap; }
+    .block > header .tools { margin-left: 0; }
+  }
+  @media (max-width: 700px) {
+    .page { padding: 18px 14px 56px; }
+    .top .meta { display: none; }
+    .hero h1 { font-size: 24px; }
+    .figure { font-size: 60px; }
+    /* the bar drops under the name where the list is narrow */
+    .area > button { grid-template-columns: 16px minmax(0, 1fr) 48px; row-gap: 7px; padding: 11px 14px; }
+    .area .meter { grid-column: 2 / -1; grid-row: 2; }
+    .area .count { display: none; }
+    .area .body { padding: 2px 14px 16px; }
+    .group-name, .legend { padding-left: 14px; padding-right: 14px; }
+    .items li { grid-template-columns: 18px minmax(0, 1fr); }
+    .items .st { grid-column: 2; text-align: left; padding: 0; }
+    th, td { padding-left: 14px; padding-right: 14px; }
+    th.wide, td.wide { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .meter > i, .area .chev { transition: none; } }
+  @media print {
+    body { background: #fff; }
+    .icon-btn, .tools, .tip { display: none !important; }
+    .area .body { display: block; }
+    .hero, .areas { box-shadow: none; }
+    section.block { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 8V4.5M9 13v1.5M15 13v1.5M2.5 13v3M21.5 13v3"/></svg></span>
+    <span class="name">Robot Studio <span>/ Progress report</span></span>
+    <span class="meta" id="meta"></span>
+    <button class="icon-btn" id="theme" title="Dark or light" aria-label="Switch between the dark and the light theme"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6.4 6.4 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+  </div>
+
+  <section class="hero" aria-labelledby="goal-title">
+    <div>
+      <div class="label">The goal</div>
+      <h1 id="goal-title"></h1>
+      <div id="goal-text"></div>
+    </div>
+    <div class="score">
+      <div class="label">Where we are</div>
+      <div class="figure" id="overall"></div>
+      <div class="says">of the way to the goal</div>
+      <div class="meter" id="overall-meter" role="meter" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <span class="stage-chip" id="stage-chip"><i></i><span></span></span>
+      <div class="foot" id="overall-foot"></div>
+    </div>
+  </section>
+
+  <section class="tiles" id="facts" aria-label="The software in numbers"></section>
+
+  <section class="block">
+    <header><div><h2>The path</h2><p>Six stages from the foundations to a humanoid designed end to end by AI agents. A stage is reached when a robot of that class has gone through it.</p></div></header>
+    <ol class="stages" id="stages"></ol>
+  </section>
+
+  <section class="block">
+    <header>
+      <div><h2>Progress by area</h2><p>Each area lists what the goal needs of it. A row opens onto its milestones: what is done, what is partly there, and what is not there yet.</p></div>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Order of the areas">
+          <button id="order-group" aria-pressed="true">By discipline</button>
+          <button id="order-weak" aria-pressed="false">Weakest first</button>
+        </div>
+        <button class="ghost" id="open-all">Open all</button>
+      </div>
+    </header>
+    <div class="areas">
+      <div id="areas"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <header><div><h2>What the goal still waits for</h2><p>The largest gaps between today and a humanoid-class design, most important first.</p></div></header>
+    <div class="gaps" id="gaps"></div>
+  </section>
+
+  <section class="block">
+    <header><div><h2>Suggested order of work</h2><p>A recommendation, not a plan that was agreed: each step makes the next one testable on a real robot.</p></div></header>
+    <ol class="steps" id="next"></ol>
+  </section>
+
+  <section class="block">
+    <header><div><h2>Evaluations</h2><p>Every time the state is assessed again, one more row is added here and the page above changes with it.</p></div></header>
+    <div class="card">
+      <div id="stale"></div>
+      <div id="trend"></div>
+      <table>
+        <thead><tr><th>No.</th><th>Date</th><th class="num">Overall</th><th class="num">Change</th><th class="wide">Basis</th><th class="wide">What moved</th></tr></thead>
+        <tbody id="history"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <header><div><h2>How this is measured</h2></div></header>
+    <div class="method">
+      <div><h3>The score of an area</h3><p>Every milestone has a size from 1 to 5 — how much of the goal hangs on it. A milestone counts in full when it is done and tested, half when a real part of it works, a fifth when it is only started (a spike, a seed), and nothing otherwise. An area's figure is the share of its sizes that count.</p></div>
+      <div><h3>The overall figure</h3><p>The areas weighted by how much the goal depends on each (the weights add up to 100 and are shown when a row is open). It is a measure of coverage, not a schedule: the milestones that are still open are the hard ones.</p></div>
+      <div><h3>What counts as done</h3><p>Only what is in the code and passes its tests on the day of the evaluation — not what is planned, mocked up or said to work. What was never tried on real hardware is said so in the milestone's note.</p></div>
+      <div><h3>Updating it</h3><p>Say “evaluate”. The agent re-scores the milestones in the <code>REPORT</code> data of this file against the code and the tests, adds milestones the goal needs and the list lacks, and appends a row to the evaluations. The rule is in <code>AGENTS.md</code>, section 7.</p></div>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   DATA — everything an evaluation changes is in REPORT. Nothing below it holds a number of its own.
+   A milestone: t = what the goal needs, s = 'done' | 'partial' | 'started' | 'todo', w = its size (1–5), n = a note.
+   ════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+const REPORT = {
+  goal: {
+    title: 'Any robot — up to humanoids — designed completely by AI agents working through Robot Studio.',
+    text: [
+      'Mechanics, electronics and programs as one integrated design, and with it the package to make it: manufacturing drawings that state the material, the tolerances and what each process needs — CNC milling, turning, laser cutting, sheet, 3D printing.',
+      'The agents write the design; a person sees it, edits it and controls it. Not another SolidWorks or Altium Designer: a tool that designs robots better than either.',
+    ],
+  },
+
+  // The newest evaluation last. overall and areas are copied from snapshot() on the day; they are never changed afterwards.
+  history: [
+    {
+      n: 1,
+      date: '2026-11-14',
+      basis: 'Commit fd3c88b plus the uncommitted work of the agents in the shared checkout. 477 tests pass, 1 skipped, in 90 files.',
+      moved: 'First evaluation: the baseline.',
+      overall: 38,
+      areas: { agents: 66, parts: 45, assembly: 51, mfg: 29, drawings: 1, schematic: 50, pcb: 48, wires: 47, code: 31, sim: 31, control: 30, library: 35, window: 60, proof: 29 },
+    },
+    {
+      n: 2,
+      date: '2026-11-14',
+      basis: 'Commit fd3c88b plus the uncommitted work of the agents in the shared checkout, the first version of manufacturing drawings among it. 592 tests pass, 1 skipped, in 95 files.',
+      moved: 'Technical drawings and tolerances from 1 to 48: views and a section from the solid, overall sizes and a hole table, ISO 2768 classes and ISO 286 fits as data, a title block, sheets as PDF, SVG and DXF for all eleven made parts of the reference robot. Manufacturing data from 29 to 38: the DXF outline for a laser, and the first check on it.',
+      overall: 43,
+      areas: { agents: 66, parts: 45, assembly: 51, mfg: 38, drawings: 48, schematic: 50, pcb: 48, wires: 47, code: 31, sim: 31, control: 30, library: 35, window: 60, proof: 29 },
+    },
+  ],
+
+  facts: [
+    { label: 'MCP tools', value: '135', what: 'What a person can do in the window, an agent can do through the server' },
+    { label: 'Automated tests', value: '593', what: '592 passing and 1 skipped, in 95 files — the kernel, the physics, the boards, the drawings, an agent run end to end' },
+    { label: 'Catalogue modules', value: '188', what: 'Bearings, motors, boards, fasteners, wires — with real dimensions and pinouts' },
+    { label: 'Reference robot', value: '457 parts', what: 'Hexapod H1: 18 joints, 23 wires, one routed board, firmware that builds' },
+    { label: 'Open-source cores', value: '8', what: 'three.js, Open CASCADE, MuJoCo, tscircuit, KiCad, Monaco, clangd, arduino-cli' },
+  ],
+
+  // The stage that is reached last, counted from 1.
+  stage: 2,
+  stages: [
+    { title: 'Foundations', text: 'One model behind every view, every edit a command, a built-in MCP server, standard open-source engines.' },
+    { title: 'A complete small robot, in software', text: 'Hexapod H1: mechanics, wiring, board, firmware and a simulated walk — built through the same commands an agent uses.' },
+    { title: 'Ready to make', text: 'Drawings with tolerances, files for each process, a fabricated board, uploaded firmware: a robot built from the output, working.' },
+    { title: 'Any small or medium robot', text: 'Arms, rovers, quadrupeds: closed loops, linked sub-assemblies, parameters, electronics at component level.' },
+    { title: 'High-performance robots', text: 'Brushless actuators and reducers, structural analysis, feedback control, a simulation that matches the real machine.' },
+    { title: 'Humanoid class', text: '30 and more joints, whole-body balance, distributed electronics, the full manufacturing package — designed end to end by agents.' },
+  ],
+
+  groups: ['Agents', 'Mechanics', 'Electronics', 'Software and behaviour', 'Foundation and proof'],
+
+  areas: [
+    {
+      id: 'agents', group: 'Agents', name: 'Agent interface (MCP)', weight: 8,
+      about: 'What an AI agent can do, see and be told through the built-in MCP server. This is the product’s core, and its strongest part.',
+      items: [
+        { t: 'Every edit is a command, shared by the window and by MCP', s: 'done', w: 4 },
+        { t: '135 tools across every workspace', s: 'done', w: 3, n: 'Mechanics, drawings and tolerances, wiring, boards, firmware, motion, physics, the window itself.' },
+        { t: 'Feedback with every change: collisions, jammed joints, wires through solids, board rules, physics', s: 'done', w: 4 },
+        { t: 'The agent sees the result: screenshots and the state of the window', s: 'done', w: 2 },
+        { t: 'The person approves what reaches the real world; long jobs are answered as pending', s: 'done', w: 2 },
+        { t: 'Guidance built into the server: conventions, the standard groups, how to wire', s: 'done', w: 1 },
+        { t: 'Requirements captured and checked: payload, reach, speed, mass, budget', s: 'todo', w: 4, n: 'A design is checked for being consistent, not for meeting what was asked of it.' },
+        { t: 'Building at scale: batches, repeated structures, thousands of parts in a session', s: 'partial', w: 3, n: 'A sub-assembly can be deep-copied; there are no transactions and no linked instances.' },
+        { t: 'Several agents on one project: attribution, guards, hand-offs', s: 'partial', w: 3, n: 'Agent calls are logged live and some commands refuse stale edits; there is no general claim or merge.' },
+        { t: 'A release review a design must pass: drawn, simulated, sourced, checked', s: 'todo', w: 3 },
+      ],
+    },
+    {
+      id: 'parts', group: 'Mechanics', name: 'Part design (CAD)', weight: 10,
+      about: 'Custom parts as real solids. The kernel is professional (Open CASCADE); what an agent can express with it is still a first set of features.',
+      items: [
+        { t: 'Open CASCADE B-rep kernel behind our own interface; a part is a list of features', s: 'done', w: 5 },
+        { t: 'Core features: extrude, revolve, booleans, hole, fillet, chamfer, shell, sub-bodies', s: 'done', w: 3 },
+        { t: 'Volume, mass, centre of mass and inertia from the solid and its material', s: 'done', w: 2 },
+        { t: 'STEP import; STEP and STL export', s: 'done', w: 2, n: 'An import brings geometry only: no names, colours or structure.' },
+        { t: 'Faces and edges understood — flat, hole or shaft; a face becomes a mounting point', s: 'done', w: 3, n: 'Edges cannot be picked in the window yet.' },
+        { t: 'Eight parametric templates: plate, bracket, motor mount, flange, shaft, spacer, gear, wheel', s: 'done', w: 1 },
+        { t: 'Constrained 2D sketches', s: 'started', w: 4, n: 'A PlaneGCS spike passed; nothing of it is in the product.' },
+        { t: 'Patterns, mirrors, sweeps, lofts, threads, ribs, drafts', s: 'todo', w: 4 },
+        { t: 'Free-form surfaces for shells and covers', s: 'todo', w: 3 },
+        { t: 'Sheet-metal parts with bends and a flat pattern', s: 'todo', w: 3 },
+        { t: 'Parameters and relations across parts: change one number and the design follows', s: 'todo', w: 4, n: 'The reference robot does this in its generator code, not in the project.' },
+        { t: 'A feature editor for people', s: 'todo', w: 3, n: 'People edit through the templates; free feature lists are written by agents.' },
+      ],
+    },
+    {
+      id: 'assembly', group: 'Mechanics', name: 'Assembly and kinematics', weight: 10,
+      about: 'How parts hold together and move. Open chains — legs and arms on hobby servos — are covered well; the mechanisms of a humanoid are not.',
+      items: [
+        { t: 'Robot → nested sub-assemblies → parts, in five standard groups', s: 'done', w: 3 },
+        { t: 'Mates that hold; a dragged part moves only as its joints allow', s: 'done', w: 3 },
+        { t: 'Revolute and prismatic joints with limits and actuators; forward kinematics', s: 'done', w: 3 },
+        { t: 'Exact interference on the solids after every change; joint travel and motions tested for collisions', s: 'done', w: 4 },
+        { t: 'Inverse kinematics of a limb', s: 'done', w: 2 },
+        { t: 'Clearance between parts', s: 'partial', w: 2, n: 'Measured on request; not yet a rule that is checked.' },
+        { t: 'More joints and couplings: ball, universal, screw; gears, belts, differentials, tendons', s: 'todo', w: 4 },
+        { t: 'Closed loops: four-bars, parallel ankles, joints driven by linear actuators', s: 'started', w: 5, n: 'An OndselSolver spike passed; a part mounted by two mates is not solved.' },
+        { t: 'Linked and mirrored sub-assemblies: one leg defined once', s: 'todo', w: 4, n: 'Copies are independent today: editing one leg does not change the other five.' },
+        { t: 'Whole-body kinematics: several limbs at once, centre of mass, support polygon', s: 'todo', w: 3 },
+        { t: 'Thousands of parts stay fluid', s: 'partial', w: 3, n: '457 parts today, with results cached per pair of shapes. Not tried at 5 000.' },
+      ],
+    },
+    {
+      id: 'mfg', group: 'Mechanics', name: 'Manufacturing data', weight: 5,
+      about: 'What a workshop needs besides the drawing: the process, the material, the files and the checks that the part can be made at all. The files for a laser exist now; the checks per process do not.',
+      items: [
+        { t: 'Made or bought; process, material and a note on every made part', s: 'done', w: 2, n: 'Processes: 3D print, CNC, laser cut, sheet metal.' },
+        { t: 'Mass from density and print fill', s: 'done', w: 1 },
+        { t: 'STEP and STL per part; the parts list split into buy and make', s: 'done', w: 2 },
+        { t: 'Material library with engineering properties and stock forms', s: 'started', w: 3, n: 'Seven materials, with density only.' },
+        { t: 'Files for each process: DXF for laser, flat patterns, 3MF with print settings, turning profiles', s: 'started', w: 4, n: 'One of the four: the flat outline of a sheet part as DXF at 1:1, lines and arcs kept. No kerf, no flat pattern of a bent part, no 3MF, no turning profile.' },
+        { t: 'Checks for each process: wall, tool radius and reach, overhang, kerf, bend radius', s: 'started', w: 4, n: 'One check, on export: a part sent to the laser that is more than its outline (a step, a pocket, a chamfer) is said so.' },
+        { t: 'Cost and sourcing: supplier numbers, prices, a cost roll-up', s: 'todo', w: 3 },
+      ],
+    },
+    {
+      id: 'drawings', group: 'Mechanics', name: 'Technical drawings and tolerances', weight: 10,
+      about: 'The output the goal names: a drawing per made part that a machinist can work from. A first version exists: every made part has an A3 sheet with views, a section, its holes tabled with their tolerances, and a title block. What a sheet dimensions is still little.',
+      items: [
+        { t: 'Views generated from the solid: projections, sections, details', s: 'partial', w: 5, n: 'Main, plan, side and isometric views by Open CASCADE hidden-line removal, first- or third-angle, and one hatched section through the most important hole. No detail or auxiliary views, no choice of section.' },
+        { t: 'Dimensions placed automatically', s: 'partial', w: 5, n: 'The overall sizes, and every hole and round boss tagged and tabled with diameter, depth and place. No radii, chamfers, slots, angles or distances between features; nothing avoids an overlap.' },
+        { t: 'Tolerances: general (ISO 2768), fits (ISO 286), geometric (ISO 1101)', s: 'partial', w: 5, n: 'A general class on every made part and ISO 286 fits or limits on holes and shafts, found by what they are and worked out to limits (checked against the published tables). None on lengths; no geometric tolerances or datums.' },
+        { t: 'Surface finish, thread and hole call-outs', s: 'partial', w: 3, n: 'Hole call-outs with count, depth and fit; roughness as Ra in words, generally and per hole. No roughness symbols on surfaces, no threads.' },
+        { t: 'Title block: material, process, finish, revision', s: 'done', w: 2, n: 'Also general tolerance, mass, quantity, scale, projection symbol and date.' },
+        { t: 'Sheets as PDF and DXF for every made part', s: 'done', w: 3, n: 'One A3 sheet per part as PDF, SVG and DXF; all eleven of the reference robot are drawn without a warning. No workshop has worked from one.' },
+        { t: 'Assembly drawings: exploded views, balloons, a parts table', s: 'todo', w: 3 },
+        { t: 'Tolerance stack-up across mates', s: 'todo', w: 3 },
+      ],
+    },
+    {
+      id: 'schematic', group: 'Electronics', name: 'Schematic and electrical system', weight: 7,
+      about: 'The robot’s electronics as a system of boards on one net graph. Boards are carriers for bought modules; circuits are not yet designed part by part.',
+      items: [
+        { t: 'One net graph behind the schematic, the board and the firmware’s pin map', s: 'done', w: 4 },
+        { t: 'Several boards, a system overview, cables between boards', s: 'done', w: 3 },
+        { t: 'Sheets per board with standard symbols', s: 'done', w: 3 },
+        { t: 'Native KiCad schematic export with exact nets', s: 'done', w: 2 },
+        { t: 'Rule checks: our own, and KiCad’s ERC', s: 'partial', w: 2, n: 'ERC runs; on the reference robot 116 ERC and 6 library findings are unresolved.' },
+        { t: 'Design at component level: ICs, regulators, drivers, connectors', s: 'started', w: 5, n: 'Eight sourced passives and connectors so far.' },
+        { t: 'Power budget per rail; battery life', s: 'todo', w: 3 },
+        { t: 'Buses as typed things: CAN, RS-485, EtherCAT, addresses', s: 'todo', w: 3 },
+        { t: 'Circuit simulation', s: 'todo', w: 3 },
+      ],
+    },
+    {
+      id: 'pcb', group: 'Electronics', name: 'PCB', weight: 7,
+      about: 'A board is routed, checked and exported locally in seconds. It is a through-hole carrier board; professional boards need surface-mount parts and more.',
+      items: [
+        { t: 'Footprints from pins, placement, open connections', s: 'done', w: 2 },
+        { t: 'Local autorouter; copper by hand, with vias', s: 'done', w: 3 },
+        { t: 'Fabrication rules checked after every change', s: 'done', w: 3 },
+        { t: 'Gerber, drill, positions, parts list; a KiCad board', s: 'done', w: 3 },
+        { t: 'Stack-up of 2, 4 or 6 layers, rules per board, mounting holes', s: 'partial', w: 3, n: 'In the shared checkout, still being integrated.' },
+        { t: 'The board in 3D, and as a solid in the robot', s: 'partial', w: 3, n: 'A 3D board view is being built; the robot shows the board as a simple shape.' },
+        { t: 'Surface-mount footprints and a footprint library', s: 'todo', w: 5, n: 'Every pad is a through-hole header pad of one size.' },
+        { t: 'Pours, planes, silkscreen, keep-outs, free outlines', s: 'todo', w: 3 },
+        { t: 'High current, controlled impedance, differential pairs', s: 'todo', w: 2 },
+        { t: 'Fabrication certified: native rule check clean, and reviewed', s: 'todo', w: 2, n: 'The files are written; no person and no fabricator has reviewed them.' },
+      ],
+    },
+    {
+      id: 'wires', group: 'Electronics', name: 'Wires and harness', weight: 3,
+      about: 'Wires in the 3D model, laid by physics and checked against the solids.',
+      items: [
+        { t: 'A wire is a thing of its own: a kind, a standard size, a route, a length', s: 'done', w: 3 },
+        { t: 'Laid by physics; reported when through a solid, too short or bent too tight', s: 'done', w: 4 },
+        { t: 'A roughly laid route is mended by the studio', s: 'done', w: 1 },
+        { t: 'Worked out once and kept; all wires drawn as one mesh', s: 'done', w: 1 },
+        { t: 'Flat cable, multi-core harness, connectors with pin maps', s: 'todo', w: 3 },
+        { t: 'Which nets a wire carries', s: 'todo', w: 3 },
+        { t: 'Cut list and harness drawing', s: 'todo', w: 3 },
+        { t: 'Hoses for air and fluid', s: 'started', w: 2, n: 'An air tube exists as a kind; it is not simulated as a hose.' },
+      ],
+    },
+    {
+      id: 'code', group: 'Software and behaviour', name: 'Firmware and software', weight: 9,
+      about: 'Programs for the robot’s boards: written, built and — one day — uploaded from here. Agents write the code as text; nothing is generated from the model yet.',
+      items: [
+        { t: 'Code per controller in Monaco, with clangd completion and diagnostics', s: 'done', w: 3 },
+        { t: 'A pin map generated from the wiring', s: 'done', w: 2 },
+        { t: 'Guided build through arduino-cli; errors link to file and line', s: 'done', w: 3 },
+        { t: 'The reference firmware builds for its ESP32', s: 'done', w: 1 },
+        { t: 'Upload proven on a real board', s: 'todo', w: 2, n: 'The upload path exists; no board was ever connected.' },
+        { t: 'Other toolchains: PlatformIO, ESP-IDF, STM32, Zephyr, debug probes', s: 'todo', w: 3 },
+        { t: 'Robot computers: Linux programs, deployment, ROS 2', s: 'started', w: 4, n: 'Python files and a generated pin map for a Raspberry Pi; nothing is deployed.' },
+        { t: 'How the programs of all boards relate, shown as one flow', s: 'todo', w: 3 },
+        { t: 'Code generated from the model: kinematics, motions, controls', s: 'todo', w: 5, n: 'The reference firmware is written from the same numbers, by the sample’s own code.' },
+        { t: 'Serial monitor, telemetry, a live link to the robot', s: 'todo', w: 3 },
+        { t: 'Firmware run against the simulator', s: 'todo', w: 3 },
+      ],
+    },
+    {
+      id: 'sim', group: 'Software and behaviour', name: 'Simulation and analysis', weight: 9,
+      about: 'MuJoCo answers whether the robot stands and walks — on a simple model. A humanoid needs real contact, real actuators and structural analysis.',
+      items: [
+        { t: 'A MuJoCo model written from the project', s: 'done', w: 3 },
+        { t: 'Standing: does it stay up, and servo torque against stall', s: 'done', w: 2 },
+        { t: 'A motion run in physics: distance, turn, lean, load', s: 'done', w: 3 },
+        { t: 'A live physics drive from the window', s: 'done', w: 2 },
+        { t: 'Real collision shapes; parts that touch each other', s: 'todo', w: 3, n: 'Parts are boxes that touch the ground only.' },
+        { t: 'Actuator models: speed–torque curves, backlash, steppers, brushless, heat', s: 'todo', w: 4, n: 'Servos are ideal position actuators with the stall torque of the catalogue.' },
+        { t: 'Sensors: IMU, encoders, cameras, force', s: 'todo', w: 3 },
+        { t: 'Structural analysis: stress, deflection, safety factors', s: 'todo', w: 5 },
+        { t: 'Balance and whole-body dynamics for bipeds', s: 'todo', w: 5 },
+        { t: 'Hand-off to NVIDIA Isaac Sim', s: 'started', w: 2, n: 'The model is exported; the import was never tried.' },
+        { t: 'Energy use and battery life', s: 'todo', w: 2 },
+      ],
+    },
+    {
+      id: 'control', group: 'Software and behaviour', name: 'Motion and control', weight: 6,
+      about: 'What the robot does and how it is told to. Motions are keyframes today; a robot that balances needs controllers.',
+      items: [
+        { t: 'Motions as keyframes, checked for limits, servo speed and loops', s: 'done', w: 3 },
+        { t: 'Motions told as flows that point at the code', s: 'done', w: 2 },
+        { t: 'Controls and connections; a test drive from keyboard and gamepad', s: 'done', w: 3 },
+        { t: 'Gait and trajectory generators driven by a speed command', s: 'todo', w: 3, n: 'The firmware has a gait; the studio plays keyframes.' },
+        { t: 'Feedback controllers designed and tuned here', s: 'todo', w: 5 },
+        { t: 'Policies learned in simulation', s: 'todo', w: 4 },
+        { t: 'Commands sent to the real robot', s: 'todo', w: 3, n: 'Connections are records; nothing is sent over one.' },
+        { t: 'Perception to action: camera, mapping, path finding', s: 'todo', w: 4 },
+      ],
+    },
+    {
+      id: 'library', group: 'Foundation and proof', name: 'Parts library', weight: 6,
+      about: 'The standard parts the software understands. It covers hobby-class robots; large robots need another class of actuators and components.',
+      items: [
+        { t: 'A module is typed data: specs, pins, ports, shape; agents and files add modules', s: 'done', w: 4 },
+        { t: '188 built-in modules from standards and datasheets', s: 'done', w: 3, n: '44 bearings, 41 fasteners, 17 motors, 16 kinds of wire, boards, drivers, sensors.' },
+        { t: 'Vendor STEP models for standard parts', s: 'todo', w: 3, n: 'Catalogue parts are drawn from simple shapes; STEP is imported one by one.' },
+        { t: 'High-performance actuation: brushless actuators, drivers, harmonic and planetary reducers', s: 'started', w: 5, n: 'A few brushless motors; no reducers and no integrated actuators.' },
+        { t: 'Advanced sensing: encoders, force–torque, depth cameras, lidar', s: 'started', w: 3, n: 'Eight sensors, among them an IMU and a camera.' },
+        { t: 'Computers and power for large robots: Jetson-class, BMS, high-current packs', s: 'started', w: 2 },
+        { t: 'Supplier data: numbers, prices, stock', s: 'todo', w: 3 },
+        { t: 'Thousands of parts from an online source', s: 'todo', w: 3 },
+      ],
+    },
+    {
+      id: 'window', group: 'Foundation and proof', name: 'The window', weight: 4,
+      about: 'What the person sees: the agent’s work, live and easy to read. Seeing and trying is strong; editing by hand is thin, by design so far.',
+      items: [
+        { t: 'Live: what an agent changes appears as it happens, and its activity is visible', s: 'done', w: 4 },
+        { t: 'Dark and light; the outline by group; a part opens in two steps', s: 'done', w: 3 },
+        { t: 'Six places: Robot, Motion, Schematic, PCB, Code, Parts', s: 'done', w: 2 },
+        { t: 'Parts dragged on their joints; Pose; control mode with physics', s: 'done', w: 2 },
+        { t: 'Editing by hand: features, wire routes, flows', s: 'todo', w: 3 },
+        { t: 'Review tools: sections, measuring, exploded views, what changed', s: 'started', w: 3, n: 'Distances can be measured; parts an agent changed flash.' },
+        { t: 'Every place polished; narrow windows', s: 'partial', w: 2 },
+        { t: 'An installer for Windows', s: 'todo', w: 2 },
+      ],
+    },
+    {
+      id: 'proof', group: 'Foundation and proof', name: 'Proof in the real world', weight: 6,
+      about: 'Everything above is software. Nothing designed here has been made yet — the largest unknown of the whole report.',
+      items: [
+        { t: 'A reference robot complete in every view, generated by code and tested', s: 'done', w: 4, n: 'Hexapod H1: 457 parts, 18 joints, wired, routed, programmed, walking in simulation.' },
+        { t: 'Headless tests and an end-to-end agent run', s: 'done', w: 3, n: '592 tests pass in 95 files.' },
+        { t: 'Its firmware compiles for the real board', s: 'done', w: 1 },
+        { t: 'A robot designed here, printed and assembled', s: 'todo', w: 4 },
+        { t: 'A board designed here, fabricated and working', s: 'todo', w: 3 },
+        { t: 'Uploaded, and walking as simulated', s: 'todo', w: 4 },
+        { t: 'Other classes designed here: an arm, a rover, a quadruped', s: 'todo', w: 4 },
+        { t: 'A humanoid-class design', s: 'todo', w: 5 },
+      ],
+    },
+  ],
+
+  gaps: [
+    { title: 'Drawings a workshop can work from alone', areas: ['drawings', 'mfg'], text: 'Every made part now has a sheet with views, a section, its holes with fits, and a title block — but a sheet dimensions only overall sizes and holes, and sends the reader to the solid for the rest. Still missing: every feature dimensioned, tolerances on lengths, geometric tolerances and datums, detail views, assembly drawings, stack-up across mates, and checks that the process can hold what is asked.' },
+    { title: 'The mechanisms of a humanoid', areas: ['assembly'], text: 'Closed loops (parallel ankles, four-bars, linear actuators), ball and universal joints, coupled joints — and sub-assemblies that are linked and mirrored, so a leg is defined once.' },
+    { title: 'Design intent', areas: ['parts'], text: 'Constrained sketches and parameters shared across parts, so that one changed number carries through the robot. Both solvers passed their spikes; neither is in the product.' },
+    { title: 'Actuators and components for large robots', areas: ['library', 'pcb'], text: 'Brushless actuators with reducers and drivers, encoders, force sensors; surface-mount parts and a footprint library. The catalogue and the boards are hobby-class.' },
+    { title: 'Dynamics, structure and control', areas: ['sim', 'control'], text: 'Parts that touch each other, real actuator curves, stress and deflection, balance, feedback controllers. Today: ideal servos on a model made of boxes.' },
+    { title: 'Proof on real hardware', areas: ['proof', 'code'], text: 'Nothing designed here has been built. No board was fabricated, no firmware uploaded, no walk compared with its simulation.' },
+  ],
+
+  next: [
+    { title: 'Make H1 buildable from the output', text: 'Its made parts have drawings with tolerances now. Next: 3MF with print settings and checks per process — then print it, order the board, upload, walk. This reaches stage 3 and proves the whole chain once.' },
+    { title: 'Depth in mechanisms', text: 'Closed loops on OndselSolver, more joints and couplings, linked and mirrored sub-assemblies, parameters across parts.' },
+    { title: 'A second and a third robot, through MCP only', text: 'A six-axis arm and a quadruped, designed by an agent from a brief. What breaks is the list of work for stage 4.' },
+    { title: 'Actuation and electronics for larger robots', text: 'Brushless actuators, reducers and drivers in the catalogue; surface-mount footprints; buses such as CAN as typed things.' },
+    { title: 'Dynamics and control', text: 'Contact on real shapes, actuator models, structural checks, controllers — and code generated from the model instead of written beside it.' },
+    { title: 'One humanoid leg', text: 'Six joints with a closed-loop ankle: designed, simulated, drawn and made. The first humanoid milestone, small enough to finish.' },
+  ],
+};
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   THE PAGE — worked out from REPORT.
+   ════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+const COUNTS = { done: 1, partial: 0.5, started: 0.2, todo: 0 };
+const SAYS = { done: 'Done', partial: 'Partly', started: 'Started', todo: 'Not yet' };
+const ORDER = ['done', 'partial', 'started', 'todo'];
+
+const sum = (list, f) => list.reduce((total, x) => total + f(x), 0);
+const scoreOf = (area) => (100 * sum(area.items, (i) => i.w * COUNTS[i.s])) / sum(area.items, (i) => i.w);
+const overallOf = () => sum(REPORT.areas, (a) => a.weight * scoreOf(a)) / sum(REPORT.areas, (a) => a.weight);
+const tally = (area) => Object.fromEntries(ORDER.map((s) => [s, area.items.filter((i) => i.s === s).length]));
+const pct = (value) => `${Math.round(value)}%`;
+
+/** The entry to append to REPORT.history after an evaluation: run snapshot() in the console. */
+function snapshot() {
+  const entry = { n: REPORT.history.length + 1, date: new Date().toISOString().slice(0, 10), basis: '', moved: '', overall: Math.round(overallOf()), areas: Object.fromEntries(REPORT.areas.map((a) => [a.id, Math.round(scoreOf(a))])) };
+  console.log(JSON.stringify(entry));
+  return entry;
+}
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === 'class') node.className = value;
+    else if (key === 'text') node.textContent = value;
+    else node.setAttribute(key, value);
+  }
+  for (const child of children) if (child != null) node.append(child);
+  return node;
+}
+
+function svg(html, cls) {
+  const holder = document.createElement('span');
+  holder.innerHTML = `<svg class="${cls}" viewBox="0 0 16 16" fill="none" aria-hidden="true">${html}</svg>`;
+  return holder.firstChild;
+}
+
+/** The state of a milestone as a picture: never by colour alone — its word stands beside it. */
+const ICON = {
+  done: '<circle cx="8" cy="8" r="7" fill="var(--ok)"/><path d="M4.8 8.2l2.2 2.2 4.2-4.6" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  partial: '<circle cx="8" cy="8" r="6.2" stroke="var(--part)" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 0 0 12.4z" fill="var(--part)"/>',
+  started: '<circle cx="8" cy="8" r="6.2" stroke="var(--text-3)" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="var(--text-3)"/>',
+  todo: '<circle cx="8" cy="8" r="6.2" stroke="var(--text-3)" stroke-width="1.6" stroke-dasharray="2.4 2.4"/>',
+};
+const icon = (state) => svg(ICON[state], 'ico');
+
+function meter(value, label) {
+  const bar = el('div', { class: `meter ${value < 0.5 ? 'none' : ''}`, role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(value)), 'aria-label': label });
+  bar.append(el('i', { style: `width:${value}%` }));
+  return bar;
+}
+
+// ── the top, the goal and the one number
+const latest = REPORT.history[REPORT.history.length - 1];
+const overall = overallOf();
+const milestones = sum(REPORT.areas, (a) => a.items.length);
+document.getElementById('meta').textContent = `Evaluation ${latest.n} · ${latest.date}`;
+document.getElementById('goal-title').textContent = REPORT.goal.title;
+for (const line of REPORT.goal.text) document.getElementById('goal-text').append(el('p', { class: 'goal', text: line }));
+document.getElementById('overall').append(String(Math.round(overall)), el('small', { text: '%' }));
+const overallMeter = document.getElementById('overall-meter');
+overallMeter.setAttribute('aria-valuenow', String(Math.round(overall)));
+overallMeter.setAttribute('aria-label', 'Overall progress toward the goal');
+overallMeter.firstElementChild.style.width = `${overall}%`;
+document.querySelector('#stage-chip span').textContent = `Stage ${REPORT.stage} of ${REPORT.stages.length} reached`;
+document.getElementById('overall-foot').textContent = `The weighted share of ${milestones} milestones in ${REPORT.areas.length} areas. A measure of coverage, not a schedule: what is still open is the hard part.`;
+
+// ── headline numbers
+for (const fact of REPORT.facts) document.getElementById('facts').append(el('div', { class: 'tile' }, el('div', { class: 'label', text: fact.label }), el('div', { class: 'value', text: fact.value }), el('div', { class: 'what', text: fact.what })));
+
+// ── the path
+REPORT.stages.forEach((stage, index) => {
+  const state = index < REPORT.stage ? 'reached' : index === REPORT.stage ? 'next' : 'ahead';
+  const dot = el('span', { class: 'dot' });
+  if (state === 'reached') dot.append(svg('<path d="M3.6 8.3l2.9 2.9 5.9-6.4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>', ''));
+  else dot.textContent = String(index + 1);
+  const says = state === 'reached' ? 'Reached' : state === 'next' ? 'Next' : index === REPORT.stages.length - 1 ? 'The goal' : 'Ahead';
+  document.getElementById('stages').append(el('li', { class: `stage ${state}` }, dot, el('div', { class: 'state', text: `Stage ${index + 1} · ${says}` }), el('h3', { text: stage.title }), el('p', { text: stage.text })));
+});
+
+// ── progress by area
+const tip = document.getElementById('tip');
+function showTip(target, title, text) {
+  tip.replaceChildren(el('b', { text: title }), text);
+  tip.hidden = false;
+  const box = target.getBoundingClientRect();
+  const width = tip.offsetWidth;
+  tip.style.left = `${Math.max(8, Math.min(window.innerWidth - width - 8, box.left + box.width / 2 - width / 2))}px`;
+  tip.style.top = `${box.top - tip.offsetHeight - 8 < 8 ? box.bottom + 8 : box.top - tip.offsetHeight - 8}px`;
+}
+const hideTip = () => { tip.hidden = true; };
+
+const opened = new Set();
+let weakestFirst = false;
+
+function areaRow(area) {
+  const value = scoreOf(area);
+  const counts = tally(area);
+  const row = el('div', { class: `area ${opened.has(area.id) ? 'open' : ''}`, id: `area-${area.id}` });
+  const bar = meter(value, `${area.name}: ${pct(value)}`);
+  const head = el('button', { 'aria-expanded': String(opened.has(area.id)) },
+    svg('<path d="M6 3.5l4.5 4.5L6 12.5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>', 'chev'),
+    el('span', { class: 'title', text: area.name }), bar, el('span', { class: 'pct', text: pct(value) }),
+    el('span', { class: 'count', text: `${counts.done} of ${area.items.length} done` }));
+  const says = ORDER.filter((s) => counts[s]).map((s) => `${counts[s]} ${SAYS[s].toLowerCase()}`).join(' · ');
+  head.addEventListener('mouseenter', () => showTip(bar, `${area.name} — ${pct(value)}`, says));
+  head.addEventListener('focus', () => showTip(bar, `${area.name} — ${pct(value)}`, says));
+  head.addEventListener('mouseleave', hideTip);
+  head.addEventListener('blur', hideTip);
+  head.addEventListener('click', () => {
+    if (!opened.delete(area.id)) opened.add(area.id);
+    row.classList.toggle('open', opened.has(area.id));
+    head.setAttribute('aria-expanded', String(opened.has(area.id)));
+    syncOpenAll();
+  });
+  const list = el('ul', { class: 'items' });
+  for (const item of area.items) {
+    const text = el('span', { class: 'txt', text: item.t });
+    if (item.n) text.append(el('span', { class: 'note', text: item.n }));
+    list.append(el('li', { class: item.s }, icon(item.s), text, el('span', { class: 'st', text: SAYS[item.s] })));
+  }
+  row.append(head, el('div', { class: 'body' }, el('p', { class: 'about', text: `${area.about} Weight in the overall figure: ${area.weight} of 100.` }), list));
+  return row;
+}
+
+function drawAreas() {
+  const host = document.getElementById('areas');
+  host.replaceChildren();
+  if (weakestFirst) {
+    host.append(el('div', { class: 'group-name', text: 'All areas, the weakest first' }));
+    for (const area of [...REPORT.areas].sort((a, b) => scoreOf(a) - scoreOf(b))) host.append(areaRow(area));
+    return;
+  }
+  for (const group of REPORT.groups) {
+    host.append(el('div', { class: 'group-name', text: group }));
+    for (const area of REPORT.areas.filter((a) => a.group === group)) host.append(areaRow(area));
+  }
+}
+const openAll = document.getElementById('open-all');
+function syncOpenAll() { openAll.textContent = opened.size === REPORT.areas.length ? 'Close all' : 'Open all'; }
+openAll.addEventListener('click', () => {
+  const all = opened.size === REPORT.areas.length;
+  opened.clear();
+  if (!all) for (const area of REPORT.areas) opened.add(area.id);
+  drawAreas();
+  syncOpenAll();
+});
+for (const [id, weak] of [['order-group', false], ['order-weak', true]]) {
+  document.getElementById(id).addEventListener('click', () => {
+    weakestFirst = weak;
+    document.getElementById('order-group').setAttribute('aria-pressed', String(!weak));
+    document.getElementById('order-weak').setAttribute('aria-pressed', String(weak));
+    drawAreas();
+  });
+}
+drawAreas();
+for (const state of ORDER) document.getElementById('legend').append(el('span', {}, icon(state), `${SAYS[state]} — counts ${COUNTS[state] === 1 ? 'in full' : COUNTS[state] === 0.5 ? 'half' : COUNTS[state] ? 'a fifth' : 'nothing'}`));
+
+// ── what is missing, and what to do next
+REPORT.gaps.forEach((gap, index) => {
+  const refs = el('div', { class: 'refs' });
+  for (const id of gap.areas) {
+    const area = REPORT.areas.find((a) => a.id === id);
+    refs.append(el('div', { class: 'ref' }, el('span', { text: area.name }), el('b', { text: pct(scoreOf(area)) }), meter(scoreOf(area), `${area.name}: ${pct(scoreOf(area))}`)));
+  }
+  document.getElementById('gaps').append(el('div', { class: 'gap' }, el('div', { class: 'rank', text: String(index + 1).padStart(2, '0') }), el('h3', { text: gap.title }), el('p', { text: gap.text }), refs));
+});
+for (const step of REPORT.next) document.getElementById('next').append(el('li', {}, el('div', {}, el('h3', { text: step.title }), el('p', { text: step.text }))));
+
+// ── the evaluations so far
+if (Math.round(overall) !== latest.overall) {
+  document.getElementById('stale').append(el('div', { class: 'stale', text: `The milestones now give ${pct(overall)}, the last recorded evaluation says ${latest.overall}%: the data changed after it. Record a new evaluation (snapshot() in the console prints its entry).` }));
+}
+function drawTrend() {
+  const host = document.getElementById('trend');
+  const points = REPORT.history;
+  if (points.length < 2) {
+    host.append(el('div', { class: 'first', text: 'This is the first evaluation. From the second one on, a line here shows how the overall figure moves.' }));
+    return;
+  }
+  const W = 1000, H = 190, left = 36, right = 56, top = 14, bottom = 30;
+  const x = (i) => left + (i * (W - left - right)) / (points.length - 1);
+  const y = (v) => top + ((100 - v) * (H - top - bottom)) / 100;
+  // One series, so no legend: hairline grid, a 2 px line, a marker per evaluation, the last value written out.
+  const grid = [0, 25, 50, 75, 100].map((tick) => `<line class="grid" x1="${left}" x2="${W - right}" y1="${y(tick)}" y2="${y(tick)}"/><text class="axis" x="${left - 8}" y="${y(tick) + 4}" text-anchor="end">${tick}</text>`).join('');
+  const dates = points.map((p, i) => `<text class="axis" x="${x(i)}" y="${H - 8}" text-anchor="middle">${p.date.slice(5)}</text>`).join('');
+  const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(i)} ${y(p.overall)}`).join(' ');
+  const dots = points.map((p, i) => `<circle class="pt" cx="${x(i)}" cy="${y(p.overall)}" r="4.5"/>`).join('');
+  const hits = points.map((p, i) => `<circle class="hit" data-i="${i}" cx="${x(i)}" cy="${y(p.overall)}" r="16" tabindex="0"/>`).join('');
+  const last = points[points.length - 1];
+  host.className = 'trend';
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The overall figure at each evaluation">${grid}${dates}<path class="line" d="${path}"/>${dots}<text class="end" x="${x(points.length - 1) + 10}" y="${y(last.overall) + 4}">${last.overall}%</text>${hits}</svg>`;
+  for (const hit of host.querySelectorAll('.hit')) {
+    const p = points[Number(hit.dataset.i)];
+    const show = () => showTip(hit, `Evaluation ${p.n} — ${p.overall}%`, `${p.date}. ${p.moved}`);
+    hit.addEventListener('mouseenter', show);
+    hit.addEventListener('focus', show);
+    hit.addEventListener('mouseleave', hideTip);
+    hit.addEventListener('blur', hideTip);
+  }
+}
+drawTrend();
+[...REPORT.history].reverse().forEach((entry) => {
+  const before = REPORT.history[REPORT.history.indexOf(entry) - 1];
+  const change = before ? entry.overall - before.overall : null;
+  const moved = change == null ? el('td', { class: 'num', text: '—' }) : el('td', { class: 'num' }, el('span', { class: change > 0 ? 'up' : '', text: `${change > 0 ? '+' : ''}${change} pts` }));
+  document.getElementById('history').append(el('tr', {}, el('td', { text: String(entry.n) }), el('td', { class: 'date', text: entry.date }), el('td', { class: 'num', text: `${entry.overall}%` }), moved, el('td', { class: 'wide', text: entry.basis }), el('td', { class: 'wide', text: entry.moved })));
+});
+
+document.getElementById('footer').append(
+  el('span', { text: 'docs/progress-report.html — kept in the repository, updated at every evaluation.' }),
+  el('span', { text: 'The goal and the rule for updating: AGENTS.md, sections 0 and 7.' }),
+  el('span', { text: `Evaluation ${latest.n} of ${latest.date}.` }),
+);
+
+// ── dark or light: the system's choice until the button is pressed
+const root = document.documentElement;
+try { const kept = localStorage.getItem('rs-report-theme'); if (kept === 'dark' || kept === 'light') root.dataset.theme = kept; } catch { /* a page opened from a file may have no storage */ }
+document.getElementById('theme').addEventListener('click', () => {
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('rs-report-theme', root.dataset.theme); } catch { /* nothing to keep it in */ }
+});
+window.addEventListener('scroll', hideTip, { passive: true });
+</script>
+</body>
+</html>

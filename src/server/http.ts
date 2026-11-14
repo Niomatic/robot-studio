@@ -1,5 +1,5 @@
 import type { DriveFrame } from '@core/drive';
-import { existsSync } from 'node:fs';
+import { createReadStream, existsSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { dirname } from 'node:path';
 import type { AddressInfo } from 'node:net';
@@ -15,6 +15,7 @@ import { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
 import { motionOf } from '@core/motion';
 import { BoardService } from './board/BoardService';
+import { exportDownloadFile } from './board/exportDownload';
 import { BuildService } from './build/BuildService';
 import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
 import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
@@ -27,14 +28,20 @@ import { DriveService } from './sim/DriveService';
 import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
 import { createEda } from './eda/EdaClient';
 import { FirmwareService } from './firmware/FirmwareService';
+import { KicadService } from './kicad/KicadService';
+import { LanguageService, type CodeQuery } from './language/LanguageService';
 import { createKernel } from './kernel/KernelClient';
+import { DrawingService, type DrawingFormat } from './solids/DrawingService';
+import { ToleranceAnalyzer } from './diagnostics/ToleranceAnalyzer';
+import { sheetSvg } from '@core/drawing/svg';
 import { RecentProjects } from './recent/RecentProjects';
 import { SampleService } from './samples/SampleService';
 import { SolidService } from './solids/SolidService';
+import { ClearanceService } from './solids/ClearanceService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
 import { ProjectStore } from './store';
 
-export type FileKind = 'project' | 'archive' | 'step' | 'stl';
+export type FileKind = 'project' | 'archive' | 'step' | 'stl' | 'pdf' | 'svg' | 'dxf';
 
 /** Native capabilities supplied by the desktop shell. All optional: the server also runs headless. */
 export interface ServerHooks {
@@ -132,6 +139,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const solids = new SolidService(store, kernel, opts.dataDir);
   const eda = createEda();
   const board = new BoardService(store, eda, solids.exportsDir);
+  const kicad = new KicadService(store, eda, solids.exportsDir);
+  const clearance = new ClearanceService(store, kernel, solids);
+  const drawings = new DrawingService(store, kernel, solids);
+  const language = new LanguageService(store, opts.dataDir);
   const samples = new SampleService(store, solids, eda, opts.samplesDir);
   // The projects opened lately, for the Home page and for agents.
   const recent = new RecentProjects(store, opts.dataDir);
@@ -145,9 +156,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const drive = new DriveService(store, createDrive());
   // Wires against the solids they run past: which one runs into what, and moving one clear.
   const wires = new WireService(store, solids, opts.dataDir);
-  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), physics, travel]);
+  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), new ToleranceAnalyzer(drawings), physics, travel]);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, wires, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -158,6 +169,15 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
       if (url.pathname === '/health') {
         return json(res, 200, { name: 'robot-studio', version: opts.version, mcp: MCP_PATH, project: store.project.name, parts: store.project.parts.length });
+      }
+
+      if (url.pathname === '/exports/download' && req.method === 'GET') {
+        try {
+          const file = exportDownloadFile(solids.exportsDir, url.searchParams.get('path'));
+          res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': file.bytes, 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+          createReadStream(file.path).on('error', () => res.destroy()).pipe(res);
+          return;
+        } catch { return json(res, 404, { error: 'Export file unavailable.' }); }
       }
 
       // Display meshes of solid parts, fetched by the UI. The hash names one exact geometry, so it can be cached forever.
@@ -252,6 +272,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     if (origin !== 'ui') broadcast({ type: 'ui', ui });
   });
 
+  const currentProject = (projectId?: string) => { if (projectId !== undefined && projectId !== store.project.id) throw new Error('The project changed before the PCB operation started. Retry on the current board.'); };
   const methods: Record<string, (params: any) => unknown | Promise<unknown>> = {
     dispatch: (p: { cmd: Command }) => store.dispatch(p.cmd, 'ui'),
     undo: () => store.undo('ui'),
@@ -273,9 +294,18 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'sim.start': () => drive.start(),
     'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
     'sim.stop': () => drive.stop(),
-    'board.route': () => board.autoroute('ui'),
-    'board.export': () => board.exportFabrication(),
-    'board.kicad': () => board.exportKicad(),
+    'board.route': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.autoroute('ui', p?.boardId); },
+    'board.export': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.exportFabrication(p?.boardId); },
+    'board.kicad': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.exportKicad(p?.boardId); },
+    'kicad.status': () => kicad.status(),
+    'kicad.schematic': (p?: { boardId?: string }) => kicad.exportSchematic(p?.boardId),
+    'kicad.check': (p: { kind: 'erc' | 'drc'; boardId?: string; projectId?: string }) => { currentProject(p.projectId); return kicad.startCheck(p.kind, p.boardId); },
+    'kicad.fabrication': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return kicad.startFabrication(p?.boardId); },
+    'kicad.model': (p: { format: 'step' | 'glb'; boardId?: string; projectId?: string }) => { currentProject(p.projectId); return kicad.startModel(p.format, p.boardId); },
+    'kicad.job': (p: { id: string }) => kicad.job(p.id),
+    'kicad.cancel': (p: { id: string }) => kicad.cancel(p.id),
+    'language.status': () => language.status(),
+    'language.query': (p: CodeQuery) => language.query(p),
     'exports.reveal': (p: { path?: string }) => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       // Only what Robot Studio wrote itself is ever opened.
@@ -321,9 +351,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     },
     'library.define': (p: { module: unknown }) => ({ id: store.defineLibraryModule(p.module).id }),
     // Solid geometry (CAD kernel).
-    'solid.define': (p: { module: unknown; place?: boolean; assemblyId?: string }) => solids.defineModule(p.module, 'ui', { place: p.place, assemblyId: p.assemblyId }),
+    'solid.define': (p: { module: unknown; place?: boolean; assemblyId?: string; source?: { projectId: string; revision: number } }) => solids.defineModule(p.module, 'ui', { place: p.place, assemblyId: p.assemblyId, source: p.source }),
     'solid.preview': async (p: { features: unknown }) => (await solids.derive(p.features)).derived,
-    'solid.topology': (p: { moduleId: string }) => solids.topology(p.moduleId),
+    'solid.geometry': (p: { moduleId: string }) => solids.geometry(p.moduleId),
+    'solid.topology': (p: { moduleId: string; hash?: string }) => solids.topology(p.moduleId, p.hash),
+    'solid.clearance': (p: { a: string; b: string; minimum_mm?: number }) => clearance.measure(p.a, p.b, p.minimum_mm),
     'solid.importStep': async (p: { assemblyId?: string }) => {
       if (!hooks.pickOpenFile) throw new Error('Importing files needs the desktop app.');
       const path = await hooks.pickOpenFile(undefined, 'step');
@@ -334,6 +366,19 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       const name = store.lookup(p.moduleId)?.name ?? 'part';
       const path = await hooks.pickSaveFile(`${name.replace(/[^\w\- ]+/g, '').trim() || 'part'}.${p.format}`, p.format);
       return path ? solids.export(p.moduleId, p.format, path) : { cancelled: true };
+    },
+    // Manufacturing drawings: the sheet to look at, and to save as a file ("outline" is the flat DXF a laser cuts by).
+    'drawing.sheet': async (p: { moduleId: string }) => {
+      const { sheet, data } = await drawings.drawing(p.moduleId);
+      return { svg: sheetSvg(sheet), data };
+    },
+    'drawing.export': async (p: { moduleId: string; format: DrawingFormat | 'outline' }) => {
+      if (!hooks.pickSaveFile) throw new Error('Exporting files needs the desktop app.');
+      const name = (store.lookup(p.moduleId)?.name ?? 'part').replace(/[^\w\- ]+/g, '').trim() || 'part';
+      const kind = p.format === 'outline' ? 'dxf' : p.format;
+      const path = await hooks.pickSaveFile(`${name} ${p.format === 'outline' ? 'outline' : 'drawing'}.${kind}`, kind);
+      if (!path) return { cancelled: true };
+      return p.format === 'outline' ? drawings.outline(p.moduleId, path) : drawings.export(p.moduleId, p.format, path);
     },
     // Firmware: started from the window, so no approval step — the click is the approval.
     'firmware.refresh': () => firmware.refresh(),
@@ -380,6 +425,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     close: () =>
       new Promise<void>((resolve) => {
         drive.stop();
+        kicad.close();
+        language.close();
         store.flush();
         for (const ws of wss.clients) ws.terminate();
         wss.close();

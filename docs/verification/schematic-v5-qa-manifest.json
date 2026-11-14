@@ -1,0 +1,1640 @@
+{
+  "CapturedUtc": "2026-11-14T12:10:35.7668711Z",
+  "SnapshotSHA256": "CF3923ED1C5B1DFBE1424D92F884AD08D1E2422469DB5B17F1B61145D74FA78D",
+  "SourceFiles": 403,
+  "RootDriftAtCapture": [],
+  "Files": [
+    {
+      "Path": "eda\\index.mjs",
+      "SHA256": "C63697D04D03767D8C7A2D8507A3B9A0CC4E4F858F8C74639E82D0DF11F90E1C"
+    },
+    {
+      "Path": "electron.vite.config.ts",
+      "SHA256": "64278108EC30F8A7444E16DA747F59939F9FEB0F6FD3D05918512A345A68CD7F"
+    },
+    {
+      "Path": "package.json",
+      "SHA256": "D171E30646698369317C3993831798A4DBAE27A60B8AE6C896BEB0A3C5B9F38D"
+    },
+    {
+      "Path": "src\\core\\assembly.test.ts",
+      "SHA256": "407690C388002F1F6420CA3786B0D1A1D432DE8987E84986B1691221888DA048"
+    },
+    {
+      "Path": "src\\core\\assembly.ts",
+      "SHA256": "D85014910F2158CE79C855D33A880F1CE4C2B3F20C2F2AA8F576E7263659C507"
+    },
+    {
+      "Path": "src\\core\\boardChecks.ts",
+      "SHA256": "93670CFB3488AE5A46463A58978563C9FA390B14B9B403D3CB8823B9FCB71F19"
+    },
+    {
+      "Path": "src\\core\\boardCircuit.ts",
+      "SHA256": "FB3CF8EFAF0E34390E58A8CAC2C4151F1AFB9DDEA3AAB03D8FA257A116DE9EE9"
+    },
+    {
+      "Path": "src\\core\\boardFiles.ts",
+      "SHA256": "6C85DD4CCB132BACC62D247C8E872FE275E01F1E5963D6CBCE507F0777A841BB"
+    },
+    {
+      "Path": "src\\core\\boards.test.ts",
+      "SHA256": "3684B10DF5810BF1567C271A3934CE02FB747DF5BD08FA744C9AF9CDD595AEEF"
+    },
+    {
+      "Path": "src\\core\\boards.ts",
+      "SHA256": "7102908DDFBBB2EE9AB14FD0EB4A0701AD14A18FF0D861159996527A3F427A50"
+    },
+    {
+      "Path": "src\\core\\catalog\\bearings.ts",
+      "SHA256": "6D671AE481AC13CDDBB716A10D0D1B87D43186B659363DBC5FE223D5E90F797E"
+    },
+    {
+      "Path": "src\\core\\catalog\\electronics.ts",
+      "SHA256": "267E6E56816DBBFF27306E062BC572F50DF4DAD428F58604A81F0588BA8B9514"
+    },
+    {
+      "Path": "src\\core\\catalog\\hardware.ts",
+      "SHA256": "4FDA9260C6DDBB1A0FACFD9047B4266CE988C19D81A1F3FA4C230FDD7F6186A4"
+    },
+    {
+      "Path": "src\\core\\catalog\\helpers.ts",
+      "SHA256": "E4369F4E0399B623EA215859664ABE8918305CF8A482335B09C9F5E9F942B2F3"
+    },
+    {
+      "Path": "src\\core\\catalog\\index.ts",
+      "SHA256": "7E06CBF78501AF9959E52E27447CB8A41F19B875CEE8B1FD2B59722E559D61D1"
+    },
+    {
+      "Path": "src\\core\\catalog\\motors.ts",
+      "SHA256": "5405A349F1C4443FAE5C497B201B0B0DD7F798F053A6E645AA171D62EF33B0C0"
+    },
+    {
+      "Path": "src\\core\\catalog\\passives.test.ts",
+      "SHA256": "AA484ACAFEEA73AC94CC6D8CDB7D54E48FC73D26C613FFCC853464E68263D200"
+    },
+    {
+      "Path": "src\\core\\catalog\\passives.ts",
+      "SHA256": "348213CBE979088107FA891C53ED7E28F59828D631FFBC1A7C8A5EFBCF8DA927"
+    },
+    {
+      "Path": "src\\core\\catalog\\wires.ts",
+      "SHA256": "B65FC4DB17AF0C735B720B59999D811AE5E93A04B8F153B276594543A3BA5859"
+    },
+    {
+      "Path": "src\\core\\checks.ts",
+      "SHA256": "BB37BD862855A9135C72F821712EE22750638AD2FE400C6AC3856ED669832F58"
+    },
+    {
+      "Path": "src\\core\\clearance.test.ts",
+      "SHA256": "67F1595C0401DF05F819BBA22AE69AAB94C5A571156AA80E3475E14856AFE193"
+    },
+    {
+      "Path": "src\\core\\clearance.ts",
+      "SHA256": "16C5A900EAD4A56AE770C6C256A143156C314CF6D947A2423B4B27944AAC7427"
+    },
+    {
+      "Path": "src\\core\\commands.ts",
+      "SHA256": "6A95E25E3F7B5908C027E12E6BA341F2A8C9AB42A42C3797F3E0A1D9D636B41A"
+    },
+    {
+      "Path": "src\\core\\commands\\assemblies.ts",
+      "SHA256": "E9F955503F6CB09723613B7EC1638DD9FF79ED870149EECD589334E5F55066DE"
+    },
+    {
+      "Path": "src\\core\\commands\\boards.ts",
+      "SHA256": "DEF6917123AB78872D5113AE853744976A39FFF7E49DB11B8B67D07D3B0F221F"
+    },
+    {
+      "Path": "src\\core\\commands\\controls.ts",
+      "SHA256": "8AC940EA5CF4E55FF59F7F9E6EBC080091A3F7E484BC20ACE28CBDE3F613F866"
+    },
+    {
+      "Path": "src\\core\\commands\\firmware.ts",
+      "SHA256": "1A6311E0307B6CDB6E09442A804C5D048BF95A11DFD2A3F12085B1604A61FC02"
+    },
+    {
+      "Path": "src\\core\\commands\\groups.ts",
+      "SHA256": "2711C7B9EA14590D7809637415329563C318B5049FCBDAA784FD850CCFEDD6B1"
+    },
+    {
+      "Path": "src\\core\\commands\\joints.ts",
+      "SHA256": "2448CFE6C2E1861DEC0502AE600979134C38E9FE0717BD7F94131E3D02EFDDE6"
+    },
+    {
+      "Path": "src\\core\\commands\\mates.ts",
+      "SHA256": "B58CA088F894EFBA8F6207AF7A4D90A2D507A3517CCEF16416CF50DC7CC4743A"
+    },
+    {
+      "Path": "src\\core\\commands\\modules.ts",
+      "SHA256": "72AC529469990C1E6D6050AC9F015B6B35E190B07B5D254DFF84CD14FB3B073C"
+    },
+    {
+      "Path": "src\\core\\commands\\motions.ts",
+      "SHA256": "DB364DAC63BF301607E5A85CF5D38A1ED281168C8DCEC2300E3F5D87B2D5FAD8"
+    },
+    {
+      "Path": "src\\core\\commands\\nets.ts",
+      "SHA256": "5FAFF16787985FB11D3FCE7A7AB8D794BACD5B321093B73675A843996CF751BF"
+    },
+    {
+      "Path": "src\\core\\commands\\parts.ts",
+      "SHA256": "21AC2E7C010C58B3C818A52F3E79E7CE5D14EE16D77B2958F6C6B22F65FF5E00"
+    },
+    {
+      "Path": "src\\core\\commands\\pcb.ts",
+      "SHA256": "628EDEF6A1286100F9EB19A31C7C0163332617A79FF9264FC122997068783D41"
+    },
+    {
+      "Path": "src\\core\\commands\\project.ts",
+      "SHA256": "032E6581DE50A6B64B5F934FCBBF6B02500A73720D49F4DCD1104103B28D457A"
+    },
+    {
+      "Path": "src\\core\\commands\\schematicAppearance.ts",
+      "SHA256": "9B1252C5DF87F5F49E015BDF245422459ADE3FEEB3B4510AC6E705286E50944F"
+    },
+    {
+      "Path": "src\\core\\commands\\schematicPosition.test.ts",
+      "SHA256": "E03D7E87FA12716D05196D61C0B0D8A3C991BE63B42FF0FD0BFE9E87AF849D39"
+    },
+    {
+      "Path": "src\\core\\commands\\schematicSheets.ts",
+      "SHA256": "3A4D900A8F3700C21504D1950D501FEFDADEC0A022D7505654EB86C8C7170090"
+    },
+    {
+      "Path": "src\\core\\commands\\shared.ts",
+      "SHA256": "770C8917A2EFB4076759B506EB2667FC8023D78BB5C86B7AA5B7670E5F76FF9C"
+    },
+    {
+      "Path": "src\\core\\commands\\wires.ts",
+      "SHA256": "686F30C298E9063CABC116E2552E657CAE1ADE4DB88630FAA9E619F3B6558F64"
+    },
+    {
+      "Path": "src\\core\\constraints.test.ts",
+      "SHA256": "507CE244473A33CDDCBC7D7CBB18F48C8DBCAC640BFE12D0CD4DC40FF87C9611"
+    },
+    {
+      "Path": "src\\core\\constraints.ts",
+      "SHA256": "8FEFD39D404D66AF5FF8B9BA2E3DD1E83AED7F9874CBB128D97097BF9EB4588F"
+    },
+    {
+      "Path": "src\\core\\controls.test.ts",
+      "SHA256": "23CE64C86E0B2906319B6FF1895584C0C49CDD94D7FA126D658D3BBAC436E0E0"
+    },
+    {
+      "Path": "src\\core\\controls.ts",
+      "SHA256": "F59BA08A6ABFE3502FB129AF9125F814555FA04FE2B12B7C372E0DC9169FD4E7"
+    },
+    {
+      "Path": "src\\core\\deviceSymbols.test.ts",
+      "SHA256": "A8FADD243ACA39D93119AC43C31767C1CE50DB439F2783261F2458363BBC5A8A"
+    },
+    {
+      "Path": "src\\core\\deviceSymbols.ts",
+      "SHA256": "C78495AF5425F96CCACF7F2913A70601B6B316BCF0A51DB5098DA5E990B57CD6"
+    },
+    {
+      "Path": "src\\core\\diagnostics.ts",
+      "SHA256": "7863583DD47749353B7DEB634BCC9692C7B9F453FCA540C4AA9476E71A68E349"
+    },
+    {
+      "Path": "src\\core\\distanceField.ts",
+      "SHA256": "F13A02E00FD6F81A297AABBF001C08C00B76138D75E94B97A6564F8C6F7427E4"
+    },
+    {
+      "Path": "src\\core\\drive.ts",
+      "SHA256": "0D0A693E030B266A78C33C71384A8171228140AA759E4BFFF9C1713FDDA50D19"
+    },
+    {
+      "Path": "src\\core\\electricalRole.test.ts",
+      "SHA256": "39F0FF7A97ABF9C69C02AD0E030F20165059388F718E3DA5D8DCCB14E46925CE"
+    },
+    {
+      "Path": "src\\core\\electricalRole.ts",
+      "SHA256": "A33A225E2DFAD2D11A5C1653EC0DC2C7B8A5685AAE77EB321E6D661888B3B1FE"
+    },
+    {
+      "Path": "src\\core\\facePort.test.ts",
+      "SHA256": "CB3A3CE2DEAAC752CFF6A210614D61CCAC50E9740215636CD97DEF99970D2AAC"
+    },
+    {
+      "Path": "src\\core\\facePort.ts",
+      "SHA256": "6B5AD2FC185234FFB406D97A01BF9AC2C2A8382EF3D930FCC104D55DA5454C13"
+    },
+    {
+      "Path": "src\\core\\flow.ts",
+      "SHA256": "FBC4674E06FE10958B1C39243B739A54061710664C60741BD65D3ABA4E7F1F2D"
+    },
+    {
+      "Path": "src\\core\\geometry.ts",
+      "SHA256": "2CD6F66EC466FD616C54DCB0F51E73F93778C3E7F0C1165AD543713D96C8263C"
+    },
+    {
+      "Path": "src\\core\\groups.test.ts",
+      "SHA256": "714EF372BAFE5C69DFB26825651858A02FC7AC0B687FB8E81C01458C1D481FF7"
+    },
+    {
+      "Path": "src\\core\\groups.ts",
+      "SHA256": "076A140F52FCA7625D1562C323AB4DB24CCDAD2FBBC863943BA74A11794CF414"
+    },
+    {
+      "Path": "src\\core\\ik.test.ts",
+      "SHA256": "D6970B0C7A2D5E2094760842710F80B03010EACA16B1E623F225F1709CEFF61D"
+    },
+    {
+      "Path": "src\\core\\ik.ts",
+      "SHA256": "F6B277515C2538A1CF2E4D419C7657CE5D6BA663A5C8EC2785F5F7FF40966BFA"
+    },
+    {
+      "Path": "src\\core\\interference.ts",
+      "SHA256": "CF993F9BED011C1D4E4B78DABDA82E6244F521800CD5686AF663F8E0B2D1AF59"
+    },
+    {
+      "Path": "src\\core\\joints.test.ts",
+      "SHA256": "B5BA435E54E65BA90D2FFA22A9534D43A88BCB23E9355D654F6346DB35F96A61"
+    },
+    {
+      "Path": "src\\core\\joints.ts",
+      "SHA256": "BC96F91F5C9F691E5294A929989B1F3D5B99E06C2CCE444A0EB00666AE977D82"
+    },
+    {
+      "Path": "src\\core\\mate.ts",
+      "SHA256": "50EFDA35C9847CB28E3D6EB3FDB17FC7C3A4DD7F3372E97CD119D603A75A1D65"
+    },
+    {
+      "Path": "src\\core\\math.ts",
+      "SHA256": "3F005DBFB6535897F8EE8F59A7AEB570370D44829BC2DBC20579671CA1831D74"
+    },
+    {
+      "Path": "src\\core\\meshCodec.ts",
+      "SHA256": "9F7FD1554A17915D884D3C42310E64464AE86FFED98DC73ABE375BDB286FE579"
+    },
+    {
+      "Path": "src\\core\\meshField.ts",
+      "SHA256": "3408604427492F5611433055C6C51AB3BB8A3E5ACFBF13978B516E45288481F6"
+    },
+    {
+      "Path": "src\\core\\mjcf.ts",
+      "SHA256": "5D69E40866B99DB47C11E04FB35FFA9EB64B66CC8D82ED2967CC68D30F56AB7D"
+    },
+    {
+      "Path": "src\\core\\motion.test.ts",
+      "SHA256": "C80154723BD9D8E2E43DE471B96A77852AF0735170343CCC57AABB1234D86B1D"
+    },
+    {
+      "Path": "src\\core\\motion.ts",
+      "SHA256": "5B1882C51C207436CE95AC8280360F898AF2367E2591D934F7AD91F398785838"
+    },
+    {
+      "Path": "src\\core\\motionChecks.ts",
+      "SHA256": "9F095E991CAEAF5F649D6FE3EA4F6EA8671154647F71FA39A0E94EBCEC03212E"
+    },
+    {
+      "Path": "src\\core\\pcb.ts",
+      "SHA256": "0FA9BE2B02050C44C5E965585DE2BA351DEE2E55CA3A25A4FA544B357968569C"
+    },
+    {
+      "Path": "src\\core\\pinmap.ts",
+      "SHA256": "7B1044EAE0F7E413508F3B8A0354EC07D44DF5C6C529325C60B7DB992144FEAF"
+    },
+    {
+      "Path": "src\\core\\programFlow.ts",
+      "SHA256": "A4DABADED4179D720032E57908C2A6162514C72E43169523EA7325BC85A9237A"
+    },
+    {
+      "Path": "src\\core\\project.ts",
+      "SHA256": "C27B9CA0DEE0BFB8E9554176F65F765FDA701AA3E671BF1153B3D3F641FB4FC7"
+    },
+    {
+      "Path": "src\\core\\protocol.ts",
+      "SHA256": "4D4A1D3357FB9D8E1F910531C2BF1FEC14D182DF1CBF3F217972CE73FC5890CB"
+    },
+    {
+      "Path": "src\\core\\routes.test.ts",
+      "SHA256": "2C383548F9ADEBEF71148A69B059BE341414C33A2C4071BE4C6F96D5600DF1E3"
+    },
+    {
+      "Path": "src\\core\\routes.ts",
+      "SHA256": "30E444946ABD9FA4C09177849D32F96BBD56C5D8B23DD4C0B46E18E305E2204F"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\assembler.ts",
+      "SHA256": "9DEDC197C0AD53585E00DA3CA649A852075113BCCC6B676266393400E66CDE84"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\behaviour.ts",
+      "SHA256": "082D7ADEB6DF2C75153D5CF1EE16B12E6D7BA54BBCF770F530AAF7DD13380FD7"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\dims.ts",
+      "SHA256": "4C5384D53D360B29FFE20B71E4FE3C214A25F69819E85D48E64E1971A4276D06"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\electronics.ts",
+      "SHA256": "A29C71E57E4522F89F8EFC0988A67BE5D6B752D331321CFB4A0FCA9DFB649FDA"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\firmware\\esp32.ts",
+      "SHA256": "07ED813B46DB798BB772D1A95299FC16B67A3C80029DDC5654DCA6A8556F297F"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\firmware\\pi.ts",
+      "SHA256": "CA015467CC6D403DA2493165928BBF14EFEDEF7E0BEE7B8E0535E2ACC56BF257"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\gait.ts",
+      "SHA256": "73E49F126859A98B65E66FC54ECCE4D75FF7915295EF757E0AD76F42B6EDA09B"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\index.ts",
+      "SHA256": "E98E3C227FC421A67D2CD3A8F98A557A5692BC90E8599A13E0C1DF2F2ACF3FAE"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\kit.ts",
+      "SHA256": "C06756016425ACB6529D9B1B8DAC76620AF810AAB2AFCA7C2A706FDE26CCA996"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\mechanics.ts",
+      "SHA256": "793F881CA26E969C4326D4B845D78599CDFB4483BC63453A9F7AC036D7D53876"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\parts.ts",
+      "SHA256": "0B470D36CF527107F357005BA0BA098DF5CCEDCBE5FB36D3E5F88513A54BF761"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\schematics.ts",
+      "SHA256": "2CC4B725EB0D145A9B04D2A22B334AFC9A0AE529FB9D65C198888E1487C59BE0"
+    },
+    {
+      "Path": "src\\core\\samples\\hexapod\\wires.ts",
+      "SHA256": "7032DCDBF6F492585DB8131830375F657ADFA464619C9EEC652206A6FDF9F311"
+    },
+    {
+      "Path": "src\\core\\schematic.test.ts",
+      "SHA256": "E1D5836B2C2567147F397BD58F1B294162A07EBE73BDFB65B981EB3850257536"
+    },
+    {
+      "Path": "src\\core\\schematic.ts",
+      "SHA256": "7E8EE66D7DB5CFC70236D22A1A0776D168FC6F0D31ED0E72A3C948215DA69F2B"
+    },
+    {
+      "Path": "src\\core\\schematicAppearance.test.ts",
+      "SHA256": "67083E785BA77A956E193071D6CE19B18FB1867F15953E39197046534896C89A"
+    },
+    {
+      "Path": "src\\core\\schematicAppearance.ts",
+      "SHA256": "67D0424E62F850E94E41F1365AC5DE363C0FB4989CB882040CB144AD59DC7E37"
+    },
+    {
+      "Path": "src\\core\\schematicAppearanceImage.test.ts",
+      "SHA256": "091F386617D3EF1024DCF1AB82399E907AECE3735B94F005D06FBEA5005E382C"
+    },
+    {
+      "Path": "src\\core\\schematicAppearanceImage.ts",
+      "SHA256": "FD0A82D23568B44F60590263EB3BADC5D67E46F9A558E3C29ACD3B2590E5CD00"
+    },
+    {
+      "Path": "src\\core\\schematicLocation.test.ts",
+      "SHA256": "CD6A59199CBDA1F648EBCB995F1D602A69E499ADFF5370FB5075CE60216CF126"
+    },
+    {
+      "Path": "src\\core\\schematicLocation.ts",
+      "SHA256": "6213A9DA79423C1152FBF7274712A5A3B9A176730DEC9CC12A6B1E49FCE21088"
+    },
+    {
+      "Path": "src\\core\\schematicSheets.test.ts",
+      "SHA256": "37743DEEA3BC832F54ABB809F2528444BD9F795B6C179BB6B786EEAD6F95536A"
+    },
+    {
+      "Path": "src\\core\\schematicSheets.ts",
+      "SHA256": "D1DA0284E8F4C7928A91CD110B8F1860A02741831D5F132EC513B3EF6AB4DFE8"
+    },
+    {
+      "Path": "src\\core\\schematicView.test.ts",
+      "SHA256": "E3711E713A6E673CF5A68E088E2BC1B64FC38BE44C538ADE7949B80028931C16"
+    },
+    {
+      "Path": "src\\core\\schematicView.ts",
+      "SHA256": "07466C6DEE546E84D69D24E6F15104861F6B7F93A9BD4CE656A10DFD74004E08"
+    },
+    {
+      "Path": "src\\core\\sketch.ts",
+      "SHA256": "44B74F86692A1D48778E3D9F68E232C5536A08F60096D16D47BE121E44943618"
+    },
+    {
+      "Path": "src\\core\\solid.ts",
+      "SHA256": "E1C10E0ABC5C364392052CC740C3E07B421A54BC3BBB269823ED68D488A2CF2D"
+    },
+    {
+      "Path": "src\\core\\solidShape.ts",
+      "SHA256": "9DBD08566BE6A5A670EC33C7C7C648405DFF4C202FB04F33034B4A7A61A6ECF0"
+    },
+    {
+      "Path": "src\\core\\symbols.test.ts",
+      "SHA256": "AEA64416818A97D1C806E4F93CD2E1EC4A16E322F384E1A218AF1B0C8FE5D633"
+    },
+    {
+      "Path": "src\\core\\symbols.ts",
+      "SHA256": "EC4A0EDA28FA45410194A68C6CD00D8558A5AD8D962B5A92BEE55F9915363AF7"
+    },
+    {
+      "Path": "src\\core\\templates.ts",
+      "SHA256": "EA8E9B9339A8EC017E167B402A9A469A3FE2E2C45F965A88E1E25DE64D9CB489"
+    },
+    {
+      "Path": "src\\core\\testing\\arm.ts",
+      "SHA256": "BCE7684A213CC32FB47EB1EAB43D3AF2BBA2C491DB5ABEC4DB230AB6F777A19A"
+    },
+    {
+      "Path": "src\\core\\types.ts",
+      "SHA256": "03021DA5D223397959B1BF8C02F9EF274B67C115D1CB2F64376860613CA872F3"
+    },
+    {
+      "Path": "src\\core\\wireClash.test.ts",
+      "SHA256": "3176A345E49917BFA3EBE90821C77F67AA98B6182368CA496C476BACDD158670"
+    },
+    {
+      "Path": "src\\core\\wireClash.ts",
+      "SHA256": "FEDDBED9E6F235B4040DDF0535B4813DC712937BE8872DA42654CADB881902D2"
+    },
+    {
+      "Path": "src\\core\\wirePhysics.test.ts",
+      "SHA256": "4241AA762B953EF3FD26E91DA63C7384113F3FE86C6D04C886ABE71A1820C64A"
+    },
+    {
+      "Path": "src\\core\\wirePhysics.ts",
+      "SHA256": "B06F64AEF926BDBFD2C93340706D5369B7465C3F2794F80281D31CD8E8798E10"
+    },
+    {
+      "Path": "src\\core\\wires.test.ts",
+      "SHA256": "3E00168A8EB884A7A7128E92ED9B21163629CAFED2E9B22F30DEA5DB74A177CD"
+    },
+    {
+      "Path": "src\\core\\wires.ts",
+      "SHA256": "0AEDA262FCEFFE721D7F1302549CB270A637C7481EFF149208A7B5A71CF964C7"
+    },
+    {
+      "Path": "src\\main\\index.ts",
+      "SHA256": "C73DEE86418BC94DD2DA396D0BBC143443970D24316B6B09ABF71CD7D67B80C8"
+    },
+    {
+      "Path": "src\\renderer\\index.html",
+      "SHA256": "3A6847F01B52D70379BDCC1ADD8B3C3A95E028B094A44779883A15AEAA6173A5"
+    },
+    {
+      "Path": "src\\renderer\\src\\app\\App.tsx",
+      "SHA256": "B98653F2CD803C305794E7018FBE278D424E16767EFF35283C6AF1C054B6ABA8"
+    },
+    {
+      "Path": "src\\renderer\\src\\app\\shortcuts.ts",
+      "SHA256": "89B79D0F806173D6243889B87142D60BD17F9C8D1EA0049131C6489D3D259031"
+    },
+    {
+      "Path": "src\\renderer\\src\\app\\workspaces.ts",
+      "SHA256": "756906BBC9841AB466FE6DF8234D3832E1B05C14929F5A68686EBB0B71D6B0A6"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\add\\add.css",
+      "SHA256": "E25A5B49AC9C3D92B725AA7E8210B4AD923AF9CD23EBBD974A7EFD6D98FE0848"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\add\\AddDialog.tsx",
+      "SHA256": "73FA63F74A6CC9AE482ECA833B95538AD4BB1F03DF948883D15BD96781A0C6F6"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\add\\addModule.ts",
+      "SHA256": "43E5A0357095086E584F078747C631759CE3489BF34256E5CE1EBCED8BEC1B3E"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\add\\CatalogFilters.tsx",
+      "SHA256": "26B009AD4E53AA3198DE0236B76BF43E6A99CAC2152846BC76B1D5CDC78F2138"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\add\\CatalogList.tsx",
+      "SHA256": "54E7C271E5DF2812CB669E36A495D8C09A980AC6594B1349D369CF8D67BCEFD3"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\add\\CatalogPicker.tsx",
+      "SHA256": "566A5DF7795465549238A88B29E02B30AE587A0AD3D3C3CE45F3367F58CD6283"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\add\\ModuleDetails.tsx",
+      "SHA256": "D278817B27D1242BFA27FF5C83D3DE0C549BB215253D317E9904D2787C562CD9"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\add\\NewAssembly.tsx",
+      "SHA256": "55E77144AF7EB6E0EC75D1D86AB51895EF3E4E2905B45FF5ED0EFDC43CF17A37"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\add\\NewDesign.tsx",
+      "SHA256": "4C67FC3D0E66E89295BDB1707C200EC6B4882B4F4CC12F2B8A7546170C453EE8"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\agent\\ApprovalDialog.tsx",
+      "SHA256": "8D550BC380358606E60DE876FAD40BF39DC8C40F5E469AFBCE42B4F2FFCAB708"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\agent\\McpDialog.tsx",
+      "SHA256": "F2C22E4CA64B38124B17DCF0C6409CC4CCA6C6C773107829288F073C4D6B7E2B"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\board\\BoardActions.tsx",
+      "SHA256": "2902829EB8BC2ECBA9C8508AD90F1971177A0905EDC4BB01BEF32AE28FA994D5"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\board\\BoardSheet.tsx",
+      "SHA256": "5934BA84F995871D5F94800F308811A4045885B33237F07A54CE7CE723FEBAF1"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\board\\BoardToolbar.tsx",
+      "SHA256": "1C0C2DA2F0FC57EC85716CE93A9D1D747E404A132A7C4ECE9FF04930987F3387"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\board\\BoardView.tsx",
+      "SHA256": "AEDF240802657AB055B709A135572F78557712568DDA50940BEF467DA7063A49"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\board\\PartsTray.tsx",
+      "SHA256": "EB2ED172A25229525D0D35DCA2B9291C652CF5D2C4CAC34E633E14F99ADCB799"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\board\\useFootprintDrag.ts",
+      "SHA256": "405A8424C280D82ACB4C9EF55AEDB8E82A9105145E5BC634AC68CBD158D24B21"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\board\\useRouting.ts",
+      "SHA256": "1D54CD12E9C4EC115A4493C2879B3A91BA9240BD57883170EC7E570232B5D610"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\code\\BuildOutput.tsx",
+      "SHA256": "3C418148AC46A25D5234E7C2F34CC55E9CA45E818C33F6B8CC06C11686E09716"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\code\\Editor.tsx",
+      "SHA256": "2867876B504389A3AA82A8894235E229D6166A86C6616DC5795D68267A5D3F10"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\code\\FilePane.tsx",
+      "SHA256": "C9CF1B2EC35D047D2B8A02413F9816530699FA3DE063334F1C6781B5591AEB82"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\code\\FirmwareView.tsx",
+      "SHA256": "421C4166BD5A47190270594E08E74595BCFADA592D225966FBEDE93CEC45AAD6"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\code\\intelligence.ts",
+      "SHA256": "C6AC0B0D9A48BAFFA29A93F5E65C6CEE0F2983C0FA5BC9CD41E8AC2D61DF0791"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\code\\monaco.ts",
+      "SHA256": "8FD19A13D3C74E6497CB0538AA2944DFC22CB055A2180EDF3E46FE20C4408FE7"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\code\\ProgramPanel.tsx",
+      "SHA256": "183319149547BA644B0A14A62E2407587C88D94243D38A0C8D6E3C63596392CB"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\controls\\ControlList.tsx",
+      "SHA256": "863186C2B267885639B1F85EEDE482019279E21601EBCA4BDD25633C4F6AEBE1"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\controls\\controls.css",
+      "SHA256": "7BFAD8C6DD70C542B4546A90E6C9D4544C8E66F8D49A492D3DC9A258B5A02248"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\controls\\ControlsView.tsx",
+      "SHA256": "82AB90F077910BD79B3FC14038509D9E65D858D2EDB51607BBDA27AA8D9C412F"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\controls\\DeviceViews.tsx",
+      "SHA256": "52E6C4055A3257033E035D12A5671CD0871EB427E9C43E77B1DB8BF0C2AC646A"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\controls\\useDrive.ts",
+      "SHA256": "4F80BD8423FC285DD409098E77A8E55B91A7A107D269DC8D5FD4BEC7C662E531"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\controls\\usePhysics.ts",
+      "SHA256": "DB9F05185D6DFAD8DE54D84D3AC7E48F8ADBFA8D745890A5FD882EE1A582B363"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\insight\\ActivityFeed.tsx",
+      "SHA256": "FE9CA77D975C8E5F6F73089587C1080FA3E45CCD34B7FAC4823DAAFBC2A6E203"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\insight\\BomTable.tsx",
+      "SHA256": "D89D72DE25BD0309F07636B66C8488678AB5A87B8191F51CB7B356FDC85805CC"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\insight\\ChecksPanel.tsx",
+      "SHA256": "E9E49D5C34FDE63EF88A5888BBA989093ACF6DAAB7B01BBBD069C9558C666460"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\AssemblyInspector.tsx",
+      "SHA256": "D017ADFA566F0EBB551FE5CE1F1DA7FEA22AD8CFF9F262C56C2EFE6CD05882F9"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\inspector.css",
+      "SHA256": "8E9CB5A4B7BD0BD7018257774E982D3FF59E08DAC1DC170052240BE9A9CCB2B4"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\Inspector.tsx",
+      "SHA256": "49BC46802C585F0430A1E702E107DD63D15DE8CF07A21E145E3705F00E1EBE2D"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\JointsPanel.tsx",
+      "SHA256": "B39136A894E0ABD371FF4B68A91F5300E5C6CCA44D7D4B2EF6391D311C23D8D4"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\NetInspector.tsx",
+      "SHA256": "5E6157E1ACCF441A6EF638A6EF2A85B7734F674F7B1F06777D00DE5026E3F570"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\PartCard.tsx",
+      "SHA256": "43E631C4256B941527D1FD242773EF15F3FE0FADD36AD26497826C55FE9864C6"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\BelongsTo.tsx",
+      "SHA256": "DB7E503B46FAFFEBFB00BACEAC55065C6EB16B910082AC3AF56B8CF87ECC373F"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\Disclosure.tsx",
+      "SHA256": "43679382AEBFFE8D54C8757036D313ED6F9FB5838AAFD7BB8531981F7B34ACCE"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\Group.tsx",
+      "SHA256": "BB679B91B6F33BDEB3CE773EBB394DA2B4F5AEA85B2520C470DC6A8DFDFA1820"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\HowMade.tsx",
+      "SHA256": "1B1F1D5DE96FB5EBAB07E5B3F479400736EC2EA72619AFD5C2B324E8DB02105E"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\Mating.tsx",
+      "SHA256": "A4B732A465D1EA203D557DAF3523AB0FBE20A706F18964C1D86E5CD1556C8205"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\Motion.tsx",
+      "SHA256": "03A674239F1A762D75C41CEFB5B87969C2C25E5EC1BEBE9D20672F51C3420C9E"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\PickedFace.tsx",
+      "SHA256": "7D52B95AFDC04B5BE5C0D1EB72C10B2E1942AFC1D937F810722FE9EE1AF732BA"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\Pins.tsx",
+      "SHA256": "3F65953F19F34E36C88BFDBAC7016D097866FAB0CE0F7CD66122F17CE2538FE3"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\Program.tsx",
+      "SHA256": "08B06C45A1310DF738AE93EDDA7A539CE6E7FF580151DBC113063FC53B219FFD"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\Specs.tsx",
+      "SHA256": "E51AF2DD922BBD0E0F143578816A4AF9C8FD109708AB93D5559B3158CEF876FA"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\Transform.tsx",
+      "SHA256": "665A47853F147E6ADB3CFEF23E1195BCA080F7F4C38BDA9FF51C99BE77807322"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\Wire.tsx",
+      "SHA256": "CDF68CBC141EBF70E6A802DA613F9EAE3A0F7B991A0E72CC25344A917A007BDA"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\inspector\\sections\\WiredTo.tsx",
+      "SHA256": "0D224FC06ECEBCC1ED1112985F5D43E6CD92197EBA4C14503F1E15F3EDB28547"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\motion\\flow.css",
+      "SHA256": "8AAA181F158CD543A6EF8B16ADCF6205389D84187A12E39900E0CE22366C5043"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\motion\\Flow.tsx",
+      "SHA256": "E2DBE4FA42FE299C3A4DE5219B874A22C57B209DFC2933EFDF45D5F755D2B0A9"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\motion\\MotionBar.tsx",
+      "SHA256": "90E7E4A3BFBD17CCD4B0CDE3837927434CD4A275346C5F610C6F5CF3C805E447"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\motion\\MotionView.tsx",
+      "SHA256": "DD4CAD944536DE85CBA18BDC7C876EAD2824C6695EF6FA626474045E442B64DB"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\motion\\Track.tsx",
+      "SHA256": "91F9DCEBEC7E90346C383102249CAB1697AEA8E0662E3335A7889E10588E519E"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\motion\\usePlayback.ts",
+      "SHA256": "9E925F7D90BFB27F3039D7CD129E11EE01D334646C8BFC347EB39A5D1A640D8E"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\outline\\AssemblyRow.tsx",
+      "SHA256": "99930322309AAFBF6E982B4978699DC63AE7713D3D74179E61E2092608822EDD"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\outline\\AssemblyTree.tsx",
+      "SHA256": "F838E3F537A19AF572B16594A289256BFE1ABD558AD9283A85F6D3A5C3E8B19B"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\outline\\GroupRow.tsx",
+      "SHA256": "91655E11924F4014764E20E8FAE1DD25DE05EE8E9BD9527AF5E259A43F433E1E"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\outline\\outline.css",
+      "SHA256": "ADC7412FE089B233A1E59132E1045FBFBC71A994940D2F1678C2194C6A9E662C"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\outline\\Outline.tsx",
+      "SHA256": "C6584EF3982F2B1B5A460F121102A2C340EA78A6233EE6DEF72E6A8DA8202148"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\outline\\PartRow.tsx",
+      "SHA256": "85FECC141C97FC93BC8ABA8C02F373E67A1BF6FAC8AAB9059A26039BB61ED93A"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\outline\\treeModel.test.ts",
+      "SHA256": "A96D07F7AF74C5EB1C5142FF61629D58F0F89F4151CEA1A601FEBCBA56D2B681"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\outline\\treeModel.ts",
+      "SHA256": "E1D89D71E04482FFB1FAA1F4F00A0D5C924756CA8FCC1D61E6548607ABB7FCFE"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\outline\\useTreeDrop.ts",
+      "SHA256": "9D63FCD2B213C5DFC1B6E497F9D50BE790239BBE86C050273100FEEE63917E7F"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\parts\\CustomParts.tsx",
+      "SHA256": "89E39709CBD89437DF1166FDC5FCDB3415F6F68D75565C1BB96A2D4BDC26B1C6"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\parts\\MechanicalView.tsx",
+      "SHA256": "0CF26DD4999993694AB57A162D539F3C93DC9D9A2E94619FA724329E89CB5F1A"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\parts\\PartPreview.tsx",
+      "SHA256": "1F6FC8387C7C241CC85712B8BC02222707B77EE500B5F5147DD1F46A98BBBD2B"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\parts\\TemplateForm.tsx",
+      "SHA256": "F255957500151738A24F4BF3B6940AD57697449F96E158CDE14CCB4AA37A2144"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\Assembly3D.tsx",
+      "SHA256": "A9EECE1B3C15D7B006FE324A18F8CA0A78547C9E23E5E3DEF58667518F8874C4"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\bodyTravel.test.ts",
+      "SHA256": "4FD39B50B405B862477F6FCED37D1ABC9FAF6F66FBF457DB6BB21631EFF5637B"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\bodyTravel.ts",
+      "SHA256": "C0455AD8BD82C345A304BC98183546FDD7DD5EA5CE1D62AAB537F599D0ECFDDD"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\Breadcrumb.tsx",
+      "SHA256": "EF88FD4787E14AA87A0623817A276AF12A29BCC12ABFD30C89E7F2A9C21787A4"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\CameraRig.tsx",
+      "SHA256": "251FE4D2AAA5C29226BB68DE04413535559B4C3BA36136591364B31FD4D05BAA"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\facePick.tsx",
+      "SHA256": "29570976D61C4980501545EB665501E26646ACDEAEC75ADC20A0447D64E3EAB5"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\GroupMover.tsx",
+      "SHA256": "22C9CED639FBCA85210C4B0131742831E2E15055890DF02B63E05E1143B66110"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\handleTravel.test.ts",
+      "SHA256": "97C1E1A8B972D904BDB81283A830941FC153374834CCCF4343C13C7E5B29F8B5"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\handleTravel.ts",
+      "SHA256": "0C376D86A31F188227A371514184842E649AFA730CFE6BAC5F7CBECFA3BDCF95"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\JointHandle.tsx",
+      "SHA256": "328FB9A9C06E725CA2CB1E150CB406E6657A4BA2E07C14CAE0FBE8F7B5096686"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\JointMover.tsx",
+      "SHA256": "DF7AF1ADFEFC37E1983EA82EC9F37238DD60B54D75867BED3E67B8579E22D3D4"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\mover.ts",
+      "SHA256": "CC812A802E1D188AABC59BC90DB452B942B2B461B6FDF4B5D357571A7235E860"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\PartObject.tsx",
+      "SHA256": "35E17C183FBAD434E42D2312AE08B5D517373CF12F715430F6C6ADE56C7CAD76"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\RobotDock.tsx",
+      "SHA256": "01915F4783099BB9ED480AAB40A8DDF30ACCDC45CE5D7FA571A089CB83A649FB"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\useBodyDrag.ts",
+      "SHA256": "E2D69A2E75ACF26FC29B3720459812CA2F714375C326A0F856D6FCE7AF990570"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\useJointPose.ts",
+      "SHA256": "59224ED070CEE3E88E9193BADD46447B3CF79BF1442FAAD03B74B5CB2AFDC810"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\useWireShapes.ts",
+      "SHA256": "1408413D3956448D7652CBB14E87C809D005F9E23CFB4FC8027D3E9996BAD107"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\ViewOffset.tsx",
+      "SHA256": "65C2E68ED30D96E5C0DC16F66B024F56216225DBA66779F2449D451710F4FD3A"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\robot\\WireObject.tsx",
+      "SHA256": "5F0C53BDC8F9FCB7729475BA61B2A9A8C86B05DEE85121BBC1CB1A5078DA4CE2"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\hardwareAvatar.css",
+      "SHA256": "E1D0E45711BC847F66DE1E2865735C102B2677EB4C3105F36E0A99E6FEE7A291"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\HardwareAvatar.tsx",
+      "SHA256": "72CF39989B4B57700A203DD0B6BF80EF10DC9E6B7A97B6CF5AA45DBA6849D1AC"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\NetLines.tsx",
+      "SHA256": "0543B907A3DA9A0D5174EB0B8F1F53B7DD46DC2547B8ADFEE72B3DCE0D219CDA"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\NetList.tsx",
+      "SHA256": "4CD228C98DFB0B4A7A8A52ED31D9C21FE7A3BC70BAB130CA0A4FB54A7F8E01BA"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\OverviewBundle.tsx",
+      "SHA256": "403EA40ECC978EEC348FB58BD9BF8AC05E3EF0435AF2AA7238D09D139A41EEAC"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\OverviewBundleDetails.tsx",
+      "SHA256": "8846DE86452C6BF263A98AF916FAF89152A607EE5A55C4926C0219316451E336"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\OverviewHardware.tsx",
+      "SHA256": "0694C936B7A480A07CC09A0FEEF4C9198F68D377BBD175DFC0BA8F4444C84CDB"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\overviewLayout.test.ts",
+      "SHA256": "D500F81FBA4DC0EEBE53A103B5D231031F2BFA0153B557D6E9404F549D6219C0"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\overviewLayout.ts",
+      "SHA256": "1B6D51B35B7ECA8EC2B0F4C2F58940512A48D274A8B00B9595952C300D5DEE2E"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicAddDialog.tsx",
+      "SHA256": "628CB426B94C0AA465AA581E1194D259BABACD6D79C4D1682D3B28D692F0BCA4"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicAppearance.css",
+      "SHA256": "A6D35D0E8C360DC33837156422F3DCCFA70BE474A38F601378759F81C0948E69"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicAppearanceDialog.tsx",
+      "SHA256": "C03061F91A0F77BC1A3E64011B914D9A2247CE46024320BE87C022BD6EB9808B"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicAppearanceDraft.test.ts",
+      "SHA256": "368FC770AB60807982F2E6A1A261924F6DFBD540A613D13BF34EA513849402A4"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicAppearanceDraft.ts",
+      "SHA256": "6B0037BD05131B5C18E21316E48B0B0A8DCBDF5AC2C23A1F5487589396D36B7E"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicAvatarFile.ts",
+      "SHA256": "AEC00E01BB7A684F49F786A0CD1450DFF98DDFC76D9C4D50A49776666652DC93"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicBundles.test.ts",
+      "SHA256": "0B2155E45A61464DD8CA1E10A30E1C277A3F9AD4256A8F8184F58926E713D3FE"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicBundles.ts",
+      "SHA256": "149B68FBC4F5B3F77192335AE9F7ACEFB4D63A171DF68412D2DDBC9519A81A95"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicCamera.test.ts",
+      "SHA256": "1DB7DA33479977EE05833465C538AE4D385FE869AD166C3CCE1BAD728934BBE0"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicCamera.ts",
+      "SHA256": "990A6F85AEBF252CF8AC40BDB9FC613426F2456D8CD0A2D8A6EF39BA373AEA24"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicConnectionDialog.tsx",
+      "SHA256": "D9D5D095401F4591F157796FFE127C538B2388BC6E5B47EBB10F14DDBFA7F463"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicDialogs.tsx",
+      "SHA256": "DDBA3F14C1A5FB8928197DD7EC0FC684BF7509F6FF326F9AD06E04DC846A5B98"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicHierarchy.css",
+      "SHA256": "F2590BEC3776335656DB85D2E4442A4D7D18F4B95A2D31AB279C769B0956AACA"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicIcons.tsx",
+      "SHA256": "85F92201C6BD911D848F3273ED0870BA026D95580E66EA3EC71931B155305A40"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicManageDialog.tsx",
+      "SHA256": "F92D9D0FBBCC7F6E050CD1A0E9EFE518FDDE5646A10B33AFCD0BE0C98C718BAF"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicModal.tsx",
+      "SHA256": "7D4093798EA3BE726A066D3D09B695E064F587859E1A0FD0EA9CBB58FF517594"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicOrganizeDialog.tsx",
+      "SHA256": "3B1BD838D7DF76EA60CBFC90A3E54BDBF4783A5B811B1095D8AF97FC8B2DB502"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicOverview.css",
+      "SHA256": "617A11D361763950D993C677C2639607C855B93CCBE1B02D4EEC0BA65E8C4F8E"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicOverview.tsx",
+      "SHA256": "B4D6EA319A51A2E3032EA3598943401BAEDA26A356F70ABC8BB10BB92468DA3D"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicRouting.test.ts",
+      "SHA256": "54F2EB81020A0846C2D9BC824DC4D16EDA77E9C5264162E25B5AA085A774ADC1"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicRouting.ts",
+      "SHA256": "8A299FC3BF262A9CA027394EE13B213D8F81E3C34374844B588CE6B04F2F2596"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicScope.test.ts",
+      "SHA256": "481680643545B8488406C7F77C2AEEA9D73A8803F9A2108448F1990A302C0FF9"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicScope.ts",
+      "SHA256": "21E71BB4C3E8ECEBEB5AB6893354E79CF92632905B05A69413A7B5DA8FD78B5D"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicSheet.css",
+      "SHA256": "3B7C13FD9DA4C217D50DEC235552F6C90EFA93F12348A01F59C458E55BF42370"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SchematicSheet.tsx",
+      "SHA256": "A13DA2D87327765924D3AA7E167FAE4D8E7501412C253A7B176FAE471C2BA822"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicSystem.ts",
+      "SHA256": "67E9A065924C615425FD8EDDBD2379A68AB5DF0A84635655EBAD45ADCFA691EB"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicUi.test.ts",
+      "SHA256": "90DE77A67B0E6F0D90ADEBCAC3783F5940956645186DAA9FFC0D93BAD1732808"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\schematicUi.ts",
+      "SHA256": "5394C0382E8229F0555AF2AFC295CBABC4730325FA5727C1820FC46A7E519306"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SheetNavigator.tsx",
+      "SHA256": "D9F472C6D5E669A70EF2BC79E57F989FB5C5A8EDDE83E6D80C2002317F96B72B"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SheetTabs.tsx",
+      "SHA256": "2AD97C251B79859D5B3C8BB6C12C8798E924F0660C14ADB81CBD0A3CB2B816BD"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\sheetView.css",
+      "SHA256": "3112D837E85D134DDC66B7E6C01CB7A11862E62974A5970CCC8E69E315323A47"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\showSchematicPart.ts",
+      "SHA256": "6B6381C943A4BB89B7ED1ADD6772F022AF67CFCBEADF0EE42BC7DEE34DA267CA"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SymbolBox.tsx",
+      "SHA256": "2E9E99183E2E44880C37228621BC5253525B6AC5B184928D1A41C48DEEE744F9"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\SymbolGraphic.tsx",
+      "SHA256": "93370FFC983CA80F71E62BD35CAA0767BC26E667834124059437AB8852588B5C"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\useSymbolDrag.ts",
+      "SHA256": "1D80F7E567DF6B867A7B75404AA9DF66A0683E30FFD2DA2D2E8975D7095E5581"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\wiring.css",
+      "SHA256": "BF1C6511514D6110F23109E692498F32D0386D92EE9314C1171E01CE4D1E1DE4"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\wiringModel.test.ts",
+      "SHA256": "EBE686901861D3B4E1FA99E458964BFCFA0711B15B23D12A0B06E0B2E4612520"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\wiringModel.ts",
+      "SHA256": "C0B5BF832EB5F67DE80169969EAA1FEFBA566ED7C05F7187986E09BBECFA7036"
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\WiringView.tsx",
+      "SHA256": "A2B6F0861A209CEAE2824DDA9C6ABD51C175A65AA9E1C7A2DD82961AD236F98E"
+    },
+    {
+      "Path": "src\\renderer\\src\\main.tsx",
+      "SHA256": "636D23ADC9903EDCA7314E5D6FF76E70C98D7956631955AB8531EBB2E9735B31"
+    },
+    {
+      "Path": "src\\renderer\\src\\shell\\ErrorBoundary.tsx",
+      "SHA256": "CE1E579078BB2866816A34526EAAF281783752A68E56086F39CA708A41B4C809"
+    },
+    {
+      "Path": "src\\renderer\\src\\shell\\InsightPanel.tsx",
+      "SHA256": "A8CB3C4727CDEB24C910D798579249D922604B71EB583573F40CEEFBF76FF420"
+    },
+    {
+      "Path": "src\\renderer\\src\\shell\\Pills.tsx",
+      "SHA256": "B495233B6C4BE6A5212E2B21CE4172ED3697E8D8A37288F7F59C0D5B4EFE1E14"
+    },
+    {
+      "Path": "src\\renderer\\src\\shell\\ProjectMenu.tsx",
+      "SHA256": "DD49714CCC391E579CC1853593980C942C2B5A07EDACC44570097254E7BAA8A4"
+    },
+    {
+      "Path": "src\\renderer\\src\\shell\\Toasts.tsx",
+      "SHA256": "8830DD9F1ADFD638E3D46B2A7C1B115C46DB69A4F6BC9F1E5D47878559D2E23D"
+    },
+    {
+      "Path": "src\\renderer\\src\\shell\\TopBar.tsx",
+      "SHA256": "1C3C1721E10C389A3C17D0746DFE75111EF47AC314507B992B284558E8A35ED3"
+    },
+    {
+      "Path": "src\\renderer\\src\\state\\api.ts",
+      "SHA256": "CB1E21902EB58E270E73625262C896472C50150B34B437498CBCC7C9A3C10BC4"
+    },
+    {
+      "Path": "src\\renderer\\src\\state\\store.ts",
+      "SHA256": "DE9270AC838020E8B3EAD709CC5BE485FEA5039D4ADD94A162B1DAFDC49056DC"
+    },
+    {
+      "Path": "src\\renderer\\src\\styles\\app.css",
+      "SHA256": "94594164F0EB98424307620928D3290298C678EEDB07A7058B95379BA2D1780E"
+    },
+    {
+      "Path": "src\\renderer\\src\\styles\\shell.css",
+      "SHA256": "F89A4E72B1AEEFE9E41727A242844FA1E94AD5A4DD6BBD6A2E479B3E484B4998"
+    },
+    {
+      "Path": "src\\renderer\\src\\styles\\tokens.css",
+      "SHA256": "F52264B672B2016619731573982ADFEBC783C6AE8DA73626B55CF6E8DA224A0D"
+    },
+    {
+      "Path": "src\\renderer\\src\\three\\build.ts",
+      "SHA256": "14C394A9AB75422D4B9AC8BC340406541D923F779859F5635E8643298491EBF8"
+    },
+    {
+      "Path": "src\\renderer\\src\\three\\Scene.tsx",
+      "SHA256": "F7737AC6F93A6F6744EFAC6B14CFE3B865EC605678707B1F7A3D1C81149FD7D4"
+    },
+    {
+      "Path": "src\\renderer\\src\\three\\solidMesh.ts",
+      "SHA256": "16DE18A9F6CF4CE174C6EC853362A7CA98C30C49156BD522F7D37DC9A3C01E5B"
+    },
+    {
+      "Path": "src\\renderer\\src\\three\\theme.ts",
+      "SHA256": "2A914798E208C458D24AA28F6FBC5BA5297E6A08C2893AAB598EB67E80332250"
+    },
+    {
+      "Path": "src\\renderer\\src\\three\\topology.test.ts",
+      "SHA256": "40BAC929FCE2F2B4C12F43A865B1CE1E1F8F6700929A6C3C497C67DF5B691ED4"
+    },
+    {
+      "Path": "src\\renderer\\src\\three\\topology.ts",
+      "SHA256": "FD858A1316DDB1C5FF53AF639A73918EC531FA1DFC44DA5C5F753171F0EC27D0"
+    },
+    {
+      "Path": "src\\renderer\\src\\ui\\CategoryIcon.tsx",
+      "SHA256": "0258CDCE688F46BF288A8FBADE4637608A4E0D0A6895668F7843320E439498D3"
+    },
+    {
+      "Path": "src\\renderer\\src\\ui\\GroupIcon.tsx",
+      "SHA256": "B124C9D8FEE46A1DCDA8030BA10FC3A2FB38CDF387586206458D683BEC749CEF"
+    },
+    {
+      "Path": "src\\renderer\\src\\ui\\moduleText.ts",
+      "SHA256": "65F4755DA769E6080EBDC6733E2AA90534C54ED9BE4896E79498DA53706ECD15"
+    },
+    {
+      "Path": "src\\renderer\\src\\ui\\netColor.ts",
+      "SHA256": "1295D38B7C49AB7914969E7C6D5D2255CAEA8839DB6DE9BF9570600B4EE12F6C"
+    },
+    {
+      "Path": "src\\renderer\\src\\ui\\NumberField.tsx",
+      "SHA256": "C3A33D477E4BBA668783D7AC4531E35E7FC49698914493C2CD6BB747C84AB7FA"
+    },
+    {
+      "Path": "src\\renderer\\src\\ui\\TextField.tsx",
+      "SHA256": "4D699D1B2E9D9862E44AD84C7CC562623198BCA7760D6C54C2EC2C3B0931120F"
+    },
+    {
+      "Path": "src\\renderer\\src\\ui\\useSheetView.ts",
+      "SHA256": "6DBC512393B823DBFEE396252F7E2EEE9C2B3D9240BB1DF9F0BBC2249118114F"
+    },
+    {
+      "Path": "src\\server\\Approvals.ts",
+      "SHA256": "EFBB21D4852B01B420D04888FCAB298B457565CD63895BFF5C55279A9E435833"
+    },
+    {
+      "Path": "src\\server\\board\\BoardService.ts",
+      "SHA256": "D6A49F06C8312A5FF95F25250F61E9F65270F0A3816D8F24837E8607A4AB6C8A"
+    },
+    {
+      "Path": "src\\server\\board\\multiBoard.test.ts",
+      "SHA256": "3FA2B3CDDC9BA1D217588104532ADCE00180BA36EB9995B72AC0EBB1BCF66686"
+    },
+    {
+      "Path": "src\\server\\board\\zip.ts",
+      "SHA256": "77600E9BF135A09DD37C419486585DE49CD194659879228C60A47479AC02B89C"
+    },
+    {
+      "Path": "src\\server\\diagnostics\\Analyzer.ts",
+      "SHA256": "DD9AFDA164B1280C7D18BD9235F1C9C1444704803EC081585A31162B07365626"
+    },
+    {
+      "Path": "src\\server\\diagnostics\\BoardAnalyzer.ts",
+      "SHA256": "D1D543AD91440178A42395915B399AED8816020029C484B85EE4A867D3895C9E"
+    },
+    {
+      "Path": "src\\server\\diagnostics\\DiagnosticsService.ts",
+      "SHA256": "2E5BD95E8A00BF632095EE5B723F1D895A5E228EB065A384849B79819D29185A"
+    },
+    {
+      "Path": "src\\server\\diagnostics\\InterferenceAnalyzer.ts",
+      "SHA256": "4E4FFC2503708872C0A7D31C60DDD224F727C918201752267CCDE62D851531D5"
+    },
+    {
+      "Path": "src\\server\\diagnostics\\JointSweepAnalyzer.ts",
+      "SHA256": "6323A8C950511C7259B23C3280B5E077A0F4B604462E955E5B631EDC9EC8CDC9"
+    },
+    {
+      "Path": "src\\server\\diagnostics\\MotionSweep.ts",
+      "SHA256": "ABF1F72644548A32C4B493567E4886DF53566A96D7D39C416D32361E1B247DB7"
+    },
+    {
+      "Path": "src\\server\\diagnostics\\PhysicsAnalyzer.ts",
+      "SHA256": "84ED7061E45648AC3AF0AA72383A0C093930410C6D83912BECDBB173556BE1A7"
+    },
+    {
+      "Path": "src\\server\\diagnostics\\RuleAnalyzer.ts",
+      "SHA256": "6890A4038139D4FC9C8CE1E122B44FB775D238D2DAB7C625167CC486BB80EAA9"
+    },
+    {
+      "Path": "src\\server\\diagnostics\\WireAnalyzer.ts",
+      "SHA256": "24E59569616AFF7CDA2E5749243C234CE82A136B0F9240C0FFF3EEF462C8F6C4"
+    },
+    {
+      "Path": "src\\server\\eda\\eda.test.ts",
+      "SHA256": "DCD827993D1F21857549A647AE60D77FCD22D890C5C2547CB88B1BA32124F362"
+    },
+    {
+      "Path": "src\\server\\eda\\Eda.ts",
+      "SHA256": "86B01C4D72DF5C484BF7542309A74F79E6969343A88A15823D5D6BAF1D860683"
+    },
+    {
+      "Path": "src\\server\\eda\\EdaClient.ts",
+      "SHA256": "5F1B58D9FF2A59ECDFEBDFFC9DB3CE497CE7245CDB2E528F41DDB8A57CB898DD"
+    },
+    {
+      "Path": "src\\server\\eda\\route.test.ts",
+      "SHA256": "D2293A8D5C5F3DF11187BFAAAE67DCE45ED7DB109844CA5BC94E0B3B3B0896BF"
+    },
+    {
+      "Path": "src\\server\\eda\\route.ts",
+      "SHA256": "83C6C7BBE7D91B04C9201C48BBB759C7CD51F43CD5B4218BEFD54990F8C15A55"
+    },
+    {
+      "Path": "src\\server\\eda\\sidecar.ts",
+      "SHA256": "CAF9D0BDAA03AC124CDE332C464FB341D0372D32FE053EFE56608848459FD2FA"
+    },
+    {
+      "Path": "src\\server\\eda\\worker.ts",
+      "SHA256": "F986259A738579F7C234CC4FDCB5FFD5FC644FA09ED3AF9891AB1EF8BCEE6D5A"
+    },
+    {
+      "Path": "src\\server\\firmware\\ArduinoCli.ts",
+      "SHA256": "2EB155FC640AF10720B2B59A2612EC90B8DD0799265A842D0DBB99B0FDB706F5"
+    },
+    {
+      "Path": "src\\server\\firmware\\CliInstaller.ts",
+      "SHA256": "7870576AB453D7444A43CC9EE30F246FB794D828E79E4A328057F7BB3E2E16E5"
+    },
+    {
+      "Path": "src\\server\\firmware\\CliLocator.ts",
+      "SHA256": "21979B207350E6989F09C1FBD46472BB513E175B76B42B99948C45D712295A15"
+    },
+    {
+      "Path": "src\\server\\firmware\\CompileOutput.ts",
+      "SHA256": "89CC4D2AF01BE9AA6829E0B65CE9D70A8351D63434FBECBD8215F889BD180A9C"
+    },
+    {
+      "Path": "src\\server\\firmware\\FirmwareService.ts",
+      "SHA256": "32C9801AFF18CFB0165815315FD02D5CBC1C92E8A1484220D54C5314EEC9E7C8"
+    },
+    {
+      "Path": "src\\server\\firmware\\process.ts",
+      "SHA256": "EEF9C5EC1AB070EB9CBDB36009EC6E3A9CCAAB2B493293EA2BCC6400FAA3AA8B"
+    },
+    {
+      "Path": "src\\server\\firmware\\releases.ts",
+      "SHA256": "76A44BA3D06BABFFA96E8697F99B61810D9C8537DFCBE0AF3E3BA6CBD6E5FE75"
+    },
+    {
+      "Path": "src\\server\\firmware\\SketchWorkspace.ts",
+      "SHA256": "00F275F4764FF2584DA10E18D8998DD8C062FC525A88AEC2AA70B07649B713BB"
+    },
+    {
+      "Path": "src\\server\\http.ts",
+      "SHA256": "796F8D33738768B3CA25C7DB61F7C050F9F7B954FE81AA2D00EE3FBBE1A9C36B"
+    },
+    {
+      "Path": "src\\server\\kernel\\distance.test.ts",
+      "SHA256": "BAD73F45CB09BD2A13170561F14F58E9787AEAC19C96C993FEC3D01963C7985D"
+    },
+    {
+      "Path": "src\\server\\kernel\\evaluate.ts",
+      "SHA256": "E62BCEE992930C93339077CD6876BB082D956B1F8FBE3D891A4356CE0A0C7ADD"
+    },
+    {
+      "Path": "src\\server\\kernel\\interference.test.ts",
+      "SHA256": "95D291AC808838700F7701B322CBAF48C52D6EAF7250E4EE81DFD0639BA730BE"
+    },
+    {
+      "Path": "src\\server\\kernel\\kernel.test.ts",
+      "SHA256": "6F3AB47C525B2991057D220BEAEBCD5A70A255440D274A3D4CFD9492CFC0CBB9"
+    },
+    {
+      "Path": "src\\server\\kernel\\Kernel.ts",
+      "SHA256": "2DB434D9330A02FB44A898089632A4208BA15E4DFCCEF7C5701FA8448160A3BF"
+    },
+    {
+      "Path": "src\\server\\kernel\\KernelClient.ts",
+      "SHA256": "A529BEAAC6A9326CD5881D5AC341B3B4F4A1876C8EF3DFD01D4EA326DFF78067"
+    },
+    {
+      "Path": "src\\server\\kernel\\occt.ts",
+      "SHA256": "045A0EC03BFF861428F692B0D63E2B281F553686DDE056763361B967A542D5A6"
+    },
+    {
+      "Path": "src\\server\\kernel\\pairDistance.ts",
+      "SHA256": "583BC2F73093AADBBBFF82B6C2010B9954C86AB1061AC74F7247F4E80599CFE4"
+    },
+    {
+      "Path": "src\\server\\kernel\\topology.test.ts",
+      "SHA256": "BD9A6D1491E71302E3F2E82A5988AF4D4A4B095AEF518293FCC30EE640DFC125"
+    },
+    {
+      "Path": "src\\server\\kernel\\worker.ts",
+      "SHA256": "F573B519C7160591424CF02A4B3ADD54C9F589477770A4D4BD9822AB7868108C"
+    },
+    {
+      "Path": "src\\server\\kicad\\devices-native.test.ts",
+      "SHA256": "D8C43BBEB9BDD9B5FC24C1E9C6D43164FE07E665E1E62B90AFD9837194C83587"
+    },
+    {
+      "Path": "src\\server\\kicad\\fixture.ts",
+      "SHA256": "DFDADB9FA9C2D2E34D8F0E613C1B892133D5CBB8266C777A125656BD898CF7E0"
+    },
+    {
+      "Path": "src\\server\\kicad\\hierarchy-native.test.ts",
+      "SHA256": "B147517DAD8DA6425800EEEF6B719713532B7657D1A3465434B8FC92B438FE7D"
+    },
+    {
+      "Path": "src\\server\\kicad\\identity.test.ts",
+      "SHA256": "3EE381FCBB76B3CD283563B4A5ACFE084D4095BBA6D7C88ED214569E54F06517"
+    },
+    {
+      "Path": "src\\server\\kicad\\KicadService.test.ts",
+      "SHA256": "73AAABBB809AA3B764189DC5E3A6CE05F7721B7ABDEF3FD8AE3270BB72E2C1E3"
+    },
+    {
+      "Path": "src\\server\\kicad\\KicadService.ts",
+      "SHA256": "EF4D8152FE46186D43E06800762626A952F054C5F8B3B5187827BD2C396298E2"
+    },
+    {
+      "Path": "src\\server\\kicad\\locator.test.ts",
+      "SHA256": "A327EEB2D867D1641C4C6BAAC67889134CA9582F83834D8826279F4FD5A4EDD5"
+    },
+    {
+      "Path": "src\\server\\kicad\\locator.ts",
+      "SHA256": "E03531B9B8BFB8C0EB9A41411C47FCBC2D1751C6BBDA3CEC3083863994622ABC"
+    },
+    {
+      "Path": "src\\server\\kicad\\native-h1.test.ts",
+      "SHA256": "FCE59997C1F272DD70E78BB409F6B630981DA93DDE775F8B3F7C44F23FAA18ED"
+    },
+    {
+      "Path": "src\\server\\kicad\\native.test.ts",
+      "SHA256": "517291F78CA17FEF71B2D63BD188B10F6A6CF3936BDD0255AD05DA7D0A594525"
+    },
+    {
+      "Path": "src\\server\\kicad\\process.test.ts",
+      "SHA256": "7959A9737119775B6E49D4883275ED7526E900A9EC6725D8A6F68A9575FBC66F"
+    },
+    {
+      "Path": "src\\server\\kicad\\process.ts",
+      "SHA256": "A8B903425F296122ED374B4761FDDD0EDF468978E45C81D832E47085844A0E38"
+    },
+    {
+      "Path": "src\\server\\kicad\\report.test.ts",
+      "SHA256": "FE62D65BF4843A98F20716E575B317A0AC4752B02A88964416F393502E5B2473"
+    },
+    {
+      "Path": "src\\server\\kicad\\report.ts",
+      "SHA256": "57441A4B492694DF7043B67C27204B413C512D6FDCBB4FAC2F80D4131BF9BCE9"
+    },
+    {
+      "Path": "src\\server\\kicad\\schematic.test.ts",
+      "SHA256": "29CC5225358F93DD071AF4271321E08F101F204B1F4E98AFB10E70535F0153AC"
+    },
+    {
+      "Path": "src\\server\\kicad\\schematic.ts",
+      "SHA256": "677D7472DD1EA56135541DA5FFCEC3DEC0512365A87BA5D2A93B36C28275B1EB"
+    },
+    {
+      "Path": "src\\server\\kicad\\snapshot.ts",
+      "SHA256": "8583770795EA238AC8FCBF72F1F1393C6262CBD92614595D118D8478AE12105D"
+    },
+    {
+      "Path": "src\\server\\kicad\\symbols-native.test.ts",
+      "SHA256": "6102308231A69EE09CFBC6D5BEA36A7CBE2F18FC4F89AEDBB33B68A3D520FF57"
+    },
+    {
+      "Path": "src\\server\\language\\ClangdClient.test.ts",
+      "SHA256": "79DE37875FEEAA57157B1B26450077B86BC40FB7D57E424F3951E91C4B71F7A4"
+    },
+    {
+      "Path": "src\\server\\language\\ClangdClient.ts",
+      "SHA256": "09348865B7197F8F4204C73A3A73A53BB68A3D5A602F428DAC67DB1DBAC517B1"
+    },
+    {
+      "Path": "src\\server\\language\\ClangdLocator.test.ts",
+      "SHA256": "9F47549AF5B5358E795801FC91CA09DC9A5B469BC188DBF3CF06AACDE2325060"
+    },
+    {
+      "Path": "src\\server\\language\\ClangdLocator.ts",
+      "SHA256": "EB3D4E1440218D35F1B54629AFFB378C414B580D01B6EDDC341B69007DFDFD17"
+    },
+    {
+      "Path": "src\\server\\language\\CompilationDatabase.test.ts",
+      "SHA256": "65B8A7F60C289E91522A0BED16252BEB31922600A37ADD327D91739766D6B059"
+    },
+    {
+      "Path": "src\\server\\language\\CompilationDatabase.ts",
+      "SHA256": "7C9B0011DA137283EEDBF52C05A44732135AFB312103F78A7D0C3DA2BA3BA744"
+    },
+    {
+      "Path": "src\\server\\language\\LanguageService.test.ts",
+      "SHA256": "A8691830DAF33F32FC89718393FA7B2083B8EBA4DFE7616B9BF60EF6820E86C3"
+    },
+    {
+      "Path": "src\\server\\language\\LanguageService.ts",
+      "SHA256": "C10159D32B20E6B6589B4952FB0960D3F74E73AEAA92454BE4E5B02033674374"
+    },
+    {
+      "Path": "src\\server\\language\\LanguageWorkspace.test.ts",
+      "SHA256": "A50F7A13167E2F812DD31A0F044A5DDAB555869EE58F3056A688DBD6169B6AF5"
+    },
+    {
+      "Path": "src\\server\\language\\LanguageWorkspace.ts",
+      "SHA256": "C5350F152103203532F6584752F5B966922F09F895A4601896F515AA3C1C27F6"
+    },
+    {
+      "Path": "src\\server\\mcp.e2e.test.ts",
+      "SHA256": "771176120E64873448F646C36CBA0178AEF2EC21FF21961630318927D8286632"
+    },
+    {
+      "Path": "src\\server\\mcp.ts",
+      "SHA256": "A4E81513BF7E0DE9F67AAC6A8C7368A95775FBC9FF685FA39622FAE4E88B11CE"
+    },
+    {
+      "Path": "src\\server\\mcp\\analysisTools.ts",
+      "SHA256": "EED758613ACA0663A3DE72DA001C874BE4AFE73EB97190C478EB40FEEAB38272"
+    },
+    {
+      "Path": "src\\server\\mcp\\assemblyTools.ts",
+      "SHA256": "109DC7E1575D6F15244C1A2E393D8ABC155802F257F3610FDB5FD0D966ADA712"
+    },
+    {
+      "Path": "src\\server\\mcp\\boardTools.ts",
+      "SHA256": "BEB009285D49E9AAAB8BB7A1464BE3D5D311F04180A407725D93549B5207EBD7"
+    },
+    {
+      "Path": "src\\server\\mcp\\catalogTools.ts",
+      "SHA256": "7552CDEB1CBD831AD21596E67F3A5B142D1769970046AB6A790ABCDC0B4C516A"
+    },
+    {
+      "Path": "src\\server\\mcp\\clearanceTools.ts",
+      "SHA256": "7D1B02AD6ACAA6C5DD915E57DE6B9C0AC8FE20489CF7180AF665727EBBF689CE"
+    },
+    {
+      "Path": "src\\server\\mcp\\controlTools.ts",
+      "SHA256": "051B1C184A460E6C1BC1FD2F8732942A8A753E5AE363259BF7378715108A1C8E"
+    },
+    {
+      "Path": "src\\server\\mcp\\electricalTools.test.ts",
+      "SHA256": "463A13DAF9C349D6D9F9423B145861F3B37FF12BF5260AE05E30BCCB5F4BF7DB"
+    },
+    {
+      "Path": "src\\server\\mcp\\electricalTools.ts",
+      "SHA256": "78D5FCC5413ED5FD295B6C1CC413932F2EC5245A69330195ABF1FAE1C440E705"
+    },
+    {
+      "Path": "src\\server\\mcp\\firmwareFileTools.ts",
+      "SHA256": "AA683AA99DD5A1EAA0D7CF0946EFA49D87326D0C01F7EF0EA603F2CB0E2CA9EA"
+    },
+    {
+      "Path": "src\\server\\mcp\\firmwareTools.ts",
+      "SHA256": "31B199891FB9FD8F4B1DFD9F27EA8A85AD1D79A3C9634385BB070E0EA26DBDC2"
+    },
+    {
+      "Path": "src\\server\\mcp\\groupTools.ts",
+      "SHA256": "9E4EC7CC7FCDD6E1F70D97B90D7D9943BA490DA383AADC25612459F1F7A3C51E"
+    },
+    {
+      "Path": "src\\server\\mcp\\instructions.ts",
+      "SHA256": "60B776B306B69557C1A75C343EE4B33175979515F0FA71D06583F0B0ED92851F"
+    },
+    {
+      "Path": "src\\server\\mcp\\jointTools.ts",
+      "SHA256": "4FA54AE7253771FC99F3D11ED00584D2C0FE88DE255CBD88F0A93C273A232F82"
+    },
+    {
+      "Path": "src\\server\\mcp\\kicadTools.ts",
+      "SHA256": "B30619E52CB1D89C9039A8984868AE2AB7D972A01C6FDCAADA7C9D8143C6867C"
+    },
+    {
+      "Path": "src\\server\\mcp\\languageTools.ts",
+      "SHA256": "98428C3AFA37FD37D2520519126CDE29330BEC1D7FDBA0AC0FD725F912828D37"
+    },
+    {
+      "Path": "src\\server\\mcp\\mateTools.ts",
+      "SHA256": "5290F749BBE19F6F9D7E02DBBFEC18A22221D382FF83FA7D8D01D0DF89984BA7"
+    },
+    {
+      "Path": "src\\server\\mcp\\motionTools.ts",
+      "SHA256": "893BB0CF84E8209DA469FE509DB4E2084BEB30426140CA25FA726C4E7204CFC3"
+    },
+    {
+      "Path": "src\\server\\mcp\\netTools.ts",
+      "SHA256": "A546F6CFDFD310230309AC4862C6B2503A8307A8654FB671DA77AD69FC5CCCA9"
+    },
+    {
+      "Path": "src\\server\\mcp\\partTools.ts",
+      "SHA256": "550297F062EBF8FD903F40F5564C04B3CBD23DEFB995045084C8DD4DBE935F75"
+    },
+    {
+      "Path": "src\\server\\mcp\\pcbTools.test.ts",
+      "SHA256": "43D43A390EF8A48AE6A903BBB8EAE1C2F4A18BF8598ACAED1A9391775D257DE4"
+    },
+    {
+      "Path": "src\\server\\mcp\\pcbTools.ts",
+      "SHA256": "77FC7CD17A5B6451ECC5E1C5387412BE40665E43B74F23A2DB02C9A580060031"
+    },
+    {
+      "Path": "src\\server\\mcp\\physicsTools.ts",
+      "SHA256": "E0B5C8463F84EFB38AC9F8A2D5A36120606A50043FB9600E6AEDBF6B649F33EC"
+    },
+    {
+      "Path": "src\\server\\mcp\\projectTools.ts",
+      "SHA256": "E4F5848BF8C1B8F5334B443A65F81ED36FB1C1C362C0CFC3F1BF59FDD5870718"
+    },
+    {
+      "Path": "src\\server\\mcp\\refs.ts",
+      "SHA256": "36E9F54CF2CAED4E423F5886EC4891114A00367E69367F38DCBF21DED1648621"
+    },
+    {
+      "Path": "src\\server\\mcp\\schemas.ts",
+      "SHA256": "E8F187FA21C6A769B6C3C70DE2E315D322273AA17ED9A7A5121B1C0EC32943CA"
+    },
+    {
+      "Path": "src\\server\\mcp\\schematicAppearanceTools.test.ts",
+      "SHA256": "256EA2A11CBF0A17B9F469D615E8220FAA3F7FC67BB6FA73959FB2F6A7D5F179"
+    },
+    {
+      "Path": "src\\server\\mcp\\schematicAppearanceTools.ts",
+      "SHA256": "4A0F8958D4957E2502F4B2FF977C14033F61BD132D001333E63708F7524E6A4D"
+    },
+    {
+      "Path": "src\\server\\mcp\\schematicTools.test.ts",
+      "SHA256": "F27C1D8A34F36BFE2C8CE95F5B6390290A776C39DD69143E79DE0C9DC2091C45"
+    },
+    {
+      "Path": "src\\server\\mcp\\schematicTools.ts",
+      "SHA256": "D932B67163DDAF88ADDA8597E6C8A15EE0DE4325C68298E15547C7CA2AA47A27"
+    },
+    {
+      "Path": "src\\server\\mcp\\settle.ts",
+      "SHA256": "923DE59ACEF3AC8565D7D472788DC8EDD88B193F57ADF7D6D76B0C8D38634159"
+    },
+    {
+      "Path": "src\\server\\mcp\\solidTools.ts",
+      "SHA256": "F5BCA9854AF8FCDE707154DAF6A12F0B10586D49017C41E60E26D31DD627B272"
+    },
+    {
+      "Path": "src\\server\\mcp\\windowTools.ts",
+      "SHA256": "E5F4979AA644211BFED0F9549E53C671444AA2710D70207261141B1510518A59"
+    },
+    {
+      "Path": "src\\server\\mcp\\wireTools.ts",
+      "SHA256": "5BA63C7F1239E4ADC6EBB975BD400786565370FA5E216AFB9C748FC608725277"
+    },
+    {
+      "Path": "src\\server\\samples\\hexapod.test.ts",
+      "SHA256": "77ACB36C4DCF01D977D865E45532570D8E997FAF1A297E6CDA3A407CC30E8FF7"
+    },
+    {
+      "Path": "src\\server\\samples\\SampleService.ts",
+      "SHA256": "636236E5E81A6F2545640C091BB2BDF578492DD9D93FD2FA09F9E67644F85DB5"
+    },
+    {
+      "Path": "src\\server\\sim\\DriveApi.ts",
+      "SHA256": "BFB049E2F41E22E5A4359F71BBF3732D09A282A8C1F0A5BA8A36DAFD97E767F1"
+    },
+    {
+      "Path": "src\\server\\sim\\DriveClient.ts",
+      "SHA256": "25C2BDF3411F6CCD3BC27A5BB1BB2A79163AD48B15D619A910D7F07B44425E4D"
+    },
+    {
+      "Path": "src\\server\\sim\\DriveService.ts",
+      "SHA256": "0D937DFB3D7ADF454142E2B8A04D0AEF414B55827CA97AD9C64BF9C139549019"
+    },
+    {
+      "Path": "src\\server\\sim\\SimEngine.ts",
+      "SHA256": "E8A133D23DF836BCE5D4AEDBC2EDD3F2D2430805764C265D0B906D137C64F26B"
+    },
+    {
+      "Path": "src\\server\\sim\\worker.ts",
+      "SHA256": "07A6D039370E3AAC0B8C367B87F6D37908153E654AB4D4E5E767CCFA17B20939"
+    },
+    {
+      "Path": "src\\server\\solids\\clearance.test.ts",
+      "SHA256": "A0CAC72880262F801827272022DFA66826A4E1C20D4FC28CCB2BC93CCA224F4E"
+    },
+    {
+      "Path": "src\\server\\solids\\ClearanceService.ts",
+      "SHA256": "FE50495C4FD43374769CB897EA778A1E7BC8DA699A009C5FE8944C7451AF3F28"
+    },
+    {
+      "Path": "src\\server\\solids\\defineGuard.test.ts",
+      "SHA256": "9CD3336205E07E4C7FE6D049AAA553F41C8FD88F2CE0E7DCB40D342CCE6119BD"
+    },
+    {
+      "Path": "src\\server\\solids\\snapshot.test.ts",
+      "SHA256": "8B794EBE5B0506B9661431932BAC84E4F936FB5D702CC03F3D7AAA0F245613D8"
+    },
+    {
+      "Path": "src\\server\\solids\\SolidService.ts",
+      "SHA256": "895B53B7452D5914841CCD801E59C45E139C70D9352B50DBAB6F84A2249D1A6D"
+    },
+    {
+      "Path": "src\\server\\store.ts",
+      "SHA256": "D0CBE0EF09BA9D09CC299F143D7F2E32A4A04332EB904D189514EE516E757759"
+    },
+    {
+      "Path": "src\\server\\storeRecovery.test.ts",
+      "SHA256": "A4C90E0B8FBBECC1D47F1C099919970B19D0BAEAE3EB21702DC23B6B243AB23E"
+    },
+    {
+      "Path": "src\\server\\threads\\serve.ts",
+      "SHA256": "31288D66B7FD304FE674706C1CAAA9939AE86911F5CA788E42586EC86E64B88B"
+    },
+    {
+      "Path": "src\\server\\threads\\WorkerHost.ts",
+      "SHA256": "E30FDB2673737DE2F2C38D744FCF82BDF818E3FE8F5A82BE638B52A392288676"
+    },
+    {
+      "Path": "src\\server\\web.ts",
+      "SHA256": "14C7CEF061F1F9944A74B16E860FB252C4E56DD272519B4B3CC2D08028DE70EE"
+    },
+    {
+      "Path": "src\\server\\wires\\WireService.ts",
+      "SHA256": "DA79DEABB5450490167E665C5DC90B760CCC4856419240333AAEBA169CB0D00A"
+    },
+    {
+      "Path": "tsconfig.json",
+      "SHA256": "A08B8ADEE7886B5D03BC202DBA7D8CFEF211E08522F2CF79526A0CA2EE0EC01E"
+    },
+    {
+      "Path": "vitest.config.mts",
+      "SHA256": "E0B569FDD0FD7C41B7424A72676BC0CB49D02F72C14135DBD002E6BC471881EE"
+    }
+  ]
+}

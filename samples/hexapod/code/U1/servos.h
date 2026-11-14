@@ -7,12 +7,15 @@
 namespace servos {
 
 const uint8_t MODE1 = 0x00, PRESCALE = 0xFE, LED0_ON_L = 0x06;
+static bool healthy = true;  // an I2C fault stays latched until reset
+inline void fault() { healthy = false; digitalWrite(PIN_SERVO_EN, HIGH); }
 
 inline void write8(uint8_t address, uint8_t reg, uint8_t value) {
+  if (!healthy) return;
   Wire.beginTransmission(address);
   Wire.write(reg);
   Wire.write(value);
-  Wire.endTransmission();
+  if (Wire.endTransmission() != 0) fault();
 }
 
 // 50 Hz frames: prescale = 25 MHz / (4096 * 50 Hz) - 1 = 121.
@@ -26,6 +29,7 @@ inline void begin() {
 }
 
 inline void writeMicroseconds(uint8_t driver, uint8_t channel, float us) {
+  if (!healthy) return;
   uint16_t off = (uint16_t)(constrain(us, 500.0f, 2500.0f) * 4096.0f / 20000.0f);
   Wire.beginTransmission(DRIVER_ADDRESS[driver]);
   Wire.write(LED0_ON_L + 4 * channel);
@@ -33,7 +37,7 @@ inline void writeMicroseconds(uint8_t driver, uint8_t channel, float us) {
   Wire.write((uint8_t)0);
   Wire.write((uint8_t)(off & 0xFF));
   Wire.write((uint8_t)(off >> 8));
-  Wire.endTransmission();
+  if (Wire.endTransmission() != 0) fault();
 }
 
 // joint: 0 coxa, 1 femur, 2 tibia. The angle is clamped to the joint's travel.

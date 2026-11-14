@@ -13,6 +13,7 @@ import type { BuiltMesh } from '@/three/build';
  */
 
 export interface SolidGeometry {
+  hash: string;
   faces: BuiltMesh;
   /** Feature edges as line segments — what makes a solid read as CAD rather than a blob. */
   edges: THREE.BufferGeometry;
@@ -20,6 +21,7 @@ export interface SolidGeometry {
 
 const loaded = new Map<string, SolidGeometry>();
 const requested = new Set<string>();
+const failures = new Map<string, string>();
 const listeners = new Set<() => void>();
 let version = 0;
 
@@ -28,12 +30,19 @@ const subscribe = (fn: () => void) => {
   return () => listeners.delete(fn);
 };
 
+client.onStatus(() => {
+  requested.clear();
+  failures.clear();
+  version++;
+  listeners.forEach((fn) => fn());
+});
+
 /** Metals look like metal; everything else (prints, acrylic, unknown) like plastic. */
-const lookOf = (def: ModuleDef): MaterialKind => TEMPLATE_MATERIALS.find((m) => m.name === def.manufacturing?.material)?.kind ?? (def.manufacturing ? 'plastic' : 'metal');
+const lookOf = (def: ModuleDef): MaterialKind => TEMPLATE_MATERIALS.find((m) => m.name === def.manufacturing?.material)?.kind ?? (def.manufacturing ? 'plastic' : def.geometry.primitives[0]?.material ?? 'metal');
 
 async function load(key: string, hash: string, color: string, material: MaterialKind): Promise<void> {
   const res = await fetch(`http://127.0.0.1:${client.port}/mesh/${hash}`);
-  if (!res.ok) return; // stays "requested": the quick shape keeps standing in, and we do not hammer the server
+  if (!res.ok) throw new Error(`The geometry mesh could not be loaded (${res.status}).`);
   const mesh = decodeMesh(await res.arrayBuffer());
 
   const faces = new THREE.BufferGeometry();
@@ -50,24 +59,30 @@ async function load(key: string, hash: string, color: string, material: Material
   const edges = new THREE.BufferGeometry();
   edges.setAttribute('position', new THREE.BufferAttribute(mesh.edges, 3));
 
-  loaded.set(key, { faces: { material, geometry: faces }, edges });
+  loaded.set(key, { hash, faces: { material, geometry: faces }, edges });
   version++;
   listeners.forEach((fn) => fn());
 }
 
 /** The kernel mesh of a module, or null while it is on its way / when the module has none. */
-export function useSolid(def: ModuleDef): SolidGeometry | null {
+export function useSolid(def: ModuleDef, snapshotHash?: string | null): SolidGeometry | null {
   useSyncExternalStore(subscribe, () => version);
-  const hash = def.solid?.derived?.hash;
+  const hash = snapshotHash === undefined ? def.solid?.derived?.hash : snapshotHash;
   if (!hash) return null;
-  const color = def.solid!.color ?? '#aeb4be';
+  const color = def.solid?.color ?? def.geometry.primitives[0]?.color ?? '#aeb4be';
   const material = lookOf(def);
   const key = `${hash}|${color}|${material}`;
-  if (!requested.has(key)) {
+  if (!loaded.has(key) && !requested.has(key)) {
     requested.add(key);
-    void load(key, hash, color, material).catch(() => undefined);
+    void load(key, hash, color, material).catch((error: Error) => {
+      failures.set(hash, error.message);
+      version++;
+      listeners.forEach((fn) => fn());
+    });
   }
   return loaded.get(key) ?? null;
 }
+
+export const solidFailure = (hash: string): string | undefined => failures.get(hash);
 
 export const EDGE_MATERIAL = new THREE.LineBasicMaterial({ color: 0x0b0d12, transparent: true, opacity: 0.6 });

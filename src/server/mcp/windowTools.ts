@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { WORKSPACES, type Workspace } from '@core/types';
+import { SCHEMATIC_SECTIONS } from '@core/electricalRole';
+import { PCB_COPPER_LAYERS } from '@core/pcbConfiguration';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 /** MCP tools for the user's window: what they are looking at, and a screenshot of it. */
@@ -13,9 +15,9 @@ export function registerWindowTools(tool: ToolRegistrar, ctx: McpContext): void 
     {
       description: 'Direct the user\'s attention: switch workspace, select parts, and/or drill the view into one sub-assembly (focus; an empty string shows the whole robot again). theme switches the window between dark and light.',
       write: false,
-      input: { workspace: z.enum(WORKSPACES as [Workspace, ...Workspace[]]).optional(), selection: z.array(z.string()).optional(), focus: z.string().optional().describe('Sub-assembly id, or "" for the whole robot'), theme: z.enum(['dark', 'light']).optional() },
+      input: { workspace: z.enum(WORKSPACES as [Workspace, ...Workspace[]]).optional(), boardId: z.string().nullable().optional().describe('Physical control board ID, null for overview; legacy unassigned opens Modules'), schematicSection: z.enum(SCHEMATIC_SECTIONS).optional(), schematicSheetId: z.string().nullable().optional().describe('Drawing sheet of boardId; null selects its first sheet'), schematicAssemblyId: z.string().nullable().optional().describe('Optional assembly filter for Batteries or Modules; Actuators always share one canvas'), pcbView: z.object({ mode: z.enum(['2d', '3d']).optional(), activeLayer: z.enum(PCB_COPPER_LAYERS).optional(), hiddenLayers: z.array(z.enum(PCB_COPPER_LAYERS)).max(6).optional(), showRatsnest: z.boolean().optional(), showReferences: z.boolean().optional(), showComponents: z.boolean().optional(), showCopper: z.boolean().optional(), showHoles: z.boolean().optional(), showPadLabels: z.boolean().optional(), singleLayer: z.boolean().optional(), focusedNetId: z.string().nullable().optional().describe('Highlight a net on this physical board; null clears focus'), xray: z.boolean().optional(), view: z.enum(['isometric', 'top', 'bottom']).optional() }).strict().optional(), selection: z.array(z.string()).optional(), focus: z.string().optional().describe('Sub-assembly id, or "" for the whole robot'), theme: z.enum(['dark', 'light']).optional() },
     },
-    (a) => store.setUi({ workspace: a.workspace, selection: a.selection, theme: a.theme, ...(a.focus !== undefined ? { focus: a.focus || null } : {}) }, 'mcp'),
+    (a) => store.setUi({ ...a, ...(a.focus !== undefined ? { focus: a.focus || null } : {}) }, 'mcp'),
   );
 
   tool(

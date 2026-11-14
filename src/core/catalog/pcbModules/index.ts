@@ -1,0 +1,11 @@
+import type { ModuleDef } from '../../types';
+import { ESP32_DEVKITC_32UE } from './esp32';
+import { ADAFRUIT_PCA9685_815 } from './pca9685';
+import { ADAFRUIT_MPU6050_3886 } from './mpu6050';
+import { RASPBERRY_PI_ZERO_2W } from './raspberryPi';
+import { POLOLU_D24V50F5 } from './pololu';
+import { PHOENIX_LOGIC_INPUT, TAOGLAS_WIFI_ANTENNA, VISHAY_OE_PULLUP } from './extras';
+
+/** Additive exact variants; existing public catalogue IDs retain their old meaning. */
+export const PCB_MODULES: ModuleDef[] = [ESP32_DEVKITC_32UE, RASPBERRY_PI_ZERO_2W, ADAFRUIT_PCA9685_815, ADAFRUIT_MPU6050_3886, POLOLU_D24V50F5, PHOENIX_LOGIC_INPUT, VISHAY_OE_PULLUP, TAOGLAS_WIFI_ANTENNA];
+export { ESP32_DEVKITC_32UE, RASPBERRY_PI_ZERO_2W, ADAFRUIT_PCA9685_815, ADAFRUIT_MPU6050_3886, POLOLU_D24V50F5, PHOENIX_LOGIC_INPUT, VISHAY_OE_PULLUP, TAOGLAS_WIFI_ANTENNA };

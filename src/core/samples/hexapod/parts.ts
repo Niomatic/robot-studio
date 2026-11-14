@@ -1,7 +1,8 @@
 import type { Feature } from '../../solid';
-import type { MechPort, PartGroup, Vec2, Vec3 } from '../../types';
-import { ACROSS, BEARING, BOARD, BOARD_POSTS, BODY_OUTLINE, BRACKET, COLORS, COXA, FEMUR, FEMUR_POST, FRAME_POSTS, GAP, HORN, LEGS, LOBE, M3, MAST, ON_BOARD, PLATE, SERVO, TIBIA, TOP, type BoardSite, type LegSpec } from './dims';
-import { barXZ, block, drill, facePort, nutPocket, roundY, roundZ, screwSeat } from './kit';
+import type { FeatureTolerance, MechPort, PartGroup, ToleranceClass, Vec2, Vec3 } from '../../types';
+import { ACROSS, BEARING, BOARD, BOARD_POSTS, BODY_OUTLINE, BRACKET, COLORS, COVER, COXA, FEMUR, FEMUR_POST, FRAME_POSTS, GAP, HORN, LEGS, LOBE, M3, MAST, ON_BOARD, PLATE, SERVO, TIBIA, TOP, type BoardSite, type LegSpec } from './dims';
+import { barXZ, block, drill, facePort, inset, nutPocket, roundY, roundZ, screwSeat } from './kit';
+import { h1CarrierDrills } from './pcbLayout';
 
 /**
  * The parts of the reference hexapod that are made rather than bought, each as a feature
@@ -19,6 +20,8 @@ export const PART = {
   foot: 'hexapod.foot',
   board: 'hexapod.controller-board',
   mast: 'hexapod.camera-mast',
+  cover: 'hexapod.top-cover',
+  coverLine: 'hexapod.cover-line',
 } as const;
 
 export interface PartInput {
@@ -26,8 +29,13 @@ export interface PartInput {
   name: string;
   description: string;
   material: 'PETG' | 'TPU' | 'FR-4';
-  process: '3d-print' | 'other';
+  process: '3d-print' | 'pcb' | 'other';
   note: string;
+  /** How exact it has to be: the general class of its drawing, and the features that carry a tolerance of their own. */
+  tolerance?: ToleranceClass;
+  tolerances?: FeatureTolerance[];
+  /** Its surface, in words. */
+  finish?: string;
   color: string;
   features: Feature[];
   ports: MechPort[];
@@ -43,6 +51,17 @@ const PRINT = 'PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill.';
 /** About what that recipe leaves of a small structural part — an estimate; weigh a print to refine it. */
 const PRINT_FILL = 0.6;
 const THROUGH = PLATE + 2;
+
+/**
+ * What the drawings of the printed parts say. Their general class is coarse — what an FDM
+ * printer holds without care. The holes a screw passes through are toleranced as ISO 273
+ * tolerances its clearance holes (the close series H12, the medium series H13), and a
+ * bearing seat is asked undersize: the F693ZZ (outer ring Ø8 0 / −0.008) is pressed in.
+ */
+const PRINTED = { tolerance: 'c', finish: 'as printed' } as const;
+const M3_CLEAR: FeatureTolerance = { feature: 'hole', diameter: M3.clear, fit: 'H13', note: 'M3 clearance' };
+const M3_CLOSE: FeatureTolerance = { feature: 'hole', diameter: M3.close, fit: 'H12', note: 'M3 close clearance' };
+const BEARING_SEAT: FeatureTolerance = { feature: 'hole', diameter: BEARING.od, limits: [-0.05, -0.15], note: 'press fit for F693ZZ' };
 
 /** A point given in a leg's frame, in the robot's XY plane. */
 function legXY(leg: LegSpec, x: number, y: number): Vec2 {
@@ -79,6 +98,8 @@ function topPlate(): PartInput {
     process: '3d-print',
     fill: PRINT_FILL,
     note: `${PRINT} Print flat, top face down.`,
+    ...PRINTED,
+    tolerances: [M3_CLEAR],
     color: COLORS.frame,
     features: [
       ...plateOutline(),
@@ -111,6 +132,8 @@ function bottomPlate(): PartInput {
     process: '3d-print',
     fill: PRINT_FILL,
     note: `${PRINT} Print flat.`,
+    ...PRINTED,
+    tolerances: [M3_CLOSE, M3_CLEAR],
     color: COLORS.frame,
     features: [
       ...plateOutline(),
@@ -172,6 +195,8 @@ function coxaBracket(): PartInput {
     process: '3d-print',
     fill: PRINT_FILL,
     note: `${PRINT} Print with the web on the bed. Press an M3 nut into the pocket behind the femur pivot before fitting the servo.`,
+    ...PRINTED,
+    tolerances: [BEARING_SEAT, M3_CLOSE, M3_CLEAR],
     color: COLORS.bracket,
     features: [
       block([0, web[1]], [-w, w], armTop),
@@ -220,6 +245,8 @@ function femurPlate(): PartInput {
     process: '3d-print',
     fill: PRINT_FILL,
     note: `${PRINT} Print flat.`,
+    ...PRINTED,
+    tolerances: [M3_CLOSE, M3_CLEAR],
     color: COLORS.accent,
     features: [...femurTruss(ACROSS.plateA), ...hornHoles([...hip, ...knee], y1 - y0 + 0.5), drill(M3.clear, post, [0, 1, 0], y1 - y0 + 0.5)],
     ports: [
@@ -247,6 +274,8 @@ function femurFrame(): PartInput {
     process: '3d-print',
     fill: PRINT_FILL,
     note: `${PRINT} Print with the plate on the bed, post up. Press the two F693ZZ bearings in from the inside, flange first.`,
+    ...PRINTED,
+    tolerances: [BEARING_SEAT, M3_CLOSE],
     color: COLORS.accent,
     features: [
       ...femurTruss(ACROSS.plateB),
@@ -280,6 +309,8 @@ function tibia(): PartInput {
     process: '3d-print',
     fill: PRINT_FILL,
     note: `${PRINT} Print on its side (blade flat on the bed) for strength along the leg. Press an M3 nut into the pocket behind the pivot before fitting the servo.`,
+    ...PRINTED,
+    tolerances: [M3_CLOSE, M3_CLEAR],
     color: COLORS.bracket,
     features: [
       block([-14, 14], ACROSS.flange, [-45, 21]),
@@ -312,6 +343,8 @@ function foot(): PartInput {
     process: '3d-print',
     fill: 0.5,
     note: 'TPU 95A, 3 perimeters, 20 % infill. Print with the socket up.',
+    ...PRINTED,
+    tolerances: [{ feature: 'hole', diameter: 6, limits: [0, -0.2], note: 'push fit on the tibia peg' }],
     color: COLORS.foot,
     features: [{ op: 'sphere', radius }, block([-radius, radius], [-radius, radius], [top, radius + 1], 'cut'), drill(6, [0, 0, top], [0, 0, -1], 10)],
     ports: [facePort('seat', [0, 0, top], [0, 0, 1])],
@@ -323,16 +356,18 @@ function controllerBoard(): PartInput {
   return {
     id: PART.board,
     name: 'Controller board (PCB)',
-    description: 'The carrier board designed in the PCB workspace, as it sits in the robot: it holds the ESP32, both servo drivers, the IMU, the 5 V regulator and the Raspberry Pi. This solid is its stand-in in 3D.',
+    description: 'The carrier substrate with the same sourced module interface drills and chassis posts as the PCB sample. Electrical copper and vias are shown in the PCB workspace; manufacture from its Gerbers.',
     material: 'FR-4',
-    process: 'other',
-    note: 'Two-layer FR-4, 1.6 mm. Order it from the board data of the PCB workspace, not from this solid.',
+    process: 'pcb',
+    note: 'Manufacture PCB1 from its reviewed Gerber/Excellon fabrication package and canonical PCB engineering specification: two-layer FR-4, 1.6 mm, nominal 2 oz copper. Finished copper/plating, etch and finished-hole tolerances are specified there. This mechanical substrate preserves the interface and chassis drills for assembly clearance; it excludes copper and routed vias and is not the fabrication master.',
     color: COLORS.board,
     group: 'electronics',
     mass_g: Math.round(width * height * thickness * 1.85e-3),
-    features: [block([-width / 2, width / 2], [-height / 2, height / 2], [0, thickness]), ...BOARD_POSTS.map((p) => drill(M3.close, [p[0], p[1], thickness + 1], [0, 0, -1], thickness + 2))],
+    features: [block([-width / 2, width / 2], [-height / 2, height / 2], [0, thickness]), ...h1CarrierDrills().map((hole) => drill(hole.diameter, [...hole.at, thickness + 1], [0, 0, -1], thickness + 2))],
     ports: [
       ...BOARD_POSTS.flatMap((p, i) => [facePort(`post_${i + 1}`, [p[0], p[1], 0], [0, 0, -1]), screwSeat(`screw_${i + 1}`, [p[0], p[1], thickness], [0, 0, 1])]),
+      // What stands on the board over each of its holes: the standoffs of the top cover.
+      ...BOARD_POSTS.map((p, i) => facePort(`cover_post_${i + 1}`, [p[0], p[1], thickness], [0, 0, 1])),
       ...(Object.keys(ON_BOARD) as BoardSite[]).map((site) => facePort(`site_${site}`, [ON_BOARD[site].at[0], ON_BOARD[site].at[1], thickness], [0, 0, 1], ON_BOARD[site].name)),
     ],
   };
@@ -351,6 +386,9 @@ function cameraMast(): PartInput {
     process: '3d-print',
     fill: PRINT_FILL,
     note: `${PRINT} Print with the upright's back on the bed.`,
+    ...PRINTED,
+    // ISO 273 gives an M2 screw a close clearance hole of 2.2 mm.
+    tolerances: [{ feature: 'hole', diameter: 2.2, fit: 'H12', note: 'M2 close clearance' }, M3_CLEAR],
     color: COLORS.bracket,
     features: [
       block([-10, 10], [-14, 14], [0, 4]),
@@ -364,8 +402,84 @@ function cameraMast(): PartInput {
   };
 }
 
+/** The cover's outline moved in by `by`, as a slab from z[0] to z[1]: the line of the cover lies between two of these. */
+const coverSlab = (by: number, z: readonly [number, number], mode?: 'cut'): Feature => ({
+  op: 'extrude',
+  sketch: { type: 'polygon', points: inset(COVER.outline, by) },
+  offset: z[0],
+  height: z[1] - z[0],
+  ...(mode ? { mode } : {}),
+});
+
+/** A point of the line, to mate the two parts by: on the left side of the cover, in the middle of the line's width. */
+const LINE_AT: Vec2 = [0, Math.max(...COVER.outline.map((p) => p[1])) - COVER.line.inset - COVER.line.width / 2];
+
+function topCover(): PartInput {
+  const { wall, rim, bevel, vent, line } = COVER;
+  // Hexagonal vents in honeycomb order: every other column half a pitch across.
+  const corner = vent.size / 2 / Math.cos(Math.PI / 6);
+  const vents = vent.over.flatMap(([cx, cy]) =>
+    Array.from({ length: vent.columns }, (_, c) => c).flatMap((c) =>
+      Array.from({ length: c % 2 ? vent.rows - 1 : vent.rows }, (_, r): Feature => {
+        const x = cx + (c - (vent.columns - 1) / 2) * vent.pitch * Math.cos(Math.PI / 6);
+        const y = cy + (r - ((c % 2 ? vent.rows - 1 : vent.rows) - 1) / 2) * vent.pitch;
+        const points = Array.from({ length: 6 }, (_, i): Vec2 => [x + corner * Math.cos((i * Math.PI) / 3), y + corner * Math.sin((i * Math.PI) / 3)]);
+        return { op: 'extrude', sketch: { type: 'polygon', points }, offset: -1, height: wall + 2, mode: 'cut' };
+      }),
+    ),
+  );
+  return {
+    id: PART.cover,
+    name: 'Top cover',
+    description:
+      'A low canopy over the controller board: it keeps fingers, dust and stray leads off the electronics and gives the robot its back. It carries nothing and drives nothing — the robot works without it — and it stays clear of every leg in every pose. Hexagonal vents sit over the two computers; a line in the accent colour is inlaid round its top.',
+    material: 'PETG',
+    process: '3d-print',
+    fill: PRINT_FILL,
+    note: `${PRINT} Print upside down, the roof on the bed: no supports. The four holes are M3 clearance.`,
+    ...PRINTED,
+    tolerances: [M3_CLEAR],
+    color: COLORS.cover,
+    group: 'cover',
+    features: [
+      { op: 'extrude', sketch: { type: 'polygon', points: COVER.outline }, offset: -rim, height: rim + wall },
+      { op: 'chamfer', distance: bevel, edges: { plane: 'XY', at: wall } },
+      { op: 'shell', thickness: wall, open: 'XY', at: -rim },
+      // The groove of the line: the roof is taken down inside its outer edge and put back inside its inner one.
+      coverSlab(line.inset, [wall - line.depth, wall + 1], 'cut'),
+      coverSlab(line.inset + line.width, [wall - line.depth, wall]),
+      ...vents,
+      ...BOARD_POSTS.map((p) => drill(M3.clear, [p[0], p[1], wall + 1], [0, 0, -1], wall + 2)),
+    ],
+    ports: [
+      ...BOARD_POSTS.flatMap((p, i) => [facePort(`post_${i + 1}`, [p[0], p[1], 0], [0, 0, -1]), screwSeat(`screw_${i + 1}`, [p[0], p[1], wall], [0, 0, 1])]),
+      facePort('line', [LINE_AT[0], LINE_AT[1], wall - line.depth], [0, 0, 1], 'Floor of the groove the line sits in'),
+      facePort('antenna_mount', [-92, 0, 0], [0, 0, -1], 'Adhesive antenna on the rear roof underside, outside the carrier copper and clear of the shell rim'),
+    ],
+  };
+}
+
+function coverLine(): PartInput {
+  const { depth, inset: from, width } = COVER.line;
+  return {
+    id: PART.coverLine,
+    name: 'Cover line',
+    description: 'The accent line of the top cover: a thin ring pressed into the groove round its roof, flush with it. Looks only.',
+    material: 'PETG',
+    process: '3d-print',
+    fill: 1,
+    note: 'PETG in the accent colour, 0.2 mm layers, four layers flat on the bed. A drop of glue in the groove holds it.',
+    ...PRINTED,
+    color: COLORS.accent,
+    group: 'cover',
+    // A tenth of a millimetre narrower than its groove on either side: it goes in by hand.
+    features: [coverSlab(from + 0.1, [0, depth]), coverSlab(from + width - 0.1, [-1, depth + 1], 'cut')],
+    ports: [facePort('seat', [LINE_AT[0], LINE_AT[1], 0], [0, 0, -1])],
+  };
+}
+
 /** Every made part of the hexapod, ready to be built by the kernel. */
-export const hexapodParts = (): PartInput[] => [topPlate(), bottomPlate(), coxaBracket(), femurPlate(), femurFrame(), tibia(), foot(), controllerBoard(), cameraMast()];
+export const hexapodParts = (): PartInput[] => [topPlate(), bottomPlate(), coxaBracket(), femurPlate(), femurFrame(), tibia(), foot(), controllerBoard(), cameraMast(), topCover(), coverLine()];
 
 /** Height of the top plate's top face — the level every body part is placed from. */
 export const TOP_Z = TOP;

@@ -1,0 +1,10 @@
+-- Selecting Windows SDK version 10.0.22000.0 to target Windows 10.0.26300.
+-- Eigen3_FOUND=0; Eigen3_DIR=Eigen3_DIR-NOTFOUND
+CMake Error at CMakeLists.txt:9 (message):
+-- Boost_FOUND=TRUE; Boost_INCLUDE_DIR=D:/anaconda3new/Library/include
+-- Configuring incomplete, errors occurred!
+See also "D:/Robot-Studio/spikes/constraints/build/planegcs/CMakeFiles/CMakeOutput.log".
+  PlaneGCS dependency gate is open: Eigen and Boost are required.  No solver
+  was compiled.
+
+

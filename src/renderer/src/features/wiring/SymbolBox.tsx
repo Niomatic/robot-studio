@@ -1,7 +1,8 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { SCH } from '@core/schematic';
+import type { SymbolSide } from '@core/symbols';
 import type { PinRef } from '@core/types';
 import type { Sym } from '@/features/wiring/wiringModel';
+import { SymbolDrawing, SymbolGraphic } from '@/features/wiring/SymbolGraphic';
 
 interface SymbolBoxProps {
   sym: Sym;
@@ -20,37 +21,77 @@ interface SymbolBoxProps {
   onPin(ref: PinRef): void;
 }
 
-const pinColor = (kind: string): string | undefined => (kind === 'ground' ? 'var(--net-ground)' : kind.startsWith('power') ? 'var(--net-power)' : undefined);
+function labelLines(text: string, columns: number): string[] {
+  const lines: string[] = [];
+  for (const word of text.trim().split(/\s+/)) {
+    if (!lines.length || `${lines[lines.length - 1]} ${word}`.length > columns) lines.push(word);
+    else lines[lines.length - 1] += ` ${word}`;
+  }
+  return lines;
+}
 
-/** One part on the wiring sheet: a box with its name and its pins left and right. */
+function pinText(side: SymbolSide, x: number, y: number, width: number, height: number) {
+  if (side === 'left') return { nameX: 8, nameY: y + 5, idX: -7, idY: y - 6, anchor: 'start' as const, idAnchor: 'end' as const, edgeX: 0, edgeY: y };
+  if (side === 'right') return { nameX: width - 8, nameY: y + 5, idX: width + 7, idY: y - 6, anchor: 'end' as const, idAnchor: 'start' as const, edgeX: width, edgeY: y };
+  if (side === 'top') return { nameX: x, nameY: 20, idX: x + 7, idY: -7, anchor: 'middle' as const, idAnchor: 'start' as const, edgeX: x, edgeY: 0 };
+  return { nameX: x, nameY: height - 8, idX: x + 7, idY: height + 18, anchor: 'middle' as const, idAnchor: 'start' as const, edgeX: x, edgeY: height };
+}
+
+/** Conventional engineering symbols; pin IDs and anchors come directly from the shared library. */
 export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGrab, onPin }: SymbolBoxProps) {
-  const { part, layout } = sym;
-  const { width, height } = layout;
-  const room = Math.max(3, Math.floor(width / 7.5) - part.id.length - 3);
+  const { part, layout, def } = sym;
+  const { width, height, body, bounds } = layout;
+  const standard = def.schematicSymbol;
+  const device = layout.device;
+  // Leave the bottom terminal's power/ground label clear of the battery's value.
+  const deviceTextY = height + (device === 'battery' && layout.pins.some((pin) => pin.side === 'bottom') ? 51 : 21);
+  const connector = standard?.kind.startsWith('connector');
+  const passive = standard && !connector;
+  const columns = Math.max(18, Math.floor(width / 7.4));
+  const names = labelLines(def.name, columns);
+  const roles = part.name !== def.name ? labelLines(part.name, columns) : [];
+  const valueParts = standard?.value.split(' · ').map((piece) => piece.trim()) ?? [];
+  const subtype = def.subcategory?.replace(/\s+(capacitor|resistor)$/i, '') ?? '';
+  const metadata = [subtype, ...valueParts.slice(1).filter((piece, i, pieces) => !subtype.toLowerCase().includes(piece.toLowerCase()) && pieces.findIndex((other) => other.toLowerCase() === piece.toLowerCase()) === i)].filter(Boolean).join(' · ');
+  const captions = standard ? labelLines(metadata, 22).slice(0, 2) : [];
   return (
-    <g className={`sym ${selected ? 'selected' : ''} ${flash ? 'agent' : ''}`} transform={`translate(${sym.x},${sym.y})`}>
-      <rect className="sym-body sym-drag" width={width} height={height} rx={7} onPointerDown={onGrab} />
-      <path className="sym-head" d={`M1,${SCH.header - 4} V8 a7,7 0 0 1 7,-7 H${width - 8} a7,7 0 0 1 7,7 V${SCH.header - 4} Z`} pointerEvents="none" />
-      <text className="sym-ref" x={10} y={17} pointerEvents="none">
-        {part.id}
-      </text>
-      <text className="sym-name" x={width - 9} y={17} textAnchor="end" pointerEvents="none">
-        {part.name.length > room + 1 ? `${part.name.slice(0, room)}…` : part.name}
-      </text>
-      {hidden > 0 && (
-        <text className="sym-more" x={width / 2} y={height - 4} textAnchor="middle" pointerEvents="none">
-          + {hidden} free pin{hidden > 1 ? 's' : ''}
-        </text>
-      )}
+    <g className={`sym ${standard ? 'schematic-standard' : device ? `schematic-device schematic-${device}` : 'schematic-module'} ${selected ? 'selected' : ''} ${flash ? 'agent' : ''}`} transform={`translate(${sym.x},${sym.y})`} data-part-id={part.id}>
+      <title>{`${part.id} · ${part.name} · ${def.name}${standard ? ` · ${standard.value}` : ''}${hidden ? ` · ${hidden} free pins hidden` : ''}`}</title>
+      <rect className="schematic-symbol-hit sym-drag" x={bounds.x0} y={bounds.y0} width={bounds.x1 - bounds.x0} height={bounds.y1 - bounds.y0} onPointerDown={onGrab} />
+      {device ? <>
+        <SymbolDrawing primitives={layout.primitives} />
+        <text className="sym-ref" x={0} y={-12} pointerEvents="none">{part.id}</text>
+        <text className="sym-name" pointerEvents="none">{names.map((line, i) => <tspan key={i} x={0} y={deviceTextY + i * 18}>{line}</tspan>)}</text>
+        <text className="schematic-device-caption" x={0} y={deviceTextY + names.length * 18} pointerEvents="none">{layout.deviceCaption}</text>
+        <text className="schematic-symbol-role" pointerEvents="none">{roles.map((line, i) => <tspan key={i} x={0} y={deviceTextY + 18 + names.length * 18 + i * 17}>{line}</tspan>)}</text>
+      </> : standard ? <>
+        <SymbolGraphic kind={standard.kind} width={width} height={height} />
+        <text className="schematic-standard-ref" x={passive ? 66 : 0} y={passive ? 9 : -12} pointerEvents="none">{part.id}</text>
+        <text className="schematic-standard-value" x={passive ? 66 : 0} y={passive ? 29 : height + 20} pointerEvents="none">{valueParts[0]}</text>
+        <text className="schematic-symbol-subtype" pointerEvents="none">{captions.map((line, i) => <tspan key={i} x={passive ? 66 : 0} y={(passive ? 45 : height + 36) + i * 13}>{line}</tspan>)}</text>
+      </> : <>
+        <rect className="sym-body" width={width} height={height} pointerEvents="none" />
+        <text className="sym-ref" x={0} y={-12} pointerEvents="none">{part.id}</text>
+        <text className="sym-name" pointerEvents="none">{names.map((line, i) => <tspan key={i} x={0} y={height + 21 + i * 18}>{line}</tspan>)}</text>
+        <text className="schematic-symbol-role" pointerEvents="none">{roles.map((line, i) => <tspan key={i} x={0} y={height + 21 + names.length * 18 + i * 17}>{line}</tspan>)}</text>
+      </>}
+      <rect className="schematic-symbol-selection" x={body.x0 - 5} y={body.y0 - 5} width={body.x1 - body.x0 + 10} height={body.y1 - body.y0 + 10} />
       {layout.pins.map(({ pin, x, y, side }) => {
         const key = `${part.id}.${pin.id}`;
         const active = from?.partId === part.id && from.pinId === pin.id;
+        const at = pinText(side, x, y, width, height);
         return (
           <g key={pin.id} opacity={lit && !lit.has(key) ? 0.35 : 1}>
-            <line className="pin-line" x1={side === 'left' ? 0 : width} y1={y} x2={x} y2={y} />
-            <text className="pin-label" x={side === 'left' ? 8 : width - 8} y={y + 3.8} textAnchor={side === 'left' ? 'start' : 'end'} fill={pinColor(pin.kind)} pointerEvents="none">
-              {pin.name}
-            </text>
+            {!standard && !device && <>
+              <line className="pin-line" x1={at.edgeX} y1={at.edgeY} x2={x} y2={y} />
+              <text className="pin-label" x={at.nameX} y={at.nameY} textAnchor={at.anchor} pointerEvents="none">{pin.name}</text>
+              <text className="schematic-pin-id" x={at.idX} y={at.idY} textAnchor={at.idAnchor} pointerEvents="none">{pin.id}</text>
+            </>}
+            {device && <>
+              <text className="schematic-pin-id" x={side === 'left' ? x + 25 : side === 'right' ? x - 25 : x + 8} y={side === 'bottom' ? y - 9 : side === 'top' ? y + 17 : y + 5} textAnchor={side === 'right' ? 'end' : 'start'} pointerEvents="none">{side === 'left' || side === 'right' ? pin.name : pin.id}</text>
+              {pin.name !== pin.id && <text className="schematic-pin-id" x={side === 'left' ? x + 5 : side === 'right' ? x - 5 : 80} y={side === 'top' ? 20 : side === 'bottom' ? height - 10 : y - 6} textAnchor={side === 'right' ? 'end' : 'start'} pointerEvents="none">{side === 'left' || side === 'right' ? pin.id : pin.name}</text>}
+            </>}
+            {connector && <text className="schematic-pin-id" x={17} y={y - 6} textAnchor="middle" pointerEvents="none">{pin.id}</text>}
             <circle
               className="pin-hit"
               cx={x}

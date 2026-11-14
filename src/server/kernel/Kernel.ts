@@ -1,8 +1,12 @@
 import { encodeMesh } from '@core/meshCodec';
+import type { DistanceResult } from '@core/clearance';
+import type { DrawingGeometry, ViewRequest } from '@core/drawing/types';
 import type { EdgeInfo, FaceInfo, Feature, SolidDerived, Topology } from '@core/solid';
 import type { Vec3 } from '@core/types';
+import { cylindersOf, viewsOf } from './drawing';
 import { evaluate } from './evaluate';
 import { loadOcct, type Replicad } from './occt';
+import { pairDistance } from './pairDistance';
 
 export type ExportFormat = 'step' | 'stl';
 
@@ -10,6 +14,10 @@ export interface BuildResult {
   derived: Omit<SolidDerived, 'hash'>;
   /** Display mesh, encoded with core/meshCodec. */
   mesh: Uint8Array;
+}
+
+export interface SnapshotResult extends BuildResult {
+  topology: Topology;
 }
 
 /** Where solid `b` sits in the frame of solid `a`: turned `angle` degrees about `axis` through the origin, then moved `by`. */
@@ -36,6 +44,8 @@ export interface PairResult {
 export interface KernelApi {
   /** Replays the features and returns the display mesh plus measured properties. */
   build(features: Feature[], assets: Record<string, Uint8Array>): Promise<BuildResult>;
+  /** One shape evaluation; topology ranges address the exact face and edge buffers returned in mesh. */
+  snapshot(features: Feature[], assets: Record<string, Uint8Array>): Promise<SnapshotResult>;
   /** Replays the features and writes the solid as a STEP or binary STL file. */
   exportAs(features: Feature[], assets: Record<string, Uint8Array>, format: ExportFormat): Promise<Uint8Array>;
   /** The faces and edges of the solid: what each is, where it is, and which part of the display mesh shows it. */
@@ -46,6 +56,10 @@ export interface KernelApi {
    * built solids are kept between calls.
    */
   interference(shapes: Record<string, Feature[]>, assets: Record<string, Uint8Array>, pairs: PairQuery[]): Promise<PairResult[]>;
+  /** Minimum solid distance and closest points in a's frame; failures never stand in for zero clearance. */
+  distance(shapes: Record<string, Feature[]>, assets: Record<string, Uint8Array>, pairs: PairQuery[]): Promise<DistanceResult[]>;
+  /** The lines of a drawing: each view with hidden lines told apart (a section with its cut faces), and the extent of every cylindrical face. */
+  drawing(features: Feature[], assets: Record<string, Uint8Array>, views: ViewRequest[]): Promise<DrawingGeometry>;
 }
 
 type Body = import('replicad').Shape3D;
@@ -84,11 +98,13 @@ function qualityOf(shape: Body): { tolerance: number; angularTolerance: number }
   return { tolerance: Math.min(0.5, Math.max(0.01, diagonal * 0.001)), angularTolerance: 0.25 };
 }
 
-function describe(r: Replicad, shape: Body): BuildResult {
-  const [min, max] = shape.boundingBox.bounds;
+function meshShape(shape: Body) {
   const quality = qualityOf(shape);
-  const faces = shape.mesh(quality);
-  const edges = shape.meshEdges(quality);
+  return { faces: shape.mesh(quality), edges: shape.meshEdges(quality) };
+}
+
+function describe(r: Replicad, shape: Body, { faces, edges } = meshShape(shape)): BuildResult {
+  const [min, max] = shape.boundingBox.bounds;
   let volume = 0;
   let centre: Vec3 = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
   let inertia: SolidDerived['inertia'];
@@ -168,10 +184,7 @@ function faceInfo(r: Replicad, face: KernelFace): FaceInfo {
   return { kind: 'other', center: roundVec(middle), axis: roundVec(unit(face.normalAt().toTuple() as Vec3)), area_mm2 };
 }
 
-function topologyOf(r: Replicad, shape: Body): Topology {
-  const quality = qualityOf(shape);
-  const mesh = shape.mesh(quality) as unknown as { triangles: number[]; faceGroups: { start: number; count: number }[] };
-  const lines = shape.meshEdges(quality) as unknown as { edgeGroups: { start: number; count: number }[] };
+function topologyOf(r: Replicad, shape: Body, { faces: mesh, edges: lines } = meshShape(shape)): Topology {
   return {
     faces: (shape.faces as unknown as KernelFace[]).map((f) => faceInfo(r, f)),
     edges: (shape.edges as unknown as KernelEdge[]).map(edgeInfo),
@@ -222,6 +235,23 @@ function shared(r: Replicad, a: Body, b: Body, move: PairQuery['move']): PairRes
 
 /** The kernel running in the calling thread. The worker wraps exactly this. */
 export const localKernel: KernelApi = {
+  async distance(shapes, assets, pairs) {
+    const r = await loadOcct();
+    const out: DistanceResult[] = [];
+    for (const q of pairs) {
+      let building: string | undefined = q.a;
+      try {
+        const a = await bodyFor(r, q.a, shapes, assets);
+        building = q.b;
+        const b = await bodyFor(r, q.b, shapes, assets);
+        building = undefined;
+        out.push(pairDistance(r, a, b, q.move));
+      } catch (e) {
+        out.push({ status: 'failed', error: e instanceof Error ? e.message : 'The geometry kernel could not measure these two shapes.', ...(building ? { shape: building } : {}) });
+      }
+    }
+    return out;
+  },
   async interference(shapes, assets, pairs) {
     const r = await loadOcct();
     const out: PairResult[] = [];
@@ -243,9 +273,28 @@ export const localKernel: KernelApi = {
     const r = await loadOcct();
     return describe(r, await evaluate(r, features, assets));
   },
+  async snapshot(features, assets) {
+    const r = await loadOcct();
+    const shape = await evaluate(r, features, assets);
+    try {
+      const mesh = meshShape(shape);
+      return { ...describe(r, shape, mesh), topology: topologyOf(r, shape, mesh) };
+    } finally {
+      shape.delete();
+    }
+  },
   async topology(features, assets) {
     const r = await loadOcct();
     return topologyOf(r, await evaluate(r, features, assets));
+  },
+  async drawing(features, assets, views) {
+    const r = await loadOcct();
+    const shape = await evaluate(r, features, assets);
+    try {
+      return { views: viewsOf(r, shape, views), cylinders: cylindersOf(r, shape, (face) => faceInfo(r, face)) };
+    } finally {
+      shape.delete();
+    }
   },
   async exportAs(features, assets, format) {
     const r = await loadOcct();

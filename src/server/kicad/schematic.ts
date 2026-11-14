@@ -1,0 +1,257 @@
+import type { CircuitElement } from '@core/boardCircuit';
+import { boardOfPart, projectBoards } from '@core/boards';
+import { boardSheets, schematicSheetOfPart } from '@core/schematicSheets';
+import { arrangeSchematic, SCH, symbolLayout } from '@core/schematic';
+import { symbolGraphic, type SymbolPrimitive, type SymbolSide } from '@core/symbols';
+import type { ModuleLookup, PinDef, PinRef, Project } from '@core/types';
+import { loadEda, type EdaModules } from '../eda/sidecar';
+import { intentionalUnused, nativePinFlags, sourcePinPolicy } from './pinPolicy';
+import { symbolLibrary } from './symbolLibrary';
+import { symbolProvenance } from './symbolProvenance';
+
+// The converter uses 15 mm per circuit unit; one shared sheet grid is 100 mil.
+const CIRCUIT_SCALE = 2.54 / (SCH.grid * 15);
+const point = (x: number, y: number) => ({ x: x * CIRCUIT_SCALE, y: -y * CIRCUIT_SCALE });
+const opposite: Record<SymbolSide, SymbolSide> = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
+
+function drawingElements(primitives: readonly SymbolPrimitive[], id: string, at: { x: number; y: number }): CircuitElement[] {
+  const local = (x: number, y: number) => point(at.x + x, at.y + y);
+  return primitives.map((shape, index) => {
+    const common = { schematic_component_id: id, stroke_width: shape.strokeWidth * CIRCUIT_SCALE };
+    if (shape.type === 'line') {
+      const a = local(shape.x1, shape.y1), b = local(shape.x2, shape.y2);
+      return { type: 'schematic_line', schematic_line_id: `${id}_line_${index}`, ...common, x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+    }
+    if (shape.type === 'circle') return { type: 'schematic_circle', schematic_circle_id: `${id}_circle_${index}`, ...common, center: local(shape.cx, shape.cy), radius: shape.radius * CIRCUIT_SCALE, is_filled: shape.fill === 'foreground' };
+    return { type: 'schematic_rect', schematic_rect_id: `${id}_rect_${index}`, ...common, center: local(shape.x + shape.width / 2, shape.y + shape.height / 2), width: shape.width * CIRCUIT_SCALE, height: shape.height * CIRCUIT_SCALE, rotation: 0, is_filled: shape.fill === 'foreground' };
+  });
+}
+
+/** The whole electrical project, including parts connected by cable and unused pins. */
+export function schematicCircuit(project: Project, lookup: ModuleLookup, options: { markUnused?: boolean; markUnusedSignals?: boolean; footprintNames?: Record<string, string> } = {}): CircuitElement[] {
+  const arranged = arrangeSchematic(project, lookup);
+  const out: CircuitElement[] = [{ type: 'source_group', source_group_id: 'root', is_subcircuit: true, subcircuit_id: 'root' }];
+  const active = projectBoards(project).filter((board) => project.parts.some((part) => boardOfPart(project, part.id) === board.id));
+  const hierarchy = active.length > 1 || active.some((board) => boardSheets(project, board.id).length > 1);
+  if (hierarchy) for (const board of active) for (const sheet of boardSheets(project, board.id)) {
+    out.push({ type: 'schematic_sheet', schematic_sheet_id: `${board.id}/${sheet.id}`, name: `${board.id}_${sheet.id}`, display_name: `${board.name} — ${sheet.name}`, sheet_index: out.length });
+  }
+  const ports = new Map<string, { source: string; schematic: string; center: { x: number; y: number }; side: SymbolSide; schematic_sheet_id?: string }>();
+  const connectedPins = new Set(project.nets.flatMap((net) => net.nodes.map((node) => `${node.partId}.${node.pinId}`)));
+  project.parts.forEach((part, index) => {
+    const def = lookup(part.moduleId);
+    if (!def) throw new Error(`Cannot export schematic: module ${part.moduleId} of ${part.id} is missing.`);
+    if (!def.pins?.length) return;
+    const layout = symbolLayout(def);
+    const page = hierarchy ? schematicSheetOfPart(project, part.id) : null;
+    const sheet = page ? { schematic_sheet_id: `${page.boardId}/${page.sheetId}` } : {};
+    const graphic = def.schematicSymbol && symbolGraphic(def.schematicSymbol.kind);
+    const provenance = symbolProvenance(def);
+    const at = part.schematic ?? arranged[part.id];
+    const source = `sc${index}`;
+    const schematic = `sch${index}`;
+    const ftype = !graphic ? 'simple_chip' : def.schematicSymbol!.kind === 'resistor' ? 'simple_resistor' : def.schematicSymbol!.kind.startsWith('capacitor') ? 'simple_capacitor' : 'simple_connector';
+    out.push({ type: 'source_component', source_component_id: source, ftype, name: part.id, display_value: def.schematicSymbol?.value ?? part.name, manufacturer_part_number: graphic ? def.specs.manufacturer_part ?? def.name : def.name, subcircuit_id: 'root' });
+    out.push({ type: 'schematic_component', ...sheet, schematic_component_id: schematic, source_component_id: source, center: point(at.x + layout.width / 2, at.y + layout.height / 2), size: { width: layout.width * CIRCUIT_SCALE, height: layout.height * CIRCUIT_SCALE }, rotation: 0, is_box_with_pins: false, metadata: { kicad_symbol: {
+      properties: {
+        Reference: { effects: { hide: false } }, Value: { ...(graphic ? { value: def.schematicSymbol!.value } : {}), effects: { hide: false } },
+        Footprint: { value: options.footprintNames?.[part.id] ? `RobotStudio:${options.footprintNames[part.id]}` : '', effects: { hide: true } },
+        ...(options.footprintNames?.[part.id] ? { Description: { value: 'Carrier mating interface', effects: { hide: true } } } : {}),
+        ...(provenance ? { 'Symbol provenance': { value: provenance, at: { x: 0, y: 0, rotation: 0 }, effects: { hide: true } } } : {}),
+      },
+    } } });
+    out.push(...drawingElements(layout.primitives, schematic, at).map((element) => ({ ...element, ...sheet })));
+    def.pins.forEach((pin, pinIndex) => {
+      const position = layout.byId[pin.id];
+      const sourcePort = `sp_${index}_${pinIndex}`;
+      const schematicPort = `schp_${index}_${pinIndex}`;
+      const center = point(at.x + position.x, at.y + position.y);
+      const number = graphic ? Number(pin.id) : pinIndex + 1;
+      const noConnect = !connectedPins.has(`${part.id}.${pin.id}`) && (options.markUnused || ((options.markUnusedSignals ?? true) && intentionalUnused(pin)));
+      out.push({ type: 'source_port', source_port_id: sourcePort, source_component_id: source, name: pin.id, pin_number: number, port_hints: [pin.id, `pin${number}`], subcircuit_id: 'root', ...nativePinFlags(def, pin), ...(noConnect ? { do_not_connect: true } : {}) });
+      // The pinned custom-symbol builder deduplicates display labels; repeated 5V/GND names must keep distinct terminals.
+      out.push({ type: 'schematic_port', ...sheet, schematic_port_id: schematicPort, schematic_component_id: schematic, source_port_id: sourcePort, pin_number: number, display_pin_label: pin.id, center, side_of_component: position.side, distance_from_component_edge: 0 });
+      ports.set(`${part.id}.${pin.id}`, { source: sourcePort, schematic: schematicPort, center, side: position.side, ...sheet });
+    });
+  });
+  project.nets.forEach((net, index) => {
+    const sourceNet = `net_${index}`;
+    out.push({ type: 'source_net', source_net_id: sourceNet, name: net.name, member_source_group_ids: [], subcircuit_id: 'root' });
+    const connected: string[] = [];
+    net.nodes.forEach((node, nodeIndex) => {
+      const port = ports.get(`${node.partId}.${node.pinId}`);
+      if (!port) throw new Error(`Cannot export schematic: ${net.name} refers to missing pin ${node.partId}.${node.pinId}.`);
+      connected.push(port.source);
+      out.push({ type: 'schematic_net_label', ...(port.schematic_sheet_id ? { schematic_sheet_id: port.schematic_sheet_id } : {}), schematic_net_label_id: `label_${index}_${nodeIndex}`, source_net_id: sourceNet, source_port_id: port.source, schematic_port_id: port.schematic, text: net.name, center: port.center, anchor_position: port.center, anchor_side: opposite[port.side] });
+    });
+    out.push({ type: 'source_trace', source_trace_id: `st_${index}`, connected_source_port_ids: connected, connected_source_net_ids: [sourceNet], subcircuit_id: 'root' });
+  });
+  return out;
+}
+
+interface ExportedSymbol {
+  at?: { x: number; y: number };
+  libraryId?: string;
+  pinNames?: { hide?: boolean };
+  pinNumbers?: { hide?: boolean };
+  subSymbols?: ExportedSymbol[];
+  uuid?: string | { value: string };
+  properties?: { key: string; value: string; at?: { x: number; y: number }; effects?: { justify?: unknown } }[];
+  pins?: { uuid?: string | { value: string }; numberString?: string; _sxNumber?: { value: string } }[];
+  getString?(): string;
+}
+interface SchematicConverter {
+  runUntilFinished(): void;
+  getOutputString(): string;
+  getOutput(): ExportedSchematic;
+  getOutputFiles(options: { schematicFilename: string }): { filename: string; content: string }[];
+}
+interface ExportedSchematic {
+  symbols?: ExportedSymbol[];
+  globalLabels?: { at?: { x: number; y: number }; value?: string }[];
+  libSymbols?: { symbols?: ExportedSymbol[] };
+  sheets?: { position?: { x: number; y: number }; size?: { width: number; height: number }; properties?: { at?: { x: number; y: number }; value: string }[] }[];
+  paper?: { size?: string; isPortrait?: boolean };
+  getString(): string;
+}
+type SchematicEda = EdaModules & { CircuitJsonToKicadSchConverter: new (circuit: CircuitElement[]) => SchematicConverter; KicadSch: { parse(text: string): ExportedSchematic[] }; TextEffectsJustify: new (options: { horizontal: 'left' }) => unknown; SymbolLibId: new (value: string) => unknown };
+const uuidOf = (uuid: ExportedSymbol['uuid']): string | undefined => typeof uuid === 'string' ? uuid : uuid?.value;
+
+export interface GeneratedSchematic { text: string; files?: Record<string, string>; libraryFiles?: Record<string, string>; pinPolicy?: ReturnType<typeof sourcePinPolicy>; uuidParts: Record<string, string>; uuidPins: Record<string, PinRef>; warnings: string[] }
+export function validateSchematicFilename(filename: string): void {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*\.kicad_sch$/i.test(filename) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])\./i.test(filename)) throw new Error(`Unsafe KiCad schematic filename: ${filename}.`);
+}
+
+function separateHierarchy(output: ExportedSchematic, project: Project, lookup: ModuleLookup): void {
+  if (!output.sheets?.length || !output.symbols?.length) return;
+  let right = 0;
+  for (const symbol of output.symbols) {
+    const reference = symbol.properties?.find((property) => property.key === 'Reference')?.value;
+    const part = project.parts.find((part) => part.id === reference);
+    if (!part || !symbol.at) throw new Error('KiCad root symbol position was lost.');
+    const layout = symbolLayout(lookup(part.moduleId)!);
+    right = Math.max(right, symbol.at.x + (layout.bounds.x1 - layout.width / 2) * 2.54 / SCH.grid);
+    for (const property of symbol.properties ?? []) {
+      if (!property.at || !['Reference', 'Value'].includes(property.key)) continue;
+      const justify = property.effects?.justify as { horizontal?: string } | undefined;
+      // Conservative native-font advance keeps full, unwrapped values out of the hierarchy strip.
+      right = Math.max(right, property.at.x + property.value.length * 1.27 * (justify?.horizontal === 'left' ? 1 : justify?.horizontal === 'right' ? 0 : 0.5));
+    }
+  }
+  for (const label of output.globalLabels ?? []) if (label.at) right = Math.max(right, label.at.x + (label.value?.length ?? 0) * 1.27 + 3);
+  const shift = Math.max(0, right + 10 - Math.min(...output.sheets.map((sheet) => sheet.position?.x ?? 0)));
+  if (!shift) return;
+  let requiredWidth = 0, requiredHeight = 0;
+  for (const sheet of output.sheets) {
+    if (!sheet.position || !sheet.size) throw new Error('KiCad hierarchy sheet bounds were lost.');
+    sheet.position.x += shift;
+    for (const property of sheet.properties ?? []) if (property.at) property.at.x += shift;
+    requiredWidth = Math.max(requiredWidth, sheet.position.x + sheet.size.width + 25.4, ...(sheet.properties ?? []).map((property) => (property.at?.x ?? sheet.position!.x) + property.value.length * 1.524 + 25.4));
+    requiredHeight = Math.max(requiredHeight, sheet.position.y + sheet.size.height + 25.4);
+  }
+  const papers = [{ size: 'A4', width: 297, height: 210 }, { size: 'A3', width: 420, height: 297 }, { size: 'A2', width: 594, height: 420 }, { size: 'A1', width: 841, height: 594 }, { size: 'A0', width: 1189, height: 841 }];
+  const previous = papers.find((paper) => paper.size === output.paper?.size);
+  if (!output.paper || !previous) throw new Error('The native hierarchy paper size is unsupported. Export each board separately.');
+  requiredWidth = Math.max(requiredWidth, output.paper.isPortrait ? previous.height : previous.width);
+  requiredHeight = Math.max(requiredHeight, output.paper.isPortrait ? previous.width : previous.height);
+  const paper = papers.find((paper) => paper.width >= requiredWidth && paper.height >= requiredHeight);
+  // The pinned writer emits invalid custom-size paper; use native-verified standard sheets only.
+  if (!paper) throw new Error('The native hierarchy exceeds A0 paper. Export each board separately.');
+  output.paper.size = paper.size;
+  output.paper.isPortrait = false;
+}
+
+export async function generateSchematic(project: Project, lookup: ModuleLookup, options: { rootFilename?: string; physicalPinIds?: boolean; markUnused?: boolean; markUnusedSignals?: boolean; footprintNames?: Record<string, string> } = {}): Promise<GeneratedSchematic> {
+  const rootFilename = options.rootFilename ?? 'robot.kicad_sch';
+  validateSchematicFilename(rootFilename);
+  const circuit = schematicCircuit(project, lookup, options);
+  const expected = circuit.filter((element) => element.type === 'schematic_component').length;
+  if (!expected) throw new Error('There are no electrical parts to export as a schematic.');
+  const eda = await loadEda() as SchematicEda;
+  if (!eda.CircuitJsonToKicadSchConverter) throw new Error('The installed EDA core does not provide KiCad schematic conversion. Restore the pinned eda/ installation.');
+  const converter = new eda.CircuitJsonToKicadSchConverter(circuit);
+  converter.runUntilFinished();
+  const hierarchy = circuit.some((element) => element.type === 'schematic_sheet');
+  const outputs = hierarchy ? converter.getOutputFiles({ schematicFilename: rootFilename }).map((file) => {
+    validateSchematicFilename(file.filename);
+    if (!eda.KicadSch) throw new Error('The pinned EDA sidecar must expose its KiCad schematic parser. Restore eda/index.mjs.');
+    const output = eda.KicadSch.parse(file.content)[0];
+    if (!output) throw new Error(`The EDA core returned an invalid schematic page: ${file.filename}.`);
+    return { filename: file.filename, output };
+  }) : [{ filename: rootFilename, output: converter.getOutput() }];
+  if (new Set(outputs.map((file) => file.filename.toLowerCase())).size !== outputs.length || outputs[0]?.filename !== rootFilename) throw new Error('The EDA core returned duplicate or missing schematic filenames.');
+  const symbols = outputs.flatMap(({ output }) => output.symbols ?? []);
+  const labels = circuit.filter((element) => element.type === 'schematic_net_label').length;
+  if (symbols.length !== expected || outputs.reduce((count, { output }) => count + (output.globalLabels?.length ?? 0), 0) !== labels) {
+    throw new Error('The EDA core returned an incomplete KiCad schematic; nothing was exported.');
+  }
+  const uuidParts: Record<string, string> = {};
+  const uuidPins: Record<string, PinRef> = {};
+  const references = new Set<string>();
+  for (const { output } of outputs) for (const symbol of output.symbols ?? []) {
+    const reference = symbol.properties?.find((property) => property.key === 'Reference')?.value;
+    const part = project.parts.find((part) => part.id === reference);
+    if (!reference || !part || references.has(reference)) throw new Error('A KiCad schematic symbol lost or duplicated its original Robot Studio reference.');
+    references.add(reference);
+    const layout = symbolLayout(lookup(part.moduleId)!);
+    // Vertical global labels occupy the top/bottom leads; battery text belongs beside the plates.
+    if (layout.device === 'battery' && layout.pins.some((pin) => pin.side === 'bottom')) {
+      if (!symbol.at || !eda.TextEffectsJustify) throw new Error(`KiCad battery label positioning is unavailable for ${reference}.`);
+      for (const key of ['Reference', 'Value']) {
+        const property = symbol.properties?.find((property) => property.key === key);
+        if (!property?.at || !property.effects) throw new Error(`KiCad battery ${key} position was lost for ${reference}.`);
+        property.at.x = symbol.at.x + (layout.body.x1 - layout.width / 2 + 20) * 2.54 / SCH.grid;
+        property.at.y = symbol.at.y + (key === 'Reference' ? -1.27 : 1.27);
+        property.effects.justify = new eda.TextEffectsJustify({ horizontal: 'left' });
+      }
+    }
+    // The converter's metadata path emits these fields on instances, where KiCad rejects them.
+    const library = output.libSymbols?.symbols?.find((entry) => entry.libraryId === symbol.libraryId);
+    if (!library) throw new Error(`KiCad schematic library identity was lost for ${reference}.`);
+    const footprint = library.properties?.find((property) => property.key === 'Footprint');
+    if (footprint) footprint.value = symbol.properties?.find((property) => property.key === 'Footprint')?.value ?? '';
+    const filters = library.properties?.find((property) => property.key === 'ki_fp_filters');
+    if (filters && options.footprintNames?.[reference]) filters.value = `RobotStudio:${options.footprintNames[reference]}`;
+    const standard = !!lookup(part.moduleId)?.schematicSymbol;
+    const pins = lookup(part.moduleId)?.pins ?? [];
+    if (options.physicalPinIds && !standard) {
+      for (const entry of symbol.pins ?? []) {
+        const pin = pins[Number(entry.numberString) - 1];
+        if (!pin) throw new Error(`Native carrier pin identity was lost for ${reference}.`);
+        entry.numberString = pin.id;
+      }
+      // kicadts.numberString writes an instance's inline number. Library definitions
+      // require their existing (number ...) child, or KiCad loses every physical pin.
+      for (const entry of (library.subSymbols ?? []).flatMap((entry) => entry.pins ?? [])) {
+        const pin = pins[Number(entry.numberString) - 1];
+        if (!pin || !entry._sxNumber) throw new Error(`Native carrier library pin identity was lost for ${reference}.`);
+        entry._sxNumber.value = pin.id;
+      }
+    }
+    const expectedNumbers = pins.map((pin, index) => standard || options.physicalPinIds ? pin.id : String(index + 1));
+    const libraryNumbers = (library.subSymbols ?? []).flatMap((symbol) => symbol.pins ?? []).map((pin) => pin.numberString);
+    if (libraryNumbers.length !== pins.length || new Set(libraryNumbers).size !== pins.length || expectedNumbers.some((number) => !libraryNumbers.includes(number))) {
+      throw new Error(`KiCad library pin identities were lost for ${reference}; nothing was exported.`);
+    }
+    if (library.pinNames) library.pinNames.hide = standard;
+    if (library.pinNumbers) library.pinNumbers.hide = !standard;
+    const instanceNumbers = (symbol.pins ?? []).map((pin) => pin.numberString);
+    if (instanceNumbers.length !== pins.length || new Set(instanceNumbers).size !== pins.length || expectedNumbers.some((number) => !instanceNumbers.includes(number))) throw new Error(`KiCad schematic pin identities were lost for ${reference}.`);
+    for (const element of [symbol, ...(symbol.pins ?? [])]) {
+      const uuid = uuidOf(element.uuid);
+      if (!uuid || Object.hasOwn(uuidParts, uuid)) throw new Error(`KiCad schematic UUID identity was lost for ${reference}.`);
+      uuidParts[uuid] = reference;
+    }
+    for (const pin of symbol.pins ?? []) {
+      const original = lookup(part.moduleId)?.schematicSymbol || options.physicalPinIds ? pins.find((original) => original.id === pin.numberString) : pins[Number(pin.numberString) - 1];
+      const uuid = uuidOf(pin.uuid);
+      if (!uuid || !original) throw new Error(`KiCad schematic pin identity was lost for ${reference}.`);
+      uuidPins[uuid] = { partId: reference, pinId: original.id };
+    }
+  }
+  for (const { output } of outputs) separateHierarchy(output, project, lookup);
+  const libraryFiles = symbolLibrary(outputs.map(({ output }) => output), eda.SymbolLibId);
+  const files = Object.fromEntries(outputs.map(({ filename, output }) => [filename, output.getString()]));
+  if (Object.values(files).some((text) => !text.startsWith('(kicad_sch'))) throw new Error('The EDA core returned an invalid KiCad schematic; nothing was exported.');
+  return { text: files[rootFilename], ...(hierarchy ? { files } : {}), libraryFiles, pinPolicy: sourcePinPolicy(project, lookup, options.markUnused), uuidParts, uuidPins, warnings: ['Symbols represent the catalog modules and their external pins; circuitry inside purchased modules is not expanded.', ...(options.markUnused ? ['Unused carrier mating contacts have intentional no-connect markers.'] : ['Unused signal/passive/power-output pins have intentional NC markers; required power and ground remain subject to ERC.'])] };
+}

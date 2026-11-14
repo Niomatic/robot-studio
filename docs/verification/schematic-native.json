@@ -1,0 +1,13 @@
+{
+  "boardId": "PCB2",
+  "nativeVersion": "10.0.8",
+  "uiExport": "D:\\Robot-Studio\\.tools\\verification\\schematic-data\\exports\\multi-board-electronics-power-distribution-kicad-WlCpeX\\robot.kicad_sch",
+  "nativeNetlist": "D:\\Robot-Studio\\docs\\verification\\schematic-power.net",
+  "componentRefs": [
+    "PS1",
+    "C2",
+    "J2"
+  ],
+  "netEndpointEquality": true,
+  "netsChecked": 2
+}

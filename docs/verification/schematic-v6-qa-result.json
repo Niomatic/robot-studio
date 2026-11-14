@@ -1,0 +1,154 @@
+{
+  "sourceHash": "ddaa4a12f79924275f12dbdbd685fc4270e1efc40d321f87c560826a3f2df67b",
+  "commands": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T13:13:03.084Z",
+      "endedUtc": "2026-11-14T13:13:06.511Z",
+      "elapsedSeconds": 3.427,
+      "exitCode": 0,
+      "logPath": "D:\\Robot-Studio\\docs\\verification\\schematic-v6-qa-typecheck.log"
+    },
+    {
+      "name": "tests",
+      "command": "npm test -- --reporter=default --reporter=json --outputFile=D:\\Robot-Studio\\docs\\verification\\schematic-v6-qa-tests.json",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T13:13:20.159Z",
+      "endedUtc": "2026-11-14T13:15:11.901Z",
+      "elapsedSeconds": 111.742,
+      "exitCode": 1,
+      "logPath": "D:\\Robot-Studio\\docs\\verification\\schematic-v6-qa-tests.log",
+      "summary": {
+        "files": 77,
+        "passed": 414,
+        "failed": 1,
+        "skipped": 9,
+        "success": false,
+        "suites": 151
+      }
+    },
+    {
+      "name": "delta",
+      "command": "npm test -- src/server/mcp.e2e.test.ts src/server/language/LanguageWorkspace.test.ts --reporter=default --reporter=json --outputFile=D:\\Robot-Studio\\docs\\verification\\schematic-v6-qa-delta.json",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T13:16:37.111Z",
+      "endedUtc": "2026-11-14T13:16:42.364Z",
+      "elapsedSeconds": 5.253,
+      "exitCode": 0,
+      "logPath": "D:\\Robot-Studio\\docs\\verification\\schematic-v6-qa-delta.log",
+      "summary": {
+        "files": 2,
+        "suites": 4,
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "success": true
+      }
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T13:16:59.336Z",
+      "endedUtc": "2026-11-14T13:17:03.822Z",
+      "elapsedSeconds": 4.486,
+      "exitCode": 0,
+      "logPath": "D:\\Robot-Studio\\docs\\verification\\schematic-v6-qa-build.log"
+    }
+  ],
+  "verifiedUtc": "2026-11-14T13:18:10.207Z",
+  "snapshotHashAfter": "ddaa4a12f79924275f12dbdbd685fc4270e1efc40d321f87c560826a3f2df67b",
+  "snapshotDrift": [],
+  "rootSourceHashAfter": "ecdf81b4996f99d6279059c80d44604177540df7855a02860d1ac211f2595ba1",
+  "rootSourceDrift": [
+    {
+      "path": "src/core/samples/hexapod/dims.ts",
+      "before": "4c5384d53d360b29ffe20b71e4fe3c214a25f69819e85d48e64e1971a4276d06",
+      "after": "eb5a2512ad5df52d82ca52e932e508accbfcd22523a475374c5edb01531373c3"
+    },
+    {
+      "path": "src/core/samples/hexapod/index.ts",
+      "before": "e98e3c227fc421a67d2cd3a8f98a557a5692bc90e8599a13e0c1df2f2acf3fae",
+      "after": "07cc2240d1c2cf85214a6085226f250cbabb305a078a984e3ffac10362480767"
+    },
+    {
+      "path": "src/core/samples/hexapod/kit.ts",
+      "before": "c06756016425acb6529d9b1b8dac76620af810aab2afca7c2a706fde26cca996",
+      "after": "0147144303e95d6990e71b38147c8475f2ab8209b0b02b8a94e042f922e1e655"
+    },
+    {
+      "path": "src/core/samples/hexapod/mechanics.ts",
+      "before": "793f881ca26e969c4326d4b845d78599cdfb4483bc63453a9f7ac036d7d53876",
+      "after": "e362f931557549694fd7f44c54dce8c7832243aadbdd3e27ca0b37a582d7fb5c"
+    },
+    {
+      "path": "src/core/samples/hexapod/parts.ts",
+      "before": "0b470d36cf527107f357005ba0ba098df5ccedcbe5fb36d3e5f88513a54bf761",
+      "after": "a81aa0631fe1363d96aee4fe27ed71b4c29cbdf345a49ff10250671f728cab83"
+    },
+    {
+      "path": "src/server/samples/hexapod.test.ts",
+      "before": "77acb36c4dcf01d977d865e45532570d8e997faf1a297e6cda3a407cc30e8ff7",
+      "after": "232dddc68ced3bff0797d2fcfefeef9bbe37e1ee767bbaf69ec64c59ce23ef24"
+    },
+    {
+      "path": "src/core/samples/hexapod/covers.ts",
+      "before": null,
+      "after": "71add9aa8807b2284f6203c7286eed88833657eb0a4e8c10b411f477f5bf24eb"
+    }
+  ],
+  "combinedTests": {
+    "files": 77,
+    "tests": 424,
+    "passed": 423,
+    "failed": 0,
+    "skipped": 1,
+    "failedFiles": []
+  },
+  "v6SourceDrift": [],
+  "rootDriftRestrictedToExternalSampleFiles": true,
+  "artworkOutputs": [
+    {
+      "source": "src/renderer/src/assets/hardware-v6/battery-v1.webp",
+      "output": "battery-v1-DKjJjsjC.webp",
+      "bytesMatchSource": true
+    },
+    {
+      "source": "src/renderer/src/assets/hardware-v6/bldc-v1.webp",
+      "output": "bldc-v1-BnwFOWuh.webp",
+      "bytesMatchSource": true
+    },
+    {
+      "source": "src/renderer/src/assets/hardware-v6/board-v1.webp",
+      "output": "board-v1-D-uu1OAn.webp",
+      "bytesMatchSource": true
+    },
+    {
+      "source": "src/renderer/src/assets/hardware-v6/dc-v1.webp",
+      "output": "dc-v1-D1O4dbk4.webp",
+      "bytesMatchSource": true
+    },
+    {
+      "source": "src/renderer/src/assets/hardware-v6/module-v1.webp",
+      "output": "module-v1-Bir_w8ry.webp",
+      "bytesMatchSource": true
+    },
+    {
+      "source": "src/renderer/src/assets/hardware-v6/sensor-v1.webp",
+      "output": "sensor-v1-ZyfVe_Co.webp",
+      "bytesMatchSource": true
+    },
+    {
+      "source": "src/renderer/src/assets/hardware-v6/servo-v1.webp",
+      "output": "servo-v1-eEv2DITw.webp",
+      "bytesMatchSource": true
+    },
+    {
+      "source": "src/renderer/src/assets/hardware-v6/stepper-v1.webp",
+      "output": "stepper-v1-DNaJjhfR.webp",
+      "bytesMatchSource": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-14",
+  "platform": "Windows x64",
+  "msvc": "19.35.32215.0",
+  "windowsSdk": "10.0.22000.0",
+  "cmake": "3.25.1-msvc1",
+  "cmakePath": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
+  "ninja": "1.10.2 (available; not used by the VS generator)",
+  "python": "3.9.13 (available; not used by the native probe)",
+  "emscripten": "emcc not on PATH; WASM not tested",
+  "boost": "1.82 found by CMake at D:/anaconda3new/Library/include",
+  "eigen": "Eigen3_CONFIG not found by the dependency probe; checked Anaconda include locations also lacked Eigen headers",
+  "ondsel": {
+    "repository": "https://github.com/FreeCAD/OndselSolver",
+    "commit": "4be80eef02a3486cda0d78f3ccbb308d207a9639",
+    "cmakeProjectVersion": "1.0.1",
+    "license": "LGPL-2.1",
+    "sourceModified": false
+  },
+  "planegcs": {
+    "repository": "https://github.com/FreeCAD/FreeCAD",
+    "release": "1.0.2",
+    "commit": "256fc7eff3379911ab5daf88e10182c509aa8052",
+    "licenseNoticeInGcsHeader": "LGPL-2.0-or-later",
+    "sourceBuild": "Not attempted; dependency/configuration gate did not pass"
+  }
+}

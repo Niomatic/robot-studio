@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.16)
+project(PlaneGCSDependencyProbe LANGUAGES CXX)
+
+find_package(Eigen3 3.3 QUIET CONFIG)
+find_package(Boost QUIET)
+message(STATUS "Eigen3_FOUND=${Eigen3_FOUND}; Eigen3_DIR=${Eigen3_DIR}")
+message(STATUS "Boost_FOUND=${Boost_FOUND}; Boost_INCLUDE_DIR=${Boost_INCLUDE_DIR}")
+if(NOT Eigen3_FOUND OR NOT Boost_FOUND)
+  message(FATAL_ERROR "PlaneGCS dependency gate is open: Eigen and Boost are required. No solver was compiled.")
+endif()
+message(STATUS "Headers found; standalone FreeCAD bridge and solver fixtures still need implementation.")

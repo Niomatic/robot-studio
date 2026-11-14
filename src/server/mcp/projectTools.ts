@@ -3,6 +3,9 @@ import { partsIn } from '@core/assembly';
 import type { Command } from '@core/commands';
 import { countIssues } from '@core/diagnostics';
 import { groupOf } from '@core/groups';
+import { boardOfPart, projectBoards } from '@core/boards';
+import { electricalRole } from '@core/electricalRole';
+import { boardSheets, schematicSheetOfPart } from '@core/schematicSheets';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 /** MCP tools for the project as a whole: overview, name, new and sample projects, undo / redo. */
@@ -17,9 +20,10 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
       description: p.description,
       file: store.filePath,
       assemblies: p.assemblies.map((a) => ({ id: a.id, name: a.name, parent: a.parentId ?? null, parts: partsIn(p, a.id).length })),
+      boards: projectBoards(p).map((board) => ({ id: board.id, name: board.name, sheets: boardSheets(p, board.id) })),
       parts: p.parts.map((part) => {
         const def = lookup(part.moduleId);
-        return { id: part.id, name: part.name, module: part.moduleId, category: def?.category, group: groupOf(part, def), assembly: part.assemblyId ?? null, position: part.position, rotation: part.rotation };
+        return { id: part.id, name: part.name, module: part.moduleId, category: def?.category, group: groupOf(part, def), electricalRole: electricalRole(def), boardId: boardOfPart(p, part.id), schematicSheet: schematicSheetOfPart(p, part.id), assembly: part.assemblyId ?? null, position: part.position, rotation: part.rotation };
       }),
       nets: p.nets.map((n) => ({ name: n.name, pins: n.nodes.map((nd) => `${nd.partId}.${nd.pinId}`) })),
       mates: p.mates.map((m) => ({ id: m.id, a: `${m.a.partId}.${m.a.portId}`, b: `${m.b.partId}.${m.b.portId}`, offset: m.offset, flip: m.flip, angle: m.angle, ...(m.joint ? { joint: m.joint } : {}) })),
@@ -32,8 +36,12 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
 
   tool(
     'set_project_info',
-    { description: 'Rename the project or set its description.', write: true, input: { name: z.string().optional(), description: z.string().optional() } },
-    (a) => run({ type: 'project.meta', name: a.name, description: a.description }),
+    {
+      description: 'Rename the project, set its description, or choose the projection method of its manufacturing drawings: "first" (first-angle, ISO — the default) or "third" (third-angle, ASME).',
+      write: true,
+      input: { name: z.string().optional(), description: z.string().optional(), projection: z.enum(['first', 'third']).optional() },
+    },
+    (a) => run({ type: 'project.meta', name: a.name, description: a.description, projection: a.projection }),
   );
 
   tool(

@@ -16,6 +16,7 @@ export function useSymbolDrag(scale: number) {
   const start = useRef<{ clientX: number; clientY: number; x: number; y: number } | null>(null);
   return {
     moved,
+    cancel() { start.current = null; setMoved(null); },
     begin(e: ReactPointerEvent, id: string, at: { x: number; y: number }) {
       (e.currentTarget as Element).setPointerCapture(e.pointerId);
       start.current = { clientX: e.clientX, clientY: e.clientY, x: at.x, y: at.y };

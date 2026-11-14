@@ -1,0 +1,114 @@
+{
+  "id": "hexapod.cover-line",
+  "name": "Cover line",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 1.15
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [199.8, 113.8, 0.8]
+        },
+        "position": [3, 0, 0.4],
+        "color": "#f26b21"
+      }
+    ]
+  },
+  "subcategory": "Hexapod H1",
+  "description": "The accent line of the top cover: a thin ring pressed into the groove round its roof, flush with it. Looks only.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 1.5,
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 55.5, 0],
+      "axis": [0, 0, -1]
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 1,
+    "note": "PETG in the accent colour, 0.2 mm layers, four layers flat on the bed. A drop of glue in the groove holds it.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A"
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [102.9, -7.68],
+            [102.9, 7.68],
+            [92.639, 26.492],
+            [72.886, 46.245],
+            [46.248, 56.9],
+            [-42.611, 56.9],
+            [-71.366, 47.914],
+            [-90.119, 30.866],
+            [-96.9, 10.523],
+            [-96.9, -10.523],
+            [-90.119, -30.866],
+            [-71.366, -47.914],
+            [-42.611, -56.9],
+            [46.248, -56.9],
+            [72.886, -46.245],
+            [92.639, -26.492]
+          ]
+        },
+        "height": 0.8,
+        "offset": 0
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [100.1, -6.966],
+            [100.1, 6.966],
+            [90.374, 24.797],
+            [71.313, 43.858],
+            [45.708, 54.1],
+            [-42.184, 54.1],
+            [-69.941, 45.426],
+            [-87.694, 29.287],
+            [-94.1, 10.069],
+            [-94.1, -10.069],
+            [-87.694, -29.287],
+            [-69.941, -45.426],
+            [-42.184, -54.1],
+            [45.708, -54.1],
+            [71.313, -43.858],
+            [90.374, -24.797]
+          ]
+        },
+        "height": 2.8,
+        "offset": -1,
+        "mode": "cut"
+      }
+    ],
+    "color": "#f26b21",
+    "derived": {
+      "hash": "be81387627becc44fb95eb59",
+      "bounds": {
+        "min": [-96.9, -56.9, 0],
+        "max": [102.9, 56.9, 0.8]
+      },
+      "volume_mm3": 1153.89,
+      "centerOfMass": [1.069, 0, 0.4],
+      "inertia": [2281414.5, 5095741.9, 7377033.3, 0, 0, 0],
+      "triangles": 128
+    }
+  }
+}

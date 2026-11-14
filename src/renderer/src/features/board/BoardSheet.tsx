@@ -1,133 +1,113 @@
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { footprintSize } from '@core/geometry';
-import { PCB_RULES, type PcbPad, type RatsLine } from '@core/pcb';
-import type { Issue, ModuleLookup, PcbSide, Project, Vec2 } from '@core/types';
-import { netColor } from '@/ui/netColor';
-import type { Draft } from '@/features/board/useRouting';
+import { pcbConfiguration } from '@core/pcbConfiguration';
+import { padPosition, type PcbPad, type RatsLine } from '@core/pcb';
+import { resolvedFootprint } from '@core/pcbFootprint';
+import type { PcbViewSettings } from '@core/pcbView';
+import type { Issue, ModuleLookup, Project, Vec2 } from '@core/types';
+import { boardLayerColor, boardLayerName } from './layerPresentation';
+import type { BoardPathDraft } from './useBoardRouting';
+import './pcbDisplay2d.css';
 
-const line = (points: Vec2[]) => points.map((p) => p.join(',')).join(' ');
+const line = (points: Vec2[]) => points.map((point) => point.join(',')).join(' ');
 
 interface BoardSheetProps {
-  /** The project as it is drawn — a footprint being dragged is already at its temporary place. */
+  /** Already scoped to the selected board; a dragged footprint includes its preview pose. */
   project: Project;
   lookup: ModuleLookup;
   pads: PcbPad[];
   rats: RatsLine[];
-  /** Layers that are shown. */
-  shown: Record<PcbSide, boolean>;
+  view: PcbViewSettings;
   selection: string[];
-  /** The selected trace or via. */
   copper: string | null;
-  draft: Draft | null;
+  draft: BoardPathDraft | null;
   cursor: Vec2 | null;
-  draftWidth: number;
-  /** Where the fabrication rules are broken. */
   marks: Issue[];
-  /** Screen pixels per mm, for things that keep their size on screen. */
   scale: number;
-  onBackground(e: ReactPointerEvent): void;
   onFootprint(e: ReactPointerEvent, partId: string): void;
   onPad(pad: PcbPad): void;
   onCopper(id: string): void;
 }
 
-/** The board as it is drawn: outline, copper on both layers, footprints, pads, open connections. */
-export function BoardSheet({ project, lookup, pads, rats, shown, selection, copper, draft, cursor, draftWidth, marks, scale, onBackground, onFootprint, onPad, onCopper }: BoardSheetProps) {
-  const { pcb } = project;
-  const netName = (id: string) => project.nets.find((n) => n.id === id)?.name ?? '';
-  const hold = (e: ReactPointerEvent) => e.stopPropagation();
+/** The same physical board as the native writer: enabled copper, THT pads and NPTH bores. */
+export function BoardSheet({ project, lookup, pads, rats, view, selection, copper, draft, cursor, marks, scale, onFootprint, onPad, onCopper }: BoardSheetProps) {
+  const { pcb } = project, { rules, stackup, copperLayers, holes } = pcbConfiguration(pcb);
+  const k = Number.isFinite(scale) && scale > 0 ? scale : 1;
+  const visible = copperLayers.filter((layer) => view.showCopper && !view.hiddenLayers.includes(layer) && (!view.singleLayer || layer === view.activeLayer));
+  const layers = [...visible.filter((layer) => layer !== view.activeLayer).reverse(), ...visible.filter((layer) => layer === view.activeLayer)];
+  const netName = (id: string) => project.nets.find((net) => net.id === id)?.name ?? id;
+  const hold = (event: ReactPointerEvent) => event.stopPropagation();
+  const copperClick = (event: ReactMouseEvent, id: string) => { event.stopPropagation(); onCopper(id); };
+  const selectedColor = 'var(--accent)';
+  const focusedNet = draft?.netId ?? view.focusedNetId;
+  const dim = (netId?: string) => focusedNet && netId !== focusedNet ? .12 : 1;
+  const netParts = new Set(project.nets.find((net) => net.id === focusedNet)?.nodes.map((node) => node.partId));
 
-  return (
-    <>
-      <rect x={-3000} y={-3000} width={6000} height={6000} fill="url(#pcb-grid)" onPointerDown={onBackground} />
-      <rect className="board-outline" x={0} y={0} width={pcb.width} height={pcb.height} rx={1.5} onPointerDown={onBackground} />
-      <text x={0} y={-1.6} fill="var(--text-3)" fontSize={2.2} fontFamily="var(--mono)">
-        {pcb.width} × {pcb.height} mm
-      </text>
+  return <g className="pcb-eda-drawing">
+    <rect className="board-outline" x={0} y={0} width={pcb.width} height={pcb.height} data-board-layers={stackup.copperLayers} />
+    <text x={0} y={-1.6} fill="var(--pcb-label)" fontSize={11 / k} fontFamily="var(--mono)" pointerEvents="none">{pcb.width} × {pcb.height} mm · {stackup.copperLayers} layers · {stackup.thickness} mm</text>
 
-      {/* Bottom copper under top copper, as on the real board seen from above. */}
-      {(['bottom', 'top'] as const).map(
-        (side) =>
-          shown[side] &&
-          pcb.traces
-            .filter((t) => t.layer === side)
-            .map((t) => (
-              <polyline key={t.id} className={`trace ${t.layer} ${copper === t.id ? 'selected' : ''}`} points={line(t.points)} strokeWidth={t.width} onPointerDown={hold} onClick={() => onCopper(t.id)}>
-                <title>{`${netName(t.netId)} · ${t.layer} copper · ${t.width} mm`}</title>
-              </polyline>
-            )),
-      )}
+    {layers.map((layer) => pcb.traces.filter((trace) => trace.layer === layer).map((trace) => <polyline key={trace.id} className={['trace', layer, copper === trace.id ? 'selected' : ''].join(' ')} data-copper-layer={layer} data-net-id={trace.netId} points={line(trace.points)} strokeWidth={trace.width} style={{ fill: 'none', stroke: copper === trace.id ? selectedColor : boardLayerColor(layer), opacity: copper === trace.id ? 1 : dim(trace.netId) * (focusedNet || layer === view.activeLayer ? 1 : .72) }} onPointerDown={hold} onClick={(event) => copperClick(event, trace.id)}>
+      <title>{[trace.id, netName(trace.netId), boardLayerName(layer), trace.width + ' mm'].join(' · ')}</title>
+    </polyline>))}
 
-      {project.parts.map((part) => {
-        const pl = pcb.placements[part.id];
-        const def = pl && lookup(part.moduleId);
-        if (!pl || !def) return null;
-        const size = footprintSize(def);
-        const turned = pl.rotation % 180 !== 0;
-        const [w, h] = turned ? [size.height, size.width] : [size.width, size.height];
-        // Small footprints carry their designator above the outline so it does not cover the pads.
-        const refY = Math.min(w, h) < 12 ? pl.y - h / 2 - 1.5 : pl.y;
-        return (
-          <g key={part.id} className={`fp ${selection.includes(part.id) ? 'selected' : ''} ${pl.side}`}>
-            <g transform={`translate(${pl.x},${pl.y}) rotate(${-pl.rotation})`}>
-              <rect className="fp-body" x={-size.width / 2} y={-size.height / 2} width={size.width} height={size.height} rx={0.6} onPointerDown={(e) => onFootprint(e, part.id)}>
-                <title>{`${part.id} · ${part.name}`}</title>
-              </rect>
-            </g>
-            <text className="fp-ref" x={pl.x} y={refY}>
-              {part.id}
-            </text>
-          </g>
-        );
-      })}
+    {(view.showComponents || view.showReferences) && project.parts.map((part) => {
+      const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
+      if (!placement || !def) return null;
+      const size = footprintSize(def), footprint = resolvedFootprint(def), radians = placement.rotation * Math.PI / 180;
+      const halfHeight = (Math.abs(Math.sin(radians)) * size.width + Math.abs(Math.cos(radians)) * size.height) / 2;
+      const selected = selection.includes(part.id);
+      return <g key={part.id} className={['fp', placement.side, selected ? 'selected' : ''].join(' ')} data-footprint={part.id} opacity={focusedNet && !netParts.has(part.id) && !selected ? .25 : 1}>
+        {view.showComponents && <g>
+          <polygon className="fp-body" pointerEvents="all" points={line(footprint.courtyard.map((point) => padPosition(placement, point)))} onPointerDown={(event) => { event.stopPropagation(); onFootprint(event, part.id); }}>
+            <title>{[part.id, part.name, def.name, placement.side + ' footprint, ' + placement.rotation + '°'].join(' · ')}</title>
+          </polygon>
+        </g>}
+        {view.showReferences && <text className="fp-ref" x={placement.x} y={placement.y - halfHeight - 7 / k} style={{ fontSize: 11 / k, fill: selected ? selectedColor : 'var(--pcb-2d-silk)' }} pointerEvents="none">{part.id}<title>{[part.id, part.name, def.name].join(' · ')}</title></text>}
+      </g>;
+    })}
 
-      {pads.map((pad) => (
-        <g key={`${pad.partId}.${pad.pinId}`}>
-          <circle
-            className="pad"
-            cx={pad.x}
-            cy={pad.y}
-            r={PCB_RULES.padDiameter / 2}
-            fill={pad.net ? netColor(pad.net) : 'var(--pad-idle)'}
-            opacity={draft && pad.netId !== draft.netId ? 0.3 : 1}
-            onPointerDown={hold}
-            onClick={(e) => {
-              e.stopPropagation();
-              onPad(pad);
-            }}
-          >
-            <title>{`${pad.partId}.${pad.pinId}${pad.net ? ` · ${pad.net}` : ' · not wired'}`}</title>
-          </circle>
-          <circle className="pad-hole" cx={pad.x} cy={pad.y} r={PCB_RULES.padDrill / 2} />
-        </g>
-      ))}
+    {pads.map((pad) => {
+      const title = <title>{pad.partId + '.' + pad.pinId + ' · pad ' + pad.number + (pad.net ? ' · ' + pad.net : ' · not wired') + ' · plated through hole Ø' + pad.drill + ' mm'}</title>;
+      const props = { className: 'pad', style: { fill: 'var(--pcb-2d-pad)', ...(selection.includes(pad.partId) || focusedNet && pad.netId === focusedNet ? { stroke: selectedColor, strokeWidth: 0.18 } : {}) }, onPointerDown: hold, onClick: (event: ReactMouseEvent) => { event.stopPropagation(); onPad(pad); } };
+      const label = pad.number + (pad.net ? ' · ' + pad.net : '');
+      const angle = ((pad.rotation % 360) + 360) % 360;
+      return <g key={pad.key} data-pad={pad.key} data-net-id={pad.netId} opacity={selection.includes(pad.partId) ? 1 : dim(pad.netId)} transform={'translate(' + pad.x + ',' + pad.y + ') rotate(' + -pad.rotation + ')'}>
+        {visible.length > 0 && (pad.shape === 'circle' ? <circle {...props} r={pad.size[0] / 2}>{title}</circle> : <rect {...props} x={-pad.size[0] / 2} y={-pad.size[1] / 2} width={pad.size[0]} height={pad.size[1]} rx={pad.shape === 'oval' ? Math.min(...pad.size) / 2 : 0}>{title}</rect>)}
+        {view.showHoles && <circle className="pad-hole" r={pad.drill / 2} pointerEvents="none" />}
+        {view.showReferences && visible.length > 0 && pad.number === '1' && k >= 4 && <circle className="pcb-first-pad" data-first-pad={pad.key} cx={-pad.size[0] / 2 - .55} cy={0} r={Math.min(.25, 2 / k)} pointerEvents="none"><title>{pad.partId + ' · physical pad 1'}</title></circle>}
+        {view.showPadLabels && visible.length > 0 && k >= 12 && <text className="pcb-pad-label" transform={angle > 90 && angle <= 270 ? 'rotate(180)' : undefined} x={Math.max(...pad.size) / 2 + .35} y={0} fontSize={Math.min(1, 9 / k)} dominantBaseline="central" pointerEvents="none">{label}<title>{label}</title></text>}
+      </g>;
+    })}
 
-      {pcb.vias.map((v) => (
-        <g key={v.id} className={`via ${copper === v.id ? 'selected' : ''}`} onPointerDown={hold} onClick={() => onCopper(v.id)}>
-          <circle className="via-ring" cx={v.at[0]} cy={v.at[1]} r={v.diameter / 2} />
-          <circle className="pad-hole" cx={v.at[0]} cy={v.at[1]} r={v.drill / 2} />
-          <title>{`Via · ${netName(v.netId)} · joins top and bottom copper`}</title>
-        </g>
-      ))}
+    {view.showHoles && project.parts.flatMap((part) => {
+      const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
+      return !def || !placement ? [] : resolvedFootprint(def).holes.map((hole) => {
+        const at = padPosition(placement, hole.at);
+        return <circle key={part.id + '.' + hole.id} className="pcb-hole" cx={at[0]} cy={at[1]} r={hole.diameter / 2} fill="var(--bg-0)" stroke="var(--text-3)" strokeWidth={0.12} pointerEvents="none"><title>{part.id + '.' + hole.id + ' · module mounting bore Ø' + hole.diameter + ' mm'}</title></circle>;
+      });
+    })}
 
-      {rats.map((l, i) => (
-        <line key={i} className="rats" x1={l.from[0]} y1={l.from[1]} x2={l.to[0]} y2={l.to[1]} stroke={netColor(l.net)} strokeWidth={Math.max(0.1, 1.1 / scale)} />
-      ))}
+    {pcb.vias.map((via) => <g key={via.id} data-net-id={via.netId} opacity={copper === via.id ? 1 : dim(via.netId)} className={['via', copper === via.id ? 'selected' : '', focusedNet === via.netId ? 'focused' : ''].join(' ')}>
+      {visible.length > 0 && <circle className="via-ring" cx={via.at[0]} cy={via.at[1]} r={via.diameter / 2} onPointerDown={hold} onClick={(event) => copperClick(event, via.id)}><title>{[via.id, netName(via.netId), 'through via, joins all ' + copperLayers.length + ' copper layers', 'drill Ø' + via.drill + ' mm'].join(' · ')}</title></circle>}
+      {view.showHoles && <circle className="pad-hole" cx={via.at[0]} cy={via.at[1]} r={via.drill / 2} pointerEvents="none" />}
+    </g>)}
 
-      {draft?.stretches.map((s, i) => (
-        <polyline key={i} className={`trace-draft ${s.layer}`} points={line(i === draft.stretches.length - 1 && cursor ? [...s.points, cursor] : s.points)} strokeWidth={draftWidth} />
-      ))}
-      {draft?.stretches.slice(0, -1).map((s, i) => (
-        <circle key={i} className="via-ring" cx={s.points[s.points.length - 1][0]} cy={s.points[s.points.length - 1][1]} r={PCB_RULES.viaDiameter / 2} />
-      ))}
+    {view.showHoles && holes.map((hole) => <g key={hole.id} className="pcb-hole" pointerEvents="none">
+      <circle cx={hole.at[0]} cy={hole.at[1]} r={hole.diameter / 2} fill="var(--bg-0)" stroke="var(--text-3)" strokeWidth={0.12}><title>{hole.id + ' · nonplated mounting hole Ø' + hole.diameter + ' mm'}</title></circle>
+      {view.showReferences && <text className="pcb-hole-label" x={hole.at[0] + hole.diameter / 2 + 0.7} y={hole.at[1]} fill="var(--pcb-label)" fontSize={9 / k} dominantBaseline="middle">{hole.id}</text>}
+    </g>)}
 
-      {marks.map((issue, i) => (
-        <g key={i} className="drc-mark" transform={`translate(${issue.board![0]},${issue.board![1]})`}>
-          <circle r={9 / scale} />
-          <circle r={2.5 / scale} className="dot" />
-          <title>{issue.message}</title>
-        </g>
-      ))}
-    </>
-  );
+    {view.showRatsnest && rats.map((rat, i) => <line key={rat.netId + ':' + i} className="rats" data-net-id={rat.netId} x1={rat.from[0]} y1={rat.from[1]} x2={rat.to[0]} y2={rat.to[1]} style={{ stroke: focusedNet === rat.netId ? selectedColor : 'var(--pcb-2d-airwire)', opacity: dim(rat.netId) * .6 }} strokeWidth={Math.max(0.07, 1 / k)} pointerEvents="none"><title>{rat.net + ' · ' + rat.fromPad + ' to ' + rat.toPad}</title></line>)}
+
+    {draft?.stretches.map((stretch, i) => visible.includes(stretch.layer) && <polyline key={i} className={'trace-draft ' + stretch.layer} points={line(i === draft.stretches.length - 1 && cursor ? [...stretch.points, cursor] : stretch.points)} strokeWidth={draft.width} style={{ stroke: boardLayerColor(stretch.layer) }} pointerEvents="none" />)}
+    {view.showCopper && draft?.stretches.slice(0, -1).map((stretch, i) => {
+      const at = stretch.points[stretch.points.length - 1];
+      return at && <circle key={i} className="via-ring" cx={at[0]} cy={at[1]} r={rules.viaDiameter / 2} opacity={0.65} pointerEvents="none" />;
+    })}
+
+    {marks.filter((issue) => !issue.code.startsWith('kicad.') && issue.board?.length === 2 && issue.board.every(Number.isFinite)).map((issue, i) => <g key={issue.code + ':' + i} className="drc-mark" transform={'translate(' + issue.board![0] + ',' + issue.board![1] + ')'} pointerEvents="none">
+      <circle r={8 / k} /><circle r={2 / k} className="dot" /><title>{issue.message}</title>
+    </g>)}
+  </g>;
 }

@@ -4,9 +4,11 @@ import { WIRES } from './wires';
 import { ELECTRONICS } from './electronics';
 import { HARDWARE } from './hardware';
 import { MOTORS } from './motors';
+import { PASSIVES } from './passives';
+import { PCB_MODULES } from './pcbModules';
 
 /** The built-in module library. Order here is the order shown in the UI. */
-export const BUILTIN_CATALOG: ModuleDef[] = [...ELECTRONICS, ...MOTORS, ...BEARINGS, ...HARDWARE, ...WIRES];
+export const BUILTIN_CATALOG: ModuleDef[] = [...ELECTRONICS, ...PCB_MODULES, ...PASSIVES, ...MOTORS, ...BEARINGS, ...HARDWARE, ...WIRES];
 
 const seen = new Set<string>();
 for (const m of BUILTIN_CATALOG) {

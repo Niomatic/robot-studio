@@ -1,0 +1,99 @@
+{
+  "before": {
+    "projectId": "msavvtoianal",
+    "boardId": "PCB1",
+    "width": 160,
+    "height": 100,
+    "stackup": {
+      "copperLayers": 2,
+      "thickness": 1.6,
+      "copperThickness": 0.035,
+      "solderMaskColor": "green"
+    },
+    "rules": {
+      "signalWidth": 0.25,
+      "powerWidth": 0.6,
+      "clearance": 0.2,
+      "edgeClearance": 0.5,
+      "padDrill": 1,
+      "padDiameter": 1.7,
+      "viaDrill": 0.4,
+      "viaDiameter": 0.8,
+      "thickness": 1.6
+    },
+    "copperLayers": [
+      "top",
+      "bottom"
+    ],
+    "holes": []
+  },
+  "after": {
+    "projectId": "msavvtoianal",
+    "boardId": "PCB1",
+    "width": 160,
+    "height": 100,
+    "stackup": {
+      "copperLayers": 4,
+      "thickness": 1.6,
+      "copperThickness": 0.035,
+      "solderMaskColor": "green"
+    },
+    "rules": {
+      "signalWidth": 0.25,
+      "powerWidth": 0.6,
+      "clearance": 0.2,
+      "edgeClearance": 0.5,
+      "padDrill": 1,
+      "padDiameter": 1.7,
+      "viaDrill": 0.4,
+      "viaDiameter": 0.8,
+      "thickness": 1.6
+    },
+    "copperLayers": [
+      "top",
+      "inner1",
+      "inner2",
+      "bottom"
+    ],
+    "holes": [
+      {
+        "id": "H1",
+        "at": [
+          5,
+          5
+        ],
+        "diameter": 3.2
+      },
+      {
+        "id": "H2",
+        "at": [
+          155,
+          5
+        ],
+        "diameter": 3.2
+      },
+      {
+        "id": "H3",
+        "at": [
+          155,
+          95
+        ],
+        "diameter": 3.2
+      },
+      {
+        "id": "H4",
+        "at": [
+          5,
+          95
+        ],
+        "diameter": 3.2
+      }
+    ]
+  },
+  "status": {
+    "available": true,
+    "path": "D:\\Robot-Studio\\.tools\\kicad\\bin\\kicad-cli.exe",
+    "version": "10.0.8",
+    "supported": true
+  }
+}

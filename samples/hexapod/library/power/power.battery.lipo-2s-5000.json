@@ -1,5 +1,6 @@
 {
   "id": "power.battery.lipo-2s-5000",
+  "electricalRole": "battery",
   "name": "LiPo battery 2S 5000 mAh (7.4 V)",
   "domain": "electronic",
   "category": "power",

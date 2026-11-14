@@ -46,6 +46,32 @@ export const movingParts = (project: Project, mate: Mate): string[] => [mate.b.p
 
 export const jointUnit = (joint: Joint): string => (joint.type === 'revolute' ? '°' : ' mm');
 
+/** A joint, away from rest, that moves one of two parts that meet: the pose it gives is part of why they meet. */
+export interface PosedJoint {
+  joint: string;
+  name: string;
+  value: number;
+  rest: number;
+  unit: string;
+  /** Which of the two parts it moves. */
+  part: string;
+}
+
+/**
+ * The joints other than `except` that stand away from rest and move exactly one of parts a and b. A clash found
+ * while `except` is moved through its travel happens in the pose they give, and may not happen in the pose the
+ * robot is built in. A joint that moves both parts moves them together and changes nothing between them.
+ */
+export function posedBetween(project: Project, except: string, a: string, b: string): PosedJoint[] {
+  return joints(project).flatMap((mate) => {
+    const rest = restValue(mate.joint);
+    if (mate.id === except || mate.joint.value === rest) return [];
+    const moving = new Set(movingParts(project, mate));
+    if (moving.has(a) === moving.has(b)) return [];
+    return [{ joint: mate.id, name: mate.joint.name, value: mate.joint.value, rest, unit: jointUnit(mate.joint), part: moving.has(a) ? a : b }];
+  });
+}
+
 /** The rigid move that takes the joint `by` further (degrees or mm) about / along its axis as it lies now. */
 export function jointStep(mate: JointMate, by: number, aPose: Pose, lookup: ModuleLookup, aModule: string): Matrix4 | null {
   const port = lookup(aModule)?.ports?.find((x) => x.id === mate.a.portId);

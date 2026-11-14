@@ -1,0 +1,114 @@
+@import './schematicSheet.css';
+@import './schematicHierarchy.css';
+
+.schematic-workspace { display:flex; flex-direction:column; background:var(--bg-0); min-width:0; }
+.schematic-command-bar { display:flex; flex:none; height:52px; align-items:center; justify-content:space-between; gap:16px; padding:0 20px; border-bottom:1px solid var(--line); background:var(--bg-1); z-index:4; }
+.schematic-breadcrumb { display:flex; align-items:center; gap:12px; min-width:0; color:var(--text-3); font-size:12px; }
+.schematic-breadcrumb button { display:flex; align-items:center; gap:8px; color:var(--text-2); border:0; background:none; padding:6px 0; cursor:pointer; white-space:nowrap; }
+.schematic-breadcrumb button:hover { color:var(--accent); }
+.schematic-breadcrumb strong { color:var(--text); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.schematic-command-actions { display:flex; gap:6px; flex:none; }
+.schematic-stage { position:relative; flex:1; min-height:0; overflow:hidden; }
+.schematic-stage .sheet { position:absolute; inset:0; }
+.schematic-caption { display:block; color:var(--text-3); font-size:10px; text-transform:uppercase; letter-spacing:.09em; font-weight:600; }
+.schematic-nav { position:absolute; top:18px; left:16px; width:220px; max-height:calc(100% - 90px); overflow:auto; z-index:3; background:var(--float); border:1px solid var(--line-strong); box-shadow:var(--shadow); border-radius:6px; padding:5px; }
+.schematic-panel-heading { width:100%; display:flex; align-items:center; gap:8px; border:0; background:none; padding:11px 8px 13px; font-size:11px; font-weight:600; color:var(--text-2); cursor:pointer; }
+.schematic-panel-heading span { flex:1; text-align:left; }
+.schematic-nav.folded .schematic-panel-heading { padding-bottom:10px; }
+.schematic-nav.folded .schematic-panel-heading>svg:last-child { transform:rotate(-90deg); }
+.schematic-nav-row { display:flex; align-items:center; gap:9px; width:100%; padding:10px 9px; border:0; background:none; color:var(--text-2); text-align:left; border-radius:4px; cursor:pointer; }
+.schematic-nav-row:hover { background:var(--bg-3); }
+.schematic-nav-row.active { background:var(--accent-soft); color:var(--accent); }
+.schematic-nav-row>svg { flex:none; }
+.schematic-nav-row>span { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; font-size:12px; }
+.schematic-nav-row small { color:var(--text-3); font:10px var(--mono); }
+.schematic-nav-row>span>small { display:block; font:10px var(--font); margin-top:4px; }
+.schematic-nav-row.muted { color:var(--text-3); }
+.schematic-nav-rename { margin:0 9px 5px; font-size:10px; }
+.schematic-nav .schematic-caption { padding:17px 9px 7px; }
+.schematic-nav-divider { height:1px; background:var(--line); margin:10px 4px; }
+.schematic-create { display:flex; gap:4px; flex-wrap:wrap; padding:8px; }
+.schematic-create input { width:100%; margin-bottom:4px; }
+.schematic-membership { padding:13px 9px 8px; border-top:1px solid var(--line); margin-top:8px; }
+.schematic-membership label { display:block; color:var(--text-2); font-size:11px; margin-bottom:8px; }
+.schematic-membership select { width:100%; }
+.schematic-stage input,.schematic-stage select { padding:7px 8px; border:1px solid var(--line-strong); border-radius:4px; background:var(--bg-2); color:var(--text); font:12px var(--font); min-width:0; }
+.schematic-stage input:focus,.schematic-stage select:focus { outline:1px solid var(--accent); border-color:var(--accent); }
+.schematic-overview-title { position:absolute; top:30px; left:275px; z-index:1; pointer-events:none; }
+.schematic-overview-title h1 { font-size:21px; font-weight:600; letter-spacing:-.5px; margin:7px 0; color:var(--text); }
+.schematic-overview-title p { color:var(--text-3); font-size:12px; margin:0; }
+.schematic-board-node { cursor:pointer; outline:none; }
+.schematic-board-card { fill:var(--bg-1); stroke:var(--line-strong); stroke-width:1; }
+.schematic-board-node:hover .schematic-board-card,.schematic-board-node:focus-visible .schematic-board-card { stroke:var(--accent); stroke-width:1.6; }
+.schematic-board-node line { stroke:var(--line); }
+.schematic-board-id { fill:var(--text-3); font:10px var(--mono); }
+.schematic-board-title { fill:var(--text); font:600 15px var(--font); }
+.schematic-board-count { fill:var(--text-3); font:11px var(--font); }
+.schematic-board-net { font:11px var(--mono); }
+.schematic-board-open { fill:var(--accent); font:11px var(--font); }
+.schematic-system-link { cursor:pointer; }
+.schematic-system-link path { fill:none; stroke:currentColor; stroke-width:1.4; vector-effect:non-scaling-stroke; }
+.schematic-system-link.selected path { stroke-width:2.6; }
+.schematic-system-link .schematic-system-link-hit { stroke:transparent; stroke-width:10; }
+.schematic-overview-note { display:flex; align-items:center; gap:7px; position:absolute; left:275px; bottom:18px; color:var(--text-3); font-size:10px; pointer-events:none; }
+.schematic-sheet-dock { display:flex; gap:4px; align-items:center; position:absolute; bottom:34px; left:calc(50% + 80px); transform:translateX(-50%); padding:5px; border:1px solid var(--line-strong); border-radius:6px; background:var(--float); box-shadow:var(--shadow); z-index:2; white-space:nowrap; }
+.schematic-sheet-dock .active,.schematic-command-actions .active { background:var(--accent-soft); color:var(--accent); }
+.schematic-sheet-hint { position:absolute; left:50%; transform:translateX(-50%); bottom:10px; color:var(--text-3); font-size:10px; pointer-events:none; white-space:nowrap; }
+.schematic-sheet-hint.connecting { color:var(--accent); }
+.schematic-empty { position:absolute; left:calc(50% + 35px); top:42%; transform:translate(-50%,-50%); text-align:center; width:340px; color:var(--text-3); }
+.schematic-empty>svg { color:var(--accent); margin-bottom:12px; }
+.schematic-empty h2 { font-size:17px; color:var(--text); line-height:1.5; font-weight:500; }
+.schematic-empty p { font-size:12px; line-height:1.7; margin:12px 0 20px; }
+.schematic-properties { position:absolute; right:18px; top:18px; z-index:2; width:285px; max-height:calc(100% - 100px); overflow:auto; border:1px solid var(--line-strong); background:var(--float); border-radius:6px; box-shadow:var(--shadow); }
+.schematic-properties header,.schematic-palette header,.schematic-connect header { display:flex; align-items:center; gap:8px; padding:14px 17px; border-bottom:1px solid var(--line); font-size:11px; color:var(--text-2); }
+.schematic-properties header>.icon-btn,.schematic-palette header>.icon-btn,.schematic-connect header>.icon-btn { margin-left:auto; }
+.schematic-property-section { padding:17px; border-bottom:1px solid var(--line); }
+.schematic-property-section:last-child { border-bottom:0; }
+.schematic-property-section h2 { margin:0 0 8px; font-size:17px; font-weight:600; letter-spacing:-.3px; }
+.schematic-property-section p { margin:0; color:var(--text-3); font-size:11px; line-height:1.7; }
+.schematic-facts { display:flex; gap:36px; margin:20px 0 14px; }
+.schematic-facts span { color:var(--text-3); font-size:10px; }
+.schematic-facts b { display:block; color:var(--text); font-size:22px; font-weight:400; margin-bottom:4px; }
+.schematic-text-button { border:0; background:none; padding:5px 0; font-size:11px; color:var(--accent); cursor:pointer; }
+.schematic-rename { display:flex; flex-wrap:wrap; gap:5px; }
+.schematic-rename input { width:100%; margin-bottom:4px; }
+.schematic-member-list { margin:9px -6px -5px; max-height:250px; overflow:auto; }
+.schematic-member-list button { display:flex; gap:10px; width:100%; padding:9px 6px; border:0; background:none; color:var(--text-2); text-align:left; align-items:center; border-radius:4px; cursor:pointer; }
+.schematic-member-list button:hover { background:var(--bg-3); }
+.schematic-member-list code { font:11px var(--mono); color:var(--accent); width:28px; flex:none; }
+.schematic-member-list span { font-size:11px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.schematic-palette,.schematic-connect { position:absolute; z-index:6; left:250px; top:18px; width:345px; max-height:calc(100% - 40px); overflow:auto; border:1px solid var(--line-strong); border-radius:6px; background:var(--bg-1); box-shadow:var(--shadow); }
+.schematic-palette-search { display:flex; align-items:center; margin:14px 15px 10px; background:var(--bg-2); border:1px solid var(--line-strong); border-radius:4px; padding-left:9px; color:var(--text-3); }
+.schematic-palette-search input { width:100%; border:0; background:none; outline:none; }
+.schematic-palette-target { display:flex; align-items:center; gap:12px; padding:0 15px 14px; font-size:11px; color:var(--text-3); }
+.schematic-palette-target select { flex:1; }
+.schematic-palette-list { max-height:410px; overflow:auto; border-top:1px solid var(--line); padding:5px; }
+.schematic-palette-list button { display:flex; align-items:center; width:100%; padding:12px 10px; text-align:left; border:0; background:none; gap:10px; color:var(--text-2); border-radius:4px; cursor:pointer; }
+.schematic-palette-list button:hover { background:var(--bg-3); }
+.schematic-palette-list button>span:nth-child(2) { flex:1; min-width:0; }
+.schematic-palette-list b { display:block; font-size:12px; font-weight:500; color:var(--text); }
+.schematic-palette-list small { display:block; font-size:10px; color:var(--text-3); margin-top:4px; }
+.schematic-component-glyph { flex:none; width:45px; height:47px; color:var(--text-2); }
+.schematic-palette-list p { padding:18px; color:var(--text-3); }
+.schematic-palette footer,.schematic-connect footer { padding:13px 16px; color:var(--text-3); font-size:10px; line-height:1.7; border-top:1px solid var(--line); }
+.schematic-connect>p { margin:15px 17px 6px; font-size:11px; color:var(--text-3); line-height:1.7; }
+.schematic-connect form { padding:5px 17px 17px; }
+.schematic-connect fieldset { border:0; padding:0; margin:10px 0; }
+.schematic-connect legend { color:var(--text-2); font-size:11px; padding:0 0 7px; }
+.schematic-connect fieldset>select { width:100%; }
+.schematic-endpoint-pin { display:flex; gap:5px; margin-top:6px; }
+.schematic-endpoint-pin select { flex:1; width:50%; }
+.schematic-connect-arrow { display:block; margin:0 auto; color:var(--text-3); }
+.schematic-connect form>label { display:block; margin:16px 0; color:var(--text-2); font-size:11px; }
+.schematic-connect label>span { margin-left:5px; color:var(--text-3); }
+.schematic-connect input { display:block; width:100%; margin-top:7px; }
+.schematic-workspace .net-list { top:18px; bottom:auto; left:250px; right:auto; width:285px; max-height:calc(100% - 100px); z-index:5; }
+.schematic-workspace .net-list .tray-list { max-height:380px; }
+.schematic-workspace .net-list .tree-item { cursor:pointer; width:100%; border:0; background:none; text-align:left; color:var(--text-2); }
+.schematic-workspace .net-list .tree-item:hover { background:var(--bg-3); }
+.schematic-workspace .net-list .tree-item.selected { background:var(--accent-soft); color:var(--accent); }
+.schematic-workspace .net-list .tree-item:focus-visible { outline:1px solid var(--accent); outline-offset:-1px; }
+@media(max-width:1200px) { .schematic-properties { width:245px; right:12px; } .schematic-nav { width:205px; left:12px; } .schematic-overview-title { left:250px; } .schematic-workspace .net-list { width:245px; left:230px; } }
+@media(max-width:1000px) { .schematic-properties { display:none; } .schematic-nav { width:195px; } .schematic-overview-title { left:235px; } .schematic-sheet-dock { left:calc(50% + 90px); } .schematic-overview-note { display:none; } .schematic-command-bar { padding:0 12px; } .schematic-command-actions .btn { padding-left:8px; padding-right:8px; } }
+@media(max-width:760px) { .schematic-breadcrumb>button span { display:none; } .schematic-command-bar { gap:8px; } .schematic-breadcrumb { gap:5px; } .schematic-nav { top:10px; left:10px; width:170px; } .schematic-nav-row { padding:8px 6px; } .schematic-overview-title { left:205px; top:20px; } .schematic-overview-title h1 { font-size:17px; } .schematic-sheet-dock { left:50%; bottom:30px; gap:0; } .schematic-sheet-dock .btn { padding:6px; font-size:10px; } .schematic-palette,.schematic-connect { left:190px; width:calc(100% - 205px); } .schematic-empty { width:260px; left:calc(50% + 65px); } .schematic-sheet-hint { font-size:9px; } }
+

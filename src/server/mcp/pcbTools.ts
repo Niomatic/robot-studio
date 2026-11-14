@@ -1,36 +1,48 @@
 import { z } from 'zod';
 import type { Command } from '@core/commands';
 import { footprintSize } from '@core/geometry';
-import { PCB_RULES, pcbPads, ratsnest } from '@core/pcb';
+import { pcbPads, ratsnest } from '@core/pcb';
+import { pcbConfiguration, PCB_COPPER_LAYERS } from '@core/pcbConfiguration';
+import { pcbRoutingSource } from '@core/pcbRoutingSource';
+import { boardById, projectForBoard } from '@core/boards';
 import type { McpContext, ToolRegistrar } from '../mcp';
+import { catalogIdentity, designSnapshot } from '../kicad/snapshot';
 import { vec2 } from './schemas';
 import { settleWithin } from './settle';
 
 /** MCP tools for the carrier board: outline, footprint placement, copper, checks and fabrication files. */
 export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
   const { store } = ctx;
+  const scope = { boardId: z.string().optional().describe('Independent board ID; omit for the primary board') };
+  const placement = z.object({ x: z.number(), y: z.number(), rotation: z.number(), side: z.enum(['top', 'bottom']) }).strict().nullable().optional();
 
-  tool('get_pcb', { description: 'The carrier board: outline, placed footprints, every pad position with its net, traces and vias, the connections still to route (ratsnest) and the fabrication rules it is made to. Board coordinates are mm from the top-left corner, +Y down.' }, () => {
-    const p = store.project;
+  tool('get_pcb', { description: 'One independent PCB: outline, placed footprints, pad positions, copper and remaining local connections. Board coordinates are mm from the top-left corner, +Y down. Cross-board connections are cable nets, never copper.', input: scope }, (args) => {
+    const selected = boardById(store.project, args.boardId);
+    const p = projectForBoard(store.project, selected.id);
     const lookup = store.lookup;
+    const configuration = pcbConfiguration(p.pcb);
     const unplaced = p.parts.filter((part) => lookup(part.moduleId)?.pins?.length && !p.pcb.placements[part.id]).map((part) => part.id);
     return {
-      board: { width: p.pcb.width, height: p.pcb.height },
+      projectId: store.project.id,
+      board: { id: selected.id, name: selected.name, width: p.pcb.width, height: p.pcb.height },
       placements: Object.entries(p.pcb.placements).map(([partId, pl]) => {
         const def = lookup(p.parts.find((x) => x.id === partId)?.moduleId ?? '');
         return { partId, ...pl, footprint: def ? footprintSize(def) : undefined };
       }),
       unplaced,
-      pads: pcbPads(p, lookup).map((pad) => ({ pad: `${pad.partId}.${pad.pinId}`, x: pad.x, y: pad.y, ...(pad.net ? { net: pad.net } : {}) })),
-      traces: p.pcb.traces.map((t) => ({ id: t.id, net: p.nets.find((n) => n.id === t.netId)?.name, layer: t.layer, width: t.width, points: t.points })),
-      vias: p.pcb.vias.map((v) => ({ id: v.id, net: p.nets.find((n) => n.id === v.netId)?.name, at: v.at, drill: v.drill, diameter: v.diameter })),
-      rules_mm: PCB_RULES,
+      pads: pcbPads(p, lookup).map((pad) => ({ ...pad, pad: `${pad.partId}.${pad.pinId}` })),
+      traces: p.pcb.traces.map((t) => ({ id: t.id, netId: t.netId, net: p.nets.find((n) => n.id === t.netId)?.name, layer: t.layer, width: t.width, points: t.points })),
+      vias: p.pcb.vias.map((v) => ({ id: v.id, netId: v.netId, net: p.nets.find((n) => n.id === v.netId)?.name, at: v.at, drill: v.drill, diameter: v.diameter })),
+      rules_mm: configuration.rules,
+      stackup: configuration.stackup,
+      copperLayers: configuration.copperLayers,
+      holes: configuration.holes,
       unrouted: ratsnest(p, lookup).map((l) => ({ net: l.net, from: l.fromPad, to: l.toPad })),
     };
   });
 
-  tool('set_pcb_board', { description: 'Set the board outline size in mm.', write: true, input: { width: z.number().optional(), height: z.number().optional() } }, (a) =>
-    run({ type: 'pcb.board', width: a.width, height: a.height }),
+  tool('set_pcb_board', { description: 'Set one board outline size in mm. Optional projectId rejects a stale write after switching projects.', write: true, input: { ...scope, projectId: z.string().optional(), width: z.number().optional(), height: z.number().optional() } }, (a) =>
+    run({ type: 'pcb.board', ...a }),
   );
 
   tool(
@@ -38,28 +50,44 @@ export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
     {
       description: 'Place (or move) a part\'s footprint on the board. x, y is the footprint centre in mm from the top-left corner; rotation is counter-clockwise degrees.',
       write: true,
-      input: { partId: z.string(), x: z.number(), y: z.number(), rotation: z.number().optional(), side: z.enum(['top', 'bottom']).optional() },
+      input: { ...scope, projectId: z.string().optional(), partId: z.string(), x: z.number(), y: z.number(), rotation: z.number().optional(), side: z.enum(['top', 'bottom']).optional(), expected: placement },
     },
-    (a) => run({ type: 'pcb.place', partId: a.partId, x: a.x, y: a.y, rotation: a.rotation, side: a.side }),
+    (a) => run({ type: 'pcb.place', ...a }),
   );
 
-  tool('remove_from_pcb', { description: 'Take a part\'s footprint off the board.', write: true, input: { partId: z.string() } }, (a) => run({ type: 'pcb.unplace', partId: a.partId }));
-  tool('autoplace_pcb', { description: 'Place every electrical part that is not on the board yet, in rows.', write: true }, () => run({ type: 'pcb.autoplace' }));
+  tool('remove_from_pcb', { description: 'Take a part\'s footprint off the board; membership remains. Optional expected raw placement protects concurrent movement.', write: true, input: { ...scope, projectId: z.string().optional(), partId: z.string(), expected: placement } }, (a) => run({ type: 'pcb.unplace', ...a }));
+  tool('autoplace_pcb', { description: 'Place this board\'s electrical members in rows. Other boards are untouched. Optional projectId protects a project switch.', write: true, input: { ...scope, projectId: z.string().optional() } }, (a) => run({ type: 'pcb.autoplace', ...a }));
 
   tool(
     'add_pcb_trace',
     {
       description: 'Draw a copper trace for a net as a polyline of board points. Start and end on pad positions from get_pcb so the ratsnest line clears.',
       write: true,
-      input: { net: z.string(), points: z.array(vec2).min(2), layer: z.enum(['top', 'bottom']).optional(), width: z.number().optional().describe('mm, default 0.5') },
+      input: { ...scope, projectId: z.string().optional(), net: z.string(), points: z.array(vec2).min(2), layer: z.enum(PCB_COPPER_LAYERS).optional(), width: z.number().optional().describe('mm, defaults to the net routing width') },
     },
-    (a) => run({ type: 'pcb.trace.add', net: a.net, points: a.points, layer: a.layer, width: a.width }),
+    (a) => run({ type: 'pcb.trace.add', ...a }),
   );
 
   tool(
+    'add_pcb_path',
+    { description: 'Append a complete trace with through-via layer transitions atomically in one Undo step. Consecutive stretches share their via point and change enabled copper layer. Get an optional expectedSource from get_pcb_route_source to reject moved pads/configuration or changed net membership while preserving unrelated new copper.', write: true, input: { ...scope, projectId: z.string().optional(), net: z.string(), width: z.number().optional(), stretches: z.array(z.object({ layer: z.enum(PCB_COPPER_LAYERS), points: z.array(vec2).min(1).max(10000) }).strict()).min(1).max(256), expectedSource: z.string().max(1024 * 1024).optional() } },
+    (args) => run({ type: 'pcb.path.add', ...args }),
+  );
+  tool('get_pcb_route_source', { description: 'Capture a board/net route source before drawing a path: dimensions, stack/rules/holes, board pads and net membership. Other new copper and physical robot poses do not invalidate it. Pass expectedSource to add_pcb_path.', input: { ...scope, net: z.string() } }, (args) => {
+    const selected = boardById(store.project, args.boardId), project = projectForBoard(store.project, selected.id);
+    const net = project.nets.find((net) => net.id === args.net || net.name === args.net);
+    if (!net) throw new Error('The net does not have a member on this board.');
+    return { projectId: store.project.id, boardId: selected.id, netId: net.id, expectedSource: pcbRoutingSource(project, store.lookup, net.id) };
+  });
+
+  tool(
     'remove_pcb_traces',
-    { description: 'Remove copper: traces and vias by ids, or everything of a net, or (with neither) all the copper on the board.', write: true, input: { ids: z.array(z.string()).optional(), net: z.string().optional() } },
-    (a) => (a.ids?.length ? run({ type: 'pcb.trace.remove', ids: a.ids }) : run({ type: 'pcb.trace.clear', net: a.net })),
+    { description: 'Remove copper only on the chosen board: by IDs, net, or all. Optional expected raw trace/via records protect a selection from a concurrent reroute reusing its ID.', write: true, input: { ...scope, projectId: z.string().optional(), ids: z.array(z.string()).optional(), net: z.string().optional(), expected: z.record(z.string(), z.union([z.object({ id: z.string(), netId: z.string(), layer: z.enum(PCB_COPPER_LAYERS), width: z.number(), points: z.array(vec2) }).strict(), z.object({ id: z.string(), netId: z.string(), at: vec2, drill: z.number(), diameter: z.number() }).strict(), z.null()])).optional() } },
+    (a) => {
+      if (a.expected !== undefined && !a.ids?.length) throw new Error('Guarded copper removal requires nonempty selected IDs.');
+      if (a.ids !== undefined) return run({ type: 'pcb.trace.remove', boardId: a.boardId, projectId: a.projectId, ids: a.ids, expected: a.expected });
+      return run({ type: 'pcb.trace.clear', boardId: a.boardId, projectId: a.projectId, net: a.net });
+    },
   );
 
   tool(
@@ -67,25 +95,32 @@ export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
     {
       description: 'Put a via — a plated hole joining the top and bottom copper of one net — at a board position. A trace that changes layer needs one where it does.',
       write: true,
-      input: { net: z.string(), at: vec2, drill: z.number().optional().describe('Hole, mm; default 0.4'), diameter: z.number().optional().describe('Copper, mm; default 0.8') },
+      input: { ...scope, projectId: z.string().optional(), net: z.string(), at: vec2, drill: z.number().optional().describe('Hole, mm; defaults to board setup'), diameter: z.number().optional().describe('Copper, mm; defaults to board setup') },
     },
-    (a) => run({ type: 'pcb.via.add', net: a.net, at: a.at, drill: a.drill, diameter: a.diameter }),
+    (a) => run({ type: 'pcb.via.add', ...a }),
   );
 
   tool(
     'autoroute_pcb',
     {
       description:
-        'Route the whole board automatically on two layers (tscircuit\'s autorouter, running locally): every net with two or more pads on the board gets its copper, supply and ground nets wider than signals, vias where a track changes layer. It replaces all traces and vias on the board (one undo step). The answer says how many connections stayed open and what the design-rule check found — a router does not judge its own work, so read "unrouted" and "problems". Typical time: a few seconds; "pending" means it was still running.',
+        'Route the whole board on its configured 2/4/6 copper layers with local headless Freerouting and KiCad DSN/SES. Requested net widths, real pads/NPTH and strict native DRC are retained; automatic neckdown is disabled. The optional verified runtime is reported by get_kicad_status.autorouter. Successful copper replaces all board traces/vias in one undo step; failures preserve existing copper. Read "unrouted", "problems" and "stale" before using the result. "pending" means it was still running.',
       write: true,
+      input: { ...scope, projectId: z.string().optional() },
     },
-    () => settleWithin(ctx.board.autoroute('mcp'), 'Routing the board', 'get_pcb'),
+    (a) => {
+      if (a.projectId !== undefined && a.projectId !== store.project.id) throw new Error('The project changed before routing started. Retry on the current board.');
+      return settleWithin(ctx.board.autoroute('mcp', a.boardId), 'Routing the board', 'get_pcb');
+    },
   );
 
-  tool('check_pcb', { description: 'Design-rule check of the board\'s copper against the fabrication rules: tracks too close to copper of another net, shorts, overlaps — plus the connections that are still open. An empty answer means the board can be made as it is.' }, async () => {
-    const problems = await ctx.board.check();
-    const unrouted = ratsnest(store.project, store.lookup).map((l) => ({ net: l.net, from: l.fromPad, to: l.toPad }));
-    return { ok: !problems.length && !unrouted.length, problems, unrouted };
+  tool('check_pcb', { description: 'Check one board\'s copper rules and open local connections on one immutable snapshot. Returns its source revision and stale status; changes to the design or used library prevent a passing result. Fabrication still needs engineering review.', input: scope }, async (args) => {
+    const snapshot = designSnapshot(store, boardById(store.project, args.boardId).id);
+    const { project, lookup, source } = snapshot;
+    const problems = await ctx.board.check(project, lookup, source.boardId);
+    const unrouted = ratsnest(project, lookup).map((l) => ({ net: l.net, from: l.fromPad, to: l.toPad }));
+    const stale = source.projectId !== store.project.id || source.revision !== store.rev || source.catalogHash !== catalogIdentity(store);
+    return { source, stale, ok: !stale && !problems.length && !unrouted.length, problems, unrouted };
   });
 
   tool(
@@ -93,9 +128,10 @@ export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
     {
       description:
         'Write the files a board house builds from: Gerber layers (top and bottom copper, solder mask, silkscreen, paste, board outline) and the Excellon drill file, the same files zipped for upload, a parts list (bom.csv) and the part positions (positions.csv). Returns the folder and the file names, with warnings if connections are open or the design rules are broken.',
+      input: scope,
     },
-    () => ctx.board.exportFabrication(),
+    (a) => ctx.board.exportFabrication(a.boardId),
   );
 
-  tool('export_kicad', { description: 'Write the board as a KiCad 9 file (.kicad_pcb: outline, pads, tracks, vias), to continue in KiCad what Robot Studio does not do. Returns the file path.' }, () => ctx.board.exportKicad());
+  tool('export_kicad', { description: 'Write only the chosen board as a KiCad PCB file, with its own pads, tracks and vias.', input: scope }, (a) => ctx.board.exportKicad(a.boardId));
 }

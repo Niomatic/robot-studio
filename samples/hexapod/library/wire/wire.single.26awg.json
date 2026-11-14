@@ -1,0 +1,31 @@
+{
+  "id": "wire.single.26awg",
+  "name": "Wire 26 AWG",
+  "domain": "mechanical",
+  "category": "wire",
+  "subcategory": "Single wire",
+  "description": "One stranded, silicone-insulated wire, 26 AWG (0.129 mm² of copper): the ordinary hook-up wire between two pins. The outside diameter is typical of silicone wire of this size and the bend radius a rule of thumb — check the wire you buy.",
+  "tags": ["wire", "single", "hook-up", "silicone", "signal", "سیم"],
+  "specs": {
+    "conductors": 1,
+    "gauge_awg": 26,
+    "conductor_mm2": 0.129,
+    "outer_diameter_mm": 1.5,
+    "min_bend_radius_mm": 5
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.75,
+          "height": 40
+        },
+        "position": [0, 0, 0],
+        "color": "#d9a21b",
+        "material": "rubber",
+        "rotation": [0, 90, 0]
+      }
+    ]
+  }
+}

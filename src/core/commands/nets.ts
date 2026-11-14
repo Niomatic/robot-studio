@@ -1,4 +1,6 @@
 import { arrangeSchematic } from '../schematic';
+import { boardLayout, projectBoards, projectForBoard } from '../boards';
+import { projectForSchematicSheet } from '../schematicSheets';
 import type { ModuleLookup, Net, PinRef, Project } from '../types';
 import { AUTO_NET, defOf, findNet, nextAutoNetName, nextSeqId, partOf, pruneNets, uniqueNetName } from './shared';
 
@@ -9,7 +11,7 @@ export type NetCommand =
   | { type: 'net.remove'; net: string }
   | { type: 'net.rename'; net: string; name: string }
   /** Puts every symbol of the wiring sheet back in tidy columns. */
-  | { type: 'schematic.arrange' };
+  | { type: 'schematic.arrange'; boardId?: string | null; sheetId?: string };
 
 type Result = Record<string, unknown>;
 
@@ -61,7 +63,10 @@ function connect(p: Project, cmd: Extract<NetCommand, { type: 'net.connect' }>, 
     if (other === net) continue;
     for (const nd of other.nodes) if (!net.nodes.some((x) => samePin(x, nd))) net.nodes.push(nd);
     if ((!net.name || AUTO_NET.test(net.name)) && other.name && !AUTO_NET.test(other.name)) net.name = other.name;
-    for (const copper of [...p.pcb.traces, ...p.pcb.vias]) if (copper.netId === other.id) copper.netId = net.id;
+    for (const board of projectBoards(p)) {
+      const pcb = boardLayout(p, board.id);
+      for (const copper of [...pcb.traces, ...pcb.vias]) if (copper.netId === other.id) copper.netId = net.id;
+    }
     p.nets = p.nets.filter((n) => n !== other);
   }
   for (const r of refs) if (!net.nodes.some((x) => samePin(x, r))) net.nodes.push(r);
@@ -78,7 +83,16 @@ function disconnect(p: Project, cmd: Extract<NetCommand, { type: 'net.disconnect
     for (const n of p.nets) {
       const before = n.nodes.length;
       n.nodes = n.nodes.filter((nd) => !samePin(nd, r));
-      if (n.nodes.length !== before) removed.push(`${r.partId}.${r.pinId}`);
+      if (n.nodes.length !== before) {
+        removed.push(`${r.partId}.${r.pinId}`);
+        for (const board of projectBoards(p)) {
+          const pcb = boardLayout(p, board.id);
+          if (pcb.placements[r.partId]) {
+            pcb.traces = pcb.traces.filter((trace) => trace.netId !== n.id);
+            pcb.vias = pcb.vias.filter((via) => via.netId !== n.id);
+          }
+        }
+      }
     }
   }
   pruneNets(p);
@@ -98,8 +112,10 @@ function rename(p: Project, cmd: Extract<NetCommand, { type: 'net.rename' }>): R
   return { netId: net.id, net: net.name };
 }
 
-function arrange(p: Project, lookup: ModuleLookup): Result {
-  const places = arrangeSchematic(p, lookup);
+function arrange(p: Project, lookup: ModuleLookup, boardId?: string | null, sheetId?: string): Result {
+  if (sheetId !== undefined && boardId === null) throw new Error('A schematic sheet needs a physical board.');
+  const target = sheetId !== undefined ? projectForSchematicSheet(p, boardId ?? undefined, sheetId) : boardId === undefined ? p : projectForBoard(p, boardId);
+  const places = arrangeSchematic(target, lookup);
   for (const part of p.parts) if (places[part.id]) part.schematic = places[part.id];
   return { arranged: Object.keys(places).length };
 }
@@ -115,6 +131,6 @@ export function applyNetCommand(p: Project, cmd: NetCommand, lookup: ModuleLooku
     case 'net.rename':
       return rename(p, cmd);
     case 'schematic.arrange':
-      return arrange(p, lookup);
+      return arrange(p, lookup, cmd.boardId, cmd.sheetId);
   }
 }

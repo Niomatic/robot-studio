@@ -55,8 +55,8 @@ void readLines(Stream &in) {
 }
 
 void setup() {
+  digitalWrite(PIN_SERVO_EN, HIGH);   // preload the disabled level before enabling the output driver
   pinMode(PIN_SERVO_EN, OUTPUT);
-  digitalWrite(PIN_SERVO_EN, HIGH);   // outputs off until the first pose has been sent
   Serial.begin(115200);
 #if defined(ARDUINO_ARCH_ESP32)
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
@@ -68,11 +68,13 @@ void setup() {
 #endif
   Wire.setClock(400000);
   servos::begin();
-  gait::update(0);                     // the standing pose
-  digitalWrite(PIN_SERVO_EN, LOW);     // servos on
+  const bool standing = gait::update(0);
+  if (standing && servos::healthy) digitalWrite(PIN_SERVO_EN, LOW);
+  else { servos::healthy = false; Serial.println("Servo outputs disabled: pose or I2C initialization failed."); }
 }
 
 void loop() {
+  if (!servos::healthy) { digitalWrite(PIN_SERVO_EN, HIGH); delay(10); return; }
   readLines(PI_LINK);
 #if defined(ARDUINO_ARCH_ESP32)
   int size = udp.parsePacket();
@@ -86,7 +88,8 @@ void loop() {
   uint32_t now = millis();
   if (now - lastCommandAt > COMMAND_TIMEOUT_MS) gait::command = gait::Command();
   if (now - lastFrameAt >= FRAME_MS) {
-    gait::update((now - lastFrameAt) / 1000.0f);
+    if (!gait::update((now - lastFrameAt) / 1000.0f)) servos::healthy = false;
+    if (!servos::healthy) digitalWrite(PIN_SERVO_EN, HIGH);
     lastFrameAt = now;
   }
 }

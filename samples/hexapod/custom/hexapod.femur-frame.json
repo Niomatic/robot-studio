@@ -51,7 +51,24 @@
     "process": "3d-print",
     "material": "PETG",
     "fill": 0.6,
-    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the plate on the bed, post up. Press the two F693ZZ bearings in from the inside, flange first."
+    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the plate on the bed, post up. Press the two F693ZZ bearings in from the inside, flange first.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 8,
+        "limits": [-0.05, -0.15],
+        "note": "press fit for F693ZZ"
+      },
+      {
+        "feature": "hole",
+        "diameter": 3.2,
+        "fit": "H12",
+        "note": "M3 close clearance"
+      }
+    ]
   },
   "solid": {
     "features": [

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>D:\Robot-Studio\.tools\verification\schematic-data\exports\multi-board-electronics-power-distribution-kicad-WlCpeX\robot.kicad_sch</source>
+    <date>2026-11-14T13:35:55</date>
+    <tool>Eeschema 10.0.8</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title/>
+        <company/>
+        <rev/>
+        <date/>
+        <source>robot.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C2">
+      <value>100 µF · 35 V · aluminum</value>
+      <description>Capacitor</description>
+      <fields>
+        <field name="Symbol provenance">Device:C_Polarized; KiCad Library Team; CC-BY-SA-4.0 WITH KiCad-libraries-exception; https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym; https://www.kicad.org/libraries/license/; Extracted from the installed KiCad 10.0 library; scaled to 20 sheet units per 2.54 mm. Two-terminal bodies turned horizontal, with polarity marker above pin 1; labels omitted.</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Capacitor</field>
+      </fields>
+      <libsource lib="Device" part="C_EEUFR1V101_sch1" description="Capacitor"/>
+      <property name="Symbol provenance" value="Device:C_Polarized; KiCad Library Team; CC-BY-SA-4.0 WITH KiCad-libraries-exception; https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym; https://www.kicad.org/libraries/license/; Extracted from the installed KiCad 10.0 library; scaled to 20 sheet units per 2.54 mm. Two-terminal bodies turned horizontal, with polarity marker above pin 1; labels omitted."/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value=".tools/verification/schematic-data/exports/multi-board-electronics-power-distribution-kicad-WlCpeX/robot.kicad_sch"/>
+      <property name="ki_keywords" value="C cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6419c237-6b10-434f-8aa1-f23c5af48c1e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J2">
+      <value>1×2 · 2.54 mm</value>
+      <description>Connector</description>
+      <fields>
+        <field name="Symbol provenance">Connector_Generic:Conn_01x02; KiCad Library Team; CC-BY-SA-4.0 WITH KiCad-libraries-exception; https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Connector_Generic.kicad_sym; https://www.kicad.org/libraries/license/; Extracted from the installed KiCad 10.0 library; scaled to 20 sheet units per 2.54 mm. Two-terminal bodies turned horizontal, with polarity marker above pin 1; labels omitted.</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Connector</field>
+      </fields>
+      <libsource lib="Device" part="J_61300211121_sch2" description="Connector"/>
+      <property name="Symbol provenance" value="Connector_Generic:Conn_01x02; KiCad Library Team; CC-BY-SA-4.0 WITH KiCad-libraries-exception; https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Connector_Generic.kicad_sym; https://www.kicad.org/libraries/license/; Extracted from the installed KiCad 10.0 library; scaled to 20 sheet units per 2.54 mm. Two-terminal bodies turned horizontal, with polarity marker above pin 1; labels omitted."/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value=".tools/verification/schematic-data/exports/multi-board-electronics-power-distribution-kicad-WlCpeX/robot.kicad_sch"/>
+      <property name="ki_keywords" value="connector"/>
+      <property name="ki_fp_filters" value="*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>78a5f6fc-1e8e-4e55-8ea9-bce36d75e0ff</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="PS1">
+      <value>LM2596 buck converter (set to 5 V)</value>
+      <description>Integrated Circuit</description>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Integrated Circuit</field>
+      </fields>
+      <libsource lib="Device" part="U_LM2596_buck_converter_set_to_5_V" description="Integrated Circuit"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value=".tools/verification/schematic-data/exports/multi-board-electronics-power-distribution-kicad-WlCpeX/robot.kicad_sch"/>
+      <property name="ki_keywords" value="U IC chip"/>
+      <property name="ki_fp_filters" value="*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>59bda836-2ac1-447b-8300-497b30f783b5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="Device" part="C_EEUFR1V101_sch1">
+      <description>Capacitor</description>
+      <footprints>
+        <fp>C_*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C</field>
+        <field name="Footprint">tscircuit:EEUFR1V101</field>
+        <field name="Datasheet"/>
+        <field name="Description">Capacitor</field>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="passive"/>
+        <pin num="2" name="−" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="J_61300211121_sch2">
+      <description>Connector</description>
+      <footprints>
+        <fp>*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">J</field>
+        <field name="Footprint">tscircuit:61300211121</field>
+        <field name="Datasheet"/>
+        <field name="Description">Connector</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="U_LM2596_buck_converter_set_to_5_V">
+      <description>Integrated Circuit</description>
+      <footprints>
+        <fp>*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">U</field>
+        <field name="Footprint">tscircuit:LM2596_buck_converter_set_to_5_V</field>
+        <field name="Datasheet"/>
+        <field name="Description">Integrated Circuit</field>
+      </fields>
+      <pins>
+        <pin num="1" name="IN+" type="power_in"/>
+        <pin num="2" name="IN-" type="power_in"/>
+        <pin num="3" name="OUT+" type="power_out"/>
+        <pin num="4" name="OUT-" type="power_in"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries/>
+  <nets>
+    <net code="1" name="GND" class="Default">
+      <node ref="C2" pin="2" pinfunction="−_2" pintype="passive"/>
+      <node ref="J2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="PS1" pin="4" pinfunction="OUT-_4" pintype="power_in"/>
+    </net>
+    <net code="2" name="POWER_5V" class="Default">
+      <node ref="C2" pin="1" pinfunction="+_1" pintype="passive"/>
+      <node ref="J2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="PS1" pin="3" pinfunction="OUT+_3" pintype="power_out"/>
+    </net>
+    <net code="3" name="unconnected-(PS1-IN+-Pad1)" class="Default">
+      <node ref="PS1" pin="1" pinfunction="IN+_1" pintype="power_in"/>
+    </net>
+    <net code="4" name="unconnected-(PS1-IN--Pad2)" class="Default">
+      <node ref="PS1" pin="2" pinfunction="IN-_2" pintype="power_in"/>
+    </net>
+  </nets>
+</export>

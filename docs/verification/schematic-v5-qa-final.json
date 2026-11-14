@@ -1,0 +1,44 @@
+{
+  "SnapshotSHA256": "CF3923ED1C5B1DFBE1424D92F884AD08D1E2422469DB5B17F1B61145D74FA78D",
+  "SourceFiles": 403,
+  "SnapshotChanged": [],
+  "SnapshotExtra": [],
+  "RootDrift": [],
+  "RootExtra": [],
+  "Critical": [
+    {
+      "Path": "src\\core\\schematicSheets.ts",
+      "SnapshotSHA256": "D1DA0284E8F4C7928A91CD110B8F1860A02741831D5F132EC513B3EF6AB4DFE8",
+      "RootMatches": true
+    },
+    {
+      "Path": "src\\renderer\\src\\features\\wiring\\WiringView.tsx",
+      "SnapshotSHA256": "A2B6F0861A209CEAE2824DDA9C6ABD51C175A65AA9E1C7A2DD82961AD236F98E",
+      "RootMatches": true
+    },
+    {
+      "Path": "src\\server\\kicad\\schematic.ts",
+      "SnapshotSHA256": "677D7472DD1EA56135541DA5FFCEC3DEC0512365A87BA5D2A93B36C28275B1EB",
+      "RootMatches": true
+    }
+  ],
+  "Typecheck": "passed",
+  "Build": "passed",
+  "FinalTargeted": {
+    "Log": "qa-delta-test-output.log",
+    "Passed": 111,
+    "DurationSeconds": 1.31,
+    "Files": 15,
+    "Skipped": 0
+  },
+  "FullBaseline": {
+    "Files": 70,
+    "Passed": 384,
+    "Result": "qa-full-baseline-result.json",
+    "Skipped": 1,
+    "Log": "qa-full-baseline-tests.log",
+    "Manifest": "qa-full-baseline-source.json",
+    "SnapshotSHA256": "7A15849C39C08C275BD6F242DAA1EB6C56C7DD2E5FB758F5F4CF5345B78F587C",
+    "DurationSeconds": 151.7
+  }
+}

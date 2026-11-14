@@ -1,7 +1,15 @@
 import { PART_GROUPS, isPartGroup } from './groups';
+import { normalizeBoards } from './boards';
+import { normalizeSchematicSheets } from './schematicSheets';
+import { normalizeSchematicAppearance } from './schematicAppearance';
+import { normalizeSchematicOverview } from './schematicOverview';
+import { ELECTRICAL_ROLES, isElectricalRole } from './electricalRole';
 import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
 import { normalizeFeatures } from './solid';
+import { normalizeTolerances } from './drawing/tolerance';
+import { normalizeSchematicSymbol } from './symbols';
+import { normalizePcbFootprint } from './pcbFootprint';
 import {
   CATEGORY_LABEL,
   PROCESS_LABEL,
@@ -208,8 +216,14 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
   }
   if (raw.mass_g !== undefined) out.mass_g = num(raw.mass_g, 'mass_g', 0);
   if (pins?.length) out.pins = pins;
+  if (raw.schematicSymbol !== undefined) out.schematicSymbol = normalizeSchematicSymbol(raw.schematicSymbol, pins ?? []);
+  if (raw.electricalRole !== undefined) {
+    if (!isElectricalRole(raw.electricalRole)) throw new Error(`electricalRole must be one of ${ELECTRICAL_ROLES.join(', ')}.`);
+    if (!pins?.length) throw new Error('electricalRole requires declared electrical pins.');
+    out.electricalRole = raw.electricalRole;
+  }
   if (ports?.length) out.ports = ports;
-  if (raw.footprint) out.footprint = { width: pos(raw.footprint.width, 'footprint.width'), height: pos(raw.footprint.height, 'footprint.height') };
+  if (raw.footprint !== undefined) out.footprint = normalizePcbFootprint(raw.footprint, pins ?? []);
   if (raw.programmable) {
     out.programmable = {
       platform: String(raw.programmable.platform ?? 'arduino-avr'),
@@ -225,6 +239,7 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
       ...(raw.manufacturing.material ? { material: String(raw.manufacturing.material) } : {}),
       ...(Number.isFinite(raw.manufacturing.fill) && raw.manufacturing.fill > 0 && raw.manufacturing.fill <= 1 ? { fill: raw.manufacturing.fill } : {}),
       ...(raw.manufacturing.note ? { note: String(raw.manufacturing.note) } : {}),
+      ...normalizeTolerances(raw.manufacturing),
     };
   }
   if (raw.solid) {
@@ -297,6 +312,12 @@ const OLD_WIRE_KINDS: Record<string, string> = {
 export function normalizeProject(raw: any): Project {
   if (!raw || typeof raw !== 'object') throw new Error('Not a Robot Studio project file.');
   if (typeof raw.format !== 'string' || !raw.format.startsWith('robot-studio/')) throw new Error('Not a Robot Studio project file (missing "format").');
+  if (raw.pcb !== undefined) {
+    if (!raw.pcb || typeof raw.pcb !== 'object' || Array.isArray(raw.pcb)) throw new Error('Project PCB must be an object.');
+    for (const field of ['width', 'height']) if (raw.pcb[field] !== undefined && (typeof raw.pcb[field] !== 'number' || !Number.isFinite(raw.pcb[field]) || raw.pcb[field] < 5 || raw.pcb[field] > 1000)) throw new Error(`PCB ${field} must be 5–1000 mm.`);
+    for (const field of ['traces', 'vias']) if (raw.pcb[field] !== undefined && !Array.isArray(raw.pcb[field])) throw new Error(`PCB ${field} must be a list; the saved copper was not changed.`);
+    if (raw.pcb.placements !== undefined && (!raw.pcb.placements || typeof raw.pcb.placements !== 'object' || Array.isArray(raw.pcb.placements))) throw new Error('PCB placements must be an object; the saved footprints were not changed.');
+  }
   const base = createProject(typeof raw.name === 'string' ? raw.name : 'Untitled robot');
   const p: Project = {
     ...base,
@@ -310,14 +331,21 @@ export function normalizeProject(raw: any): Project {
     motions: Array.isArray(raw.motions) ? raw.motions.filter((m: any) => m && typeof m.id === 'string' && Array.isArray(m.keyframes)) : [],
     controls: Array.isArray(raw.controls) ? raw.controls.filter((c: any) => c && typeof c.id === 'string' && (c.input === undefined || typeof c.input === 'string') && c.action && typeof c.action.kind === 'string') : [],
     ...(Array.isArray(raw.connections) ? { connections: raw.connections.filter((c: any) => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.kind === 'string') } : {}),
+    ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
+    ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),
     pcb: {
-      width: Number(raw.pcb?.width) || base.pcb.width,
-      height: Number(raw.pcb?.height) || base.pcb.height,
+      width: raw.pcb?.width ?? base.pcb.width,
+      height: raw.pcb?.height ?? base.pcb.height,
       placements: raw.pcb?.placements && typeof raw.pcb.placements === 'object' ? raw.pcb.placements : {},
       traces: Array.isArray(raw.pcb?.traces) ? raw.pcb.traces : [],
       vias: Array.isArray(raw.pcb?.vias) ? raw.pcb.vias : [],
+      ...(raw.pcb?.stackup !== undefined ? { stackup: structuredClone(raw.pcb.stackup) } : {}),
+      ...(raw.pcb?.rules !== undefined ? { rules: structuredClone(raw.pcb.rules) } : {}),
+      ...(raw.pcb?.holes !== undefined ? { holes: structuredClone(raw.pcb.holes) } : {}),
+      ...(raw.pcb?.engineering !== undefined ? { engineering: structuredClone(raw.pcb.engineering) } : {}),
     },
     firmware: Array.isArray(raw.firmware) ? raw.firmware : [],
+    ...(raw.projection === 'first' || raw.projection === 'third' ? { projection: raw.projection } : {}),
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : base.createdAt,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : base.updatedAt,
   };
@@ -351,5 +379,9 @@ export function normalizeProject(raw: any): Project {
   for (const k of Object.keys(p.pcb.placements)) if (!ids.has(k)) delete p.pcb.placements[k];
   const netIds = new Set(p.nets.map((n) => n.id));
   p.pcb.traces = p.pcb.traces.filter((t) => netIds.has(t.netId));
+  normalizeBoards(p, raw.boards);
+  normalizeSchematicSheets(p);
+  normalizeSchematicAppearance(p);
+  normalizeSchematicOverview(p);
   return p;
 }

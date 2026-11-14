@@ -1,0 +1,46 @@
+{
+  "runtime": {
+    "node": "24.22.2",
+    "electron": "45.3.2",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "results": [
+    {
+      "fixture": "fixed",
+      "before_m": 0.00112959472417927,
+      "after_m": 5.551115123125783e-17,
+      "rotation_error": 0,
+      "conflict_detected": false,
+      "parts": 1,
+      "joints": 1
+    },
+    {
+      "fixture": "fourbar",
+      "before_m": 0.004120068726591468,
+      "after_m": 1.387778780781446e-17,
+      "rotation_error": 2.220446049250313e-16,
+      "conflict_detected": false,
+      "parts": 3,
+      "joints": 4
+    },
+    {
+      "fixture": "conflict",
+      "before_m": 0.1000184589989952,
+      "after_m": 0.1,
+      "rotation_error": 0,
+      "conflict_detected": true,
+      "parts": 1,
+      "joints": 2
+    },
+    {
+      "fixture": "fixed",
+      "before_m": 0.00112959472417927,
+      "after_m": 5.551115123125783e-17,
+      "rotation_error": 0,
+      "conflict_detected": false,
+      "parts": 1,
+      "joints": 1
+    }
+  ]
+}

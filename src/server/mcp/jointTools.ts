@@ -54,7 +54,7 @@ export function registerJointTools(tool: ToolRegistrar, ctx: McpContext, run: (c
     'check_joint_travel',
     {
       description:
-        'Move joints through their whole travel, one at a time with the others standing still, and test the parts they carry against the rest of the robot (real solids). For each joint: the values at which something collides (with the two parts, the shared volume and where), and the collision-free range around where it stands now. Without "joints" every joint is tested — that can take a while on a large robot; "pending" means it was still running.',
+        'Move joints through their whole travel, one at a time with the others standing still, and test the parts they carry against the rest of the robot (real solids). For each joint: the values at which something collides (with the two parts, the shared volume and where), and the collision-free range around where it stands now. A collision\'s "posed" lists the other joints, away from rest, that move one of the two parts: it happens in the pose they give (a neighbouring leg turned towards this one), and may not in the built pose. Without "joints" every joint is tested — that can take a while on a large robot; "pending" means it was still running.',
       input: { joints: z.array(z.string()).optional().describe('Joint ids or names; default all') },
     },
     async (a) => {

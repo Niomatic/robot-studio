@@ -1,0 +1,55 @@
+import { OrbitControls } from '@react-three/drei';
+import { Canvas, useThree } from '@react-three/fiber';
+import { useLayoutEffect, useMemo } from 'react';
+import { ACESFilmicToneMapping, Color, PCFSoftShadowMap } from 'three';
+import { boardLayout, partsForBoard } from '@core/boards';
+import { pcbModelAsset } from '@core/pcbModelAssets';
+import type { PcbCopperLayer } from '@core/pcbConfiguration';
+import type { ModuleLookup, Project } from '@core/types';
+import { useApp } from '@/state/store';
+import { PCB_STUDIO } from '@/three/theme';
+import { BoardCamera, type Pcb3DView } from './BoardCamera';
+import { BoardContents } from './BoardContents';
+import { BoardStudio } from './BoardStudio';
+import { projectBoardScene } from './board3d';
+
+export type { Pcb3DView } from './BoardCamera';
+export interface Pcb3DProps {
+  project: Project; boardId: string; lookup: ModuleLookup;
+  selection?: string[]; onSelect?(id: string): void;
+  view?: Pcb3DView; viewRevision?: number; xray?: boolean;
+  showBodies?: boolean; showCopper?: boolean; showHoles?: boolean; showReferences?: boolean; visibleLayers?: PcbCopperLayer[];
+}
+
+/** Demand rendering must explicitly repaint a changed scene background. */
+function BoardBackground({ color }: { color: string }) {
+  const { scene, invalidate } = useThree();
+  useLayoutEffect(() => { scene.background = new Color(color); invalidate(); }, [scene, invalidate, color]);
+  return null;
+}
+
+/** Mount only in 3D mode: idle boards render on demand and never run robot simulation. */
+export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers }: Pcb3DProps) {
+  const theme = useApp((state) => state.theme);
+  const inputKey = JSON.stringify({ id: project.id, boardId, pcb: boardLayout(project, boardId), parts: partsForBoard(project, boardId).map((part) => ({ id: part.id, name: part.name, module: lookup(part.moduleId) })) });
+  const scene = useMemo(() => projectBoardScene(project, lookup, boardId), [inputKey]);
+  const layers = visibleLayers ?? scene.layers.map((layer) => layer.id);
+  const catalog = scene.components.filter((item) => item.kind === 'catalog').length, proxies = scene.components.filter((item) => item.kind === 'connection').length, modeled = scene.components.filter((item) => item.kind === 'models').length;
+  const limited = new Set(scene.components.flatMap((item) => item.models.filter((model) => pcbModelAsset(model.assetId).accuracy !== 'vendor').map((model) => model.assetId))).size;
+  return <div style={{ width: '100%', height: '100%', position: 'relative' }} data-pcb-3d={boardId}>
+    <Canvas aria-label="Interactive 3D PCB review" frameloop="demand" shadows={{ type: PCFSoftShadowMap }} gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1 }} dpr={[1, 1.75]} camera={{ position: [160, -200, 170], up: [0, 0, 1], fov: 38, near: 0.01, far: 10000 }}>
+      <BoardBackground color={PCB_STUDIO[theme].background} />
+      <BoardStudio board={scene} theme={theme} />
+      <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={2} maxDistance={100000} />
+      <BoardCamera scene={scene} cameraKey={`${project.id}:${boardId}`} view={view} viewRevision={viewRevision} />
+      <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} />
+    </Canvas>
+    <details style={{ position: 'absolute', bottom: 12, left: 14, right: 14, width: 'fit-content', maxWidth: 'calc(100% - 28px)', font: '11px var(--font)', color: 'var(--text-3)', background: 'var(--bg-1)', borderRadius: 5, padding: '4px 7px' }}>
+      <summary style={{ cursor: 'pointer' }}>
+      {scene.layers.length} copper layers · {scene.thickness} mm · {modeled} sourced model assemblies{catalog ? ` · ${catalog} unverified catalog bodies` : ''}{proxies ? ` · ${proxies} connection footprints` : ''}{scene.missingModules.length ? ` · ${scene.missingModules.length} missing modules` : ''}{scene.holes.some((hole) => !hole.cutout) ? ' · Invalid bores: review design rules' : ''}
+      {limited ? ` · ${limited} assets have limited detail or nominal dimensions` : ''} · Model notes
+      </summary>
+      <ul style={{ maxHeight: 180, overflow: 'auto', paddingLeft: 18, margin: '8px 0 2px', color: 'var(--text-2)', lineHeight: 1.5 }}><li>Identification labels and corner marks are review artwork. Fabrication silkscreen comes from the native board export.</li>{scene.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
+    </details>
+  </div>;
+}

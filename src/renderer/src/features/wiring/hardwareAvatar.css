@@ -1,0 +1,23 @@
+.hardware-avatar {
+  --avatar-case: #394455;
+  --avatar-case-dark: #263040;
+  --avatar-metal: #c1cbd7;
+  --avatar-metal-dark: #8f9eae;
+  --avatar-highlight: #e5ecf4;
+  --avatar-trace: #b8d4aa;
+  --avatar-gold: #cdb47b;
+  --avatar-lens: #48637d;
+  --avatar-red-wire: #ce7370;
+  --avatar-black-wire: #657386;
+  --avatar-shade: #000000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  vertical-align: middle;
+  pointer-events: none;
+  user-select: none;
+}
+.hardware-avatar > svg { width: 100%; height: 100%; overflow: visible; }
+.hardware-avatar > img { width: 100%; height: 100%; object-fit: contain; border-radius: 12%; }
+.hardware-avatar.has-avatar-accent { background:radial-gradient(ellipse at 50% 75%,color-mix(in srgb,var(--avatar-accent) 18%,transparent),transparent 68%);border-radius:12%; }

@@ -112,6 +112,30 @@ const standoffs = [6, 10, 15, 20, 30].map((L) =>
   }),
 );
 
+/** The stud of a male–female spacer: M3, this long (the usual length). */
+const STUD = 6;
+
+const studStandoffs = [10, 15, 20, 25, 30, 35, 40].map((L) =>
+  builtin({
+    id: `fastener.standoff.m3x${L}-mf`,
+    name: `M3×${L} hex standoff (male–female)`,
+    domain: 'mechanical',
+    category: 'fastener',
+    subcategory: 'Standoff',
+    description: `Brass hex spacer with an M3 stud ${STUD} mm long at one end and an M3 internal thread at the other, 5.5 mm across flats, ${L} mm long. Its stud goes through a board into the standoff below, so boards and covers stack. Origin on the shoulder; the stud points along −Z.`,
+    tags: ['standoff', 'spacer', 'm3', 'male', 'stud', 'اسپیسر'],
+    specs: { thread: 'M3', length_mm: L, stud_length_mm: STUD, across_flats_mm: 5.5 },
+    mass_g: Math.round((0.866 * 5.5 * 5.5 * L * 0.7 + (Math.PI / 4) * 9 * STUD) * 8.5e-3 * 10) / 10,
+    geometry: {
+      primitives: [extrude(hexPoints(5.5), L, [0, 0, L / 2], COLOR.brass, 'metal', { circles: [[0, 0, 1.5]] }), cyl(1.5, STUD, [0, 0, -STUD / 2], COLOR.brass, 'metal')],
+    },
+    ports: [
+      { id: 'bottom', kind: 'face', position: [0, 0, 0], axis: [0, 0, -1], note: 'The shoulder: the stud goes on below it' },
+      { id: 'top', kind: 'face', position: [0, 0, L], axis: [0, 0, 1] },
+    ],
+  }),
+);
+
 // ═══════════════════════════ Structure ═══════════════════════════
 
 /** 20×20 T-slot (slot 6) outline, simplified to rectangular grooves. */
@@ -511,6 +535,7 @@ export const HARDWARE: ModuleDef[] = [
   ...nuts,
   ...washers,
   ...standoffs,
+  ...studStandoffs,
   ...extrusions,
   cornerBracket,
   ...rods,

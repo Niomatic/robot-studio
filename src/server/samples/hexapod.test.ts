@@ -12,7 +12,10 @@ import { chainTo, pointAt } from '@core/ik';
 import { groupCounts } from '@core/groups';
 import { joints, poseAt } from '@core/joints';
 import { motionDuration, motionJoints, motionOf, motionSpeeds, valuesAt } from '@core/motion';
-import { PCB_RULES, pcbPads, ratsnest } from '@core/pcb';
+import { pcbPads, ratsnest } from '@core/pcb';
+import { pcbConfiguration } from '@core/pcbConfiguration';
+import { pcbEngineeringReport } from '@core/pcbEngineering';
+import { resolvedFootprint } from '@core/pcbFootprint';
 import { generatePinMap, pinAssignments } from '@core/pinmap';
 import { makeLookup } from '@core/project';
 import { isRouted } from '@core/routes';
@@ -20,6 +23,7 @@ import { wireLine } from '@core/wires';
 import { WALK } from '@core/samples/hexapod';
 import { GAIT, LEGS, STANCE, TRAVEL } from '@core/samples/hexapod/dims';
 import { channelOf } from '@core/samples/hexapod/electronics';
+import { PART } from '@core/samples/hexapod/parts';
 import type { Issue, ModuleLookup, Project } from '@core/types';
 import { WireService } from '../wires/WireService';
 import { InterferenceAnalyzer } from '../diagnostics/InterferenceAnalyzer';
@@ -30,7 +34,9 @@ import { ruleAnalyzer } from '../diagnostics/RuleAnalyzer';
 import { localEda } from '../eda/Eda';
 import { localKernel } from '../kernel/Kernel';
 import { simulateMotion } from '../sim/SimEngine';
+import { DrawingService } from '../solids/DrawingService';
 import { SolidService } from '../solids/SolidService';
+import { ToleranceAnalyzer } from '../diagnostics/ToleranceAnalyzer';
 import { ProjectStore } from '../store';
 import { SampleService } from './SampleService';
 
@@ -47,6 +53,8 @@ let interference: InterferenceAnalyzer;
 let store: ProjectStore;
 let solids: SolidService;
 const never = () => false;
+const ESP32 = 'controller.espressif.esp32-devkitc-32ue';
+const PI = 'controller.raspberry-pi.zero-2w-carrier';
 
 /** Set HEXAPOD_REPORT to a file path to get the findings written out while designing. */
 const report = (name: string, data: unknown) => {
@@ -57,9 +65,14 @@ beforeAll(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'robot-studio-hexapod-'));
   store = new ProjectStore(dataDir);
   solids = new SolidService(store, localKernel, dataDir);
-  project = await new SampleService(store, solids, localEda).buildHexapod();
+  project = await new SampleService(store, solids, { ...localEda, route: async (request) => {
+    report('unexpected-route-request', request);
+    throw new Error('Fresh H1 must match its source-guarded verified reference copper without invoking an optional router.');
+  } }).buildHexapod();
   lookup = makeLookup(project, store.libraryLookup);
   interference = new InterferenceAnalyzer(localKernel, (f) => solids.assetsFor(f));
+  report('project', project);
+  report('source', { parts: project.parts.length, nets: project.nets.length, wires: project.parts.filter(isRouted).length, placements: Object.keys(project.pcb.placements), configuration: pcbConfiguration(project.pcb) });
 }, 300_000);
 
 afterAll(() => {
@@ -109,10 +122,16 @@ describe('sample: Hexapod H1', () => {
   it('is wired: two servo rails, a logic rail, I²C to both drivers, and one driver channel per joint', () => {
     const net = (name: string) => project.nets.find((n) => n.name === name)!;
     const pins = (name: string) => net(name).nodes.map((nd) => `${nd.partId}.${nd.pinId}`);
-    expect(project.nets).toHaveLength(12 + 18);
-    for (const rail of ['+6V_LEFT', '+6V_RIGHT']) expect(pins(rail).filter((p) => p.endsWith('.V+'))).toHaveLength(10); // nine servos and their driver board
+    expect(project.nets).toHaveLength(13 + 18);
+    const drivers = project.parts.filter((part) => part.moduleId === 'driver.adafruit.pca9685-815-revc');
+    expect(drivers).toHaveLength(2);
+    for (const rail of ['+6V_LEFT', '+6V_RIGHT']) {
+      expect(pins(rail).filter((p) => p.endsWith('.V+'))).toHaveLength(9);
+      expect(net(rail).nodes.some((node) => drivers.some((driver) => driver.id === node.partId))).toBe(false);
+    }
+    for (const driver of drivers) expect(project.nets.some((n) => n.nodes.some((node) => node.partId === driver.id && node.pinId === 'V+'))).toBe(false);
     expect(pins('I2C_SDA')).toHaveLength(4);
-    const esp32 = project.parts.find((p) => p.moduleId === 'controller.esp32-devkit-v1')!;
+    const esp32 = project.parts.find((p) => p.moduleId === ESP32)!;
     const assigned = Object.fromEntries(pinAssignments(project, lookup, esp32.id).map((a) => [a.define, a.gpio]));
     expect(assigned).toEqual({ PIN_I2C_SDA: '21', PIN_I2C_SCL: '22', PIN_SERVO_EN: '25', PIN_IMU_INT: '34', PIN_ESP_TO_PI: '17', PIN_PI_TO_ESP: '16' });
     // every joint's servo is on its own channel of the driver on its side
@@ -125,10 +144,45 @@ describe('sample: Hexapod H1', () => {
       seen.add(`${signal.partId}.${signal.pinId}`);
     }
     expect(seen.size).toBe(18);
-    expect(Object.keys(project.pcb.placements)).toHaveLength(6);
+    expect(Object.keys(project.pcb.placements)).toHaveLength(8);
+    const pullup = project.parts.find((part) => part.moduleId === 'passive.vishay.mrs25-1k')!;
+    expect(pins('+3V3')).toContain(`${pullup.id}.1`); expect(pins('SERVO_EN')).toContain(`${pullup.id}.2`);
+    expect(pins('SERVO_EN')).toHaveLength(4);
+    expect(pins('WIFI_RF')).toEqual(expect.arrayContaining([`${esp32.id}.ANT`, `${project.parts.find((part) => part.moduleId === 'comms.antenna.taoglas-fxp73-ufl')!.id}.RF`]));
   });
 
-  it('is wired in 3D: a lead from every servo to its driver channel and the power leads, lying easy and following the legs', () => {
+  it('uses exact sourced module interfaces, physical common-rail pads and the real chassis mounting pattern', () => {
+    const expected = [ESP32, PI, 'driver.adafruit.pca9685-815-revc', 'driver.adafruit.pca9685-815-revc', 'sensor.adafruit.mpu6050-3886', 'power.pololu.d24v50f5-2851', 'connector.phoenix.mkds-1715721', 'passive.vishay.mrs25-1k'];
+    const mounted = Object.keys(project.pcb.placements).map((id) => project.parts.find((part) => part.id === id)!);
+    expect(mounted.map((part) => part.moduleId).sort()).toEqual(expected.sort());
+    for (const part of mounted) expect(resolvedFootprint(lookup(part.moduleId)!).verified, part.id).toBe(true);
+    expect(pcbPads(project, lookup)).toHaveLength(111);
+    const config = pcbConfiguration(project.pcb);
+    expect(config.stackup).toMatchObject({ copperLayers: 2, thickness: 1.6, copperThickness: .07 });
+    expect(config.holes.map((hole) => hole.at).sort()).toEqual([[20, 28], [20, 72], [140, 28], [140, 72]].sort());
+    const pi = mounted.find((part) => part.moduleId === PI)!;
+    expect(pcbPads(project, lookup).filter((pad) => pad.partId === pi.id && pad.pinId === '5V').map((pad) => pad.number)).toEqual(['2', '4']);
+    const imu = mounted.find((part) => part.moduleId === 'sensor.adafruit.mpu6050-3886')!;
+    expect(project.nets.some((net) => net.nodes.some((node) => node.partId === imu.id && node.pinId === '3VO'))).toBe(false);
+    expect(lookup(ESP32)!.programmable!.upload!.note).toContain('Remove the controller completely');
+  });
+
+  it('screens every actual power neck and barrel against canonical engineering assumptions without claiming hardware validation', () => {
+    const spec = project.pcb.engineering!;
+    expect(spec).toMatchObject({ temperatureRise: 20, ambient: 40, minCopper: .06, minPlating: .02, widthTolerance: .2, drillTolerance: .1 });
+    expect(Object.fromEntries(spec.currents.map((budget) => [project.nets.find((net) => net.id === budget.netId)!.name, budget.current]))).toEqual({ '+5V': 3.5, GND: 3.6, VBAT: 3.5, '+3V3': .05 });
+    const engineering = pcbEngineeringReport(project, lookup, spec);
+    report('engineering', engineering);
+    expect(engineering.issues.filter((issue) => issue.severity === 'error')).toEqual([]);
+    expect(engineering.ok).toBe(true); expect(engineering.hardwareValidated).toBe(false);
+    expect(engineering.summary.traces).toBe(project.pcb.traces.length);
+    expect(engineering.summary.vias).toBe(project.pcb.vias.length);
+    expect(engineering.summary.pads).toBe(111);
+    expect(engineering.notes.join(' ')).toContain('never outside 4.75–5.25 V');
+    expect(engineering.physicalTestsRequired.length).toBeGreaterThan(0);
+  });
+
+  it('is wired in 3D: separate PWM signals, direct servo power pairs and three battery branches', () => {
     const wires = project.parts.filter(isRouted);
     const walk = motionOf(project, WALK);
     const lengthAt = (wire: (typeof wires)[number], values?: Record<string, number>) => {
@@ -145,20 +199,25 @@ describe('sample: Hexapod H1', () => {
     });
     report('wires', facts);
 
-    expect(wires).toHaveLength(18 + 5);
-    expect(groupCounts(project, lookup).wiring).toBe(23);
+    expect(wires).toHaveLength(18 + 18 + 3);
+    expect(groupCounts(project, lookup).wiring).toBe(39);
+    expect(wires.filter((wire) => wire.moduleId === 'wire.single.26awg')).toHaveLength(18);
+    expect(wires.filter((wire) => wire.moduleId === 'wire.pair.20awg')).toHaveLength(18);
     // A servo's lead ends in the plug on the driver channel its signal is wired to.
     for (const m of joints(project)) {
       const servo = m.joint.actuator!;
-      const lead = wires.find((c) => c.route[0].partId === servo)!;
+      const lead = wires.find((c) => c.route[0].partId === servo && c.moduleId === 'wire.single.26awg')!;
       expect(lead, `lead of ${m.joint.name}`).toBeDefined();
       const end = lead.route[lead.route.length - 1];
       const signal = project.nets.find((n) => n.nodes.some((nd) => nd.partId === servo && nd.pinId === 'SIG'))!;
       expect(signal.nodes.some((nd) => nd.partId === end.partId && nd.pinId === end.pin), `${lead.name} ends on ${end.partId}.${end.pin}`).toBe(true);
+      const power = wires.find((wire) => wire.route[0].partId === servo && wire.moduleId === 'wire.pair.20awg')!;
+      expect(power, `external power pair of ${m.joint.name}`).toBeDefined();
+      expect(project.parts.find((part) => part.id === power.route[power.route.length - 1].partId)!.moduleId).toBe('power.regulator.ubec-6v-10a');
     }
     // No lead is bent tighter than its kind allows, and every kind says how tightly that is.
     expect((ruleAnalyzer.analyze(project, lookup, never) as Issue[]).filter((i) => i.code.startsWith('wire.') || i.code === 'group.flex').map((i) => i.message)).toEqual([]);
-    for (const f of facts.filter((x) => x.module.includes('servo'))) {
+    for (const f of facts.filter((x) => x.module === 'wire.single.26awg')) {
       // A standard servo's own lead is about 300 mm; the far corners may need a short extension, nothing more.
       expect(f.length_mm, f.name).toBeGreaterThan(120);
       expect(f.length_mm, f.name).toBeLessThan(420);
@@ -194,12 +253,12 @@ describe('sample: Hexapod H1', () => {
       }
     }
     report('wiring', { ms: first, walking_ms: Date.now() - started - first, walking, extremes, reports: reports.map(({ id, name, length_mm, route_mm, short_mm, connections, hits }) => ({ id, name, length_mm, route_mm, short_mm, connections, hits })) });
-    expect(reports).toHaveLength(23);
+    expect(reports).toHaveLength(39);
     expect(reports.flatMap((r) => r.hits.map((h) => `${r.name} into ${h.name} (${h.part}): ${h.depth_mm} mm deep over ${h.length_mm} mm at ${h.at.join(', ')}`))).toEqual([]);
     // Every wire reaches: none is pulled taut as the robot stands.
     expect(reports.filter((r) => r.short_mm > 0.5).map((r) => `${r.name} is ${r.short_mm} mm too short`)).toEqual([]);
     // Where a lead leaves its servo and where its plug sits on the driver it overlaps them: those are its connections, not clashes.
-    const lead = reports.find((r) => r.name === 'L1 tibia servo lead')!;
+    const lead = reports.find((r) => r.name === 'L1 tibia PWM signal (power split externally)')!;
     expect(lead.connections.map((c) => c.end)).toContain('end');
     expect(walking).toEqual([]);
     // Laid once (brief 69): the window's question for the same state is answered from what the check laid, and so is the
@@ -208,7 +267,7 @@ describe('sample: Hexapod H1', () => {
     const shapes = await wiring.shapes();
     const again = await wiring.shapes();
     expect(Date.now() - asked).toBeLessThan(first / 4);
-    expect(Object.keys(shapes.wires)).toHaveLength(23);
+    expect(Object.keys(shapes.wires)).toHaveLength(39);
     expect(again).toEqual(shapes);
     const shape = shapes.wires[lead.id];
     expect(shape.points.length % 3).toBe(0);
@@ -217,13 +276,14 @@ describe('sample: Hexapod H1', () => {
   }, 180_000);
 
   it('has a carrier board that is routed, keeps the fabrication rules and can be ordered', async () => {
-    // every connection between the six modules on the board is copper now
+    // Every carrier connection between the eight exact interfaces is copper now.
+    const { rules } = pcbConfiguration(project.pcb);
     expect(ratsnest(project, lookup)).toEqual([]);
     expect(project.pcb.traces.length).toBeGreaterThan(20);
-    for (const via of project.pcb.vias) expect([via.drill, via.diameter]).toEqual([PCB_RULES.viaDrill, PCB_RULES.viaDiameter]);
+    for (const via of project.pcb.vias) expect([via.drill, via.diameter]).toEqual([rules.viaDrill, rules.viaDiameter]);
     const widths = (net: string) => project.pcb.traces.filter((t) => t.netId === project.nets.find((n) => n.name === net)!.id).map((t) => t.width);
-    expect(Math.max(...widths('GND'))).toBeCloseTo(PCB_RULES.powerWidth, 2);
-    expect(Math.max(...widths('I2C_SDA'))).toBeCloseTo(PCB_RULES.signalWidth, 2);
+    expect(Math.max(...widths('GND'))).toBeCloseTo(rules.powerWidth, 2);
+    expect(Math.max(...widths('I2C_SDA'))).toBeCloseTo(rules.signalWidth, 2);
     // all copper stays on the board
     for (const t of project.pcb.traces) for (const [x, y] of t.points) expect(x > 0 && x < project.pcb.width && y > 0 && y < project.pcb.height).toBe(true);
 
@@ -233,9 +293,12 @@ describe('sample: Hexapod H1', () => {
     expect(problems).toEqual([]);
 
     const files = await localEda.gerbers(circuit);
-    expect(Object.keys(files)).toHaveLength(10);
-    const drill = Object.entries(files).find(([name]) => name.endsWith('.drl'))![1];
-    expect((drill.match(/^X-?[\d.]+Y-?[\d.]+$/gm) ?? []).length).toBe(pcbPads(project, lookup).length + project.pcb.vias.length);
+    expect(Object.keys(files).sort()).toEqual([
+      'B_Cu.gbr', 'B_Mask.gbr', 'B_Paste.gbr', 'B_SilkScreen.gbr', 'Edge_Cuts.gbr',
+      'F_Cu.gbr', 'F_Mask.gbr', 'F_Paste.gbr', 'F_SilkScreen.gbr', 'drill-L1-L2.drl', 'drill_npth.drl',
+    ].sort());
+    const drill = Object.entries(files).filter(([name]) => name.endsWith('.drl')).map(([, contents]) => contents).join('\n');
+    expect((drill.match(/^X-?[\d.]+Y-?[\d.]+$/gm) ?? []).length).toBe(pcbPads(project, lookup).length + project.pcb.vias.length + circuit.filter((item) => item.type === 'pcb_hole').length);
     if (process.env.HEXAPOD_REPORT) for (const [name, text] of Object.entries(files)) writeFileSync(`${process.env.HEXAPOD_REPORT}.${name}`, text);
   }, 300_000);
 
@@ -244,20 +307,26 @@ describe('sample: Hexapod H1', () => {
       const part = project.parts.find((p) => p.moduleId === moduleId)!;
       return Object.fromEntries(project.firmware.filter((f) => f.partId === part.id).map((f) => [f.path, f.content]));
     };
-    const esp = files('controller.esp32-devkit-v1');
+    const esp = files(ESP32);
     expect(Object.keys(esp).sort()).toEqual(['config.h', 'gait.h', 'kinematics.h', 'main.ino', 'servos.h']);
     expect(esp['config.h']).toContain('{100.0f, 62.0f, 45.0f, 0, 0},  // L1 front left');
     expect(esp['config.h']).toContain('{-100.0f, -62.0f, -135.0f, 1, 6},  // R3 rear right');
     expect(esp['config.h']).toContain(`FEMUR_MIN = ${TRAVEL.femur[0].toFixed(1)}f, FEMUR_MAX = ${TRAVEL.femur[1].toFixed(1)}f`);
-    expect(Object.keys(files('controller.raspberry-pi-zero-2w')).sort()).toEqual(['main.py', 'planner.py']);
+    expect(Object.keys(files(PI)).sort()).toEqual(['main.py', 'planner.py']);
+    const setup = esp['main.ino'].slice(esp['main.ino'].indexOf('void setup()'));
+    expect(setup).toContain('digitalWrite(PIN_SERVO_EN, HIGH)');
+    expect(setup).toContain('pinMode(PIN_SERVO_EN, OUTPUT)');
+    expect(setup.indexOf('digitalWrite(PIN_SERVO_EN, HIGH)')).toBeLessThan(setup.indexOf('pinMode(PIN_SERVO_EN, OUTPUT)'));
+    expect(setup.indexOf('if (standing && servos::healthy) digitalWrite(PIN_SERVO_EN, LOW)')).toBeGreaterThan(setup.indexOf('servos::begin()'));
+    expect(esp['servos.h']).toContain('if (Wire.endTransmission() != 0) fault();');
     if (process.env.HEXAPOD_REPORT) {
       // the sketch as the toolchain would see it, for compiling by hand while designing
       const dir = `${process.env.HEXAPOD_REPORT}-sketch/main`;
       mkdirSync(dir, { recursive: true });
-      const esp32 = project.parts.find((p) => p.moduleId === 'controller.esp32-devkit-v1')!;
+      const esp32 = project.parts.find((p) => p.moduleId === ESP32)!;
       for (const [path, content] of Object.entries({ ...esp, 'pins.h': generatePinMap(project, lookup, esp32.id) })) writeFileSync(join(dir, path), content);
-      const pi = project.parts.find((p) => p.moduleId === 'controller.raspberry-pi-zero-2w')!;
-      for (const [path, content] of Object.entries({ ...files('controller.raspberry-pi-zero-2w'), 'pins.py': generatePinMap(project, lookup, pi.id) })) writeFileSync(join(`${process.env.HEXAPOD_REPORT}-sketch`, path), content);
+      const pi = project.parts.find((p) => p.moduleId === PI)!;
+      for (const [path, content] of Object.entries({ ...files(PI), 'pins.py': generatePinMap(project, lookup, pi.id) })) writeFileSync(join(`${process.env.HEXAPOD_REPORT}-sketch`, path), content);
     }
   });
 
@@ -267,6 +336,34 @@ describe('sample: Hexapod H1', () => {
     report('travel', reports);
     expect(reports.filter((r) => r.collisions.length).map((r) => `${r.name}: ${r.collisions.map((c) => `${c.value}° ${c.hit.a}×${c.hit.b} ${c.hit.volume_mm3}`).join(', ')}`)).toEqual([]);
   }, 1_800_000);
+
+  it('wears a cover that limits nothing: legs raised, swung and folded together never touch it', async () => {
+    const cover = new Set(project.parts.filter((p) => p.moduleId === PART.cover || p.moduleId === PART.coverLine).map((p) => p.id));
+    expect(cover.size).toBe(2);
+    expect(groupCounts(project, lookup).cover).toBe(2);
+    // As in the travel test, screws and nuts ride inside the parts they hold and are left out.
+    const solid = project.parts.flatMap((part) => {
+      const def = lookup(part.moduleId);
+      return def && !part.route && def.category !== 'fastener' ? [{ part, def }] : [];
+    });
+    // The travel test above moves one joint at a time. A knee comes nearest the cover with its femur up and its hip
+    // turned, so here every leg does that at once, with its lower leg folded each way.
+    const touched: string[] = [];
+    for (const femur of [TRAVEL.femur[1] / 2, TRAVEL.femur[1]]) {
+      for (const coxa of [TRAVEL.coxa[0], 0, TRAVEL.coxa[1]]) {
+        for (const tibia of [TRAVEL.tibia[0], 0, TRAVEL.tibia[1]]) {
+          const values = Object.fromEntries(joints(project).map((m) => [m.id, m.joint.name.endsWith('coxa') ? coxa : m.joint.name.endsWith('femur') ? femur : tibia]));
+          const poses = poseAt(project, lookup, values);
+          const placed = solid.map(({ part, def }) => ({ id: part.id, def, pose: poses.get(part.id)! }));
+          // Only what a cover part shares with something else: in poses like these the legs may well meet each other.
+          const { hits } = await interference.check(placed, never, (a, b) => cover.has(a) !== cover.has(b));
+          for (const hit of hits) touched.push(`femur ${femur}°, coxa ${coxa}°, tibia ${tibia}°: ${hit.a}×${hit.b} ${hit.volume_mm3} mm³`);
+        }
+      }
+    }
+    report('cover', touched);
+    expect(touched).toEqual([]);
+  }, 600_000);
 
   it('has a walk: the tripod gait of the firmware, as a motion every servo can follow', () => {
     const walk = motionOf(project, WALK);
@@ -349,13 +446,54 @@ describe('sample: Hexapod H1', () => {
     expect(count('motor.servo.ds3218')).toBe(18);
     expect(count('transmission.horn.servo-25t-disc')).toBe(18);
     expect(count('bearing.ball.f693zz')).toBe(18);
+    expect(count(ESP32)).toBe(1); expect(count(PI)).toBe(1);
+    expect(count('driver.adafruit.pca9685-815-revc')).toBe(2);
+    expect(count('sensor.adafruit.mpu6050-3886')).toBe(1);
+    expect(count('power.pololu.d24v50f5-2851')).toBe(1);
+    expect(count('connector.phoenix.mkds-1715721')).toBe(1);
+    expect(count('passive.vishay.mrs25-1k')).toBe(1);
+    expect(count('comms.antenna.taoglas-fxp73-ufl')).toBe(1);
     expect(bom.filter((l) => l.sourcing === 'make').map((l) => l.name).sort()).toEqual(
-      ['Bottom plate', 'Camera mast', 'Controller board (PCB)', 'Coxa bracket', 'Femur frame (bearing side)', 'Femur plate (drive side)', 'Foot', 'Tibia', 'Top plate'].sort(),
+      ['Bottom plate', 'Camera mast', 'Controller board (PCB)', 'Cover line', 'Coxa bracket', 'Femur frame (bearing side)', 'Femur plate (drive side)', 'Foot', 'Tibia', 'Top cover', 'Top plate'].sort(),
     );
     const mass = totalMass(bom);
     expect(mass).toBeGreaterThan(2000);
     expect(mass).toBeLessThan(2600);
   });
+
+  it('has a manufacturing drawing for every made part, each tolerance on a feature that is there', async () => {
+    // Drawings are asked for through the store, so the robot has to be the one that is open in it.
+    store.adopt(project, 'test');
+    const drawings = new DrawingService(store, localKernel, solids);
+    const made = drawings.madeParts();
+    expect(made.map((m) => m.id).sort()).toEqual(Object.values(PART).filter((id) => id !== PART.board).sort());
+    expect(lookup(PART.board)!.manufacturing).toMatchObject({ process: 'pcb' });
+    expect(lookup(PART.board)!.manufacturing!.tolerance).toBeUndefined();
+    for (const def of made) {
+      const { sheet, data } = await drawings.drawing(def.id);
+      expect(def.manufacturing, def.name).toMatchObject({ tolerance: expect.stringMatching(/^[fmcv]$/), revision: 'A' });
+      // Nothing the sheet could not show or apply: every view was drawn, every tolerance found its hole.
+      expect(data.warnings, def.name).toEqual([]);
+      expect(data.title, def.name).toMatchObject({ title: def.name, number: def.id, project: 'Hexapod H1', tolerance: `ISO 2768-${def.manufacturing!.tolerance}` });
+      expect(sheet.marks.filter((m) => 'stroke' in m && m.stroke === 'visible').length, def.name).toBeGreaterThan(10);
+      expect(sheet.marks.some((m) => m.kind === 'text' && m.text === 'A–A'), def.name).toBe(true);
+      // Set HEXAPOD_REPORT to get the sheets written out, to look at.
+      if (process.env.HEXAPOD_REPORT) for (const format of ['svg', 'pdf'] as const) await drawings.export(def.id, format, `${process.env.HEXAPOD_REPORT}.${def.id}.${format}`);
+    }
+    expect(await new ToleranceAnalyzer(drawings).analyze(project, lookup, never)).toEqual([]);
+
+    // What the drawings say where it matters: the bearing seats are asked undersize, the screw holes as ISO 273 has them.
+    const holes = async (id: string) => (await drawings.drawing(id)).data.holes;
+    const bracket = await holes(PART.bracket);
+    expect(bracket.find((h) => h.diameter === 8)).toMatchObject({ kind: 'hole', through: true, basis: 'limits', limits: { upper: -0.05, lower: -0.15 } });
+    expect(bracket.filter((h) => h.diameter === 3.4).map((h) => [h.basis, h.limits])).toEqual([['H13', { upper: 0.18, lower: 0 }], ['H13', { upper: 0.18, lower: 0 }]]);
+    expect((await holes(PART.femurFrame)).find((h) => h.diameter === 8)!.places).toHaveLength(2);
+    const plate = (await drawings.drawing(PART.topPlate)).data;
+    expect(plate.scale).toBe('1:2');
+    // 24 servo screws, 8 frame posts, 4 board posts and 2 for the camera mast; a lead hole beside every coxa servo.
+    expect(plate.holes.map((h) => [h.diameter, h.places.length, h.through, h.basis])).toEqual([[3.4, 38, true, 'H13'], [9, 6, true, 'ISO 2768-c']]);
+    expect(plate.dimensions.map((d) => [d.what, d.value, d.limits?.upper])).toEqual([['width', 242, 1.2], ['height', 212, 1.2], ['depth', 4, 0.3]]);
+  }, 300_000);
 
   it('has everything it takes to build it: every made part as a file, a board to order, a cut list, both computers', () => {
     const plan = buildPlan(project, lookup);
@@ -363,7 +501,7 @@ describe('sample: Hexapod H1', () => {
     expect(plan.make.flatMap((g) => g.items).filter((i) => !i.formats.length)).toEqual([]);
     expect(plan.make[0]).toMatchObject({ process: '3d-print', material: 'PETG' });
     expect(stepStatus('board', plan, [], null).state).toBe('ready');
-    expect(plan.wires.reduce((n, w) => n + w.lengths_mm.length, 0)).toBe(23);
+    expect(plan.wires.reduce((n, w) => n + w.lengths_mm.length, 0)).toBe(project.parts.filter((p) => isRouted(p)).length);
     expect(plan.wires.every((w) => w.lengths_mm.every((l) => l > 50))).toBe(true);
     expect(plan.program.map((p) => [p.partId, p.route, p.uploader])).toEqual([
       ['U1', 'built-in', 'esptool'],

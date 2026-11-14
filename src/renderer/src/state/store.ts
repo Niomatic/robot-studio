@@ -2,6 +2,9 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import type { Command } from '@core/commands';
 import { makeLookup } from '@core/project';
+import { schematicNavigation } from '@core/schematicView';
+import { DEFAULT_PCB_VIEW, pcbViewState, type PcbViewSettings } from '@core/pcbView';
+import type { SchematicSection } from '@core/electricalRole';
 import type { DiagnosticsState } from '@core/diagnostics';
 import type { DriveFrame } from '@core/drive';
 import type { ApprovalRequest, FirmwareState, LibraryError, ServerInfo } from '@core/protocol';
@@ -24,6 +27,7 @@ interface AppState {
   connected: boolean;
   info: ServerInfo | null;
   project: Project | null;
+  revision: number;
   canUndo: boolean;
   canRedo: boolean;
   filePath: string;
@@ -40,6 +44,11 @@ interface AppState {
   diagnostics: DiagnosticsState | null;
 
   workspace: Workspace;
+  pcbView: PcbViewSettings;
+  boardId: string | null;
+  schematicSection: SchematicSection;
+  schematicSheetId: string | null;
+  schematicAssemblyId: string | null;
   /** The Home page is shown in place of the place (brief 102); going to any place closes it. */
   home: boolean;
   /** Dark or light window. The server remembers it, so it survives a restart and an agent can set it. */
@@ -61,7 +70,7 @@ interface AppState {
   /** The 3D view picks faces: a click on a solid part picks the face under the cursor. */
   pickMode: boolean;
   /** The face that was picked: which part, and its index among the faces of that part's solid. */
-  pickedFace: { partId: string; face: number } | null;
+  pickedFace: { partId: string; face: number; hash?: string } | null;
   /** The 3D view is showing a moment of a motion, not the pose the robot stands in: nothing can be dragged. */
   motionShown: boolean;
   /** The motion an agent (or this window) asked to be played; the Motion place follows it. */
@@ -81,8 +90,11 @@ interface AppState {
   codeTarget: { partId: string; path: string; line: number } | null;
 
   setWorkspace(w: Workspace): void;
+  setBoardId(id: string | null): void;
+  setSchematicView(view: { section: SchematicSection; boardId?: string | null; sheetId?: string | null; assemblyId?: string | null }): void;
   setHome(open: boolean): void;
   setTheme(theme: Theme): void;
+  setPcbView(patch: Partial<PcbViewSettings>): void;
   setPartDetails(open: boolean): void;
   setGroupView(group: PartGroup, view: GroupView): void;
   select(ids: string[], additive?: boolean): void;
@@ -92,7 +104,7 @@ interface AppState {
   setJointPreview(values: Record<string, number> | null): void;
   setMotionShown(shown: boolean): void;
   togglePickMode(): void;
-  setPickedFace(picked: { partId: string; face: number } | null): void;
+  setPickedFace(picked: { partId: string; face: number; hash?: string } | null): void;
   setPlayingMotion(id: string | null): void;
   setTransformMode(m: TransformMode): void;
   toggleSnap(): void;
@@ -111,6 +123,7 @@ export const useApp = create<AppState>((set, get) => ({
   connected: false,
   info: null,
   project: null,
+  revision: 0,
   canUndo: false,
   canRedo: false,
   filePath: '',
@@ -123,6 +136,11 @@ export const useApp = create<AppState>((set, get) => ({
   diagnostics: null,
 
   workspace: 'assembly',
+  pcbView: { ...DEFAULT_PCB_VIEW, hiddenLayers: [] },
+  boardId: null,
+  schematicSection: 'overview',
+  schematicSheetId: null,
+  schematicAssemblyId: null,
   home: false,
   theme: 'dark',
   partDetails: false,
@@ -157,6 +175,21 @@ export const useApp = create<AppState>((set, get) => ({
     set({ workspace: w });
     void client.call('ui.update', { workspace: w }).catch(() => undefined);
   },
+  setBoardId(boardId) {
+    const project = get().project;
+    if (!project) return;
+    const navigation = schematicNavigation(project, get(), { boardId });
+    set({ ...navigation, pcbView: pcbViewState(project, get().pcbView, undefined, navigation.boardId ?? undefined), selectedNet: null });
+    void client.call('ui.update', navigation).catch(() => undefined);
+  },
+  setSchematicView(view) {
+    const project = get().project;
+    if (!project) return;
+    const patch = { schematicSection: view.section, ...(view.boardId !== undefined ? { boardId: view.boardId } : {}), ...(view.sheetId !== undefined ? { schematicSheetId: view.sheetId } : {}), ...(view.assemblyId !== undefined ? { schematicAssemblyId: view.assemblyId } : {}) };
+    const navigation = schematicNavigation(project, get(), patch);
+    set({ ...navigation, selectedNet: null });
+    void client.call('ui.update', navigation).catch(() => undefined);
+  },
   setHome(open) {
     set({ home: open });
   },
@@ -164,6 +197,15 @@ export const useApp = create<AppState>((set, get) => ({
     if (get().theme === theme) return;
     set({ theme });
     void client.call('ui.update', { theme }).catch(() => undefined);
+  },
+  setPcbView(patch) {
+    const project = get().project;
+    if (!project) return;
+    try {
+      const pcbView = pcbViewState(project, get().pcbView, patch, get().boardId ?? undefined);
+      set({ pcbView });
+      void client.call('ui.update', { pcbView: patch }).catch((error) => get().toast('error', (error as Error).message));
+    } catch (error) { get().toast('error', (error as Error).message); }
   },
   setPartDetails(open) {
     set({ partDetails: open });
@@ -285,6 +327,7 @@ client.onPush((msg) => {
       useApp.setState({
         info: msg.info,
         project: reuseModules(s.project, msg.project),
+        revision: msg.rev,
         canUndo: msg.canUndo,
         canRedo: msg.canRedo,
         filePath: msg.filePath,
@@ -295,20 +338,29 @@ client.onPush((msg) => {
         approvals: msg.approvals,
         diagnostics: msg.diagnostics,
         theme: msg.ui.theme,
+        pcbView: pcbViewState(msg.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined),
         groupView: msg.ui.groups ?? {},
-        // After a reconnect keep what the user was looking at; on first load follow the server.
-        ...(s.project ? {} : { workspace: msg.ui.workspace, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing }),
+        ...schematicNavigation(msg.project, msg.ui),
+        // MCP may navigate while this client is disconnected; the server owns shared UI state.
+        workspace: msg.ui.workspace,
+        selection: msg.ui.selection.filter((id) => msg.project.parts.some((part) => part.id === id)),
+        focusAssembly: msg.ui.focus,
+        playingMotion: msg.ui.playing,
       });
       break;
     case 'project': {
       const ids = new Set(msg.project.parts.map((p) => p.id));
+      const navigation = schematicNavigation(msg.project, s.project?.id === msg.project.id ? s : {});
       const touched = msg.origin === 'mcp' ? changedParts(s.project, msg.project) : [];
       useApp.setState({
         project: reuseModules(s.project, msg.project),
+        revision: msg.rev,
         canUndo: msg.canUndo,
         canRedo: msg.canRedo,
         filePath: msg.filePath,
         selection: s.selection.filter((id) => ids.has(id)),
+        ...navigation,
+        pcbView: pcbViewState(msg.project, s.pcbView, undefined, navigation.boardId ?? undefined),
         selectedNet: s.selectedNet && msg.project.nets.some((n) => n.id === s.selectedNet) ? s.selectedNet : null,
         selectedAssembly: msg.project.assemblies.some((a) => a.id === s.selectedAssembly) ? s.selectedAssembly : null,
         focusAssembly: msg.project.assemblies.some((a) => a.id === s.focusAssembly) ? s.focusAssembly : null,
@@ -325,7 +377,7 @@ client.onPush((msg) => {
     case 'ui':
       // An agent that shows a place takes the window off the Home page.
       if (msg.ui.workspace !== s.workspace) useApp.setState({ home: false });
-      useApp.setState({ workspace: msg.ui.workspace, theme: msg.ui.theme, groupView: msg.ui.groups ?? {}, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
+      useApp.setState({ workspace: msg.ui.workspace, ...(s.project ? { ...schematicNavigation(s.project, msg.ui), pcbView: pcbViewState(s.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined) } : {}), theme: msg.ui.theme, groupView: msg.ui.groups ?? {}, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
       break;
     case 'sim':
       if (msg.frame) useApp.setState({ simFrame: msg.frame });

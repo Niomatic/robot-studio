@@ -4,6 +4,7 @@ import { outsideHolds } from '../constraints';
 import { partWorldBounds, unionBounds } from '../geometry';
 import { decomposePose, isFiniteVec3, poseMatrix, quatFromEulerDeg, roundVec } from '../math';
 import { nextSchematicSlot } from '../schematic';
+import { projectForSchematicSheet, schematicSheetOfPart } from '../schematicSheets';
 import { CATEGORY_REF_PREFIX, type Assembly, type ModuleLookup, type PartInstance, type Project, type Vec3 } from '../types';
 import { AUTO_NET, attachedParts, defOf, nextAutoNetName, nextPartId, nextSeqId, partOf, removeParts, uniqueNetName } from './shared';
 
@@ -140,16 +141,18 @@ function duplicate(p: Project, cmd: Extract<AssemblyCommand, { type: 'assembly.d
     const def = defOf(lookup, src.moduleId);
     const id = nextPartId(p, def.refPrefix ?? CATEGORY_REF_PREFIX[def.category]);
     parts.set(src.id, id);
+    const sheet = schematicSheetOfPart(p, src.id);
     const copy: PartInstance = {
       ...structuredClone(src),
       id,
       ...(src.route ? {} : { assemblyId: asm.get(src.assemblyId!)! }),
+      ...(sheet ? { boardId: sheet.boardId, schematicSheetId: sheet.sheetId } : {}),
       position: src.route ? src.position : roundVec([src.position[0] + shift[0], src.position[1] + shift[1], src.position[2] + shift[2]]),
     };
     // The copy is a different physical board: it keeps the board type but not the port.
     if (copy.build?.fqbn) copy.build = { fqbn: copy.build.fqbn };
     else delete copy.build;
-    if (def.pins?.length) copy.schematic = nextSchematicSlot(p, lookup, def);
+    if (def.pins?.length) copy.schematic = nextSchematicSlot(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, def);
     p.parts.push(copy);
     for (const file of p.firmware.filter((f) => f.partId === src.id)) p.firmware.push({ ...file, partId: id });
   }

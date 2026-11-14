@@ -32,6 +32,16 @@ export const moduleSchema = z.object({
   tags: z.array(z.string()).optional(),
   specs: z.record(z.string(), z.union([z.number(), z.string()])).optional().describe('Datasheet values, e.g. {"bore_mm": 8}'),
   mass_g: z.number().optional(),
+  footprint: z.object({
+    width: z.number(), height: z.number(), name: z.string().optional(),
+    pads: z.array(z.object({ number: z.string(), pinId: z.string(), at: vec2, size: vec2, drill: z.number(), shape: z.enum(['circle', 'rect', 'oval']) }).strict()).max(2048).optional(),
+    holes: z.array(z.object({ id: z.string(), at: vec2, diameter: z.number() }).strict()).max(128).optional(),
+    courtyard: z.array(vec2).max(128).optional(),
+    models: z.array(z.object({ assetId: z.string(), offset: vec3, rotation: vec3 }).strict()).max(16).optional(),
+    provenance: z.object({ manufacturer: z.string(), mpn: z.string(), revision: z.string(), url: z.string() }).strict().optional(),
+    offboardPins: z.array(z.string()).max(2048).optional(), assembly: z.array(z.string()).max(64).optional(),
+  }).strict().optional().describe('Actual carrier interface in module XY mm (+Y up): unique physical pad number binds logical pinId; several pads may share one logical ground. Pads define copper size, plated drill and circle/rect/oval shape. holes are NPTH mounting bores. Purchased-module external terminals go in offboardPins, never fictional carrier pads. Model assetIds select bundled STEP/GLB solids, with local mm offsets/Euler XYZ degrees; arbitrary model URLs/paths are unsupported. Include manufacturer/MPN/revision/HTTPS provenance and mating/assembly notes. Omitted pads retain explicitly unverified legacy geometry.'),
+  schematicSymbol: z.object({ kind: z.string(), value: z.string().min(1).max(80) }).optional().describe('Standard symbol kind: resistor, capacitor, capacitor-polarized, connector-2 or connector-3; use numeric pin IDs matching its terminals'),
   geometry: z.object({
     primitives: z.array(
       z.object({

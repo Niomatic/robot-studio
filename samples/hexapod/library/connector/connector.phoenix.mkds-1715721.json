@@ -1,0 +1,117 @@
+{
+  "id": "connector.phoenix.mkds-1715721",
+  "name": "Phoenix MKDS 1,5/2-5,08 (logic power input)",
+  "manufacturer": "Phoenix Contact",
+  "domain": "electronic",
+  "category": "connector",
+  "subcategory": "Screw terminal",
+  "description": "Exact 5.08 mm two-position MKDS terminal, MPN 1715721. Used only for the separately fused 2S logic branch; servo power remains outside the carrier. The matching native model is from the licensed KiCad library.",
+  "specs": {
+    "mpn": "1715721",
+    "pitch_mm": 5.08,
+    "positions": 2,
+    "body_mm": "10.16×9.8×13.8",
+    "logic_branch_design_A": 3.5,
+    "external_branch_fuse_A": 4,
+    "strip_length_mm": 7,
+    "screw_torque_Nm": "0.5–0.6"
+  },
+  "mass_g": 2.74,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [10.16, 9.8, 13.8]
+        },
+        "position": [0, 0, 6.9],
+        "color": "#1d6b45",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.9, 0.9, 3.5]
+        },
+        "position": [-2.54, 0, -1.75],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.9, 0.9, 3.5]
+        },
+        "position": [2.54, 0, -1.75],
+        "color": "#d8b23f",
+        "material": "metal"
+      }
+    ]
+  },
+  "pins": [
+    {
+      "id": "VBAT",
+      "name": "VBAT+ (fused logic branch)",
+      "kind": "passive",
+      "pos": [-2.54, 0]
+    },
+    {
+      "id": "GND",
+      "name": "GND",
+      "kind": "ground",
+      "pos": [2.54, 0]
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Underside"
+    }
+  ],
+  "footprint": {
+    "width": 10.16,
+    "height": 9.8,
+    "name": "Phoenix_MKDS_1715721_P508",
+    "pads": [
+      {
+        "number": "1",
+        "pinId": "VBAT",
+        "at": [-2.54, 0],
+        "size": [2.6, 2.6],
+        "drill": 1.3,
+        "shape": "rect"
+      },
+      {
+        "number": "2",
+        "pinId": "GND",
+        "at": [2.54, 0],
+        "size": [2.6, 2.6],
+        "drill": 1.3,
+        "shape": "circle"
+      }
+    ],
+    "courtyard": [
+      [-6.32, -5.1],
+      [5.58, -5.1],
+      [5.58, 5.7],
+      [-6.32, 5.7]
+    ],
+    "models": [
+      {
+        "assetId": "kicad-phoenix-mkds-2-p508",
+        "offset": [-2.54, 0, 0],
+        "rotation": [0, 0, 0]
+      }
+    ],
+    "provenance": {
+      "manufacturer": "Phoenix Contact",
+      "mpn": "1715721",
+      "revision": "MKDS 1,5/2-5,08; 2026 catalog",
+      "url": "https://www.phoenixcontact.com/en-pc/products/pcb-terminal-block-mkds-15-2-508-1715721"
+    },
+    "assembly": ["Pin 1: positive 2S logic branch after an external 4 A fast fuse and undervoltage cutoff at or above 6.8 V. Pin 2: battery negative/common ground. Logic design load is 3.5 A; servo power bypasses the carrier.", "Use 7 mm wire stripping and 0.5–0.6 N·m screw torque. Keep the front wire entry and screwdriver approach clear. The courtyard includes the library model wire-entry flange.", "Use 1715721 at 5.08 mm pitch. Phoenix 1751248 is a different 3.5 mm product and does not fit."]
+  }
+}

@@ -95,11 +95,38 @@ export const BODY_OUTLINE: [number, number][] = [
 export const FRAME_POSTS: [number, number][] = [[40, 31], [40, -31], [-40, 31], [-40, -31], [76, 17], [76, -17], [-76, 17], [-76, -17]];
 export const BOARD_POSTS: [number, number][] = [[60, 22], [60, -22], [-60, 22], [-60, -22]];
 export const BOARD = { width: 160, height: 100, thickness: 1.6, lift: 30 } as const;
-/** How far a plugged-in module floats above the board (the height of its socket). */
-export const SOCKET = 8.6;
 
 /** Camera mast: where it stands on the top plate, and the height of the camera centre above the plate. */
 export const MAST = { x: 82, cameraZ: 24 } as const;
+
+/**
+ * The top cover (brief 83): a low canopy over the electronics, standing on four standoffs
+ * whose studs go through the controller board into the board's own standoffs. It is drawn
+ * in the robot's XY plane, and it sits where no leg comes: a femur's cross post swings up
+ * to 47 mm above the top plate close to its hip, a knee raised all the way comes no nearer
+ * the centre line than about 75 mm — the canopy starts higher than the first and ends
+ * short of the second.
+ */
+export const COVER = {
+  /** Length of its standoffs: the roof clears the loops the servo leads make over their plugs. */
+  post: 35,
+  /**
+   * Thickness of the shell, how far its rim comes down below the roof, and the bevel round its top. The rim is
+   * shallow on purpose: the outermost servo leads rise just outside it and turn in under it, 3 mm below its edge.
+   */
+  wall: 2,
+  rim: 4,
+  bevel: 3,
+  /** A shield: a narrow nose over the camera, full width beside the middle legs, a blunter tail. Counter-clockwise, convex. */
+  outline: [
+    [112, -10], [112, 10], [100, 32], [78, 54], [48, 66], [-44, 66], [-76, 56], [-98, 36], [-106, 12],
+    [-106, -12], [-98, -36], [-76, -56], [-44, -66], [48, -66], [78, -54], [100, -32],
+  ] as [number, number][],
+  /** The line inlaid in the roof: this far in from the edge, this wide, this deep. */
+  line: { inset: 9, width: 3, depth: 0.8 },
+  /** Vents over the two computers: hexagons (across flats), their spacing, and how many columns and rows over each centre. */
+  vent: { size: 6, pitch: 8.5, columns: 5, rows: 3, over: [[37, 0], [-45, 0]] as [number, number][] },
+} as const;
 
 /** Joint travel, degrees from the pose the robot is built in (femur level, tibia straight down). */
 export const TRAVEL = {
@@ -109,16 +136,18 @@ export const TRAVEL = {
 } as const;
 
 /** Lighter than the black of the photo this robot is modelled on: black parts vanish in a dark viewport. */
-export const COLORS = { frame: '#3a4049', bracket: '#4b525d', accent: '#f26b21', foot: '#17181b', board: '#14532d' } as const;
+export const COLORS = { frame: '#3a4049', bracket: '#4b525d', accent: '#f26b21', foot: '#17181b', board: '#14532d', cover: '#313740' } as const;
 
 /** What sits on the controller board: module, where its centre is on the board (board frame = robot XY) and how it is turned. */
 export const ON_BOARD = {
-  esp32: { module: 'controller.esp32-devkit-v1', name: 'Gait controller (ESP32)', at: [-45, 0], turn: -90 },
-  pi: { module: 'controller.raspberry-pi-zero-2w', name: 'Vision computer (Pi Zero 2 W)', at: [37, 0], turn: 0 },
-  driverLeft: { module: 'driver.servo.pca9685', name: 'Servo driver, left legs (0x40)', at: [-10, 36], turn: 180 },
-  driverRight: { module: 'driver.servo.pca9685', name: 'Servo driver, right legs (0x41: bridge A0)', at: [-10, -36], turn: 0 },
-  imu: { module: 'sensor.imu.mpu6050', name: 'IMU', at: [-7.5, 0], turn: 90 },
-  buck: { module: 'power.regulator.lm2596-5v', name: '5 V regulator', at: [52, 36], turn: 0 },
+  esp32: { module: 'controller.espressif.esp32-devkitc-32ue', name: 'Gait controller (ESP32)', at: [-45, 0], turn: -90 },
+  pi: { module: 'controller.raspberry-pi.zero-2w-carrier', name: 'Vision computer (Pi Zero 2 W)', at: [37, 0], turn: 0 },
+  driverLeft: { module: 'driver.adafruit.pca9685-815-revc', name: 'Servo driver, left legs (0x40)', at: [-10, 36], turn: 180 },
+  driverRight: { module: 'driver.adafruit.pca9685-815-revc', name: 'Servo driver, right legs (0x41: bridge A0)', at: [-10, -36], turn: 0 },
+  imu: { module: 'sensor.adafruit.mpu6050-3886', name: 'IMU', at: [-7.5, 0], turn: 90 },
+  buck: { module: 'power.pololu.d24v50f5-2851', name: '5 V regulator', at: [52, 36], turn: 0 },
+  input: { module: 'connector.phoenix.mkds-1715721', name: 'Fused logic power input', at: [-66, 34], turn: 0 },
+  pullup: { module: 'passive.vishay.mrs25-1k', name: 'Servo disable pull-up (1 kΩ)', at: [-55, -34], turn: 0 },
 } as const;
 export type BoardSite = keyof typeof ON_BOARD;
 

@@ -1,0 +1,17 @@
+{
+  "crossBoardNet": "GND",
+  "sourceGuardPassed": true,
+  "oneUndo": true,
+  "before": {
+    "traces": 50,
+    "vias": 17
+  },
+  "after": {
+    "traces": 52,
+    "vias": 18
+  },
+  "undone": {
+    "traces": 50,
+    "vias": 17
+  }
+}

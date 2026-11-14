@@ -45,8 +45,8 @@ export function App() {
           <Outline />
         </ErrorBoundary>
       )}
-      {/* Controls has its own panel where the card would be; Project shows files and Build its sheets, not what is selected. */}
-      {!home && workspace !== 'controls' && workspace !== 'project' && workspace !== 'build' && (
+      {/* Controls and PCB provide their own contextual panels; Project shows files and Build its sheets, not what is selected. */}
+      {!home && workspace !== 'controls' && workspace !== 'pcb' && workspace !== 'project' && workspace !== 'build' && (
         <ErrorBoundary name="The inspector">
           <Inspector />
         </ErrorBoundary>

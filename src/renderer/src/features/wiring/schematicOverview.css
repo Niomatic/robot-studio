@@ -1,0 +1,63 @@
+.schematic-workspace .system-overview-canvas { background: var(--bg-1); }
+.schematic-workspace .system-overview-heading { position:absolute;top:22px;left:278px;z-index:2;pointer-events:none; }
+.schematic-workspace .system-overview-heading h1 { font-size:23px;letter-spacing:-.7px;font-weight:600;margin:6px 0 7px;color:var(--text); }
+.schematic-workspace .system-overview-heading p { color:var(--text-3);font-size:11px;margin:0; }
+.schematic-workspace .system-bundle-filters { position:absolute;right:23px;bottom:42px;display:flex;gap:3px;z-index:3;border:1px solid var(--line);border-radius:7px;background:var(--bg-1);padding:3px; }
+.schematic-workspace .system-bundle-filters button { display:flex;gap:6px;align-items:center;border:0;background:none;color:var(--text-3);font:10px var(--font);padding:6px 8px;border-radius:4px;cursor:pointer; }
+.schematic-workspace .system-bundle-filters button.active { background:var(--bg-3);color:var(--text); }
+.schematic-workspace .system-bundle-filters i { width:5px;height:5px;border-radius:50%; }
+.schematic-workspace .system-overview-zone text { fill:var(--text-3);font:10px var(--font);letter-spacing:2px;font-weight:600; }
+.schematic-workspace .system-overview-zone path { fill:none;stroke:var(--line);stroke-width:1; }
+.schematic-workspace .system-hardware > g[role=button] { cursor:grab;outline:none;touch-action:none;user-select:none; }
+.schematic-workspace .system-hardware.is-dragging > g[role=button] { cursor:grabbing; }
+.schematic-workspace .system-hardware-halo { fill:transparent;stroke:transparent;stroke-width:1;transition:stroke .15s; }
+.schematic-workspace .system-hardware > g[role=button]:hover .system-hardware-halo,.schematic-workspace .system-hardware > g[role=button]:focus-visible .system-hardware-halo { stroke:var(--accent);stroke-width:1.5; }
+.schematic-workspace .system-avatar-object { overflow:visible;pointer-events:none; }
+.schematic-workspace .system-hardware-eyebrow { font:9px var(--mono);letter-spacing:.8px;fill:var(--text-3); }
+.schematic-workspace .system-hardware-name { font:600 19px var(--font);fill:var(--text);letter-spacing:-.25px; }
+.schematic-workspace .system-hardware-detail,.schematic-workspace .system-hardware-empty { font:15px var(--font);fill:var(--text-3); }
+.schematic-workspace .system-hardware-empty { font-style:italic; }
+.schematic-workspace .system-hardware.is-dragging .system-hardware-halo { stroke:var(--accent);stroke-dasharray:4 5; }
+.schematic-workspace .system-overview-canvas { touch-action:none; }
+.schematic-workspace .system-avatar-customize { cursor:pointer;outline:none; }
+.schematic-workspace .system-avatar-customize rect { fill:var(--bg-1);stroke:var(--line-strong); }
+.schematic-workspace .system-avatar-customize path { stroke:var(--text-3);stroke-width:1.3;fill:none; }
+.schematic-workspace .system-avatar-customize:hover rect,.schematic-workspace .system-avatar-customize:focus-visible rect { stroke:var(--accent); }
+.schematic-workspace .system-bundle { transition:opacity .15s; }
+.schematic-workspace .system-bundle.dimmed { opacity:.12; }
+.schematic-workspace .system-bundle-underlay { stroke:var(--bg-1);stroke-width:11;fill:none;stroke-linecap:round; }
+.schematic-workspace .system-bundle-strand { stroke:currentColor;stroke-width:5;fill:none;stroke-linecap:round;opacity:.75; }
+.schematic-workspace .system-bundle-strand.leader { stroke-width:2.5; }
+.schematic-workspace .system-bundle.selected .system-bundle-strand { stroke-width:6;opacity:1; }
+.schematic-workspace .system-bundle-hit { stroke:transparent;stroke-width:19;fill:none;cursor:pointer; }
+.schematic-workspace .system-bundle-port { fill:var(--bg-1);stroke:currentColor;stroke-width:2;cursor:pointer; }
+.schematic-workspace .system-bundle-port-center { fill:currentColor;pointer-events:none; }
+.schematic-workspace .system-bundle-branch { fill:currentColor;stroke:var(--bg-1);stroke-width:1.5;pointer-events:none; }
+.schematic-workspace .system-bundle-label { cursor:pointer;outline:none; }
+.schematic-workspace .system-bundle-label .system-callout-hit { fill:transparent;stroke:none; }
+.schematic-workspace .system-callout-leader { fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none; }
+.schematic-workspace .system-callout-dot { fill:currentColor; }
+.schematic-workspace .system-callout-focus { fill:none;stroke:currentColor;stroke-width:1.4;opacity:0;pointer-events:none; }
+.schematic-workspace .system-bundle-label:hover .system-callout-focus { opacity:.4; }
+.schematic-workspace .system-bundle-label:focus-visible .system-callout-focus { opacity:1; }
+.schematic-workspace .system-bundle-label text { fill:var(--text);font:600 15px var(--font); }
+.schematic-workspace .system-bundle-label .system-bundle-summary { fill:var(--text-3);font:12px var(--font); }
+.schematic-workspace .system-bundle.blocked .system-bundle-summary { fill:var(--warn); }
+.schematic-workspace .system-bundle-details .system-route-warning { color:var(--warn);font-size:11px; }
+.schematic-workspace .system-bundle-details { position:absolute;right:22px;top:90px;width:276px;max-height:calc(100% - 175px);display:flex;flex-direction:column;z-index:6;background:var(--bg-1);border:1px solid var(--line-strong);border-top:3px solid;border-radius:9px;box-shadow:var(--shadow);overflow:hidden;color:var(--text); }
+.schematic-workspace .system-bundle-details header { display:flex;align-items:center;justify-content:space-between;padding:13px 15px 0;font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px; }
+.schematic-workspace .system-bundle-details h2 { font-size:21px;margin:8px 16px;font-weight:600;letter-spacing:-.5px; }
+.schematic-workspace .system-bundle-details p { font-size:11px;line-height:1.6;color:var(--text-3);margin:0 16px 14px; }
+.schematic-workspace .system-bundle-nets { overflow:auto;min-height:0;padding:0 8px 8px; }
+.schematic-workspace .system-bundle-nets button { display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--text);padding:11px 9px;text-align:left;cursor:pointer; }
+.schematic-workspace .system-bundle-nets button:hover { background:var(--accent-soft); }
+.schematic-workspace .system-bundle-nets code { font-size:11px;overflow-wrap:anywhere; }
+.schematic-workspace .system-bundle-nets span { flex:none;font-size:10px;color:var(--text-3); }
+.schematic-workspace .system-bundle-details footer { padding:12px 16px;border-top:1px solid var(--line);font-size:10px;line-height:1.6;color:var(--text-3); }
+.schematic-workspace .system-overview-note { position:absolute;left:278px;bottom:47px;font-size:10px;color:var(--text-3);pointer-events:none; }
+.schematic-workspace .schematic-sheet-dock.system-overview-dock { top:30px;bottom:auto;left:auto;right:23px;transform:none; }
+.schematic-workspace .system-arrangement-status { position:absolute;bottom:70px;left:calc(50% + 85px);transform:translateX(-50%);padding:8px 12px;background:var(--float);border:1px solid var(--line-strong);border-radius:6px;color:var(--text-2);font-size:11px;pointer-events:none;z-index:6; }
+.schematic-workspace .schematic-tree-row.device-row { padding-left:20px; }
+.schematic-workspace .schematic-tree-row .hardware-avatar { margin:-3px 0; }
+@media(max-width:1200px) { .schematic-workspace .system-bundle-filters { right:18px; }.schematic-workspace .system-bundle-details { top:105px; }.schematic-workspace .schematic-sheet-dock.system-overview-dock { top:30px;right:18px; } }
+@media(max-width:900px) { .schematic-workspace .system-overview-heading,.schematic-workspace .system-overview-note { left:245px; }.schematic-workspace .system-overview-heading h1 { font-size:19px; }.schematic-workspace .system-overview-note { max-width:calc(100% - 270px);line-height:1.5; } }

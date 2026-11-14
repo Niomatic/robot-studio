@@ -25,6 +25,8 @@ export const CATEGORY_ICON: Record<Category, LucideIcon> = {
   driver: Zap,
   sensor: ScanEye,
   power: Battery,
+  passive: Zap,
+  connector: Workflow,
   comms: Radio,
   display: Monitor,
   fastener: Bolt,

@@ -3,3 +3,5 @@
 *.png binary
 # Sample packages are data written by a tool: kept byte for byte.
 samples/** -text
+# Third-party files are kept byte for byte: their checksums are pinned (src/server/pcbModels).
+third_party/** -text

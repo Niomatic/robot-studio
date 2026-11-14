@@ -7,7 +7,7 @@ import type { Issue } from './types';
  */
 
 /** What an issue is about — stable while its wording and numbers change from one revision to the next. */
-export const issueKey = (issue: Issue): string => `${issue.code}|${[...(issue.parts ?? [])].sort().join(',')}|${issue.net ?? issue.joint ?? ''}`;
+export const issueKey = (issue: Issue): string => `${issue.code}|${[...(issue.parts ?? [])].sort().join(',')}|${issue.net ?? issue.joint ?? ''}${issue.boardId ? `|${issue.boardId}` : ''}`;
 
 export interface IssueChange {
   appeared: Issue[];

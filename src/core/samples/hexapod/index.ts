@@ -1,12 +1,16 @@
 import { Assembler, type Run } from './assembler';
 import { buildElectronics } from './electronics';
+import { buildSchematics } from './schematics';
 import { esp32Firmware } from './firmware/esp32';
 import { piFirmware } from './firmware/pi';
 import { buildBehaviour } from './behaviour';
+import { buildCover } from './covers';
 import { buildWires } from './wires';
 import { buildBody, buildLegs } from './mechanics';
 import { hexapodParts, type PartInput } from './parts';
 import type { ModuleLookup, Project } from '../../types';
+import { poseMatrix } from '../../math';
+import { h1PcbEngineering } from './pcbEngineering';
 
 /**
  * The reference robot: an 18-servo hexapod that is complete in every view. It is built
@@ -34,7 +38,16 @@ export function moduleInput(part: PartInput): Record<string, unknown> {
     specs: { material: part.material },
     refPrefix: 'P',
     ...(part.mass_g !== undefined ? { mass_g: part.mass_g } : {}),
-    manufacturing: { process: part.process, material: part.material, note: part.note, ...(part.fill ? { fill: part.fill } : {}) },
+    manufacturing: {
+      process: part.process,
+      material: part.material,
+      note: part.note,
+      ...(part.fill ? { fill: part.fill } : {}),
+      ...(part.tolerance ? { tolerance: part.tolerance } : {}),
+      ...(part.tolerances ? { tolerances: part.tolerances } : {}),
+      ...(part.finish ? { finish: part.finish } : {}),
+      revision: 'A',
+    },
     solid: { features: part.features, color: part.color },
     ports: part.ports,
   };
@@ -53,8 +66,13 @@ export function buildHexapod(run: Run, look: () => { project: Project; lookup: M
   const body = buildBody(asm);
   const legs = buildLegs(asm, body);
   const electronics = buildElectronics(asm, run, body, legs);
+  run({ type: 'pcb.configure', configuration: { engineering: h1PcbEngineering(look().project) } });
+  buildSchematics(run, electronics);
   const { esp32, pi } = electronics;
   buildWires(run, look, body, legs, electronics);
+  const cover = buildCover(asm, body);
+  const antenna = look().project.parts.find((part) => part.id === electronics.antenna)!;
+  asm.mate(`${cover.shell}.antenna_mount`, `${antenna.id}.adhesive`, { expect: poseMatrix(antenna.position, antenna.rotation) });
   for (const [partId, files] of [[esp32, esp32Firmware()], [pi, piFirmware()]] as const) {
     for (const [path, content] of Object.entries(files)) run({ type: 'firmware.write', partId, path, content });
   }

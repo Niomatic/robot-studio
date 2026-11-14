@@ -1,0 +1,4065 @@
+{
+  "units": "mm",
+  "frame": "Pin/contact1 at [0,0]; positions advance toward -Y; second row at X+2.54. Body underside is Z0. Header posts extend +Z; solder tails extend -Z.",
+  "models": [
+    {
+      "assetId": "samtec-ssw-119-01-g-s",
+      "classification": "dimensioned-envelope",
+      "positionsPerRow": 19,
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "housing": {
+        "width_mm": 2.41,
+        "length_mm": 48.77,
+        "height_mm": 8.51,
+        "centerXY": [
+          0,
+          -22.86
+        ],
+        "bottomZ": 0
+      },
+      "pinPositions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -2.54
+        ],
+        [
+          0,
+          -5.08
+        ],
+        [
+          0,
+          -7.62
+        ],
+        [
+          0,
+          -10.16
+        ],
+        [
+          0,
+          -12.7
+        ],
+        [
+          0,
+          -15.24
+        ],
+        [
+          0,
+          -17.78
+        ],
+        [
+          0,
+          -20.32
+        ],
+        [
+          0,
+          -22.86
+        ],
+        [
+          0,
+          -25.4
+        ],
+        [
+          0,
+          -27.94
+        ],
+        [
+          0,
+          -30.48
+        ],
+        [
+          0,
+          -33.02
+        ],
+        [
+          0,
+          -35.56
+        ],
+        [
+          0,
+          -38.1
+        ],
+        [
+          0,
+          -40.64
+        ],
+        [
+          0,
+          -43.18
+        ],
+        [
+          0,
+          -45.72
+        ]
+      ],
+      "tailLength_mm": 2.64,
+      "postLength_mm": null,
+      "pinEnvelope_mm": [
+        0.635,
+        0.635
+      ],
+      "matingInsertion_mm": [
+        3.68,
+        6.35
+      ],
+      "source": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "limits": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            2.41,
+            48.77,
+            8.51
+          ],
+          "center": [
+            0,
+            -22.86,
+            4.255
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            0,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -2.54,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -5.08,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -7.62,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -10.16,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -12.7,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -15.24,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -17.78,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -20.32,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -22.86,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -25.4,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -27.94,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -30.48,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -33.02,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -35.56,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -38.1,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -40.64,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -43.18,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -45.72,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            0,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -2.54,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -5.08,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -7.62,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -10.16,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -12.7,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -15.24,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -17.78,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -20.32,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -22.86,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -25.4,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -27.94,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -30.48,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -33.02,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -35.56,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -38.1,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -40.64,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -43.18,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -45.72,
+            -1.32
+          ]
+        }
+      ],
+      "sha256": "3bcd3a3c702c14135b406bd4a89ac6a56f294b6286d2690fd7d1ead3e575db03",
+      "notes": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models.",
+        "Socket openings show only the minimum .635-square mating-post space to the specified maximum insertion depth; spring geometry and certified insertion clearance are not represented."
+      ]
+    },
+    {
+      "assetId": "samtec-ssw-106-01-g-s",
+      "classification": "dimensioned-envelope",
+      "positionsPerRow": 6,
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "housing": {
+        "width_mm": 2.41,
+        "length_mm": 15.75,
+        "height_mm": 8.51,
+        "centerXY": [
+          0,
+          -6.35
+        ],
+        "bottomZ": 0
+      },
+      "pinPositions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -2.54
+        ],
+        [
+          0,
+          -5.08
+        ],
+        [
+          0,
+          -7.62
+        ],
+        [
+          0,
+          -10.16
+        ],
+        [
+          0,
+          -12.7
+        ]
+      ],
+      "tailLength_mm": 2.64,
+      "postLength_mm": null,
+      "pinEnvelope_mm": [
+        0.635,
+        0.635
+      ],
+      "matingInsertion_mm": [
+        3.68,
+        6.35
+      ],
+      "source": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "limits": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            2.41,
+            15.75,
+            8.51
+          ],
+          "center": [
+            0,
+            -6.35,
+            4.255
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            0,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -2.54,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -5.08,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -7.62,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -10.16,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -12.7,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            0,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -2.54,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -5.08,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -7.62,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -10.16,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -12.7,
+            -1.32
+          ]
+        }
+      ],
+      "sha256": "f12e0ca818e0a1bdb0be49b10d5d69f03731b16d23cd227dca02ac55f6c85d8d",
+      "notes": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models.",
+        "Socket openings show only the minimum .635-square mating-post space to the specified maximum insertion depth; spring geometry and certified insertion clearance are not represented."
+      ]
+    },
+    {
+      "assetId": "samtec-ssw-105-01-g-s",
+      "classification": "dimensioned-envelope",
+      "positionsPerRow": 5,
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "housing": {
+        "width_mm": 2.41,
+        "length_mm": 13.21,
+        "height_mm": 8.51,
+        "centerXY": [
+          0,
+          -5.08
+        ],
+        "bottomZ": 0
+      },
+      "pinPositions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -2.54
+        ],
+        [
+          0,
+          -5.08
+        ],
+        [
+          0,
+          -7.62
+        ],
+        [
+          0,
+          -10.16
+        ]
+      ],
+      "tailLength_mm": 2.64,
+      "postLength_mm": null,
+      "pinEnvelope_mm": [
+        0.635,
+        0.635
+      ],
+      "matingInsertion_mm": [
+        3.68,
+        6.35
+      ],
+      "source": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "limits": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            2.41,
+            13.21,
+            8.51
+          ],
+          "center": [
+            0,
+            -5.08,
+            4.255
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            0,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -2.54,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -5.08,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -7.62,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -10.16,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            0,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -2.54,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -5.08,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -7.62,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -10.16,
+            -1.32
+          ]
+        }
+      ],
+      "sha256": "2efc9dfb8e0beaf1efb2ff0acc5aa9c5511ca3c39a9d4204a6cc315f792414a8",
+      "notes": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models.",
+        "Socket openings show only the minimum .635-square mating-post space to the specified maximum insertion depth; spring geometry and certified insertion clearance are not represented."
+      ]
+    },
+    {
+      "assetId": "samtec-ssw-120-01-g-d",
+      "classification": "dimensioned-envelope",
+      "positionsPerRow": 20,
+      "rows": 2,
+      "pitch_mm": 2.54,
+      "housing": {
+        "width_mm": 4.95,
+        "length_mm": 51.31,
+        "height_mm": 8.51,
+        "centerXY": [
+          1.27,
+          -24.13
+        ],
+        "bottomZ": 0
+      },
+      "pinPositions": [
+        [
+          0,
+          0
+        ],
+        [
+          2.54,
+          0
+        ],
+        [
+          0,
+          -2.54
+        ],
+        [
+          2.54,
+          -2.54
+        ],
+        [
+          0,
+          -5.08
+        ],
+        [
+          2.54,
+          -5.08
+        ],
+        [
+          0,
+          -7.62
+        ],
+        [
+          2.54,
+          -7.62
+        ],
+        [
+          0,
+          -10.16
+        ],
+        [
+          2.54,
+          -10.16
+        ],
+        [
+          0,
+          -12.7
+        ],
+        [
+          2.54,
+          -12.7
+        ],
+        [
+          0,
+          -15.24
+        ],
+        [
+          2.54,
+          -15.24
+        ],
+        [
+          0,
+          -17.78
+        ],
+        [
+          2.54,
+          -17.78
+        ],
+        [
+          0,
+          -20.32
+        ],
+        [
+          2.54,
+          -20.32
+        ],
+        [
+          0,
+          -22.86
+        ],
+        [
+          2.54,
+          -22.86
+        ],
+        [
+          0,
+          -25.4
+        ],
+        [
+          2.54,
+          -25.4
+        ],
+        [
+          0,
+          -27.94
+        ],
+        [
+          2.54,
+          -27.94
+        ],
+        [
+          0,
+          -30.48
+        ],
+        [
+          2.54,
+          -30.48
+        ],
+        [
+          0,
+          -33.02
+        ],
+        [
+          2.54,
+          -33.02
+        ],
+        [
+          0,
+          -35.56
+        ],
+        [
+          2.54,
+          -35.56
+        ],
+        [
+          0,
+          -38.1
+        ],
+        [
+          2.54,
+          -38.1
+        ],
+        [
+          0,
+          -40.64
+        ],
+        [
+          2.54,
+          -40.64
+        ],
+        [
+          0,
+          -43.18
+        ],
+        [
+          2.54,
+          -43.18
+        ],
+        [
+          0,
+          -45.72
+        ],
+        [
+          2.54,
+          -45.72
+        ],
+        [
+          0,
+          -48.26
+        ],
+        [
+          2.54,
+          -48.26
+        ]
+      ],
+      "tailLength_mm": 2.64,
+      "postLength_mm": null,
+      "pinEnvelope_mm": [
+        0.635,
+        0.635
+      ],
+      "matingInsertion_mm": [
+        3.68,
+        6.35
+      ],
+      "source": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+      "limits": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            4.95,
+            51.31,
+            8.51
+          ],
+          "center": [
+            1.27,
+            -24.13,
+            4.255
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            0,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            0,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -2.54,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -2.54,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -5.08,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -5.08,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -7.62,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -7.62,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -10.16,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -10.16,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -12.7,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -12.7,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -15.24,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -15.24,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -17.78,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -17.78,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -20.32,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -20.32,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -22.86,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -22.86,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -25.4,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -25.4,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -27.94,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -27.94,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -30.48,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -30.48,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -33.02,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -33.02,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -35.56,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -35.56,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -38.1,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -38.1,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -40.64,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -40.64,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -43.18,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -43.18,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -45.72,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -45.72,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            0,
+            -48.26,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            6.35
+          ],
+          "center": [
+            2.54,
+            -48.26,
+            5.335
+          ],
+          "mode": "cut"
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            0,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            0,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -2.54,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -2.54,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -5.08,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -5.08,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -7.62,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -7.62,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -10.16,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -10.16,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -12.7,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -12.7,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -15.24,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -15.24,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -17.78,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -17.78,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -20.32,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -20.32,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -22.86,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -22.86,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -25.4,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -25.4,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -27.94,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -27.94,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -30.48,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -30.48,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -33.02,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -33.02,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -35.56,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -35.56,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -38.1,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -38.1,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -40.64,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -40.64,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -43.18,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -43.18,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -45.72,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -45.72,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            0,
+            -48.26,
+            -1.32
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            2.64
+          ],
+          "center": [
+            2.54,
+            -48.26,
+            -1.32
+          ]
+        }
+      ],
+      "sha256": "c16c468d031f08af89371e7aacdccad6dd6c05f56027497a10b399b2312af7b7",
+      "notes": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models.",
+        "Socket openings show only the minimum .635-square mating-post space to the specified maximum insertion depth; spring geometry and certified insertion clearance are not represented."
+      ]
+    },
+    {
+      "assetId": "samtec-htsw-119-07-g-s",
+      "classification": "dimensioned-envelope",
+      "positionsPerRow": 19,
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "housing": {
+        "width_mm": 2.48,
+        "length_mm": 48.26,
+        "height_mm": 2.54,
+        "centerXY": [
+          0,
+          -22.86
+        ],
+        "bottomZ": 0
+      },
+      "pinPositions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -2.54
+        ],
+        [
+          0,
+          -5.08
+        ],
+        [
+          0,
+          -7.62
+        ],
+        [
+          0,
+          -10.16
+        ],
+        [
+          0,
+          -12.7
+        ],
+        [
+          0,
+          -15.24
+        ],
+        [
+          0,
+          -17.78
+        ],
+        [
+          0,
+          -20.32
+        ],
+        [
+          0,
+          -22.86
+        ],
+        [
+          0,
+          -25.4
+        ],
+        [
+          0,
+          -27.94
+        ],
+        [
+          0,
+          -30.48
+        ],
+        [
+          0,
+          -33.02
+        ],
+        [
+          0,
+          -35.56
+        ],
+        [
+          0,
+          -38.1
+        ],
+        [
+          0,
+          -40.64
+        ],
+        [
+          0,
+          -43.18
+        ],
+        [
+          0,
+          -45.72
+        ]
+      ],
+      "tailLength_mm": 2.54,
+      "postLength_mm": 5.84,
+      "pinEnvelope_mm": [
+        0.635,
+        0.635
+      ],
+      "matingInsertion_mm": null,
+      "source": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+      "limits": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            2.48,
+            48.26,
+            2.54
+          ],
+          "center": [
+            0,
+            -22.86,
+            1.27
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            0,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -2.54,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -5.08,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -7.62,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -10.16,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -12.7,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -15.24,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -17.78,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -20.32,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -22.86,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -25.4,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -27.94,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -30.48,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -33.02,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -35.56,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -38.1,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -40.64,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -43.18,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -45.72,
+            2.9199999999999995
+          ]
+        }
+      ],
+      "sha256": "c87bd7677e7b2020975d4eef65af6fe4604c84d024e426e6bb4854e183d8bab9",
+      "notes": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ]
+    },
+    {
+      "assetId": "samtec-htsw-106-07-g-s",
+      "classification": "dimensioned-envelope",
+      "positionsPerRow": 6,
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "housing": {
+        "width_mm": 2.48,
+        "length_mm": 15.24,
+        "height_mm": 2.54,
+        "centerXY": [
+          0,
+          -6.35
+        ],
+        "bottomZ": 0
+      },
+      "pinPositions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -2.54
+        ],
+        [
+          0,
+          -5.08
+        ],
+        [
+          0,
+          -7.62
+        ],
+        [
+          0,
+          -10.16
+        ],
+        [
+          0,
+          -12.7
+        ]
+      ],
+      "tailLength_mm": 2.54,
+      "postLength_mm": 5.84,
+      "pinEnvelope_mm": [
+        0.635,
+        0.635
+      ],
+      "matingInsertion_mm": null,
+      "source": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+      "limits": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            2.48,
+            15.24,
+            2.54
+          ],
+          "center": [
+            0,
+            -6.35,
+            1.27
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            0,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -2.54,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -5.08,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -7.62,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -10.16,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -12.7,
+            2.9199999999999995
+          ]
+        }
+      ],
+      "sha256": "d4bd30b4ec4a4a1f354284a09d82970241fb0e185030a563ecaa6f3984e9c535",
+      "notes": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ]
+    },
+    {
+      "assetId": "samtec-htsw-105-07-g-s",
+      "classification": "dimensioned-envelope",
+      "positionsPerRow": 5,
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "housing": {
+        "width_mm": 2.48,
+        "length_mm": 12.7,
+        "height_mm": 2.54,
+        "centerXY": [
+          0,
+          -5.08
+        ],
+        "bottomZ": 0
+      },
+      "pinPositions": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -2.54
+        ],
+        [
+          0,
+          -5.08
+        ],
+        [
+          0,
+          -7.62
+        ],
+        [
+          0,
+          -10.16
+        ]
+      ],
+      "tailLength_mm": 2.54,
+      "postLength_mm": 5.84,
+      "pinEnvelope_mm": [
+        0.635,
+        0.635
+      ],
+      "matingInsertion_mm": null,
+      "source": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+      "limits": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            2.48,
+            12.7,
+            2.54
+          ],
+          "center": [
+            0,
+            -5.08,
+            1.27
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            0,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -2.54,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -5.08,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -7.62,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -10.16,
+            2.9199999999999995
+          ]
+        }
+      ],
+      "sha256": "1baa8bfada8ff7d49702cd992be7e28733127340fe2ff5be471619df0196af1b",
+      "notes": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ]
+    },
+    {
+      "assetId": "samtec-htsw-120-07-g-d",
+      "classification": "dimensioned-envelope",
+      "positionsPerRow": 20,
+      "rows": 2,
+      "pitch_mm": 2.54,
+      "housing": {
+        "width_mm": 5.02,
+        "length_mm": 50.8,
+        "height_mm": 2.54,
+        "centerXY": [
+          1.27,
+          -24.13
+        ],
+        "bottomZ": 0
+      },
+      "pinPositions": [
+        [
+          0,
+          0
+        ],
+        [
+          2.54,
+          0
+        ],
+        [
+          0,
+          -2.54
+        ],
+        [
+          2.54,
+          -2.54
+        ],
+        [
+          0,
+          -5.08
+        ],
+        [
+          2.54,
+          -5.08
+        ],
+        [
+          0,
+          -7.62
+        ],
+        [
+          2.54,
+          -7.62
+        ],
+        [
+          0,
+          -10.16
+        ],
+        [
+          2.54,
+          -10.16
+        ],
+        [
+          0,
+          -12.7
+        ],
+        [
+          2.54,
+          -12.7
+        ],
+        [
+          0,
+          -15.24
+        ],
+        [
+          2.54,
+          -15.24
+        ],
+        [
+          0,
+          -17.78
+        ],
+        [
+          2.54,
+          -17.78
+        ],
+        [
+          0,
+          -20.32
+        ],
+        [
+          2.54,
+          -20.32
+        ],
+        [
+          0,
+          -22.86
+        ],
+        [
+          2.54,
+          -22.86
+        ],
+        [
+          0,
+          -25.4
+        ],
+        [
+          2.54,
+          -25.4
+        ],
+        [
+          0,
+          -27.94
+        ],
+        [
+          2.54,
+          -27.94
+        ],
+        [
+          0,
+          -30.48
+        ],
+        [
+          2.54,
+          -30.48
+        ],
+        [
+          0,
+          -33.02
+        ],
+        [
+          2.54,
+          -33.02
+        ],
+        [
+          0,
+          -35.56
+        ],
+        [
+          2.54,
+          -35.56
+        ],
+        [
+          0,
+          -38.1
+        ],
+        [
+          2.54,
+          -38.1
+        ],
+        [
+          0,
+          -40.64
+        ],
+        [
+          2.54,
+          -40.64
+        ],
+        [
+          0,
+          -43.18
+        ],
+        [
+          2.54,
+          -43.18
+        ],
+        [
+          0,
+          -45.72
+        ],
+        [
+          2.54,
+          -45.72
+        ],
+        [
+          0,
+          -48.26
+        ],
+        [
+          2.54,
+          -48.26
+        ]
+      ],
+      "tailLength_mm": 2.54,
+      "postLength_mm": 5.84,
+      "pinEnvelope_mm": [
+        0.635,
+        0.635
+      ],
+      "matingInsertion_mm": null,
+      "source": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+      "limits": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            5.02,
+            50.8,
+            2.54
+          ],
+          "center": [
+            1.27,
+            -24.13,
+            1.27
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            0,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            0,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -2.54,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -2.54,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -5.08,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -5.08,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -7.62,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -7.62,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -10.16,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -10.16,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -12.7,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -12.7,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -15.24,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -15.24,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -17.78,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -17.78,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -20.32,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -20.32,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -22.86,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -22.86,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -25.4,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -25.4,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -27.94,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -27.94,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -30.48,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -30.48,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -33.02,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -33.02,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -35.56,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -35.56,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -38.1,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -38.1,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -40.64,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -40.64,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -43.18,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -43.18,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -45.72,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -45.72,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            0,
+            -48.26,
+            2.9199999999999995
+          ]
+        },
+        {
+          "op": "box",
+          "size": [
+            0.635,
+            0.635,
+            10.919999999999998
+          ],
+          "center": [
+            2.54,
+            -48.26,
+            2.9199999999999995
+          ]
+        }
+      ],
+      "sha256": "68203a0f38fb0e60e5fbe914ec524f136063ed74ec1332c08bbc5218f865b42f",
+      "notes": [
+        "Contact springs and detailed tail profiles are omitted.",
+        "SSW .635-square terminal representation is a conservative envelope, not a measured spring/tail section.",
+        "Dimensioned body/contact envelopes are original geometry; these are not vendor-detailed STEP models."
+      ]
+    },
+    {
+      "assetId": "espressif-esp32-devkitc-32ue",
+      "width": 27.94,
+      "height": 48.26,
+      "z0": 0,
+      "z1": 1.6,
+      "holes": [],
+      "source": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html",
+      "notes": [
+        "Official XY board dimensions; nominal 1.6 mm substrate thickness is not source-verified.",
+        "Component bodies and factory header posts are not represented; this model cannot certify whole-module height or component clearance."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            27.94,
+            48.26,
+            1.6
+          ],
+          "center": [
+            0,
+            0,
+            0.8
+          ]
+        }
+      ],
+      "sha256": "faa6c16eb07f2fd48c5f4eb1821b996066c24078c49a4335704247fffcb060aa"
+    },
+    {
+      "assetId": "raspberry-pi-zero-2w",
+      "width": 65,
+      "height": 30,
+      "z0": 0,
+      "z1": 1.6,
+      "holes": [
+        [
+          -29,
+          -11.5,
+          2.75
+        ],
+        [
+          -29,
+          11.5,
+          2.75
+        ],
+        [
+          29,
+          -11.5,
+          2.75
+        ],
+        [
+          29,
+          11.5,
+          2.75
+        ]
+      ],
+      "source": "https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-mechanical-drawing.pdf",
+      "notes": [
+        "Official XY outline and mounting-hole pattern; nominal 1.6 mm substrate thickness is not source-verified.",
+        "ICs, connectors and whole-module Z envelope are not represented; not a component-clearance model."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            65,
+            30,
+            1.6
+          ],
+          "center": [
+            0,
+            0,
+            0.8
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.75,
+          "at": [
+            -29,
+            -11.5,
+            0
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.75,
+          "at": [
+            -29,
+            11.5,
+            0
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.75,
+          "at": [
+            29,
+            -11.5,
+            0
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.75,
+          "at": [
+            29,
+            11.5,
+            0
+          ]
+        }
+      ],
+      "sha256": "0e15a84812a0c7be70074043ba97bb2d08e6a5dcf6a78af9ec12a36d6305a9a4"
+    },
+    {
+      "assetId": "adafruit-mpu6050-3886",
+      "width": 25.4,
+      "height": 17.78,
+      "z0": 0,
+      "z1": 4.6,
+      "holes": [
+        [
+          -10.16,
+          -6.35,
+          2.5
+        ],
+        [
+          -10.16,
+          6.35,
+          2.5
+        ],
+        [
+          10.16,
+          -6.35,
+          2.5
+        ],
+        [
+          10.16,
+          6.35,
+          2.5
+        ]
+      ],
+      "source": "https://www.adafruit.com/product/3886",
+      "notes": [
+        "Dimensioned conservative full-board envelope uses the manufacturer 4.6 mm overall height without headers; released EAGLE supplies XY and four 2.5 mm mounting holes.",
+        "Internal component positions, separate substrate thickness and detailed components are not represented."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            25.4,
+            17.78,
+            4.6
+          ],
+          "center": [
+            0,
+            0,
+            2.3
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.5,
+          "at": [
+            -10.16,
+            -6.35,
+            0
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.5,
+          "at": [
+            -10.16,
+            6.35,
+            0
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.5,
+          "at": [
+            10.16,
+            -6.35,
+            0
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.5,
+          "at": [
+            10.16,
+            6.35,
+            0
+          ]
+        }
+      ],
+      "sha256": "e067cad9677a66f2e7cec64081d86957a6687510341934f0ea09896efd6475e7"
+    },
+    {
+      "assetId": "pololu-d24v50f5-2851",
+      "width": 17.78,
+      "height": 20.32,
+      "z0": -1.1,
+      "z1": 7.67,
+      "holes": [
+        [
+          -6.731,
+          -8.001,
+          2.18
+        ],
+        [
+          6.731,
+          8.001,
+          2.18
+        ]
+      ],
+      "source": "https://www.pololu.com/file/0J1436/d24v50f5-step-down-voltage-regulator-dimensions.pdf",
+      "notes": [
+        "Original conservative profile envelope: sourced 1.57 mm substrate, maximum 6.1 mm above substrate top and 1.1 mm underside protrusion.",
+        "Full XY profile deliberately reserves the maximum height everywhere; it does not invent chip positions. Official vendor STEP is not redistributed because no reuse license was found."
+      ],
+      "features": [
+        {
+          "op": "box",
+          "size": [
+            17.78,
+            20.32,
+            8.77
+          ],
+          "center": [
+            0,
+            0,
+            3.285
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.18,
+          "at": [
+            -6.731,
+            -8.001,
+            0
+          ]
+        },
+        {
+          "op": "hole",
+          "diameter": 2.18,
+          "at": [
+            6.731,
+            8.001,
+            0
+          ]
+        }
+      ],
+      "sha256": "dff297c4d4ca848cc03d1d34869534543af79def4318f0954a4d1f2f306e2a7f"
+    }
+  ]
+}

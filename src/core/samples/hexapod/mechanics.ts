@@ -49,8 +49,8 @@ export function buildBody(asm: Assembler): Body {
     asm.screw('m3x8', `${topPlate}.board_screw_${i + 1}`, electronics);
     return post;
   });
+  // Nothing is screwed into the board from above here: the studs of the cover's standoffs go through its holes and hold it (covers.ts).
   const board = asm.fixed(PART.board, electronics, 'Controller board', at([0, 0, TOP + BOARD.lift]), `${lifts[0]}.top`, 'post_1');
-  BOARD_POSTS.forEach((_, i) => asm.screw('m3x6', `${board}.screw_${i + 1}`, electronics));
 
   // Camera mast at the nose, the camera looking forward (+X).
   const mast = asm.fixed(PART.mast, electronics, 'Camera mast', at([MAST.x, 0, TOP]), `${topPlate}.mast`, 'base');

@@ -1,0 +1,31 @@
+{
+  "id": "wire.pair.20awg",
+  "name": "Wire pair 20 AWG (red / black)",
+  "domain": "mechanical",
+  "category": "wire",
+  "subcategory": "Power pair",
+  "description": "Two very flexible silicone-insulated wires, supply and return, 20 AWG (0.518 mm² each): battery and regulator leads. Drawn as one round wire of 2.9 mm, a little under the 3.6 mm the two are wide side by side. The bend radius is a rule of thumb — check the wire you buy.",
+  "tags": ["wire", "pair", "silicone", "power", "battery lead", "سیم"],
+  "specs": {
+    "conductors": 2,
+    "gauge_awg": 20,
+    "conductor_mm2": 0.518,
+    "outer_diameter_mm": 2.9,
+    "min_bend_radius_mm": 6
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 1.45,
+          "height": 40
+        },
+        "position": [0, 0, 0],
+        "color": "#b53a2f",
+        "material": "rubber",
+        "rotation": [0, 90, 0]
+      }
+    ]
+  }
+}

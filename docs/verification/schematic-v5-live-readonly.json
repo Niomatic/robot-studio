@@ -1,0 +1,20 @@
+{
+  "endpoint": "http://127.0.0.1:7801/mcp",
+  "tools": 123,
+  "project": "Hexapod H1",
+  "parts": 451,
+  "appearance": {
+    "target": {
+      "kind": "group",
+      "id": "actuators"
+    },
+    "groupId": "actuators",
+    "override": null,
+    "inheritedGroup": null,
+    "resolved": {
+      "icon": "servo",
+      "hasImage": false,
+      "color": null
+    }
+  }
+}

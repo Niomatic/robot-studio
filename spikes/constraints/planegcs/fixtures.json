@@ -1,0 +1,45 @@
+{
+  "status": "Original native fixture specifications; native harness remains unexecuted. Equivalent bounded geometry/DOF/conflict cases run through the published WASM port in ../planegcs-wasm/probe.mjs; its anchored-point setup and initial coordinates are explicit there.",
+  "units": { "length": "mm", "angle": "radians" },
+  "tolerances": { "length": 0.000001, "angle": 0.00000001 },
+  "fixtures": [
+    {
+      "id": "rectangle",
+      "initialPoints": [[0.1, -0.1], [39, 0.2], [40.1, 19], [-0.1, 20.1]],
+      "entities": "Four lines share the four point records in cyclic order",
+      "constraints": ["P0.x = 0", "P0.y = 0", "horizontal L0 and L2", "vertical L1 and L3", "P1.x - P0.x = 40", "P3.y - P0.y = 20"],
+      "expectedPoints": [[0, 0], [40, 0], [40, 20], [0, 20]],
+      "expectedDof": 0,
+      "repeatWithWidth": 50,
+      "expectation": "Same point/entity IDs; width becomes 50 without replacing the sketch"
+    },
+    {
+      "id": "underconstrained",
+      "basedOn": "rectangle",
+      "omitConstraint": "P3.y - P0.y = 20",
+      "expectedDof": 1
+    },
+    {
+      "id": "conflicting",
+      "basedOn": "rectangle",
+      "additionalConstraint": "P1.x - P0.x = 50",
+      "expectation": "Conflicting dimension tags reported; do not apply a failed solution"
+    },
+    {
+      "id": "circle",
+      "initialCenter": [1, -1],
+      "initialRadius": 5,
+      "constraints": ["center.x = 0", "center.y = 0", "radius = 6"],
+      "expectedCenter": [0, 0],
+      "expectedRadius": 6,
+      "expectedDof": 0
+    },
+    {
+      "id": "angle",
+      "entities": "Two lines share their first point; the first lies on +X and both lengths are fixed",
+      "constraints": ["shared point = [0, 0]", "horizontal first line", "lengths = 20 and 10", "angle between lines = pi/3"],
+      "expectation": "Second endpoint has x = 5 and y = 5*sqrt(3); angular residual below declared tolerance",
+      "expectedDof": 0
+    }
+  ]
+}

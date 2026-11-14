@@ -1,0 +1,134 @@
+{
+  "id": "passive.vishay.mrs25-1k",
+  "name": "Vishay MRS25 1 kΩ ±1% OE pull-up",
+  "manufacturer": "Vishay",
+  "domain": "electronic",
+  "category": "passive",
+  "subcategory": "Metal film resistor",
+  "description": "MRS25000C1001FCT00, 1 kΩ ±1%, 0.6 W at 70°C, formed to 10.16 mm lead pitch. Maximum body envelope 6.5×Ø2.5 mm. Fits the DIN 0207 mounting pattern; the library model is a nominal body, not vendor-detailed CAD.",
+  "specs": {
+    "mpn": "MRS25000C1001FCT00",
+    "resistance_ohm": 1000,
+    "tolerance_pct": 1,
+    "rated_power_W": 0.6,
+    "body_length_max_mm": 6.5,
+    "body_diameter_max_mm": 2.5,
+    "lead_diameter_mm": 0.6,
+    "lead_pitch_mm": 10.16
+  },
+  "mass_g": 0.22,
+  "schematicSymbol": {
+    "kind": "resistor",
+    "value": "1 kΩ · 1%"
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 1.25,
+          "height": 6.5
+        },
+        "position": [0, 0, 1.65],
+        "color": "#16508f",
+        "material": "plastic",
+        "rotation": [0, 90, 0]
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [10.16, 0.6, 0.6]
+        },
+        "position": [0, 0, 1.65],
+        "color": "#c2c6cc",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.3,
+          "height": 4
+        },
+        "position": [-5.08, 0, -0.35],
+        "color": "#c2c6cc",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.3,
+          "height": 4
+        },
+        "position": [5.08, 0, -0.35],
+        "color": "#c2c6cc",
+        "material": "metal"
+      }
+    ]
+  },
+  "pins": [
+    {
+      "id": "1",
+      "name": "1",
+      "kind": "passive",
+      "pos": [-5.08, 0]
+    },
+    {
+      "id": "2",
+      "name": "2",
+      "kind": "passive",
+      "pos": [5.08, 0]
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Underside"
+    }
+  ],
+  "footprint": {
+    "width": 11.8,
+    "height": 3.5,
+    "name": "Vishay_MRS25_1K_P1016",
+    "pads": [
+      {
+        "number": "1",
+        "pinId": "1",
+        "at": [-5.08, 0],
+        "size": [1.6, 1.6],
+        "drill": 0.8,
+        "shape": "rect"
+      },
+      {
+        "number": "2",
+        "pinId": "2",
+        "at": [5.08, 0],
+        "size": [1.6, 1.6],
+        "drill": 0.8,
+        "shape": "circle"
+      }
+    ],
+    "courtyard": [
+      [-6.4, -2.25],
+      [6.4, -2.25],
+      [6.4, 2.25],
+      [-6.4, 2.25]
+    ],
+    "models": [
+      {
+        "assetId": "kicad-resistor-din0207-p1016",
+        "offset": [-5.08, 0, 0],
+        "rotation": [0, 0, 0]
+      }
+    ],
+    "provenance": {
+      "manufacturer": "Vishay",
+      "mpn": "MRS25000C1001FCT00",
+      "revision": "Datasheet 28724; formed 10.16 mm pitch",
+      "url": "https://www.vishay.com/docs/28724/mrs16m25.pdf"
+    },
+    "assembly": ["Fit between 3V3 and SERVO_EN/OE. Two Adafruit 10 kΩ pull-downs equal 5 kΩ, giving nominal OE = 0.833×VCC while the MCU resets.", "PCA9685 OE HIGH requires 0.7×VDD. The 1 kΩ pull-up retains margin with 1% pull-up and 5% module pull-down variation. LOW drive sinks about 3.3 mA.", "Form leads to 10.16 mm without pulling the body seals. This is a pull-up, not a series servo-signal resistor."]
+  }
+}

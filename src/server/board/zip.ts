@@ -1,15 +1,15 @@
 import { crc32, deflateRawSync } from 'node:zlib';
 
 /**
- * A .zip archive of text files, as board fabricators want their Gerbers. Written here
+ * A .zip archive of text/binary files, including portable footprint/model assets. Written here
  * because it is forty lines: local headers, deflated data, a central directory.
  */
-export function zipFiles(files: Record<string, string>): Buffer {
+export function zipFiles(files: Record<string, string | Uint8Array>): Buffer {
   const parts: Buffer[] = [];
   const directory: Buffer[] = [];
   let offset = 0;
   for (const [name, text] of Object.entries(files)) {
-    const data = Buffer.from(text, 'utf8');
+    const data = typeof text === 'string' ? Buffer.from(text, 'utf8') : Buffer.from(text);
     const packed = deflateRawSync(data);
     const file = Buffer.from(name, 'utf8');
     // version 2.0, UTF-8 names, deflate, no timestamp (1980-01-01), crc, sizes, name length

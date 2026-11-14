@@ -99,10 +99,13 @@ export function FirmwareView() {
   const codeTarget = useApp((s) => s.codeTarget);
   useEffect(() => {
     if (!codeTarget) return;
+    save.flush();
+    save.forget();
     setActive({ partId: codeTarget.partId, path: codeTarget.path });
+    select([codeTarget.partId]);
     setReveal({ line: codeTarget.line, nonce: Date.now() });
     useApp.getState().openCode(null);
-  }, [codeTarget]);
+  }, [codeTarget, save, select]);
 
   // Keep a file that still exists open.
   useEffect(() => {
@@ -142,7 +145,7 @@ export function FirmwareView() {
         active={active}
         onOpen={open}
         onCreate={(partId, path) => void dispatch({ type: 'firmware.write', partId, path, content: '' }).then((r) => r && open({ partId, path }))}
-        onDelete={(f) => void dispatch({ type: 'firmware.remove', partId: f.partId, path: f.path })}
+        onDelete={(f) => { save.flush(); save.forget(); void dispatch({ type: 'firmware.remove', partId: f.partId, path: f.path }); }}
       />
       <div className="editor-pane">
         {ctrl && active && (
@@ -162,7 +165,8 @@ export function FirmwareView() {
               </span>
             </div>
             <Editor
-              key={`${active.partId}:${active.path}`}
+              key={`${project.id}:${active.partId}:${active.path}`}
+              sourceFile={active}
               value={text}
               language={active.path.endsWith('.py') ? 'python' : 'cpp'}
               readOnly={generated}

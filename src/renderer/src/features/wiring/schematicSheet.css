@@ -1,0 +1,122 @@
+/* The sheet uses engineering notation; panels retain the application's UI typography. */
+.schematic-workspace .schematic-circuit-sheet {
+  background: var(--sch-paper, var(--bg-0));
+}
+
+.schematic-workspace .sym {
+  color: var(--sch-symbol, var(--text));
+}
+.schematic-workspace .sym .sym-body {
+  fill: var(--sch-body, var(--sym-body));
+  stroke: var(--sch-border, var(--sym-line));
+  stroke-width: 1.2;
+  animation: none;
+}
+.schematic-workspace .sym.selected .sym-body,
+.schematic-workspace .sym.agent .sym-body {
+  fill: var(--sch-body, var(--sym-body));
+  stroke: var(--sch-border, var(--sym-line));
+  stroke-width: 1.2;
+  animation: none;
+}
+.schematic-workspace .sym .sym-drag { cursor: move; }
+.schematic-workspace .schematic-symbol-hit { fill: transparent; stroke: none; }
+.schematic-workspace .sym .schematic-symbol-selection {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+.schematic-workspace .sym.selected .schematic-symbol-selection {
+  stroke: var(--accent);
+  stroke-width: 1.1;
+}
+.schematic-workspace .sym.agent .schematic-symbol-selection {
+  animation: schematic-symbol-change 1.6s ease-out 1;
+}
+@keyframes schematic-symbol-change {
+  from { stroke: var(--agent); stroke-width: 2.3; }
+  to { stroke: var(--agent); stroke-width: 0; }
+}
+.schematic-workspace .sym .sym-ref,
+.schematic-workspace .schematic-standard-ref {
+  fill: var(--sch-symbol, var(--text));
+  font: 16px 'Times New Roman', Georgia, serif;
+}
+.schematic-workspace .sym .sym-name,
+.schematic-workspace .schematic-standard-value {
+  fill: var(--sch-symbol, var(--text));
+  font: 15px 'Times New Roman', Georgia, serif;
+}
+.schematic-workspace .schematic-symbol-subtype {
+  fill: var(--sch-muted, var(--text-2));
+  font: 11px var(--font);
+}
+.schematic-workspace .schematic-device-caption {
+  fill: var(--sch-muted, var(--text-2));
+  font: 11px var(--font);
+}
+.schematic-workspace .schematic-symbol-role {
+  fill: var(--sch-ink, var(--text));
+  font: 14px 'Times New Roman', Georgia, serif;
+}
+.schematic-workspace .sym .sym-more {
+  fill: var(--sch-muted, var(--text-3));
+  font: 11px var(--font);
+}
+.schematic-workspace .sym .pin-line {
+  stroke: var(--sch-ink, var(--text));
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+.schematic-workspace .sym .pin-label {
+  fill: var(--sch-ink, var(--text));
+  font: 15px 'Times New Roman', Georgia, serif;
+}
+.schematic-workspace .schematic-pin-id {
+  fill: var(--sch-ink, var(--text));
+  font: 14px 'Times New Roman', Georgia, serif;
+}
+.schematic-workspace .sym .pin-hit { fill: transparent; }
+.schematic-workspace .sym .pin-dot {
+  fill: var(--sch-paper, var(--bg-0));
+  stroke: var(--sch-symbol, var(--text));
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+.schematic-workspace .sym .pin-dot.wired { fill: none; stroke: none; }
+.schematic-workspace .sym .pin-hit:hover + .pin-dot,
+.schematic-workspace .sym .pin-dot.active {
+  fill: var(--accent);
+  stroke: var(--accent);
+  r: 3.5px;
+}
+.schematic-workspace .schematic-standard .sym-body {
+  fill: transparent;
+  stroke: none;
+}
+.schematic-workspace .schematic-standard .standard-symbol-graphic {
+  color: var(--sch-symbol, var(--text));
+}
+.schematic-workspace .wire {
+  stroke-width: 1.8;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.schematic-workspace .wire.selected { stroke-width: 2.5; }
+.schematic-workspace .wire-hit { stroke-width: 10; }
+.schematic-workspace .junction { stroke: none; }
+.schematic-workspace .net-label text,
+.schematic-workspace .net-name {
+  font: 15px 'Times New Roman', Georgia, serif;
+  pointer-events: none;
+}
+.schematic-workspace .net-power-glyph {
+  color: var(--sch-power, var(--net-power));
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.schematic-workspace .net-power-glyph text {
+  fill: var(--sch-power, var(--net-power));
+  stroke: none;
+  font: 15px 'Times New Roman', Georgia, serif;
+}

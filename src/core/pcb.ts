@@ -1,4 +1,7 @@
 import { DEG2RAD, round } from './math';
+import { projectForBoard } from './boards';
+import { DEFAULT_PCB_RULES, pcbConfiguration } from './pcbConfiguration';
+import { resolvedFootprint } from './pcbFootprint';
 import type { ModuleLookup, Net, PcbPlacement, PcbSide, Project, Vec2 } from './types';
 
 /**
@@ -6,7 +9,7 @@ import type { ModuleLookup, Net, PcbPlacement, PcbSide, Project, Vec2 } from './
  * cost (JLCPCB's standard service asks for ≥ 0.127 mm tracks and gaps and ≥ 0.3 mm
  * holes; these values keep a comfortable margin). Pads are for 2.54 mm pin headers.
  */
-export const PCB_RULES = { signalWidth: 0.25, powerWidth: 0.6, clearance: 0.2, edgeClearance: 0.5, padDrill: 1.0, padDiameter: 1.7, viaDrill: 0.4, viaDiameter: 0.8, thickness: 1.6 } as const;
+export const PCB_RULES = DEFAULT_PCB_RULES;
 
 /** A net that carries supply current (any supply or ground pin on it) and so gets the wider track. */
 export function isSupplyNet(project: Project, lookup: ModuleLookup, net: Net): boolean {
@@ -32,31 +35,42 @@ export function padPosition(pl: PcbPlacement, pos: Vec2): Vec2 {
 }
 
 export interface PcbPad {
+  /** Physical pad identity; distinct even when several pads share one logical pin. */
+  key: string;
+  number: string;
   partId: string;
   pinId: string;
   name: string;
   side: PcbSide;
   x: number;
   y: number;
+  size: Vec2;
+  drill: number;
+  shape: 'circle' | 'rect' | 'oval';
+  /** Counter-clockwise orientation, matching the board placement convention. */
+  rotation: number;
   netId?: string;
   net?: string;
 }
 
 /** Every pad of every placed part, in board coordinates, with its net. */
-export function pcbPads(project: Project, lookup: ModuleLookup): PcbPad[] {
+export function pcbPads(project: Project, lookup: ModuleLookup, boardId?: string): PcbPad[] {
+  if (boardId !== undefined) return pcbPads(projectForBoard(project, boardId), lookup);
   const netOf = new Map<string, { id: string; name: string }>();
   for (const n of project.nets) for (const nd of n.nodes) netOf.set(`${nd.partId}.${nd.pinId}`, { id: n.id, name: n.name });
   const pads: PcbPad[] = [];
+  const { rules } = pcbConfiguration(project.pcb);
   for (const part of project.parts) {
     const pl = project.pcb.placements[part.id];
     const def = pl && lookup(part.moduleId);
     if (!pl || !def?.pins) continue;
-    def.pins.forEach((pin, i) => {
-      // Pins without a footprint position are laid out in a row so they stay reachable.
-      const pos: Vec2 = pin.pos ?? [(i - (def.pins!.length - 1) / 2) * 2.54, 0];
-      const [x, y] = padPosition(pl, pos);
+    const footprint = resolvedFootprint(def);
+    const generic = def.footprint?.pads === undefined;
+    footprint.pads.forEach((pad) => {
+      const pin = def.pins!.find((pin) => pin.id === pad.pinId)!;
+      const [x, y] = padPosition(pl, pad.at);
       const net = netOf.get(`${part.id}.${pin.id}`);
-      pads.push({ partId: part.id, pinId: pin.id, name: pin.name, side: pl.side, x, y, ...(net ? { netId: net.id, net: net.name } : {}) });
+      pads.push({ key: `${part.id}.${generic ? pin.id : pad.number}`, number: pad.number, partId: part.id, pinId: pin.id, name: pin.name, side: pl.side, x, y, size: generic ? [rules.padDiameter, rules.padDiameter] : [...pad.size], drill: generic ? rules.padDrill : pad.drill, shape: pad.shape, rotation: pl.rotation, ...(net ? { netId: net.id, net: net.name } : {}) });
     });
   }
   return pads;
@@ -71,41 +85,73 @@ export interface RatsLine {
   toPad: string;
 }
 
-const PAD_SNAP = 0.8;
+const distanceToSegment = (p: Vec2, a: Vec2, b: Vec2): number => {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const length2 = dx * dx + dy * dy;
+  const t = length2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length2)) : 0;
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+};
+
+const touches = (p: Vec2, points: Vec2[], radius: number): boolean => points.some((b, i) => i > 0 && distanceToSegment(p, points[i - 1], b) <= radius + 1e-6);
+
+function segmentsTouch(a: Vec2, b: Vec2, c: Vec2, d: Vec2, gap: number): boolean {
+  const cross = (p: Vec2, q: Vec2, r: Vec2) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const ab = [cross(a, b, c), cross(a, b, d)];
+  const cd = [cross(c, d, a), cross(c, d, b)];
+  if (ab[0] * ab[1] < 0 && cd[0] * cd[1] < 0) return true;
+  return Math.min(distanceToSegment(a, c, d), distanceToSegment(b, c, d), distanceToSegment(c, a, b), distanceToSegment(d, a, b)) <= gap + 1e-6;
+}
+
+/** A copper stroke touches the actual rotated circular, rectangular or oval land. */
+export function padTouches(pad: Pick<PcbPad, 'x' | 'y' | 'size' | 'shape' | 'rotation'>, points: Vec2[], stroke: number): boolean {
+  const angle = pad.rotation * DEG2RAD, c = Math.cos(angle), s = Math.sin(angle);
+  const local: Vec2[] = points.map(([x, y]) => [(x - pad.x) * c - (y - pad.y) * s, (x - pad.x) * s + (y - pad.y) * c]);
+  const [w, h] = pad.size.map((size) => size / 2), radius = Math.min(w, h), gap = stroke / 2;
+  if (pad.shape === 'circle') return touches([0, 0], local, radius + gap);
+  if (pad.shape === 'oval') {
+    const a: Vec2 = w >= h ? [radius - w, 0] : [0, radius - h];
+    const b: Vec2 = [-a[0], -a[1]];
+    return local.some((at, i) => i > 0 && segmentsTouch(local[i - 1], at, a, b, radius + gap));
+  }
+  const corners: Vec2[] = [[-w, -h], [w, -h], [w, h], [-w, h]];
+  return local.some(([x, y]) => Math.abs(x) <= w && Math.abs(y) <= h) || local.some((at, i) => i > 0 && corners.some((corner, j) => segmentsTouch(local[i - 1], at, corner, corners[(j + 1) % 4], gap)));
+}
 
 /**
  * Connections that still have to be routed: for every net, the shortest set of
  * straight lines joining pad groups that the existing traces do not already connect.
  */
-export function ratsnest(project: Project, lookup: ModuleLookup): RatsLine[] {
+export function ratsnest(project: Project, lookup: ModuleLookup, boardId?: string): RatsLine[] {
+  if (boardId !== undefined) return ratsnest(projectForBoard(project, boardId), lookup);
   const pads = pcbPads(project, lookup);
   const lines: RatsLine[] = [];
   for (const net of project.nets) {
     const mine = pads.filter((p) => p.netId === net.id);
     if (mine.length < 2) continue;
-    const parent = mine.map((_, i) => i);
+    const traces = project.pcb.traces.filter((t) => t.netId === net.id);
+    const vias = project.pcb.vias.filter((v) => v.netId === net.id);
+    const parent = Array.from({ length: mine.length + traces.length + vias.length }, (_, i) => i);
     const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
     const union = (a: number, b: number) => {
       parent[find(a)] = find(b);
     };
-    // Pads touched by the same chain of traces are already connected.
-    const traces = project.pcb.traces.filter((t) => t.netId === net.id);
-    const near = (p: Vec2, q: Vec2) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= PAD_SNAP;
-    const groups: number[][] = traces.map((t) => mine.map((pad, i) => (t.points.some((pt) => near(pt, [pad.x, pad.y])) ? i : -1)).filter((i) => i >= 0));
-    // Merge traces that share a vertex into one electrical group.
-    const tParent = traces.map((_, i) => i);
-    const tFind = (i: number): number => (tParent[i] === i ? i : (tParent[i] = tFind(tParent[i])));
+    // Through-hole pads and actual through vias bridge layers; crossing traces do not.
+    for (let i = 0; i < mine.length; i++) {
+      traces.forEach((trace, j) => { if (padTouches(mine[i], trace.points, trace.width)) union(i, mine.length + j); });
+    }
     for (let i = 0; i < traces.length; i++) {
       for (let j = i + 1; j < traces.length; j++) {
-        if (traces[i].points.some((p) => traces[j].points.some((q) => near(p, q)))) tParent[tFind(i)] = tFind(j);
+        const a = traces[i], b = traces[j];
+        if (a.layer !== b.layer) continue;
+        if (a.points.some((p, ai) => ai > 0 && b.points.some((q, bi) => bi > 0 && segmentsTouch(a.points[ai - 1], p, b.points[bi - 1], q, (a.width + b.width) / 2)))) union(mine.length + i, mine.length + j);
       }
     }
-    const byRoot = new Map<number, number[]>();
-    groups.forEach((g, i) => {
-      const r = tFind(i);
-      byRoot.set(r, [...(byRoot.get(r) ?? []), ...g]);
+    vias.forEach((via, i) => {
+      const index = mine.length + traces.length + i;
+      traces.forEach((trace, j) => { if (touches(via.at, trace.points, (via.diameter + trace.width) / 2)) union(index, mine.length + j); });
+      mine.forEach((pad, j) => { if (padTouches(pad, [via.at, via.at], via.diameter)) union(index, j); });
+      vias.slice(0, i).forEach((other, j) => { if (Math.hypot(other.at[0] - via.at[0], other.at[1] - via.at[1]) <= (other.diameter + via.diameter) / 2) union(index, mine.length + traces.length + j); });
     });
-    for (const g of byRoot.values()) for (let i = 1; i < g.length; i++) union(g[0], g[i]);
 
     // Kruskal over the remaining groups.
     const edges: { a: number; b: number; d: number }[] = [];
@@ -120,7 +166,7 @@ export function ratsnest(project: Project, lookup: ModuleLookup): RatsLine[] {
       union(e.a, e.b);
       const A = mine[e.a];
       const B = mine[e.b];
-      lines.push({ netId: net.id, net: net.name, from: [A.x, A.y], to: [B.x, B.y], fromPad: `${A.partId}.${A.pinId}`, toPad: `${B.partId}.${B.pinId}` });
+      lines.push({ netId: net.id, net: net.name, from: [A.x, A.y], to: [B.x, B.y], fromPad: A.key, toPad: B.key });
     }
   }
   return lines;

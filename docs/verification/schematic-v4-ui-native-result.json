@@ -1,0 +1,12 @@
+{
+  "nativeFiles": 4,
+  "comparedNets": 30,
+  "boardParts": [
+    "U1",
+    "U2",
+    "DRV1",
+    "DRV2",
+    "S2",
+    "PS1"
+  ]
+}

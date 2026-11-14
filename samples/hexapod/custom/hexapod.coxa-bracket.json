@@ -94,7 +94,30 @@
     "process": "3d-print",
     "material": "PETG",
     "fill": 0.6,
-    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the web on the bed. Press an M3 nut into the pocket behind the femur pivot before fitting the servo."
+    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the web on the bed. Press an M3 nut into the pocket behind the femur pivot before fitting the servo.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 8,
+        "limits": [-0.05, -0.15],
+        "note": "press fit for F693ZZ"
+      },
+      {
+        "feature": "hole",
+        "diameter": 3.2,
+        "fit": "H12",
+        "note": "M3 close clearance"
+      },
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance"
+      }
+    ]
   },
   "solid": {
     "features": [

@@ -1,0 +1,85 @@
+import { Check, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { assemblyPath } from '@core/assembly';
+import { projectBoards } from '@core/boards';
+import { searchModules } from '@core/catalog';
+import { electricalRole } from '@core/electricalRole';
+import { symbolLayout } from '@core/schematic';
+import { boardSheets } from '@core/schematicSheets';
+import { dispatch, useApp } from '@/state/store';
+import { SchematicIcon } from '@/features/wiring/SchematicIcons';
+import { SchematicModal } from '@/features/wiring/SchematicModal';
+import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
+import { SCHEMATIC_ADD_KINDS, type SchematicAddKind } from '@/features/wiring/schematicUi';
+
+/** One explicit creation dialog; all six kinds use existing shared commands. */
+export function SchematicAddDialog({ close, initialKind = 'board' }: { close(): void; initialKind?: SchematicAddKind }) {
+  const project = useApp((s) => s.project)!;
+  const catalog = useApp((s) => s.catalog);
+  const selectedBoard = useApp((s) => s.boardId);
+  const section = useApp((s) => s.schematicSection);
+  const currentAssembly = useApp((s) => s.schematicAssemblyId);
+  const selectedSheet = useApp((s) => s.schematicSheetId);
+  const navigate = useApp((s) => s.setSchematicView);
+  const select = useApp((s) => s.select);
+  const [kind, setKind] = useState(initialKind);
+  const [name, setName] = useState('');
+  const [target, setTarget] = useState(section === 'boards' ? selectedBoard ?? '' : '');
+  const [sheetId, setSheetId] = useState(section === 'boards' ? selectedSheet ?? '' : '');
+  const [assemblyId, setAssemblyId] = useState(currentAssembly ?? '');
+  const [query, setQuery] = useState('');
+  const [moduleId, setModuleId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const boards = projectBoards(project);
+  const boardId = boards.some((board) => board.id === target) ? target : kind === 'module' ? '' : boards[0].id;
+  const sheets = boardId ? boardSheets(project, boardId) : [];
+  const currentSheet = sheets.find((sheet) => sheet.id === sheetId)?.id ?? sheets[0]?.id;
+  const removedBoard = !!target && !boards.some((board) => board.id === target);
+  const removedSheet = !!boardId && !!sheetId && !sheets.some((sheet) => sheet.id === sheetId);
+  const invalidPlacement = (kind === 'sheet' || kind === 'component' || kind === 'module') && (removedBoard || kind !== 'sheet' && removedSheet);
+  const isPart = kind !== 'board' && kind !== 'sheet';
+  const title = SCHEMATIC_ADD_KINDS.find((item) => item.kind === kind)!;
+  const modules = useMemo(() => {
+    const merged = Array.from(new Map([...catalog, ...project.customModules].map((def) => [def.id, def])).values());
+    return searchModules(merged, { query }).filter((def) => electricalRole(def) === kind).sort((a, b) => a.name.localeCompare(b.name));
+  }, [catalog, project.customModules, query, kind]);
+  const chosen = modules.find((def) => def.id === moduleId);
+  const valid = !busy && !invalidPlacement && (isPart ? !!chosen && (kind !== 'component' || !!boardId && !!currentSheet) : !!name.trim() && (kind !== 'sheet' || !!boardId));
+
+  const create = async () => {
+    if (!valid) return;
+    setBusy(true);
+    if (kind === 'board') {
+      const result = await dispatch<{ id: string }>({ type: 'board.create', name: name.trim() });
+      if (result) { select([]); navigate({ section: 'boards', boardId: result.id, sheetId: 'SCH1', assemblyId: null }); close(); }
+    } else if (kind === 'sheet') {
+      const result = await dispatch<{ sheetId: string }>({ type: 'schematic.sheet.create', boardId, name: name.trim() });
+      if (result) { select([]); navigate({ section: 'boards', boardId, sheetId: result.sheetId, assemblyId: null }); close(); }
+    } else if (chosen) {
+      const mounted = (kind === 'component' || kind === 'module') && boardId;
+      const result = await dispatch<{ id: string }>({ type: 'part.add', moduleId: chosen.id, ...(name.trim() ? { name: name.trim() } : {}), ...(mounted ? { boardId, schematicSheetId: currentSheet } : {}), ...(kind === 'actuator' && assemblyId ? { assemblyId } : {}) });
+      if (result) {
+        navigate(mounted ? { section: 'boards', boardId, sheetId: currentSheet, assemblyId: null } : { section: kind === 'actuator' ? 'actuators' : kind === 'battery' ? 'batteries' : 'modules', assemblyId: kind === 'actuator' ? assemblyId || null : null });
+        select([result.id]); close();
+      }
+    }
+    setBusy(false);
+  };
+
+  return <SchematicModal wide title="Add to electronics" description="Choose what you are adding. Each item has a clear place in the project." close={close}>
+    <form onSubmit={(event) => { event.preventDefault(); void create(); }}>
+      <div className="schematic-add-layout">
+        <nav className="schematic-add-kinds" aria-label="What to add">{SCHEMATIC_ADD_KINDS.map((item) => <button type="button" key={item.kind} className={`schematic-add-kind ${kind === item.kind ? 'active' : ''}`} onClick={() => { setKind(item.kind); setModuleId(''); setName(''); setQuery(''); }}><SchematicIcon kind={item.kind} size={18} /><span><strong>{item.name}</strong><small>{item.description}</small></span></button>)}</nav>
+        <section className="schematic-add-fields" key={kind}>
+          <h3>Add {title.name.toLowerCase()}</h3><p>{title.description}</p>
+          {isPart && <><div className="schematic-catalog-search"><Search size={15} /><input data-autofocus aria-label="Search catalog" placeholder={kind === 'battery' ? 'Search batteries…' : `Search ${title.name.toLowerCase()}s…`} value={query} onChange={(event) => setQuery(event.target.value)} /></div><div className="schematic-catalog-list" aria-label="Catalog choices">{modules.map((def) => { const layout = symbolLayout(def); return <button type="button" key={def.id} className={`schematic-catalog-item ${chosen?.id === def.id ? 'active' : ''}`} onClick={() => setModuleId(def.id)}><svg viewBox={`-24 -8 ${layout.width + 48} ${layout.height + 16}`} aria-hidden="true"><SymbolDrawing primitives={layout.primitives} /></svg><span><b>{def.name}</b><small>{def.schematicSymbol?.value ?? `${def.pins!.length} external pins · ${def.subcategory ?? def.category}`}</small></span>{chosen?.id === def.id && <Check className="catalog-pick" size={14} />}</button>; })}{!modules.length && <p className="schematic-catalog-note">No matching catalog parts.</p>}</div></>}
+          <label htmlFor="schematic-new-name">Name{isPart ? ' (optional)' : ''}</label><input id="schematic-new-name" data-autofocus={!isPart || undefined} autoFocus={!isPart} required={!isPart} maxLength={120} value={name} placeholder={isPart ? chosen?.name ?? 'Use the catalog name' : kind === 'board' ? 'Motion controller' : 'Power and protection'} onChange={(event) => setName(event.target.value)} />
+          {(kind === 'sheet' || kind === 'component' || kind === 'module') && <><label htmlFor="schematic-add-board">{kind === 'module' ? 'Mount on board' : 'Control board'}</label><select id="schematic-add-board" value={removedBoard ? '__removed_board__' : boardId} onChange={(event) => { setTarget(event.target.value); setSheetId(''); }}>{kind === 'module' && <option value="">Not mounted yet</option>}{removedBoard && <option value="__removed_board__" disabled>This board was removed</option>}{boards.map((board) => <option key={board.id} value={board.id}>{board.name}</option>)}</select>{kind !== 'sheet' && !!boardId && !removedBoard && <><label htmlFor="schematic-add-sheet">Schematic sheet</label><select id="schematic-add-sheet" value={removedSheet ? '__removed_sheet__' : currentSheet} onChange={(event) => setSheetId(event.target.value)}>{removedSheet && <option value="__removed_sheet__" disabled>This sheet was removed</option>}{sheets.map((sheet) => <option key={sheet.id} value={sheet.id}>{sheet.name}</option>)}</select></>}</>}
+          {kind === 'actuator' && <><label htmlFor="schematic-add-assembly">Assembly</label><select id="schematic-add-assembly" value={assemblyId} onChange={(event) => setAssemblyId(event.target.value)}><option value="">Robot</option>{project.assemblies.map((assembly) => <option key={assembly.id} value={assembly.id}>{assemblyPath(project, assembly.id).map((item) => item.name).join(' / ')}</option>)}</select></>}
+          <div className="dialog-callout"><SchematicIcon kind={kind} size={15} /><span>{kind === 'board' ? 'The board starts with one sheet. Add more pages under the same board.' : kind === 'sheet' || kind === 'component' ? 'Board sheets share the project’s electrical nets and the same physical PCB.' : kind === 'module' ? 'The library defines the internal pinout. Mount the module and wire its external pins.' : 'This adds one real device. It does not create an editable collection of schematic sheets.'}</span></div>
+        </section>
+      </div>
+      <footer><button type="button" className="btn" onClick={close}>Cancel</button><button className="btn primary" disabled={!valid}>{busy ? 'Adding…' : `Add ${title.name.toLowerCase()}`}</button></footer>
+    </form>
+  </SchematicModal>;
+}

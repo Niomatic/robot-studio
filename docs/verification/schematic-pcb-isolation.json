@@ -1,0 +1,27 @@
+{
+  "primary": {
+    "board": {
+      "id": "PCB1",
+      "name": "Motion controller",
+      "width": 100,
+      "height": 80
+    },
+    "placed": 0,
+    "traces": 0
+  },
+  "selected": {
+    "board": {
+      "id": "PCB2",
+      "name": "Power distribution",
+      "width": 70,
+      "height": 50
+    },
+    "placed": [
+      "PS1",
+      "C2",
+      "J2"
+    ],
+    "traces": 4,
+    "unrouted": 0
+  }
+}

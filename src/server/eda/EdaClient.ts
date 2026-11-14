@@ -5,15 +5,15 @@ import { WorkerHost } from '../threads/WorkerHost';
 import { localEda, type EdaApi } from './Eda';
 
 /** The EDA core in a worker thread: routing a board takes seconds and must not stall the server. */
-class WorkerEda implements EdaApi {
+export class WorkerEda implements EdaApi {
   private host: WorkerHost;
 
   constructor(file: string) {
     this.host = new WorkerHost({ file, what: 'The EDA core', timeoutMs: 180_000 });
   }
 
-  route(request: RouteRequest): Promise<RouteResult> {
-    return this.host.call('route', [request]) as Promise<RouteResult>;
+  route(request: RouteRequest, options?: { toolsDir?: string }): Promise<RouteResult> {
+    return this.host.call('route', [request, options]) as Promise<RouteResult>;
   }
 
   check(circuit: CircuitElement[], size: { width: number; height: number }): Promise<DrcFinding[]> {

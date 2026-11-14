@@ -1,0 +1,50 @@
+{
+  "sourceHash": "e95299b738fc6ad337b9fcb89203e8401d29f8b799181b9f0ce86ae6736b0f6c",
+  "baselineSourceHash": "31ac7cdf56933fce29c82d84b566d339b9ccb6973684656b5ab86a0839e46976",
+  "baselineResult": "D:\\Robot-Studio\\.worktrees\\verification-build\\qa-pcb-v1\\pcb-v1-qa-result.json",
+  "commands": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T14:28:28.639Z",
+      "endedUtc": "2026-11-14T14:28:29.795Z",
+      "elapsedSeconds": 1.156,
+      "exitCode": 0,
+      "logPath": "D:\\Robot-Studio\\.worktrees\\verification-build\\qa-pcb-v1-final\\pcb-v1-final-qa-typecheck.log"
+    },
+    {
+      "name": "delta",
+      "command": "npm test -- src/renderer/src/features/board/three --reporter=default --reporter=json --outputFile=D:\\Robot-Studio\\.worktrees\\verification-build\\qa-pcb-v1-final\\pcb-v1-final-qa-delta.json",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T14:28:33.165Z",
+      "endedUtc": "2026-11-14T14:28:34.103Z",
+      "elapsedSeconds": 0.938,
+      "exitCode": 0,
+      "logPath": "D:\\Robot-Studio\\.worktrees\\verification-build\\qa-pcb-v1-final\\pcb-v1-final-qa-delta.log",
+      "summary": {
+        "files": 3,
+        "suites": 5,
+        "passed": 74,
+        "failed": 0,
+        "skipped": 0,
+        "success": true
+      }
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "cwd": "D:\\Robot-Studio\\.worktrees\\verification-build",
+      "startedUtc": "2026-11-14T14:28:47.473Z",
+      "endedUtc": "2026-11-14T14:28:49.137Z",
+      "elapsedSeconds": 1.664,
+      "exitCode": 0,
+      "logPath": "D:\\Robot-Studio\\.worktrees\\verification-build\\qa-pcb-v1-final\\pcb-v1-final-qa-build.log"
+    }
+  ],
+  "verifiedUtc": "2026-11-14T14:28:52.542Z",
+  "snapshotHashAfter": "e95299b738fc6ad337b9fcb89203e8401d29f8b799181b9f0ce86ae6736b0f6c",
+  "snapshotDrift": [],
+  "rootSourceHashAfter": "e95299b738fc6ad337b9fcb89203e8401d29f8b799181b9f0ce86ae6736b0f6c",
+  "rootSourceDrift": []
+}

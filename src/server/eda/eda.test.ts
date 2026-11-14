@@ -5,6 +5,7 @@ import { PCB_RULES, ratsnest } from '@core/pcb';
 import { createProject } from '@core/project';
 import type { ModuleLookup, Project } from '@core/types';
 import { localEda } from './Eda';
+import { locateAutorouter } from './freerouting/locator';
 
 /**
  * The EDA core (tscircuit) on a small board made through ordinary commands: a row of
@@ -60,7 +61,8 @@ describe('EDA core', () => {
     expect(job.nets.map((n) => [n.name, n.width])).toEqual([['+5V', 0.6], ['GND', 0.6], ['SIG_A', 0.25], ['SIG_B', 0.25], ['SIG_C', 0.25]]);
   });
 
-  it('routes every connection, passes the design rules, and writes fabrication files', async () => {
+  it('routes every connection, passes the design rules, and writes fabrication files', async (context) => {
+    if (!(await locateAutorouter()).available) { context.skip(); return; }
     const t = board();
     const routed = await localEda.route(routeRequest(t.project, t.lookup));
     expect(routed.traces.length).toBeGreaterThanOrEqual(5);

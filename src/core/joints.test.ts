@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joints, poseAt, travelSamples } from './joints';
+import { joints, poseAt, posedBetween, travelSamples } from './joints';
 import { buildArm as build } from './testing/arm';
 import type { Project } from './types';
 
@@ -53,6 +53,19 @@ describe('joints', () => {
     expect(() => t.run({ type: 'joint.define', mateId: shoulder.id, joint: { min: -30, max: 30 } })).toThrow(/outside -30 … 30/);
     t.run({ type: 'joint.define', mateId: shoulder.id, joint: null });
     expect(joints(t.project).map((m) => m.joint.name)).toEqual(['elbow']);
+  });
+
+  it('names the joints away from rest that move one of two parts, and not one that moves both', () => {
+    const t = build();
+    const [base, upper, lower] = [0, 1, 2].map((n) => partOf(t.project, n).id);
+    const id = (name: string) => joints(t.project).find((m) => m.joint.name === name)!.id;
+    expect(posedBetween(t.project, id('elbow'), lower, base)).toEqual([]); // the built pose
+    t.run({ type: 'joint.move', values: { shoulder: 40 } });
+    expect(posedBetween(t.project, id('elbow'), lower, base)).toEqual([{ joint: id('shoulder'), name: 'shoulder', value: 40, rest: 0, unit: '°', part: lower }]);
+    // the shoulder carries the upper and the lower arm alike: it changes nothing between them
+    expect(posedBetween(t.project, id('elbow'), lower, upper)).toEqual([]);
+    // the joint being tested is never its own cause
+    expect(posedBetween(t.project, id('shoulder'), upper, base)).toEqual([]);
   });
 
   it('samples a travel at both ends, where it stands, and in between', () => {

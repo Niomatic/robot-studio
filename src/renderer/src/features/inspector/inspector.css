@@ -20,6 +20,21 @@
 .proc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 11px; }
 .proc-tile { display: grid; place-items: center; height: 34px; border-radius: 7px; border: 1px solid var(--line); color: var(--text-3); font-size: 11.5px; text-align: center; }
 .proc-tile.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+/* how exact it has to be: the names keep their width, the choice takes what is left */
+.kv.made-facts { grid-template-columns: max-content minmax(0, 1fr); align-items: center; }
+.kv.made-facts select.input { min-width: 0; width: 100%; margin: 3px 0; }
+.kv.made-facts .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the drawing of a made part: the sheet takes the ink and the paper of the theme */
+.dialog.sheet-dialog { width: min(1500px, calc(100vw - 48px)); }
+.sheet-dialog .dialog-head { flex-wrap: wrap; }
+.sheet-scale { color: var(--text-3); font: 11.5px var(--mono); }
+.sheet-view { min-height: 0; overflow: auto; padding: 14px; background: var(--bg-0); color: var(--text); border-radius: 0 0 12px 12px; }
+.sheet-view.waiting { display: grid; place-items: center; height: 320px; color: var(--text-3); }
+/* The whole sheet in view: as wide as the dialog or as high as the window leaves, whichever comes first. */
+.sheet-view svg { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 180px); margin: 0 auto; border: 1px solid var(--line); border-radius: 4px; color: var(--text); }
+.sheet-view .paper { fill: var(--bg-1); }
+.sheet-warnings { margin: 0; padding: 10px 16px 12px 32px; border-top: 1px solid var(--line); color: var(--warn); font-size: 12px; }
 
 /* the program on a board */
 .steps { display: flex; gap: 4px; margin: 10px 0; }

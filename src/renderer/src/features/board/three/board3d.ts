@@ -1,0 +1,113 @@
+import { Box3, Matrix4, Vector3 } from 'three';
+import { boardById, projectForBoard } from '@core/boards';
+import { electricalRole } from '@core/electricalRole';
+import { footprintSize, geometryBounds, unionBounds } from '@core/geometry';
+import { DEG2RAD, poseMatrix } from '@core/math';
+import { PCB_MODEL_ASSETS, pcbModelAsset } from '@core/pcbModelAssets';
+import { resolvedFootprint, type PcbFootprintModel } from '@core/pcbFootprint';
+import { pcbConfiguration, type PcbCopperLayer } from '@core/pcbConfiguration';
+import { padPosition, pcbPads } from '@core/pcb';
+import type { ModuleDef, ModuleLookup, PcbPlacement, Project, Vec2, Vec3 } from '@core/types';
+
+export interface SceneHole { id: string; x: number; y: number; diameter: number; plated: boolean; cutout: boolean }
+export interface ScenePad { id: string; partId: string; pinId: string; x: number; y: number; diameter: number; drill: number; size: Vec2; shape: 'circle' | 'rect' | 'oval'; rotation: number; netId?: string }
+export interface SceneComponent {
+  id: string; name: string; def: ModuleDef; kind: 'catalog' | 'connection' | 'models'; models: PcbFootprintModel[];
+  position: Vec3; rotation: number; bottom: boolean; seating: number;
+  footprint: { width: number; height: number };
+}
+export interface Board3DScene {
+  boardId: string; width: number; height: number; thickness: number; copperThickness: number;
+  maskColor: ReturnType<typeof pcbConfiguration>['stackup']['solderMaskColor'];
+  layers: { id: PcbCopperLayer; z: number }[];
+  dielectric: { bottom: number; top: number }[];
+  pads: ScenePad[]; vias: ScenePad[]; holes: SceneHole[]; components: SceneComponent[];
+  traces: { id: string; layer: PcbCopperLayer; width: number; points: Vec2[]; netId: string }[];
+  warnings: string[]; missingModules: string[];
+}
+
+/** Board millimetres become a centred right-handed, Z-up scene. */
+export const boardPoint3d = (width: number, height: number, x: number, y: number): Vec2 => [x - width / 2, height / 2 - y];
+
+/** Rz * Ry(pi) flips bottom models without reflecting their geometry or reversing the placement angle. */
+export function componentMatrix(component: Pick<SceneComponent, 'position' | 'rotation' | 'bottom'>): Matrix4 {
+  const matrix = new Matrix4().makeRotationZ(component.rotation * DEG2RAD);
+  if (component.bottom) matrix.multiply(new Matrix4().makeRotationY(Math.PI));
+  return matrix.setPosition(...component.position);
+}
+
+export function boardSceneBounds(scene: Board3DScene) {
+  const bodies = scene.components.flatMap((item) => item.kind === 'catalog' ? [geometryBounds(item.def.geometry, componentMatrix(item))] : item.kind === 'models' ? item.models.map((model) => {
+    const bounds = pcbModelAsset(model.assetId).bounds, transformed = new Box3(new Vector3(...bounds.min), new Vector3(...bounds.max)).applyMatrix4(componentMatrix(item).multiply(poseMatrix(model.offset, model.rotation)));
+    return { min: transformed.min.toArray() as Vec3, max: transformed.max.toArray() as Vec3 };
+  }) : []);
+  return unionBounds([{ min: [-scene.width / 2, -scene.height / 2, -scene.thickness / 2], max: [scene.width / 2, scene.height / 2, scene.thickness / 2] }, ...bodies])!;
+}
+
+function component(partId: string, name: string, def: ModuleDef, placement: PcbPlacement, width: number, height: number, thickness: number): SceneComponent {
+  const footprint = footprintSize(def), bounds = geometryBounds(def.geometry), role = electricalRole(def);
+  const references = resolvedFootprint(def).models, models = references.every((model) => Object.hasOwn(PCB_MODEL_ASSETS, model.assetId)) ? references : [];
+  const mismatch = bounds.max[0] - bounds.min[0] > footprint.width * 1.5 || bounds.max[1] - bounds.min[1] > footprint.height * 1.5;
+  const kind = models.length ? 'models' : role === 'actuator' || role === 'battery' || mismatch || !def.geometry.primitives.length ? 'connection' : 'catalog';
+  const nonMetal = def.geometry.primitives.filter((primitive) => primitive.material !== 'metal');
+  // Illustrative seating clears downward plastic housings while leaving actual catalog leads unchanged.
+  const seating = kind === 'catalog' && nonMetal.length ? Math.max(0, -geometryBounds({ primitives: nonMetal }).min[2]) : 0;
+  const [x, y] = boardPoint3d(width, height, placement.x, placement.y), bottom = placement.side === 'bottom';
+  return { id: partId, name, def, kind, models, footprint, rotation: placement.rotation, bottom, seating, position: [x, y, (bottom ? -1 : 1) * (thickness / 2 + seating)] };
+}
+
+/** One selected board only; assembly poses and the original document are never changed. */
+export function projectBoardScene(project: Project, lookup: ModuleLookup, boardId: string): Board3DScene {
+  boardById(project, boardId);
+  const local = projectForBoard(project, boardId), { pcb } = local, config = pcbConfiguration(pcb);
+  const { width, height } = pcb, { thickness, copperThickness } = config.stackup;
+  const point = (at: Vec2) => boardPoint3d(width, height, at[0], at[1]);
+  const layers = config.copperLayers.map((id, index) => ({ id, z: (thickness - copperThickness) / 2 - index * (thickness - copperThickness) / (config.copperLayers.length - 1) }));
+  const dielectric = layers.slice(1).map((layer, index) => ({ bottom: layer.z + copperThickness / 2, top: layers[index].z - copperThickness / 2 }));
+  const pads: ScenePad[] = pcbPads(local, lookup).map((pad) => { const [x, y] = point([pad.x, pad.y]); return { id: pad.key, partId: pad.partId, pinId: pad.pinId, x, y, diameter: Math.max(...pad.size), drill: pad.drill, size: pad.size, shape: pad.shape, rotation: pad.rotation, netId: pad.netId }; });
+  const vias: ScenePad[] = pcb.vias.map((via) => { const [x, y] = point(via.at); return { id: via.id, partId: '', pinId: '', x, y, diameter: via.diameter, drill: via.drill, size: [via.diameter, via.diameter], shape: 'circle', rotation: 0, netId: via.netId }; });
+  const holes: SceneHole[] = [];
+  const addHole = (hole: SceneHole) => {
+    const duplicate = holes.find((other) => Math.hypot(other.x - hole.x, other.y - hole.y) < 0.0001 && Math.abs(other.diameter - hole.diameter) < 0.0001);
+    if (duplicate) duplicate.plated ||= hole.plated;
+    else holes.push(hole);
+  };
+  for (const pad of [...pads, ...vias]) addHole({ id: pad.id, x: pad.x, y: pad.y, diameter: pad.drill, plated: true, cutout: true });
+  for (const hole of config.holes) { const [x, y] = point(hole.at); addHole({ id: hole.id, x, y, diameter: hole.diameter, plated: false, cutout: true }); }
+  for (const part of local.parts) {
+    const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
+    if (!placement || !def) continue;
+    for (const hole of resolvedFootprint(def).holes) { const [x, y] = point(padPosition(placement, hole.at)); addHole({ id: `${part.id}.${hole.id}`, x, y, diameter: hole.diameter, plated: false, cutout: true }); }
+  }
+  for (const hole of holes) {
+    const radius = hole.diameter / 2;
+    if (hole.x - radius <= -width / 2 || hole.x + radius >= width / 2 || hole.y - radius <= -height / 2 || hole.y + radius >= height / 2) hole.cutout = false;
+  }
+  for (let i = 0; i < holes.length; i++) for (let j = i + 1; j < holes.length; j++) {
+    if (Math.hypot(holes[i].x - holes[j].x, holes[i].y - holes[j].y) < (holes[i].diameter + holes[j].diameter) / 2 + 0.0001) holes[i].cutout = holes[j].cutout = false;
+  }
+  const missingModules: string[] = [], components: SceneComponent[] = [];
+  for (const part of local.parts) {
+    const placement = pcb.placements[part.id];
+    if (!placement) continue;
+    const def = lookup(part.moduleId);
+    if (!def) missingModules.push(part.id);
+    else components.push(component(part.id, part.name, def, placement, width, height, thickness));
+  }
+  const warnings = ['Generic FR4 stack: equal dielectric spacing; confirm the stack with the fabricator.'];
+  const catalog = components.filter((item) => item.kind === 'catalog').length, proxies = components.filter((item) => item.kind === 'connection').length;
+  const modeled = components.filter((item) => item.kind === 'models').length;
+  if (modeled) warnings.push(`${modeled} component assemblies use the same licensed or dimensioned model assets as native KiCad; consult their model provenance.`);
+  const assets = [...new Set(components.flatMap((item) => item.models.map((model) => model.assetId)))].map(pcbModelAsset);
+  for (const asset of assets) if (asset.accuracy !== 'vendor' || asset.notes?.length) warnings.push(`${asset.name} (${asset.accuracy}): ${asset.notes?.join(' ') || 'Nominal library geometry; exact manufacturer component detail is not verified.'}`);
+  if (catalog) warnings.push(`${catalog} catalog bodies use illustrative seating; vendor placement models are not supplied.`);
+  if (proxies) warnings.push(`${proxies} footprints represent external-device connections or simplified courtyards, not mounted device bodies.`);
+  if (missingModules.length) warnings.push(`Module definitions are missing for ${missingModules.join(', ')}.`);
+  const missingModels = components.flatMap((item) => resolvedFootprint(item.def).models.filter((model) => !Object.hasOwn(PCB_MODEL_ASSETS, model.assetId)).map((model) => model.assetId));
+  if (missingModels.length) warnings.push(`Bundled models are unavailable: ${[...new Set(missingModels)].join(', ')}. Catalog geometry is an unverified fallback.`);
+  const invalidHoles = holes.filter((hole) => !hole.cutout).length;
+  if (invalidHoles) warnings.push(`${invalidHoles} overlapping or edge-crossing bores are not cut in this preview; inspect the design rules.`);
+  const fallbackPins = components.reduce((count, item) => count + (item.def.footprint?.pads === undefined ? item.def.pins?.filter((pin) => !pin.pos).length ?? 0 : 0), 0);
+  if (fallbackPins) warnings.push(`${fallbackPins} pins use the model's generic 2.54 mm fallback row.`);
+  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, layers, dielectric, pads, vias, holes, components, missingModules, warnings, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
+}

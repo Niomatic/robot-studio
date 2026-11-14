@@ -1,0 +1,12 @@
+{
+  "finalCalloutRailAndReset": true,
+  "positions": {},
+  "allOtherProjectDataUnchanged": true,
+  "parts": 452,
+  "nets": 30,
+  "primaryPcb": {
+    "placements": 6,
+    "traces": 50,
+    "vias": 17
+  }
+}
