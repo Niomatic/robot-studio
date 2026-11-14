@@ -2,6 +2,8 @@ import { boardById, boardOfPart, partsForBoard, projectBoards, projectForBoard }
 import type { Board, PartInstance, Project, SchematicSheet } from './types';
 
 export const DEFAULT_SCHEMATIC_SHEET_ID = 'SCH1';
+/** An edit time as commands write it (core/schematicEdits.ts): an ISO time in UTC. */
+export const isEditTime = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value) && !Number.isNaN(Date.parse(value));
 const firstSheet = (): SchematicSheet => ({ id: DEFAULT_SCHEMATIC_SHEET_ID, name: 'Main schematic' });
 
 /** A legacy physical board has one implicit drawing, without duplicating its PCB or nets. */
@@ -58,12 +60,13 @@ export function normalizeSchematicSheets(project: Project): void {
       if (ids.has(sheet.id)) throw new Error(`Schematic sheet ${sheet.id} is repeated on ${board.id}.`);
       ids.add(sheet.id);
       if (sheet.description !== undefined && typeof sheet.description !== 'string') throw new Error(`Description of ${board.id}/${sheet.id} must be text.`);
-      return { id: sheet.id, name: sheet.name.trim(), ...(sheet.description !== undefined ? { description: sheet.description } : {}) };
+      return { id: sheet.id, name: sheet.name.trim(), ...(sheet.description !== undefined ? { description: sheet.description } : {}), ...(isEditTime(sheet.editedAt) ? { editedAt: sheet.editedAt } : {}) };
     });
     if (sheets.length) board.sheets = [sheets.find((sheet) => sheet.id === DEFAULT_SCHEMATIC_SHEET_ID) ?? firstSheet(), ...sheets.filter((sheet) => sheet.id !== DEFAULT_SCHEMATIC_SHEET_ID)];
     else delete board.sheets;
   }
   for (const part of project.parts) {
+    if (part.schematicEditedAt !== undefined && !isEditTime(part.schematicEditedAt)) delete part.schematicEditedAt;
     if (part.schematicSheetId === undefined) continue;
     const boardId = boardOfPart(project, part.id);
     if (boardId === null || !boardSheets(project, boardId).some((sheet) => sheet.id === part.schematicSheetId)) delete part.schematicSheetId;

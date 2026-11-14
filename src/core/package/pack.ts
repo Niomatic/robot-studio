@@ -64,8 +64,8 @@ export function packProject({ project, library, generator }: PackInput): Package
 
   // What is kept apart from a part is taken off first: the assembly lists what is left of it.
   const wires = fields('mechanical/wires.json', 'wires', 'Wires', ['route', 'length'], 'wire');
-  // boardId, schematicSheetId and schematicAppearance are the multi-board schematic's fields of a part.
-  const sheet = fields('electrical/schematic/sheet.json', 'schematic', 'Schematic sheet', ['schematic', 'boardId', 'schematicSheetId', 'schematicAppearance'], 'symbol');
+  // boardId, schematicSheetId, schematicAppearance and schematicEditedAt are the multi-board schematic's fields of a part.
+  const sheet = fields('electrical/schematic/sheet.json', 'schematic', 'Schematic sheet', ['schematic', 'boardId', 'schematicSheetId', 'schematicAppearance', 'schematicEditedAt'], 'symbol');
   const targets = fields('code/targets.json', 'targets', 'Build targets', ['build'], 'controller');
 
   // ── mechanical ──

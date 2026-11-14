@@ -7,7 +7,7 @@ import type { McpContext, ToolRegistrar } from '../mcp';
 /** Several drawings of one physical PCB, sharing the original parts and global nets. */
 export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run: (command: Command) => Record<string, unknown>): void {
   const { store } = ctx;
-  tool('list_schematic_sheets', { description: 'List the named schematic sheets of one control board. Omit boardId for the primary board. A sheet is a drawing page, not another PCB or editable internals of a bought module.', input: { boardId: z.string().optional() } }, ({ boardId }) => {
+  tool('list_schematic_sheets', { description: 'List the named schematic sheets of one control board, with editedAt: when what the sheet shows last changed (absent when no edit was recorded). Omit boardId for the primary board. A sheet is a drawing page, not another PCB or editable internals of a bought module.', input: { boardId: z.string().optional() } }, ({ boardId }) => {
     const board = boardById(store.project, boardId);
     return { boardId: board.id, sheets: boardSheets(store.project, board.id).map((sheet, index) => ({ ...sheet, primary: index === 0, parts: partsForSchematicSheet(store.project, board.id, sheet.id).map((part) => part.id) })) };
   });

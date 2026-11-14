@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { routeRequest } from '@core/boardCircuit';
 import { applyCommand, type Command } from '@core/commands';
 import { createProject, makeLookup } from '@core/project';
+import { clearSchematicEdits } from '@core/schematicEdits';
 import type { SampleInfo } from '@core/protocol';
 import { HEXAPOD, buildHexapod, hexapodModules } from '@core/samples/hexapod';
 import { h1ReferenceRouting } from '@core/samples/hexapod/pcbRouting';
@@ -59,6 +60,7 @@ export class SampleService {
     const request = routeRequest(project, makeLookup(project, this.store.libraryLookup));
     const routed = h1ReferenceRouting(request) ?? await this.eda.route(request);
     run({ type: 'pcb.route.set', traces: routed.traces, vias: routed.vias });
+    clearSchematicEdits(project);
     return project;
   }
 

@@ -79,7 +79,10 @@ describe('schematic avatar defaults and overrides', () => {
     expect(resolvedSchematicAppearance(t.project, lookup, partTarget(t.partId))).toEqual({ icon: 'motor', color: '#aabbcc' });
     t.run({ type: 'schematic.appearance.set', target: { kind: 'group', id: 'actuators' }, appearance: null });
     expect(resolvedSchematicAppearance(t.project, lookup, partTarget(t.partId))).toEqual({ icon: 'servo' });
-    expect(t.project.parts).toEqual(before.parts);
+    // The avatar was edited and reset: only the date of that edit is new.
+    const undated = (parts: typeof before.parts) => parts.map(({ schematicEditedAt: _edited, ...part }) => part);
+    expect(undated(t.project.parts)).toEqual(undated(before.parts));
+    expect(t.project.parts.find((part) => part.id === t.partId)!.schematicEditedAt! >= before.parts.find((part) => part.id === t.partId)!.schematicEditedAt!).toBe(true);
     expect(t.project.pcb).toEqual(before.pcb);
     expect(t.project.nets).toEqual(before.nets);
     expect(t.project.mates).toEqual(before.mates);

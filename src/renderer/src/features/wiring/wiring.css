@@ -6,6 +6,7 @@
 .schematic-breadcrumb { display:flex; align-items:center; gap:12px; min-width:0; color:var(--text-3); font-size:12px; }
 .schematic-breadcrumb button { display:flex; align-items:center; gap:8px; color:var(--text-2); border:0; background:none; padding:6px 0; cursor:pointer; white-space:nowrap; }
 .schematic-breadcrumb button:hover { color:var(--accent); }
+.schematic-crumb { display:flex; align-items:center; gap:12px; min-width:0; }
 .schematic-breadcrumb strong { color:var(--text); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .schematic-command-actions { display:flex; gap:6px; flex:none; }
 .schematic-stage { position:relative; flex:1; min-height:0; overflow:hidden; }

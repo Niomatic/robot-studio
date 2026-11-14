@@ -4,6 +4,9 @@ export const ELECTRICAL_ROLES = ['component', 'module', 'actuator', 'battery'] a
 export type ElectricalRole = typeof ELECTRICAL_ROLES[number];
 export const SCHEMATIC_SECTIONS = ['overview', 'boards', 'actuators', 'batteries', 'modules'] as const;
 export type SchematicSection = typeof SCHEMATIC_SECTIONS[number];
+/** The list pages of the schematic navigator: a group's members, or the sheets of one board. */
+export const SCHEMATIC_LISTS = ['group', 'board'] as const;
+export type SchematicList = typeof SCHEMATIC_LISTS[number];
 
 /** Electrical inventory is distinct from the five mechanical groups and PCB ownership. */
 export function electricalRole(def: ModuleDef | undefined): ElectricalRole | null {

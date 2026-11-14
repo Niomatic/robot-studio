@@ -23,7 +23,7 @@ when the two disagree, fix the code or change this document in the same change.
   electrical/
     schematic/
       nets.json                  the netlist: what is connected to what
-      sheet.json                 where each symbol sits on the sheet
+      sheet.json                 where each symbol sits, on which board and page, and when it last changed
     pcb/
       board.json                 the board: outline, footprints placed, copper
   code/
@@ -61,7 +61,9 @@ always says what the file really holds, so a reader never works it out from the 
 
 The multi-board schematic's keys have files of their own when a project has them:
 `electrical/boards.json`, `electrical/schematic/appearance.json` and
-`electrical/schematic/overview.json`.
+`electrical/schematic/overview.json`. A board's pages carry the time each was last
+edited (`editedAt`), and a part its `schematicEditedAt`: both are written by the commands that
+change them, never by hand.
 
 ## 2. The manifest
 

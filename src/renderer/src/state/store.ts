@@ -4,7 +4,7 @@ import type { Command } from '@core/commands';
 import { makeLookup } from '@core/project';
 import { schematicNavigation } from '@core/schematicView';
 import { DEFAULT_PCB_VIEW, pcbViewState, type PcbViewSettings } from '@core/pcbView';
-import type { SchematicSection } from '@core/electricalRole';
+import type { SchematicList, SchematicSection } from '@core/electricalRole';
 import type { DiagnosticsState } from '@core/diagnostics';
 import type { DriveFrame } from '@core/drive';
 import type { ApprovalRequest, FirmwareState, LibraryError, ServerInfo } from '@core/protocol';
@@ -49,6 +49,8 @@ interface AppState {
   schematicSection: SchematicSection;
   schematicSheetId: string | null;
   schematicAssemblyId: string | null;
+  /** A list page in place of a drawing: a group's members, or a board's sheets. */
+  schematicList: SchematicList | null;
   /** The Home page is shown in place of the place (brief 102); going to any place closes it. */
   home: boolean;
   /** Dark or light window. The server remembers it, so it survives a restart and an agent can set it. */
@@ -91,7 +93,7 @@ interface AppState {
 
   setWorkspace(w: Workspace): void;
   setBoardId(id: string | null): void;
-  setSchematicView(view: { section: SchematicSection; boardId?: string | null; sheetId?: string | null; assemblyId?: string | null }): void;
+  setSchematicView(view: { section: SchematicSection; boardId?: string | null; sheetId?: string | null; assemblyId?: string | null; list?: SchematicList | null }): void;
   setHome(open: boolean): void;
   setTheme(theme: Theme): void;
   setPcbView(patch: Partial<PcbViewSettings>): void;
@@ -141,6 +143,7 @@ export const useApp = create<AppState>((set, get) => ({
   schematicSection: 'overview',
   schematicSheetId: null,
   schematicAssemblyId: null,
+  schematicList: null,
   home: false,
   theme: 'dark',
   partDetails: false,
@@ -185,7 +188,7 @@ export const useApp = create<AppState>((set, get) => ({
   setSchematicView(view) {
     const project = get().project;
     if (!project) return;
-    const patch = { schematicSection: view.section, ...(view.boardId !== undefined ? { boardId: view.boardId } : {}), ...(view.sheetId !== undefined ? { schematicSheetId: view.sheetId } : {}), ...(view.assemblyId !== undefined ? { schematicAssemblyId: view.assemblyId } : {}) };
+    const patch = { schematicSection: view.section, ...(view.boardId !== undefined ? { boardId: view.boardId } : {}), ...(view.sheetId !== undefined ? { schematicSheetId: view.sheetId } : {}), ...(view.assemblyId !== undefined ? { schematicAssemblyId: view.assemblyId } : {}), ...(view.list !== undefined ? { schematicList: view.list } : {}) };
     const navigation = schematicNavigation(project, get(), patch);
     set({ ...navigation, selectedNet: null });
     void client.call('ui.update', navigation).catch(() => undefined);

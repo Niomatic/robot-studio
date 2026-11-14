@@ -21,6 +21,18 @@
 .schematic-workspace .schematic-tree-entry .schematic-tree-row { flex: 1; min-width: 0; }
 .schematic-workspace .schematic-tree-entry .icon-btn { flex: none; color: var(--text-3); width: 24px; height: 27px; opacity: 0; }
 .schematic-workspace .schematic-tree-entry:hover .icon-btn, .schematic-workspace .schematic-tree-entry:focus-within .icon-btn { opacity: 1; }
+/* The navigator: a group's or a board's name opens its list, its chevron alone folds it. */
+.schematic-workspace .schematic-tree-head { display: flex; align-items: center; }
+.schematic-workspace .schematic-tree-head .schematic-tree-row { flex: 1; min-width: 0; }
+.schematic-workspace .schematic-tree-head.group-head { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.schematic-workspace .schematic-tree-head.group-head .schematic-tree-row.group-row { border-bottom: 0; margin-bottom: 0; padding-left: 3px; }
+.schematic-workspace .schematic-tree-head.board-head { padding-left: 14px; }
+.schematic-workspace .schematic-tree-head.board-head .schematic-tree-row.board-row { padding-left: 3px; }
+.schematic-workspace .tree-toggle { display: flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--text-3); cursor: pointer; }
+.schematic-workspace .tree-toggle:hover { background: var(--bg-3); color: var(--text); }
+.schematic-workspace .tree-toggle:focus-visible { outline: 1px solid var(--accent); }
+.schematic-workspace .tree-toggle.folded > svg { transform: rotate(-90deg); }
+.schematic-workspace .schematic-tree-entry > .schematic-tree-head { flex: 1; min-width: 0; }
 .schematic-workspace .schematic-tree-add { flex: none; padding: 11px 5px 4px; border-top: 1px solid var(--line); margin-top: 7px; }
 .schematic-workspace .schematic-tree-add .btn { width: 100%; justify-content: center; }
 .schematic-workspace .schematic-sheet-tabs { display: flex; position: absolute; bottom: 0; left: 0; right: 0; height: 35px; gap: 1px; overflow: auto; padding-left: 250px; background: var(--bg-1); border-top: 1px solid var(--line-strong); z-index: 4; scrollbar-width: none; }

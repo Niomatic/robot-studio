@@ -67,7 +67,7 @@ describe('several schematic sheets of one physical board', () => {
     const sheetId = String(t.run({ type: 'schematic.sheet.create', boardId: 'PCB1', name: 'Temporary' }).id);
     t.run({ type: 'schematic.sheet.assign', boardId: 'PCB1', sheetId, partIds: [t.ids[1]] });
     t.run({ type: 'schematic.sheet.update', boardId: 'PCB1', id: sheetId, patch: { name: 'Motor signals', description: 'Driver outputs' } });
-    expect(schematicSheetById(t.project, 'PCB1', sheetId)).toEqual({ id: sheetId, name: 'Motor signals', description: 'Driver outputs' });
+    expect(schematicSheetById(t.project, 'PCB1', sheetId)).toEqual({ id: sheetId, name: 'Motor signals', description: 'Driver outputs', editedAt: expect.any(String) });
     const physical = JSON.stringify({ pcb: t.project.pcb, nets: t.project.nets });
     expect(() => t.run({ type: 'schematic.sheet.remove', boardId: 'PCB1', id: 'SCH1' })).toThrow('first schematic sheet');
     t.run({ type: 'schematic.sheet.remove', boardId: 'PCB1', id: sheetId });
@@ -175,7 +175,7 @@ describe('several schematic sheets of one physical board', () => {
     const raw = structuredClone(t.project);
     raw.parts[0].schematicSheetId = 'missing';
     const reopened = normalizeProject(raw);
-    expect(boardSheets(reopened, boardId)[1]).toEqual({ id: 'SCH2', name: 'Sensors', description: 'I2C bus' });
+    expect(boardSheets(reopened, boardId)[1]).toEqual({ id: 'SCH2', name: 'Sensors', description: 'I2C bus', editedAt: boardSheets(t.project, boardId)[1].editedAt });
     expect(schematicSheetOfPart(reopened, t.ids[1])).toEqual({ boardId, sheetId: 'SCH2' });
     expect(reopened.parts[0].schematicSheetId).toBeUndefined();
     expect(boardLayout(reopened, boardId)).toEqual(boardLayout(t.project, boardId));

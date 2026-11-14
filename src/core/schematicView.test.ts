@@ -30,3 +30,19 @@ it('keeps all actuators on one canvas even for legacy assembly navigation', () =
   expect(schematicNavigation(project, {}, { schematicSection: 'actuators', schematicAssemblyId: 'A1' })).toMatchObject({ schematicSection: 'actuators', schematicAssemblyId: null });
   expect(schematicNavigation(project, { schematicSection: 'actuators', schematicAssemblyId: 'A1' }).schematicAssemblyId).toBeNull();
 });
+
+it('opens a list page in place of a drawing, and leaves it when the navigator goes elsewhere', () => {
+  const project = createProject();
+  const boardList = schematicNavigation(project, {}, { schematicSection: 'boards', boardId: 'PCB1', schematicList: 'board' });
+  expect(boardList).toMatchObject({ schematicSection: 'boards', boardId: 'PCB1', schematicList: 'board' });
+  // A project broadcast or a workspace switch keeps it.
+  expect(schematicNavigation(project, boardList).schematicList).toBe('board');
+  expect(schematicNavigation(project, boardList, { workspace: 'schematic' }).schematicList).toBe('board');
+  // Opening a sheet leaves the list.
+  expect(schematicNavigation(project, boardList, { schematicSection: 'boards', boardId: 'PCB1', schematicSheetId: 'SCH1' }).schematicList).toBeNull();
+  expect(schematicNavigation(project, {}, { schematicSection: 'actuators', schematicList: 'group' }).schematicList).toBe('group');
+  // A list only where it lists something: no board's sheets outside Control boards, nothing on the overview.
+  expect(schematicNavigation(project, {}, { schematicSection: 'actuators', schematicList: 'board' }).schematicList).toBeNull();
+  expect(schematicNavigation(project, {}, { schematicSection: 'overview', schematicList: 'group' }).schematicList).toBeNull();
+  expect(schematicNavigation(project, {}, { schematicSection: 'boards', schematicList: 'nonsense' as never }).schematicList).toBeNull();
+});

@@ -8,7 +8,7 @@
 import type { SolidDef } from './solid';
 import type { PcbEngineeringSpec } from './pcbEngineeringSpec';
 import type { SchematicSymbol } from './symbols';
-import type { ElectricalRole, SchematicSection } from './electricalRole';
+import type { ElectricalRole, SchematicList, SchematicSection } from './electricalRole';
 import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicAppearance';
 import type { SchematicOverviewLayout } from './schematicOverview';
 import type { PcbCopperLayer, PcbStackup, PcbRuleOverrides, PcbMountingHole } from './pcbConfiguration';
@@ -316,6 +316,8 @@ export interface PartInstance {
   schematicSheetId?: string;
   /** Display-only identity for electrical overview/tree; does not change module internals. */
   schematicAppearance?: SchematicAppearance;
+  /** When its electrical side (name, sheet, symbol place, avatar, connections) last changed (ISO time); absent = none recorded. */
+  schematicEditedAt?: string;
   /** Its standard group, when that is not the group of its module. */
   group?: PartGroup;
   /**
@@ -533,6 +535,8 @@ export interface SchematicSheet {
   id: string;
   name: string;
   description?: string;
+  /** When what this page draws last changed (ISO time), stamped by the command that changed it; absent = none recorded. */
+  editedAt?: string;
 }
 
 /** The first board uses Project.pcb; later boards own their layout here. */
@@ -623,6 +627,8 @@ export interface UiState {
   boardId?: string | null;
   schematicSection?: SchematicSection;
   schematicSheetId?: string | null;
+  /** A list page in place of a drawing: 'group' lists the section's members, 'board' the sheets of boardId. */
+  schematicList?: SchematicList | null;
   /** Optional assembly filter in the dedicated actuator/battery/module inventories. */
   schematicAssemblyId?: string | null;
   selection: string[];

@@ -16,6 +16,7 @@ import { applySchematicSheetCommand, type SchematicSheetCommand } from './comman
 import { applySchematicAppearanceCommand, type SchematicAppearanceCommand } from './commands/schematicAppearance';
 import { applyOverviewLayoutCommand, type OverviewLayoutCommand } from './commands/schematicOverview';
 import { normalizeSchematicOverview } from './schematicOverview';
+import { stampSchematicEdits } from './schematicEdits';
 import { attachedParts } from './commands/shared';
 import { applyWireCommand, type WireCommand } from './commands/wires';
 import { pruneControls } from './controls';
@@ -170,6 +171,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   pruneControls(p);
   // A wire goes when the parts it was tied to go.
   pruneRoutes(p);
-  p.updatedAt = new Date().toISOString();
+  const now = new Date().toISOString();
+  stampSchematicEdits(project, p, makeLookup(project, library), makeLookup(p, library), now);
+  p.updatedAt = now;
   return { project: p, result };
 }

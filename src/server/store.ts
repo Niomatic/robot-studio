@@ -376,7 +376,7 @@ export class ProjectStore extends EventEmitter {
     this.undoStack = [];
     this.redoStack = [];
     this.coalesce = null;
-    this.ui = { ...this.ui, selection: [], playing: null, boardId: null, schematicSection: 'overview', schematicSheetId: null, schematicAssemblyId: null };
+    this.ui = { ...this.ui, selection: [], playing: null, boardId: null, schematicSection: 'overview', schematicSheetId: null, schematicAssemblyId: null, schematicList: null };
     this.recoveryPending = false;
     const had = this.carried.length;
     this.carry(carried);
