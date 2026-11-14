@@ -1,5 +1,5 @@
 import { Bot, Moon, Redo2, Sun, Undo2 } from 'lucide-react';
-import { WORKSPACE_LIST } from '@/app/workspaces';
+import { WORKSPACE_LIST, placeOf } from '@/app/workspaces';
 import { redo, undo, useApp } from '@/state/store';
 import { AgentPill, ConnectionPill, HealthPill } from './Pills';
 import { ProjectMenu } from './ProjectMenu';
@@ -24,7 +24,7 @@ export function TopBar() {
       <nav className="ws-tabs">
         {WORKSPACE_LIST.map(({ id, label, formal, icon: Icon }, i) => (
           // The name is always shown: an icon alone tells nobody where it leads (brief 39).
-          <button key={id} className={`ws-tab ${workspace === id ? 'active' : ''}`} onClick={() => setWorkspace(id)} title={`${formal} (${i + 1})`}>
+          <button key={id} className={`ws-tab ${placeOf(workspace) === id ? 'active' : ''}`} onClick={() => setWorkspace(id)} title={`${formal} (${i + 1})`}>
             <Icon size={15} />
             {label}
           </button>

@@ -384,16 +384,39 @@ export type ControlAction =
   | { kind: 'motion'; motion: string; mode: 'hold' | 'once' }
   /** One motor: each press moves the joint by `step` (degrees or mm). */
   | { kind: 'joint'; mate: string; step: number }
-  | { kind: 'stop' };
+  | { kind: 'stop' }
+  /**
+   * Something a controller does by itself — a lamp, a sound, an algorithm of its firmware: the command it is
+   * sent, and where its code handles it (a file of that controller and a piece of its text).
+   */
+  | { kind: 'command'; controller: string; send: string; file?: string; find?: string };
 
-/** An input — a key, a gamepad button or a stick — linked to what the robot does (brief 37). */
+/**
+ * A control (briefs 37, 80): something the robot can be told to do — play a motion, move one motor, stop, or
+ * anything a controller does when it is sent a command. A key, a gamepad button or a stick may give it from the
+ * window; a control without one is given over a connection only.
+ */
 export interface ControlLink {
   id: string;
   /** "key:KeyW" (a KeyboardEvent.code) · "pad:button:0" · "pad:axis:1-" (a stick axis and the way it is pushed). */
-  input: string;
-  /** A word for the key cap and the list, e.g. "forward". */
+  input?: string;
+  /** What it is called, on the key cap and in the lists: "forward", "Lamp on". */
   label?: string;
   action: ControlAction;
+  /** The connection its command travels by. */
+  via?: string;
+}
+
+export type ConnectionKind = 'wifi' | 'bluetooth' | 'usb' | 'internet' | 'radio' | 'other';
+
+/** A way commands reach the robot (brief 79): Wi-Fi, Bluetooth, a cable, a server on the Internet. */
+export interface Connection {
+  id: string;
+  name: string;
+  kind: ConnectionKind;
+  /** The board that listens on it. */
+  controller?: string;
+  note?: string;
 }
 
 export type PcbSide = 'top' | 'bottom';
@@ -453,6 +476,8 @@ export interface Project {
   motions: Motion[];
   /** Inputs linked to motions and motors. */
   controls: ControlLink[];
+  /** How commands reach the robot. Optional: old projects have none. */
+  connections?: Connection[];
   pcb: Pcb;
   firmware: FirmwareFile[];
   createdAt: string;

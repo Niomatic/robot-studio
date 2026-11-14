@@ -1,6 +1,6 @@
 import { ChevronRight, CodeXml, Repeat, X } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import { inputName } from '@core/controls';
+import { hasInput, inputName } from '@core/controls';
 import { codeOf, liveStep } from '@core/flow';
 import type { Motion } from '@core/types';
 import { useApp } from '@/state/store';
@@ -18,7 +18,7 @@ export function Flow({ motion, time, watching }: { motion: Motion; time: number;
   const steps = motion.flow?.steps ?? [];
   const live = watching ? liveStep(motion, time) : -1;
   // The keys and sticks that play this motion: they are what "starts" it for a person.
-  const inputs = project.controls.filter((c) => c.action.kind === 'motion' && c.action.motion === motion.id).map((c) => inputName(c.input));
+  const inputs = project.controls.filter(hasInput).filter((c) => c.action.kind === 'motion' && c.action.motion === motion.id).map((c) => inputName(c.input));
   const shown = open !== null ? steps[open] : undefined;
   const code = shown ? codeOf(project, shown) : null;
 

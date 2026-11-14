@@ -1,5 +1,4 @@
-import { inputName } from '@core/controls';
-import type { ControlLink } from '@core/types';
+import { inputName, type KeyedControl } from '@core/controls';
 import type { Drive } from './useDrive';
 
 /** The corner of the keyboard a hand rests on while driving; linked keys elsewhere are drawn in a row of their own. */
@@ -11,7 +10,7 @@ const ROWS = [
 const CLUSTER = new Set([...ROWS.flat(), 'Space']);
 
 interface DeviceProps {
-  links: ControlLink[];
+  links: KeyedControl[];
   drive: Drive;
 }
 

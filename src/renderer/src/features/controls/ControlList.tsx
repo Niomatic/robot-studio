@@ -1,12 +1,12 @@
 import { CircleStop, Cog, Trash2, Waves } from 'lucide-react';
-import { describeControl, inputName } from '@core/controls';
-import type { ControlLink, Project } from '@core/types';
+import { describeControl, inputName, type KeyedControl } from '@core/controls';
+import type { Project } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
 
 const MODE = { hold: 'while held', once: 'once' } as const;
 
 /** Every link of one device as a line: the input, what it does, and how. A click says more. */
-export function ControlList({ project, links, live, open, onOpen }: { project: Project; links: ControlLink[]; live: string[]; open: string | null; onOpen(id: string | null): void }) {
+export function ControlList({ project, links, live, open, onOpen }: { project: Project; links: KeyedControl[]; live: string[]; open: string | null; onOpen(id: string | null): void }) {
   const setWorkspace = useApp((s) => s.setWorkspace);
   const setPlayingMotion = useApp((s) => s.setPlayingMotion);
   if (!links.length) return <div className="bottom-empty">Nothing on this device is linked yet.</div>;
@@ -15,7 +15,7 @@ export function ControlList({ project, links, live, open, onOpen }: { project: P
       {links.map((link) => {
         const { action } = link;
         const motion = action.kind === 'motion' ? project.motions.find((m) => m.id === action.motion) : undefined;
-        const name = action.kind === 'stop' ? 'Stop and stand' : action.kind === 'motion' ? (motion?.name ?? action.motion) : describeControl(project, link).replace(/^moves /, '').replace(/ each press$/, '');
+        const name = action.kind === 'stop' ? 'Stop and stand' : action.kind === 'command' ? (link.label ?? action.send) : action.kind === 'motion' ? (motion?.name ?? action.motion) : describeControl(project, link).replace(/^moves /, '').replace(/ each press$/, '');
         return (
           <div key={link.id}>
             <div className={`bind ${live.includes(link.input) ? 'live' : ''}`} onClick={() => onOpen(open === link.id ? null : link.id)}>

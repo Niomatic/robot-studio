@@ -308,7 +308,8 @@ export function normalizeProject(raw: any): Project {
     nets: Array.isArray(raw.nets) ? raw.nets : [],
     mates: Array.isArray(raw.mates) ? raw.mates : [],
     motions: Array.isArray(raw.motions) ? raw.motions.filter((m: any) => m && typeof m.id === 'string' && Array.isArray(m.keyframes)) : [],
-    controls: Array.isArray(raw.controls) ? raw.controls.filter((c: any) => c && typeof c.id === 'string' && typeof c.input === 'string' && c.action && typeof c.action.kind === 'string') : [],
+    controls: Array.isArray(raw.controls) ? raw.controls.filter((c: any) => c && typeof c.id === 'string' && (c.input === undefined || typeof c.input === 'string') && c.action && typeof c.action.kind === 'string') : [],
+    ...(Array.isArray(raw.connections) ? { connections: raw.connections.filter((c: any) => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.kind === 'string') } : {}),
     pcb: {
       width: Number(raw.pcb?.width) || base.pcb.width,
       height: Number(raw.pcb?.height) || base.pcb.height,

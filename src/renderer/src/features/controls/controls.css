@@ -71,3 +71,20 @@
   .key { width: 44px; }
   .key.space { width: 191px; }
 }
+
+/* The controls in the robot's outline: under a line of their own, never more than the lower part of the panel. */
+.panel.control-outline { flex: none; max-height: 42%; border-top: 1px solid var(--line-strong); }
+.control-outline .control-icon { flex: none; color: var(--text-3); }
+.control-outline .control-icon.motion { color: var(--accent); }
+.control-outline .control-icon.command { color: var(--warn); }
+.control-outline .kc.sm { flex: none; min-width: 20px; height: 18px; padding: 0 5px; font-size: 10.5px; line-height: 18px; }
+.outline-sub { padding: 9px 12px 4px; color: var(--text-3); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.outline-none { padding: 4px 12px 10px; color: var(--text-3); font-size: 11.5px; line-height: 1.4; }
+.outline-more { padding: 2px 12px 10px 34px; color: var(--text-2); font-size: 11.5px; line-height: 1.45; }
+.outline-more p { margin: 0 0 6px; }
+
+/* What the drive is doing, in control mode: every piece has its width, so the dock keeps still while the numbers run. */
+.dock .readout { display: flex; align-items: center; gap: 14px; padding: 0 12px 0 6px; color: var(--text-3); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dock .readout .state { width: 176px; overflow: hidden; text-overflow: ellipsis; }
+.dock .readout .stat { width: 92px; }
+.dock .readout .stat b { display: inline-block; min-width: 30px; text-align: right; color: var(--text); font-weight: 600; }

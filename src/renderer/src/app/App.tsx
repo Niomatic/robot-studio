@@ -9,7 +9,7 @@ import { Connecting, Toasts } from '@/shell/Toasts';
 import { TopBar } from '@/shell/TopBar';
 import { useApp } from '@/state/store';
 import { useShortcuts } from './shortcuts';
-import { workspaceInfo } from './workspaces';
+import { placeOf, workspaceInfo } from './workspaces';
 
 /**
  * The window: a bar across the top, and under it the place you are working in, filling
@@ -37,7 +37,7 @@ export function App() {
           </ErrorBoundary>
         </div>
       </main>
-      {workspace === 'assembly' && (
+      {placeOf(workspace) === 'assembly' && (
         <ErrorBoundary name="The outline">
           <Outline />
         </ErrorBoundary>

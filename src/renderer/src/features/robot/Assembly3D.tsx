@@ -149,7 +149,6 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
   const carried = useMemo(() => (mover.kind === 'group' ? mover.ids : mover.kind === 'joint' ? new Set(movingParts(project, mover.mate)) : null), [project, mover]);
   const riding = carried ? project.parts.filter((p) => carried.has(p.id)) : [];
   const scene = SCENE[theme];
-  const hint = pickMode ? 'Picking faces · point at a made part and click a face · P leaves' : (mover.hint ?? 'Click a part to see what it is · drag to look around');
 
   return (
     <div className="view">
@@ -182,8 +181,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         ))}
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={0.9} />
         <CameraRig bounds={bounds} fitSignal={fitSignal} />
-        <ViewOffset left={workspace === 'assembly' ? OUTLINE : 0} right={right ?? (card ? cardWidth(card, details) + GAP : 0)} />
-        <GizmoHelper alignment="bottom-left" margin={[workspace === 'assembly' ? OUTLINE + 56 : 68, 68]}>
+        <ViewOffset left={workspace === 'assembly' || workspace === 'controls' ? OUTLINE : 0} right={right ?? (card ? cardWidth(card, details) + GAP : 0)} />
+        <GizmoHelper alignment="bottom-left" margin={[workspace === 'assembly' || workspace === 'controls' ? OUTLINE + 56 : 68, 68]}>
           <GizmoViewport axisColors={['#ff6b6b', '#51cf66', '#4c8dff']} labelColor="#0b0d11" />
         </GizmoHelper>
       </Canvas>
@@ -201,7 +200,7 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
           </div>
         </div>
       )}
-      {!bare && <RobotDock mover={mover} hint={hint} onFit={() => setFitSignal((n) => n + 1)} />}
+      {!bare && <RobotDock mover={mover} onFit={() => setFitSignal((n) => n + 1)} />}
     </div>
   );
 }

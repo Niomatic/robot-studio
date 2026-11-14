@@ -1,4 +1,4 @@
-import { Magnet, MousePointerClick, Move3d, Rotate3d, Scan, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Gamepad2, Magnet, MousePointerClick, Move3d, Rotate3d, Scan, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { joints } from '@core/joints';
 import { dispatch, useApp } from '@/state/store';
@@ -8,9 +8,11 @@ import type { Mover } from '@/features/robot/mover';
 /**
  * The few tools of the 3D view, in one row under the robot. Only what the moment needs:
  * the gizmo's Move / Rotate appear when the selection is moved by the gizmo, Delete when
- * something is selected, and every joint's slider opens from "Pose".
+ * something is selected, and every joint's slider opens from "Pose". Behind a line of its
+ * own, because it is another thing than building: Controls, which leads into control mode.
+ * No line of text: it took room, and the dock jumped as it changed (brief 81).
  */
-export function RobotDock({ mover, hint, onFit }: { mover: Mover; hint: string; onFit(): void }) {
+export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
   const jointCount = useApp((s) => joints(s.project!).length);
   const selection = useApp((s) => s.selection);
   const mode = useApp((s) => s.transformMode);
@@ -19,6 +21,7 @@ export function RobotDock({ mover, hint, onFit }: { mover: Mover; hint: string; 
   const setMode = useApp((s) => s.setTransformMode);
   const toggleSnap = useApp((s) => s.toggleSnap);
   const togglePickMode = useApp((s) => s.togglePickMode);
+  const setWorkspace = useApp((s) => s.setWorkspace);
   const [pose, setPose] = useState(false);
 
   useEffect(() => {
@@ -69,7 +72,9 @@ export function RobotDock({ mover, hint, onFit }: { mover: Mover; hint: string; 
           </button>
         )}
         <span className="sep" />
-        <span className="hint">{hint}</span>
+        <button className="tool" title="Control mode: the keyboard and a gamepad drive the robot" onClick={() => setWorkspace('controls')}>
+          <Gamepad2 size={15} /> Controls
+        </button>
       </div>
     </>
   );

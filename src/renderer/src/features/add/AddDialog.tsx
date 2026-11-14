@@ -1,7 +1,8 @@
-import { FolderPlus, Package, PencilRuler, X, type LucideIcon } from 'lucide-react';
+import { FolderPlus, Gamepad2, Package, PencilRuler, X, type LucideIcon } from 'lucide-react';
 import { useApp, type AddKind } from '@/state/store';
 import { CatalogPicker } from './CatalogPicker';
 import { NewAssembly } from './NewAssembly';
+import { NewControl } from './NewControl';
 import { NewDesign } from './NewDesign';
 import './add.css';
 
@@ -10,9 +11,10 @@ const KINDS: { id: AddKind; icon: LucideIcon; title: string; what: string }[] = 
   { id: 'part', icon: Package, title: 'Part', what: 'From the catalogue: motors, bearings, boards, screws — and parts already designed for this robot' },
   { id: 'assembly', icon: FolderPlus, title: 'Sub-assembly', what: 'A named section of the robot — a leg, the body — that keeps its parts together' },
   { id: 'design', icon: PencilRuler, title: 'New design', what: 'A part made to measure — a plate, a bracket, a shaft — to print or machine' },
+  { id: 'control', icon: Gamepad2, title: 'Control', what: 'Something the robot can be told to do — walk, turn, a lamp — and how commands reach it' },
 ];
 
-/** One dialog for everything that is added to the robot. It opens on "Part"; the other two are a click away. */
+/** One dialog for everything that is added to the robot. It opens on "Part"; the others are a click away. */
 export function AddDialog() {
   const kind = useApp((s) => s.addDialog);
   const setKind = useApp((s) => s.setAddDialog);
@@ -39,7 +41,7 @@ export function AddDialog() {
             </button>
           ))}
         </div>
-        {kind === 'part' ? <CatalogPicker onDone={close} /> : kind === 'assembly' ? <NewAssembly onDone={close} /> : <NewDesign onDone={close} />}
+        {kind === 'part' ? <CatalogPicker onDone={close} /> : kind === 'assembly' ? <NewAssembly onDone={close} /> : kind === 'control' ? <NewControl onDone={close} /> : <NewDesign onDone={close} />}
       </div>
     </div>
   );

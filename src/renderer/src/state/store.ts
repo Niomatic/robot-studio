@@ -11,8 +11,8 @@ import { client } from '@/state/api';
 export type TransformMode = 'translate' | 'rotate';
 /** What the drawer under the workspace shows; null = closed. */
 export type DrawerTab = 'problems' | 'activity' | 'bom';
-/** What the Add dialog is adding: a part from the catalogue, a sub-assembly, or a part still to be designed. */
-export type AddKind = 'part' | 'assembly' | 'design';
+/** What the Add dialog is adding: a part from the catalogue, a sub-assembly, a part still to be designed, or a control. */
+export type AddKind = 'part' | 'assembly' | 'design' | 'control';
 
 export interface Toast {
   id: number;

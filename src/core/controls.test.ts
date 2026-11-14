@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeControl, inputName } from './controls';
+import { controlName, describeConnection, describeControl, inputName } from './controls';
 import { codeOf, liveStep } from './flow';
 import { motionIssues } from './motionChecks';
 import { buildArm } from './testing/arm';
@@ -94,5 +94,60 @@ describe('a motion told as a flow', () => {
     expect(motionIssues(t.project, t.lookup).filter((i) => i.code === 'motion.flow_code')).toHaveLength(1);
     t.run({ type: 'motion.flow', motion: 'Wave', steps: null });
     expect(t.project.motions[0].flow).toBeUndefined();
+  });
+});
+
+describe('controls are more general than motions, and commands reach the robot by connections', () => {
+  it('makes a control that is a command a board handles by itself, with or without a key', () => {
+    const t = setup();
+    const board = addBoard(t);
+    t.run({ type: 'firmware.write', partId: board, path: 'lamp.ino', content: 'void lampOn() { digitalWrite(LAMP, HIGH); }' });
+    // No key: it is given over a connection only.
+    const made = t.run({ type: 'control.set', label: 'Lamp on', action: { kind: 'command', controller: 'Controller', send: 'lamp on', file: 'lamp.ino', find: 'lampOn()' } });
+    expect(made).toMatchObject({ name: 'Lamp on', does: `sends "lamp on" to Controller, which handles it in lamp.ino` });
+    expect(made.input).toBeUndefined();
+    const lamp = t.project.controls[0];
+    expect(lamp.action).toEqual({ kind: 'command', controller: board, send: 'lamp on', file: 'lamp.ino', find: 'lampOn()' });
+    // Changed by its id: now a key gives it too.
+    t.run({ type: 'control.set', control: lamp.id, input: 'key:KeyL', action: { kind: 'command', controller: board, send: 'lamp on' } });
+    expect(t.project.controls).toHaveLength(1);
+    expect(t.project.controls[0].input).toBe('key:KeyL');
+    // A second control is made beside it; a key gives one control only.
+    t.run({ type: 'control.set', action: { kind: 'motion', motion: 'Wave' } });
+    expect(t.project.controls.map((c) => controlName(t.project, c))).toEqual(['Lamp on', 'Wave']);
+    expect(() => t.run({ type: 'control.set', control: t.project.controls[1].id, input: 'key:KeyL', action: { kind: 'stop' } })).toThrow(/already gives Lamp on/);
+    expect(() => t.run({ type: 'control.set', action: { kind: 'command', controller: board, send: 'x', file: 'none.ino' } })).toThrow(/has no file/);
+    expect(() => t.run({ type: 'control.set', action: { kind: 'command', controller: board, send: 'x', file: 'lamp.ino', find: 'buzzer' } })).toThrow(/is not in lamp.ino/);
+    expect(() => t.run({ type: 'control.set', action: { kind: 'command', controller: t.project.parts[0].id, send: 'x' } })).toThrow(/runs no program/);
+  });
+
+  it('keeps the ways commands reach the robot, and lets a control say which it comes by', () => {
+    const t = setup();
+    const board = addBoard(t);
+    const wifi = t.run({ type: 'connection.set', name: 'Wi-Fi', kind: 'wifi', controller: 'Controller', note: 'UDP port 4210' });
+    expect(wifi).toMatchObject({ id: 'CN1', kind: 'wifi', controller: board, reads: 'Wi-Fi to Controller' });
+    // The same name again changes it.
+    t.run({ type: 'connection.set', name: 'Wi-Fi', kind: 'wifi', controller: null });
+    expect(t.project.connections).toEqual([{ id: 'CN1', name: 'Wi-Fi', kind: 'wifi', note: 'UDP port 4210' }]);
+    expect(describeConnection(t.project, t.project.connections![0])).toBe('Wi-Fi');
+    t.run({ type: 'control.set', input: 'key:KeyW', action: { kind: 'motion', motion: 'Wave' }, via: 'Wi-Fi' });
+    expect(t.project.controls[0].via).toBe('CN1');
+    expect(() => t.run({ type: 'control.set', input: 'key:KeyS', action: { kind: 'stop' }, via: 'Bluetooth' })).toThrow(/does not exist/);
+    expect(() => t.run({ type: 'connection.set', name: 'Cloud', kind: 'telepathy' as never })).toThrow(/kind is one of/);
+    // A connection that goes takes nothing with it but its name on the controls.
+    t.run({ type: 'connection.remove', connection: 'Wi-Fi' });
+    expect(t.project.connections).toEqual([]);
+    expect(t.project.controls[0].via).toBeUndefined();
+  });
+
+  it('lets a command go with its board, and a connection forget a board that is gone', () => {
+    const t = setup();
+    const board = addBoard(t);
+    t.run({ type: 'connection.set', name: 'Cable', kind: 'usb', controller: board });
+    t.run({ type: 'control.set', label: 'Beep', action: { kind: 'command', controller: board, send: 'beep' } });
+    t.run({ type: 'control.set', input: 'key:Space', action: { kind: 'stop' } });
+    t.run({ type: 'part.remove', ids: [board] });
+    expect(t.project.controls.map((c) => c.action.kind)).toEqual(['stop']);
+    expect(t.project.connections).toEqual([{ id: 'CN1', name: 'Cable', kind: 'usb' }]);
   });
 });

@@ -106,7 +106,9 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
 
     case 'control.set':
     case 'control.remove':
-      result = applyControlCommand(p, cmd);
+    case 'connection.set':
+    case 'connection.remove':
+      result = applyControlCommand(p, cmd, lookup);
       break;
 
     case 'part.group':

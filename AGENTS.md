@@ -304,6 +304,40 @@ Added by the owner on 2026-11-14 (on the first version of the dashed wires):
     the dashed lines of briefs 70 and 71; brief 69 (next to no cost) stands, and so does
     the wish to be able to animate wires later.
 
+Added by the owner on 2026-11-14 (interrupting the work on the cover — Controls):
+
+78. **Controls is a mode of the Robot place, not a place of its own.** The tabs across the
+    top must not multiply: Controls leaves the top bar and becomes a button in the Robot
+    dock, beside Pose, Pick faces and Fit. Pressing it puts the Robot place into control
+    mode, which has the Physics switch — and physics is on by default.
+79. **Controls and connections in the outline.** Under the robot's groups, after a
+    horizontal line, the outline has a section "Controls": the controls — the actions
+    the robot can be told, "go forward", "back", "turn" … — and the connections, the
+    ways a command reaches it: Bluetooth, Wi-Fi, the Internet, a server that is connected
+    to it. "Add" adds a control too.
+80. **A control is more general than a motion.** A command that arrives runs a flow in a
+    micro-controller's code, or a process. A control is linked to a motion, an
+    algorithm, or something else altogether: a lamp switched on is a control and not a
+    motion. So what is added is the control itself, not a flow.
+
+Added by the owner on 2026-11-14 (on the first version of control mode, with a picture of
+the dock's line of text):
+
+81. **The dock says nothing in words, and keeps still.** The line of text at the bottom
+    ("Click a part to see what it is · drag to look around") goes: it takes room for
+    nothing, and the dock jumps about as its numbers change. Physics belongs to control
+    mode only — while the robot is being designed it means nothing and is not shown.
+    Between Fit and Controls a vertical line: Controls is another thing than the tools
+    beside it.
+
+Added by the owner on 2026-11-14 (while the Controls work was being committed — the sample):
+
+82. **The robot we are building is the sample in the code.** Everything this robot gains
+    — parts, covers, wires, controls, connections, motions, firmware — is added to the
+    sample's code (`src/core/samples/hexapod`), from which it is loaded at any time
+    (File → Open sample robot, `open_sample`), and not only to the project that happens
+    to be open. It is the starting point for the agents who develop the app after us.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 > میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
@@ -518,6 +552,41 @@ On the first version of the dashed wires (dictated; "خدچین" is "خط‌چی
 > سیم اگر درستش کنم بهتره و هم واقعی تر دیده میشه، پرفورمنسش هم تغییر خاصی نمیکنه؟ نظر
 > خودت چیه؟
 
+On Controls (2026-11-14, dictated; "روبوتس" is the heading ROBOT of the outline, "ادو" is
+"Add", "درنچه" is taken as "در نتیجه", so):
+
+> برای اینکه این تبای اون بالا زیاد نشه بیخود، به نظرم کنترل رو میتونی بیاری پایین بذاری تو
+> همون منو پایین بغل پوز و پیک فیس و فیت و اینا هست. کلیک پارتین زدم راستش من اصلا یه جایی
+> داره، مثلا میتونی کنترل رو بذاری، بعد که کنترل رو میزنی مثلا بره رو حالت کنترل مود، که
+> گزینه فیزیک آن و اینام داشته باشه. حالا دیفالت هم حتی فیزیک آن باشه به نظر من. برای این
+> کنترل و اینا بعد ازت میخوام توی این منوی سمت چپ بالا که روبوتس نوشته کنترلز هم به صورت یه
+> چیز بیاری، یه گروپ بیاری که اون فلوها و چیزایی که برای فرمانایی که براش تعریف شده داخلش
+> باشه. خب یه فرمان که میرسی یه فلوی داره اجرا میکنه توی کد میکروها دیگه قاعدتا، یا یه
+> پروسسی رو ران میکنه برای این کنترل ها. ممکنه حتی مثلا یه چیزی باشه، مثلا به سرور برفرستی،
+> سرور به این وصله یه کاری انجام بده، اینا مثلا میشه کانکشن هاش، مسیرهای کانکشن، بلوتوس،
+> وای فای، اینترنت، چیه. اینا میشه مثلا کانکشن ها. کنترل ها میشه این اکشن ها، مثلا برو جلو،
+> عقب، بگرد، فلان و اینا. این میخوام تو کنترلز باشه، ولی یه خط هوریزونتال جدا کننده بذاری و
+> بعد بنویسی مثلا گروپ کنترل. این خیلی کمک میکنه و خب قاعدتا ادو که میزنی خب کنترل هم باید
+> بشه اینجا اد کرد دیگه. که یه فلوه عملا. حالا باید فکر کنیم ببینیم مثلا فلو اد بکنیم اینجا
+> یا نه، خود کنترل مستقیم باشه. کنترل وصله به یه موشنی، یه الگوریتم، یه چیزی. چون ممکنه یه
+> کنترلی داشته باشیم، یه موشن دیزاین شده اینجا نباشه، یه چیز دیگه باشه، مثلا لامپ روشن بشه.
+> خب اون کنترله ولی موشن نیست. درنچه خب به نظرم کنترل کلی تره
+
+On the first version of control mode (dictated; "فید" is "Fit"):
+
+> در پایین این نوشته رو بردار، اصلا جای بیخودی گرفته و یه مقداری هم چیزه، وقتی عدد رو تغییر
+> میکنه مدام به هم میریزه. این رو میخوام درست بکنی. و بحث فیزیک آن هم در مرحله کنترل هستش،
+> نه در مرحله همین طراحی ربات و اینه که فیزیک آن معنی نداره، لازم هم نیست اصلا باشه. بین
+> کنترل و فید یه خط عمودی جدا کننده، مثل همین چیزی که الان سمت راست کنترلز هست قرار بده. چون
+> متفاوته دیگه همون با اینه.
+
+On the sample (2026-11-14, dictated):
+
+> دقت کنید این رباتی که ما داریم درست می‌کنیم ربات سمپلیه که داخل خود کد به عنوان سمپل کد هم
+> باید اد شده باشه، مثلا به اون توی پروژه به عنوان سمپل کد که حالا ازش لود میکنه هر چی که
+> راحت همیشه لود بشه. حالا ای ایجنت های بعدی که خواستن اپ رو دیولپ بکنن حداقل یه استارت
+> پوینتی داشته باشن برای این ربات.
+
 Eleventh message (2026-11-14, about the first version of the second mock-up):
 
 > ببین، در نوار بالا فقط آیکون اگر بذاری کاربر اصلا نمیفهمه چی به چیه. باید نوشتش هم
@@ -718,7 +787,8 @@ src/
     motion.ts       motions = joints over time: keyframes, interpolation, sampling, speeds
     motionChecks.ts what is wrong with a motion without simulating it (limits, speed, loop)
     ik.ts           inverse kinematics of one limb, solved numerically on the robot's joints
-    controls.ts     inputs linked to what the robot does: what an input is called, what a link does
+    controls.ts     controls (what the robot can be told: a motion, one motor, stop, a command a board
+                    handles) and connections (how commands reach it): names, what each does in words
     flow.ts         a motion told as a flow: the step that is live at a time, the code a step points at
     groups.ts       the five standard groups (brief 48): what each is, the group of a part, the
                     check that a kind of wire says how it bends
@@ -781,7 +851,7 @@ src/
                     FirmwareService (orchestration only)
   main/        Electron shell: starts the server, opens the window, native dialogs.
   renderer/    React UI. A *client* of the server over WebSocket. Holds no authority.
-    src/app/        App (the window's composition), workspaces.ts (the seven places), shortcuts.ts
+    src/app/        App (the window's composition), workspaces.ts (the six places, and control mode), shortcuts.ts
     src/state/      store.ts (zustand), api.ts (the WebSocket client)
     src/shell/      TopBar (project, the places by name, pills, theme), ProjectMenu, Pills (health,
                     agent, connection), InsightPanel (what the pills open: problems, agent activity,
@@ -805,8 +875,9 @@ src/
       outline/      the robot's outline: treeModel (the rows: groups → sub-assemblies → parts,
                     pure), AssemblyTree (composition), GroupRow (with its eye), AssemblyRow,
                     PartRow, useTreeDrop (drag onto a sub-assembly or a group)
-      add/          the Add dialog: AddDialog (the three kinds), CatalogPicker + CatalogFilters
-                    + CatalogList + ModuleDetails (a part), NewAssembly, NewDesign, addModule
+      add/          the Add dialog: AddDialog (the four kinds), CatalogPicker + CatalogFilters
+                    + CatalogList + ModuleDetails (a part), NewAssembly, NewDesign, NewControl (a
+                    control or a connection), addModule
       inspector/    Inspector (the card of what is selected; none when nothing is), PartCard (summary,
                     then "All details"), one file per other kind of selection, sections/ (HowMade,
                     Program, WiredTo, Motion, Mating, Pins, Wire …), inspector.css
@@ -814,9 +885,10 @@ src/
       motion/       MotionView (the robot + the bar), MotionBar (controls), Flow (the motion as
                     steps, with the code behind each), Track (the time line), usePlayback (the
                     clock; shows a moment as a preview)
-      controls/     the Controls place: ControlsView, DeviceViews (keyboard, gamepad), ControlList,
-                    useDrive (Test drive: keys and a gamepad play the links as a preview),
-                    usePhysics (the Physics switch: the server's drive follows the preview)
+      controls/     control mode of the Robot place: ControlsView, DeviceViews (keyboard, gamepad),
+                    ControlList, useDrive (keys and a gamepad give their controls, as a preview),
+                    usePhysics (the Physics switch: the server's drive follows the preview);
+                    ControlOutline (the controls and connections in the robot's outline)
       agent/        McpDialog, ApprovalDialog
     src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing), GroupIcon (a
                     standard group's icon in its colour)
@@ -910,8 +982,10 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   **New design** (leads to the Parts place). Nothing replaces the outline and no card
   opens on the right while adding. A new thing that can be added is a new kind in
   `features/add/AddDialog.tsx`, not a new button beside "Add".
-- **Seven places, each with its name beside its icon, always** (brief 39) — Robot,
-  Motion, Controls, Schematic, PCB, Code, Parts. Below 1400 px the places take a row of
+- **Six places, each with its name beside its icon, always** (brief 39) — Robot,
+  Motion, Schematic, PCB, Code, Parts. Controls is not one of them (brief 78): it is a
+  mode of the Robot place, entered and left with the Controls button of the Robot dock;
+  as a workspace it is still called `controls`, so the server and the agents can ask for it. Below 1400 px the places take a row of
   their own rather than losing a name or running into the pills. The two electrical places carry their real names
   (brief 40): they were "Wiring" and "Board" until 2026-11-14, and older notes in this
   file still call them that. The tooltip says what a place is for. A new place is one
@@ -925,9 +999,15 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   (process, material, fill, mass, STL / STEP), the program on a board (its state, the
   steps onto the board, its files), what it is wired to, and the numbers under a fold.
   Do not add always-visible fields.
-- **The tools of a place are a dock: one row under the work.** In Robot: Pose (every
-  joint's slider, on request), Pick faces, Fit — and Move / Rotate / Snap only while
-  the gizmo moves the selection.
+- **The tools of a place are a dock: one row under the work, and no line of text**
+  (brief 81). In Robot: Pose (every joint's slider, on request), Pick faces, Fit — Move /
+  Rotate / Snap only while the gizmo moves the selection — and, behind a line of its own,
+  Controls. In control mode: Controls (to leave), the Physics switch (on by default; it
+  is nowhere else), and what the drive is doing in places of fixed width, so nothing
+  jumps while the numbers run.
+- **The outline ends with what the robot can be told** (brief 79): under a line, the
+  section Controls — one line for each control with the keys and sticks that give it —
+  and under it Connections. A click says what a row does and lets it be taken away.
 - **Health in words**: the pill in the top bar says Ready / N problems; a click lists
   each one as a sentence with "Show". Closed until asked for.
 - **The agent is visible**: the teal pill (connected / working) opens what it did; teal
@@ -1024,15 +1104,15 @@ _Last updated: 2026-11-14 (wires as their own thing, with a length, standard siz
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
 | The window | The second redesign (section 5b): a bar across the top with the seven places by name; the place fills the window; the outline, the card of what is selected and what the pills open float over it. **Dark and light** themes (the 3D scene, the schematic and Monaco follow; remembered across restarts; `set_ui_state` sets it). The status strip and the always-open inspector are gone: their content is in the project menu, the pills' panel and the Pose popover. |
 | Part card | Selecting a part shows a summary — what it is, made or bought, mass, how many, where a board's program stands, how it moves. **All details** opens how it is made (process, material, fill, STL / STEP export), the program on a board (build state, the steps onto the board, files, "Open the code" at that board), what it is wired to, and the numbers. |
-| Controls | Inputs linked to what the robot does (`src/core/controls.ts`): a keyboard key, a gamepad button or a stick → a motion (while held, or once), one motor (a step per press), or stop. Agents link them (`set_control`, `list_controls`, `remove_control`); one link per input; a link goes when its motion or joint goes. The **Controls place** draws the keyboard and a gamepad with their links and lists them; **Test drive** plays them on the robot from the real keyboard and a real gamepad (Gamepad API) — as a preview: nothing is stored and no hardware moves. The reference hexapod has W / S / A / D, Space, Z / X and the sticks linked. **Physics** (a switch beside Test drive, brief 47): the robot is put into MuJoCo as it is built, under gravity on the ground, and the servos chase what the keys ask for — it really walks, turns, slips or falls, and the dock says how far it went, how much it leans and how hard the servos work. Nothing of it runs while the switch is off; while on, the server steps the engine (every 20 ms, in a worker thread once `sim-worker` is built) and sends frames, the window only draws them. It stops by itself when the design changes or the window stops asking. |
+| Controls | **What the robot can be told to do** (`src/core/controls.ts`, briefs 37, 78–81). A control is more general than a motion: it plays a motion (while held, or once), moves one motor (a step per press), stops the robot — or is a **command a board handles by itself** (a lamp, a sound, an algorithm: the board, the words it is sent, and optionally the file and the piece of its code that handles them, checked to be there). A keyboard key, a gamepad button or a stick may give a control from the window; one without is given over a connection only. **Connections** are how commands reach the robot — Wi-Fi, Bluetooth, a cable, a server on the Internet, a radio link — each with the board that listens; a control may say which it arrives by. Agents: `set_control`, `list_controls`, `remove_control`, `set_connection`, `remove_connection`; a control goes when its motion, joint or board goes. In the window the controls and connections are a section of the **robot's outline**, under a line (one row per control, with every key and stick that gives it), and **Add** makes a control or a connection by hand. **Control mode** — the Controls button of the Robot dock; Controls is no longer a place in the top bar — draws the keyboard and a gamepad with their links and lets the real keyboard and a real gamepad (Gamepad API) give them on the robot — as a preview: nothing is stored and no hardware moves. The reference hexapod has seven controls — forward, back, turn left, turn right, stop, and two that nudge one coxa — on W / S / A / D, Space, Z / X and the sticks, and two connections to its gait controller: Wi-Fi (a line of text on UDP port 4210) and the serial link from the vision computer. **Physics** (a switch in control mode, on by default — briefs 47, 78): the robot is put into MuJoCo as it is built, under gravity on the ground, and the servos chase what the keys ask for — it really walks, turns, slips or falls, and the dock says how far it went, how much it leans and how hard the servos work. Nothing of it runs while the switch is off; while on, the server steps the engine (every 20 ms, in a worker thread once `sim-worker` is built) and sends frames, the window only draws them. It stops by itself when the design changes or the window stops asking. |
 | Motion flows | A motion can be told as a flow (`set_motion_flow`, `src/core/flow.ts`): what starts it, its steps with the moments they are live, what ends it — each with the code that does it (a controller's file and a piece of its text, checked to be there). The Motion place shows the flow where the time line is (Flow / Timeline), lights the step the robot is in while it plays, and opens the code behind a step — as the file stands now, with "Open in Code" at that line. A rewritten piece of code is reported (`motion.flow_code`). The hexapod's four gait motions (walk forward / backward, turn left / right) carry a flow that points into `gait.h` and `main.ino`. |
 | Motion place | The robot in 3D with its motions under it: pick a motion, **Play** it on the model's own joints (the body is held still), drag the time cursor over the keyframes, change the speed. To make or change one: **Edit this moment** puts the robot in the pose shown, the robot is posed by dragging its parts or with the sliders, and **Record pose** stores it at the time cursor. **Test** plays the motion through the real solids and says where parts collide. While a moment of a motion is shown nothing can be dragged and the sliders wait — the picture is not the robot's pose. Agents show a motion to the person with `play_motion`. |
 | Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. **A motion can be run in the engine** (`simulate_motion`): the servos follow the motion's keyframes and the answer says how far the body went, how much it turned and leaned, the peak servo load and whether it fell — the hexapod's walk moves it 492 mm in 4 s (five cycles of 2 × 50 mm), backward the same, a turn 116°, leaning under 1°, servos at 44 % at most (asserted in the sample's test). The same drive is what Controls shows live with Physics on. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 451 parts (23 of them wires), 18 joints, wired — in the schematic and in 3D — with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 94 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 161 tests in 22 files on 2026-11-14, all passing): the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 96 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 164 tests in 22 files on 2026-11-14, all passing): the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -1161,11 +1241,16 @@ pointing at the right line, checks, BOM). It passes.
   has no Top / Front / Side buttons (the axes gizmo turns the view); catalog parts keep
   their colours in the light theme, where black parts read heavy; the production build
   (`electron-vite build`) was not re-run after this change.
-- Controls: links are made by agents only — the window shows, tries and removes them;
-  a stick is on or off (no speed from how far it is pushed); Test drive plays keyframe
+- Controls: a control made in the window is made whole (the Add dialog has no way to
+  change one afterwards — remove it and add it again, or ask the agent), and the dialog
+  does not take the file and code of a command, only the board and the words; a key
+  gives one control and a control has one input each (the outline shows controls with the
+  same name and action as one row); a command a board handles moves nothing in control
+  mode — the dock only says what would be sent; connections are records: nothing checks
+  that the firmware listens on one, and nothing is sent over one; a stick is on or off (no speed from how far it is pushed); Test drive plays keyframe
   motions as kinematics unless Physics is on, and does not reach a real robot
   (the firmware already takes the same commands over Wi-Fi — nothing sends them yet);
-  no link is exported into the firmware. Physics in Controls was tried in an isolated
+  no control is exported into the firmware. The hints the Robot dock used to give in words (what a selected part moves with, why nothing can be dragged while a motion is shown) are gone with its line of text. Physics in control mode was tried in an isolated
   web sandbox with synthetic key events, not with a real gamepad in the owner's window.
 - Motion flows: written by agents (no editor in the window); a step points at code by
   quoting it, so rewriting that code needs the step pointed again; the flow is not
@@ -1446,7 +1531,9 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
   geometry, travel and channel table match the model.
 - Changing it: edit the numbers or features, run `npm test`, then look at it in a
   sandbox (a fresh sandbox opens it). Do not hand-edit a saved copy and call it the
-  sample.
+  sample. **The code comes first** (brief 82): what the robot gains is written into
+  `src/core/samples/hexapod` and tested there; the owner's open project is brought up to
+  it afterwards through MCP, never the other way round.
 - It is meant to grow with the software — routing its board, simulating its gait,
   covers that make it beautiful without limiting a joint (brief 25): each new capability
   is tried on it first, and what it cannot do yet is listed under "Not built yet".
@@ -1481,6 +1568,9 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
   link `node_modules` and `eda/node_modules` into it, type-check and run the tests
   there. Remove those links as links (never `rm -rf` a folder that holds one: it
   empties the real `node_modules`). Commit 25d300f was made this way.
+  Where two agents add at the same place of a file (the briefs in section 1 are such a
+  place) one hunk holds both: read the headings of what is staged before committing —
+  on 2026-11-14 the other agent's briefs 73–75 had been written right under 71 and 72.
 
 ---
 

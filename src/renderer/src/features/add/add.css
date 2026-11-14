@@ -2,7 +2,7 @@
 .dialog.add-dialog { width: min(1080px, calc(100vw - 48px)); height: min(700px, calc(100vh - 64px)); overflow: hidden; }
 
 /* The three things that can be added, each with what it is. */
-.add-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: none; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.add-kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; flex: none; padding: 12px 16px; border-bottom: 1px solid var(--line); }
 .add-kind { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-2); color: var(--text-2); text-align: left; cursor: pointer; }
 .add-kind:hover { border-color: var(--line-strong); }
 .add-kind.on { border-color: var(--accent); background: var(--accent-soft); }
