@@ -587,8 +587,8 @@ Added by the owner on 2026-11-14 (while the Home page was being merged; the mess
      must be able to build the project. The owner asked for this merge to be pushed too
      (brief 26); how to merge into a checkout that other agents share is in section 7.
 
-Added by the owner on 2026-11-14 (a list page for the heads of the schematic navigator; numbered
-106 because two other briefs were both numbered 104 in the main checkout that day):
+Added by the owner on 2026-11-14 (a list page for the heads of the schematic navigator; 104 and
+105 were taken by the Parts and PCB-routing briefs in the main checkout the same day):
 
 106. **A group or a board opens as a list of what it holds.** Clicking the head of a group in
      the Schematic navigator — a board such as "Controller carrier", "Actuators", and so the
