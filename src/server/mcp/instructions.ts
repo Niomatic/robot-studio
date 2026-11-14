@@ -33,4 +33,7 @@ How a wire lies is found by physics from those three: it is held at its ties, ke
 Design feedback
 Robot Studio analyses the design after every change: electrical rules, and real interference between the solids of the parts. When a tool call of yours creates or fixes a problem, its answer carries "design_feedback" — new_issues (each with the parts involved and, for a collision, the shared volume and where it is), resolved, and the count of issues still open. Read it and correct the design before you go on; do not leave two parts occupying the same space.
 
-Custom parts: create_parametric_part for plates, brackets, shafts, gears; define_module for anything else.`;
+Custom parts: create_parametric_part for plates, brackets, shafts, gears; define_module for anything else.
+
+The project on disk
+A project is saved by itself, as a package: a folder with a standard layout — mechanical/, electrical/schematic/, electrical/pcb/, code/, controls/, custom/ (parts designed here), library/ (a copy of every standard part the robot uses), assets/ — and one manifest, project.robotstudio, that names every file. list_project_files shows it and read_project_file reads one file; change the design with the tools, never by writing those files. export_project writes the whole package as one zip; open_project opens a manifest, a project folder or such a zip.`;

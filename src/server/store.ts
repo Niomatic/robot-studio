@@ -1,12 +1,16 @@
 import { EventEmitter } from 'node:events';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, watch, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, watch, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { BUILTIN_CATALOG } from '@core/catalog';
 import { applyCommand, type Command } from '@core/commands';
 import { groupViews } from '@core/groups';
-import { createProject, makeLookup, normalizeModule, normalizeProject } from '@core/project';
+import { MANIFEST_NAME, packProject, toJson, type Package, type PackageListing } from '@core/package';
+import { createProject, makeLookup, newId, normalizeModule, normalizeProject } from '@core/project';
 import type { LibraryError, ProjectState } from '@core/protocol';
 import type { ActivityEntry, ModuleDef, ModuleLookup, Project, UiState } from '@core/types';
+import { zip } from './package/archive';
+import { PackageFolder } from './package/PackageFolder';
+import { locateProject, newFolder, stamp } from './package/locate';
 
 const HISTORY_LIMIT = 200;
 const ACTIVITY_LIMIT = 300;
@@ -19,13 +23,20 @@ const COALESCE_MS = 4000;
  * over MCP — reads and mutates the project through this object.
  *
  * Events: "project" (origin), "catalog", "activity" (entry), "ui" (state, origin).
+ *
+ * On disk the project is a package: a folder of standard files and the manifest that
+ * names them (docs/project-format.md). `filePath` is that manifest.
  */
 export class ProjectStore extends EventEmitter {
   project: Project;
   rev = 0;
   filePath: string;
+  /** Who writes the package, as its manifest says: the app and its version. */
+  generator = 'Robot Studio';
   library: ModuleDef[] = [];
   libraryErrors: LibraryError[] = [];
+  /** Standard parts the open project brought in its own library that this app does not have. */
+  carried: ModuleDef[] = [];
   ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null, theme: 'dark', groups: {} };
   activity: ActivityEntry[] = [];
 
@@ -39,6 +50,8 @@ export class ProjectStore extends EventEmitter {
   private coalesce: { key: string; at: number } | null = null;
   private saveTimer: NodeJS.Timeout | null = null;
   private dirty = false;
+  private folder: PackageFolder;
+  private packed: { rev: number; pkg: Package } | null = null;
   private libraryMap = new Map<string, ModuleDef>();
   private activitySeq = 0;
   private libraryTimer: NodeJS.Timeout | null = null;
@@ -53,18 +66,33 @@ export class ProjectStore extends EventEmitter {
     this.watchLibrary();
 
     const state = this.readState();
-    const remembered = state.lastFile;
     if (state.theme === 'light') this.ui = { ...this.ui, theme: 'light' };
-    this.filePath = remembered && existsSync(remembered) ? remembered : join(this.projectsDir, 'autosave.rsproj');
-    const saved = this.readProject(this.filePath);
-    this.fresh = !saved && !remembered;
-    this.project = saved ?? createProject();
+    // The project that was open last; else the one an unnamed project is kept in (a single file, before packages).
+    const candidate = [state.lastFile, join(this.projectsDir, 'untitled-robot', MANIFEST_NAME), join(this.projectsDir, 'autosave.rsproj')].find((p): p is string => !!p && existsSync(p));
+    let opened: ReturnType<ProjectStore['load']> | null = null;
+    try {
+      if (candidate) opened = this.load(candidate);
+    } catch (e) {
+      console.error(`[robot-studio] could not open ${candidate}:`, (e as Error).message);
+    }
+    this.fresh = !candidate && !state.lastFile;
+    // A project that could not be read is never the folder an empty one is saved into.
+    this.folder = opened?.folder ?? new PackageFolder(join(this.projectsDir, candidate ? `recovered-${stamp()}` : 'untitled-robot'));
+    this.filePath = this.folder.manifestPath;
+    this.project = opened?.project ?? createProject();
+    this.carry(opened?.carried ?? []);
+    if (opened?.converted) {
+      // A project from before packages: its folder is written now, and is the one remembered.
+      this.dirty = true;
+      this.flush();
+      this.writeState();
+    }
   }
 
   // ───────────── catalog ─────────────
 
   get catalog(): ModuleDef[] {
-    return [...BUILTIN_CATALOG, ...this.library];
+    return [...BUILTIN_CATALOG, ...this.library, ...this.carried];
   }
 
   /** Shared library lookup (built-in + user library), without project-local modules. */
@@ -101,7 +129,18 @@ export class ProjectStore extends EventEmitter {
     }
     this.library = modules;
     this.libraryErrors = errors;
-    this.libraryMap = new Map([...BUILTIN_CATALOG, ...modules].map((m) => [m.id, m]));
+    this.carry(this.carried);
+  }
+
+  /**
+   * Takes in the standard parts a project brought in its own library. Robot Studio's library
+   * is live: a part it has under the same id is its own; only the others are the project's.
+   */
+  private carry(modules: ModuleDef[]): void {
+    const own = new Map([...BUILTIN_CATALOG, ...this.library].map((m) => [m.id, m]));
+    this.carried = modules.filter((m) => !own.has(m.id));
+    this.libraryMap = new Map([...own, ...this.carried.map((m): [string, ModuleDef] => [m.id, m])]);
+    this.packed = null;
   }
 
   private watchLibrary(): void {
@@ -182,16 +221,31 @@ export class ProjectStore extends EventEmitter {
     this.emit('project', origin);
   }
 
-  // ───────────── files ─────────────
+  // ───────────── the package on disk ─────────────
 
-  private readProject(path: string): Project | null {
+  /** Reads the project a path names — its manifest, its folder, an exported archive, a file from before packages — without opening it. */
+  private load(path: string): { folder: PackageFolder; project: Project; carried: ModuleDef[]; converted: boolean } {
+    const at = locateProject(path, this.projectsDir);
+    const folder = new PackageFolder(at.dir);
+    if (at.legacy !== undefined) return { folder, project: normalizeProject(at.legacy), carried: [], converted: true };
+    let read: ReturnType<PackageFolder['read']>;
     try {
-      if (!existsSync(path)) return null;
-      return normalizeProject(JSON.parse(readFileSync(path, 'utf8')));
+      read = folder.read();
     } catch (e) {
-      console.error(`[robot-studio] could not read ${path}:`, (e as Error).message);
-      return null;
+      // An archive that was not a whole project leaves nothing behind.
+      if (at.unpacked) rmSync(at.dir, { recursive: true, force: true });
+      throw e;
     }
+    if (read.missing.length) console.error(`[robot-studio] ${at.dir} lists models that are not there (the parts made from them cannot be rebuilt): ${read.missing.join(', ')}`);
+    const carried: ModuleDef[] = [];
+    for (const raw of read.library) {
+      try {
+        carried.push(normalizeModule(raw, 'library'));
+      } catch (e) {
+        console.error(`[robot-studio] a library part of ${at.dir} was left out:`, (e as Error).message);
+      }
+    }
+    return { folder, project: normalizeProject(read.project), carried, converted: false };
   }
 
   private readState(): { lastFile?: string; theme?: string } {
@@ -216,64 +270,138 @@ export class ProjectStore extends EventEmitter {
     this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY_MS);
   }
 
-  /** Writes the project to disk now (atomic: temp file + rename). */
+  /** The project as the files of its package, with a copy of every standard part it uses. Worked out once per change. */
+  private pack(): Package {
+    if (this.packed?.rev !== this.rev) {
+      const used = new Set(this.project.parts.map((p) => p.moduleId));
+      const library = [...this.libraryMap.values()].filter((m) => used.has(m.id) || this.carried.includes(m));
+      this.packed = { rev: this.rev, pkg: packProject({ project: this.project, library, generator: this.generator }) };
+    }
+    return this.packed.pkg;
+  }
+
+  /** Writes the project to disk now: the files of its package that changed. */
   flush(): void {
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = null;
     if (!this.dirty) return;
     try {
-      const tmp = `${this.filePath}.tmp`;
-      writeFileSync(tmp, JSON.stringify(this.project, null, 2), 'utf8');
-      renameSync(tmp, this.filePath);
+      this.folder.write(this.pack(), (name) => this.asset(name));
       this.dirty = false;
     } catch (e) {
       console.error('[robot-studio] autosave failed:', (e as Error).message);
     }
   }
 
-  private replaceProject(project: Project, filePath: string, origin: string): void {
+  /** The folder the project is saved in. */
+  get folderPath(): string {
+    return this.folder.dir;
+  }
+
+  /** Where an imported model (a STEP file) is, by the name features use: in the project's package, or in the store older projects kept them in. */
+  private assetPath(name: string): string | null {
+    const old = join(this.dataDir, 'assets', basename(name));
+    return this.folder.assetPath(name) ?? (existsSync(old) ? old : null);
+  }
+
+  /** An imported model of the project; null when it is nowhere to be found. */
+  asset(name: string): Uint8Array | null {
+    const file = this.assetPath(name);
+    return file ? readFileSync(file) : null;
+  }
+
+  /** Keeps an imported model with the project. */
+  putAsset(name: string, bytes: Uint8Array): void {
+    this.folder.putAsset(name, bytes);
+  }
+
+  /** The package as the Project place lists it: every file, the manifest first, with its size. */
+  listing(): PackageListing {
+    const { manifest, texts } = this.pack();
+    const size = (path: string) => {
+      if (path in texts) return Buffer.byteLength(texts[path]);
+      const file = this.assetPath(path);
+      return file ? statSync(file).size : 0;
+    };
+    return {
+      folder: this.folder.dir,
+      files: [
+        { path: MANIFEST_NAME, holds: 'project', kind: 'manifest', title: manifest.project.name, summary: 'What this project is, and where everything is', bytes: Buffer.byteLength(toJson(manifest)) },
+        ...manifest.files.map((entry) => ({ ...entry, bytes: size(entry.path) })),
+      ],
+    };
+  }
+
+  /** The text of one file of the package, as it would be saved now; null for a file that is not text. */
+  fileText(path: string): string | null {
+    const { manifest, texts } = this.pack();
+    if (path === MANIFEST_NAME) return toJson(manifest);
+    if (!manifest.files.some((f) => f.path === path)) throw new Error(`"${path}" is not a file of this project.`);
+    return texts[path] ?? null;
+  }
+
+  /** Writes the whole project as one .zip archive: the package, with its assets. */
+  exportArchive(path: string): { path: string; bytes: number; files: number; missing: string[] } {
     this.flush();
-    this.filePath = filePath;
+    const { manifest, texts } = this.pack();
+    const files: Record<string, Uint8Array> = { [MANIFEST_NAME]: Buffer.from(toJson(manifest)) };
+    const missing: string[] = [];
+    for (const entry of manifest.files) {
+      const bytes = entry.path in texts ? Buffer.from(texts[entry.path]) : this.asset(entry.path);
+      if (bytes) files[entry.path] = bytes;
+      else missing.push(entry.path);
+    }
+    const data = zip(files);
+    writeFileSync(path, data);
+    return { path, bytes: data.length, files: Object.keys(files).length, missing };
+  }
+
+  private replaceProject(project: Project, folder: PackageFolder, carried: ModuleDef[], origin: string): void {
+    this.flush();
+    this.folder = folder;
+    this.filePath = folder.manifestPath;
     this.undoStack = [];
     this.redoStack = [];
     this.coalesce = null;
     this.ui = { ...this.ui, selection: [], playing: null };
+    const had = this.carried.length;
+    this.carry(carried);
+    if (had || this.carried.length) this.emit('catalog');
     this.writeState();
     this.commit(project, origin);
     this.flush();
     this.emit('ui', this.ui, origin);
   }
 
-  /** Starts an empty project in a new file. The previous project stays on disk. */
+  /** Starts an empty project in a new folder. The previous project stays on disk. */
   newProject(name: string | undefined, origin: string): string {
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
-    const slug = (name ?? 'robot').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'robot';
-    const path = join(this.projectsDir, `${slug}-${stamp}.rsproj`);
-    this.replaceProject(createProject(name?.trim() || 'Untitled robot'), path, origin);
-    return path;
+    return this.adopt(createProject(name?.trim() || 'Untitled robot'), origin);
   }
 
-  /** Opens a project that was built in memory (a sample) as a new file. The previous project stays on disk. */
+  /** Opens a project that was built in memory as a new package. The previous project stays on disk. */
   adopt(project: Project, origin: string): string {
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
-    const slug = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'robot';
-    const path = join(this.projectsDir, `${slug}-${stamp}.rsproj`);
-    this.replaceProject(project, path, origin);
-    return path;
+    this.replaceProject(project, new PackageFolder(newFolder(this.projectsDir, project.name)), [], origin);
+    return this.filePath;
   }
 
-  openFile(path: string, origin: string): void {
-    const project = normalizeProject(JSON.parse(readFileSync(path, 'utf8')));
-    this.replaceProject(project, path, origin);
+  /** Opens a project: its manifest, its folder, an exported archive, or a file from before packages. */
+  openFile(path: string, origin: string): string {
+    const opened = this.load(path);
+    this.replaceProject(opened.project, opened.folder, opened.carried, origin);
+    return this.filePath;
   }
 
-  saveAs(path: string, origin: string): void {
-    this.flush();
-    this.filePath = path;
-    this.dirty = true;
-    this.flush();
-    this.writeState();
-    this.emit('project', origin);
+  /** Opens a copy of a package (a sample) as a new project of its own; the package itself is not touched. */
+  openCopy(dir: string, origin: string): string {
+    const from = this.load(dir);
+    const now = new Date().toISOString();
+    const folder = new PackageFolder(newFolder(this.projectsDir, from.project.name));
+    for (const entry of from.folder.manifest().files) {
+      const file = entry.holds === 'asset' ? from.folder.assetPath(entry.path) : null;
+      if (file) folder.putAsset(entry.path, readFileSync(file));
+    }
+    this.replaceProject({ ...from.project, id: newId(), createdAt: now, updatedAt: now }, folder, from.carried, origin);
+    return this.filePath;
   }
 
   // ───────────── UI state & activity ─────────────

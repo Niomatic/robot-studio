@@ -1,0 +1,17 @@
+/** The standard folders of a project package, in the words the Project place and the agents are given. */
+export const FOLDERS: Record<string, { label: string; what: string }> = {
+  mechanical: { label: 'Mechanical', what: 'The robot as a thing: its parts and sub-assemblies, how they hold and move, its wires and its motions.' },
+  'mechanical/motions': { label: 'Motions', what: 'What the robot does, one motion per file.' },
+  electrical: { label: 'Electrical', what: 'The circuit: as a schematic and as copper.' },
+  'electrical/schematic': { label: 'Schematic', what: 'What is connected to what, and where each symbol sits on the sheet.' },
+  'electrical/pcb': { label: 'PCB', what: 'The boards: outline, footprints and copper.' },
+  code: { label: 'Code', what: 'The programs on the boards: real source files, one folder per controller.' },
+  controls: { label: 'Controls', what: 'What the robot can be told to do, and how commands reach it.' },
+  custom: { label: 'Custom parts', what: 'Parts designed for this robot and made: their features, material and process.' },
+  library: { label: 'Library', what: 'The standard parts this robot uses, bought: a copy of each, so the project opens anywhere.' },
+  assets: { label: 'Assets', what: 'Files other files refer to.' },
+  'assets/models': { label: 'Models', what: 'Geometry imported from STEP files.' },
+};
+
+/** The folder a file of the package is in ('' for the project folder itself). */
+export const folderOf = (path: string): string => path.slice(0, Math.max(0, path.lastIndexOf('/')));

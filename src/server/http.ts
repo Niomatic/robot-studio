@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { Command } from '@core/commands';
+import { ARCHIVE_SUFFIX } from '@core/package';
 import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type ServerInfo, type ServerPush } from '@core/protocol';
 import type { UiState } from '@core/types';
 import { ApprovalBroker } from './Approvals';
@@ -28,7 +29,7 @@ import { SolidService } from './solids/SolidService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
 import { ProjectStore } from './store';
 
-export type FileKind = 'project' | 'step' | 'stl';
+export type FileKind = 'project' | 'archive' | 'step' | 'stl';
 
 /** Native capabilities supplied by the desktop shell. All optional: the server also runs headless. */
 export interface ServerHooks {
@@ -44,8 +45,10 @@ export interface ServerOptions {
   version: string;
   port?: number;
   hooks?: ServerHooks;
-  /** Open the reference robot when this data folder has never held a project (the app's first run). */
+  /** Open the first sample when this data folder has never held a project (the app's first run). */
   firstRunSample?: boolean;
+  /** The folder of the sample packages; the `samples` folder beside the app when absent. */
+  samplesDir?: string;
 }
 
 export interface StudioServer {
@@ -56,6 +59,8 @@ export interface StudioServer {
 }
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
+/** How much of a file the Project place is sent to show. */
+const MAX_PREVIEW_CHARS = 400_000;
 
 /** Only this machine may talk to the server: guards against DNS rebinding and drive-by web pages. */
 function isLocalRequest(req: IncomingMessage): boolean {
@@ -112,6 +117,7 @@ function listen(server: Server, port: number): Promise<number> {
 
 export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const store = new ProjectStore(opts.dataDir);
+  store.generator = `Robot Studio ${opts.version}`;
   const hooks = opts.hooks ?? {};
   const wss = new WebSocketServer({ noServer: true });
   const firmware = new FirmwareService(store, opts.dataDir);
@@ -119,7 +125,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const solids = new SolidService(store, kernel, opts.dataDir);
   const eda = createEda();
   const board = new BoardService(store, eda, solids.exportsDir);
-  const samples = new SampleService(store, solids, eda);
+  const samples = new SampleService(store, solids, eda, opts.samplesDir);
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
   const travel = new JointSweepAnalyzer(interference);
   const motions = new MotionSweep(interference);
@@ -132,7 +138,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, board, wires, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
-  if (opts.firstRunSample && store.fresh) void samples.open('hexapod', 'load').catch((e) => console.error('[robot-studio] could not build the sample robot:', e));
+  if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
   const http = createServer(async (req, res) => {
     try {
@@ -197,6 +203,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     dataDir: opts.dataDir,
     libraryDir: store.libraryDir,
     tools: describeTools(mcpCtx),
+    samples: samples.list(),
     desktop: !!hooks.pickOpenFile,
   };
 
@@ -240,7 +247,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     redo: () => store.redo('ui'),
     'ui.update': (p: Partial<UiState>) => store.setUi(p, 'ui'),
     'project.new': (p: { name?: string }) => store.newProject(p?.name, 'ui'),
-    'project.sample': (p: { id?: string }) => samples.open(p?.id ?? 'hexapod', 'ui'),
+    'project.sample': (p: { id?: string }) => samples.open(p?.id, 'ui'),
+    // The project as its package: what the Project place lists, and one of its files as it would be saved now.
+    'project.files': () => store.listing(),
+    'project.file': (p: { path: string }) => ({ path: p.path, text: store.fileText(p.path)?.slice(0, MAX_PREVIEW_CHARS) ?? null }),
     'motion.check': (p: { motion: string }) => motions.check(store.project, store.lookup, motionOf(store.project, p.motion)),
     'wires.settle': (p?: { ids?: string[] }) => wires.settle(p?.ids, 'ui'),
     'wires.shapes': (p?: { values?: Record<string, number> }) => wires.shapes(p?.values),
@@ -261,15 +271,17 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       if (!hooks.pickOpenFile) throw new Error('Opening files needs the desktop app.');
       const path = await hooks.pickOpenFile(store.projectsDir, 'project');
       if (!path) return { cancelled: true };
-      store.openFile(path, 'ui');
-      return { path };
+      return { path: store.openFile(path, 'ui') };
     },
-    'project.saveAs': async () => {
-      if (!hooks.pickSaveFile) throw new Error('Saving a copy needs the desktop app.');
-      const path = await hooks.pickSaveFile(`${store.project.name.replace(/[^\w\- ]+/g, '').trim() || 'robot'}.rsproj`, 'project');
-      if (!path) return { cancelled: true };
-      store.saveAs(path, 'ui');
-      return { path };
+    'project.export': async () => {
+      if (!hooks.pickSaveFile) throw new Error('Exporting needs the desktop app.');
+      const path = await hooks.pickSaveFile(`${store.project.name.replace(/[^\w\- ]+/g, '').trim() || 'robot'}${ARCHIVE_SUFFIX}`, 'archive');
+      return path ? store.exportArchive(path) : { cancelled: true };
+    },
+    'project.reveal': () => {
+      if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      hooks.revealPath(store.folderPath);
+      return { path: store.folderPath };
     },
     'library.reveal': () => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');

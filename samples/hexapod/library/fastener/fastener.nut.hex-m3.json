@@ -1,0 +1,56 @@
+{
+  "id": "fastener.nut.hex-m3",
+  "name": "M3 hex nut",
+  "domain": "mechanical",
+  "category": "fastener",
+  "subcategory": "Hex nut",
+  "standard": "ISO 4032",
+  "description": "Hexagon nut M3, 5.5 mm across flats.",
+  "tags": ["nut", "m3", "مهره"],
+  "specs": {
+    "thread": "M3",
+    "across_flats_mm": 5.5,
+    "height_mm": 2.4
+  },
+  "mass_g": 0.4,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [3.175, 0],
+            [1.588, 2.75],
+            [-1.588, 2.75],
+            [-3.175, 0],
+            [-1.588, -2.75],
+            [1.588, -2.75]
+          ],
+          "height": 2.4,
+          "circles": [
+            [0, 0, 1.5]
+          ]
+        },
+        "position": [0, 0, 0],
+        "color": "#c2c6cc",
+        "material": "metal"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "id": "bore",
+      "kind": "bore",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3,
+      "length": 2.4
+    },
+    {
+      "id": "face",
+      "kind": "face",
+      "position": [0, 0, 1.2],
+      "axis": [0, 0, 1]
+    }
+  ]
+}

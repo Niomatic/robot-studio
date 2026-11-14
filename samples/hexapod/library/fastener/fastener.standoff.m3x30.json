@@ -1,0 +1,53 @@
+{
+  "id": "fastener.standoff.m3x30",
+  "name": "M3×30 hex standoff (female–female)",
+  "domain": "mechanical",
+  "category": "fastener",
+  "subcategory": "Standoff",
+  "description": "Brass hex spacer, M3 internal thread both ends, 5.5 mm across flats, 30 mm long. Stacks PCBs and plates.",
+  "tags": ["standoff", "spacer", "m3", "اسپیسر"],
+  "specs": {
+    "thread": "M3",
+    "length_mm": 30,
+    "across_flats_mm": 5.5
+  },
+  "mass_g": 4.7,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [3.175, 0],
+            [1.588, 2.75],
+            [-1.588, 2.75],
+            [-3.175, 0],
+            [-1.588, -2.75],
+            [1.588, -2.75]
+          ],
+          "height": 30,
+          "circles": [
+            [0, 0, 1.5]
+          ]
+        },
+        "position": [0, 0, 15],
+        "color": "#c9a24a",
+        "material": "metal"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "id": "bottom",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "top",
+      "kind": "face",
+      "position": [0, 0, 30],
+      "axis": [0, 0, 1]
+    }
+  ]
+}

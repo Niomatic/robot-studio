@@ -30,7 +30,6 @@ export interface DefineOptions {
  * UI and writing STEP / STL for manufacturing.
  */
 export class SolidService {
-  private readonly assetsDir: string;
   private readonly meshDir: string;
   readonly exportsDir: string;
   private derivedByHash = new Map<string, SolidDerived>();
@@ -38,10 +37,9 @@ export class SolidService {
   private topologies = new Map<string, Promise<Topology>>();
 
   constructor(private store: ProjectStore, private kernel: KernelApi, dataDir: string) {
-    this.assetsDir = join(dataDir, 'assets');
     this.meshDir = join(dataDir, 'cache', 'mesh');
     this.exportsDir = join(dataDir, 'exports');
-    for (const dir of [this.assetsDir, this.meshDir, this.exportsDir]) mkdirSync(dir, { recursive: true });
+    for (const dir of [this.meshDir, this.exportsDir]) mkdirSync(dir, { recursive: true });
   }
 
   /**
@@ -66,13 +64,13 @@ export class SolidService {
 
   // ───────────── building ─────────────
 
-  /** The imported STEP files a feature list refers to, read from the asset store. */
+  /** The imported STEP files a feature list refers to: they are kept with the project, in its package. */
   assetsFor(features: Feature[]): Record<string, Uint8Array> {
     const out: Record<string, Uint8Array> = {};
     for (const name of stepAssets(features)) {
-      const file = join(this.assetsDir, name);
-      if (!existsSync(file)) throw new Error(`The imported STEP file "${name}" is no longer in Robot Studio's asset store, so this part cannot be rebuilt.`);
-      out[name] = readFileSync(file);
+      const bytes = this.store.asset(name);
+      if (!bytes) throw new Error(`The imported STEP file "${name}" is not in the project's folder (assets/models), so this part cannot be rebuilt.`);
+      out[name] = bytes;
     }
     return out;
   }
@@ -106,7 +104,7 @@ export class SolidService {
       this.remember(hash, data);
       return data;
     }
-    const owner = [...this.store.project.customModules, ...this.store.library].find((m) => m.solid?.derived?.hash === hash);
+    const owner = [...this.store.project.customModules, ...this.store.library, ...this.store.carried].find((m) => m.solid?.derived?.hash === hash);
     if (!owner?.solid) return null;
     await this.derive(owner.solid.features);
     return this.meshByHash.get(hash) ?? null;
@@ -161,8 +159,8 @@ export class SolidService {
 
   /**
    * Turns a STEP file (a vendor's model of a motor, a bearing, a bracket …) into a module.
-   * The file is copied into the asset store under its content hash; the module's only
-   * feature refers to that copy.
+   * The file is copied into the project's package under its content hash; the module's
+   * only feature refers to that copy.
    */
   async importStep(path: string, module: Record<string, unknown>, origin: string, opts: DefineOptions = {}): Promise<Record<string, unknown>> {
     if (!/\.(step|stp)$/i.test(path)) throw new Error('Only STEP files (.step, .stp) can be imported.');
@@ -171,7 +169,7 @@ export class SolidService {
     if (size > MAX_STEP_BYTES) throw new Error(`The file is ${(size / 1e6).toFixed(0)} MB; imports are limited to ${MAX_STEP_BYTES / 1024 / 1024} MB.`);
     const bytes = readFileSync(path);
     const asset = `${sha(bytes).slice(0, 32)}.step`;
-    if (!existsSync(join(this.assetsDir, asset))) writeFileSync(join(this.assetsDir, asset), bytes);
+    if (!this.store.asset(asset)) this.store.putAsset(asset, bytes);
 
     const file = basename(path);
     const name = typeof module.name === 'string' && module.name.trim() ? module.name.trim() : basename(file, extname(file));

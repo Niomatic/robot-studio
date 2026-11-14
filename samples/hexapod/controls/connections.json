@@ -1,0 +1,18 @@
+{
+  "connections": [
+    {
+      "id": "CN1",
+      "name": "Wi-Fi",
+      "kind": "wifi",
+      "controller": "U1",
+      "note": "The gait controller opens its own network; a command is one line of text on UDP port 4210, e.g. \"V 40 0 0\" for a body speed."
+    },
+    {
+      "id": "CN2",
+      "name": "Vision computer",
+      "kind": "other",
+      "controller": "U1",
+      "note": "The serial link from the Raspberry Pi: the same lines, from its path finding."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "fastener.nut.hex-m2",
+  "name": "M2 hex nut",
+  "domain": "mechanical",
+  "category": "fastener",
+  "subcategory": "Hex nut",
+  "standard": "ISO 4032",
+  "description": "Hexagon nut M2, 4 mm across flats.",
+  "tags": ["nut", "m2", "مهره"],
+  "specs": {
+    "thread": "M2",
+    "across_flats_mm": 4,
+    "height_mm": 1.6
+  },
+  "mass_g": 0.1,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [2.309, 0],
+            [1.155, 2],
+            [-1.155, 2],
+            [-2.309, 0],
+            [-1.155, -2],
+            [1.155, -2]
+          ],
+          "height": 1.6,
+          "circles": [
+            [0, 0, 1]
+          ]
+        },
+        "position": [0, 0, 0],
+        "color": "#c2c6cc",
+        "material": "metal"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "id": "bore",
+      "kind": "bore",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "diameter": 2,
+      "length": 1.6
+    },
+    {
+      "id": "face",
+      "kind": "face",
+      "position": [0, 0, 0.8],
+      "axis": [0, 0, 1]
+    }
+  ]
+}

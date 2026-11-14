@@ -136,7 +136,9 @@ async function main(): Promise<void> {
   }
 
   const FILTERS: Record<FileKind, Electron.FileFilter[]> = {
-    project: [{ name: 'Robot Studio project', extensions: ['rsproj', 'json'] }],
+    // The manifest of a project folder, an exported archive, or a project from before packages.
+    project: [{ name: 'Robot Studio project', extensions: ['robotstudio', 'zip', 'rsproj'] }],
+    archive: [{ name: 'Robot Studio project archive', extensions: ['zip'] }],
     step: [{ name: 'STEP model', extensions: ['step', 'stp'] }],
     stl: [{ name: 'STL mesh', extensions: ['stl'] }],
   };
@@ -145,6 +147,7 @@ async function main(): Promise<void> {
     version: app.getVersion(),
     port: Number(process.env.ROBOT_STUDIO_PORT) || undefined,
     firstRunSample: true,
+    samplesDir: join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'samples'),
     hooks: {
       captureScreenshot,
       pickOpenFile: async (startDir, kind) => {

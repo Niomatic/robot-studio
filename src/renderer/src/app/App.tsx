@@ -42,8 +42,8 @@ export function App() {
           <Outline />
         </ErrorBoundary>
       )}
-      {/* Controls has its own panel where the card would be. */}
-      {workspace !== 'controls' && (
+      {/* Controls has its own panel where the card would be; Project shows files, not what is selected. */}
+      {workspace !== 'controls' && workspace !== 'project' && (
         <ErrorBoundary name="The inspector">
           <Inspector />
         </ErrorBoundary>

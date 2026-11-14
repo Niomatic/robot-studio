@@ -1,0 +1,102 @@
+{
+  "id": "transmission.horn.servo-25t-disc",
+  "name": "Servo horn 25T aluminium disc",
+  "domain": "mechanical",
+  "category": "transmission",
+  "subcategory": "Servo horn",
+  "description": "Aluminium disc horn for 25T (Futaba-style, MG996R / DS3218) splines: Ø20 mm, four M3 threaded holes on Ø14 mm, held on the spline by an M3 screw through its centre. Dimensions follow common retail horns and vary by maker — measure yours before printing parts that fit it.",
+  "tags": ["servo horn", "25t"],
+  "specs": {
+    "spline": "25T",
+    "diameter_mm": 20,
+    "thickness_mm": 6,
+    "mount": "4× M3 on Ø14 mm"
+  },
+  "mass_g": 5,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [10, 0],
+            [9.848, 1.736],
+            [9.397, 3.42],
+            [8.66, 5],
+            [7.66, 6.428],
+            [6.428, 7.66],
+            [5, 8.66],
+            [3.42, 9.397],
+            [1.736, 9.848],
+            [0, 10],
+            [-1.736, 9.848],
+            [-3.42, 9.397],
+            [-5, 8.66],
+            [-6.428, 7.66],
+            [-7.66, 6.428],
+            [-8.66, 5],
+            [-9.397, 3.42],
+            [-9.848, 1.736],
+            [-10, 0],
+            [-9.848, -1.736],
+            [-9.397, -3.42],
+            [-8.66, -5],
+            [-7.66, -6.428],
+            [-6.428, -7.66],
+            [-5, -8.66],
+            [-3.42, -9.397],
+            [-1.736, -9.848],
+            [0, -10],
+            [1.736, -9.848],
+            [3.42, -9.397],
+            [5, -8.66],
+            [6.428, -7.66],
+            [7.66, -6.428],
+            [8.66, -5],
+            [9.397, -3.42],
+            [9.848, -1.736]
+          ],
+          "height": 2,
+          "circles": [
+            [0, 0, 1.5],
+            [7, 0, 1.5],
+            [-7, 0, 1.5],
+            [0, 7, 1.5],
+            [0, -7, 1.5]
+          ]
+        },
+        "position": [0, 0, 5],
+        "color": "#c9cdd3",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "tube",
+          "outerRadius": 4.5,
+          "innerRadius": 2.95,
+          "height": 4
+        },
+        "position": [0, 0, 2],
+        "color": "#c9cdd3",
+        "material": "metal"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "id": "bore",
+      "kind": "bore",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "diameter": 5.9,
+      "length": 4
+    },
+    {
+      "id": "face",
+      "kind": "face",
+      "position": [0, 0, 6],
+      "axis": [0, 0, 1],
+      "note": "Output face"
+    }
+  ]
+}

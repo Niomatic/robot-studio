@@ -21,8 +21,18 @@ export interface ServerInfo {
   dataDir: string;
   libraryDir: string;
   tools: ToolInfo[];
+  /** The sample robots that can be opened: the packages of the samples folder. */
+  samples: SampleInfo[];
   /** True when native features (file dialogs, screenshots) are available. */
   desktop: boolean;
+}
+
+/** A sample robot: a project package that is opened as a copy. */
+export interface SampleInfo {
+  /** The name of its folder. */
+  id: string;
+  name: string;
+  description: string;
 }
 
 export interface ProjectState {

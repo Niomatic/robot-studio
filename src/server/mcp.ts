@@ -23,6 +23,7 @@ import { registerMateTools } from './mcp/mateTools';
 import { registerControlTools } from './mcp/controlTools';
 import { registerMotionTools } from './mcp/motionTools';
 import { registerNetTools } from './mcp/netTools';
+import { registerPackageTools } from './mcp/packageTools';
 import { registerAddPartTool, registerPartTools } from './mcp/partTools';
 import { registerPcbTools } from './mcp/pcbTools';
 import { registerPhysicsTools } from './mcp/physicsTools';
@@ -114,6 +115,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
 
   // The order of these calls is the order of the tool list, for agents and in the UI.
   registerProjectTools(tool, ctx, run);
+  registerPackageTools(tool, ctx);
   registerCatalogTools(tool, ctx, run);
   registerSolidTools(tool, ctx);
   registerAddPartTool(tool, run);

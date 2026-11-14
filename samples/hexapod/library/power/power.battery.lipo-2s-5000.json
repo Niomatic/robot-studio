@@ -1,0 +1,82 @@
+{
+  "id": "power.battery.lipo-2s-5000",
+  "name": "LiPo battery 2S 5000 mAh (7.4 V)",
+  "domain": "electronic",
+  "category": "power",
+  "subcategory": "Battery",
+  "refPrefix": "BT",
+  "description": "2-cell lithium-polymer pack: 7.4 V nominal, 8.4 V full, 6.6 V cut-off. Always fuse the output and never discharge below the cut-off.",
+  "tags": ["battery", "lipo", "باتری"],
+  "specs": {
+    "cells": 2,
+    "nominal_V": 7.4,
+    "full_V": 8.4,
+    "cutoff_V": 6.6,
+    "capacity_mAh": 5000,
+    "energy_Wh": 37,
+    "discharge_C": 25,
+    "size_mm": "138×46×25"
+  },
+  "mass_g": 290,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [138, 46, 25]
+        },
+        "position": [0, 0, 12.5],
+        "color": "#2a63c9",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [82.8, 46.2, 25.1]
+        },
+        "position": [0, 0, 12.55],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [12, 8, 6]
+        },
+        "position": [75, 0, 12.5],
+        "color": "#e2b21c",
+        "material": "plastic"
+      }
+    ]
+  },
+  "pins": [
+    {
+      "side": "right",
+      "name": "+",
+      "kind": "power_out",
+      "voltage": 7.4,
+      "pos": [-2.5, 0],
+      "id": "+"
+    },
+    {
+      "side": "right",
+      "name": "-",
+      "kind": "ground",
+      "pos": [2.5, 0],
+      "id": "-"
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Underside"
+    }
+  ],
+  "footprint": {
+    "width": 12,
+    "height": 6
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "id": "hexapod.controller-board",
+  "name": "Controller board (PCB)",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "FR-4",
+    "volume_cm3": 25.55
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [160, 100, 1.6]
+        },
+        "position": [0, 0, 0.8],
+        "color": "#14532d"
+      }
+    ]
+  },
+  "subcategory": "Hexapod H1",
+  "description": "The carrier board designed in the PCB workspace, as it sits in the robot: it holds the ESP32, both servo drivers, the IMU, the 5 V regulator and the Raspberry Pi. This solid is its stand-in in 3D.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "electronics",
+  "mass_g": 47,
+  "ports": [
+    {
+      "id": "post_1",
+      "kind": "face",
+      "position": [60, 22, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [60, 22, 1.6],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_2",
+      "kind": "face",
+      "position": [60, -22, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [60, -22, 1.6],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_3",
+      "kind": "face",
+      "position": [-60, 22, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_3",
+      "kind": "hole",
+      "position": [-60, 22, 1.6],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_4",
+      "kind": "face",
+      "position": [-60, -22, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_4",
+      "kind": "hole",
+      "position": [-60, -22, 1.6],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "site_esp32",
+      "kind": "face",
+      "position": [-45, 0, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Gait controller (ESP32)"
+    },
+    {
+      "id": "site_pi",
+      "kind": "face",
+      "position": [37, 0, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Vision computer (Pi Zero 2 W)"
+    },
+    {
+      "id": "site_driverLeft",
+      "kind": "face",
+      "position": [-10, 36, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Servo driver, left legs (0x40)"
+    },
+    {
+      "id": "site_driverRight",
+      "kind": "face",
+      "position": [-10, -36, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Servo driver, right legs (0x41: bridge A0)"
+    },
+    {
+      "id": "site_imu",
+      "kind": "face",
+      "position": [-7.5, 0, 1.6],
+      "axis": [0, 0, 1],
+      "note": "IMU"
+    },
+    {
+      "id": "site_buck",
+      "kind": "face",
+      "position": [52, 36, 1.6],
+      "axis": [0, 0, 1],
+      "note": "5 V regulator"
+    }
+  ],
+  "manufacturing": {
+    "process": "other",
+    "material": "FR-4",
+    "note": "Two-layer FR-4, 1.6 mm. Order it from the board data of the PCB workspace, not from this solid."
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "box",
+        "size": [160, 100, 1.6],
+        "center": [0, 0, 0.8]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [60, 22, 2.6],
+        "axis": [0, 0, -1],
+        "depth": 3.6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [60, -22, 2.6],
+        "axis": [0, 0, -1],
+        "depth": 3.6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [-60, 22, 2.6],
+        "axis": [0, 0, -1],
+        "depth": 3.6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [-60, -22, 2.6],
+        "axis": [0, 0, -1],
+        "depth": 3.6
+      }
+    ],
+    "color": "#14532d",
+    "derived": {
+      "hash": "228e2a32664437e3a41936b6",
+      "bounds": {
+        "min": [-80, -50, 0],
+        "max": [80, 50, 1.6]
+      },
+      "volume_mm3": 25548.53,
+      "centerOfMass": [0, 0, 0.8],
+      "inertia": [21313838.4, 54433452.1, 75736389.7, 0, 0, 0],
+      "triangles": 844
+    }
+  }
+}
