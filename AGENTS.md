@@ -584,7 +584,7 @@ _Last updated: 2026-11-14 (the night run: mates hold and parts drag along their 
 | 3D Assembly | Z-up scene, select, move/rotate gizmo with snapping, numeric transform, port markers, port-to-port mating (children follow their parent), hide/lock, duplicate, fit view. |
 | Wiring (schematic) | Every electrical part is a symbol generated from its pins; a short signal is a wire, supplies, grounds and long nets are coloured labels on each pin. A symbol shows **only its connected pins** (a 40-pin board stays a small box; "All pins" shows the free ones to connect a new one). The **Connections** list names every net, power first: pointing at one lights it up on the sheet and fades the rest, clicking selects it. Click a pin, then another, to connect them; drag symbols; **Tidy up** (`tidy_schematic`) puts everything back in columns — supplies, controllers, drivers and sensors, motors (many motors wrap into a block). |
 | PCB | A two-layer carrier board: outline, footprints from pin positions, drag / rotate, auto-place, open connections (ratsnest). **Route board** draws all the copper automatically (tscircuit's autorouter, local, a few seconds): supply nets wider than signals, vias where a track changes layer — one undo brings the old copper back. The copper is **checked against fabrication rules** after every change (`pcb.*` issues with a red mark on the board, and `pcb.unrouted` for open connections). **Order files** writes Gerber layers, the drill file, a zip of them, a parts list and positions; `export_kicad` writes a KiCad 9 board. Copper can also be drawn by hand (X), with a via where it changes layer (V). In the window the board says its state in words ("Routed · ready to order"). Agents: `autoroute_pcb`, `check_pcb`, `add_pcb_via`, `export_pcb`, `export_kicad`. |
-| Firmware | Per-controller source files in **Monaco, the editor of VS Code** (C++ / Python, find, folding, multi-cursor, the command palette on F1), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`. |
+| Firmware | Per-controller source files in **Monaco, the editor of VS Code** (C++ / Python, find, folding, multi-cursor, the command palette on F1), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`, and on 2026-11-14 for `esp32:esp32:esp32doit-devkit-v1` (esp32 core 3.3.12, installed through the app's own approval dialog): the hexapod's gait controller, Wi-Fi included, builds without a warning — 927 860 bytes (71 % of flash), about two minutes the first time. |
 | Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
 | Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. **Shift-drag moves the whole limb**: every joint between the grabbed part and the body turns so that the grabbed point follows the cursor (inverse kinematics, `src/core/ik.ts`) — drag a foot and the leg follows. The joint's ring turns one joint too; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
@@ -628,9 +628,8 @@ pointing at the right line, checks, BOM). It passes.
   footprints for the ESP32, the Pi, two servo drivers, the IMU and the regulator; the
   servos, battery and UBECs join by cable) — its Gerbers have not been reviewed by a
   person or sent to a fabricator, it has no mounting holes, connectors for the cables,
-  silkscreen text or copper pours; the ESP32 build of its firmware has not
-  been run (the board package is not installed — the same code compiles for an AVR
-  Mega with the Wi-Fi part left out); nothing has been built or run on hardware; there
+  silkscreen text or copper pours; its firmware builds for the ESP32 but has never
+  been uploaded, and nothing has been built or run on hardware; there
   is no battery-voltage monitor (no resistors in the catalog); servo direction signs
   and neutral trims in `config.h` are placeholders to calibrate on a real robot.
 - CAD kernel limits: **the standard-part catalog is still drawn from simple shapes** (no
@@ -657,8 +656,8 @@ pointing at the right line, checks, BOM). It passes.
   frame of its own and no numeric move field in the UI (gizmo and MCP only); the
   schematic and PCB views do not follow the opened sub-assembly.
 - Firmware: **uploading has never been run against real hardware** (no board was
-  connected when it was written); the ESP32 and RP2040 board packages are allow-listed
-  but were not installed or built here; no serial monitor; no external (ISP / SWD)
+  connected when it was written); the RP2040 board package is allow-listed but was
+  not installed or built here; no serial monitor; no external (ISP / SWD)
   programmers; no PlatformIO.
 - STL / mesh import; Gerber and BOM-file export.
 - PCB: pads are all through-hole pin-header pads of one size (no SMD footprints, no
@@ -851,9 +850,9 @@ they are finished and verified.
 
    What the night did **not** do, in the owner's order of importance: a feature
    editor for people and the rest of face / edge picking (roadmap 3f, 3g); motions in the
-   physics engine; the ESP32 build of the sample's firmware (needs the owner's yes to
-   download the board package); several PCBs and the system flow view (briefs 14, 15);
-   a review of the Gerbers by a person.
+   physics engine; several PCBs and the system flow view (briefs 14, 15); a review of
+   the Gerbers by a person. (The ESP32 build of the sample's firmware was run the next
+   morning, once the owner allowed the board package to be downloaded: it compiles.)
 
 5. **Code structure pass** (brief 18): what is left under "Known debt" in section 8.
    Do it piecewise, with each feature that touches a file.
