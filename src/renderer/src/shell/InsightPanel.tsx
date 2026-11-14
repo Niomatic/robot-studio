@@ -11,13 +11,17 @@ const TABS: { id: DrawerTab; label: string; icon: LucideIcon }[] = [
   { id: 'bom', label: 'Parts list', icon: Table },
 ];
 
-/** The drawer under the workspace: closed until asked for, so the work keeps the room. */
-export function BottomDrawer() {
+/**
+ * What the pills of the top bar open: the problems the checks found, what the agent did,
+ * and the parts list. A panel over the work, closed until asked for.
+ */
+export function InsightPanel() {
   const tab = useApp((s) => s.drawer);
   const setDrawer = useApp((s) => s.setDrawer);
+  const setMcpDialog = useApp((s) => s.setMcpDialog);
   if (!tab) return null;
   return (
-    <div className="bottom">
+    <div className="insight float">
       <div className="bottom-tabs">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button key={id} className={`bottom-tab ${tab === id ? 'active' : ''}`} onClick={() => setDrawer(id)}>
@@ -25,6 +29,11 @@ export function BottomDrawer() {
           </button>
         ))}
         <span className="grow" />
+        {tab === 'activity' && (
+          <button className="btn ghost sm" onClick={() => setMcpDialog(true)}>
+            How an agent connects
+          </button>
+        )}
         <button className="icon-btn sm" title="Close (Esc)" onClick={() => setDrawer(null)}>
           <X size={14} />
         </button>

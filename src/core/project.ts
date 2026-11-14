@@ -32,6 +32,7 @@ export function createProject(name = 'Untitled robot'): Project {
     nets: [],
     mates: [],
     motions: [],
+    controls: [],
     pcb: { width: 100, height: 80, placements: {}, traces: [], vias: [] },
     firmware: [],
     createdAt: now,
@@ -294,6 +295,7 @@ export function normalizeProject(raw: any): Project {
     nets: Array.isArray(raw.nets) ? raw.nets : [],
     mates: Array.isArray(raw.mates) ? raw.mates : [],
     motions: Array.isArray(raw.motions) ? raw.motions.filter((m: any) => m && typeof m.id === 'string' && Array.isArray(m.keyframes)) : [],
+    controls: Array.isArray(raw.controls) ? raw.controls.filter((c: any) => c && typeof c.id === 'string' && typeof c.input === 'string' && c.action && typeof c.action.kind === 'string') : [],
     pcb: {
       width: Number(raw.pcb?.width) || base.pcb.width,
       height: Number(raw.pcb?.height) || base.pcb.height,

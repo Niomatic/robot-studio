@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Studio — UI mock-up 2</title>
+<style>
+/* Robot Studio — second UI mock-up (briefs 35–41 in AGENTS.md). One file, no dependencies.
+   The idea: the robot fills the window; panels float over it and show only what is needed now. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+:root{
+  --canvas:#0a0c10; --canvas-2:#141820;
+  --surface:#15181e; --surface-2:#1c2028; --hover:#242933;
+  --line:rgba(255,255,255,.075); --line-2:rgba(255,255,255,.14);
+  --text:#e6e9f0; --text-2:#9da5b4; --text-3:#687082;
+  --accent:#4f8cff; --accent-soft:rgba(79,140,255,.15); --on-accent:#fff;
+  --agent:#2dd4bf; --agent-soft:rgba(45,212,191,.13);
+  --ok:#3ecf8e; --warn:#f5a524; --err:#f2555a; --err-soft:rgba(242,85,90,.13);
+  --plate-a:#4b5361; --plate-b:#393f4a; --low-a:#30353f; --low-b:#252930;
+  --frame:#414854; --frame-2:#606977; --frame-3:#262a32; --orange:#f26b21; --foot:#0c0d10; --chip:#14161a; --metal:#7d8693;
+  --pcb:#17643a; --grid:rgba(255,255,255,.045); --grid-2:rgba(255,255,255,.10); --ground-shadow:rgba(0,0,0,.5);
+  --net-power:#ff6b6b; --net-ground:#7c8aa5; --net-signal:#5cc8ff; --copper-top:#e0564f; --copper-bottom:#4b83e6;
+  --shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.55);
+  --r:10px; --r2:7px; --head:48px;
+  --font:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Cascadia Mono',Consolas,Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  --canvas:#e4e7ec; --canvas-2:#f6f7f9;
+  --surface:#fff; --surface-2:#f1f3f6; --hover:#e7eaef;
+  --line:rgba(16,24,40,.09); --line-2:rgba(16,24,40,.17);
+  --text:#161a22; --text-2:#525c70; --text-3:#8690a2;
+  --accent:#2563eb; --accent-soft:rgba(37,99,235,.10);
+  --agent:#0c9a8b; --agent-soft:rgba(12,154,139,.11);
+  --ok:#15993f; --warn:#c96a04; --err:#d92d3a; --err-soft:rgba(217,45,58,.09);
+  --plate-a:#69717f; --plate-b:#4f5663; --low-a:#474d58; --low-b:#383d46;
+  --frame:#515966; --frame-2:#747d8c; --frame-3:#353a43; --foot:#22252b; --chip:#1d2026; --metal:#98a1ae;
+  --pcb:#1f7a47; --grid:rgba(16,24,40,.055); --grid-2:rgba(16,24,40,.12); --ground-shadow:rgba(16,24,40,.22);
+  --net-power:#e5484d; --net-ground:#6b7689; --net-signal:#1d8fd1; --copper-top:#d6453d; --copper-bottom:#2f6fe0;
+  --shadow:0 8px 26px rgba(16,24,40,.11),0 0 0 .5px rgba(16,24,40,.10);
+  color-scheme:light;
+}
+@media (max-width:1279px){:root{--head:90px}}
+body{font:13px/1.45 var(--font);color:var(--text);background:var(--canvas);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+.i{flex:none;display:block}
+[hidden]{display:none!important}
+.muted{color:var(--text-3)}
+.grow{flex:1}
+/* small headings inside panels */
+.ds h4,.sub,.pop h5{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3)}
+
+.app{position:fixed;inset:0;user-select:none;background:radial-gradient(1100px 700px at 50% 45%,var(--canvas-2),var(--canvas) 72%)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* ── the robot (a drawing that stands in for the 3D view) ── */
+.scene{position:absolute;top:var(--head);left:var(--sl,0px);width:calc(100% - var(--sl,0px) - var(--sr,0px));height:calc(100% - var(--head) - var(--sb,0px));touch-action:none;cursor:grab;transition:width .2s ease,height .2s ease}
+.app[data-place=robot]{--sl:276px}
+.app[data-place=robot].nolist{--sl:0px}
+.app[data-place=robot].carded{--sr:324px}
+.app[data-place=robot].carded.wide{--sr:424px}
+.app[data-place=motion]{--sl:276px;--sb:150px}
+.app[data-place=motion].peeking{--sb:300px}
+.app[data-place=controls]{--sr:440px}
+.app:not([data-place=robot]):not([data-place=motion]):not([data-place=controls]) .scene{display:none}
+.scene [data-part]{cursor:pointer}
+.scene [data-part]:hover{filter:brightness(1.22)}
+.gl{stroke:var(--grid);stroke-width:1;fill:none}
+.gl2{stroke:var(--grid-2);stroke-width:1.2;fill:none}
+.gshadow{fill:var(--ground-shadow)}
+.s-pa{stop-color:var(--plate-a)}.s-pb{stop-color:var(--plate-b)}.s-la{stop-color:var(--low-a)}.s-lb{stop-color:var(--low-b)}
+.plate *{fill:var(--frame-3)}
+.plate line{stroke:var(--frame-3);stroke-width:36;stroke-linecap:round}
+.plate.top *{fill:url(#gPlate)}.plate.top line{stroke:url(#gPlate)}
+.plate.low *{fill:url(#gLow)}.plate.low line{stroke:url(#gLow)}
+.plate.sel *{fill:var(--accent)}.plate.sel line{stroke:var(--accent)}
+.cap{fill:var(--metal)}
+.cap-c,.screw{fill:var(--frame-3);pointer-events:none}
+.post{stroke:var(--frame-2);stroke-width:4;stroke-linecap:round;pointer-events:none}
+.servo-body{stroke:var(--chip);stroke-width:26}
+.battery{stroke:#2c4479;stroke-width:30;stroke-linecap:round}
+.pcb{fill:var(--pcb)}
+.m-esp{fill:#20232a}.m-pi{fill:#2f9e5e}.m-drv{fill:#2d5fc4}.m-imu{fill:#7a4fd0}.m-shield{fill:#c3c9d3;pointer-events:none}
+.m-pins{fill:rgba(255,255,255,.34);pointer-events:none}
+.cam{fill:var(--chip);stroke:var(--frame-2);stroke-width:2}
+.lk{stroke:var(--frame-2);stroke-width:14;stroke-linecap:round}
+.lk-hi{stroke:rgba(255,255,255,.14);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.femur{--fc:var(--orange)}
+.femur.sel{--fc:var(--accent)}
+.femur .hit{stroke:transparent;stroke-width:17;stroke-linecap:round}
+.femur .bar{stroke:var(--fc);stroke-width:3.6;stroke-linecap:round;pointer-events:none}
+.femur .web{fill:var(--fc);opacity:.22;pointer-events:none}
+.femur .brace{stroke:var(--fc);stroke-width:1.7;pointer-events:none}
+.servo{fill:var(--chip);stroke:var(--frame-2);stroke-width:1.4}
+.horn{fill:var(--metal);pointer-events:none}
+.horn-c{fill:var(--chip);pointer-events:none}
+.tibia{fill:var(--frame);stroke:var(--frame-2);stroke-width:1;stroke-linejoin:round}
+.slot{stroke:rgba(0,0,0,.32);stroke-width:3;stroke-linecap:round;pointer-events:none}
+.foot{fill:var(--foot);stroke:var(--frame-2);stroke-width:1.4}
+.scene .sel{filter:drop-shadow(0 0 6px var(--accent))}
+.sel.lk,.sel.servo-body,.sel.battery{stroke:var(--accent)}
+.sel.servo,.sel.tibia,.sel.cam{fill:var(--accent);stroke:var(--accent)}
+.sel.foot,.sel.cap,.sel.pcb,.sel.m-esp,.sel.m-pi,.sel.m-drv,.sel.m-imu{fill:var(--accent)}
+.ax{stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+.axl{font:600 10.5px var(--font);text-anchor:middle;pointer-events:none}
+.ax-x{stroke:#e5484d}.axl.ax-x{fill:#e5484d;stroke:none}
+.ax-y{stroke:#30b874}.axl.ax-y{fill:#30b874;stroke:none}
+.ax-z{stroke:#4f8cff}.axl.ax-z{fill:#4f8cff;stroke:none}
+.axn{font:11px var(--font);fill:var(--text-3);pointer-events:none}
+
+/* ── the bar across the top: the project, the places by name, the state of things ── */
+.top{position:absolute;left:0;right:0;top:0;height:var(--head);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 10px;background:var(--surface);border-bottom:1px solid var(--line);z-index:40}
+.brand{display:flex;align-items:center;gap:4px;min-width:0}
+.logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#7c5cff);display:grid;place-items:center;color:#fff;flex:none}
+.proj{display:flex;align-items:center;gap:7px;height:32px;padding:0 8px;border-radius:var(--r2);font-weight:600;white-space:nowrap}
+.proj small{font-weight:400;color:var(--text-3);font-size:13px}
+.proj:hover{background:var(--hover)}
+.places{display:flex;align-items:stretch;height:48px;gap:2px}
+.places button{position:relative;display:flex;align-items:center;gap:7px;padding:0 13px;color:var(--text-2);font-weight:500;white-space:nowrap}
+.places button::before{content:'';position:absolute;inset:7px 2px;border-radius:var(--r2);z-index:-1}
+.places button:hover{color:var(--text)}
+.places button:hover::before{background:var(--hover)}
+.places button.on{color:var(--text);font-weight:600}
+.places button.on .i{color:var(--accent)}
+.places button.on::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--accent)}
+.status{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+@media (max-width:1279px){
+  .top{grid-template-columns:1fr auto;grid-template-rows:46px 44px;padding:0}
+  .brand{padding-left:10px}.status{padding-right:10px}
+  .places{grid-column:1/-1;grid-row:2;justify-content:center;height:44px;border-top:1px solid var(--line)}
+}
+.chip{display:flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:var(--r2);font-weight:500;font-size:12.5px;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.err{color:var(--err);background:var(--err-soft)}
+.chip.agent{color:var(--agent);background:var(--agent-soft)}
+.pulse{animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.sep{width:1px;height:18px;background:var(--line-2);margin:0 6px;flex:none}
+.ib{width:32px;height:32px;border-radius:var(--r2);display:grid;place-items:center;color:var(--text-2);flex:none}
+.ib:hover{background:var(--hover);color:var(--text)}
+.ib.sm{width:26px;height:26px}
+
+/* ── things that open on demand ── */
+.pop{position:absolute;z-index:50;padding:6px;width:300px;display:none}
+.pop.open{display:block}
+.pop h5{padding:8px 8px 5px}
+.mi{display:flex;align-items:center;gap:9px;width:100%;padding:7px 8px;border-radius:var(--r2);color:var(--text)}
+.mi:hover{background:var(--hover)}
+.mi small{display:block;color:var(--text-3);font-size:12px}
+.mi .go{margin-left:auto;color:var(--accent);font-weight:500;font-size:12.5px}
+
+/* ── side panels ── */
+.side{position:absolute;top:calc(var(--head) + 12px);z-index:20;display:flex;flex-direction:column;overflow:hidden;max-height:calc(100% - var(--head) - 24px)}
+.side.left{left:12px;width:264px}
+.side.right{right:12px;width:312px;transition:width .2s ease}
+.side.right.wide{width:412px}
+.side-head{display:flex;align-items:center;gap:8px;padding:11px 12px 9px 14px;min-height:46px}
+.side-head b{font-size:13px;font-weight:600}
+.side-head>:nth-child(2){margin-left:auto}
+.search{margin:0 10px 8px;display:flex;align-items:center;gap:8px;height:30px;padding:0 9px;border-radius:var(--r2);background:var(--surface-2);border:1px solid var(--line);color:var(--text-3)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit}
+.tree{overflow:auto;padding:0 6px 6px;flex:1;min-height:0}
+.grp{display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 8px;border-radius:var(--r2);font-weight:500}
+.grp:hover,.row:hover{background:var(--hover)}
+.grp .n{margin-left:auto;color:var(--text-3);font-size:12px;font-variant-numeric:tabular-nums;font-weight:400}
+.grp .chev{color:var(--text-3);transition:transform .15s}
+.grp.open .chev{transform:rotate(90deg)}
+.grp small{color:var(--text-3);font-weight:400}
+.row{display:flex;align-items:center;gap:8px;width:100%;height:28px;padding:0 8px 0 27px;border-radius:var(--r2);color:var(--text-2)}
+.row .ri{color:var(--text-3)}
+.row .ri.make{color:var(--orange)}
+.row.sel{background:var(--accent-soft);color:var(--text)}
+.row.sel .ri{color:var(--accent)}
+.row .t{margin-left:auto;font-size:11px;color:var(--text-3)}
+.row.more{color:var(--text-3);cursor:default;font-size:12px;padding-left:49px}
+.row.more:hover{background:none}
+.side-foot{padding:10px;border-top:1px solid var(--line)}
+.app.nolist #parts-card .search,.app.nolist #parts-card .tree,.app.nolist #parts-card .side-foot{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--r2);font-weight:500;background:var(--surface-2);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+.btn.wide{width:100%}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px}
+.btn.ghost{background:none;border-color:transparent;color:var(--text-2)}
+.btn.ghost:hover{background:var(--hover);color:var(--text)}
+
+/* ── the dock: the few tools of a place, one row ── */
+.dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:2px;height:44px;padding:5px;white-space:nowrap}
+.tool{display:flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:var(--r2);color:var(--text-2);font-weight:500}
+.tool:hover{background:var(--hover);color:var(--text)}
+.tool.on{background:var(--accent-soft);color:var(--accent)}
+.hint{padding:0 12px 0 8px;color:var(--text-3);font-size:12.5px}
+.verdict{display:flex;align-items:center;gap:8px;padding:0 12px 0 10px;font-weight:500}
+.verdict.ok{color:var(--ok)}
+.pose-pop{left:50%;bottom:66px;transform:translateX(-50%);width:330px;padding:12px}
+.legs{display:flex;gap:4px;margin-bottom:10px}
+.legs button{flex:1;height:26px;border-radius:6px;background:var(--surface-2);color:var(--text-2);text-align:center;font-weight:500;font-size:12px}
+.legs button.on{background:var(--accent-soft);color:var(--accent)}
+.seg{display:flex;padding:2px;border-radius:var(--r2);background:var(--surface-2);border:1px solid var(--line)}
+.seg button{height:26px;padding:0 10px;border-radius:5px;color:var(--text-2);font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:6px}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.22),0 0 0 .5px var(--line-2)}
+
+/* ── the part card: a summary first, the details when asked ── */
+.pc{padding:14px;overflow:auto}
+.pc-head{display:flex;align-items:center;gap:11px}
+.pc-ico{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.pc-ico.make{background:color-mix(in srgb,var(--orange) 15%,transparent);color:var(--orange)}
+.pc-title{font-size:15px;font-weight:600;line-height:1.25}
+.pc-sub{color:var(--text-3);font-size:12.5px}
+.pc-head .ib{margin-left:auto}
+.pc-sum{margin:12px 0 10px;color:var(--text-2)}
+.facts{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.facts span{height:23px;padding:0 8px;border-radius:5px;background:var(--surface-2);color:var(--text-2);font-size:12px;display:inline-flex;align-items:center;gap:5px}
+.facts .make{background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--orange);font-weight:500}
+.facts .buy{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.move{padding:9px 11px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:12px}
+.move label{display:flex;justify-content:space-between;gap:8px;color:var(--text-2);font-size:12.5px;margin-bottom:4px}
+.move output{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+.move small{display:flex;justify-content:space-between;color:var(--text-3);font-size:11px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);height:18px;display:block}
+.fixed{display:flex;align-items:center;gap:8px;color:var(--text-3);font-size:12.5px;margin-bottom:12px}
+.state{display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:12px}
+.state.ok{color:var(--ok)}.state.todo{color:var(--warn)}
+.ds{padding-top:14px;border-top:1px solid var(--line);margin-top:14px}
+.ds h4{margin-bottom:9px}
+.proc{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px}
+.pt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px;border-radius:8px;border:1px solid var(--line);color:var(--text-3);font-size:11.5px}
+.pt.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.kv{display:grid;grid-template-columns:118px 1fr;margin-bottom:10px}
+.kv dt,.kv dd{padding:6px 0;border-bottom:1px solid var(--line)}
+.kv dt{color:var(--text-3)}
+.kv dd{font-variant-numeric:tabular-nums}
+.kv dt:last-of-type,.kv dd:last-of-type{border-bottom:0}
+.note{color:var(--text-2);font-size:12.5px;margin-bottom:10px}
+.rowb{display:flex;gap:6px;flex-wrap:wrap}
+.fw{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;background:var(--surface-2)}
+.fw-top{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.fw-top b{font-size:13.5px}
+.steps{display:flex;gap:4px;margin-bottom:12px}
+.step{flex:1;font-size:11px;color:var(--text-3);padding-top:6px;border-top:3px solid var(--line-2)}
+.step.ok{border-color:var(--ok);color:var(--text-2)}
+.step.todo{border-color:var(--warn);color:var(--warn)}
+.files{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.file{font:11.5px var(--mono);padding:3px 7px;border-radius:5px;background:var(--surface);border:1px solid var(--line);color:var(--text-2)}
+.file.gen{color:var(--agent);background:var(--agent-soft);border-color:transparent}
+.li{display:flex;align-items:center;gap:9px;padding:5px 0;color:var(--text-2)}
+.li b{color:var(--text);font-weight:500}
+.li .net{width:8px;height:8px;border-radius:50%;flex:none}
+.linkb{color:var(--accent);font-weight:500;font-size:12.5px;display:inline-flex;align-items:center;gap:4px;margin-top:4px}
+.linkb:hover{text-decoration:underline}
+details.fold summary{cursor:pointer;color:var(--text-3);font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;list-style:none;display:flex;align-items:center;gap:6px}
+details.fold[open] summary .i{transform:rotate(90deg)}
+details.fold .kv{margin-top:8px}
+.cat{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px}
+.cat button{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r2);background:var(--surface-2);border:1px solid var(--line)}
+.cat button:hover{background:var(--hover)}
+.cat small{display:block;color:var(--text-3);font-size:11.5px}
+
+/* ── Motion: a motion is a flow ── */
+.agent-note{display:flex;gap:8px;align-items:flex-start;color:var(--agent);font-size:12px;padding:10px 12px;border-top:1px solid var(--line)}
+.mrow{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:var(--r2)}
+.mrow:hover{background:var(--hover)}
+.mrow.sel{background:var(--accent-soft)}
+.mrow .m-ico{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2);flex:none}
+.mrow.sel .m-ico{background:var(--accent);border-color:transparent;color:#fff}
+.mrow b{font-weight:500;display:block}
+.mrow small{color:var(--text-3);font-size:11.5px}
+.mrow .keys{margin-left:auto;display:flex;gap:3px}
+.kc{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:4px;border:1px solid var(--line-2);border-bottom-width:2px;font:600 10.5px var(--font);color:var(--text-2);background:var(--surface);white-space:nowrap}
+.flowbar{position:absolute;left:288px;right:12px;bottom:12px;z-index:20;padding:10px 12px 12px}
+.flow-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;white-space:nowrap}
+.playb{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.playb:hover{filter:brightness(1.1)}
+.flow-head b{font-size:14px}
+.src{font:11.5px var(--mono);padding:3px 8px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)}
+.src.none{font-family:var(--font);color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:transparent}
+.flow{display:flex;align-items:stretch;overflow-x:auto;padding:3px}
+.node{flex:1 1 0;min-width:146px;padding:9px 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);transition:box-shadow .12s,border-color .12s}
+.node:hover,.node.open{border-color:var(--accent)}
+.node b{display:block;font-weight:600;font-size:12.5px;margin-bottom:2px}
+.node small{color:var(--text-3);font-size:11.5px;display:block}
+.node.edge{background:none;border-style:dashed}
+.node.live{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}
+.arrow{flex:none;width:22px;display:grid;place-items:center;color:var(--text-3)}
+.loopbox{flex:2.3 1 0;display:flex;align-items:stretch;border:1px dashed var(--line-2);border-radius:var(--r);padding:6px 6px 24px;position:relative;min-width:320px}
+.loopbox>span{position:absolute;left:12px;right:12px;bottom:5px;font-size:11px;color:var(--text-3);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.peek{margin-bottom:10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);padding:10px 12px}
+.peek-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:var(--text-2)}
+.peek pre{font:12px/1.55 var(--mono);color:var(--text);white-space:pre;overflow:auto;max-height:8.6em;user-select:text}
+.track{position:relative;height:58px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);margin:3px}
+.track i{position:absolute;top:19px;width:10px;height:10px;margin-left:-5px;background:var(--accent);transform:rotate(45deg);border-radius:2px}
+.track .cursor{position:absolute;top:6px;bottom:6px;width:2px;margin-left:-1px;background:var(--text);border-radius:1px}
+.track span{position:absolute;bottom:4px;font-size:10.5px;color:var(--text-3)}
+
+/* ── Controls: keys and sticks linked to what the robot does ── */
+.side.right.ctl{width:428px;bottom:12px;max-height:none}
+.ctl-sum{padding:0 14px 10px;color:var(--text-2)}
+.device{margin:0 12px 10px;padding:14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;min-height:212px;flex:none}
+.kb{display:flex;flex-direction:column;gap:5px}
+.kb div{display:flex;gap:5px}
+.key{width:50px;height:44px;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface);color:var(--text-3);padding:5px 7px;display:flex;flex-direction:column;justify-content:space-between;font-weight:600;font-size:12px;line-height:1;transition:transform .05s}
+.key small{font-weight:500;font-size:9.5px}
+.key.bound{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.key.motor{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 55%,transparent)}
+.key.down{background:var(--accent);color:#fff;border-color:var(--accent);transform:translateY(2px);border-bottom-width:1px}
+.key.motor.down{background:var(--orange);border-color:var(--orange)}
+.key.space{width:215px}
+.gp{width:100%;max-width:372px;touch-action:none}
+.gp-body{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5}
+.gp-base{fill:var(--surface-2);stroke:var(--line-2);stroke-width:1.5}
+.gp-knob{fill:var(--accent);cursor:grab}
+.gp-dim{fill:var(--surface-2)}
+.gp-btn{fill:var(--surface);stroke:color-mix(in srgb,var(--accent) 55%,transparent);stroke-width:1.5;cursor:pointer}
+.gp-btn.down{fill:var(--accent)}
+.gp text{font:600 11px var(--font);fill:var(--accent);text-anchor:middle;pointer-events:none}
+.gp text.cap{font-weight:500;font-size:9.5px;fill:var(--text-3)}
+.gp-btn.down+text{fill:#fff}
+.binds{overflow:auto;flex:1;min-height:0;padding:0 8px 8px}
+.bind{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:var(--r2)}
+.bind:hover{background:var(--hover)}
+.bind.live{background:var(--accent-soft)}
+.bind .kc{min-width:28px}
+.bind .what{display:flex;align-items:center;gap:7px}
+.bind .what .i{color:var(--text-3)}
+.bind .what.motor .i{color:var(--orange)}
+.bind .mode{margin-left:auto;color:var(--text-3);font-size:12px}
+.bind-more{margin:0 8px 6px 46px;padding:9px 11px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;color:var(--text-2)}
+.bind-more code{font:12px var(--mono);color:var(--text);background:var(--surface);padding:2px 6px;border-radius:4px}
+.bind-more p{margin-bottom:5px}
+.dock.ctl{left:calc((100% - 440px)/2)}
+.switch{display:flex;align-items:center;gap:9px;height:32px;padding:0 12px 0 10px;border-radius:var(--r2);font-weight:500}
+.switch:hover{background:var(--hover)}
+.switch i{width:30px;height:18px;border-radius:9px;background:var(--line-2);position:relative;transition:background .15s}
+.switch i::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch.on i{background:var(--accent)}
+.switch.on i::after{transform:translateX(12px)}
+
+/* ── Schematic, PCB, Code, Parts: the same frame, each with its own sheet ── */
+.sheet{position:absolute;touch-action:none}
+.app.nets{--nets:284px}
+.app.prog{--prog:324px}
+.app:not(.nets) #nets-card,.app:not(.prog) #prog-card{display:none}
+.sheet.schematic{left:24px;top:calc(var(--head) + 20px);width:calc(100% - 48px - var(--nets,0px));height:calc(100% - var(--head) - 104px)}
+.sheet.board{left:6%;top:calc(var(--head) + 24px);width:88%;height:calc(100% - var(--head) - 112px)}
+.sheet.partv{left:288px;top:calc(var(--head) + 20px);width:calc(100% - 624px);height:calc(100% - var(--head) - 60px)}
+.sym rect{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
+.sym .t{font:600 12.5px var(--font);fill:var(--text)}
+.sym .s{font:11px var(--font);fill:var(--text-3)}
+.sym .p{font:11px var(--font);fill:var(--text-2)}
+.wirep{fill:none;stroke:var(--net-signal);stroke-width:1.6;stroke-linejoin:round;opacity:.9}
+.pin{fill:var(--net-signal)}
+.plabel rect{fill:color-mix(in srgb,var(--net-power) 15%,transparent)}
+.plabel text{font:600 10.5px var(--font);fill:var(--net-power)}
+.nrow{display:flex;align-items:center;gap:9px;width:100%;height:28px;padding:0 8px;border-radius:var(--r2);color:var(--text-2)}
+.nrow:hover{background:var(--hover)}
+.nrow i{width:8px;height:8px;border-radius:50%;flex:none}
+.nrow span{margin-left:auto;color:var(--text-3);font-size:12px;font-variant-numeric:tabular-nums}
+.sub{padding:10px 8px 5px}
+.pcb-edge{fill:color-mix(in srgb,var(--pcb) 62%,#04120a);stroke:var(--pcb);stroke-width:1.5}
+.pad{fill:#d4ad2f}
+.silk{fill:none;stroke:rgba(255,255,255,.38);stroke-width:1}
+.silk-t{font:10px var(--font);fill:rgba(255,255,255,.6)}
+.tr-top,.tr-bot{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:opacity .15s}
+.tr-top{stroke:var(--copper-top)}
+.tr-bot{stroke:var(--copper-bottom)}
+.via{fill:#e3e6ec;stroke:#4a505c;stroke-width:1.2}
+.sheet.board.top .tr-bot,.sheet.board.bottom .tr-top{opacity:.1}
+.editor{position:absolute;left:288px;right:calc(12px + var(--prog,0px));top:calc(var(--head) + 12px);bottom:12px;z-index:20;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;align-items:center;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line)}
+.tab{padding:7px 12px;border-radius:6px 6px 0 0;color:var(--text-3);font:12px var(--mono)}
+.tab.on{color:var(--text);background:var(--surface-2)}
+.tabs .btn{margin-bottom:5px}
+.codev{flex:1;overflow:auto;padding:12px 0;font:12.5px/1.65 var(--mono);user-select:text;counter-reset:ln}
+.codev div{padding-right:16px;white-space:pre}
+.codev div::before{counter-increment:ln;content:counter(ln);display:inline-block;width:44px;padding-right:14px;text-align:right;color:var(--text-3);opacity:.7}
+.k{color:var(--accent)}.c{color:var(--text-3)}.n{color:var(--warn)}
+.frow{display:flex;align-items:center;gap:8px;width:100%;height:27px;padding:0 8px 0 28px;border-radius:var(--r2);color:var(--text-2);font:12px var(--mono)}
+.frow:hover{background:var(--hover)}
+.frow.sel{background:var(--accent-soft);color:var(--text)}
+.frow.gen{color:var(--agent)}
+.frow small{margin-left:auto;font:11px var(--font);color:var(--text-3)}
+.pstep{display:flex;gap:10px;padding:8px 14px}
+.pstep .d{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pstep.todo .d{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.pstep.wait .d{background:var(--surface-2);color:var(--text-3)}
+.pstep b{font-weight:500;display:block}
+.pstep small{color:var(--text-3);font-size:12px}
+.field{display:flex;align-items:center;justify-content:space-between;padding:4px 14px;color:var(--text-2)}
+.field span{display:flex;align-items:center;gap:7px;color:var(--text-3);width:128px}
+.field input{width:92px;height:28px;border-radius:var(--r2);border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-variant-numeric:tabular-nums;padding:0 9px;text-align:right;outline:0}
+.field input:focus{border-color:var(--accent)}
+.part-solid{fill:var(--orange)}
+.part-side{fill:color-mix(in srgb,var(--orange) 58%,#000)}
+.hole{fill:color-mix(in srgb,var(--orange) 30%,#000)}
+#p-proc .pt{cursor:pointer}
+.caption{position:absolute;left:288px;right:336px;bottom:22px;text-align:center;color:var(--text-3);font-variant-numeric:tabular-nums;z-index:5}
+
+@media (max-height:760px){.app[data-place=motion] .agent-note{display:none}}
+/* ── a narrow window: the same places, with the panels out of the sheet's way ── */
+@media (max-width:1279px){
+  .flowbar{left:12px}
+  .app[data-place=motion] .side.left{max-height:calc(100% - var(--head) - 36px - var(--sb,150px))}
+  .node{min-width:124px}
+  .loopbox{min-width:280px}
+  .app[data-place=parts] .side.left{width:196px}
+  .sheet.partv{left:220px;width:calc(100% - 556px)}
+  .caption{left:220px}
+  .side.right.ctl{width:404px}
+  .app[data-place=controls]{--sr:416px}
+  .dock.ctl{left:calc((100% - 416px)/2)}
+  .key{width:46px}
+  .key.space{width:199px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-place="robot">
+  <svg id="scene" class="scene" viewBox="-350 -277 700 430" preserveAspectRatio="xMidYMid meet"></svg>
+
+  <header class="top">
+    <div class="brand">
+      <span class="logo" data-i="cube" data-s="15"></span>
+      <button class="proj" data-pop="pop-project"><small>Robot Studio /</small>Hexapod H1<span class="muted" data-i="chevDown" data-s="13"></span></button>
+    </div>
+    <nav class="places" id="places"></nav>
+    <div class="status">
+      <button class="chip err" data-pop="pop-health"><span class="dot"></span>1 problem</button>
+      <button class="chip agent" data-pop="pop-agent"><span class="dot pulse"></span>Agent</button>
+      <span class="sep"></span>
+      <button class="ib" title="Undo (Ctrl+Z)" data-i="undo"></button>
+      <button class="ib" title="Redo (Ctrl+Y)" data-i="redo"></button>
+      <button class="ib" id="theme" title="Light / dark"></button>
+    </div>
+  </header>
+
+  <div class="card pop" id="pop-project" style="left:8px;top:calc(var(--head) + 6px);width:230px">
+    <button class="mi">New robot</button><button class="mi">Open…</button><button class="mi">Open sample robot</button><button class="mi">Save a copy…</button>
+    <button class="mi">Parts list<small>428 parts · 2.49 kg · buy 23 kinds, make 9</small></button>
+  </div>
+  <div class="card pop" id="pop-health" style="right:8px;top:calc(var(--head) + 6px)">
+    <h5>1 problem</h5>
+    <div class="mi"><span style="color:var(--err)" data-i="alert"></span><div>The R2 coxa hits leg R3 at the end of its travel<small>Leg R3 is turned 35° toward it</small></div><span class="go">Show</span></div>
+    <h5>Checked after every change</h5>
+    <div class="mi muted"><span data-i="check"></span>No parts overlap · schematic complete · PCB rule-clean</div>
+  </div>
+  <div class="card pop" id="pop-agent" style="right:8px;top:calc(var(--head) + 6px)">
+    <h5>Agent connected — what it did</h5>
+    <div class="mi"><span style="color:var(--agent)" data-i="spark"></span><div>Routed the PCB<small>49 tracks, 17 vias · 2 min ago</small></div></div>
+    <div class="mi"><span style="color:var(--agent)" data-i="spark"></span><div>Added the motion “Walk forward”<small>17 keyframes · 3 min ago</small></div></div>
+    <div class="mi"><span style="color:var(--agent)" data-i="spark"></span><div>Linked 11 keys and a gamepad<small>Controls · 5 min ago</small></div></div>
+    <button class="mi muted">How to connect an agent…</button>
+  </div>
+
+  <!-- ═════════ Robot ═════════ -->
+  <section class="place" data-for="robot">
+    <aside class="card side left" id="parts-card">
+      <div class="side-head"><b>Parts</b><span class="muted">428 · 2.49 kg</span><button class="ib sm" id="t-list" title="Hide or show the list" data-i="panel" data-s="15"></button></div>
+      <label class="search"><span data-i="search" data-s="14"></span><input id="q" placeholder="Find a part" spellcheck="false"></label>
+      <div class="tree" id="tree"></div>
+      <div class="side-foot"><button class="btn primary wide" data-pop="pop-add"><span data-i="plus"></span>Add part</button></div>
+    </aside>
+    <div class="card pop" id="pop-add" style="left:288px;bottom:12px;width:330px">
+      <h5>Add a part — standard parts to buy, or make your own</h5>
+      <div class="cat" id="cat"></div>
+    </div>
+    <aside class="card side right" id="card" hidden></aside>
+    <div class="card pop pose-pop" id="pop-pose"></div>
+    <div class="card dock">
+      <button class="tool" data-pop="pop-pose" title="Set every joint by hand"><span data-i="sliders"></span>Pose</button>
+      <button class="tool" id="t-faces" title="Pick a face of a made part"><span data-i="face"></span>Pick faces</button>
+      <span class="sep"></span>
+      <div class="seg" id="views" title="Look at the robot from here"><button class="on" data-view="iso">3D</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="side">Side</button></div>
+      <span class="sep"></span>
+      <span class="hint" id="hint">Click a part to see what it is</span>
+    </div>
+  </section>
+
+  <!-- ═════════ Motion ═════════ -->
+  <section class="place" data-for="motion" hidden>
+    <aside class="card side left">
+      <div class="side-head"><b>Motions</b><span class="muted">5</span></div>
+      <div class="tree" id="motions"></div>
+      <div class="agent-note"><span data-i="spark" data-s="14"></span><span>Motions are written by your AI agent. You watch them, test them and link them to keys.</span></div>
+    </aside>
+    <div class="card flowbar">
+      <div class="flow-head">
+        <button class="playb" id="play" title="Play on the robot (Space)"></button>
+        <div><b id="m-name"></b><div class="muted" id="m-sub"></div></div>
+        <span class="src" id="m-src"></span>
+        <span class="grow"></span>
+        <span class="verdict" id="m-test"></span>
+        <div class="seg" id="m-view"><button class="on" data-v="flow">Flow</button><button data-v="time">Timeline</button></div>
+      </div>
+      <div class="peek" id="peek" hidden></div>
+      <div id="m-body"></div>
+    </div>
+  </section>
+
+  <!-- ═════════ Controls ═════════ -->
+  <section class="place" data-for="controls" hidden>
+    <aside class="card side right ctl">
+      <div class="side-head"><b>Controls</b><div class="seg" id="dev"><button class="on" data-d="kb"><span data-i="keyboard" data-s="14"></span>Keyboard</button><button data-d="gp"><span data-i="gamepad" data-s="14"></span>Gamepad</button></div></div>
+      <p class="ctl-sum">Keys and sticks, linked to what the robot does. Press one to try it.</p>
+      <div class="device" id="device"></div>
+      <div class="binds" id="binds"></div>
+      <div class="agent-note"><span data-i="spark" data-s="14"></span><span>Your AI agent sets these links up. Ask it for a new one — “make F stretch the legs”.</span></div>
+    </aside>
+    <div class="card dock ctl">
+      <button class="switch on" id="drive"><i></i>Test drive</button>
+      <span class="sep"></span>
+      <span class="hint" id="readout">Standing — press W, or drag a stick</span>
+    </div>
+  </section>
+
+  <!-- ═════════ Schematic ═════════ -->
+  <section class="place" data-for="schematic" hidden>
+    <svg class="sheet schematic" id="wires" viewBox="0 0 990 560" preserveAspectRatio="xMidYMid meet"></svg>
+    <aside class="card side right" id="nets-card" style="width:272px">
+      <div class="side-head"><b>Connections</b><span class="muted">13</span></div>
+      <div class="tree" id="nets"></div>
+    </aside>
+    <div class="card dock" style="left:calc((100% - var(--nets,0px))/2)">
+      <span class="verdict ok"><span data-i="check" data-s="15"></span>Everything is wired</span><span class="sep"></span>
+      <button class="tool"><span data-i="spark"></span>Tidy up</button><button class="tool"><span data-i="eye"></span>All pins</button><button class="tool" id="t-nets"><span data-i="list"></span>Connections</button>
+      <span class="sep"></span><span class="hint">Click a pin, then another, to connect them</span>
+    </div>
+  </section>
+
+  <!-- ═════════ PCB ═════════ -->
+  <section class="place" data-for="pcb" hidden>
+    <svg class="sheet board" id="pcb" viewBox="0 0 640 424" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="card dock">
+      <span class="verdict ok"><span data-i="check" data-s="15"></span>Routed · ready to order</span><span class="hint" style="padding-left:0">49 tracks · 17 vias · no rule problems</span><span class="sep"></span>
+      <div class="seg" id="layers"><button class="on" data-l="">Both sides</button><button data-l="top">Top</button><button data-l="bottom">Bottom</button></div><span class="sep"></span>
+      <button class="tool">Route again</button><button class="btn primary"><span data-i="down"></span>Order files</button>
+    </div>
+  </section>
+
+  <!-- ═════════ Code ═════════ -->
+  <section class="place" data-for="code" hidden>
+    <aside class="card side left">
+      <div class="side-head"><b>Programs</b><span class="muted">2 boards</span></div>
+      <div class="tree" id="files"></div>
+    </aside>
+    <div class="card editor"><div class="tabs"><span class="tab on">gait.h</span><span class="tab">main.ino</span><span class="grow"></span><button class="btn sm ghost" id="t-prog" title="Build and program the board"><span data-i="up" data-s="14"></span>Program</button></div><div class="codev" id="codev"></div></div>
+    <aside class="card side right" id="prog-card">
+      <div class="side-head"><b>Program the board</b><span class="muted">Gait controller</span></div>
+      <div class="pstep"><span class="d" data-i="check" data-s="12"></span><div><b>Tools</b><small>arduino-cli 1.6.0, installed by Robot Studio</small></div></div>
+      <div class="pstep"><span class="d" data-i="check" data-s="12"></span><div><b>Board package</b><small>esp32 3.3.12</small></div></div>
+      <div class="pstep"><span class="d" data-i="check" data-s="12"></span><div><b>Build</b><small>927 860 bytes — 71 % of the board’s memory</small></div></div>
+      <div class="pstep todo"><span class="d" data-i="alert" data-s="12"></span><div><b>Connect the board</b><small>Plug the ESP32 in with a USB cable. No programmer needed.</small></div></div>
+      <div class="pstep wait"><span class="d" data-i="up" data-s="12"></span><div><b>Upload</b><small>Waits for the board</small></div></div>
+      <div class="side-foot rowb"><button class="btn" style="flex:1">Build</button><button class="btn primary" style="flex:1"><span data-i="up"></span>Program</button></div>
+    </aside>
+  </section>
+
+  <!-- ═════════ Parts ═════════ -->
+  <section class="place" data-for="parts" hidden>
+    <aside class="card side left">
+      <div class="side-head"><b>Start from</b><span class="muted">8 shapes</span></div>
+      <div class="tree" id="tpls"></div>
+      <div class="agent-note"><span data-i="spark" data-s="14"></span><span>These are the quick shapes. Your AI agent can design any solid part.</span></div>
+    </aside>
+    <svg class="sheet partv" viewBox="-125 -100 250 175" preserveAspectRatio="xMidYMid meet"><defs><filter id="pb" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs><g id="part-view"></g></svg>
+    <div class="caption" id="p-size"></div>
+    <aside class="card side right">
+      <div class="side-head"><b>Plate</b><span class="muted" id="p-mass"></span></div>
+      <label class="field">Length<span><input id="p-l" type="number" value="120" min="20" max="200">mm</span></label>
+      <label class="field">Width<span><input id="p-w" type="number" value="80" min="20" max="150">mm</span></label>
+      <label class="field">Thickness<span><input id="p-t" type="number" value="4" min="1" max="20">mm</span></label>
+      <label class="field">Corner holes<span><input value="Ø 3.4" readonly>× 4</span></label>
+      <div style="padding:12px 14px 2px"><div class="sub" style="padding:0 0 9px">How it is made</div><div class="proc" id="p-proc"></div><dl class="kv"><dt>Material</dt><dd id="p-mat"></dd></dl></div>
+      <div class="side-foot"><button class="btn primary wide"><span data-i="plus"></span>Add to the robot</button></div>
+    </aside>
+  </section>
+<!--PLACES-->
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), f=(n)=>(Math.round(n*100)/100).toString();
+
+// ───────────── icons ─────────────
+const I={
+  cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  wave:'<path d="M2 12c2.5-8 5-8 7.5 0s5 8 7.5 0 3-5 5-3"/>',
+  gamepad:'<rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4"/><path d="M15.5 11h.01M18 13h.01"/>',
+  wire:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h4a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3"/>',
+  chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  code:'<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>',
+  shapes:'<circle cx="7" cy="17" r="4"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M12 3l5 7H7z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>', chevDown:'<path d="M6 9l6 6 6-6"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+  sliders:'<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/>',
+  face:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5L12 3z" fill="currentColor" fill-opacity=".35"/>',
+  fit:'<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l3 12h11l2-8H7"/>',
+  motor:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v2M12 18v2"/>',
+  play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>', pause:'<path d="M8 5v14M16 5v14"/>',
+  down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  up:'<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+  spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+  panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  keyboard:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  flow:'<rect x="3" y="4" width="7" height="5" rx="1.5"/><rect x="14" y="15" width="7" height="5" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V15"/>',
+  keys:'<path d="M3 17h18M6 17V9M12 17V5M18 17v-6"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  loop:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+};
+const ic=(n,s=16)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]||''}</svg>`;
+const hydrate=(root=document)=>$$('[data-i]',root).forEach(e=>{e.insertAdjacentHTML('afterbegin',ic(e.dataset.i,+e.dataset.s||16));e.removeAttribute('data-i')});
+
+// ───────────── the shell: places, theme, things that open ─────────────
+const app=$('#app');
+const PLACES=[['robot','Robot','cube','The assembled robot'],['motion','Motion','wave','What the robot does, as flows'],['controls','Controls','gamepad','Keys and sticks that drive it'],['schematic','Schematic','wire','How the parts are wired'],['pcb','PCB','chip','The circuit board'],['code','Code','code','The programs of the boards'],['parts','Parts','shapes','Design a part to make']];
+$('#places').innerHTML=PLACES.map(([id,name,icon,tip])=>`<button data-place="${id}" title="${tip}">${ic(icon)}<span>${name}</span></button>`).join('');
+let place='robot';
+const onPlace=[];
+function setPlace(id){
+  place=id; app.dataset.place=id;
+  $$('#places button').forEach(b=>b.classList.toggle('on',b.dataset.place===id));
+  $$('.place').forEach(s=>s.hidden=s.dataset.for!==id);
+  closePops(); onPlace.forEach(fn=>fn(id)); dirty=true;
+}
+$('#places').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPlace(b.dataset.place)});
+const setTheme=(t)=>{document.documentElement.dataset.theme=t;$('#theme').innerHTML=ic(t==='dark'?'sun':'moon');dirty=true};
+$('#theme').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+const closePops=(but)=>$$('.pop.open').forEach(p=>p!==but&&p.classList.remove('open'));
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-pop]');
+  if(t){const p=$('#'+t.dataset.pop);closePops(p);p.classList.toggle('open');return}
+  // The path, not the target: a card that redraws itself has already detached what was clicked.
+  if(!e.composedPath().some(n=>n.classList?.contains('pop')))closePops();
+  const go=e.target.closest('[data-go]'); if(go)setPlace(go.dataset.go);
+});
+
+// ───────────── the robot: the reference hexapod's real proportions (mm, degrees) ─────────────
+const D=Math.PI/180;
+const LEGS=[{id:'L1',label:'front left',at:[100,62],dir:45},{id:'L2',label:'middle left',at:[0,85],dir:90},{id:'L3',label:'rear left',at:[-100,62],dir:135},{id:'R1',label:'front right',at:[100,-62],dir:-45},{id:'R2',label:'middle right',at:[0,-85],dir:-90},{id:'R3',label:'rear right',at:[-100,-62],dir:-135}];
+const COXA=40,FEMUR=80,TIBIA=125,STANCE={reach:110,height:95,lift:30},PERIOD=.8,MAX_STRIDE=60;
+const TRAVEL=[[-45,45],[-90,90],[-60,90]], JN=['coxa','femur','tibia'];
+const OUTLINE=[[92,-12],[92,12],[70,26],[40,36],[-40,36],[-70,26],[-92,12],[-92,-12],[-70,-26],[-40,-36],[40,-36],[70,-26]];
+const NECK={L1:[66,24],L2:[0,30],L3:[-66,24],R1:[66,-24],R2:[0,-30],R3:[-66,-24]};
+const FRAME_POSTS=[[40,31],[40,-31],[-40,31],[-40,-31],[76,17],[76,-17],[-76,17],[-76,-17]], BOARD_POSTS=[[60,22],[60,-22],[-60,22],[-60,-22]];
+
+/** Inverse kinematics of one leg — the same formulas as the firmware's kinematics.h. Null when out of reach. */
+function legIK(x,y,z){
+  const reach=Math.hypot(x,y)-COXA, d2=reach*reach+z*z, d=Math.sqrt(d2);
+  if(d>FEMUR+TIBIA-1||d<Math.abs(TIBIA-FEMUR)+1)return null;
+  const hip=Math.acos((FEMUR*FEMUR+d2-TIBIA*TIBIA)/(2*FEMUR*d)), knee=Math.acos((FEMUR*FEMUR+TIBIA*TIBIA-d2)/(2*FEMUR*TIBIA));
+  return [Math.atan2(y,x)/D,(Math.atan2(z,reach)+hip)/D,knee/D-90];
+}
+const standing=()=>legIK(STANCE.reach,0,-STANCE.height).map(Math.round);
+const cam={yaw:-34,pitch:27};
+const sim={height:STANCE.height,gx:0,gy:0,grot:0};
+let pose=LEGS.map(standing);      // joint values per leg: coxa, femur, tibia
+let sel=null, detail=false, dirty=true;
+
+/** The four points of a leg: coxa axis, femur axis, knee, foot. */
+function legPoints(i,H=sim.height){
+  const l=LEGS[i],q=pose[i],th=(l.dir+q[0])*D,ux=Math.cos(th),uy=Math.sin(th);
+  const m=[l.at[0],l.at[1],H], c=[m[0]+COXA*ux,m[1]+COXA*uy,H];
+  const fr=FEMUR*Math.cos(q[1]*D), k=[c[0]+fr*ux,c[1]+fr*uy,H+FEMUR*Math.sin(q[1]*D)];
+  const ta=(q[1]+q[2]-90)*D, tr=TIBIA*Math.cos(ta), t=[k[0]+tr*ux,k[1]+tr*uy,k[2]+TIBIA*Math.sin(ta)];
+  return {m,c,k,t};
+}
+const PLATE_SHAPE=`<polygon points="${OUTLINE.map(p=>p.join(',')).join(' ')}"/>`+LEGS.map(l=>`<line x1="${NECK[l.id][0]}" y1="${NECK[l.id][1]}" x2="${l.at[0]}" y2="${l.at[1]}"/><circle cx="${l.at[0]}" cy="${l.at[1]}" r="21"/>`).join('');
+const scene=$('#scene');
+
+const VB={cx:0,cy:-62,w:700,h:430}, VIEWS={iso:[-34,27],top:[90,89],front:[-90,2],side:[0,2]};
+let zoom=1, camTo=null;
+
+function render(){
+  const ca=Math.cos(cam.yaw*D),sa=Math.sin(cam.yaw*D),sp=Math.sin(cam.pitch*D),cp=Math.cos(cam.pitch*D);
+  const P=(p)=>[p[0]*ca-p[1]*sa,-(p[0]*sa+p[1]*ca)*sp-p[2]*cp];
+  const depth=(x,y)=>x*sa+y*ca;                       // bigger = farther from the eye
+  const M=(z)=>`matrix(${f(ca)} ${f(-sa*sp)} ${f(-sa)} ${f(-ca*sp)} 0 ${f(-z*cp)})`;   // a flat drawing lying at height z
+  const on=(k)=>place==='robot'&&sel===k, S=(k)=>on(k)?' sel':'', part=(k)=>k?` data-part="${k}"`:'';
+  // drawn from points in the robot's space …
+  const line=(cls,key,a,b)=>ln(cls+(key?S(key):''),P(a),P(b),part(key));
+  const dot=(cls,key,a,r)=>{const p=P(a);return `<circle class="${cls}${key?S(key):''}"${part(key)} cx="${f(p[0])}" cy="${f(p[1])}" r="${r}"/>`};
+  // … and from points on the screen
+  const ln=(cls,p,q,extra='')=>`<line class="${cls}"${extra} x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"/>`;
+  const poly=(cls,pts,extra='')=>`<polygon class="${cls}"${extra} points="${pts.map(p=>f(p[0])+','+f(p[1])).join(' ')}"/>`;
+  const along=(a,b,s,o,n)=>[a[0]+(b[0]-a[0])*s+n[0]*o,a[1]+(b[1]-a[1])*s+n[1]*o];   // a point s of the way from a to b, o to the side
+  const normal=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1;return [-dy/n,dx/n]};
+  // A servo seen from its side: the case lies along its link, the horn sits on its shaft.
+  const servo=(key,p,q)=>`<rect class="servo${S(key)}"${part(key)} x="-11" y="-10" width="22" height="20" rx="4" transform="translate(${f(p[0])} ${f(p[1])}) rotate(${f(Math.atan2(q[1]-p[1],q[0]-p[0])/D)})"/><circle class="horn" cx="${f(p[0])}" cy="${f(p[1])}" r="5.2"/><circle class="horn-c" cx="${f(p[0])}" cy="${f(p[1])}" r="1.6"/>`;
+  const H=sim.height,zTop=H+19,zBot=H-15;
+  const order=LEGS.map((_,i)=>i).sort((a,b)=>depth(...LEGS[b].at)-depth(...LEGS[a].at));
+  let far='',nearIn='',nearOut='',bodies='',shadows='';
+  for(const i of order){
+    const id=LEGS[i].id,{m,c,k,t}=legPoints(i),pm=P(m),pc=P(c),pk=P(k),pt=P(t),nf=normal(pc,pk),nt=normal(pk,pt),w=4.6;
+    const bracket=line('lk',id+'.bracket',m,c)+ln('lk-hi',[pm[0],pm[1]-4],[pc[0],pc[1]-4]);
+    // the femur: two plates with a truss between them
+    const femur=`<g class="femur${S(id+'.femur')}" data-part="${id}.femur">${ln('hit',pc,pk)}${poly('web',[along(pc,pk,0,w,nf),along(pc,pk,1,w,nf),along(pc,pk,1,-w,nf),along(pc,pk,0,-w,nf)])}${ln('bar',along(pc,pk,0,w,nf),along(pc,pk,1,w,nf))}${ln('bar',along(pc,pk,0,-w,nf),along(pc,pk,1,-w,nf))}${ln('brace',along(pc,pk,.3,w,nf),along(pc,pk,.5,-w,nf))}${ln('brace',along(pc,pk,.5,-w,nf),along(pc,pk,.7,w,nf))}</g>`;
+    const tibia=poly('tibia'+S(id+'.tibia'),[along(pk,pt,0,6.8,nt),along(pk,pt,1,2.3,nt),along(pk,pt,1,-2.3,nt),along(pk,pt,0,-6.8,nt)],part(id+'.tibia'))+ln('slot',along(pk,pt,.24,0,nt),along(pk,pt,.6,0,nt));
+    const outer=femur+servo(id+'.femurServo',pc,pk)+tibia+servo(id+'.tibiaServo',pk,pt)+dot('foot',id+'.foot',t,4.6);
+    if(depth(...LEGS[i].at)>0)far+=bracket+outer; else{nearIn+=bracket;nearOut+=outer}
+    bodies+=line('servo-body',id+'.coxaServo',[m[0],m[1],zBot],[m[0],m[1],zTop-4]);
+    shadows+=`<circle cx="${f(t[0])}" cy="${f(t[1])}" r="11" opacity="${f(clamp(1-t[2]/45,0,1))}"/>`;
+  }
+  const plate=(z,key,cls)=>`<g class="plate" transform="${M(z-4)}">${PLATE_SHAPE}</g><g class="plate ${on(key)?'sel':cls}" data-part="${key}" transform="${M(z)}">${PLATE_SHAPE}</g>`;
+  const caps=LEGS.map(l=>`<circle class="cap${S(l.id+'.coxaServo')}" data-part="${l.id}.coxaServo" cx="${l.at[0]}" cy="${l.at[1]}" r="7.5"/><circle class="cap-c" cx="${l.at[0]}" cy="${l.at[1]}" r="2.2"/>`).join('')+FRAME_POSTS.map(p=>`<circle class="screw" cx="${p[0]}" cy="${p[1]}" r="2.6"/>`).join('');
+  const zB=zTop+30;
+  const board=`<g transform="${M(zB-1.6)}"><rect class="plate" style="fill:var(--frame-3)" x="-80" y="-50" width="160" height="100" rx="5"/></g><g transform="${M(zB)}"><rect class="pcb${S('board')}" data-part="board" x="-80" y="-50" width="160" height="100" rx="5"/></g>
+    <g transform="${M(zB+8.6)}"><rect class="m-drv${S('driverL')}" data-part="driverL" x="-41" y="23.5" width="62" height="25" rx="2"/><rect class="m-drv${S('driverR')}" data-part="driverR" x="-41" y="-48.5" width="62" height="25" rx="2"/>
+    <rect class="m-pins" x="-30" y="40.5" width="46" height="5.5"/><rect class="m-pins" x="-30" y="-46" width="46" height="5.5"/>
+    <rect class="m-esp${S('esp32')}" data-part="esp32" x="-59" y="-26" width="28" height="52" rx="2"/><rect class="m-shield" x="-55" y="-23" width="20" height="17" rx="1.5"/>
+    <rect class="m-pins" x="-58" y="-3" width="2" height="27"/><rect class="m-pins" x="-34" y="-3" width="2" height="27"/>
+    <rect class="m-imu${S('imu')}" data-part="imu" x="-15.5" y="-10.5" width="16" height="21" rx="1.5"/>
+    <rect class="m-pi${S('pi')}" data-part="pi" x="4.5" y="-15" width="65" height="30" rx="3"/><rect class="m-shield" x="26" y="-6" width="12" height="12" rx="1" style="fill:#20232a"/><rect class="m-pins" x="9" y="10.5" width="56" height="2.6"/></g>`;
+  // The window onto the scene: the wheel zooms it, the axes stay in their corner at one size.
+  const vw=VB.w/zoom,vh=VB.h/zoom,vx=VB.cx-vw/2,vy=VB.cy-vh/2;
+  scene.setAttribute('viewBox',`${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}`);
+  const axis=(v,cls,label)=>{const p=P(v);return `<line class="ax ${cls}" x1="0" y1="0" x2="${f(p[0])}" y2="${f(p[1])}"/><text class="axl ${cls}" x="${f(p[0]*1.34)}" y="${f(p[1]*1.34+3)}">${label}</text>`};
+  const box=scene.getBoundingClientRect(),px=Math.min(box.width/vw,box.height/vh)||1;   // pixels per millimetre of drawing
+  const triad=`<g transform="translate(${f(VB.cx-box.width/px/2+40/px)} ${f(VB.cy+box.height/px/2-72/px)}) scale(${f(1/px)})">${axis([28,0,0],'ax-x','X')}${axis([0,28,0],'ax-y','Y')}${axis([0,0,28],'ax-z','Z')}<text class="axn" x="-22" y="44">Grid 20 mm · X is the front</text></g>`;
+  scene.innerHTML=`<defs>
+    <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse" patternTransform="translate(${f(sim.gx)} ${f(sim.gy)}) rotate(${f(sim.grot)})"><path class="gl" d="M20 0V100M40 0V100M60 0V100M80 0V100M0 20H100M0 40H100M0 60H100M0 80H100"/><path class="gl2" d="M.6 0V100M0 .6H100"/></pattern>
+    <radialGradient id="fadeg"><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <mask id="fade" maskUnits="userSpaceOnUse" x="-460" y="-460" width="920" height="920"><circle r="460" fill="url(#fadeg)"/></mask>
+    <linearGradient id="gPlate" gradientUnits="userSpaceOnUse" x1="-120" y1="90" x2="120" y2="-90"><stop offset="0" class="s-pa"/><stop offset="1" class="s-pb"/></linearGradient>
+    <linearGradient id="gLow" gradientUnits="userSpaceOnUse" x1="-120" y1="90" x2="120" y2="-90"><stop offset="0" class="s-la"/><stop offset="1" class="s-lb"/></linearGradient>
+    <filter id="b1" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="b2" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <g transform="${M(0)}"><circle r="460" fill="url(#grid)" mask="url(#fade)"/><ellipse class="gshadow" rx="150" ry="100" filter="url(#b1)"/><g class="gshadow" filter="url(#b2)">${shadows}</g></g>
+    ${far}${plate(zBot,'plateBottom','low')}${line('battery','battery',[-42,0,H-1],[42,0,H-1])}${FRAME_POSTS.map(p=>line('post',null,[p[0],p[1],zBot],[p[0],p[1],zTop-4])).join('')}${bodies}${nearIn}
+    ${plate(zTop,'plateTop','top')}<g transform="${M(zTop)}">${caps}</g>
+    ${BOARD_POSTS.map(p=>line('post',null,[p[0],p[1],zTop],[p[0],p[1],zB-1.6])).join('')}${board}${line('post',null,[82,0,zTop],[82,0,zTop+24])}${dot('cam','camera',[82,0,zTop+24],6.5)}
+    ${nearOut}${triad}`;
+}
+
+// ───────────── what each part is ─────────────
+const PRINT={process:'3D print',material:'PETG',fill:'60 %',note:'0.2 mm layers. Prints flat on the bed, no supports.'};
+const T={
+  plateTop:{n:'Top plate',k:'make',mass:'65 g',qty:'1',id:'P1',sum:'Upper body plate. The six coxa servos and the controller board are fixed to it.',make:PRINT},
+  plateBottom:{n:'Bottom plate',k:'make',mass:'77 g',qty:'1',id:'P2',sum:'Lower body plate. Carries the battery.',make:PRINT},
+  board:{n:'Controller board',k:'make',mass:'47 g',qty:'1',id:'P3',sum:'Carrier board for the two computers, the servo drivers and the IMU.',make:{process:'Circuit board',material:'FR-4, two layers',note:'1.6 mm thick. Routed and rule-clean — a board house makes it from the order files.'}},
+  esp32:{n:'Gait controller',sub:'ESP32 DevKit V1',k:'buy',mass:'10 g',qty:'1',id:'U1',sum:'Works out every step and tells the 18 servos where to go. Has Wi-Fi.',fw:'esp32',spec:[['Processor','ESP32, dual core'],['Radio','Wi-Fi, Bluetooth'],['Logic level','3.3 V']],wires:[['signal','I²C','both servo drivers, IMU'],['signal','Serial','Vision computer'],['power','5 V','from the regulator']]},
+  pi:{n:'Vision computer',sub:'Raspberry Pi Zero 2 W',k:'buy',mass:'10 g',qty:'1',id:'U2',sum:'Looks through the camera, finds the path and sends walking commands to the gait controller.',fw:'pi',spec:[['Processor','Quad-core, 512 MB'],['Runs','Linux']],wires:[['signal','Serial','Gait controller'],['signal','Camera cable','Camera'],['power','5 V','from the regulator']]},
+  driver:{n:'Servo driver',sub:'PCA9685, 16 channels',k:'buy',mass:'9 g',qty:'2',id:'DRV',sum:'Turns the gait controller’s commands into servo pulses — nine servos each.',spec:[['Channels','16 (9 used)'],['Bus','I²C']],wires:[['signal','I²C','Gait controller'],['signal','9 servo signals','the legs of its side'],['power','6 V','from its servo supply']]},
+  imu:{n:'IMU',sub:'MPU-6050',k:'buy',mass:'2 g',qty:'1',id:'S2',sum:'Feels which way is down and how the body turns.',spec:[['Measures','Acceleration, rotation'],['Bus','I²C']],wires:[['signal','I²C','Gait controller'],['power','3.3 V','Gait controller']]},
+  camera:{n:'Camera',sub:'Raspberry Pi Camera Module 3',k:'buy',mass:'4 g',qty:'1',id:'S1',sum:'The robot’s eye, on a short mast at the front.',spec:[['Sensor','12 MP, autofocus']],wires:[['signal','Camera cable','Vision computer']]},
+  battery:{n:'Battery',sub:'LiPo 2S, 5000 mAh',k:'buy',mass:'290 g',qty:'1',id:'BT1',sum:'Sits between the two body plates. Feeds the servo supplies and the 5 V regulator.',spec:[['Voltage','7.4 V'],['Capacity','5000 mAh']],wires:[['power','7.4 V','two servo supplies, 5 V regulator']]},
+  servo:{n:'Servo',sub:'DS3218, 20 kg·cm',k:'buy',mass:'60 g',qty:'18',id:'M',sum:'A strong digital servo. One for every joint of every leg.',spec:[['Torque','20 kg·cm'],['Speed','375 °/s'],['Supply','6 V'],['Size','40 × 20 × 40 mm']]},
+  bracket:{n:'Coxa bracket',k:'make',mass:'20 g',qty:'6 — one per leg',id:'P5',sum:'Swings the whole leg forward and back, and carries the femur servo.',make:PRINT},
+  femur:{n:'Femur frame',k:'make',mass:'19 g',qty:'6 — one per leg',id:'P6',sum:'Upper leg: two printed plates with the servos between them.',make:{...PRINT,note:'Two pieces, 7 g and 12 g. 0.2 mm layers, printed flat.'}},
+  tibia:{n:'Tibia',k:'make',mass:'22 g',qty:'6 — one per leg',id:'P8',sum:'Lower leg, down to the foot.',make:PRINT},
+  foot:{n:'Foot',k:'make',mass:'1 g',qty:'6 — one per leg',id:'P9',sum:'Soft tip, so the leg grips the floor.',make:{process:'3D print',material:'TPU 95A (soft)',fill:'50 %',note:'Print slowly. Pushes onto the end of the tibia.'}},
+};
+const FW={
+  esp32:{name:'Gait controller',lang:'C++ · Arduino',files:['main.ino','config.h','servos.h','kinematics.h','gait.h'],gen:'pins.h',state:['ok','Built — 71 % of the board’s memory'],steps:[['Tools','ok'],['Board package','ok'],['Build','ok'],['Connect board','todo']],runs:['Walk','Turn','Stand'],from:['Vision computer, over a serial line','Wi-Fi network “Hexapod-H1”']},
+  pi:{name:'Vision and path finding',lang:'Python',files:['main.py','planner.py'],gen:'pins.py',state:['todo','Not on the board yet — copied to it, not flashed'],steps:[['Files ready','ok'],['Copy to the Pi','todo']],runs:[],from:['Camera']},
+};
+const BODY_ROWS=['plateTop','plateBottom','board','esp32','pi','driverL','driverR','imu','camera','battery'], LEG_ROWS=['coxaServo','bracket','femurServo','femur','tibiaServo','tibia','foot'];
+const LEG_MAP={coxaServo:['servo',0,'Coxa servo'],bracket:['bracket',0],femurServo:['servo',1,'Femur servo'],femur:['femur',1],tibiaServo:['servo',2,'Tibia servo'],tibia:['tibia',2],foot:['foot',null]};
+function info(key){
+  const [a,b]=key.split('.');
+  if(!b){const t=T[a.startsWith('driver')?'driver':a];return {key,t,title:a==='driverL'?'Servo driver, left legs':a==='driverR'?'Servo driver, right legs':t.n,where:'Body',group:'Body',joint:null}}
+  const leg=LEGS.findIndex(l=>l.id===a),l=LEGS[leg],[type,joint,title]=LEG_MAP[b];
+  return {key,t:T[type],title:title||T[type].n,where:`Leg ${l.id} · ${l.label}`,group:l.id,leg,joint,servo:type==='servo'};
+}
+
+// ───────────── the parts list ─────────────
+const open=new Set();
+const iconOf=(p)=>p.t.k==='make'?'layers':p.servo?'motor':p.key==='battery'?'bolt':p.key==='imu'||p.key==='camera'?'eye':'chip';
+function renderTree(){
+  const q=$('#q').value.trim().toLowerCase();
+  const row=(key)=>{const p=info(key);if(q&&!p.title.toLowerCase().includes(q))return '';return `<button class="row${sel===key?' sel':''}" data-key="${key}"><span class="ri${p.t.k==='make'?' make':''}">${ic(iconOf(p),14)}</span>${p.title}${p.t.k==='make'?'<span class="t">made</span>':''}</button>`};
+  const group=(id,name,sub,count,keys,more)=>{const rows=keys.map(row).join('');if(q&&!rows)return '';const on=q||open.has(id);
+    return `<button class="grp${on?' open':''}" data-grp="${id}"><span class="chev">${ic('chev',14)}</span>${name}<small>${sub}</small><span class="n">${count}</span></button>${on?rows+(q?'':`<div class="row more">${more}</div>`):''}`};
+  $('#tree').innerHTML=group('Body','Body','',62,BODY_ROWS,'3 power supplies · 44 fasteners')+LEGS.map(l=>group(l.id,'Leg '+l.id,l.label,61,LEG_ROWS.map(r=>l.id+'.'+r),'3 horns · 3 bearings · 48 fasteners')).join('')||'<div class="row more">Nothing by that name</div>';
+}
+$('#tree').addEventListener('click',e=>{
+  const g=e.target.closest('[data-grp]'),r=e.target.closest('[data-key]');
+  if(g){open.has(g.dataset.grp)?open.delete(g.dataset.grp):open.add(g.dataset.grp);renderTree()}
+  if(r)select(r.dataset.key);
+});
+$('#q').addEventListener('input',renderTree);
+$('#cat').innerHTML=[['motor','Motors','Servos, steppers'],['cube','Bearings','Ball, roller, linear'],['chip','Boards','Controllers, drivers'],['eye','Sensors','Camera, IMU …'],['bolt','Fasteners','Screws, nuts'],['shapes','Make your own','Plate, bracket …']].map(([i,n,s])=>`<button>${ic(i,18)}<div>${n}<small>${s}</small></div></button>`).join('');
+
+// ───────────── the part card ─────────────
+function select(key){
+  sel=key; if(!key)detail=false; else open.add(info(key).group);
+  if(innerWidth<1280)app.classList.toggle('nolist',!!key);
+  renderTree(); renderCard(); dirty=true;
+  $('#hint').textContent=!key?'Click a part to see what it is':info(key).joint!=null?'Drag the part — it moves only as its joint allows':'This part is fixed in place';
+}
+const jointBlock=(p)=>{
+  if(p.joint==null)return `<div class="fixed">${ic('lock',14)}${p.key.endsWith('foot')?'Fixed to the tibia':p.key==='plateTop'?'The body — everything else hangs on it':'Fixed to the body'}</div>`;
+  const [lo,hi]=TRAVEL[p.joint],v=Math.round(pose[p.leg][p.joint]);
+  return `<div class="move"><label><span>${p.servo?'Drives':'Turns on'} the <b>${LEGS[p.leg].id} ${JN[p.joint]}</b> joint</span><output id="jv">${v}°</output></label><input id="js" type="range" min="${lo}" max="${hi}" value="${v}"><small><span>${lo}°</span><span>${hi}°</span></small></div>`;
+};
+const servoWires=(p)=>[['signal','Signal',`Servo driver, ${LEGS[p.leg].id[0]==='L'?'left':'right'} legs · channel ${LEGS.filter(l=>l.id[0]===LEGS[p.leg].id[0]).indexOf(LEGS[p.leg])*3+p.joint}`],['power','6 V','from the servo supply of its side']];
+const NET={power:'var(--net-power)',signal:'var(--net-signal)',ground:'var(--net-ground)'};
+function fwBlock(id,full){
+  const w=FW[id];
+  if(!full)return `<div class="state ${w.state[0]}">${ic(w.state[0]==='ok'?'check':'alert',15)}<span>${w.name}: ${w.state[1].split(' — ')[0].toLowerCase()}</span></div>`;
+  return `<section class="ds"><h4>Program on this board</h4><div class="fw"><div class="fw-top"><b>${w.name}</b><span class="muted">${w.lang}</span></div>
+    <div class="state ${w.state[0]}">${ic(w.state[0]==='ok'?'check':'alert',15)}${w.state[1]}</div>
+    <div class="steps">${w.steps.map(([n,s])=>`<div class="step ${s}">${n}</div>`).join('')}</div>
+    <div class="files">${w.files.map(x=>`<span class="file">${x}</span>`).join('')}<span class="file gen" title="Written from the schematic">${w.gen}</span></div>
+    <div class="rowb"><button class="btn sm" data-go="code">${ic('code',14)}Open the code</button><button class="btn sm primary">${ic('up',14)}Program…</button></div></div>
+    ${w.runs.length?`<h4>Motions it runs</h4><div class="facts">${w.runs.map(r=>`<span>${ic('wave',13)}${r}</span>`).join('')}</div><button class="linkb" data-go="motion">See them in Motion ${ic('chev',13)}</button>`:''}
+    <h4 style="margin-top:14px">Takes commands from</h4>${w.from.map(x=>`<div class="li">${ic('chev',13)}${x}</div>`).join('')}</section>`;
+}
+function renderCard(){
+  const card=$('#card');
+  app.classList.toggle('carded',!!sel); app.classList.toggle('wide',!!sel&&detail);
+  if(!sel){card.hidden=true;return}
+  const p=info(sel),t=p.t,make=t.k==='make';
+  card.hidden=false; card.classList.toggle('wide',detail);
+  const head=`<div class="pc-head"><div class="pc-ico ${t.k}">${ic(make?'layers':p.servo?'motor':t.fw?'chip':'cart',19)}</div><div><div class="pc-title">${p.title}</div><div class="pc-sub">${p.where}</div></div><button class="ib" data-act="close" title="Close">${ic('x')}</button></div><p class="pc-sum">${t.sum}</p>`;
+  const facts=make?`<div class="facts"><span class="make">Made here</span><span>${t.make.process}</span><span>${t.make.material.split(',')[0]}</span><span>${t.mass}</span></div>`:`<div class="facts"><span class="buy">Bought</span><span>${t.sub}</span><span>${t.mass}</span></div>`;
+  if(!detail){card.innerHTML=`<div class="pc">${head}${facts}${t.fw?fwBlock(t.fw,false):''}${jointBlock(p)}<button class="btn wide" data-act="more">All details ${ic('chev',14)}</button></div>`;return}
+  const procs=['3D print','CNC','Laser cut','Sheet metal'],board=make&&t.make.process==='Circuit board';
+  const made=make?`<section class="ds"><h4>How it is made</h4>${board?'':`<div class="proc">${procs.map((x,i)=>`<div class="pt${x===t.make.process?' on':''}">${ic(['layers','cube','bolt','shapes'][i],17)}${x}</div>`).join('')}</div>`}
+    <dl class="kv">${board?'<dt>Process</dt><dd>Circuit board</dd>':''}<dt>Material</dt><dd>${t.make.material}</dd>${t.make.fill?`<dt>Fill</dt><dd>${t.make.fill}</dd>`:''}<dt>Mass</dt><dd>${t.mass}</dd><dt>How many</dt><dd>${t.qty}</dd></dl><p class="note">${t.make.note}</p>
+    <div class="rowb">${board?`<button class="btn sm" data-go="pcb">${ic('chip',14)}Open the PCB</button><button class="btn sm">${ic('down',14)}Order files</button>`:`<button class="btn sm">${ic('down',14)}STL for printing</button><button class="btn sm">${ic('down',14)}STEP</button><button class="btn sm ghost" data-go="parts">Edit the shape</button>`}</div></section>`
+    :`<section class="ds"><h4>Bought part</h4><dl class="kv"><dt>Model</dt><dd>${t.sub}</dd>${(t.spec||[]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt>Mass</dt><dd>${t.mass}</dd><dt>How many</dt><dd>${t.qty} in the robot</dd></dl></section>`;
+  const wires=p.servo?servoWires(p):t.wires;
+  const wired=wires?`<section class="ds"><h4>Wired to</h4>${wires.map(([k,a,b])=>`<div class="li"><span class="net" style="background:${NET[k]}"></span><b>${a}</b>${b}</div>`).join('')}<button class="linkb" data-go="schematic">Show in Schematic ${ic('chev',13)}</button></section>`:'';
+  const at=p.leg!=null?legPoints(p.leg)[['m','m','c','c','k','k','t'][LEG_ROWS.indexOf(sel.split('.')[1])]]:[0,0,sim.height];
+  const numbers=`<section class="ds"><details class="fold"><summary>${ic('chev',13)}Numbers</summary><dl class="kv"><dt>Name in the robot</dt><dd>${t.id==='M'?'M'+(p.leg*3+p.joint+1):p.leg!=null?'P'+(+t.id.slice(1)+5*p.leg):t.id==='DRV'?(sel==='driverL'?'DRV1':'DRV2'):t.id}</dd><dt>Position</dt><dd>${at.map(Math.round).join(', ')} mm</dd><dt>Mounting points</dt><dd>${make?4:2}</dd></dl></details></section>`;
+  card.innerHTML=`<div class="pc">${head}${facts}${jointBlock(p)}${made}${t.fw?fwBlock(t.fw,true):''}${wired}${numbers}<div class="ds"><button class="btn wide ghost" data-act="less">Less</button></div></div>`;
+}
+$('#card').addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]')?.dataset.act;
+  if(a==='close')select(null); if(a==='more'){detail=true;renderCard()} if(a==='less'){detail=false;renderCard()}
+});
+const setJoint=(leg,j,v)=>{pose[leg][j]=clamp(v,...TRAVEL[j]);dirty=true;const p=sel&&info(sel);if(p&&p.leg===leg&&p.joint===j&&$('#js')){$('#js').value=pose[leg][j];$('#jv').textContent=Math.round(pose[leg][j])+'°'}};
+$('#card').addEventListener('input',e=>{if(e.target.id==='js'){const p=info(sel);setJoint(p.leg,p.joint,+e.target.value)}});
+
+// ───────────── Pose: every joint, only when asked for ─────────────
+let poseLeg=0;
+function renderPose(){
+  $('#pop-pose').innerHTML=`<div class="legs">${LEGS.map((l,i)=>`<button class="${i===poseLeg?'on':''}" data-leg="${i}">${l.id}</button>`).join('')}</div>`+
+    JN.map((n,j)=>`<div class="move"><label><span>${LEGS[poseLeg].id} ${n}</span><output>${Math.round(pose[poseLeg][j])}°</output></label><input type="range" data-j="${j}" min="${TRAVEL[j][0]}" max="${TRAVEL[j][1]}" value="${Math.round(pose[poseLeg][j])}"></div>`).join('')+
+    `<button class="btn sm wide" data-stand>Back to standing</button>`;
+}
+$('#pop-pose').addEventListener('click',e=>{
+  const l=e.target.closest('[data-leg]'); if(l){poseLeg=+l.dataset.leg;renderPose()}
+  if(e.target.closest('[data-stand]')){pose=LEGS.map(standing);renderPose();renderCard();dirty=true}
+});
+$('#pop-pose').addEventListener('input',e=>{const j=e.target.dataset.j;if(j==null)return;setJoint(poseLeg,+j,+e.target.value);e.target.previousElementSibling.lastElementChild.textContent=e.target.value+'°'});
+const lookFrom=(v)=>{camTo={yaw:VIEWS[v][0],pitch:VIEWS[v][1]};$$('#views button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));dirty=true};
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lookFrom(b.dataset.view)});
+$('#t-list').addEventListener('click',()=>{app.classList.toggle('nolist');dirty=true});
+$('#t-nets').addEventListener('click',()=>app.classList.toggle('nets'));
+$('#t-prog').addEventListener('click',()=>app.classList.toggle('prog'));
+scene.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),.6,3);dirty=true},{passive:false});
+$('#t-faces').addEventListener('click',e=>{const on=e.currentTarget.classList.toggle('on');$('#hint').textContent=on?'Point at a face of a made part, click to pick it':'Click a part to see what it is'});
+
+// ───────────── looking around, and dragging a part on its joint ─────────────
+let drag=null;
+scene.addEventListener('pointerdown',e=>{
+  const key=e.target.closest('[data-part]')?.dataset.part,p=key&&place==='robot'?info(key):null;
+  try{scene.setPointerCapture(e.pointerId)}catch{}
+  if(p){select(key);if(p.joint!=null){drag={leg:p.leg,j:p.joint,from:pose[p.leg][p.joint],x:e.clientX,y:e.clientY};return}}
+  drag={orbit:true,yaw:cam.yaw,pitch:cam.pitch,x:e.clientX,y:e.clientY,hit:!!p,moved:false};
+});
+scene.addEventListener('pointermove',e=>{
+  if(!drag)return; const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(drag.orbit){if(Math.abs(dx)+Math.abs(dy)>3&&!drag.moved){drag.moved=true;camTo=null;$$('#views button').forEach(b=>b.classList.remove('on'))}cam.yaw=drag.yaw+dx*.35;cam.pitch=clamp(drag.pitch+dy*.2,0,89);dirty=true}
+  else setJoint(drag.leg,drag.j,drag.from+(drag.j===0?dx:-dy)*.6);
+});
+scene.addEventListener('pointerup',()=>{if(drag&&drag.orbit&&!drag.moved&&!drag.hit&&place==='robot')select(null);drag=null});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='Escape'){closePops();if(place==='robot')select(null)}
+  if(place==='robot'&&e.code==='KeyF')lookFrom('iso');
+  if(place==='robot'&&e.code==='KeyP')$('#t-faces').click();
+});
+
+// ───────────── the simulation: the firmware's tripod gait (gait.h), run on this drawing ─────────────
+const WAVE=2, held=new Set(), lerp=(a,b,k)=>a+(b-a)*k;
+Object.assign(sim,{phase:0,heightTo:STANCE.height,wave:0,jog:0,touch:true,stick:{vx:0,vy:0,wz:0}});
+let saved=null, playing=false, motionId='walk', motionView='flow', openNode=null;
+
+/** What the robot is asked to do right now: forward and sideways speed (mm/s), turning (°/s). */
+function command(){
+  const c={vx:0,vy:0,wz:0};
+  if(place==='motion'){if(playing)Object.assign(c,motion().cmd)}
+  else{for(const b of held)for(const k in b.cmd)c[k]+=b.cmd[k];for(const k in c)c[k]+=sim.stick[k]}
+  return c;
+}
+function stepSim(dt){
+  if(place!=='motion'&&place!=='controls')return false;
+  const c=command(),moving=!!(c.vx||c.vy||c.wz),w=c.wz*D,half=PERIOD/2;
+  const busy=moving||sim.wave>0||Math.abs(sim.heightTo-sim.height)>.01||sim.touch; sim.touch=false;
+  if(!busy)return false;
+  if(moving)sim.phase=(sim.phase+dt/PERIOD)%1;
+  sim.height+=clamp(sim.heightTo-sim.height,-80*dt,80*dt);
+  sim.wave=Math.max(0,sim.wave-dt);
+  pose=LEGS.map((l,i)=>{
+    const a=l.dir*D,fx=l.at[0]+STANCE.reach*Math.cos(a),fy=l.at[1]+STANCE.reach*Math.sin(a);
+    let sx=(c.vx-w*fy)*half,sy=(c.vy+w*fx)*half; const s=Math.hypot(sx,sy);
+    if(s>MAX_STRIDE){sx*=MAX_STRIDE/s;sy*=MAX_STRIDE/s}
+    const p=(sim.phase+(i===0||i===2||i===4?0:.5))%1; let along,lift=0;
+    if(p<.5)along=.5-p*2; else{const u=(p-.5)*2;along=u-.5;lift=moving?STANCE.lift*Math.sin(Math.PI*u):0}
+    const dx=fx+sx*along-l.at[0],dy=fy+sy*along-l.at[1];
+    return legIK(dx*Math.cos(a)+dy*Math.sin(a),-dx*Math.sin(a)+dy*Math.cos(a),-sim.height+lift)||pose[i];
+  });
+  if(sim.wave>0){const t=WAVE-sim.wave,k=clamp(Math.min(t,sim.wave)/.3,0,1),to=[12+24*Math.sin(t*10),64,38];pose[0]=pose[0].map((v,j)=>lerp(v,to[j],k))}
+  pose[0][0]=clamp(pose[0][0]+sim.jog,-45,45);
+  // The body is held still, so the ground moves the other way.
+  const ox=sim.gx-c.vx*dt,oy=sim.gy-c.vy*dt,r=-w*dt;
+  sim.gx=ox*Math.cos(r)-oy*Math.sin(r); sim.gy=ox*Math.sin(r)+oy*Math.cos(r); sim.grot-=c.wz*dt;
+  if(place==='motion')motionTick(); else $('#readout').textContent=describe(c);
+  return true;
+}
+function act(a){
+  if(a==='stop'){held.clear();sim.stick={vx:0,vy:0,wz:0};sim.heightTo=STANCE.height}
+  if(a==='sit')sim.heightTo=sim.heightTo<90?STANCE.height:50;
+  if(a==='wave')sim.wave=WAVE;
+  if(a==='jog-'||a==='jog+')sim.jog=clamp(sim.jog+(a==='jog+'?5:-5),-45,45);
+  sim.touch=true;
+}
+onPlace.push(id=>{
+  const simulated=id==='motion'||id==='controls';
+  if(simulated&&!saved)saved=pose;
+  if(!simulated&&saved){pose=saved;saved=null;sim.height=sim.heightTo=STANCE.height;sim.jog=sim.wave=0}
+  held.clear(); sim.stick={vx:0,vy:0,wz:0}; playing=false; sim.touch=true;
+  if(id==='motion')renderMotion(); if(id==='controls')renderControls();
+});
+
+// ───────────── Motion: every motion is a flow; each step shows the code behind it ─────────────
+const STEP_CODE='float u = (p - 0.5f) * 2.0f;             // in the air, swung forward\nalong = u - 0.5f;\nlift = moving ? STEP_LIFT_MM * sinf(PI * u) : 0;\n\nalong = 0.5f - p * 2.0f;                 // on the ground, pushed back';
+const gaitNodes=(what,keys,plan)=>[
+  {edge:1,title:`When “${what}” arrives`,sub:keys,file:'main.ino · handle()',code:"if (text[0] == 'V') {\n  gait::command.vx = strtod(text + 1, &end);\n  gait::command.vy = strtod(end, &end);\n  gait::command.wz = strtod(end, &end);\n  lastCommandAt = millis();\n}"},
+  {title:'Plan the step',sub:plan,file:'gait.h · update()',code:'float sx = (command.vx - w * fy) * half;\nfloat sy = (command.vy + w * fx) * half;\nfloat stride = sqrtf(sx * sx + sy * sy);\nif (stride > MAX_STRIDE_MM) { sx *= MAX_STRIDE_MM / stride; sy *= MAX_STRIDE_MM / stride; }'},
+  {loop:1,title:'Legs A carry, legs B step',sub:'R1 · L2 · R3 lift 30 mm and swing',file:'gait.h · update()',code:STEP_CODE},
+  {loop:1,title:'Legs B carry, legs A step',sub:'L1 · R2 · L3 lift 30 mm and swing',file:'gait.h · update()',code:STEP_CODE},
+  {edge:1,title:'No command for 1 s',sub:'The robot stops and stands',file:'main.ino · loop()',code:'if (now - lastCommandAt > COMMAND_TIMEOUT_MS) gait::command = gait::Command();'},
+];
+const MOTIONS=[
+  {id:'walk',name:'Walk forward',sub:'Tripod gait',src:'gait.h',keys:['W','L stick'],cmd:{vx:125},test:'No contact while walking',frames:17,len:'0.8',nodes:gaitNodes('walk','W · left stick · the vision computer','Each foot goes 50 mm')},
+  {id:'turn',name:'Turn left',sub:'Tripod gait, on the spot',src:'gait.h',keys:['A','R stick'],cmd:{wz:40},test:'No contact while turning',frames:17,len:'0.8',nodes:gaitNodes('turn','A · right stick · the vision computer','Each foot moves around the centre')},
+  {id:'stand',name:'Stand',sub:'Holds still',src:'gait.h',keys:['Space'],cmd:{},test:'Stands · servos at 11 % of their strength',frames:1,len:'0',nodes:[
+    {edge:1,title:'When “stop” arrives',sub:'Space · X button · or no command',file:'main.ino · handle()',code:"} else if (text[0] == 'S') {\n  gait::command = gait::Command();\n}"},
+    {title:'Hold every foot in its place',sub:'110 mm out, 95 mm below the hip',file:'gait.h · neutralFoot()',code:'x = LEGS[leg].x + STANCE_REACH_MM * cosf(a);\ny = LEGS[leg].y + STANCE_REACH_MM * sinf(a);'}]},
+  {id:'sit',name:'Sit down / stand up',sub:'2 poses',src:null,keys:['C','B'],act:'sit',test:'No contact',frames:2,len:'0.6',nodes:[
+    {edge:1,title:'When asked',sub:'C · B button'},{title:'Lower the body 45 mm',sub:'All six legs fold together'},{title:'Rest',sub:'The next press stands it up'}]},
+  {id:'wave',name:'Wave',sub:'5 poses',src:null,keys:['G','A'],act:'wave',test:'No contact',frames:5,len:'2',nodes:[
+    {edge:1,title:'When asked',sub:'G · A button'},{title:'Lift the front-left leg',sub:'Five legs keep the body up'},{title:'Wave three times',sub:'The coxa swings ±24°'},{title:'Put the leg back',sub:'Back to standing'}]},
+];
+const motion=()=>MOTIONS.find(m=>m.id===motionId);
+const esc=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function renderMotion(){
+  const m=motion(),N=m.nodes;
+  $('#motions').innerHTML=MOTIONS.map(x=>`<button class="mrow${x.id===motionId?' sel':''}" data-m="${x.id}"><span class="m-ico">${ic(x.src?'flow':'keys',15)}</span><span><b>${x.name}</b><small>${x.sub}</small></span><span class="keys">${x.keys.map(k=>`<span class="kc">${k}</span>`).join('')}</span></button>`).join('');
+  $('#m-name').textContent=m.name; $('#m-sub').textContent=m.sub;
+  $('#m-src').className='src'+(m.src?'':' none'); $('#m-src').textContent=m.src?'In the firmware · '+m.src:'Not in the firmware yet';
+  $('#m-test').className='verdict ok'; $('#m-test').innerHTML=ic('check',15)+m.test;
+  $('#play').innerHTML=ic(playing?'pause':'play',16);
+  $$('#m-view button').forEach(b=>b.classList.toggle('on',b.dataset.v===motionView));
+  const node=(i)=>`<button class="node${N[i].edge?' edge':''}${openNode===i?' open':''}" data-n="${i}"><b>${N[i].title}</b><small>${N[i].sub}</small></button>`;
+  const arrow=`<span class="arrow">${ic('chev',14)}</span>`;
+  if(motionView==='flow'){
+    let h='',i=0;
+    while(i<N.length){
+      if(N[i].loop){let g='';while(i<N.length&&N[i].loop){g+=(g?arrow:'')+node(i);i++} h+=`<div class="loopbox">${g}<span>${ic('loop',12)}Repeats while asked · 50 times a second: feet → joint angles → 18 servos</span></div>`}
+      else{h+=node(i);i++}
+      if(i<N.length)h+=arrow;
+    }
+    $('#m-body').innerHTML=`<div class="flow">${h}</div>`;
+  }else $('#m-body').innerHTML=`<div class="track">${Array.from({length:m.frames},(_,k)=>`<i style="left:${m.frames>1?4+92*k/(m.frames-1):50}%"></i>`).join('')}<div class="cursor" id="cursor" style="left:4%"></div><span style="left:8px">0 s</span><span style="right:8px">${m.len} s</span></div>`;
+  const n=openNode!=null&&N[openNode], shut=`<button class="ib" data-peek-x style="width:26px;height:26px">${ic('x',14)}</button>`;
+  $('#peek').hidden=!n||motionView!=='flow'; app.classList.toggle('peeking',!$('#peek').hidden);
+  if(n)$('#peek').innerHTML=n.code?`<div class="peek-head">${ic('code',14)}<b>${n.file}</b><span class="muted">the code behind “${n.title}”</span><span class="grow"></span><button class="linkb" data-go="code" style="margin:0">Open in Code ${ic('chev',13)}</button>${shut}</div><pre>${esc(n.code)}</pre>`
+    :`<div class="peek-head">${ic('keys',14)}<b>Recorded as poses</b><span class="grow"></span>${shut}</div><p class="note" style="margin:0">This step plays from recorded poses. It is not in the firmware yet — ask your agent to write it in.</p>`;
+  motionTick();
+}
+/** Lights the step the robot is in, and moves the time cursor. */
+function motionTick(){
+  const m=motion(); let live=-1,at=0;
+  if(m.cmd&&(m.cmd.vx||m.cmd.wz)){at=sim.phase;if(playing)live=sim.phase<.5?2:3}
+  else if(m.id==='stand'){if(playing)live=1}
+  else if(m.id==='wave'){if(sim.wave>0){at=(WAVE-sim.wave)/WAVE;live=at<.2?1:at<.8?2:3}}
+  else{at=clamp((STANCE.height-sim.height)/45,0,1);live=Math.abs(sim.heightTo-sim.height)>.5?1:sim.heightTo<90?2:-1}
+  $$('#m-body .node').forEach(e=>e.classList.toggle('live',+e.dataset.n===live));
+  const cur=$('#cursor'); if(cur)cur.style.left=(4+92*at)+'%';
+  if(playing&&m.act&&sim.wave<=0&&Math.abs(sim.heightTo-sim.height)<.5){playing=false;$('#play').innerHTML=ic('play',16)}
+}
+function togglePlay(){
+  const m=motion();
+  if(m.act){if(!playing){act(m.act);playing=true}} else playing=!playing;
+  sim.touch=true; $('#play').innerHTML=ic(playing?'pause':'play',16);
+}
+$('#play').addEventListener('click',togglePlay);
+$('#motions').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){motionId=b.dataset.m;playing=false;openNode=null;sim.touch=true;renderMotion()}});
+$('#m-view').addEventListener('click',e=>{const b=e.target.closest('button');if(b){motionView=b.dataset.v;renderMotion()}});
+$('#m-body').addEventListener('click',e=>{const n=e.target.closest('[data-n]');if(n){openNode=openNode===+n.dataset.n?null:+n.dataset.n;renderMotion()}});
+$('#peek').addEventListener('click',e=>{if(e.target.closest('[data-peek-x]')){openNode=null;renderMotion()}});
+
+// ───────────── Controls: a key or a stick → a motion, or one motor ─────────────
+const BINDS=[
+  {dev:'kb',key:'W',code:'KeyW',cap:'forward',name:'Walk forward',mode:'while held',cmd:{vx:125},sends:'V 125 0 0',motion:'walk'},
+  {dev:'kb',key:'S',code:'KeyS',cap:'back',name:'Walk backward',mode:'while held',cmd:{vx:-125},sends:'V -125 0 0',motion:'walk'},
+  {dev:'kb',key:'A',code:'KeyA',cap:'turn',name:'Turn left',mode:'while held',cmd:{wz:40},sends:'V 0 0 40',motion:'turn'},
+  {dev:'kb',key:'D',code:'KeyD',cap:'turn',name:'Turn right',mode:'while held',cmd:{wz:-40},sends:'V 0 0 -40',motion:'turn'},
+  {dev:'kb',key:'Q',code:'KeyQ',cap:'step',name:'Step to the left',mode:'while held',cmd:{vy:90},sends:'V 0 90 0',motion:'walk'},
+  {dev:'kb',key:'E',code:'KeyE',cap:'step',name:'Step to the right',mode:'while held',cmd:{vy:-90},sends:'V 0 -90 0',motion:'walk'},
+  {dev:'kb',key:'Space',code:'Space',cap:'stop',name:'Stop and stand',mode:'once',act:'stop',sends:'S',motion:'stand'},
+  {dev:'kb',key:'C',code:'KeyC',cap:'sit',name:'Sit down / stand up',mode:'switch',act:'sit',motion:'sit'},
+  {dev:'kb',key:'G',code:'KeyG',cap:'wave',name:'Wave',mode:'once',act:'wave',motion:'wave'},
+  {dev:'kb',key:'Z',code:'KeyZ',cap:'−5°',name:'L1 coxa, 5° back',kind:'motor',mode:'each press',act:'jog-'},
+  {dev:'kb',key:'X',code:'KeyX',cap:'+5°',name:'L1 coxa, 5° forward',kind:'motor',mode:'each press',act:'jog+'},
+  {dev:'gp',key:'Left stick',id:'ls',name:'Walk where the stick points',mode:'follows the stick',sends:'V vx vy 0',motion:'walk'},
+  {dev:'gp',key:'Right stick',id:'rs',name:'Turn',mode:'follows the stick',sends:'V 0 0 wz',motion:'turn'},
+  {dev:'gp',key:'A',name:'Wave',mode:'once',act:'wave',motion:'wave'},
+  {dev:'gp',key:'B',name:'Sit down / stand up',mode:'switch',act:'sit',motion:'sit'},
+  {dev:'gp',key:'X',name:'Stop and stand',mode:'once',act:'stop',sends:'S',motion:'stand'},
+];
+const HOW={'while held':'for as long as the key is held','once':'once, each time it is pressed','switch':'— one press sits, the next stands up','follows the stick':'— the further the stick, the faster'};
+let dev='kb', openBind=null, driving=true;
+const gi=(k)=>BINDS.findIndex(b=>b.dev==='gp'&&b.key===k);
+const gamepad=()=>`<svg class="gp" viewBox="0 0 380 210"><rect class="gp-body" x="20" y="30" width="340" height="150" rx="75"/>
+  <circle class="gp-base" cx="98" cy="100" r="31"/><circle class="gp-knob" data-stick="l" cx="98" cy="100" r="18"/><text class="cap" x="98" y="152">walk</text>
+  <circle class="gp-base" cx="200" cy="100" r="31"/><circle class="gp-knob" data-stick="r" cx="200" cy="100" r="18"/><text class="cap" x="200" y="152">turn</text>
+  <circle class="gp-dim" cx="296" cy="76" r="12.5"/>${[['A',296,124],['B',320,100],['X',272,100]].map(([k,x,y])=>`<circle class="gp-btn" data-b="${gi(k)}" cx="${x}" cy="${y}" r="12.5"/><text x="${x}" y="${y+4}">${k}</text>`).join('')}</svg>`;
+function renderControls(){
+  $$('#dev button').forEach(b=>b.classList.toggle('on',b.dataset.d===dev));
+  const mine=BINDS.filter(b=>b.dev===dev);
+  const key=(k,cls='')=>{const b=mine.find(x=>x.key===k);return `<button class="key${b?(b.kind?' bound motor':' bound'):''}${cls}"${b?` data-b="${BINDS.indexOf(b)}"`:''}>${k}<small>${b?b.cap:''}</small></button>`};
+  $('#device').innerHTML=dev==='gp'?gamepad():`<div class="kb">${[['Q','W','E','R','T'],['A','S','D','F','G'],['Z','X','C','V','B']].map((r,i)=>`<div style="margin-left:${i*14}px">${r.map(k=>key(k)).join('')}</div>`).join('')}<div style="margin-left:42px">${key('Space',' space')}</div></div>`;
+  $('#binds').innerHTML=mine.map(b=>{const i=BINDS.indexOf(b);
+    return `<button class="bind" data-row="${i}"><span class="kc">${b.key}</span><span class="what ${b.kind||''}">${ic(b.kind?'motor':'wave',15)}${b.name}</span><span class="mode">${b.mode}</span></button>`+(openBind!==i?'':`<div class="bind-more"><p>${b.kind?'Moves <b>one motor</b> — the coxa servo of leg L1 — 5° for each press.':`Runs the motion <b>${b.name}</b> ${HOW[b.mode]}.`}</p>${b.sends?`<p>Sends <code>${b.sends}</code> to the gait controller — the same line the vision computer sends.</p>`:''}${b.motion?`<button class="linkb" data-flow="${b.motion}">See its flow ${ic('chev',13)}</button>`:''}</div>`)}).join('');
+}
+function press(i){
+  const b=BINDS[i]; if(!b)return;
+  $$(`[data-b="${i}"]`).forEach(e=>e.classList.add('down')); $(`.bind[data-row="${i}"]`)?.classList.add('live');
+  if(!driving)return;
+  if(b.cmd)held.add(b); else act(b.act);
+  sim.touch=true;
+}
+function release(i){
+  const b=BINDS[i]; if(!b)return;
+  $$(`[data-b="${i}"]`).forEach(e=>e.classList.remove('down')); $(`.bind[data-row="${i}"]`)?.classList.remove('live');
+  held.delete(b); sim.touch=true;
+}
+function describe(c){
+  if(!driving)return 'Test drive is off — a key only shows what it is linked to';
+  if(sim.wave>0)return 'Waving';
+  if(c.vx||c.vy)return `Walking ${Math.abs(c.vx)>=Math.abs(c.vy)?(c.vx>0?'forward':'backward'):(c.vy>0?'to the left':'to the right')} · ${Math.round(Math.hypot(c.vx,c.vy))} mm/s${c.wz?' · turning':''}`;
+  if(c.wz)return `Turning ${c.wz>0?'left':'right'} · ${Math.abs(Math.round(c.wz))} °/s`;
+  return sim.heightTo<90?'Sitting — press C to stand up':'Standing — press W, or drag a stick';
+}
+$('#dev').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dev=b.dataset.d;openBind=null;renderControls()}});
+$('#drive').addEventListener('click',e=>{driving=e.currentTarget.classList.toggle('on');act('stop')});
+$('#binds').addEventListener('click',e=>{
+  const fl=e.target.closest('[data-flow]'),row=e.target.closest('[data-row]');
+  if(fl){motionId=fl.dataset.flow;setPlace('motion')}
+  else if(row){openBind=openBind===+row.dataset.row?null:+row.dataset.row;renderControls()}
+});
+$('#device').addEventListener('pointerdown',e=>{
+  const s=e.target.dataset?.stick, k=e.target.closest('[data-b]');
+  if(k){const i=+k.dataset.b;press(i);addEventListener('pointerup',()=>release(i),{once:true});return}
+  if(!s)return;
+  const knob=e.target,scale=380/knob.ownerSVGElement.clientWidth,x0=e.clientX,y0=e.clientY,cx=+knob.getAttribute('cx'),cy=+knob.getAttribute('cy');
+  const row=$(`.bind[data-row="${BINDS.findIndex(b=>b.id===(s==='l'?'ls':'rs'))}"]`);
+  try{knob.setPointerCapture(e.pointerId)}catch{} row?.classList.add('live');
+  const move=(ev)=>{
+    let dx=(ev.clientX-x0)*scale,dy=(ev.clientY-y0)*scale; const d=Math.hypot(dx,dy); if(d>22){dx*=22/d;dy*=22/d}
+    knob.setAttribute('cx',cx+dx); knob.setAttribute('cy',cy+dy);
+    if(driving){if(s==='l'){sim.stick.vx=-dy/22*125;sim.stick.vy=-dx/22*90}else sim.stick.wz=-dx/22*40}
+    sim.touch=true;
+  };
+  const up=()=>{knob.removeEventListener('pointermove',move);knob.setAttribute('cx',cx);knob.setAttribute('cy',cy);if(s==='l')sim.stick.vx=sim.stick.vy=0;else sim.stick.wz=0;row?.classList.remove('live');sim.touch=true};
+  knob.addEventListener('pointermove',move); knob.addEventListener('pointerup',up,{once:true});
+});
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(place==='motion'&&e.code==='Space'){e.preventDefault();if(!e.repeat)togglePlay();return}
+  if(place!=='controls')return;
+  const i=BINDS.findIndex(b=>b.dev==='kb'&&b.code===e.code); if(i<0)return;
+  e.preventDefault(); if(e.repeat)return;
+  if(dev!=='kb'){dev='kb';renderControls()}
+  press(i);
+});
+addEventListener('keyup',e=>{const i=BINDS.findIndex(b=>b.dev==='kb'&&b.code===e.code);if(i>=0)release(i)});
+
+// ───────────── Schematic: supplies are labels on the pins, signals are wires ─────────────
+const SYM=[
+  {id:'bat',x:20,y:40,w:150,name:'Battery',sub:'7.4 V',R:['7.4 V|p']},
+  {id:'reg',x:20,y:150,w:150,name:'Regulator',sub:'5 V',R:['5 V|p']},
+  {id:'ubL',x:20,y:260,w:150,name:'Servo supply, left',sub:'6 V · 10 A',R:['6 V left|p']},
+  {id:'ubR',x:20,y:370,w:150,name:'Servo supply, right',sub:'6 V · 10 A',R:['6 V right|p']},
+  {id:'esp',x:290,y:60,w:170,name:'Gait controller',sub:'ESP32',L:['5 V|p'],R:['SDA','SCL','Servo enable','TX','RX']},
+  {id:'pi',x:290,y:330,w:170,name:'Vision computer',sub:'Pi Zero 2 W',L:['5 V|p'],R:['RX','TX','Camera']},
+  {id:'drL',x:590,y:20,w:160,name:'Servo driver, left',sub:'PCA9685',L:['SDA','SCL','Enable','6 V left|p'],R:['9 signals']},
+  {id:'drR',x:590,y:180,w:160,name:'Servo driver, right',sub:'PCA9685',L:['SDA','SCL','Enable','6 V right|p'],R:['9 signals']},
+  {id:'imu',x:590,y:340,w:160,name:'IMU',sub:'MPU-6050',L:['SDA','SCL']},
+  {id:'cam',x:590,y:450,w:160,name:'Camera',sub:'Camera Module 3',L:['Camera']},
+  {id:'legL',x:850,y:20,w:130,name:'Left legs',sub:'9 servos',L:['9 signals','6 V left|p']},
+  {id:'legR',x:850,y:180,w:130,name:'Right legs',sub:'9 servos',L:['9 signals','6 V right|p']},
+];
+// from pin, to pin, how far out the wire turns
+const WIRES=[['esp.SDA','drL.SDA',28],['esp.SDA','drR.SDA',28],['esp.SDA','imu.SDA',28],['esp.SCL','drL.SCL',38],['esp.SCL','drR.SCL',38],['esp.SCL','imu.SCL',38],['esp.Servo enable','drL.Enable',48],['esp.Servo enable','drR.Enable',48],['esp.TX','pi.RX',10],['esp.RX','pi.TX',18],['pi.Camera','cam.Camera',62],['drL.9 signals','legL.9 signals',50],['drR.9 signals','legR.9 signals',50]];
+(function wiring(){
+  const at={};
+  const symbols=SYM.map(s=>{
+    const L=s.L||[],R=s.R||[],h=46+20*Math.max(L.length,R.length,1);
+    const pins=(list,right)=>list.map((raw,i)=>{
+      const [name,power]=raw.split('|'),y=s.y+56+i*20,x=right?s.x+s.w:s.x,w=name.length*6.3+14; at[s.id+'.'+name]=[x,y];
+      const inside=`<text class="p" x="${right?x-10:x+10}" y="${y+4}" text-anchor="${right?'end':'start'}">${power?'Power':name}</text>`;
+      return inside+(power?`<g class="plabel"><rect x="${right?x+6:x-6-w}" y="${y-9}" width="${w}" height="18" rx="5"/><text x="${right?x+6+w/2:x-6-w/2}" y="${y+4}" text-anchor="middle">${name}</text></g>`:`<circle class="pin" cx="${x}" cy="${y}" r="3.2"/>`);
+    }).join('');
+    return `<g class="sym"><rect x="${s.x}" y="${s.y}" width="${s.w}" height="${h}" rx="11"/><text class="t" x="${s.x+12}" y="${s.y+21}">${s.name}</text><text class="s" x="${s.x+12}" y="${s.y+36}">${s.sub}</text>${pins(L,false)}${pins(R,true)}</g>`;
+  }).join('');
+  $('#wires').innerHTML=WIRES.map(([a,b,out])=>`<path class="wirep" d="M${at[a][0]} ${at[a][1]}H${at[a][0]+out}V${at[b][1]}H${at[b][0]}"/>`).join('')+symbols;
+  const NETS=[['power','Battery, 7.4 V',4],['power','Servos left, 6 V',11],['power','Servos right, 6 V',11],['power','Logic, 5 V',3],['power','Logic, 3.3 V',2],['ground','Ground',28],['signal','I²C data',4],['signal','I²C clock',4],['signal','Servo enable',3],['signal','Serial to the Pi',2],['signal','Serial to the ESP32',2],['signal','Camera cable',2],['signal','18 servo signals',36]];
+  const rows=(kinds)=>NETS.filter(n=>kinds.includes(n[0])).map(([k,n,c])=>`<button class="nrow"><i style="background:${NET[k]}"></i>${n}<span>${c} pins</span></button>`).join('');
+  $('#nets').innerHTML=`<div class="sub">Power</div>${rows(['power','ground'])}<div class="sub">Signals</div>${rows(['signal'])}`;
+})();
+
+// ───────────── PCB: the routed carrier board (160 × 100 mm), drawn to scale ─────────────
+(function boardSheet(){
+  const X=(x)=>f(32+x*3.6),Y=(y)=>f(32+y*3.6);
+  const pad=(x,y)=>`<circle class="pad" cx="${X(x)}" cy="${Y(y)}" r="3.1"/>`;
+  const run=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const box=(x,y,w,h,name,below)=>`<rect class="silk" x="${X(x)}" y="${Y(y)}" width="${f(w*3.6)}" height="${f(h*3.6)}" rx="4"/><text class="silk-t" x="${f(+X(x)+(below?0:5))}" y="${f(+Y(y)+h*3.6+(below?12:-5))}">${name}</text>`;
+  const tr=(layer,w,pts)=>`<polyline class="tr-${layer}" stroke-width="${w}" points="${pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')}"/>`;
+  const via=(x,y)=>`<circle class="via" cx="${X(x)}" cy="${Y(y)}" r="3.4"/>`;
+  const pads=run(15,i=>pad(22.3,32.22+i*2.54)+pad(47.7,32.22+i*2.54))+run(20,i=>pad(92.87+i*2.54,37.23)+pad(92.87+i*2.54,39.77))
+    +run(6,i=>pad(42,7.65+i*2.54)+pad(42,79.65+i*2.54))+run(9,i=>run(3,r=>pad(50+i*5.08,17.5+r*2.54)+pad(50+i*5.08,77.4+r*2.54)))+run(8,i=>pad(66.5,41.1+i*2.54));
+  const S=1.4,P=3.2;   // track widths on the drawing: signal, supply
+  const tracks=[
+    tr('top',S,[[47.7,39.84],[56,39.84],[60,43.64],[66.5,43.64]]),tr('top',S,[[47.7,42.38],[55,42.38],[58.8,46.18],[66.5,46.18]]),
+    tr('top',S,[[47.7,34.76],[45,32],[45,19],[43.2,17.81],[42,17.81]]),tr('top',S,[[47.7,37.3],[49.6,35.4],[49.6,12],[48.2,10.19],[42,10.19]]),
+    tr('top',S,[[47.7,62.7],[45,65.5],[45,81],[43.2,82.19],[42,82.19]]),tr('top',S,[[47.7,60.16],[49.6,62],[49.6,88],[48.2,89.81],[42,89.81]]),
+    tr('top',S,[[47.7,52.54],[54,52.54]]),tr('bot',S,[[54,52.54],[58,58],[60,64],[84,64],[90.4,57.6],[90.4,42],[92.87,39.77]]),
+    tr('top',S,[[47.7,55.08],[52,55.08]]),tr('bot',S,[[52,55.08],[56,66.5],[86,66.5],[95.41,57],[95.41,39.77]]),
+    tr('top',P,[[22.3,67.78],[17,62.5],[17,33],[24,26],[30,26]]),tr('bot',P,[[30,26],[36,31.5],[84,31.5],[88,35.5],[92.87,37.23]]),
+    tr('top',P,[[50,20.04],[90.64,20.04],[104,20.04],[110,26],[110,31]]),tr('top',P,[[50,79.94],[90.64,79.94],[104,79.94],[110,74],[110,69]]),
+    tr('bot',P,[[110,31],[110,69]]),tr('bot',S,[[66.5,48.72],[62,48.72],[60,50.7],[60,58.88],[66.5,58.88]]),
+  ].join('');
+  $('#pcb').innerHTML=`<rect class="pcb-edge" x="32" y="32" width="576" height="360" rx="10"/>${box(21,29.5,28,41,'Gait controller',true)}${box(84.5,35,65,30,'Vision computer')}${box(39,1.5,62,25,'Servo driver, left')}${box(39,73.5,62,25,'Servo driver, right')}${box(64.5,39.5,16,21,'IMU',true)}
+    ${tracks}${pads}${[[54,52.54],[52,55.08],[30,26],[110,31],[110,69]].map(p=>via(...p)).join('')}`;
+  $('#layers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#layers button').forEach(x=>x.classList.toggle('on',x===b));$('#pcb').setAttribute('class','sheet board '+b.dataset.l)});
+})();
+
+// ───────────── Code: the programs of each board; the editor is VS Code's (Monaco) in the app ─────────────
+(function code(){
+  $('#files').innerHTML=[['Gait controller','ESP32',['main.ino','config.h','servos.h','kinematics.h','gait.h'],'pins.h'],['Vision computer','Pi Zero 2 W',['main.py','planner.py'],'pins.py']]
+    .map(([n,s,fs,gen])=>`<div class="grp open"><span class="chev">${ic('chev',14)}</span>${n}<small>${s}</small></div>`+fs.map(x=>`<button class="frow${x==='gait.h'?' sel':''}">${x}</button>`).join('')+`<button class="frow gen">${gen}<small>written from the schematic</small></button>`).join('');
+  const src=`// Moves every servo to where the gait is now. Returns false if a foot was out of reach
+// (that leg keeps its last pose).
+inline bool update(float dt) {
+  bool moving = command.vx != 0 || command.vy != 0 || command.wz != 0;
+  if (moving) phase = fmodf(phase + dt / STEP_PERIOD_S, 1.0f);
+  bool ok = true;
+  for (uint8_t leg = 0; leg < LEG_COUNT; leg++) {
+    float fx, fy;
+    neutralFoot(leg, fx, fy);
+    // How far this foot travels over the ground during half a cycle, turning included.
+    float half = STEP_PERIOD_S * 0.5f;
+    float w = radians(command.wz);
+    float sx = (command.vx - w * fy) * half;
+    float sy = (command.vy + w * fx) * half;
+    float stride = sqrtf(sx * sx + sy * sy);
+    if (stride > MAX_STRIDE_MM) {
+      sx *= MAX_STRIDE_MM / stride;
+      sy *= MAX_STRIDE_MM / stride;
+    }
+    float p = fmodf(phase + (inTripodA(leg) ? 0.0f : 0.5f), 1.0f);
+    float along, lift = 0;
+    if (p < 0.5f) {
+      along = 0.5f - p * 2.0f;                 // on the ground, pushed back
+    } else {
+      float u = (p - 0.5f) * 2.0f;             // in the air, swung forward
+      along = u - 0.5f;
+      lift = moving ? STEP_LIFT_MM * sinf(PI * u) : 0;
+    }
+    float x, y, z;
+    bodyToLeg(leg, fx + sx * along, fy + sy * along, -STANCE_HEIGHT_MM + lift, x, y, z);
+    JointAngles q;
+    if (!legIK(x, y, z, q)) {
+      ok = false;
+      continue;
+    }
+    servos::setJoint(leg, 0, q.coxa);
+    servos::setJoint(leg, 1, q.femur);
+    servos::setJoint(leg, 2, q.tibia);
+  }
+  return ok;
+}`;
+  $('#codev').innerHTML=src.split('\n').map(line=>{
+    const i=line.indexOf('//'),code=esc(i<0?line:line.slice(0,i)).replace(/\b(float|bool|if|else|for|return|inline|const|uint8_t|continue|true|false)\b/g,'<span class="k">$1</span>').replace(/\b(\d+(\.\d+)?f?)\b/g,'<span class="n">$1</span>');
+    return `<div>${code}${i<0?'':`<span class="c">${esc(line.slice(i))}</span>`}</div>`}).join('');
+})();
+
+// ───────────── Parts: a shape from a few numbers, and how it will be made ─────────────
+const PROC=[['3D print','layers','PETG',1.27*.6],['CNC','cube','Aluminium 6061',2.7],['Laser cut','bolt','Acrylic',1.18],['Sheet metal','shapes','Aluminium sheet',2.7]];
+let proc=0;
+function drawPart(){
+  const L=clamp(+$('#p-l').value||120,20,200),W=clamp(+$('#p-w').value||80,20,150),Tk=clamp(+$('#p-t').value||4,1,20);
+  const a=-34*D,ph=27*D,ca=Math.cos(a),sa=Math.sin(a),sp=Math.sin(ph),cp=Math.cos(ph);
+  const M=(z)=>`matrix(${f(ca)} ${f(-sa*sp)} ${f(-sa)} ${f(-ca*sp)} 0 ${f(-z*cp)})`;
+  const rect=`<rect x="${-L/2}" y="${-W/2}" width="${L}" height="${W}" rx="6"/>`;
+  const holes=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>`<circle class="hole" cx="${x*(L/2-8)}" cy="${y*(W/2-8)}" r="2"/>`).join('')+`<circle class="hole" cx="0" cy="0" r="${f(Math.min(L,W)*.16)}"/>`;
+  let side=''; for(let z=0;z<Tk;z+=.5)side+=`<g transform="${M(z)}">${rect}</g>`;
+  $('#part-view').innerHTML=`<g class="gshadow" transform="${M(-10)}" filter="url(#pb)" opacity=".7">${rect}</g><g class="part-side">${side}</g><g class="part-solid" transform="${M(Tk)}">${rect}${holes}</g>`;
+  $('#p-size').textContent=`${L} × ${W} × ${Tk} mm`;
+  $('#p-mass').textContent='≈ '+Math.round(L*W*Tk/1000*PROC[proc][3])+' g';
+  $('#p-mat').textContent=PROC[proc][2];
+  $('#p-proc').innerHTML=PROC.map((p,i)=>`<div class="pt${i===proc?' on':''}" data-p="${i}">${ic(p[1],17)}${p[0]}</div>`).join('');
+}
+$('#tpls').innerHTML=['Plate','L-bracket','Motor mount','Disc / flange','Shaft','Spacer','Spur gear','Wheel'].map((n,i)=>`<button class="mrow${i?'':' sel'}"><span class="m-ico">${ic(['layers','shapes','motor','motor','sliders','cube','motor','motor'][i],15)}</span><span><b>${n}</b></span></button>`).join('');
+['p-l','p-w','p-t'].forEach(id=>$('#'+id).addEventListener('input',drawPart));
+$('#p-proc').addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){proc=+p.dataset.p;drawPart()}});
+drawPart();
+/*MORE-JS*/
+// ───────────── go ─────────────
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(window.stepSim&&stepSim(dt))dirty=true;
+  if(camTo){   // a view button was pressed: turn the camera there, do not jump
+    const k=Math.min(1,dt*10),turn=((camTo.yaw-cam.yaw+540)%360)-180,tilt=camTo.pitch-cam.pitch;
+    cam.yaw+=turn*k; cam.pitch+=tilt*k; zoom+=(1-zoom)*k; dirty=true;
+    if(Math.abs(turn)<.3&&Math.abs(tilt)<.3){cam.yaw=camTo.yaw;cam.pitch=camTo.pitch;zoom=1;camTo=null}
+  }
+  if(dirty){dirty=false;render()}
+  requestAnimationFrame(frame);
+}
+app.classList.toggle('nets',innerWidth>=1280); app.classList.toggle('prog',innerWidth>=1280);   // side panels start open where there is room
+hydrate(); setTheme('dark'); renderTree(); renderPose(); setPlace('robot'); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

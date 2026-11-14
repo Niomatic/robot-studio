@@ -1,39 +1,49 @@
 import { GizmoHelper, GizmoViewport, OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Boxes, Magnet, MousePointerClick, Move3d, Rotate3d, Scan, Trash2 } from 'lucide-react';
+import { Boxes } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isInside, partsIn } from '@core/assembly';
 import { partWorldBounds, unionBounds } from '@core/geometry';
 import { movingParts, poseAt } from '@core/joints';
 import type { PartInstance, Vec3 } from '@core/types';
-import { dispatch, useApp, useIssues, useLookup } from '@/state/store';
+import { useApp, useIssues, useLookup } from '@/state/store';
 import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
+import { SCENE } from '@/three/theme';
+import { cardWidth, useCard } from '@/features/inspector/Inspector';
 import { Breadcrumb } from '@/features/robot/Breadcrumb';
 import { CameraRig, savedView } from '@/features/robot/CameraRig';
 import { GroupMover } from '@/features/robot/GroupMover';
 import { JointMover } from '@/features/robot/JointMover';
 import { moverFor, type Mover } from '@/features/robot/mover';
 import { PartObject, type PartLook } from '@/features/robot/PartObject';
+import { RobotDock } from '@/features/robot/RobotDock';
+import { ViewOffset } from '@/features/robot/ViewOffset';
 
-/** The robot in 3D: select parts, move what the mates and joints allow, and drill into the hierarchy. */
-export function Assembly3D() {
+/** What the panels floating over the view cover on each side, in pixels: their width plus the gap to the window's edge. */
+const OUTLINE = 272 + 12;
+const GAP = 12;
+
+/**
+ * The robot in 3D: select parts, move what the mates and joints allow, and drill into the hierarchy.
+ * `bare` leaves its own tools out (another place brings its own); `right` is what that place's panel covers.
+ */
+export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: number } = {}) {
   const project = useApp((s) => s.project)!;
+  const workspace = useApp((s) => s.workspace);
+  const theme = useApp((s) => s.theme);
   const selection = useApp((s) => s.selection);
   const selectedAssembly = useApp((s) => s.selectedAssembly);
   const focus = useApp((s) => s.focusAssembly);
-  const mode = useApp((s) => s.transformMode);
-  const snap = useApp((s) => s.snap);
   const agentTouched = useApp((s) => s.agentTouched);
   const jointPreview = useApp((s) => s.jointPreview);
   const motionShown = useApp((s) => s.motionShown);
   const pickMode = useApp((s) => s.pickMode);
-  const togglePickMode = useApp((s) => s.togglePickMode);
+  const details = useApp((s) => s.partDetails);
   const select = useApp((s) => s.select);
   const selectAssembly = useApp((s) => s.selectAssembly);
-  const setMode = useApp((s) => s.setTransformMode);
-  const toggleSnap = useApp((s) => s.toggleSnap);
   const lookup = useLookup();
   const issues = useIssues();
+  const card = useCard();
 
   const [fitSignal, setFitSignal] = useState(0);
   const [flash, setFlash] = useState<string[]>([]);
@@ -90,6 +100,8 @@ export function Assembly3D() {
   // Parts the mover carries are drawn inside it: a group fixed together, or everything beyond a joint.
   const carried = useMemo(() => (mover.kind === 'group' ? mover.ids : mover.kind === 'joint' ? new Set(movingParts(project, mover.mate)) : null), [project, mover]);
   const riding = carried ? project.parts.filter((p) => carried.has(p.id)) : [];
+  const scene = SCENE[theme];
+  const hint = pickMode ? 'Picking faces · point at a made part and click a face · P leaves' : (mover.hint ?? 'Click a part to see what it is · drag to look around');
 
   return (
     <div className="view">
@@ -103,9 +115,9 @@ export function Assembly3D() {
           selectAssembly(null);
         }}
       >
-        <color attach="background" args={['#0b0d11']} />
-        <StudioLights />
-        <GroundGrid />
+        <color attach="background" args={[scene.background]} />
+        <StudioLights theme={theme} />
+        <GroundGrid theme={theme} />
         <OriginTriad />
         {project.parts.filter((p) => !carried?.has(p.id)).map((p) => draw(p))}
         {mover.kind === 'group' && <GroupMover mover={mover}>{riding.map((p) => draw(p, mover.pivot))}</GroupMover>}
@@ -118,49 +130,26 @@ export function Assembly3D() {
         ))}
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={0.9} />
         <CameraRig bounds={bounds} fitSignal={fitSignal} />
-        <GizmoHelper alignment="bottom-right" margin={[62, 62]}>
+        <ViewOffset left={workspace === 'assembly' ? OUTLINE : 0} right={right ?? (card ? cardWidth(card, details) + GAP : 0)} />
+        <GizmoHelper alignment="bottom-left" margin={[workspace === 'assembly' ? OUTLINE + 56 : 68, 68]}>
           <GizmoViewport axisColors={['#ff6b6b', '#51cf66', '#4c8dff']} labelColor="#0b0d11" />
         </GizmoHelper>
       </Canvas>
 
-      <div className="view-toolbar">
-        <button className={`icon-btn ${mode === 'translate' ? 'on' : ''}`} title="Move (W)" onClick={() => setMode('translate')}>
-          <Move3d size={16} />
-        </button>
-        <button className={`icon-btn ${mode === 'rotate' ? 'on' : ''}`} title="Rotate (E)" onClick={() => setMode('rotate')}>
-          <Rotate3d size={16} />
-        </button>
-        <div className="sep" />
-        <button className={`icon-btn ${snap ? 'on' : ''}`} title="Snap: 1 mm / 15° (joints 5°)" onClick={toggleSnap}>
-          <Magnet size={16} />
-        </button>
-        <button className="icon-btn" title="Fit view (F)" onClick={() => setFitSignal((n) => n + 1)}>
-          <Scan size={16} />
-        </button>
-        <button className={`icon-btn ${pickMode ? 'on' : ''}`} title="Pick faces (P): point at a made part to light up its faces, click one to see what it is and to make it a mounting point" onClick={togglePickMode}>
-          <MousePointerClick size={16} />
-        </button>
-        <div className="sep" />
-        <button className="icon-btn" title="Delete selected parts (Del)" disabled={!selection.length} onClick={() => void dispatch({ type: 'part.remove', ids: selection })}>
-          <Trash2 size={16} />
-        </button>
-      </div>
+      {!bare && <Breadcrumb />}
 
-      <Breadcrumb />
-
-      {project.parts.length === 0 ? (
+      {project.parts.length === 0 && (
         <div className="empty">
           <div className="box">
             <div className="ico">
               <Boxes size={26} />
             </div>
             <h3>Your robot starts here</h3>
-            <p>Add motors, bearings, controllers and structure from the library on the left — or connect an AI agent to the built-in MCP server and ask it to build the assembly.</p>
+            <p>“Add part” on the left brings in motors, bearings, controllers and structure — or connect an AI agent to the built-in MCP server and ask it to build the robot.</p>
           </div>
         </div>
-      ) : (
-        <div className="view-hint">{pickMode ? 'Picking faces · point at a made part and click a face · P leaves' : (mover.hint ?? 'Left-drag orbit · right-drag pan · scroll zoom · click a part to select')}</div>
       )}
+      {!bare && <RobotDock mover={mover} hint={hint} onFit={() => setFitSignal((n) => n + 1)} />}
     </div>
   );
 }

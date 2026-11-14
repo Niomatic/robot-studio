@@ -2,9 +2,8 @@ import { ApprovalDialog } from '@/features/agent/ApprovalDialog';
 import { McpDialog } from '@/features/agent/McpDialog';
 import { Inspector } from '@/features/inspector/Inspector';
 import { Outline } from '@/features/outline/Outline';
-import { BottomDrawer } from '@/shell/BottomDrawer';
 import { ErrorBoundary } from '@/shell/ErrorBoundary';
-import { StatusStrip } from '@/shell/StatusStrip';
+import { InsightPanel } from '@/shell/InsightPanel';
 import { Connecting, Toasts } from '@/shell/Toasts';
 import { TopBar } from '@/shell/TopBar';
 import { useApp } from '@/state/store';
@@ -12,8 +11,9 @@ import { useShortcuts } from './shortcuts';
 import { workspaceInfo } from './workspaces';
 
 /**
- * The window: a top bar, the robot's outline on the left, the place you are working in,
- * what is selected on the right, and one status line. Everything else opens on request.
+ * The window: a bar across the top, and under it the place you are working in, filling
+ * everything. Panels float over the place: the robot's outline (in Robot), the card of
+ * what is selected, and what the pills of the top bar open. Nothing else is on screen.
  */
 export function App() {
   const ready = useApp((s) => s.project !== null && s.info !== null);
@@ -29,23 +29,25 @@ export function App() {
     // capture_view waits for data-workspace on this element: keep it.
     <div className="app" data-connected={connected} data-port={port} data-workspace={workspace}>
       <TopBar />
-      <aside className="sidebar">
-        <ErrorBoundary name="The outline">
-          <Outline />
-        </ErrorBoundary>
-      </aside>
-      <main className="main">
+      <main className="stage">
         <div className="workspace">
           <ErrorBoundary name="This place" resetKey={workspace}>
             <View />
           </ErrorBoundary>
         </div>
-        <BottomDrawer />
       </main>
-      <ErrorBoundary name="The inspector">
-        <Inspector />
-      </ErrorBoundary>
-      <StatusStrip />
+      {workspace === 'assembly' && (
+        <ErrorBoundary name="The outline">
+          <Outline />
+        </ErrorBoundary>
+      )}
+      {/* Controls has its own panel where the card would be. */}
+      {workspace !== 'controls' && (
+        <ErrorBoundary name="The inspector">
+          <Inspector />
+        </ErrorBoundary>
+      )}
+      <InsightPanel />
       <McpDialog />
       <ApprovalDialog />
       <Toasts />

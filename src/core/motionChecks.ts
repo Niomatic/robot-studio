@@ -1,3 +1,4 @@
+import { codeOf } from './flow';
 import { jointUnit, joints } from './joints';
 import { motionDuration, motionSpeeds, valuesAt } from './motion';
 import type { Issue, ModuleLookup, Project } from './types';
@@ -12,6 +13,12 @@ const LOOP_TOLERANCE = 0.5;
  */
 export function motionIssues(project: Project, lookup: ModuleLookup): Issue[] {
   const issues: Issue[] = [];
+  // A flow points at code by quoting it: when the code is rewritten the step must be pointed again.
+  for (const motion of project.motions) {
+    for (const step of motion.flow?.steps ?? []) {
+      if (step.code && !codeOf(project, step)) issues.push({ severity: 'warning', code: 'motion.flow_code', message: `The flow of motion ${motion.name} says step "${step.title}" is done by code in ${step.code.partId}/${step.code.path}, but that text is no longer there. Point the step at the code again (set_motion_flow).` });
+    }
+  }
   const byId = new Map(joints(project).map((m) => [m.id, m]));
 
   for (const motion of project.motions) {

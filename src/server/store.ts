@@ -25,7 +25,7 @@ export class ProjectStore extends EventEmitter {
   filePath: string;
   library: ModuleDef[] = [];
   libraryErrors: LibraryError[] = [];
-  ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null };
+  ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null, theme: 'dark' };
   activity: ActivityEntry[] = [];
 
   /** True when nothing had ever been saved in this data folder: a first run. */
@@ -51,7 +51,9 @@ export class ProjectStore extends EventEmitter {
     this.loadLibrary();
     this.watchLibrary();
 
-    const remembered = this.readState().lastFile;
+    const state = this.readState();
+    const remembered = state.lastFile;
+    if (state.theme === 'light') this.ui = { ...this.ui, theme: 'light' };
     this.filePath = remembered && existsSync(remembered) ? remembered : join(this.projectsDir, 'autosave.rsproj');
     const saved = this.readProject(this.filePath);
     this.fresh = !saved && !remembered;
@@ -191,7 +193,7 @@ export class ProjectStore extends EventEmitter {
     }
   }
 
-  private readState(): { lastFile?: string } {
+  private readState(): { lastFile?: string; theme?: string } {
     try {
       return JSON.parse(readFileSync(join(this.dataDir, 'state.json'), 'utf8'));
     } catch {
@@ -201,7 +203,7 @@ export class ProjectStore extends EventEmitter {
 
   private writeState(): void {
     try {
-      writeFileSync(join(this.dataDir, 'state.json'), JSON.stringify({ lastFile: this.filePath }, null, 2), 'utf8');
+      writeFileSync(join(this.dataDir, 'state.json'), JSON.stringify({ lastFile: this.filePath, theme: this.ui.theme }, null, 2), 'utf8');
     } catch {
       /* non-fatal */
     }
@@ -283,7 +285,9 @@ export class ProjectStore extends EventEmitter {
       selection: patch.selection ? patch.selection.filter((id) => ids.has(id)) : this.ui.selection,
       focus: focus !== null && this.project.assemblies.some((a) => a.id === focus) ? focus : null,
       playing: patch.playing === undefined ? this.ui.playing : this.project.motions.some((m) => m.id === patch.playing) ? patch.playing : null,
+      theme: patch.theme === 'dark' || patch.theme === 'light' ? patch.theme : this.ui.theme,
     };
+    if (patch.theme) this.writeState();
     this.emit('ui', this.ui, origin);
     return this.ui;
   }

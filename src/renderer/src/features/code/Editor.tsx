@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { BuildDiagnostic } from '@core/protocol';
+import { useApp } from '@/state/store';
 import { languageId, monaco, studioTheme } from './monaco';
 
 export interface Reveal {
@@ -31,13 +32,17 @@ export function Editor({ value, language, readOnly, diagnostics, reveal, onEdit,
   const remote = useRef(false);
   const onEditRef = useRef(onEdit);
   onEditRef.current = onEdit;
+  const theme = useApp((s) => s.theme);
+
+  // The editor follows the window's theme (one theme serves every editor on the page).
+  useEffect(() => monaco.editor.setTheme(studioTheme(theme)), [theme]);
 
   useEffect(() => {
     const editor = monaco.editor.create(host.current!, {
       value,
       language: languageId(language),
       readOnly,
-      theme: studioTheme(),
+      theme: studioTheme(useApp.getState().theme),
       automaticLayout: true,
       minimap: { enabled: false },
       fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--mono').trim(),

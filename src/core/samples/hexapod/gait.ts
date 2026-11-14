@@ -5,6 +5,9 @@ import type { ModuleLookup, Project } from '../../types';
 import { COXA, FEMUR, GAIT, LEGS, STANCE } from './dims';
 import type { Leg } from './mechanics';
 
+/** How far a foot steps over the ground in one cycle, in the robot's X and Y (mm), given where it rests. */
+export type Stride = (rest: Vector3) => [number, number];
+
 /** The walk is written as this many moments per cycle; the joints move evenly between them. */
 const MOMENTS = 16;
 
@@ -20,12 +23,13 @@ function footAt(phase: number): { along: number; lift: number } {
 
 /**
  * One cycle of the tripod gait the firmware walks with — the same reach, stride, lift and
- * period — as keyframes for the robot's own joints. The body is held still, so on the
+ * period — as keyframes for the robot's own joints; `stride` says which way each foot
+ * steps, so the same cycle walks forward, backward or turns. The body is held still, so on the
  * screen the feet slide back where the real robot would move forward; the feet stay at the
  * height the robot is built at. Every foot position is solved on the model (inverse
  * kinematics) and the build stops if a foot cannot reach it.
  */
-export function walkCycle(project: Project, lookup: ModuleLookup, legs: Leg[], stride: number = GAIT.demoStride): KeyframeInput[] {
+export function walkCycle(project: Project, lookup: ModuleLookup, legs: Leg[], stride: Stride = () => [GAIT.demoStride, 0]): KeyframeInput[] {
   const frames: KeyframeInput[] = Array.from({ length: MOMENTS }, (_, k) => ({ at: Math.round(((k * GAIT.period) / MOMENTS) * 1000) / 1000, joints: {} }));
   legs.forEach((leg, index) => {
     const spec = LEGS[index];
@@ -35,12 +39,13 @@ export function walkCycle(project: Project, lookup: ModuleLookup, legs: Leg[], s
     const sole = hip.clone().addScaledVector(out, COXA + FEMUR);
     const rest = hip.clone().addScaledVector(out, STANCE.reach);
     const chain = chainTo(project, lookup, leg.foot);
+    const [sx, sy] = stride(rest);
     let last: number[] | undefined;
     frames.forEach((frame, k) => {
       const { along, lift } = footAt((k / MOMENTS + (inTripodA(index) ? 0 : 0.5)) % 1);
-      const target = rest.clone().add(new Vector3(stride * along, 0, lift));
+      const target = rest.clone().add(new Vector3(sx * along, sy * along, lift));
       const found = reach(chain, sole, target, last);
-      if (found.miss > 0.5) throw new Error(`Sample build: the foot of leg ${leg.id} cannot reach its place at moment ${k} of the walk (${found.miss.toFixed(1)} mm short).`);
+      if (found.miss > 0.5) throw new Error(`Sample build: the foot of leg ${leg.id} cannot reach its place at moment ${k} of a gait motion (${found.miss.toFixed(1)} mm short).`);
       last = found.values;
       chain.forEach((link, i) => (frame.joints[link.mate.joint.name] = found.values[i]));
     });

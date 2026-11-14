@@ -8,8 +8,10 @@ import type { SolidDerived } from '@core/solid';
 import { densityOf } from '@core/templates';
 import type { Bounds, ModuleDef } from '@core/types';
 import { client } from '@/state/api';
+import { useApp } from '@/state/store';
 import { MATERIALS, buildGeometry } from '@/three/build';
 import { GroundGrid, OriginTriad, PortMarkers, StudioLights } from '@/three/Scene';
+import { SCENE } from '@/three/theme';
 import { EDGE_MATERIAL, useSolid } from '@/three/solidMesh';
 
 /**
@@ -98,6 +100,7 @@ function Framing({ bounds }: { bounds: Bounds }) {
 /** Live 3D preview of the part being designed, with what the kernel measured. */
 export function PartPreview({ module }: { module: ModuleDef | null }) {
   const { def, measured, error } = useKernelPreview(module);
+  const theme = useApp((s) => s.theme);
   const bounds = useMemo(() => (def ? (measured?.bounds ?? geometryBounds(def.geometry)) : null), [def, measured]);
   const size = bounds ? boundsSize(bounds).map((n) => Math.round(n * 10) / 10) : null;
   const density = densityOf(def?.parametric?.material);
@@ -106,9 +109,9 @@ export function PartPreview({ module }: { module: ModuleDef | null }) {
   return (
     <div className="mech-preview">
       <Canvas frameloop="demand" dpr={[1, 2]} gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ position: [140, -180, 120], up: [0, 0, 1], fov: 38, near: 0.5, far: 50000 }}>
-        <color attach="background" args={['#0b0d11']} />
-        <StudioLights />
-        <GroundGrid size={1000} />
+        <color attach="background" args={[SCENE[theme].background]} />
+        <StudioLights theme={theme} />
+        <GroundGrid size={1000} theme={theme} />
         <OriginTriad length={20} />
         {def && (
           <>

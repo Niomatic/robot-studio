@@ -4,6 +4,7 @@ import { motionDuration, valuesAt } from '@core/motion';
 import type { Motion } from '@core/types';
 import { dispatch, request, useApp } from '@/state/store';
 import { TextField } from '@/ui/TextField';
+import { Flow } from '@/features/motion/Flow';
 import { Track } from '@/features/motion/Track';
 import type { Playback } from '@/features/motion/usePlayback';
 
@@ -31,6 +32,8 @@ export function MotionBar({ motions, motion, playback, onPick, onPlay, onPause }
   const toast = useApp((s) => s.toast);
   const [checking, setChecking] = useState(false);
   const [renaming, setRenaming] = useState(false);
+  // A motion that is told as a flow is shown as one; its keyframes are a click away.
+  const [timeline, setTimeline] = useState(false);
   const { time, playing, watching } = playback;
 
   const create = async () => {
@@ -138,12 +141,22 @@ export function MotionBar({ motions, motion, playback, onPick, onPlay, onPause }
           <Trash2 size={15} />
         </button>
         <span className="grow" />
+        {motion.flow && (
+          <div className="seg" title="The same motion, as steps or as keyframes over time">
+            <button className={timeline ? '' : 'on'} onClick={() => setTimeline(false)}>
+              Flow
+            </button>
+            <button className={timeline ? 'on' : ''} onClick={() => setTimeline(true)}>
+              Timeline
+            </button>
+          </div>
+        )}
         <button className="btn sm ghost" disabled={checking || duration <= 0} title="Play the motion through the real solids, all joints moving together, and report where parts collide" onClick={() => void check()}>
           {checking ? <Loader size={13} className="spin" /> : <ShieldCheck size={13} />}
           {checking ? 'Testing…' : 'Test'}
         </button>
       </div>
-      <Track motion={motion} span={span} time={time} onSeek={watching || motion.keyframes.length > 0 ? playback.seek : playback.point} />
+      {motion.flow && !timeline ? <Flow motion={motion} time={time} watching={watching} /> : <Track motion={motion} span={span} time={time} onSeek={watching || motion.keyframes.length > 0 ? playback.seek : playback.point} />}
     </div>
   );
 }

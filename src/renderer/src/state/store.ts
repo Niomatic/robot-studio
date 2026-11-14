@@ -4,7 +4,7 @@ import type { Command } from '@core/commands';
 import { makeLookup } from '@core/project';
 import type { DiagnosticsState } from '@core/diagnostics';
 import type { ApprovalRequest, FirmwareState, LibraryError, ServerInfo } from '@core/protocol';
-import type { ActivityEntry, Issue, ModuleDef, ModuleLookup, Project, Workspace } from '@core/types';
+import type { ActivityEntry, Issue, ModuleDef, ModuleLookup, Project, Theme, Workspace } from '@core/types';
 import { client } from '@/state/api';
 
 export type TransformMode = 'translate' | 'rotate';
@@ -37,6 +37,10 @@ interface AppState {
   diagnostics: DiagnosticsState | null;
 
   workspace: Workspace;
+  /** Dark or light window. The server remembers it, so it survives a restart and an agent can set it. */
+  theme: Theme;
+  /** A selected part shows its summary; this opens all of its details. Kept while moving from part to part. */
+  partDetails: boolean;
   selection: string[];
   selectedNet: string | null;
   /** Sub-assembly selected as a whole (instead of individual parts). */
@@ -64,8 +68,12 @@ interface AppState {
   drawer: DrawerTab | null;
   /** The parts catalogue is open in place of the outline. */
   addingPart: boolean;
+  /** A line of a controller's file the Code place is asked to open (a flow step's code); it takes it and clears it. */
+  codeTarget: { partId: string; path: string; line: number } | null;
 
   setWorkspace(w: Workspace): void;
+  setTheme(theme: Theme): void;
+  setPartDetails(open: boolean): void;
   select(ids: string[], additive?: boolean): void;
   selectNet(id: string | null): void;
   selectAssembly(id: string | null): void;
@@ -83,6 +91,8 @@ interface AppState {
   setMcpDialog(open: boolean): void;
   setDrawer(tab: DrawerTab | null): void;
   setAddingPart(open: boolean): void;
+  /** Goes to the Code place at this line; null once the place has taken it. */
+  openCode(target: { partId: string; path: string; line: number } | null): void;
 }
 
 let toastSeq = 0;
@@ -103,6 +113,8 @@ export const useApp = create<AppState>((set, get) => ({
   diagnostics: null,
 
   workspace: 'assembly',
+  theme: 'dark',
+  partDetails: false,
   selection: [],
   selectedNet: null,
   selectedAssembly: null,
@@ -120,11 +132,24 @@ export const useApp = create<AppState>((set, get) => ({
   mcpDialog: false,
   drawer: null,
   addingPart: false,
+  codeTarget: null,
 
+  openCode(target) {
+    set({ codeTarget: target });
+    if (target) get().setWorkspace('code');
+  },
   setWorkspace(w) {
     if (get().workspace === w) return;
     set({ workspace: w });
     void client.call('ui.update', { workspace: w }).catch(() => undefined);
+  },
+  setTheme(theme) {
+    if (get().theme === theme) return;
+    set({ theme });
+    void client.call('ui.update', { theme }).catch(() => undefined);
+  },
+  setPartDetails(open) {
+    set({ partDetails: open });
   },
   select(ids, additive = false) {
     const cur = get().selection;
@@ -223,6 +248,12 @@ function changedParts(prev: Project | null, next: Project): string[] {
 
 client.onStatus((connected) => useApp.setState({ connected }));
 
+// The style sheet follows the theme through one attribute on the page.
+useApp.subscribe((s) => {
+  if (document.documentElement.dataset.theme !== s.theme) document.documentElement.dataset.theme = s.theme;
+});
+document.documentElement.dataset.theme = useApp.getState().theme;
+
 // The server greets a socket once, when it connects, with everything the window shows.
 // A store that comes to life after that — this module hot-swapped in development — would
 // sit on "Connecting…" for ever, so it asks for the greeting again; and a change to this
@@ -246,6 +277,7 @@ client.onPush((msg) => {
         firmware: msg.firmware,
         approvals: msg.approvals,
         diagnostics: msg.diagnostics,
+        theme: msg.ui.theme,
         // After a reconnect keep what the user was looking at; on first load follow the server.
         ...(s.project ? {} : { workspace: msg.ui.workspace, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing }),
       });
@@ -273,7 +305,7 @@ client.onPush((msg) => {
       useApp.setState({ activity: [...s.activity.slice(-299), msg.entry] });
       break;
     case 'ui':
-      useApp.setState({ workspace: msg.ui.workspace, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
+      useApp.setState({ workspace: msg.ui.workspace, theme: msg.ui.theme, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
       break;
     case 'firmware':
       useApp.setState({ firmware: msg.state });

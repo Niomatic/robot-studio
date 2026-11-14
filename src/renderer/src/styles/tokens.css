@@ -1,26 +1,34 @@
-/* Design tokens — the only place colours, radii and fonts are defined. */
+/* Design tokens — the only place colours, radii and fonts are defined.
+   Two themes: dark is the default; data-theme="light" on <html> swaps the colours (brief 35). */
 :root {
-  --bg-0: #0b0d11; /* canvas / app background */
-  --bg-1: #11141b; /* panels */
-  --bg-2: #171b24; /* inputs, cards */
-  --bg-3: #1f2430; /* hover */
-  --bg-4: #283041; /* pressed / active */
-  --line: #222838;
-  --line-strong: #323b4f;
+  --bg-0: #0a0c10; /* the canvas behind everything */
+  --bg-1: #15181e; /* panels */
+  --bg-2: #1c2028; /* inputs, cards */
+  --bg-3: #242933; /* hover */
+  --bg-4: #2e3440; /* pressed / active */
+  --line: rgba(255, 255, 255, 0.075);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --float: rgba(21, 24, 30, 0.92); /* a bar floating over a view */
+  --scrim: rgba(4, 6, 10, 0.62); /* behind a dialog */
 
-  --text: #e1e6f0;
-  --text-2: #9ca6ba;
-  --text-3: #66708a;
+  --text: #e6e9f0;
+  --text-2: #9da5b4;
+  --text-3: #687082;
 
-  --accent: #4c8dff; /* selection, primary actions */
-  --accent-hover: #6aa1ff;
-  --accent-soft: rgba(76, 141, 255, 0.16);
+  --accent: #4f8cff; /* selection, primary actions */
+  --accent-hover: #6fa2ff;
+  --accent-soft: rgba(79, 140, 255, 0.15);
   --agent: #2dd4bf; /* anything done by an AI agent over MCP */
   --agent-soft: rgba(45, 212, 191, 0.13);
+  --make: #f26b21; /* a part that is made here, not bought */
+  --make-soft: rgba(242, 107, 33, 0.15);
 
   --ok: #3ecf8e;
   --warn: #f5a524;
   --err: #f2555a;
+  --ok-soft: rgba(62, 207, 142, 0.14);
+  --warn-soft: rgba(245, 165, 36, 0.13);
+  --err-soft: rgba(242, 85, 90, 0.13);
 
   --net-power: #ff6b6b;
   --net-ground: #7c8aa5;
@@ -30,15 +38,70 @@
   --pad-idle: #c9a227;
   --via: #d9dde6;
 
-  --radius: 8px;
-  --radius-sm: 5px;
-  --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  /* schematic symbols */
+  --sym-body: #141926;
+  --sym-head: #1c2334;
+  --sym-line: #3a4560;
+  --sym-body-on: #162036;
+  --sym-head-on: #1d2c4c;
+  --pin-line: #56627f;
+  --pin-dot: #7d8aa8;
+
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.55);
 
   --font: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
   --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace;
 
-  --topbar-h: 44px;
-  --status-h: 26px;
-  --left-w: 292px;
-  --right-w: 312px;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg-0: #e4e7ec;
+  --bg-1: #ffffff;
+  --bg-2: #f1f3f6;
+  --bg-3: #e7eaef;
+  --bg-4: #d9dde4;
+  --line: rgba(16, 24, 40, 0.09);
+  --line-strong: rgba(16, 24, 40, 0.17);
+  --float: rgba(255, 255, 255, 0.93);
+  --scrim: rgba(16, 24, 40, 0.32);
+
+  --text: #161a22;
+  --text-2: #525c70;
+  --text-3: #8690a2;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --agent: #0c9a8b;
+  --agent-soft: rgba(12, 154, 139, 0.11);
+  --make: #d9560f;
+  --make-soft: rgba(217, 86, 15, 0.11);
+
+  --ok: #15993f;
+  --warn: #c96a04;
+  --err: #d92d3a;
+  --ok-soft: rgba(21, 153, 63, 0.11);
+  --warn-soft: rgba(201, 106, 4, 0.11);
+  --err-soft: rgba(217, 45, 58, 0.09);
+
+  --net-power: #e5484d;
+  --net-ground: #6b7689;
+  --net-signal: #1d8fd1;
+  --copper-top: #d6453d;
+  --copper-bottom: #2f6fe0;
+
+  --sym-body: #ffffff;
+  --sym-head: #f1f3f6;
+  --sym-line: #c3c9d4;
+  --sym-body-on: #f4f8ff;
+  --sym-head-on: #e3ecff;
+  --pin-line: #9aa3b2;
+  --pin-dot: #7d8797;
+
+  --shadow: 0 8px 26px rgba(16, 24, 40, 0.11), 0 0 0 0.5px rgba(16, 24, 40, 0.1);
+
+  color-scheme: light;
 }

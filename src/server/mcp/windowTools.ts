@@ -11,11 +11,11 @@ export function registerWindowTools(tool: ToolRegistrar, ctx: McpContext): void 
   tool(
     'set_ui_state',
     {
-      description: 'Direct the user\'s attention: switch workspace, select parts, and/or drill the view into one sub-assembly (focus; an empty string shows the whole robot again).',
+      description: 'Direct the user\'s attention: switch workspace, select parts, and/or drill the view into one sub-assembly (focus; an empty string shows the whole robot again). theme switches the window between dark and light.',
       write: false,
-      input: { workspace: z.enum(WORKSPACES as [Workspace, ...Workspace[]]).optional(), selection: z.array(z.string()).optional(), focus: z.string().optional().describe('Sub-assembly id, or "" for the whole robot') },
+      input: { workspace: z.enum(WORKSPACES as [Workspace, ...Workspace[]]).optional(), selection: z.array(z.string()).optional(), focus: z.string().optional().describe('Sub-assembly id, or "" for the whole robot'), theme: z.enum(['dark', 'light']).optional() },
     },
-    (a) => store.setUi({ workspace: a.workspace, selection: a.selection, ...(a.focus !== undefined ? { focus: a.focus || null } : {}) }, 'mcp'),
+    (a) => store.setUi({ workspace: a.workspace, selection: a.selection, theme: a.theme, ...(a.focus !== undefined ? { focus: a.focus || null } : {}) }, 'mcp'),
   );
 
   tool(

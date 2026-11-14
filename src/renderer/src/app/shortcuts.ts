@@ -3,7 +3,7 @@ import { dispatch, redo, undo, useApp } from '@/state/store';
 import { WORKSPACE_LIST } from './workspaces';
 
 // The code editor does not always type into an <input>, so anything inside it counts as typing too.
-const typing = (el: HTMLElement | null): boolean => !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable || !!el.closest('.monaco-editor'));
+const typing = (el: EventTarget | null): boolean => el instanceof HTMLElement && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable || !!el.closest('.monaco-editor'));
 
 /** Keyboard shortcuts of the whole window. Views listen for the rs:* events they care about. */
 export function useShortcuts(): void {

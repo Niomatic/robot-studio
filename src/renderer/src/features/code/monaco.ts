@@ -3,31 +3,39 @@ import 'monaco-editor/features/register.all';
 import 'monaco-editor/languages/definitions/cpp/register';
 import 'monaco-editor/languages/definitions/python/register';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
+import type { Theme } from '@core/types';
 
 /**
  * Monaco — the editor of VS Code — set up once for the studio: every editing feature,
- * the two languages firmware is written in, and a theme built from the design tokens.
- * Nothing else in the app imports monaco-editor.
+ * the two languages firmware is written in, and a theme built from the design tokens
+ * for each of the window's two themes. Nothing else in the app imports monaco-editor.
  */
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 
-export const THEME = 'robot-studio';
+const defined = new Set<Theme>();
 
-let themed = false;
+/** A token's colour as the #rrggbbaa Monaco understands: what it cannot parse it draws bright red. */
+function hex(css: string): string {
+  const parts = /^rgba?\(([^)]+)\)$/.exec(css)?.[1].split(/[\s,/]+/).filter(Boolean);
+  if (!parts) return css;
+  const byte = (n: number) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0');
+  return `#${byte(Number(parts[0]))}${byte(Number(parts[1]))}${byte(Number(parts[2]))}${byte(Number(parts[3] ?? 1) * 255)}`;
+}
 
 /**
- * Monaco wants plain colours, so they are read from the tokens instead of being repeated
- * here — when the first editor opens, not when this module loads: the stylesheet that
- * defines the tokens is not applied yet at that moment.
+ * The editor theme of a window theme. Monaco wants plain colours, so they are read from
+ * the tokens instead of being repeated here — when that theme is first shown, not when
+ * this module loads: only then does the page carry the theme's colours.
  */
-export function studioTheme(): string {
-  if (themed) return THEME;
-  themed = true;
+export function studioTheme(theme: Theme): string {
+  const name = `robot-studio-${theme}`;
+  if (defined.has(theme)) return name;
+  defined.add(theme);
   const css = getComputedStyle(document.documentElement);
-  const token = (name: string) => css.getPropertyValue(name).trim();
-  monaco.editor.defineTheme(THEME, {
-    base: 'vs-dark',
+  const token = (id: string) => hex(css.getPropertyValue(id).trim());
+  monaco.editor.defineTheme(name, {
+    base: theme === 'dark' ? 'vs-dark' : 'vs',
     inherit: true,
     rules: [],
     colors: {
@@ -42,7 +50,7 @@ export function studioTheme(): string {
       focusBorder: token('--accent'),
     },
   });
-  return THEME;
+  return name;
 }
 
 export const languageId = (language: 'cpp' | 'python'): string => language;

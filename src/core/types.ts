@@ -322,6 +322,43 @@ export interface Motion {
   loop: boolean;
   /** In order of time. */
   keyframes: Keyframe[];
+  /** The motion told as a flow: what starts it, its steps, what ends it — and the code behind each. */
+  flow?: MotionFlow;
+}
+
+/** One box of a motion's flow. */
+export interface FlowStep {
+  /** start: what sets the motion off · step: something the robot does · end: what stops it. */
+  kind: 'start' | 'step' | 'end';
+  title: string;
+  detail?: string;
+  /** When a step is live, in seconds of the motion: from (included) to (not included). */
+  span?: [number, number];
+  /** The code that does it: a file of a controller and a piece of its text. */
+  code?: { partId: string; path: string; find: string };
+}
+
+/** A motion as a flow a person can follow (brief 38). The steps of a motion that loops repeat. */
+export interface MotionFlow {
+  steps: FlowStep[];
+}
+
+/** What an input does when it is used. */
+export type ControlAction =
+  /** hold: the motion plays for as long as the input is held · once: it plays once for each press. */
+  | { kind: 'motion'; motion: string; mode: 'hold' | 'once' }
+  /** One motor: each press moves the joint by `step` (degrees or mm). */
+  | { kind: 'joint'; mate: string; step: number }
+  | { kind: 'stop' };
+
+/** An input — a key, a gamepad button or a stick — linked to what the robot does (brief 37). */
+export interface ControlLink {
+  id: string;
+  /** "key:KeyW" (a KeyboardEvent.code) · "pad:button:0" · "pad:axis:1-" (a stick axis and the way it is pushed). */
+  input: string;
+  /** A word for the key cap and the list, e.g. "forward". */
+  label?: string;
+  action: ControlAction;
 }
 
 export type PcbSide = 'top' | 'bottom';
@@ -379,6 +416,8 @@ export interface Project {
   nets: Net[];
   mates: Mate[];
   motions: Motion[];
+  /** Inputs linked to motions and motors. */
+  controls: ControlLink[];
   pcb: Pcb;
   firmware: FirmwareFile[];
   createdAt: string;
@@ -417,9 +456,12 @@ export interface BomLine {
   manufacturing?: Manufacturing;
 }
 
-export type Workspace = 'assembly' | 'motion' | 'schematic' | 'pcb' | 'code' | 'mechanical';
+export type Workspace = 'assembly' | 'motion' | 'controls' | 'schematic' | 'pcb' | 'code' | 'mechanical';
 
-export const WORKSPACES: Workspace[] = ['assembly', 'motion', 'schematic', 'pcb', 'code', 'mechanical'];
+export const WORKSPACES: Workspace[] = ['assembly', 'motion', 'controls', 'schematic', 'pcb', 'code', 'mechanical'];
+
+/** The window's colours. */
+export type Theme = 'dark' | 'light';
 
 export interface UiState {
   workspace: Workspace;
@@ -428,6 +470,8 @@ export interface UiState {
   focus: string | null;
   /** The motion being played in the window (its id); null = none. */
   playing: string | null;
+  /** Dark or light window; remembered across restarts. */
+  theme: Theme;
 }
 
 export interface ActivityEntry {

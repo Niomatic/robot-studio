@@ -1,77 +1,137 @@
-/* The shell of the window: its sizes, the top bar's project button and pills, the
-   outline's "Add part", the doors of the status line and the drawer they open. */
+/* The frame of the window (briefs 35–41): a bar across the top with the project, the
+   places by name and the state of things; the place fills everything under it; panels
+   float over the place and appear only when they have something to say. */
 
 :root {
-  --topbar-h: 46px;
-  --status-h: 28px;
+  --topbar-h: 48px;
+  --gap: 12px;
   --left-w: 272px;
-  --right-w: 300px;
+  --right-w: 320px;
 }
+/* Narrower than this the places get a row of their own: a name is never dropped (brief 39). */
+@media (max-width: 1399px) { :root { --topbar-h: 90px; } }
 
-/* ───────────── top bar ───────────── */
-.project-btn {
-  display: flex; align-items: center; gap: 6px; max-width: 280px; height: 30px; padding: 0 9px;
-  border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text); font-weight: 600; cursor: pointer;
+.app { position: relative; height: 100%; overflow: hidden; }
+.stage { position: absolute; inset: var(--topbar-h) 0 0 0; background: var(--bg-0); }
+.workspace { position: absolute; inset: 0; }
+.float { background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* ───────────── the bar across the top ───────────── */
+.topbar {
+  position: absolute; inset: 0 0 auto 0; height: var(--topbar-h); z-index: 30; display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+  padding: 0 10px; background: var(--bg-1); border-bottom: 1px solid var(--line); -webkit-app-region: drag;
 }
-.project-btn:hover { background: var(--bg-2); border-color: var(--line); }
+.topbar .brand, .topbar .status { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.topbar .status { justify-content: flex-end; }
+.topbar .brand > *, .topbar .status > *, .ws-tabs > * { -webkit-app-region: no-drag; }
+.is-electron .topbar .status { padding-right: 140px; }
+.brand-mark { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; color: #fff; background: linear-gradient(135deg, var(--accent), #7c5cff); }
+.brand-name { padding-left: 7px; color: var(--text-3); white-space: nowrap; }
+.project-btn {
+  display: flex; align-items: center; gap: 6px; max-width: 280px; height: 32px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font-weight: 600; cursor: pointer;
+}
+.project-btn:hover { background: var(--bg-3); }
 .project-btn .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .project-btn svg { color: var(--text-3); flex: none; }
+.menu { width: 300px; }
 .menu .input { width: 100%; }
+.menu textarea.input { margin-top: 6px; font-size: 12px; }
+.menu .about { padding: 6px 9px 4px; color: var(--text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* the places: an icon and a name, always */
+.ws-tabs { display: flex; align-items: stretch; justify-self: center; gap: 2px; height: 48px; }
+.ws-tab { position: relative; display: flex; align-items: center; gap: 7px; padding: 0 13px; border: 0; background: none; color: var(--text-2); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.ws-tab::before { content: ''; position: absolute; inset: 7px 2px; z-index: -1; border-radius: var(--radius-sm); }
+.ws-tab:hover { color: var(--text); }
+.ws-tab:hover::before { background: var(--bg-3); }
+.ws-tab.active { color: var(--text); font-weight: 600; }
+.ws-tab.active svg { color: var(--accent); }
+.ws-tab.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+@media (max-width: 1399px) {
+  .topbar { grid-template-columns: 1fr auto; grid-template-rows: 46px 44px; padding: 0; }
+  .topbar .brand { padding-left: 10px; }
+  .topbar .status { padding-right: 10px; }
+  .ws-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: center; height: 44px; border-top: 1px solid var(--line); }
+}
 
 .pill {
-  display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-  border: 1px solid var(--line); background: var(--bg-2); color: var(--text-2); font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap;
+  background: var(--bg-2); color: var(--text-2); font-size: 12.5px; font-weight: 500;
 }
-.pill:hover { filter: brightness(1.18); }
-.pill.ok { color: var(--ok); }
+.pill:hover { filter: brightness(1.12); }
+.pill.on { box-shadow: inset 0 0 0 1px currentColor; }
+.pill.ok { color: var(--ok); background: var(--ok-soft); }
 .pill.idle { color: var(--text-3); }
-.pill.warn { color: var(--warn); border-color: rgba(245, 165, 36, 0.4); background: rgba(245, 165, 36, 0.1); }
-.pill.bad { color: var(--err); border-color: rgba(242, 85, 90, 0.45); background: rgba(242, 85, 90, 0.12); }
-.pill.agent { color: var(--agent); border-color: rgba(45, 212, 191, 0.35); background: var(--agent-soft); }
-.pill.agent.off { color: var(--text-3); border-color: var(--line); background: var(--bg-2); }
+.pill.warn { color: var(--warn); background: var(--warn-soft); }
+.pill.bad { color: var(--err); background: var(--err-soft); }
+.pill.agent { color: var(--agent); background: var(--agent-soft); }
+.pill.agent.off { color: var(--text-3); background: var(--bg-2); }
 .pill .dot.pulse { animation: pulse 1.2s ease-out infinite; }
+.topbar .sep { width: 1px; height: 18px; margin: 0 6px; flex: none; background: var(--line-strong); }
 
-/* ───────────── outline ───────────── */
+/* ───────────── panels that float over the place ───────────── */
+.sidebar {
+  position: absolute; z-index: 20; left: var(--gap); top: calc(var(--topbar-h) + var(--gap)); width: var(--left-w);
+  max-height: calc(100% - var(--topbar-h) - 2 * var(--gap)); display: flex; flex-direction: column; overflow: hidden;
+}
+.inspector {
+  position: absolute; z-index: 20; right: var(--gap); top: calc(var(--topbar-h) + var(--gap)); width: var(--right-w);
+  max-height: calc(100% - var(--topbar-h) - 2 * var(--gap)); display: flex; flex-direction: column; overflow-y: auto; transition: width 0.18s ease;
+}
+.inspector.wide { width: 420px; }
+/* These places keep a row of their own tools along the top: the card starts under it. */
+.app[data-workspace='schematic'] .inspector, .app[data-workspace='pcb'] .inspector { top: calc(var(--topbar-h) + 58px); max-height: calc(100% - var(--topbar-h) - 70px); }
+.inspector > .section:last-child, .inspector > .disclosure:last-child { border-bottom: 0; }
+.insight {
+  position: absolute; z-index: 35; right: var(--gap); top: calc(var(--topbar-h) + 6px); width: min(620px, calc(100% - 2 * var(--gap)));
+  max-height: min(70%, 560px); display: flex; flex-direction: column; overflow: hidden;
+}
+.insight .checks-bar { background: var(--bg-1); }
+.pop { position: absolute; z-index: 40; }
+
 .add-part {
-  flex: none; display: flex; align-items: center; justify-content: center; gap: 7px; margin: 10px; height: 34px;
-  border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 7px; margin: 10px; height: 32px;
+  border: 0; border-radius: var(--radius-sm); background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
 }
 .add-part:hover { background: var(--accent-hover); }
 .panel-foot { flex: none; padding: 8px 12px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 11.5px; }
 
-/* ───────────── status line and drawer ───────────── */
-.statusbar .door {
-  display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border: 0; border-radius: 5px;
-  background: transparent; color: var(--text-3); font-size: 11.5px; cursor: pointer; white-space: nowrap;
+/* ───────────── the dock: the few tools of a place, in one row ───────────── */
+.dock {
+  position: absolute; z-index: 20; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
+  height: 44px; max-width: calc(100% - 2 * var(--gap)); padding: 5px; white-space: nowrap;
 }
-.statusbar .door:hover, .statusbar .door.on { background: var(--bg-3); color: var(--text); }
-.statusbar .door b { font: 600 10.5px var(--mono); color: var(--text-2); }
-.statusbar .door.err, .statusbar .door.err b { color: var(--err); }
-.statusbar .path { direction: ltr; max-width: 260px; }
+.tool { display: flex; align-items: center; gap: 7px; flex: none; height: 32px; padding: 0 11px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); font-weight: 500; cursor: pointer; }
+.tool:hover:not(:disabled) { background: var(--bg-3); color: var(--text); }
+.tool.on { background: var(--accent-soft); color: var(--accent); }
+.tool:disabled { opacity: 0.35; cursor: default; }
+.dock .sep { width: 1px; height: 18px; margin: 0 6px; flex: none; background: var(--line-strong); }
+.dock .hint { min-width: 0; padding: 0 12px 0 6px; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); font-size: 12.5px; }
+.seg { display: flex; flex: none; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.seg button { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: var(--text-2); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.seg button:hover { color: var(--text); }
+.seg button.on { background: var(--bg-1); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 0 0 0.5px var(--line-strong); }
+.pose-pop { left: 50%; bottom: 66px; transform: translateX(-50%); width: 340px; max-height: min(60vh, 540px); overflow-y: auto; }
+.pose-pop > .section { border-bottom: 0; }
 
-.bottom { height: 232px; }
+/* ───────────── lists and inspector pieces shared by the panels ───────────── */
 .issue-row { cursor: default; }
 .issue-row .btn { flex: none; margin-left: 10px; }
-
 /* The outline reads by name; the designator follows quietly. */
 .tree-item .ref { min-width: 0; margin-left: auto; font-weight: 500; font-size: 11px; color: var(--text-3); }
 .tree-item .name { flex: 1; }
 .tree-item .name.asm { flex: 1; }
-
-/* ───────────── inspector ───────────── */
 .disclosure { border-bottom: 1px solid var(--line); }
 .disclosure > summary {
   display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; list-style: none;
-  font-size: 11px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2);
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3);
 }
 .disclosure > summary::before { content: '›'; font-size: 14px; line-height: 1; color: var(--text-3); transition: transform 0.12s; }
 .disclosure[open] > summary::before { transform: rotate(90deg); }
 .disclosure > summary:hover { color: var(--text); }
 .disclosure > summary span { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-3); }
 .disclosure > .section:last-child { border-bottom: 0; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.stats > div { padding: 8px 10px; border-radius: 8px; background: var(--bg-2); color: var(--text-3); font-size: 11.5px; }
-.stats b { display: block; color: var(--text); font-size: 15px; font-weight: 650; }
 a.link { color: var(--accent); cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 500; }
 a.link:hover { color: var(--accent-hover); }
 .joint-row.bare { grid-template-columns: minmax(0, 1fr) 44px; }

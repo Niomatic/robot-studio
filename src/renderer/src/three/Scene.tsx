@@ -1,19 +1,22 @@
 import { Environment, Lightformer } from '@react-three/drei';
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import type { ModuleDef } from '@core/types';
+import type { ModuleDef, Theme } from '@core/types';
 import { MATERIALS, MATERIALS_GHOST, PORT_COLORS, buildModule } from '@/three/build';
 import { EDGE_MATERIAL, useSolid } from '@/three/solidMesh';
+import { SCENE } from '@/three/theme';
 
 /** Studio lighting built from light panels (no network HDRI), so metal parts get real reflections. */
-export function StudioLights() {
+export function StudioLights({ theme = 'dark' }: { theme?: Theme }) {
+  const c = SCENE[theme];
   return (
     <>
-      <hemisphereLight args={['#dfe7ff', '#1a1d26', 0.55]} />
+      <hemisphereLight args={[c.sky, c.ground, theme === 'dark' ? 0.55 : 0.75]} />
       <directionalLight position={[300, -400, 600]} intensity={1.5} />
       <directionalLight position={[-400, 300, 200]} intensity={0.45} />
-      <Environment resolution={256} frames={1}>
-        <color attach="background" args={['#10131a']} />
+      {/* Drawn once; a new theme is a new set of reflections. */}
+      <Environment key={theme} resolution={256} frames={1}>
+        <color attach="background" args={[c.reflections]} />
         <Lightformer form="rect" intensity={3.2} position={[0, 0, 12]} rotation={[0, 0, 0]} scale={[14, 14, 1]} />
         <Lightformer form="rect" intensity={1.6} position={[12, -4, 3]} rotation={[0, -Math.PI / 2, 0]} scale={[12, 6, 1]} />
         <Lightformer form="rect" intensity={1.1} position={[-12, 5, 2]} rotation={[0, Math.PI / 2, 0]} scale={[12, 6, 1]} color="#bcd3ff" />
@@ -25,11 +28,12 @@ export function StudioLights() {
 }
 
 /** Ground grid on the XY plane (Z-up): 10 mm cells, heavier lines every 100 mm. */
-export function GroundGrid({ size = 2000 }: { size?: number }) {
+export function GroundGrid({ size = 2000, theme = 'dark' }: { size?: number; theme?: Theme }) {
+  const c = SCENE[theme];
   return (
     <group rotation={[Math.PI / 2, 0, 0]}>
-      <gridHelper args={[size, size / 10, '#1b202c', '#1b202c']} position={[0, -0.02, 0]} />
-      <gridHelper args={[size, size / 100, '#2c3446', '#2c3446']} position={[0, -0.01, 0]} />
+      <gridHelper args={[size, size / 10, c.gridMinor, c.gridMinor]} position={[0, -0.02, 0]} />
+      <gridHelper args={[size, size / 100, c.gridMajor, c.gridMajor]} position={[0, -0.01, 0]} />
     </group>
   );
 }

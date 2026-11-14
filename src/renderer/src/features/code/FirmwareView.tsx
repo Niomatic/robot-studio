@@ -95,10 +95,19 @@ export function FirmwareView() {
   const generated = !!ctrl && active!.path === pinMapFileName(ctrl.def);
   const file = active ? project.firmware.find((f) => f.partId === active.partId && f.path === active.path) : undefined;
 
+  // A line asked for from elsewhere (the code behind a step of a flow): open that file there.
+  const codeTarget = useApp((s) => s.codeTarget);
+  useEffect(() => {
+    if (!codeTarget) return;
+    setActive({ partId: codeTarget.partId, path: codeTarget.path });
+    setReveal({ line: codeTarget.line, nonce: Date.now() });
+    useApp.getState().openCode(null);
+  }, [codeTarget]);
+
   // Keep a file that still exists open.
   useEffect(() => {
     if (ctrl && (generated || file)) return;
-    const first = controllers[0];
+    const first = controllers.find((c) => useApp.getState().selection.includes(c.part.id)) ?? controllers[0];
     if (!first) {
       if (active) setActive(null);
       return;

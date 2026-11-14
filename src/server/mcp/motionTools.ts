@@ -11,6 +11,14 @@ const keyframeSchema = z.object({
   joints: z.record(z.string(), z.number()).describe('Joint id or name → value (degrees or mm), e.g. {"L1 femur": 20, "L1 tibia": -15}'),
 });
 
+const flowStepSchema = z.object({
+  kind: z.enum(['start', 'step', 'end']).describe('start: what sets the motion off · step: something the robot does · end: what stops it'),
+  title: z.string().max(60).describe('A few plain words, e.g. "Legs A carry, legs B step"'),
+  detail: z.string().max(120).optional(),
+  span: z.tuple([z.number().min(0), z.number().min(0)]).optional().describe('For a step: [from, to] in seconds of the motion — the window lights the step while the motion is there'),
+  code: z.object({ partId: z.string().describe('The controller, e.g. U1'), path: z.string().describe('A file of that controller, e.g. gait.h'), find: z.string().describe('A piece of that file exactly as written there (one line is enough): the code that does this step') }).optional(),
+});
+
 const nameOf = (project: Project): ((id: string) => string) => {
   const names = new Map(joints(project).map((m) => [m.id, m.joint.name]));
   return (id) => names.get(id) ?? id;
@@ -22,11 +30,22 @@ const named = (project: Project, values: Record<string, number>): Record<string,
   return Object.fromEntries(Object.entries(values).map(([id, v]) => [name(id), Math.round(v * 100) / 100]));
 };
 
-const summary = (project: Project, m: Motion) => ({ id: m.id, name: m.name, loop: m.loop, duration_s: motionDuration(m), keyframes: m.keyframes.length, joints: motionJoints(m).map(nameOf(project)) });
+const summary = (project: Project, m: Motion) => ({ id: m.id, name: m.name, loop: m.loop, duration_s: motionDuration(m), keyframes: m.keyframes.length, joints: motionJoints(m).map(nameOf(project)), flow_steps: m.flow?.steps.length ?? 0 });
 
 /** MCP tools for motions: the robot's joints over time. */
 export function registerMotionTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
   const { store } = ctx;
+
+  tool(
+    'set_motion_flow',
+    {
+      description:
+        'Tell a motion as a flow a person can follow in the Motion place: what starts it, the steps it goes through, what ends it — each with the code that does it. A step with a span is lit while the motion plays through it; a step with code opens that code. The text of code.find must be in the file. Pass steps: null to take the flow away.',
+      write: true,
+      input: { motion: z.string().describe('Motion id or name'), steps: z.array(flowStepSchema).min(1).max(16).nullable() },
+    },
+    (a) => run({ type: 'motion.flow', motion: a.motion, steps: a.steps }),
+  );
 
   tool('list_motions', { description: 'The motions of the robot (poses, gestures, gait cycles): id, name, whether it repeats, how long it is, how many keyframes it has and which joints it moves. Use get_motion for the keyframes.' }, () => ({
     motions: store.project.motions.map((m) => summary(store.project, m)),
@@ -42,6 +61,7 @@ export function registerMotionTools(tool: ToolRegistrar, ctx: McpContext, run: (
       const m = motionOf(store.project, a.motion);
       const name = nameOf(store.project);
       return {
+        ...(m.flow ? { flow: m.flow.steps } : {}),
         ...summary(store.project, m),
         keyframes: m.keyframes.map((k) => ({ at: k.at, joints: named(store.project, k.joints) })),
         fastest: motionSpeeds(m).map((s) => ({ joint: name(s.joint), per_second: Math.round(s.speed), from_s: s.from, to_s: s.to })),

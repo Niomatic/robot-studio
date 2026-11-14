@@ -172,7 +172,7 @@ export function BoardView() {
               <CircuitBoard size={26} />
             </div>
             <h3>An empty board</h3>
-            <p>This is the board that joins your electronic modules. Add them to the robot and connect them in Wiring; they then wait here to be placed, and “Route board” draws the copper.</p>
+            <p>This is the board that joins your electronic modules. Add them to the robot and connect them in Schematic; they then wait here to be placed, and “Route board” draws the copper.</p>
           </div>
         </div>
       ) : (

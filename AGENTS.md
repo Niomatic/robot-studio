@@ -134,6 +134,50 @@ walking hexapod use **servos**. The flagship sample follows the photo (servos). 
 owner before designing a stepper-driven leg. The word "فلاپ" in the message is taken
 to mean the plates / cover panels of the robot.
 
+Added by the owner on 2026-11-14 (tenth message — a second redesign of the UI):
+
+35. **A cleaner, calmer, modern window — mock-up first.** The structure of the places
+    (the assembled robot, Motion, Board, Code, Parts …) is good and stays. The window
+    must be less busy: show only what the person needs for what they are doing, so it is
+    easy to work with. It has a **dark mode and a light mode**. A mock-up comes before
+    the implementation (`docs/ui-mockup-v2.html`, section 5c).
+36. **A part opens in two steps.** The person sees which parts the robot has and can
+    move them. Clicking a part shows a short summary first; one more step opens its full
+    details — how it is made (cutting, CNC, 3D printing … its manufacturing) and which
+    programs / firmware are installed on it.
+37. **Controls: inputs linked to what the robot does.** A place where keyboard keys, a
+    joystick / gamepad and the like are linked to the movement of one motor or to a
+    complete motion (walking, for example). The AI agent defines these links — doing it
+    by hand is too hard for a person; the person sees them and tries them.
+38. **Motions are flows that correspond to code, and are simulated here.** The kinds of
+    motion are defined as flows (by the agent); each corresponds to code; Robot Studio
+    simulates them.
+
+Added by the owner on 2026-11-14 (eleventh message — on the first version of the mock-up):
+
+39. **Every place shows its name.** An icon alone in the top bar tells the person
+    nothing: each place has its icon *and* its caption, always, at every window size.
+40. **Schematic and PCB.** The two electrical places are called by their real names,
+    "Schematic" and "PCB" — not "Wiring" and "Board". (This replaces the plain names
+    section 5b chose for these two.)
+41. **It has to look professional.** This is a professional tool and must look like
+    one; the UI of every place is worked on until it does.
+
+Added by the owner on 2026-11-14 (parallel development by several AI agents):
+
+39. **Development is shared among several AI agents.** Agents must first read and
+    understand the product brief, guidelines and existing code. Development work is to
+    be divided among agents by area; account for concurrent work, coordinate changes
+    to shared files and preserve other agents' changes.
+
+Added by the owner on 2026-11-14 (implementation planning and agent allocation):
+
+40. **An executable plan with explicit agent boundaries.** Plan implementation on the
+    recommended open-source foundations and divide it among agents. Each assignment
+    must identify its responsibility, allowed files, dependencies and completion
+    criteria so concurrent work does not conflict. The execution and ownership plan
+    is maintained in `docs/implementation-plan.md`.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 > میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
@@ -218,6 +262,32 @@ Ninth message (2026-11-13, late evening; dictated):
 > ازشون استفاده کن و یه ربات استودیو درست کن که AI ایجنت باش بتونه راحت کار بکنه و هر
 > کاربری که حتی دانش خیلی زیادی هم در مورد روباتیک و الکترونیک و مکانیک نداره به راحتی
 > بتونه کار بکنه، نه اینکه گنگ و گیج بشه تو کلی دکمه و آپشن.
+
+Tenth message (2026-11-14; dictated — "مکاب" is taken as mock-up, "پارس" as the Parts
+place, "برشکاری" as cutting):
+
+> برای این اپمون میخوام یه UI جدید دیزاین بکنیم خب ببین این ساختاری که خب ربات کامل
+> اسمبل شده موشن بورد کد پارس اینا هست اینا خیلی خوبه ولی خب میخوام UI تمیزتری داشته
+> باشه غیر شلوغتری داشته باشه مدرن باشه میخوام اول برش مکاب طراحی کنی حالت دارک مود و
+> لایت مود داشته باشه و چیزایی که فقط لازمه به کاربر نشون داده بشه تا کار راحت باشه
+> باهاش پارتا رو بتونه موو بکنه ببینه چه قطعاتی داره رو قطعات مثلا میزنه بتونه مثلا یه
+> سری دیتیل رو ببینه یا مثلا به صورت ابسترکت بعد بزنه مثلا کامل دیتیل باز بشه بیاره که
+> مثلا اون پارت مثلا برشکاری داره CNC داره چه مثلا مانیفکچرینگی داره بتونه اینو داشته
+> باشه که چه پروگرامایی مثلا فریمورایی مثلا روش نصب میشه اینا رو میخوام داشته باشه حتی
+> میخوام یه قسمتی داشته باشه برای اینکه بشه توش مثلا کیبورد و جویستیک و اینها رو مثلا
+> همون AI ایجنت البته دیگه تعریف بکنه که مثلا به یه موشنایی به یه حرکتایی به یه چیزایی
+> لینک بشه مثلا میتونه به حرکت موتوری مثلا لینک بشه یا یعنی اینکه به یه موشن کامل لینک
+> بشه که میتونه مثلا حرکت باشه و انواع این موشن ها به عنوان فلو تعریف بشن و انواع موشن
+> ها بتونه مثلا تعریف بشه حالا توسط AI دیگه قاعدتا توسط کاربر خیلی سخته که متناظر با یه
+> سری کد باشن دیگه که اینجا سیمولیت میشن
+
+Eleventh message (2026-11-14, about the first version of the second mock-up):
+
+> ببین، در نوار بالا فقط آیکون اگر بذاری کاربر اصلا نمیفهمه چی به چیه. باید نوشتش هم
+> کپشنش هم باشه که آقا این کد، این موشنه، این ربات، مثلا اسمش مثلا چی به چی هستن. اینا
+> باید به هر حال مشخص باشه دیگه. در اصل وایرینگ نذار، اسم اون شماتیکه. یه شماتیک داریم،
+> یه پی سی بی داریم. در جای مثلا برای حالا پارتس و اینا خب خوبه، روی یو آیش کار کن،
+> برای حرفه‌ای هم باید به نظر برسه دیگه، قراره که واقعا حرفه‌ای باشه.
 
 Sixth message (2026-11-13, with the hexapod photo):
 
@@ -410,6 +480,8 @@ src/
     motion.ts       motions = joints over time: keyframes, interpolation, sampling, speeds
     motionChecks.ts what is wrong with a motion without simulating it (limits, speed, loop)
     ik.ts           inverse kinematics of one limb, solved numerically on the robot's joints
+    controls.ts     inputs linked to what the robot does: what an input is called, what a link does
+    flow.ts         a motion told as a flow: the step that is live at a time, the code a step points at
     constraints.ts  mates hold: what holds a part, and the one way it can still move
     interference.ts which pairs to test, relative poses, how a clash is worded (no kernel)
     diagnostics.ts  issue identity, what appeared / was resolved, the diagnostics log
@@ -449,12 +521,14 @@ src/
                     FirmwareService (orchestration only)
   main/        Electron shell: starts the server, opens the window, native dialogs.
   renderer/    React UI. A *client* of the server over WebSocket. Holds no authority.
-    src/app/        App (the window's composition), workspaces.ts (the places), shortcuts.ts
+    src/app/        App (the window's composition), workspaces.ts (the seven places), shortcuts.ts
     src/state/      store.ts (zustand), api.ts (the WebSocket client)
-    src/shell/      TopBar, ProjectMenu, Pills (health, agent), StatusStrip, BottomDrawer,
-                    Toasts, ErrorBoundary — the frame around every place
+    src/shell/      TopBar (project, the places by name, pills, theme), ProjectMenu, Pills (health,
+                    agent, connection), InsightPanel (what the pills open: problems, agent activity,
+                    parts list), Toasts, ErrorBoundary — the frame around every place
     src/features/   one folder per thing the window does:
-      robot/        the 3D view: Assembly3D, mover (what the selection may move),
+      robot/        the 3D view: Assembly3D, RobotDock (its few tools and "Pose"), ViewOffset (keeps
+                    the robot clear of the floating panels), mover (what the selection may move),
                     facePick (pick mode: the face under the cursor, the picked face),
                     JointMover (useBodyDrag + bodyTravel: drag a part by its body;
                     JointHandle: the ring), GroupMover, CameraRig, PartObject, Breadcrumb
@@ -466,14 +540,21 @@ src/
                     useFootprintDrag, useRouting (copper by hand, with vias)
       parts/        mechanical design (templates, kernel preview, custom parts)
       outline/      the robot's tree and the "Add part" catalogue
-      inspector/    Inspector (router) + one file per kind of selection + sections/
-      insight/      ChecksPanel, ActivityFeed, BomTable (the drawer's contents)
-      motion/       MotionView (the robot + the bar), MotionBar (controls), Track (the
-                    time line), usePlayback (the clock; shows a moment as a preview)
+      inspector/    Inspector (the card of what is selected; none when nothing is), PartCard (summary,
+                    then "All details"), one file per other kind of selection, sections/ (HowMade,
+                    Program, WiredTo, Motion, Mating, Pins …), inspector.css
+      insight/      ChecksPanel, ActivityFeed, BomTable (what the InsightPanel shows)
+      motion/       MotionView (the robot + the bar), MotionBar (controls), Flow (the motion as
+                    steps, with the code behind each), Track (the time line), usePlayback (the
+                    clock; shows a moment as a preview)
+      controls/     the Controls place: ControlsView, DeviceViews (keyboard, gamepad), ControlList,
+                    useDrive (Test drive: keys and a gamepad play the links as a preview)
       agent/        McpDialog, ApprovalDialog
     src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing)
-    src/three/      scene helpers, kernel meshes
-    src/styles/     tokens.css (the only place colours are defined), app.css, shell.css
+    src/three/      scene helpers, kernel meshes, theme.ts (the 3D scene's colours per theme)
+    src/styles/     tokens.css (the only place colours are defined, once per theme), shell.css (the
+                    frame: top bar, floating panels, dock), app.css (the places); new feature styles
+                    live beside the feature (inspector.css, controls.css, flow.css)
 ```
 
 ### Rules that follow from this layout
@@ -526,28 +607,94 @@ in the Mechanical workspace and in the `create_parametric_part` MCP tool automat
 
 ## 5. UI standards ("modern UI")
 
-### 5b. The redesigned window (brief 31) — what every screen must keep
+### 5b. The window as built (briefs 31, 35–41) — what every screen must keep
 
-The mock-up is `docs/ui-mockup.html`. The window answers three questions at all times:
+The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-v2.html`
+(the second, section 5c). The window answers three questions at all times:
 **where am I in the robot, what can I do here, is anything wrong.**
 
-- **The robot's outline leads.** The left panel is the robot (sub-assemblies, parts);
-  everything starts folded, the selection is unfolded to, and the fasteners of each
-  level are one line. The parts catalogue opens from "Add part" and closes again.
-- **Six places with plain names** — Robot, Motion, Wiring, Board, Code, Parts (the
-  engineer's word is the tooltip). A new place is one entry in `app/workspaces.ts`.
+- **A bar across the top, the place under it, panels floating over the place.** The bar
+  holds the project, the places and the pills; the place fills everything below; the
+  outline (Robot only), the card of what is selected and what the pills open float over
+  it and are there only when they have something to say. No status strip, no panel that
+  is always open on the right. The 3D view shifts its picture so the robot stays in the
+  middle of what the panels leave free (`ViewOffset`).
+- **Dark and light** (brief 35): every colour is a token defined once per theme in
+  `tokens.css`; the 3D scene's colours are in `three/theme.ts` and Monaco's theme is
+  built from the tokens. The theme is part of the window state (`UiState.theme`): the
+  server remembers it across restarts and an agent sets it with `set_ui_state`.
+  **A colour written in a component or a style sheet instead of a token breaks one of
+  the two themes.**
+- **The robot's outline leads.** In Robot the left panel is the robot (sub-assemblies,
+  parts); everything starts folded, the selection is unfolded to, and the fasteners of
+  each level are one line. The parts catalogue opens from "Add part" and closes again.
+- **Seven places, each with its name beside its icon, always** (brief 39) — Robot,
+  Motion, Controls, Schematic, PCB, Code, Parts. Below 1400 px the places take a row of
+  their own rather than losing a name or running into the pills. The two electrical places carry their real names
+  (brief 40): they were "Wiring" and "Board" until 2026-11-14, and older notes in this
+  file still call them that. The tooltip says what a place is for. A new place is one
+  entry in `app/workspaces.ts`.
 - **Each place says what to do next in one row.** Board: its state in words, "Route
   board", "Order files". Motion: Play, the time line, "Record pose". Wiring: the list
   of connections. A second row of controls is a sign the place is doing two jobs.
-- **The right panel shows what the selection needs**: what it is, how it moves (the
-  joint's slider, or what it is fixed to), how it is wired or made. Numbers, ports,
-  pins and the data sheet are under "Details". Do not add always-visible fields.
-- **Health in words**: the pill in the top bar says Ready / N problems; the drawer lists
-  each one as a sentence with "Show". The drawer is closed until asked for.
-- **The agent is visible**: the teal pill (connected / working), teal flashes on what
-  it changed, its calls in the drawer.
+- **A part opens in two steps** (brief 36): the card first says what it is, whether it
+  is made or bought, and how it moves (the joint's slider, or what it is fixed to).
+  "All details" opens the rest and stays open from part to part: how it is made
+  (process, material, fill, mass, STL / STEP), the program on a board (its state, the
+  steps onto the board, its files), what it is wired to, and the numbers under a fold.
+  Do not add always-visible fields.
+- **The tools of a place are a dock: one row under the work.** In Robot: Pose (every
+  joint's slider, on request), Pick faces, Fit — and Move / Rotate / Snap only while
+  the gizmo moves the selection.
+- **Health in words**: the pill in the top bar says Ready / N problems; a click lists
+  each one as a sentence with "Show". Closed until asked for.
+- **The agent is visible**: the teal pill (connected / working) opens what it did; teal
+  flashes mark what it changed.
 - A new control has to earn its place: if it is not needed for most selections it goes
   under a fold or into a menu. No toolbar may grow past one row.
+
+### 5c. The second redesign (briefs 35–41) — the mock-up, and what of it is built
+
+`docs/ui-mockup-v2.html` is one file with no dependencies: open it in a browser, or
+start the `mockup` entry of `.claude/launch.json` and open
+`http://localhost:5180/ui-mockup-v2.html`. It works — parts can be clicked and dragged,
+keys walk the robot. The owner accepted it on 2026-11-14 ("Yes, build it") and it was
+built into the app the same day: section 5b describes the result, "Not built yet" in
+section 6 lists what of the mock-up is still missing. What it proposes:
+
+- **The robot fills the window.** A bar across the top holds the project, the places
+  and health / agent / theme; panels float over the robot — the parts list on the
+  left, a dock with the place's few tools at the bottom. No status strip, no always-open
+  right panel.
+- **Every place is named** (brief 39): icon *and* caption, at every window size. Below
+  1280 px the bar becomes two rows rather than dropping a name.
+- **It reads like a CAD tool** (brief 41): a line grid with its scale, the axes in the
+  corner of the view, 3D / Top / Front / Side views, wheel zoom, small upper-case
+  section labels, tabular numbers, hairline borders and tight corners.
+- **Narrow windows keep the sheet free**: the parts list folds when a part's card
+  opens; Connections (Schematic) and Program (Code) are panels opened from a button;
+  Motion's flow spans the width.
+- **Dark and light.** Every colour is a token defined twice (`:root` and
+  `[data-theme=light]`); the agent's teal and the selection's blue keep their meaning.
+- **Seven places**: Robot, Motion, **Controls** (new), Schematic, PCB, Code, Parts.
+- **A part opens in two steps** (brief 36): a summary card (what it is, made or bought,
+  three facts, how it moves) → "All details" (how it is made: process, material, fill,
+  mass, files to export; the program on a board with its build state and the motions
+  it runs; what it is wired to; numbers under a fold).
+- **The joint sliders leave the default view**: "Pose" in the dock opens them. A part
+  is still dragged on its joint.
+- **Motion: a motion is a flow** (brief 38): what starts it → its steps → what repeats
+  → what ends it. A step opens the code behind it; a motion says "In the firmware ·
+  gait.h" or "Not in the firmware yet". Flow and Timeline are two views of one motion.
+- **Controls** (brief 37): the keyboard and a gamepad are drawn with their links; a key
+  or stick is linked to a motion or to one motor; "Test drive" plays it on the robot; a
+  link shows the line it sends to the gait controller.
+- The robot in the mock-up is a drawing that walks on the firmware's own gait formulas
+  (`gait.h`, `kinematics.h` ported to the page); the app keeps its real 3D view.
+- What it needs that the model does not have yet: input links (schema, commands, MCP
+  tools), motions as flows with references into the code, a motion kind driven by a
+  velocity command next to keyframes, firmware written from or linked to a motion, a
+  light theme, gamepad input in the window.
 
 ### 5a. General
 
@@ -567,7 +714,7 @@ The mock-up is `docs/ui-mockup.html`. The window answers three questions at all 
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-14 (the night run: mates hold and parts drag along their joints, inverse kinematics, motions and the Motion place, the PCB on tscircuit with routing / rule check / Gerber, the Wiring and Board places rebuilt, Monaco)._
+_Last updated: 2026-11-14 (the second redesign built: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -589,13 +736,17 @@ _Last updated: 2026-11-14 (the night run: mates hold and parts drag along their 
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
 | Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. **Shift-drag moves the whole limb**: every joint between the grabbed part and the body turns so that the grabbed point follows the cursor (inverse kinematics, `src/core/ik.ts`) — drag a foot and the leg follows. The joint's ring turns one joint too; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
+| The window | The second redesign (section 5b): a bar across the top with the seven places by name; the place fills the window; the outline, the card of what is selected and what the pills open float over it. **Dark and light** themes (the 3D scene, the schematic and Monaco follow; remembered across restarts; `set_ui_state` sets it). The status strip and the always-open inspector are gone: their content is in the project menu, the pills' panel and the Pose popover. |
+| Part card | Selecting a part shows a summary — what it is, made or bought, mass, how many, where a board's program stands, how it moves. **All details** opens how it is made (process, material, fill, STL / STEP export), the program on a board (build state, the steps onto the board, files, "Open the code" at that board), what it is wired to, and the numbers. |
+| Controls | Inputs linked to what the robot does (`src/core/controls.ts`): a keyboard key, a gamepad button or a stick → a motion (while held, or once), one motor (a step per press), or stop. Agents link them (`set_control`, `list_controls`, `remove_control`); one link per input; a link goes when its motion or joint goes. The **Controls place** draws the keyboard and a gamepad with their links and lists them; **Test drive** plays them on the robot from the real keyboard and a real gamepad (Gamepad API) — as a preview: nothing is stored and no hardware moves. The reference hexapod has W / S / A / D, Space, Z / X and the sticks linked. |
+| Motion flows | A motion can be told as a flow (`set_motion_flow`, `src/core/flow.ts`): what starts it, its steps with the moments they are live, what ends it — each with the code that does it (a controller's file and a piece of its text, checked to be there). The Motion place shows the flow where the time line is (Flow / Timeline), lights the step the robot is in while it plays, and opens the code behind a step — as the file stands now, with "Open in Code" at that line. A rewritten piece of code is reported (`motion.flow_code`). The hexapod's four gait motions (walk forward / backward, turn left / right) carry a flow that points into `gait.h` and `main.ino`. |
 | Motion place | The robot in 3D with its motions under it: pick a motion, **Play** it on the model's own joints (the body is held still), drag the time cursor over the keyframes, change the speed. To make or change one: **Edit this moment** puts the robot in the pose shown, the robot is posed by dragging its parts or with the sliders, and **Record pose** stores it at the time cursor. **Test** plays the motion through the real solids and says where parts collide. While a moment of a motion is shown nothing can be dragged and the sliders wait — the picture is not the robot's pose. Agents show a motion to the person with `play_motion`. |
 | Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 80 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 100 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking without contact, its board routed and exportable. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 84 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 106 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking without contact, its board routed and exportable. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -670,6 +821,22 @@ pointing at the right line, checks, BOM). It passes.
   symbols — a wire that would cross one becomes labels); no buses, no hierarchy by
   sub-assembly; no KiCad schematic export; no passive components (resistors, capacitors,
   connectors) in the catalog yet.
+- The second redesign, what is still missing from the mock-up: Schematic, PCB, Code and
+  Parts keep their earlier inner layout (their own tool rows and side panels) inside the
+  new frame; panels do not fold away in a narrow window (the outline, Connections,
+  Program); Motion has no list of motions as a card (a drop-down picks one); the 3D view
+  has no Top / Front / Side buttons (the axes gizmo turns the view); catalog parts keep
+  their colours in the light theme, where black parts read heavy; the production build
+  (`electron-vite build`) was not re-run after this change.
+- Controls: links are made by agents only — the window shows, tries and removes them;
+  a stick is on or off (no speed from how far it is pushed); Test drive plays keyframe
+  motions as kinematics, not in the physics engine, and does not reach a real robot
+  (the firmware already takes the same commands over Wi-Fi — nothing sends them yet);
+  no link is exported into the firmware.
+- Motion flows: written by agents (no editor in the window); a step points at code by
+  quoting it, so rewriting that code needs the step pointed again; the flow is not
+  generated from the code, nor code from the flow; a motion is still keyframes — there
+  is no motion driven by a speed command, as the firmware's gait is.
 - Windows installer / packaging (electron-builder). `npm run build` compiles, but no
   installer is produced.
 - Unit tests for nets, mates, PCB, checks and the firmware commands (the tests cover
@@ -744,6 +911,15 @@ pointing at the right line, checks, BOM). It passes.
   (a click "on the time line" landed elsewhere and looked like a broken control). Click
   by element ref, or dispatch the pointer event from the page, or test at the pane's own
   size. A WebGL view in a background tab also stays black until something redraws it.
+- **A token that is not a plain colour breaks whoever parses it.** The tokens for lines
+  became `rgba(…)` with the two themes; Monaco draws a colour it cannot parse bright
+  red, so `features/code/monaco.ts` turns every token into `#rrggbbaa` first. three.js
+  cannot read tokens at all: the scene's colours are in `three/theme.ts`, and its
+  `background` must be changed together with `--bg-0`.
+- Shell heredocs eat backslashes: a patch script with `\'` inside a heredoc matched
+  nothing and stopped half-way through a set of files (the earlier files were already
+  written). Write patch scripts with the editor's Write tool, and dry-run a set of
+  edits that must land together before applying it.
 - A patch script that inserts JSX attributes must put them **inside** the opening
   tag: one that landed after the `>` left `PartObject.tsx` unparsable for a minute, in
   the owner's live window. For JSX, rewrite the element (or the file) instead of
@@ -861,6 +1037,12 @@ they are finished and verified.
 7. **Code editor** — *done 2026-11-13*: Monaco. Still open: language intelligence
    (clangd / a language server for completion and go-to-definition), a serial monitor.
 8. **UI pass** (brief 9, 17): minimal, hierarchy-first layout.
+9. **Second redesign** (briefs 35–41): mock-up and build both 2026-11-14 (section 5c) —
+   ✔ two themes, ✔ the frame, ✔ the part card and its details, ✔ input links and the
+   Controls place, ✔ motions as flows. **Still open** (see "Not built yet"): the inner
+   layout of Schematic / PCB / Code / Parts, panels that fold in a narrow window, the
+   list of motions as a card, an editor for links and flows in the window, Test drive
+   on a real robot over Wi-Fi.
 
 ---
 

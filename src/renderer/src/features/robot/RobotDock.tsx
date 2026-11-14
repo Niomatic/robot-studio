@@ -1,0 +1,76 @@
+import { Magnet, MousePointerClick, Move3d, Rotate3d, Scan, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { joints } from '@core/joints';
+import { dispatch, useApp } from '@/state/store';
+import { JointsPanel } from '@/features/inspector/JointsPanel';
+import type { Mover } from '@/features/robot/mover';
+
+/**
+ * The few tools of the 3D view, in one row under the robot. Only what the moment needs:
+ * the gizmo's Move / Rotate appear when the selection is moved by the gizmo, Delete when
+ * something is selected, and every joint's slider opens from "Pose".
+ */
+export function RobotDock({ mover, hint, onFit }: { mover: Mover; hint: string; onFit(): void }) {
+  const jointCount = useApp((s) => joints(s.project!).length);
+  const selection = useApp((s) => s.selection);
+  const mode = useApp((s) => s.transformMode);
+  const snap = useApp((s) => s.snap);
+  const pickMode = useApp((s) => s.pickMode);
+  const setMode = useApp((s) => s.setTransformMode);
+  const toggleSnap = useApp((s) => s.toggleSnap);
+  const togglePickMode = useApp((s) => s.togglePickMode);
+  const [pose, setPose] = useState(false);
+
+  useEffect(() => {
+    if (!pose) return;
+    const close = () => setPose(false);
+    window.addEventListener('rs:escape', close);
+    return () => window.removeEventListener('rs:escape', close);
+  }, [pose]);
+
+  return (
+    <>
+      {pose && (
+        <div className="pop float pose-pop">
+          <JointsPanel />
+        </div>
+      )}
+      <div className="dock float">
+        {jointCount > 0 && (
+          <button className={`tool ${pose ? 'on' : ''}`} title="Every joint of the robot as a slider" onClick={() => setPose(!pose)}>
+            <SlidersHorizontal size={15} /> Pose
+          </button>
+        )}
+        <button className={`tool ${pickMode ? 'on' : ''}`} title="Pick faces (P): point at a made part to light up its faces, click one to see what it is and to make it a mounting point" onClick={togglePickMode}>
+          <MousePointerClick size={15} /> Pick faces
+        </button>
+        <button className="tool" title="Fit the view (F)" onClick={onFit}>
+          <Scan size={15} /> Fit
+        </button>
+        {mover.kind === 'group' && (
+          <>
+            <span className="sep" />
+            <div className="seg">
+              <button className={mode === 'translate' ? 'on' : ''} title="Move with the gizmo (W)" onClick={() => setMode('translate')}>
+                <Move3d size={14} /> Move
+              </button>
+              <button className={mode === 'rotate' ? 'on' : ''} title="Rotate with the gizmo (E)" onClick={() => setMode('rotate')}>
+                <Rotate3d size={14} /> Rotate
+              </button>
+            </div>
+            <button className={`tool ${snap ? 'on' : ''}`} title="Snap: 1 mm / 15°" onClick={toggleSnap}>
+              <Magnet size={15} /> Snap
+            </button>
+          </>
+        )}
+        {selection.length > 0 && (
+          <button className="tool" title="Delete the selected parts (Del)" onClick={() => void dispatch({ type: 'part.remove', ids: selection })}>
+            <Trash2 size={15} /> Delete
+          </button>
+        )}
+        <span className="sep" />
+        <span className="hint">{hint}</span>
+      </div>
+    </>
+  );
+}

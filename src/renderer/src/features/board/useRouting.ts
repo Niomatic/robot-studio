@@ -63,7 +63,7 @@ export function useRouting(width: number): Routing {
     pad(pad) {
       const at: Vec2 = [pad.x, pad.y];
       if (!draft) {
-        if (!pad.netId || !pad.net) return toast('info', `${pad.partId}.${pad.pinId} is not wired — connect it in Wiring first.`);
+        if (!pad.netId || !pad.net) return toast('info', `${pad.partId}.${pad.pinId} is not wired — connect it in Schematic first.`);
         return setDraft({ netId: pad.netId, net: pad.net, stretches: [{ layer, points: [at] }] });
       }
       if (pad.netId !== draft.netId) return toast('error', `That pad is on ${pad.net ?? 'no net'}; this trace belongs to ${draft.net}.`);

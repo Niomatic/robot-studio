@@ -1,4 +1,5 @@
 import { applyAssemblyCommand, type AssemblyCommand } from './commands/assemblies';
+import { applyControlCommand, type ControlCommand } from './commands/controls';
 import { applyFirmwareCommand, type FirmwareCommand } from './commands/firmware';
 import { applyJointCommand, type JointCommand } from './commands/joints';
 import { applyMateCommand, type MateCommand } from './commands/mates';
@@ -9,6 +10,7 @@ import { applyPartCommand, type PartCommand } from './commands/parts';
 import { applyPcbCommand, type PcbCommand } from './commands/pcb';
 import { applyProjectCommand, type ProjectCommand } from './commands/project';
 import { attachedParts } from './commands/shared';
+import { pruneControls } from './controls';
 import { pruneMotions } from './motion';
 import { makeLookup } from './project';
 import type { ModuleLookup, Project } from './types';
@@ -17,7 +19,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | FirmwareCommand | ProjectCommand;
+export type Command = AssemblyCommand | ControlCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | FirmwareCommand | ProjectCommand;
 
 export type CommandType = Command['type'];
 
@@ -99,8 +101,14 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       result = applyJointCommand(p, cmd, lookup);
       break;
 
+    case 'control.set':
+    case 'control.remove':
+      result = applyControlCommand(p, cmd);
+      break;
+
     case 'motion.set':
     case 'motion.remove':
+    case 'motion.flow':
     case 'motion.keyframe':
     case 'motion.keyframe.remove':
       result = applyMotionCommand(p, cmd);
@@ -114,6 +122,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
 
   // A joint that is gone (its mate or part removed, made rigid again) leaves the motions too.
   pruneMotions(p);
+  pruneControls(p);
   p.updatedAt = new Date().toISOString();
   return { project: p, result };
 }

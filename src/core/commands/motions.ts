@@ -1,6 +1,7 @@
 import { jointOf, jointUnit } from '../joints';
 import { MAX_KEYFRAMES, MAX_MOTION_SECONDS, currentPose, motionDuration, motionOf } from '../motion';
-import type { Keyframe, Motion, Project } from '../types';
+import { MAX_FLOW_STEPS } from '../flow';
+import type { FlowStep, Keyframe, Motion, Project } from '../types';
 import { nextSeqId } from './shared';
 
 /** A keyframe as it is given: joints by id or by name. */
@@ -14,6 +15,8 @@ export type MotionCommand =
   /** Create a motion (no `id`), or change one: its name, whether it repeats, or all of its keyframes at once. */
   | { type: 'motion.set'; id?: string; name?: string; loop?: boolean; keyframes?: KeyframeInput[] }
   | { type: 'motion.remove'; id: string }
+  /** Tell a motion as a flow: what starts it, its steps, what ends it, and the code behind each. `steps: null` takes the flow away. */
+  | { type: 'motion.flow'; motion: string; steps: FlowStep[] | null }
   /** Put a keyframe at a time (replacing one that is there). Without `joints` it records where every joint stands now. */
   | { type: 'motion.keyframe'; motion: string; at: number; joints?: Record<string, number> }
   | { type: 'motion.keyframe.remove'; motion: string; at: number };
@@ -71,6 +74,40 @@ function remove(p: Project, cmd: Extract<MotionCommand, { type: 'motion.remove' 
   return { removed: motion.id, name: motion.name };
 }
 
+/** One box of a flow, checked: a title, a span inside the motion, and code that really is in the project. */
+function flowStep(p: Project, motion: Motion, given: FlowStep, index: number): FlowStep {
+  const where = `Step ${index + 1} of the flow`;
+  if (given?.kind !== 'start' && given?.kind !== 'step' && given?.kind !== 'end') throw new Error(`${where}: kind is "start" (what sets the motion off), "step" (something the robot does) or "end" (what stops it).`);
+  const title = typeof given.title === 'string' ? given.title.trim() : '';
+  if (!title || title.length > 60) throw new Error(`${where} needs a title of at most 60 characters, e.g. "Legs A carry, legs B step".`);
+  const step: FlowStep = { kind: given.kind, title };
+  if (typeof given.detail === 'string' && given.detail.trim()) step.detail = given.detail.trim().slice(0, 120);
+  if (given.span !== undefined) {
+    const [from, to] = (Array.isArray(given.span) ? given.span : [NaN, NaN]) as [number, number];
+    const end = motionDuration(motion);
+    if (given.kind !== 'step' || !Number.isFinite(from) || !Number.isFinite(to) || from < 0 || to <= from || to > end + 1e-6) throw new Error(`${where}: span is [from, to] in seconds inside the motion (0 … ${end} s), and only a "step" has one.`);
+    step.span = [moment(from), moment(to)];
+  }
+  if (given.code !== undefined) {
+    const { partId, path, find } = given.code ?? ({} as NonNullable<FlowStep['code']>);
+    const file = p.firmware.find((f) => f.partId === partId && f.path === path);
+    if (!file) throw new Error(`${where}: there is no file "${path}" on ${partId}. Files: ${p.firmware.map((f) => `${f.partId}/${f.path}`).join(', ') || 'none'}.`);
+    if (typeof find !== 'string' || !find.trim() || !file.content.includes(find)) throw new Error(`${where}: the text given as code.find is not in ${partId}/${path}. Give a piece of that file exactly as it is written there — one line is enough.`);
+    step.code = { partId, path, find };
+  }
+  return step;
+}
+
+function setFlow(p: Project, cmd: Extract<MotionCommand, { type: 'motion.flow' }>): Result {
+  const motion = motionOf(p, cmd.motion);
+  if (cmd.steps === null) delete motion.flow;
+  else {
+    if (!Array.isArray(cmd.steps) || !cmd.steps.length || cmd.steps.length > MAX_FLOW_STEPS) throw new Error(`A flow has 1 to ${MAX_FLOW_STEPS} steps.`);
+    motion.flow = { steps: cmd.steps.map((s, i) => flowStep(p, motion, s, i)) };
+  }
+  return { ...summary(motion), flow_steps: motion.flow?.steps.length ?? 0 };
+}
+
 function setKeyframe(p: Project, cmd: Extract<MotionCommand, { type: 'motion.keyframe' }>): Result {
   const motion = motionOf(p, cmd.motion);
   const frame = keyframe(p, { at: cmd.at, joints: cmd.joints ?? currentPose(p) });
@@ -92,6 +129,8 @@ export function applyMotionCommand(p: Project, cmd: MotionCommand): Result {
       return set(p, cmd);
     case 'motion.remove':
       return remove(p, cmd);
+    case 'motion.flow':
+      return setFlow(p, cmd);
     case 'motion.keyframe':
       return setKeyframe(p, cmd);
     case 'motion.keyframe.remove':
