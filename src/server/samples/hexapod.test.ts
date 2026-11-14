@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { boardCircuit } from '@core/boardCircuit';
+import { atRest, type MotionRun } from '@core/drive';
+import { buildMjcf } from '@core/mjcf';
 import { buildBom, totalMass } from '@core/checks';
 import { chainTo, pointAt } from '@core/ik';
 import { joints } from '@core/joints';
@@ -22,6 +24,7 @@ import { PhysicsAnalyzer } from '../diagnostics/PhysicsAnalyzer';
 import { ruleAnalyzer } from '../diagnostics/RuleAnalyzer';
 import { localEda } from '../eda/Eda';
 import { localKernel } from '../kernel/Kernel';
+import { simulateMotion } from '../sim/SimEngine';
 import { SolidService } from '../solids/SolidService';
 import { ProjectStore } from '../store';
 import { SampleService } from './SampleService';
@@ -217,6 +220,31 @@ describe('sample: Hexapod H1', () => {
       expect(j.load_pct).toBeLessThan(70);
     }
     expect(await physics.analyze(project, lookup)).toEqual([]);
+  }, 120_000);
+
+  it('walks in the physics engine: its gait motions move the body and keep it on its feet', async () => {
+    const model = buildMjcf(atRest(project, lookup), lookup);
+    const runs: Record<string, unknown> = {};
+    for (const name of [WALK, 'Walk backward', 'Turn left', 'Turn right']) {
+      const motion = motionOf(project, name);
+      runs[name] = await simulateMotion(model, (t) => valuesAt(motion, t % motionDuration(motion)), 4);
+    }
+    report('physics-walk', runs);
+    const [ahead, back, left, right] = Object.values(runs) as MotionRun[];
+    for (const run of [ahead, back, left, right]) {
+      expect(run.fell).toBe(false);
+      expect(run.tilt_max_deg).toBeLessThan(5);
+      expect(run.peak_load_pct).toBeLessThan(80);
+    }
+    // Five cycles of two 50 mm steps: half a metre, with little lost to slipping and none to the side.
+    expect(ahead.forward_mm).toBeGreaterThan(400);
+    expect(ahead.forward_mm).toBeLessThan(520);
+    expect(Math.abs(ahead.left_mm)).toBeLessThan(30);
+    expect(back.forward_mm).toBeLessThan(-400);
+    // Five cycles of two 12° steps, on the spot.
+    expect(left.turned_deg).toBeGreaterThan(90);
+    expect(right.turned_deg).toBeLessThan(-90);
+    expect(Math.hypot(left.forward_mm, left.left_mm)).toBeLessThan(30);
   }, 120_000);
 
   it('lists what to buy and what to make, at a weight the servos can carry', () => {

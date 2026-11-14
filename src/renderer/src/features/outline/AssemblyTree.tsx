@@ -1,9 +1,11 @@
 import { ChevronDown, ChevronRight, Eye, EyeOff, Folder, FolderOpen, FolderPlus, Link2, LogIn, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { isInside } from '@core/assembly';
+import { GROUP_INFO, groupOf } from '@core/groups';
 import type { Assembly, PartInstance } from '@core/types';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { pathTo, treeRows } from '@/features/outline/treeModel';
+import { GroupIcon } from '@/ui/GroupIcon';
 
 const PART = 'application/x-rs-parts';
 const ASSEMBLY = 'application/x-rs-assembly';
@@ -23,6 +25,7 @@ export function AssemblyTree() {
   const selectAssembly = useApp((s) => s.selectAssembly);
   const setFocus = useApp((s) => s.setFocusAssembly);
   const agentTouched = useApp((s) => s.agentTouched);
+  const groupView = useApp((s) => s.groupView);
 
   const lookup = useLookup();
   // What is unfolded; everything starts folded, and whatever gets selected is unfolded to.
@@ -165,16 +168,21 @@ export function AssemblyTree() {
             );
           }
           const part = row.part;
+          // Every part carries the mark of its standard group; one whose group is hidden steps back like a hidden part.
+          const group = groupOf(part, lookup(part.moduleId));
+          const unseen = part.visible === false || groupView[group] === 'hidden' || !isInside(project, part, focus);
           return (
             <div
               key={part.id}
               ref={part.id === primary ? selectedRow : undefined}
               className={`tree-item ${selection.includes(part.id) ? 'selected' : ''} ${flash.includes(part.id) ? 'agent' : ''}`}
-              style={{ paddingLeft: 32 + row.depth * 14, opacity: part.visible === false || !isInside(project, part, focus) ? 0.45 : 1 }}
+              style={{ paddingLeft: 32 + row.depth * 14, opacity: unseen ? 0.45 : 1 }}
+              title={GROUP_INFO[group].label}
               draggable
               onDragStart={(e) => dragPart(e, part)}
               onClick={(e) => select([part.id], e.shiftKey || e.ctrlKey)}
             >
+              <GroupIcon group={group} size={12} className="group-mark" />
               <span className="name">{part.name}</span>
               <span className="ref">{part.id}</span>
               {row.mated && <Link2 size={11} className="muted" aria-label="Mated onto another part" />}

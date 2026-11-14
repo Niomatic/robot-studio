@@ -1,6 +1,7 @@
 import { applyAssemblyCommand, type AssemblyCommand } from './commands/assemblies';
 import { applyControlCommand, type ControlCommand } from './commands/controls';
 import { applyFirmwareCommand, type FirmwareCommand } from './commands/firmware';
+import { applyGroupCommand, type GroupCommand } from './commands/groups';
 import { applyJointCommand, type JointCommand } from './commands/joints';
 import { applyMateCommand, type MateCommand } from './commands/mates';
 import { applyModuleCommand, type ModuleCommand } from './commands/modules';
@@ -19,7 +20,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | ControlCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | FirmwareCommand | ProjectCommand;
+export type Command = AssemblyCommand | ControlCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | FirmwareCommand | ProjectCommand;
 
 export type CommandType = Command['type'];
 
@@ -104,6 +105,10 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'control.set':
     case 'control.remove':
       result = applyControlCommand(p, cmd);
+      break;
+
+    case 'part.group':
+      result = applyGroupCommand(p, cmd, lookup);
       break;
 
     case 'motion.set':

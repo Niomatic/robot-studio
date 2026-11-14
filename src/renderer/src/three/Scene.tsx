@@ -28,10 +28,11 @@ export function StudioLights({ theme = 'dark' }: { theme?: Theme }) {
 }
 
 /** Ground grid on the XY plane (Z-up): 10 mm cells, heavier lines every 100 mm. */
-export function GroundGrid({ size = 2000, theme = 'dark' }: { size?: number; theme?: Theme }) {
+/** `slide` moves the ground under a robot that is kept in the middle of the view (mm, in X and Y): the lines repeat every 100 mm, so the grid never runs out. */
+export function GroundGrid({ size = 2000, theme = 'dark', slide }: { size?: number; theme?: Theme; slide?: [number, number] }) {
   const c = SCENE[theme];
   return (
-    <group rotation={[Math.PI / 2, 0, 0]}>
+    <group rotation={[Math.PI / 2, 0, 0]} position={slide ? [slide[0] % 100, slide[1] % 100, 0] : [0, 0, 0]}>
       <gridHelper args={[size, size / 10, c.gridMinor, c.gridMinor]} position={[0, -0.02, 0]} />
       <gridHelper args={[size, size / 100, c.gridMajor, c.gridMajor]} position={[0, -0.01, 0]} />
     </group>

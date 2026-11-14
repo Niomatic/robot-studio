@@ -1,3 +1,4 @@
+import type { DriveFrame } from '@core/drive';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -14,6 +15,8 @@ import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
 import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from './diagnostics/MotionSweep';
 import { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
+import { createDrive } from './sim/DriveClient';
+import { DriveService } from './sim/DriveService';
 import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
 import { createEda } from './eda/EdaClient';
 import { FirmwareService } from './firmware/FirmwareService';
@@ -119,6 +122,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const travel = new JointSweepAnalyzer(interference);
   const motions = new MotionSweep(interference);
   const physics = new PhysicsAnalyzer();
+  // The robot driven in the physics engine for the Controls place: runs only while a window asks for it.
+  const drive = new DriveService(store, createDrive());
   const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), physics, travel]);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, board, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
@@ -219,6 +224,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   firmware.on('log', (jobId: number, text: string) => broadcast({ type: 'job-log', jobId, text }));
   approvals.on('change', () => broadcast({ type: 'approvals', requests: approvals.requests }));
   // UI state set by an agent goes to every window; state reported by a window is not echoed back.
+  drive.on('frame', (frame: DriveFrame) => broadcast({ type: 'sim', frame }));
+  drive.on('stopped', (reason: string | null) => broadcast({ type: 'sim', frame: null, ...(reason ? { reason } : {}) }));
   store.on('ui', (ui: UiState, origin: string) => {
     if (origin !== 'ui') broadcast({ type: 'ui', ui });
   });
@@ -231,6 +238,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'project.new': (p: { name?: string }) => store.newProject(p?.name, 'ui'),
     'project.sample': (p: { id?: string }) => samples.open(p?.id ?? 'hexapod', 'ui'),
     'motion.check': (p: { motion: string }) => motions.check(store.project, store.lookup, motionOf(store.project, p.motion)),
+    'sim.start': () => drive.start(),
+    'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
+    'sim.stop': () => drive.stop(),
     'board.route': () => board.autoroute('ui'),
     'board.export': () => board.exportFabrication(),
     'board.kicad': () => board.exportKicad(),
@@ -320,6 +330,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     info,
     close: () =>
       new Promise<void>((resolve) => {
+        drive.stop();
         store.flush();
         for (const ws of wss.clients) ws.terminate();
         wss.close();

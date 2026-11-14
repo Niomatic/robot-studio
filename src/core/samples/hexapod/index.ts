@@ -27,6 +27,7 @@ export function moduleInput(part: PartInput): Record<string, unknown> {
     domain: 'mechanical',
     category: 'custom',
     subcategory: 'Hexapod H1',
+    ...(part.group ? { group: part.group } : {}),
     description: part.description,
     tags: ['hexapod', 'custom', 'solid'],
     specs: { material: part.material },

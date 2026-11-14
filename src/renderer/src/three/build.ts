@@ -130,6 +130,10 @@ export const MATERIALS_PROBLEM = makeMaterials(0xc8323a);
 const ghost = new THREE.MeshBasicMaterial({ color: 0x8c96ab, transparent: true, opacity: 0.07, depthWrite: false });
 export const MATERIALS_GHOST: typeof MATERIALS = { metal: ghost, plastic: ghost, rubber: ghost, pcb: ghost } as unknown as typeof MATERIALS;
 
+/** Parts of a group the person made see-through: still readable as shapes, with what is behind them in view. */
+const faded = new THREE.MeshBasicMaterial({ color: 0x8c96ab, transparent: true, opacity: 0.16, depthWrite: false });
+export const MATERIALS_FADED: typeof MATERIALS = { metal: faded, plastic: faded, rubber: faded, pcb: faded } as unknown as typeof MATERIALS;
+
 export const PORT_COLORS: Record<string, string> = {
   shaft: '#ffb020',
   bore: '#5cc8ff',

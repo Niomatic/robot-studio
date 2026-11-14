@@ -1,3 +1,4 @@
+import type { DriveFrame } from './drive';
 import type { DiagnosticsState } from './diagnostics';
 import type { ActivityEntry, ModuleDef, Project, UiState } from './types';
 
@@ -130,6 +131,8 @@ export type ServerPush =
   | { type: 'catalog'; catalog: ModuleDef[]; libraryErrors: LibraryError[] }
   | { type: 'activity'; entry: ActivityEntry }
   | { type: 'ui'; ui: UiState }
+  /** The robot in the physics engine, many times a second while a window drives it; null when the drive has ended. */
+  | { type: 'sim'; frame: DriveFrame | null; reason?: string }
   | { type: 'reply'; id: number; ok: true; result: unknown }
   | { type: 'reply'; id: number; ok: false; error: string };
 

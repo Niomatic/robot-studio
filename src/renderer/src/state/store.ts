@@ -3,8 +3,9 @@ import { create } from 'zustand';
 import type { Command } from '@core/commands';
 import { makeLookup } from '@core/project';
 import type { DiagnosticsState } from '@core/diagnostics';
+import type { DriveFrame } from '@core/drive';
 import type { ApprovalRequest, FirmwareState, LibraryError, ServerInfo } from '@core/protocol';
-import type { ActivityEntry, Issue, ModuleDef, ModuleLookup, Project, Theme, Workspace } from '@core/types';
+import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
 import { client } from '@/state/api';
 
 export type TransformMode = 'translate' | 'rotate';
@@ -41,6 +42,8 @@ interface AppState {
   theme: Theme;
   /** A selected part shows its summary; this opens all of its details. Kept while moving from part to part. */
   partDetails: boolean;
+  /** How each standard group is drawn in 3D; a group not named here is shown. The server keeps it, so an agent can set it too. */
+  groupView: Partial<Record<PartGroup, GroupView>>;
   selection: string[];
   selectedNet: string | null;
   /** Sub-assembly selected as a whole (instead of individual parts). */
@@ -68,12 +71,17 @@ interface AppState {
   drawer: DrawerTab | null;
   /** The parts catalogue is open in place of the outline. */
   addingPart: boolean;
+  /** The robot as the physics engine has it right now, while Controls drives it with physics on; null otherwise. */
+  simFrame: DriveFrame | null;
+  /** How many times the server ended a physics drive by itself (the design changed, the engine failed). */
+  simEnded: number;
   /** A line of a controller's file the Code place is asked to open (a flow step's code); it takes it and clears it. */
   codeTarget: { partId: string; path: string; line: number } | null;
 
   setWorkspace(w: Workspace): void;
   setTheme(theme: Theme): void;
   setPartDetails(open: boolean): void;
+  setGroupView(group: PartGroup, view: GroupView): void;
   select(ids: string[], additive?: boolean): void;
   selectNet(id: string | null): void;
   selectAssembly(id: string | null): void;
@@ -115,6 +123,7 @@ export const useApp = create<AppState>((set, get) => ({
   workspace: 'assembly',
   theme: 'dark',
   partDetails: false,
+  groupView: {},
   selection: [],
   selectedNet: null,
   selectedAssembly: null,
@@ -133,6 +142,8 @@ export const useApp = create<AppState>((set, get) => ({
   drawer: null,
   addingPart: false,
   codeTarget: null,
+  simFrame: null,
+  simEnded: 0,
 
   openCode(target) {
     set({ codeTarget: target });
@@ -150,6 +161,10 @@ export const useApp = create<AppState>((set, get) => ({
   },
   setPartDetails(open) {
     set({ partDetails: open });
+  },
+  setGroupView(group, view) {
+    set({ groupView: { ...get().groupView, [group]: view } });
+    void client.call('ui.update', { groups: { [group]: view } }).catch(() => undefined);
   },
   select(ids, additive = false) {
     const cur = get().selection;
@@ -278,6 +293,7 @@ client.onPush((msg) => {
         approvals: msg.approvals,
         diagnostics: msg.diagnostics,
         theme: msg.ui.theme,
+        groupView: msg.ui.groups ?? {},
         // After a reconnect keep what the user was looking at; on first load follow the server.
         ...(s.project ? {} : { workspace: msg.ui.workspace, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing }),
       });
@@ -305,7 +321,14 @@ client.onPush((msg) => {
       useApp.setState({ activity: [...s.activity.slice(-299), msg.entry] });
       break;
     case 'ui':
-      useApp.setState({ workspace: msg.ui.workspace, theme: msg.ui.theme, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
+      useApp.setState({ workspace: msg.ui.workspace, theme: msg.ui.theme, groupView: msg.ui.groups ?? {}, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
+      break;
+    case 'sim':
+      if (msg.frame) useApp.setState({ simFrame: msg.frame });
+      else {
+        useApp.setState({ simFrame: null, ...(msg.reason ? { simEnded: s.simEnded + 1 } : {}) });
+        if (msg.reason) s.toast('info', msg.reason);
+      }
       break;
     case 'firmware':
       useApp.setState({ firmware: msg.state });

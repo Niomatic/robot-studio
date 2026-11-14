@@ -23,6 +23,13 @@
   --make: #f26b21; /* a part that is made here, not bought */
   --make-soft: rgba(242, 107, 33, 0.15);
 
+  /* the five standard groups of a robot (brief 48) */
+  --group-structure: #93a1b8;
+  --group-motion: #e0bb45;
+  --group-electronics: #4cc38a;
+  --group-wiring: #f0719b;
+  --group-cover: #a48bf5;
+
   --ok: #3ecf8e;
   --warn: #f5a524;
   --err: #f2555a;
@@ -79,6 +86,12 @@
   --agent-soft: rgba(12, 154, 139, 0.11);
   --make: #d9560f;
   --make-soft: rgba(217, 86, 15, 0.11);
+
+  --group-structure: #5b6b85;
+  --group-motion: #a37c06;
+  --group-electronics: #12855a;
+  --group-wiring: #cf3d73;
+  --group-cover: #6d4fd6;
 
   --ok: #15993f;
   --warn: #c96a04;

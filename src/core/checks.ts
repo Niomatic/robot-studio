@@ -1,4 +1,5 @@
 import { isInside } from './assembly';
+import { groupIssues } from './groups';
 import { motionIssues } from './motionChecks';
 import { ratsnest } from './pcb';
 import type { BomLine, Issue, ModuleLookup, PinDef, Project } from './types';
@@ -135,6 +136,7 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
   }
 
   issues.push(...motionIssues(project, lookup));
+  issues.push(...groupIssues(project, lookup));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);
 }

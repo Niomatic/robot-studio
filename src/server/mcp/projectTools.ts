@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { partsIn } from '@core/assembly';
 import type { Command } from '@core/commands';
 import { countIssues } from '@core/diagnostics';
+import { groupOf } from '@core/groups';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { SAMPLES } from '../samples/SampleService';
 
@@ -19,7 +20,7 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
       assemblies: p.assemblies.map((a) => ({ id: a.id, name: a.name, parent: a.parentId ?? null, parts: partsIn(p, a.id).length })),
       parts: p.parts.map((part) => {
         const def = lookup(part.moduleId);
-        return { id: part.id, name: part.name, module: part.moduleId, category: def?.category, assembly: part.assemblyId ?? null, position: part.position, rotation: part.rotation };
+        return { id: part.id, name: part.name, module: part.moduleId, category: def?.category, group: groupOf(part, def), assembly: part.assemblyId ?? null, position: part.position, rotation: part.rotation };
       }),
       nets: p.nets.map((n) => ({ name: n.name, pins: n.nodes.map((nd) => `${nd.partId}.${nd.pinId}`) })),
       mates: p.mates.map((m) => ({ id: m.id, a: `${m.a.partId}.${m.a.portId}`, b: `${m.b.partId}.${m.b.portId}`, offset: m.offset, flip: m.flip, angle: m.angle, ...(m.joint ? { joint: m.joint } : {}) })),

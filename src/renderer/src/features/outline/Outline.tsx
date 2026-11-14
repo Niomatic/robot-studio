@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import { useApp } from '@/state/store';
 import { AssemblyTree } from './AssemblyTree';
+import { Groups } from './Groups';
 import { Library } from './Library';
 
 /**
@@ -17,6 +18,7 @@ export function Outline() {
       ) : (
         <>
           <AssemblyTree />
+          <Groups />
           <button className="add-part" onClick={() => setAdding(true)} title="Motors, bearings, boards, fasteners and your own parts">
             <Plus size={15} /> Add part
           </button>

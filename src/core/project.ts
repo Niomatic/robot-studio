@@ -1,3 +1,4 @@
+import { PART_GROUPS, isPartGroup } from './groups';
 import { isFiniteVec3 } from './math';
 import { normalizeFeatures } from './solid';
 import {
@@ -200,6 +201,10 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
   }
   if (out.refPrefix && !/^[A-Z]{1,4}$/.test(out.refPrefix)) throw new Error('refPrefix must be 1–4 capital letters.');
   if (Array.isArray(raw.tags)) out.tags = raw.tags.map(String);
+  if (raw.group !== undefined) {
+    if (!isPartGroup(raw.group)) throw new Error(`group must be one of ${PART_GROUPS.join(', ')}.`);
+    out.group = raw.group;
+  }
   if (raw.mass_g !== undefined) out.mass_g = num(raw.mass_g, 'mass_g', 0);
   if (pins?.length) out.pins = pins;
   if (ports?.length) out.ports = ports;
@@ -313,6 +318,7 @@ export function normalizeProject(raw: any): Project {
     if (!isFiniteVec3(part.rotation)) part.rotation = [0, 0, 0];
     if (typeof part.name !== 'string') part.name = part.id;
     if (part.assemblyId !== undefined && !assemblyIds.has(part.assemblyId)) delete part.assemblyId;
+    if (part.group !== undefined && !isPartGroup(part.group)) delete part.group;
   }
   const ids = new Set(p.parts.map((x) => x.id));
   p.nets = p.nets

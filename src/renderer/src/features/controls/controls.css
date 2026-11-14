@@ -4,7 +4,8 @@
 .controls-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px 9px 14px; }
 .controls-head b { font-size: 13px; font-weight: 600; }
 .controls-sum { margin: 0; padding: 0 14px 10px; color: var(--text-2); }
-.controls-dock { left: calc((100% - 440px) / 2); }
+/* The dock sits in the middle of what the panel leaves free, and never runs under it. */
+.dock.controls-dock { left: calc((100% - 440px) / 2); max-width: calc(100% - 440px - 24px); }
 .agent-note { display: flex; gap: 8px; align-items: flex-start; flex: none; padding: 10px 12px; border-top: 1px solid var(--line); color: var(--agent); font-size: 12px; }
 .agent-note svg { flex: none; margin-top: 1px; }
 
@@ -57,7 +58,8 @@
 .bind-more p { margin: 0 0 8px; }
 
 .switch { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 12px 0 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font-weight: 500; cursor: pointer; }
-.switch:hover { background: var(--bg-3); }
+.switch:hover:not(:disabled) { background: var(--bg-3); }
+.switch:disabled { opacity: 0.4; cursor: default; }
 .switch i { position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--line-strong); transition: background 0.15s; }
 .switch i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
 .switch.on i { background: var(--accent); }
@@ -65,7 +67,7 @@
 
 @media (max-width: 1100px) {
   .controls-panel { width: 384px; }
-  .controls-dock { left: calc((100% - 396px) / 2); }
+  .dock.controls-dock { left: calc((100% - 396px) / 2); max-width: calc(100% - 396px - 24px); }
   .key { width: 44px; }
   .key.space { width: 191px; }
 }

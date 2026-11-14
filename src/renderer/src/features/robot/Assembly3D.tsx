@@ -4,8 +4,9 @@ import { Boxes } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isInside, partsIn } from '@core/assembly';
 import { partWorldBounds, unionBounds } from '@core/geometry';
+import { groupOf } from '@core/groups';
 import { movingParts, poseAt } from '@core/joints';
-import type { PartInstance, Vec3 } from '@core/types';
+import type { GroupView, PartInstance, Vec3 } from '@core/types';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
 import { SCENE } from '@/three/theme';
@@ -37,8 +38,10 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
   const agentTouched = useApp((s) => s.agentTouched);
   const jointPreview = useApp((s) => s.jointPreview);
   const motionShown = useApp((s) => s.motionShown);
+  const sim = useApp((s) => s.simFrame);
   const pickMode = useApp((s) => s.pickMode);
   const details = useApp((s) => s.partDetails);
+  const groupView = useApp((s) => s.groupView);
   const select = useApp((s) => s.select);
   const selectAssembly = useApp((s) => s.selectAssembly);
   const lookup = useLookup();
@@ -52,12 +55,19 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
   // What the selection may move: a joint, a group of parts fixed together, or nothing.
   const mover = useMemo<Mover>(
     // A moment of a motion is a picture of the robot, not its pose: there is nothing to grab.
-    () => (motionShown ? { kind: 'none', hint: 'Showing a moment of the motion · “Edit this moment” puts the robot in this pose so it can be changed' } : moverFor(project, lookup, selectedAssembly, primary)),
-    [project, lookup, selectedAssembly, primary, motionShown],
+    () =>
+      sim
+        ? { kind: 'none', hint: 'Physics is on: the robot is where the simulation puts it' }
+        : motionShown
+          ? { kind: 'none', hint: 'Showing a moment of the motion · “Edit this moment” puts the robot in this pose so it can be changed' }
+          : moverFor(project, lookup, selectedAssembly, primary),
+    [project, lookup, selectedAssembly, primary, motionShown, !!sim],
   );
   const inAssembly = useMemo(() => new Set(selectedAssembly ? partsIn(project, selectedAssembly).map((p) => p.id) : []), [project, selectedAssembly]);
   // While a joint is dragged (its handle here, or its slider) the robot is drawn in that pose; the project is untouched.
-  const preview = useMemo(() => (jointPreview ? poseAt(project, lookup, jointPreview) : null), [project, lookup, jointPreview]);
+  // With physics on, the joints are where the engine has them — which is not always where they were asked to go.
+  const posed = sim?.joints ?? jointPreview;
+  const preview = useMemo(() => (posed ? poseAt(project, lookup, posed) : null), [project, lookup, posed]);
   // Where parts collide, and which parts: drawn in red so a clash is seen the moment it is made.
   const clashes = useMemo(() => issues.filter((i) => i.at && i.parts?.length), [issues]);
   const clashing = useMemo(() => new Set(clashes.flatMap((i) => i.parts!)), [clashes]);
@@ -89,13 +99,28 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
     setFitSignal((n) => n + 1);
   }, [focus]);
 
-  const lookOf = (part: PartInstance): PartLook =>
-    !isInside(project, part, focus) ? 'ghost' : selection.includes(part.id) || inAssembly.has(part.id) ? 'selected' : flash.includes(part.id) ? 'agent' : clashing.has(part.id) ? 'problem' : 'normal';
+  // A selected part is always drawn as selected, also in a see-through group: what was picked in the tree can be found.
+  const lookOf = (part: PartInstance, view: GroupView | undefined): PartLook =>
+    !isInside(project, part, focus)
+      ? 'ghost'
+      : selection.includes(part.id) || inAssembly.has(part.id)
+        ? 'selected'
+        : view === 'faded'
+          ? 'faded'
+          : flash.includes(part.id)
+            ? 'agent'
+            : clashing.has(part.id)
+              ? 'problem'
+              : 'normal';
 
   const draw = (part: PartInstance, origin?: Vec3) => {
     const def = lookup(part.moduleId);
+    if (!def) return null;
+    // How the person asked this part's standard group to be drawn (brief 48); a hidden group is not drawn at all.
+    const view = groupView[groupOf(part, def)];
+    if (view === 'hidden') return null;
     const posed = preview?.get(part.id);
-    return def ? <PartObject key={part.id} part={posed ? { ...part, ...posed } : part} def={def} look={lookOf(part)} showPorts={part.id === primary} origin={origin} /> : null;
+    return <PartObject key={part.id} part={posed ? { ...part, ...posed } : part} def={def} look={lookOf(part, view)} showPorts={part.id === primary} origin={origin} />;
   };
   // Parts the mover carries are drawn inside it: a group fixed together, or everything beyond a joint.
   const carried = useMemo(() => (mover.kind === 'group' ? mover.ids : mover.kind === 'joint' ? new Set(movingParts(project, mover.mate)) : null), [project, mover]);
@@ -117,11 +142,14 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
       >
         <color attach="background" args={[scene.background]} />
         <StudioLights theme={theme} />
-        <GroundGrid theme={theme} />
-        <OriginTriad />
-        {project.parts.filter((p) => !carried?.has(p.id)).map((p) => draw(p))}
-        {mover.kind === 'group' && <GroupMover mover={mover}>{riding.map((p) => draw(p, mover.pivot))}</GroupMover>}
-        {mover.kind === 'joint' && <JointMover mover={mover}>{riding.map((p) => draw(p))}</JointMover>}
+        {/* A simulated robot is kept in the middle: the ground slides away under it instead. */}
+        <GroundGrid theme={theme} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} />
+        {!sim && <OriginTriad />}
+        <group position={sim ? [0, 0, sim.position[2]] : [0, 0, 0]} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]}>
+          {project.parts.filter((p) => !carried?.has(p.id)).map((p) => draw(p))}
+          {mover.kind === 'group' && <GroupMover mover={mover}>{riding.map((p) => draw(p, mover.pivot))}</GroupMover>}
+          {mover.kind === 'joint' && <JointMover mover={mover}>{riding.map((p) => draw(p))}</JointMover>}
+        </group>
         {clashes.map((issue, i) => (
           <mesh key={i} position={issue.at} renderOrder={20}>
             <sphereGeometry args={[2.4, 16, 12]} />

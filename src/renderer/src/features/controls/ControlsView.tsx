@@ -6,6 +6,7 @@ import { Assembly3D } from '@/features/robot/Assembly3D';
 import { ControlList } from './ControlList';
 import { GamepadView, KeyboardView } from './DeviceViews';
 import { useDrive } from './useDrive';
+import { usePhysics } from './usePhysics';
 import './controls.css';
 
 /** Width of the panel, as controls.css draws it, plus the gap to the window's edge. */
@@ -22,7 +23,12 @@ export function ControlsView() {
   const [device, setDevice] = useState<'keyboard' | 'gamepad'>('keyboard');
   const [driving, setDriving] = useState(true);
   const [open, setOpen] = useState<string | null>(null);
+  const [physics, setPhysics] = useState(false);
   const drive = useDrive(project, driving);
+  const sim = useApp((s) => s.simFrame);
+  usePhysics(driving && physics, () => setPhysics(false));
+  // What the physics did to the robot, beside what it was asked to do.
+  const outcome = !sim ? '' : sim.fell ? ' · it fell over — switch Physics off and on to stand it up' : ` · ${Math.round(Math.hypot(sim.position[0], sim.position[1]))} mm travelled · leaning ${Math.round(sim.tilt)}° · servos at ${sim.load} %`;
   const links = project.controls.filter((c) => isGamepad(c.input) === (device === 'gamepad'));
 
   return (
@@ -60,8 +66,19 @@ export function ControlsView() {
         <button className={`switch ${driving ? 'on' : ''}`} title="While on, the keyboard and the gamepad play their links on the robot. Nothing is stored and no hardware moves." onClick={() => setDriving(!driving)}>
           <i /> Test drive
         </button>
+        <button
+          className={`switch ${physics && driving ? 'on' : ''}`}
+          disabled={!driving}
+          title="Gravity, the ground and the strength of the servos, simulated by MuJoCo: the robot stands as it is built and really walks — or slips, or falls. Nothing is stored and no hardware moves."
+          onClick={() => setPhysics(!physics)}
+        >
+          <i /> Physics
+        </button>
         <span className="sep" />
-        <span className="hint">{drive.readout}</span>
+        <span className="hint">
+          {drive.readout}
+          {outcome}
+        </span>
       </div>
     </div>
   );

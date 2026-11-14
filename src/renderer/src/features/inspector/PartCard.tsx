@@ -1,11 +1,14 @@
 import { ChevronDown, ChevronUp, Copy, Layers, Trash2, X } from 'lucide-react';
+import { GROUP_INFO, groupOf } from '@core/groups';
 import { CATEGORY_LABEL, PROCESS_LABEL, type ModuleDef, type PartInstance } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
 import { CategoryIcon } from '@/ui/CategoryIcon';
+import { GroupIcon } from '@/ui/GroupIcon';
 import { TextField } from '@/ui/TextField';
 import { assemblyLabel } from './AssemblyInspector';
 import { BelongsTo } from './sections/BelongsTo';
 import { Disclosure } from './sections/Disclosure';
+import { Group } from './sections/Group';
 import { HowMade } from './sections/HowMade';
 import { Mating } from './sections/Mating';
 import { Motion } from './sections/Motion';
@@ -29,6 +32,7 @@ export function PartCard({ part, def }: { part: PartInstance; def: ModuleDef }) 
   const setDetails = useApp((s) => s.setPartDetails);
   const select = useApp((s) => s.select);
   const made = def.manufacturing;
+  const group = groupOf(part, def);
   const count = project.parts.filter((p) => p.moduleId === def.id).length;
   return (
     <>
@@ -47,6 +51,10 @@ export function PartCard({ part, def }: { part: PartInstance; def: ModuleDef }) 
         </div>
         {def.description && <p className="desc">{def.description}</p>}
         <div className="facts">
+          <span className="fact" title={`${GROUP_INFO[group].what} — ${GROUP_INFO[group].holds}.`}>
+            <GroupIcon group={group} size={12} />
+            {GROUP_INFO[group].label}
+          </span>
           {made ? (
             <>
               <span className="fact make">Made here</span>
@@ -91,6 +99,7 @@ export function PartCard({ part, def }: { part: PartInstance; def: ModuleDef }) 
           <Disclosure title="Numbers" hint="place, ports, pins">
             <div className="section">
               <BelongsTo part={part} />
+              <Group part={part} def={def} />
             </div>
             <Transform part={part} />
             {def.ports?.length ? <Mating part={part} def={def} /> : null}

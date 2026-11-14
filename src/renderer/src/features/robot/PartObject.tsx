@@ -1,14 +1,14 @@
 import { DEG2RAD } from '@core/math';
 import type { ModuleDef, PartInstance, Vec3 } from '@core/types';
 import { useApp } from '@/state/store';
-import { MATERIALS, MATERIALS_AGENT, MATERIALS_GHOST, MATERIALS_PROBLEM, MATERIALS_SELECTED } from '@/three/build';
+import { MATERIALS, MATERIALS_AGENT, MATERIALS_FADED, MATERIALS_GHOST, MATERIALS_PROBLEM, MATERIALS_SELECTED } from '@/three/build';
 import { ModuleMeshes, PortMarkers } from '@/three/Scene';
 import { FaceHighlight, useFacePick } from '@/features/robot/facePick';
 
-/** normal · selected · agent (just changed by an agent) · problem (collides with another part) · ghost (outside the sub-assembly being looked at). */
-export type PartLook = 'normal' | 'selected' | 'agent' | 'problem' | 'ghost';
+/** normal · selected · agent (just changed by an agent) · problem (collides with another part) · ghost (outside the sub-assembly being looked at) · faded (its group was made see-through). */
+export type PartLook = 'normal' | 'selected' | 'agent' | 'problem' | 'ghost' | 'faded';
 
-const LOOK = { normal: MATERIALS, selected: MATERIALS_SELECTED, agent: MATERIALS_AGENT, problem: MATERIALS_PROBLEM, ghost: MATERIALS_GHOST };
+const LOOK = { normal: MATERIALS, selected: MATERIALS_SELECTED, agent: MATERIALS_AGENT, problem: MATERIALS_PROBLEM, ghost: MATERIALS_GHOST, faded: MATERIALS_FADED };
 
 interface PartObjectProps {
   part: PartInstance;
@@ -23,7 +23,8 @@ interface PartObjectProps {
 export function PartObject({ part, def, look, showPorts, origin = [0, 0, 0] }: PartObjectProps) {
   const select = useApp((s) => s.select);
   const faces = useFacePick(part.id, def);
-  const ghost = look === 'ghost';
+  // A see-through part is context, like a ghost: it is not clicked, so what is behind it can be.
+  const ghost = look === 'ghost' || look === 'faded';
   return (
     <group
       position={[part.position[0] - origin[0], part.position[1] - origin[1], part.position[2] - origin[2]]}

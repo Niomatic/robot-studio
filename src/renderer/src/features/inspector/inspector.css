@@ -4,7 +4,7 @@
 .card-ico.make { background: var(--make-soft); color: var(--make); }
 .card-head .desc { margin: 11px 0 0; }
 .facts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
-.fact { display: inline-flex; align-items: center; height: 23px; padding: 0 8px; border-radius: 5px; background: var(--bg-2); color: var(--text-2); font-size: 12px; white-space: nowrap; }
+.fact { display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 8px; border-radius: 5px; background: var(--bg-2); color: var(--text-2); font-size: 12px; white-space: nowrap; }
 .fact.make { background: var(--make-soft); color: var(--make); font-weight: 500; }
 .fact.buy { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
 .card-state { display: flex; align-items: center; gap: 8px; margin-top: 11px; font-size: 12.5px; font-weight: 500; }

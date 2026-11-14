@@ -14,6 +14,7 @@ import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerCatalogTools } from './mcp/catalogTools';
 import { registerFirmwareFileTools } from './mcp/firmwareFileTools';
 import { registerFirmwareTools } from './mcp/firmwareTools';
+import { registerGroupTools } from './mcp/groupTools';
 import { INSTRUCTIONS } from './mcp/instructions';
 import { registerJointTools } from './mcp/jointTools';
 import { registerMateTools } from './mcp/mateTools';
@@ -114,6 +115,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerSolidTools(tool, ctx);
   registerAddPartTool(tool, run);
   registerAssemblyTools(tool, ctx, run);
+  registerGroupTools(tool, ctx, run);
   registerPartTools(tool, ctx, run);
   registerMateTools(tool, run);
   registerJointTools(tool, ctx, run);

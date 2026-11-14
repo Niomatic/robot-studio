@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, watch, wr
 import { join } from 'node:path';
 import { BUILTIN_CATALOG } from '@core/catalog';
 import { applyCommand, type Command } from '@core/commands';
+import { groupViews } from '@core/groups';
 import { createProject, makeLookup, normalizeModule, normalizeProject } from '@core/project';
 import type { LibraryError, ProjectState } from '@core/protocol';
 import type { ActivityEntry, ModuleDef, ModuleLookup, Project, UiState } from '@core/types';
@@ -25,7 +26,7 @@ export class ProjectStore extends EventEmitter {
   filePath: string;
   library: ModuleDef[] = [];
   libraryErrors: LibraryError[] = [];
-  ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null, theme: 'dark' };
+  ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null, theme: 'dark', groups: {} };
   activity: ActivityEntry[] = [];
 
   /** True when nothing had ever been saved in this data folder: a first run. */
@@ -286,6 +287,7 @@ export class ProjectStore extends EventEmitter {
       focus: focus !== null && this.project.assemblies.some((a) => a.id === focus) ? focus : null,
       playing: patch.playing === undefined ? this.ui.playing : this.project.motions.some((m) => m.id === patch.playing) ? patch.playing : null,
       theme: patch.theme === 'dark' || patch.theme === 'light' ? patch.theme : this.ui.theme,
+      groups: patch.groups ? groupViews({ ...this.ui.groups, ...patch.groups }) : this.ui.groups,
     };
     if (patch.theme) this.writeState();
     this.emit('ui', this.ui, origin);

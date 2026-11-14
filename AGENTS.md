@@ -165,18 +165,73 @@ Added by the owner on 2026-11-14 (eleventh message — on the first version of t
 
 Added by the owner on 2026-11-14 (parallel development by several AI agents):
 
-39. **Development is shared among several AI agents.** Agents must first read and
+42. **Development is shared among several AI agents.** Agents must first read and
     understand the product brief, guidelines and existing code. Development work is to
     be divided among agents by area; account for concurrent work, coordinate changes
     to shared files and preserve other agents' changes.
 
 Added by the owner on 2026-11-14 (implementation planning and agent allocation):
 
-40. **An executable plan with explicit agent boundaries.** Plan implementation on the
+43. **An executable plan with explicit agent boundaries.** Plan implementation on the
     recommended open-source foundations and divide it among agents. Each assignment
     must identify its responsibility, allowed files, dependencies and completion
     criteria so concurrent work does not conflict. The execution and ownership plan
     is maintained in `docs/implementation-plan.md`.
+
+Added by the owner on 2026-11-14 (execution of the foundation plan):
+
+44. **A0 owns execution and integration.** This agent is the integrator: start the
+    implementation plan, prioritize CAD and mechanics, delegate within explicit file
+    boundaries, preserve concurrent work and keep the live desktop healthy.
+45. **Implement the professional cores across the studio.** Carry the foundation
+    work through real integration for CAD/3D, schematic, PCB and code. Another AI
+    agent is actively modernizing the UI; engine work must preserve that agent's
+    changes and coordinate any necessary UI handoff.
+
+Added by the owner on 2026-11-14 (verification without interrupting desktop work):
+
+46. **Test internally or in a background web workspace.** Prefer headless engine
+    tests, MCP and the web version in an isolated browser. Do not take control of
+    the owner's mouse, keyboard or desktop windows for routine verification; the
+    owner must be able to keep working. Use separate disposable project data for
+    tests that mutate a design.
+
+Added by the owner on 2026-11-14 (to the UI agent — physics in Controls, and the standard groups):
+
+47. **Physics as an option in Controls.** The Controls place has a switch that turns
+    physics on: gravity and the rest then act on the robot while it is driven. It
+    must not cost performance — nothing of it runs while it is off, and the window
+    stays fluid while it is on. The owner also asked the UI agent to work on the code
+    and 3D sides, not only on the look.
+48. **Every robot is organised in the same standard groups.** The mechanical design of
+    any robot made here falls into five groups, each with an icon that says what it is
+    and an eye that shows it, makes it transparent, or hides it (shown is the default):
+    - **Structure** — the chassis: body, frame, skeleton.
+    - **Motion** — what moves the robot: joints, actuators, motors and what belongs to them.
+    - **Electronics** — the boards and electrical parts.
+    - **Wiring and piping** — cables, hoses, hydraulic lines. Such a part carries its
+      flexibility (and the like) in its parameters, so that simulation can model it later.
+    - **Covers** — parts with no structural or motion role: looks, body panels, safety.
+      (The owner's word is "فلاپ"; brief 25 called them decorative covers.)
+    The MCP server must tell an agent that mechanical design is done in these groups,
+    what each group is, and by which property a part goes into which.
+
+Added by the owner on 2026-11-14 (multi-board schematic and component library):
+
+49. **A robot's electronics are a system of independent boards.** Define multiple
+    named boards in the shared project, show their wire/cable connections, and open
+    each board's own schematic by clicking it. Board membership, sheets and copper
+    must stay consistent with the same parts and electrical nets.
+50. **Recognisable standard schematic components, kept lightweight.** Include useful
+    standard resistors and capacitors, including nonpolarized, electrolytic and
+    tantalum variants. Use standard symbols and clear polarity, values and subtype
+    labels; compact vector assets and typed library data are preferred over a heavy
+    image library. Do not invent engineering ratings or silently equate capacitor
+    technologies that share a symbol.
+51. **A substantial professional schematic redesign.** Use Altium Designer's mature
+    system/sheet hierarchy as a reference and design a tidy, modern, legible UI for
+    Robot Studio. A board overview opens clean board sheets; both themes, progressive
+    details and agent/UI command parity remain requirements. Mock up before building.
 
 ### 1.2 Original wording (Persian, verbatim)
 
@@ -281,6 +336,29 @@ place, "برشکاری" as cutting):
 > ها بتونه مثلا تعریف بشه حالا توسط AI دیگه قاعدتا توسط کاربر خیلی سخته که متناظر با یه
 > سری کد باشن دیگه که اینجا سیمولیت میشن
 
+Messages to the UI agent later on 2026-11-14 (dictated; "سبودی سازی" is taken as 3D
+modelling, "عجله هیدرولیک" as hydraulic lines):
+
+> لا اصل میخوام که روی بخش کد کار بکنی، سبودی سازی و اینها، و حتی تو بخش کنترلز یه آپشنی
+> باشه که مثلا فیزیکس آن باشه. وقتی فیزیکس آن میشه مثلا گرانش و اینا وارد میشه. به شکلی که
+> پرفورمنس رو پایین نیاره دیگه، یه همچین چیزی هم میخوام داشته باشه.
+
+> در بخش مکانیکی میخوام یه گروپ بندی انجام بشه که استاندارد باشه یعنی کلا رباتایی که تو
+> این ساخته میشه توی این قالب گروپ بندی قرار میگیره اسمبلیا و ساب اسمبلیا ایناش که گروهاش
+> مشخص قابلیت اینو باید داشته بشه مثلا چشم داشته باشه بزنه مثلا یا غیر فعال بشه یا
+> ترانسپرنت بشه یا حالا ویزیبل باشه که دیفالته اون گروپ ها چی هستن؟ بخش مکانیکال هست که
+> مکانیکال منظورم شاسیه جایی که چیزایی مربوط به مثلا بدنه میشن خب اسکلت هم. یه بخش قسمت
+> مکانیکال موشنه که شامل جوینت ها و اکچویتور ها و موتور ها و اینا میشه یه بخش قطعات
+> الکتریکی یعنی هم بورد های الکتریکیه این گروه یه بخش سیمکشیه که خب این سیمکشی یا لوله
+> کشی یا عجله هیدرولیک لوله کشی اگه سیمکشی بود سیمکشی که مثلا یک فلکسیبیلیتی و اینا هم
+> تازه باید تو پارامتراشون تعریف بشه و که بعد توی مدل شبیه سازی اینا قشنگ بشه پیادهش کرد
+> یه گروپ دیگه فلاپ چیه فلاپ اینه چیزاییه که کاربرد اسکلتی یا موشن اینا نداره ولی برای
+> ظاهر و بدنه و اینها یا سیفتی و اینا ازش استفاده میشه این رو میخوام پیاده بکنیم گروپ
+> بندی خیلی زیبا و قشنگ داشته باشه و بعد آیکونایی داشته باشه که رفلکت کنه دقیقاً که چی
+> هستن و بعد در MCP این باید توضیح بده به AI ایجنت که آقا مکانیکال دیزاین باید تو این
+> گروپ ها انجام شه و این گروپ ها هر کدوم چه خصوصیت چه آیتما رو بر اساس چه خصوصیتی بذار
+> تو اینا بچین قرار بده که استاندارد باشه همه ربات ها
+
 Eleventh message (2026-11-14, about the first version of the second mock-up):
 
 > ببین، در نوار بالا فقط آیکون اگر بذاری کاربر اصلا نمیفهمه چی به چیه. باید نوشتش هم
@@ -356,9 +434,10 @@ the version pinned exactly.
 | Hand-off to NVIDIA Isaac Sim | `export_mjcf` writes the model (boxes, no meshes yet); Isaac Sim imports MJCF directly | Export exists; the import into Isaac Sim has not been tried |
 | Firmware toolchain | `arduino-cli` 1.6.0 | In use, verified |
 | Agent protocol | `@modelcontextprotocol/sdk` | In use |
-| Code editor | **Monaco** 0.57.0, the editor of VS Code (`monaco-editor`, MIT, version pinned), behind `features/code/monaco.ts` | **In use**, verified here 2026-11-13 (dev window and production build) |
+| Code editor | **Monaco** 0.57.0, the editor of VS Code (`monaco-editor`, MIT, version pinned), behind `features/code/monaco.ts`; native **clangd** 23.1.0 over Microsoft's `vscode-jsonrpc` 8.2.1, behind `src/server/language` | **In use**; native completion, diagnostics and project-header definitions tested; completion/F12 verified in background web UI on 2026-11-14. Real installed-board context remains a separate gate. |
 | PCB routing, design-rule check, fabrication files, KiCad hand-off | **tscircuit**: `@tscircuit/core` 0.0.2360 with `@tscircuit/capacity-autorouter` 0.0.1087 (autorouter), `@tscircuit/checks` 0.0.277 (DRC), `circuit-json-to-gerber` 0.0.123, `circuit-json-to-kicad` 0.0.275 — all MIT, pinned exactly in their own folder `eda/`, behind `EdaApi` (`src/server/eda`); **circuit-json** is the interchange format (`src/core/boardCircuit.ts`) | **In use**, verified here 2026-11-14 (tests; the hexapod's board routed, rule-clean, exported) |
-| Schematic drawing | Home-grown (interactive sheet). KiCad schematic export through `circuit-json-to-kicad` is possible but not built | Home-grown |
+| Schematic drawing and native EDA validation | The interactive sheet remains local; native schematic generation uses the pinned `circuit-json-to-kicad` converter. **KiCad** 10.0.8 CLI is isolated behind `src/server/kicad` for ERC, DRC and fabrication. | **In use**, native small-fixture and fresh H1 tests passed on 2026-11-14. All 30 H1 nets match their native endpoints; unresolved ERC/library findings keep fabrication uncertified. |
+| Parametric sketch and general assembly solvers | PlaneGCS through **`@salusoft89/planegcs` 1.3.0** WASM; separate **OndselSolver** native spike | **Spikes passed**, not product features. Reproducible probes and licensing/provenance notes are in `spikes/constraints/README.md`; sketch authoring and closed-loop assembly integration remain open. |
 
 Notes that decide how they are used:
 
@@ -482,6 +561,9 @@ src/
     ik.ts           inverse kinematics of one limb, solved numerically on the robot's joints
     controls.ts     inputs linked to what the robot does: what an input is called, what a link does
     flow.ts         a motion told as a flow: the step that is live at a time, the code a step points at
+    groups.ts       the five standard groups (brief 48): what each is, the group of a part, the
+                    check that a cable or hose says how it bends
+    drive.ts        a frame of the robot driven in the physics engine; the robot at rest (atRest)
     constraints.ts  mates hold: what holds a part, and the one way it can still move
     interference.ts which pairs to test, relative poses, how a clash is worded (no kernel)
     diagnostics.ts  issue identity, what appeared / was resolved, the diagnostics log
@@ -506,6 +588,9 @@ src/
                     against the fabrication rules.
     samples/        SampleService: builds a sample in memory and opens it as a project
     sim/            SimEngine: MuJoCo. The only file that may import @mujoco/mujoco.
+                    DriveService: the robot driven live (Controls → Physics) — ticks the
+                    engine, sends frames to the window; DriveApi + worker + DriveClient run
+                    it in a worker thread (`sim-worker`), in the server's thread without one.
     eda/            the EDA core (tscircuit) behind EdaApi: sidecar (loads eda/index.mjs),
                     route (board → autorouter → our copper), Eda (check / Gerber / KiCad),
                     worker + EdaClient. The only folder that knows which packages answer.
@@ -539,7 +624,8 @@ src/
                     BoardToolbar, BoardActions (route / order), PartsTray,
                     useFootprintDrag, useRouting (copper by hand, with vias)
       parts/        mechanical design (templates, kernel preview, custom parts)
-      outline/      the robot's tree and the "Add part" catalogue
+      outline/      the robot's tree, the five standard groups with their eyes (Groups), and the
+                    "Add part" catalogue
       inspector/    Inspector (the card of what is selected; none when nothing is), PartCard (summary,
                     then "All details"), one file per other kind of selection, sections/ (HowMade,
                     Program, WiredTo, Motion, Mating, Pins …), inspector.css
@@ -548,9 +634,11 @@ src/
                     steps, with the code behind each), Track (the time line), usePlayback (the
                     clock; shows a moment as a preview)
       controls/     the Controls place: ControlsView, DeviceViews (keyboard, gamepad), ControlList,
-                    useDrive (Test drive: keys and a gamepad play the links as a preview)
+                    useDrive (Test drive: keys and a gamepad play the links as a preview),
+                    usePhysics (the Physics switch: the server's drive follows the preview)
       agent/        McpDialog, ApprovalDialog
-    src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing)
+    src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing), GroupIcon (a
+                    standard group's icon in its colour)
     src/three/      scene helpers, kernel meshes, theme.ts (the 3D scene's colours per theme)
     src/styles/     tokens.css (the only place colours are defined, once per theme), shell.css (the
                     frame: top bar, floating panels, dock), app.css (the places); new feature styles
@@ -628,6 +716,9 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
 - **The robot's outline leads.** In Robot the left panel is the robot (sub-assemblies,
   parts); everything starts folded, the selection is unfolded to, and the fasteners of
   each level are one line. The parts catalogue opens from "Add part" and closes again.
+  Under the tree are the **five standard groups** (brief 48) — icon, name, count and an
+  eye each (shown → see-through → hidden); "Show all" appears only while one is not
+  shown. The groups' colours are the `--group-*` tokens.
 - **Seven places, each with its name beside its icon, always** (brief 39) — Robot,
   Motion, Controls, Schematic, PCB, Code, Parts. Below 1400 px the places take a row of
   their own rather than losing a name or running into the pills. The two electrical places carry their real names
@@ -714,7 +805,7 @@ section 6 lists what of the mock-up is still missing. What it proposes:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-14 (the second redesign built: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-14 (the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -725,6 +816,7 @@ _Last updated: 2026-11-14 (the second redesign built: two themes, the floating f
 | Module catalog | 157 built-in modules with real dimensions and pinouts (servos have drilled tabs and a hollow spline, so screws and horns fit without clashing; boards and packs have a `seat` port to mount them by): 44 bearings (deep-groove, flanged, needle, cylindrical, tapered, thrust, linear, pillow block), 17 motors (NEMA 14/17/23 steppers, RC servos, DC gear motors, BLDC), 6 controllers (Uno, Nano, ESP32, Pico, Pi 4, Pi Zero 2 W), 7 drivers, 8 sensors (incl. Pi Camera Module 3), power (incl. a 6 V servo UBEC and 2S / 3S packs), radio, display, 34 fasteners, extrusions, rods, rails, pulleys, couplings, lead screws, wheels. |
 | User library | JSON module files dropped into the library folder are loaded and hot-reloaded; agents can add to it with `define_module` (`scope: "library"`). |
 | Hierarchy | Robot → nested **sub-assemblies** → parts. Create / group / rename / re-parent, move parts between them (also by drag and drop in the tree), move or rotate a whole sub-assembly rigidly, **deep-copy** one (parts, nested groups, firmware, and the mates and nets that lie inside it), dissolve or delete. *Open* a sub-assembly to drill in: everything else becomes a faint ghost, the camera frames it, a breadcrumb shows where you are. |
+| Standard groups | Every part of every robot is in one of five groups (brief 48, `src/core/groups.ts`): **Structure**, **Motion**, **Electronics**, **Wiring and piping**, **Covers**. A part is in the group of its module — which comes from the module's category, or from `group` on the module — unless `set_part_group` (`part.group`) puts that one part elsewhere; so a robot is always fully grouped, also one made before groups existed. The outline lists the five groups under the tree, each with its icon, its colour, its count and an **eye** that shows it, makes it see-through (clicks pass through it), or hides it in every 3D view; every part row carries its group's icon and the part card names the group (and changes it, under "Numbers"). The view of the groups is window state the server holds (`UiState.groups`, not remembered across restarts): `show_group` sets it for an agent, `list_groups` gives the groups with the rule that decides each, and what is in one. **Agents are told** in the server's instructions that mechanical design is done in these groups and how to decide. A part in Wiring and piping whose module does not say how tightly it bends (`specs.min_bend_radius_mm`) is reported (`group.flex`). The hexapod: 363 structure, 54 motion, 11 electronics, no wiring, no covers. |
 | Solid geometry (CAD kernel) | Custom parts are real **B-rep solids** built by Open CASCADE from a feature list (`src/core/solid.ts`): box, cylinder, extrude and revolve of rect / circle / polygon sketches (add, cut or intersect), sphere, hole, fillet, chamfer, shell, translate, rotate, imported STEP, and `body` (a sub-body built on its own, then combined). The kernel measures volume, centre of mass, bounds and the **inertia tensor** (mass = volume × material density × the print's `fill`) and produces the display mesh with feature edges. Seven of the eight parametric templates are expressed this way (real bend radius, drilled holes, chamfered shaft ends). **STEP import** turns a vendor model into a module; **STEP and STL export** write a part for CNC or 3D printing. In the Mechanical workspace the preview is the kernel's solid, live. |
 | Faces and edges | The kernel tells what every face and edge of a solid is (`kernel.topology`): a flat face with its centre, outward normal and area; a cylindrical face with its axis, radius and whether it is a **hole or a shaft**; an edge with its length, and centre and radius when it is round. Agents read them with `get_faces` (in the part's own frame, or in world coordinates for a placed part) — also for catalog parts. In the 3D view **Pick faces** (P) lights up the face of a made part under the cursor; a click picks it, the inspector says what it is ("Hole Ø3.4 · 10 mm deep") and **Make it a mounting point** adds a port there, so other parts can be mounted on a real face or hole. |
 | Buy / make | A module either is a standard part to **buy** or carries `manufacturing` (process: 3D print, CNC, laser cut, sheet metal; material; note) and is a custom part to **make**. The BOM is split accordingly and can be limited to one sub-assembly. |
@@ -738,15 +830,15 @@ _Last updated: 2026-11-14 (the second redesign built: two themes, the floating f
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
 | The window | The second redesign (section 5b): a bar across the top with the seven places by name; the place fills the window; the outline, the card of what is selected and what the pills open float over it. **Dark and light** themes (the 3D scene, the schematic and Monaco follow; remembered across restarts; `set_ui_state` sets it). The status strip and the always-open inspector are gone: their content is in the project menu, the pills' panel and the Pose popover. |
 | Part card | Selecting a part shows a summary — what it is, made or bought, mass, how many, where a board's program stands, how it moves. **All details** opens how it is made (process, material, fill, STL / STEP export), the program on a board (build state, the steps onto the board, files, "Open the code" at that board), what it is wired to, and the numbers. |
-| Controls | Inputs linked to what the robot does (`src/core/controls.ts`): a keyboard key, a gamepad button or a stick → a motion (while held, or once), one motor (a step per press), or stop. Agents link them (`set_control`, `list_controls`, `remove_control`); one link per input; a link goes when its motion or joint goes. The **Controls place** draws the keyboard and a gamepad with their links and lists them; **Test drive** plays them on the robot from the real keyboard and a real gamepad (Gamepad API) — as a preview: nothing is stored and no hardware moves. The reference hexapod has W / S / A / D, Space, Z / X and the sticks linked. |
+| Controls | Inputs linked to what the robot does (`src/core/controls.ts`): a keyboard key, a gamepad button or a stick → a motion (while held, or once), one motor (a step per press), or stop. Agents link them (`set_control`, `list_controls`, `remove_control`); one link per input; a link goes when its motion or joint goes. The **Controls place** draws the keyboard and a gamepad with their links and lists them; **Test drive** plays them on the robot from the real keyboard and a real gamepad (Gamepad API) — as a preview: nothing is stored and no hardware moves. The reference hexapod has W / S / A / D, Space, Z / X and the sticks linked. **Physics** (a switch beside Test drive, brief 47): the robot is put into MuJoCo as it is built, under gravity on the ground, and the servos chase what the keys ask for — it really walks, turns, slips or falls, and the dock says how far it went, how much it leans and how hard the servos work. Nothing of it runs while the switch is off; while on, the server steps the engine (every 20 ms, in a worker thread once `sim-worker` is built) and sends frames, the window only draws them. It stops by itself when the design changes or the window stops asking. |
 | Motion flows | A motion can be told as a flow (`set_motion_flow`, `src/core/flow.ts`): what starts it, its steps with the moments they are live, what ends it — each with the code that does it (a controller's file and a piece of its text, checked to be there). The Motion place shows the flow where the time line is (Flow / Timeline), lights the step the robot is in while it plays, and opens the code behind a step — as the file stands now, with "Open in Code" at that line. A rewritten piece of code is reported (`motion.flow_code`). The hexapod's four gait motions (walk forward / backward, turn left / right) carry a flow that points into `gait.h` and `main.ino`. |
 | Motion place | The robot in 3D with its motions under it: pick a motion, **Play** it on the model's own joints (the body is held still), drag the time cursor over the keyframes, change the speed. To make or change one: **Edit this moment** puts the robot in the pose shown, the robot is posed by dragging its parts or with the sliders, and **Record pose** stores it at the time cursor. **Test** plays the motion through the real solids and says where parts collide. While a moment of a motion is shown nothing can be dragged and the sliders wait — the picture is not the robot's pose. Agents show a motion to the person with `play_motion`. |
 | Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
-| Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. |
+| Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. **A motion can be run in the engine** (`simulate_motion`): the servos follow the motion's keyframes and the answer says how far the body went, how much it turned and leaned, the peak servo load and whether it fell — the hexapod's walk moves it 492 mm in 4 s (five cycles of 2 × 50 mm), backward the same, a turn 116°, leaning under 1°, servos at 44 % at most (asserted in the sample's test). The same drive is what Controls shows live with Physics on. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 84 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 106 tests): the hierarchy and joint commands in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking without contact, its board routed and exportable. `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 108 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 197 tests in 35 files on 2026-11-14 — 196 pass, 1 is skipped): the hierarchy and joint commands, the standard groups and the input links in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -758,11 +850,20 @@ pointing at the right line, checks, BOM). It passes.
 - Everything still open in the roadmap (section 6b): the Motion workspace (named
   motions, a timeline, playback), multiple PCBs, the system flow view, the minimal
   hierarchy-first UI.
-- Physics: **only standing is simulated.** Parts are boxes of their size and mass that
-  touch the ground but not each other; there is no walking or motion playback in the
-  simulator, no stepper actuator, no IMU / camera simulation; it runs in the server's
-  thread; the robot is simulated where it is modelled, so a pose whose feet are off the
-  ground "falls" by that distance.
+- Physics: standing, a motion (`simulate_motion`) and the live drive in Controls are
+  simulated — **on a simple model.** Parts are boxes of their size and mass that touch
+  the ground but not each other (a leg can pass through a leg); the servos are ideal
+  position actuators with the stall torque of the catalog (no speed limit, no backlash);
+  there is no stepper actuator and no IMU / camera simulation; the standing analysis
+  runs in the server's thread; the robot is simulated where it is modelled, so a pose
+  whose feet are off the ground "falls" by that distance. The live drive always starts
+  from the pose all joints call 0, and its worker thread (`sim-worker`) exists only
+  after `npm run dev` was restarted — until then it steps in the server's thread.
+- Standard groups: the hexapod has no covers and no wiring parts yet, so two of its
+  five groups are empty; the catalog has no cables or hoses, and nothing is simulated
+  from `min_bend_radius_mm` yet — it is only asked for; a group is changed one part at
+  a time in the window (agents pass a list); the Parts place and the BOM are not split
+  by group; the view of the groups is not remembered across restarts.
 - Motions: played as kinematics with the body held still (in a walk the feet slide
   back where the real robot would move forward) — **not run in the physics engine**;
   the time line shows keyframes as marks only (no curve per joint, no dragging a
@@ -819,7 +920,7 @@ pointing at the right line, checks, BOM). It passes.
   it is told apart only by the open connections and rule errors it leaves.
 - Wiring: a single sheet; wires are simple three-segment paths (no routing around
   symbols — a wire that would cross one becomes labels); no buses, no hierarchy by
-  sub-assembly; no KiCad schematic export; no passive components (resistors, capacitors,
+  sub-assembly; no KiCad schematic import; no passive components (resistors, capacitors,
   connectors) in the catalog yet.
 - The second redesign, what is still missing from the mock-up: Schematic, PCB, Code and
   Parts keep their earlier inner layout (their own tool rows and side panels) inside the
@@ -830,9 +931,10 @@ pointing at the right line, checks, BOM). It passes.
   (`electron-vite build`) was not re-run after this change.
 - Controls: links are made by agents only — the window shows, tries and removes them;
   a stick is on or off (no speed from how far it is pushed); Test drive plays keyframe
-  motions as kinematics, not in the physics engine, and does not reach a real robot
+  motions as kinematics unless Physics is on, and does not reach a real robot
   (the firmware already takes the same commands over Wi-Fi — nothing sends them yet);
-  no link is exported into the firmware.
+  no link is exported into the firmware. Physics in Controls was tried in an isolated
+  web sandbox with synthetic key events, not with a real gamepad in the owner's window.
 - Motion flows: written by agents (no editor in the window); a step points at code by
   quoting it, so rewriting that code needs the step pointed again; the flow is not
   generated from the code, nor code from the flow; a motion is still keyframes — there
@@ -952,6 +1054,12 @@ pointing at the right line, checks, BOM). It passes.
 - The Browser pane and the Electron window are the owner's views. For a demo, a
   screenshot or a destructive experiment use `npm run sandbox` (port 7811) or the
   headless tests, not the owner's project.
+- **Short class names in `app.css` are global.** A row given the class `empty` (a group
+  with no parts) was thrown over the whole panel, because `.empty` is the empty-state
+  overlay (`position: absolute; inset: 0`). Before naming a state class, search the
+  style sheets for it; prefer a name that says the thing (`no-parts`). And a feature's
+  style sheet does not win over `shell.css` at equal specificity: `.controls-dock`
+  lost to `.dock` and the dock ran under the Controls panel — write `.dock.controls-dock`.
 <!-- STATUS:END -->
 
 ---

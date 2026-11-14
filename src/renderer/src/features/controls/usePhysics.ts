@@ -1,0 +1,44 @@
+import { useEffect, useRef } from 'react';
+import { client } from '@/state/api';
+import { request, useApp } from '@/state/store';
+
+/** How often the window tells the engine where the joints should go — which also says it is still here. */
+const SEND_MS = 50;
+
+/**
+ * Physics for the Controls place (brief 47). While on, the robot stands in the physics
+ * engine on the server: the pose Test drive would show becomes what the servos are asked
+ * for, and the robot is drawn where the engine says it really is — under gravity, on the
+ * ground, with the strength its servos have. While off nothing runs, here or there.
+ * `onEnded` is called when the server ends the drive by itself (the design changed).
+ */
+export function usePhysics(on: boolean, onEnded: () => void): void {
+  const ended = useApp((s) => s.simEnded);
+  const seen = useRef(ended);
+  const whenEnded = useRef(onEnded);
+  whenEnded.current = onEnded;
+
+  useEffect(() => {
+    if (ended === seen.current) return;
+    seen.current = ended;
+    if (on) whenEnded.current();
+  }, [ended, on]);
+
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    let timer = 0;
+    void request('sim.start').then((started) => {
+      if (!alive) return;
+      if (!started) return whenEnded.current();
+      // The pose the kinematic preview holds is the target; none means "stand as built".
+      timer = window.setInterval(() => void client.call('sim.targets', { joints: useApp.getState().jointPreview ?? {} }).catch(() => undefined), SEND_MS);
+    });
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      void client.call('sim.stop').catch(() => undefined);
+      useApp.setState({ simFrame: null });
+    };
+  }, [on]);
+}

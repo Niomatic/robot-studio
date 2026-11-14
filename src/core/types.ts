@@ -58,6 +58,15 @@ export interface Bounds {
 
 export type Domain = 'mechanical' | 'electronic' | 'electromechanical';
 
+/**
+ * The five standard groups every robot is organised in (brief 48): the chassis, what moves
+ * it, its electronics, what joins parts over a distance, and what only covers it.
+ */
+export type PartGroup = 'structure' | 'motion' | 'electronics' | 'wiring' | 'cover';
+
+/** How the window draws a group: as it is, see-through, or not at all. */
+export type GroupView = 'shown' | 'faded' | 'hidden';
+
 export type Category =
   | 'bearing'
   | 'motor'
@@ -169,6 +178,8 @@ export interface ModuleDef {
   name: string;
   domain: Domain;
   category: Category;
+  /** The standard group its parts are in (brief 48); from the category when absent. See core/groups.ts. */
+  group?: PartGroup;
   subcategory?: string;
   description?: string;
   manufacturer?: string;
@@ -243,6 +254,8 @@ export interface PartInstance {
   name: string;
   /** Sub-assembly this part belongs to; absent when it sits directly under the robot. */
   assemblyId?: string;
+  /** Its standard group, when that is not the group of its module. */
+  group?: PartGroup;
   position: Vec3;
   rotation: Vec3;
   /** Symbol position on the schematic sheet (parts with pins only). */
@@ -472,6 +485,8 @@ export interface UiState {
   playing: string | null;
   /** Dark or light window; remembered across restarts. */
   theme: Theme;
+  /** How each standard group is drawn in the 3D view; a group not named here is shown. */
+  groups: Partial<Record<PartGroup, GroupView>>;
 }
 
 export interface ActivityEntry {

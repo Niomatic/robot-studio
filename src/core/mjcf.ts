@@ -29,6 +29,10 @@ export interface MjcfJoint {
   name: string;
   /** Name of the joint (and of its actuator, when it has one) in the model. */
   mj: string;
+  /** The joint's value (degrees or mm) in the pose the model is written in — the engine's zero. */
+  value: number;
+  /** A slide (mm) instead of a hinge (degrees). */
+  slide: boolean;
   /** Stall torque of the part that drives it, N·m; undefined when nothing drives it. */
   stall_Nm?: number;
 }
@@ -95,7 +99,7 @@ export function buildMjcf(project: Project, lookup: ModuleLookup): Mjcf {
     hasParent.add(child.name);
     const driver = mate.joint.actuator ? lookup(project.parts.find((p) => p.id === mate.joint.actuator)?.moduleId ?? '') : undefined;
     const stall = Number(driver?.specs.stall_torque_Nm);
-    model.push({ id: mate.id, name: mate.joint.name, mj: safe(`${mate.id}_${mate.joint.name}`), ...(stall > 0 ? { stall_Nm: stall } : {}) });
+    model.push({ id: mate.id, name: mate.joint.name, mj: safe(`${mate.id}_${mate.joint.name}`), value: mate.joint.value, slide: mate.joint.type !== 'revolute', ...(stall > 0 ? { stall_Nm: stall } : {}) });
   }
   const roots = [...bodies.values()].filter((b) => !hasParent.has(b.name));
 

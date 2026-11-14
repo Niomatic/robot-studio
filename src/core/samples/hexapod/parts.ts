@@ -1,5 +1,5 @@
 import type { Feature } from '../../solid';
-import type { MechPort, Vec2, Vec3 } from '../../types';
+import type { MechPort, PartGroup, Vec2, Vec3 } from '../../types';
 import { ACROSS, BEARING, BOARD, BOARD_POSTS, BODY_OUTLINE, BRACKET, COLORS, COXA, FEMUR, FEMUR_POST, FRAME_POSTS, GAP, HORN, LEGS, LOBE, M3, MAST, ON_BOARD, PLATE, SERVO, TIBIA, TOP, type BoardSite, type LegSpec } from './dims';
 import { barXZ, block, drill, facePort, nutPocket, roundY, roundZ, screwSeat } from './kit';
 
@@ -35,6 +35,8 @@ export interface PartInput {
   mass_g?: number;
   /** Share of the volume that is plastic once printed (walls plus infill). */
   fill?: number;
+  /** Its standard group, when a made part is not structure (core/groups.ts). */
+  group?: PartGroup;
 }
 
 const PRINT = 'PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill.';
@@ -326,6 +328,7 @@ function controllerBoard(): PartInput {
     process: 'other',
     note: 'Two-layer FR-4, 1.6 mm. Order it from the board data of the PCB workspace, not from this solid.',
     color: COLORS.board,
+    group: 'electronics',
     mass_g: Math.round(width * height * thickness * 1.85e-3),
     features: [block([-width / 2, width / 2], [-height / 2, height / 2], [0, thickness]), ...BOARD_POSTS.map((p) => drill(M3.close, [p[0], p[1], thickness + 1], [0, 0, -1], thickness + 2))],
     ports: [
