@@ -338,6 +338,32 @@ Added by the owner on 2026-11-14 (while the Controls work was being committed �
     (File → Open sample robot, `open_sample`), and not only to the project that happens
     to be open. It is the starting point for the agents who develop the app after us.
 
+Added by the owner on 2026-11-14 (a Build place, and the project's files; "design it first,
+then build it"). Numbered from 94: briefs 83–89 are in the main checkout and 90–93 on branch
+`claude/robot-studio-project-structure-91ab98`, neither merged here yet.
+
+94. **A Build place, last in the top bar.** "Build" (or "Make"): going in, everything it
+    takes to build this robot is there, worked out automatically from what the design
+    already knows, in a tidy, orderly structure — think of what building a robot needs.
+95. **Manufacturing files, named and tidy.** The mechanical parts' manufacturing files are
+    exported in the right format, named after the parts, into a folder the person
+    chooses — and "Export all" writes everything for manufacturing into one folder.
+96. **The board's data for fabrication and assembly**, in the standard formats a
+    manufacturer works from; more than one format where there is more than one.
+97. **What to buy**: the products to buy listed, to print and to export as PDF.
+98. **Programming the micro-controllers without building a programmer.** Where the
+    programmers and the build tools of a chip are open source and ready — the person
+    gets a package and that is all — Robot Studio does it itself. Where they are not, the
+    work goes on in the software (the IDE) its maker provides.
+99. **The project's structure as files.** Somewhere the person sees the structure of the
+    project by its files and what is in it — the Parts place is only the mechanical design.
+    It may also be in Build, as a hierarchy, but it is secondary: the build is the main thing.
+
+How these were taken (2026-11-14): the mock-up is `docs/build-mockup.html`; the place was
+built from it the same day (section 6, "Build"). The project's own files are the Project
+place of briefs 90–93, built on its branch and not merged — which is why the owner did not
+see it; the Build place shows its own folder as files (brief 99 in part).
+
 ### 1.2 Original wording (Persian, verbatim)
 
 > میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
@@ -587,6 +613,32 @@ On the sample (2026-11-14, dictated):
 > راحت همیشه لود بشه. حالا ای ایجنت های بعدی که خواستن اپ رو دیولپ بکنن حداقل یه استارت
 > پوینتی داشته باشن برای این ربات.
 
+On a Build place and the project's files (2026-11-14, dictated; "توان اصلی" is taken as
+"تب اصلی", the top bar; "مگر اینکه اینا اوپن سورس باشن" as the condition it reads as):
+
+> به توان اصلی میخوام یه تب اضافه بکنی آخرش به عنوان بیلد. و این یا مثلا میک، نمیدونم یه چیز
+> این شکلی. خب که وقتی داخلش میره تمام کارهایی که باید بکنه برای اینکه این ربات ساخته بشه قرار
+> بگیره به صورت اتومات از روی اطلاعاتی که داره دیگه. مثلا چی؟ مثلا قسمت های مکانیکی میاد، آقا
+> مثلا اکسپورت مانیفکتچرینگش رو مثلا داشته باشه، بزنه تمام فایل های مانیفکتچرینگ لازم با اسم
+> قطعات و مرتب و ترتمیز با فرمت مناسب اکسپورت بشه. یعنی سیو بکنه دیگه، اکسپورتش مثلا توی فولدری
+> که انتخاب میکنه سیو بشه. یا اینکه یه اکسپورت آل هم داشته باشه دیگه، همه رو مثلا توی فولدری
+> اکسپورت بکنه، چیزای مانیفکتچرینگ. یکی دیگه میخوام مثلا این باشه که بحثای مثلا پی سی بی و
+> مونتاژ و اینها رو اکسپورت بکنه، دیتاش، چیزی که استاندارد مانیفکتچرینگ اونه. حالا با فرمت
+> مختلفی ساپورت می‌کنه، فرمت مختلف اجازه میده. یکی دیگه‌اش اینه که مثلا بای پروداکت، پروداکتی که
+> بعد بخره رو لیست بکنه مشخص بکنه. بتونه بزنه پرینت کنه، اکسپورت کنه پی دی اف. یکی دیگه بحث
+> پروگرام کردن میکروهاست. خب قاعدتا من دلم نمیخواد که بیام اینجا پروگرامر بسازم که، مثلا باید
+> احتمالاً وصل شه به اون نرم افزاری که مگر اینکه اینا اوپن سورس باشن، یعنی اگر اینطوری باشه که
+> پروگرامرهای آرم و پروگرام مثلا اونی که بیلد میکنین برای همه میکرو اوپن سورس و همه چی آماده
+> است، طرف فقط یه پکیج میتونه بگیره و چیز کنه، خب خودمون میتونیم انجام بدیم. اما اگر نه، خب بعد
+> با آیدی که اونا میدن دیگه کار انجام بشه دیگه، ادامش. اینا رو میخوام یه همچین چیزی رو دیزاین
+> بکنی، اول طراحی بکنی و بعد پیاده سازی بکنی. در ضمن در مورد بخش مربوط به همون لیست آیتم، لیست
+> پراجکت که بهت گفتم، باید یه هایراکی فایل و اینها تو بتونی نشون بدی که من الان توی نمیبینم اصلا
+> جایی همچین چیزی گذاشته، چون پارتس لیستی که گذاشته خیلی مربوط به بخش فقط همین طراحی مکانیکاله،
+> در حالی که من چیزی که خواستم این بود که یه جایی باشه که طرف بزنه ساختار پراجکتش بر اساس فایل
+> ها و چیزایی که هست رو بتونه ببینه. حالا همین تا همون بیلد هم میتونی، البته یه جا بذاری که مثلا
+> هایراکی شده، ولی اون قسمت فرعیه. چیز اصلی که گفتم باید داشته باشه همینی که گفتم. عملا میتونی
+> فکر کنی ساخته یه ربات چه کارهایی میخواد، اون باید اونجا ساختار مرتب و منظمی داشته باشه.
+
 Eleventh message (2026-11-14, about the first version of the second mock-up):
 
 > ببین، در نوار بالا فقط آیکون اگر بذاری کاربر اصلا نمیفهمه چی به چیه. باید نوشتش هم
@@ -811,6 +863,12 @@ src/
     facePort.ts     a face of a solid in words, and as a mounting point (port)
     mjcf.ts         the robot as a MuJoCo model: bodies from rigid mates, hinges from joints
     samples/hexapod the reference robot, built by code (section 6c)
+    build/          what it takes to build the robot (briefs 94–99): plan (make / board / buy /
+                    program, read from the design), program (how each controller is programmed:
+                    built in, copied, or the maker's tool), status (each step in words), layout
+                    (the build folder, file by file), shopping (the list as CSV, PDF and a page
+                    to print), pdf (A4 text and rules in Helvetica), readme (the words that go
+                    with the files)
     solid.ts        the feature list a solid is made of (schema + validation, no kernel)
     meshCodec.ts    binary mesh format shared by the server and the 3D view
     catalog/        built-in module library (bearings, motors, electronics, hardware)
@@ -846,6 +904,10 @@ src/
                     The only folder that may import replicad.
     solids/         SolidService: derives and caches solids, serves meshes by hash,
                     STEP import, STEP / STL export
+    build/          BuildService: writes the build folder — made parts through the kernel, the
+                    board through the EDA core, the shopping list, each controller's sketch and
+                    compiled program — only into a folder it made, removing only what its own
+                    manifest (build.json) says it wrote
     firmware/       arduino-cli: releases (pinned downloads), CliLocator, CliInstaller,
                     ArduinoCli (process wrapper), SketchWorkspace, CompileOutput,
                     FirmwareService (orchestration only)
@@ -890,6 +952,10 @@ src/
                     usePhysics (the Physics switch: the server's drive follows the preview);
                     ControlOutline (the controls and connections in the robot's outline)
       agent/        McpDialog, ApprovalDialog
+      build/        the Build place: BuildView (composition), BuildPanel (the steps, or the folder
+                    as files: FileTree; the build folder and "Export all"), one sheet per step —
+                    MakeSheet, BoardStep, BuySheet, ProgramSheet (reuses code/ProgramPanel) —,
+                    SheetHead (the head every sheet shares), useBuild, build.css
     src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing), GroupIcon (a
                     standard group's icon in its colour)
     src/three/      scene helpers, kernel meshes, theme.ts (the 3D scene's colours per theme),
@@ -982,14 +1048,20 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   **New design** (leads to the Parts place). Nothing replaces the outline and no card
   opens on the right while adding. A new thing that can be added is a new kind in
   `features/add/AddDialog.tsx`, not a new button beside "Add".
-- **Six places, each with its name beside its icon, always** (brief 39) — Robot,
-  Motion, Schematic, PCB, Code, Parts. Controls is not one of them (brief 78): it is a
+- **Seven places, each with its name beside its icon, always** (brief 39) — Robot,
+  Motion, Schematic, PCB, Code, Parts, and Build last (brief 94). Controls is not one of them (brief 78): it is a
   mode of the Robot place, entered and left with the Controls button of the Robot dock;
   as a workspace it is still called `controls`, so the server and the agents can ask for it. Below 1400 px the places take a row of
   their own rather than losing a name or running into the pills. The two electrical places carry their real names
   (brief 40): they were "Wiring" and "Board" until 2026-11-14, and older notes in this
   file still call them that. The tooltip says what a place is for. A new place is one
   entry in `app/workspaces.ts`.
+- **Build is the order the robot is built in** (briefs 94–99): on the left four steps —
+  Make, Circuit board, Buy, Program — each with its state in a few words and a dot
+  (green ready, amber to do), or the same as the files of the build folder ("Steps" /
+  "Files"); under them where the build goes and "Export all". On the right the sheet of
+  one step: what it is, one sentence on where it stands, its export, and its lists. Nothing
+  is selected here, so no part card opens.
 - **Each place says what to do next in one row.** Board: its state in words, "Route
   board", "Order files". Motion: Play, the time line, "Record pose". Wiring: the list
   of connections. A second row of controls is a sign the place is doing two jobs.
@@ -1076,7 +1148,7 @@ section 6 lists what of the mock-up is still missing. What it proposes:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-14 (wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-14 (the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; before it, wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -1111,8 +1183,9 @@ _Last updated: 2026-11-14 (wires as their own thing, with a length, standard siz
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. **A motion can be run in the engine** (`simulate_motion`): the servos follow the motion's keyframes and the answer says how far the body went, how much it turned and leaned, the peak servo load and whether it fell — the hexapod's walk moves it 492 mm in 4 s (five cycles of 2 × 50 mm), backward the same, a turn 116°, leaning under 1°, servos at 44 % at most (asserted in the sample's test). The same drive is what Controls shows live with Physics on. |
 | Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 451 parts (23 of them wires), 18 joints, wired — in the schematic and in 3D — with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 96 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 164 tests in 22 files on 2026-11-14, all passing): the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| Build | **Everything it takes to build the robot, in the order it is done** (briefs 94–99, `src/core/build`, `src/server/build`, `features/build`; mock-up `docs/build-mockup.html`). The last place of the top bar. Read from the design, nothing typed in: **1 Make** — the made parts by process and material, how many, how each is made (the recipe the group shares said once), mass, and the files: STL and STEP for a 3D print, STEP for CNC, laser, sheet metal and the rest, named after the part and how many (`tibia_x6.stl`), saved one by one or all; a part with no exact solid says so. **2 Circuit board** — size, parts on it, open connections, rule problems, and the files for the board house (Gerber RS-274X layers and the Excellon drill file, also as one zip), for assembly (parts list, pick-and-place positions, CSV) and for KiCad. **3 Buy** — the bought parts by the five standard groups with maker, standard and where each goes, and the wire as a cut list (pieces, lengths, metres); printed from the window, or written as a PDF (A4, a box to tick on every line, page numbers) and a CSV with every designator. **4 Program** — each controller with how its program gets onto it: *built in* (arduino-cli and the open-source uploader of its board package — avrdude, esptool, picotool, bossac — run by Robot Studio, with the guided Program flow right there), *copied onto it* (a Linux computer: files and how to copy them), or *the maker's tool* (arduino-cli has no board for it: sources exported). **The build folder**: `<robot>-build/` with `1-make/<process>/`, `2-circuit-board/` (`gerbers/`), `3-buy/`, `4-program/<id>-<board>/` (the sketch in a folder named after it, as the Arduino IDE wants, its pin map, `compiled/` when it was compiled from its current code in this session, `HOW-TO.txt`), a `README.txt` in the order of the steps and `build.json`. "Export all" or one step at a time; the window chooses the folder with the desktop's dialog (the app's exports folder until then). It never writes into a folder that holds files it did not write, and on a new export removes only what its manifest says it wrote. "Files" shows that folder as a tree, as planned and, once written, as written with sizes. Agents: `get_build_plan`, `export_build` (`steps`, `folder`). The reference hexapod: 45 files in about 14 s — 17 part files, 15 board files, the list, both computers' programs (asserted: every made part has its files, the board is ready, 23 wire pieces, U1 built in with esptool, U2 copied). |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 98 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 178 tests in 24 files on 2026-11-14, all passing): the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); the build plan and the build folder (written for real through the kernel and the EDA core: its layout, the PDF's cross-references, removing only its own files, refusing a folder of someone else's, a failed export that does not lock the folder); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -1120,6 +1193,19 @@ results (mate geometry, net naming, pin map, program flow, real compile, a compi
 pointing at the right line, checks, BOM). It passes.
 
 ### Not built yet (do not present these as existing)
+
+- Build: no prices, shops or order links (the catalogue has none — the list says what and
+  how many, not where); no 3MF, DXF or drawings among the make files (the drawings of
+  brief 86 are in the main checkout and belong in step 1 once merged); one circuit board
+  (several boards, brief 14, are in the main checkout); the board's assembly files are our
+  own CSV, not a given house's template (JLCPCB's BOM / CPL columns); a compiled program
+  goes into the export only when it was compiled in this session from the code it has now
+  — Export does not compile; the window learns of an export an agent made only when the
+  place is opened again; the folder chosen is not remembered across restarts; uploading
+  through a programmer that is not a USB cable, and any maker's tool, were not tried — no
+  catalogue controller needs one; the PDF list and printing were looked at as a picture
+  (ImageMagick) and in a web sandbox, not printed on paper, and not in the owner's
+  Electron window; mechanical assembly instructions (what goes on first) are not a step.
 
 - Everything still open in the roadmap (section 6b): the Motion workspace (named
   motions, a timeline, playback), multiple PCBs, the system flow view, the minimal
@@ -1507,6 +1593,13 @@ they are finished and verified.
    layout of Schematic / PCB / Code / Parts, panels that fold in a narrow window, the
    list of motions as a card, an editor for links and flows in the window, Test drive
    on a real robot over Wi-Fi.
+12. **The Build place** (briefs 94–99) — *mock-up and first version 2026-11-14:* ✔ the
+    plan read from the design, ✔ the build folder and Export all, ✔ make files, ✔ board
+    files, ✔ shopping list as PDF / CSV / print, ✔ how each controller is programmed, with
+    the guided flow. **Still open**, in the order a builder would miss them: the drawings
+    of brief 86 and several boards once the main checkout is merged; prices and shops;
+    a house's own assembly templates; mechanical assembly steps; the Project place
+    (briefs 90–93, on its branch) merged beside it, for the project's own files.
 
 ---
 
@@ -1601,6 +1694,10 @@ How the two fit together here:
   project, anything that moves real hardware (uploads, motion) without the user knowing.
 
 ### Known debt (written before this standard — split these by job, roadmap item 5)
+
+- `core/build/pdf.ts` (2026-11-14, this branch) and `core/drawing/pdf.ts` (the main
+  checkout's drawings) are two small Helvetica PDF writers written apart: once both are
+  merged, keep one writer (pages, text, rules, arcs) and let both use it.
 
 - Done 2026-11-13: `core/commands.ts` and `server/mcp.ts` are split by domain; the
   inspector is one file per kind of selection.

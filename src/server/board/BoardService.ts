@@ -42,32 +42,43 @@ export class BoardService {
     return this.checked.findings;
   }
 
-  /** Writes what a board house needs: Gerber layers and the drill file (also zipped), the parts list and the positions. */
-  async exportFabrication(): Promise<{ folder: string; zip: string; files: string[]; warnings: string[] }> {
+  /** What a board house needs, in memory: Gerber layers and the drill file, the parts list and the positions — and what is wrong with them. */
+  async fabricationFiles(): Promise<{ gerbers: Record<string, string>; tables: Record<string, string>; warnings: string[] }> {
     const { project, lookup } = this.store;
     if (!Object.keys(project.pcb.placements).length) throw new Error('There is nothing on the board yet. Place the parts first.');
     const gerbers = await this.eda.gerbers(boardCircuit(project, lookup));
-    const name = slug(project.name);
-    const folder = join(this.exportsDir, `${name}-board`);
-    mkdirSync(folder, { recursive: true });
     const tables = { 'bom.csv': boardBomCsv(project, lookup), 'positions.csv': boardPositionsCsv(project) };
-    for (const [file, text] of Object.entries({ ...gerbers, ...tables })) writeFileSync(join(folder, file), text, 'utf8');
-    const zip = join(folder, `${name}-gerbers.zip`);
-    writeFileSync(zip, zipFiles(gerbers));
     const open = ratsnest(project, lookup).length;
     const problems = await this.check();
     const warnings = [
       ...(open ? [`${open} connection(s) are not routed: the board would not work as it is.`] : []),
       ...(problems.length ? [`The design-rule check reports ${problems.length} problem(s); see run_checks.`] : []),
     ];
+    return { gerbers, tables, warnings };
+  }
+
+  /** Writes what a board house needs: Gerber layers and the drill file (also zipped), the parts list and the positions. */
+  async exportFabrication(): Promise<{ folder: string; zip: string; files: string[]; warnings: string[] }> {
+    const { gerbers, tables, warnings } = await this.fabricationFiles();
+    const name = slug(this.store.project.name);
+    const folder = join(this.exportsDir, `${name}-board`);
+    mkdirSync(folder, { recursive: true });
+    for (const [file, text] of Object.entries({ ...gerbers, ...tables })) writeFileSync(join(folder, file), text, 'utf8');
+    const zip = join(folder, `${name}-gerbers.zip`);
+    writeFileSync(zip, zipFiles(gerbers));
     return { folder, zip, files: [...Object.keys(gerbers), ...Object.keys(tables)], warnings };
+  }
+
+  /** The board as the text of a KiCad file. */
+  async kicadText(): Promise<string> {
+    const { project, lookup } = this.store;
+    return this.eda.kicadPcb(boardCircuit(project, lookup));
   }
 
   /** Writes the board as a KiCad file, for work beyond what Robot Studio does. */
   async exportKicad(): Promise<{ path: string }> {
-    const { project, lookup } = this.store;
-    const path = join(this.exportsDir, `${slug(project.name)}.kicad_pcb`);
-    writeFileSync(path, await this.eda.kicadPcb(boardCircuit(project, lookup)), 'utf8');
+    const path = join(this.exportsDir, `${slug(this.store.project.name)}.kicad_pcb`);
+    writeFileSync(path, await this.kicadText(), 'utf8');
     return { path };
   }
 }

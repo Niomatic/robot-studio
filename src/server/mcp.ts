@@ -4,6 +4,7 @@ import type { Command } from '@core/commands';
 import type { ToolInfo } from '@core/protocol';
 import type { ApprovalBroker } from './Approvals';
 import type { BoardService } from './board/BoardService';
+import type { BuildService } from './build/BuildService';
 import type { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import type { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import type { MotionSweep } from './diagnostics/MotionSweep';
@@ -12,6 +13,7 @@ import type { FirmwareService } from './firmware/FirmwareService';
 import type { WireService } from './wires/WireService';
 import { registerAnalysisTools } from './mcp/analysisTools';
 import { registerAssemblyTools } from './mcp/assemblyTools';
+import { registerBuildTools } from './mcp/buildTools';
 import { registerWireTools } from './mcp/wireTools';
 import { registerCatalogTools } from './mcp/catalogTools';
 import { registerFirmwareFileTools } from './mcp/firmwareFileTools';
@@ -48,6 +50,7 @@ export interface McpContext {
   travel: JointSweepAnalyzer;
   motions: MotionSweep;
   board: BoardService;
+  build: BuildService;
   wires?: WireService;
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
@@ -131,6 +134,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerFirmwareTools(tool, ctx, run);
   registerPcbTools(tool, ctx, run);
   registerAnalysisTools(tool, ctx);
+  registerBuildTools(tool, ctx);
   registerWindowTools(tool, ctx);
 
   return server;

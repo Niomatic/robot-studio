@@ -1,7 +1,8 @@
-import { Boxes, CircuitBoard, CodeXml, Play, Workflow, Wrench, type LucideIcon } from 'lucide-react';
+import { Boxes, CircuitBoard, CodeXml, Factory, Play, Workflow, Wrench, type LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { Workspace } from '@core/types';
 import { BoardView } from '@/features/board/BoardView';
+import { BuildView } from '@/features/build/BuildView';
 import { FirmwareView } from '@/features/code/FirmwareView';
 import { ControlsView } from '@/features/controls/ControlsView';
 import { MotionView } from '@/features/motion/MotionView';
@@ -27,6 +28,7 @@ export const WORKSPACE_LIST: WorkspaceInfo[] = [
   { id: 'pcb', label: 'PCB', formal: 'The circuit board', icon: CircuitBoard, view: BoardView },
   { id: 'code', label: 'Code', formal: 'Firmware', icon: CodeXml, view: FirmwareView },
   { id: 'mechanical', label: 'Parts', formal: 'Mechanical design', icon: Wrench, view: Mechanical },
+  { id: 'build', label: 'Build', formal: 'Everything it takes to build the robot: make, order the board, buy, program', icon: Factory, view: BuildView },
 ];
 
 /**

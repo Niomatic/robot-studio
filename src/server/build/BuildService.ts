@@ -1,0 +1,178 @@
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
+import { BUILD_STEPS, MANIFEST, README, STEP_FOLDER, buildFolderName, buildPlan, howToText, readmeText, shoppingCsv, shoppingPdf, type BuildExport, type BuildPlan, type BuildState, type BuildStepId, type WrittenFile } from '@core/build';
+import { generatePinMap } from '@core/pinmap';
+import type { BoardService } from '../board/BoardService';
+import { zipFiles } from '../board/zip';
+import type { FirmwareService } from '../firmware/FirmwareService';
+import type { SolidService } from '../solids/SolidService';
+import type { ProjectStore } from '../store';
+
+interface Manifest {
+  robotStudio: 'build';
+  project: { id: string; name: string };
+  writtenAt: string;
+  files: WrittenFile[];
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+type Put = (step: BuildStepId | null, path: string, data: string | Uint8Array, encoding?: BufferEncoding) => void;
+
+/**
+ * Writes the build folder (brief 94): every file it takes to build the robot, in the
+ * layout of `@core/build`. It only ever writes inside a folder it made itself, and only
+ * removes the files its own manifest says it wrote there.
+ */
+export class BuildService {
+  private parent: string | null = null;
+  private last: BuildExport | null = null;
+  private running = false;
+
+  constructor(private store: ProjectStore, private solids: SolidService, private board: BoardService, private firmware: FirmwareService, private exportsDir: string) {}
+
+  get state(): BuildState {
+    return { folder: this.folder(), chosen: this.parent !== null, last: this.last?.folder === this.folder() ? this.last : null };
+  }
+
+  folder(parent = this.parent ?? this.exportsDir): string {
+    return join(parent, buildFolderName(this.store.project.name));
+  }
+
+  /** Where the build goes from now on: inside this existing folder. */
+  choose(parent: string): BuildState {
+    if (!isAbsolute(parent) || !existsSync(parent) || !statSync(parent).isDirectory()) throw new Error(`"${parent}" is not an existing folder. Give the full path of a folder; the build is written into a new folder inside it.`);
+    this.parent = resolve(parent);
+    return this.state;
+  }
+
+  async export(steps: BuildStepId[] = BUILD_STEPS, parent?: string): Promise<BuildExport> {
+    if (this.running) throw new Error('The build is being written already. Wait until it finishes.');
+    if (parent) this.choose(parent);
+    this.running = true;
+    try {
+      return await this.write(steps.length ? steps : BUILD_STEPS);
+    } finally {
+      this.running = false;
+    }
+  }
+
+  private async write(steps: BuildStepId[]): Promise<BuildExport> {
+    const started = Date.now();
+    const { project, lookup } = this.store;
+    const plan = buildPlan(project, lookup);
+    const folder = this.folder();
+    const before = this.manifest(folder);
+    mkdirSync(folder, { recursive: true });
+
+    const written: WrittenFile[] = [];
+    const warnings: string[] = [];
+    const at = (path: string) => {
+      const target = resolve(folder, path);
+      if (!target.startsWith(folder + sep)) throw new Error(`"${path}" would be written outside the build folder.`);
+      mkdirSync(dirname(target), { recursive: true });
+      return target;
+    };
+    const put: Put = (step, path, data, encoding = 'utf8') => {
+      const buffer = typeof data === 'string' ? Buffer.from(data, encoding) : data;
+      writeFileSync(at(path), buffer);
+      written.push({ path, step, bytes: buffer.byteLength });
+    };
+    const record = (files: WrittenFile[]) => {
+      const manifest: Manifest = { robotStudio: 'build', project: { id: project.id, name: project.name }, writtenAt: new Date().toISOString(), files };
+      writeFileSync(join(folder, MANIFEST), JSON.stringify(manifest, null, 1));
+      return manifest.writtenAt;
+    };
+    // Marked as ours before its first file: an export that fails half-way must not lock the folder against the next one.
+    const old = before?.files ?? [];
+    record(old);
+    try {
+      await this.writeSteps(plan, steps, put, at, written, warnings);
+    } catch (e) {
+      const now = new Set(written.map((f) => f.path));
+      record([...old.filter((f) => !now.has(f.path)), ...written]);
+      throw e;
+    }
+
+    // Files this folder held from an earlier export of the same steps, and that are not part of the build any more.
+    const kept = new Set(written.map((f) => f.path));
+    for (const prior of old) {
+      if (!prior.step || !steps.includes(prior.step) || kept.has(prior.path)) continue;
+      const target = resolve(folder, prior.path);
+      if (target.startsWith(folder + sep) && existsSync(target)) unlinkSync(target);
+    }
+    put(null, README, readmeText(plan, today()));
+    const files = [...old.filter((f) => f.step && !steps.includes(f.step)), ...written];
+    this.last = { folder, steps, files, warnings, finishedAt: record(files), ms: Date.now() - started };
+    return this.last;
+  }
+
+  /** The files of each step asked for. */
+  private async writeSteps(plan: BuildPlan, steps: BuildStepId[], put: Put, at: (path: string) => string, written: WrittenFile[], warnings: string[]): Promise<void> {
+    const { project, lookup } = this.store;
+    const inStep = (step: BuildStepId, path: string) => `${STEP_FOLDER[step]}/${path}`;
+    if (steps.includes('make')) await this.writeMake(plan, (path) => at(inStep('make', path)), written, warnings);
+    if (steps.includes('board')) {
+      if (!plan.board) warnings.push('Nothing is placed on the circuit board, so no board files were written.');
+      else {
+        const { gerbers, tables, warnings: problems } = await this.board.fabricationFiles();
+        warnings.push(...problems.map((w) => `Circuit board: ${w}`));
+        for (const [name, text] of Object.entries(gerbers)) put('board', inStep('board', `gerbers/${name}`), text);
+        put('board', inStep('board', `${plan.slug}-gerbers.zip`), zipFiles(gerbers));
+        for (const [name, text] of Object.entries(tables)) put('board', inStep('board', name), text);
+        put('board', inStep('board', `${plan.slug}.kicad_pcb`), await this.board.kicadText());
+      }
+    }
+    if (steps.includes('buy') && (plan.buy.length || plan.wires.length)) {
+      put('buy', inStep('buy', 'shopping-list.pdf'), shoppingPdf(plan, today()), 'latin1');
+      put('buy', inStep('buy', 'shopping-list.csv'), shoppingCsv(plan));
+    }
+    if (steps.includes('program')) {
+      for (const item of plan.program) {
+        const src = item.sketch ? `${item.sketch}/` : '';
+        const path = (file: string) => inStep('program', `${item.folder}/${file}`);
+        for (const file of project.firmware.filter((f) => f.partId === item.partId)) put('program', path(`${src}${file.path}`), file.content);
+        put('program', path(`${src}${item.pinMap}`), generatePinMap(project, lookup, item.partId));
+        const binaries = item.route === 'built-in' ? this.firmware.binaries(item.partId) : [];
+        for (const b of binaries) {
+          const rel = path(`compiled/${b.file}`);
+          copyFileSync(b.path, at(rel));
+          written.push({ path: rel, step: 'program', bytes: statSync(b.path).size });
+        }
+        put('program', path('HOW-TO.txt'), howToText(item, binaries.map((b) => b.file)));
+        if (item.route === 'built-in' && !binaries.length) warnings.push(`${item.partId} has not been compiled from its current code in this session, so only its sources were written. Build it, then export again.`);
+        if (item.route === 'vendor') warnings.push(`${item.partId} (${item.board}) cannot be built here: its sources were written for the tool its maker provides.`);
+      }
+    }
+  }
+
+  /** Each made part in the formats of its process, through the CAD kernel. */
+  private async writeMake(plan: BuildPlan, at: (path: string) => string, written: WrittenFile[], warnings: string[]): Promise<void> {
+    for (const group of plan.make) {
+      for (const item of group.items) {
+        if (!item.formats.length) warnings.push(`${item.name} is drawn from simple shapes, not as an exact solid, so no file was written for it.`);
+        for (const format of item.formats) {
+          const path = `${group.process}/${item.file}.${format}`;
+          const { bytes } = await this.solids.export(item.moduleId, format, at(path));
+          written.push({ path: `${STEP_FOLDER.make}/${path}`, step: 'make', bytes });
+        }
+      }
+    }
+  }
+
+  /** The manifest of an earlier export in this folder. A folder that holds other files is never written into. */
+  private manifest(folder: string): Manifest | null {
+    if (!existsSync(folder)) return null;
+    const file = join(folder, MANIFEST);
+    if (!existsSync(file)) {
+      if (readdirSync(folder).length) throw new Error(`${folder} already holds files that Robot Studio did not write. Choose another folder for the build.`);
+      return null;
+    }
+    try {
+      const m = JSON.parse(readFileSync(file, 'utf8')) as Manifest;
+      return m.robotStudio === 'build' && Array.isArray(m.files) ? m : null;
+    } catch {
+      return null;
+    }
+  }
+}

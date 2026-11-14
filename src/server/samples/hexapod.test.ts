@@ -6,6 +6,7 @@ import { Vector3 } from 'three';
 import { boardCircuit } from '@core/boardCircuit';
 import { atRest, type MotionRun } from '@core/drive';
 import { buildMjcf } from '@core/mjcf';
+import { buildPlan, stepStatus } from '@core/build';
 import { buildBom, totalMass } from '@core/checks';
 import { chainTo, pointAt } from '@core/ik';
 import { groupCounts } from '@core/groups';
@@ -354,5 +355,19 @@ describe('sample: Hexapod H1', () => {
     const mass = totalMass(bom);
     expect(mass).toBeGreaterThan(2000);
     expect(mass).toBeLessThan(2600);
+  });
+
+  it('has everything it takes to build it: every made part as a file, a board to order, a cut list, both computers', () => {
+    const plan = buildPlan(project, lookup);
+    report('build', plan);
+    expect(plan.make.flatMap((g) => g.items).filter((i) => !i.formats.length)).toEqual([]);
+    expect(plan.make[0]).toMatchObject({ process: '3d-print', material: 'PETG' });
+    expect(stepStatus('board', plan, [], null).state).toBe('ready');
+    expect(plan.wires.reduce((n, w) => n + w.lengths_mm.length, 0)).toBe(23);
+    expect(plan.wires.every((w) => w.lengths_mm.every((l) => l > 50))).toBe(true);
+    expect(plan.program.map((p) => [p.partId, p.route, p.uploader])).toEqual([
+      ['U1', 'built-in', 'esptool'],
+      ['U2', 'copy', undefined],
+    ]);
   });
 });

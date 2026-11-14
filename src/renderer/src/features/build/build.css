@@ -1,0 +1,114 @@
+/* The Build place (briefs 94–98): the steps on the left, the sheet of one step on the right.
+   Every class starts with bd- : short class names are global in this window. */
+
+.bd-place { position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 45%, var(--bg-2), var(--bg-0) 72%); }
+
+/* ── the steps, or the build folder as files ── */
+.bd-side { position: absolute; left: var(--gap); top: var(--gap); bottom: var(--gap); width: 300px; display: flex; flex-direction: column; overflow: hidden; }
+.bd-side-head { flex: none; padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+.bd-side-head .section-title { margin-bottom: 2px; }
+.bd-side-title { font-size: 14px; font-weight: 650; line-height: 1.3; }
+.bd-seg { margin-top: 10px; }
+.bd-seg button { flex: 1; justify-content: center; }
+.bd-side-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; }
+
+.bd-step { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); text-align: left; cursor: pointer; }
+.bd-step:hover { background: var(--bg-3); }
+.bd-step.on { background: var(--accent-soft); }
+.bd-n { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); color: var(--text-2); font-size: 11.5px; font-weight: 700; }
+.bd-step.ready .bd-n { border-color: var(--ok); color: var(--ok); }
+.bd-step.todo .bd-n { border-color: var(--warn); color: var(--warn); }
+.bd-step-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bd-step-title { font-weight: 650; }
+.bd-step-sub { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.bd-step.ready .bd-dot { background: var(--ok); }
+.bd-step.todo .bd-dot { background: var(--warn); }
+.bd-subs { margin: 0 0 6px 38px; padding-left: 8px; border-left: 1px solid var(--line); }
+.bd-subs button { display: flex; gap: 8px; width: 100%; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text-2); font-size: 12.5px; text-align: left; cursor: pointer; }
+.bd-subs button:hover { background: var(--bg-3); color: var(--text); }
+.bd-count { margin-left: auto; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+.bd-tree { font-size: 12.5px; }
+.bd-row { display: flex; align-items: center; gap: 6px; width: 100%; height: 24px; padding-right: 6px; border: 0; border-radius: 5px; background: none; color: var(--text-2); text-align: left; white-space: nowrap; cursor: pointer; }
+.bd-row:hover { background: var(--bg-3); color: var(--text); }
+.bd-row.dir { color: var(--text); font-weight: 500; }
+.bd-chev { flex: none; color: var(--text-3); transition: transform 0.12s; }
+.bd-chev.open { transform: rotate(90deg); }
+.bd-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bd-size { margin-left: auto; padding-left: 8px; color: var(--text-3); font-size: 11.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.bd-ext { flex: none; min-width: 30px; text-align: center; padding: 1px 3px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg-2); color: var(--text-3); font: 600 9px var(--mono); }
+
+.bd-side-foot { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+.bd-side-foot .section-title { margin: 0; }
+.bd-folder { display: flex; align-items: center; gap: 2px; min-width: 0; }
+/* The end of a long path is what tells folders apart: cut it at the start. */
+.bd-path { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; direction: rtl; text-align: left; font: 11.5px var(--mono); color: var(--text-2); }
+.bd-side-foot > .btn { justify-content: center; height: 34px; }
+.bd-last { text-align: center; font-size: 11.5px; color: var(--text-3); }
+
+/* ── the sheet of a step ── */
+.bd-sheet { position: absolute; left: calc(2 * var(--gap) + 300px); right: var(--gap); top: var(--gap); bottom: var(--gap); display: flex; flex-direction: column; overflow: hidden; }
+.bd-head { flex: none; display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px 14px; border-bottom: 1px solid var(--line); }
+.bd-head-icon { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.bd-head-text { min-width: 0; }
+.bd-head-text h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.bd-head-text p { margin: 2px 0 0; color: var(--text-2); }
+.bd-verdict { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; font-weight: 500; color: var(--text-3); }
+.bd-verdict .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.bd-verdict.ready { color: var(--ok); }
+.bd-verdict.todo { color: var(--warn); }
+.bd-actions { flex: none; display: flex; gap: 6px; margin-left: auto; }
+.bd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px 24px; }
+
+.bd-block { margin-top: 18px; scroll-margin-top: 12px; }
+.bd-block-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.bd-block-head h3 { margin: 0; font-size: 13px; font-weight: 650; }
+.bd-block-head span { font-size: 12px; color: var(--text-3); }
+.bd-group-title { display: inline-flex; align-items: center; gap: 7px; }
+
+.bd-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.bd-recipe { margin: 0 0 4px; color: var(--text-2); font-size: 12.5px; }
+.bd-recipe b { color: var(--text); font-weight: 600; }
+.bd-table th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.bd-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.bd-table tbody tr:hover td { background: var(--bg-2); }
+.bd-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bd-table .right { text-align: right; }
+.bd-q { width: 44px; font-weight: 700; }
+.bd-strong { font-weight: 600; }
+.bd-refs { display: block; margin-top: 1px; color: var(--text-3); font: 400 11px var(--mono); }
+.bd-how { color: var(--text-2); }
+.bd-where { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-files { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.bd-file { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: 5px; background: none; color: var(--text-2); font: 600 10.5px var(--mono); cursor: pointer; }
+.bd-file:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.bd-file:disabled { cursor: default; opacity: 0.75; }
+.bd-nofile { color: var(--warn); font-size: 12px; white-space: nowrap; }
+.bd-note { display: block; margin: 16px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); color: var(--text-2); }
+.bd-note b { color: var(--text); }
+.bd-none { margin: 18px 0 0; color: var(--text-2); }
+
+.bd-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+.bd-fact { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.bd-fact-v { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.bd-fact-k { font-size: 12px; color: var(--text-3); }
+.bd-fact.good .bd-fact-v { color: var(--ok); }
+
+/* ── program ── */
+.bd-ctl { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
+.bd-ctl-route { display: flex; align-items: center; gap: 8px; }
+.bd-ctl-route .btn { margin-left: auto; }
+.bd-how-text { margin: 8px 0 10px; color: var(--text-2); }
+.bd-ctl-files .section-title { margin-bottom: 6px; text-transform: none; letter-spacing: 0; font-size: 11.5px; font-family: var(--mono); font-weight: 500; }
+.bd-ctl-file { display: flex; align-items: center; gap: 6px; padding: 2px 0; color: var(--text-2); font-size: 12.5px; }
+.bd-ctl-file svg { flex: none; }
+.bd-route { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px; font-size: 11.5px; font-weight: 650; white-space: nowrap; }
+.bd-route.built-in { background: var(--ok-soft); color: var(--ok); }
+.bd-route.copy { background: var(--accent-soft); color: var(--accent); }
+.bd-route.vendor { background: var(--warn-soft); color: var(--warn); }
+/* A narrow sheet puts a controller's files under its flow, not beside it. */
+@media (max-width: 1280px) { .bd-ctl { grid-template-columns: minmax(0, 1fr); } }
+.bd-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+.bd-legend-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.bd-legend-item p { margin: 6px 0 0; color: var(--text-2); font-size: 12.5px; }

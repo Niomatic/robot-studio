@@ -1,8 +1,11 @@
 import type { DriveFrame } from '@core/drive';
+import { existsSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { dirname } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { WebSocket, WebSocketServer } from 'ws';
+import type { BuildStepId } from '@core/build';
 import type { Command } from '@core/commands';
 import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type ServerInfo, type ServerPush } from '@core/protocol';
 import type { UiState } from '@core/types';
@@ -11,6 +14,7 @@ import { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
 import { motionOf } from '@core/motion';
 import { BoardService } from './board/BoardService';
+import { BuildService } from './build/BuildService';
 import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
 import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from './diagnostics/MotionSweep';
@@ -36,6 +40,8 @@ export interface ServerHooks {
   /** `startDir` is where the dialog opens; `kind` chooses the file types offered. */
   pickOpenFile?: (startDir: string | undefined, kind: FileKind) => Promise<string | null>;
   pickSaveFile?: (suggestedName: string, kind: FileKind) => Promise<string | null>;
+  /** A folder to write into; `startDir` is where the dialog opens. */
+  pickFolder?: (startDir: string | undefined) => Promise<string | null>;
   revealPath?: (path: string) => void;
 }
 
@@ -120,6 +126,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const eda = createEda();
   const board = new BoardService(store, eda, solids.exportsDir);
   const samples = new SampleService(store, solids, eda);
+  // Everything it takes to build the robot, written into one folder (the Build place).
+  const build = new BuildService(store, solids, board, firmware, solids.exportsDir);
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
   const travel = new JointSweepAnalyzer(interference);
   const motions = new MotionSweep(interference);
@@ -130,7 +138,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const wires = new WireService(store, solids, opts.dataDir);
   const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), physics, travel]);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
-  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, board, wires, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, board, build, wires, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open('hexapod', 'load').catch((e) => console.error('[robot-studio] could not build the sample robot:', e));
 
@@ -256,6 +264,21 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       if (!p?.path?.startsWith(solids.exportsDir)) throw new Error('Not an export of Robot Studio.');
       hooks.revealPath(p.path);
       return { path: p.path };
+    },
+    'build.state': () => build.state,
+    'build.export': (p?: { steps?: BuildStepId[] }) => build.export(p?.steps),
+    'build.choose': async () => {
+      if (!hooks.pickFolder) throw new Error("Choosing a folder needs the desktop app. The build is written into the app's exports folder.");
+      const parent = await hooks.pickFolder(build.state.chosen ? dirname(build.state.folder) : undefined);
+      return parent ? build.choose(parent) : { cancelled: true };
+    },
+    'build.reveal': () => {
+      if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      // Only the build folder this server writes is ever opened.
+      const { folder } = build.state;
+      if (!existsSync(folder)) throw new Error('Nothing has been written yet: export the build first.');
+      hooks.revealPath(folder);
+      return { path: folder };
     },
     'project.open': async () => {
       if (!hooks.pickOpenFile) throw new Error('Opening files needs the desktop app.');

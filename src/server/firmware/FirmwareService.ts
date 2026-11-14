@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import { EventEmitter } from 'node:events';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { choosePort } from '@core/programFlow';
 import type { BuildResult, FirmwareState, JobInfo, JobKind, ToolchainStatus } from '@core/protocol';
@@ -14,6 +16,9 @@ type Log = (text: string) => void;
 
 const LOG_LIMIT = 40_000;
 
+/** What a sketch is built from: its files and its board. A compiled program belongs to exactly this. */
+const sketchKey = (sketch: Sketch): string => createHash('sha256').update(JSON.stringify([sketch.fqbn, sketch.files])).digest('hex');
+
 /**
  * Builds and uploads controller firmware. Orchestration only: finding the tool, running
  * it, writing files and reading its output each live in their own module next to this one.
@@ -27,6 +32,8 @@ export class FirmwareService extends EventEmitter {
   private results: Record<string, BuildResult> = {};
   private lastFailure: FirmwareState['lastFailure'];
   private jobSeq = 0;
+  /** Where each controller's last good compile is, and what it was compiled from. */
+  private built = new Map<string, { key: string; buildPath: string; name: string }>();
   private readonly toolsDir: string;
   private readonly buildRoot: string;
 
@@ -137,6 +144,7 @@ export class FirmwareService extends EventEmitter {
     log(`Compiling ${sketch.partId} (${sketch.main}) for ${sketch.fqbn}…\n`);
     const out = readCompileOutput(await cli.compile(paths.dir, sketch.fqbn, paths.buildPath, indexArgs(sketch.core)), paths.dir);
     if (out.log) log(`${out.log}\n`);
+    if (out.ok) this.built.set(sketch.partId, { key: sketchKey(sketch), buildPath: paths.buildPath, name: sketch.name });
     const errors = out.diagnostics.filter((d) => d.severity === 'error').length;
     const size = out.size ? `${out.size.flash} bytes of flash${out.size.flashMax ? ` (${Math.round((100 * out.size.flash) / out.size.flashMax)} %)` : ''}` : '';
     const result: BuildResult = {
@@ -153,6 +161,25 @@ export class FirmwareService extends EventEmitter {
       finishedAt: new Date().toISOString(),
     };
     return { result, paths };
+  }
+
+  /**
+   * The compiled program of a controller (.bin, .hex, .uf2, .elf), when it was compiled in
+   * this session from the sources and board it has now; none when it was not, or has changed since.
+   */
+  binaries(partId: string): { file: string; path: string }[] {
+    const built = this.built.get(partId);
+    if (!built || !existsSync(built.buildPath)) return [];
+    let key: string;
+    try {
+      key = sketchKey(this.sketchOf(partId));
+    } catch {
+      return [];
+    }
+    if (key !== built.key) return [];
+    return readdirSync(built.buildPath)
+      .filter((file) => file.startsWith(`${built.name}.ino.`) && /\.(bin|hex|uf2|elf)$/.test(file))
+      .map((file) => ({ file, path: join(built.buildPath, file) }));
   }
 
   private finish(result: BuildResult): BuildResult {

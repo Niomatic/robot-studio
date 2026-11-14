@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Studio — the Build place (mock-up)</title>
+<style>
+/* Robot Studio — mock-up of the Build place (briefs 94–98 in AGENTS.md). One file, no dependencies.
+   The idea: everything it takes to build the robot, in the order it is done — make, order the board,
+   buy, program — read from the design, each step one sheet with the files it writes. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+:root{
+  --canvas:#0a0c10;--canvas-2:#141820;--surface:#15181e;--surface-2:#1c2028;--hover:#242933;
+  --line:rgba(255,255,255,.075);--line-2:rgba(255,255,255,.14);
+  --text:#e6e9f0;--text-2:#9da5b4;--text-3:#687082;
+  --accent:#4f8cff;--accent-soft:rgba(79,140,255,.15);--on-accent:#fff;
+  --agent:#2dd4bf;--agent-soft:rgba(45,212,191,.13);
+  --ok:#3ecf8e;--ok-soft:rgba(62,207,142,.13);--warn:#f5a524;--warn-soft:rgba(245,165,36,.13);--err:#f2555a;
+  --g-structure:#8b95a7;--g-motion:#f59e0b;--g-electronics:#3ecf8e;--g-wiring:#e879f9;--g-cover:#60a5fa;
+  --shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.55);
+  --r:10px;--r2:7px;--head:48px;
+  --font:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif;--mono:'Cascadia Code',Consolas,Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  --canvas:#e4e7ec;--canvas-2:#f6f7f9;--surface:#fff;--surface-2:#f1f3f6;--hover:#e7eaef;
+  --line:rgba(16,24,40,.09);--line-2:rgba(16,24,40,.17);
+  --text:#161a22;--text-2:#525c70;--text-3:#8690a2;
+  --accent:#2563eb;--accent-soft:rgba(37,99,235,.10);
+  --agent:#0c9a8b;--agent-soft:rgba(12,154,139,.11);
+  --ok:#15993f;--ok-soft:rgba(21,153,63,.10);--warn:#c96a04;--warn-soft:rgba(201,106,4,.10);--err:#d92d3a;
+  --g-structure:#5f6b80;--g-motion:#c47a06;--g-electronics:#15993f;--g-wiring:#b03fc4;--g-cover:#2f6fe0;
+  --shadow:0 8px 26px rgba(16,24,40,.11),0 0 0 .5px rgba(16,24,40,.10);
+  color-scheme:light;
+}
+body{font:13px/1.45 var(--font);color:var(--text);background:var(--canvas);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+svg.i{flex:none;display:block;width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--text-3)}.grow{flex:1}.mono{font-family:var(--mono);font-size:12px}.num{text-align:right;font-variant-numeric:tabular-nums}
+.label{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3)}
+.app{position:fixed;inset:0;background:radial-gradient(1100px 700px at 50% 45%,var(--canvas-2),var(--canvas) 72%)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* top bar — the seven places; Build is the last */
+.top{position:absolute;left:0;right:0;top:0;height:var(--head);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 10px;background:var(--surface);border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600}
+.logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#7c5cff);display:grid;place-items:center;color:#fff}
+.brand small{font-weight:400;color:var(--text-3);font-size:13px}
+.places{display:flex;height:48px;gap:2px}
+.places button{position:relative;display:flex;align-items:center;gap:7px;padding:0 13px;color:var(--text-2);font-weight:500;white-space:nowrap}
+.places button:hover{color:var(--text)}
+.places button.on{color:var(--text);font-weight:600}
+.places button.on svg{color:var(--accent)}
+.places button.on::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--accent)}
+.places .vsep{width:1px;margin:14px 4px;background:var(--line-2)}
+.status{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.chip{display:flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:var(--r2);font-weight:500;font-size:12.5px;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.ok{color:var(--ok);background:var(--ok-soft)}.chip.agent{color:var(--agent);background:var(--agent-soft)}
+.ibtn{width:30px;height:30px;border-radius:var(--r2);display:grid;place-items:center;color:var(--text-2)}
+.ibtn:hover{background:var(--hover);color:var(--text)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--surface-2);font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
+.btn.ghost{background:none;border-color:transparent;color:var(--text-2)}
+.btn.ghost:hover{background:var(--hover);color:var(--text)}
+
+/* the left panel: the steps, or the build folder as files */
+.side{position:absolute;top:calc(var(--head) + 10px);left:10px;bottom:10px;width:300px;display:flex;flex-direction:column;overflow:hidden}
+.side-head{padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.side-head h2{font-size:14px;font-weight:600}
+.seg{display:flex;margin-top:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r2);padding:2px}
+.seg button{flex:1;height:24px;border-radius:5px;text-align:center;font-weight:500;color:var(--text-2);font-size:12px}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 0 0 .5px var(--line-2)}
+.side-body{flex:1;overflow:auto;padding:6px}
+.step{display:flex;align-items:center;gap:10px;width:100%;padding:9px 8px;border-radius:var(--r2)}
+.step:hover{background:var(--hover)}
+.step.on{background:var(--accent-soft)}
+.step .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;flex:none;border:1.5px solid var(--line-2);color:var(--text-2)}
+.step.ready .n{border-color:var(--ok);color:var(--ok)}
+.step.todo .n{border-color:var(--warn);color:var(--warn)}
+.step .t{font-weight:600}.step .s{font-size:12px;color:var(--text-3)}
+.step .state{width:7px;height:7px;border-radius:50%;flex:none}
+.step.ready .state{background:var(--ok)}.step.todo .state{background:var(--warn)}
+.sub{margin:0 0 6px 40px;border-left:1px solid var(--line);padding-left:8px}
+.sub button{display:flex;gap:8px;width:100%;padding:4px 6px;border-radius:5px;color:var(--text-2);font-size:12.5px}
+.sub button:hover{background:var(--hover);color:var(--text)}
+.sub .c{margin-left:auto;color:var(--text-3);font-variant-numeric:tabular-nums}
+.tree{font-size:12.5px}
+.tree .row{display:flex;align-items:center;gap:6px;height:24px;padding-right:6px;border-radius:5px;color:var(--text-2);white-space:nowrap;cursor:default}
+.tree .row:hover{background:var(--hover);color:var(--text)}
+.tree .row.dir{color:var(--text);font-weight:500}
+.tree .row .sz{margin-left:auto;color:var(--text-3);font-variant-numeric:tabular-nums;font-size:11.5px}
+.tree .row svg{width:14px;height:14px}
+.tree .ext{font:600 9.5px var(--mono);padding:1px 4px;border-radius:3px;background:var(--surface-2);color:var(--text-3);border:1px solid var(--line)}
+.side-foot{border-top:1px solid var(--line);padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.folder{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);min-width:0}
+.folder .p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left;font-family:var(--mono);font-size:11.5px;flex:1}
+.side-foot .btn.primary{justify-content:center;height:34px}
+
+/* the sheet of the step */
+.sheet{position:absolute;top:calc(var(--head) + 10px);left:320px;right:10px;bottom:10px;display:flex;flex-direction:column;overflow:hidden}
+.sheet-head{display:flex;align-items:flex-start;gap:14px;padding:16px 20px 14px;border-bottom:1px solid var(--line)}
+.sheet-head .big{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.sheet-head .big svg{width:18px;height:18px}
+.sheet-head h1{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.sheet-head p{color:var(--text-2);margin-top:2px}
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:500;margin-top:6px;font-size:12.5px}
+.verdict.ok{color:var(--ok)}.verdict.todo{color:var(--warn)}
+.verdict .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.actions{display:flex;gap:6px;margin-left:auto;flex:none}
+.sheet-body{flex:1;overflow:auto;padding:6px 20px 24px}
+.block{margin-top:18px}
+.block-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.block-head h3{font-size:13px;font-weight:600}
+.block-head .muted{font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:color-mix(in srgb,var(--hover) 55%,transparent)}
+td.q{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;width:44px}
+td.name{font-weight:600}
+td .note{display:block;font-weight:400;color:var(--text-3);font-size:12px;margin-top:1px}
+.files{display:flex;gap:4px;justify-content:flex-end}
+.file{font:600 10.5px var(--mono);height:22px;padding:0 7px;border-radius:5px;border:1px solid var(--line-2);color:var(--text-2);display:inline-flex;align-items:center;gap:4px}
+.file:hover{color:var(--accent);border-color:var(--accent)}
+.gdot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:1px}
+.callout{display:flex;gap:10px;padding:10px 12px;border-radius:var(--r2);background:var(--surface-2);border:1px solid var(--line);color:var(--text-2);margin-top:14px}
+.callout svg{color:var(--accent);margin-top:2px}
+.callout b{color:var(--text)}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.fact{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface-2)}
+.fact .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.fact .k{font-size:12px;color:var(--text-3)}
+.fact.ok .v{color:var(--ok)}
+
+/* program */
+.ctl{border:1px solid var(--line);border-radius:var(--r);margin-top:14px;overflow:hidden}
+.ctl-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface-2)}
+.ctl-head .id{font:700 12px var(--mono);padding:2px 6px;border-radius:4px;background:var(--surface);border:1px solid var(--line-2)}
+.ctl-head h3{font-size:13.5px;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:600}
+.badge.open{color:var(--ok);background:var(--ok-soft)}.badge.copy{color:var(--accent);background:var(--accent-soft)}.badge.vendor{color:var(--warn);background:var(--warn-soft)}
+.ctl-body{padding:12px 14px;display:grid;grid-template-columns:1fr 260px;gap:18px}
+.how{color:var(--text-2)}
+.how b{color:var(--text)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:10px}
+.fs{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:12px;border:1px solid var(--line-2);font-size:12px;color:var(--text-2)}
+.fs.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.fs.todo{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.fs svg{width:12px;height:12px}
+.arrow{color:var(--text-3)}
+.detail{margin-top:8px;padding:8px 10px;border-radius:var(--r2);background:var(--warn-soft);color:var(--text);display:flex;align-items:center;gap:10px;font-size:12.5px}
+.detail .grow{color:var(--text-2)}
+.flist{font-size:12.5px}
+.flist div{display:flex;gap:6px;align-items:center;padding:2px 0;color:var(--text-2)}
+.flist .gen{color:var(--text-3)}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.legend .callout{margin:0;flex-direction:column;gap:6px}
+.legend .callout .badge{align-self:flex-start}
+.page[hidden]{display:none}
+.annot{position:absolute;right:16px;bottom:16px;max-width:340px;font-size:12px;color:var(--text-3);text-align:right}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-robot" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="m3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8V4Z"/></symbol>
+  <symbol id="i-sch" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/></symbol>
+  <symbol id="i-pcb" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M11 9h4a2 2 0 0 0 2-2V3M7 21v-4a2 2 0 0 1 2-2h4M3 13h4"/><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="15" r="1.5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m10 9-3 3 3 3M14 15l3-3-3-3"/><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L4 12l8-8 2.7 2.3Z" transform="scale(.9) translate(1 1)"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24"><path d="M2 20h20M4 20V9l5 3V9l5 3V9l6 4v7"/><path d="M8 16h1M12 16h1M16 16h1"/></symbol>
+  <symbol id="i-print3d" viewBox="0 0 24 24"><path d="M4 4h16v4H4zM8 8v4l4 3 4-3V8"/><path d="M6 20h12M9 16l-3 4M15 16l3 4"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.5 12h11.5L21 7H6.2"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo"><svg class="i" style="stroke:#fff"><use href="#i-robot"/></svg></div>Robot Studio <small>/</small> Hexapod H1</div>
+    <nav class="places">
+      <button><svg class="i"><use href="#i-robot"/></svg>Robot</button>
+      <button><svg class="i"><use href="#i-play"/></svg>Motion</button>
+      <button><svg class="i"><use href="#i-sch"/></svg>Schematic</button>
+      <button><svg class="i"><use href="#i-pcb"/></svg>PCB</button>
+      <button><svg class="i"><use href="#i-code"/></svg>Code</button>
+      <button><svg class="i"><use href="#i-wrench"/></svg>Parts</button>
+      <span class="vsep"></span>
+      <button class="on" title="Everything it takes to build the robot (7)"><svg class="i"><use href="#i-build"/></svg>Build</button>
+    </nav>
+    <div class="status">
+      <span class="chip ok"><span class="dot"></span>Ready</span>
+      <span class="chip agent"><span class="dot"></span>Agent</span>
+      <button class="ibtn" id="theme" title="Light / dark"><svg class="i"><use href="#i-sun"/></svg></button>
+    </div>
+  </header>
+
+  <!-- the steps, or the same as the folder of files they write -->
+  <aside class="side card">
+    <div class="side-head">
+      <div class="label">Build</div>
+      <h2>What it takes to build Hexapod H1</h2>
+      <div class="seg"><button class="on" data-view="steps">Steps</button><button data-view="files">Files</button></div>
+    </div>
+    <div class="side-body" id="steps">
+      <button class="step ready on" data-page="make"><span class="n">1</span><span class="grow"><div class="t">Make</div><div class="s">11 custom parts · 36 pieces</div></span><span class="state"></span></button>
+      <div class="sub" data-sub="make">
+        <button>3D print · PETG<span class="c">29</span></button>
+        <button>3D print · TPU<span class="c">6</span></button>
+        <button>Other · FR-4<span class="c">1</span></button>
+      </div>
+      <button class="step ready" data-page="board"><span class="n">2</span><span class="grow"><div class="t">Circuit board</div><div class="s">Carrier board · routed, rule-clean</div></span><span class="state"></span></button>
+      <button class="step ready" data-page="buy"><span class="n">3</span><span class="grow"><div class="t">Buy</div><div class="s">25 kinds · 425 pieces · 6.3 m of wire</div></span><span class="state"></span></button>
+      <button class="step todo" data-page="program"><span class="n">4</span><span class="grow"><div class="t">Program</div><div class="s">2 controllers · 1 not programmed</div></span><span class="state"></span></button>
+    </div>
+    <div class="side-body tree" id="files" hidden>
+      <div class="row dir"><svg class="i"><use href="#i-folder"/></svg>hexapod-h1-build</div>
+      <div class="row" style="padding-left:20px"><svg class="i"><use href="#i-file"/></svg>README.txt<span class="sz">2 KB</span></div>
+      <div class="row dir" style="padding-left:20px"><svg class="i"><use href="#i-folder"/></svg>1-make<span class="sz">20 files</span></div>
+      <div class="row dir" style="padding-left:36px"><svg class="i"><use href="#i-folder"/></svg>3d-print</div>
+      <div class="row" style="padding-left:52px"><span class="ext">STL</span>coxa-bracket_x6.stl<span class="sz">412 KB</span></div>
+      <div class="row" style="padding-left:52px"><span class="ext">STP</span>coxa-bracket_x6.step<span class="sz">96 KB</span></div>
+      <div class="row" style="padding-left:52px"><span class="ext">STL</span>tibia_x6.stl<span class="sz">288 KB</span></div>
+      <div class="row" style="padding-left:52px"><span class="ext">STP</span>tibia_x6.step<span class="sz">71 KB</span></div>
+      <div class="row muted" style="padding-left:52px">… 14 more</div>
+      <div class="row dir" style="padding-left:36px"><svg class="i"><use href="#i-folder"/></svg>other</div>
+      <div class="row" style="padding-left:52px"><span class="ext">STP</span>controller-board-pcb_x1.step<span class="sz">18 KB</span></div>
+      <div class="row dir" style="padding-left:20px"><svg class="i"><use href="#i-folder"/></svg>2-circuit-board<span class="sz">14 files</span></div>
+      <div class="row" style="padding-left:36px"><span class="ext">ZIP</span>hexapod-h1-gerbers.zip<span class="sz">61 KB</span></div>
+      <div class="row dir" style="padding-left:36px"><svg class="i"><use href="#i-folder"/></svg>gerbers<span class="sz">9 files</span></div>
+      <div class="row" style="padding-left:36px"><span class="ext">CSV</span>bom.csv<span class="sz">1 KB</span></div>
+      <div class="row" style="padding-left:36px"><span class="ext">CSV</span>positions.csv<span class="sz">1 KB</span></div>
+      <div class="row" style="padding-left:36px"><span class="ext">PCB</span>hexapod-h1.kicad_pcb<span class="sz">212 KB</span></div>
+      <div class="row dir" style="padding-left:20px"><svg class="i"><use href="#i-folder"/></svg>3-buy<span class="sz">2 files</span></div>
+      <div class="row" style="padding-left:36px"><span class="ext">PDF</span>shopping-list.pdf<span class="sz">9 KB</span></div>
+      <div class="row" style="padding-left:36px"><span class="ext">CSV</span>shopping-list.csv<span class="sz">4 KB</span></div>
+      <div class="row dir" style="padding-left:20px"><svg class="i"><use href="#i-folder"/></svg>4-program<span class="sz">2 controllers</span></div>
+      <div class="row dir" style="padding-left:36px"><svg class="i"><use href="#i-folder"/></svg>U1-esp32-devkit-v1</div>
+      <div class="row" style="padding-left:52px"><span class="ext">INO</span>main.ino · 5 more</div>
+      <div class="row" style="padding-left:52px"><span class="ext">BIN</span>main.ino.bin<span class="sz">906 KB</span></div>
+      <div class="row dir" style="padding-left:36px"><svg class="i"><use href="#i-folder"/></svg>U2-raspberry-pi-zero-2-w</div>
+      <div class="row" style="padding-left:52px"><span class="ext">PY</span>main.py · 2 more</div>
+      <div class="row" style="padding-left:20px"><svg class="i"><use href="#i-file"/></svg>build.json<span class="sz">what is here</span></div>
+    </div>
+    <div class="side-foot">
+      <div class="label">Build folder</div>
+      <div class="folder"><svg class="i"><use href="#i-folder"/></svg><span class="p">D:\Robots\hexapod-h1-build</span><button class="btn sm ghost">Change</button><button class="btn sm ghost" title="Open the folder"><svg class="i"><use href="#i-open"/></svg></button></div>
+      <button class="btn primary"><svg class="i"><use href="#i-down"/></svg>Export all</button>
+      <div class="muted" style="font-size:11.5px;text-align:center">Last written 14:02 · 41 files</div>
+    </div>
+  </aside>
+
+  <!-- 1 · make -->
+  <section class="sheet card page" id="make">
+    <div class="sheet-head">
+      <div class="big"><svg class="i"><use href="#i-print3d"/></svg></div>
+      <div><h1>1 · Make the custom parts</h1><p>The parts designed for this robot, with the files a maker builds them from — named after the part and how many it takes.</p>
+        <div class="verdict ok"><span class="dot"></span>All 10 printed parts have exact geometry · about 551 g of PETG and 6 g of TPU</div></div>
+      <div class="actions"><button class="btn"><svg class="i"><use href="#i-down"/></svg>Export make files</button></div>
+    </div>
+    <div class="sheet-body">
+      <div class="block"><div class="block-head"><h3>3D print · PETG</h3><span class="muted">29 pieces · 551 g · 0.2 mm layers, 4 perimeters, 40 % gyroid infill</span></div>
+        <table><tr><th class="num">Qty</th><th>Part</th><th>How to print it</th><th class="num">Each</th><th style="text-align:right">Files</th></tr>
+          <tr><td class="q">6</td><td class="name">Coxa bracket<span class="note">P5, P10 … 6 in all</span></td><td>Web on the bed. Press an M3 nut into the pocket behind the femur pivot.</td><td class="num">20.0 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr>
+          <tr><td class="q">6</td><td class="name">Tibia<span class="note">P8, P13 … 6 in all</span></td><td>On its side, blade flat on the bed — strong along the leg.</td><td class="num">21.9 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr>
+          <tr><td class="q">6</td><td class="name">Femur frame (bearing side)</td><td>Plate on the bed, post up. Press both F693ZZ in, flange first.</td><td class="num">11.8 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr>
+          <tr><td class="q">6</td><td class="name">Femur plate (drive side)</td><td>Flat.</td><td class="num">7.1 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr>
+          <tr><td class="q">1</td><td class="name">Bottom plate</td><td>Flat.</td><td class="num">76.5 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr>
+          <tr><td class="q">1</td><td class="name">Top plate</td><td>Flat, top face down.</td><td class="num">65.3 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr>
+          <tr><td class="q">1</td><td class="name">Top cover</td><td>Upside down, the roof on the bed: no supports.</td><td class="num">37.3 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr>
+          <tr><td class="q">1</td><td class="name">Camera mast</td><td>The upright's back on the bed.</td><td class="num">5.1 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr>
+          <tr><td class="q">1</td><td class="name">Cover line</td><td>In the accent colour, four layers flat on the bed.</td><td class="num">1.5 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr>
+        </table></div>
+      <div class="block"><div class="block-head"><h3>3D print · TPU</h3><span class="muted">6 pieces · 6 g · TPU 95A, 3 perimeters, 20 % infill</span></div>
+        <table><tr><th class="num">Qty</th><th>Part</th><th>How to print it</th><th class="num">Each</th><th style="text-align:right">Files</th></tr>
+          <tr><td class="q">6</td><td class="name">Foot</td><td>Socket up.</td><td class="num">1.0 g</td><td><div class="files"><button class="file">STL</button><button class="file">STEP</button></div></td></tr></table></div>
+      <div class="block"><div class="block-head"><h3>Other · FR-4</h3><span class="muted">1 piece</span></div>
+        <table><tr><th class="num">Qty</th><th>Part</th><th>How it is made</th><th class="num">Each</th><th style="text-align:right">Files</th></tr>
+          <tr><td class="q">1</td><td class="name">Controller board (PCB)</td><td>Two-layer FR-4, 1.6 mm. Ordered from the board files — <a href="#" data-go="board" style="color:var(--accent)">step 2</a>. This solid is its stand-in.</td><td class="num">47.0 g</td><td><div class="files"><button class="file">STEP</button></div></td></tr></table></div>
+      <div class="callout"><svg class="i"><use href="#i-info"/></svg><div>Formats follow the process: <b>STL</b> for a 3D printer's slicer, <b>STEP</b> — the exact solid — for CNC, laser cutting and any other CAD program. A file is named after the part and how many it takes (<span class="mono">tibia_x6.stl</span>).</div></div>
+    </div>
+  </section>
+
+  <!-- 2 · circuit board -->
+  <section class="sheet card page" id="board" hidden>
+    <div class="sheet-head">
+      <div class="big"><svg class="i"><use href="#i-pcb"/></svg></div>
+      <div><h1>2 · Order the circuit board</h1><p>The files a board house makes the board from, and the files an assembler places the parts by.</p>
+        <div class="verdict ok"><span class="dot"></span>Routed · keeps the fabrication rules · ready to order</div></div>
+      <div class="actions"><button class="btn ghost"><svg class="i"><use href="#i-pcb"/></svg>Open in PCB</button><button class="btn"><svg class="i"><use href="#i-down"/></svg>Export board files</button></div>
+    </div>
+    <div class="sheet-body">
+      <div class="facts">
+        <div class="fact"><div class="v">2 layers</div><div class="k">FR-4, 1.6 mm</div></div>
+        <div class="fact"><div class="v">6 / 6</div><div class="k">parts on the board</div></div>
+        <div class="fact ok"><div class="v">30 / 30</div><div class="k">connections routed</div></div>
+        <div class="fact ok"><div class="v">0</div><div class="k">rule problems</div></div>
+      </div>
+      <div class="block"><div class="block-head"><h3>For the board house</h3><span class="muted">upload the zip</span></div>
+        <table><tr><th>File</th><th>Format</th><th>What it is</th></tr>
+          <tr><td class="name mono">hexapod-h1-gerbers.zip</td><td>Gerber + Excellon</td><td>Every layer and the drill file in one archive — the one file to upload.</td></tr>
+          <tr><td class="name mono">gerbers/</td><td>Gerber RS-274X</td><td>Copper top and bottom, solder mask, silkscreen, outline — one file each.</td></tr>
+          <tr><td class="name mono">gerbers/drill.drl</td><td>Excellon</td><td>The holes: pads and vias.</td></tr></table></div>
+      <div class="block"><div class="block-head"><h3>For assembly</h3><span class="muted">the parts and where they sit</span></div>
+        <table><tr><th>File</th><th>Format</th><th>What it is</th></tr>
+          <tr><td class="name mono">bom.csv</td><td>CSV</td><td>What sits on the board: designators, quantity, part.</td></tr>
+          <tr><td class="name mono">positions.csv</td><td>CSV</td><td>Pick and place: the centre of each part in mm, its rotation and side.</td></tr></table></div>
+      <div class="block"><div class="block-head"><h3>To go on in another program</h3></div>
+        <table><tr><th>File</th><th>Format</th><th>What it is</th></tr>
+          <tr><td class="name mono">hexapod-h1.kicad_pcb</td><td>KiCad 9</td><td>The board with its copper, to open in KiCad.</td></tr></table></div>
+      <div class="callout"><svg class="i"><use href="#i-info"/></svg><div>The modules sit on pin headers: the board is ordered bare and the headers are soldered by hand. <b>Not yet checked by a person or a board house</b> — look at the Gerbers in the house's own viewer before paying.</div></div>
+    </div>
+  </section>
+
+  <!-- 3 · buy -->
+  <section class="sheet card page" id="buy" hidden>
+    <div class="sheet-head">
+      <div class="big"><svg class="i"><use href="#i-cart"/></svg></div>
+      <div><h1>3 · Buy the standard parts</h1><p>Everything that is bought, by the robot's standard groups, with the wire as a cut list.</p>
+        <div class="verdict ok"><span class="dot"></span>25 kinds · 425 pieces · 6.3 m of wire</div></div>
+      <div class="actions"><button class="btn ghost"><svg class="i"><use href="#i-printer"/></svg>Print</button><button class="btn ghost"><svg class="i"><use href="#i-down"/></svg>CSV</button><button class="btn"><svg class="i"><use href="#i-down"/></svg>PDF</button></div>
+    </div>
+    <div class="sheet-body">
+      <div class="block"><div class="block-head"><h3><span class="gdot" style="background:var(--g-electronics)"></span>Electronics</h3><span class="muted">10 pieces</span></div>
+        <table><tr><th class="num">Qty</th><th>Part</th><th>Maker · standard</th><th>Where it goes</th></tr>
+          <tr><td class="q">1</td><td class="name">ESP32 DevKit V1 (30-pin)</td><td>Espressif</td><td class="mono">U1</td></tr>
+          <tr><td class="q">1</td><td class="name">Raspberry Pi Zero 2 W</td><td>Raspberry Pi</td><td class="mono">U2</td></tr>
+          <tr><td class="q">2</td><td class="name">PCA9685 16-channel PWM / servo driver</td><td>NXP</td><td class="mono">DRV1–DRV2</td></tr>
+          <tr><td class="q">2</td><td class="name">Servo UBEC 6 V 10 A (switching)</td><td></td><td class="mono">PS2–PS3</td></tr>
+          <tr><td class="q">1</td><td class="name">LiPo battery 2S 5000 mAh (7.4 V)</td><td></td><td class="mono">BT1</td></tr>
+          <tr><td class="q">1</td><td class="name">LM2596 buck converter (set to 5 V)</td><td>Texas Instruments</td><td class="mono">PS1</td></tr>
+          <tr><td class="q">1</td><td class="name">MPU-6050 IMU (GY-521)</td><td>TDK InvenSense</td><td class="mono">S2</td></tr>
+          <tr><td class="q">1</td><td class="name">Raspberry Pi Camera Module 3</td><td>Raspberry Pi</td><td class="mono">S1</td></tr></table></div>
+      <div class="block"><div class="block-head"><h3><span class="gdot" style="background:var(--g-motion)"></span>Motion</h3><span class="muted">54 pieces</span></div>
+        <table><tr><th class="num">Qty</th><th>Part</th><th>Maker · standard</th><th>Where it goes</th></tr>
+          <tr><td class="q">18</td><td class="name">DS3218 digital servo 20 kg</td><td>DSServo</td><td class="mono">M1–M18</td></tr>
+          <tr><td class="q">18</td><td class="name">F693ZZ flanged ball bearing 3×8×4</td><td>ISO 15</td><td class="mono">B1–B18</td></tr>
+          <tr><td class="q">18</td><td class="name">Servo horn 25T aluminium disc</td><td></td><td class="mono">T1–T18</td></tr></table></div>
+      <div class="block"><div class="block-head"><h3><span class="gdot" style="background:var(--g-structure)"></span>Structure</h3><span class="muted">334 pieces</span></div>
+        <table><tr><th class="num">Qty</th><th>Part</th><th>Maker · standard</th><th>Where it goes</th></tr>
+          <tr><td class="q">98</td><td class="name">M3 hex nut</td><td>ISO 4032</td><td class="muted">98 places</td></tr>
+          <tr><td class="q">90</td><td class="name">M3×10 socket head cap screw</td><td>ISO 4762</td><td class="muted">90 places</td></tr>
+          <tr><td class="q">56</td><td class="name">M3×8 socket head cap screw</td><td>ISO 4762</td><td class="muted">56 places</td></tr>
+          <tr><td class="q">52</td><td class="name">M3×6 socket head cap screw</td><td>ISO 4762</td><td class="muted">52 places</td></tr>
+          <tr><td class="q">12</td><td class="name">M3×30 hex standoff (female–female)</td><td></td><td class="muted">12 places</td></tr>
+          <tr><td class="muted" colspan="4">… 5 more kinds</td></tr></table></div>
+      <div class="block"><div class="block-head"><h3><span class="gdot" style="background:var(--g-wiring)"></span>Wires — cut list</h3><span class="muted">23 pieces · 6.3 m</span></div>
+        <table><tr><th class="num">Pcs</th><th>Wire</th><th>Lengths</th><th class="num">In all</th></tr>
+          <tr><td class="q">18</td><td class="name">Servo lead, 3 × 22 AWG</td><td>212 – 470 mm</td><td class="num">5.50 m</td></tr>
+          <tr><td class="q">3</td><td class="name">Wire pair 18 AWG (red / black)</td><td>109 – 197 mm</td><td class="num">0.47 m</td></tr>
+          <tr><td class="q">2</td><td class="name">Wire pair 14 AWG (red / black)</td><td>131 – 201 mm</td><td class="num">0.33 m</td></tr></table></div>
+      <div class="callout"><svg class="i"><use href="#i-info"/></svg><div>Prices and shops are not in the catalogue yet, so the list says <b>what</b> to buy and how many — not where. The CSV has every designator, the PDF is laid out to print.</div></div>
+    </div>
+  </section>
+
+  <!-- 4 · program -->
+  <section class="sheet card page" id="program" hidden>
+    <div class="sheet-head">
+      <div class="big"><svg class="i"><use href="#i-chip"/></svg></div>
+      <div><h1>4 · Program the controllers</h1><p>Each controller, how its program gets onto it, and the files that go with it.</p>
+        <div class="verdict todo"><span class="dot"></span>U1 is compiled but not programmed: connect it</div></div>
+      <div class="actions"><button class="btn"><svg class="i"><use href="#i-down"/></svg>Export programs</button></div>
+    </div>
+    <div class="sheet-body">
+      <div class="ctl">
+        <div class="ctl-head"><span class="id">U1</span><h3>ESP32 DevKit V1 (30-pin)</h3><span class="badge open"><svg class="i" style="width:12px;height:12px"><use href="#i-check"/></svg>Built in · open source</span><span class="grow"></span><button class="btn sm ghost"><svg class="i"><use href="#i-code"/></svg>Open the code</button></div>
+        <div class="ctl-body">
+          <div>
+            <div class="how"><b>arduino-cli</b> compiles it and <b>esptool</b>, which comes with the esp32 board package, writes it over the USB cable. Both are open source and Robot Studio runs them itself — no other program is needed.</div>
+            <div class="flow">
+              <span class="fs ok"><svg class="i"><use href="#i-check"/></svg>Toolchain</span><span class="arrow">›</span>
+              <span class="fs ok"><svg class="i"><use href="#i-check"/></svg>Board package</span><span class="arrow">›</span>
+              <span class="fs ok"><svg class="i"><use href="#i-check"/></svg>Compile</span><span class="arrow">›</span>
+              <span class="fs ok"><svg class="i"><use href="#i-check"/></svg>Programmer</span><span class="arrow">›</span>
+              <span class="fs todo"><svg class="i"><use href="#i-circle"/></svg>Connection</span><span class="arrow">›</span>
+              <span class="fs"><svg class="i"><use href="#i-lock"/></svg>Upload</span>
+            </div>
+            <div class="detail"><b>Connection</b><span class="grow">No board is connected. Plug U1 in with a USB cable.</span><button class="btn sm">Look again</button></div>
+          </div>
+          <div class="flist"><div class="label" style="margin-bottom:4px">Goes into 4-program/U1-esp32-devkit-v1</div>
+            <div><svg class="i"><use href="#i-file"/></svg>main.ino · config.h · servos.h · kinematics.h · gait.h</div>
+            <div class="gen"><svg class="i"><use href="#i-file"/></svg>pins.h — made from the wiring</div>
+            <div><svg class="i"><use href="#i-file"/></svg>main.ino.bin — compiled 13:58, 927 860 B</div></div>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><span class="id">U2</span><h3>Raspberry Pi Zero 2 W</h3><span class="badge copy">Copied onto it</span><span class="grow"></span><button class="btn sm ghost"><svg class="i"><use href="#i-code"/></svg>Open the code</button></div>
+        <div class="ctl-body">
+          <div class="how">It runs Linux: nothing is flashed. Put Raspberry Pi OS on its SD card with <b>Raspberry Pi Imager</b> (open source), then copy these files onto it — over SSH or onto the card — and start <span class="mono">main.py</span>.</div>
+          <div class="flist"><div class="label" style="margin-bottom:4px">Goes into 4-program/U2-raspberry-pi-zero-2-w</div>
+            <div><svg class="i"><use href="#i-file"/></svg>main.py · planner.py</div>
+            <div class="gen"><svg class="i"><use href="#i-file"/></svg>pins.py — made from the wiring</div>
+            <div><svg class="i"><use href="#i-file"/></svg>HOW-TO.txt</div></div>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="callout"><span class="badge open">Built in · open source</span><div>The whole way is open source — arduino-cli, and the uploader in the board package: avrdude (AVR), esptool (ESP32), picotool (RP2040). Robot Studio does it itself.</div></div>
+        <div class="callout"><span class="badge copy">Copied onto it</span><div>A computer that runs Linux gets files, not firmware: they are exported with a note on how to copy them.</div></div>
+        <div class="callout"><span class="badge vendor">The maker's tool</span><div>A chip whose programmer is not open source: Robot Studio writes the compiled file and says which tool flashes it. None in this robot.</div></div>
+      </div>
+    </div>
+  </section>
+  <div class="annot">Mock-up of the Build place · data of the reference hexapod as it stands · click the steps, "Files", and the sun</div>
+</div>
+<script>
+const pages = [...document.querySelectorAll('.page')];
+const steps = [...document.querySelectorAll('.step')];
+function show(id){
+  pages.forEach(p => p.hidden = p.id !== id);
+  steps.forEach(s => s.classList.toggle('on', s.dataset.page === id));
+  document.querySelectorAll('.sub').forEach(s => s.hidden = s.dataset.sub !== id);
+}
+steps.forEach(s => s.onclick = () => show(s.dataset.page));
+document.querySelectorAll('[data-go]').forEach(a => a.onclick = (e) => { e.preventDefault(); show(a.dataset.go); });
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('steps').hidden = b.dataset.view !== 'steps';
+  document.getElementById('files').hidden = b.dataset.view !== 'files';
+});
+document.getElementById('theme').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; };
+show(location.hash.slice(1) || 'make');
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ Typical workflow
 5. write_firmware for controllers; get_pin_map shows the constants generated from the wiring.
 6. build_firmware to compile it and fix what the compiler reports (get_toolchain / install_toolchain if the compiler is missing). upload_firmware flashes real hardware and needs the user's approval.
 7. run_checks, fix what it reports, then capture_view to look at the result.
+8. get_build_plan says what it takes to build the robot — make, order the board, buy, program — and what is still missing; export_build writes all of it into one folder (the Build place shows the same).
 
 The five standard groups
 Every robot made here is organised the same way, so a person can read any of them at a glance and show, fade or hide one group at a time. A group says what a part is for; the sub-assemblies say where it sits. Every part is in exactly one group:

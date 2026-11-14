@@ -1,0 +1,102 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { BoardService } from '../board/BoardService';
+import { localEda } from '../eda/Eda';
+import { FirmwareService } from '../firmware/FirmwareService';
+import { localKernel } from '../kernel/Kernel';
+import { SolidService } from '../solids/SolidService';
+import { ProjectStore } from '../store';
+import { BuildService } from './BuildService';
+
+/**
+ * The build folder written for real: a printed solid through the kernel, a board through
+ * the EDA core, the shopping list, a controller's sketch — and the rules that keep it from
+ * writing over anybody's files.
+ */
+
+let dataDir: string;
+let store: ProjectStore;
+let build: BuildService;
+let bracket: string;
+
+beforeAll(async () => {
+  dataDir = mkdtempSync(join(tmpdir(), 'robot-studio-build-'));
+  store = new ProjectStore(dataDir);
+  store.newProject('Build Bot', 'test');
+  const solids = new SolidService(store, localKernel, dataDir);
+  const board = new BoardService(store, localEda, solids.exportsDir);
+  build = new BuildService(store, solids, board, new FirmwareService(store, dataDir), solids.exportsDir);
+
+  await solids.defineModule({ id: 'test.bracket', name: 'Bracket', solid: { features: [{ op: 'box', size: [20, 10, 4] }] }, manufacturing: { process: '3d-print', material: 'PETG', fill: 0.6 } }, 'test');
+  bracket = store.dispatch({ type: 'part.add', moduleId: 'test.bracket' }, 'test').id as string;
+  store.dispatch({ type: 'part.add', moduleId: 'test.bracket' }, 'test');
+  const nano = store.dispatch({ type: 'part.add', moduleId: 'controller.arduino-nano' }, 'test').id as string;
+  const servo = store.dispatch({ type: 'part.add', moduleId: 'motor.servo.ds3218' }, 'test').id as string;
+  store.dispatch({ type: 'net.connect', name: 'SERVO', pins: [{ partId: nano, pinId: 'D9' }, { partId: servo, pinId: 'SIG' }] }, 'test');
+  store.dispatch({ type: 'firmware.write', partId: nano, path: 'main.ino', content: '#include "pins.h"\nvoid setup() {}\nvoid loop() {}\n' }, 'test');
+  store.dispatch({ type: 'pcb.place', partId: nano, x: 30, y: 20, rotation: 0 }, 'test');
+}, 120_000);
+
+afterAll(() => rmSync(dataDir, { recursive: true, force: true }));
+
+describe('the build folder', () => {
+  it('writes every step in its own numbered folder', async () => {
+    const done = await build.export();
+    const folder = join(dataDir, 'exports', 'build-bot-build');
+    expect(done.folder).toBe(folder);
+    const paths = done.files.map((f) => f.path);
+    for (const path of [
+      '1-make/3d-print/bracket_x2.stl',
+      '1-make/3d-print/bracket_x2.step',
+      '2-circuit-board/build-bot-gerbers.zip',
+      '2-circuit-board/bom.csv',
+      '2-circuit-board/positions.csv',
+      '2-circuit-board/build-bot.kicad_pcb',
+      '3-buy/shopping-list.pdf',
+      '3-buy/shopping-list.csv',
+      'README.txt',
+    ])
+      expect(paths).toContain(path);
+    expect(paths.some((p) => p.startsWith('2-circuit-board/gerbers/'))).toBe(true);
+    const sketch = paths.find((p) => p.endsWith('/main/main.ino'))!;
+    expect(sketch).toMatch(/^4-program\/U\d+-arduino-nano\/main\/main\.ino$/);
+    expect(readFileSync(join(folder, sketch.replace('main.ino', 'pins.h')), 'utf8')).toContain('9'); // the servo's pin, from the wiring
+    expect(readFileSync(join(folder, '3-buy/shopping-list.pdf'), 'latin1').startsWith('%PDF-1.4')).toBe(true);
+    expect(readFileSync(join(folder, '1-make/3d-print/bracket_x2.step'), 'utf8')).toContain('ISO-10303-21');
+    // Nothing was compiled, so only sources went in — and it says so.
+    expect(done.warnings.some((w) => /not been compiled/.test(w))).toBe(true);
+    expect(JSON.parse(readFileSync(join(folder, 'build.json'), 'utf8')).files.length).toBe(done.files.length);
+  });
+
+  it('takes away what it wrote before and is no longer part of the build, and nothing else', async () => {
+    const folder = build.state.folder;
+    writeFileSync(join(folder, '1-make', 'my-notes.txt'), 'mine');
+    store.dispatch({ type: 'part.remove', ids: [bracket] }, 'test');
+    const done = await build.export(['make']);
+    expect(done.files.map((f) => f.path)).toContain('1-make/3d-print/bracket_x1.stl');
+    expect(existsSync(join(folder, '1-make/3d-print/bracket_x2.stl'))).toBe(false);
+    expect(existsSync(join(folder, '1-make/my-notes.txt'))).toBe(true);
+    // The other steps stay in the manifest as they were written.
+    expect(done.files.some((f) => f.path === '3-buy/shopping-list.csv')).toBe(true);
+  });
+
+  it('never writes into a folder that holds files it did not write', async () => {
+    const parent = join(dataDir, 'elsewhere');
+    mkdirSync(join(parent, 'build-bot-build'), { recursive: true });
+    writeFileSync(join(parent, 'build-bot-build', 'thesis.docx'), 'not ours');
+    await expect(build.export(['buy'], parent)).rejects.toThrow(/did not write/);
+    expect(() => build.choose('relative/folder')).toThrow(/not an existing folder/);
+  });
+
+  it('keeps a folder it failed to finish as its own, so the next export can still write into it', async () => {
+    const solids = new SolidService(store, localKernel, dataDir);
+    const broken = { fabricationFiles: () => Promise.reject(new Error('The EDA core is not installed')) } as unknown as BoardService;
+    const half = new BuildService(store, solids, broken, new FirmwareService(store, dataDir), join(dataDir, 'half'));
+    await expect(half.export(['make', 'board'])).rejects.toThrow(/EDA core/);
+    const manifest = JSON.parse(readFileSync(join(half.state.folder, 'build.json'), 'utf8'));
+    expect(manifest.files.map((f: { path: string }) => f.path)).toContain('1-make/3d-print/bracket_x1.stl');
+    expect((await half.export(['make'])).files.length).toBeGreaterThan(0);
+  });
+});
