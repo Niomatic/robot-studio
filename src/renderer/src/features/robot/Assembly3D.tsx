@@ -6,7 +6,8 @@ import { isInside, partsIn } from '@core/assembly';
 import { partWorldBounds, unionBounds } from '@core/geometry';
 import { groupOf } from '@core/groups';
 import { movingParts, poseAt } from '@core/joints';
-import { isRouted, routeWorld } from '@core/routes';
+import { isRouted, routeLine, routeWorld } from '@core/routes';
+import { wireLook } from '@core/wires';
 import type { GroupView, PartInstance, Vec3 } from '@core/types';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
@@ -14,7 +15,7 @@ import { SCENE } from '@/three/theme';
 import { cardWidth, useCard } from '@/features/inspector/Inspector';
 import { Breadcrumb } from '@/features/robot/Breadcrumb';
 import { useWireShapes } from '@/features/robot/useWireShapes';
-import { WireObject } from '@/features/robot/WireObject';
+import { Wires, type WireDrawn } from '@/features/robot/Wires';
 import { CameraRig, savedView } from '@/features/robot/CameraRig';
 import { GroupMover } from '@/features/robot/GroupMover';
 import { JointMover } from '@/features/robot/JointMover';
@@ -124,11 +125,26 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
     // How the person asked this part's standard group to be drawn (brief 48); a hidden group is not drawn at all.
     const view = groupView[groupOf(part, def)];
     if (view === 'hidden') return null;
-    // A wire is drawn as it lies; until that is known, along the line through its ties where the parts stand right now.
-    if (isRouted(part)) return <WireObject key={part.id} part={part} def={def} points={routeWorld(project, lookup, part, (id) => preview?.get(id))} lie={lying[part.id]} look={lookOf(part, view)} />;
+    // The wires are drawn all at once, as one mesh (see `wires` below).
+    if (part.route) return null;
     const posed = preview?.get(part.id);
     return <PartObject key={part.id} part={posed ? { ...part, ...posed } : part} def={def} look={lookOf(part, view)} showPorts={part.id === primary} origin={origin} />;
   };
+  // Every wire that is shown: as it lies; until that is known, along the line through its ties where the parts stand right now.
+  const wires = useMemo(
+    () =>
+      project.parts.flatMap((part): WireDrawn[] => {
+        const def = lookup(part.moduleId);
+        const view = def && groupView[groupOf(part, def)];
+        if (!def || !isRouted(part) || part.visible === false || view === 'hidden') return [];
+        const look = wireLook(def);
+        const path = lying[part.id] ?? routeLine(routeWorld(project, lookup, part, (id) => preview?.get(id)), look.bend).samples.flat();
+        return path.length >= 6 ? [{ id: part.id, path, radius: look.diameter / 2, color: look.color, look: lookOf(part, view) }] : [];
+      }),
+    // lookOf reads exactly these.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [project, lookup, groupView, lying, preview, focus, selection, inAssembly, flash, clashing],
+  );
   // Parts the mover carries are drawn inside it: a group fixed together, or everything beyond a joint.
   const carried = useMemo(() => (mover.kind === 'group' ? mover.ids : mover.kind === 'joint' ? new Set(movingParts(project, mover.mate)) : null), [project, mover]);
   const riding = carried ? project.parts.filter((p) => carried.has(p.id)) : [];
@@ -154,6 +170,7 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         {!sim && <OriginTriad />}
         <group position={sim ? [0, 0, sim.position[2]] : [0, 0, 0]} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]}>
           {project.parts.filter((p) => !carried?.has(p.id)).map((p) => draw(p))}
+          <Wires wires={wires} onPick={(id, add) => select([id], add)} />
           {mover.kind === 'group' && <GroupMover mover={mover}>{riding.map((p) => draw(p, mover.pivot))}</GroupMover>}
           {mover.kind === 'joint' && <JointMover mover={mover}>{riding.map((p) => draw(p))}</JointMover>}
         </group>

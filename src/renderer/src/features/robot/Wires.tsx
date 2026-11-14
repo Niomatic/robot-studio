@@ -1,0 +1,84 @@
+import { useThree, type ThreeEvent } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { LOOK, type PartLook } from '@/features/robot/PartObject';
+import { buildTubes, tubeOf, type TubeMesh } from '@/three/tubes';
+
+/** A wire to draw: the line it runs along (flat xyz), how thick it is, its own colour, and how it is shown. */
+export interface WireDrawn {
+  id: string;
+  path: ArrayLike<number>;
+  radius: number;
+  color: string;
+  look: PartLook;
+}
+
+/** A colour as the buffers want it (linear rgb), worked out once. */
+const linear = new Map<string, number[]>();
+const linearOf = (color: string): number[] => {
+  let known = linear.get(color);
+  if (!known) linear.set(color, (known = new THREE.Color(color).toArray()));
+  return known;
+};
+
+/**
+ * The wires that are shown one way — as they are, selected, see-through … — as one mesh in
+ * the material the parts have for that. When the wires move, the buffers that are there are
+ * written again; a new mesh is made only when a wire comes, goes or changes its length.
+ */
+function Tubes({ wires, look, onPick }: { wires: WireDrawn[]; look: PartLook; onPick(id: string, add: boolean): void }) {
+  const invalidate = useThree((s) => s.invalidate);
+  const mesh = useMemo(() => new THREE.Mesh(new THREE.BufferGeometry(), LOOK[look].rubber), [look]);
+  const built = useRef<{ tubes: TubeMesh | null; wires: WireDrawn[] }>({ tubes: null, wires: [] });
+  useEffect(() => () => mesh.geometry.dispose(), [mesh]);
+
+  useLayoutEffect(() => {
+    const before = built.current.tubes;
+    const tubes = buildTubes(wires.map((wire) => ({ path: wire.path, radius: wire.radius, color: linearOf(wire.color) })), before ?? undefined);
+    built.current = { tubes, wires };
+    if (tubes === before) {
+      for (const name of ['position', 'normal', 'color']) mesh.geometry.getAttribute(name).needsUpdate = true;
+    } else {
+      mesh.geometry.dispose();
+      mesh.geometry = new THREE.BufferGeometry();
+      mesh.geometry.setAttribute('position', new THREE.BufferAttribute(tubes.positions, 3));
+      mesh.geometry.setAttribute('normal', new THREE.BufferAttribute(tubes.normals, 3));
+      mesh.geometry.setAttribute('color', new THREE.BufferAttribute(tubes.colors, 3));
+      mesh.geometry.setIndex(new THREE.BufferAttribute(tubes.index, 1));
+    }
+    mesh.geometry.computeBoundingSphere();
+    invalidate();
+  }, [wires, mesh, invalidate]);
+
+  // Context only (outside the opened sub-assembly, or its group made see-through): not clicked.
+  const context = look === 'ghost' || look === 'faded';
+  const pick = (e: ThreeEvent<MouseEvent>) => {
+    const { tubes, wires: drawn } = built.current;
+    const wire = tubes && e.faceIndex != null ? drawn[tubeOf(tubes, e.faceIndex)] : undefined;
+    // The cursor travelled between press and release: that was a drag, not a pick.
+    if (!wire || e.delta > 3) return;
+    e.stopPropagation();
+    onPick(wire.id, e.shiftKey || e.ctrlKey);
+  };
+  return <primitive object={mesh} onClick={context ? undefined : pick} />;
+}
+
+/**
+ * All the wires of the robot (briefs 69, 72): solid, as thick as they are, lit like the
+ * parts — and drawn together. One mesh for every way of showing a wire that is in use, so
+ * as a rule one draw for all of them, however many there are.
+ */
+export function Wires({ wires, onPick }: { wires: WireDrawn[]; onPick(id: string, add: boolean): void }) {
+  const byLook = useMemo(() => {
+    const groups = new Map<PartLook, WireDrawn[]>();
+    for (const wire of wires) groups.set(wire.look, [...(groups.get(wire.look) ?? []), wire]);
+    return [...groups];
+  }, [wires]);
+  return (
+    <>
+      {byLook.map(([look, shown]) => (
+        <Tubes key={look} wires={shown} look={look} onPick={onPick} />
+      ))}
+    </>
+  );
+}
