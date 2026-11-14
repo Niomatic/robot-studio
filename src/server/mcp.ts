@@ -9,8 +9,10 @@ import type { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import type { MotionSweep } from './diagnostics/MotionSweep';
 import type { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
 import type { FirmwareService } from './firmware/FirmwareService';
+import type { WireService } from './wires/WireService';
 import { registerAnalysisTools } from './mcp/analysisTools';
 import { registerAssemblyTools } from './mcp/assemblyTools';
+import { registerWireTools } from './mcp/wireTools';
 import { registerCatalogTools } from './mcp/catalogTools';
 import { registerFirmwareFileTools } from './mcp/firmwareFileTools';
 import { registerFirmwareTools } from './mcp/firmwareTools';
@@ -46,6 +48,7 @@ export interface McpContext {
   travel: JointSweepAnalyzer;
   motions: MotionSweep;
   board: BoardService;
+  wires?: WireService;
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
   approvals: ApprovalBroker;
@@ -116,6 +119,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerAddPartTool(tool, run);
   registerAssemblyTools(tool, ctx, run);
   registerGroupTools(tool, ctx, run);
+  registerWireTools(tool, ctx, run);
   registerPartTools(tool, ctx, run);
   registerMateTools(tool, run);
   registerJointTools(tool, ctx, run);

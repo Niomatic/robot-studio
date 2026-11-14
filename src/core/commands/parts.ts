@@ -2,14 +2,17 @@ import { whyHeld } from '../constraints';
 import { boundsOverlap, geometryBounds, partWorldBounds } from '../geometry';
 import { isFiniteVec3, poseMatrix, round, roundVec } from '../math';
 import { defaultFirmware } from '../pinmap';
+import { checkedRoute } from '../routes';
 import { nextSchematicSlot } from '../schematic';
-import { CATEGORY_REF_PREFIX, type Bounds, type ModuleDef, type ModuleLookup, type PartInstance, type Project, type Vec3 } from '../types';
+import { CATEGORY_REF_PREFIX, type Bounds, type ModuleDef, type ModuleLookup, type PartInstance, type Project, type RoutePoint, type Vec3 } from '../types';
+import { checkedLength } from '../wires';
 import { assemblyOf } from './assemblies';
 import { attachedParts, defOf, movePart, nextPartId, partOf, removeParts } from './shared';
 
 /** Commands on single parts: place, change, delete, copy. */
 export type PartCommand =
-  | { type: 'part.add'; moduleId: string; name?: string; position?: Vec3; rotation?: Vec3; assemblyId?: string }
+  /** `route` makes the part a wire that runs through those places (core/routes.ts): it then has no position and no sub-assembly of its own, and may be given its `length` (mm). */
+  | { type: 'part.add'; moduleId: string; name?: string; position?: Vec3; rotation?: Vec3; assemblyId?: string; route?: RoutePoint[]; length?: number }
   | {
       type: 'part.update';
       id: string;
@@ -60,14 +63,18 @@ function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup
   if (cmd.rotation !== undefined && !isFiniteVec3(cmd.rotation)) throw new Error('rotation must be [rx, ry, rz] in degrees.');
   const rotation: Vec3 = cmd.rotation ?? [0, 0, 0];
   if (cmd.assemblyId !== undefined) assemblyOf(p, cmd.assemblyId);
+  const route = cmd.route === undefined ? undefined : checkedRoute(p, lookup, def, cmd.route);
+  if (cmd.length !== undefined && !route) throw new Error('Only a wire has a length: give it a route too.');
   const id = nextPartId(p, def.refPrefix ?? CATEGORY_REF_PREFIX[def.category]);
   const part: PartInstance = {
     id,
     moduleId: def.id,
     name: cmd.name?.trim() || def.name,
-    ...(cmd.assemblyId ? { assemblyId: cmd.assemblyId } : {}),
-    position: cmd.position ? roundVec(cmd.position) : freeSpot(p, lookup, def, rotation),
+    ...(cmd.assemblyId && !route ? { assemblyId: cmd.assemblyId } : {}),
+    position: route ? [0, 0, 0] : cmd.position ? roundVec(cmd.position) : freeSpot(p, lookup, def, rotation),
     rotation: roundVec(rotation),
+    ...(route ? { route } : {}),
+    ...(route && cmd.length !== undefined ? { length: checkedLength(cmd.length) } : {}),
   };
   if (def.pins?.length) part.schematic = nextSchematicSlot(p, lookup, def);
   p.parts.push(part);
@@ -88,6 +95,7 @@ function update(p: Project, cmd: Extract<PartCommand, { type: 'part.update' }>):
   if (patch.position !== undefined && !isFiniteVec3(patch.position)) throw new Error('position must be [x, y, z] in mm.');
   if (patch.rotation !== undefined && !isFiniteVec3(patch.rotation)) throw new Error('rotation must be [rx, ry, rz] in degrees.');
   if (patch.position !== undefined || patch.rotation !== undefined) {
+    if (part.route) throw new Error(`${part.id} is a wire: it has no position of its own. Change the places it runs through (wire.route) instead.`);
     // Mates hold: a mounted part moves with what it is mounted on, and what is mounted on it moves with it.
     const held = whyHeld(p, part.id);
     if (held) throw new Error(held);
@@ -119,8 +127,11 @@ function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate
     moduleId: src.moduleId,
     name: src.name,
     ...(src.assemblyId ? { assemblyId: src.assemblyId } : {}),
-    position: roundVec([src.position[0] + (b.max[0] - b.min[0]) + 10, src.position[1], src.position[2]]),
+    position: src.route ? src.position : roundVec([src.position[0] + (b.max[0] - b.min[0]) + 10, src.position[1], src.position[2]]),
     rotation: src.rotation,
+    // A copied wire starts on the same route; lay it where it belongs with wire.route.
+    ...(src.route ? { route: structuredClone(src.route) } : {}),
+    ...(src.length !== undefined ? { length: src.length } : {}),
   };
   if (def.pins?.length) copy.schematic = nextSchematicSlot(p, lookup, def);
   p.parts.push(copy);

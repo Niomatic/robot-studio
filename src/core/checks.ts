@@ -3,6 +3,7 @@ import { groupIssues } from './groups';
 import { motionIssues } from './motionChecks';
 import { ratsnest } from './pcb';
 import type { BomLine, Issue, ModuleLookup, PinDef, Project } from './types';
+import { wireIssues } from './wires';
 
 const order = { error: 0, warning: 1, info: 2 } as const;
 
@@ -137,6 +138,7 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
 
   issues.push(...motionIssues(project, lookup));
   issues.push(...groupIssues(project, lookup));
+  issues.push(...wireIssues(project, lookup));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);
 }

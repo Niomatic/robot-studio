@@ -1,3 +1,4 @@
+import { AddDialog } from '@/features/add/AddDialog';
 import { ApprovalDialog } from '@/features/agent/ApprovalDialog';
 import { McpDialog } from '@/features/agent/McpDialog';
 import { Inspector } from '@/features/inspector/Inspector';
@@ -48,6 +49,9 @@ export function App() {
         </ErrorBoundary>
       )}
       <InsightPanel />
+      <ErrorBoundary name="The Add dialog">
+        <AddDialog />
+      </ErrorBoundary>
       <McpDialog />
       <ApprovalDialog />
       <Toasts />

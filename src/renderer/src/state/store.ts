@@ -11,6 +11,8 @@ import { client } from '@/state/api';
 export type TransformMode = 'translate' | 'rotate';
 /** What the drawer under the workspace shows; null = closed. */
 export type DrawerTab = 'problems' | 'activity' | 'bom';
+/** What the Add dialog is adding: a part from the catalogue, a sub-assembly, or a part still to be designed. */
+export type AddKind = 'part' | 'assembly' | 'design';
 
 export interface Toast {
   id: number;
@@ -50,8 +52,6 @@ interface AppState {
   selectedAssembly: string | null;
   /** Sub-assembly the views are drilled into; null = the whole robot. */
   focusAssembly: string | null;
-  /** Library module shown in the inspector (when nothing in the project is selected). */
-  focusModule: string | null;
   transformMode: TransformMode;
   snap: boolean;
   /** Joint values being tried on a slider (by mate id): drawn at once, stored only when let go. */
@@ -69,8 +69,8 @@ interface AppState {
   toasts: Toast[];
   mcpDialog: boolean;
   drawer: DrawerTab | null;
-  /** The parts catalogue is open in place of the outline. */
-  addingPart: boolean;
+  /** The Add dialog is open on this kind of thing; null = closed. */
+  addDialog: AddKind | null;
   /** The robot as the physics engine has it right now, while Controls drives it with physics on; null otherwise. */
   simFrame: DriveFrame | null;
   /** How many times the server ended a physics drive by itself (the design changed, the engine failed). */
@@ -86,7 +86,6 @@ interface AppState {
   selectNet(id: string | null): void;
   selectAssembly(id: string | null): void;
   setFocusAssembly(id: string | null): void;
-  setFocusModule(id: string | null): void;
   setJointPreview(values: Record<string, number> | null): void;
   setMotionShown(shown: boolean): void;
   togglePickMode(): void;
@@ -98,7 +97,7 @@ interface AppState {
   dismissToast(id: number): void;
   setMcpDialog(open: boolean): void;
   setDrawer(tab: DrawerTab | null): void;
-  setAddingPart(open: boolean): void;
+  setAddDialog(kind: AddKind | null): void;
   /** Goes to the Code place at this line; null once the place has taken it. */
   openCode(target: { partId: string; path: string; line: number } | null): void;
 }
@@ -128,7 +127,6 @@ export const useApp = create<AppState>((set, get) => ({
   selectedNet: null,
   selectedAssembly: null,
   focusAssembly: null,
-  focusModule: null,
   jointPreview: null,
   motionShown: false,
   pickMode: false,
@@ -140,7 +138,7 @@ export const useApp = create<AppState>((set, get) => ({
   toasts: [],
   mcpDialog: false,
   drawer: null,
-  addingPart: false,
+  addDialog: null,
   codeTarget: null,
   simFrame: null,
   simEnded: 0,
@@ -178,28 +176,24 @@ export const useApp = create<AppState>((set, get) => ({
       }
     }
     if (next.length === cur.length && next.every((id, i) => id === cur[i])) {
-      if (next.length) set({ focusModule: null, selectedNet: null, selectedAssembly: null });
+      if (next.length) set({ selectedNet: null, selectedAssembly: null });
       return;
     }
-    set({ selection: next, selectedNet: null, ...(next.length ? { focusModule: null, selectedAssembly: null } : {}) });
+    set({ selection: next, selectedNet: null, ...(next.length ? { selectedAssembly: null } : {}) });
     void client.call('ui.update', { selection: next }).catch(() => undefined);
   },
   selectNet(id) {
     if (id && get().selection.length) get().select([]);
-    set({ selectedNet: id, ...(id ? { focusModule: null, selectedAssembly: null } : {}) });
+    set({ selectedNet: id, ...(id ? { selectedAssembly: null } : {}) });
   },
   selectAssembly(id) {
     if (id && get().selection.length) get().select([]);
-    set({ selectedAssembly: id, ...(id ? { focusModule: null, selectedNet: null } : {}) });
+    set({ selectedAssembly: id, ...(id ? { selectedNet: null } : {}) });
   },
   setFocusAssembly(id) {
     if (get().focusAssembly === id) return;
     set({ focusAssembly: id });
     void client.call('ui.update', { focus: id }).catch(() => undefined);
-  },
-  setFocusModule(id) {
-    if (id && get().selection.length) get().select([]);
-    set({ focusModule: id, ...(id ? { selectedNet: null, selectedAssembly: null } : {}) });
   },
   togglePickMode() {
     set({ pickMode: !get().pickMode, pickedFace: null });
@@ -238,8 +232,8 @@ export const useApp = create<AppState>((set, get) => ({
   setDrawer(tab) {
     set({ drawer: tab });
   },
-  setAddingPart(open) {
-    set({ addingPart: open, ...(open ? {} : { focusModule: null }) });
+  setAddDialog(kind) {
+    set({ addDialog: kind });
   },
 }));
 

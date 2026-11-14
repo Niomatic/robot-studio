@@ -81,6 +81,7 @@ export type Category =
   | 'transmission'
   | 'linear'
   | 'wheel'
+  | 'wire'
   | 'custom';
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -97,6 +98,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   transmission: 'Transmission',
   linear: 'Linear motion',
   wheel: 'Wheels',
+  wire: 'Wires',
   custom: 'Custom parts',
 };
 
@@ -113,7 +115,8 @@ export const CATEGORY_REF_PREFIX: Record<Category, string> = {
   structure: 'ST',
   transmission: 'T',
   linear: 'L',
-  wheel: 'W',
+  wheel: 'WH',
+  wire: 'W',
   custom: 'P',
 };
 
@@ -256,6 +259,14 @@ export interface PartInstance {
   assemblyId?: string;
   /** Its standard group, when that is not the group of its module. */
   group?: PartGroup;
+  /**
+   * For a wire (a hose is a kind of wire): the places it runs through, in order (at least two). Its shape is
+   * drawn through them, so it follows the parts they are on when the robot moves; `position`
+   * and `rotation` mean nothing for it, and it belongs to no sub-assembly. See core/routes.ts.
+   */
+  route?: RoutePoint[];
+  /** For a wire: its own length in mm. Absent: what its route needs, with a little to spare across joints (core/wires.ts). */
+  length?: number;
   position: Vec3;
   rotation: Vec3;
   /** Symbol position on the schematic sheet (parts with pins only). */
@@ -264,6 +275,17 @@ export interface PartInstance {
   locked?: boolean;
   /** Firmware target overrides for a controller (board variant, upload port). */
   build?: { fqbn?: string; port?: string };
+}
+
+/**
+ * A place a wire passes through, on a part: one of its electrical pins (where a
+ * plug sits), one of its mechanical ports, or a point given in the part's own frame (mm).
+ */
+export interface RoutePoint {
+  partId: string;
+  pin?: string;
+  port?: string;
+  at?: Vec3;
 }
 
 export interface PinRef {

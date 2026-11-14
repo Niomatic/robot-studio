@@ -1,5 +1,5 @@
 import { geometryBounds } from './geometry';
-import { joints, type JointMate } from './joints';
+import { joints, rigidGroups, type JointMate } from './joints';
 import { portWorld } from './mate';
 import { poseMatrix, quatFromEulerDeg, v3 } from './math';
 import type { ModuleLookup, PartInstance, Project, Vec3 } from './types';
@@ -56,24 +56,12 @@ interface Body {
   children: Body[];
 }
 
-/** Groups of parts that move as one: connected through mates that are not joints. */
-function rigidGroups(project: Project): Map<string, string> {
-  const leader = new Map(project.parts.map((p) => [p.id, p.id]));
-  const find = (id: string): string => {
-    let root = id;
-    while (leader.get(root) !== root) root = leader.get(root)!;
-    leader.set(id, root);
-    return root;
-  };
-  for (const m of project.mates) if (!m.joint && leader.has(m.a.partId) && leader.has(m.b.partId)) leader.set(find(m.b.partId), find(m.a.partId));
-  return new Map(project.parts.map((p) => [p.id, find(p.id)]));
-}
-
 export function buildMjcf(project: Project, lookup: ModuleLookup): Mjcf {
   const group = rigidGroups(project);
   const partsOf = new Map<string, PartInstance[]>();
   for (const part of project.parts) {
-    if (!lookup(part.moduleId) || part.visible === false) continue;
+    // A wire is not a rigid body: the physics model leaves it out (its weight too).
+    if (!lookup(part.moduleId) || part.visible === false || part.route) continue;
     partsOf.set(group.get(part.id)!, [...(partsOf.get(group.get(part.id)!) ?? []), part]);
   }
   const notes: string[] = [];

@@ -42,6 +42,7 @@ const moved = (m: Matrix4, pivot: Vec3): boolean => {
 function partMover(project: Project, lookup: ModuleLookup, partId: string): Mover {
   const part = project.parts.find((p) => p.id === partId);
   if (!part) return NONE;
+  if (part.route) return { kind: 'none', hint: `${part.id} is a wire · it follows the parts it is tied to` };
   const freedom = freedomOf(project, partId);
   if (freedom.kind === 'joint') return jointMover(project, lookup, freedom.mate, part.id);
   const root = project.parts.find((p) => p.id === freedom.root)!;

@@ -1,11 +1,12 @@
 import type { Category, Domain, ModuleDef } from '../types';
 import { BEARINGS } from './bearings';
+import { WIRES } from './wires';
 import { ELECTRONICS } from './electronics';
 import { HARDWARE } from './hardware';
 import { MOTORS } from './motors';
 
 /** The built-in module library. Order here is the order shown in the UI. */
-export const BUILTIN_CATALOG: ModuleDef[] = [...ELECTRONICS, ...MOTORS, ...BEARINGS, ...HARDWARE];
+export const BUILTIN_CATALOG: ModuleDef[] = [...ELECTRONICS, ...MOTORS, ...BEARINGS, ...HARDWARE, ...WIRES];
 
 const seen = new Set<string>();
 for (const m of BUILTIN_CATALOG) {

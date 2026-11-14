@@ -9,8 +9,16 @@ const typing = (el: EventTarget | null): boolean => el instanceof HTMLElement &&
 export function useShortcuts(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (typing(e.target as HTMLElement | null)) return;
       const s = useApp.getState();
+      // A dialog is in front: Escape closes it, also from one of its fields, and no other key
+      // reaches what is behind it (Delete would remove the selected parts).
+      if (s.addDialog || s.mcpDialog) {
+        if (e.key !== 'Escape') return;
+        if (s.mcpDialog) s.setMcpDialog(false);
+        else s.setAddDialog(null);
+        return;
+      }
+      if (typing(e.target as HTMLElement | null)) return;
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
       if (mod && key === 'z') {
@@ -31,14 +39,11 @@ export function useShortcuts(): void {
         }
       } else if (e.key === 'Escape') {
         // Escape closes the innermost thing that is open, then clears the selection.
-        if (s.mcpDialog) s.setMcpDialog(false);
-        else if (s.addingPart) s.setAddingPart(false);
-        else if (s.drawer) s.setDrawer(null);
+        if (s.drawer) s.setDrawer(null);
         else {
           s.select([]);
           s.selectNet(null);
           s.selectAssembly(null);
-          s.setFocusModule(null);
         }
         window.dispatchEvent(new CustomEvent('rs:escape'));
       } else if (!mod && /^[1-9]$/.test(e.key)) {
@@ -49,6 +54,7 @@ export function useShortcuts(): void {
         else if (key === 'e' || key === 'r') s.setTransformMode('rotate');
         else if (key === 'f') window.dispatchEvent(new CustomEvent('rs:fit'));
         else if (key === 'p') s.togglePickMode();
+        else if (key === 'a') s.setAddDialog('part');
       }
     };
     window.addEventListener('keydown', onKey);

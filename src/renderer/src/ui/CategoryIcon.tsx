@@ -2,6 +2,7 @@ import {
   Battery,
   Bolt,
   Box,
+  Cable,
   CircleDot,
   Cog,
   Cpu,
@@ -31,6 +32,7 @@ export const CATEGORY_ICON: Record<Category, LucideIcon> = {
   transmission: Workflow,
   linear: Ruler,
   wheel: Disc,
+  wire: Cable,
   custom: Shapes,
 };
 

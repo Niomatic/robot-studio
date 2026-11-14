@@ -6,12 +6,15 @@ import { isInside, partsIn } from '@core/assembly';
 import { partWorldBounds, unionBounds } from '@core/geometry';
 import { groupOf } from '@core/groups';
 import { movingParts, poseAt } from '@core/joints';
+import { isRouted, routeWorld } from '@core/routes';
 import type { GroupView, PartInstance, Vec3 } from '@core/types';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
 import { SCENE } from '@/three/theme';
 import { cardWidth, useCard } from '@/features/inspector/Inspector';
 import { Breadcrumb } from '@/features/robot/Breadcrumb';
+import { useWireShapes } from '@/features/robot/useWireShapes';
+import { WireObject } from '@/features/robot/WireObject';
 import { CameraRig, savedView } from '@/features/robot/CameraRig';
 import { GroupMover } from '@/features/robot/GroupMover';
 import { JointMover } from '@/features/robot/JointMover';
@@ -68,6 +71,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
   // With physics on, the joints are where the engine has them — which is not always where they were asked to go.
   const posed = sim?.joints ?? jointPreview;
   const preview = useMemo(() => (posed ? poseAt(project, lookup, posed) : null), [project, lookup, posed]);
+  // The wires as they lie: laid once the pose is still, and carried along by their ties while it changes.
+  const lying = useWireShapes(project, posed ?? null, preview);
   // Where parts collide, and which parts: drawn in red so a clash is seen the moment it is made.
   const clashes = useMemo(() => issues.filter((i) => i.at && i.parts?.length), [issues]);
   const clashing = useMemo(() => new Set(clashes.flatMap((i) => i.parts!)), [clashes]);
@@ -119,6 +124,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
     // How the person asked this part's standard group to be drawn (brief 48); a hidden group is not drawn at all.
     const view = groupView[groupOf(part, def)];
     if (view === 'hidden') return null;
+    // A wire is drawn as it lies; until that is known, along the line through its ties where the parts stand right now.
+    if (isRouted(part)) return <WireObject key={part.id} part={part} def={def} points={routeWorld(project, lookup, part, (id) => preview?.get(id))} lie={lying[part.id]} look={lookOf(part, view)} />;
     const posed = preview?.get(part.id);
     return <PartObject key={part.id} part={posed ? { ...part, ...posed } : part} def={def} look={lookOf(part, view)} showPorts={part.id === primary} origin={origin} />;
   };

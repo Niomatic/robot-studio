@@ -233,6 +233,62 @@ Added by the owner on 2026-11-14 (multi-board schematic and component library):
     Robot Studio. A board overview opens clean board sheets; both themes, progressive
     details and agent/UI command parity remain requirements. Mock up before building.
 
+Added by the owner on 2026-11-14 (to the UI agent, on the first version of the groups):
+
+52. **The groups come first in the outline.** The five standard groups are the top
+    level of the robot's outline. A group is opened with a click, and inside it are
+    the things of that group: its parts, in their sub-assemblies and nested
+    sub-assemblies. (This replaces the separate list of groups under the tree.)
+53. **Adding is one clear dialog.** Adding a part opens a proper dialog with a good,
+    intuitive UI — not a list that takes the outline's place while a panel opens on
+    the right. "Add part" and "New sub-assembly" side by side were confusing and
+    cluttered: it has to be plain what each thing is that can be added.
+54. **The hexapod's wiring is in the 3D model.** To try the groups and the outline on
+    real content, the reference hexapod carries its wiring in 3D: the cables are parts
+    of the Wiring and piping group, seen, selected, hidden and faded like any other.
+
+Added by the owner on 2026-11-14 (three messages while the wiring was being laid):
+
+55. **Wiring diagnostics for the agent.** An agent lays wiring from a general idea; the
+    studio must tell it, through MCP, where that idea does not hold: which cable runs
+    through which solid, where and by how much — a cable cannot pass through a rigid
+    body. The agent decides where the cable goes instead. **The two ends of a cable are
+    connections**: there it overlaps the pin, the plug or the part it joins on purpose,
+    and that is never reported as an error.
+56. **Cables behave like cables.** See whether a cable can be given physical properties,
+    so that it takes its form by itself when it meets a solid: when an arm is raised or
+    something comes into its way, the cable is pulled along or pushed aside instead of
+    going into the body.
+57. **The studio can put a roughly laid cable right.** If it can be done as an algorithm:
+    a cable that was laid approximately and ended up inside a solid is moved clear by
+    the software itself — it is flexible, so it is shifted until it lies properly.
+
+Added by the owner on 2026-11-14 (while the cable physics was being built; after "Yes,
+build it" to brief 56):
+
+58. **A wire is a thing of its own, and it is called a wire.** The group is **Wires** —
+    not "Wiring and piping"; a pipe or a hose is a kind of wire defined inside it. Wires
+    are not organised like the structure: no sub-assemblies and parts under them, just
+    wires. A wire is simple and direct: it has a **length**, perhaps a number of
+    conductors, its flexibility — and a **size that is chosen** from a few standard
+    sizes and can be changed afterwards for ordinary wire. A flat cable, when it is
+    added, is one more standard kind of wire: "from this board, these pins, to that
+    board, this long" is enough — it starts with a first routing, then settles by
+    physics, and the AI with the physics finds the way it should lie. In the hexapod
+    as wired now, the wires are drawn at 80 % of the diameter they had.
+
+Added by the owner on 2026-11-14 (two messages while the wire work was being committed):
+
+69. **Wires cost next to nothing.** Working out where the wires lie must be very
+    light on the machine. Once it is worked out it stays: nothing is computed again and
+    again, and nothing stirs or jumps while the robot stands still — only when the
+    configuration (the joints) really changes. Wires are not that important: showing
+    where they are routed is enough. So: heavily optimised.
+70. **Wires are drawn as lines, not as solids.** A wire can be a dashed line — far
+    cheaper — with a halo round it that gives a sense of its thickness: flat things that
+    read as 3D. That also sets wires clearly apart from the parts, and leaves room to
+    animate them later.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 > میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
@@ -358,6 +414,81 @@ modelling, "عجله هیدرولیک" as hydraulic lines):
 > هستن و بعد در MCP این باید توضیح بده به AI ایجنت که آقا مکانیکال دیزاین باید تو این
 > گروپ ها انجام شه و این گروپ ها هر کدوم چه خصوصیت چه آیتما رو بر اساس چه خصوصیتی بذار
 > تو اینا بچین قرار بده که استاندارد باشه همه ربات ها
+
+On the first version of the groups, the same day (dictated; "اتپارت" is "Add part"):
+
+> خب قاعدتا این بخش گروپی که درست کردی باید اول باشه دیگه. اول گروپسه، حالا پارتسا و اینا
+> میتونه زیر مجموعه هر گروپ قرار بگیره، یعنی میزنه باز بشه و زیر مجموعهش مثلا اون قطعات و
+> اسمبلی و ساب اسمبلیاش و اینها قرار بگیره. مثلا دیالوگ، میگم اون باز کرد مثلا اد کردن
+> پارت و اینا یه دیالوگ باید داشته باشه، یه یو آی خیلی خوب اینتیوتیو داشته باشه، یه دونه
+> منو سمت راست باز بشه زیاد جالب نیست، این رو هم دقت کن. حتی در مورد اتپارت و اینها هم
+> باید یه ساختار بهتری پیاده سازی بکنید دیگه. ام، یکم اینا قاطی پاتی هن. معلوم نیست مثلا
+> اون نیو ساب اسمبلی چیه، بعد اتپارت چیه، این هم شلوغ کاری کرده اینجا.
+
+After the groups and the Add dialog were in the window (2026-11-14):
+
+> خب میخوام برای اینکه خب این قابلیت ها رو چک بکنی به این طراحی این هگزاپاده سیم کشی
+> وایرینگ رو هم به مدل سه‌بعدی اضافه بکن.
+
+While that was being built (two messages, dictated; the first breaks off after "برای وایرینگ"):
+
+> برای اینکه AI ایجنت بتونه از طریق MCP بفهمه وایرینگ ها رو چه شکلی باید انجام بده، خب یه
+> ایده کلی داره و پیاده میکنه اینا، ولی خب اون بخشایی که داره تداخل میکنه یا مثلا توی جسم
+> صلب که نمیتونه یهو سیم رد بشه که این چیزها رو باید به عنوان یک اندپوینت مثلا دیاگنوستیک
+> وایرینگ بگیره و بر اساس اون که یه سری جزئیات هم داره دیگه، مثلا اینکه آقا کدوم وایر مثلا
+> تداخل کرده با چه سالیدی و مثلا باید کجا قرار بگیره. خب یا نه مثلا کجا قرار بگیره، خب نه
+> تو تصمیم بگیره، ولی مثلا بگه که این باید اینقدر مثلا تداخل داره، یه همچین چیزی رو میخوام
+> داشته باشه. به علاوه این که ببینه از نظر فیزیکال میتونی ویژگی اختصاص بدی به این وایرینگا
+> که وقتی که به یه جسم صلب برخورد میکنن اتومات فرم بگیرن دیگه، یعنی اگر مثلا بازو رو آوردی
+> بالا و اینها یا هر چیزی اونجا قرار گرفت، اون وایر کشیده بشه یا اون نره توی اون جسمه.
+> قاعدتا باید توجه داشته باشی این وایرینگ ها خب مثلا ابتداهاشون و انتهاشون که مثلا قراره به
+> یه چیزی وصل بشن اونا خب اوورلپ دارن به صورت منطقی با اون پینا یا قطعه مثلا موتوره و اینها.
+> اون قسمت ها رو باید اکسکلود بکنید که اونا عملا یه جور کانکشن میتونی اسم گذاری بکنی، اون
+> کانکشن ها رو اول آخر وایر میتونه تداخل داشته باشه، نباید به عنوان ارور لاگ بشه. برای وایرینگ
+
+> حتی اگر خود نرم افزار به صورت الگوریتمی میشه پیادهش کرد که خب این وایرینگ رو یه حدودی
+> کشیده گذاشته ولی مثلا یه الگوریتمی چیزی باشه اتومات بیاد این وایرینگ ها رو بر اساس اینکه
+> مثلا یهو رفته توی یه چیز سالیدی چیزی بیاره مثلا یکم بالا پایینش بکنه برای فلکسیبلن دیگه
+> این خصوصیت وایرینگ اینه که فلکسیبله میاد مثلا بالا پایین میکنه که یه جوری مثلا نشون بده
+> که این درست بشه فیکس بشه جایگاهش و اینها این رو هم حتی به عنوان فیچر نرم افزار اگر میشه
+> پیاده کرد میتونی پیادهش بکنی
+
+While the cable physics was being built (dictated; "ارزم به حضورت" is a figure of speech):
+
+> برای وایرها میخوام که خب این بخش وایر عملا باید دیگه مثل ساب اسمبلی و پارت و اینا نداره،
+> یه وایره اصلا باید اسمش هم وایر باشه و وایرینگ هم پایپینگ هم نه اسمش وایر. خب حالا ای
+> پایپ و هر چی هم بود میتونه داخل خودش مثلا تعریفشه، ولی مهمترین چیز اینه که خیلی باید
+> سرراست باشن، یعنی طول دارن. بعد ارزم به حضورت مثلا ممکنه مثلا تعداد رشته و اینا داشته
+> باشن، حالا هر چیزی این زیاد مهم نیست، مهم اینه که خیلی ساده سرراست باشن، خصوصیات
+> فلکسیبیلیتی و اینا داشته باشن و اینکه بشه سایزشون قطرشون رو تغییرم داد، انتخاب کرد، یه
+> چند تا سایز مثلا استاندارد وایرا رو داشته باشه، به علاوه اینکه خب چیزم باشه دیگه، حالا
+> بشه مثلا سایزش هم تغییر داد برای اون وایرایی که مثلا سیم عادی و اینا هستن میشه وایراشون
+> عوض کرد. ولی خب ممکنه مثلا من بعداً بگم یا شاید حتی لازم باشه مثلا کابل فلت هم اضافه
+> بشه، اون وقت لازم میخوام که اینا جز وایرا باشن ولی استاندارد باشن، یعنی یه طراحی
+> استانداردی داشته باشن، هر موقع لازم شد برای یه بردی با یه بردی که مثلا با فلت وصل شه
+> میگه آقا از این برد بریم فلت، این قسمتای ورودی، این مختصات تعداد پیناست ورودی، اونم
+> خروجیه و طولم اینقدر باشه و حالا دیگه اون میاد وایره مثلا یه کانفیگ اولیه داره، یه
+> روتینگ اولیه داره و بعدم طبق فیزیک میشینه و با ای آی و فیزیک و اینها یه حالتی پیدا
+> میکنه که مسیر درسته و بعدم قابلیت هم فلکسیبیلیتی و این داستان ها رو داره. عملا میخوام
+> وایرینگ یه چیز خاص خودش باشه دیگه، مثلا استراکچر نیستش که مثلا اسمبلی و ساب اسمبلی و
+> پارت و اینا داشته باشه. در همین طراحی که کردی یکم باید وایرا رو مثلا سایز کوچیک‌تر، قطر
+> منظورم کوچیک‌تر بذاری. یکم یعنی 80% این قطر رو داشته باشه.
+
+While the wire work was being committed (two messages, dictated; "The combat in wiring" is
+taken as the computation of the wiring, "خاله‌ای" as "هاله‌ای", a halo):
+
+> The combat in wiring خیلی اپتیمایز باشه جوری نباشه که ریسورس سخت افزاری زیادی پروسس زیادی
+> ببره برام که یه بار مثلا بیلد شد دیگه حالا هرچی شد اوکیه لازم نیستش که مدام این محاسبات
+> خیلی سنگینی براش اتفاق بیفته که بفهمیم کجا هستی من یعنی اینکه کانفیگوریشن مثلا جوینت ها
+> مثلا تغییری بکنه اگه تغییر نکنه یه بار حساب شد باید یه الگوریتمایی باشه که اپتیمایز بکنه
+> دیگه هی حالت پرش بالا پایین پیدا نکنه وقتی مثلا ربات هم حتی ثابته و خیلی این وایرینگ از نظر
+> من باید اپتیمایز شده باشه چون یه چیز خیلی خیلی مهم نیست ولی مثلا در حد اینکه روتینگ و
+> مسیرها رو نشون بده اینو کفایت نداره بسیار اپتیمایز شده باید درستش بکنه
+
+> مثلا حتی مثلا میتونه وایرها یه سری خطچین باشن که خب ریسورس خیلی کمتری میبرن و یه برای
+> اینکه ضخامتشون هم تقریبا یه سنسی بهش داشته باشیم یه چیز خاله‌ای دورشون باشه، مثلا یه
+> هایلایت میام اینا همش حتی چیزا دو بعدی ولی به نظر سه بعدی بیاد. دورش باشه که اینطوری از
+> پارت ها هم کامل مجزا میشه و بعدا حتی میتونیم انیمیتش بکنیم، خیلی کارا بکنیم.
 
 Eleventh message (2026-11-14, about the first version of the second mock-up):
 
@@ -562,8 +693,19 @@ src/
     controls.ts     inputs linked to what the robot does: what an input is called, what a link does
     flow.ts         a motion told as a flow: the step that is live at a time, the code a step points at
     groups.ts       the five standard groups (brief 48): what each is, the group of a part, the
-                    check that a cable or hose says how it bends
+                    check that a kind of wire says how it bends
     drive.ts        a frame of the robot driven in the physics engine; the robot at rest (atRest)
+    routes.ts       the route of a wire: places on other parts, in order, and the line laid
+                    through them (straight runs, corners as arcs)
+    wires.ts        a wire as a thing of its own (brief 58): what its kind looks like, how long it
+                    is (given, or what its route needs over the travel of the joints it crosses),
+                    its facts, what is wrong with it as laid
+    wirePhysics.ts  a wire as a chain: it keeps its length, hangs, bends no tighter than it may, is
+                    held at its ties and kept out of the solids (how it lies in a pose)
+    distanceField.ts a solid as a grid of distances to its surface: what a wire is pushed out of
+    meshField.ts    a point against a solid's mesh: inside or not, how far, the nearest surface
+    wireClash.ts    a wire against the solids: where it runs through one (its ends excepted:
+                    they are connections), and mending a roughly laid route (settle)
     constraints.ts  mates hold: what holds a part, and the one way it can still move
     interference.ts which pairs to test, relative poses, how a clash is worded (no kernel)
     diagnostics.ts  issue identity, what appeared / was resolved, the diagnostics log
@@ -587,6 +729,11 @@ src/
                     solids on request (check_motion). BoardAnalyzer: the board's copper
                     against the fabrication rules.
     samples/        SampleService: builds a sample in memory and opens it as a project
+    wires/          WireService: how the wires lie in a pose (laid by physics, taken there in
+                    stages) — worked out once per wire for what its shape depends on, and kept
+                    (brief 69) — that against the kernel's meshes of the parts (check), their
+                    shapes for the window, and mending a route (settle); WireAnalyzer in
+                    diagnostics/ reports what it finds after every change
     sim/            SimEngine: MuJoCo. The only file that may import @mujoco/mujoco.
                     DriveService: the robot driven live (Controls → Physics) — ticks the
                     engine, sends frames to the window; DriveApi + worker + DriveClient run
@@ -616,7 +763,10 @@ src/
                     the robot clear of the floating panels), mover (what the selection may move),
                     facePick (pick mode: the face under the cursor, the picked face),
                     JointMover (useBodyDrag + bodyTravel: drag a part by its body;
-                    JointHandle: the ring), GroupMover, CameraRig, PartObject, Breadcrumb
+                    JointHandle: the ring), GroupMover, CameraRig, PartObject, WireObject (a
+                    wire: a dashed line with a band as wide as it is thick), useWireShapes (asks
+                    the server how the wires lie once the pose is still; carries them along by
+                    their ties while it changes), Breadcrumb
       wiring/       the schematic: WiringView (composition), wiringModel (symbols, nets as
                     wires or labels — pure), SymbolBox, NetLines, NetList, useSymbolDrag
       code/         firmware editor and program flow
@@ -624,11 +774,14 @@ src/
                     BoardToolbar, BoardActions (route / order), PartsTray,
                     useFootprintDrag, useRouting (copper by hand, with vias)
       parts/        mechanical design (templates, kernel preview, custom parts)
-      outline/      the robot's tree, the five standard groups with their eyes (Groups), and the
-                    "Add part" catalogue
+      outline/      the robot's outline: treeModel (the rows: groups → sub-assemblies → parts,
+                    pure), AssemblyTree (composition), GroupRow (with its eye), AssemblyRow,
+                    PartRow, useTreeDrop (drag onto a sub-assembly or a group)
+      add/          the Add dialog: AddDialog (the three kinds), CatalogPicker + CatalogFilters
+                    + CatalogList + ModuleDetails (a part), NewAssembly, NewDesign, addModule
       inspector/    Inspector (the card of what is selected; none when nothing is), PartCard (summary,
                     then "All details"), one file per other kind of selection, sections/ (HowMade,
-                    Program, WiredTo, Motion, Mating, Pins …), inspector.css
+                    Program, WiredTo, Motion, Mating, Pins, Wire …), inspector.css
       insight/      ChecksPanel, ActivityFeed, BomTable (what the InsightPanel shows)
       motion/       MotionView (the robot + the bar), MotionBar (controls), Flow (the motion as
                     steps, with the code behind each), Track (the time line), usePlayback (the
@@ -713,12 +866,21 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   server remembers it across restarts and an agent sets it with `set_ui_state`.
   **A colour written in a component or a style sheet instead of a token breaks one of
   the two themes.**
-- **The robot's outline leads.** In Robot the left panel is the robot (sub-assemblies,
-  parts); everything starts folded, the selection is unfolded to, and the fasteners of
-  each level are one line. The parts catalogue opens from "Add part" and closes again.
-  Under the tree are the **five standard groups** (brief 48) — icon, name, count and an
-  eye each (shown → see-through → hidden); "Show all" appears only while one is not
-  shown. The groups' colours are the `--group-*` tokens.
+- **The robot's outline leads, and the groups lead it** (briefs 48, 52). In Robot the
+  left panel is the robot as its **five standard groups**: icon, name, count and an
+  eye each (shown → see-through → hidden; "Show all" appears only while one is not
+  shown). A group opens onto its sub-assemblies and parts; everything starts folded,
+  the selection is unfolded to, and the fasteners of each level are one line. A
+  sub-assembly is listed under every group it has parts of, with the count of those.
+  **Wires** is the exception (brief 58): a plain list of the wires, no sub-assemblies.
+  The groups' colours are the `--group-*` tokens.
+- **Adding is one dialog** (brief 53). The one button under the outline, "Add" (A),
+  opens "Add to the robot", which says in words what can be added: a **Part** (the
+  catalogue, narrowed by group and searched, with a 3D look at the part picked and
+  where it goes), a **Sub-assembly** (what one is, its name, where it sits) or a
+  **New design** (leads to the Parts place). Nothing replaces the outline and no card
+  opens on the right while adding. A new thing that can be added is a new kind in
+  `features/add/AddDialog.tsx`, not a new button beside "Add".
 - **Seven places, each with its name beside its icon, always** (brief 39) — Robot,
   Motion, Controls, Schematic, PCB, Code, Parts. Below 1400 px the places take a row of
   their own rather than losing a name or running into the pills. The two electrical places carry their real names
@@ -805,7 +967,7 @@ section 6 lists what of the mock-up is still missing. What it proposes:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-14 (the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-14 (wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn as dashed lines; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -816,7 +978,10 @@ _Last updated: 2026-11-14 (the five standard groups and the Physics switch in Co
 | Module catalog | 157 built-in modules with real dimensions and pinouts (servos have drilled tabs and a hollow spline, so screws and horns fit without clashing; boards and packs have a `seat` port to mount them by): 44 bearings (deep-groove, flanged, needle, cylindrical, tapered, thrust, linear, pillow block), 17 motors (NEMA 14/17/23 steppers, RC servos, DC gear motors, BLDC), 6 controllers (Uno, Nano, ESP32, Pico, Pi 4, Pi Zero 2 W), 7 drivers, 8 sensors (incl. Pi Camera Module 3), power (incl. a 6 V servo UBEC and 2S / 3S packs), radio, display, 34 fasteners, extrusions, rods, rails, pulleys, couplings, lead screws, wheels. |
 | User library | JSON module files dropped into the library folder are loaded and hot-reloaded; agents can add to it with `define_module` (`scope: "library"`). |
 | Hierarchy | Robot → nested **sub-assemblies** → parts. Create / group / rename / re-parent, move parts between them (also by drag and drop in the tree), move or rotate a whole sub-assembly rigidly, **deep-copy** one (parts, nested groups, firmware, and the mates and nets that lie inside it), dissolve or delete. *Open* a sub-assembly to drill in: everything else becomes a faint ghost, the camera frames it, a breadcrumb shows where you are. |
-| Standard groups | Every part of every robot is in one of five groups (brief 48, `src/core/groups.ts`): **Structure**, **Motion**, **Electronics**, **Wiring and piping**, **Covers**. A part is in the group of its module — which comes from the module's category, or from `group` on the module — unless `set_part_group` (`part.group`) puts that one part elsewhere; so a robot is always fully grouped, also one made before groups existed. The outline lists the five groups under the tree, each with its icon, its colour, its count and an **eye** that shows it, makes it see-through (clicks pass through it), or hides it in every 3D view; every part row carries its group's icon and the part card names the group (and changes it, under "Numbers"). The view of the groups is window state the server holds (`UiState.groups`, not remembered across restarts): `show_group` sets it for an agent, `list_groups` gives the groups with the rule that decides each, and what is in one. **Agents are told** in the server's instructions that mechanical design is done in these groups and how to decide. A part in Wiring and piping whose module does not say how tightly it bends (`specs.min_bend_radius_mm`) is reported (`group.flex`). The hexapod: 363 structure, 54 motion, 11 electronics, no wiring, no covers. |
+| Standard groups | Every part of every robot is in one of five groups (brief 48, `src/core/groups.ts`): **Structure**, **Motion**, **Electronics**, **Wires** (called "Wiring and piping" until brief 58; its id stays `wiring`), **Covers**. A part is in the group of its module — which comes from the module's category, or from `group` on the module — unless `set_part_group` (`part.group`) puts that one part elsewhere; so a robot is always fully grouped, also one made before groups existed. The outline **starts with the five groups** (brief 52), each with its icon, its colour, its count and an **eye** that shows it, makes it see-through (clicks pass through it), or hides it in every 3D view; a group opens onto its sub-assemblies and parts, parts dragged onto a group row join that group, and the part card names the group (and changes it, under "Numbers"). The view of the groups is window state the server holds (`UiState.groups`, not remembered across restarts): `show_group` sets it for an agent, `list_groups` gives the groups with the rule that decides each, and what is in one. **Agents are told** in the server's instructions that mechanical design is done in these groups and how to decide. A wire whose kind does not say how tightly it bends (`specs.min_bend_radius_mm`) is reported (`group.flex`). The hexapod: 363 structure, 54 motion, 11 electronics, 23 wiring, no covers. |
+| Wires | **A wire is a thing of its own** (briefs 54–58, `src/core/wires.ts`): a **kind**, a **route** and a **length**. Its kind is a module of the Wires group — the catalogue has single wire in nine standard sizes (28 … 12 AWG), pairs in five, a servo lead and an air tube, each with its thickness and the tightest bend it allows — and is changed for another size at any time (`set_wire`, or the select on its card) while its route stays. Its route (`src/core/routes.ts`) is where it starts, where it ends and where it is tied down on the way, each place on another part: a pin (where its plug sits), a port, or a point in that part's frame; the two ends are enough. Its length is its own: the length it was given, or what its route needs over the whole travel of the joints it crosses, plus a tenth. Wires are not organised like the structure: no sub-assembly holds one, the outline lists them plainly under **Wires**, a wire is inside an opened sub-assembly when a part it is tied to is, it is copied with a sub-assembly that holds the part it starts or ends on, and it goes when the part at either end goes. **How a wire lies is found by physics** (brief 56, `src/core/wirePhysics.ts`, `src/server/wires`): a chain of points 4 mm apart that keeps its length, bends no tighter than its kind allows, hangs under gravity, is held where it is tied and is pushed out of the solids (each solid a grid of distances, `src/core/distanceField.ts`). **It costs next to nothing** (brief 69): the server lays a wire once for what its shape depends on — the wire itself, where its ties are, the solids near it — and keeps it, so a robot that stands still computes nothing and its wires do not stir, a change elsewhere (a net, another leg) leaves a wire as it is, and the same pose always gives the same shape. The window asks only when the robot or the pose shown has been still for a quarter of a second; while a pose is changing — a joint being dragged, a motion playing, the physics drive — nothing is worked out and each wire is carried along by the parts it is tied to. **A wire is drawn as a line, not as a solid** (brief 70): a dashed line down its middle and round it a soft band as wide as the wire is thick — two flat ribbons facing the camera, cheap to draw, unmistakably not a part, tinted when selected, changed by the agent or in the way of something. The card of a wire says its kind (to choose), its length (to set, or "Auto"), what its route needs and what it has to spare, its ends, its ties and its tightest corner. Agents: `add_wire`, `route_wire`, `set_wire`, `list_wires`, and a paragraph in the server's instructions. The reference hexapod is wired: 18 servo leads (212–397 mm; a tibia lead has some 85 mm to spare for the three joints it crosses) and 5 power leads, drawn at 80 % of the thickness they first had (brief 58). |
+| Wiring diagnostics | **A wire cannot run through a solid, and the studio says where it does** (brief 55, `src/core/wireClash.ts`, `src/server/wires`). Every wire is tested **as it lies** against the solids of the robot — the kernel's own meshes of the parts, where they stand: each stretch whose centre line is inside a solid is found with the part, how far along the wire it starts, its length, how deep it goes, the place in world coordinates and the shortest move that would clear it there; and a wire that cannot reach says by how many millimetres it is **too short** (`short_mm`). **The two ends are connections**: the overlap an end has with the part it joins (a plug on its pins, a lead coming out of a servo) is listed as a fact and never as a clash; the same part met again farther along is one. To a pose the wires are *taken*, not dropped: laid as the robot is built, then the joints go there in stages and each wire follows from how it lay. It runs after every change (`wire.through`, `wire.short`; the wire and the part turn red in the 3D view with a marker at the place) and an agent's change is answered with it in `design_feedback`; only the wires whose ties or nearby solids changed are laid again, the rest is answered from what is kept. The design rules add a corner laid tighter than the kind allows (`wire.bend`) and a wire given a length shorter than its own route (`wire.short`). Agents ask in full with **`check_wiring`** — one wire or all, standing or also at eight moments of a motion — and decide themselves what to do. **Settling** (brief 57): `settle_wires`, or "Move it clear" on the card, mends a roughly laid route: beside the middle of each stretch of the laid line that is in a solid it looks all round for the nearest free space and ties the wire down there, on that solid, again and again. The reference hexapod's wires are clear and reach, standing and at four moments of its walk (asserted). |
+| Adding | One button under the outline, **Add** (A), opens the dialog "Add to the robot" (brief 53) with three kinds, each said in a line: **Part** — the catalogue (standard parts and the parts made for this robot) narrowed by standard group and kind, searched, with the picked part turning in 3D beside its description and numbers, a choice of the sub-assembly it goes into, and "Add to the robot" (or + / a double-click on a row); **Sub-assembly** — what one is, its name, what it sits inside, and whether the selected parts go into it; **New design** — what the Parts place makes, and the way there. Escape closes it from anywhere; while it is open no other key reaches the robot behind it. The list that took the outline's place and the catalogue card on the right are gone. |
 | Solid geometry (CAD kernel) | Custom parts are real **B-rep solids** built by Open CASCADE from a feature list (`src/core/solid.ts`): box, cylinder, extrude and revolve of rect / circle / polygon sketches (add, cut or intersect), sphere, hole, fillet, chamfer, shell, translate, rotate, imported STEP, and `body` (a sub-body built on its own, then combined). The kernel measures volume, centre of mass, bounds and the **inertia tensor** (mass = volume × material density × the print's `fill`) and produces the display mesh with feature edges. Seven of the eight parametric templates are expressed this way (real bend radius, drilled holes, chamfered shaft ends). **STEP import** turns a vendor model into a module; **STEP and STL export** write a part for CNC or 3D printing. In the Mechanical workspace the preview is the kernel's solid, live. |
 | Faces and edges | The kernel tells what every face and edge of a solid is (`kernel.topology`): a flat face with its centre, outward normal and area; a cylindrical face with its axis, radius and whether it is a **hole or a shaft**; an edge with its length, and centre and radius when it is round. Agents read them with `get_faces` (in the part's own frame, or in world coordinates for a placed part) — also for catalog parts. In the 3D view **Pick faces** (P) lights up the face of a made part under the cursor; a click picks it, the inspector says what it is ("Hole Ø3.4 · 10 mm deep") and **Make it a mounting point** adds a port there, so other parts can be mounted on a real face or hole. |
 | Buy / make | A module either is a standard part to **buy** or carries `manufacturing` (process: 3D print, CNC, laser cut, sheet metal; material; note) and is a custom part to **make**. The BOM is split accordingly and can be limited to one sub-assembly. |
@@ -835,10 +1000,10 @@ _Last updated: 2026-11-14 (the five standard groups and the Physics switch in Co
 | Motion place | The robot in 3D with its motions under it: pick a motion, **Play** it on the model's own joints (the body is held still), drag the time cursor over the keyframes, change the speed. To make or change one: **Edit this moment** puts the robot in the pose shown, the robot is posed by dragging its parts or with the sliders, and **Record pose** stores it at the time cursor. **Test** plays the motion through the real solids and says where parts collide. While a moment of a motion is shown nothing can be dragged and the sliders wait — the picture is not the robot's pose. Agents show a motion to the person with `play_motion`. |
 | Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. **A motion can be run in the engine** (`simulate_motion`): the servos follow the motion's keyframes and the answer says how far the body went, how much it turned and leaned, the peak servo load and whether it fell — the hexapod's walk moves it 492 mm in 4 s (five cycles of 2 × 50 mm), backward the same, a turn 116°, leaning under 1°, servos at 44 % at most (asserted in the sample's test). The same drive is what Controls shows live with Physics on. |
-| Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 428 parts, 18 joints, wired, with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
+| Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 451 parts (23 of them wires), 18 joints, wired — in the schematic and in 3D — with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 108 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 197 tests in 35 files on 2026-11-14 — 196 pass, 1 is skipped): the hierarchy and joint commands, the standard groups and the input links in `src/core`; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 94 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 157 tests in 21 files on 2026-11-14, all passing): the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit); the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -859,11 +1024,47 @@ pointing at the right line, checks, BOM). It passes.
   whose feet are off the ground "falls" by that distance. The live drive always starts
   from the pose all joints call 0, and its worker thread (`sim-worker`) exists only
   after `npm run dev` was restarted — until then it steps in the server's thread.
-- Standard groups: the hexapod has no covers and no wiring parts yet, so two of its
-  five groups are empty; the catalog has no cables or hoses, and nothing is simulated
-  from `min_bend_radius_mm` yet — it is only asked for; a group is changed one part at
-  a time in the window (agents pass a list); the Parts place and the BOM are not split
-  by group; the view of the groups is not remembered across restarts.
+- Standard groups: the hexapod has no covers yet, so one of its five groups is empty;
+  `min_bend_radius_mm` is what the wire physics bends a wire by, no more (a hose is not
+  simulated as a hose); the Parts place and the BOM are not split by group; the view
+  of the groups and what is unfolded in the outline are not remembered across restarts;
+  a sub-assembly dragged in the outline keeps its place in every group (it has no group
+  of its own).
+- Wires: their physics is a relaxation on a grid, not a simulation in time. The solids
+  are grids of 1.5 mm cells, so a wire lying against a part may sit up to about 0.75 mm
+  into it (the check allows for that) and very thin features are coarse; wires do not
+  touch each other or the ground, have no weight in the MuJoCo model, and no inertia (a
+  wire settles, it does not swing). It runs in the server's thread: laying all 23 wires of
+  the hexapod afresh takes one to two seconds (a new pose of the whole robot; the first
+  time after a start some twenty seconds more, for the shapes), a wire or two a fraction
+  of that; what was laid is kept in memory only, not across restarts. While a pose is
+  changing the wires are not laid at all: they are carried by their ties, so a slack
+  wire keeps its shape until the pose is still, and a motion that plays shows them that
+  way throughout. A wire's automatic length adds up what each joint it crosses
+  needs by itself: with several joints at their ends at once it can still be a few
+  millimetres short — with all 18 joints of the hexapod at one end of their travel its
+  tibia leads are 2–8 mm short, at the other end they cross the web of the hip bracket
+  (the check says so in that pose; not asserted). The check after each change is in the
+  pose the robot stands in; a motion is checked on request (`check_wiring` with
+  `motion`), joint travel not at all. Not there: flat cable as a kind (every wire is
+  drawn round; the camera's ribbon is missing), wires in the parts list (no cut list by
+  kind and length), which nets a wire carries, a colour of its own, laying or re-tying a
+  route in the window (routes are laid by agents and by the sample's code — the window
+  shows, selects, hides, deletes, re-sizes, re-lengthens and settles a wire), dashes
+  that run (nothing is animated yet), a click on a wire in the 3D view tried by hand (it
+  was selected from the outline when it was looked at). Wires made
+  before brief 58 keep their ids (the owner's hexapod has CB1–CB23; new ones are W…).
+  The wires were looked at in an isolated web sandbox, not in the owner's Electron window.
+- Settling a wire mends a route, it does not design one: it adds ties where the line the
+  wire was laid along is in a solid in the pose the robot stands in, each on the solid it
+  ran through; it does not shorten a detour, tidy wires into a harness or look at other
+  poses, and in a place shut in on every side it gives up and says what is left. A wire
+  whose route is clear but which still lies in a solid (too much slack, too little
+  length) is not mended by it: that takes a tie or another length.
+- The Add dialog: one part per "Add" (no quantity, the dialog closes); a new part lands
+  at the default spot, not where the person points; "New design" only leads to the
+  Parts place; catalogue parts are previewed from their simple shapes; the dialog was
+  tried in an isolated web sandbox, not in the owner's Electron window.
 - Motions: played as kinematics with the body held still (in a walk the feet slide
   back where the real robot would move forward) — **not run in the physics engine**;
   the time line shows keyframes as marks only (no curve per joint, no dragging a
@@ -1054,12 +1255,30 @@ pointing at the right line, checks, BOM). It passes.
 - The Browser pane and the Electron window are the owner's views. For a demo, a
   screenshot or a destructive experiment use `npm run sandbox` (port 7811) or the
   headless tests, not the owner's project.
+- **A stopped sandbox may still be running, and the next one moves to another port.**
+  Stopping the shell that started `npm run sandbox:web` left its Node server alive;
+  the next sandbox found its port taken and quietly took the next one, so the calls
+  meant for the new code reached the old server ("tool not found" for a tool that
+  was in the build). `Get-NetTCPConnection` and `netstat` showed none of them here.
+  After starting a sandbox, ask *that port* for `/health` and for a tool you expect;
+  to stop one, find it with `Get-CimInstance Win32_Process` (command line
+  `web-sandbox`), tell yours from another agent's by start time, and stop the pid.
 - **Short class names in `app.css` are global.** A row given the class `empty` (a group
   with no parts) was thrown over the whole panel, because `.empty` is the empty-state
   overlay (`position: absolute; inset: 0`). Before naming a state class, search the
   style sheets for it; prefer a name that says the thing (`no-parts`). And a feature's
   style sheet does not win over `shell.css` at equal specificity: `.controls-dock`
   lost to `.dock` and the dock ran under the Controls panel — write `.dock.controls-dock`.
+- **A blanket rename reaches into code.** Renaming the command `part.route` to
+  `wire.route` by search and replace also rewrote every `part.route` *property access*
+  in the same files (the type-check caught it). Rename a command with its quotes
+  (`'part.route'`), and type-check before anything else.
+- **A wire dropped into a far pose lands on the wrong side of a plate.** Laying a wire
+  straight into a pose far from the built one started it inside thin parts, and it came
+  out on either side — threaded through. Wires are taken to a pose in stages
+  (`WireService.bring`); a thin plate also fits between two points of the chain, so the
+  middle of every link is kept out of the solids too. And a clash threshold must not
+  decide what a connection is: the overlap at an end is told by touch, separately.
 <!-- STATUS:END -->
 
 ---
@@ -1145,6 +1364,16 @@ they are finished and verified.
 7. **Code editor** — *done 2026-11-13*: Monaco. Still open: language intelligence
    (clangd / a language server for completion and go-to-definition), a serial monitor.
 8. **UI pass** (brief 9, 17): minimal, hierarchy-first layout.
+10. **Wires that behave like wires** (briefs 56, 58) — *built 2026-11-14:* a wire as a
+    chain of points (position-based dynamics) with its own length, pinned at its ties,
+    stiff against bending below its bend radius, under gravity, pushed out of the solids
+    through a distance grid per shape; laid by the server for the pose the window shows
+    and for the diagnostics, which now also say "too short"; laid once per wire for what
+    its shape depends on, and drawn as a dashed line with a band (briefs 69, 70).
+    **Still open:** the solver in a worker thread (to check joint travel after every change);
+    wire against wire and against the ground; weight and drag in the MuJoCo model; flat
+    cable as a kind ("from these pins to those, this long" already is all `add_wire`
+    needs); a cut list of wire in the parts list; laying a route in the window.
 9. **Second redesign** (briefs 35–41): mock-up and build both 2026-11-14 (section 5c) —
    ✔ two themes, ✔ the frame, ✔ the part card and its details, ✔ input links and the
    Controls place, ✔ motions as flows. **Still open** (see "Not built yet"): the inner
@@ -1201,6 +1430,15 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
   it while the owner may be working in the window; the read-only `npm run mcp:smoke` is
   always safe.
 - When the owner states a new requirement or preference, record it in section 1.
+- **The checkout is shared, a commit is not.** Several agents work in this one folder,
+  and their uncommitted work sits in the same files. Asked to commit, commit your own
+  work only: add your own files, and for a file you share stage `HEAD` plus your lines
+  (write that content as a blob: `git hash-object -w --path=<file>`, then
+  `git update-index --cacheinfo`) — the working tree is never touched. Check what you
+  staged on its own before committing: `git checkout-index -a --prefix=<scratch>/`,
+  link `node_modules` and `eda/node_modules` into it, type-check and run the tests
+  there. Remove those links as links (never `rm -rf` a folder that holds one: it
+  empties the real `node_modules`). Commit 25d300f was made this way.
 
 ---
 

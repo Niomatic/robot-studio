@@ -2,7 +2,7 @@ import { CodeXml, Lock } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { generatePinMap, pinAssignments, pinMapFileName } from '@core/pinmap';
 import type { BuildDiagnostic } from '@core/protocol';
-import { addModule } from '@/features/outline/Library';
+import { addModule } from '@/features/add/addModule';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { BuildOutput } from '@/features/code/BuildOutput';
 import { Editor, type Reveal } from '@/features/code/Editor';

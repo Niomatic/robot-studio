@@ -26,7 +26,7 @@ export const moduleSchema = z.object({
   id: z.string().describe('Unique id, lowercase, e.g. "custom.gripper-jaw"'),
   name: z.string(),
   category: z.enum(categories).optional().describe('Defaults to "custom"'),
-  group: z.enum(['structure', 'motion', 'electronics', 'wiring', 'cover']).optional().describe('The standard group its parts are in (see list_groups). Defaults to the group of the category; say it for a cover, a cable or hose, or a made circuit board.'),
+  group: z.enum(['structure', 'motion', 'electronics', 'wiring', 'cover']).optional().describe('The standard group its parts are in (see list_groups). Defaults to the group of the category; say it for a cover, a wire or hose, or a made circuit board.'),
   subcategory: z.string().optional(),
   description: z.string().optional(),
   tags: z.array(z.string()).optional(),

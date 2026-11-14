@@ -36,5 +36,9 @@ export function assemblyPath(project: Tree, id: string | null | undefined): Asse
 /** True when the part lives in `assemblyId` or in anything nested inside it (null = whole robot). */
 export function isInside(project: Tree, part: PartInstance, assemblyId: string | null): boolean {
   if (assemblyId === null) return true;
-  return part.assemblyId !== undefined && subtreeIds(project, assemblyId).includes(part.assemblyId);
+  const ids = subtreeIds(project, assemblyId);
+  const within = (x: PartInstance | undefined) => x?.assemblyId !== undefined && ids.includes(x.assemblyId);
+  // A wire belongs to no sub-assembly: it is inside wherever a part it is tied to is.
+  if (part.route) return part.route.some((point) => within(project.parts.find((x) => x.id === point.partId)));
+  return within(part);
 }

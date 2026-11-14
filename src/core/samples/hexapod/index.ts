@@ -3,6 +3,7 @@ import { buildElectronics } from './electronics';
 import { esp32Firmware } from './firmware/esp32';
 import { piFirmware } from './firmware/pi';
 import { buildBehaviour } from './behaviour';
+import { buildWires } from './wires';
 import { buildBody, buildLegs } from './mechanics';
 import { hexapodParts, type PartInput } from './parts';
 import type { ModuleLookup, Project } from '../../types';
@@ -51,7 +52,9 @@ export function buildHexapod(run: Run, look: () => { project: Project; lookup: M
   const asm = new Assembler(run);
   const body = buildBody(asm);
   const legs = buildLegs(asm, body);
-  const { esp32, pi } = buildElectronics(asm, run, body, legs);
+  const electronics = buildElectronics(asm, run, body, legs);
+  const { esp32, pi } = electronics;
+  buildWires(run, look, body, legs, electronics);
   for (const [partId, files] of [[esp32, esp32Firmware()], [pi, piFirmware()]] as const) {
     for (const [path, content] of Object.entries(files)) run({ type: 'firmware.write', partId, path, content });
   }

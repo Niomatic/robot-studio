@@ -1,46 +1,111 @@
-import { childAssemblies, partsIn } from '@core/assembly';
-import type { Assembly, PartInstance, Project } from '@core/types';
+import { childAssemblies } from '@core/assembly';
+import { PART_GROUPS } from '@core/groups';
+import type { Assembly, PartGroup, PartInstance, Project } from '@core/types';
 
 export type TreeRow =
-  | { kind: 'assembly'; depth: number; assembly: Assembly; partCount: number; open: boolean }
+  /** One of the five standard groups: the top level of the outline (brief 52). */
+  | { kind: 'group'; group: PartGroup; count: number; open: boolean }
+  /** A sub-assembly as far as it holds parts of this group; `partCount` counts those only. */
+  | { kind: 'assembly'; depth: number; key: string; assembly: Assembly; partCount: number; open: boolean }
   | { kind: 'part'; depth: number; part: PartInstance; mated: boolean }
   /** All the screws, nuts and standoffs of one level, folded into one line. */
   | { kind: 'fasteners'; depth: number; key: string; ids: string[]; open: boolean };
 
-/** Key of the folded fastener row under a sub-assembly ('' = directly under the robot). */
-export const fastenerKey = (assemblyId: string | undefined): string => `fasteners:${assemblyId ?? ''}`;
+/** What the tree has to be told about a part: the lookup of modules stays outside. */
+export interface PartFacts {
+  groupOf(part: PartInstance): PartGroup;
+  isFastener(part: PartInstance): boolean;
+}
+
+// A sub-assembly is listed under every group it has parts of, so its fold is kept per group.
+export const groupKey = (group: PartGroup): string => `group:${group}`;
+export const assemblyKey = (group: PartGroup, assemblyId: string): string => `${group}/${assemblyId}`;
+export const fastenerKey = (group: PartGroup, assemblyId: string | undefined): string => `${group}/fasteners:${assemblyId ?? ''}`;
+
+/** Sub-assemblies that hold at least one part, directly or deeper. */
+function filledAssemblies(project: Project, parent: Map<string, string | undefined>): Set<string> {
+  const filled = new Set<string>();
+  for (const part of project.parts) for (let id = part.assemblyId; id && !filled.has(id); id = parent.get(id)) filled.add(id);
+  return filled;
+}
 
 /**
- * The robot as a flat list of rows, ready to render. Everything starts folded: at every
- * level the sub-assemblies come first (each followed by its contents when open), then
- * the parts, then one line for the fasteners — a robot has hundreds of screws, and
- * they are rarely what one is looking for.
+ * The robot as a flat list of rows, ready to render: the five groups first, and inside an
+ * open group what belongs to it — its sub-assemblies (each followed by its contents when
+ * open), then its parts, then one line for the fasteners: a robot has hundreds of screws,
+ * and they are rarely what one is looking for. Everything starts folded. The Wires group is
+ * a plain list of its wires.
+ * A sub-assembly with nothing in it yet belongs to no group: it is listed in every one,
+ * so it can be found and filled.
  */
-export function treeRows(project: Project, open: ReadonlySet<string>, isFastener: (part: PartInstance) => boolean): TreeRow[] {
+export function treeRows(project: Project, open: ReadonlySet<string>, facts: PartFacts): TreeRow[] {
   const mated = new Set(project.mates.map((m) => m.b.partId));
+  const parent = new Map(project.assemblies.map((a) => [a.id, a.parentId]));
+  const filled = filledAssemblies(project, parent);
+  const byGroup = new Map<PartGroup, PartInstance[]>(PART_GROUPS.map((g) => [g, []]));
+  for (const part of project.parts) byGroup.get(facts.groupOf(part))!.push(part);
+
   const rows: TreeRow[] = [];
-  const level = (parentId: string | undefined, depth: number) => {
-    for (const assembly of childAssemblies(project, parentId)) {
-      const isOpen = open.has(assembly.id);
-      rows.push({ kind: 'assembly', depth, assembly, partCount: partsIn(project, assembly.id).length, open: isOpen });
-      if (isOpen) level(assembly.id, depth + 1);
+  for (const group of PART_GROUPS) {
+    const parts = byGroup.get(group)!;
+    const groupOpen = open.has(groupKey(group));
+    rows.push({ kind: 'group', group, count: parts.length, open: groupOpen });
+    if (!groupOpen) continue;
+    // Wires are not organised like the structure (brief 58): no sub-assemblies, just the wires.
+    if (group === 'wiring') {
+      for (const part of parts) rows.push({ kind: 'part', depth: 1, part, mated: false });
+      continue;
     }
-    const here = project.parts.filter((p) => p.assemblyId === parentId);
-    const fasteners = here.filter(isFastener);
-    for (const part of here) if (!isFastener(part)) rows.push({ kind: 'part', depth, part, mated: mated.has(part.id) });
-    if (fasteners.length) {
-      const key = fastenerKey(parentId);
-      rows.push({ kind: 'fasteners', depth, key, ids: fasteners.map((p) => p.id), open: open.has(key) });
-      if (open.has(key)) for (const part of fasteners) rows.push({ kind: 'part', depth: depth + 1, part, mated: mated.has(part.id) });
-    }
-  };
-  level(undefined, 0);
+
+    // How many parts of this group each sub-assembly holds, nested ones included.
+    const holds = new Map<string, number>();
+    for (const part of parts) for (let id = part.assemblyId; id; id = parent.get(id)) holds.set(id, (holds.get(id) ?? 0) + 1);
+
+    const level = (parentId: string | undefined, depth: number) => {
+      for (const assembly of childAssemblies(project, parentId)) {
+        const count = holds.get(assembly.id) ?? 0;
+        // It has parts, but none of this group: it is not part of this group's picture.
+        if (!count && filled.has(assembly.id)) continue;
+        const key = assemblyKey(group, assembly.id);
+        rows.push({ kind: 'assembly', depth, key, assembly, partCount: count, open: open.has(key) });
+        if (open.has(key)) level(assembly.id, depth + 1);
+      }
+      const here = parts.filter((p) => p.assemblyId === parentId);
+      const fasteners = here.filter(facts.isFastener);
+      for (const part of here) if (!facts.isFastener(part)) rows.push({ kind: 'part', depth, part, mated: mated.has(part.id) });
+      if (fasteners.length) {
+        const key = fastenerKey(group, parentId);
+        rows.push({ kind: 'fasteners', depth, key, ids: fasteners.map((p) => p.id), open: open.has(key) });
+        if (open.has(key)) for (const part of fasteners) rows.push({ kind: 'part', depth: depth + 1, part, mated: mated.has(part.id) });
+      }
+    };
+    level(undefined, 1);
+  }
   return rows;
 }
 
-/** What has to be open for a part to be visible in the tree: its sub-assemblies, and the fastener fold if it is one. */
-export function pathTo(project: Project, part: PartInstance, isFastener: (part: PartInstance) => boolean): string[] {
-  const keys: string[] = isFastener(part) ? [fastenerKey(part.assemblyId)] : [];
-  for (let id = part.assemblyId; id; id = project.assemblies.find((a) => a.id === id)?.parentId) keys.push(id);
+/** What has to be open for a part to be visible: its group, its sub-assemblies there, and the fastener fold if it is one. */
+export function pathToPart(project: Project, part: PartInstance, facts: PartFacts): string[] {
+  const group = facts.groupOf(part);
+  const keys = [groupKey(group)];
+  if (facts.isFastener(part)) keys.push(fastenerKey(group, part.assemblyId));
+  for (let id = part.assemblyId; id; id = project.assemblies.find((a) => a.id === id)?.parentId) keys.push(assemblyKey(group, id));
+  return keys;
+}
+
+/**
+ * What has to be open for a sub-assembly's row to be visible somewhere: the first group
+ * it has parts of (Structure for an empty one), and its parents there.
+ */
+export function pathToAssembly(project: Project, assemblyId: string, facts: PartFacts): string[] {
+  const parent = new Map(project.assemblies.map((a) => [a.id, a.parentId]));
+  const inside = (part: PartInstance) => {
+    for (let id = part.assemblyId; id; id = parent.get(id)) if (id === assemblyId) return true;
+    return false;
+  };
+  const groups = new Set(project.parts.filter(inside).map(facts.groupOf));
+  const group = PART_GROUPS.find((g) => groups.has(g)) ?? PART_GROUPS[0];
+  const keys = [groupKey(group)];
+  for (let id = parent.get(assemblyId); id; id = parent.get(id)) keys.push(assemblyKey(group, id));
   return keys;
 }

@@ -11,8 +11,10 @@ import { applyPartCommand, type PartCommand } from './commands/parts';
 import { applyPcbCommand, type PcbCommand } from './commands/pcb';
 import { applyProjectCommand, type ProjectCommand } from './commands/project';
 import { attachedParts } from './commands/shared';
+import { applyWireCommand, type WireCommand } from './commands/wires';
 import { pruneControls } from './controls';
 import { pruneMotions } from './motion';
+import { pruneRoutes } from './routes';
 import { makeLookup } from './project';
 import type { ModuleLookup, Project } from './types';
 
@@ -20,7 +22,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | ControlCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | FirmwareCommand | ProjectCommand;
+export type Command = AssemblyCommand | ControlCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | FirmwareCommand | ProjectCommand | WireCommand;
 
 export type CommandType = Command['type'];
 
@@ -111,6 +113,11 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       result = applyGroupCommand(p, cmd, lookup);
       break;
 
+    case 'wire.route':
+    case 'wire.set':
+      result = applyWireCommand(p, cmd, lookup);
+      break;
+
     case 'motion.set':
     case 'motion.remove':
     case 'motion.flow':
@@ -128,6 +135,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   // A joint that is gone (its mate or part removed, made rigid again) leaves the motions too.
   pruneMotions(p);
   pruneControls(p);
+  // A wire goes when the parts it was tied to go.
+  pruneRoutes(p);
   p.updatedAt = new Date().toISOString();
   return { project: p, result };
 }

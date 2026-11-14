@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp, Copy, Layers, Trash2, X } from 'lucide-react';
 import { GROUP_INFO, groupOf } from '@core/groups';
+import { isRouted } from '@core/routes';
 import { CATEGORY_LABEL, PROCESS_LABEL, type ModuleDef, type PartInstance } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
 import { CategoryIcon } from '@/ui/CategoryIcon';
@@ -17,6 +18,7 @@ import { Pins } from './sections/Pins';
 import { Program, ProgramState } from './sections/Program';
 import { Specs } from './sections/Specs';
 import { Transform } from './sections/Transform';
+import { Wire } from './sections/Wire';
 import { WiredTo } from './sections/WiredTo';
 
 const mass = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${Math.round(g * 10) / 10} g`);
@@ -64,7 +66,7 @@ export function PartCard({ part, def }: { part: PartInstance; def: ModuleDef }) 
           ) : (
             <>
               <span className="fact buy">Bought</span>
-              <span className="fact">{CATEGORY_LABEL[def.category]}</span>
+              <span className="fact">{part.route ? (def.subcategory ?? CATEGORY_LABEL[def.category]) : CATEGORY_LABEL[def.category]}</span>
             </>
           )}
           {def.mass_g !== undefined && <span className="fact">{mass(def.mass_g)}</span>}
@@ -72,7 +74,7 @@ export function PartCard({ part, def }: { part: PartInstance; def: ModuleDef }) 
         </div>
         {def.programmable && <ProgramState part={part} />}
       </div>
-      <Motion part={part} />
+      {isRouted(part) ? <Wire part={part} def={def} /> : <Motion part={part} />}
       <PickedFace part={part} def={def} />
       {details && (
         <>
@@ -98,11 +100,11 @@ export function PartCard({ part, def }: { part: PartInstance; def: ModuleDef }) 
           </div>
           <Disclosure title="Numbers" hint="place, ports, pins">
             <div className="section">
-              <BelongsTo part={part} />
+              {!part.route && <BelongsTo part={part} />}
               <Group part={part} def={def} />
             </div>
-            <Transform part={part} />
-            {def.ports?.length ? <Mating part={part} def={def} /> : null}
+            {!part.route && <Transform part={part} />}
+            {def.ports?.length && !part.route ? <Mating part={part} def={def} /> : null}
             {def.pins?.length ? <Pins part={part} def={def} /> : null}
             {made && <Specs def={def} />}
           </Disclosure>

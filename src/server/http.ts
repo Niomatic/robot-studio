@@ -15,6 +15,8 @@ import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
 import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from './diagnostics/MotionSweep';
 import { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
+import { WireService } from './wires/WireService';
+import { WireAnalyzer } from './diagnostics/WireAnalyzer';
 import { createDrive } from './sim/DriveClient';
 import { DriveService } from './sim/DriveService';
 import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
@@ -124,9 +126,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const physics = new PhysicsAnalyzer();
   // The robot driven in the physics engine for the Controls place: runs only while a window asks for it.
   const drive = new DriveService(store, createDrive());
-  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), physics, travel]);
+  // Wires against the solids they run past: which one runs into what, and moving one clear.
+  const wires = new WireService(store, solids, opts.dataDir);
+  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), physics, travel]);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
-  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, board, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, diagnostics, travel, motions, board, wires, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open('hexapod', 'load').catch((e) => console.error('[robot-studio] could not build the sample robot:', e));
 
@@ -238,6 +242,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'project.new': (p: { name?: string }) => store.newProject(p?.name, 'ui'),
     'project.sample': (p: { id?: string }) => samples.open(p?.id ?? 'hexapod', 'ui'),
     'motion.check': (p: { motion: string }) => motions.check(store.project, store.lookup, motionOf(store.project, p.motion)),
+    'wires.settle': (p?: { ids?: string[] }) => wires.settle(p?.ids, 'ui'),
+    'wires.shapes': (p?: { values?: Record<string, number> }) => wires.shapes(p?.values),
     'sim.start': () => drive.start(),
     'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
     'sim.stop': () => drive.stop(),

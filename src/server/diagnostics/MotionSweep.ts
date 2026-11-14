@@ -40,7 +40,7 @@ export class MotionSweep {
       for (const part of project.parts) {
         const def = lookup(part.moduleId);
         // shortcut: as in the joint travel test, screws and nuts ride inside the parts they hold and are left out.
-        if (def && part.visible !== false && def.category !== 'fastener') placed.push({ id: part.id, def, pose: poses.get(part.id)! });
+        if (def && part.visible !== false && !part.route && def.category !== 'fastener') placed.push({ id: part.id, def, pose: poses.get(part.id)! });
       }
       const { hits } = await this.interference.check(placed, isStale, involved);
       if (hits.length) collisions.push({ at, hit: hits.reduce((worst, h) => (h.volume_mm3 > worst.volume_mm3 ? h : worst)) });

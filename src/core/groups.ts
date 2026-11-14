@@ -30,9 +30,9 @@ export const GROUP_INFO: Record<PartGroup, { label: string; what: string; holds:
     rule: 'It has pins, or is a circuit board: it computes, senses, switches or stores power.',
   },
   wiring: {
-    label: 'Wiring and piping',
+    label: 'Wires',
     what: 'What joins parts over a distance',
-    holds: 'cables, harnesses, hoses, hydraulic and pneumatic lines',
+    holds: 'wires, leads, flat cables, hoses, hydraulic and pneumatic lines',
     rule: 'It is flexible and runs between two places. Its module says how tightly it may bend (specs.min_bend_radius_mm), so it can be simulated.',
   },
   cover: {
@@ -49,6 +49,7 @@ const BY_CATEGORY: Record<Category, PartGroup> = {
   transmission: 'motion',
   linear: 'motion',
   wheel: 'motion',
+  wire: 'wiring',
   controller: 'electronics',
   driver: 'electronics',
   sensor: 'electronics',
@@ -93,7 +94,7 @@ export function groupIssues(project: Project, lookup: ModuleLookup): Issue[] {
     if (!def || groupOf(part, def) !== 'wiring' || seen.has(def.id)) continue;
     seen.add(def.id);
     const radius = Number(def.specs.min_bend_radius_mm);
-    if (!(radius > 0)) issues.push({ severity: 'warning', code: 'group.flex', message: `${def.name} is in Wiring and piping but does not say how tightly it may bend. Give its module specs.min_bend_radius_mm (mm), so it can be routed and simulated.`, parts: [part.id] });
+    if (!(radius > 0)) issues.push({ severity: 'warning', code: 'group.flex', message: `${def.name} is a wire but does not say how tightly it may bend. Give its module specs.min_bend_radius_mm (mm), so it can be routed and simulated.`, parts: [part.id] });
   }
   return issues;
 }

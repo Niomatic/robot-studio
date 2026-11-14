@@ -125,7 +125,8 @@ export class InterferenceAnalyzer implements Analyzer {
     const names = new Map<string, string>();
     for (const part of project.parts) {
       const def = lookup(part.moduleId);
-      if (!def || part.visible === false) continue;
+      // shortcut: a wire is a line that bends with the robot, not a solid — it is not tested for interference; test it once wires have a swept solid.
+      if (!def || part.visible === false || part.route) continue;
       parts.push({ id: part.id, def, pose: part });
       names.set(part.id, def.name);
     }

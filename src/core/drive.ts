@@ -1,6 +1,6 @@
 import { applyCommand } from './commands';
-import { joints } from './joints';
-import type { Joint, ModuleLookup, Project, Vec3 } from './types';
+import { joints, restValue as rest } from './joints';
+import type { ModuleLookup, Project, Vec3 } from './types';
 
 /**
  * The robot driven in the physics engine (brief 47): what one moment of it looks like in
@@ -41,8 +41,6 @@ export interface MotionRun {
   fell: boolean;
   notes: string[];
 }
-
-const rest = (joint: Joint): number => Math.min(joint.max, Math.max(joint.min, 0));
 
 /**
  * The robot as it is built: a copy of the project with every joint at 0 (or as near to 0

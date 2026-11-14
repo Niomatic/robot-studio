@@ -8,7 +8,7 @@ import { FaceHighlight, useFacePick } from '@/features/robot/facePick';
 /** normal · selected · agent (just changed by an agent) · problem (collides with another part) · ghost (outside the sub-assembly being looked at) · faded (its group was made see-through). */
 export type PartLook = 'normal' | 'selected' | 'agent' | 'problem' | 'ghost' | 'faded';
 
-const LOOK = { normal: MATERIALS, selected: MATERIALS_SELECTED, agent: MATERIALS_AGENT, problem: MATERIALS_PROBLEM, ghost: MATERIALS_GHOST, faded: MATERIALS_FADED };
+export const LOOK = { normal: MATERIALS, selected: MATERIALS_SELECTED, agent: MATERIALS_AGENT, problem: MATERIALS_PROBLEM, ghost: MATERIALS_GHOST, faded: MATERIALS_FADED };
 
 interface PartObjectProps {
   part: PartInstance;

@@ -117,6 +117,9 @@ function duplicate(p: Project, cmd: Extract<AssemblyCommand, { type: 'assembly.d
     return def ? [partWorldBounds(def, part)] : [];
   }));
   const shift: Vec3 = cmd.translate ? vec(cmd.translate, 'translate') : [b ? Math.ceil(b.max[0] - b.min[0]) + 20 : 50, 0, 0];
+  // A wire belongs to no sub-assembly: it is copied with the one that holds the part it starts or ends on.
+  const inside = new Set(members.map((m) => m.id));
+  members.push(...p.parts.filter((w) => w.route?.length && (inside.has(w.route[0].partId) || inside.has(w.route[w.route.length - 1].partId))));
 
   const asm = new Map<string, string>();
   for (const sourceId of sourceIds) {
@@ -140,8 +143,8 @@ function duplicate(p: Project, cmd: Extract<AssemblyCommand, { type: 'assembly.d
     const copy: PartInstance = {
       ...structuredClone(src),
       id,
-      assemblyId: asm.get(src.assemblyId!)!,
-      position: roundVec([src.position[0] + shift[0], src.position[1] + shift[1], src.position[2] + shift[2]]),
+      ...(src.route ? {} : { assemblyId: asm.get(src.assemblyId!)! }),
+      position: src.route ? src.position : roundVec([src.position[0] + shift[0], src.position[1] + shift[1], src.position[2] + shift[2]]),
     };
     // The copy is a different physical board: it keeps the board type but not the port.
     if (copy.build?.fqbn) copy.build = { fqbn: copy.build.fqbn };
@@ -149,6 +152,12 @@ function duplicate(p: Project, cmd: Extract<AssemblyCommand, { type: 'assembly.d
     if (def.pins?.length) copy.schematic = nextSchematicSlot(p, lookup, def);
     p.parts.push(copy);
     for (const file of p.firmware.filter((f) => f.partId === src.id)) p.firmware.push({ ...file, partId: id });
+  }
+
+  // A copied wire runs through the copies of the parts it was tied to; a point on a part outside the group stays where it was.
+  for (const id of parts.values()) {
+    const copy = p.parts.find((x) => x.id === id)!;
+    if (copy.route) copy.route = copy.route.map((point) => ({ ...point, partId: parts.get(point.partId) ?? point.partId }));
   }
 
   // Mates and nets that lie entirely inside the group are copied; links to the outside are not.

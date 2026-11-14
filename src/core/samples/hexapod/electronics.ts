@@ -20,6 +20,10 @@ const SEGMENTS = ['coxa', 'femur', 'tibia'] as const;
 export interface Electronics {
   esp32: string;
   pi: string;
+  /** The servo driver and the 6 V supply of each side, and the 5 V regulator: where the wires end. */
+  drivers: Record<'L' | 'R', string>;
+  ubecs: Record<'L' | 'R', string>;
+  buck: string;
 }
 
 /** Driver channel of a joint: three per leg, in the order of LEGS on each side. */
@@ -77,5 +81,5 @@ export function buildElectronics(asm: Assembler, run: Run, body: Body, legs: Leg
     const { at: xy, turn } = ON_BOARD[site];
     run({ type: 'pcb.place', partId: id[site], x: xy[0] + BOARD.width / 2, y: BOARD.height / 2 - xy[1], rotation: turn });
   }
-  return { esp32, pi };
+  return { esp32, pi, drivers: { L: driverLeft, R: driverRight }, ubecs: { L: ubecLeft, R: ubecRight }, buck };
 }

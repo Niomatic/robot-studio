@@ -8,15 +8,19 @@ import { atRest, type MotionRun } from '@core/drive';
 import { buildMjcf } from '@core/mjcf';
 import { buildBom, totalMass } from '@core/checks';
 import { chainTo, pointAt } from '@core/ik';
-import { joints } from '@core/joints';
+import { groupCounts } from '@core/groups';
+import { joints, poseAt } from '@core/joints';
 import { motionDuration, motionJoints, motionOf, motionSpeeds, valuesAt } from '@core/motion';
 import { PCB_RULES, pcbPads, ratsnest } from '@core/pcb';
 import { generatePinMap, pinAssignments } from '@core/pinmap';
 import { makeLookup } from '@core/project';
+import { isRouted } from '@core/routes';
+import { wireLine } from '@core/wires';
 import { WALK } from '@core/samples/hexapod';
 import { GAIT, LEGS, STANCE, TRAVEL } from '@core/samples/hexapod/dims';
 import { channelOf } from '@core/samples/hexapod/electronics';
 import type { Issue, ModuleLookup, Project } from '@core/types';
+import { WireService } from '../wires/WireService';
 import { InterferenceAnalyzer } from '../diagnostics/InterferenceAnalyzer';
 import { JointSweepAnalyzer } from '../diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from '../diagnostics/MotionSweep';
@@ -39,6 +43,8 @@ let dataDir: string;
 let project: Project;
 let lookup: ModuleLookup;
 let interference: InterferenceAnalyzer;
+let store: ProjectStore;
+let solids: SolidService;
 const never = () => false;
 
 /** Set HEXAPOD_REPORT to a file path to get the findings written out while designing. */
@@ -48,8 +54,8 @@ const report = (name: string, data: unknown) => {
 
 beforeAll(async () => {
   dataDir = mkdtempSync(join(tmpdir(), 'robot-studio-hexapod-'));
-  const store = new ProjectStore(dataDir);
-  const solids = new SolidService(store, localKernel, dataDir);
+  store = new ProjectStore(dataDir);
+  solids = new SolidService(store, localKernel, dataDir);
   project = await new SampleService(store, solids, localEda).buildHexapod();
   lookup = makeLookup(project, store.libraryLookup);
   interference = new InterferenceAnalyzer(localKernel, (f) => solids.assetsFor(f));
@@ -120,6 +126,94 @@ describe('sample: Hexapod H1', () => {
     expect(seen.size).toBe(18);
     expect(Object.keys(project.pcb.placements)).toHaveLength(6);
   });
+
+  it('is wired in 3D: a lead from every servo to its driver channel and the power leads, lying easy and following the legs', () => {
+    const wires = project.parts.filter(isRouted);
+    const walk = motionOf(project, WALK);
+    const lengthAt = (wire: (typeof wires)[number], values?: Record<string, number>) => {
+      const poses = values ? poseAt(project, lookup, values) : undefined;
+      return wireLine(project, lookup, wire, lookup(wire.moduleId)!, poses ? (id) => poses.get(id) : undefined);
+    };
+    // Every joint at one end of its travel, then at the other: the most a lead is ever asked to follow.
+    const extremes = [0, 1].map((end) => Object.fromEntries(joints(project).map((m) => [m.id, end ? m.joint.max : m.joint.min])));
+    const facts = wires.map((wire) => {
+      const rest = lengthAt(wire);
+      const moved = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].map((t) => lengthAt(wire, valuesAt(walk, t)).length_mm);
+      const far = extremes.map((values) => lengthAt(wire, values).length_mm);
+      return { id: wire.id, name: wire.name, module: wire.moduleId, points: wire.route.length, length_mm: rest.length_mm, tightest_bend_mm: rest.tightest_bend_mm, walking_mm: [Math.min(...moved), Math.max(...moved)], extremes_mm: far };
+    });
+    report('wires', facts);
+
+    expect(wires).toHaveLength(18 + 5);
+    expect(groupCounts(project, lookup).wiring).toBe(23);
+    // A servo's lead ends in the plug on the driver channel its signal is wired to.
+    for (const m of joints(project)) {
+      const servo = m.joint.actuator!;
+      const lead = wires.find((c) => c.route[0].partId === servo)!;
+      expect(lead, `lead of ${m.joint.name}`).toBeDefined();
+      const end = lead.route[lead.route.length - 1];
+      const signal = project.nets.find((n) => n.nodes.some((nd) => nd.partId === servo && nd.pinId === 'SIG'))!;
+      expect(signal.nodes.some((nd) => nd.partId === end.partId && nd.pinId === end.pin), `${lead.name} ends on ${end.partId}.${end.pin}`).toBe(true);
+    }
+    // No lead is bent tighter than its kind allows, and every kind says how tightly that is.
+    expect((ruleAnalyzer.analyze(project, lookup, never) as Issue[]).filter((i) => i.code.startsWith('wire.') || i.code === 'group.flex').map((i) => i.message)).toEqual([]);
+    for (const f of facts.filter((x) => x.module.includes('servo'))) {
+      // A standard servo's own lead is about 300 mm; the far corners may need a short extension, nothing more.
+      expect(f.length_mm, f.name).toBeGreaterThan(120);
+      expect(f.length_mm, f.name).toBeLessThan(420);
+      // Walking moves a lead with its leg: it is neither stretched nor bunched by more than a few centimetres.
+      expect(f.walking_mm[1] - f.walking_mm[0], f.name).toBeLessThan(45);
+    }
+  });
+
+  it('has no lead running through a solid: every wire is clear of the parts, except where it joins one', async () => {
+    // The solids are asked for through the store, so the robot has to be the one that is open in it.
+    store.adopt(project, 'test');
+    const wiring = new WireService(store, solids, dataDir);
+    const started = Date.now();
+    const reports = await wiring.check(store.project, store.lookup);
+    const first = Date.now() - started;
+    // While it walks: the same check at four moments of the gait, with every part where the motion has it.
+    const walk = motionOf(project, WALK);
+    const walking: string[] = [];
+    for (const at of [0.1, 0.3, 0.5, 0.7]) {
+      for (const r of await wiring.check(store.project, store.lookup, undefined, valuesAt(walk, at))) {
+        for (const h of r.hits) walking.push(`${at} s: ${r.name} into ${h.name} (${h.part}): ${h.depth_mm} mm deep over ${h.length_mm} mm at ${h.at.join(', ')}`);
+        if (r.short_mm > 0.5) walking.push(`${at} s: ${r.name} is ${r.short_mm} mm too short`);
+      }
+    }
+    // Not asserted, only written out while designing: what the leads meet with every joint at one end of its travel.
+    const extremes: string[] = [];
+    if (process.env.HEXAPOD_REPORT) {
+      for (const end of ['min', 'max'] as const) {
+        for (const r of await wiring.check(store.project, store.lookup, undefined, Object.fromEntries(joints(store.project).map((m) => [m.id, m.joint[end]])))) {
+          for (const h of r.hits) extremes.push(`all joints at ${end}: ${r.name} into ${h.name} (${h.part}): ${h.depth_mm} mm deep over ${h.length_mm} mm`);
+          if (r.short_mm > 0.5) extremes.push(`all joints at ${end}: ${r.name} is ${r.short_mm} mm too short`);
+        }
+      }
+    }
+    report('wiring', { ms: first, walking_ms: Date.now() - started - first, walking, extremes, reports: reports.map(({ id, name, length_mm, route_mm, short_mm, connections, hits }) => ({ id, name, length_mm, route_mm, short_mm, connections, hits })) });
+    expect(reports).toHaveLength(23);
+    expect(reports.flatMap((r) => r.hits.map((h) => `${r.name} into ${h.name} (${h.part}): ${h.depth_mm} mm deep over ${h.length_mm} mm at ${h.at.join(', ')}`))).toEqual([]);
+    // Every wire reaches: none is pulled taut as the robot stands.
+    expect(reports.filter((r) => r.short_mm > 0.5).map((r) => `${r.name} is ${r.short_mm} mm too short`)).toEqual([]);
+    // Where a lead leaves its servo and where its plug sits on the driver it overlaps them: those are its connections, not clashes.
+    const lead = reports.find((r) => r.name === 'L1 tibia servo lead')!;
+    expect(lead.connections.map((c) => c.end)).toContain('end');
+    expect(walking).toEqual([]);
+    // Laid once (brief 69): the window's question for the same state is answered from what the check laid, and so is the
+    // same question again — the very same shapes, with the tie points the window carries a wire by.
+    const asked = Date.now();
+    const shapes = await wiring.shapes();
+    const again = await wiring.shapes();
+    expect(Date.now() - asked).toBeLessThan(first / 4);
+    expect(Object.keys(shapes.wires)).toHaveLength(23);
+    expect(again).toEqual(shapes);
+    const shape = shapes.wires[lead.id];
+    expect(shape.points.length % 3).toBe(0);
+    expect(shape.pins[0]).toEqual({ at: 0, part: store.project.parts.find((p) => p.id === lead.id)!.route![0].partId });
+    expect(shape.pins[shape.pins.length - 1].at).toBe(shape.points.length / 3 - 1);
+  }, 180_000);
 
   it('has a carrier board that is routed, keeps the fabrication rules and can be ordered', async () => {
     // every connection between the six modules on the board is copper now

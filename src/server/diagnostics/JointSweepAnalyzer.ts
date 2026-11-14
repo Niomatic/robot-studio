@@ -46,7 +46,7 @@ export class JointSweepAnalyzer implements Analyzer {
       for (const part of project.parts) {
         const def = lookup(part.moduleId);
         // shortcut: screws and nuts ride inside the parts they hold and are only tested in the pose the robot stands in; test them here too if a design ever lets a fastener stick out into a neighbour's path.
-        if (def && part.visible !== false && def.category !== 'fastener') placed.push({ id: part.id, def, pose: poses.get(part.id)! });
+        if (def && part.visible !== false && !part.route && def.category !== 'fastener') placed.push({ id: part.id, def, pose: poses.get(part.id)! });
       }
       const { hits } = await this.interference.check(placed, isStale, crosses);
       if (hits.length) collisions.push({ value, hit: hits.reduce((worst, h) => (h.volume_mm3 > worst.volume_mm3 ? h : worst)) });

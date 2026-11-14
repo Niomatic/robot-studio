@@ -15,6 +15,24 @@ export type JointMate = Mate & { joint: Joint };
 
 export const joints = (project: Project): JointMate[] => project.mates.filter((m): m is JointMate => !!m.joint);
 
+/** Where a joint stands in the pose the robot is built in: 0, or as near to 0 as its travel allows. */
+export const restValue = (joint: Joint): number => Math.min(joint.max, Math.max(joint.min, 0));
+/** Every joint at rest, by mate id: the pose the robot is built in. */
+export const restValues = (project: Project): Record<string, number> => Object.fromEntries(joints(project).map((m) => [m.id, restValue(m.joint)]));
+
+/** Groups of parts that move as one — connected through mates that are not joints: each part's id → the leader of its group. */
+export function rigidGroups(project: Project): Map<string, string> {
+  const leader = new Map(project.parts.map((p) => [p.id, p.id]));
+  const find = (id: string): string => {
+    let root = id;
+    while (leader.get(root) !== root) root = leader.get(root)!;
+    leader.set(id, root);
+    return root;
+  };
+  for (const m of project.mates) if (!m.joint && leader.has(m.a.partId) && leader.has(m.b.partId)) leader.set(find(m.b.partId), find(m.a.partId));
+  return new Map(project.parts.map((p) => [p.id, find(p.id)]));
+}
+
 /** A joint by its mate id (MT4) or by its name. */
 export function jointOf(project: Project, ref: string): JointMate {
   const all = joints(project);
@@ -29,7 +47,7 @@ export const movingParts = (project: Project, mate: Mate): string[] => [mate.b.p
 export const jointUnit = (joint: Joint): string => (joint.type === 'revolute' ? '°' : ' mm');
 
 /** The rigid move that takes the joint `by` further (degrees or mm) about / along its axis as it lies now. */
-function step(mate: JointMate, by: number, aPose: Pose, lookup: ModuleLookup, aModule: string): Matrix4 | null {
+export function jointStep(mate: JointMate, by: number, aPose: Pose, lookup: ModuleLookup, aModule: string): Matrix4 | null {
   const port = lookup(aModule)?.ports?.find((x) => x.id === mate.a.portId);
   if (!port) return null;
   const { position, axis } = portWorld(aPose, port);
@@ -53,7 +71,7 @@ export function poseAt(project: Project, lookup: ModuleLookup, values: Record<st
     const target = values[mate.id];
     if (target === undefined || target === mate.joint.value) continue;
     const aPose = poses.get(mate.a.partId);
-    const delta = aPose && step(mate, target - mate.joint.value, aPose, lookup, moduleOf.get(mate.a.partId)!);
+    const delta = aPose && jointStep(mate, target - mate.joint.value, aPose, lookup, moduleOf.get(mate.a.partId)!);
     if (!delta) continue;
     for (const id of movingParts(project, mate)) {
       const pose = poses.get(id);

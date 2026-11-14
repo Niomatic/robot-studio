@@ -76,6 +76,9 @@ export interface Leg {
   id: string;
   group: string;
   servos: { coxa: string; femur: string; tibia: string };
+  /** The bodies of the leg, hip to knee: what a wire is tied to on its way to the body. */
+  bracket: string;
+  femur: string;
   /** The part that touches the ground. */
   foot: string;
 }
@@ -134,7 +137,7 @@ export function buildLeg(asm: Assembler, body: Body, leg: LegSpec): Leg {
   asm.joint(coxaJoint, `${leg.id} coxa`, TRAVEL.coxa, coxaServo);
   asm.joint(femurJoint, `${leg.id} femur`, TRAVEL.femur, femurServo);
   asm.joint(tibiaJoint, `${leg.id} tibia`, TRAVEL.tibia, tibiaServo);
-  return { id: leg.id, group, servos: { coxa: coxaServo, femur: femurServo, tibia: tibiaServo }, foot };
+  return { id: leg.id, group, servos: { coxa: coxaServo, femur: femurServo, tibia: tibiaServo }, bracket, femur: plate, foot };
 }
 
 export const buildLegs = (asm: Assembler, body: Body): Leg[] => LEGS.map((leg) => buildLeg(asm, body, leg));

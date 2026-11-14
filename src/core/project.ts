@@ -1,5 +1,6 @@
 import { PART_GROUPS, isPartGroup } from './groups';
 import { isFiniteVec3 } from './math';
+import { pruneRoutes } from './routes';
 import { normalizeFeatures } from './solid';
 import {
   CATEGORY_LABEL,
@@ -285,6 +286,13 @@ function normalizeAssemblies(raw: unknown): Assembly[] {
   return list;
 }
 
+const OLD_WIRE_KINDS: Record<string, string> = {
+  'cable.servo.3wire-22awg': 'wire.servo-lead.22awg',
+  'cable.wire.silicone-14awg-pair': 'wire.pair.14awg',
+  'cable.wire.silicone-18awg-pair': 'wire.pair.18awg',
+  'cable.tube.pu-6x4': 'wire.tube.pu-6x4',
+};
+
 /** Accepts a parsed project file, fills in anything missing and drops dangling references. */
 export function normalizeProject(raw: any): Project {
   if (!raw || typeof raw !== 'object') throw new Error('Not a Robot Studio project file.');
@@ -319,7 +327,15 @@ export function normalizeProject(raw: any): Project {
     if (typeof part.name !== 'string') part.name = part.id;
     if (part.assemblyId !== undefined && !assemblyIds.has(part.assemblyId)) delete part.assemblyId;
     if (part.group !== undefined && !isPartGroup(part.group)) delete part.group;
+    // A wire belongs to no sub-assembly (brief 58); its kinds were renamed the day they were made.
+    if (part.route) {
+      delete part.assemblyId;
+      part.moduleId = OLD_WIRE_KINDS[part.moduleId] ?? part.moduleId;
+      if (!(Number(part.length) > 0)) delete part.length;
+    }
   }
+  // A wire keeps the route points that still name a part; one left with fewer than two is dropped.
+  pruneRoutes(p);
   const ids = new Set(p.parts.map((x) => x.id));
   p.nets = p.nets
     .map((n) => ({ ...n, nodes: (n.nodes ?? []).filter((nd) => ids.has(nd.partId)) }))
