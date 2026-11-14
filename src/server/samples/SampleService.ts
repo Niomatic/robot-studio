@@ -1,24 +1,51 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { routeRequest } from '@core/boardCircuit';
 import { applyCommand, type Command } from '@core/commands';
 import { createProject, makeLookup } from '@core/project';
+import type { SampleInfo } from '@core/protocol';
 import { HEXAPOD, buildHexapod, hexapodModules } from '@core/samples/hexapod';
 import type { Project } from '@core/types';
 import type { EdaApi } from '../eda/Eda';
+import { PackageFolder } from '../package/PackageFolder';
 import type { SolidService } from '../solids/SolidService';
 import type { ProjectStore } from '../store';
 
-export const SAMPLES = [HEXAPOD] as const;
-
 /**
- * Builds the sample robots. A sample is assembled in memory — its made parts through the
- * CAD kernel, its board routed by the EDA core, everything else through ordinary commands
- * — and then opened as a new project, so the window shows the finished robot rather than
- * a thousand edits.
+ * The sample robots. A sample is a project package like any other (docs/project-format.md),
+ * kept in the `samples` folder: whatever is in that folder is what can be opened, and it is
+ * opened as a copy, through the same reader as any project.
+ *
+ * The reference hexapod's package is written from its code (src/core/samples/hexapod) by
+ * `npm run samples`; `buildHexapod` is that generator, and what the tests check.
  */
 export class SampleService {
-  constructor(private store: ProjectStore, private solids: SolidService, private eda: EdaApi) {}
+  private found: SampleInfo[] | null = null;
 
-  /** The hexapod as a project, without opening it. */
+  constructor(private store: ProjectStore, private solids: SolidService, private eda: EdaApi, readonly dir = join(process.cwd(), 'samples')) {}
+
+  /** The samples that can be opened: every package in the samples folder, by the name of its folder. Looked up once. */
+  list(): SampleInfo[] {
+    return (this.found ??= this.find());
+  }
+
+  private find(): SampleInfo[] {
+    if (!existsSync(this.dir)) return [];
+    const found: SampleInfo[] = [];
+    for (const entry of readdirSync(this.dir, { withFileTypes: true })) {
+      const folder = new PackageFolder(join(this.dir, entry.name));
+      if (!entry.isDirectory() || !folder.exists) continue;
+      try {
+        const { name, description } = folder.manifest().project;
+        found.push({ id: entry.name, name, description });
+      } catch (e) {
+        console.error(`[robot-studio] the sample "${entry.name}" cannot be read:`, (e as Error).message);
+      }
+    }
+    return found.sort((a, b) => a.id.localeCompare(b.id));
+  }
+
+  /** The hexapod built from its code — its made parts through the CAD kernel, its board routed by the EDA core — without opening it. */
   async buildHexapod(): Promise<Project> {
     let project = createProject(HEXAPOD.name);
     const run = (cmd: Command) => {
@@ -33,9 +60,12 @@ export class SampleService {
     return project;
   }
 
-  async open(id: string, origin: string): Promise<{ file: string; name: string; parts: number }> {
-    if (id !== HEXAPOD.id) throw new Error(`Unknown sample "${id}". Samples: ${SAMPLES.map((s) => s.id).join(', ')}.`);
-    const project = await this.buildHexapod();
-    return { file: this.store.adopt(project, origin), name: project.name, parts: project.parts.length };
+  /** Opens a copy of a sample as a new project; without an id, the first one. */
+  async open(id: string | undefined, origin: string): Promise<{ file: string; name: string; parts: number }> {
+    const samples = this.list();
+    const sample = id === undefined ? samples[0] : samples.find((s) => s.id === id);
+    if (!sample) throw new Error(samples.length ? `Unknown sample "${id}". Samples: ${samples.map((s) => s.id).join(', ')}.` : `There are no samples in ${this.dir}.`);
+    const file = this.store.openCopy(join(this.dir, sample.id), origin);
+    return { file, name: this.store.project.name, parts: this.store.project.parts.length };
   }
 }

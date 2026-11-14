@@ -1,0 +1,6126 @@
+{
+  "mates": [
+    {
+      "id": "MT1",
+      "a": {
+        "partId": "P1",
+        "portId": "post_1"
+      },
+      "b": {
+        "partId": "F1",
+        "portId": "top"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT2",
+      "a": {
+        "partId": "P1",
+        "portId": "post_screw_1"
+      },
+      "b": {
+        "partId": "F2",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT3",
+      "a": {
+        "partId": "P1",
+        "portId": "post_2"
+      },
+      "b": {
+        "partId": "F3",
+        "portId": "top"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT4",
+      "a": {
+        "partId": "P1",
+        "portId": "post_screw_2"
+      },
+      "b": {
+        "partId": "F4",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT5",
+      "a": {
+        "partId": "P1",
+        "portId": "post_3"
+      },
+      "b": {
+        "partId": "F5",
+        "portId": "top"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT6",
+      "a": {
+        "partId": "P1",
+        "portId": "post_screw_3"
+      },
+      "b": {
+        "partId": "F6",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT7",
+      "a": {
+        "partId": "P1",
+        "portId": "post_4"
+      },
+      "b": {
+        "partId": "F7",
+        "portId": "top"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT8",
+      "a": {
+        "partId": "P1",
+        "portId": "post_screw_4"
+      },
+      "b": {
+        "partId": "F8",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT9",
+      "a": {
+        "partId": "P1",
+        "portId": "post_5"
+      },
+      "b": {
+        "partId": "F9",
+        "portId": "top"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT10",
+      "a": {
+        "partId": "P1",
+        "portId": "post_screw_5"
+      },
+      "b": {
+        "partId": "F10",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT11",
+      "a": {
+        "partId": "P1",
+        "portId": "post_6"
+      },
+      "b": {
+        "partId": "F11",
+        "portId": "top"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT12",
+      "a": {
+        "partId": "P1",
+        "portId": "post_screw_6"
+      },
+      "b": {
+        "partId": "F12",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT13",
+      "a": {
+        "partId": "P1",
+        "portId": "post_7"
+      },
+      "b": {
+        "partId": "F13",
+        "portId": "top"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT14",
+      "a": {
+        "partId": "P1",
+        "portId": "post_screw_7"
+      },
+      "b": {
+        "partId": "F14",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT15",
+      "a": {
+        "partId": "P1",
+        "portId": "post_8"
+      },
+      "b": {
+        "partId": "F15",
+        "portId": "top"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT16",
+      "a": {
+        "partId": "P1",
+        "portId": "post_screw_8"
+      },
+      "b": {
+        "partId": "F16",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT17",
+      "a": {
+        "partId": "F1",
+        "portId": "bottom"
+      },
+      "b": {
+        "partId": "P2",
+        "portId": "post_1"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT18",
+      "a": {
+        "partId": "P2",
+        "portId": "post_screw_1"
+      },
+      "b": {
+        "partId": "F17",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT19",
+      "a": {
+        "partId": "P2",
+        "portId": "post_screw_2"
+      },
+      "b": {
+        "partId": "F18",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT20",
+      "a": {
+        "partId": "P2",
+        "portId": "post_screw_3"
+      },
+      "b": {
+        "partId": "F19",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT21",
+      "a": {
+        "partId": "P2",
+        "portId": "post_screw_4"
+      },
+      "b": {
+        "partId": "F20",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT22",
+      "a": {
+        "partId": "P2",
+        "portId": "post_screw_5"
+      },
+      "b": {
+        "partId": "F21",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT23",
+      "a": {
+        "partId": "P2",
+        "portId": "post_screw_6"
+      },
+      "b": {
+        "partId": "F22",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT24",
+      "a": {
+        "partId": "P2",
+        "portId": "post_screw_7"
+      },
+      "b": {
+        "partId": "F23",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT25",
+      "a": {
+        "partId": "P2",
+        "portId": "post_screw_8"
+      },
+      "b": {
+        "partId": "F24",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT26",
+      "a": {
+        "partId": "P2",
+        "portId": "battery"
+      },
+      "b": {
+        "partId": "BT1",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT27",
+      "a": {
+        "partId": "P1",
+        "portId": "board_post_1"
+      },
+      "b": {
+        "partId": "F25",
+        "portId": "bottom"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT28",
+      "a": {
+        "partId": "P1",
+        "portId": "board_screw_1"
+      },
+      "b": {
+        "partId": "F26",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT29",
+      "a": {
+        "partId": "P1",
+        "portId": "board_post_2"
+      },
+      "b": {
+        "partId": "F27",
+        "portId": "bottom"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT30",
+      "a": {
+        "partId": "P1",
+        "portId": "board_screw_2"
+      },
+      "b": {
+        "partId": "F28",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT31",
+      "a": {
+        "partId": "P1",
+        "portId": "board_post_3"
+      },
+      "b": {
+        "partId": "F29",
+        "portId": "bottom"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT32",
+      "a": {
+        "partId": "P1",
+        "portId": "board_screw_3"
+      },
+      "b": {
+        "partId": "F30",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT33",
+      "a": {
+        "partId": "P1",
+        "portId": "board_post_4"
+      },
+      "b": {
+        "partId": "F31",
+        "portId": "bottom"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT34",
+      "a": {
+        "partId": "P1",
+        "portId": "board_screw_4"
+      },
+      "b": {
+        "partId": "F32",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT35",
+      "a": {
+        "partId": "F25",
+        "portId": "top"
+      },
+      "b": {
+        "partId": "P3",
+        "portId": "post_1"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT36",
+      "a": {
+        "partId": "P3",
+        "portId": "screw_1"
+      },
+      "b": {
+        "partId": "F33",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT37",
+      "a": {
+        "partId": "P3",
+        "portId": "screw_2"
+      },
+      "b": {
+        "partId": "F34",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT38",
+      "a": {
+        "partId": "P3",
+        "portId": "screw_3"
+      },
+      "b": {
+        "partId": "F35",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT39",
+      "a": {
+        "partId": "P3",
+        "portId": "screw_4"
+      },
+      "b": {
+        "partId": "F36",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT40",
+      "a": {
+        "partId": "P1",
+        "portId": "mast"
+      },
+      "b": {
+        "partId": "P4",
+        "portId": "base"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT41",
+      "a": {
+        "partId": "P4",
+        "portId": "screw_1"
+      },
+      "b": {
+        "partId": "F37",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT42",
+      "a": {
+        "partId": "F37",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F38",
+        "portId": "bore"
+      },
+      "offset": 9.2,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT43",
+      "a": {
+        "partId": "P4",
+        "portId": "screw_2"
+      },
+      "b": {
+        "partId": "F39",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT44",
+      "a": {
+        "partId": "F39",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F40",
+        "portId": "bore"
+      },
+      "offset": 9.2,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT45",
+      "a": {
+        "partId": "P4",
+        "portId": "camera"
+      },
+      "b": {
+        "partId": "S1",
+        "portId": "back"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT46",
+      "a": {
+        "partId": "S1",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F41",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT47",
+      "a": {
+        "partId": "F41",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F42",
+        "portId": "bore"
+      },
+      "offset": 8.8,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT48",
+      "a": {
+        "partId": "S1",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F43",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT49",
+      "a": {
+        "partId": "F43",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F44",
+        "portId": "bore"
+      },
+      "offset": 8.8,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT50",
+      "a": {
+        "partId": "S1",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F45",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT51",
+      "a": {
+        "partId": "F45",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F46",
+        "portId": "bore"
+      },
+      "offset": 8.8,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT52",
+      "a": {
+        "partId": "S1",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F47",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT53",
+      "a": {
+        "partId": "F47",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F48",
+        "portId": "bore"
+      },
+      "offset": 8.8,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT54",
+      "a": {
+        "partId": "P1",
+        "portId": "servo_L1"
+      },
+      "b": {
+        "partId": "M1",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT55",
+      "a": {
+        "partId": "M1",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F49",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT56",
+      "a": {
+        "partId": "F49",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F50",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT57",
+      "a": {
+        "partId": "M1",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F51",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT58",
+      "a": {
+        "partId": "F51",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F52",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT59",
+      "a": {
+        "partId": "M1",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F53",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT60",
+      "a": {
+        "partId": "F53",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F54",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT61",
+      "a": {
+        "partId": "M1",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F55",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT62",
+      "a": {
+        "partId": "F55",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F56",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT63",
+      "a": {
+        "partId": "M1",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T1",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "L1 coxa",
+        "min": -45,
+        "max": 45,
+        "value": 0,
+        "actuator": "M1"
+      }
+    },
+    {
+      "id": "MT64",
+      "a": {
+        "partId": "T1",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P5",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT65",
+      "a": {
+        "partId": "P5",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F57",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT66",
+      "a": {
+        "partId": "P5",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F58",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT67",
+      "a": {
+        "partId": "P5",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F59",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT68",
+      "a": {
+        "partId": "P5",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F60",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT69",
+      "a": {
+        "partId": "P5",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F61",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT70",
+      "a": {
+        "partId": "P5",
+        "portId": "bearing"
+      },
+      "b": {
+        "partId": "B1",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT71",
+      "a": {
+        "partId": "P2",
+        "portId": "pivot_L1"
+      },
+      "b": {
+        "partId": "F62",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT72",
+      "a": {
+        "partId": "F62",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F63",
+        "portId": "bore"
+      },
+      "offset": 9.299999999999999,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT73",
+      "a": {
+        "partId": "P5",
+        "portId": "femur_servo"
+      },
+      "b": {
+        "partId": "M2",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT74",
+      "a": {
+        "partId": "M2",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F64",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT75",
+      "a": {
+        "partId": "F64",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F65",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT76",
+      "a": {
+        "partId": "M2",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F66",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT77",
+      "a": {
+        "partId": "F66",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F67",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT78",
+      "a": {
+        "partId": "M2",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F68",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT79",
+      "a": {
+        "partId": "F68",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F69",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT80",
+      "a": {
+        "partId": "M2",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F70",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT81",
+      "a": {
+        "partId": "F70",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F71",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT82",
+      "a": {
+        "partId": "P5",
+        "portId": "femur_pivot"
+      },
+      "b": {
+        "partId": "F72",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT83",
+      "a": {
+        "partId": "F72",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F73",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT84",
+      "a": {
+        "partId": "M2",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T2",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "L1 femur",
+        "min": -90,
+        "max": 90,
+        "value": 0,
+        "actuator": "M2"
+      }
+    },
+    {
+      "id": "MT85",
+      "a": {
+        "partId": "T2",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P6",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT86",
+      "a": {
+        "partId": "P6",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F74",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT87",
+      "a": {
+        "partId": "P6",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F75",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT88",
+      "a": {
+        "partId": "P6",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F76",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT89",
+      "a": {
+        "partId": "P6",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F77",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT90",
+      "a": {
+        "partId": "P6",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F78",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT91",
+      "a": {
+        "partId": "P6",
+        "portId": "post"
+      },
+      "b": {
+        "partId": "P7",
+        "portId": "post"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT92",
+      "a": {
+        "partId": "P6",
+        "portId": "post_screw"
+      },
+      "b": {
+        "partId": "F79",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT93",
+      "a": {
+        "partId": "F79",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F80",
+        "portId": "bore"
+      },
+      "offset": 11.7,
+      "flip": false,
+      "angle": 30
+    },
+    {
+      "id": "MT94",
+      "a": {
+        "partId": "P7",
+        "portId": "bearing_hip"
+      },
+      "b": {
+        "partId": "B2",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT95",
+      "a": {
+        "partId": "P7",
+        "portId": "bearing_knee"
+      },
+      "b": {
+        "partId": "B3",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT96",
+      "a": {
+        "partId": "P6",
+        "portId": "knee"
+      },
+      "b": {
+        "partId": "T3",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT97",
+      "a": {
+        "partId": "P6",
+        "portId": "knee_c"
+      },
+      "b": {
+        "partId": "F81",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT98",
+      "a": {
+        "partId": "P6",
+        "portId": "knee_1"
+      },
+      "b": {
+        "partId": "F82",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT99",
+      "a": {
+        "partId": "P6",
+        "portId": "knee_2"
+      },
+      "b": {
+        "partId": "F83",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT100",
+      "a": {
+        "partId": "P6",
+        "portId": "knee_3"
+      },
+      "b": {
+        "partId": "F84",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT101",
+      "a": {
+        "partId": "P6",
+        "portId": "knee_4"
+      },
+      "b": {
+        "partId": "F85",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT102",
+      "a": {
+        "partId": "T3",
+        "portId": "bore"
+      },
+      "b": {
+        "partId": "M3",
+        "portId": "shaft"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "L1 tibia",
+        "min": -60,
+        "max": 90,
+        "value": 0,
+        "actuator": "M3"
+      }
+    },
+    {
+      "id": "MT103",
+      "a": {
+        "partId": "M3",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P8",
+        "portId": "servo"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT104",
+      "a": {
+        "partId": "M3",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F86",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT105",
+      "a": {
+        "partId": "F86",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F87",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT106",
+      "a": {
+        "partId": "M3",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F88",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT107",
+      "a": {
+        "partId": "F88",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F89",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT108",
+      "a": {
+        "partId": "M3",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F90",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT109",
+      "a": {
+        "partId": "F90",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F91",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT110",
+      "a": {
+        "partId": "M3",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F92",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT111",
+      "a": {
+        "partId": "F92",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F93",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT112",
+      "a": {
+        "partId": "P8",
+        "portId": "pivot"
+      },
+      "b": {
+        "partId": "F94",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT113",
+      "a": {
+        "partId": "F94",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F95",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT114",
+      "a": {
+        "partId": "P8",
+        "portId": "foot"
+      },
+      "b": {
+        "partId": "P9",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT115",
+      "a": {
+        "partId": "P1",
+        "portId": "servo_L2"
+      },
+      "b": {
+        "partId": "M4",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT116",
+      "a": {
+        "partId": "M4",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F96",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT117",
+      "a": {
+        "partId": "F96",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F97",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT118",
+      "a": {
+        "partId": "M4",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F98",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT119",
+      "a": {
+        "partId": "F98",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F99",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT120",
+      "a": {
+        "partId": "M4",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F100",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT121",
+      "a": {
+        "partId": "F100",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F101",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT122",
+      "a": {
+        "partId": "M4",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F102",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT123",
+      "a": {
+        "partId": "F102",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F103",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT124",
+      "a": {
+        "partId": "M4",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T4",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "L2 coxa",
+        "min": -45,
+        "max": 45,
+        "value": 0,
+        "actuator": "M4"
+      }
+    },
+    {
+      "id": "MT125",
+      "a": {
+        "partId": "T4",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P10",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT126",
+      "a": {
+        "partId": "P10",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F104",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT127",
+      "a": {
+        "partId": "P10",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F105",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT128",
+      "a": {
+        "partId": "P10",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F106",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT129",
+      "a": {
+        "partId": "P10",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F107",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT130",
+      "a": {
+        "partId": "P10",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F108",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT131",
+      "a": {
+        "partId": "P10",
+        "portId": "bearing"
+      },
+      "b": {
+        "partId": "B4",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT132",
+      "a": {
+        "partId": "P2",
+        "portId": "pivot_L2"
+      },
+      "b": {
+        "partId": "F109",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT133",
+      "a": {
+        "partId": "F109",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F110",
+        "portId": "bore"
+      },
+      "offset": 9.299999999999999,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT134",
+      "a": {
+        "partId": "P10",
+        "portId": "femur_servo"
+      },
+      "b": {
+        "partId": "M5",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT135",
+      "a": {
+        "partId": "M5",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F111",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT136",
+      "a": {
+        "partId": "F111",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F112",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT137",
+      "a": {
+        "partId": "M5",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F113",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT138",
+      "a": {
+        "partId": "F113",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F114",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT139",
+      "a": {
+        "partId": "M5",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F115",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT140",
+      "a": {
+        "partId": "F115",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F116",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT141",
+      "a": {
+        "partId": "M5",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F117",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT142",
+      "a": {
+        "partId": "F117",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F118",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT143",
+      "a": {
+        "partId": "P10",
+        "portId": "femur_pivot"
+      },
+      "b": {
+        "partId": "F119",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT144",
+      "a": {
+        "partId": "F119",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F120",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT145",
+      "a": {
+        "partId": "M5",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T5",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "L2 femur",
+        "min": -90,
+        "max": 90,
+        "value": 0,
+        "actuator": "M5"
+      }
+    },
+    {
+      "id": "MT146",
+      "a": {
+        "partId": "T5",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P11",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT147",
+      "a": {
+        "partId": "P11",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F121",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT148",
+      "a": {
+        "partId": "P11",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F122",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT149",
+      "a": {
+        "partId": "P11",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F123",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT150",
+      "a": {
+        "partId": "P11",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F124",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT151",
+      "a": {
+        "partId": "P11",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F125",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT152",
+      "a": {
+        "partId": "P11",
+        "portId": "post"
+      },
+      "b": {
+        "partId": "P12",
+        "portId": "post"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT153",
+      "a": {
+        "partId": "P11",
+        "portId": "post_screw"
+      },
+      "b": {
+        "partId": "F126",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT154",
+      "a": {
+        "partId": "F126",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F127",
+        "portId": "bore"
+      },
+      "offset": 11.7,
+      "flip": false,
+      "angle": 30
+    },
+    {
+      "id": "MT155",
+      "a": {
+        "partId": "P12",
+        "portId": "bearing_hip"
+      },
+      "b": {
+        "partId": "B5",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT156",
+      "a": {
+        "partId": "P12",
+        "portId": "bearing_knee"
+      },
+      "b": {
+        "partId": "B6",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT157",
+      "a": {
+        "partId": "P11",
+        "portId": "knee"
+      },
+      "b": {
+        "partId": "T6",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT158",
+      "a": {
+        "partId": "P11",
+        "portId": "knee_c"
+      },
+      "b": {
+        "partId": "F128",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT159",
+      "a": {
+        "partId": "P11",
+        "portId": "knee_1"
+      },
+      "b": {
+        "partId": "F129",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT160",
+      "a": {
+        "partId": "P11",
+        "portId": "knee_2"
+      },
+      "b": {
+        "partId": "F130",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT161",
+      "a": {
+        "partId": "P11",
+        "portId": "knee_3"
+      },
+      "b": {
+        "partId": "F131",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT162",
+      "a": {
+        "partId": "P11",
+        "portId": "knee_4"
+      },
+      "b": {
+        "partId": "F132",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT163",
+      "a": {
+        "partId": "T6",
+        "portId": "bore"
+      },
+      "b": {
+        "partId": "M6",
+        "portId": "shaft"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "L2 tibia",
+        "min": -60,
+        "max": 90,
+        "value": 0,
+        "actuator": "M6"
+      }
+    },
+    {
+      "id": "MT164",
+      "a": {
+        "partId": "M6",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P13",
+        "portId": "servo"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT165",
+      "a": {
+        "partId": "M6",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F133",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT166",
+      "a": {
+        "partId": "F133",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F134",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT167",
+      "a": {
+        "partId": "M6",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F135",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT168",
+      "a": {
+        "partId": "F135",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F136",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT169",
+      "a": {
+        "partId": "M6",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F137",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT170",
+      "a": {
+        "partId": "F137",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F138",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT171",
+      "a": {
+        "partId": "M6",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F139",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT172",
+      "a": {
+        "partId": "F139",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F140",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT173",
+      "a": {
+        "partId": "P13",
+        "portId": "pivot"
+      },
+      "b": {
+        "partId": "F141",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT174",
+      "a": {
+        "partId": "F141",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F142",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT175",
+      "a": {
+        "partId": "P13",
+        "portId": "foot"
+      },
+      "b": {
+        "partId": "P14",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT176",
+      "a": {
+        "partId": "P1",
+        "portId": "servo_L3"
+      },
+      "b": {
+        "partId": "M7",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT177",
+      "a": {
+        "partId": "M7",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F143",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT178",
+      "a": {
+        "partId": "F143",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F144",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT179",
+      "a": {
+        "partId": "M7",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F145",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT180",
+      "a": {
+        "partId": "F145",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F146",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT181",
+      "a": {
+        "partId": "M7",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F147",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT182",
+      "a": {
+        "partId": "F147",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F148",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT183",
+      "a": {
+        "partId": "M7",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F149",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT184",
+      "a": {
+        "partId": "F149",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F150",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT185",
+      "a": {
+        "partId": "M7",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T7",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "L3 coxa",
+        "min": -45,
+        "max": 45,
+        "value": 0,
+        "actuator": "M7"
+      }
+    },
+    {
+      "id": "MT186",
+      "a": {
+        "partId": "T7",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P15",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT187",
+      "a": {
+        "partId": "P15",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F151",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT188",
+      "a": {
+        "partId": "P15",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F152",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT189",
+      "a": {
+        "partId": "P15",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F153",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT190",
+      "a": {
+        "partId": "P15",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F154",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT191",
+      "a": {
+        "partId": "P15",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F155",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT192",
+      "a": {
+        "partId": "P15",
+        "portId": "bearing"
+      },
+      "b": {
+        "partId": "B7",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT193",
+      "a": {
+        "partId": "P2",
+        "portId": "pivot_L3"
+      },
+      "b": {
+        "partId": "F156",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT194",
+      "a": {
+        "partId": "F156",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F157",
+        "portId": "bore"
+      },
+      "offset": 9.299999999999999,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT195",
+      "a": {
+        "partId": "P15",
+        "portId": "femur_servo"
+      },
+      "b": {
+        "partId": "M8",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT196",
+      "a": {
+        "partId": "M8",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F158",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT197",
+      "a": {
+        "partId": "F158",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F159",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT198",
+      "a": {
+        "partId": "M8",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F160",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT199",
+      "a": {
+        "partId": "F160",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F161",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT200",
+      "a": {
+        "partId": "M8",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F162",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT201",
+      "a": {
+        "partId": "F162",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F163",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT202",
+      "a": {
+        "partId": "M8",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F164",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT203",
+      "a": {
+        "partId": "F164",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F165",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT204",
+      "a": {
+        "partId": "P15",
+        "portId": "femur_pivot"
+      },
+      "b": {
+        "partId": "F166",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT205",
+      "a": {
+        "partId": "F166",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F167",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT206",
+      "a": {
+        "partId": "M8",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T8",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "L3 femur",
+        "min": -90,
+        "max": 90,
+        "value": 0,
+        "actuator": "M8"
+      }
+    },
+    {
+      "id": "MT207",
+      "a": {
+        "partId": "T8",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P16",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT208",
+      "a": {
+        "partId": "P16",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F168",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT209",
+      "a": {
+        "partId": "P16",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F169",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT210",
+      "a": {
+        "partId": "P16",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F170",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT211",
+      "a": {
+        "partId": "P16",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F171",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT212",
+      "a": {
+        "partId": "P16",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F172",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT213",
+      "a": {
+        "partId": "P16",
+        "portId": "post"
+      },
+      "b": {
+        "partId": "P17",
+        "portId": "post"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT214",
+      "a": {
+        "partId": "P16",
+        "portId": "post_screw"
+      },
+      "b": {
+        "partId": "F173",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT215",
+      "a": {
+        "partId": "F173",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F174",
+        "portId": "bore"
+      },
+      "offset": 11.7,
+      "flip": false,
+      "angle": 30
+    },
+    {
+      "id": "MT216",
+      "a": {
+        "partId": "P17",
+        "portId": "bearing_hip"
+      },
+      "b": {
+        "partId": "B8",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT217",
+      "a": {
+        "partId": "P17",
+        "portId": "bearing_knee"
+      },
+      "b": {
+        "partId": "B9",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT218",
+      "a": {
+        "partId": "P16",
+        "portId": "knee"
+      },
+      "b": {
+        "partId": "T9",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT219",
+      "a": {
+        "partId": "P16",
+        "portId": "knee_c"
+      },
+      "b": {
+        "partId": "F175",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT220",
+      "a": {
+        "partId": "P16",
+        "portId": "knee_1"
+      },
+      "b": {
+        "partId": "F176",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT221",
+      "a": {
+        "partId": "P16",
+        "portId": "knee_2"
+      },
+      "b": {
+        "partId": "F177",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT222",
+      "a": {
+        "partId": "P16",
+        "portId": "knee_3"
+      },
+      "b": {
+        "partId": "F178",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT223",
+      "a": {
+        "partId": "P16",
+        "portId": "knee_4"
+      },
+      "b": {
+        "partId": "F179",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT224",
+      "a": {
+        "partId": "T9",
+        "portId": "bore"
+      },
+      "b": {
+        "partId": "M9",
+        "portId": "shaft"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "L3 tibia",
+        "min": -60,
+        "max": 90,
+        "value": 0,
+        "actuator": "M9"
+      }
+    },
+    {
+      "id": "MT225",
+      "a": {
+        "partId": "M9",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P18",
+        "portId": "servo"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT226",
+      "a": {
+        "partId": "M9",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F180",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT227",
+      "a": {
+        "partId": "F180",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F181",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT228",
+      "a": {
+        "partId": "M9",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F182",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT229",
+      "a": {
+        "partId": "F182",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F183",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT230",
+      "a": {
+        "partId": "M9",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F184",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT231",
+      "a": {
+        "partId": "F184",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F185",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT232",
+      "a": {
+        "partId": "M9",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F186",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT233",
+      "a": {
+        "partId": "F186",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F187",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT234",
+      "a": {
+        "partId": "P18",
+        "portId": "pivot"
+      },
+      "b": {
+        "partId": "F188",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT235",
+      "a": {
+        "partId": "F188",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F189",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT236",
+      "a": {
+        "partId": "P18",
+        "portId": "foot"
+      },
+      "b": {
+        "partId": "P19",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT237",
+      "a": {
+        "partId": "P1",
+        "portId": "servo_R1"
+      },
+      "b": {
+        "partId": "M10",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT238",
+      "a": {
+        "partId": "M10",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F190",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT239",
+      "a": {
+        "partId": "F190",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F191",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT240",
+      "a": {
+        "partId": "M10",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F192",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT241",
+      "a": {
+        "partId": "F192",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F193",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT242",
+      "a": {
+        "partId": "M10",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F194",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT243",
+      "a": {
+        "partId": "F194",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F195",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT244",
+      "a": {
+        "partId": "M10",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F196",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT245",
+      "a": {
+        "partId": "F196",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F197",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT246",
+      "a": {
+        "partId": "M10",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T10",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "R1 coxa",
+        "min": -45,
+        "max": 45,
+        "value": 0,
+        "actuator": "M10"
+      }
+    },
+    {
+      "id": "MT247",
+      "a": {
+        "partId": "T10",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P20",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT248",
+      "a": {
+        "partId": "P20",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F198",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT249",
+      "a": {
+        "partId": "P20",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F199",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT250",
+      "a": {
+        "partId": "P20",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F200",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT251",
+      "a": {
+        "partId": "P20",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F201",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT252",
+      "a": {
+        "partId": "P20",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F202",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT253",
+      "a": {
+        "partId": "P20",
+        "portId": "bearing"
+      },
+      "b": {
+        "partId": "B10",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT254",
+      "a": {
+        "partId": "P2",
+        "portId": "pivot_R1"
+      },
+      "b": {
+        "partId": "F203",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT255",
+      "a": {
+        "partId": "F203",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F204",
+        "portId": "bore"
+      },
+      "offset": 9.299999999999999,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT256",
+      "a": {
+        "partId": "P20",
+        "portId": "femur_servo"
+      },
+      "b": {
+        "partId": "M11",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT257",
+      "a": {
+        "partId": "M11",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F205",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT258",
+      "a": {
+        "partId": "F205",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F206",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT259",
+      "a": {
+        "partId": "M11",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F207",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT260",
+      "a": {
+        "partId": "F207",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F208",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT261",
+      "a": {
+        "partId": "M11",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F209",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT262",
+      "a": {
+        "partId": "F209",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F210",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT263",
+      "a": {
+        "partId": "M11",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F211",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT264",
+      "a": {
+        "partId": "F211",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F212",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT265",
+      "a": {
+        "partId": "P20",
+        "portId": "femur_pivot"
+      },
+      "b": {
+        "partId": "F213",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT266",
+      "a": {
+        "partId": "F213",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F214",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT267",
+      "a": {
+        "partId": "M11",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T11",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "R1 femur",
+        "min": -90,
+        "max": 90,
+        "value": 0,
+        "actuator": "M11"
+      }
+    },
+    {
+      "id": "MT268",
+      "a": {
+        "partId": "T11",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P21",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT269",
+      "a": {
+        "partId": "P21",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F215",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT270",
+      "a": {
+        "partId": "P21",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F216",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT271",
+      "a": {
+        "partId": "P21",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F217",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT272",
+      "a": {
+        "partId": "P21",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F218",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT273",
+      "a": {
+        "partId": "P21",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F219",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT274",
+      "a": {
+        "partId": "P21",
+        "portId": "post"
+      },
+      "b": {
+        "partId": "P22",
+        "portId": "post"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT275",
+      "a": {
+        "partId": "P21",
+        "portId": "post_screw"
+      },
+      "b": {
+        "partId": "F220",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT276",
+      "a": {
+        "partId": "F220",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F221",
+        "portId": "bore"
+      },
+      "offset": 11.7,
+      "flip": false,
+      "angle": 30
+    },
+    {
+      "id": "MT277",
+      "a": {
+        "partId": "P22",
+        "portId": "bearing_hip"
+      },
+      "b": {
+        "partId": "B11",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT278",
+      "a": {
+        "partId": "P22",
+        "portId": "bearing_knee"
+      },
+      "b": {
+        "partId": "B12",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT279",
+      "a": {
+        "partId": "P21",
+        "portId": "knee"
+      },
+      "b": {
+        "partId": "T12",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT280",
+      "a": {
+        "partId": "P21",
+        "portId": "knee_c"
+      },
+      "b": {
+        "partId": "F222",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT281",
+      "a": {
+        "partId": "P21",
+        "portId": "knee_1"
+      },
+      "b": {
+        "partId": "F223",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT282",
+      "a": {
+        "partId": "P21",
+        "portId": "knee_2"
+      },
+      "b": {
+        "partId": "F224",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT283",
+      "a": {
+        "partId": "P21",
+        "portId": "knee_3"
+      },
+      "b": {
+        "partId": "F225",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT284",
+      "a": {
+        "partId": "P21",
+        "portId": "knee_4"
+      },
+      "b": {
+        "partId": "F226",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT285",
+      "a": {
+        "partId": "T12",
+        "portId": "bore"
+      },
+      "b": {
+        "partId": "M12",
+        "portId": "shaft"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "R1 tibia",
+        "min": -60,
+        "max": 90,
+        "value": 0,
+        "actuator": "M12"
+      }
+    },
+    {
+      "id": "MT286",
+      "a": {
+        "partId": "M12",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P23",
+        "portId": "servo"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT287",
+      "a": {
+        "partId": "M12",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F227",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT288",
+      "a": {
+        "partId": "F227",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F228",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT289",
+      "a": {
+        "partId": "M12",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F229",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT290",
+      "a": {
+        "partId": "F229",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F230",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT291",
+      "a": {
+        "partId": "M12",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F231",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT292",
+      "a": {
+        "partId": "F231",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F232",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT293",
+      "a": {
+        "partId": "M12",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F233",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT294",
+      "a": {
+        "partId": "F233",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F234",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT295",
+      "a": {
+        "partId": "P23",
+        "portId": "pivot"
+      },
+      "b": {
+        "partId": "F235",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT296",
+      "a": {
+        "partId": "F235",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F236",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT297",
+      "a": {
+        "partId": "P23",
+        "portId": "foot"
+      },
+      "b": {
+        "partId": "P24",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT298",
+      "a": {
+        "partId": "P1",
+        "portId": "servo_R2"
+      },
+      "b": {
+        "partId": "M13",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT299",
+      "a": {
+        "partId": "M13",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F237",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT300",
+      "a": {
+        "partId": "F237",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F238",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT301",
+      "a": {
+        "partId": "M13",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F239",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT302",
+      "a": {
+        "partId": "F239",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F240",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT303",
+      "a": {
+        "partId": "M13",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F241",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT304",
+      "a": {
+        "partId": "F241",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F242",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT305",
+      "a": {
+        "partId": "M13",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F243",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT306",
+      "a": {
+        "partId": "F243",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F244",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT307",
+      "a": {
+        "partId": "M13",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T13",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "R2 coxa",
+        "min": -45,
+        "max": 45,
+        "value": 0,
+        "actuator": "M13"
+      }
+    },
+    {
+      "id": "MT308",
+      "a": {
+        "partId": "T13",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P25",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT309",
+      "a": {
+        "partId": "P25",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F245",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT310",
+      "a": {
+        "partId": "P25",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F246",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT311",
+      "a": {
+        "partId": "P25",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F247",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT312",
+      "a": {
+        "partId": "P25",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F248",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT313",
+      "a": {
+        "partId": "P25",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F249",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT314",
+      "a": {
+        "partId": "P25",
+        "portId": "bearing"
+      },
+      "b": {
+        "partId": "B13",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT315",
+      "a": {
+        "partId": "P2",
+        "portId": "pivot_R2"
+      },
+      "b": {
+        "partId": "F250",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT316",
+      "a": {
+        "partId": "F250",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F251",
+        "portId": "bore"
+      },
+      "offset": 9.299999999999999,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT317",
+      "a": {
+        "partId": "P25",
+        "portId": "femur_servo"
+      },
+      "b": {
+        "partId": "M14",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT318",
+      "a": {
+        "partId": "M14",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F252",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT319",
+      "a": {
+        "partId": "F252",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F253",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT320",
+      "a": {
+        "partId": "M14",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F254",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT321",
+      "a": {
+        "partId": "F254",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F255",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT322",
+      "a": {
+        "partId": "M14",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F256",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT323",
+      "a": {
+        "partId": "F256",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F257",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT324",
+      "a": {
+        "partId": "M14",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F258",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT325",
+      "a": {
+        "partId": "F258",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F259",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT326",
+      "a": {
+        "partId": "P25",
+        "portId": "femur_pivot"
+      },
+      "b": {
+        "partId": "F260",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT327",
+      "a": {
+        "partId": "F260",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F261",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT328",
+      "a": {
+        "partId": "M14",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T14",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "R2 femur",
+        "min": -90,
+        "max": 90,
+        "value": 0,
+        "actuator": "M14"
+      }
+    },
+    {
+      "id": "MT329",
+      "a": {
+        "partId": "T14",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P26",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT330",
+      "a": {
+        "partId": "P26",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F262",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT331",
+      "a": {
+        "partId": "P26",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F263",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT332",
+      "a": {
+        "partId": "P26",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F264",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT333",
+      "a": {
+        "partId": "P26",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F265",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT334",
+      "a": {
+        "partId": "P26",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F266",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT335",
+      "a": {
+        "partId": "P26",
+        "portId": "post"
+      },
+      "b": {
+        "partId": "P27",
+        "portId": "post"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT336",
+      "a": {
+        "partId": "P26",
+        "portId": "post_screw"
+      },
+      "b": {
+        "partId": "F267",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT337",
+      "a": {
+        "partId": "F267",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F268",
+        "portId": "bore"
+      },
+      "offset": 11.7,
+      "flip": false,
+      "angle": 30
+    },
+    {
+      "id": "MT338",
+      "a": {
+        "partId": "P27",
+        "portId": "bearing_hip"
+      },
+      "b": {
+        "partId": "B14",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT339",
+      "a": {
+        "partId": "P27",
+        "portId": "bearing_knee"
+      },
+      "b": {
+        "partId": "B15",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT340",
+      "a": {
+        "partId": "P26",
+        "portId": "knee"
+      },
+      "b": {
+        "partId": "T15",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT341",
+      "a": {
+        "partId": "P26",
+        "portId": "knee_c"
+      },
+      "b": {
+        "partId": "F269",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT342",
+      "a": {
+        "partId": "P26",
+        "portId": "knee_1"
+      },
+      "b": {
+        "partId": "F270",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT343",
+      "a": {
+        "partId": "P26",
+        "portId": "knee_2"
+      },
+      "b": {
+        "partId": "F271",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT344",
+      "a": {
+        "partId": "P26",
+        "portId": "knee_3"
+      },
+      "b": {
+        "partId": "F272",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT345",
+      "a": {
+        "partId": "P26",
+        "portId": "knee_4"
+      },
+      "b": {
+        "partId": "F273",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT346",
+      "a": {
+        "partId": "T15",
+        "portId": "bore"
+      },
+      "b": {
+        "partId": "M15",
+        "portId": "shaft"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "R2 tibia",
+        "min": -60,
+        "max": 90,
+        "value": 0,
+        "actuator": "M15"
+      }
+    },
+    {
+      "id": "MT347",
+      "a": {
+        "partId": "M15",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P28",
+        "portId": "servo"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT348",
+      "a": {
+        "partId": "M15",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F274",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT349",
+      "a": {
+        "partId": "F274",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F275",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT350",
+      "a": {
+        "partId": "M15",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F276",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT351",
+      "a": {
+        "partId": "F276",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F277",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT352",
+      "a": {
+        "partId": "M15",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F278",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT353",
+      "a": {
+        "partId": "F278",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F279",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT354",
+      "a": {
+        "partId": "M15",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F280",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT355",
+      "a": {
+        "partId": "F280",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F281",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT356",
+      "a": {
+        "partId": "P28",
+        "portId": "pivot"
+      },
+      "b": {
+        "partId": "F282",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT357",
+      "a": {
+        "partId": "F282",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F283",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT358",
+      "a": {
+        "partId": "P28",
+        "portId": "foot"
+      },
+      "b": {
+        "partId": "P29",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT359",
+      "a": {
+        "partId": "P1",
+        "portId": "servo_R3"
+      },
+      "b": {
+        "partId": "M16",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT360",
+      "a": {
+        "partId": "M16",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F284",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT361",
+      "a": {
+        "partId": "F284",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F285",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT362",
+      "a": {
+        "partId": "M16",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F286",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT363",
+      "a": {
+        "partId": "F286",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F287",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT364",
+      "a": {
+        "partId": "M16",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F288",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT365",
+      "a": {
+        "partId": "F288",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F289",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT366",
+      "a": {
+        "partId": "M16",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F290",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT367",
+      "a": {
+        "partId": "F290",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F291",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT368",
+      "a": {
+        "partId": "M16",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T16",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "R3 coxa",
+        "min": -45,
+        "max": 45,
+        "value": 0,
+        "actuator": "M16"
+      }
+    },
+    {
+      "id": "MT369",
+      "a": {
+        "partId": "T16",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P30",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT370",
+      "a": {
+        "partId": "P30",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F292",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT371",
+      "a": {
+        "partId": "P30",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F293",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT372",
+      "a": {
+        "partId": "P30",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F294",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT373",
+      "a": {
+        "partId": "P30",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F295",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT374",
+      "a": {
+        "partId": "P30",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F296",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT375",
+      "a": {
+        "partId": "P30",
+        "portId": "bearing"
+      },
+      "b": {
+        "partId": "B16",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT376",
+      "a": {
+        "partId": "P2",
+        "portId": "pivot_R3"
+      },
+      "b": {
+        "partId": "F297",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT377",
+      "a": {
+        "partId": "F297",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F298",
+        "portId": "bore"
+      },
+      "offset": 9.299999999999999,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT378",
+      "a": {
+        "partId": "P30",
+        "portId": "femur_servo"
+      },
+      "b": {
+        "partId": "M17",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT379",
+      "a": {
+        "partId": "M17",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F299",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT380",
+      "a": {
+        "partId": "F299",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F300",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT381",
+      "a": {
+        "partId": "M17",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F301",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT382",
+      "a": {
+        "partId": "F301",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F302",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT383",
+      "a": {
+        "partId": "M17",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F303",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT384",
+      "a": {
+        "partId": "F303",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F304",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT385",
+      "a": {
+        "partId": "M17",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F305",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT386",
+      "a": {
+        "partId": "F305",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F306",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT387",
+      "a": {
+        "partId": "P30",
+        "portId": "femur_pivot"
+      },
+      "b": {
+        "partId": "F307",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT388",
+      "a": {
+        "partId": "F307",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F308",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT389",
+      "a": {
+        "partId": "M17",
+        "portId": "shaft"
+      },
+      "b": {
+        "partId": "T17",
+        "portId": "bore"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "R3 femur",
+        "min": -90,
+        "max": 90,
+        "value": 0,
+        "actuator": "M17"
+      }
+    },
+    {
+      "id": "MT390",
+      "a": {
+        "partId": "T17",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P31",
+        "portId": "horn"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT391",
+      "a": {
+        "partId": "P31",
+        "portId": "horn_c"
+      },
+      "b": {
+        "partId": "F309",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT392",
+      "a": {
+        "partId": "P31",
+        "portId": "horn_1"
+      },
+      "b": {
+        "partId": "F310",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT393",
+      "a": {
+        "partId": "P31",
+        "portId": "horn_2"
+      },
+      "b": {
+        "partId": "F311",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT394",
+      "a": {
+        "partId": "P31",
+        "portId": "horn_3"
+      },
+      "b": {
+        "partId": "F312",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT395",
+      "a": {
+        "partId": "P31",
+        "portId": "horn_4"
+      },
+      "b": {
+        "partId": "F313",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT396",
+      "a": {
+        "partId": "P31",
+        "portId": "post"
+      },
+      "b": {
+        "partId": "P32",
+        "portId": "post"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT397",
+      "a": {
+        "partId": "P31",
+        "portId": "post_screw"
+      },
+      "b": {
+        "partId": "F314",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT398",
+      "a": {
+        "partId": "F314",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F315",
+        "portId": "bore"
+      },
+      "offset": 11.7,
+      "flip": false,
+      "angle": 30
+    },
+    {
+      "id": "MT399",
+      "a": {
+        "partId": "P32",
+        "portId": "bearing_hip"
+      },
+      "b": {
+        "partId": "B17",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT400",
+      "a": {
+        "partId": "P32",
+        "portId": "bearing_knee"
+      },
+      "b": {
+        "partId": "B18",
+        "portId": "outer"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT401",
+      "a": {
+        "partId": "P31",
+        "portId": "knee"
+      },
+      "b": {
+        "partId": "T18",
+        "portId": "face"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT402",
+      "a": {
+        "partId": "P31",
+        "portId": "knee_c"
+      },
+      "b": {
+        "partId": "F316",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT403",
+      "a": {
+        "partId": "P31",
+        "portId": "knee_1"
+      },
+      "b": {
+        "partId": "F317",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT404",
+      "a": {
+        "partId": "P31",
+        "portId": "knee_2"
+      },
+      "b": {
+        "partId": "F318",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT405",
+      "a": {
+        "partId": "P31",
+        "portId": "knee_3"
+      },
+      "b": {
+        "partId": "F319",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT406",
+      "a": {
+        "partId": "P31",
+        "portId": "knee_4"
+      },
+      "b": {
+        "partId": "F320",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT407",
+      "a": {
+        "partId": "T18",
+        "portId": "bore"
+      },
+      "b": {
+        "partId": "M18",
+        "portId": "shaft"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0,
+      "joint": {
+        "type": "revolute",
+        "name": "R3 tibia",
+        "min": -60,
+        "max": 90,
+        "value": 0,
+        "actuator": "M18"
+      }
+    },
+    {
+      "id": "MT408",
+      "a": {
+        "partId": "M18",
+        "portId": "face"
+      },
+      "b": {
+        "partId": "P33",
+        "portId": "servo"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT409",
+      "a": {
+        "partId": "M18",
+        "portId": "hole1"
+      },
+      "b": {
+        "partId": "F321",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT410",
+      "a": {
+        "partId": "F321",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F322",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT411",
+      "a": {
+        "partId": "M18",
+        "portId": "hole2"
+      },
+      "b": {
+        "partId": "F323",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT412",
+      "a": {
+        "partId": "F323",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F324",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT413",
+      "a": {
+        "partId": "M18",
+        "portId": "hole3"
+      },
+      "b": {
+        "partId": "F325",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT414",
+      "a": {
+        "partId": "F325",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F326",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT415",
+      "a": {
+        "partId": "M18",
+        "portId": "hole4"
+      },
+      "b": {
+        "partId": "F327",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT416",
+      "a": {
+        "partId": "F327",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F328",
+        "portId": "bore"
+      },
+      "offset": 7.7,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT417",
+      "a": {
+        "partId": "P33",
+        "portId": "pivot"
+      },
+      "b": {
+        "partId": "F329",
+        "portId": "shank"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT418",
+      "a": {
+        "partId": "F329",
+        "portId": "shank"
+      },
+      "b": {
+        "partId": "F330",
+        "portId": "bore"
+      },
+      "offset": 6.900000000000001,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT419",
+      "a": {
+        "partId": "P33",
+        "portId": "foot"
+      },
+      "b": {
+        "partId": "P34",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT420",
+      "a": {
+        "partId": "P3",
+        "portId": "site_esp32"
+      },
+      "b": {
+        "partId": "U1",
+        "portId": "seat"
+      },
+      "offset": 8.6,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT421",
+      "a": {
+        "partId": "P3",
+        "portId": "site_pi"
+      },
+      "b": {
+        "partId": "U2",
+        "portId": "seat"
+      },
+      "offset": 8.6,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT422",
+      "a": {
+        "partId": "P3",
+        "portId": "site_driverLeft"
+      },
+      "b": {
+        "partId": "DRV1",
+        "portId": "seat"
+      },
+      "offset": 8.6,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT423",
+      "a": {
+        "partId": "P3",
+        "portId": "site_driverRight"
+      },
+      "b": {
+        "partId": "DRV2",
+        "portId": "seat"
+      },
+      "offset": 8.6,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT424",
+      "a": {
+        "partId": "P3",
+        "portId": "site_imu"
+      },
+      "b": {
+        "partId": "S2",
+        "portId": "seat"
+      },
+      "offset": 8.6,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT425",
+      "a": {
+        "partId": "P3",
+        "portId": "site_buck"
+      },
+      "b": {
+        "partId": "PS1",
+        "portId": "seat"
+      },
+      "offset": 8.6,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT426",
+      "a": {
+        "partId": "P1",
+        "portId": "ubec_1"
+      },
+      "b": {
+        "partId": "PS2",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT427",
+      "a": {
+        "partId": "P1",
+        "portId": "ubec_2"
+      },
+      "b": {
+        "partId": "PS3",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    }
+  ]
+}

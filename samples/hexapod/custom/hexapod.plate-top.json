@@ -1,0 +1,862 @@
+{
+  "id": "hexapod.plate-top",
+  "name": "Top plate",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 85.72
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [242, 212, 4]
+        },
+        "position": [0, 0, -2],
+        "color": "#3a4049"
+      }
+    ]
+  },
+  "subcategory": "Hexapod H1",
+  "description": "Upper body plate. The six coxa servos hang through it by their mounting tabs; the controller board stands above it on four standoffs.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 65.3,
+  "ports": [
+    {
+      "id": "servo_L1",
+      "kind": "face",
+      "position": [92.92893218813452, 54.928932188134524, 0],
+      "axis": [0, 0, 1],
+      "note": "Seat of the front left coxa servo"
+    },
+    {
+      "id": "servo_L2",
+      "kind": "face",
+      "position": [-6.123233995736766e-16, 75, 0],
+      "axis": [0, 0, 1],
+      "note": "Seat of the middle left coxa servo"
+    },
+    {
+      "id": "servo_L3",
+      "kind": "face",
+      "position": [-92.92893218813452, 54.928932188134524, 0],
+      "axis": [0, 0, 1],
+      "note": "Seat of the rear left coxa servo"
+    },
+    {
+      "id": "servo_R1",
+      "kind": "face",
+      "position": [92.92893218813452, -54.928932188134524, 0],
+      "axis": [0, 0, 1],
+      "note": "Seat of the front right coxa servo"
+    },
+    {
+      "id": "servo_R2",
+      "kind": "face",
+      "position": [-6.123233995736766e-16, -75, 0],
+      "axis": [0, 0, 1],
+      "note": "Seat of the middle right coxa servo"
+    },
+    {
+      "id": "servo_R3",
+      "kind": "face",
+      "position": [-92.92893218813452, -54.928932188134524, 0],
+      "axis": [0, 0, 1],
+      "note": "Seat of the rear right coxa servo"
+    },
+    {
+      "id": "post_1",
+      "kind": "face",
+      "position": [40, 31, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_1",
+      "kind": "hole",
+      "position": [40, 31, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_2",
+      "kind": "face",
+      "position": [40, -31, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_2",
+      "kind": "hole",
+      "position": [40, -31, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_3",
+      "kind": "face",
+      "position": [-40, 31, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_3",
+      "kind": "hole",
+      "position": [-40, 31, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_4",
+      "kind": "face",
+      "position": [-40, -31, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_4",
+      "kind": "hole",
+      "position": [-40, -31, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_5",
+      "kind": "face",
+      "position": [76, 17, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_5",
+      "kind": "hole",
+      "position": [76, 17, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_6",
+      "kind": "face",
+      "position": [76, -17, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_6",
+      "kind": "hole",
+      "position": [76, -17, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_7",
+      "kind": "face",
+      "position": [-76, 17, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_7",
+      "kind": "hole",
+      "position": [-76, 17, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_8",
+      "kind": "face",
+      "position": [-76, -17, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_8",
+      "kind": "hole",
+      "position": [-76, -17, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "board_post_1",
+      "kind": "face",
+      "position": [60, 22, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "board_screw_1",
+      "kind": "hole",
+      "position": [60, 22, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "board_post_2",
+      "kind": "face",
+      "position": [60, -22, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "board_screw_2",
+      "kind": "hole",
+      "position": [60, -22, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "board_post_3",
+      "kind": "face",
+      "position": [-60, 22, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "board_screw_3",
+      "kind": "hole",
+      "position": [-60, 22, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "board_post_4",
+      "kind": "face",
+      "position": [-60, -22, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "board_screw_4",
+      "kind": "hole",
+      "position": [-60, -22, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "mast",
+      "kind": "face",
+      "position": [82, 0, 0],
+      "axis": [0, 0, 1],
+      "note": "Camera mast"
+    },
+    {
+      "id": "ubec_1",
+      "kind": "face",
+      "position": [-35, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "ubec_2",
+      "kind": "face",
+      "position": [35, 0, 0],
+      "axis": [0, 0, 1]
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print flat, top face down."
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [92, -12],
+            [92, 12],
+            [70, 26],
+            [40, 36],
+            [-40, 36],
+            [-70, 26],
+            [-92, 12],
+            [-92, -12],
+            [-70, -26],
+            [-40, -36],
+            [40, -36],
+            [70, -26]
+          ]
+        },
+        "height": 4,
+        "offset": -4
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [59, 42, 4],
+            "center": [-29.5, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": 45
+          },
+          {
+            "op": "translate",
+            "by": [100, 62, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [59, 42, 4],
+            "center": [-29.5, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": 90
+          },
+          {
+            "op": "translate",
+            "by": [0, 85, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [59, 42, 4],
+            "center": [-29.5, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": 135
+          },
+          {
+            "op": "translate",
+            "by": [-100, 62, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [59, 42, 4],
+            "center": [-29.5, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": -45
+          },
+          {
+            "op": "translate",
+            "by": [100, -62, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [59, 42, 4],
+            "center": [-29.5, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": -90
+          },
+          {
+            "op": "translate",
+            "by": [0, -85, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [59, 42, 4],
+            "center": [-29.5, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": -135
+          },
+          {
+            "op": "translate",
+            "by": [-100, -62, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [40.8, 20.8, 6],
+            "center": [-10, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 45
+          },
+          {
+            "op": "translate",
+            "by": [100, 62, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [40.8, 20.8, 6],
+            "center": [-10, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 90
+          },
+          {
+            "op": "translate",
+            "by": [0, 85, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [40.8, 20.8, 6],
+            "center": [-10, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 135
+          },
+          {
+            "op": "translate",
+            "by": [-100, 62, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [40.8, 20.8, 6],
+            "center": [-10, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": -45
+          },
+          {
+            "op": "translate",
+            "by": [100, -62, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [40.8, 20.8, 6],
+            "center": [-10, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": -90
+          },
+          {
+            "op": "translate",
+            "by": [0, -85, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [40.8, 20.8, 6],
+            "center": [-10, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": -135
+          },
+          {
+            "op": "translate",
+            "by": [-100, -62, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [78.96357325970021, 33.892505447834736, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [71.89250544783474, 40.96357325970021, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [113.96535892843431, 68.89429111656884, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [106.89429111656884, 75.96535892843431, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [4.999999999999998, 50.25, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-5.000000000000002, 50.25, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [5.000000000000001, 99.75, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-4.999999999999999, 99.75, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-71.89250544783474, 40.96357325970021, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-78.96357325970021, 33.892505447834736, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-106.89429111656884, 75.96535892843431, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-113.96535892843431, 68.89429111656884, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [71.89250544783474, -40.96357325970021, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [78.96357325970021, -33.892505447834736, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [106.89429111656884, -75.96535892843431, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [113.96535892843431, -68.89429111656884, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-5.000000000000002, -50.25, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [4.999999999999998, -50.25, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-4.999999999999999, -99.75, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [5.000000000000001, -99.75, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-78.96357325970021, -33.892505447834736, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-71.89250544783474, -40.96357325970021, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-113.96535892843431, -68.89429111656884, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-106.89429111656884, -75.96535892843431, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 9,
+        "at": [67.4730880654188, 29.473088065418814, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 9,
+        "at": [-2.8166876380389124e-15, 39, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 9,
+        "at": [-67.4730880654188, 29.473088065418814, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 9,
+        "at": [67.4730880654188, -29.473088065418814, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 9,
+        "at": [-2.8166876380389124e-15, -39, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 9,
+        "at": [-67.4730880654188, -29.473088065418814, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [40, 31, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [40, -31, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-40, 31, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-40, -31, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [76, 17, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [76, -17, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-76, 17, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-76, -17, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [60, 22, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [60, -22, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-60, 22, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-60, -22, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [78, 8, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [78, -8, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "box",
+        "size": [22, 24, 6],
+        "center": [0, 0, -2],
+        "mode": "cut"
+      }
+    ],
+    "color": "#3a4049",
+    "derived": {
+      "hash": "872e91e31ff5f323cec71281",
+      "bounds": {
+        "min": [-121, -106, -4],
+        "max": [121, 106, 0]
+      },
+      "volume_mm3": 85720.89,
+      "centerOfMass": [-0.066, 0, -2],
+      "inertia": [166938814.4, 326820578.2, 493530803.6, 0, 0, 0],
+      "triangles": 10032
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "id": "power.regulator.ubec-6v-10a",
+  "name": "Servo UBEC 6 V 10 A (switching)",
+  "domain": "electronic",
+  "category": "power",
+  "subcategory": "DC-DC converter",
+  "description": "Switching battery-eliminator circuit for a servo rail: 6 V out from a 2–6S pack, 10 A continuous (about 20 A peak). One of these feeds a bank of nine standard servos; do not pull a whole 18-servo robot through one. Size and mass are typical of 10 A UBECs, not one maker's data — check the one you buy.",
+  "tags": ["ubec", "bec", "regulator", "servo power", "step-down"],
+  "specs": {
+    "input_V": "6.5–25.2 (2–6S)",
+    "output_V": 6,
+    "continuous_current_A": 10,
+    "peak_current_A": 20,
+    "size_mm": "44×22×12"
+  },
+  "mass_g": 40,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [44, 22, 1.6]
+        },
+        "position": [0, 0, 0.8],
+        "color": "#1a1d22",
+        "material": "pcb"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.9,
+          "height": 0.12
+        },
+        "position": [-20, 3, 1.6300000000000001],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.9,
+          "height": 0.12
+        },
+        "position": [-20, -3, 1.6300000000000001],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.9,
+          "height": 0.12
+        },
+        "position": [20, 3, 1.6300000000000001],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.9,
+          "height": 0.12
+        },
+        "position": [20, -3, 1.6300000000000001],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [40, 20, 9]
+        },
+        "position": [0, 0, 6.1],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [12, 12, 10.4]
+        },
+        "position": [-6, 0, 6.800000000000001],
+        "color": "#3a3d44",
+        "material": "metal"
+      }
+    ]
+  },
+  "pins": [
+    {
+      "side": "left",
+      "name": "IN+",
+      "kind": "power_in",
+      "vmin": 6.5,
+      "vmax": 25.2,
+      "pos": [-20, 3],
+      "id": "IN+"
+    },
+    {
+      "side": "left",
+      "name": "IN-",
+      "kind": "ground",
+      "pos": [-20, -3],
+      "id": "IN-"
+    },
+    {
+      "side": "right",
+      "name": "OUT+",
+      "kind": "power_out",
+      "voltage": 6,
+      "pos": [20, 3],
+      "id": "OUT+"
+    },
+    {
+      "side": "right",
+      "name": "OUT-",
+      "kind": "ground",
+      "pos": [20, -3],
+      "id": "OUT-"
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Underside"
+    }
+  ],
+  "footprint": {
+    "width": 44,
+    "height": 22
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "wire.pair.14awg",
+  "name": "Wire pair 14 AWG (red / black)",
+  "domain": "mechanical",
+  "category": "wire",
+  "subcategory": "Power pair",
+  "description": "Two very flexible silicone-insulated wires, supply and return, 14 AWG (2.08 mm² each): battery and regulator leads. Drawn as one round wire of 5.6 mm, a little under the 7 mm the two are wide side by side. The bend radius is a rule of thumb — check the wire you buy.",
+  "tags": ["wire", "pair", "silicone", "power", "battery lead", "سیم"],
+  "specs": {
+    "conductors": 2,
+    "gauge_awg": 14,
+    "conductor_mm2": 2.08,
+    "outer_diameter_mm": 5.6,
+    "min_bend_radius_mm": 10
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 2.8,
+          "height": 40
+        },
+        "position": [0, 0, 0],
+        "color": "#b53a2f",
+        "material": "rubber",
+        "rotation": [0, 90, 0]
+      }
+    ]
+  }
+}

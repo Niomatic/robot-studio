@@ -4,7 +4,6 @@ import type { Command } from '@core/commands';
 import { countIssues } from '@core/diagnostics';
 import { groupOf } from '@core/groups';
 import type { McpContext, ToolRegistrar } from '../mcp';
-import { SAMPLES } from '../samples/SampleService';
 
 /** MCP tools for the project as a whole: overview, name, new and sample projects, undo / redo. */
 export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
@@ -46,11 +45,11 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
   tool(
     'open_sample',
     {
-      description: `Open a sample robot as a new project (the current project stays saved on disk). Samples: ${SAMPLES.map((s) => `"${s.id}" — ${s.description}`).join(' ')} It is rebuilt from scratch each time, which takes a few seconds.`,
+      description: `Open a copy of a sample robot as a new project (the current project stays saved on disk). Samples: ${ctx.samples.list().map((s) => `"${s.id}" — ${s.description}`).join(' ') || 'none are installed.'}`,
       write: true,
-      input: { sample: z.string().optional().describe('Default "hexapod"') },
+      input: { sample: z.string().optional().describe('The id of a sample; the first one when absent') },
     },
-    (a) => ctx.samples.open(a.sample ?? 'hexapod', 'mcp'),
+    (a) => ctx.samples.open(a.sample, 'mcp'),
   );
 
   tool('undo', { description: 'Undo the last change to the project (yours or the user\'s).', write: true }, () => ({ undone: store.undo('mcp') }));

@@ -1,0 +1,127 @@
+import { joints } from '../joints';
+import { motionDuration } from '../motion';
+import { stepAssets } from '../solid';
+import { CATEGORY_LABEL, PROCESS_LABEL, type ModuleDef, type Project } from '../types';
+import { PACKAGE_FORMAT, fileName, toJson, type Manifest, type Package, type PackageEntry } from './format';
+
+export interface PackInput {
+  project: Project;
+  /** The standard parts the package keeps a copy of: every one the robot uses. */
+  library: ModuleDef[];
+  /** Who writes it: "Robot Studio 0.1.0". */
+  generator: string;
+}
+
+const count = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * The project as the files of its package. This function is the layout of the standard:
+ * which key of the project goes to which file, in the order the manifest lists them.
+ * Reading (unpack.ts) goes by what each file `holds`, never by this table, so the layout
+ * can grow without leaving older packages behind.
+ */
+export function packProject({ project, library, generator }: PackInput): Package {
+  const { format, id, name, description, createdAt, updatedAt, parts, motions, firmware, customModules, ...rest } = project as Project & Record<string, unknown>;
+  const files: PackageEntry[] = [];
+  const texts: Record<string, string> = {};
+  // Two things never share a file — not even on a disk that takes "Main.ino" and "main.ino" for one: the second is numbered.
+  const taken = new Set<string>();
+  const add = (entry: PackageEntry, text?: string) => {
+    let path = entry.path;
+    for (let n = 2; taken.has(path.toLowerCase()); n++) path = entry.path.replace(/(\.[^./]*)?$/, `-${n}$1`);
+    taken.add(path.toLowerCase());
+    files.push({ ...entry, path });
+    if (text !== undefined) texts[path] = text;
+  };
+
+  /** A file of project keys; written when it has any. */
+  const keys = (path: string, kind: string, title: string, names: string[], summary?: string, extra: Record<string, unknown> = {}) => {
+    const doc: Record<string, unknown> = {};
+    for (const key of names) {
+      if (rest[key] !== undefined) doc[key] = rest[key];
+      delete rest[key];
+    }
+    Object.assign(doc, extra);
+    if (Object.keys(doc).length) add({ path, holds: 'project', kind, title, ...(summary ? { summary } : {}) }, toJson(doc));
+  };
+
+  /** Fields taken off the parts, by part id: one concern of a part, kept in the folder of that concern. Listed by the returned call. */
+  const bare = parts.map((part) => ({ ...part }) as Record<string, unknown>);
+  const fields = (path: string, kind: string, title: string, names: string[], what: string): (() => void) => {
+    const byPart: Record<string, Record<string, unknown>> = {};
+    for (const part of bare) {
+      for (const field of names) {
+        if (part[field] === undefined) continue;
+        (byPart[part.id as string] ??= {})[field] = part[field];
+        delete part[field];
+      }
+    }
+    const n = Object.keys(byPart).length;
+    return () => {
+      if (n) add({ path, holds: 'parts', kind, title, summary: count(n, what) }, toJson({ parts: byPart }));
+    };
+  };
+
+  // What is kept apart from a part is taken off first: the assembly lists what is left of it.
+  const wires = fields('mechanical/wires.json', 'wires', 'Wires', ['route', 'length'], 'wire');
+  // boardId, schematicSheetId and schematicAppearance are the multi-board schematic's fields of a part.
+  const sheet = fields('electrical/schematic/sheet.json', 'schematic', 'Schematic sheet', ['schematic', 'boardId', 'schematicSheetId', 'schematicAppearance'], 'symbol');
+  const targets = fields('code/targets.json', 'targets', 'Build targets', ['build'], 'controller');
+
+  // ── mechanical ──
+  keys('mechanical/assembly.json', 'assembly', 'Assembly', ['assemblies'], `${count(parts.length, 'part')} in ${count(project.assemblies.length, 'sub-assembly', 'sub-assemblies')}`, { parts: bare });
+  keys('mechanical/mates.json', 'mates', 'Mates and joints', ['mates'], `${count(project.mates.length, 'mate')}, ${count(joints(project).length, 'joint')}`);
+  wires();
+  for (const motion of motions) {
+    const summary = `${motionDuration(motion)} s · ${count(motion.keyframes.length, 'keyframe')}${motion.loop ? ' · repeats' : ''}`;
+    add({ path: `mechanical/motions/${fileName(motion.id)}.json`, holds: 'motion', kind: 'motion', title: motion.name, summary, id: motion.id }, toJson(motion));
+  }
+
+  // ── electrical ──
+  keys('electrical/schematic/nets.json', 'nets', 'Netlist', ['nets'], count(project.nets.length, 'net'));
+  sheet();
+  // Keys of the multi-board schematic: the boards of the robot and how its drawings look.
+  keys('electrical/schematic/appearance.json', 'data', 'Schematic appearance', ['schematicAppearance']);
+  keys('electrical/schematic/overview.json', 'data', 'System overview layout', ['schematicOverview']);
+  keys('electrical/boards.json', 'data', 'Boards', ['boards']);
+  const pcb = project.pcb;
+  keys('electrical/pcb/board.json', 'pcb', 'Board', ['pcb'], `${pcb.width} × ${pcb.height} mm · ${count(Object.keys(pcb.placements).length, 'footprint')} · ${count(pcb.traces.length, 'track')}`);
+
+  // ── code ──
+  targets();
+  for (const source of firmware) {
+    const path = `code/${fileName(source.partId)}/${source.path}`;
+    add({ path, holds: 'code', kind: 'code', title: source.path, summary: count(source.content.split('\n').length, 'line'), controller: source.partId, file: source.path }, source.content);
+  }
+
+  // ── controls ──
+  keys('controls/controls.json', 'controls', 'Controls', ['controls'], count(project.controls.length, 'control'));
+  keys('controls/connections.json', 'connections', 'Connections', ['connections'], count(project.connections?.length ?? 0, 'connection'));
+
+  // ── modules: the designs of this project, then its copy of the standard parts it uses ──
+  const assets = new Map<string, string>();
+  const module = (def: ModuleDef, scope: 'project' | 'library') => {
+    const { source: _source, ...json } = def;
+    const made = def.manufacturing;
+    const path = made ? `custom/${fileName(def.id)}.json` : `library/${def.category}/${fileName(def.id)}.json`;
+    const summary = made ? [PROCESS_LABEL[made.process], made.material].filter(Boolean).join(' · ') : CATEGORY_LABEL[def.category];
+    add({ path, holds: 'module', kind: made ? 'custom' : 'library', title: def.name, summary, id: def.id, scope }, toJson(json));
+    for (const asset of stepAssets(def.solid?.features ?? [])) if (!assets.has(asset)) assets.set(asset, typeof def.specs.source_file === 'string' ? def.specs.source_file : asset);
+  };
+  for (const def of customModules) module(def, 'project');
+  const own = new Set(customModules.map((m) => m.id));
+  for (const def of library) if (!own.has(def.id)) module(def, 'library');
+
+  // ── assets ──
+  for (const [asset, title] of assets) add({ path: `assets/models/${asset}`, holds: 'asset', kind: 'model', title });
+
+  const manifest: Manifest = {
+    format: PACKAGE_FORMAT,
+    schema: format,
+    generator,
+    project: { id, name, description, createdAt, updatedAt },
+    files,
+    ...(Object.keys(rest).length ? { settings: rest } : {}),
+  };
+  return { manifest, texts };
+}

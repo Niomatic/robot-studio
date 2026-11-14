@@ -1,0 +1,164 @@
+{
+  "id": "power.regulator.lm2596-5v",
+  "name": "LM2596 buck converter (set to 5 V)",
+  "domain": "electronic",
+  "category": "power",
+  "subcategory": "DC-DC converter",
+  "description": "Adjustable step-down module, 3 A max (2 A continuous without heatsink). Output is trimmer-adjustable 1.25–35 V; this module is modelled as set to 5 V — measure it before connecting logic.",
+  "tags": ["buck", "regulator", "dc-dc", "step-down"],
+  "specs": {
+    "input_V": "4.5–40",
+    "output_V": 5,
+    "max_current_A": 3,
+    "efficiency_pct": 88,
+    "switching_kHz": 150,
+    "board_mm": "43×21"
+  },
+  "mass_g": 12,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [43, 21, 1.6]
+        },
+        "position": [0, 0, 0.8],
+        "color": "#16508f",
+        "material": "pcb"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.9,
+          "height": 0.12
+        },
+        "position": [-19.5, 8, 1.6300000000000001],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.9,
+          "height": 0.12
+        },
+        "position": [-19.5, -8, 1.6300000000000001],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.9,
+          "height": 0.12
+        },
+        "position": [19.5, 8, 1.6300000000000001],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.9,
+          "height": 0.12
+        },
+        "position": [19.5, -8, 1.6300000000000001],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [12, 12, 7]
+        },
+        "position": [6, -3, 5.1],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [10, 9, 4.5]
+        },
+        "position": [-7, -4, 3.85],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 4,
+          "height": 10.5
+        },
+        "position": [-14, 5, 6.85],
+        "color": "#6f747d",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 4,
+          "height": 10.5
+        },
+        "position": [14, 5, 6.85],
+        "color": "#6f747d",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [9.5, 4.5, 10]
+        },
+        "position": [-2, 7, 6.6],
+        "color": "#2a63c9",
+        "material": "plastic"
+      }
+    ]
+  },
+  "pins": [
+    {
+      "side": "left",
+      "name": "IN+",
+      "kind": "power_in",
+      "vmin": 4.5,
+      "vmax": 40,
+      "pos": [-19.5, 8],
+      "id": "IN+"
+    },
+    {
+      "side": "left",
+      "name": "IN-",
+      "kind": "ground",
+      "pos": [-19.5, -8],
+      "id": "IN-"
+    },
+    {
+      "side": "right",
+      "name": "OUT+",
+      "kind": "power_out",
+      "voltage": 5,
+      "pos": [19.5, 8],
+      "id": "OUT+"
+    },
+    {
+      "side": "right",
+      "name": "OUT-",
+      "kind": "ground",
+      "pos": [19.5, -8],
+      "id": "OUT-"
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Underside"
+    }
+  ],
+  "footprint": {
+    "width": 43,
+    "height": 21
+  }
+}

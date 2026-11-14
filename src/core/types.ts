@@ -516,9 +516,9 @@ export interface BomLine {
   manufacturing?: Manufacturing;
 }
 
-export type Workspace = 'assembly' | 'motion' | 'controls' | 'schematic' | 'pcb' | 'code' | 'mechanical' | 'build';
+export type Workspace = 'assembly' | 'motion' | 'controls' | 'schematic' | 'pcb' | 'code' | 'mechanical' | 'project' | 'build';
 
-export const WORKSPACES: Workspace[] = ['assembly', 'motion', 'controls', 'schematic', 'pcb', 'code', 'mechanical', 'build'];
+export const WORKSPACES: Workspace[] = ['assembly', 'motion', 'controls', 'schematic', 'pcb', 'code', 'mechanical', 'project', 'build'];
 
 /** The window's colours. */
 export type Theme = 'dark' | 'light';

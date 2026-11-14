@@ -1,0 +1,178 @@
+# The Robot Studio project package — format 1
+
+A Robot Studio project is a **folder** with a standard layout and one manifest file,
+`project.robotstudio`, that names every file in it. Exported, it is that folder as one
+plain `.zip`; opened, it is the manifest that is picked. Nothing about a robot lives
+outside its folder: its parts, its wiring, its boards, its code, the standard parts it is
+built from and the models it imports all travel together.
+
+The code that reads and writes it is `src/core/package` (pure: project ⇄ files) and
+`src/server/package` (the folder on disk, the archive). This document is the standard;
+when the two disagree, fix the code or change this document in the same change.
+
+## 1. The folder
+
+```
+<project folder>/
+  project.robotstudio            the manifest — what this is, and where everything is
+  mechanical/
+    assembly.json                sub-assemblies and every part: its kind, name, place, pose, group
+    mates.json                   mates, and the joints among them
+    wires.json                   the wires: route and length of each
+    motions/<motion id>.json     one motion per file: keyframes and its flow
+  electrical/
+    schematic/
+      nets.json                  the netlist: what is connected to what
+      sheet.json                 where each symbol sits on the sheet
+    pcb/
+      board.json                 the board: outline, footprints placed, copper
+  code/
+    targets.json                 build target of a controller, where it differs from its kind
+    <controller id>/…            that controller's source files, as they are (main.ino, gait.h …)
+  controls/
+    controls.json                what the robot can be told to do
+    connections.json             how commands reach it
+  custom/
+    <module id>.json             a part designed for this robot, to be made
+  library/
+    <category>/<module id>.json  a standard part the robot uses, to be bought
+  assets/
+    models/<name>.step           geometry imported from a STEP file
+```
+
+| Folder | Holds | Rule |
+| --- | --- | --- |
+| `mechanical/` | The robot as a thing: what it is made of, how the parts hold and move, its wires, its motions. | Every part instance is listed once, in `assembly.json`, in order. |
+| `electrical/schematic/` | The circuit as a drawing and as a netlist. | Electrical facts refer to parts by id; they never repeat them. |
+| `electrical/pcb/` | The circuit as copper. | One file per board. |
+| `code/` | The programs on the boards. | Real source files, one folder per controller. |
+| `controls/` | What the robot can be told, and by which way. | |
+| `custom/` | Parts designed here and made: features, material, process, ports. | One file per design. |
+| `library/` | Standard parts bought: specs, shape, pins, ports. A copy of each one the robot uses. | One file per module, in a folder per category. |
+| `assets/` | Binary sources other files refer to. | Named by content; never edited. |
+
+A file is written only when it has something in it, except the five that every project
+has: `assembly.json`, `mates.json`, `nets.json`, `board.json`, `controls.json`.
+
+A file is named after what it holds (a motion's id, a module's id, a source file's own
+path), made writable on every system: a name Windows reserves gets a leading `_`, and of
+two names that differ only in case the second is numbered (`Main-2.ino`). The manifest
+always says what the file really holds, so a reader never works it out from the name.
+
+The multi-board schematic's keys have files of their own when a project has them:
+`electrical/boards.json`, `electrical/schematic/appearance.json` and
+`electrical/schematic/overview.json`.
+
+## 2. The manifest
+
+`project.robotstudio` is JSON (UTF-8). Its name is fixed: a folder is a Robot Studio
+project when it has this file at its root.
+
+```json
+{
+  "format": "robot-studio-package/1",
+  "schema": "robot-studio/1",
+  "generator": "Robot Studio 0.1.0",
+  "project": {
+    "id": "k3j9x2ab1f0c",
+    "name": "Hexapod H1",
+    "description": "Six-legged walking robot …",
+    "createdAt": "2026-11-14T10:00:00.000Z",
+    "updatedAt": "2026-11-14T18:21:07.512Z"
+  },
+  "files": [
+    { "path": "mechanical/assembly.json", "holds": "project", "kind": "assembly", "title": "Assembly", "summary": "451 parts in 9 sub-assemblies" },
+    { "path": "mechanical/wires.json", "holds": "parts", "kind": "wires", "title": "Wires", "summary": "23 wires" },
+    { "path": "mechanical/motions/MO1.json", "holds": "motion", "kind": "motion", "title": "Walk forward", "id": "MO1" },
+    { "path": "code/U1/main.ino", "holds": "code", "kind": "code", "title": "main.ino", "controller": "U1", "file": "main.ino" },
+    { "path": "custom/hexapod.femur.json", "holds": "module", "kind": "custom", "title": "Femur", "id": "hexapod.femur", "scope": "project" },
+    { "path": "library/motor/motor.servo.ds3218.json", "holds": "module", "kind": "library", "title": "DS3218 servo", "id": "motor.servo.ds3218", "scope": "library" },
+    { "path": "assets/models/5f0c….step", "holds": "asset", "kind": "model", "title": "bracket.step" }
+  ]
+}
+```
+
+- `format` — this standard and its version. A reader refuses a version it does not know.
+- `schema` — the version of the project data inside the files.
+- `project` — the identity of the project.
+- `files` — **every** file of the package, in order. The order is kept: it is the order
+  of the motions, of the source files and of the custom parts.
+- `settings` — project values that have no file of their own (present only when there
+  are any).
+
+An entry of `files`:
+
+| Field | Meaning |
+| --- | --- |
+| `path` | Where the file is, from the project folder: forward slashes, no `..`, never absolute. |
+| `holds` | How a reader takes it in — see section 3. |
+| `kind` | What it is, for people: decides its icon and its preview. |
+| `title`, `summary` | Its name and one line about it, as the Project place shows them. Information only. |
+| `id` | The module or motion it holds. |
+| `scope` | A module: `project` (defined in this project) or `library` (a copy of a standard part). |
+| `controller`, `file` | A source file: the controller it belongs to and its path within that controller. |
+
+## 3. What a file holds
+
+| `holds` | The file is | A reader |
+| --- | --- | --- |
+| `project` | JSON: an object of project keys (`{ "mates": [ … ] }`). | merges its keys into the project. |
+| `parts` | JSON: `{ "parts": { "<part id>": { …fields } } }`. | merges the fields into the part of that id. |
+| `motion` | JSON: one motion. | appends it to the motions. |
+| `module` | JSON: one module definition. | `scope: project` → a custom module of the project; `scope: library` → the project's copy of a standard part. |
+| `code` | Text: one source file. | appends it to that controller's files. |
+| `asset` | Bytes. | keeps it where the files that name it can find it. |
+
+So a part is described in one place per concern, always by its id: what and where it is
+in `mechanical/assembly.json`, its symbol in `electrical/schematic/sheet.json`, its route
+when it is a wire in `mechanical/wires.json`, its build target in `code/targets.json`.
+There is still one project: the files are one model told in parts, not copies of it.
+
+Which key goes to which file is the writer's table (`src/core/package/layout.ts`). A
+reader does not need it: it goes by `holds` alone, so a package written with a newer
+table still opens.
+
+## 4. Rules
+
+**A reader**
+1. reads `project.robotstudio`, and refuses a `format` that is not `robot-studio-package/1`;
+2. takes the files in the order of `files`, as section 3 says;
+3. refuses a `path` that leaves the folder (`..`, a drive, a leading `/`, a backslash);
+4. fails, naming the file, when a listed text file is missing — it never opens half a
+   project, because the next save would make the loss permanent; a missing asset is
+   reported and the rest opens;
+5. ignores files the manifest does not list, and never deletes them;
+6. validates what it read like any other input (`normalizeProject`).
+
+**A writer**
+1. writes every file whole and atomically (a temporary file, then a rename), the
+   manifest last;
+2. writes only the files whose content changed;
+3. removes a file it wrote earlier that the project no longer has — text files only,
+   never an asset, never a file it did not list;
+4. writes JSON with two spaces, lists of plain values on one line, and a final newline;
+   source files exactly as they are.
+
+**The library.** `library/` holds a copy of every standard part the robot uses, so the
+package opens anywhere. Robot Studio's own library is live: when it knows a module of
+that id it uses its own, and it uses the package's copy for the ones it does not know
+(a part from another person's library, or one a later version dropped). Every save
+refreshes the copies.
+
+**Assets.** A STEP feature names its file (`{ "op": "step", "asset": "<name>.step" }`);
+the file is `assets/models/<name>.step`, named by the hash of its content.
+
+**The archive.** An exported project is the folder as a `.zip` — the manifest at the top
+of the archive, deflate, UTF-8 names — named `<project>.robotstudio.zip`. Nothing else:
+any zip tool makes or opens one. A reader also accepts an archive whose only top entry is
+the project folder (what "Send to → Compressed folder" makes).
+
+**Not in the package:** anything derived (display meshes, build output, exported
+fabrication files), and anything about the window (selection, theme, undo history).
+
+## 5. Older projects
+
+A `.rsproj` file (one JSON document, before this standard) still opens: it is converted
+into a package folder beside it, with the same name, and the old file is left as it is.
+The STEP files it referred to in Robot Studio's own data folder are copied into the
+package the first time it is saved.

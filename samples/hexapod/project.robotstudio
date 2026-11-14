@@ -1,0 +1,453 @@
+{
+  "format": "robot-studio-package/1",
+  "schema": "robot-studio/1",
+  "generator": "Robot Studio",
+  "project": {
+    "id": "sample-hexapod",
+    "name": "Hexapod H1",
+    "description": "Six-legged walking robot, 18 × DS3218 servos (three joints per leg), ESP32 gait controller with Wi-Fi, Raspberry Pi Zero 2 W with a camera for vision, 2S LiPo. The body plates, brackets, femurs, tibias and feet are 3D printed; everything else is a standard part. Built in the pose all joints call 0: femurs level, tibias straight down.",
+    "createdAt": "2026-11-14T00:00:00.000Z",
+    "updatedAt": "2026-11-14T00:00:00.000Z"
+  },
+  "files": [
+    {
+      "path": "mechanical/assembly.json",
+      "holds": "project",
+      "kind": "assembly",
+      "title": "Assembly",
+      "summary": "451 parts in 26 sub-assemblies"
+    },
+    {
+      "path": "mechanical/mates.json",
+      "holds": "project",
+      "kind": "mates",
+      "title": "Mates and joints",
+      "summary": "427 mates, 18 joints"
+    },
+    {
+      "path": "mechanical/wires.json",
+      "holds": "parts",
+      "kind": "wires",
+      "title": "Wires",
+      "summary": "23 wires"
+    },
+    {
+      "path": "mechanical/motions/MO1.json",
+      "holds": "motion",
+      "kind": "motion",
+      "title": "Walk forward",
+      "summary": "0.8 s · 17 keyframes · repeats",
+      "id": "MO1"
+    },
+    {
+      "path": "mechanical/motions/MO2.json",
+      "holds": "motion",
+      "kind": "motion",
+      "title": "Walk backward",
+      "summary": "0.8 s · 17 keyframes · repeats",
+      "id": "MO2"
+    },
+    {
+      "path": "mechanical/motions/MO3.json",
+      "holds": "motion",
+      "kind": "motion",
+      "title": "Turn left",
+      "summary": "0.8 s · 17 keyframes · repeats",
+      "id": "MO3"
+    },
+    {
+      "path": "mechanical/motions/MO4.json",
+      "holds": "motion",
+      "kind": "motion",
+      "title": "Turn right",
+      "summary": "0.8 s · 17 keyframes · repeats",
+      "id": "MO4"
+    },
+    {
+      "path": "electrical/schematic/nets.json",
+      "holds": "project",
+      "kind": "nets",
+      "title": "Netlist",
+      "summary": "30 nets"
+    },
+    {
+      "path": "electrical/schematic/sheet.json",
+      "holds": "parts",
+      "kind": "schematic",
+      "title": "Schematic sheet",
+      "summary": "27 symbols"
+    },
+    {
+      "path": "electrical/pcb/board.json",
+      "holds": "project",
+      "kind": "pcb",
+      "title": "Board",
+      "summary": "160 × 100 mm · 6 footprints · 49 tracks"
+    },
+    {
+      "path": "code/U1/main.ino",
+      "holds": "code",
+      "kind": "code",
+      "title": "main.ino",
+      "summary": "93 lines",
+      "controller": "U1",
+      "file": "main.ino"
+    },
+    {
+      "path": "code/U2/main.py",
+      "holds": "code",
+      "kind": "code",
+      "title": "main.py",
+      "summary": "55 lines",
+      "controller": "U2",
+      "file": "main.py"
+    },
+    {
+      "path": "code/U1/config.h",
+      "holds": "code",
+      "kind": "code",
+      "title": "config.h",
+      "summary": "46 lines",
+      "controller": "U1",
+      "file": "config.h"
+    },
+    {
+      "path": "code/U1/servos.h",
+      "holds": "code",
+      "kind": "code",
+      "title": "servos.h",
+      "summary": "49 lines",
+      "controller": "U1",
+      "file": "servos.h"
+    },
+    {
+      "path": "code/U1/kinematics.h",
+      "holds": "code",
+      "kind": "code",
+      "title": "kinematics.h",
+      "summary": "35 lines",
+      "controller": "U1",
+      "file": "kinematics.h"
+    },
+    {
+      "path": "code/U1/gait.h",
+      "holds": "code",
+      "kind": "code",
+      "title": "gait.h",
+      "summary": "72 lines",
+      "controller": "U1",
+      "file": "gait.h"
+    },
+    {
+      "path": "code/U2/planner.py",
+      "holds": "code",
+      "kind": "code",
+      "title": "planner.py",
+      "summary": "38 lines",
+      "controller": "U2",
+      "file": "planner.py"
+    },
+    {
+      "path": "controls/controls.json",
+      "holds": "project",
+      "kind": "controls",
+      "title": "Controls",
+      "summary": "12 controls"
+    },
+    {
+      "path": "controls/connections.json",
+      "holds": "project",
+      "kind": "connections",
+      "title": "Connections",
+      "summary": "2 connections"
+    },
+    {
+      "path": "custom/hexapod.plate-top.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Top plate",
+      "summary": "3D print · PETG",
+      "id": "hexapod.plate-top",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.plate-bottom.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Bottom plate",
+      "summary": "3D print · PETG",
+      "id": "hexapod.plate-bottom",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.coxa-bracket.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Coxa bracket",
+      "summary": "3D print · PETG",
+      "id": "hexapod.coxa-bracket",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.femur-plate.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Femur plate (drive side)",
+      "summary": "3D print · PETG",
+      "id": "hexapod.femur-plate",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.femur-frame.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Femur frame (bearing side)",
+      "summary": "3D print · PETG",
+      "id": "hexapod.femur-frame",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.tibia.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Tibia",
+      "summary": "3D print · PETG",
+      "id": "hexapod.tibia",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.foot.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Foot",
+      "summary": "3D print · TPU",
+      "id": "hexapod.foot",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.controller-board.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Controller board (PCB)",
+      "summary": "Other · FR-4",
+      "id": "hexapod.controller-board",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.camera-mast.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Camera mast",
+      "summary": "3D print · PETG",
+      "id": "hexapod.camera-mast",
+      "scope": "project"
+    },
+    {
+      "path": "library/controller/controller.esp32-devkit-v1.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "ESP32 DevKit V1 (30-pin)",
+      "summary": "Controllers",
+      "id": "controller.esp32-devkit-v1",
+      "scope": "library"
+    },
+    {
+      "path": "library/controller/controller.raspberry-pi-zero-2w.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Raspberry Pi Zero 2 W",
+      "summary": "Controllers",
+      "id": "controller.raspberry-pi-zero-2w",
+      "scope": "library"
+    },
+    {
+      "path": "library/driver/driver.servo.pca9685.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "PCA9685 16-channel PWM / servo driver",
+      "summary": "Drivers",
+      "id": "driver.servo.pca9685",
+      "scope": "library"
+    },
+    {
+      "path": "library/sensor/sensor.imu.mpu6050.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "MPU-6050 IMU (GY-521)",
+      "summary": "Sensors",
+      "id": "sensor.imu.mpu6050",
+      "scope": "library"
+    },
+    {
+      "path": "library/sensor/sensor.camera.rpi-camera-3.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Raspberry Pi Camera Module 3",
+      "summary": "Sensors",
+      "id": "sensor.camera.rpi-camera-3",
+      "scope": "library"
+    },
+    {
+      "path": "library/power/power.battery.lipo-2s-5000.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "LiPo battery 2S 5000 mAh (7.4 V)",
+      "summary": "Power",
+      "id": "power.battery.lipo-2s-5000",
+      "scope": "library"
+    },
+    {
+      "path": "library/power/power.regulator.lm2596-5v.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "LM2596 buck converter (set to 5 V)",
+      "summary": "Power",
+      "id": "power.regulator.lm2596-5v",
+      "scope": "library"
+    },
+    {
+      "path": "library/power/power.regulator.ubec-6v-10a.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Servo UBEC 6 V 10 A (switching)",
+      "summary": "Power",
+      "id": "power.regulator.ubec-6v-10a",
+      "scope": "library"
+    },
+    {
+      "path": "library/motor/motor.servo.ds3218.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "DS3218 digital servo 20 kg",
+      "summary": "Motors",
+      "id": "motor.servo.ds3218",
+      "scope": "library"
+    },
+    {
+      "path": "library/bearing/bearing.ball.f693zz.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "F693ZZ flanged ball bearing 3×8×4",
+      "summary": "Bearings",
+      "id": "bearing.ball.f693zz",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m2x10.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M2×10 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m2x10",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x6.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×6 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x6",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x8.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×8 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x8",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x10.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×10 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x10",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x12.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×12 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x12",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x16.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×16 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x16",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.nut.hex-m2.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M2 hex nut",
+      "summary": "Fasteners",
+      "id": "fastener.nut.hex-m2",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.nut.hex-m3.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3 hex nut",
+      "summary": "Fasteners",
+      "id": "fastener.nut.hex-m3",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.standoff.m3x30.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×30 hex standoff (female–female)",
+      "summary": "Fasteners",
+      "id": "fastener.standoff.m3x30",
+      "scope": "library"
+    },
+    {
+      "path": "library/transmission/transmission.horn.servo-25t-disc.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Servo horn 25T aluminium disc",
+      "summary": "Transmission",
+      "id": "transmission.horn.servo-25t-disc",
+      "scope": "library"
+    },
+    {
+      "path": "library/wire/wire.pair.18awg.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Wire pair 18 AWG (red / black)",
+      "summary": "Wires",
+      "id": "wire.pair.18awg",
+      "scope": "library"
+    },
+    {
+      "path": "library/wire/wire.pair.14awg.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Wire pair 14 AWG (red / black)",
+      "summary": "Wires",
+      "id": "wire.pair.14awg",
+      "scope": "library"
+    },
+    {
+      "path": "library/wire/wire.servo-lead.22awg.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Servo lead, 3 × 22 AWG",
+      "summary": "Wires",
+      "id": "wire.servo-lead.22awg",
+      "scope": "library"
+    }
+  ]
+}

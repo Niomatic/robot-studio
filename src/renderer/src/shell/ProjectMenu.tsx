@@ -1,4 +1,4 @@
-import { Bug, ChevronDown, FilePlus, FolderOpen, Save, Table } from 'lucide-react';
+import { Bug, ChevronDown, FilePlus, FolderOpen, FolderTree, PackageOpen, Table } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildBom, totalMass } from '@core/checks';
 import { joints } from '@core/joints';
@@ -27,6 +27,8 @@ function Description() {
 export function ProjectMenu() {
   const project = useApp((s) => s.project)!;
   const desktop = useApp((s) => s.info?.desktop);
+  const samples = useApp((s) => s.info?.samples) ?? [];
+  const setWorkspace = useApp((s) => s.setWorkspace);
   const version = useApp((s) => s.info?.version);
   const filePath = useApp((s) => s.filePath);
   const toast = useApp((s) => s.toast);
@@ -70,24 +72,30 @@ export function ProjectMenu() {
           <button onClick={run(() => request('project.new', { name: 'Untitled robot' }))}>
             <FilePlus size={14} /> New project
           </button>
-          <button onClick={run(() => request('project.sample', { id: 'hexapod' }))} title="The reference hexapod, rebuilt from scratch as a new project">
-            <Bug size={14} /> Open sample robot
-          </button>
-          <button disabled={!desktop} onClick={run(() => request('project.open'))}>
+          {samples.map((sample) => (
+            <button key={sample.id} onClick={run(() => request('project.sample', { id: sample.id }))} title={`${sample.description} — opened as a copy, a project of its own`}>
+              <Bug size={14} /> Open sample · {sample.name}
+            </button>
+          ))}
+          <button disabled={!desktop} onClick={run(() => request('project.open'))} title="A project.robotstudio file, or an exported archive">
             <FolderOpen size={14} /> Open…
           </button>
           <button
             disabled={!desktop}
+            title="The whole project as one .zip file"
             onClick={run(async () => {
-              const r = await request<{ path?: string }>('project.saveAs');
-              if (r?.path) toast('info', `Saved to ${r.path}`);
+              const r = await request<{ path?: string }>('project.export');
+              if (r?.path) toast('info', `Exported to ${r.path}`);
             })}
           >
-            <Save size={14} /> Save a copy as…
+            <PackageOpen size={14} /> Export…
+          </button>
+          <button onClick={run(() => setWorkspace('project'))} title="Every file of the project, in its standard folders">
+            <FolderTree size={14} /> Project files
           </button>
           <hr />
           <div className="about" title={filePath}>
-            Saved automatically to {filePath.split(/[\\/]/).pop()} · Robot Studio {version}
+            Saved automatically to the folder {filePath.split(/[\\/]/).slice(-2, -1)[0]} · Robot Studio {version}
           </div>
         </div>
       )}

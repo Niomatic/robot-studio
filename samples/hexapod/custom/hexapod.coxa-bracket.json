@@ -1,0 +1,285 @@
+{
+  "id": "hexapod.coxa-bracket",
+  "name": "Coxa bracket",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 26.26
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [66, 39.5, 72.5]
+        },
+        "position": [21, 7.75, -7.75],
+        "color": "#4b525d"
+      }
+    ]
+  },
+  "subcategory": "Hexapod H1",
+  "description": "Joins a leg to the body. Its two arms reach over the coxa servo horn and under the bottom plate, so the leg turns on the servo above and on a bearing below; the outer side holds the femur servo upright and gives the femur its far-side pivot.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 20,
+  "ports": [
+    {
+      "id": "horn",
+      "kind": "face",
+      "position": [0, 0, 23.5],
+      "axis": [0, 0, -1],
+      "note": "Sits on the coxa servo horn"
+    },
+    {
+      "id": "horn_c",
+      "kind": "hole",
+      "position": [0, 0, 28.5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "horn_1",
+      "kind": "hole",
+      "position": [7, 0, 28.5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "horn_2",
+      "kind": "hole",
+      "position": [-7, 0, 28.5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "horn_3",
+      "kind": "hole",
+      "position": [0, 7, 28.5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "horn_4",
+      "kind": "hole",
+      "position": [0, -7, 28.5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "bearing",
+      "kind": "bore",
+      "position": [0, 0, -40.1],
+      "axis": [0, 0, -1],
+      "diameter": 8,
+      "note": "Lower coxa pivot, flange up"
+    },
+    {
+      "id": "femur_servo",
+      "kind": "face",
+      "position": [40, -5, -9],
+      "axis": [0, -1, 0],
+      "note": "Tabs of the femur servo"
+    },
+    {
+      "id": "femur_pivot",
+      "kind": "hole",
+      "position": [40, 31.6, -19],
+      "axis": [0, 1, 0],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the web on the bed. Press an M3 nut into the pocket behind the femur pivot before fitting the servo."
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "box",
+        "size": [27, 24, 5],
+        "center": [13.5, 0, 26]
+      },
+      {
+        "op": "cylinder",
+        "radius": 12,
+        "height": 5,
+        "base": [0, 0, 23.5]
+      },
+      {
+        "op": "box",
+        "size": [27, 24, 5],
+        "center": [13.5, 0, -41.5]
+      },
+      {
+        "op": "cylinder",
+        "radius": 12,
+        "height": 5,
+        "base": [0, 0, -44]
+      },
+      {
+        "op": "box",
+        "size": [4, 39.5, 72.5],
+        "center": [25, 7.75, -7.75]
+      },
+      {
+        "op": "box",
+        "size": [29, 4, 62],
+        "center": [39.5, -3, -9]
+      },
+      {
+        "op": "box",
+        "size": [29, 4, 42],
+        "center": [39.5, 25.5, -19]
+      },
+      {
+        "op": "box",
+        "size": [20.799999999999997, 6, 40.8],
+        "center": [40, -3, -9],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [35, -1, -33.75],
+        "axis": [0, -1, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [35, -1, 15.75],
+        "axis": [0, -1, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [45, -1, -33.75],
+        "axis": [0, -1, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [45, -1, 15.75],
+        "axis": [0, -1, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [40, 27.5, -19],
+        "axis": [0, -1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [43.348631561299825, -19],
+            [41.67431578064991, -16.1],
+            [38.32568421935009, -16.1],
+            [36.651368438700175, -19],
+            [38.32568421935009, -21.9],
+            [41.67431578064991, -21.9]
+          ]
+        },
+        "height": 2.6000000000000014,
+        "plane": "XZ",
+        "offset": 23.4,
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [0, 0, 28.5],
+        "axis": [0, 0, -1],
+        "depth": 5.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [7, 0, 28.5],
+        "axis": [0, 0, -1],
+        "depth": 5.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [-7, 0, 28.5],
+        "axis": [0, 0, -1],
+        "depth": 5.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [0, 7, 28.5],
+        "axis": [0, 0, -1],
+        "depth": 5.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [0, -7, 28.5],
+        "axis": [0, 0, -1],
+        "depth": 5.5
+      },
+      {
+        "op": "hole",
+        "diameter": 8,
+        "at": [0, 0, -39],
+        "axis": [0, 0, -1],
+        "depth": 5.5
+      },
+      {
+        "op": "fillet",
+        "radius": 6,
+        "edges": {
+          "direction": "Y",
+          "near": [54, -3, 22]
+        }
+      },
+      {
+        "op": "fillet",
+        "radius": 6,
+        "edges": {
+          "direction": "Y",
+          "near": [54, -3, -40]
+        }
+      },
+      {
+        "op": "fillet",
+        "radius": 6,
+        "edges": {
+          "direction": "Y",
+          "near": [54, 25.5, 2]
+        }
+      },
+      {
+        "op": "fillet",
+        "radius": 6,
+        "edges": {
+          "direction": "Y",
+          "near": [54, 25.5, -40]
+        }
+      }
+    ],
+    "color": "#4b525d",
+    "derived": {
+      "hash": "41aee0dd32c5919ca5d48bd2",
+      "bounds": {
+        "min": [-12, -12, -44],
+        "max": [54, 27.5, 28.5]
+      },
+      "volume_mm3": 26263.04,
+      "centerOfMass": [24.435, 7.29, -9.72],
+      "inertia": [20024307, 21387922.8, 9397522.2, -1678646.8, 885905.1, 870933.6],
+      "triangles": 2808
+    }
+  }
+}

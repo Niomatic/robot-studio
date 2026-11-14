@@ -338,9 +338,36 @@ Added by the owner on 2026-11-14 (while the Controls work was being committed �
     (File → Open sample robot, `open_sample`), and not only to the project that happens
     to be open. It is the starting point for the agents who develop the app after us.
 
+Added by the owner on 2026-11-14 (a standard for the project itself; the message breaks off
+after "design it first and then"):
+
+90. **A project is a package with a standard structure.** The files of a Robot Studio
+    project are one package: a folder whose hierarchy is strictly standard — the library
+    apart, the custom designs apart, the mechanical side apart, the electrical side apart
+    as schematic and PCB (each in standard folders of its own), the code apart. Exported
+    it is one zip; unzipped on the other side it is the project again. Nothing exotic.
+91. **One project file addresses everything.** In that folder is a file called
+    "project" — JSON inside, with an extension of its own so that it is never mixed up
+    with other files and the Open dialog filters by it — that says exactly where every
+    file and asset is. Opening it loads everything together, one hundred per cent: the
+    mechanical side, the code, the schematic, the PCB, the libraries they need, the
+    commands. Open picks that file, not a folder; an exported file is opened the same way.
+92. **The sample is in the standard too, and nothing is hard-coded in the app.** The
+    project that opens as the sample is kept in this same standard, and is opened like
+    any other project.
+93. **A Project place.** A tab "Project": the assets tidy in their hierarchy, and a click
+    on one shows a preview of it on the right.
+
+How these were taken (section 6d): the file is `project.robotstudio` — the owner offered
+`.robotstudio`, `.studio` and `.robot`; `.robot` is Robot Framework's and `.studio` says
+nothing, so the first. "کاماندا" is taken as the controls (what the robot can be told).
+Brief 82 stands beside 92: the robot is still designed in code (`src/core/samples/hexapod`),
+and that code *writes* the sample's package (`samples/hexapod`), which is what the app
+opens. Open point: whether a project should pin its copy of the standard parts (today
+the app's library is live — see section 6d).
+
 Added by the owner on 2026-11-14 (a Build place, and the project's files; "design it first,
-then build it"). Numbered from 94: briefs 83–89 are in the main checkout and 90–93 on branch
-`claude/robot-studio-project-structure-91ab98`, neither merged here yet.
+then build it"). Numbered from 94: briefs 83–89 are in the main checkout, not merged here yet.
 
 94. **A Build place, last in the top bar.** "Build" (or "Make"): going in, everything it
     takes to build this robot is there, worked out automatically from what the design
@@ -360,9 +387,10 @@ then build it"). Numbered from 94: briefs 83–89 are in the main checkout and 9
     It may also be in Build, as a hierarchy, but it is secondary: the build is the main thing.
 
 How these were taken (2026-11-14): the mock-up is `docs/build-mockup.html`; the place was
-built from it the same day (section 6, "Build"). The project's own files are the Project
-place of briefs 90–93, built on its branch and not merged — which is why the owner did not
-see it; the Build place shows its own folder as files (brief 99 in part).
+built from it the same day (section 6, "Build"). Brief 99 is the Project place of briefs
+90–93: it had been built on its own branch and was not merged, which is why the owner did
+not see it; the owner then asked for it to be merged ("کامیت کن و برنچ پروجکت رو هم مرج کن"),
+and it was, the same day. The Build place shows its own folder as files besides.
 
 ### 1.2 Original wording (Persian, verbatim)
 
@@ -613,6 +641,35 @@ On the sample (2026-11-14, dictated):
 > راحت همیشه لود بشه. حالا ای ایجنت های بعدی که خواستن اپ رو دیولپ بکنن حداقل یه استارت
 > پوینتی داشته باشن برای این ربات.
 
+On the project package (2026-11-14, dictated; "آن زیپ" is unzip, "است‌ها" assets, "تبع" is
+taken as "tab"; the message breaks off):
+
+> یکی از کارهای مهمی که در همین نقطه از پروژه باید انجام بدیم اینه که یک ساختار و فرمت
+> استاندارد برای پروژه ربات استودیو تعریف بکنیم. یعنی چی؟ یعنی فایل‌های پروژه ربات استودیو خب
+> باید یه پکیج باشه. پکیجش خب وقتی قراره مثلا اکسپورت میشه به صورت یه دونه زیپ اکسپورت میشه،
+> اونورم آن زیپ میشه. خب فرمت خاصی نیست، ولی داخلش فولدر بندی باید هایراکی خیلی استانداردی
+> داشته باشه. یعنی لایبرری جدا باشه، دیزاین کاستوم دیزاین ها جدا باشه، بخش های مربوط به
+> مکانیکال جدا، الکتریکال یعنی شماتیک، پی سی بی جدا، که خود اونام باز تو فولدرهای استاندارد
+> مشخصی باید قرار بگیرن، و فایل های مربوط به کد ها اینا تو فولدر جدا، و اینها توی یه فولدر
+> قرار میگیرن. بعد توی فولدر یه فایلیه به اسم پراجکت، مثلا یه فرمتی مثلا داره دیگه، حالا
+> عجیب غریبی نیست، میتونه جیسون باشه مثلا، خب که آدرس دهی این فایل‌ها و است‌ها و اینا تو اون
+> فولدرها رو دقیق به این اونجا مشخص میکنه. و اینطوری وقتی یه پروژه لود میشه مثلا تمام بخش
+> مکانیکال و کد و شماتیک و پی سی بی و لایبرری هایی که اون پی سی بی نیاز داره و شماتیک لود
+> بشه همش با هم لود میشن، کاماندا، همه چی هر چی هست، یعنی فول 100%. این خیلی مهمه. میخوام
+> یه استاندارد طراحی بکنی و بعد این استاندارد رو به عنوان فرمت این داخل برنامه قرار بدی، و
+> این پروژه هم که سمپل باز میشه اما اول چیز هم به همین استاندارد دیگه قرار بگه. چیزی نباید
+> هارد کد باشه در اپ. به این ترتیب ما یه سیستم داریم که خب پروژه رو مثلا اکسپورت میکنه که یه
+> فایل باید بشه، بعد مثلا ایمپورت یا اوپن یا فرق نمیکنه، اوپن رو که میزنم اون فایل هم میتونه
+> فولدر انتخاب بکنه پروژه رو، هم که میره در فولدر انتخاب نمیکنه، میره اون فایل پراجکت رو
+> انتخاب میکنه که شاید مثلا بهتر یه فرمت یونیک هم بذاری براش که با فایل های دیگه قاطی نشه،
+> کاملا هم تو اونجا فیلتر بشه بفهمه اون فایل پراجکت رو باید انتخاب بکنه، همون که فرمت داخلش
+> مثلا جیسونه. و پروژکت ربات استودیو و مثلا میتونی دات مثلا ربات استودیو باشه، مثلا یه چیزی
+> دیگه دات استودیو باشه، دات ربات باشه اصلا. خب و اون دیگه میره لود میکنه و اینها داخل در حد
+> دیگه میدونه همه asset ها و اینا رو لود میکنه، حتی یک بخشی هستش به تبع اضافه باید بکنی تحت
+> عنوان همین مثلا پراجکت که توش دیگه مرتب شده، تر و تمیز asset ها هستن، هایراکیشون هست، وقتی
+> روش میزنه سمت راست ای پریویوی چیزی داره مثلا میتونه نشون بده، یه چیز این شکلی میخوام ازت که
+> برام پیاده طراحی بکنی اول و بعد
+
 On a Build place and the project's files (2026-11-14, dictated; "توان اصلی" is taken as
 "تب اصلی", the top bar; "مگر اینکه اینا اوپن سورس باشن" as the condition it reads as):
 
@@ -816,6 +873,7 @@ Notes that decide how they are used:
 
 ```
 eda/           The EDA core's own package folder (pinned tscircuit set). See section 2b.
+samples/       The sample robots, each a project package (section 6d). Written by `npm run samples`, never by hand.
 src/
   core/        Pure TypeScript. No Electron, no DOM, no Node APIs. Shared by everything.
     types.ts        Project / ModuleDef / Assembly / PartInstance / Net / Mate / Pcb … (the schema)
@@ -869,11 +927,17 @@ src/
                     (the build folder, file by file), shopping (the list as CSV, PDF and a page
                     to print), pdf (A4 text and rules in Helvetica), readme (the words that go
                     with the files)
+    package/        the project as a package (section 6d, docs/project-format.md): format (the manifest, paths,
+                    how JSON is written), pack (project → files: the layout of the standard), unpack (files →
+                    project, by what each file holds), folders (what each standard folder is, in words)
     solid.ts        the feature list a solid is made of (schema + validation, no kernel)
     meshCodec.ts    binary mesh format shared by the server and the 3D view
     catalog/        built-in module library (bearings, motors, electronics, hardware)
   server/      Node only (no Electron imports). Owns the live project.
-    store.ts        ProjectStore: state, undo/redo, autosave, user library
+    store.ts        ProjectStore: state, undo/redo, autosave into the project's package, user library
+    package/        the package on disk: PackageFolder (reads a folder, writes the files that changed),
+                    locate (a manifest, a folder, an archive or an old .rsproj → the project folder),
+                    archive (a plain zip, written and read)
     http.ts         HTTP server on 127.0.0.1: POST /mcp (agents) + WS /ui (the UI)
     mcp.ts          MCP tool definitions — thin wrappers over commands/queries
     mcp/            one tool file per domain (firmwareTools.ts is the model to follow)
@@ -884,7 +948,8 @@ src/
                     added here as an Analyzer. MotionSweep plays a motion through the
                     solids on request (check_motion). BoardAnalyzer: the board's copper
                     against the fabrication rules.
-    samples/        SampleService: builds a sample in memory and opens it as a project
+    samples/        SampleService: the packages of `samples/`, opened as copies; the generator that writes the
+                    hexapod's package from its code (shipped.test.ts checks the two agree)
     wires/          WireService: how the wires lie in a pose (laid by physics, taken there in
                     stages) — worked out once per wire for what its shape depends on, and kept
                     (brief 69) — that against the kernel's meshes of the parts (check), their
@@ -913,7 +978,7 @@ src/
                     FirmwareService (orchestration only)
   main/        Electron shell: starts the server, opens the window, native dialogs.
   renderer/    React UI. A *client* of the server over WebSocket. Holds no authority.
-    src/app/        App (the window's composition), workspaces.ts (the six places, and control mode), shortcuts.ts
+    src/app/        App (the window's composition), workspaces.ts (the seven places, and control mode), shortcuts.ts
     src/state/      store.ts (zustand), api.ts (the WebSocket client)
     src/shell/      TopBar (project, the places by name, pills, theme), ProjectMenu, Pills (health,
                     agent, connection), InsightPanel (what the pills open: problems, agent activity,
@@ -956,6 +1021,9 @@ src/
                     as files: FileTree; the build folder and "Export all"), one sheet per step —
                     MakeSheet, BoardStep, BuySheet, ProgramSheet (reuses code/ProgramPanel) —,
                     SheetHead (the head every sheet shares), useBuild, build.css
+      project/      the Project place: ProjectView (composition), treeModel (the package's files as folders — pure),
+                    FileTree, FilePreview (one file: its picture, or the file itself), ProjectSummary (the
+                    manifest as tiles), ModuleView (a part in 3D with its facts), BoardThumb, useProjectFiles
     src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing), GroupIcon (a
                     standard group's icon in its colour)
     src/three/      scene helpers, kernel meshes, theme.ts (the 3D scene's colours per theme),
@@ -969,6 +1037,10 @@ src/
 
 - `src/core` must stay pure and deterministic. It may import `three` **only for maths**
   (Vector3/Quaternion/Matrix4). No rendering code, no I/O.
+- **On disk the project is a package** (section 6d): a folder in the standard layout, named by its manifest
+  `project.robotstudio`. Nothing of a project may be kept anywhere else — not in the app's data folder, not
+  in the window. `src/core/package/pack.ts` is the one place that says which part of the project goes to
+  which file.
 - The **server owns the project**. The renderer never mutates its copy; it sends
   `dispatch(command)` and re-renders when the server broadcasts the new project.
   Optimistic local state is allowed only for in-flight gestures (dragging).
@@ -1006,7 +1078,10 @@ and ports. It then works in every view and over MCP with no other change.
 3. expose it as an MCP tool in `server/mcp.ts` with a precise description and zod schema,
 4. build the UI for it,
 5. add a check in `core/checks.ts` if it can be wrong,
-6. update section 6 of this file.
+6. give what it added to the project its file in the package (`core/package/pack.ts`, and the table in
+   `docs/project-format.md`) — until then it is saved in the manifest's `settings`, lost by nobody but in
+   no folder of its own,
+7. update section 6 of this file.
 
 **A new parametric mechanical part** → add a template in `core/templates.ts`. It appears
 in the Mechanical workspace and in the `create_parametric_part` MCP tool automatically.
@@ -1048,8 +1123,9 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   **New design** (leads to the Parts place). Nothing replaces the outline and no card
   opens on the right while adding. A new thing that can be added is a new kind in
   `features/add/AddDialog.tsx`, not a new button beside "Add".
-- **Seven places, each with its name beside its icon, always** (brief 39) — Robot,
-  Motion, Schematic, PCB, Code, Parts, and Build last (brief 94). Controls is not one of them (brief 78): it is a
+- **Eight places, each with its name beside its icon, always** (brief 39) — Robot,
+  Motion, Schematic, PCB, Code, Parts, Project (brief 93: the project as its files, with a
+  preview of each) and Build last (brief 94). Controls is not one of them (brief 78): it is a
   mode of the Robot place, entered and left with the Controls button of the Robot dock;
   as a workspace it is still called `controls`, so the server and the agents can ask for it. Below 1400 px the places take a row of
   their own rather than losing a name or running into the pills. The two electrical places carry their real names
@@ -1148,14 +1224,16 @@ section 6 lists what of the mock-up is still missing. What it proposes:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-14 (the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; before it, wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-14 (the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
 | Area | What works |
 | --- | --- |
 | Desktop shell | Electron window on Windows; `npm run dev` gives hot reload for the UI and auto-restart for the main process / server. The same UI also runs at `http://localhost:5173` in a browser. |
-| Project core | One JSON project (`.rsproj`), command-based edits, undo/redo, autosave, new / open / save-a-copy. |
+| Project core | One project, command-based edits, undo/redo, autosave, new / open / export. On disk it is a **package** — see the next two rows and section 6d. |
+| Project package | **A project is a folder in a standard layout with one manifest, `project.robotstudio`, that names every file** (briefs 90, 91; `docs/project-format.md`, `src/core/package`, `src/server/package`): `mechanical/` (assembly, mates, wires, one file per motion), `electrical/schematic/` (netlist, sheet), `electrical/pcb/` (the board), `code/<controller>/` (the real source files), `controls/`, `custom/` (one file per part designed here), `library/<category>/` (a copy of every standard part the robot uses) and `assets/models/` (imported STEP files — they now travel with the project). The project in memory is still one document: the package is that document told in files, and reading it back gives the same project (asserted on a project with something in every corner, and on the whole hexapod). Autosave writes only the files that changed, each whole (temporary file, then rename), the manifest last; it removes the text files the project no longer has and never touches a file it did not list. **Export** writes the package as one plain `.zip` (`<name>.robotstudio.zip`: the hexapod is 52 files, 72 KB); **Open** takes the manifest (the dialog filters by `.robotstudio`), a project folder, such an archive (unpacked into the projects folder), or a `.rsproj` from before (converted into a folder beside it; the old file is left). A package that cannot be read is refused whole — a missing file, a path that leaves the folder, a newer format — and is never overwritten by an empty project. A part of somebody else's library comes with the package and is used from it. Agents: `list_project_files`, `read_project_file`, `export_project`, `open_project`. |
+| Project place | The seventh place (brief 93): on the left the project folder as it is saved — the standard folders, every file with its name and size, the library folded; on the right the file that is picked: the manifest as one tile per standard folder, a part (custom or standard) turning in 3D with its facts and numbers, the board drawn with its copper, a source file as text — and **File** shows any of them as the file itself. "Open in …" leads to the place that works on it; Open…, Export… and the folder are at the bottom. It is built from the manifest alone, so a file the standard gains appears by itself. |
 | Module catalog | 157 built-in modules with real dimensions and pinouts (servos have drilled tabs and a hollow spline, so screws and horns fit without clashing; boards and packs have a `seat` port to mount them by): 44 bearings (deep-groove, flanged, needle, cylindrical, tapered, thrust, linear, pillow block), 17 motors (NEMA 14/17/23 steppers, RC servos, DC gear motors, BLDC), 6 controllers (Uno, Nano, ESP32, Pico, Pi 4, Pi Zero 2 W), 7 drivers, 8 sensors (incl. Pi Camera Module 3), power (incl. a 6 V servo UBEC and 2S / 3S packs), radio, display, 34 fasteners, extrusions, rods, rails, pulleys, couplings, lead screws, wheels. |
 | User library | JSON module files dropped into the library folder are loaded and hot-reloaded; agents can add to it with `define_module` (`scope: "library"`). |
 | Hierarchy | Robot → nested **sub-assemblies** → parts. Create / group / rename / re-parent, move parts between them (also by drag and drop in the tree), move or rotate a whole sub-assembly rigidly, **deep-copy** one (parts, nested groups, firmware, and the mates and nets that lie inside it), dissolve or delete. *Open* a sub-assembly to drill in: everything else becomes a faint ghost, the camera frames it, a breadcrumb shows where you are. |
@@ -1181,11 +1259,11 @@ _Last updated: 2026-11-14 (the Build place: what it takes to build the robot —
 | Motion place | The robot in 3D with its motions under it: pick a motion, **Play** it on the model's own joints (the body is held still), drag the time cursor over the keyframes, change the speed. To make or change one: **Edit this moment** puts the robot in the pose shown, the robot is posed by dragging its parts or with the sliders, and **Record pose** stores it at the time cursor. **Test** plays the motion through the real solids and says where parts collide. While a moment of a motion is shown nothing can be dragged and the sliders wait — the picture is not the robot's pose. Agents show a motion to the person with `play_motion`. |
 | Motions | A **motion** is the robot's joints over time (`src/core/motion.ts`): keyframes at times, each saying where some joints stand; a joint moves evenly between the keyframes that mention it. `set_motion` writes a whole motion, `set_keyframe` one keyframe (without values it **records the pose the robot stands in**), `get_motion` reads it back or gives the pose at a time, `pose_from_motion` puts the robot there. The design rules report a keyframe outside a joint's travel (`motion.limit`), a joint asked to turn **faster than its servo can** (`motion.too_fast`, from the servo's speed in the catalog) and a repeating motion that does not end where it starts (`motion.loop_jump`). `check_motion` plays the motion **through the real solids** with all joints moving together and reports where parts collide. **Inverse kinematics** (`src/core/ik.ts`) finds the joint values that bring a point of a limb to a target, numerically, on any chain of joints. The reference hexapod carries **"Walk forward"**: one cycle of the firmware's tripod gait, every foot position solved on the model; no servo is asked for more than its speed and nothing touches while it walks. |
 | Physics | The robot is written as a MuJoCo model and **stood up under gravity** (`simulate_stand`): does it stay up, how far it sinks and tips, and the torque every driven joint needs against the stall torque of its servo. Diagnostics runs it after each change and reports `physics.falls` and `physics.overload`. `export_mjcf` writes the model for other simulators. The reference hexapod stands with its femur servos at 11 % of stall. **A motion can be run in the engine** (`simulate_motion`): the servos follow the motion's keyframes and the answer says how far the body went, how much it turned and leaned, the peak servo load and whether it fell — the hexapod's walk moves it 492 mm in 4 s (five cycles of 2 × 50 mm), backward the same, a turn 116°, leaning under 1°, servos at 44 % at most (asserted in the sample's test). The same drive is what Controls shows live with Physics on. |
-| Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from File → Open sample robot or `open_sample`: 451 parts (23 of them wires), 18 joints, wired — in the schematic and in 3D — with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
+| Reference robot | **Hexapod H1** (section 6c) opens on a first run, and from the project menu (Open sample · Hexapod H1) or `open_sample` — as a copy of its package `samples/hexapod` (brief 92), read like any project; the menu lists whatever packages that folder holds: 451 parts (23 of them wires), 18 joints, wired — in the schematic and in 3D — with firmware, its carrier board routed and rule-clean, a walk as a motion; no interference, every joint free over its declared travel, design rules clean. |
 | Analysis | Bill of materials with mass, split into buy and make. |
 | Build | **Everything it takes to build the robot, in the order it is done** (briefs 94–99, `src/core/build`, `src/server/build`, `features/build`; mock-up `docs/build-mockup.html`). The last place of the top bar. Read from the design, nothing typed in: **1 Make** — the made parts by process and material, how many, how each is made (the recipe the group shares said once), mass, and the files: STL and STEP for a 3D print, STEP for CNC, laser, sheet metal and the rest, named after the part and how many (`tibia_x6.stl`), saved one by one or all; a part with no exact solid says so. **2 Circuit board** — size, parts on it, open connections, rule problems, and the files for the board house (Gerber RS-274X layers and the Excellon drill file, also as one zip), for assembly (parts list, pick-and-place positions, CSV) and for KiCad. **3 Buy** — the bought parts by the five standard groups with maker, standard and where each goes, and the wire as a cut list (pieces, lengths, metres); printed from the window, or written as a PDF (A4, a box to tick on every line, page numbers) and a CSV with every designator. **4 Program** — each controller with how its program gets onto it: *built in* (arduino-cli and the open-source uploader of its board package — avrdude, esptool, picotool, bossac — run by Robot Studio, with the guided Program flow right there), *copied onto it* (a Linux computer: files and how to copy them), or *the maker's tool* (arduino-cli has no board for it: sources exported). **The build folder**: `<robot>-build/` with `1-make/<process>/`, `2-circuit-board/` (`gerbers/`), `3-buy/`, `4-program/<id>-<board>/` (the sketch in a folder named after it, as the Arduino IDE wants, its pin map, `compiled/` when it was compiled from its current code in this session, `HOW-TO.txt`), a `README.txt` in the order of the steps and `build.json`. "Export all" or one step at a time; the window chooses the folder with the desktop's dialog (the app's exports folder until then). It never writes into a folder that holds files it did not write, and on a new export removes only what its manifest says it wrote. "Files" shows that folder as a tree, as planned and, once written, as written with sizes. Agents: `get_build_plan`, `export_build` (`steps`, `folder`). The reference hexapod: 45 files in about 14 s — 17 part files, 15 board files, the list, both computers' programs (asserted: every made part has its files, the board is ready, 23 wire pieces, U1 built in with esptool, U2 copied). |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 98 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 178 tests in 24 files on 2026-11-14, all passing): the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); the build plan and the build folder (written for real through the kernel and the EDA core: its layout, the PDF's cross-references, removing only its own files, refusing a folder of someone else's, a failed export that does not lock the folder); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 102 tools covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 205 tests in 28 files on 2026-11-14, all passing): the project package — a project with something in every corner packed and read back the same, its layout, its refusals; a package on disk (only what changed is written, what is gone is removed, foreign files are left), an archive out and in, a part of another library carried along, an old `.rsproj` converted, a broken project never overwritten; the shipped hexapod package against what its code builds, and opened from the package; and the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); the build plan and the build folder (written for real through the kernel and the EDA core: its layout, the PDF's cross-references, removing only its own files, refusing a folder of someone else's, a failed export that does not lock the folder); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -1291,9 +1369,25 @@ pointing at the right line, checks, BOM). It passes.
   used to *start* a mate or a sketch, and the hole-or-shaft test assumes the cylinder
   has a round rim; no 3MF; STEP import
   brings geometry only (no names, colours, sub-assemblies, and no mate ports unless
-  given); imported STEP files live in the app's data folder, not inside the project
-  file, so a project moved to another computer loses them; the wheel template (two
-  materials) is still primitives.
+  given); the wheel template (two materials) is still primitives.
+- The project package (section 6d): the library is **live, not pinned** — a standard part this
+  app knows is taken from the app, so a project opened by a later version follows that
+  version's catalog, and nothing says which parts changed since it was saved; the folder is not
+  watched — a file edited outside while the project is open is not taken in, and is written
+  over the next time that part of the project changes (edit the files with the app closed);
+  a save is many files, each written whole but not all at once — a crash in the middle leaves
+  some new and some old, which the reader mends like any dangling reference; an imported model
+  that no part uses any more stays in `assets/models` (it is no longer listed, and not exported);
+  display meshes are not in the package (rebuilt on first use); the multi-board work's keys
+  (`boards`, `schematicAppearance`, `schematicOverview`) are given files of their own but each
+  board's copper is not yet a file per board, and pictures embedded in them stay inside the JSON;
+  a project can be exported but not saved as a second folder somewhere else; double-clicking
+  `project.robotstudio` in Explorer does nothing yet (no installer registers it); in a browser
+  tab Open… and Export… are off (no file dialog) — agents use `open_project` / `export_project`;
+  an archive must be a plain zip (no zip64, no password); the Project place shows — a file
+  cannot be renamed, deleted or edited there, the assembly, the netlist and a motion have no
+  picture of their own (they are shown as their file), and it was tried in an isolated web
+  sandbox, not in the owner's Electron window.
 - Constraints: a part is held by the first mate it was mounted with; a part mounted by
   two mates (a closed loop) is not solved; there is no "put it back on its mate" for a
   project that was edited before mates held; a part has to be selected before it
@@ -1477,6 +1571,12 @@ pointing at the right line, checks, BOM). It passes.
   `wire.route` by search and replace also rewrote every `part.route` *property access*
   in the same files (the type-check caught it). Rename a command with its quotes
   (`'part.route'`), and type-check before anything else.
+- **Two files whose names differ only in case are one file here.** `FileTree.tsx` and
+  `fileTree.ts` in one folder: Windows keeps one, the type-checker refuses both. Name the
+  pure model of a component differently (`treeModel.ts`, as the outline does).
+- **A file does not keep the sign of a zero.** A project that went through JSON has `0`
+  where the one in memory had `-0`, and `toEqual` tells them apart: compare a saved
+  project with `JSON.parse(JSON.stringify(...))` of the one in memory.
 - **A wire dropped into a far pose lands on the wrong side of a plate.** Laying a wire
   straight into a pose far from the built one started it inside thin parts, and it came
   out on either side — threaded through. Wires are taken to a pose in stages
@@ -1598,8 +1698,8 @@ they are finished and verified.
     files, ✔ shopping list as PDF / CSV / print, ✔ how each controller is programmed, with
     the guided flow. **Still open**, in the order a builder would miss them: the drawings
     of brief 86 and several boards once the main checkout is merged; prices and shops;
-    a house's own assembly templates; mechanical assembly steps; the Project place
-    (briefs 90–93, on its branch) merged beside it, for the project's own files.
+    a house's own assembly templates; mechanical assembly steps. (The Project place, briefs
+    90–93, was merged beside it on 2026-11-14: the project's own files are there.)
 
 ---
 
@@ -1627,9 +1727,50 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
   sample. **The code comes first** (brief 82): what the robot gains is written into
   `src/core/samples/hexapod` and tested there; the owner's open project is brought up to
   it afterwards through MCP, never the other way round.
+- **It is opened from its package** (brief 92): `samples/hexapod` is the robot as a project package, and
+  that is what the app opens — as a copy, through the same reader as any project. `npm run samples`
+  writes the package from the code; `src/server/samples/shipped.test.ts` fails when the two differ (the
+  copper excepted: the router's answer is only promised to be good, not to be the same on every machine).
+  **After changing the robot's code, run `npm run samples` and commit what it wrote.**
 - It is meant to grow with the software — routing its board, simulating its gait,
   covers that make it beautiful without limiting a joint (brief 25): each new capability
   is tried on it first, and what it cannot do yet is listed under "Not built yet".
+
+---
+
+## 6d. The project package (briefs 90–93)
+
+The standard is `docs/project-format.md`; read it before touching how a project is saved.
+What was decided, and what has to stay true:
+
+- **One model, told in files.** The project in memory is still one document (principle 1).
+  `packProject` (`src/core/package/pack.ts`) tells it as the files of the package and
+  `unpackProject` reads them back; `unpack(pack(p))` is `p`. A part is listed once, in
+  `mechanical/assembly.json`; what belongs to another concern (its symbol, its route as a
+  wire, its build target) is kept in that concern's folder **by part id**, never as a second
+  copy of the part.
+- **The manifest names every file, and a reader goes by it alone.** Each entry says what the
+  file `holds` (project keys, fields of parts, a motion, a module, a source file, an asset).
+  The reader needs no table of paths, so the layout can grow: a new key gets a new file in
+  `pack.ts` and older packages still open. A key nobody gave a file is kept in the manifest's
+  `settings` — nothing is ever dropped by the package layer; `normalizeProject` remains the
+  one gate for what a project may contain.
+- **Nothing outside the folder.** Imported STEP files are in `assets/models` (they used to be
+  in the app's data folder), and `library/` carries a copy of every standard part in use.
+- **The library is live.** The app uses its own definition of a standard part when it has one
+  of that id and the package's copy when it has not (`ProjectStore.carry`); every save
+  refreshes the copies. Pinning a project to its own copies is an open question for the
+  owner — it would make a project independent of the app's version, and would also mean a
+  catalog fix no longer reaches open projects by itself.
+- **Samples are packages** in `samples/`, found by listing that folder; the app has no list
+  of them. They are opened as copies with an identity of their own.
+- **Never lose a project to a bad read.** A package that fails to load is refused whole and
+  the folder is left exactly as it was; an empty project is never saved into it.
+- **Merging with work that changes the schema** (section 7, the shared checkout): new keys of
+  `Project` and new fields of `PartInstance` need nothing to be saved — give them their file
+  in `pack.ts` when they belong to a folder. `store.ts`, `http.ts` (`FileKind`, the
+  `project.*` methods) and `SolidService.assetsFor` / `importStep` were rewritten for the
+  package: keep the package's version of the load / save path when resolving a conflict.
 
 ---
 
@@ -1652,6 +1793,8 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
   it while the owner may be working in the window; the read-only `npm run mcp:smoke` is
   always safe.
 - When the owner states a new requirement or preference, record it in section 1.
+- After changing `src/core/samples`, the catalog parts a sample uses, or the package layout, run
+  `npm run samples` — the app opens the samples from `samples/`, not from the code.
 - **The checkout is shared, a commit is not.** Several agents work in this one folder,
   and their uncommitted work sits in the same files. Asked to commit, commit your own
   work only: add your own files, and for a file you share stage `HEAD` plus your lines

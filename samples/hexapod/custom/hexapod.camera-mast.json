@@ -1,0 +1,172 @@
+{
+  "id": "hexapod.camera-mast",
+  "name": "Camera mast",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 6.67
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [23, 28, 38]
+        },
+        "position": [1.5, 0, 19],
+        "color": "#4b525d"
+      }
+    ]
+  },
+  "subcategory": "Hexapod H1",
+  "description": "Holds the camera at the front of the body, looking forward, with room behind the board for its ribbon connector.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 5.1,
+  "ports": [
+    {
+      "id": "base",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [-4, 8, 4],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [-4, -8, 4],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "camera",
+      "kind": "face",
+      "position": [13, 0, 24],
+      "axis": [1, 0, 0],
+      "note": "Back of the camera board"
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the upright's back on the bed."
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "box",
+        "size": [20, 28, 4],
+        "center": [0, 0, 2]
+      },
+      {
+        "op": "box",
+        "size": [4, 28, 38],
+        "center": [8, 0, 19]
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [-8, 3],
+            [7, 3],
+            [7, 30]
+          ]
+        },
+        "height": 4,
+        "plane": "XZ",
+        "offset": -2
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 3.5,
+        "base": [9.5, -10.5, 14.07],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 3.5,
+        "base": [9.5, 10.5, 14.07],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 3.5,
+        "base": [9.5, -10.5, 26.57],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 3.5,
+        "base": [9.5, 10.5, 26.57],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [13, -10.5, 14.07],
+        "axis": [-1, 0, 0],
+        "depth": 7.5
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [13, 10.5, 14.07],
+        "axis": [-1, 0, 0],
+        "depth": 7.5
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [13, -10.5, 26.57],
+        "axis": [-1, 0, 0],
+        "depth": 7.5
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [13, 10.5, 26.57],
+        "axis": [-1, 0, 0],
+        "depth": 7.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-4, -8, 4],
+        "axis": [0, 0, -1],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-4, 8, 4],
+        "axis": [0, 0, -1],
+        "depth": 4.5
+      }
+    ],
+    "color": "#4b525d",
+    "derived": {
+      "hash": "a359b365e6fa20cdcfc64e3b",
+      "bounds": {
+        "min": [-10, -14, 0],
+        "max": [13, 14, 38]
+      },
+      "volume_mm3": 6670.44,
+      "centerOfMass": [4.867, 0, 13.951],
+      "inertia": [1291942, 1077908.3, 578589.9, 0, -219908.1, 0],
+      "triangles": 2096
+    }
+  }
+}
