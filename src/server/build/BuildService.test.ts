@@ -10,6 +10,7 @@ import { SolidService } from '../solids/SolidService';
 import { ProjectStore } from '../store';
 import { BuildService } from './BuildService';
 
+// Each export runs the CAD kernel and the EDA core: seconds, more when the whole suite runs at once.
 /**
  * The build folder written for real: a printed solid through the kernel, a board through
  * the EDA core, the shopping list, a controller's sketch — and the rules that keep it from
@@ -68,7 +69,7 @@ describe('the build folder', () => {
     // Nothing was compiled, so only sources went in — and it says so.
     expect(done.warnings.some((w) => /not been compiled/.test(w))).toBe(true);
     expect(JSON.parse(readFileSync(join(folder, 'build.json'), 'utf8')).files.length).toBe(done.files.length);
-  });
+  }, 120_000);
 
   it('takes away what it wrote before and is no longer part of the build, and nothing else', async () => {
     const folder = build.state.folder;
@@ -80,7 +81,7 @@ describe('the build folder', () => {
     expect(existsSync(join(folder, '1-make/my-notes.txt'))).toBe(true);
     // The other steps stay in the manifest as they were written.
     expect(done.files.some((f) => f.path === '3-buy/shopping-list.csv')).toBe(true);
-  });
+  }, 120_000);
 
   it('never writes into a folder that holds files it did not write', async () => {
     const parent = join(dataDir, 'elsewhere');
@@ -88,7 +89,7 @@ describe('the build folder', () => {
     writeFileSync(join(parent, 'build-bot-build', 'thesis.docx'), 'not ours');
     await expect(build.export(['buy'], parent)).rejects.toThrow(/did not write/);
     expect(() => build.choose('relative/folder')).toThrow(/not an existing folder/);
-  });
+  }, 120_000);
 
   it('keeps a folder it failed to finish as its own, so the next export can still write into it', async () => {
     const solids = new SolidService(store, localKernel, dataDir);
@@ -98,5 +99,5 @@ describe('the build folder', () => {
     const manifest = JSON.parse(readFileSync(join(half.state.folder, 'build.json'), 'utf8'));
     expect(manifest.files.map((f: { path: string }) => f.path)).toContain('1-make/3d-print/bracket_x1.stl');
     expect((await half.export(['make'])).files.length).toBeGreaterThan(0);
-  });
+  }, 120_000);
 });
