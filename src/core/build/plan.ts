@@ -97,6 +97,8 @@ const formatsFor = (process: ManufacturingProcess): MakeFormat[] => (process ===
 /** The order the groups are bought in: what the robot is, then what holds it together. */
 const GROUP_ORDER: PartGroup[] = ['electronics', 'motion', 'structure', 'cover', 'wiring'];
 const PROCESS_ORDER: ManufacturingProcess[] = ['3d-print', 'cnc', 'laser-cut', 'sheet-metal', 'other'];
+/** A process not in that list (one added later) comes after the ones it names, before "other". */
+const processRank = (p: ManufacturingProcess) => (p === 'other' ? PROCESS_ORDER.length : PROCESS_ORDER.includes(p) ? PROCESS_ORDER.indexOf(p) : PROCESS_ORDER.length - 0.5);
 
 export function buildPlan(project: Project, lookup: ModuleLookup): BuildPlan {
   const bom = buildBom(project, lookup);
@@ -137,7 +139,7 @@ export function buildPlan(project: Project, lookup: ModuleLookup): BuildPlan {
     }
   }
 
-  const groups = [...make.values()].sort((a, b) => PROCESS_ORDER.indexOf(a.process) - PROCESS_ORDER.indexOf(b.process) || b.pieces - a.pieces);
+  const groups = [...make.values()].sort((a, b) => processRank(a.process) - processRank(b.process) || b.pieces - a.pieces);
   for (const g of groups) {
     g.items.sort((a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name));
     g.mass_g = Math.round(g.mass_g * 10) / 10;
