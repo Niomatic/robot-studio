@@ -1,6 +1,6 @@
 # The schematic and its core: an audit
 
-Made for brief 111 on 2026-11-15, at the owner's question: does the Schematic place use the whole of
+Made for brief 114 on 2026-11-15, at the owner's question: does the Schematic place use the whole of
 the open-source core it was meant to stand on, and what does a professional editor (Altium
 Designer) have that ours lacks? Measured in the code of this repository and against primary
 sources (KiCad 10 manuals and release notes, Altium's documentation); the full survey with a source
@@ -19,7 +19,7 @@ Sources: [KiCad 10 Schematic Editor](https://docs.kicad.org/10.0/en/eeschema/ees
 ## 1. What the schematic stands on today
 
 **The interactive sheet is ours.** Symbols, their layout, routing, labels, junctions, the drawn
-wires and hops of brief 111, the pictures, the navigator and the list pages are our TypeScript:
+wires and hops of brief 114, the pictures, the navigator and the list pages are our TypeScript:
 `src/core/schematic*.ts`, `src/core/symbols.ts`, `src/renderer/src/features/wiring`. Symbol
 graphics for passives and connectors are adapted from KiCad's Device and Connector_Generic
 libraries (licence in `third_party/kicad-symbols/`). No open-source library draws or edits the
@@ -47,14 +47,14 @@ schematic the core is used as a checker and an exporter, not as the editor's eng
 
 ## 2. What a professional editor does with wires, crossings and pictures
 
-| | Altium Designer | KiCad 10 | Robot Studio after brief 111 |
+| | Altium Designer | KiCad 10 | Robot Studio after brief 114 |
 | --- | --- | --- | --- |
 | Selecting a wire | handles at its ends and bends; a segment is dragged, its ends stay | a wire is separate segments; Move (M) leaves connections, Drag (G) keeps them; 90°, 45°, free angle | a selected net shows a handle on every segment and a mark at every bend; a segment is dragged across itself, the run stays on its pins and orthogonal |
 | Where it is stored | wires are objects; connectivity comes from them | the same | the net is the connectivity; the drawing is kept by net id (`schematicWires`) |
 | Crossings | "Display Cross-Overs" draws small bridges | hop-overs since 10.0, off by default | a hop on the horizontal wire, always |
 | Junctions | automatic at a T; "Convert Cross-Junctions" | automatic at a T, none at a crossing | a dot where three or more branches of one net meet |
 | Pictures | an image in a symbol or on a sheet, embedded or linked | an image on a sheet (embedded PNG); **not in a symbol** — planned for 11.0 | a part's (or a board's, a group's) picture in the top band of its symbol; a file of the project package |
-| Auto-arrange | "Auto Wire" routes point to point | none | not wanted (brief 111): the AI draws; "Tidy" only re-columns symbols |
+| Auto-arrange | "Auto Wire" routes point to point | none | not wanted (brief 114): the AI draws; "Tidy" only re-columns symbols |
 
 Still missing against both (section 6 of `AGENTS.md`, "Not built yet"): dragging a bend by itself,
 45° and free-angle wires, break / slice, a drag that keeps a symbol's wires tidy, wires that exist

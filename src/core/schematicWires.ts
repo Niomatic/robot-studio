@@ -3,7 +3,7 @@ import type { SymbolSide } from './symbols';
 import type { Net, PinRef, Project, Vec2 } from './types';
 
 /**
- * How a net is drawn on its schematic sheet, when somebody drew it (brief 111): runs from a pin
+ * How a net is drawn on its schematic sheet, when somebody drew it (brief 114): runs from a pin
  * to a pin through bend points, in sheet units (20 = one grid step). Drawing only — what is
  * connected is the net's pins; a net nobody drew is routed automatically. Kept apart from the
  * netlist in `Project.schematicWires`, by net id. (Not the robot's physical wires: those are parts.)

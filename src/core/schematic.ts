@@ -6,7 +6,7 @@ import type { SymbolGraphicData } from './symbols';
 
 /** Schematic sheet metrics (sheet units ≈ px at 100 % zoom). */
 export const SCH = { pitch: 20, stub: 20, header: 30, bottom: 12, charWidth: 8.4, minWidth: 160, grid: 20 };
-/** The band at the top of a module's box that shows its picture (brief 111): a whole number of grid steps, so pins stay on the grid. */
+/** The band at the top of a module's box that shows its picture (brief 114): a whole number of grid steps, so pins stay on the grid. */
 export const PICTURE_BAND = 80;
 
 export interface SymbolPin {

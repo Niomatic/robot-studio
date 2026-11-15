@@ -13,7 +13,7 @@ function shortened(a: WirePoint, b: WirePoint, fromPin: boolean, toPin: boolean)
 }
 
 /**
- * The selected net's wires in edit state (brief 111): every segment can be grabbed and dragged across
+ * The selected net's wires in edit state (brief 114): every segment can be grabbed and dragged across
  * itself; a handle marks its middle and a square each bend, as an EDA editor shows them.
  */
 export function WireEditor({ view, onGrab }: { view: NetView; onGrab(e: ReactPointerEvent, link: number, segment: number): void }) {

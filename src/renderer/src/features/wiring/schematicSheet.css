@@ -120,7 +120,7 @@
   stroke: none;
   font: 15px 'Times New Roman', Georgia, serif;
 }
-/* A selected net's wires in edit state (brief 111): grab a segment, drag it across itself. */
+/* A selected net's wires in edit state (brief 114): grab a segment, drag it across itself. */
 .schematic-workspace .wire-edit-hit { stroke: transparent; stroke-width: 12; stroke-linecap: butt; pointer-events: stroke; }
 .schematic-workspace .wire-edit-hit.moves-y { cursor: ns-resize; }
 .schematic-workspace .wire-edit-hit.moves-x { cursor: ew-resize; }

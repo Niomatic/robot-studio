@@ -3,7 +3,7 @@ import type { SheetLink } from '@core/schematicDrawing';
 import { simplifyPath, type WirePoint } from '@core/schematicRouting';
 import type { SchematicWire } from '@core/schematicWires';
 
-/** Dragging one segment of a drawn run across itself (brief 111): pure, so the sheet and its tests share it. */
+/** Dragging one segment of a drawn run across itself (brief 114): pure, so the sheet and its tests share it. */
 
 export const snapToGrid = (value: number): number => Math.round(value / SCH.grid) * SCH.grid;
 

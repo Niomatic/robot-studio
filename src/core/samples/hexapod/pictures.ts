@@ -1,5 +1,5 @@
 /**
- * Pictures of the sample's two computers, shown on their schematic symbols (brief 111). Drawn for this
+ * Pictures of the sample's two computers, shown on their schematic symbols (brief 114). Drawn for this
  * project as illustrations — no photograph, no maker's logo — from the SVG files in ./pictures, then
  * rasterised: magick -background none -density 96 RSVG:<name>.svg -resize 360x <name>.png, and
  * magick <name>.png -quality 88 -define webp:alpha-quality=90 <name>.webp.
