@@ -30,16 +30,8 @@ input.dt-name:focus { border-color: var(--accent); background: var(--bg-2); }
 .dt-sub .badge { flex: none; }
 
 /* ───────────── tabs ───────────── */
-.dt-tabs { flex: none; display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--line); }
-.dt-tab {
-  position: relative; display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; height: 36px; padding: 0 9px;
-  border: 0; background: none; color: var(--text-2); font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer;
-}
-.dt-tab svg { flex: none; color: var(--text-3); }
-.dt-tab:hover { color: var(--text); }
-.dt-tab.on { color: var(--text); font-weight: 600; }
-.dt-tab.on svg { color: var(--accent); }
-.dt-tab.on::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+/* The app's tabs (ui/Tabs), across the panel's head. */
+.dt-tabs { flex: none; padding: 0 8px; }
 
 /* ───────────── body ───────────── */
 .dt-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; display: flex; flex-direction: column; gap: 12px; padding: 14px 4px 16px 14px; }
@@ -151,7 +143,7 @@ button.dt-stat:hover { background: var(--bg-3); }
 }
 .dt-classes button b { color: var(--text-2); font-size: 15px; font-weight: 650; line-height: 1.2; }
 .dt-classes button:hover:not(:disabled) { border-color: var(--line-strong); color: var(--text-2); }
-.dt-classes button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.dt-classes button.on { border-color: transparent; background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }
 .dt-classes button.on b { color: var(--accent); }
 .dt-classes button:disabled { cursor: default; }
 .dt-fits { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }

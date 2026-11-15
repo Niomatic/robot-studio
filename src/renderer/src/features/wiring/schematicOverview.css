@@ -4,7 +4,7 @@
 .schematic-workspace .system-overview-heading p { color:var(--text-3);font-size:11px;margin:0; }
 .schematic-workspace .system-bundle-filters { position:absolute;right:23px;bottom:42px;display:flex;gap:3px;z-index:3;border:1px solid var(--line);border-radius:7px;background:var(--bg-1);padding:3px; }
 .schematic-workspace .system-bundle-filters button { display:flex;gap:6px;align-items:center;border:0;background:none;color:var(--text-3);font:10px var(--font);padding:6px 8px;border-radius:4px;cursor:pointer; }
-.schematic-workspace .system-bundle-filters button.active { background:var(--bg-3);color:var(--text); }
+.schematic-workspace .system-bundle-filters button.active { background:var(--switch-on-bg);color:var(--accent);box-shadow:var(--switch-on-shadow); }
 .schematic-workspace .system-bundle-filters i { width:5px;height:5px;border-radius:50%; }
 .schematic-workspace .system-overview-zone text { fill:var(--text-3);font:10px var(--font);letter-spacing:2px;font-weight:600; }
 .schematic-workspace .system-overview-zone path { fill:none;stroke:var(--line);stroke-width:1; }

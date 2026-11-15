@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component picker mock-up</title>
+<!--
+  Mock-up of brief 140: the picker of standard board components in the Schematic's Add dialog.
+  One file, no dependencies. The pictures and symbols are the library's own (dumped from src/core/library).
+  The colours are the app's tokens (src/renderer/src/styles/tokens.css), both themes.
+-->
+<style>
+:root {
+  --bg-0: #0a0c10; --bg-1: #15181e; --bg-2: #1c2028; --bg-3: #242933; --bg-4: #2e3440;
+  --line: rgba(255,255,255,.075); --line-strong: rgba(255,255,255,.14); --scrim: rgba(4,6,10,.62);
+  --text: #e6e9f0; --text-2: #9da5b4; --text-3: #687082;
+  --accent: #4f8cff; --accent-hover: #6fa2ff; --accent-soft: rgba(79,140,255,.15);
+  --switch-on-bg: #373e4b; --switch-on-shadow: 0 1px 2px rgba(0,0,0,.5), 0 2px 7px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.07);
+  --make: #f26b21; --ok: #3ecf8e;
+  --pcb-2d-board: #20242cf2; --pcb-2d-courtyard: #b9b99d; --pcb-2d-silk: #e0dfc7; --pcb-2d-pad: #d7b962; --pcb-2d-drill: #0d1118;
+  --sch-paper: #141e2a; --sch-symbol: #a9c5ff; --picture-paper: #dedbd0;
+  --radius: 10px; --radius-sm: 7px; --shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 0 .5px rgba(0,0,0,.55);
+  --font: 'Segoe UI Variable Text','Segoe UI',Inter,system-ui,-apple-system,sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --bg-0: #e4e7ec; --bg-1: #fff; --bg-2: #f1f3f6; --bg-3: #e7eaef; --bg-4: #d9dde4;
+  --line: rgba(16,24,40,.09); --line-strong: rgba(16,24,40,.17); --scrim: rgba(16,24,40,.32);
+  --text: #161a22; --text-2: #525c70; --text-3: #8690a2;
+  --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: rgba(37,99,235,.1);
+  --switch-on-bg: #fff; --switch-on-shadow: 0 1px 2px rgba(16,24,40,.12), 0 2px 7px rgba(16,24,40,.11), 0 0 0 .5px rgba(16,24,40,.07);
+  --make: #d9560f; --ok: #15993f;
+  --pcb-2d-board: #292e38f5; --pcb-2d-courtyard: #c8c6ab; --pcb-2d-silk: #e6e3c9; --pcb-2d-pad: #e0bc60; --pcb-2d-drill: #10151d;
+  --sch-paper: #fffef8; --sch-symbol: #203c8e; --picture-paper: #f3f1ea;
+  --shadow: 0 8px 26px rgba(16,24,40,.11), 0 0 0 .5px rgba(16,24,40,.1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-0); color: var(--text); font: 13px/1.4 var(--font); }
+button, input, select { font: inherit; color: inherit; }
+
+/* ── the page around the mock-up ── */
+.page { display: grid; grid-template-columns: minmax(0, 810px) 300px; gap: 28px; justify-content: center; align-items: start; padding: 28px 24px 60px; }
+.notes { position: sticky; top: 24px; color: var(--text-2); font-size: 12px; line-height: 1.6; }
+.notes h1 { margin: 0 0 4px; color: var(--text); font-size: 15px; font-weight: 600; }
+.notes .sub { margin: 0 0 16px; color: var(--text-3); }
+.notes ol { margin: 0; padding-left: 18px; }
+.notes li { margin-bottom: 10px; }
+.notes li b { color: var(--text); font-weight: 600; }
+.notes .theme { margin-top: 16px; }
+.seg { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.seg button { height: 26px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: var(--text-2); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.seg button.on { background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }
+@media (max-width: 1180px) { .page { grid-template-columns: minmax(0, 810px); } .notes { position: static; } }
+
+/* ── the dialog as it is today (frame unchanged) ── */
+.dialog { display: flex; flex-direction: column; background: var(--bg-1); border: 1px solid var(--line-strong); border-radius: 9px; box-shadow: var(--shadow); overflow: hidden; }
+.dialog > header { display: flex; align-items: flex-start; gap: 20px; padding: 22px 25px 18px; border-bottom: 1px solid var(--line); }
+.dialog > header div { flex: 1; }
+.dialog > header h2 { margin: 0 0 7px; font-size: 19px; font-weight: 600; letter-spacing: -.35px; }
+.dialog > header p { margin: 0; color: var(--text-3); font-size: 11px; line-height: 1.7; }
+.x { width: 28px; height: 28px; border: 0; background: none; color: var(--text-3); font-size: 18px; cursor: pointer; }
+.layout { display: grid; grid-template-columns: 235px minmax(0, 1fr); }
+.kinds-nav { padding: 15px 11px; background: var(--bg-2); border-right: 1px solid var(--line); }
+.add-kind { display: flex; width: 100%; gap: 10px; align-items: flex-start; margin: 2px 0; padding: 11px 10px; border: 1px solid transparent; border-radius: 5px; background: none; text-align: left; cursor: pointer; }
+.add-kind svg { flex: none; margin-top: 1px; color: var(--accent); }
+.add-kind strong { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; }
+.add-kind small { display: block; color: var(--text-3); font-size: 10px; line-height: 1.5; }
+.add-kind.active { border-color: var(--line-strong); background: var(--bg-1); }
+.fields { min-width: 0; padding: 22px; }
+.fields > h3 { margin: 0 0 7px; font-size: 15px; font-weight: 600; }
+.fields > p { margin: 0 0 14px; color: var(--text-3); font-size: 11px; line-height: 1.7; }
+footer { display: flex; justify-content: flex-end; gap: 8px; padding: 15px 25px; border-top: 1px solid var(--line); }
+.btn { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg-2); cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+/* ════ NEW: the app's tabs — the same as the Details panel's (brief 129) and the top bar's ════ */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tab { position: relative; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border: 0; background: none; color: var(--text-2); font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.tab svg { flex: none; color: var(--text-3); }
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--text); font-weight: 600; }
+.tab.on svg { color: var(--accent); }
+.tab.on::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
+.tab.end { margin-left: auto; }
+
+/* ── one rhythm for every step: a label, then its control; 16 px between steps ── */
+.form { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.field > label, .field > .label { display: flex; align-items: baseline; gap: 8px; font-size: 11px; color: var(--text-2); }
+.field > .label .aside { margin-left: auto; color: var(--text-3); font-size: 10.5px; }
+.row { display: grid; gap: 10px; }
+/* Four columns, so the value and its ratings meet the cards' middle line: two fields take two each, four one each. */
+.row.values { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.row.values > .field { grid-column: span 1; }
+.row.values > .field.wide { grid-column: span 2; }
+.row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+input, select { width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--bg-2); font-size: 12px; outline: none; }
+input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* ── kinds: picture cards in two columns — surface-mount and through-hole — one size for every family ── */
+.kind-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kind-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.kind-col > .sub { color: var(--text-3); font-size: 10.5px; }
+.kind { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; height: 54px; padding: 5px 34px 5px 5px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); text-align: left; cursor: pointer; }
+.kind:hover { border-color: var(--line-strong); background: var(--bg-3); }
+.kind img { flex: none; width: 56px; height: 42px; border-radius: 5px; background: var(--picture-paper); object-fit: contain; }
+.kind span { min-width: 0; }
+.kind b { display: block; overflow: hidden; font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+.kind small { display: block; margin-top: 2px; color: var(--text-3); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Brief 142: what is chosen stands raised — the light surface, a medium shadow, the primary blue. */
+.kind.on { border-color: transparent; background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); }
+.kind.on b { color: var(--accent); }
+.kind .tick { position: absolute; top: 50%; right: 11px; display: none; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--accent); color: #fff; }
+.kind.on .tick { display: grid; place-items: center; }
+.what { margin: 0; color: var(--text-3); font-size: 11px; line-height: 1.5; }
+
+/* ── packages: pills ── */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { height: 26px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--text-2); font-size: 11.5px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.chip:hover { color: var(--text); background: var(--bg-3); }
+.chip.on { border-color: transparent; background: var(--switch-on-bg); color: var(--accent); font-weight: 600; box-shadow: var(--switch-on-shadow); }
+
+/* ── the part chosen: its name heads the card, then three equal tiles, then its facts ── */
+.part { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); overflow: hidden; }
+.part-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.part-head b { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; }
+.tag { flex: none; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--bg-3); color: var(--text-2); font-size: 10.5px; line-height: 20px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 12px 0; }
+.tile { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.tile > div { display: grid; place-items: center; height: 96px; border-radius: 5px; overflow: hidden; }
+.tile > div > * { max-width: 100%; max-height: 100%; }
+.tile figcaption { color: var(--text-3); font-size: 10.5px; text-align: center; }
+.t-picture { background: var(--picture-paper); }
+.t-symbol { background: var(--sch-paper); color: var(--sch-symbol); }
+.t-footprint { background: var(--pcb-2d-board); }
+.facts { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 5px 12px; margin: 0; padding: 12px; font-size: 11.5px; line-height: 1.45; }
+.facts dt { color: var(--text-3); }
+.facts dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
+
+.where { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; margin-top: 2px; border-top: 1px solid var(--line); }
+.callout { display: flex; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 5px; color: var(--text-3); font-size: 10.5px; line-height: 1.65; }
+.callout svg { flex: none; margin-top: 2px; }
+
+/* ── the catalogue tab, as it is today ── */
+.search { position: relative; }
+.search input { padding-left: 30px; }
+.search svg { position: absolute; left: 10px; top: 10px; color: var(--text-3); }
+.list { border: 1px solid var(--line); border-radius: 5px; padding: 4px; }
+.list button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 8px; border: 0; border-radius: 4px; background: none; text-align: left; cursor: pointer; }
+.list button:hover { background: var(--bg-3); }
+.list button.on { background: var(--accent-soft); }
+.list b { display: block; font-size: 11.5px; font-weight: 500; }
+.list small { color: var(--text-3); font-size: 10.5px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="dialog" role="dialog" aria-label="Add to electronics">
+    <header><div><h2>Add to electronics</h2><p>Choose what you are adding. Each item has a clear place in the project.</p></div><button class="x" aria-label="Close">×</button></header>
+    <div class="layout">
+      <nav class="kinds-nav" id="nav"></nav>
+      <section class="fields">
+        <h3>Add board component</h3>
+        <p>A resistor, capacitor or inductor from the standard library — or any other part from the catalogue.</p>
+        <nav class="tabs" role="tablist" id="tabs"></nav>
+        <div id="body"></div>
+        <div class="where">
+          <div class="field"><label for="for">What it is for <span style="color:var(--text-3)">(optional)</span></label><input id="for" placeholder="Pull-up, decoupling, filter …"></div>
+          <div class="row two">
+            <div class="field"><label>Control board</label><select><option>Controller carrier</option></select></div>
+            <div class="field"><label>Schematic sheet</label><select><option>Control &amp; vision</option></select></div>
+          </div>
+          <div class="callout" id="callout"></div>
+        </div>
+      </section>
+    </div>
+    <footer><button class="btn">Cancel</button><button class="btn primary">Add board component</button></footer>
+  </div>
+
+  <aside class="notes">
+    <h1>Board component picker</h1>
+    <p class="sub">Mock-up of brief 140 · the Schematic's Add dialog. Click the tabs, kinds and packages.</p>
+    <ol>
+      <li><b>The tabs are the app's tabs</b> — the same as the Details panel and the top bar: a name beside each icon, a blue line under the one in effect. The families and the catalogue are <b>one row</b>: Resistors · Capacitors · Inductors, and From the catalogue at its end — one level of choice fewer.</li>
+      <li><b>Kinds are picture cards in two columns, Surface-mount and Through-hole</b> — every family has both — one size for every family. Under its tab a kind needs no family word ("Tantalum chip"), so a name stays on one line. The chosen one is ticked; a line under the cards says what it is.</li>
+      <li><b>Each step looks like what it is</b>: tabs, then cards, then package pills, then fields. Nothing in one row looks like the row above it.</li>
+      <li><b>One grid, one rhythm</b>: every step has the same label in the same place and 16 px under the one before; inputs and lists are one height. The value and its ratings, and the board and sheet, meet the same middle line as the two columns of cards.</li>
+      <li><b>The chosen part</b> is named at the head of its card, with its mounting as a tag, over three equal tiles: as it looks, its symbol, its footprint.</li>
+      <li><b>Where it goes</b> is set apart by a line, and board and sheet sit side by side.</li>
+    </ol>
+    <div class="theme"><span class="seg"><button data-theme-pick="light" class="on">Light</button><button data-theme-pick="dark">Dark</button></span></div>
+  </aside>
+</div>
+
+<script>
+const DATA = [{"family":"resistor","plural":"Resistors","quantity":"Resistance","flat":{"primitives":[{"type":"line","x1":60,"y1":40,"x2":50,"y2":40,"strokeWidth":1.6},{"type":"rect","x":10,"y":32,"width":40,"height":16,"fill":"none","strokeWidth":2},{"type":"line","x1":10,"y1":40,"x2":0,"y2":40,"strokeWidth":1.6}]},"upright":{"primitives":[{"type":"line","x1":40,"y1":0,"x2":40,"y2":10,"strokeWidth":1.6},{"type":"rect","x":32,"y":10,"width":16,"height":40,"fill":"none","strokeWidth":2},{"type":"line","x1":40,"y1":50,"x2":40,"y2":60,"strokeWidth":1.6}]},"kinds":[{"id":"chip","name":"Thick-film chip resistor","mount":"smd","polarized":false,"packages":["0402","0603","0805","1206","1210","2010","2512"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><polygon points=\"21,44 36.6,28.4 46.3,28.4 30.7,44\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"30.7,44 46.3,28.4 46.3,46 30.7,61.6\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"21,61.6 21,44 30.7,44 30.7,61.6\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"30.7,44 46.3,28.4 89.3,28.4 73.7,44\" fill=\"#4e4f52\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"73.7,44 89.3,28.4 89.3,46 73.7,61.6\" fill=\"#141518\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"30.7,61.6 30.7,44 73.7,44 73.7,61.6\" fill=\"#1c1d21\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"73.7,44 89.3,28.4 99,28.4 83.4,44\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"83.4,44 99,28.4 99,46 83.4,61.6\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"73.7,61.6 73.7,44 83.4,44 83.4,61.6\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><g transform=\"matrix(1 0 -0.5 0.5 36.6 28.4)\"><text x=\"31.2\" y=\"22.5\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"12.9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#f1f3f5\">1002</text></g></svg>"},{"id":"axial","name":"Metal-film resistor","mount":"tht","polarized":false,"packages":["DIN 0204","DIN 0207","DIN 0309","DIN 0414"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><line x1=\"6\" y1=\"45\" x2=\"114\" y2=\"45\" stroke=\"#9aa1ab\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><rect x=\"28\" y=\"32.3\" width=\"64\" height=\"25.4\" rx=\"10.7\" fill=\"#5b8fc7\" stroke=\"#20242b\" stroke-width=\"0.8\"/><rect x=\"35.4\" y=\"32.8\" width=\"4.5\" height=\"24.4\" fill=\"#7a4a21\"/><rect x=\"45.9\" y=\"32.8\" width=\"4.5\" height=\"24.4\" fill=\"#1b1c20\"/><rect x=\"56.5\" y=\"32.8\" width=\"4.5\" height=\"24.4\" fill=\"#1b1c20\"/><rect x=\"67\" y=\"32.8\" width=\"4.5\" height=\"24.4\" fill=\"#c0392b\"/><rect x=\"77.6\" y=\"32.8\" width=\"4.5\" height=\"24.4\" fill=\"#7a4a21\"/><rect x=\"35.6\" y=\"35.3\" width=\"48.8\" height=\"4.1\" rx=\"2\" fill=\"#ffffff\" opacity=\"0.3\"/></svg>"}]},{"family":"capacitor","plural":"Capacitors","quantity":"Capacitance","flat":{"primitives":[{"type":"line","x1":60,"y1":40,"x2":38,"y2":40,"strokeWidth":1.6},{"type":"line","x1":36,"y1":24,"x2":36,"y2":56,"strokeWidth":4},{"type":"line","x1":24,"y1":24,"x2":24,"y2":56,"strokeWidth":4},{"type":"line","x1":22,"y1":40,"x2":0,"y2":40,"strokeWidth":1.6}]},"upright":{"primitives":[{"type":"line","x1":40,"y1":0,"x2":40,"y2":22,"strokeWidth":1.6},{"type":"line","x1":24,"y1":24,"x2":56,"y2":24,"strokeWidth":4},{"type":"line","x1":24,"y1":36,"x2":56,"y2":36,"strokeWidth":4},{"type":"line","x1":40,"y1":38,"x2":40,"y2":60,"strokeWidth":1.6}]},"kinds":[{"id":"mlcc","name":"Ceramic chip capacitor (MLCC)","mount":"smd","polarized":false,"packages":["0402","0603","0805","1206","1210","1812","2220"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><polygon points=\"21.7,37.3 37,22 50.4,22 35.1,37.3\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"35.1,37.3 50.4,22 50.4,52.7 35.1,68\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"21.7,68 21.7,37.3 35.1,37.3 35.1,68\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"35.1,37.3 50.4,22 84.9,22 69.6,37.3\" fill=\"#c8b08c\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"69.6,37.3 84.9,22 84.9,52.7 69.6,68\" fill=\"#856f4d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"35.1,68 35.1,37.3 69.6,37.3 69.6,68\" fill=\"#b99a6b\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"69.6,37.3 84.9,22 98.3,22 83,37.3\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"83,37.3 98.3,22 98.3,52.7 83,68\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"69.6,68 69.6,37.3 83,37.3 83,68\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/></svg>"},{"id":"tantalum","name":"Tantalum chip capacitor","mount":"smd","polarized":true,"packages":["case A","case B","case C","case D","case X"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><polygon points=\"23.8,52.1 37.5,38.4 39.5,38.4 25.8,52.1\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"25.8,52.1 39.5,38.4 39.5,54.3 25.8,68\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"23.8,68 23.8,52.1 25.8,52.1 25.8,68\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"25.8,41.5 45.4,22 94.2,22 74.6,41.5\" fill=\"#e1b952\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"74.6,41.5 94.2,22 94.2,48.5 74.6,68\" fill=\"#9c7718\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"25.8,68 25.8,41.5 74.6,41.5 74.6,68\" fill=\"#d9a521\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"74.6,52.1 88.3,38.4 90.3,38.4 76.6,52.1\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"76.6,52.1 90.3,38.4 90.3,54.3 76.6,68\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"74.6,68 74.6,52.1 76.6,52.1 76.6,68\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><g transform=\"matrix(1 0 -0.5 0.5 45.4 22)\"><rect x=\"3.9\" y=\"0\" width=\"6.3\" height=\"39\" fill=\"#6b3d12\"/><text x=\"29.3\" y=\"26.5\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"8.3\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#3a2a0c\">10µ 25V</text></g><text x=\"16.8\" y=\"58.8\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#20242b\">+</text></svg>"},{"id":"elec-smd","name":"Aluminium electrolytic capacitor","mount":"smd","polarized":true,"packages":["Ø4×5.4","Ø5×5.4","Ø6.3×5.4","Ø6.3×7.7","Ø8×6.2","Ø8×10","Ø10×10"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><polygon points=\"35.4,62.7 46.7,51.3 84.6,51.3 73.3,62.7\" fill=\"#4d4e51\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"73.3,62.7 84.6,51.3 84.6,57.5 73.3,68.9\" fill=\"#131417\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"35.4,68.9 35.4,62.7 73.3,62.7 73.3,68.9\" fill=\"#1b1c20\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"30.4,66.9 34.1,63.1 39.1,63.1 35.4,66.9\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"35.4,66.9 39.1,63.1 39.1,65.1 35.4,68.9\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"30.4,68.9 30.4,66.9 35.4,66.9 35.4,68.9\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"73.3,66.9 77.1,63.1 82.1,63.1 78.3,66.9\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"78.3,66.9 82.1,63.1 82.1,65.1 78.3,68.9\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"73.3,68.9 73.3,66.9 78.3,66.9 78.3,68.9\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M42.1,24.5V57A17.9,6.1 0 0 0 77.9,57V24.5Z\" fill=\"#c9ccd1\" stroke=\"#20242b\" stroke-width=\"0.8\"/><path d=\"M68,30V62.5A17.9,6.1 0 0 0 77.9,57V24.5Z\" fill=\"#8d8f92\" opacity=\"0.55\"/><ellipse cx=\"60\" cy=\"24.5\" rx=\"17.9\" ry=\"6.1\" fill=\"#d9dbdf\" stroke=\"#20242b\" stroke-width=\"0.8\"/><path d=\"M64.5,18.7A17.9,6.1 0 0 1 64.5,30.4Z\" fill=\"#17181b\"/><text x=\"27.4\" y=\"60.7\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#20242b\">+</text><text x=\"54.3\" y=\"26.4\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"5.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#20242b\">100µ 25V</text></svg>"},{"id":"elec-radial","name":"Aluminium electrolytic capacitor","mount":"tht","polarized":true,"packages":["Ø4 radial","Ø5 radial","Ø6.3 radial","Ø8 radial","Ø10 radial","Ø12.5 radial","Ø16 radial","Ø18 radial"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><line x1=\"55.3\" y1=\"74\" x2=\"55.3\" y2=\"90\" stroke=\"#9aa1ab\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"64.7\" y1=\"74\" x2=\"64.7\" y2=\"90\" stroke=\"#9aa1ab\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"55.3\" y1=\"90\" x2=\"55.3\" y2=\"95\" stroke=\"#9aa1ab\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M48.2,22V74A11.8,4 0 0 0 71.8,74V22Z\" fill=\"#1f2a44\" stroke=\"#20242b\" stroke-width=\"0.8\"/><path d=\"M65.3,25.6V77.6A11.8,4 0 0 0 71.8,74V22Z\" fill=\"#161d30\" opacity=\"0.55\"/><ellipse cx=\"60\" cy=\"22\" rx=\"11.8\" ry=\"4\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\"/><path d=\"M66.5,25.5V77.3A11.8,4 0 0 0 71,75.4V23.4Z\" fill=\"#e9eaec\"/><text x=\"68.9\" y=\"51\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"5.9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#20242b\">−</text><text x=\"57.9\" y=\"51\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#e9ecef\">100µ 25V</text></svg>"},{"id":"disc","name":"Ceramic disc capacitor","mount":"tht","polarized":false,"packages":["Ø3 disc","Ø5 disc","Ø7.5 disc"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><line x1=\"47.5\" y1=\"54.5\" x2=\"47.5\" y2=\"78.5\" stroke=\"#9aa1ab\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"72.5\" y1=\"54.5\" x2=\"72.5\" y2=\"78.5\" stroke=\"#9aa1ab\" stroke-width=\"2\" stroke-linecap=\"round\"/><ellipse cx=\"60\" cy=\"37\" rx=\"25\" ry=\"23\" fill=\"#c8792c\" stroke=\"#20242b\" stroke-width=\"0.8\"/><ellipse cx=\"52.5\" cy=\"28.3\" rx=\"7.5\" ry=\"4.5\" fill=\"#ffffff\" opacity=\"0.3\"/><text x=\"60\" y=\"44\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#20242b\">100p</text></svg>"},{"id":"tantalum-radial","name":"Dipped tantalum capacitor","mount":"tht","polarized":true,"packages":["Ø4.5 bead","Ø5.5 bead","Ø7 bead"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><line x1=\"53.6\" y1=\"58\" x2=\"53.6\" y2=\"80\" stroke=\"#9aa1ab\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"66.4\" y1=\"58\" x2=\"66.4\" y2=\"80\" stroke=\"#9aa1ab\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M53,62C42.4,45.9 44.5,16 60,16C75.5,16 77.6,45.9 67,62Z\" fill=\"#e2b21c\" stroke=\"#20242b\" stroke-width=\"0.8\"/><ellipse cx=\"55.8\" cy=\"29.8\" rx=\"3.1\" ry=\"5.5\" fill=\"#ffffff\" opacity=\"0.35\"/><rect x=\"48.1\" y=\"33.5\" width=\"2.2\" height=\"18.4\" fill=\"#20242b\"/><text x=\"53\" y=\"28.9\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"7\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#20242b\">+</text><text x=\"62.8\" y=\"43.6\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"5.1\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#20242b\">10µ 25V</text></svg>"}]},{"family":"inductor","plural":"Inductors","quantity":"Inductance","flat":{"primitives":[{"type":"line","x1":60,"y1":40,"x2":50,"y2":40,"strokeWidth":1.6},{"type":"line","x1":50,"y1":40,"x2":49.62,"y2":41.91,"strokeWidth":2},{"type":"line","x1":49.62,"y1":41.91,"x2":48.54,"y2":43.54,"strokeWidth":2},{"type":"line","x1":48.54,"y1":43.54,"x2":46.91,"y2":44.62,"strokeWidth":2},{"type":"line","x1":46.91,"y1":44.62,"x2":45,"y2":45,"strokeWidth":2},{"type":"line","x1":45,"y1":45,"x2":43.09,"y2":44.62,"strokeWidth":2},{"type":"line","x1":43.09,"y1":44.62,"x2":41.46,"y2":43.54,"strokeWidth":2},{"type":"line","x1":41.46,"y1":43.54,"x2":40.379999999999995,"y2":41.91,"strokeWidth":2},{"type":"line","x1":40.379999999999995,"y1":41.91,"x2":40,"y2":40,"strokeWidth":2},{"type":"line","x1":40,"y1":40,"x2":39.620000000000005,"y2":41.91,"strokeWidth":2},{"type":"line","x1":39.620000000000005,"y1":41.91,"x2":38.54,"y2":43.54,"strokeWidth":2},{"type":"line","x1":38.54,"y1":43.54,"x2":36.91,"y2":44.62,"strokeWidth":2},{"type":"line","x1":36.91,"y1":44.62,"x2":35,"y2":45,"strokeWidth":2},{"type":"line","x1":35,"y1":45,"x2":33.09,"y2":44.62,"strokeWidth":2},{"type":"line","x1":33.09,"y1":44.62,"x2":31.46,"y2":43.54,"strokeWidth":2},{"type":"line","x1":31.46,"y1":43.54,"x2":30.38,"y2":41.91,"strokeWidth":2},{"type":"line","x1":30.38,"y1":41.91,"x2":30,"y2":40,"strokeWidth":2},{"type":"line","x1":30,"y1":40,"x2":29.62,"y2":41.91,"strokeWidth":2},{"type":"line","x1":29.62,"y1":41.91,"x2":28.54,"y2":43.54,"strokeWidth":2},{"type":"line","x1":28.54,"y1":43.54,"x2":26.909999999999997,"y2":44.62,"strokeWidth":2},{"type":"line","x1":26.909999999999997,"y1":44.62,"x2":25,"y2":45,"strokeWidth":2},{"type":"line","x1":25,"y1":45,"x2":23.090000000000003,"y2":44.62,"strokeWidth":2},{"type":"line","x1":23.090000000000003,"y1":44.62,"x2":21.46,"y2":43.54,"strokeWidth":2},{"type":"line","x1":21.46,"y1":43.54,"x2":20.380000000000003,"y2":41.91,"strokeWidth":2},{"type":"line","x1":20.380000000000003,"y1":41.91,"x2":20,"y2":40,"strokeWidth":2},{"type":"line","x1":20,"y1":40,"x2":19.619999999999997,"y2":41.91,"strokeWidth":2},{"type":"line","x1":19.619999999999997,"y1":41.91,"x2":18.54,"y2":43.54,"strokeWidth":2},{"type":"line","x1":18.54,"y1":43.54,"x2":16.909999999999997,"y2":44.62,"strokeWidth":2},{"type":"line","x1":16.909999999999997,"y1":44.62,"x2":15,"y2":45,"strokeWidth":2},{"type":"line","x1":15,"y1":45,"x2":13.090000000000003,"y2":44.62,"strokeWidth":2},{"type":"line","x1":13.090000000000003,"y1":44.62,"x2":11.46,"y2":43.54,"strokeWidth":2},{"type":"line","x1":11.46,"y1":43.54,"x2":10.380000000000003,"y2":41.91,"strokeWidth":2},{"type":"line","x1":10.380000000000003,"y1":41.91,"x2":10,"y2":40,"strokeWidth":2},{"type":"line","x1":10,"y1":40,"x2":0,"y2":40,"strokeWidth":1.6}]},"upright":{"primitives":[{"type":"line","x1":40,"y1":0,"x2":40,"y2":10,"strokeWidth":1.6},{"type":"line","x1":40,"y1":10,"x2":41.91,"y2":10.38,"strokeWidth":2},{"type":"line","x1":41.91,"y1":10.38,"x2":43.54,"y2":11.46,"strokeWidth":2},{"type":"line","x1":43.54,"y1":11.46,"x2":44.62,"y2":13.09,"strokeWidth":2},{"type":"line","x1":44.62,"y1":13.09,"x2":45,"y2":15,"strokeWidth":2},{"type":"line","x1":45,"y1":15,"x2":44.62,"y2":16.91,"strokeWidth":2},{"type":"line","x1":44.62,"y1":16.91,"x2":43.54,"y2":18.54,"strokeWidth":2},{"type":"line","x1":43.54,"y1":18.54,"x2":41.91,"y2":19.62,"strokeWidth":2},{"type":"line","x1":41.91,"y1":19.62,"x2":40,"y2":20,"strokeWidth":2},{"type":"line","x1":40,"y1":20,"x2":41.91,"y2":20.38,"strokeWidth":2},{"type":"line","x1":41.91,"y1":20.38,"x2":43.54,"y2":21.46,"strokeWidth":2},{"type":"line","x1":43.54,"y1":21.46,"x2":44.62,"y2":23.09,"strokeWidth":2},{"type":"line","x1":44.62,"y1":23.09,"x2":45,"y2":25,"strokeWidth":2},{"type":"line","x1":45,"y1":25,"x2":44.62,"y2":26.91,"strokeWidth":2},{"type":"line","x1":44.62,"y1":26.91,"x2":43.54,"y2":28.54,"strokeWidth":2},{"type":"line","x1":43.54,"y1":28.54,"x2":41.91,"y2":29.62,"strokeWidth":2},{"type":"line","x1":41.91,"y1":29.62,"x2":40,"y2":30,"strokeWidth":2},{"type":"line","x1":40,"y1":30,"x2":41.91,"y2":30.38,"strokeWidth":2},{"type":"line","x1":41.91,"y1":30.38,"x2":43.54,"y2":31.46,"strokeWidth":2},{"type":"line","x1":43.54,"y1":31.46,"x2":44.62,"y2":33.09,"strokeWidth":2},{"type":"line","x1":44.62,"y1":33.09,"x2":45,"y2":35,"strokeWidth":2},{"type":"line","x1":45,"y1":35,"x2":44.62,"y2":36.91,"strokeWidth":2},{"type":"line","x1":44.62,"y1":36.91,"x2":43.54,"y2":38.54,"strokeWidth":2},{"type":"line","x1":43.54,"y1":38.54,"x2":41.91,"y2":39.62,"strokeWidth":2},{"type":"line","x1":41.91,"y1":39.62,"x2":40,"y2":40,"strokeWidth":2},{"type":"line","x1":40,"y1":40,"x2":41.91,"y2":40.38,"strokeWidth":2},{"type":"line","x1":41.91,"y1":40.38,"x2":43.54,"y2":41.46,"strokeWidth":2},{"type":"line","x1":43.54,"y1":41.46,"x2":44.62,"y2":43.09,"strokeWidth":2},{"type":"line","x1":44.62,"y1":43.09,"x2":45,"y2":45,"strokeWidth":2},{"type":"line","x1":45,"y1":45,"x2":44.62,"y2":46.91,"strokeWidth":2},{"type":"line","x1":44.62,"y1":46.91,"x2":43.54,"y2":48.54,"strokeWidth":2},{"type":"line","x1":43.54,"y1":48.54,"x2":41.91,"y2":49.62,"strokeWidth":2},{"type":"line","x1":41.91,"y1":49.62,"x2":40,"y2":50,"strokeWidth":2},{"type":"line","x1":40,"y1":50,"x2":40,"y2":60,"strokeWidth":1.6}]},"kinds":[{"id":"chip","name":"Chip inductor","mount":"smd","polarized":false,"packages":["0402","0603","0805","1008","1206","1210","1812"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><polygon points=\"21.7,37.3 37,22 48.5,22 33.2,37.3\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"33.2,37.3 48.5,22 48.5,52.7 33.2,68\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"21.7,68 21.7,37.3 33.2,37.3 33.2,68\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"33.2,37.3 48.5,22 86.8,22 71.5,37.3\" fill=\"#66696f\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"71.5,37.3 86.8,22 86.8,52.7 71.5,68\" fill=\"#2a2d32\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"33.2,68 33.2,37.3 71.5,37.3 71.5,68\" fill=\"#3b3f46\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"71.5,37.3 86.8,22 98.3,22 83,37.3\" fill=\"#dadde2\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"83,37.3 98.3,22 98.3,52.7 83,68\" fill=\"#95999d\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"71.5,68 71.5,37.3 83,37.3 83,68\" fill=\"#cfd4da\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/></svg>"},{"id":"power","name":"Shielded power inductor","mount":"smd","polarized":false,"packages":["3×3","4×4","4.9×4.9","6×6","8×8"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><polygon points=\"23.7,46.2 47.9,22 96.3,22 72.1,46.2\" fill=\"#5a5b5e\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"72.1,46.2 96.3,22 96.3,43.8 72.1,68\" fill=\"#1f2023\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><polygon points=\"23.7,68 23.7,46.2 72.1,46.2 72.1,68\" fill=\"#2b2d31\" stroke=\"#20242b\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><g transform=\"matrix(1 0 -0.5 0.5 47.9 22)\"><ellipse cx=\"24.2\" cy=\"24.2\" rx=\"16.5\" ry=\"16.5\" fill=\"#4d4f52\" stroke=\"#20242b\" stroke-width=\"0.6\"/><text x=\"24.2\" y=\"29.1\" font-family=\"Arial, Helvetica, sans-serif\" font-size=\"9.7\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#e9ecef\">10µ</text></g></svg>"},{"id":"axial","name":"Inductor","mount":"tht","polarized":false,"packages":["5.3×Ø2.2 axial","6.6×Ø2.7 axial","9.5×Ø4 axial"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><line x1=\"6\" y1=\"45\" x2=\"114\" y2=\"45\" stroke=\"#9aa1ab\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><rect x=\"28\" y=\"31.9\" width=\"64\" height=\"26.2\" rx=\"11\" fill=\"#3f7f5a\" stroke=\"#20242b\" stroke-width=\"0.8\"/><rect x=\"35.9\" y=\"35.1\" width=\"48.3\" height=\"4.2\" rx=\"2.1\" fill=\"#ffffff\" opacity=\"0.3\"/></svg>"},{"id":"radial","name":"Drum inductor","mount":"tht","polarized":false,"packages":["Ø7.8 drum","Ø12.5 drum"],"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 90\" width=\"120\" height=\"90\"><line x1=\"47.7\" y1=\"55.4\" x2=\"47.7\" y2=\"71.4\" stroke=\"#9aa1ab\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"72.3\" y1=\"55.4\" x2=\"72.3\" y2=\"71.4\" stroke=\"#9aa1ab\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M38,22V55.4A22,7.5 0 0 0 82,55.4V22Z\" fill=\"#2f3237\" stroke=\"#20242b\" stroke-width=\"0.8\"/><path d=\"M69.9,28.7V62.2A22,7.5 0 0 0 82,55.4V22Z\" fill=\"#212327\" opacity=\"0.55\"/><ellipse cx=\"60\" cy=\"22\" rx=\"22\" ry=\"7.5\" fill=\"#b87333\" stroke=\"#20242b\" stroke-width=\"0.8\"/></svg>"}]}];
+
+const ICON = {
+  board: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M11 9h4a2 2 0 0 0 2-2V3M7 21v-4a2 2 0 0 1 2-2h4M17 21v-2M3 13h2"/>',
+  sheet: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+  component: '<path d="M5.5 8.5 9 12l-3.5 3.5L2 12zM12 2l3.5 3.5L12 9 8.5 5.5zM18.5 8.5 22 12l-3.5 3.5L15 12zM12 15l3.5 3.5L12 22l-3.5-3.5z"/>',
+  actuator: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
+  battery: '<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2M14 11v2"/>',
+  module: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  package: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+};
+const icon = (name, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`;
+const NAV = [['board', 'Control board', 'An independent PCB with its own schematic sheets.'], ['sheet', 'Sheet', 'A schematic page inside a control board.'], ['component', 'Board component', 'A resistor, capacitor or connector on a board sheet.'], ['actuator', 'Actuator', 'A motor or servo with one device workspace.'], ['battery', 'Battery', 'A power pack in its own dedicated group.'], ['module', 'Module', 'A bought assembly with a predefined external pinout.']];
+document.getElementById('nav').innerHTML = NAV.map(([id, name, what]) => `<button class="add-kind ${id === 'component' ? 'active' : ''}">${icon(id)}<span><strong>${name}</strong><small>${what}</small></span></button>`).join('');
+
+// A symbol's strokes, as SymbolDrawing draws them; `thick` doubles them for a small icon.
+const strokes = (prims, thick = 1) => prims.map((p) => p.type === 'line' ? `<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke-width="${p.strokeWidth * thick}"/>`
+  : p.type === 'circle' ? `<circle cx="${p.cx}" cy="${p.cy}" r="${p.radius}" stroke-width="${p.strokeWidth * thick}" fill="${p.fill === 'foreground' ? 'currentColor' : 'none'}"/>`
+  : `<rect x="${p.x}" y="${p.y}" width="${p.width}" height="${p.height}" stroke-width="${p.strokeWidth * thick}" fill="${p.fill === 'foreground' ? 'currentColor' : 'none'}"/>`).join('');
+const flatIcon = (f) => `<svg width="24" height="14" viewBox="2 27 56 26" fill="none" stroke="currentColor" stroke-linecap="round">${strokes(f.flat.primitives, 1.7)}</svg>`;
+const img = (svg) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+
+const VALUE = { resistor: '10k', capacitor: '100n', inductor: '10u' };
+const UNIT = { resistor: 'Ω', capacitor: 'F', inductor: 'H' };
+const SUMMARY = {
+  'resistor.chip': 'The everyday surface-mount resistor: a small ceramic chip with a printed resistive film.',
+  'resistor.axial': 'The through-hole resistor with colour bands, laid flat on the board with its leads bent down.',
+  'capacitor.mlcc': 'The everyday surface-mount capacitor: a multilayer ceramic chip.',
+  'capacitor.tantalum': 'A moulded surface-mount tantalum capacitor: much capacitance in a small, flat body.',
+  'capacitor.elec-smd': 'An aluminium can on a square plastic base: bulk capacitance for supplies.',
+  'capacitor.elec-radial': 'The through-hole can standing on two leads: bulk capacitance for supplies.',
+  'capacitor.disc': 'The small through-hole ceramic disc.',
+  'capacitor.tantalum-radial': 'The through-hole tantalum bead.',
+  'inductor.chip': 'A small surface-mount inductor for filters and RF.',
+  'inductor.power': 'The square surface-mount coil of a switching regulator.',
+  'inductor.axial': 'A through-hole choke that looks like a fat resistor, laid flat on the board.',
+  'inductor.radial': 'A through-hole coil on a ferrite drum, standing on two leads: power filters.',
+};
+const state = { tab: 'resistor', kind: {}, pkg: {} };
+// Under its family's tab a kind needs no family word: "Tantalum chip", not "Tantalum chip capacitor".
+const short = (k, family) => k.name.replace(new RegExp(`\\s*${family}\\b`, 'i'), '').trim() || (k.id === 'axial' ? 'Axial' : k.name);
+
+function footprint(smd) {
+  return smd
+    ? `<svg viewBox="-60 -34 120 68" width="150" height="86"><rect x="-50" y="-26" width="100" height="52" fill="none" stroke="var(--pcb-2d-courtyard)" stroke-dasharray="3 2"/><line x1="-8" y1="-20" x2="8" y2="-20" stroke="var(--pcb-2d-silk)" stroke-width="2.4" stroke-linecap="round"/><line x1="-8" y1="20" x2="8" y2="20" stroke="var(--pcb-2d-silk)" stroke-width="2.4" stroke-linecap="round"/><rect x="-40" y="-17" width="22" height="34" rx="6" fill="var(--pcb-2d-pad)"/><rect x="18" y="-17" width="22" height="34" rx="6" fill="var(--pcb-2d-pad)"/></svg>`
+    : `<svg viewBox="-60 -34 120 68" width="150" height="86"><rect x="-52" y="-22" width="104" height="44" fill="none" stroke="var(--pcb-2d-courtyard)" stroke-dasharray="3 2"/><rect x="-24" y="-10" width="48" height="20" fill="none" stroke="var(--pcb-2d-silk)" stroke-width="1.6"/><rect x="-46" y="-11" width="22" height="22" rx="2" fill="var(--pcb-2d-pad)"/><circle cx="-35" cy="0" r="5" fill="var(--pcb-2d-drill)"/><circle cx="35" cy="0" r="11" fill="var(--pcb-2d-pad)"/><circle cx="35" cy="0" r="5" fill="var(--pcb-2d-drill)"/></svg>`;
+}
+
+function render() {
+  const tabs = DATA.map((f) => `<button role="tab" class="tab ${state.tab === f.family ? 'on' : ''}" data-tab="${f.family}">${flatIcon(f)}${f.plural}</button>`).join('')
+    + `<button role="tab" class="tab end ${state.tab === 'catalogue' ? 'on' : ''}" data-tab="catalogue">${icon('package', 16)}From the catalogue</button>`;
+  document.getElementById('tabs').innerHTML = tabs;
+  const body = document.getElementById('body'), callout = document.getElementById('callout');
+  if (state.tab === 'catalogue') {
+    body.innerHTML = `<div class="form"><div class="search">${icon('search', 15)}<input placeholder="Search components…"></div><div class="list">${[['Screw terminal, 2 pins', '2 pins · connector'], ['Pin header, 1 × 4', '4 pins · connector'], ['Pin header, 1 × 3', '3 pins · connector']].map(([n, s], i) => `<button class="${i ? '' : 'on'}"><span><b>${n}</b><small>${s}</small></span></button>`).join('')}</div></div>`;
+    callout.innerHTML = `${icon('component', 15)}<span>Board sheets share the project’s electrical nets and the same physical PCB.</span>`;
+    return;
+  }
+  const f = DATA.find((x) => x.family === state.tab);
+  const k = f.kinds.find((x) => x.id === state.kind[f.family]) ?? f.kinds[0];
+  const pkgs = k.packages, pkg = pkgs.includes(state.pkg[k.id]) ? state.pkg[k.id] : pkgs[Math.min(pkgs.indexOf(k.packages.find((p) => p === '0603') ?? pkgs[1]), pkgs.length - 1)] ?? pkgs[0];
+  const extra = f.family === 'capacitor' ? (k.id === 'mlcc' ? [['Dielectric', 'X7R'], ['Rated voltage', '50 V'], ['Tolerance', '±10 %']] : [['Rated voltage', '25 V'], ['Tolerance', '±20 %']]) : [['Tolerance', f.family === 'resistor' ? '±1 %' : '±20 %']];
+  const smd = k.mount === 'smd';
+  const name = f.family === 'resistor' ? `10 kΩ ±1 % ${k.name.toLowerCase()} · ${pkg}` : f.family === 'capacitor' ? `${k.id === 'mlcc' ? '100 nF 50 V X7R' : '100 µF 25 V'} ${k.name.toLowerCase().replace(' (mlcc)', '')} · ${pkg}` : `10 µH ${k.name.toLowerCase()} · ${pkg}`;
+  body.innerHTML = `<div class="form">
+    <div class="field"><span class="label">Kind</span>
+      <div class="kind-cols" role="radiogroup">${[['smd', 'Surface-mount'], ['tht', 'Through-hole']].map(([mount, label]) => `<div class="kind-col"><span class="sub">${label}</span>${f.kinds.filter((x) => x.mount === mount).map((x) => `<button role="radio" class="kind ${x.id === k.id ? 'on' : ''}" data-kind="${x.id}"><img src="${img(x.svg)}" alt=""><span><b>${short(x, f.family)}</b><small>${x.packages.length} sizes${x.polarized ? ' · polarised' : ''}</small></span><i class="tick"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg></i></button>`).join('')}</div>`).join('')}</div>
+      <p class="what">${SUMMARY[`${f.family}.${k.id}`] ?? ''}</p></div>
+    <div class="field"><span class="label">Package</span><div class="chips">${pkgs.map((p) => `<button class="chip ${p === pkg ? 'on' : ''}" data-pkg="${p}">${p}</button>`).join('')}</div></div>
+    <div class="row values">
+      <div class="field ${extra.length < 3 ? 'wide' : ''}"><label>${f.quantity}</label><input value="${VALUE[f.family]}"></div>
+      ${extra.map(([l, v]) => `<div class="field ${extra.length === 1 ? 'wide' : ''}"><label>${l}</label><select><option>${v}</option></select></div>`).join('')}
+    </div>
+    <div class="part">
+      <div class="part-head"><b>${name}</b><span class="tag">${smd ? 'Surface-mount' : 'Through-hole'}</span></div>
+      <div class="tiles">
+        <figure class="tile"><div class="t-picture"><img src="${img(k.svg)}" width="128" height="96" alt=""></div><figcaption>As it looks</figcaption></figure>
+        <figure class="tile"><div class="t-symbol"><svg viewBox="-6 -4 72 88" width="72" height="88" fill="none" stroke="currentColor" stroke-linecap="round">${strokes(f.upright.primitives)}</svg></div><figcaption>Symbol</figcaption></figure>
+        <figure class="tile"><div class="t-footprint">${footprint(smd)}</div><figcaption>Footprint</figcaption></figure>
+      </div>
+      <dl class="facts">${f.family === 'resistor' && smd ? '<dt>Rated</dt><dd>0.1 W · 75 V max</dd>' : ''}${k.polarized ? '<dt>Polarity</dt><dd>Pin 1 is +.</dd>' : ''}<dt>Footprint</dt><dd>${smd ? 'Resistor_SMD:R_0603_1608Metric · surface-mount' : 'Resistor_THT:R_Axial_DIN0207 · through-hole'}</dd></dl>
+    </div>
+  </div>`;
+  callout.innerHTML = `${icon('component', 15)}<span>A standard part: any maker’s part of this size, value and rating fits. Its symbol, picture and footprint come from the library.</span>`;
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab]'), k = e.target.closest('[data-kind]'), p = e.target.closest('[data-pkg]'), th = e.target.closest('[data-theme-pick]');
+  if (t) state.tab = t.dataset.tab;
+  if (k) state.kind[state.tab] = k.dataset.kind;
+  if (p) { const f = DATA.find((x) => x.family === state.tab); state.pkg[state.kind[state.tab] ?? f.kinds[0].id] = p.dataset.pkg; }
+  if (th) { document.documentElement.dataset.theme = th.dataset.themePick; document.querySelectorAll('[data-theme-pick]').forEach((b) => b.classList.toggle('on', b === th)); }
+  if (t || k || p) render();
+});
+render();
+</script>
+</body>
+</html>

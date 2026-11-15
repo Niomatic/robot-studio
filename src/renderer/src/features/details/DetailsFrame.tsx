@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useApp } from '@/state/store';
+import { Tabs, type TabInfo } from '@/ui/Tabs';
 import { TextField } from '@/ui/TextField';
 
 /** The head of the Details panel: what the thing is — its picture in its colour, its name (typed over to rename it), where it is — and the way out. */
@@ -22,25 +23,9 @@ export function DetailsHead({ icon, tint, name, onRename, sub }: { icon: ReactNo
   );
 }
 
-export interface TabInfo<T extends string> {
-  id: T;
-  label: string;
-  icon: ReactNode;
-  title: string;
-}
-
-/** The tabs of the panel: a name beside each icon, always. */
-export function DetailsTabs<T extends string>({ tabs, tab, onPick }: { tabs: TabInfo<T>[]; tab: T; onPick(id: T): void }) {
-  return (
-    <nav className="dt-tabs" role="tablist">
-      {tabs.map((t) => (
-        <button key={t.id} role="tab" aria-selected={t.id === tab} className={`dt-tab ${t.id === tab ? 'on' : ''}`} title={t.title} onClick={() => onPick(t.id)}>
-          {t.icon}
-          {t.label}
-        </button>
-      ))}
-    </nav>
-  );
+/** The tabs of the panel: the app's tabs. */
+export function DetailsTabs<T extends string>(props: { tabs: TabInfo<T>[]; tab: T; onPick(id: T): void }) {
+  return <Tabs {...props} className="dt-tabs" />;
 }
 
 /** What a tab holds. It scrolls by itself, and starts at its top whenever it shows another thing or another tab. */

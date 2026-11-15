@@ -48,7 +48,7 @@
 .ide-tw-tabs { display: flex; gap: 2px; }
 .ide-tw-tabs button { height: 24px; padding: 0 9px; border-radius: 5px; color: var(--text-2); font-size: 12px; white-space: nowrap; background: none; border: 0; cursor: pointer; }
 .ide-tw-tabs button span { color: var(--text-3); margin-left: 3px; }
-.ide-tw-tabs button.on { background: var(--bg-3); color: var(--text); }
+.ide-tw-tabs button.on { background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }
 .ide-tw-body { flex: 1; min-height: 0; overflow: auto; }
 .ide-resize { position: absolute; z-index: 3; }
 .ide-resize.left { top: 0; bottom: 0; right: -3px; width: 6px; cursor: col-resize; }
@@ -197,7 +197,7 @@
 .ide-pop-title { font-weight: 600; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ide-pop-tabs { display: flex; gap: 2px; flex-wrap: wrap; }
 .ide-pop-tabs button { height: 26px; padding: 0 10px; border-radius: 6px; color: var(--text-2); font-size: 12.5px; background: none; border: 0; cursor: pointer; }
-.ide-pop-tabs button.on { background: var(--accent-soft); color: var(--text); font-weight: 500; }
+.ide-pop-tabs button.on { background: var(--switch-on-bg); color: var(--accent); font-weight: 500; box-shadow: var(--switch-on-shadow); }
 .ide-pop-input { display: flex; align-items: center; gap: 8px; margin: 8px 10px; padding: 0 10px; height: 34px; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--line); color: var(--text-3); }
 .ide-pop-input:focus-within { border-color: var(--accent); }
 .ide-pop-input input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; font-size: 14px; color: var(--text); }

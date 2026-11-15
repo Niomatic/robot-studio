@@ -12,7 +12,7 @@
 .pcb-document-title small { color: var(--text-3); font-size: 10px; display: block; margin-top: 2px; }
 .pcb-mode-switch { display: flex; padding: 3px; border-radius: 4px; background: var(--bg-2); gap: 2px; flex: none; }
 .pcb-mode-switch button { display: flex; align-items: center; gap: 6px; border: 0; padding: 7px 10px; border-radius: 5px; background: none; color: var(--text-2); font: 500 11px var(--font); cursor: pointer; }
-.pcb-mode-switch button.active { background: var(--accent-soft); color: var(--accent); }
+.pcb-mode-switch button.active { background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }
 .pcb-command-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .pcb-workarea { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
 .pcb-navigator { width: 245px; flex: 0 0 245px; min-height: 0; display: flex; flex-direction: column; background: var(--bg-1); border-right: 1px solid var(--line); }
@@ -48,7 +48,7 @@
 .pcb-canvas-tools .btn:hover { background: var(--bg-3); }
 .pcb-canvas-tools > span { width: 1px; flex: none; height: 18px; background: var(--line-strong); margin: 0 2px; }
 .pcb-canvas-tools .icon-btn { width: 29px; height: 28px; }
-.pcb-canvas-tools .on { color: var(--accent); background: var(--accent-soft); }
+.pcb-canvas-tools .on, .pcb-canvas-tools .on:hover { color: var(--accent); background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); }
 .pcb-canvas-hint { position: absolute; bottom: 11px; left: 12px; right: 12px; color: var(--pcb-label); font-size: 10px; line-height: 1.5; pointer-events: none; }
 .pcb-canvas-hint.live { color: var(--text); background: var(--float); border: 1px solid var(--line-strong); padding: 8px 10px; border-radius: 4px; }
 .pcb-canvas-hint button { pointer-events: auto; background: var(--accent-soft); border: 1px solid var(--line-strong); color: var(--accent); border-radius: 4px; padding: 3px 8px; margin-left: 6px; font: inherit; cursor: pointer; }
