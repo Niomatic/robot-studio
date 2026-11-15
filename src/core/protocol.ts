@@ -1,7 +1,8 @@
 import type { DriveFrame } from './drive';
 import type { DiagnosticsState } from './diagnostics';
 import type { ProjectSummary } from './projectSummary';
-import type { ActivityEntry, ModuleDef, Project, UiState } from './types';
+import type { ActivityEntry, ModuleDef, Project, UiState, Workspace } from './types';
+import type { CodeTarget, StudioWindow } from './windows';
 
 /** Wire protocol between the UI (WebSocket client) and the studio server. */
 
@@ -147,7 +148,7 @@ export interface ApprovalRequest {
 }
 
 export type ServerPush =
-  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState } & ProjectState)
+  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState } & ProjectState)
   | ({ type: 'project'; origin: string } & ProjectState)
   | { type: 'firmware'; state: FirmwareState }
   | { type: 'diagnostics'; state: DiagnosticsState }
@@ -157,7 +158,14 @@ export type ServerPush =
   | { type: 'view'; action: 'fit' }
   | { type: 'catalog'; catalog: ModuleDef[]; libraryErrors: LibraryError[] }
   | { type: 'activity'; entry: ActivityEntry }
-  | { type: 'ui'; ui: UiState }
+  /** `from: 'window'` is what another window reported: windows share it all but the place each one shows. */
+  | { type: 'ui'; ui: UiState; from?: 'window' }
+  /** The places and files that are in a window of their own (brief 115). */
+  | { type: 'windows'; windows: StudioWindow[] }
+  /** To the window a place lives in: show this, and this line of code when one is named. */
+  | { type: 'goto'; workspace: Workspace; code?: CodeTarget }
+  /** To a window of its own: close. */
+  | { type: 'close' }
   /** The robot in the physics engine, many times a second while a window drives it; null when the drive has ended. */
   | { type: 'sim'; frame: DriveFrame | null; reason?: string }
   | { type: 'reply'; id: number; ok: true; result: unknown }

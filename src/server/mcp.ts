@@ -51,6 +51,7 @@ import { registerWindowTools } from './mcp/windowTools';
 import type { SampleService } from './samples/SampleService';
 import type { SolidService } from './solids/SolidService';
 import type { ProjectStore } from './store';
+import type { WindowService } from './windows/WindowService';
 
 /** Registers one MCP tool; shared by the per-domain tool files in ./mcp/. */
 export type ToolRegistrar = <S extends z.ZodRawShape>(
@@ -79,9 +80,11 @@ export interface McpContext {
   wires?: WireService;
   language?: LanguageService;
   approvals: ApprovalBroker;
+  /** The windows of the studio; absent in tests that build a context without them. */
+  windows?: WindowService;
   version: string;
-  /** Present when running inside the desktop app. */
-  captureScreenshot?: (maxWidth: number, workspace?: string) => Promise<{ data: Buffer; mimeType: string }>;
+  /** Present when running inside the desktop app. `window` is the one to capture: "main", or the id of a window of its own. */
+  captureScreenshot?: (maxWidth: number, workspace?: string, window?: string) => Promise<{ data: Buffer; mimeType: string }>;
 }
 
 type ToolResult = { content: ({ type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string })[]; isError?: boolean };

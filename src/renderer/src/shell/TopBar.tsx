@@ -1,6 +1,8 @@
-import { Bot, Moon, Redo2, Sun, Undo2 } from 'lucide-react';
+import { AppWindow, Bot, Moon, Redo2, Sun, Undo2 } from 'lucide-react';
+import { heldPlaces } from '@core/windows';
 import { WORKSPACE_LIST, placeOf } from '@/app/workspaces';
 import { goHome } from '@/features/home/goHome';
+import { tearOff } from '@/features/windows/tearOff';
 import { redo, undo, useApp } from '@/state/store';
 import { AgentPill, ConnectionPill, HealthPill } from './Pills';
 import { ProjectMenu } from './ProjectMenu';
@@ -14,6 +16,9 @@ export function TopBar() {
   const canRedo = useApp((s) => s.canRedo);
   const theme = useApp((s) => s.theme);
   const setTheme = useApp((s) => s.setTheme);
+  // The places that are in a window of their own (brief 115): their tabs stay, and lead there.
+  const windows = useApp((s) => s.windows);
+  const out = heldPlaces(windows);
   return (
     <header className="topbar">
       <div className="brand">
@@ -28,13 +33,23 @@ export function TopBar() {
         <ProjectMenu />
       </div>
       <nav className="ws-tabs">
-        {WORKSPACE_LIST.map(({ id, label, formal, icon: Icon }, i) => (
-          // The name is always shown: an icon alone tells nobody where it leads (brief 39).
-          <button key={id} className={`ws-tab ${!home && placeOf(workspace) === id ? 'active' : ''}`} onClick={() => setWorkspace(id)} title={`${formal} (${i + 1})`}>
-            <Icon size={15} />
-            {label}
-          </button>
-        ))}
+        {WORKSPACE_LIST.map(({ id, label, formal, icon: Icon }, i) => {
+          const isOut = id !== 'controls' && out.includes(id);
+          return (
+            // The name is always shown: an icon alone tells nobody where it leads (brief 39). Dragged out of the bar, a place becomes a window.
+            <button
+              key={id}
+              className={`ws-tab ${!home && !isOut && placeOf(workspace) === id ? 'active' : ''} ${isOut ? 'is-out' : ''}`}
+              onClick={() => setWorkspace(id)}
+              title={isOut ? `${label} is in a window of its own — click to bring it forward (${i + 1})` : `${formal} (${i + 1}) — drag it out of the bar, or Shift+click, for a window of its own`}
+              {...(id !== 'controls' && !isOut ? tearOff({ place: id }, label, '.topbar') : {})}
+            >
+              <Icon size={15} />
+              {label}
+              {isOut && <AppWindow className="out-mark" size={12} />}
+            </button>
+          );
+        })}
       </nav>
       <div className="status">
         <ConnectionPill />

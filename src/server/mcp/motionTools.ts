@@ -5,6 +5,7 @@ import { motionDuration, motionJoints, motionOf, motionSpeeds, valuesAt } from '
 import type { Motion, Project } from '@core/types';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { settleWithin } from './settle';
+import { showPlace } from './windowTools';
 
 const keyframeSchema = z.object({
   at: z.number().min(0).describe('Seconds from the start of the motion'),
@@ -118,7 +119,9 @@ export function registerMotionTools(tool: ToolRegistrar, ctx: McpContext, run: (
     },
     (a) => {
       if (a.stop || !a.motion) return store.setUi({ playing: null }, 'mcp');
-      return store.setUi({ workspace: 'motion', playing: motionOf(store.project, a.motion).id }, 'mcp');
+      const playing = motionOf(store.project, a.motion).id;
+      showPlace(ctx, 'motion');
+      return store.setUi({ playing }, 'mcp');
     },
   );
 

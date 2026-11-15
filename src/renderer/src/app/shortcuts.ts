@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { client } from '@/state/api';
 import { dispatch, redo, undo, useApp } from '@/state/store';
 import { WORKSPACE_LIST } from './workspaces';
 
@@ -55,7 +56,8 @@ export function useShortcuts(): void {
         }
         window.dispatchEvent(new CustomEvent('rs:escape'));
       } else if (!mod && /^[1-9]$/.test(e.key)) {
-        const place = WORKSPACE_LIST[Number(e.key) - 1];
+        // The number keys walk the top bar: a window of its own has none, and stays where it is.
+        const place = client.view ? undefined : WORKSPACE_LIST[Number(e.key) - 1];
         if (place) s.setWorkspace(place.id);
       } else if (!mod && s.workspace === 'assembly') {
         if (key === 'w' || key === 'g') s.setTransformMode('translate');

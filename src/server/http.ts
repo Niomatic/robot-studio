@@ -9,7 +9,8 @@ import type { BuildStepId } from '@core/build';
 import type { Command } from '@core/commands';
 import { ARCHIVE_SUFFIX } from '@core/package';
 import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type ServerInfo, type ServerPush } from '@core/protocol';
-import type { UiState } from '@core/types';
+import { WORKSPACES, type UiState, type Workspace } from '@core/types';
+import { parseView, type CodeTarget, type WindowView } from '@core/windows';
 import { ApprovalBroker } from './Approvals';
 import { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
@@ -40,6 +41,7 @@ import { SolidService } from './solids/SolidService';
 import { ClearanceService } from './solids/ClearanceService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
 import { ProjectStore } from './store';
+import { WindowService, type WindowClient } from './windows/WindowService';
 
 export type FileKind = 'project' | 'archive' | 'step' | 'stl' | 'pdf' | 'svg' | 'dxf';
 
@@ -52,6 +54,10 @@ export interface ServerHooks {
   /** A folder to write into; `startDir` is where the dialog opens. */
   pickFolder?: (startDir: string | undefined) => Promise<string | null>;
   revealPath?: (path: string) => void;
+  /** Windows of their own (brief 115): opened on one view (under the cursor when it was dragged out), brought forward, closed. */
+  openWindow?: (view: WindowView, atCursor: boolean) => void;
+  focusWindow?: (id: string) => void;
+  closeWindow?: (id: string) => void;
 }
 
 export interface ServerOptions {
@@ -158,7 +164,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const wires = new WireService(store, solids, opts.dataDir);
   const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), new ToleranceAnalyzer(drawings), physics, travel]);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, physics, firmware, approvals, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  // Which places and files are in a window of their own, and where a place is shown when it is asked for.
+  const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -265,19 +273,38 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   firmware.on('state', () => broadcast({ type: 'firmware', state: firmware.state }));
   firmware.on('log', (jobId: number, text: string) => broadcast({ type: 'job-log', jobId, text }));
   approvals.on('change', () => broadcast({ type: 'approvals', requests: approvals.requests }));
-  // UI state set by an agent goes to every window; state reported by a window is not echoed back.
+  windows.on('change', () => broadcast({ type: 'windows', windows: windows.list }));
   drive.on('frame', (frame: DriveFrame) => broadcast({ type: 'sim', frame }));
   drive.on('stopped', (reason: string | null) => broadcast({ type: 'sim', frame: null, ...(reason ? { reason } : {}) }));
+  // UI state set by an agent goes to every window; what a window reports goes to the others only (see ui.update).
   store.on('ui', (ui: UiState, origin: string) => {
     if (origin !== 'ui') broadcast({ type: 'ui', ui });
   });
 
   const currentProject = (projectId?: string) => { if (projectId !== undefined && projectId !== store.project.id) throw new Error('The project changed before the PCB operation started. Retry on the current board.'); };
-  const methods: Record<string, (params: any) => unknown | Promise<unknown>> = {
+  const methods: Record<string, (params: any, from: WindowClient & { ws: WebSocket }) => unknown | Promise<unknown>> = {
     dispatch: (p: { cmd: Command }) => store.dispatch(p.cmd, 'ui'),
     undo: () => store.undo('ui'),
     redo: () => store.redo('ui'),
-    'ui.update': (p: Partial<UiState>) => store.setUi(p, 'ui'),
+    // Windows share what they show of the robot; the place is the main window's alone, so a window of its own never sets it.
+    'ui.update': (p: Partial<UiState>, from) => {
+      const ui = store.setUi(from.view ? { ...p, workspace: undefined } : p, 'ui');
+      broadcast({ type: 'ui', ui, from: 'window' }, from.ws);
+      return ui;
+    },
+    // Windows of their own (brief 115).
+    'window.open': (p: { view: string; atCursor?: boolean }) => windows.open(p?.view, !!p?.atCursor),
+    'window.close': (p: { id: string }) => windows.close(String(p?.id)),
+    'window.dock': (_p, from) => {
+      if (!from.view) throw new Error('This is the main window.');
+      windows.dock(from.view);
+    },
+    // A person asks for a place from any window: it is shown where it lives, and that window comes forward.
+    'window.show': (p: { workspace: Workspace; code?: CodeTarget }) => {
+      if (!WORKSPACES.includes(p?.workspace)) throw new Error('No such place.');
+      const code = p.code && parseView(`file:${p.code.partId}:${p.code.path}`) ? { partId: p.code.partId, path: p.code.path, line: Number(p.code.line) || 1 } : undefined;
+      windows.show(p.workspace, { origin: 'window', focus: true, code });
+    },
     'project.new': (p: { name?: string }) => store.newProject(p?.name, 'ui'),
     'project.sample': (p: { id?: string }) => samples.open(p?.id, 'ui'),
     // The project as its package: what the Project place lists, and one of its files as it would be saved now.
@@ -391,10 +418,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
   /** Everything a window needs to draw the studio. Sent when a socket connects, and again whenever the window asks. */
   const greet = (ws: WebSocket) =>
-    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, ...store.state });
+    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, ...store.state });
 
-  wss.on('connection', (ws) => {
+  wss.on('connection', (ws: WebSocket, upgrade: IncomingMessage) => {
+    // A window says what it shows in its address; one that says nothing is a main window.
+    const client = { ws, view: parseView(new URL(upgrade.url ?? '/', 'http://127.0.0.1').searchParams.get('view')), send: (msg: ServerPush) => send(ws, msg) };
     greet(ws);
+    windows.join(client);
+    ws.on('close', () => windows.leave(client));
     ws.on('message', async (data) => {
       let req: ClientRequest;
       try {
@@ -410,7 +441,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       const fn = methods[req.method];
       try {
         if (!fn) throw new Error(`Unknown method "${req.method}"`);
-        send(ws, { type: 'reply', id: req.id, ok: true, result: (await fn(req.params)) ?? null });
+        send(ws, { type: 'reply', id: req.id, ok: true, result: (await fn(req.params, client)) ?? null });
       } catch (e) {
         send(ws, { type: 'reply', id: req.id, ok: false, error: e instanceof Error ? e.message : String(e) });
       }

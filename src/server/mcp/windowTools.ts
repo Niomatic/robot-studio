@@ -2,40 +2,82 @@ import { z } from 'zod';
 import { WORKSPACES, type Workspace } from '@core/types';
 import { SCHEMATIC_LISTS, SCHEMATIC_SECTIONS } from '@core/electricalRole';
 import { PCB_COPPER_LAYERS } from '@core/pcbConfiguration';
+import { MAIN_WINDOW, PLACES, heldPlaces, placeOf, viewKey, type Place } from '@core/windows';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
-/** MCP tools for the user's window: what they are looking at, and a screenshot of it. */
+/** Shows a place where it lives: in its own window when it has one (brief 115), in the main window otherwise. */
+export function showPlace(ctx: McpContext, workspace: Workspace): void {
+  if (ctx.windows) ctx.windows.show(workspace, { origin: 'mcp' });
+  else ctx.store.setUi({ workspace }, 'mcp');
+}
+
+/** MCP tools for the user's windows: what they are looking at, which windows are open, and a screenshot of one. */
 export function registerWindowTools(tool: ToolRegistrar, ctx: McpContext): void {
   const { store } = ctx;
 
-  tool('get_ui_state', { description: 'What the user is looking at: the active workspace, the selected parts, and the sub-assembly the view is drilled into (focus). Use it to resolve "this part" / "the selected one".' }, () => store.ui);
+  tool('get_ui_state', { description: 'What the user is looking at: the active workspace (the place the main window shows), the selected parts, the sub-assembly the view is drilled into (focus), and the places and source files that are in a window of their own (windows). Use it to resolve "this part" / "the selected one".' }, () => ({ ...store.ui, windows: ctx.windows?.list ?? [] }));
 
   tool(
     'set_ui_state',
     {
-      description: 'Direct the user\'s attention: switch workspace, select parts, and/or drill the view into one sub-assembly (focus; an empty string shows the whole robot again). theme switches the window between dark and light.',
+      description: 'Direct the user\'s attention: switch workspace, select parts, and/or drill the view into one sub-assembly (focus; an empty string shows the whole robot again). theme switches the windows between dark and light. A place that is in a window of its own is shown there; the main window keeps its place.',
       write: false,
       input: { workspace: z.enum(WORKSPACES as [Workspace, ...Workspace[]]).optional(), boardId: z.string().nullable().optional().describe('Physical control board ID, null for overview; legacy unassigned opens Modules'), schematicSection: z.enum(SCHEMATIC_SECTIONS).optional(), schematicSheetId: z.string().nullable().optional().describe('Drawing sheet of boardId; null selects its first sheet'), schematicList: z.enum(SCHEMATIC_LISTS).nullable().optional().describe('A list page in place of a drawing: "group" lists the members of schematicSection (the control boards, or the actuators / batteries / modules), "board" lists the sheets of boardId with when each was last edited; null shows the drawing. Naming a section, board, sheet or assembly without it leaves the list'), schematicAssemblyId: z.string().nullable().optional().describe('Optional assembly filter for Batteries or Modules; Actuators always share one canvas'), pcbView: z.object({ mode: z.enum(['2d', '3d']).optional(), activeLayer: z.enum(PCB_COPPER_LAYERS).optional(), hiddenLayers: z.array(z.enum(PCB_COPPER_LAYERS)).max(6).optional(), showRatsnest: z.boolean().optional(), showReferences: z.boolean().optional(), showComponents: z.boolean().optional(), showCopper: z.boolean().optional(), showHoles: z.boolean().optional(), showPadLabels: z.boolean().optional(), singleLayer: z.boolean().optional(), focusedNetId: z.string().nullable().optional().describe('Highlight a net on this physical board; null clears focus'), xray: z.boolean().optional(), view: z.enum(['isometric', 'top', 'bottom']).optional() }).strict().optional(), selection: z.array(z.string()).optional(), focus: z.string().optional().describe('Sub-assembly id, or "" for the whole robot'), theme: z.enum(['dark', 'light']).optional() },
     },
-    (a) => store.setUi({ ...a, ...(a.focus !== undefined ? { focus: a.focus || null } : {}) }, 'mcp'),
+    ({ workspace, ...a }) => {
+      if (workspace) showPlace(ctx, workspace);
+      return store.setUi({ ...a, ...(a.focus !== undefined ? { focus: a.focus || null } : {}) }, 'mcp');
+    },
   );
 
   tool(
     'capture_view',
     {
-      description: 'Screenshot of the Robot Studio window, so you can see the 3D assembly, schematic or PCB as the user sees it. Optionally switch workspace first; fit=true frames the whole robot (or the opened sub-assembly) in the 3D view before the shot.',
+      description: 'Screenshot of a Robot Studio window, so you can see the 3D assembly, schematic or PCB as the user sees it. Optionally switch workspace first: the window that shows that place is the one captured. window names another one (an id from list_windows). fit=true frames the whole robot (or the opened sub-assembly) in the 3D view before the shot.',
       input: {
         workspace: z.enum(WORKSPACES as [Workspace, ...Workspace[]]).optional(),
+        window: z.string().optional().describe('Id of the window to capture, from list_windows; by default the one that shows the workspace asked for, else the main window'),
         fit: z.boolean().optional().describe('Frame everything in the 3D view first'),
         width: z.number().int().min(480).max(1920).optional().describe('Image width in px, default 1280'),
       },
     },
     async (a) => {
       if (!ctx.captureScreenshot) throw new Error('Screenshots need the Robot Studio desktop window, which is not available in this session.');
-      if (a.workspace) store.setUi({ workspace: a.workspace }, 'mcp');
+      if (a.workspace) showPlace(ctx, a.workspace);
       if (a.fit) store.requestFit();
-      const shot = await ctx.captureScreenshot(a.width ?? 1280, a.workspace);
+      const own = a.workspace && heldPlaces(ctx.windows?.list ?? []).includes(placeOf(a.workspace)) ? viewKey({ place: placeOf(a.workspace) }) : MAIN_WINDOW;
+      const shot = await ctx.captureScreenshot(a.width ?? 1280, a.workspace, a.window ?? own);
       return { content: [{ type: 'image', data: shot.data.toString('base64'), mimeType: shot.mimeType }] };
     },
+  );
+
+  const { windows } = ctx;
+  if (!windows) return;
+
+  tool(
+    'list_windows',
+    { description: 'The windows of the studio. "main" has the top bar and shows whichever place is asked for (its workspace). Every other window shows one thing that was taken out of it — a place ("place:schematic") or one source file of a controller ("file:U1:main.ino") — until it is closed; a place that is out is shown there and not in the main window.' },
+    () => [{ id: MAIN_WINDOW, workspace: store.ui.workspace }, ...windows.list],
+  );
+
+  tool(
+    'open_window',
+    {
+      description: 'Take a place, or one source file of a controller, out into a window of its own — for a person with several monitors: the schematic on one, the robot on the other. Give place or file. One that is out already is brought forward. The main window keeps at least one place. Needs the desktop app. Windows are how the person arranges their desk: open one when asked.',
+      input: {
+        place: z.enum(PLACES as [Place, ...Place[]]).optional().describe('The place to take out ("assembly" is Robot, "mechanical" is Parts)'),
+        file: z.object({ partId: z.string().describe('The controller, e.g. U1'), path: z.string().describe('Its file, e.g. main.ino') }).optional(),
+      },
+    },
+    (a) => {
+      if (!a.place === !a.file) throw new Error('Give a place or a file — one of the two.');
+      return windows.open(viewKey(a.place ? { place: a.place } : { file: a.file! }));
+    },
+  );
+
+  tool(
+    'close_window',
+    { description: 'Close a window of its own (an id from list_windows). What it showed is in the main window again: a place under its tab, a file in the Code place.', input: { id: z.string() } },
+    (a) => windows.close(a.id),
   );
 }

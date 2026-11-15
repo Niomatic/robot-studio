@@ -1,4 +1,5 @@
 import { DEFAULT_PORT, UI_SOCKET_PATH, type ServerPush } from '@core/protocol';
+import { parseView, viewKey, type WindowView } from '@core/windows';
 
 type PushListener = (msg: Exclude<ServerPush, { type: 'reply' }>) => void;
 type StatusListener = (connected: boolean) => void;
@@ -9,6 +10,8 @@ type StatusListener = (connected: boolean) => void;
  */
 class StudioClient {
   readonly port: number;
+  /** What this window shows when it is a window of its own (brief 115): its address says so. Null in the main window. */
+  readonly view: WindowView | null;
   private ws: WebSocket | null = null;
   private seq = 0;
   private pending = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
@@ -17,12 +20,15 @@ class StudioClient {
   private retry = 0;
 
   constructor() {
-    this.port = Number(new URLSearchParams(window.location.search).get('port')) || DEFAULT_PORT;
+    const query = new URLSearchParams(window.location.search);
+    this.port = Number(query.get('port')) || DEFAULT_PORT;
+    this.view = parseView(query.get('view'));
     this.connect();
   }
 
   private connect(): void {
-    const ws = new WebSocket(`ws://127.0.0.1:${this.port}${UI_SOCKET_PATH}`);
+    // The server learns from the address what this window shows.
+    const ws = new WebSocket(`ws://127.0.0.1:${this.port}${UI_SOCKET_PATH}${this.view ? `?view=${encodeURIComponent(viewKey(this.view))}` : ''}`);
     this.ws = ws;
     ws.onopen = () => {
       this.retry = 0;

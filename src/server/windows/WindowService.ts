@@ -1,0 +1,110 @@
+import { EventEmitter } from 'node:events';
+import type { ServerPush } from '@core/protocol';
+import type { Workspace } from '@core/types';
+import { MAIN_WINDOW, MAX_WINDOWS, fallbackPlace, heldPlaces, parseView, placeOf, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
+import type { ProjectStore } from '../store';
+
+/** A window that is connected: what it shows (null = a main window) and the way to tell it something. */
+export interface WindowClient {
+  view: WindowView | null;
+  send(msg: ServerPush): void;
+}
+
+/** What only the desktop shell can do with windows. All optional: in a browser the page opens its own. */
+export interface WindowShell {
+  /** Opens a window on a view — under the cursor when it was dragged out — or brings the one it has forward. */
+  open?(view: WindowView, atCursor: boolean): void;
+  focus?(id: string): void;
+  close?(id: string): void;
+}
+
+/**
+ * The windows of the studio (brief 115): which places and files are in a window of their
+ * own, and where a place is shown when somebody asks for it. A window counts from the
+ * moment it connects until it is gone — the shell's and a browser's alike.
+ *
+ * Event: "change" — the list of windows is another one.
+ */
+export class WindowService extends EventEmitter {
+  private clients = new Set<WindowClient>();
+
+  constructor(private readonly store: ProjectStore, private readonly shell: WindowShell = {}) {
+    super();
+  }
+
+  /** The windows of their own, each view once however many sockets show it. */
+  get list(): StudioWindow[] {
+    const byId = new Map<string, StudioWindow>();
+    for (const { view } of this.clients) if (view) byId.set(viewKey(view), { id: viewKey(view), view });
+    return [...byId.values()];
+  }
+
+  join(client: WindowClient): void {
+    const before = this.list.length;
+    this.clients.add(client);
+    // A place is in one window only: the main window leaves the one that was taken out of it.
+    if (client.view && 'place' in client.view && placeOf(this.store.ui.workspace) === client.view.place) {
+      const next = fallbackPlace(heldPlaces(this.list));
+      if (next) this.store.setUi({ workspace: next }, 'window');
+    }
+    if (this.list.length !== before) this.emit('change');
+  }
+
+  leave(client: WindowClient): void {
+    const before = this.list.length;
+    this.clients.delete(client);
+    if (this.list.length !== before) this.emit('change');
+  }
+
+  /** Takes a view out into a window of its own; one that is out already comes forward. */
+  open(key: unknown, atCursor = false): StudioWindow {
+    const view = parseView(key);
+    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic") or a source file ("file:U1:main.ino").');
+    const id = viewKey(view);
+    if (!this.list.some((w) => w.id === id)) {
+      if ('place' in view && !fallbackPlace([...heldPlaces(this.list), view.place])) throw new Error('One place has to stay in the main window.');
+      if ('file' in view && !this.store.project.parts.some((p) => p.id === view.file.partId)) throw new Error(`There is no part ${view.file.partId} in this project.`);
+      if (this.list.length >= MAX_WINDOWS) throw new Error(`${MAX_WINDOWS} windows are open already: close one first.`);
+    }
+    if (!this.shell.open) throw new Error('Opening a window needs the desktop app.');
+    this.shell.open(view, atCursor);
+    return { id, view };
+  }
+
+  close(id: string): { closed: string } {
+    const clients = [...this.clients].filter((c) => c.view && viewKey(c.view) === id);
+    if (!clients.length) throw new Error(`No window "${id}" is open (the main window cannot be closed from here).`);
+    for (const c of clients) c.send({ type: 'close' });
+    this.shell.close?.(id);
+    return { closed: id };
+  }
+
+  focus(id: string): void {
+    this.shell.focus?.(id);
+  }
+
+  /**
+   * Shows a place where it lives: in its own window when it has one, in the main window
+   * otherwise. `focus` also brings that window forward — for a person who asked, never for an agent.
+   */
+  show(workspace: Workspace, opts: { origin: string; focus?: boolean; code?: CodeTarget }): void {
+    const place = placeOf(workspace);
+    const goto: ServerPush = { type: 'goto', workspace, ...(opts.code ? { code: opts.code } : {}) };
+    const own = [...this.clients].filter((c) => c.view && 'place' in c.view && c.view.place === place);
+    if (own.length) for (const c of own) c.send(goto);
+    else {
+      this.store.setUi({ workspace }, opts.origin);
+      // The main window follows the store by itself; told directly, it also leaves its Home page and takes the line of code.
+      if (opts.focus || opts.code) for (const c of this.clients) if (!c.view) c.send(goto);
+    }
+    if (opts.focus) this.focus(own.length ? viewKey({ place }) : MAIN_WINDOW);
+  }
+
+  /** Puts a window of its own back: it closes, and the main window shows what it showed. */
+  dock(view: WindowView): void {
+    this.close(viewKey(view));
+    if ('file' in view) return this.show('code', { origin: 'window', focus: true, code: { ...view.file, line: 1 } });
+    this.store.setUi({ workspace: view.place }, 'window');
+    this.focus(MAIN_WINDOW);
+  }
+}

@@ -650,6 +650,18 @@ message breaks off; numbered 114 because 111–113 are the main checkout's PCB b
      - **No auto-arrange.** A smart "arrange" button is not wanted: the AI draws the sheet, and
        draws it well.
 
+Added by the owner on 2026-11-15 (several windows; numbered 115: 111–113 are the PCB briefs written
+the same day in the main checkout and 114 is the schematic's — the Code IDE brief, written as 111 on
+its own branch, is renumbered when that branch is merged):
+
+115. **Robot Studio is multi-window.** It opens as one window, as before. From there a
+     person takes things out into windows of their own — most useful on a machine with
+     several monitors: a tab is dragged out of the window and becomes a window. That holds
+     for the code (the files of the Code place) and for the main tabs across the top —
+     Schematic, Motion, every place. It is recorded here and built so that from now on the
+     structure of the app supports several windows: whatever is added later has to work in
+     them (section 5d).
+
 ### 1.2 Original wording (Persian, verbatim)
 
 > میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
@@ -1072,6 +1084,16 @@ is taken as "the wire", "آتو ارنج" as auto-arrange):
 > میکنه برای اینکه تو گایدلاینش اینه که آقا برای این یونیتا عکس هم بذار که کسی که شماتیک رو میبینه
 > سریع بفهمه مثلا این رسپبری پایه، این ESP32
 
+On several windows (2026-11-15, brief 115; dictated, "بندازه توی بکشه بندازه بیرون" is "drag it
+and throw it out"):
+
+> Okay, uh, app robot studio multi-window رو ساپورت بکنه. قاعدتا باید هم در گایدلاینش ثبت بشه،
+> هم پیاده سازیش بکنی که دیگه از این به بعد ساختار مولتی ویندو رو ساپورت بکنه. دیفالت که باز
+> میشه، خب یه صفحه‌ایه، ولی مثلا کاربر بتونه کدها رو مثلا همین تبای کد رو بندازه توی بکشه بندازه
+> بیرون، تبدیل به یه ویندو بشه، برای مخصوصا سیستم‌های چند مانیتوره این خیلی کاربردی. یا مثلا حتی
+> بخش شماتیک رو بگیره بندازه بیرون، مثلا بشه یه چیز، یا موشن رو یعنی حتی اون تبای اصلی بالا هم
+> میخوام این قابلیت رو داشته باشه.
+
 Eleventh message (2026-11-14, about the first version of the second mock-up):
 
 > ببین، در نوار بالا فقط آیکون اگر بذاری کاربر اصلا نمیفهمه چی به چیه. باید نوشتش هم
@@ -1348,6 +1370,8 @@ src/
     package/        the project as a package (section 6d, docs/project-format.md): format (the manifest, paths,
                     how JSON is written), pack (project → files: the layout of the standard), unpack (files →
                     project, by what each file holds), folders (what each standard folder is, in words)
+    windows.ts      the windows of the studio (brief 115): what a window of its own shows (a place, or one
+                    source file), the name of that view, and in which window a place is shown
     solid.ts        the feature list a solid is made of (schema + validation, no kernel)
     meshCodec.ts    binary mesh format shared by the server and the 3D view
     drawing/        the manufacturing drawing of a made part, pure: tolerance (ISO 2768-1 classes,
@@ -1367,6 +1391,9 @@ src/
     mcp.ts          MCP tool definitions — thin wrappers over commands/queries
     mcp/            one tool file per domain (firmwareTools.ts is the model to follow)
     Approvals.ts    agent requests that wait for the user's yes/no
+    windows/        WindowService: which places and files are in a window of their own (every connected
+                    window says what it shows), where a place is shown when somebody asks for it, opening /
+                    closing / putting back a window through the shell's hooks (section 5d)
     diagnostics/    DiagnosticsService (runs the analyzers after every change, logs, tells
                     agents) and its analyzers: RuleAnalyzer, InterferenceAnalyzer (kernel),
                     JointSweepAnalyzer (every joint through its travel). New analyses are
@@ -1409,13 +1436,19 @@ src/
     firmware/       arduino-cli: releases (pinned downloads), CliLocator, CliInstaller,
                     ArduinoCli (process wrapper), SketchWorkspace, CompileOutput,
                     FirmwareService (orchestration only)
-  main/        Electron shell: starts the server, opens the window, native dialogs.
+  main/        Electron shell: starts the server, opens the windows, native dialogs. windows.ts: the main
+               window and one for each place or file taken out of it (the same page, loaded with what it
+               shows in its address); layout.ts: which windows were out and where, kept in windows.json
+               of the data folder, and the geometry of putting a window on a screen (pure, tested).
   renderer/    React UI. A *client* of the server over WebSocket. Holds no authority.
-    src/app/        App (the window's composition), workspaces.ts (the seven places, and control mode), shortcuts.ts
-    src/state/      store.ts (zustand), api.ts (the WebSocket client)
-    src/shell/      TopBar (project, the places by name, pills, theme), ProjectMenu, Pills (health,
-                    agent, connection), InsightPanel (what the pills open: problems, agent activity,
-                    parts list), Toasts, ErrorBoundary — the frame around every place
+    src/app/        App (the window's composition — the main window's, and a window of its own's),
+                    workspaces.ts (the eight places, and control mode), shortcuts.ts
+    src/state/      store.ts (zustand), api.ts (the WebSocket client; reads from the address what this
+                    window shows), popups.ts (a window of its own in a plain browser, where no shell makes one)
+    src/shell/      TopBar (project, the places by name, pills, theme), WindowBar (the bar of a window of
+                    its own), ProjectMenu, Pills (health, agent, connection), InsightPanel (what the pills
+                    open: problems, agent activity, parts list), Toasts, ErrorBoundary — the frame around
+                    every place
     src/features/   one folder per thing the window does:
       robot/        the 3D view: Assembly3D, RobotDock (its few tools and "Pose"), ViewOffset (keeps
                     the robot clear of the floating panels), mover (what the selection may move),
@@ -1432,7 +1465,9 @@ src/
                     SheetNavigator (the groups, boards and sheets), SchematicListPage +
                     schematicListModel (a group or a board as a list — pure) + SheetThumbnail
                     (a sheet in miniature) (brief 106)
-      code/         firmware editor and program flow
+      code/         firmware editor and program flow; FileWindow (one source file in a window of its own)
+      windows/      tearOff (dragging a thing out of where it lives makes it a window: a place out of the
+                    top bar, a file out of the file list; Shift+click does the same), windows.css
       board/        the PCB: BoardView (composition), BoardSheet (the drawing),
                     BoardToolbar, BoardActions (route / order), PartsTray,
                     useFootprintDrag, useRouting (copper by hand, with vias)
@@ -1498,6 +1533,17 @@ src/
   (WebSocket). There is deliberately no Electron IPC/preload: the same UI runs inside the
   Electron window and in a plain browser tab at `http://localhost:5173`, which is how
   agents preview it.
+- **Every window is the same page** (brief 115, section 5d). What a window of its own shows
+  is in its address (`?view=place:schematic`, `?view=file:U1:main.ino`), read once in
+  `state/api.ts` (`client.view`) and told to the server when the socket connects. In the
+  desktop app windows are made by the shell, asked through the server (`window.open` →
+  the `openWindow` hook) — never by `window.open` from a page; only a plain browser tab
+  opens its own (`state/popups.ts`).
+- **One `UiState`, shared by all windows — except the place.** `workspace` is the place of
+  the main window; a window of its own keeps the place of its address. Everything else a
+  window reports (`ui.update`) is sent on to the other windows. What lives only in the
+  renderer's store (a joint being dragged, the selected net, an open panel) is that
+  window's alone: if two windows must agree on it, it belongs in `UiState`.
 - The MCP endpoint is **stateless Streamable HTTP** on `127.0.0.1` only, with Host/Origin
   checks. Do not bind to `0.0.0.0`, do not add remote access without the owner asking.
 
@@ -1678,6 +1724,53 @@ section 6 lists what of the mock-up is still missing. What it proposes:
   velocity command next to keyframes, firmware written from or linked to a motion, a
   light theme, gamepad input in the window.
 
+### 5d. Several windows (brief 115) — what every feature must keep
+
+Robot Studio opens as one window and stays one until the person takes something out of
+it. What is built, and what has to stay true:
+
+- **Dragged out, a thing becomes a window.** A place's tab dragged out of the top bar, or a
+  source file dragged out of the Code place's file list, opens in a window of its own
+  where it is let go — on any monitor. While it is dragged a small label follows the
+  cursor and says when letting go will do it. Shift+click does the same without a drag.
+  Agents: `open_window`, `close_window`, `list_windows`.
+- **A window of its own has a bar, not the top bar:** what it shows, the project, the same
+  pills (connection, health, agent), undo / redo, and "Back into the main window". One
+  row at every width. It has no places: the main window keeps the map of the studio.
+- **A place is in one window.** Taken out, its tab stays in the main bar — dimmed, with a
+  window mark — and leads to its window (a click, or its number key, brings it forward).
+  The main window leaves a place that is taken out (to Robot, else the first place still
+  in it), and the last place cannot be taken out. Control mode goes with the Robot place.
+- **A file's window is one more editor**, not the Code place: the Code place still shows
+  that file (with a mark on its row), and both follow each other through the server.
+- **The windows are one studio.** They share the selection, the board and sheet, the theme,
+  the groups' eyes, the opened sub-assembly and the motion that plays — pick a servo in
+  the Robot window and the Schematic window shows it. Each keeps its own place.
+- **Going somewhere goes to where it lives.** "Open in Code", "Show" on a problem, a link
+  to a place: asked from any window, the window that has that place shows it and comes
+  forward. An agent's `set_ui_state` / `play_motion` reach the same window but bring
+  nothing forward; `capture_view` of a place captures the window that shows it.
+- **Closing puts it back; the layout is remembered.** A window of its own that is closed
+  (or sent "Back into the main window") is the main window's again. Closing the main
+  window closes all of them, and they come back with the app where they stood — also
+  after the restarts of development (`windows.json` in the data folder). A window whose
+  monitor is gone opens on a screen that is there.
+
+For whoever adds a feature:
+
+1. **Do not assume one window.** A component may be drawn in the main window or in a
+   window of its own (`client.view`); the outline, the inspector and the dialogs float in
+   both. Go to a place with `setWorkspace` / `openCode` from the store — never by setting
+   `workspace` yourself: they route to the window that has it.
+2. **State two windows must agree on goes through the server** (`UiState`, or the project).
+   Store-only state is per window.
+3. **A new thing that can be taken out** is a new kind of `WindowView` (`core/windows.ts`),
+   its composition in `app/App.tsx`, and `tearOff(view, label, home)` spread on its
+   element. The editor tabs the Code place is to get (the Code IDE brief) are taken out with the
+   same `tearOff` and open the same `file:` view.
+4. A new native capability of windows is a hook in `ServerHooks`, used through
+   `WindowService` — the renderer has no IPC, and a browser tab must keep working.
+
 ### 5a. General
 
 - Dark, dense, professional CAD/EDA look. Design tokens live in
@@ -1696,7 +1789,7 @@ section 6 lists what of the mock-up is still missing. What it proposes:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-15 (the schematic's wires are dragged by hand and stored, crossings hop, a board or module shows its picture on its symbol — pictures kept as files of the package — and the schematic's core audited; before it, the Project place shows what each file means, with the file itself in VS Code's editor; before it, the Schematic's list pages and the edit date of every sheet and device; before them, the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: manufacturing drawings with tolerances for made parts; the hexapod's top cover; wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-15 (several windows: a place or a source file dragged out of the main window becomes a window of its own, remembered across restarts; before it, the schematic's wires are dragged by hand and stored, crossings hop, a board or module shows its picture on its symbol — pictures kept as files of the package — and the schematic's core audited; before it, the Project place shows what each file means, with the file itself in VS Code's editor; before it, the Schematic's list pages and the edit date of every sheet and device; before them, the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: manufacturing drawings with tolerances for made parts; the hexapod's top cover; wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -1737,8 +1830,9 @@ _Last updated: 2026-11-15 (the schematic's wires are dragged by hand and stored,
 | Analysis | Bill of materials with mass, split into buy and make. |
 | Build | **Everything it takes to build the robot, in the order it is done** (briefs 94–99, `src/core/build`, `src/server/build`, `features/build`; mock-up `docs/build-mockup.html`). The last place of the top bar. Read from the design, nothing typed in: **1 Make** — the made parts by process and material, how many, how each is made (the recipe the group shares said once), mass, and the files: STL and STEP for a 3D print, STEP for CNC, laser, sheet metal and the rest, named after the part and how many (`tibia_x6.stl`), saved one by one or all; a part with no exact solid says so. **2 Circuit board** — size, parts on it, open connections, rule problems, and the files for the board house (Gerber RS-274X layers and the Excellon drill file, also as one zip), for assembly (parts list, pick-and-place positions, CSV) and for KiCad. **3 Buy** — the bought parts by the five standard groups with maker, standard and where each goes, and the wire as a cut list (pieces, lengths, metres); printed from the window, or written as a PDF (A4, a box to tick on every line, page numbers) and a CSV with every designator. **4 Program** — each controller with how its program gets onto it: *built in* (arduino-cli and the open-source uploader of its board package — avrdude, esptool, picotool, bossac — run by Robot Studio, with the guided Program flow right there), *copied onto it* (a Linux computer: files and how to copy them), or *the maker's tool* (arduino-cli has no board for it: sources exported). **The build folder**: `<robot>-build/` with `1-make/<process>/`, `2-circuit-board/` (`gerbers/`), `3-buy/`, `4-program/<id>-<board>/` (the sketch in a folder named after it, as the Arduino IDE wants, its pin map, `compiled/` when it was compiled from its current code in this session, `HOW-TO.txt`), a `README.txt` in the order of the steps and `build.json`. "Export all" or one step at a time; the window chooses the folder with the desktop's dialog (the app's exports folder until then). It never writes into a folder that holds files it did not write, and on a new export removes only what its manifest says it wrote. "Files" shows that folder as a tree, as planned and, once written, as written with sizes. Agents: `get_build_plan`, `export_build` (`steps`, `folder`). The reference hexapod: 45 files in about 14 s — 17 part files, 15 board files, the list, both computers' programs (asserted: every made part has its files, the board is ready, 23 wire pieces, U1 built in with esptool, U2 copied). |
 | Home page | **"Robot Studio" in the top bar opens Home** (brief 102, `src/renderer/src/features/home`): New project (named in place), Open project… (a `project.robotstudio` or an exported archive; desktop only — in a browser the card says why it is off), the samples the `samples/` folder holds, the project open now with "Continue", how an agent connects (the address to copy, when an agent last called) and the **recent projects** — a card each with a picture of the robot, its name, what it is, when it was opened, its parts by group and its numbers; a click opens it, the × takes it off the list (never the files); a project that is gone or cannot be read says so. The list is the server's (`src/server/recent`): every project the studio moves to — opened, made, a sample — goes to the top, at most 16, kept in `recent.json` of the data folder; what each holds is read from its package without opening it. The picture is taken from the 3D view as the person leaves a place for Home (the robot alone, no floor or selection, see-through so it sits on either theme) and kept in `thumbs/`. Agents: `list_recent_projects`, `forget_recent_project` (and `open_project` opens one). Looked at in an isolated web sandbox (both themes, wide and narrow) before it was merged onto the project package. |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 140 tools (`draw_schematic_wires` the newest; 135 counted on the running app, 2026-11-14, the Build place's two and the Home page's two) covering everything above plus `capture_view` (screenshot; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, and which sub-assembly the view is opened on). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 784 tests in 139 files on 2026-11-15, with the schematic's drawn wires, hops and pictures — 757 pass, 27 are skipped, and `samples/firmwareSafety.test.ts` fails: its native C++ host build writes no log on this machine, the same before): the project package and the build folder (see their rows); what a source file holds, read for the Project place (C++ and Python); the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, wearing a cover that no leg touches with the joints of all legs moved together, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| Windows | **Robot Studio is multi-window** (brief 115, section 5d; `src/core/windows.ts`, `src/server/windows`, `src/main/windows.ts`, `features/windows`). It opens as one window. A place's tab dragged out of the top bar, or a source file dragged out of the Code place's file list — or either Shift+clicked — becomes a **window of its own**, where it is let go, on any monitor: the same place (outline, inspector, dialogs and all) or one file in the editor, under a bar that names it and the project, with the pills, undo / redo and "Back into the main window". A place is in one window: its tab stays in the main bar, dimmed and marked, and leads to its window; the main window leaves a place that is taken out, and keeps at least one. The windows are one studio — selection, board and sheet, theme, group eyes, opened sub-assembly and the playing motion are shared (what a window reports goes to the others), each keeps its place — and going somewhere ("Open in Code", "Show" on a problem) is answered by the window that has that place, which comes forward. The server keeps the list from the windows that are connected (each says in its socket's address what it shows), so a browser tab opened on `?view=…` counts like the shell's. The desktop shell makes the windows (hooks `openWindow` / `focusWindow` / `closeWindow`), puts a dropped one under the cursor and whole on that screen, and **remembers which were out and where** (`windows.json` in the data folder, written on every change): they come back with the app, also after the restarts of development, without taking the keyboard, and on a screen that is still there. Closing the main window closes them all. Agents: `list_windows`, `open_window` (a place or a file), `close_window`; `get_ui_state` lists them; `set_ui_state` and `play_motion` show a place in the window that has it; `capture_view` captures that window, or the one named by `window`. Tried on the worktree's own desktop build on the owner's three monitors at 150 % (windows opened, captured, closed, restored over three hard restarts with the same bounds; the main window closed) and in an isolated web sandbox (both themes, wide and narrow; the drag by pointer events sent from the page). |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 147 tools (146 counted on a sandbox server on 2026-11-15 with the three window tools; `draw_schematic_wires` came the same day) covering everything above plus `capture_view` (screenshot of a window; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, which sub-assembly the view is opened on, and the windows that are out). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 796 tests in 142 files on 2026-11-15, with the windows on top of the schematic's drawn wires, hops and pictures — 769 pass, 27 are skipped, and `samples/firmwareSafety.test.ts` fails: its native C++ host build writes no log on this machine, the same before): several windows on one private server (sockets stand in for the windows, a recording shell for the desktop app: a place taken out, shared state, going to a place from another window, the agent's tools), the names of views and the remembered layout; the project package and the build folder (see their rows); what a source file holds, read for the Project place (C++ and Python); the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, wearing a cover that no leg touches with the joints of all legs moved together, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -1876,6 +1970,20 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   poses, and in a place shut in on every side it gives up and says what is left. A wire
   whose route is clear but which still lies in a solid (too much slack, too little
   length) is not mended by it: that takes a tie or another length.
+- Windows (brief 115): a window of its own goes back by its button or by being closed — it cannot be dragged
+  back onto the bar, windows do not dock into each other, split or carry tabs, and nothing but a place or one
+  source file can be taken out (not the outline, the inspector, a sheet of the schematic, a board). A **real
+  mouse drag across monitors in the desktop window has not been done by hand**: the gesture was driven by
+  pointer events sent from the page in a browser sandbox, and the shell's part (a window under the cursor)
+  through the socket (brief 46). What only the renderer's store holds is per window: a joint being dragged or
+  a motion's moment shows in the window it is done in (the others show the stored pose), and so do the
+  selected net, the selected sub-assembly and pick mode. A file's window is the editor alone — no compiler
+  output or program steps, and "Open in Code" at a line goes to the Code place, not to that window; when its
+  file is not in the open project it says so and stays open. The main window's own size and place are not
+  remembered, its title does not name the project, and the window buttons' strip stays dark in the light
+  theme (as before). In a plain browser the windows are popups of the page: one cannot be brought forward
+  from another, and a view opened by typing its address cannot close itself. A window that is minimised is
+  restored when an agent captures it. There is no key for taking a place out (Shift+click, or the agent).
 - The Home page: a robot's picture is taken only when the person goes Home from a place
   with the 3D view (Robot, Motion, Controls) — a project switched from the project menu,
   by an agent or from Code keeps its older picture or none; the picture is whatever the
@@ -2177,6 +2285,20 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   inspector card floats in a stacking context of its own, so a `position: fixed`
   backdrop rendered inside it sat under the top bar. Render such a dialog with
   `createPortal(…, document.body)` (the theme lives on `:root`, so the tokens follow).
+- **A window does not come back the size it was given.** At a display scale of 150 % a window created at
+  1240 × 820 reports 1243 × 824, and `setBounds(getBounds())` adds a pixel each time: a layout restored on
+  every start grew by itself. `setExactBounds` in `src/main/windows.ts` measures the overshoot and asks for
+  that much less; the saved bounds were then the same over repeated restarts. Check anything that stores
+  window geometry by restarting it several times, on the owner's scale.
+- **Capture the pointer when the drag starts, not when the button goes down.** Captured on pointerdown, a
+  row's own buttons (Delete) stopped being clicked: the click goes to whoever holds the capture. `tearOff`
+  listens on the window until the cursor has travelled, captures then, and swallows the one click that ends
+  a drag.
+- **A page can be newer than its server.** A greeting without the new `windows` field (a tab pointed at a
+  server from before) crashed the top bar on `undefined.flatMap`. In development the page is hot-swapped
+  before the server restarts: a field added to the greeting is read with a default.
+- **`.claude/launch.json` is tracked.** A sandbox entry added to it for a session shows up in `git status`:
+  take it out again before committing.
 - **A threshold meant for one case catches another.** "Goes all the way round" was first
   98 % of the turn; a hole crossed by another hole has lost more of its wall than that
   and vanished from the table. Loosened to 70 % it then called the round end of an arm a

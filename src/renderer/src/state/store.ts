@@ -9,7 +9,9 @@ import type { DiagnosticsState } from '@core/diagnostics';
 import type { DriveFrame } from '@core/drive';
 import type { ApprovalRequest, FirmwareState, LibraryError, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
+import { placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import { client } from '@/state/api';
+import { openPopup } from '@/state/popups';
 
 export type TransformMode = 'translate' | 'rotate';
 /** What the drawer under the workspace shows; null = closed. */
@@ -44,6 +46,8 @@ interface AppState {
   diagnostics: DiagnosticsState | null;
 
   workspace: Workspace;
+  /** The places and source files that are in a window of their own (brief 115); the server keeps the list. */
+  windows: StudioWindow[];
   pcbView: PcbViewSettings;
   boardId: string | null;
   schematicSection: SchematicSection;
@@ -89,9 +93,12 @@ interface AppState {
   /** How many times the server ended a physics drive by itself (the design changed, the engine failed). */
   simEnded: number;
   /** A line of a controller's file the Code place is asked to open (a flow step's code); it takes it and clears it. */
-  codeTarget: { partId: string; path: string; line: number } | null;
+  codeTarget: CodeTarget | null;
 
+  /** Goes to a place — in whichever window it lives: one that is out comes forward instead. */
   setWorkspace(w: Workspace): void;
+  /** Takes a place or a source file out into a window of its own; `at` is the point of the screen it was dropped on. */
+  openWindow(view: WindowView, at?: { x: number; y: number }): void;
   setBoardId(id: string | null): void;
   setSchematicView(view: { section: SchematicSection; boardId?: string | null; sheetId?: string | null; assemblyId?: string | null; list?: SchematicList | null }): void;
   setHome(open: boolean): void;
@@ -116,10 +123,12 @@ interface AppState {
   setDrawer(tab: DrawerTab | null): void;
   setAddDialog(kind: AddKind | null): void;
   /** Goes to the Code place at this line; null once the place has taken it. */
-  openCode(target: { partId: string; path: string; line: number } | null): void;
+  openCode(target: CodeTarget | null): void;
 }
 
 let toastSeq = 0;
+
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export const useApp = create<AppState>((set, get) => ({
   connected: false,
@@ -137,7 +146,9 @@ export const useApp = create<AppState>((set, get) => ({
   approvals: [],
   diagnostics: null,
 
-  workspace: 'assembly',
+  // A window of its own shows one place for as long as it lives; a file's window is a piece of the Code place.
+  workspace: client.view ? ('place' in client.view ? client.view.place : 'code') : 'assembly',
+  windows: [],
   pcbView: { ...DEFAULT_PCB_VIEW, hiddenLayers: [] },
   boardId: null,
   schematicSection: 'overview',
@@ -169,14 +180,29 @@ export const useApp = create<AppState>((set, get) => ({
   simEnded: 0,
 
   openCode(target) {
+    // The Code place may be in another window: the line is asked for there.
+    if (target && !showsPlace(client.view, get().windows, 'code')) return void client.call('window.show', { workspace: 'code', code: target }).catch(() => undefined);
     set({ codeTarget: target });
     if (target) get().setWorkspace('code');
   },
   setWorkspace(w) {
+    // A place is shown where it lives (brief 115): asked for from another window, that one is told and comes forward.
+    if (!showsPlace(client.view, get().windows, w)) {
+      void client.call('window.show', { workspace: w }).catch(() => undefined);
+      // In a browser there is no shell to bring a window forward: the page raises the one it opened.
+      if (!client.view && !get().info?.desktop) openPopup(viewKey({ place: placeOf(w) }));
+      return;
+    }
     if (get().home) set({ home: false });
     if (get().workspace === w) return;
     set({ workspace: w });
-    void client.call('ui.update', { workspace: w }).catch(() => undefined);
+    // The server keeps the place of the main window; a window of its own only changes mode (Robot ↔ control mode).
+    if (!client.view) void client.call('ui.update', { workspace: w }).catch(() => undefined);
+  },
+  openWindow(view, at) {
+    // The desktop app makes the window — under the cursor when it was dragged out; a browser opens one of its own.
+    if (get().info?.desktop) void client.call('window.open', { view: viewKey(view), atCursor: !!at }).catch((e) => get().toast('error', (e as Error).message));
+    else openPopup(viewKey(view), at);
   },
   setBoardId(boardId) {
     const project = get().project;
@@ -344,8 +370,10 @@ client.onPush((msg) => {
         pcbView: pcbViewState(msg.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined),
         groupView: msg.ui.groups ?? {},
         ...schematicNavigation(msg.project, msg.ui),
-        // MCP may navigate while this client is disconnected; the server owns shared UI state.
-        workspace: msg.ui.workspace,
+        // A server from before windows says nothing of them (in development the page can be newer than its server for a moment).
+        windows: msg.windows ?? [],
+        // MCP may navigate while this client is disconnected; the server owns shared UI state. A window of its own keeps its place.
+        workspace: client.view ? s.workspace : msg.ui.workspace,
         selection: msg.ui.selection.filter((id) => msg.project.parts.some((part) => part.id === id)),
         focusAssembly: msg.ui.focus,
         playingMotion: msg.ui.playing,
@@ -377,10 +405,36 @@ client.onPush((msg) => {
     case 'activity':
       useApp.setState({ activity: [...s.activity.slice(-299), msg.entry] });
       break;
-    case 'ui':
-      // An agent that shows a place takes the window off the Home page.
-      if (msg.ui.workspace !== s.workspace) useApp.setState({ home: false });
-      useApp.setState({ workspace: msg.ui.workspace, ...(s.project ? { ...schematicNavigation(s.project, msg.ui), pcbView: pcbViewState(s.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined) } : {}), theme: msg.ui.theme, groupView: msg.ui.groups ?? {}, selection: msg.ui.selection, focusAssembly: msg.ui.focus, playingMotion: msg.ui.playing, selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) });
+    case 'ui': {
+      // What an agent sets goes to every window. What another window reports is shared too — the selection, the sheet,
+      // the theme — all but the place: each window keeps its own (brief 115).
+      const shared = msg.from === 'window';
+      const navigation = s.project ? schematicNavigation(s.project, msg.ui) : null;
+      const sameSelection = sameJson(s.selection, msg.ui.selection);
+      const sameSheet = !!navigation && (Object.keys(navigation) as (keyof typeof navigation)[]).every((k) => navigation[k] === s[k]);
+      useApp.setState({
+        // An agent that shows a place takes the main window there, off its Home page.
+        ...(!shared && !client.view && msg.ui.workspace !== s.workspace ? { workspace: msg.ui.workspace, home: false } : {}),
+        ...(s.project && navigation ? { ...navigation, pcbView: pcbViewState(s.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined) } : {}),
+        theme: msg.ui.theme,
+        groupView: sameJson(s.groupView, msg.ui.groups ?? {}) ? s.groupView : (msg.ui.groups ?? {}),
+        selection: sameSelection ? s.selection : msg.ui.selection,
+        focusAssembly: msg.ui.focus,
+        playingMotion: msg.ui.playing,
+        // Another window's unrelated change (its theme, a group's eye) leaves what is picked here alone.
+        ...(shared && sameSelection && sameSheet ? {} : { selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) }),
+      });
+      break;
+    }
+    case 'windows':
+      useApp.setState({ windows: msg.windows });
+      break;
+    case 'goto':
+      // Somebody asks for something that lives in this window: a place (or a mode of it), a line of code.
+      if (showsPlace(client.view, s.windows, msg.workspace)) useApp.setState({ workspace: msg.workspace, home: false, ...(msg.code ? { codeTarget: msg.code } : {}) });
+      break;
+    case 'close':
+      window.close();
       break;
     case 'sim':
       if (msg.frame) useApp.setState({ simFrame: msg.frame });

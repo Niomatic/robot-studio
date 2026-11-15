@@ -42,4 +42,4 @@ const CONTROL_MODE: WorkspaceInfo = { id: 'controls', label: 'Robot', formal: 'T
 export const workspaceInfo = (id: Workspace): WorkspaceInfo => (id === 'controls' ? CONTROL_MODE : (WORKSPACE_LIST.find((w) => w.id === id) ?? WORKSPACE_LIST[0]));
 
 /** The place a workspace belongs to in the top bar. */
-export const placeOf = (id: Workspace): Workspace => (id === 'controls' ? 'assembly' : id);
+export { placeOf } from '@core/windows';

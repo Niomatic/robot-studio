@@ -1,7 +1,10 @@
-import { Cpu, FilePlus, Trash2 } from 'lucide-react';
+import { AppWindow, Cpu, FilePlus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { pinMapFileName } from '@core/pinmap';
 import type { FirmwareFile, ModuleDef, PartInstance } from '@core/types';
+import { viewKey } from '@core/windows';
+import { tearOff } from '@/features/windows/tearOff';
+import { useApp } from '@/state/store';
 
 export interface Controller {
   part: PartInstance;
@@ -22,11 +25,19 @@ interface FilePaneProps {
   onDelete(file: OpenFile): void;
 }
 
-/** The controllers of the project and the source files of each. */
+/** The controllers of the project and the source files of each. A file dragged out of the list becomes a window of its own (brief 115). */
 export function FilePane({ controllers, files, active, onOpen, onCreate, onDelete }: FilePaneProps) {
   const [naming, setNaming] = useState<string | null>(null);
   const [name, setName] = useState('');
   const isActive = (partId: string, path: string) => active?.partId === partId && active.path === path;
+  const windows = useApp((s) => s.windows);
+  /** The mark of a file that has a window of its own. */
+  const outMark = (partId: string, path: string) =>
+    windows.some((w) => w.id === viewKey({ file: { partId, path } })) && (
+      <span className="out-mark" title="Also open in a window of its own">
+        <AppWindow size={11} />
+      </span>
+    );
 
   const finishNaming = (partId: string) => {
     const path = name.trim();
@@ -53,8 +64,9 @@ export function FilePane({ controllers, files, active, onOpen, onCreate, onDelet
             {files
               .filter((f) => f.partId === part.id)
               .map((f) => (
-                <div key={f.path} className={`file-item ${isActive(part.id, f.path) ? 'active' : ''}`} onClick={() => onOpen({ partId: part.id, path: f.path })}>
+                <div key={f.path} className={`file-item ${isActive(part.id, f.path) ? 'active' : ''}`} onClick={() => onOpen({ partId: part.id, path: f.path })} {...tearOff({ file: { partId: part.id, path: f.path } }, f.path, '.file-pane')}>
                   {f.path}
+                  {outMark(part.id, f.path)}
                   <span className="row-actions">
                     <button
                       className="icon-btn sm"
@@ -69,8 +81,9 @@ export function FilePane({ controllers, files, active, onOpen, onCreate, onDelet
                   </span>
                 </div>
               ))}
-            <div className={`file-item ${isActive(part.id, mapName) ? 'active' : ''}`} onClick={() => onOpen({ partId: part.id, path: mapName })} title="Generated from the schematic">
+            <div className={`file-item ${isActive(part.id, mapName) ? 'active' : ''}`} onClick={() => onOpen({ partId: part.id, path: mapName })} title="Generated from the schematic" {...tearOff({ file: { partId: part.id, path: mapName } }, mapName, '.file-pane')}>
               {mapName}
+              {outMark(part.id, mapName)}
               <span className="gen">generated</span>
             </div>
             {naming === part.id && (

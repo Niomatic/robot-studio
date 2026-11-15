@@ -1,0 +1,75 @@
+import { WORKSPACES, type Workspace } from './types';
+
+/**
+ * The windows of the studio (brief 115). There is the main window, with the top bar,
+ * which shows whichever place is asked for; and there are windows of their own, each
+ * showing one thing that was taken out of it: a place, or one source file of a controller.
+ * A view has one window at most, so its name is also the id of that window.
+ */
+
+/** A place of the top bar. Controls is not one: it is a mode of the Robot place (brief 78). */
+export type Place = Exclude<Workspace, 'controls'>;
+
+export const PLACES = WORKSPACES.filter((w): w is Place => w !== 'controls');
+
+/** The place a workspace belongs to. */
+export const placeOf = (workspace: Workspace): Place => (workspace === 'controls' ? 'assembly' : workspace);
+
+export interface CodeFile {
+  partId: string;
+  path: string;
+}
+
+/** A line of a controller's file that the Code place is asked to open. */
+export interface CodeTarget extends CodeFile {
+  line: number;
+}
+
+/** What a window of its own shows. */
+export type WindowView = { place: Place } | { file: CodeFile };
+
+export interface StudioWindow {
+  /** The name of its view: "place:schematic", "file:U1:main.ino". */
+  id: string;
+  view: WindowView;
+}
+
+/** The id the main window is asked for by. */
+export const MAIN_WINDOW = 'main';
+/** More windows than this are refused: an agent in a loop must not fill the desktop. */
+export const MAX_WINDOWS = 12;
+
+const PART_ID = /^[A-Za-z0-9_-]{1,40}$/;
+/** A file name as a controller has them: no control characters, not too long. */
+const validPath = (path: string) => path.length > 0 && path.length <= 200 && !/[\u0000-\u001f]/.test(path);
+
+export const viewKey = (view: WindowView): string => ('place' in view ? `place:${view.place}` : `file:${view.file.partId}:${view.file.path}`);
+
+/** The view a name stands for; null for anything that is not the name of one (it comes from an address, a file, an agent). */
+export function parseView(key: unknown): WindowView | null {
+  if (typeof key !== 'string') return null;
+  if (key.startsWith('place:')) {
+    const place = PLACES.find((p) => p === key.slice(6));
+    return place ? { place } : null;
+  }
+  if (!key.startsWith('file:')) return null;
+  const cut = key.indexOf(':', 5);
+  const partId = key.slice(5, cut);
+  const path = key.slice(cut + 1);
+  return cut > 5 && PART_ID.test(partId) && validPath(path) ? { file: { partId, path } } : null;
+}
+
+/** The places that are in a window of their own. */
+export const heldPlaces = (windows: StudioWindow[]): Place[] => windows.flatMap((w) => ('place' in w.view ? [w.view.place] : []));
+
+/**
+ * True when a window is where a place is shown: a window of its own shows its one place
+ * (and the modes of it); the main window shows every place that is not out.
+ */
+export function showsPlace(own: WindowView | null, windows: StudioWindow[], workspace: Workspace): boolean {
+  const place = placeOf(workspace);
+  return own ? 'place' in own && own.place === place : !heldPlaces(windows).includes(place);
+}
+
+/** Where the main window goes when the place it shows is taken out: Robot, else the first place still in it; null when none is left. */
+export const fallbackPlace = (held: Place[]): Place | null => PLACES.find((p) => !held.includes(p)) ?? null;

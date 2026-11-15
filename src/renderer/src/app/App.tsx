@@ -8,6 +8,9 @@ import { ErrorBoundary } from '@/shell/ErrorBoundary';
 import { InsightPanel } from '@/shell/InsightPanel';
 import { Connecting, Toasts } from '@/shell/Toasts';
 import { TopBar } from '@/shell/TopBar';
+import { WindowBar } from '@/shell/WindowBar';
+import { FileWindow } from '@/features/code/FileWindow';
+import { client } from '@/state/api';
 import { useApp } from '@/state/store';
 import { useShortcuts } from './shortcuts';
 import { placeOf, workspaceInfo } from './workspaces';
@@ -16,6 +19,9 @@ import { placeOf, workspaceInfo } from './workspaces';
  * The window: a bar across the top, and under it the place you are working in, filling
  * everything. Panels float over the place: the robot's outline (in Robot), the card of
  * what is selected, and what the pills of the top bar open. Nothing else is on screen.
+ *
+ * A window of its own (brief 115) is the same composition around one place — or around
+ * one source file — with a bar that names it in place of the top bar.
  */
 export function App() {
   const ready = useApp((s) => s.project !== null && s.info !== null);
@@ -28,14 +34,16 @@ export function App() {
   if (!ready) return <Connecting />;
 
   const View = workspaceInfo(workspace).view;
+  const own = client.view;
+  const file = own && 'file' in own ? own.file : null;
   return (
     // capture_view waits for data-workspace on this element: keep it.
-    <div className="app" data-connected={connected} data-port={port} data-workspace={workspace}>
-      <TopBar />
+    <div className={`app ${own ? 'own-window' : ''}`} data-connected={connected} data-port={port} data-workspace={workspace}>
+      {own ? <WindowBar view={own} /> : <TopBar />}
       <main className="stage">
         <div className="workspace">
           <ErrorBoundary name={home ? 'Home' : 'This place'} resetKey={home ? 'home' : workspace}>
-            {home ? <HomeView /> : <View />}
+            {home ? <HomeView /> : file ? <FileWindow file={file} /> : <View />}
           </ErrorBoundary>
         </div>
       </main>
@@ -46,7 +54,7 @@ export function App() {
         </ErrorBoundary>
       )}
       {/* Controls and PCB provide their own contextual panels; Project shows files and Build its sheets, not what is selected. */}
-      {!home && workspace !== 'controls' && workspace !== 'pcb' && workspace !== 'project' && workspace !== 'build' && (
+      {!home && !file && workspace !== 'controls' && workspace !== 'pcb' && workspace !== 'project' && workspace !== 'build' && (
         <ErrorBoundary name="The inspector">
           <Inspector />
         </ErrorBoundary>
