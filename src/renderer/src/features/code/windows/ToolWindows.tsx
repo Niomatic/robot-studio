@@ -9,6 +9,7 @@ import { FindWindow } from './FindWindow';
 import { ProblemsWindow } from './ProblemsWindow';
 import { ProjectWindow } from './ProjectWindow';
 import { RobotWindow } from './RobotWindow';
+import { RunWindow } from './RunWindow';
 import { SerialWindow } from './SerialWindow';
 import { StructureWindow } from './StructureWindow';
 
@@ -28,6 +29,8 @@ export function ToolWindows({ side, controllers, controller, markers }: { side: 
       return <FindWindow />;
     case 'build':
       return <BuildWindow controller={controller} />;
+    case 'run':
+      return <RunWindow />;
     case 'serial':
       return <SerialWindow controller={controller} />;
     case 'robot':

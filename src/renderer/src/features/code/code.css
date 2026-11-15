@@ -235,3 +235,24 @@
   .ide-keymap { columns: 1; }
 }
 .ide-row .out-mark { flex: none; color: var(--accent); display: inline-flex; }
+
+/* Run and deploy (brief 126): the interpreter, the device, the Run console */
+.ide-interp, .ide-deploy-to { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px 0 7px; border-radius: var(--radius-sm); background: var(--ide-editor); border: 1px solid var(--line); color: var(--text); white-space: nowrap; cursor: pointer; font: inherit; font-size: 12.5px; }
+.ide-interp:hover, .ide-deploy-to:hover { border-color: var(--line-strong); }
+.ide-interp .py { font: 700 9px/1 var(--font); color: var(--group-motion); background: color-mix(in srgb, var(--group-motion) 16%, transparent); border-radius: 4px; padding: 3px 4px; }
+.ide-deploy-to { color: var(--text-2); font-family: var(--mono); font-size: 12px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.ide-tb.stop:not(:disabled) svg { color: var(--err); }
+.ide-run-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ide-run-head .job { display: flex; align-items: center; gap: 6px; font: 12px var(--mono); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ide-run-state { font-size: 11.5px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+.ide-run-state.run { color: var(--accent); background: var(--accent-soft); }
+.ide-run-state.ok { color: var(--ok); background: var(--ok-soft); }
+.ide-run-state.err { color: var(--err); background: var(--err-soft); }
+.ide-run-state.idle { color: var(--text-3); }
+.ide-pop.deploy { width: 460px; }
+.ide-form { display: flex; flex-direction: column; gap: 9px; padding: 10px 14px 4px; }
+.ide-form label { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-2); }
+.ide-form .input { height: 28px; }
+.ide-form .note { margin: 2px 0 6px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
+.ide-form .note.bad { color: var(--err); }
+.ide-form code { font: 11.5px var(--mono); color: var(--text-2); background: var(--bg-3); border-radius: 4px; padding: 0 4px; }

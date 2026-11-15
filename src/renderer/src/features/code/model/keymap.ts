@@ -75,13 +75,14 @@ export const KEYMAP: KeyBinding[] = [
   place('rename', 'Rename', ['Shift+F6'], 'Refactor'),
   edit('editor.action.formatDocument', 'Reformat Code', ['Ctrl+Alt+L'], 'Refactor'),
 
-  place('build', 'Build', ['Ctrl+F9'], 'Build and upload'),
-  place('upload', 'Upload', ['Shift+F10'], 'Build and upload'),
+  place('build', 'Build (a sketch)', ['Ctrl+F9'], 'Build and upload'),
+  place('run', 'Run (Python) / Upload (a sketch)', ['Shift+F10'], 'Build and upload'),
+  place('stop', 'Stop', ['Ctrl+F2'], 'Build and upload'),
 
   place('tool:project', 'Project', ['Alt+1'], 'Tool windows'),
   place('tool:bookmarks', 'Bookmarks', ['Alt+2', 'Shift+F11'], 'Tool windows'),
   place('tool:find', 'Find', ['Alt+3'], 'Tool windows'),
-  place('tool:serial', 'Serial Monitor (Run)', ['Alt+4'], 'Tool windows'),
+  place('tool:run', 'Run', ['Alt+4'], 'Tool windows'),
   place('tool:problems', 'Problems', ['Alt+6'], 'Tool windows'),
   place('tool:structure', 'Structure', ['Alt+7'], 'Tool windows'),
   place('tool:build', 'Build', ['Alt+0'], 'Tool windows', true),

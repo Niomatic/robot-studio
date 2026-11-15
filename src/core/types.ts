@@ -5,6 +5,7 @@
  * Everything in this file is plain JSON-serialisable data.
  */
 
+import type { DeployTarget } from './deploy';
 import type { SolidDef } from './solid';
 import type { PcbEngineeringSpec } from './pcbEngineeringSpec';
 import type { SchematicSymbol } from './symbols';
@@ -336,7 +337,8 @@ export interface PartInstance {
   visible?: boolean;
   locked?: boolean;
   /** Firmware target overrides for a controller (board variant, upload port). */
-  build?: { fqbn?: string; port?: string };
+  /** How it is programmed: the board variant and port of a microcontroller; where a Linux computer's files are deployed. */
+  build?: { fqbn?: string; port?: string; deploy?: DeployTarget };
 }
 
 /**
@@ -646,7 +648,7 @@ export interface UiState {
 }
 
 /** The tool windows of the Code place (brief 116), as agents name them. */
-export const CODE_TOOLS = ['project', 'structure', 'bookmarks', 'problems', 'find', 'build', 'serial', 'robot', 'agent'] as const;
+export const CODE_TOOLS = ['project', 'structure', 'bookmarks', 'problems', 'find', 'build', 'run', 'serial', 'robot', 'agent'] as const;
 export type CodeTool = (typeof CODE_TOOLS)[number];
 
 export interface ActivityEntry {

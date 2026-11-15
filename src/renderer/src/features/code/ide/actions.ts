@@ -21,7 +21,7 @@ export const place: { editor: monaco.editor.IStandaloneCodeEditor | null; saver:
 const toast = (text: string) => useApp.getState().toast('info', text);
 
 /** The controller of the open tab, with its module. */
-function controller() {
+export function controller() {
   const s = useApp.getState();
   const active = useCode.getState().active;
   if (!s.project || !active) return null;
@@ -83,11 +83,53 @@ function build(): void {
   void request('firmware.build', { partId: c.part.id });
 }
 
-/** Shift+F10: uploads when every step before it is done; otherwise shows the steps, so the missing one is plain. */
+/** What the open file is run as (brief 126): a Python file runs here, a sketch is built and uploaded, a Linux computer's files are deployed. */
+export function runKind(c: ReturnType<typeof controller>, path: string | undefined): { python: boolean; linux: boolean; sketch: boolean } {
+  const linux = c?.def.programmable?.platform === 'linux';
+  const python = !!path && /\.py$/i.test(path);
+  return { python, linux, sketch: !!c && !linux && !python };
+}
+
+/** Runs the open Python file on this computer, in the Run console. */
+function runPython(): void {
+  const active = useCode.getState().active;
+  if (!active || !/\.py$/i.test(active.path)) return toast('Open a Python file to run it.');
+  place.saver?.flush();
+  useCode.getState().showTool('run');
+  void request('run.python', { partId: active.partId, path: active.path });
+}
+
+/** Copies a Linux controller's files to its device; asks where to first, when it does not know. */
+function deploy(): void {
+  const c = controller();
+  if (!c || c.def.programmable?.platform !== 'linux') return toast('Deploy is for a Linux computer (a Raspberry Pi); a microcontroller is uploaded.');
+  if (!c.part.build?.deploy) return useCode.getState().setPopup({ kind: 'deploy', partId: c.part.id });
+  place.saver?.flush();
+  useCode.getState().showTool('run');
+  void request('run.deploy', { partId: c.part.id });
+}
+
+/** Shift+F10, as JetBrains' Run: a Python file runs, a sketch is uploaded, any other file of a Linux computer is deployed. */
+function runOrUpload(): void {
+  const c = controller();
+  const kind = runKind(c, useCode.getState().active?.path);
+  if (kind.python) return runPython();
+  if (kind.linux) return deploy();
+  upload();
+}
+
+/** Ctrl+F2: stops what runs in the Run console. */
+function stop(): void {
+  if (useApp.getState().run?.running) void request('run.stop');
+  else toast('Nothing is running.');
+}
+
+/** Uploads when every step before it is done; otherwise shows the steps, so the missing one is plain. */
 function upload(): void {
   const c = controller();
   const fw = useApp.getState().firmware;
   if (!c || !fw) return toast('Open a controller\'s file to upload it.');
+  if (c.def.programmable?.platform === 'linux') return deploy();
   place.saver?.flush();
   useCode.getState().showTool('build');
   const steps = programSteps(c.part, c.def, fw);
@@ -118,6 +160,15 @@ const ACTIONS: Record<string, () => void | Promise<void>> = {
   toggleBookmark: () => useCode.getState().toggleBookmark(),
   build,
   upload,
+  run: runOrUpload,
+  runPython,
+  stop,
+  deploy,
+  deploySettings: () => {
+    const c = controller();
+    if (c) useCode.getState().setPopup({ kind: 'deploy', partId: c.part.id });
+  },
+  interpreter: () => useCode.getState().setPopup({ kind: 'interpreter' }),
   hideAll: () => useCode.getState().hideAll(),
   lastTool: () => {
     const s = useCode.getState();

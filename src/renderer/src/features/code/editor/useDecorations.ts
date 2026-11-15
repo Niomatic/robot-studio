@@ -64,9 +64,10 @@ export function useDecorations(active: SourceRef | null): void {
       });
     }
     const start = startLine(text, active.path);
-    if (start > 0 && !/\.py$/i.test(active.path)) {
-      decorations.push({ range: line(start), options: { glyphMarginClassName: 'ide-glyph run', glyphMarginHoverMessage: { value: `Upload to ${active.partId} — Shift+F10` } } });
-      glyph.set(start, () => runAction('upload'));
+    if (start > 0) {
+      const python = /\.py$/i.test(active.path);
+      decorations.push({ range: line(start), options: { glyphMarginClassName: 'ide-glyph run', glyphMarginHoverMessage: { value: python ? `Run ${active.path} here — Shift+F10` : `Upload to ${active.partId} — Shift+F10` } } });
+      glyph.set(start, () => runAction(python ? 'runPython' : 'upload'));
     }
 
     const collection = editor.createDecorationsCollection(decorations);

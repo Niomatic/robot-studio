@@ -7,7 +7,7 @@ import { DEFAULT_PCB_VIEW, pcbViewState, type PcbViewSettings } from '@core/pcbV
 import type { SchematicList, SchematicSection } from '@core/electricalRole';
 import type { DiagnosticsState } from '@core/diagnostics';
 import type { DriveFrame } from '@core/drive';
-import type { ApprovalRequest, FirmwareState, LibraryError, SerialMonitorState, ServerInfo } from '@core/protocol';
+import type { ApprovalRequest, FirmwareState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
 import { placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import { client } from '@/state/api';
@@ -99,6 +99,9 @@ interface AppState {
   /** The serial monitor of the Code place, and what came in while it was open (capped). */
   serial: SerialMonitorState | null;
   serialText: string;
+  /** The Run console of the Code place (a Python run or a deploy) and what it printed (capped). */
+  run: RunState | null;
+  runText: string;
 
   /** Goes to a place — in whichever window it lives: one that is out comes forward instead. */
   setWorkspace(w: Workspace): void;
@@ -184,6 +187,8 @@ export const useApp = create<AppState>((set, get) => ({
   projectOrigin: 'load',
   serial: null,
   serialText: '',
+  run: null,
+  runText: '',
   simFrame: null,
   simEnded: 0,
 
@@ -461,6 +466,12 @@ client.onPush((msg) => {
       break;
     case 'serial-data':
       useApp.setState({ serialText: (s.serialText + msg.text).slice(-200_000) });
+      break;
+    case 'run':
+      useApp.setState({ run: msg.state, ...(msg.state.running && msg.state.startedAt !== s.run?.startedAt ? { runText: '' } : {}) });
+      break;
+    case 'run-output':
+      useApp.setState({ runText: (s.runText + msg.text).slice(-300_000) });
       break;
     case 'job-log':
       // A new job starts a fresh log; the same job appends (capped so a long install cannot grow forever).

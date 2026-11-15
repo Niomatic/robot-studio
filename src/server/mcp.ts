@@ -16,6 +16,8 @@ import type { DrawingService } from './solids/DrawingService';
 import type { WireService } from './wires/WireService';
 import type { LanguageService } from './language/LanguageService';
 import type { SerialMonitor } from './serial/SerialMonitor';
+import type { RunService } from './python/RunService';
+import { registerRunTools } from './mcp/runTools';
 import { registerSerialTools } from './mcp/serialTools';
 import { registerClearanceTools } from './mcp/clearanceTools';
 import { registerDrawingTools } from './mcp/drawingTools';
@@ -83,6 +85,8 @@ export interface McpContext {
   language?: LanguageService;
   /** The window's serial monitor; agents read what came in, only the person sends. */
   serial?: SerialMonitor;
+  /** The Run console: Python run on this computer, files deployed to a Linux controller. */
+  runs?: RunService;
   approvals: ApprovalBroker;
   /** The windows of the studio; absent in tests that build a context without them. */
   windows?: WindowService;
@@ -175,6 +179,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerLanguageTools(tool, ctx, run);
   registerFirmwareTools(tool, ctx, run);
   if (ctx.serial) registerSerialTools(tool, ctx.serial);
+  if (ctx.runs) registerRunTools(tool, ctx, ctx.runs, run);
   registerPcbTools(tool, ctx, run);
   if (ctx.kicad) registerKicadTools(tool, ctx.kicad);
   registerAnalysisTools(tool, ctx);

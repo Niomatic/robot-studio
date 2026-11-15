@@ -104,6 +104,9 @@
   --syn-field: #c77dbb;
   --syn-macro: #b3ae60;
   --syn-type: #b5b6e3;
+  --syn-builtin: #8888c6;
+  --syn-self: #94558d;
+  --syn-doc: #5f826b;
 
   --radius: 10px;
   --radius-sm: 7px;
@@ -213,6 +216,9 @@
   --syn-field: #871094;
   --syn-macro: #9e880d;
   --syn-type: #0e7c86;
+  --syn-builtin: #000080;
+  --syn-self: #94558d;
+  --syn-doc: #8c8c8c;
 
   --shadow: 0 8px 26px rgba(16, 24, 40, 0.11), 0 0 0 0.5px rgba(16, 24, 40, 0.1);
 

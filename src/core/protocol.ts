@@ -139,6 +139,31 @@ export interface SerialMonitorState {
   error?: string;
 }
 
+/**
+ * The Run console of the Code place (brief 126): the job it shows — a Python file run on this
+ * computer, or a Linux controller's files deployed over SSH — and how it ended.
+ */
+export interface RunState {
+  kind: 'run' | 'deploy' | null;
+  running: boolean;
+  partId?: string;
+  path?: string;
+  /** What runs, in words: "python main.py", "Deploy U2 to pi@hexapod.local:~/hexapod". */
+  label?: string;
+  exitCode?: number | null;
+  /** Why it could not start, or what went wrong, in a sentence. */
+  error?: string;
+  startedAt?: number;
+}
+
+/** The Python interpreter runs use on this computer (a setting of the computer, not of the project). */
+export interface PythonInterpreterInfo {
+  path: string;
+  version: string;
+  source: 'py launcher' | 'PATH' | 'added';
+  launcherDefault?: boolean;
+}
+
 export interface FirmwareState {
   toolchain: ToolchainStatus;
   /** The one toolchain job running right now, if any. */
@@ -152,7 +177,7 @@ export interface FirmwareState {
 /** Something an agent asked for that the user has to allow in the window. */
 export interface ApprovalRequest {
   id: number;
-  kind: 'upload' | 'install';
+  kind: 'upload' | 'install' | 'run' | 'deploy';
   title: string;
   detail: string;
 }
@@ -182,6 +207,10 @@ export type ServerPush =
   | { type: 'serial'; state: SerialMonitorState }
   /** What a board printed while the serial monitor is open. */
   | { type: 'serial-data'; text: string }
+  /** The Run console: a Python run or a deploy, started, running, ended. */
+  | { type: 'run'; state: RunState }
+  /** What the running job printed. */
+  | { type: 'run-output'; text: string }
   | { type: 'reply'; id: number; ok: true; result: unknown }
   | { type: 'reply'; id: number; ok: false; error: string };
 

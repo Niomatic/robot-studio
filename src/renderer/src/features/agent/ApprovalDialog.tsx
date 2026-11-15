@@ -32,7 +32,7 @@ export function ApprovalDialog() {
           <div className="row" style={{ marginTop: 16 }}>
             <label className="check grow">
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              Allow {pending.kind === 'upload' ? 'uploads' : 'installs'} without asking until Robot Studio restarts
+              Allow {{ upload: 'uploads', install: 'installs', run: 'runs', deploy: 'deploys' }[pending.kind]} without asking until Robot Studio restarts
             </label>
             <button className="btn" onClick={() => answer(false)}>
               Deny

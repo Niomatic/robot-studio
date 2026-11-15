@@ -1,12 +1,11 @@
 import * as monaco from 'monaco-editor/editor/editor.api';
 import 'monaco-editor/features/register.all';
-import 'monaco-editor/languages/definitions/cpp/register';
-import 'monaco-editor/languages/definitions/python/register';
 // JSON with its own worker (the language starts it itself): the project's files, read in the Project place.
 import 'monaco-editor/languages/features/json/register';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import type { Theme } from '@core/types';
 import { jetbrainsRules } from './editor/keybindings';
+import { registerLanguages } from './editor/languages';
 
 /**
  * Monaco — the editor of VS Code — set up once for the studio: every editing feature, the two
@@ -17,6 +16,7 @@ import { jetbrainsRules } from './editor/keybindings';
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 
+registerLanguages(monaco);
 const keys = monaco.editor.addKeybindingRules(jetbrainsRules(monaco));
 
 const defined = new Set<Theme>();
@@ -56,7 +56,12 @@ export function studioTheme(theme: Theme): string {
       ...rule(['number', 'number.float', 'number.hex', 'number.octal', 'number.binary'], '--syn-number'),
       ...rule(['comment', 'comment.doc'], '--syn-comment', 'italic'),
       ...rule(['keyword.directive', 'keyword.directive.include', 'annotation', 'tag'], '--syn-macro'),
-      ...rule(['type', 'type.identifier'], '--syn-type'),
+      ...rule(['type', 'type.identifier', 'type.declaration'], '--syn-type'),
+      ...rule(['function', 'function.declaration'], '--syn-function'),
+      ...rule(['constant'], '--syn-constant', 'italic'),
+      ...rule(['builtin'], '--syn-builtin'),
+      ...rule(['variable.self'], '--syn-self'),
+      ...rule(['string.doc'], '--syn-doc', 'italic'),
       // … and clangd's semantic tokens over them.
       ...rule(['function', 'method'], '--syn-function'),
       ...rule(['macro'], '--syn-macro'),
@@ -64,6 +69,8 @@ export function studioTheme(theme: Theme): string {
       ...rule(['variable.readonly', 'enumMember'], '--syn-constant', 'italic'),
       ...rule(['namespace', 'type', 'class', 'struct', 'enum', 'interface', 'typeParameter', 'concept'], '--syn-type'),
       ...rule(['comment'], '--syn-comment'),
+      // A name clangd knows to be a variable or a parameter is plain text, whatever the grammar guessed.
+      ...rule(['variable', 'parameter'], '--syn-text'),
     ],
     colors: {
       'editor.background': token('--ide-editor'),

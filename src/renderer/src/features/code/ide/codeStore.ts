@@ -35,6 +35,8 @@ export type Popup =
   | { kind: 'structure' }
   | { kind: 'findInFiles'; query: string }
   | { kind: 'rename'; at: Located; name: string }
+  | { kind: 'interpreter' }
+  | { kind: 'deploy'; partId: string }
   | null;
 
 /** Who changed which line of a file, and what an agent's latest change replaced (to put it back). */

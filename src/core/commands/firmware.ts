@@ -1,3 +1,4 @@
+import { checkDeployTarget, type DeployTarget } from '../deploy';
 import { pinMapFileName } from '../pinmap';
 import type { ModuleDef, ModuleLookup, Project } from '../types';
 import { defOf, partOf } from './shared';
@@ -8,8 +9,8 @@ export type FirmwareCommand =
   /** Several files of one controller at once — one step of the history (a rename across files). */
   | { type: 'firmware.writeMany'; partId: string; files: { path: string; content: string }[] }
   | { type: 'firmware.remove'; partId: string; path: string }
-  /** Build target of a controller. Pass null to go back to the module's default / auto-detection. */
-  | { type: 'firmware.config'; partId: string; fqbn?: string | null; port?: string | null };
+  /** Build target of a controller. Pass null to go back to the module's default / auto-detection. `deploy`: where a Linux computer's files go (null forgets it). */
+  | { type: 'firmware.config'; partId: string; fqbn?: string | null; port?: string | null; deploy?: DeployTarget | null };
 
 type Result = Record<string, unknown>;
 
@@ -95,9 +96,16 @@ function config(p: Project, cmd: Extract<FirmwareCommand, { type: 'firmware.conf
       build.port = port;
     }
   }
+  if (cmd.deploy !== undefined) {
+    if (cmd.deploy === null) delete build.deploy;
+    else {
+      if (def.programmable.platform !== 'linux') throw new Error(`${part.id} (${def.name}) is flashed over USB, not deployed: only a Linux computer (a Raspberry Pi) has its files copied over SSH.`);
+      build.deploy = checkDeployTarget(cmd.deploy);
+    }
+  }
   if (Object.keys(build).length) part.build = build;
   else delete part.build;
-  return { partId: part.id, fqbn: build.fqbn ?? def.programmable.fqbn ?? null, port: build.port ?? null };
+  return { partId: part.id, fqbn: build.fqbn ?? def.programmable.fqbn ?? null, port: build.port ?? null, deploy: build.deploy ?? null };
 }
 
 export function applyFirmwareCommand(p: Project, cmd: FirmwareCommand, lookup: ModuleLookup): Result {

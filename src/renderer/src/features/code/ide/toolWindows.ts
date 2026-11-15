@@ -1,11 +1,11 @@
-import { Bookmark, FileSearch, Folder, Hammer, ListTree, Sparkles, TriangleAlert, Unplug, Bot, type LucideIcon } from 'lucide-react';
+import { Bookmark, FileSearch, Folder, Hammer, ListTree, Play, Sparkles, TriangleAlert, Unplug, Bot, type LucideIcon } from 'lucide-react';
 
 /**
  * The tool windows of the Code place, as JetBrains has them (brief 116): each docks on one side,
  * opens and closes with its key or its stripe button, and one per side is open at a time.
  */
 
-export type ToolId = 'project' | 'structure' | 'bookmarks' | 'problems' | 'find' | 'build' | 'serial' | 'robot' | 'agent';
+export type ToolId = 'project' | 'structure' | 'bookmarks' | 'problems' | 'find' | 'build' | 'run' | 'serial' | 'robot' | 'agent';
 export type Side = 'left' | 'bottom' | 'right';
 
 export interface ToolWindow {
@@ -26,7 +26,8 @@ export const TOOL_WINDOWS: ToolWindow[] = [
   { id: 'problems', name: 'Problems', icon: TriangleAlert, side: 'bottom', keys: 'Alt+6', about: "clangd's and the compiler's messages" },
   { id: 'find', name: 'Find', icon: FileSearch, side: 'bottom', keys: 'Alt+3', about: 'Results of Find in Files and Find Usages' },
   { id: 'build', name: 'Build', icon: Hammer, side: 'bottom', keys: 'Alt+0', about: 'Building and uploading: the guided steps and the compiler' },
-  { id: 'serial', name: 'Serial', icon: Unplug, side: 'bottom', keys: 'Alt+4', about: 'What the board prints over USB, and lines sent to it' },
+  { id: 'run', name: 'Run', icon: Play, side: 'bottom', keys: 'Alt+4', about: 'A Python file run on this computer, or files deployed to a Raspberry Pi' },
+  { id: 'serial', name: 'Serial', icon: Unplug, side: 'bottom', about: 'What the board prints over USB, and lines sent to it' },
   { id: 'robot', name: 'Robot', icon: Bot, side: 'right', about: 'What the open file touches: pins, motions, controls' },
   { id: 'agent', name: 'Agent', icon: Sparkles, side: 'right', about: 'What agents changed in the code since you last looked' },
 ];

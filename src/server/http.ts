@@ -42,6 +42,7 @@ import { SolidService } from './solids/SolidService';
 import { ClearanceService } from './solids/ClearanceService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
 import { SerialMonitor, type LineEnding } from './serial/SerialMonitor';
+import { RunService } from './python/RunService';
 import { ProjectStore } from './store';
 import { WindowService, type WindowClient } from './windows/WindowService';
 
@@ -151,6 +152,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const clearance = new ClearanceService(store, kernel, solids);
   const drawings = new DrawingService(store, kernel, solids);
   const language = new LanguageService(store, opts.dataDir);
+  const runs = new RunService(store, opts.dataDir);
   const serial = new SerialMonitor(() => (firmware.state.toolchain.available ? (firmware.state.toolchain.path ?? null) : null));
   const samples = new SampleService(store, solids, eda, opts.samplesDir);
   // The projects opened lately, for the Home page and for agents.
@@ -169,7 +171,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   // Which places and files are in a window of their own, and where a place is shown when it is asked for.
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, serial, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, serial, runs, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -279,6 +281,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   firmware.on('port', () => serial.close());
   serial.on('state', (state) => broadcast({ type: 'serial', state }));
   serial.on('data', (text: string) => broadcast({ type: 'serial-data', text }));
+  runs.on('state', (state) => broadcast({ type: 'run', state }));
+  runs.on('output', (text: string) => broadcast({ type: 'run-output', text }));
   approvals.on('change', () => broadcast({ type: 'approvals', requests: approvals.requests }));
   windows.on('change', () => broadcast({ type: 'windows', windows: windows.list }));
   drive.on('frame', (frame: DriveFrame) => broadcast({ type: 'sim', frame }));
@@ -360,6 +364,13 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'serial.send': (p: { text: string; ending?: LineEnding }) => serial.send(p.text, p.ending),
     'serial.close': () => serial.close(),
     'serial.clear': () => serial.clear(),
+    'python.interpreters': (p?: { refresh?: boolean }) => runs.interpreters(!!p?.refresh),
+    'python.choose': (p: { path: string }) => runs.choose(p?.path),
+    'run.python': (p: { partId: string; path: string }) => runs.run(p?.partId, p?.path),
+    'run.deploy': (p: { partId: string }) => runs.deploy(p?.partId),
+    'run.stop': () => runs.stop(),
+    'run.send': (p: { text: string }) => runs.send(p?.text),
+    'run.state': () => ({ ...runs.state, text: runs.read() }),
     'exports.reveal': (p: { path?: string }) => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       // Only what Robot Studio wrote itself is ever opened.
@@ -486,6 +497,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
         kicad.close();
         language.close();
         serial.close();
+        runs.close();
         store.flush();
         for (const ws of wss.clients) ws.terminate();
         wss.close();
