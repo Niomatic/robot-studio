@@ -1,0 +1,499 @@
+{
+ "library": "Inductor_SMD",
+ "source": {
+  "project": "KiCad footprint libraries",
+  "url": "https://gitlab.com/kicad/libraries/kicad-footprints/-/tree/master/Inductor_SMD.pretty",
+  "author": "KiCad Library Team",
+  "license": "CC-BY-SA-4.0 WITH KiCad-libraries-exception",
+  "licenseUrl": "https://www.kicad.org/libraries/license/",
+  "formatVersion": "20260206"
+ },
+ "notes": "Converted by scripts/library/import-kicad-footprints.mjs; do not edit by hand. Millimetres, +Y up, origin at the middle of the two pads (origin: that point in KiCad's own frame, +Y down). A pad with drill 0 is a surface-mount land on the component side; corner is KiCad's round-rectangle ratio. body is the extent of the fabrication outline; silk and courtyard are outlines of the component side.",
+ "footprints": {
+  "L_0402_1005Metric": {
+   "description": "Inductor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-0.5, -0.25, 0.5, 0.25],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-0.485, 0],
+     "size": [0.59, 0.64],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    },
+    {
+     "number": "2",
+     "at": [0.485, 0],
+     "size": [0.59, 0.64],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    }
+   ],
+   "courtyard": [
+    [-0.93, 0.47],
+    [0.93, 0.47],
+    [0.93, -0.47],
+    [-0.93, -0.47]
+   ],
+   "silk": [],
+   "model": "Inductor_SMD.3dshapes/L_0402_1005Metric.step",
+   "sha256": "6419f2d4bf2736ba4afea3839fc79d0ddf05d09f9047dca3d70b65dfe5280da2"
+  },
+  "L_0603_1608Metric": {
+   "description": "Inductor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-0.8, -0.4, 0.8, 0.4],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-0.7875, 0],
+     "size": [0.875, 0.95],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    },
+    {
+     "number": "2",
+     "at": [0.7875, 0],
+     "size": [0.875, 0.95],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    }
+   ],
+   "courtyard": [
+    [-1.48, 0.73],
+    [1.48, 0.73],
+    [1.48, -0.73],
+    [-1.48, -0.73]
+   ],
+   "silk": [
+    [
+     [-0.1628, 0.51],
+     [0.1628, 0.51]
+    ],
+    [
+     [-0.1628, -0.51],
+     [0.1628, -0.51]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_0603_1608Metric.step",
+   "sha256": "3fcbaea27d33b968bc9da19e1fb7973635671eb634e8d84dbc897255cfda1478"
+  },
+  "L_0805_2012Metric": {
+   "description": "Inductor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 80, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1, -0.45, 1, 0.45],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.0625, 0],
+     "size": [0.875, 1.2],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    },
+    {
+     "number": "2",
+     "at": [1.0625, 0],
+     "size": [0.875, 1.2],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    }
+   ],
+   "courtyard": [
+    [-1.75, 0.85],
+    [1.75, 0.85],
+    [1.75, -0.85],
+    [-1.75, -0.85]
+   ],
+   "silk": [
+    [
+     [-0.3996, 0.56],
+     [0.3996, 0.56]
+    ],
+    [
+     [-0.3996, -0.56],
+     [0.3996, -0.56]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_0805_2012Metric.step",
+   "sha256": "15dfbe449e081e5b3f763a98cb582b4a639ec3d0287bce64fc216072cb85d03e"
+  },
+  "L_1008_2520Metric": {
+   "description": "Inductor SMD 1008 (2520 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: https://ecsxtal.com/store/pdf/ECS-MPI2520-SMD-POWER-INDUCTOR.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.25, -1, 1.25, 1],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.075, 0],
+     "size": [1.25, 2.2],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.2
+    },
+    {
+     "number": "2",
+     "at": [1.075, 0],
+     "size": [1.25, 2.2],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.2
+    }
+   ],
+   "courtyard": [
+    [-1.95, 1.35],
+    [1.95, 1.35],
+    [1.95, -1.35],
+    [-1.95, -1.35]
+   ],
+   "silk": [
+    [
+     [-0.2613, 1.11],
+     [0.2613, 1.11]
+    ],
+    [
+     [-0.2613, -1.11],
+     [0.2613, -1.11]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_1008_2520Metric.step",
+   "sha256": "e1c14ba87872babad76e275688fa5dcae7c307d74383374f3a45f3ade6b519bc"
+  },
+  "L_1206_3216Metric": {
+   "description": "Inductor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 80, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.6, -0.8, 1.6, 0.8],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.575, 0],
+     "size": [1.05, 1.9],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.238095
+    },
+    {
+     "number": "2",
+     "at": [1.575, 0],
+     "size": [1.05, 1.9],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.238095
+    }
+   ],
+   "courtyard": [
+    [-2.35, 1.2],
+    [2.35, 1.2],
+    [2.35, -1.2],
+    [-2.35, -1.2]
+   ],
+   "silk": [
+    [
+     [-0.8352, 0.91],
+     [0.8352, 0.91]
+    ],
+    [
+     [-0.8352, -0.91],
+     [0.8352, -0.91]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_1206_3216Metric.step",
+   "sha256": "a14553db7c68173eb44030ff48c2ad40cdd6cc9d239aaba8ef1f164f51ac3c78"
+  },
+  "L_1210_3225Metric": {
+   "description": "Inductor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.6, -1.25, 1.6, 1.25],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.4, 0],
+     "size": [1.25, 2.65],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.2
+    },
+    {
+     "number": "2",
+     "at": [1.4, 0],
+     "size": [1.25, 2.65],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.2
+    }
+   ],
+   "courtyard": [
+    [-2.28, 1.58],
+    [2.28, 1.58],
+    [2.28, -1.58],
+    [-2.28, -1.58]
+   ],
+   "silk": [
+    [
+     [-0.6021, 1.36],
+     [0.6021, 1.36]
+    ],
+    [
+     [-0.6021, -1.36],
+     [0.6021, -1.36]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_1210_3225Metric.step",
+   "sha256": "13a88861ea80328539d59e90ac59fb94a03f73e3196ff775cfdde03c5d0d206e"
+  },
+  "L_1812_4532Metric": {
+   "description": "Inductor SMD 1812 (4532 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: https://www.nikhef.nl/pub/departments/mt/projects/detectorR_D/dtddice/ERJ2G.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-2.25, -1.6, 2.25, 1.6],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.1375, 0],
+     "size": [1.125, 3.4],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.222222
+    },
+    {
+     "number": "2",
+     "at": [2.1375, 0],
+     "size": [1.125, 3.4],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.222222
+    }
+   ],
+   "courtyard": [
+    [-2.95, 1.95],
+    [2.95, 1.95],
+    [2.95, -1.95],
+    [-2.95, -1.95]
+   ],
+   "silk": [
+    [
+     [-1.3863, 1.71],
+     [1.3863, 1.71]
+    ],
+    [
+     [-1.3863, -1.71],
+     [1.3863, -1.71]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_1812_4532Metric.step",
+   "sha256": "94b0bb388dec513bc06cd898cb8fe30059c549dea64118ac1b0d4c0ca9e5c00f"
+  },
+  "L_Taiyo-Yuden_NR-30xx": {
+   "description": "Inductor, Taiyo Yuden, NR series, Taiyo-Yuden_NR-30xx, 3.0mmx3.0mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.5, -1.5, 1.5, 1.5],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.1, 0],
+     "size": [0.8, 2.7],
+     "drill": 0,
+     "shape": "rect"
+    },
+    {
+     "number": "2",
+     "at": [1.1, 0],
+     "size": [0.8, 2.7],
+     "drill": 0,
+     "shape": "rect"
+    }
+   ],
+   "courtyard": [
+    [1.8, 1.8],
+    [-1.8, 1.8],
+    [-1.8, -1.8],
+    [1.8, -1.8]
+   ],
+   "silk": [
+    [
+     [-1.5, 1.6],
+     [1.5, 1.6]
+    ],
+    [
+     [-1.5, -1.6],
+     [1.5, -1.6]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_Taiyo-Yuden_NR-30xx.step",
+   "sha256": "9bcdcb33d3e567f1a736852ded16d84dddedca36213bf34e888b4f0df6a28976"
+  },
+  "L_Taiyo-Yuden_NR-40xx": {
+   "description": "Inductor, Taiyo Yuden, NR series, Taiyo-Yuden_NR-40xx, 4.0mmx4.0mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-2, -2, 2, 2],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.4, 0],
+     "size": [1.2, 3.7],
+     "drill": 0,
+     "shape": "rect"
+    },
+    {
+     "number": "2",
+     "at": [1.4, 0],
+     "size": [1.2, 3.7],
+     "drill": 0,
+     "shape": "rect"
+    }
+   ],
+   "courtyard": [
+    [2.25, 2.25],
+    [-2.25, 2.25],
+    [-2.25, -2.25],
+    [2.25, -2.25]
+   ],
+   "silk": [
+    [
+     [-2, 2.1],
+     [2, 2.1]
+    ],
+    [
+     [-2, -2.1],
+     [2, -2.1]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_Taiyo-Yuden_NR-40xx.step",
+   "sha256": "2148399058d1ca9104d5bc126d34df9cf13c19b9042f8e729f1652b0236d2b04"
+  },
+  "L_Taiyo-Yuden_NR-50xx": {
+   "description": "Inductor, Taiyo Yuden, NR series, Taiyo-Yuden_NR-50xx, 4.9mmx4.9mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-2.45, -2.45, 2.45, 2.45],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.8, 0],
+     "size": [1.5, 4],
+     "drill": 0,
+     "shape": "rect"
+    },
+    {
+     "number": "2",
+     "at": [1.8, 0],
+     "size": [1.5, 4],
+     "drill": 0,
+     "shape": "rect"
+    }
+   ],
+   "courtyard": [
+    [2.8, 2.75],
+    [-2.8, 2.75],
+    [-2.8, -2.75],
+    [2.8, -2.75]
+   ],
+   "silk": [
+    [
+     [-2.55, 2.55],
+     [2.55, 2.55]
+    ],
+    [
+     [-2.55, -2.55],
+     [2.55, -2.55]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_Taiyo-Yuden_NR-50xx.step",
+   "sha256": "89cb39978df0975e5e14c5fe9a83cf0c53fd3b5fd4ed9a671509330fc1fea888"
+  },
+  "L_Taiyo-Yuden_NR-60xx": {
+   "description": "Inductor, Taiyo Yuden, NR series, Taiyo-Yuden_NR-60xx, 6.0mmx6.0mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-3, -3, 3, 3],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.35, 0],
+     "size": [1.6, 5.7],
+     "drill": 0,
+     "shape": "rect"
+    },
+    {
+     "number": "2",
+     "at": [2.35, 0],
+     "size": [1.6, 5.7],
+     "drill": 0,
+     "shape": "rect"
+    }
+   ],
+   "courtyard": [
+    [3.45, 3.25],
+    [-3.45, 3.25],
+    [-3.45, -3.25],
+    [3.45, -3.25]
+   ],
+   "silk": [
+    [
+     [-3.15, 3.1],
+     [3.15, 3.1]
+    ],
+    [
+     [-3.15, -3.1],
+     [3.15, -3.1]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_Taiyo-Yuden_NR-60xx.step",
+   "sha256": "b0b2ea61c1f1cc9ad9540c875b280563a6408b02c0cd8498fd0580065bf73ba3"
+  },
+  "L_Taiyo-Yuden_NR-80xx": {
+   "description": "Inductor, Taiyo Yuden, NR series, Taiyo-Yuden_NR-80xx, 8.0mmx8.0mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-4, -4, 4, 4],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.8, 0],
+     "size": [1.8, 7.5],
+     "drill": 0,
+     "shape": "rect"
+    },
+    {
+     "number": "2",
+     "at": [2.8, 0],
+     "size": [1.8, 7.5],
+     "drill": 0,
+     "shape": "rect"
+    }
+   ],
+   "courtyard": [
+    [4.25, 4.25],
+    [-4.25, 4.25],
+    [-4.25, -4.25],
+    [4.25, -4.25]
+   ],
+   "silk": [
+    [
+     [-4, 4.1],
+     [4, 4.1]
+    ],
+    [
+     [-4, -4.1],
+     [4, -4.1]
+    ]
+   ],
+   "model": "Inductor_SMD.3dshapes/L_Taiyo-Yuden_NR-80xx.step",
+   "sha256": "b73c1e254f7189ee00462e5e082451fc040539ae87b962f07d9b52955ee5cb85"
+  }
+ }
+}

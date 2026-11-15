@@ -9,6 +9,7 @@ import { isTextFile } from '@core/extensions';
 import { groupViews } from '@core/groups';
 import { DEFAULT_ROBOT_VIEW, robotView } from '@core/robotView';
 import { MANIFEST_NAME, packProject, toJson, type Package, type PackageListing } from '@core/package';
+import { standardModule } from '@core/library/standard';
 import { createProject, makeLookup, newId, normalizeModule, normalizeProject } from '@core/project';
 import type { LibraryError, ProjectState } from '@core/protocol';
 import type { ActivityEntry, ModuleDef, ModuleLookup, Project, UiState } from '@core/types';
@@ -149,7 +150,8 @@ export class ProjectStore extends EventEmitter {
    */
   private carry(modules: ModuleDef[]): void {
     const own = new Map([...BUILTIN_CATALOG, ...this.library].map((m) => [m.id, m]));
-    this.carried = modules.filter((m) => !own.has(m.id));
+    // A standard board component is the app's own too: it is made from its id, whatever copy a package carries.
+    this.carried = modules.filter((m) => !own.has(m.id) && !standardModule(m.id));
     this.libraryMap = new Map([...own, ...this.carried.map((m): [string, ModuleDef] => [m.id, m])]);
     this.packed = null;
   }
@@ -288,7 +290,8 @@ export class ProjectStore extends EventEmitter {
   private pack(): Package {
     if (this.packed?.rev !== this.rev) {
       const used = new Set(this.project.parts.map((p) => p.moduleId));
-      const library = [...this.libraryMap.values()].filter((m) => used.has(m.id) || this.carried.includes(m));
+      const standard = [...used].flatMap((id) => (this.libraryMap.has(id) ? [] : standardModule(id) ?? []));
+      const library = [...[...this.libraryMap.values()].filter((m) => used.has(m.id) || this.carried.includes(m)), ...standard];
       this.packed = { rev: this.rev, pkg: packProject({ project: this.project, library, generator: this.generator }) };
     }
     return this.packed.pkg;

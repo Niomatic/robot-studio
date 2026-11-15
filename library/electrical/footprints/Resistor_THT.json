@@ -1,0 +1,202 @@
+{
+ "library": "Resistor_THT",
+ "source": {
+  "project": "KiCad footprint libraries",
+  "url": "https://gitlab.com/kicad/libraries/kicad-footprints/-/tree/master/Resistor_THT.pretty",
+  "author": "KiCad Library Team",
+  "license": "CC-BY-SA-4.0 WITH KiCad-libraries-exception",
+  "licenseUrl": "https://www.kicad.org/libraries/license/",
+  "formatVersion": "20260206"
+ },
+ "notes": "Converted by scripts/library/import-kicad-footprints.mjs; do not edit by hand. Millimetres, +Y up, origin at the middle of the two pads (origin: that point in KiCad's own frame, +Y down). A pad with drill 0 is a surface-mount land on the component side; corner is KiCad's round-rectangle ratio. body is the extent of the fabrication outline; silk and courtyard are outlines of the component side.",
+ "footprints": {
+  "R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal": {
+   "description": "Resistor, Axial_DIN0204 series, Axial, Horizontal, pin pitch=7.62mm, 0.167W, length*diameter=3.6*1.6mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf",
+   "mount": "tht",
+   "origin": [3.81, 0],
+   "body": [-3.81, -0.8, 3.81, 0.8],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-3.81, 0],
+     "size": [1.4, 1.4],
+     "drill": 0.7,
+     "shape": "circle"
+    },
+    {
+     "number": "2",
+     "at": [3.81, 0],
+     "size": [1.4, 1.4],
+     "drill": 0.7,
+     "shape": "circle"
+    }
+   ],
+   "courtyard": [
+    [-4.76, 1.05],
+    [4.76, 1.05],
+    [4.76, -1.05],
+    [-4.76, -1.05]
+   ],
+   "silk": [
+    [
+     [-2.87, 0],
+     [-1.92, 0]
+    ],
+    [
+     [2.87, 0],
+     [1.92, 0]
+    ],
+    [
+     [-1.92, 0.92],
+     [1.92, 0.92],
+     [1.92, -0.92],
+     [-1.92, -0.92],
+     [-1.92, 0.92]
+    ]
+   ],
+   "model": "Resistor_THT.3dshapes/R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal.step",
+   "sha256": "142ee5b979c91d63a2cb19ebd4c5ef898edda4ad794b7524844100d7d7370af8"
+  },
+  "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal": {
+   "description": "Resistor, Axial_DIN0207 series, Axial, Horizontal, pin pitch=10.16mm, 0.25W = 1/4W, length*diameter=6.3*2.5mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf",
+   "mount": "tht",
+   "origin": [5.08, 0],
+   "body": [-5.08, -1.25, 5.08, 1.25],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-5.08, 0],
+     "size": [1.6, 1.6],
+     "drill": 0.8,
+     "shape": "circle"
+    },
+    {
+     "number": "2",
+     "at": [5.08, 0],
+     "size": [1.6, 1.6],
+     "drill": 0.8,
+     "shape": "circle"
+    }
+   ],
+   "courtyard": [
+    [-6.13, 1.5],
+    [6.13, 1.5],
+    [6.13, -1.5],
+    [-6.13, -1.5]
+   ],
+   "silk": [
+    [
+     [-4.04, 0],
+     [-3.27, 0]
+    ],
+    [
+     [4.04, 0],
+     [3.27, 0]
+    ],
+    [
+     [-3.27, 1.37],
+     [3.27, 1.37],
+     [3.27, -1.37],
+     [-3.27, -1.37],
+     [-3.27, 1.37]
+    ]
+   ],
+   "model": "Resistor_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal.step",
+   "sha256": "1ba096b69c79e588cc54946fb6648699e5b301f67f8df0e0e0be43dcab326436"
+  },
+  "R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal": {
+   "description": "Resistor, Axial_DIN0309 series, Axial, Horizontal, pin pitch=12.7mm, 0.5W = 1/2W, length*diameter=9*3.2mm^2, http://cdn-reichelt.de/documents/datenblatt/B400/1_4W%23YAG.pdf",
+   "mount": "tht",
+   "origin": [6.35, 0],
+   "body": [-6.35, -1.6, 6.35, 1.6],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-6.35, 0],
+     "size": [1.6, 1.6],
+     "drill": 0.8,
+     "shape": "circle"
+    },
+    {
+     "number": "2",
+     "at": [6.35, 0],
+     "size": [1.6, 1.6],
+     "drill": 0.8,
+     "shape": "circle"
+    }
+   ],
+   "courtyard": [
+    [-7.4, 1.85],
+    [7.4, 1.85],
+    [7.4, -1.85],
+    [-7.4, -1.85]
+   ],
+   "silk": [
+    [
+     [-5.31, 0],
+     [-4.62, 0]
+    ],
+    [
+     [5.31, 0],
+     [4.62, 0]
+    ],
+    [
+     [-4.62, 1.72],
+     [4.62, 1.72],
+     [4.62, -1.72],
+     [-4.62, -1.72],
+     [-4.62, 1.72]
+    ]
+   ],
+   "model": "Resistor_THT.3dshapes/R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal.step",
+   "sha256": "2474ad2f3636e6311dc2b972f96afe4c12dde3299e4d1f3951aff338aed02db0"
+  },
+  "R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal": {
+   "description": "Resistor, Axial_DIN0414 series, Axial, Horizontal, pin pitch=15.24mm, 2W, length*diameter=11.9*4.5mm^2, http://www.vishay.com/docs/20128/wkxwrx.pdf",
+   "mount": "tht",
+   "origin": [7.62, 0],
+   "body": [-7.62, -2.25, 7.62, 2.25],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-7.62, 0],
+     "size": [2.4, 2.4],
+     "drill": 1.2,
+     "shape": "circle"
+    },
+    {
+     "number": "2",
+     "at": [7.62, 0],
+     "size": [2.4, 2.4],
+     "drill": 1.2,
+     "shape": "circle"
+    }
+   ],
+   "courtyard": [
+    [-9.07, 2.5],
+    [9.07, 2.5],
+    [9.07, -2.5],
+    [-9.07, -2.5]
+   ],
+   "silk": [
+    [
+     [-6.18, 0],
+     [-6.07, 0]
+    ],
+    [
+     [6.18, 0],
+     [6.07, 0]
+    ],
+    [
+     [-6.07, 2.37],
+     [6.07, 2.37],
+     [6.07, -2.37],
+     [-6.07, -2.37],
+     [-6.07, 2.37]
+    ]
+   ],
+   "model": "Resistor_THT.3dshapes/R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal.step",
+   "sha256": "daca4ffbeac8aee7756dcc266e392655905dc6d11ca6ad4652265e836056cb59"
+  }
+ }
+}

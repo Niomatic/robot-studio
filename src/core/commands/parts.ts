@@ -5,6 +5,7 @@ import { isFiniteVec3, poseMatrix, round, roundVec } from '../math';
 import { defaultFirmware } from '../pinmap';
 import { checkedRoute } from '../routes';
 import { nextSchematicSlot } from '../schematic';
+import { touchesNothing } from '../schematicConnect';
 import { projectForSchematicSheet, schematicSheetById, schematicSheetOfPart } from '../schematicSheets';
 import { CATEGORY_REF_PREFIX, type Bounds, type ModuleDef, type ModuleLookup, type PartInstance, type Project, type RoutePoint, type Vec3 } from '../types';
 import { checkedLength } from '../wires';
@@ -59,6 +60,11 @@ function freeSpot(p: Project, lookup: ModuleLookup, def: ModuleDef, rotation: Ve
   return roundVec([-cx, -cy, -local.min[2]]);
 }
 
+/** Where a new symbol goes on its sheet: the next free place where none of its pins rests on a pin or a wire (brief 136). */
+function symbolPlace(sheet: Project, lookup: ModuleLookup, part: PartInstance, def: ModuleDef): { x: number; y: number } {
+  return nextSchematicSlot(sheet, lookup, def, touchesNothing(sheet, lookup, part, def));
+}
+
 function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup: ModuleLookup): Result {
   const def = defOf(lookup, cmd.moduleId);
   if (cmd.boardId !== undefined) {
@@ -88,7 +94,7 @@ function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup
     ...(route ? { route } : {}),
     ...(route && cmd.length !== undefined ? { length: checkedLength(cmd.length) } : {}),
   };
-  if (def.pins?.length) part.schematic = nextSchematicSlot(cmd.boardId === undefined ? p : projectForSchematicSheet(p, cmd.boardId, cmd.schematicSheetId), lookup, def);
+  if (def.pins?.length) part.schematic = symbolPlace(cmd.boardId === undefined ? p : projectForSchematicSheet(p, cmd.boardId, cmd.schematicSheetId), lookup, part, def);
   p.parts.push(part);
   if (def.programmable) {
     const file = defaultFirmware(part, def);
@@ -154,7 +160,7 @@ function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate
     ...(src.route ? { route: structuredClone(src.route) } : {}),
     ...(src.length !== undefined ? { length: src.length } : {}),
   };
-  if (def.pins?.length) copy.schematic = nextSchematicSlot(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, def);
+  if (def.pins?.length) copy.schematic = symbolPlace(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, copy, def);
   p.parts.push(copy);
   if (def.programmable) p.firmware.push({ partId: id, ...defaultFirmware(copy, def) });
   return { id, position: copy.position };

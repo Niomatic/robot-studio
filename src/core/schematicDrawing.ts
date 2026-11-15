@@ -1,5 +1,6 @@
 import { AUTO_NET } from './commands/shared';
-import { schematicPicture, schematicTitle, symbolLayout, type SymbolLayout } from './schematic';
+import { isStandardId } from './library/standard';
+import { PASSIVE_PICTURE, schematicPicture, schematicTitle, symbolLayout, type SymbolLayout } from './schematic';
 import { outward, routeConnections, segmentsOf, wireGeometry, type WireLink, type WirePoint, type WireSegment } from './schematicRouting';
 import { wirePath } from './schematicWires';
 import { codeEntry } from './sketch';
@@ -107,7 +108,8 @@ function wireName(net: Net, segments: WireSegment[], obstacles: Box[], foreign: 
 function annotations(sym: Sym): Box[] {
   const { x, y, layout, def, part } = sym;
   const ref = { x0: x - 3, y0: y + layout.bounds.y0, x1: x + part.id.length * 10 + 4, y1: y - 4 };
-  if (def.schematicSymbol && !def.schematicSymbol.kind.startsWith('connector')) return [{ x0: x + 62, y0: y - 8, x1: x + layout.bounds.x1, y1: y + 65 }];
+  // A standard component's small picture sits under its value: wires keep clear of it too.
+  if (def.schematicSymbol && !def.schematicSymbol.kind.startsWith('connector')) return [{ x0: x + 62, y0: y - 8, x1: x + layout.bounds.x1, y1: y + (isStandardId(def.id) ? PASSIVE_PICTURE.y1 + 3 : 65) }];
   return [ref, { x0: x - 3, y0: y + layout.height + 5, x1: x + Math.max(layout.width, layout.bounds.x1), y1: y + layout.bounds.y1 }];
 }
 

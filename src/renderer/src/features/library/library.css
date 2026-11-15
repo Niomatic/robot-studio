@@ -1,0 +1,46 @@
+/* The picker of standard board components (brief 134) and the footprint drawing it shows. */
+.std-picker { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+
+.std-families { display: flex; gap: 6px; }
+.std-families button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; height: 34px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg-2); color: var(--text-2); font: 500 12px var(--font); cursor: pointer; }
+.std-families button svg { width: 15px; height: 24px; flex: none; color: var(--text-3); }
+.std-families button:hover { color: var(--text); border-color: var(--line-strong); }
+.std-families button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+.std-families button.active svg { color: var(--accent); }
+
+.std-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 6px; }
+.std-kind { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg-2); color: var(--text-2); text-align: left; cursor: pointer; }
+/* A picture is of a physical thing: it keeps its own colours and stands on a light ground in both themes. */
+.std-kind img, .std-preview figure img { flex: none; border-radius: 4px; background: var(--picture-paper); }
+.std-kind span { min-width: 0; }
+.std-kind b { display: block; font-size: 11px; font-weight: 600; line-height: 1.35; color: var(--text); }
+.std-kind small { display: block; margin-top: 3px; font-size: 10px; color: var(--text-3); }
+.std-kind:hover { border-color: var(--line-strong); }
+.std-kind.active { border-color: var(--accent); background: var(--accent-soft); }
+
+.std-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.std-field > label { margin: 0; font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.std-packages { display: flex; flex-wrap: wrap; gap: 5px; }
+.std-values { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+
+.std-preview { display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg-2); }
+.std-preview-art { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.std-preview figure { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 0; min-width: 0; }
+.std-preview figure > img, .std-preview figure > svg { width: 100%; height: 92px; }
+.std-preview figure > img { object-fit: contain; }
+.std-preview figcaption { font-size: 10px; color: var(--text-3); }
+.std-preview-symbol { color: var(--sch-symbol); background: var(--sch-paper); border-radius: 4px; }
+.std-preview dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 11px; line-height: 1.5; }
+.std-preview dt { color: var(--text-3); }
+.std-preview dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.std-preview dd strong { color: var(--text); font-weight: 600; }
+
+.std-problem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--text-2); font-size: 11px; line-height: 1.6; }
+.std-near { display: flex; gap: 5px; }
+
+.footprint-preview { border-radius: 4px; }
+.footprint-preview-board { fill: var(--pcb-2d-board); }
+.footprint-preview-courtyard { fill: none; stroke: var(--pcb-2d-courtyard); stroke-width: 1px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.footprint-preview-silk { fill: none; stroke: var(--pcb-2d-silk); stroke-width: .12; stroke-linecap: round; stroke-linejoin: round; }
+.footprint-preview-pad { fill: var(--pcb-2d-pad); }
+.footprint-preview-drill { fill: var(--pcb-2d-drill); }

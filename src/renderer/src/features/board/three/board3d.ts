@@ -10,7 +10,7 @@ import { padPosition, pcbPads } from '@core/pcb';
 import type { ModuleDef, ModuleLookup, PcbPlacement, Project, Vec2, Vec3 } from '@core/types';
 
 export interface SceneHole { id: string; x: number; y: number; diameter: number; plated: boolean; cutout: boolean }
-export interface ScenePad { id: string; partId: string; pinId: string; x: number; y: number; diameter: number; drill: number; size: Vec2; shape: 'circle' | 'rect' | 'oval'; rotation: number; netId?: string }
+export interface ScenePad { id: string; partId: string; pinId: string; x: number; y: number; diameter: number; drill: number; size: Vec2; shape: 'circle' | 'rect' | 'oval'; rotation: number; netId?: string; /** A surface-mount land: the one side it is on. */ side?: 'top' | 'bottom' }
 export interface SceneComponent {
   id: string; name: string; def: ModuleDef; kind: 'catalog' | 'connection' | 'models'; models: PcbFootprintModel[];
   position: Vec3; rotation: number; bottom: boolean; seating: number;
@@ -64,7 +64,7 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
   const point = (at: Vec2) => boardPoint3d(width, height, at[0], at[1]);
   const layers = config.copperLayers.map((id, index) => ({ id, z: (thickness - copperThickness) / 2 - index * (thickness - copperThickness) / (config.copperLayers.length - 1) }));
   const dielectric = layers.slice(1).map((layer, index) => ({ bottom: layer.z + copperThickness / 2, top: layers[index].z - copperThickness / 2 }));
-  const pads: ScenePad[] = pcbPads(local, lookup).map((pad) => { const [x, y] = point([pad.x, pad.y]); return { id: pad.key, partId: pad.partId, pinId: pad.pinId, x, y, diameter: Math.max(...pad.size), drill: pad.drill, size: pad.size, shape: pad.shape, rotation: pad.rotation, netId: pad.netId }; });
+  const pads: ScenePad[] = pcbPads(local, lookup).map((pad) => { const [x, y] = point([pad.x, pad.y]); return { id: pad.key, partId: pad.partId, pinId: pad.pinId, x, y, diameter: Math.max(...pad.size), drill: pad.drill, ...(pad.drill === 0 ? { side: pad.side } : {}), size: pad.size, shape: pad.shape, rotation: pad.rotation, netId: pad.netId }; });
   const vias: ScenePad[] = pcb.vias.map((via) => { const [x, y] = point(via.at); return { id: via.id, partId: '', pinId: '', x, y, diameter: via.diameter, drill: via.drill, size: [via.diameter, via.diameter], shape: 'circle', rotation: 0, netId: via.netId }; });
   const holes: SceneHole[] = [];
   const addHole = (hole: SceneHole) => {
@@ -72,7 +72,7 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
     if (duplicate) duplicate.plated ||= hole.plated;
     else holes.push(hole);
   };
-  for (const pad of [...pads, ...vias]) addHole({ id: pad.id, x: pad.x, y: pad.y, diameter: pad.drill, plated: true, cutout: true });
+  for (const pad of [...pads, ...vias]) if (pad.drill > 0) addHole({ id: pad.id, x: pad.x, y: pad.y, diameter: pad.drill, plated: true, cutout: true });
   for (const hole of config.holes) { const [x, y] = point(hole.at); addHole({ id: hole.id, x, y, diameter: hole.diameter, plated: false, cutout: true }); }
   for (const part of local.parts) {
     const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);

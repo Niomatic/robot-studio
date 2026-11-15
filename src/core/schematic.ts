@@ -15,6 +15,8 @@ export const PICTURE_BAND = 40;
 /** The avatar's side, and the narrowest a box with one may be (room for its title beside it). */
 export const AVATAR = 50;
 const PICTURED_MIN_WIDTH = 220;
+/** Where a standard component shows its small picture: under its value, beside its symbol (brief 134). 4 : 3, like the picture. */
+export const PASSIVE_PICTURE = { x0: 66, y0: 63, x1: 98, y1: 87 };
 /** The size of the link to a programmed unit's code. */
 export const CODE_LINK = { width: 54, height: 18 };
 
@@ -108,7 +110,7 @@ export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false
     const pins = graphic.pins.map(({ pinId, ...at }) => ({ ...at, pin: def.pins!.find((pin) => pin.id === pinId)! }));
     const connector = def.schematicSymbol.kind.startsWith('connector');
     const body = connector ? { x0: 30, y0: 30, x1: 50, y1: graphic.height - 30 }
-      : def.schematicSymbol.kind === 'resistor' ? { x0: 32, y0: 10, x1: 48, y1: 50 } : { x0: 22, y0: 22, x1: 58, y1: 38 };
+      : def.schematicSymbol.kind === 'resistor' ? { x0: 32, y0: 10, x1: 48, y1: 50 } : def.schematicSymbol.kind === 'inductor' ? { x0: 36, y0: 10, x1: 48, y1: 50 } : { x0: 22, y0: 22, x1: 58, y1: 38 };
     const bounds = { x0: connector ? -24 : -8, y0: connector ? -24 : -16, x1: graphic.width + (connector ? 40 : 110), y1: graphic.height + (connector ? 60 : 30) };
     return { width: graphic.width, height: graphic.height, pins, byId: Object.fromEntries(pins.map((pin) => [pin.pin.id, pin])), primitives: graphic.primitives, body, bounds };
   }
@@ -162,14 +164,14 @@ export function partSymbolLayout(project: Project, lookup: ModuleLookup, part: P
   return def?.pins?.length ? symbolLayout(def, only, !!schematicPicture(project, lookup, part)) : null;
 }
 
-function freeSlot(occupied: Box[], def: ModuleDef, columnX = COLUMN_X, me = symbolLayout(def)): { x: number; y: number } {
+function freeSlot(occupied: Box[], def: ModuleDef, columnX = COLUMN_X, me = symbolLayout(def), accept?: (at: { x: number; y: number }) => boolean): { x: number; y: number } {
   const column = COLUMN_OF[def.category] ?? 3;
   const wraps = column === COLUMN_X.length - 1;
   for (let lane = 0; lane < (wraps ? 12 : 1); lane++) {
     const x = columnX[column] + lane * WRAP_DX;
     for (let y = 40; y < (wraps ? WRAP_Y : 20000); y += SCH.grid) {
       const r = placedBounds({ x, y }, me.bounds);
-      if (!occupied.some((o) => r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0)) return { x, y };
+      if (!occupied.some((o) => r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0) && (!accept || accept({ x, y }))) return { x, y };
     }
   }
   return { x: columnX[column], y: 40 };
@@ -182,12 +184,15 @@ const boxAt = (at: { x: number; y: number }, layout: { bounds: SymbolBounds }): 
   return { x0: box.x0 - GAP, y0: box.y0 - GAP, x1: box.x1 + GAP, y1: box.y1 + GAP };
 };
 
-/** First free position on the sheet for a new symbol of this module, in the column that suits its category. */
-export function nextSchematicSlot(project: Project, lookup: ModuleLookup, def: ModuleDef): { x: number; y: number } {
+/**
+ * First free position on the sheet for a new symbol of this module, in the column that suits its category.
+ * `accept` may turn a free place down: a place where a pin would rest on a wire, say.
+ */
+export function nextSchematicSlot(project: Project, lookup: ModuleLookup, def: ModuleDef, accept?: (at: { x: number; y: number }) => boolean): { x: number; y: number } {
   const occupied = project.parts
     .filter((p) => p.schematic)
     .map((p) => boxAt(p.schematic!, partSymbolLayout(project, lookup, p) ?? { bounds: { x0: -SCH.stub, y0: -32, x1: SCH.minWidth + SCH.stub, y1: 210 } }));
-  return freeSlot(occupied, def);
+  return freeSlot(occupied, def, COLUMN_X, symbolLayout(def), accept);
 }
 
 /** A fresh place for every symbol, in the columns a new sheet would have: what "Tidy up" stores. */

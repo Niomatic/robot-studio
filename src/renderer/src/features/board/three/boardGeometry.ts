@@ -98,8 +98,9 @@ export function buildBoardGeometry(scene: Board3DScene, showHoles = true): Board
     const pads: BufferGeometry[] = [], tracks: BufferGeometry[] = [];
     const add = (shape: Shape, into: BufferGeometry[]) => into.push(new ExtrudeGeometry(shape, { depth: scene.copperThickness, bevelEnabled: false, steps: 1 }).translate(0, 0, layer.z - scene.copperThickness / 2));
     for (const pad of [...scene.pads, ...scene.vias]) {
+      if (pad.side && pad.side !== layer.id) continue;
       const ring = shapeOf(boardPadOutline(pad));
-      if (showHoles) ring.holes.push(new Path(circle(pad.x, pad.y, pad.drill / 2).reverse().map(([x, y]) => new Vector2(x, y))));
+      if (showHoles && pad.drill > 0) ring.holes.push(new Path(circle(pad.x, pad.y, pad.drill / 2).reverse().map(([x, y]) => new Vector2(x, y))));
       add(ring, pads);
     }
     for (const trace of scene.traces.filter((trace) => trace.layer === layer.id)) {

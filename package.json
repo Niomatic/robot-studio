@@ -14,6 +14,7 @@
     "test": "vitest run",
     "sandbox": "node scripts/sandbox.mjs",
     "sandbox:web": "node scripts/web-sandbox.mjs",
+    "library:footprints": "node scripts/library/import-kicad-footprints.mjs",
     "samples": "node scripts/samples.mjs",
     "postinstall": "npm install --prefix eda --legacy-peer-deps --no-audit --no-fund"
   },

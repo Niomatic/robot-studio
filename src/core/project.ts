@@ -12,6 +12,7 @@ import { normalizeFeatures } from './solid';
 import { normalizeTolerances } from './drawing/tolerance';
 import { normalizeSchematicSymbol } from './symbols';
 import { normalizePcbFootprint } from './pcbFootprint';
+import { standardModule } from './library/standard';
 import {
   CATEGORY_LABEL,
   PROCESS_LABEL,
@@ -52,10 +53,13 @@ export function createProject(name = 'Untitled robot'): Project {
   };
 }
 
-/** Resolves module ids: project-local custom modules first, then the shared library. */
+/**
+ * Resolves module ids: project-local custom modules first, then the shared library, then the
+ * standard board components — which are made from their id, not listed (core/library/standard.ts).
+ */
 export function makeLookup(project: Project, library: ModuleLookup): ModuleLookup {
   const local = new Map(project.customModules.map((m) => [m.id, m]));
-  return (id) => local.get(id) ?? library(id);
+  return (id) => local.get(id) ?? library(id) ?? standardModule(id);
 }
 
 // ───────────────────────────── Module validation ─────────────────────────────

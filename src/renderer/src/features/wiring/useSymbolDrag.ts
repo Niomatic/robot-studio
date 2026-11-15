@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { SCH } from '@core/schematic';
+import type { PinRef } from '@core/types';
 import { dispatch } from '@/state/store';
 
 const snap = (v: number) => Math.round(v / SCH.grid) * SCH.grid;
@@ -29,12 +30,15 @@ export function useSymbolDrag(scale: number) {
       setMoved({ id: moved.id, x: snap(s.x + (e.clientX - s.clientX) / scale), y: snap(s.y + (e.clientY - s.clientY) / scale) });
       return true;
     },
-    end(): boolean {
+    /** Stores the new place — and, as the same step, joins the pins that came to rest on a pin or a wire (brief 136). */
+    end(connect: PinRef[][] = []): boolean {
       const s = start.current;
       start.current = null;
       if (!s || !moved) return false;
       setMoved(null);
-      if (moved.x !== s.x || moved.y !== s.y) void dispatch({ type: 'part.update', id: moved.id, patch: { schematic: { x: moved.x, y: moved.y } } });
+      if (moved.x === s.x && moved.y === s.y) return true;
+      if (connect.length) void dispatch({ type: 'schematic.move', id: moved.id, x: moved.x, y: moved.y, connect });
+      else void dispatch({ type: 'part.update', id: moved.id, patch: { schematic: { x: moved.x, y: moved.y } } });
       return true;
     },
   };

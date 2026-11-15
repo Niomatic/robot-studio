@@ -79,7 +79,7 @@ function nativeCircuit(project: Project, lookup: ModuleLookup, options: CircuitO
     const at = placeOf(part);
     const source = `sc${index}`;
     const schematic = `sch${index}`;
-    const ftype = !graphic ? 'simple_chip' : def.schematicSymbol!.kind === 'resistor' ? 'simple_resistor' : def.schematicSymbol!.kind.startsWith('capacitor') ? 'simple_capacitor' : 'simple_connector';
+    const ftype = !graphic ? 'simple_chip' : def.schematicSymbol!.kind === 'resistor' ? 'simple_resistor' : def.schematicSymbol!.kind.startsWith('capacitor') ? 'simple_capacitor' : def.schematicSymbol!.kind === 'inductor' ? 'simple_inductor' : 'simple_connector';
     out.push({ type: 'source_component', source_component_id: source, ftype, name: part.id, display_value: def.schematicSymbol?.value ?? part.name, manufacturer_part_number: graphic ? def.specs.manufacturer_part ?? def.name : def.name, subcircuit_id: 'root' });
     out.push({ type: 'schematic_component', ...sheet, schematic_component_id: schematic, source_component_id: source, center: point(at.x + layout.width / 2, at.y + layout.height / 2), size: { width: layout.width * CIRCUIT_SCALE, height: layout.height * CIRCUIT_SCALE }, rotation: 0, is_box_with_pins: false, metadata: { kicad_symbol: {
       properties: {

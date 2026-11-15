@@ -72,7 +72,8 @@ export function pcbEngineeringReport(project: Project, lookup: ModuleLookup, raw
     if (!Number.isFinite(size) || size * (1 - spec.widthTolerance) <= drill + spec.drillTolerance) { checks[checks.length - 1].status = 'fail'; issue('annular-ring', `${kind} ${id} has no copper annulus after width/drill tolerances.`, { kind, id, netId }); }
   };
   for (const via of project.pcb.vias) barrel('via', via.id, via.netId, via.drill, via.diameter, via.at);
-  for (const pad of pads) barrel('pad', pad.key, pad.netId, pad.drill, Math.min(...pad.size), [pad.x, pad.y]);
+  // A surface-mount land has no barrel and no annular ring.
+  for (const pad of pads) if (pad.drill > 0) barrel('pad', pad.key, pad.netId, pad.drill, Math.min(...pad.size), [pad.x, pad.y]);
   const unknownNets = [...new Set(checks.filter((check) => check.netId && check.current === null).map((check) => check.netId!))];
   if (unknownNets.length) issue('undeclared-currents', `No current budget for ${unknownNets.join(', ')}; those elements are unrated.`, {}, 'warning');
   return {

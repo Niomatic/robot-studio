@@ -27,7 +27,9 @@ export async function requestBoard(request: RouteRequest) {
     const x = (Math.min(...part.pads.map((pad) => pad.x)) + Math.max(...part.pads.map((pad) => pad.x))) / 2;
     const y = (Math.min(...part.pads.map((pad) => pad.y)) + Math.max(...part.pads.map((pad) => pad.y))) / 2;
     const rotation = part.pads[0].rotation ?? 0, radians = rotation * Math.PI / 180;
-    const local = (px: number, py: number): Vec2 => { const dx = px - x, dy = py - y; return [dx * Math.cos(radians) - dy * Math.sin(radians), -(dx * Math.sin(radians) + dy * Math.cos(radians))]; };
+    // Through-hole pads are on every layer, so their part routes as if on top; surface-mount lands keep their side, mirrored like any bottom part.
+    const side = part.pads.find((pad) => pad.side)?.side ?? 'top', mirror = side === 'bottom' ? -1 : 1;
+    const local = (px: number, py: number): Vec2 => { const dx = px - x, dy = py - y; return [mirror * (dx * Math.cos(radians) - dy * Math.sin(radians)), -(dx * Math.sin(radians) + dy * Math.cos(radians))]; };
     const pads = part.pads.map((pad, padIndex) => {
       if (Math.abs((pad.rotation ?? 0) - rotation) > 1e-8) throw new Error('A routing footprint has inconsistent pad rotations.');
       const node = `${part.id}.${pad.pin}`;
@@ -43,7 +45,7 @@ export async function requestBoard(request: RouteRequest) {
     const def: ModuleDef = { id: `routing${partIndex}`, name: 'Private routing pad geometry', domain: 'electronic', category: 'connector', specs: {}, geometry: { primitives: [] }, pins: pads.map((pad) => ({ id: pad.pinId, name: pad.pinId, kind: 'passive' })), footprint: { width, height, pads, holes, courtyard } };
     project.customModules.push(def);
     project.parts.push({ id: part.id, moduleId: def.id, name: part.id, position: [0, 0, 0], rotation: [0, 0, 0] });
-    project.pcb.placements[part.id] = { x, y, rotation, side: 'top' };
+    project.pcb.placements[part.id] = { x, y, rotation, side };
   });
   const names = new Set<string>(), bound = new Set<string>();
   project.nets = request.nets.map((net, index) => {

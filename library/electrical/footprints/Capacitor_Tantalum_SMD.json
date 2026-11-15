@@ -1,0 +1,214 @@
+{
+ "library": "Capacitor_Tantalum_SMD",
+ "source": {
+  "project": "KiCad footprint libraries",
+  "url": "https://gitlab.com/kicad/libraries/kicad-footprints/-/tree/master/Capacitor_Tantalum_SMD.pretty",
+  "author": "KiCad Library Team",
+  "license": "CC-BY-SA-4.0 WITH KiCad-libraries-exception",
+  "licenseUrl": "https://www.kicad.org/libraries/license/",
+  "formatVersion": "20260206"
+ },
+ "notes": "Converted by scripts/library/import-kicad-footprints.mjs; do not edit by hand. Millimetres, +Y up, origin at the middle of the two pads (origin: that point in KiCad's own frame, +Y down). A pad with drill 0 is a surface-mount land on the component side; corner is KiCad's round-rectangle ratio. body is the extent of the fabrication outline; silk and courtyard are outlines of the component side.",
+ "footprints": {
+  "CP_EIA-3216-18_Kemet-A": {
+   "description": "Tantalum Capacitor SMD Kemet-A (3216-18 Metric), IPC-7352 nominal, (Body size from: http://www.kemet.com/Lists/ProductCatalog/Attachments/253/KEM_TC101_STD.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.6, -0.8, 1.6, 0.8],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.3525, 0],
+     "size": [1.415, 1.39],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.179856
+    },
+    {
+     "number": "2",
+     "at": [1.3525, 0],
+     "size": [1.415, 1.39],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.179856
+    }
+   ],
+   "courtyard": [
+    [-2.31, 1.05],
+    [2.31, 1.05],
+    [2.31, -1.05],
+    [-2.31, -1.05]
+   ],
+   "silk": [
+    [
+     [1.6, 0.955],
+     [-2.32, 0.955],
+     [-2.32, -0.955],
+     [1.6, -0.955]
+    ]
+   ],
+   "model": "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-3216-18_Kemet-A.step",
+   "sha256": "6a040f164175a4c6fcb4c90c22d20360ea176c32bb6fb6727d28f81835b64e59"
+  },
+  "CP_EIA-3528-21_Kemet-B": {
+   "description": "Tantalum Capacitor SMD Kemet-B (3528-21 Metric), IPC-7352 nominal, (Body size from: http://www.kemet.com/Lists/ProductCatalog/Attachments/253/KEM_TC101_STD.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.75, -1.4, 1.75, 1.4],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.54, 0],
+     "size": [1.34, 2.39],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.186567
+    },
+    {
+     "number": "2",
+     "at": [1.54, 0],
+     "size": [1.34, 2.39],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.186567
+    }
+   ],
+   "courtyard": [
+    [-2.46, 1.65],
+    [2.46, 1.65],
+    [2.46, -1.65],
+    [-2.46, -1.65]
+   ],
+   "silk": [
+    [
+     [1.75, 1.51],
+     [-2.47, 1.51],
+     [-2.47, -1.51],
+     [1.75, -1.51]
+    ]
+   ],
+   "model": "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-3528-21_Kemet-B.step",
+   "sha256": "fccf090cdb1641dee68b9eaeb8285916ad9b7fd291ba85fd9a0d1bba4af77f0f"
+  },
+  "CP_EIA-6032-28_Kemet-C": {
+   "description": "Tantalum Capacitor SMD Kemet-C (6032-28 Metric), IPC-7352 nominal, (Body size from: http://www.kemet.com/Lists/ProductCatalog/Attachments/253/KEM_TC101_STD.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-3, -1.6, 3, 1.6],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.47, 0],
+     "size": [2.07, 2.39],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.120773
+    },
+    {
+     "number": "2",
+     "at": [2.47, 0],
+     "size": [2.07, 2.39],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.120773
+    }
+   ],
+   "courtyard": [
+    [-3.76, 1.85],
+    [3.76, 1.85],
+    [3.76, -1.85],
+    [-3.76, -1.85]
+   ],
+   "silk": [
+    [
+     [3, 1.71],
+     [-3.765, 1.71],
+     [-3.765, -1.71],
+     [3, -1.71]
+    ]
+   ],
+   "model": "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-6032-28_Kemet-C.step",
+   "sha256": "777f0ebd962baddb140a782fdc0873c162ba4879ef455831d9d09ad79155855f"
+  },
+  "CP_EIA-7343-31_Kemet-D": {
+   "description": "Tantalum Capacitor SMD Kemet-D (7343-31 Metric), IPC-7352 nominal, (Body size from: http://www.kemet.com/Lists/ProductCatalog/Attachments/253/KEM_TC101_STD.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-3.65, -2.15, 3.65, 2.15],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-3.12, 0],
+     "size": [2.07, 2.59],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.120773
+    },
+    {
+     "number": "2",
+     "at": [3.12, 0],
+     "size": [2.07, 2.59],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.120773
+    }
+   ],
+   "courtyard": [
+    [-4.41, 2.4],
+    [4.41, 2.4],
+    [4.41, -2.4],
+    [-4.41, -2.4]
+   ],
+   "silk": [
+    [
+     [3.65, 2.26],
+     [-4.415, 2.26],
+     [-4.415, -2.26],
+     [3.65, -2.26]
+    ]
+   ],
+   "model": "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-7343-31_Kemet-D.step",
+   "sha256": "d8d7533d383c19efcecce70bf09e6604931773558105119b57e66fb53cce7bdc"
+  },
+  "CP_EIA-7343-43_Kemet-X": {
+   "description": "Tantalum Capacitor SMD Kemet-X (7343-43 Metric), IPC-7352 nominal, (Body size from: http://www.kemet.com/Lists/ProductCatalog/Attachments/253/KEM_TC101_STD.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-3.65, -2.15, 3.65, 2.15],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-3.12, 0],
+     "size": [2.07, 2.59],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.120773
+    },
+    {
+     "number": "2",
+     "at": [3.12, 0],
+     "size": [2.07, 2.59],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.120773
+    }
+   ],
+   "courtyard": [
+    [-4.41, 2.4],
+    [4.41, 2.4],
+    [4.41, -2.4],
+    [-4.41, -2.4]
+   ],
+   "silk": [
+    [
+     [3.65, 2.26],
+     [-4.415, 2.26],
+     [-4.415, -2.26],
+     [3.65, -2.26]
+    ]
+   ],
+   "model": "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-7343-43_Kemet-X.step",
+   "sha256": "f2ddb8f633dd2f47baa862a0e44dd3c7437fb05d6c4b009c5378edaa0a685afc"
+  }
+ }
+}

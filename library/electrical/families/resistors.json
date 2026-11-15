@@ -1,0 +1,142 @@
+{
+  "family": "resistor",
+  "code": "r",
+  "name": "Resistor",
+  "plural": "Resistors",
+  "refPrefix": "R",
+  "quantity": {"name": "Resistance", "unit": "Ω", "key": "resistance_ohm", "scale": 1},
+  "technologies": [
+    {
+      "id": "chip",
+      "name": "Thick-film chip resistor",
+      "subcategory": "Thick-film resistor",
+      "summary": "The everyday surface-mount resistor: a small ceramic chip with a printed resistive film.",
+      "mount": "smd",
+      "polarized": false,
+      "symbol": "resistor",
+      "picture": "chip-resistor",
+      "color": "#1c1d21",
+      "tolerances": [1, 5],
+      "values": {"min": 1, "max": 10000000.0, "zero": true, "series": {"1": ["E24", "E96"], "5": ["E24"]}},
+      "ratings": {
+        "title": "Yageo RC_L general-purpose chip resistors, V.14",
+        "url": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
+        "note": "Rated power at 70 °C, maximum working voltage and body size of the general-purpose thick-film class. Vishay's D/CRCW e3 carries the same power per size, and more voltage on 2010 and 2512 (400 V, 500 V): the lower figure is listed."
+      },
+      "packages": [
+        {
+          "id": "0402",
+          "label": "0402",
+          "name": "0402 (1005 metric)",
+          "footprint": "Resistor_SMD:R_0402_1005Metric",
+          "body": {"shape": "chip", "size": [1.0, 0.5, 0.35], "terminal": 0.2},
+          "ratings": {"power_W": 0.0625, "max_working_V": 50}
+        },
+        {
+          "id": "0603",
+          "label": "0603",
+          "name": "0603 (1608 metric)",
+          "footprint": "Resistor_SMD:R_0603_1608Metric",
+          "body": {"shape": "chip", "size": [1.6, 0.8, 0.45], "terminal": 0.25},
+          "ratings": {"power_W": 0.1, "max_working_V": 75}
+        },
+        {
+          "id": "0805",
+          "label": "0805",
+          "name": "0805 (2012 metric)",
+          "footprint": "Resistor_SMD:R_0805_2012Metric",
+          "body": {"shape": "chip", "size": [2.0, 1.25, 0.5], "terminal": 0.35},
+          "ratings": {"power_W": 0.125, "max_working_V": 150}
+        },
+        {
+          "id": "1206",
+          "label": "1206",
+          "name": "1206 (3216 metric)",
+          "footprint": "Resistor_SMD:R_1206_3216Metric",
+          "body": {"shape": "chip", "size": [3.1, 1.6, 0.55], "terminal": 0.45},
+          "ratings": {"power_W": 0.25, "max_working_V": 200}
+        },
+        {
+          "id": "1210",
+          "label": "1210",
+          "name": "1210 (3225 metric)",
+          "footprint": "Resistor_SMD:R_1210_3225Metric",
+          "body": {"shape": "chip", "size": [3.1, 2.6, 0.55], "terminal": 0.45},
+          "ratings": {"power_W": 0.5, "max_working_V": 200}
+        },
+        {
+          "id": "2010",
+          "label": "2010",
+          "name": "2010 (5025 metric)",
+          "footprint": "Resistor_SMD:R_2010_5025Metric",
+          "body": {"shape": "chip", "size": [5.0, 2.5, 0.55], "terminal": 0.6},
+          "ratings": {"power_W": 0.75, "max_working_V": 200}
+        },
+        {
+          "id": "2512",
+          "label": "2512",
+          "name": "2512 (6332 metric)",
+          "footprint": "Resistor_SMD:R_2512_6332Metric",
+          "body": {"shape": "chip", "size": [6.35, 3.1, 0.55], "terminal": 0.6},
+          "ratings": {"power_W": 1, "max_working_V": 200}
+        }
+      ]
+    },
+    {
+      "id": "axial",
+      "name": "Metal-film resistor, axial leads",
+      "subcategory": "Metal-film resistor",
+      "summary": "The through-hole resistor with colour bands, laid flat on the board with its leads bent down.",
+      "mount": "tht",
+      "polarized": false,
+      "symbol": "resistor",
+      "picture": "axial-resistor",
+      "color": "#5b8fc7",
+      "tolerances": [1, 5],
+      "values": {"min": 1, "max": 4700000.0, "zero": false, "series": {"1": ["E24", "E96"], "5": ["E24"]}},
+      "ratings": {
+        "title": "Yageo MFR metal-film leaded resistors",
+        "url": "https://www.yageogroup.com/content/datasheet/asset/file/YAGEO-MFR_DATASHEET",
+        "note": "Rated power and maximum working voltage of the commodity series (MFR-12, MFR-25, MFR-50, MFR100), matched to the DIN body sizes by their dimensions. Professional series carry more in the same body (Vishay MBA 0204 0.4 W, MBB 0207 0.6 W, MBE 0414 1 W); DIN 0411 is left out, no datasheet read matched it."
+      },
+      "packages": [
+        {
+          "id": "axial-0204",
+          "label": "DIN 0204",
+          "name": "DIN 0204 · 3.6 × Ø1.6 mm · 7.62 mm pitch",
+          "footprint": "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal",
+          "body": {"shape": "axial", "length": 3.6, "diameter": 1.6, "pitch": 7.62, "lead": 0.45},
+          "ratings": {"power_W": 0.167, "max_working_V": 200},
+          "note": "Rated as Yageo MFR-12, the commodity metal-film part of this body size."
+        },
+        {
+          "id": "axial-0207",
+          "label": "DIN 0207",
+          "name": "DIN 0207 · 6.3 × Ø2.5 mm · 10.16 mm pitch",
+          "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+          "body": {"shape": "axial", "length": 6.3, "diameter": 2.5, "pitch": 10.16, "lead": 0.55},
+          "ratings": {"power_W": 0.25, "max_working_V": 250},
+          "note": "Rated as Yageo MFR-25, the commodity metal-film part of this body size."
+        },
+        {
+          "id": "axial-0309",
+          "label": "DIN 0309",
+          "name": "DIN 0309 · 9 × Ø3.2 mm · 12.7 mm pitch",
+          "footprint": "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal",
+          "body": {"shape": "axial", "length": 9.0, "diameter": 3.2, "pitch": 12.7, "lead": 0.55},
+          "ratings": {"power_W": 0.5, "max_working_V": 350},
+          "note": "Rated as Yageo MFR-50, the commodity metal-film part of this body size."
+        },
+        {
+          "id": "axial-0414",
+          "label": "DIN 0414",
+          "name": "DIN 0414 · 11.9 × Ø4.5 mm · 15.24 mm pitch",
+          "footprint": "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal",
+          "body": {"shape": "axial", "length": 11.9, "diameter": 4.5, "pitch": 15.24, "lead": 0.8},
+          "ratings": {"power_W": 1, "max_working_V": 500},
+          "note": "Rated as Yageo MFR100, the commodity metal-film part of this body size."
+        }
+      ]
+    }
+  ]
+}

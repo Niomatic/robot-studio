@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { ResolvedPcbFootprint } from '@core/pcbFootprint';
+import { isSmdPad, type ResolvedPcbFootprint } from '@core/pcbFootprint';
 import type { Vec2 } from '@core/types';
 import { nativeModelTransform } from './modelTransform';
 
@@ -42,13 +42,16 @@ export function footprintText(f: ResolvedPcbFootprint, name: string, models: str
     property('Value', instance?.value ?? name, [0, -f.height / 2 - 2], 'Fab'),
     '(property "Description" "Carrier mating interface" (at 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))',
     ...Object.entries(properties).map(([key, value]) => `(property ${quote(key)} ${quote(value)} (at 0 0) (layer "${side}.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))`),
-    f.pads.length ? '(attr through_hole)' : '(attr board_only exclude_from_pos_files exclude_from_bom)',
+    f.pads.length ? (f.pads.every(isSmdPad) ? '(attr smd)' : '(attr through_hole)') : '(attr board_only exclude_from_pos_files exclude_from_bom)',
+    ...(f.silk ?? []).flatMap((outline) => outline.slice(1).map((point, i) => line(outline[i], point, 'SilkS', .12))),
     ...f.courtyard.map((point, i) => line(point, f.courtyard[(i + 1) % f.courtyard.length], 'CrtYd', .05)),
     ...[[-f.width / 2, -f.height / 2], [f.width / 2, -f.height / 2], [f.width / 2, f.height / 2], [-f.width / 2, f.height / 2]].map((point, i, points) => line(point as Vec2, points[(i + 1) % points.length] as Vec2, 'Fab', .1)),
   ];
   for (const pad of f.pads) {
     const net = instance?.nets.get(pad.number);
-    rows.push(`(pad ${quote(pad.number)} thru_hole ${pad.shape} (at ${xy(pad.at)} ${number(angle)}) (size ${number(pad.size[0])} ${number(pad.size[1])}) (drill ${number(pad.drill)}) (layers "*.Cu" "*.Mask")${net ? ` (net ${net.id} ${quote(net.name)})` : ''}${instance ? ` (uuid ${uuid(`${reference}:pad:${pad.number}`)})` : ''})`);
+    // A surface-mount land is copper, mask opening and paste on the component's side; a rounded rectangle keeps its ratio.
+    const smd = isSmdPad(pad), round = pad.shape === 'rect' && !!pad.corner;
+    rows.push(`(pad ${quote(pad.number)} ${smd ? 'smd' : 'thru_hole'} ${round ? 'roundrect' : pad.shape} (at ${xy(pad.at)} ${number(angle)}) (size ${number(pad.size[0])} ${number(pad.size[1])})${smd ? '' : ` (drill ${number(pad.drill)})`} (layers ${smd ? `"${side}.Cu" "${side}.Mask" "${side}.Paste"` : '"*.Cu" "*.Mask"'})${round ? ` (roundrect_rratio ${number(pad.corner!)})` : ''}${net ? ` (net ${net.id} ${quote(net.name)})` : ''}${instance ? ` (uuid ${uuid(`${reference}:pad:${pad.number}`)})` : ''})`);
   }
   for (const hole of f.holes) rows.push(`(pad "" np_thru_hole circle (at ${xy(hole.at)} ${number(angle)}) (size ${number(hole.diameter)} ${number(hole.diameter)}) (drill ${number(hole.diameter)}) (layers "*.Cu" "*.Mask")${instance ? ` (uuid ${uuid(`${reference}:hole:${hole.id}`)})` : ''})`);
   f.models.forEach((model, index) => {

@@ -1,6 +1,8 @@
 /* Editor colors encode copper layers; the physical mask belongs to the 3D view. */
 .pcb-workspace .pcb-eda-drawing .board-outline { fill: var(--pcb-2d-board); stroke: var(--pcb-2d-edge); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
 .pcb-workspace .pcb-eda-drawing .fp-body { fill: none; stroke: var(--pcb-2d-courtyard); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* The silkscreen of a footprint, at the width it is printed in. */
+.pcb-workspace .fp-silk { fill: none; stroke: var(--pcb-2d-silk); stroke-width: .12; stroke-linecap: round; stroke-linejoin: round; }
 .pcb-workspace .pcb-eda-drawing .fp.selected .fp-body { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5px; }
 .pcb-workspace .pcb-eda-drawing .fp-ref { fill: var(--pcb-2d-silk); font-weight: 500; paint-order: stroke; stroke: var(--pcb-2d-drill); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .pcb-workspace .pcb-eda-drawing .pad { fill: var(--pcb-2d-pad); stroke: var(--pcb-2d-drill); }

@@ -1,5 +1,7 @@
 import { CodeXml } from 'lucide-react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { standardPictureUrl } from '@core/library/standard';
+import { PASSIVE_PICTURE } from '@core/schematic';
 import type { SymbolSide } from '@core/symbols';
 import type { PinRef } from '@core/types';
 import type { Sym } from '@/features/wiring/wiringModel';
@@ -97,9 +99,11 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
   const names = labelLines(def.name, columns);
   const roles = part.name !== def.name ? labelLines(part.name, columns) : [];
   const valueParts = standard?.value.split(' · ').map((piece) => piece.trim()) ?? [];
-  const subtype = def.subcategory?.replace(/\s+(capacitor|resistor)$/i, '') ?? '';
+  const subtype = def.subcategory?.replace(/\s+(capacitor|resistor|inductor)$/i, '') ?? '';
   const metadata = [subtype, ...valueParts.slice(1).filter((piece, i, pieces) => !subtype.toLowerCase().includes(piece.toLowerCase()) && pieces.findIndex((other) => other.toLowerCase() === piece.toLowerCase()) === i)].filter(Boolean).join(' · ');
   const captions = standard ? labelLines(metadata, 22).slice(0, 2) : [];
+  // A standard component shows what it physically is, small: a tantalum is told from an electrolytic at a glance (brief 134).
+  const thumb = standard && standardPictureUrl(def.id);
   return (
     <g className={`sym ${standard ? 'schematic-standard' : device ? `schematic-device schematic-${device}` : 'schematic-module'} ${selected ? 'selected' : ''} ${flash ? 'agent' : ''}`} transform={`translate(${sym.x},${sym.y})`} data-part-id={part.id}>
       <title>{`${part.id} · ${part.name} · ${def.name}${standard ? ` · ${standard.value}` : ''}${hidden ? ` · ${hidden} free pins hidden` : ''}`}</title>
@@ -115,6 +119,11 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
         <text className="schematic-standard-ref" x={passive ? 66 : 0} y={passive ? 9 : -12} pointerEvents="none">{part.id}</text>
         <text className="schematic-standard-value" x={passive ? 66 : 0} y={passive ? 29 : height + 20} pointerEvents="none">{valueParts[0]}</text>
         <text className="schematic-symbol-subtype" pointerEvents="none">{captions.map((line, i) => <tspan key={i} x={passive ? 66 : 0} y={(passive ? 45 : height + 36) + i * 13}>{line}</tspan>)}</text>
+        {thumb && <>
+          <rect className="schematic-part-thumb-frame" x={PASSIVE_PICTURE.x0} y={PASSIVE_PICTURE.y0} width={PASSIVE_PICTURE.x1 - PASSIVE_PICTURE.x0} height={PASSIVE_PICTURE.y1 - PASSIVE_PICTURE.y0} rx={3} pointerEvents="none" />
+          <image className="schematic-part-thumb" href={thumb} x={PASSIVE_PICTURE.x0} y={PASSIVE_PICTURE.y0} width={PASSIVE_PICTURE.x1 - PASSIVE_PICTURE.x0} height={PASSIVE_PICTURE.y1 - PASSIVE_PICTURE.y0} pointerEvents="none" />
+          <rect className="schematic-avatar-hit sym-drag" x={PASSIVE_PICTURE.x0} y={PASSIVE_PICTURE.y0} width={PASSIVE_PICTURE.x1 - PASSIVE_PICTURE.x0} height={PASSIVE_PICTURE.y1 - PASSIVE_PICTURE.y0} onPointerDown={onGrab} onPointerEnter={() => onPeek?.(true)} onPointerLeave={() => onPeek?.(false)} />
+        </>}
       </> : <>
         <rect className="sym-body" width={width} height={height} pointerEvents="none" />
         <text className="sym-ref" x={0} y={-12} pointerEvents="none">{part.id}</text>

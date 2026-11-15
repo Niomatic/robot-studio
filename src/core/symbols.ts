@@ -1,7 +1,7 @@
 import type { PinDef } from './types';
 
 export type SymbolSide = 'left' | 'right' | 'top' | 'bottom';
-export type SchematicSymbolKind = 'resistor' | 'capacitor' | 'capacitor-polarized' | 'connector-2' | 'connector-3';
+export type SchematicSymbolKind = 'resistor' | 'capacitor' | 'capacitor-polarized' | 'inductor' | 'connector-2' | 'connector-3';
 /** capacitor-polarized binds terminal 1 to + and terminal 2 to −, independent of array order. */
 export interface SchematicSymbol { kind: SchematicSymbolKind; value: string }
 
@@ -46,6 +46,13 @@ function connector(count: 2 | 3): SymbolGraphicData {
   };
 }
 
+// The four bumps of KiCad's Device:L. Each half circle is drawn as short strokes, so every reader of line / circle / rect draws it.
+const r2 = (value: number) => Math.round(value * 100) / 100;
+const bumps: SymbolPrimitive[] = [15, 25, 35, 45].flatMap((cy) => Array.from({ length: 8 }, (_, k) => {
+  const a = -Math.PI / 2 + k * Math.PI / 8, b = a + Math.PI / 8;
+  return line(r2(40 + 5 * Math.cos(a)), r2(cy + 5 * Math.sin(a)), r2(40 + 5 * Math.cos(b)), r2(cy + 5 * Math.sin(b)), 2);
+}));
+
 // Adapted vector data retains KiCad's attribution/license; no SVG text or external assets are executed.
 const graphics: Record<SchematicSymbolKind, SymbolGraphicData> = {
   resistor: {
@@ -60,6 +67,7 @@ const graphics: Record<SchematicSymbolKind, SymbolGraphicData> = {
     width: 80, height: 60, pins: terminals, source: device('C_Polarized'),
     primitives: [line(40, 0, 40, 22), rect(22, 22, 36, 4), rect(22, 34, 36, 4, 'foreground'), line(40, 38, 40, 60), line(50, 8, 50, 16), line(46, 12, 54, 12)],
   },
+  inductor: { width: 80, height: 60, pins: terminals, source: device('L'), primitives: [line(40, 0, 40, 10), ...bumps, line(40, 50, 40, 60)] },
   'connector-2': connector(2),
   'connector-3': connector(3),
 };

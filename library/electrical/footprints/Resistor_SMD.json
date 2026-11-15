@@ -1,0 +1,308 @@
+{
+ "library": "Resistor_SMD",
+ "source": {
+  "project": "KiCad footprint libraries",
+  "url": "https://gitlab.com/kicad/libraries/kicad-footprints/-/tree/master/Resistor_SMD.pretty",
+  "author": "KiCad Library Team",
+  "license": "CC-BY-SA-4.0 WITH KiCad-libraries-exception",
+  "licenseUrl": "https://www.kicad.org/libraries/license/",
+  "formatVersion": "20260206"
+ },
+ "notes": "Converted by scripts/library/import-kicad-footprints.mjs; do not edit by hand. Millimetres, +Y up, origin at the middle of the two pads (origin: that point in KiCad's own frame, +Y down). A pad with drill 0 is a surface-mount land on the component side; corner is KiCad's round-rectangle ratio. body is the extent of the fabrication outline; silk and courtyard are outlines of the component side.",
+ "footprints": {
+  "R_0402_1005Metric": {
+   "description": "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-0.525, -0.27, 0.525, 0.27],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-0.51, 0],
+     "size": [0.54, 0.64],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    },
+    {
+     "number": "2",
+     "at": [0.51, 0],
+     "size": [0.54, 0.64],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    }
+   ],
+   "courtyard": [
+    [-0.93, 0.47],
+    [0.93, 0.47],
+    [0.93, -0.47],
+    [-0.93, -0.47]
+   ],
+   "silk": [
+    [
+     [-0.1536, 0.38],
+     [0.1536, 0.38]
+    ],
+    [
+     [-0.1536, -0.38],
+     [0.1536, -0.38]
+    ]
+   ],
+   "model": "Resistor_SMD.3dshapes/R_0402_1005Metric.step",
+   "sha256": "6ed88b70926af431471c0ccaf6a55485f8cedab01cce4d1d4f3298a6cb6cef2c"
+  },
+  "R_0603_1608Metric": {
+   "description": "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-0.8, -0.4125, 0.8, 0.4125],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-0.825, 0],
+     "size": [0.8, 0.95],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    },
+    {
+     "number": "2",
+     "at": [0.825, 0],
+     "size": [0.8, 0.95],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    }
+   ],
+   "courtyard": [
+    [-1.48, 0.73],
+    [1.48, 0.73],
+    [1.48, -0.73],
+    [-1.48, -0.73]
+   ],
+   "silk": [
+    [
+     [-0.2373, 0.5225],
+     [0.2373, 0.5225]
+    ],
+    [
+     [-0.2373, -0.5225],
+     [0.2373, -0.5225]
+    ]
+   ],
+   "model": "Resistor_SMD.3dshapes/R_0603_1608Metric.step",
+   "sha256": "03fc7902b2661df01b4d828fdb6eab9eddf974e7130ed2b98892607387a50c4b"
+  },
+  "R_0805_2012Metric": {
+   "description": "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1, -0.625, 1, 0.625],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-0.9125, 0],
+     "size": [1.025, 1.4],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.243902
+    },
+    {
+     "number": "2",
+     "at": [0.9125, 0],
+     "size": [1.025, 1.4],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.243902
+    }
+   ],
+   "courtyard": [
+    [-1.68, 0.95],
+    [1.68, 0.95],
+    [1.68, -0.95],
+    [-1.68, -0.95]
+   ],
+   "silk": [
+    [
+     [-0.2271, 0.735],
+     [0.2271, 0.735]
+    ],
+    [
+     [-0.2271, -0.735],
+     [0.2271, -0.735]
+    ]
+   ],
+   "model": "Resistor_SMD.3dshapes/R_0805_2012Metric.step",
+   "sha256": "949bbbe025b509557866ddd9fcb0403244571f3ceb4f954c9766ee622d18421c"
+  },
+  "R_1206_3216Metric": {
+   "description": "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.6, -0.8, 1.6, 0.8],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.4625, 0],
+     "size": [1.125, 1.75],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.222222
+    },
+    {
+     "number": "2",
+     "at": [1.4625, 0],
+     "size": [1.125, 1.75],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.222222
+    }
+   ],
+   "courtyard": [
+    [-2.28, 1.13],
+    [2.28, 1.13],
+    [2.28, -1.13],
+    [-2.28, -1.13]
+   ],
+   "silk": [
+    [
+     [-0.7271, 0.91],
+     [0.7271, 0.91]
+    ],
+    [
+     [-0.7271, -0.91],
+     [0.7271, -0.91]
+    ]
+   ],
+   "model": "Resistor_SMD.3dshapes/R_1206_3216Metric.step",
+   "sha256": "f45a0f7c60b15463e1126a75a9ff484349ecd1861de62f1cbff41574e03b7643"
+  },
+  "R_1210_3225Metric": {
+   "description": "Resistor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.6, -1.245, 1.6, 1.245],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.4625, 0],
+     "size": [1.125, 2.65],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.222222
+    },
+    {
+     "number": "2",
+     "at": [1.4625, 0],
+     "size": [1.125, 2.65],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.222222
+    }
+   ],
+   "courtyard": [
+    [-2.28, 1.58],
+    [2.28, 1.58],
+    [2.28, -1.58],
+    [-2.28, -1.58]
+   ],
+   "silk": [
+    [
+     [-0.7237, 1.355],
+     [0.7237, 1.355]
+    ],
+    [
+     [-0.7237, -1.355],
+     [0.7237, -1.355]
+    ]
+   ],
+   "model": "Resistor_SMD.3dshapes/R_1210_3225Metric.step",
+   "sha256": "4fd615afd61dabeec54a39b08b85a2f72f25934f538008832a9a8db04289698a"
+  },
+  "R_2010_5025Metric": {
+   "description": "Resistor SMD 2010 (5025 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-2.5, -1.25, 2.5, 1.25],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.3125, 0],
+     "size": [1.225, 2.65],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.204082
+    },
+    {
+     "number": "2",
+     "at": [2.3125, 0],
+     "size": [1.225, 2.65],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.204082
+    }
+   ],
+   "courtyard": [
+    [-3.18, 1.58],
+    [3.18, 1.58],
+    [3.18, -1.58],
+    [-3.18, -1.58]
+   ],
+   "silk": [
+    [
+     [-1.5271, 1.36],
+     [1.5271, 1.36]
+    ],
+    [
+     [-1.5271, -1.36],
+     [1.5271, -1.36]
+    ]
+   ],
+   "model": "Resistor_SMD.3dshapes/R_2010_5025Metric.step",
+   "sha256": "6bde9214570db97950366b7b000158b1915628a1c201365b3a6a01507144c265"
+  },
+  "R_2512_6332Metric": {
+   "description": "Resistor SMD 2512 (6332 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-3.15, -1.6, 3.15, 1.6],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.9625, 0],
+     "size": [1.225, 3.35],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.204082
+    },
+    {
+     "number": "2",
+     "at": [2.9625, 0],
+     "size": [1.225, 3.35],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.204082
+    }
+   ],
+   "courtyard": [
+    [-3.83, 1.93],
+    [3.83, 1.93],
+    [3.83, -1.93],
+    [-3.83, -1.93]
+   ],
+   "silk": [
+    [
+     [-2.1771, 1.71],
+     [2.1771, 1.71]
+    ],
+    [
+     [-2.1771, -1.71],
+     [2.1771, -1.71]
+    ]
+   ],
+   "model": "Resistor_SMD.3dshapes/R_2512_6332Metric.step",
+   "sha256": "a3a0a11d7a570eb6e8f456699f29a465e3a45980b89223ea253a94e5779102d9"
+  }
+ }
+}

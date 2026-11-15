@@ -43,7 +43,9 @@ export function registerCatalogTools(tool: ToolRegistrar, ctx: McpContext, run: 
       const limit = a.limit ?? 25;
       const byCategory: Record<string, number> = {};
       for (const m of hits) byCategory[m.category] = (byCategory[m.category] ?? 0) + 1;
-      return { total: hits.length, shown: Math.min(limit, hits.length), byCategory, modules: hits.slice(0, limit).map(moduleBrief) };
+      // Standard resistors, capacitors and inductors are made from a choice, not listed: say where they are.
+      const standard = a.category === 'passive' || /resist|capacit|induct|tantal|electroly|ceramic|mlcc|ohm|farad|henry|\b(0402|0603|0805|1206|1210|2512)\b/i.test(a.query ?? '');
+      return { total: hits.length, shown: Math.min(limit, hits.length), byCategory, modules: hits.slice(0, limit).map(moduleBrief), ...(standard ? { standardLibrary: 'Resistors, capacitors and inductors of standard values and packages are not listed here one by one. list_standard_components shows what there is; standard_component gives the module id for a package and a value.' } : {}) };
     },
   );
 

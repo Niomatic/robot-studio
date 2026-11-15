@@ -1,0 +1,397 @@
+{
+  "family": "capacitor",
+  "code": "c",
+  "name": "Capacitor",
+  "plural": "Capacitors",
+  "refPrefix": "C",
+  "quantity": {"name": "Capacitance", "unit": "F", "key": "capacitance_uF", "scale": 1000000.0},
+  "technologies": [
+    {
+      "id": "mlcc",
+      "name": "Ceramic chip capacitor (MLCC)",
+      "subcategory": "Ceramic capacitor",
+      "summary": "The everyday surface-mount capacitor: a multilayer ceramic chip.",
+      "mount": "smd",
+      "polarized": false,
+      "symbol": "capacitor",
+      "picture": "chip-capacitor",
+      "color": "#b99a6b",
+      "dielectrics": [
+        {
+          "id": "x7r",
+          "name": "X7R",
+          "tolerances": [10, 5, 20],
+          "voltages": [6.3, 10, 16, 25, 50, 100, 200, 250],
+          "series": ["E6", "E12"],
+          "note": "−55 … +125 °C, ±15 %: decoupling and general use."
+        },
+        {
+          "id": "x5r",
+          "name": "X5R",
+          "tolerances": [10, 20],
+          "voltages": [4, 6.3, 10, 16, 25, 50],
+          "series": ["E6", "E12"],
+          "note": "−55 … +85 °C, ±15 %: high values in small sizes."
+        },
+        {
+          "id": "c0g",
+          "name": "C0G (NP0)",
+          "tolerances": [5, 1, 2, 10],
+          "voltages": [10, 16, 25, 50, 100, 200, 250],
+          "series": ["E6", "E12", "E24"],
+          "note": "Stable with temperature and voltage: timing, filters, RF. Small values only."
+        }
+      ],
+      "tolerances": [10, 5, 20, 1, 2],
+      "voltages": [4, 6.3, 10, 16, 25, 50, 100, 200, 250],
+      "values": {"min": 1e-13, "max": 0.0001, "series": ["E6", "E12", "E24"]},
+      "sources": [
+        {
+          "title": "KEMET C series X7R / X5R / C0G and Yageo CC: case sizes, thickest part per size, rated voltages and tolerances",
+          "url": "https://www.yageogroup.com/content/datasheet/asset/file/KEM_C1002_X7R_SMD"
+        }
+      ],
+      "bodyNote": "The height drawn is that of the thickest part of the size; a small value is thinner.",
+      "packages": [
+        {
+          "id": "0402",
+          "label": "0402",
+          "name": "0402 (1005 metric)",
+          "footprint": "Capacitor_SMD:C_0402_1005Metric",
+          "body": {"shape": "chip", "size": [1.0, 0.5, 0.5], "terminal": 0.25}
+        },
+        {
+          "id": "0603",
+          "label": "0603",
+          "name": "0603 (1608 metric)",
+          "footprint": "Capacitor_SMD:C_0603_1608Metric",
+          "body": {"shape": "chip", "size": [1.6, 0.8, 0.8], "terminal": 0.35}
+        },
+        {
+          "id": "0805",
+          "label": "0805",
+          "name": "0805 (2012 metric)",
+          "footprint": "Capacitor_SMD:C_0805_2012Metric",
+          "body": {"shape": "chip", "size": [2.0, 1.25, 1.25], "terminal": 0.5}
+        },
+        {
+          "id": "1206",
+          "label": "1206",
+          "name": "1206 (3216 metric)",
+          "footprint": "Capacitor_SMD:C_1206_3216Metric",
+          "body": {"shape": "chip", "size": [3.2, 1.6, 1.6], "terminal": 0.5}
+        },
+        {
+          "id": "1210",
+          "label": "1210",
+          "name": "1210 (3225 metric)",
+          "footprint": "Capacitor_SMD:C_1210_3225Metric",
+          "body": {"shape": "chip", "size": [3.2, 2.5, 2.5], "terminal": 0.5}
+        },
+        {
+          "id": "1812",
+          "label": "1812",
+          "name": "1812 (4532 metric)",
+          "footprint": "Capacitor_SMD:C_1812_4532Metric",
+          "body": {"shape": "chip", "size": [4.5, 3.2, 2.5], "terminal": 0.6}
+        },
+        {
+          "id": "2220",
+          "label": "2220",
+          "name": "2220 (5750 metric)",
+          "footprint": "Capacitor_SMD:C_2220_5750Metric",
+          "body": {"shape": "chip", "size": [5.7, 5.0, 2.4], "terminal": 0.6}
+        }
+      ]
+    },
+    {
+      "id": "tantalum",
+      "name": "Tantalum chip capacitor",
+      "subcategory": "Tantalum capacitor",
+      "summary": "A moulded surface-mount tantalum capacitor: much capacitance in a small, flat body.",
+      "polarity": "The stripe and the bevel on the body are at the positive end: pad 1.",
+      "mount": "smd",
+      "polarized": true,
+      "symbol": "capacitor-polarized",
+      "picture": "molded-tantalum",
+      "color": "#d9a521",
+      "tolerances": [10, 20],
+      "voltages": [2.5, 4, 6.3, 10, 16, 20, 25, 35, 50],
+      "values": {"min": 1e-07, "max": 0.001, "series": ["E6"]},
+      "sources": [
+        {
+          "title": "KEMET T491 moulded tantalum: case dimensions, rated voltages, tolerances, polarity stripe (+)",
+          "url": "https://www.yageogroup.com/content/datasheet/asset/file/KEM_T2005_T491"
+        }
+      ],
+      "packages": [
+        {
+          "id": "tant-a",
+          "label": "case A",
+          "name": "Case A (EIA 3216-18)",
+          "footprint": "Capacitor_Tantalum_SMD:CP_EIA-3216-18_Kemet-A",
+          "body": {"shape": "molded", "size": [3.2, 1.6, 1.6], "terminal": 0.8}
+        },
+        {
+          "id": "tant-b",
+          "label": "case B",
+          "name": "Case B (EIA 3528-21)",
+          "footprint": "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B",
+          "body": {"shape": "molded", "size": [3.5, 2.8, 1.9], "terminal": 0.8}
+        },
+        {
+          "id": "tant-c",
+          "label": "case C",
+          "name": "Case C (EIA 6032-28)",
+          "footprint": "Capacitor_Tantalum_SMD:CP_EIA-6032-28_Kemet-C",
+          "body": {"shape": "molded", "size": [6.0, 3.2, 2.5], "terminal": 1.3}
+        },
+        {
+          "id": "tant-d",
+          "label": "case D",
+          "name": "Case D (EIA 7343-31)",
+          "footprint": "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D",
+          "body": {"shape": "molded", "size": [7.3, 4.3, 2.8], "terminal": 1.3}
+        },
+        {
+          "id": "tant-x",
+          "label": "case X",
+          "name": "Case X (EIA 7343-43)",
+          "footprint": "Capacitor_Tantalum_SMD:CP_EIA-7343-43_Kemet-X",
+          "body": {"shape": "molded", "size": [7.3, 4.3, 4.0], "terminal": 1.3}
+        }
+      ]
+    },
+    {
+      "id": "elec-smd",
+      "name": "Aluminium electrolytic capacitor, surface-mount can",
+      "subcategory": "Aluminium electrolytic capacitor",
+      "summary": "An aluminium can on a square plastic base: bulk capacitance for supplies.",
+      "polarity": "The black mark on top of the can is the negative side (pad 2); the base is cut at the corners of the positive side (pad 1).",
+      "mount": "smd",
+      "polarized": true,
+      "symbol": "capacitor-polarized",
+      "picture": "can-smd",
+      "color": "#c9ccd1",
+      "tolerances": [20],
+      "voltages": [6.3, 10, 16, 25, 35, 50, 63, 80, 100],
+      "values": {"min": 1e-07, "max": 0.0015, "series": ["E6"]},
+      "sources": [
+        {"title": "Nichicon UWT: can and base sizes, polarity", "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-uwt.pdf"},
+        {
+          "title": "Panasonic FK: can and base sizes, rated voltages, negative polarity marking",
+          "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDE0000/ABA0000C1181.pdf"
+        }
+      ],
+      "packages": [
+        {
+          "id": "can-4x5.4",
+          "label": "Ø4×5.4",
+          "name": "Ø4 × 5.4 mm can",
+          "footprint": "Capacitor_SMD:CP_Elec_4x5.4",
+          "body": {"shape": "can", "diameter": 4, "height": 5.4, "base": 4.3}
+        },
+        {
+          "id": "can-5x5.4",
+          "label": "Ø5×5.4",
+          "name": "Ø5 × 5.4 mm can",
+          "footprint": "Capacitor_SMD:CP_Elec_5x5.4",
+          "body": {"shape": "can", "diameter": 5, "height": 5.4, "base": 5.3}
+        },
+        {
+          "id": "can-6.3x5.4",
+          "label": "Ø6.3×5.4",
+          "name": "Ø6.3 × 5.4 mm can",
+          "footprint": "Capacitor_SMD:CP_Elec_6.3x5.4",
+          "body": {"shape": "can", "diameter": 6.3, "height": 5.4, "base": 6.6}
+        },
+        {
+          "id": "can-6.3x7.7",
+          "label": "Ø6.3×7.7",
+          "name": "Ø6.3 × 7.7 mm can",
+          "footprint": "Capacitor_SMD:CP_Elec_6.3x7.7",
+          "body": {"shape": "can", "diameter": 6.3, "height": 7.7, "base": 6.6}
+        },
+        {
+          "id": "can-8x6.2",
+          "label": "Ø8×6.2",
+          "name": "Ø8 × 6.2 mm can",
+          "footprint": "Capacitor_SMD:CP_Elec_8x6.2",
+          "body": {"shape": "can", "diameter": 8, "height": 6.2, "base": 8.3}
+        },
+        {
+          "id": "can-8x10",
+          "label": "Ø8×10",
+          "name": "Ø8 × 10 mm can",
+          "footprint": "Capacitor_SMD:CP_Elec_8x10",
+          "body": {"shape": "can", "diameter": 8, "height": 10, "base": 8.3}
+        },
+        {
+          "id": "can-10x10",
+          "label": "Ø10×10",
+          "name": "Ø10 × 10 mm can",
+          "footprint": "Capacitor_SMD:CP_Elec_10x10",
+          "body": {"shape": "can", "diameter": 10, "height": 10, "base": 10.3}
+        }
+      ]
+    },
+    {
+      "id": "elec-radial",
+      "name": "Aluminium electrolytic capacitor, radial leads",
+      "subcategory": "Aluminium electrolytic capacitor",
+      "summary": "The through-hole can standing on two leads: bulk capacitance for supplies.",
+      "polarity": "The longer lead is positive (pad 1, the square pad); the stripe on the sleeve runs down the negative side (pad 2).",
+      "mount": "tht",
+      "polarized": true,
+      "symbol": "capacitor-polarized",
+      "picture": "can-radial",
+      "color": "#1f2a44",
+      "tolerances": [20],
+      "voltages": [6.3, 10, 16, 25, 35, 50, 63, 100],
+      "values": {"min": 1e-07, "max": 0.022, "series": ["E6"]},
+      "sources": [
+        {
+          "title": "Panasonic FC-A: can diameter with lead spacing and lead diameter, heights offered, rated voltages, longer lead positive",
+          "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1209.pdf"
+        }
+      ],
+      "bodyNote": "A can of one diameter is made in several heights; the one drawn is a common one. The footprint depends on the diameter and the lead spacing only.",
+      "packages": [
+        {
+          "id": "radial-d4",
+          "label": "Ø4 radial",
+          "name": "Ø4 mm can · 1.5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_D4.0mm_P1.50mm",
+          "body": {"shape": "radial", "diameter": 4.0, "height": 7, "pitch": 1.5, "lead": 0.45}
+        },
+        {
+          "id": "radial-d5",
+          "label": "Ø5 radial",
+          "name": "Ø5 mm can · 2 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm",
+          "body": {"shape": "radial", "diameter": 5.0, "height": 11, "pitch": 2.0, "lead": 0.5}
+        },
+        {
+          "id": "radial-d6.3",
+          "label": "Ø6.3 radial",
+          "name": "Ø6.3 mm can · 2.5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm",
+          "body": {"shape": "radial", "diameter": 6.3, "height": 11.2, "pitch": 2.5, "lead": 0.5}
+        },
+        {
+          "id": "radial-d8",
+          "label": "Ø8 radial",
+          "name": "Ø8 mm can · 3.5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm",
+          "body": {"shape": "radial", "diameter": 8.0, "height": 11.5, "pitch": 3.5, "lead": 0.6}
+        },
+        {
+          "id": "radial-d10",
+          "label": "Ø10 radial",
+          "name": "Ø10 mm can · 5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
+          "body": {"shape": "radial", "diameter": 10.0, "height": 12.5, "pitch": 5.0, "lead": 0.6}
+        },
+        {
+          "id": "radial-d12.5",
+          "label": "Ø12.5 radial",
+          "name": "Ø12.5 mm can · 5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_D12.5mm_P5.00mm",
+          "body": {"shape": "radial", "diameter": 12.5, "height": 20, "pitch": 5.0, "lead": 0.6}
+        },
+        {
+          "id": "radial-d16",
+          "label": "Ø16 radial",
+          "name": "Ø16 mm can · 7.5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_D16.0mm_P7.50mm",
+          "body": {"shape": "radial", "diameter": 16.0, "height": 25, "pitch": 7.5, "lead": 0.8}
+        },
+        {
+          "id": "radial-d18",
+          "label": "Ø18 radial",
+          "name": "Ø18 mm can · 7.5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_D18.0mm_P7.50mm",
+          "body": {"shape": "radial", "diameter": 18.0, "height": 35.5, "pitch": 7.5, "lead": 0.8}
+        }
+      ]
+    },
+    {
+      "id": "disc",
+      "name": "Ceramic disc capacitor, radial leads",
+      "subcategory": "Ceramic disc capacitor",
+      "summary": "The small through-hole ceramic disc.",
+      "mount": "tht",
+      "polarized": false,
+      "symbol": "capacitor",
+      "picture": "disc",
+      "color": "#c8792c",
+      "tolerances": [10, 20, 5],
+      "voltages": [50, 100, 500, 1000],
+      "values": {"min": 1e-12, "max": 1e-07, "series": ["E6", "E12"]},
+      "bodyNote": "Disc diameter, thickness and lead spacing are those of the KiCad footprint; the rated voltages offered are the usual ones, not read from one datasheet.",
+      "packages": [
+        {
+          "id": "disc-d3",
+          "label": "Ø3 disc",
+          "name": "Ø3 mm disc · 2.5 mm pitch",
+          "footprint": "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm",
+          "body": {"shape": "disc", "diameter": 3.0, "thickness": 1.6, "pitch": 2.5, "lead": 0.5}
+        },
+        {
+          "id": "disc-d5",
+          "label": "Ø5 disc",
+          "name": "Ø5 mm disc · 5 mm pitch",
+          "footprint": "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm",
+          "body": {"shape": "disc", "diameter": 5.0, "thickness": 2.5, "pitch": 5.0, "lead": 0.5}
+        },
+        {
+          "id": "disc-d7.5",
+          "label": "Ø7.5 disc",
+          "name": "Ø7.5 mm disc · 5 mm pitch",
+          "footprint": "Capacitor_THT:C_Disc_D7.5mm_W2.5mm_P5.00mm",
+          "body": {"shape": "disc", "diameter": 7.5, "thickness": 2.5, "pitch": 5.0, "lead": 0.5}
+        }
+      ]
+    },
+    {
+      "id": "tantalum-radial",
+      "name": "Dipped tantalum capacitor, radial leads",
+      "subcategory": "Dipped tantalum capacitor",
+      "summary": "The through-hole tantalum bead.",
+      "polarity": "The + mark and the stripe are on the positive lead (pad 1, the square pad) — the opposite of an aluminium can, whose stripe is negative.",
+      "mount": "tht",
+      "polarized": true,
+      "symbol": "capacitor-polarized",
+      "picture": "bead",
+      "color": "#e2b21c",
+      "tolerances": [10, 20],
+      "voltages": [6.3, 10, 16, 20, 25, 35, 50],
+      "values": {"min": 1e-07, "max": 0.00068, "series": ["E6"]},
+      "sources": [{"title": "KEMET T35x dipped tantalum: markings (+ and stripe on the positive lead)", "url": "https://content.kemet.com/datasheets/KEM_T2043_T35X.pdf"}],
+      "bodyNote": "Bead diameter and lead spacing are those of the KiCad footprint; the height drawn is typical.",
+      "packages": [
+        {
+          "id": "bead-d4.5",
+          "label": "Ø4.5 bead",
+          "name": "Ø4.5 mm bead · 2.5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_Tantal_D4.5mm_P2.50mm",
+          "body": {"shape": "bead", "diameter": 4.5, "height": 7.5, "pitch": 2.5, "lead": 0.5}
+        },
+        {
+          "id": "bead-d5.5",
+          "label": "Ø5.5 bead",
+          "name": "Ø5.5 mm bead · 2.5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_Tantal_D5.5mm_P2.50mm",
+          "body": {"shape": "bead", "diameter": 5.5, "height": 9.0, "pitch": 2.5, "lead": 0.5}
+        },
+        {
+          "id": "bead-d7",
+          "label": "Ø7 bead",
+          "name": "Ø7 mm bead · 5 mm pitch",
+          "footprint": "Capacitor_THT:CP_Radial_Tantal_D7.0mm_P5.00mm",
+          "body": {"shape": "bead", "diameter": 7.0, "height": 11.5, "pitch": 5.0, "lead": 0.5}
+        }
+      ]
+    }
+  ]
+}

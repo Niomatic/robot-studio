@@ -86,6 +86,8 @@
   --sch-wire: #8eb4ff;
   --sch-power: #f0a69b;
   --sch-muted: #94a3b5;
+  /* What a picture of a physical component stands on: its own colours need a light ground in both themes. */
+  --picture-paper: #dedbd0;
 
   /* the Code place (brief 116): the editor one step darker than the IDE around it, as in JetBrains,
      and code coloured in JetBrains' spirit — Monaco's theme is built from these */
@@ -201,6 +203,7 @@
   --sch-wire: #244d9c;
   --sch-power: #9b3530;
   --sch-muted: #6e7783;
+  --picture-paper: #f3f1ea;
 
   --ide-editor: #ffffff;
   --ide-chrome: #f4f5f8;

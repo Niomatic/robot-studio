@@ -4,9 +4,11 @@ import { assemblyPath } from '@core/assembly';
 import { projectBoards } from '@core/boards';
 import { searchModules } from '@core/catalog';
 import { electricalRole } from '@core/electricalRole';
+import { standardModule } from '@core/library/standard';
 import { symbolLayout } from '@core/schematic';
 import { boardSheets } from '@core/schematicSheets';
 import { dispatch, useApp } from '@/state/store';
+import { StandardPartPicker } from '@/features/library/StandardPartPicker';
 import { SchematicIcon } from '@/features/wiring/SchematicIcons';
 import { SchematicModal } from '@/features/wiring/SchematicModal';
 import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
@@ -29,6 +31,8 @@ export function SchematicAddDialog({ close, initialKind = 'board' }: { close(): 
   const [assemblyId, setAssemblyId] = useState(currentAssembly ?? '');
   const [query, setQuery] = useState('');
   const [moduleId, setModuleId] = useState('');
+  // A board component is a standard resistor, capacitor or inductor first (brief 134); the catalogue holds the rest.
+  const [standard, setStandard] = useState(true);
   const [busy, setBusy] = useState(false);
   const boards = projectBoards(project);
   const boardId = boards.some((board) => board.id === target) ? target : kind === 'module' ? '' : boards[0].id;
@@ -43,7 +47,8 @@ export function SchematicAddDialog({ close, initialKind = 'board' }: { close(): 
     const merged = Array.from(new Map([...catalog, ...project.customModules].map((def) => [def.id, def])).values());
     return searchModules(merged, { query }).filter((def) => electricalRole(def) === kind).sort((a, b) => a.name.localeCompare(b.name));
   }, [catalog, project.customModules, query, kind]);
-  const chosen = modules.find((def) => def.id === moduleId);
+  const fromLibrary = kind === 'component' && standard;
+  const chosen = fromLibrary ? standardModule(moduleId) : modules.find((def) => def.id === moduleId);
   const valid = !busy && !invalidPlacement && (isPart ? !!chosen && (kind !== 'component' || !!boardId && !!currentSheet) : !!name.trim() && (kind !== 'sheet' || !!boardId));
 
   const create = async () => {
@@ -72,11 +77,13 @@ export function SchematicAddDialog({ close, initialKind = 'board' }: { close(): 
         <nav className="schematic-add-kinds" aria-label="What to add">{SCHEMATIC_ADD_KINDS.map((item) => <button type="button" key={item.kind} className={`schematic-add-kind ${kind === item.kind ? 'active' : ''}`} onClick={() => { setKind(item.kind); setModuleId(''); setName(''); setQuery(''); }}><SchematicIcon kind={item.kind} size={18} /><span><strong>{item.name}</strong><small>{item.description}</small></span></button>)}</nav>
         <section className="schematic-add-fields" key={kind}>
           <h3>Add {title.name.toLowerCase()}</h3><p>{title.description}</p>
-          {isPart && <><div className="schematic-catalog-search"><Search size={15} /><input data-autofocus aria-label="Search catalog" placeholder={kind === 'battery' ? 'Search batteries…' : `Search ${title.name.toLowerCase()}s…`} value={query} onChange={(event) => setQuery(event.target.value)} /></div><div className="schematic-catalog-list" aria-label="Catalog choices">{modules.map((def) => { const layout = symbolLayout(def); return <button type="button" key={def.id} className={`schematic-catalog-item ${chosen?.id === def.id ? 'active' : ''}`} onClick={() => setModuleId(def.id)}><svg viewBox={`-24 -8 ${layout.width + 48} ${layout.height + 16}`} aria-hidden="true"><SymbolDrawing primitives={layout.primitives} /></svg><span><b>{def.name}</b><small>{def.schematicSymbol?.value ?? `${def.pins!.length} external pins · ${def.subcategory ?? def.category}`}</small></span>{chosen?.id === def.id && <Check className="catalog-pick" size={14} />}</button>; })}{!modules.length && <p className="schematic-catalog-note">No matching catalog parts.</p>}</div></>}
-          <label htmlFor="schematic-new-name">Name{isPart ? ' (optional)' : ''}</label><input id="schematic-new-name" data-autofocus={!isPart || undefined} autoFocus={!isPart} required={!isPart} maxLength={120} value={name} placeholder={isPart ? chosen?.name ?? 'Use the catalog name' : kind === 'board' ? 'Motion controller' : 'Power and protection'} onChange={(event) => setName(event.target.value)} />
+          {kind === 'component' && <div className="seg schematic-add-source" role="tablist" aria-label="Where the component comes from">{([[true, 'Standard part'], [false, 'From the catalogue']] as const).map(([value, label]) => <button type="button" role="tab" key={label} aria-selected={standard === value} className={standard === value ? 'active' : ''} onClick={() => { setStandard(value); setModuleId(''); }}>{label}</button>)}</div>}
+          {fromLibrary && <StandardPartPicker onChange={(id) => setModuleId(id ?? '')} />}
+          {isPart && !fromLibrary && <><div className="schematic-catalog-search"><Search size={15} /><input data-autofocus aria-label="Search catalog" placeholder={kind === 'battery' ? 'Search batteries…' : `Search ${title.name.toLowerCase()}s…`} value={query} onChange={(event) => setQuery(event.target.value)} /></div><div className="schematic-catalog-list" aria-label="Catalog choices">{modules.map((def) => { const layout = symbolLayout(def); return <button type="button" key={def.id} className={`schematic-catalog-item ${chosen?.id === def.id ? 'active' : ''}`} onClick={() => setModuleId(def.id)}><svg viewBox={`-24 -8 ${layout.width + 48} ${layout.height + 16}`} aria-hidden="true"><SymbolDrawing primitives={layout.primitives} /></svg><span><b>{def.name}</b><small>{def.schematicSymbol?.value ?? `${def.pins!.length} external pins · ${def.subcategory ?? def.category}`}</small></span>{chosen?.id === def.id && <Check className="catalog-pick" size={14} />}</button>; })}{!modules.length && <p className="schematic-catalog-note">No matching catalog parts.</p>}</div></>}
+          <label htmlFor="schematic-new-name">{fromLibrary ? 'What it is for' : 'Name'}{isPart ? ' (optional)' : ''}</label><input id="schematic-new-name" data-autofocus={!isPart || undefined} autoFocus={!isPart} required={!isPart} maxLength={120} value={name} placeholder={fromLibrary ? 'Pull-up, decoupling, filter …' : isPart ? chosen?.name ?? 'Use the catalog name' : kind === 'board' ? 'Motion controller' : 'Power and protection'} onChange={(event) => setName(event.target.value)} />
           {(kind === 'sheet' || kind === 'component' || kind === 'module') && <><label htmlFor="schematic-add-board">{kind === 'module' ? 'Mount on board' : 'Control board'}</label><select id="schematic-add-board" value={removedBoard ? '__removed_board__' : boardId} onChange={(event) => { setTarget(event.target.value); setSheetId(''); }}>{kind === 'module' && <option value="">Not mounted yet</option>}{removedBoard && <option value="__removed_board__" disabled>This board was removed</option>}{boards.map((board) => <option key={board.id} value={board.id}>{board.name}</option>)}</select>{kind !== 'sheet' && !!boardId && !removedBoard && <><label htmlFor="schematic-add-sheet">Schematic sheet</label><select id="schematic-add-sheet" value={removedSheet ? '__removed_sheet__' : currentSheet} onChange={(event) => setSheetId(event.target.value)}>{removedSheet && <option value="__removed_sheet__" disabled>This sheet was removed</option>}{sheets.map((sheet) => <option key={sheet.id} value={sheet.id}>{sheet.name}</option>)}</select></>}</>}
           {kind === 'actuator' && <><label htmlFor="schematic-add-assembly">Assembly</label><select id="schematic-add-assembly" value={assemblyId} onChange={(event) => setAssemblyId(event.target.value)}><option value="">Robot</option>{project.assemblies.map((assembly) => <option key={assembly.id} value={assembly.id}>{assemblyPath(project, assembly.id).map((item) => item.name).join(' / ')}</option>)}</select></>}
-          <div className="dialog-callout"><SchematicIcon kind={kind} size={15} /><span>{kind === 'board' ? 'The board starts with one sheet. Add more pages under the same board.' : kind === 'sheet' || kind === 'component' ? 'Board sheets share the project’s electrical nets and the same physical PCB.' : kind === 'module' ? 'The library defines the internal pinout. Mount the module and wire its external pins.' : 'This adds one real device. It does not create an editable collection of schematic sheets.'}</span></div>
+          <div className="dialog-callout"><SchematicIcon kind={kind} size={15} /><span>{kind === 'board' ? 'The board starts with one sheet. Add more pages under the same board.' : fromLibrary ? 'A standard part: any maker’s part of this size, value and rating fits. Its symbol, picture and footprint come from the library.' : kind === 'sheet' || kind === 'component' ? 'Board sheets share the project’s electrical nets and the same physical PCB.' : kind === 'module' ? 'The library defines the internal pinout. Mount the module and wire its external pins.' : 'This adds one real device. It does not create an editable collection of schematic sheets.'}</span></div>
         </section>
       </div>
       <footer><button type="button" className="btn" onClick={close}>Cancel</button><button className="btn primary" disabled={!valid}>{busy ? 'Adding…' : `Add ${title.name.toLowerCase()}`}</button></footer>

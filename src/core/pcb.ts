@@ -47,6 +47,8 @@ export interface PcbPad {
   size: Vec2;
   drill: number;
   shape: 'circle' | 'rect' | 'oval';
+  /** Rounded corners of a rectangular pad, as a share of its shorter side. */
+  corner?: number;
   /** Counter-clockwise orientation, matching the board placement convention. */
   rotation: number;
   netId?: string;
@@ -70,7 +72,7 @@ export function pcbPads(project: Project, lookup: ModuleLookup, boardId?: string
       const pin = def.pins!.find((pin) => pin.id === pad.pinId)!;
       const [x, y] = padPosition(pl, pad.at);
       const net = netOf.get(`${part.id}.${pin.id}`);
-      pads.push({ key: `${part.id}.${generic ? pin.id : pad.number}`, number: pad.number, partId: part.id, pinId: pin.id, name: pin.name, side: pl.side, x, y, size: generic ? [rules.padDiameter, rules.padDiameter] : [...pad.size], drill: generic ? rules.padDrill : pad.drill, shape: pad.shape, rotation: pl.rotation, ...(net ? { netId: net.id, net: net.name } : {}) });
+      pads.push({ key: `${part.id}.${generic ? pin.id : pad.number}`, number: pad.number, partId: part.id, pinId: pin.id, name: pin.name, side: pl.side, x, y, size: generic ? [rules.padDiameter, rules.padDiameter] : [...pad.size], drill: generic ? rules.padDrill : pad.drill, shape: pad.shape, ...(pad.corner !== undefined ? { corner: pad.corner } : {}), rotation: pl.rotation, ...(net ? { netId: net.id, net: net.name } : {}) });
     });
   }
   return pads;
@@ -137,7 +139,8 @@ export function ratsnest(project: Project, lookup: ModuleLookup, boardId?: strin
     };
     // Through-hole pads and actual through vias bridge layers; crossing traces do not.
     for (let i = 0; i < mine.length; i++) {
-      traces.forEach((trace, j) => { if (padTouches(mine[i], trace.points, trace.width)) union(i, mine.length + j); });
+      // A surface-mount land (drill 0) is copper on its own side only.
+      traces.forEach((trace, j) => { if ((mine[i].drill > 0 || trace.layer === mine[i].side) && padTouches(mine[i], trace.points, trace.width)) union(i, mine.length + j); });
     }
     for (let i = 0; i < traces.length; i++) {
       for (let j = i + 1; j < traces.length; j++) {

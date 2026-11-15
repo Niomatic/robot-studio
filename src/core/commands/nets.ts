@@ -1,6 +1,7 @@
 import { arrangeSchematic } from '../schematic';
 import { boardLayout, projectBoards, projectForBoard } from '../boards';
 import { projectForSchematicSheet } from '../schematicSheets';
+import { round } from '../math';
 import { mergeSchematicWires, validateSchematicWires, type SchematicWire } from '../schematicWires';
 import type { ModuleLookup, Net, PinRef, Project } from '../types';
 import { AUTO_NET, defOf, findNet, nextAutoNetName, nextSeqId, partOf, pruneNets, uniqueNetName } from './shared';
@@ -13,6 +14,8 @@ export type NetCommand =
   | { type: 'net.rename'; net: string; name: string }
   /** Puts every symbol of the wiring sheet back in tidy columns. */
   | { type: 'schematic.arrange'; boardId?: string | null; sheetId?: string }
+  /** Moves a symbol on its sheet and joins the pins that came to rest on a pin or a wire, as one step (brief 136). */
+  | { type: 'schematic.move'; id: string; x: number; y: number; connect: PinRef[][] }
   /** How one net is drawn on its sheet: pin-to-pin runs with bend points; null draws it automatically again. */
   | { type: 'schematic.wires.set'; net: string; wires: SchematicWire[] | null };
 
@@ -126,6 +129,16 @@ function arrange(p: Project, lookup: ModuleLookup, boardId?: string | null, shee
   return { arranged: Object.keys(places).length };
 }
 
+function move(p: Project, cmd: Extract<NetCommand, { type: 'schematic.move' }>, lookup: ModuleLookup): Result {
+  const part = partOf(p, cmd.id);
+  const x = round(cmd.x, 1), y = round(cmd.y, 1);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('A symbol needs finite x and y sheet coordinates.');
+  part.schematic = { x, y };
+  // Pairs of pins, never net ids: an earlier pair of the same move may have merged the net a later one names.
+  const connected = cmd.connect.map((pins) => connect(p, { type: 'net.connect', pins }, lookup).net);
+  return { id: part.id, schematic: part.schematic, connected };
+}
+
 function drawWires(p: Project, cmd: Extract<NetCommand, { type: 'schematic.wires.set' }>): Result {
   const net = findNet(p, cmd.net);
   const wires = cmd.wires === null ? [] : validateSchematicWires(net, cmd.wires);
@@ -149,6 +162,8 @@ export function applyNetCommand(p: Project, cmd: NetCommand, lookup: ModuleLooku
       return rename(p, cmd);
     case 'schematic.arrange':
       return arrange(p, lookup, cmd.boardId, cmd.sheetId);
+    case 'schematic.move':
+      return move(p, cmd, lookup);
     case 'schematic.wires.set':
       return drawWires(p, cmd);
   }

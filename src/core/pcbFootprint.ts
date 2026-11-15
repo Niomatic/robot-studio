@@ -1,7 +1,9 @@
 import { footprintSize } from './geometry';
 import type { ModuleDef, PinDef, Vec2, Vec3 } from './types';
 
-export interface PcbFootprintPad { number: string; pinId: string; at: Vec2; size: Vec2; drill: number; shape: 'circle' | 'rect' | 'oval' }
+/** `drill` 0 is a surface-mount land, on the side its part is placed on; `corner` rounds a rectangular pad (the radius as a share of its shorter side, 0–0.5). */
+export interface PcbFootprintPad { number: string; pinId: string; at: Vec2; size: Vec2; drill: number; shape: 'circle' | 'rect' | 'oval'; corner?: number }
+export const isSmdPad = (pad: { drill: number }): boolean => pad.drill === 0;
 export interface PcbFootprintHole { id: string; at: Vec2; diameter: number }
 export interface PcbFootprintModel { assetId: string; offset: Vec3; rotation: Vec3 }
 export interface PcbFootprint {
@@ -10,6 +12,8 @@ export interface PcbFootprint {
   pads?: PcbFootprintPad[];
   holes?: PcbFootprintHole[];
   courtyard?: Vec2[];
+  /** Silkscreen of the component side as open or closed outlines: what shows where the part sits and which way round. */
+  silk?: Vec2[][];
   models?: PcbFootprintModel[];
   provenance?: { manufacturer: string; mpn: string; revision: string; url: string };
   /** Purchased-module terminals exposed for wiring, with no solder pad on its carrier. */
@@ -23,7 +27,7 @@ export interface ResolvedPcbFootprint extends PcbFootprint {
 }
 
 const safeId = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
-const safeName = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
+const safeName = /^[A-Za-z][A-Za-z0-9_-]{0,95}$/;
 function fail(message: string): never { throw new Error('PCB footprint: ' + message); }
 function text(value: unknown, label: string, limit = 256): asserts value is string {
   if (typeof value !== 'string' || !value.trim() || value.length > limit || /[\x00-\x1f]/.test(value)) fail(label + ' must be nonempty bounded text.');
@@ -44,7 +48,7 @@ function record(value: unknown, keys: string[], label: string): void {
 
 /** Resolve one carrier interface; logical pins on the purchased module need not all touch its carrier. */
 export function normalizePcbFootprint(raw: unknown, pins?: PinDef[]): PcbFootprint {
-  record(raw, ['width', 'height', 'name', 'pads', 'holes', 'courtyard', 'models', 'provenance', 'offboardPins', 'assembly'], 'definition');
+  record(raw, ['width', 'height', 'name', 'pads', 'holes', 'courtyard', 'silk', 'models', 'provenance', 'offboardPins', 'assembly'], 'definition');
   const f = raw as PcbFootprint;
   finite(f.width, .1, 10000, 'width'); finite(f.height, .1, 10000, 'height');
   const pinIds = pins && new Set(pins.map((pin) => pin.id));
@@ -61,14 +65,16 @@ export function normalizePcbFootprint(raw: unknown, pins?: PinDef[]): PcbFootpri
   list(pads, 2048, 'pads');
   const numbers = new Set<string>(), bound = new Set<string>();
   for (const pad of pads) {
-    record(pad, ['number', 'pinId', 'at', 'size', 'drill', 'shape'], 'pad');
+    record(pad, ['number', 'pinId', 'at', 'size', 'drill', 'shape', 'corner'], 'pad');
     if (typeof pad.number !== 'string' || !safeId.test(pad.number) || numbers.has(pad.number)) fail('physical pad numbers must be safe and unique.');
     text(pad.pinId, 'logical pin', 128);
     if (pinIds && !pinIds.has(pad.pinId)) fail('pad ' + pad.number + ' refers to an unknown logical pin.');
     point(pad.at, 2, 'pad position'); point(pad.size, 2, 'pad size');
-    finite(pad.size[0], .1, 100, 'pad width'); finite(pad.size[1], .1, 100, 'pad height'); finite(pad.drill, .1, 50, 'pad drill');
+    finite(pad.size[0], .1, 100, 'pad width'); finite(pad.size[1], .1, 100, 'pad height'); finite(pad.drill, 0, 50, 'pad drill');
     if (!['circle', 'rect', 'oval'].includes(pad.shape)) fail('pad shape must be circle, rect or oval.');
+    if (pad.drill > 0 && pad.drill < .1) fail('a drilled pad needs a hole of at least 0.1 mm; 0 is a surface-mount land.');
     if (pad.drill >= Math.min(...pad.size)) fail('pad copper must surround its drill.');
+    if (pad.corner !== undefined) { finite(pad.corner, 0, .5, 'pad corner'); if (pad.shape !== 'rect') fail('only a rectangular pad has rounded corners.'); }
     if (pad.shape === 'circle' && pad.size[0] !== pad.size[1]) fail('a circular pad needs equal width and height.');
     numbers.add(pad.number); bound.add(pad.pinId);
   }
@@ -90,6 +96,8 @@ export function normalizePcbFootprint(raw: unknown, pins?: PinDef[]): PcbFootpri
   const area = courtyard.reduce((sum, at, i) => { const next = courtyard[(i + 1) % courtyard.length]; return sum + at[0] * next[1] - next[0] * at[1]; }, 0);
   if (Math.abs(area) < .000001) fail('courtyard must enclose an area.');
   }
+  const silk = f.silk ?? []; list(silk, 512, 'silkscreen');
+  for (const line of silk) { list(line, 256, 'silkscreen outline'); if (line.length < 2) fail('a silkscreen outline needs at least two points.'); line.forEach((at) => point(at, 2, 'silkscreen')); }
   const models = f.models ?? []; list(models, 16, 'models');
   for (const model of models) { record(model, ['assetId', 'offset', 'rotation'], 'model'); if (typeof model.assetId !== 'string' || !safeId.test(model.assetId)) fail('model needs a safe asset ID.'); point(model.offset, 3, 'model offset'); point(model.rotation, 3, 'model rotation'); }
   const assembly = f.assembly ?? []; list(assembly, 64, 'assembly notes'); assembly.forEach((note) => text(note, 'assembly note', 1024));

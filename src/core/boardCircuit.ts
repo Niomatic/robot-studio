@@ -24,7 +24,7 @@ export interface RouteRequest {
   stackup?: PcbConfiguration['stackup'];
   holes?: { at: Vec2; diameter: number; partId?: string }[];
   /** Every placed part with its pads, in board coordinates. */
-  parts: { id: string; courtyard?: Vec2[]; pads: { pin: string; x: number; y: number; size?: Vec2; drill?: number; shape?: PcbPad['shape']; rotation?: number }[] }[];
+  parts: { id: string; courtyard?: Vec2[]; pads: { pin: string; x: number; y: number; size?: Vec2; drill?: number; side?: PcbPad['side']; shape?: PcbPad['shape']; rotation?: number }[] }[];
   /** Nets with at least two pads on the board. */
   nets: { name: string; width: number; nodes: string[] }[];
   rules: PcbConfiguration['rules'];
@@ -97,7 +97,7 @@ export function routeRequest(project: Project, lookup: ModuleLookup, boardId?: s
   const parts = Object.keys(project.pcb.placements).map((id) => {
     const part = project.parts.find((part) => part.id === id), def = part && lookup(part.moduleId);
     if (!def) throw new Error(`Cannot resolve routing courtyard: module of ${id} is missing.`);
-    return { id, courtyard: resolvedFootprint(def).courtyard.map((point) => padPosition(project.pcb.placements[id], point)), pads: pads.filter((p) => p.partId === id).map((p) => ({ pin: p.key.slice(id.length + 1), x: p.x, y: p.y, size: p.size, drill: p.drill, shape: p.shape, rotation: p.rotation })) };
+    return { id, courtyard: resolvedFootprint(def).courtyard.map((point) => padPosition(project.pcb.placements[id], point)), pads: pads.filter((p) => p.partId === id).map((p) => ({ pin: p.key.slice(id.length + 1), x: p.x, y: p.y, size: p.size, drill: p.drill, ...(p.drill === 0 ? { side: p.side } : {}), shape: p.shape, rotation: p.rotation })) };
   });
   const nets = boardNets(project, pads).map((net) => ({
     name: net.name,
@@ -142,7 +142,17 @@ export function boardCircuit(project: Project, lookup: ModuleLookup, boardId?: s
       portOf.set(padRef(pad), `sp_${ci}_${i}`);
       const physicalNumber = /^\d+$/.test(pad.number) ? Number(pad.number) : i + 1;
       out.push({ type: 'source_port', source_port_id: `sp_${ci}_${i}`, source_component_id: `sc${ci}`, name: pad.pinId, pin_number: physicalNumber, port_hints: [`pin${physicalNumber}`, pad.pinId], subcircuit_id: sub, ...net });
-      out.push({ type: 'pcb_port', pcb_port_id: `pp_${ci}_${i}`, source_port_id: `sp_${ci}_${i}`, pcb_component_id: `pc${ci}`, ...where, layers: both, subcircuit_id: sub });
+      out.push({ type: 'pcb_port', pcb_port_id: `pp_${ci}_${i}`, source_port_id: `sp_${ci}_${i}`, pcb_component_id: `pc${ci}`, ...where, layers: pad.drill === 0 ? [pad.side] : both, subcircuit_id: sub });
+      if (pad.drill === 0) {
+        // A surface-mount land: copper on the component's side only, turned with its part.
+        const quarter = Math.abs(pad.rotation % 180) === 90, square = pad.rotation % 90 === 0;
+        const land = pad.shape === 'circle' ? { shape: 'circle', radius: pad.size[0] / 2 }
+          : { shape: pad.shape === 'oval' ? (square ? 'pill' : 'rotated_pill') : square ? 'rect' : 'rotated_rect', width: pad.size[quarter ? 1 : 0], height: pad.size[quarter ? 0 : 1], ...(square ? {} : { ccw_rotation: pad.rotation }), ...(pad.shape === 'oval' ? { radius: Math.min(...pad.size) / 2 } : pad.corner ? { rect_border_radius: pad.corner * Math.min(...pad.size) } : {}) };
+        out.push({ type: 'pcb_smtpad', pcb_smtpad_id: `ph_${ci}_${i}`, pcb_component_id: `pc${ci}`, pcb_port_id: `pp_${ci}_${i}`, ...land, ...where, layer: pad.side, port_hints: [`pin${physicalNumber}`], subcircuit_id: sub });
+        // The stencil opens over every land; in circuit-json the paste is an element of its own.
+        out.push({ type: 'pcb_solder_paste', pcb_solder_paste_id: `paste_${ci}_${i}`, pcb_component_id: `pc${ci}`, pcb_smtpad_id: `ph_${ci}_${i}`, ...land, ...where, layer: pad.side, subcircuit_id: sub });
+        return;
+      }
       const shape = pad.shape === 'rect'
         ? { shape: 'circular_hole_with_rect_pad', hole_diameter: pad.drill, rect_pad_width: pad.size[0], rect_pad_height: pad.size[1], rect_ccw_rotation: pad.rotation }
         : pad.shape === 'oval'

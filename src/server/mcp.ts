@@ -30,6 +30,7 @@ import { registerBuildTools } from './mcp/buildTools';
 import { registerExtensionTools } from './mcp/extensionTools';
 import { registerWireTools } from './mcp/wireTools';
 import { registerCatalogTools } from './mcp/catalogTools';
+import { registerStandardTools } from './mcp/standardTools';
 import { registerBoardTools } from './mcp/boardTools';
 import { registerSchematicTools } from './mcp/schematicTools';
 import { registerSchematicAppearanceTools } from './mcp/schematicAppearanceTools';
@@ -159,6 +160,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPackageTools(tool, ctx);
   registerRecentTools(tool, ctx);
   registerCatalogTools(tool, ctx, run);
+  registerStandardTools(tool, run);
   registerBoardTools(tool, ctx, run);
   registerSchematicTools(tool, ctx, run);
   registerSchematicAppearanceTools(tool, ctx, run);

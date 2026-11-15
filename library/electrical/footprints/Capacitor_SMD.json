@@ -1,0 +1,770 @@
+{
+ "library": "Capacitor_SMD",
+ "source": {
+  "project": "KiCad footprint libraries",
+  "url": "https://gitlab.com/kicad/libraries/kicad-footprints/-/tree/master/Capacitor_SMD.pretty",
+  "author": "KiCad Library Team",
+  "license": "CC-BY-SA-4.0 WITH KiCad-libraries-exception",
+  "licenseUrl": "https://www.kicad.org/libraries/license/",
+  "formatVersion": "20260206"
+ },
+ "notes": "Converted by scripts/library/import-kicad-footprints.mjs; do not edit by hand. Millimetres, +Y up, origin at the middle of the two pads (origin: that point in KiCad's own frame, +Y down). A pad with drill 0 is a surface-mount land on the component side; corner is KiCad's round-rectangle ratio. body is the extent of the fabrication outline; silk and courtyard are outlines of the component side.",
+ "footprints": {
+  "CP_Elec_10x10": {
+   "description": "SMD capacitor, aluminum electrolytic, Nichicon, 10.0x10.0mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-5.15, -5.15, 5.15, 5.15],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-4, 0],
+     "size": [4, 2.5],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.1
+    },
+    {
+     "number": "2",
+     "at": [4, 0],
+     "size": [4, 2.5],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.1
+    }
+   ],
+   "courtyard": [
+    [6.25, -1.5],
+    [6.25, 1.5],
+    [5.4, 1.5],
+    [5.4, 5.4],
+    [-4.25, 5.4],
+    [-5.4, 4.25],
+    [-5.4, 1.5],
+    [-6.25, 1.5],
+    [-6.25, -1.5],
+    [-5.4, -1.5],
+    [-5.4, -4.25],
+    [-4.25, -5.4],
+    [5.4, -5.4],
+    [5.4, -1.5]
+   ],
+   "silk": [
+    [
+     [-6.75, 2.76],
+     [-5.5, 2.76]
+    ],
+    [
+     [-6.125, 3.385],
+     [-6.125, 2.135]
+    ],
+    [
+     [5.26, 1.51],
+     [5.26, 5.26],
+     [-4.1956, 5.26],
+     [-5.26, 4.1956],
+     [-5.26, 1.51]
+    ],
+    [
+     [5.26, -1.51],
+     [5.26, -5.26],
+     [-4.1956, -5.26],
+     [-5.26, -4.1956],
+     [-5.26, -1.51]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/CP_Elec_10x10.step",
+   "sha256": "5b5e178a6be802fa5b6f4f846eebb171eb12f0c16bdd11867cb3c45f7ee2f6fb"
+  },
+  "CP_Elec_4x5.4": {
+   "description": "SMD capacitor, aluminum electrolytic, Panasonic A5 / Nichicon, 4.0x5.4mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-2.15, -2.15, 2.15, 2.15],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.8, 0],
+     "size": [2.6, 1.6],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.15625
+    },
+    {
+     "number": "2",
+     "at": [1.8, 0],
+     "size": [2.6, 1.6],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.15625
+    }
+   ],
+   "courtyard": [
+    [3.35, -1.05],
+    [3.35, 1.05],
+    [2.4, 1.05],
+    [2.4, 2.4],
+    [-1.25, 2.4],
+    [-2.4, 1.25],
+    [-2.4, 1.05],
+    [-3.35, 1.05],
+    [-3.35, -1.05],
+    [-2.4, -1.05],
+    [-2.4, -1.25],
+    [-1.25, -2.4],
+    [2.4, -2.4],
+    [2.4, -1.05]
+   ],
+   "silk": [
+    [
+     [-3, 1.56],
+     [-2.5, 1.56]
+    ],
+    [
+     [-2.75, 1.81],
+     [-2.75, 1.31]
+    ],
+    [
+     [2.26, 1.06],
+     [2.26, 2.26],
+     [-1.1956, 2.26],
+     [-2.26, 1.1956],
+     [-2.26, 1.06]
+    ],
+    [
+     [2.26, -1.06],
+     [2.26, -2.26],
+     [-1.1956, -2.26],
+     [-2.26, -1.1956],
+     [-2.26, -1.06]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/CP_Elec_4x5.4.step",
+   "sha256": "1cb7fdb2af719581a2927da4957ae881e1d65d7749fe72e0296caa5fbd384682"
+  },
+  "CP_Elec_5x5.4": {
+   "description": "SMD capacitor, aluminum electrolytic, Nichicon, 5.0x5.4mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-2.65, -2.65, 2.65, 2.65],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.2, 0],
+     "size": [3, 1.6],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.15625
+    },
+    {
+     "number": "2",
+     "at": [2.2, 0],
+     "size": [3, 1.6],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.15625
+    }
+   ],
+   "courtyard": [
+    [3.95, -1.05],
+    [3.95, 1.05],
+    [2.9, 1.05],
+    [2.9, 2.9],
+    [-1.75, 2.9],
+    [-2.9, 1.75],
+    [-2.9, 1.05],
+    [-3.95, 1.05],
+    [-3.95, -1.05],
+    [-2.9, -1.05],
+    [-2.9, -1.75],
+    [-1.75, -2.9],
+    [2.9, -2.9],
+    [2.9, -1.05]
+   ],
+   "silk": [
+    [
+     [-3.625, 1.685],
+     [-3, 1.685]
+    ],
+    [
+     [-3.3125, 1.9975],
+     [-3.3125, 1.3725]
+    ],
+    [
+     [2.76, 1.06],
+     [2.76, 2.76],
+     [-1.6956, 2.76],
+     [-2.76, 1.6956],
+     [-2.76, 1.06]
+    ],
+    [
+     [2.76, -1.06],
+     [2.76, -2.76],
+     [-1.6956, -2.76],
+     [-2.76, -1.6956],
+     [-2.76, -1.06]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/CP_Elec_5x5.4.step",
+   "sha256": "382a3ddc3d1bec54d708411a12a267473e8081d6d0627d19d8f031b6ec2f889f"
+  },
+  "CP_Elec_6.3x5.4": {
+   "description": "SMD capacitor, aluminum electrolytic, Panasonic C55, 6.3x5.4mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-3.3, -3.3, 3.3, 3.3],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.8, 0],
+     "size": [3.5, 1.6],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.15625
+    },
+    {
+     "number": "2",
+     "at": [2.8, 0],
+     "size": [3.5, 1.6],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.15625
+    }
+   ],
+   "courtyard": [
+    [4.8, -1.05],
+    [4.8, 1.05],
+    [3.55, 1.05],
+    [3.55, 3.55],
+    [-2.4, 3.55],
+    [-3.55, 2.4],
+    [-3.55, 1.05],
+    [-4.8, 1.05],
+    [-4.8, -1.05],
+    [-3.55, -1.05],
+    [-3.55, -2.4],
+    [-2.4, -3.55],
+    [3.55, -3.55],
+    [3.55, -1.05]
+   ],
+   "silk": [
+    [
+     [-4.4375, 1.8475],
+     [-3.65, 1.8475]
+    ],
+    [
+     [-4.0437, 2.2413],
+     [-4.0437, 1.4538]
+    ],
+    [
+     [3.41, 1.06],
+     [3.41, 3.41],
+     [-2.3456, 3.41],
+     [-3.41, 2.3456],
+     [-3.41, 1.06]
+    ],
+    [
+     [3.41, -1.06],
+     [3.41, -3.41],
+     [-2.3456, -3.41],
+     [-3.41, -2.3456],
+     [-3.41, -1.06]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/CP_Elec_6.3x5.4.step",
+   "sha256": "7cd5777201540d1aae5ab7d2f17cc6704ea530895794c1fe63982ec3601de150"
+  },
+  "CP_Elec_6.3x7.7": {
+   "description": "SMD capacitor, aluminum electrolytic, Nichicon, 6.3x7.7mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-3.3, -3.3, 3.3, 3.3],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.7, 0],
+     "size": [3.5, 1.6],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.15625
+    },
+    {
+     "number": "2",
+     "at": [2.7, 0],
+     "size": [3.5, 1.6],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.15625
+    }
+   ],
+   "courtyard": [
+    [4.7, -1.05],
+    [4.7, 1.05],
+    [3.55, 1.05],
+    [3.55, 3.55],
+    [-2.4, 3.55],
+    [-3.55, 2.4],
+    [-3.55, 1.05],
+    [-4.7, 1.05],
+    [-4.7, -1.05],
+    [-3.55, -1.05],
+    [-3.55, -2.4],
+    [-2.4, -3.55],
+    [3.55, -3.55],
+    [3.55, -1.05]
+   ],
+   "silk": [
+    [
+     [-4.4375, 1.8475],
+     [-3.65, 1.8475]
+    ],
+    [
+     [-4.0437, 2.2413],
+     [-4.0437, 1.4538]
+    ],
+    [
+     [3.41, 1.06],
+     [3.41, 3.41],
+     [-2.3456, 3.41],
+     [-3.41, 2.3456],
+     [-3.41, 1.06]
+    ],
+    [
+     [3.41, -1.06],
+     [3.41, -3.41],
+     [-2.3456, -3.41],
+     [-3.41, -2.3456],
+     [-3.41, -1.06]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/CP_Elec_6.3x7.7.step",
+   "sha256": "088048bda0294d2326e48456db204003313ad81022f0bcb69a96b049dcd7bfe0"
+  },
+  "CP_Elec_8x10": {
+   "description": "SMD capacitor, aluminum electrolytic, Nichicon, 8.0x10mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-4.15, -4.15, 4.15, 4.15],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-3.25, 0],
+     "size": [3.5, 2.5],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.1
+    },
+    {
+     "number": "2",
+     "at": [3.25, 0],
+     "size": [3.5, 2.5],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.1
+    }
+   ],
+   "courtyard": [
+    [5.25, -1.5],
+    [5.25, 1.5],
+    [4.4, 1.5],
+    [4.4, 4.4],
+    [-3.25, 4.4],
+    [-4.4, 3.25],
+    [-4.4, 1.5],
+    [-5.25, 1.5],
+    [-5.25, -1.5],
+    [-4.4, -1.5],
+    [-4.4, -3.25],
+    [-3.25, -4.4],
+    [4.4, -4.4],
+    [4.4, -1.5]
+   ],
+   "silk": [
+    [
+     [-5.5, 2.51],
+     [-4.5, 2.51]
+    ],
+    [
+     [-5, 3.01],
+     [-5, 2.01]
+    ],
+    [
+     [4.26, 1.51],
+     [4.26, 4.26],
+     [-3.1956, 4.26],
+     [-4.26, 3.1956],
+     [-4.26, 1.51]
+    ],
+    [
+     [4.26, -1.51],
+     [4.26, -4.26],
+     [-3.1956, -4.26],
+     [-4.26, -3.1956],
+     [-4.26, -1.51]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/CP_Elec_8x10.step",
+   "sha256": "a36759cae21200cb62deb994e683aeb9d68d2b2adfbf4380df234c2c9cc2c7a5"
+  },
+  "CP_Elec_8x6.2": {
+   "description": "SMD capacitor, aluminum electrolytic, Nichicon, 8.0x6.2mm",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-4.15, -4.15, 4.15, 4.15],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-3.05, 0],
+     "size": [4, 2.5],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.1
+    },
+    {
+     "number": "2",
+     "at": [3.05, 0],
+     "size": [4, 2.5],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.1
+    }
+   ],
+   "courtyard": [
+    [5.3, -1.5],
+    [5.3, 1.5],
+    [4.4, 1.5],
+    [4.4, 4.4],
+    [-3.25, 4.4],
+    [-4.4, 3.25],
+    [-4.4, 1.5],
+    [-5.3, 1.5],
+    [-5.3, -1.5],
+    [-4.4, -1.5],
+    [-4.4, -3.25],
+    [-3.25, -4.4],
+    [4.4, -4.4],
+    [4.4, -1.5]
+   ],
+   "silk": [
+    [
+     [-5.5, 2.51],
+     [-4.5, 2.51]
+    ],
+    [
+     [-5, 3.01],
+     [-5, 2.01]
+    ],
+    [
+     [4.26, 1.51],
+     [4.26, 4.26],
+     [-3.1956, 4.26],
+     [-4.26, 3.1956],
+     [-4.26, 1.51]
+    ],
+    [
+     [4.26, -1.51],
+     [4.26, -4.26],
+     [-3.1956, -4.26],
+     [-4.26, -3.1956],
+     [-4.26, -1.51]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/CP_Elec_8x6.2.step",
+   "sha256": "31708eb80f5992b78e24177eebf55ec9337a9024c731aa815c0775740c4d7bcf"
+  },
+  "C_0402_1005Metric": {
+   "description": "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-0.5, -0.25, 0.5, 0.25],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-0.48, 0],
+     "size": [0.56, 0.62],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    },
+    {
+     "number": "2",
+     "at": [0.48, 0],
+     "size": [0.56, 0.62],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    }
+   ],
+   "courtyard": [
+    [-0.91, 0.46],
+    [0.91, 0.46],
+    [0.91, -0.46],
+    [-0.91, -0.46]
+   ],
+   "silk": [
+    [
+     [-0.1078, 0.36],
+     [0.1078, 0.36]
+    ],
+    [
+     [-0.1078, -0.36],
+     [0.1078, -0.36]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/C_0402_1005Metric.step",
+   "sha256": "3d8a1dc70b71dbc3a5786560f7f9d0cabe99f1182653b072cde5046e4e3f6fc4"
+  },
+  "C_0603_1608Metric": {
+   "description": "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-0.8, -0.4, 0.8, 0.4],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-0.775, 0],
+     "size": [0.9, 0.95],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    },
+    {
+     "number": "2",
+     "at": [0.775, 0],
+     "size": [0.9, 0.95],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    }
+   ],
+   "courtyard": [
+    [-1.48, 0.73],
+    [1.48, 0.73],
+    [1.48, -0.73],
+    [-1.48, -0.73]
+   ],
+   "silk": [
+    [
+     [-0.1406, 0.51],
+     [0.1406, 0.51]
+    ],
+    [
+     [-0.1406, -0.51],
+     [0.1406, -0.51]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/C_0603_1608Metric.step",
+   "sha256": "d45eebd5cb9faace255d4ec95a0f9484efde898359507b02e2ba9bbb3ef6d857"
+  },
+  "C_0805_2012Metric": {
+   "description": "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1, -0.625, 1, 0.625],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-0.95, 0],
+     "size": [1, 1.45],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    },
+    {
+     "number": "2",
+     "at": [0.95, 0],
+     "size": [1, 1.45],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.25
+    }
+   ],
+   "courtyard": [
+    [-1.7, 0.98],
+    [1.7, 0.98],
+    [1.7, -0.98],
+    [-1.7, -0.98]
+   ],
+   "silk": [
+    [
+     [-0.2613, 0.735],
+     [0.2613, 0.735]
+    ],
+    [
+     [-0.2613, -0.735],
+     [0.2613, -0.735]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/C_0805_2012Metric.step",
+   "sha256": "e890bdf55fa18fc6df6878eb1b5251a991e1b93985509175eb269d3d002880b4"
+  },
+  "C_1206_3216Metric": {
+   "description": "Capacitor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.6, -0.8, 1.6, 0.8],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.475, 0],
+     "size": [1.15, 1.8],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.217391
+    },
+    {
+     "number": "2",
+     "at": [1.475, 0],
+     "size": [1.15, 1.8],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.217391
+    }
+   ],
+   "courtyard": [
+    [-2.3, 1.15],
+    [2.3, 1.15],
+    [2.3, -1.15],
+    [-2.3, -1.15]
+   ],
+   "silk": [
+    [
+     [-0.7113, 0.91],
+     [0.7113, 0.91]
+    ],
+    [
+     [-0.7113, -0.91],
+     [0.7113, -0.91]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/C_1206_3216Metric.step",
+   "sha256": "420c3ac494743fbc47653b6e7d0107d51620e25c77eaf73f083e799807fd1381"
+  },
+  "C_1210_3225Metric": {
+   "description": "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-1.6, -1.25, 1.6, 1.25],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-1.475, 0],
+     "size": [1.15, 2.7],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.217391
+    },
+    {
+     "number": "2",
+     "at": [1.475, 0],
+     "size": [1.15, 2.7],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.217391
+    }
+   ],
+   "courtyard": [
+    [-2.3, 1.6],
+    [2.3, 1.6],
+    [2.3, -1.6],
+    [-2.3, -1.6]
+   ],
+   "silk": [
+    [
+     [-0.7113, 1.36],
+     [0.7113, 1.36]
+    ],
+    [
+     [-0.7113, -1.36],
+     [0.7113, -1.36]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/C_1210_3225Metric.step",
+   "sha256": "c0c3dbbbe623e957a8ee6c0a36f432e06b10ff8bd79fc785bd13dea723a1f20c"
+  },
+  "C_1812_4532Metric": {
+   "description": "Capacitor SMD 1812 (4532 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-2.25, -1.6, 2.25, 1.6],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.05, 0],
+     "size": [1.4, 3.4],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.178571
+    },
+    {
+     "number": "2",
+     "at": [2.05, 0],
+     "size": [1.4, 3.4],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.178571
+    }
+   ],
+   "courtyard": [
+    [-3, 1.95],
+    [3, 1.95],
+    [3, -1.95],
+    [-3, -1.95]
+   ],
+   "silk": [
+    [
+     [-1.1613, 1.71],
+     [1.1613, 1.71]
+    ],
+    [
+     [-1.1613, -1.71],
+     [1.1613, -1.71]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/C_1812_4532Metric.step",
+   "sha256": "9131ae7bf3d875cd9cadf27760dbdafb5bef422a6db91a0a320cd40d4342baaa"
+  },
+  "C_2220_5750Metric": {
+   "description": "Capacitor SMD 2220 (5750 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size from: http://datasheets.avx.com/AVX-HV_MLCC.pdf)",
+   "mount": "smd",
+   "origin": [0, 0],
+   "body": [-2.85, -2.5, 2.85, 2.5],
+   "pads": [
+    {
+     "number": "1",
+     "at": [-2.55, 0],
+     "size": [1.8, 5.4],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.138889
+    },
+    {
+     "number": "2",
+     "at": [2.55, 0],
+     "size": [1.8, 5.4],
+     "drill": 0,
+     "shape": "rect",
+     "corner": 0.138889
+    }
+   ],
+   "courtyard": [
+    [-3.7, 2.95],
+    [3.7, 2.95],
+    [3.7, -2.95],
+    [-3.7, -2.95]
+   ],
+   "silk": [
+    [
+     [-1.4157, 2.61],
+     [1.4157, 2.61]
+    ],
+    [
+     [-1.4157, -2.61],
+     [1.4157, -2.61]
+    ]
+   ],
+   "model": "Capacitor_SMD.3dshapes/C_2220_5750Metric.step",
+   "sha256": "73be7966af985ed23cd0a40a5eab9a8061e11e49cfe0218daea3ffb263428d70"
+  }
+ }
+}

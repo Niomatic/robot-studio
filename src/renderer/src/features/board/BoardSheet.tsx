@@ -62,19 +62,20 @@ export function BoardSheet({ project, lookup, pads, rats, view, selection, coppe
           <polygon className="fp-body" pointerEvents="all" points={line(footprint.courtyard.map((point) => padPosition(placement, point)))} onPointerDown={(event) => { event.stopPropagation(); onFootprint(event, part.id); }}>
             <title>{[part.id, part.name, def.name, placement.side + ' footprint, ' + placement.rotation + '°'].join(' · ')}</title>
           </polygon>
+          {(footprint.silk ?? []).map((outline, i) => <polyline key={i} className="fp-silk" pointerEvents="none" points={line(outline.map((point) => padPosition(placement, point)))} />)}
         </g>}
         {view.showReferences && <text className="fp-ref" x={placement.x} y={placement.y - halfHeight - 7 / k} style={{ fontSize: 11 / k, fill: selected ? selectedColor : 'var(--pcb-2d-silk)' }} pointerEvents="none">{part.id}<title>{[part.id, part.name, def.name].join(' · ')}</title></text>}
       </g>;
     })}
 
     {pads.map((pad) => {
-      const title = <title>{pad.partId + '.' + pad.pinId + ' · pad ' + pad.number + (pad.net ? ' · ' + pad.net : ' · not wired') + ' · plated through hole Ø' + pad.drill + ' mm'}</title>;
+      const title = <title>{pad.partId + '.' + pad.pinId + ' · pad ' + pad.number + (pad.net ? ' · ' + pad.net : ' · not wired') + (pad.drill > 0 ? ' · plated through hole Ø' + pad.drill + ' mm' : ' · surface-mount land, ' + pad.side)}</title>;
       const props = { className: 'pad', style: { fill: 'var(--pcb-2d-pad)', ...(selection.includes(pad.partId) || focusedNet && pad.netId === focusedNet ? { stroke: selectedColor, strokeWidth: 0.18 } : {}) }, onPointerDown: hold, onClick: (event: ReactMouseEvent) => { event.stopPropagation(); onPad(pad); } };
       const label = pad.number + (pad.net ? ' · ' + pad.net : '');
       const angle = ((pad.rotation % 360) + 360) % 360;
       return <g key={pad.key} data-pad={pad.key} data-net-id={pad.netId} opacity={selection.includes(pad.partId) ? 1 : dim(pad.netId)} transform={'translate(' + pad.x + ',' + pad.y + ') rotate(' + -pad.rotation + ')'}>
-        {visible.length > 0 && (pad.shape === 'circle' ? <circle {...props} r={pad.size[0] / 2}>{title}</circle> : <rect {...props} x={-pad.size[0] / 2} y={-pad.size[1] / 2} width={pad.size[0]} height={pad.size[1]} rx={pad.shape === 'oval' ? Math.min(...pad.size) / 2 : 0}>{title}</rect>)}
-        {view.showHoles && <circle className="pad-hole" r={pad.drill / 2} pointerEvents="none" />}
+        {(pad.drill > 0 ? visible.length > 0 : visible.includes(pad.side)) && (pad.shape === 'circle' ? <circle {...props} r={pad.size[0] / 2}>{title}</circle> : <rect {...props} x={-pad.size[0] / 2} y={-pad.size[1] / 2} width={pad.size[0]} height={pad.size[1]} rx={pad.shape === 'oval' ? Math.min(...pad.size) / 2 : (pad.corner ?? 0) * Math.min(...pad.size)}>{title}</rect>)}
+        {view.showHoles && pad.drill > 0 && <circle className="pad-hole" r={pad.drill / 2} pointerEvents="none" />}
         {view.showReferences && visible.length > 0 && pad.number === '1' && k >= 4 && <circle className="pcb-first-pad" data-first-pad={pad.key} cx={-pad.size[0] / 2 - .55} cy={0} r={Math.min(.25, 2 / k)} pointerEvents="none"><title>{pad.partId + ' · physical pad 1'}</title></circle>}
         {view.showPadLabels && visible.length > 0 && k >= 12 && <text className="pcb-pad-label" transform={angle > 90 && angle <= 270 ? 'rotate(180)' : undefined} x={Math.max(...pad.size) / 2 + .35} y={0} fontSize={Math.min(1, 9 / k)} dominantBaseline="central" pointerEvents="none">{label}<title>{label}</title></text>}
       </g>;

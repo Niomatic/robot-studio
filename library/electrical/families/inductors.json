@@ -1,0 +1,193 @@
+{
+  "family": "inductor",
+  "code": "l",
+  "name": "Inductor",
+  "plural": "Inductors",
+  "refPrefix": "L",
+  "quantity": {"name": "Inductance", "unit": "H", "key": "inductance_uH", "scale": 1000000.0},
+  "technologies": [
+    {
+      "id": "chip",
+      "name": "Chip inductor",
+      "subcategory": "Chip inductor",
+      "summary": "A small surface-mount inductor for filters and RF.",
+      "mount": "smd",
+      "polarized": false,
+      "symbol": "inductor",
+      "picture": "chip-inductor",
+      "color": "#3b3f46",
+      "tolerances": [10, 5, 20],
+      "values": {"min": 1e-09, "max": 0.0001, "series": ["E6", "E12"]},
+      "bodyNote": "Length and width are those of the case size; the height drawn is typical. Rated current and resistance depend on the part bought.",
+      "packages": [
+        {
+          "id": "0402",
+          "label": "0402",
+          "name": "0402 (1005 metric)",
+          "footprint": "Inductor_SMD:L_0402_1005Metric",
+          "body": {"shape": "chip", "size": [1.0, 0.5, 0.5], "terminal": 0.2}
+        },
+        {
+          "id": "0603",
+          "label": "0603",
+          "name": "0603 (1608 metric)",
+          "footprint": "Inductor_SMD:L_0603_1608Metric",
+          "body": {"shape": "chip", "size": [1.6, 0.8, 0.8], "terminal": 0.3}
+        },
+        {
+          "id": "0805",
+          "label": "0805",
+          "name": "0805 (2012 metric)",
+          "footprint": "Inductor_SMD:L_0805_2012Metric",
+          "body": {"shape": "chip", "size": [2.0, 1.25, 0.85], "terminal": 0.4}
+        },
+        {
+          "id": "1008",
+          "label": "1008",
+          "name": "1008 (2520 metric)",
+          "footprint": "Inductor_SMD:L_1008_2520Metric",
+          "body": {"shape": "chip", "size": [2.5, 2.0, 1.6], "terminal": 0.5}
+        },
+        {
+          "id": "1206",
+          "label": "1206",
+          "name": "1206 (3216 metric)",
+          "footprint": "Inductor_SMD:L_1206_3216Metric",
+          "body": {"shape": "chip", "size": [3.2, 1.6, 1.1], "terminal": 0.5}
+        },
+        {
+          "id": "1210",
+          "label": "1210",
+          "name": "1210 (3225 metric)",
+          "footprint": "Inductor_SMD:L_1210_3225Metric",
+          "body": {"shape": "chip", "size": [3.2, 2.5, 2.2], "terminal": 0.5}
+        },
+        {
+          "id": "1812",
+          "label": "1812",
+          "name": "1812 (4532 metric)",
+          "footprint": "Inductor_SMD:L_1812_4532Metric",
+          "body": {"shape": "chip", "size": [4.5, 3.2, 3.2], "terminal": 0.6}
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "Shielded power inductor",
+      "subcategory": "Power inductor",
+      "summary": "The square surface-mount coil of a switching regulator.",
+      "mount": "smd",
+      "polarized": false,
+      "symbol": "inductor",
+      "picture": "block-inductor",
+      "color": "#2b2d31",
+      "tolerances": [20, 30],
+      "values": {"min": 4.7e-07, "max": 0.001, "series": ["E6", "E12"]},
+      "bodyNote": "The land pattern is that of the Taiyo Yuden NR series, which many makers follow; the height drawn is one part of the series (NR3015, NR4018, NR5040, NR6045, NR8040). Saturation and rated current depend on the part bought.",
+      "packages": [
+        {
+          "id": "pwr-3x3",
+          "label": "3×3",
+          "name": "3 × 3 mm · 1.5 mm high",
+          "footprint": "Inductor_SMD:L_Taiyo-Yuden_NR-30xx",
+          "body": {"shape": "block", "size": [3.0, 3.0, 1.5]}
+        },
+        {
+          "id": "pwr-4x4",
+          "label": "4×4",
+          "name": "4 × 4 mm · 1.8 mm high",
+          "footprint": "Inductor_SMD:L_Taiyo-Yuden_NR-40xx",
+          "body": {"shape": "block", "size": [4.0, 4.0, 1.8]}
+        },
+        {
+          "id": "pwr-5x5",
+          "label": "4.9×4.9",
+          "name": "4.9 × 4.9 mm · 4 mm high",
+          "footprint": "Inductor_SMD:L_Taiyo-Yuden_NR-50xx",
+          "body": {"shape": "block", "size": [4.9, 4.9, 4.0]}
+        },
+        {
+          "id": "pwr-6x6",
+          "label": "6×6",
+          "name": "6 × 6 mm · 4.5 mm high",
+          "footprint": "Inductor_SMD:L_Taiyo-Yuden_NR-60xx",
+          "body": {"shape": "block", "size": [6.0, 6.0, 4.5]}
+        },
+        {
+          "id": "pwr-8x8",
+          "label": "8×8",
+          "name": "8 × 8 mm · 4 mm high",
+          "footprint": "Inductor_SMD:L_Taiyo-Yuden_NR-80xx",
+          "body": {"shape": "block", "size": [8.0, 8.0, 4.0]}
+        }
+      ]
+    },
+    {
+      "id": "axial",
+      "name": "Inductor, axial leads",
+      "subcategory": "Axial inductor",
+      "summary": "A through-hole choke that looks like a fat resistor, laid flat on the board.",
+      "mount": "tht",
+      "polarized": false,
+      "symbol": "inductor",
+      "picture": "axial-inductor",
+      "color": "#3f7f5a",
+      "tolerances": [10, 5, 20],
+      "values": {"min": 1e-07, "max": 0.01, "series": ["E6", "E12"]},
+      "bodyNote": "Body and lead spacing are those of the KiCad footprint (Vishay IM-1, IM-2, Fastron SMCC). Rated current depends on the part bought.",
+      "packages": [
+        {
+          "id": "axial-l5.3",
+          "label": "5.3×Ø2.2 axial",
+          "name": "5.3 × Ø2.2 mm · 10.16 mm pitch",
+          "footprint": "Inductor_THT:L_Axial_L5.3mm_D2.2mm_P10.16mm_Horizontal_Vishay_IM-1",
+          "body": {"shape": "axial", "length": 5.3, "diameter": 2.2, "pitch": 10.16, "lead": 0.6}
+        },
+        {
+          "id": "axial-l6.6",
+          "label": "6.6×Ø2.7 axial",
+          "name": "6.6 × Ø2.7 mm · 10.16 mm pitch",
+          "footprint": "Inductor_THT:L_Axial_L6.6mm_D2.7mm_P10.16mm_Horizontal_Vishay_IM-2",
+          "body": {"shape": "axial", "length": 6.6, "diameter": 2.7, "pitch": 10.16, "lead": 0.6}
+        },
+        {
+          "id": "axial-l9.5",
+          "label": "9.5×Ø4 axial",
+          "name": "9.5 × Ø4 mm · 12.7 mm pitch",
+          "footprint": "Inductor_THT:L_Axial_L9.5mm_D4.0mm_P12.70mm_Horizontal_Fastron_SMCC",
+          "body": {"shape": "axial", "length": 9.5, "diameter": 4.0, "pitch": 12.7, "lead": 0.6}
+        }
+      ]
+    },
+    {
+      "id": "radial",
+      "name": "Drum inductor, radial leads",
+      "subcategory": "Drum inductor",
+      "summary": "A through-hole coil on a ferrite drum, standing on two leads: power filters.",
+      "mount": "tht",
+      "polarized": false,
+      "symbol": "inductor",
+      "picture": "drum",
+      "color": "#2f3237",
+      "tolerances": [10, 20],
+      "values": {"min": 1e-06, "max": 0.1, "series": ["E6", "E12"]},
+      "bodyNote": "Drum diameter and lead spacing are those of the KiCad footprint (Fastron 07HCP, 09HCP); the height drawn is typical. Rated current depends on the part bought.",
+      "packages": [
+        {
+          "id": "drum-d7.8",
+          "label": "Ø7.8 drum",
+          "name": "Ø7.8 mm drum · 5 mm pitch",
+          "footprint": "Inductor_THT:L_Radial_D7.8mm_P5.00mm_Fastron_07HCP",
+          "body": {"shape": "drum", "diameter": 7.8, "height": 7.5, "pitch": 5.0, "lead": 0.6}
+        },
+        {
+          "id": "drum-d12.5",
+          "label": "Ø12.5 drum",
+          "name": "Ø12.5 mm drum · 7 mm pitch",
+          "footprint": "Inductor_THT:L_Radial_D12.5mm_P7.00mm_Fastron_09HCP",
+          "body": {"shape": "drum", "diameter": 12.5, "height": 9.5, "pitch": 7.0, "lead": 0.6}
+        }
+      ]
+    }
+  ]
+}

@@ -77,6 +77,9 @@
 .schematic-dialog .schematic-add-fields { padding: 22px; min-width: 0; }
 .schematic-dialog .schematic-add-fields h3 { font-size: 15px; font-weight: 600; margin: 0 0 7px; }
 .schematic-dialog .schematic-add-fields > p { margin: 0 0 17px; color: var(--text-3); font-size: 11px; line-height: 1.7; }
+.schematic-dialog .schematic-add-source { width: max-content; margin-top: 4px; }
+.schematic-dialog .schematic-add-source button { height: 24px; padding: 0 12px; border: 0; border-radius: 3px; background: none; color: var(--text-2); font: 12px var(--font); cursor: pointer; }
+.schematic-dialog .schematic-add-source button.active { background: var(--bg-1); color: var(--text); box-shadow: 0 0 0 1px var(--line-strong); }
 .schematic-dialog .schematic-catalog-search { display: flex; align-items: center; gap: 8px; margin-top: 15px; color: var(--text-3); }
 .schematic-dialog .schematic-catalog-search input { flex: 1; }
 .schematic-dialog .schematic-catalog-list { max-height: 245px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; margin: 9px 0 0; padding: 4px; }
