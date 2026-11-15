@@ -1,0 +1,110 @@
+[
+  {
+    "variant": "orig",
+    "name": "import__altium-fan.kicad_pcb",
+    "kicad": 18,
+    "matched": 18,
+    "missing": 0,
+    "misplaced": 0,
+    "wrongNet": 0,
+    "worstMm": 0.001150000000002649,
+    "examples": []
+  },
+  {
+    "variant": "orig",
+    "name": "import__altium-thermostat.kicad_pcb",
+    "kicad": 2831,
+    "matched": 2831,
+    "missing": 0,
+    "misplaced": 0,
+    "wrongNet": 0,
+    "worstMm": 0.0012700000000194223,
+    "examples": []
+  },
+  {
+    "variant": "orig",
+    "name": "import__eagle-motor-mended.kicad_pcb",
+    "kicad": 127,
+    "matched": 127,
+    "missing": 0,
+    "misplaced": 0,
+    "wrongNet": 0,
+    "worstMm": 0.0011400000000012511,
+    "examples": []
+  },
+  {
+    "variant": "orig",
+    "name": "import__eagle-motor.kicad_pcb",
+    "error": "Failed to load board: One or more items were found on undefined layers (UNDEFINED). Open the board in the PCB Editor to resolve."
+  },
+  {
+    "variant": "orig",
+    "name": "import__eagle-stepper-mended.kicad_pcb",
+    "kicad": 121,
+    "matched": 121,
+    "missing": 0,
+    "misplaced": 0,
+    "wrongNet": 0,
+    "worstMm": 0.0011609999999997456,
+    "examples": []
+  },
+  {
+    "variant": "orig",
+    "name": "import__eagle-stepper.kicad_pcb",
+    "error": "Failed to load board: One or more items were found on undefined layers (UNDEFINED). Open the board in the PCB Editor to resolve."
+  },
+  {
+    "variant": "canon",
+    "name": "import__altium-fan.kicad_pcb",
+    "kicad": 18,
+    "matched": 18,
+    "missing": 0,
+    "misplaced": 0,
+    "wrongNet": 0,
+    "worstMm": 0.001150000000002649,
+    "examples": []
+  },
+  {
+    "variant": "canon",
+    "name": "import__altium-thermostat.kicad_pcb",
+    "kicad": 2831,
+    "matched": 2831,
+    "missing": 0,
+    "misplaced": 0,
+    "wrongNet": 0,
+    "worstMm": 0.0012700000000194223,
+    "examples": []
+  },
+  {
+    "variant": "canon",
+    "name": "import__eagle-motor-mended.kicad_pcb",
+    "kicad": 127,
+    "matched": 127,
+    "missing": 0,
+    "misplaced": 0,
+    "wrongNet": 0,
+    "worstMm": 0.0011400000000012511,
+    "examples": []
+  },
+  {
+    "variant": "canon",
+    "name": "import__eagle-motor.kicad_pcb",
+    "error": "Failed to load board: One or more items were found on undefined layers (UNDEFINED). Open the board in the PCB Editor to resolve."
+  },
+  {
+    "variant": "canon",
+    "name": "import__eagle-stepper-mended.kicad_pcb",
+    "kicad": 121,
+    "matched": 121,
+    "missing": 0,
+    "misplaced": 0,
+    "wrongNet": 0,
+    "worstMm": 0.0011609999999997456,
+    "examples": []
+  },
+  {
+    "variant": "canon",
+    "name": "import__eagle-stepper.kicad_pcb",
+    "error": "Failed to load board: One or more items were found on undefined layers (UNDEFINED). Open the board in the PCB Editor to resolve."
+  }
+]

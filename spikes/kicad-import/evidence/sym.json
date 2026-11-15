@@ -1,0 +1,159 @@
+{
+  "files": 223,
+  "mb": 234,
+  "tree": {
+    "read": 223,
+    "exact": 223,
+    "ms": 3451,
+    "failures": []
+  },
+  "kicadts": {
+    "read": 51,
+    "ms": 5998,
+    "failures": {
+      "Class \"extends\" not registered via SxClass.register": 169,
+      "Class \"margins\" not registered via SxClass.register": 1,
+      "Class \"bezier\" not registered via SxClass.register": 1,
+      "Class \"unit_name\" not registered via SxClass.register": 1
+    }
+  },
+  "kicadSavedForm": {
+    "libraries": 10,
+    "files": 10,
+    "tree": 10,
+    "kicadts": 2,
+    "kicadtsFixed": 2,
+    "perLibrary": [
+      {
+        "lib": "Device.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 0,
+        "kicadtsFixed": 0,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": false
+        }
+      },
+      {
+        "lib": "MCU_ST_STM32F4.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 0,
+        "kicadtsFixed": 0,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": false
+        }
+      },
+      {
+        "lib": "Connector_Generic.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 1,
+        "kicadtsFixed": 1,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": true,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "power.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 1,
+        "kicadtsFixed": 1,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": true,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "Interface_UART.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 0,
+        "kicadtsFixed": 0,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": false
+        }
+      },
+      {
+        "lib": "Regulator_Linear.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 0,
+        "kicadtsFixed": 0,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": false
+        }
+      },
+      {
+        "lib": "RF_Module.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 0,
+        "kicadtsFixed": 0,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": false
+        }
+      },
+      {
+        "lib": "Sensor_Motion.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 0,
+        "kicadtsFixed": 0,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": false
+        }
+      },
+      {
+        "lib": "Driver_Motor.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 0,
+        "kicadtsFixed": 0,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": false
+        }
+      },
+      {
+        "lib": "Transistor_FET.kicad_sym",
+        "files": 1,
+        "tree": 1,
+        "kicadts": 0,
+        "kicadtsFixed": 0,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": false
+        }
+      }
+    ]
+  }
+}

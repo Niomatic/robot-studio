@@ -1,0 +1,200 @@
+[
+  {
+    "variant": "orig",
+    "name": "import__altium-fan.kicad_pcb",
+    "kb": 156,
+    "tree": {
+      "readMs": 8,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"padstack\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "import__altium-thermostat.kicad_pcb",
+    "kb": 10721,
+    "tree": {
+      "readMs": 115,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"tenting\" not registered for parent \"pad\""
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "import__eagle-motor-mended.kicad_pcb",
+    "kb": 685,
+    "tree": {
+      "readMs": 15,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 89,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "import__eagle-motor.kicad_pcb",
+    "kb": 685,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": false,
+        "error": "Failed to load board: One or more items were found on undefined layers (UNDEFINED). Open the board in the PCB Editor to resolve."
+      }
+    },
+    "kicadts": {
+      "readMs": 49,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": false,
+        "error": "Failed to load board: One or more items were found on undefined layers (UNDEFINED). Open the board in the PCB Editor to resolve."
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "import__eagle-stepper-mended.kicad_pcb",
+    "kb": 1616,
+    "tree": {
+      "readMs": 25,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 158,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": false,
+        "error": "Failed to load board: Expecting blind, micro, at, size, drill, layers, net, free, tstamp, uuid, status, teardrops, backdrill, tertiary_drill, front_post_machining, or back_post_machining. Got ''type'' in '<scratch>"
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "import__eagle-stepper.kicad_pcb",
+    "kb": 1618,
+    "tree": {
+      "readMs": 30,
+      "exact": true,
+      "formatted": {
+        "ok": false,
+        "error": "Failed to load board: One or more items were found on undefined layers (UNDEFINED). Open the board in the PCB Editor to resolve."
+      }
+    },
+    "kicadts": {
+      "readMs": 86,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": false,
+        "error": "Failed to load board: Expecting blind, micro, at, size, drill, layers, net, free, tstamp, uuid, status, teardrops, backdrill, tertiary_drill, front_post_machining, or back_post_machining. Got ''type'' in '<scratch>"
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "import__altium-fan.kicad_pcb",
+    "kb": 156,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"padstack\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "import__altium-thermostat.kicad_pcb",
+    "kb": 10721,
+    "tree": {
+      "readMs": 160,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"tenting\" not registered for parent \"pad\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "import__eagle-motor-mended.kicad_pcb",
+    "kb": 685,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 44,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "import__eagle-stepper-mended.kicad_pcb",
+    "kb": 1616,
+    "tree": {
+      "readMs": 19,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 92,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": false,
+        "error": "Failed to load board: Expecting blind, micro, at, size, drill, layers, net, free, tstamp, uuid, status, teardrops, backdrill, tertiary_drill, front_post_machining, or back_post_machining. Got ''type'' in '<scratch>"
+      }
+    }
+  }
+]

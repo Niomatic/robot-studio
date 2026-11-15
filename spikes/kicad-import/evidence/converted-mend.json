@@ -1,0 +1,28 @@
+[
+  {
+    "file": "eagle-motor.kicad_pcb",
+    "layer": "User.1",
+    "moved": {
+      "footprint > fp_arc": 16,
+      "gr_line": 4,
+      "dimension": 10,
+      "dimension > gr_text": 10
+    },
+    "removed": {}
+  },
+  {
+    "file": "eagle-stepper.kicad_pcb",
+    "layer": "User.1",
+    "moved": {
+      "footprint > fp_poly": 250,
+      "footprint > fp_text": 1,
+      "footprint > fp_arc": 16,
+      "gr_line": 7,
+      "dimension": 18,
+      "dimension > gr_text": 18
+    },
+    "removed": {
+      "zone": 2
+    }
+  }
+]

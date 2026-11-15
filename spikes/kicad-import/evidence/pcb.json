@@ -1,0 +1,785 @@
+[
+  {
+    "variant": "orig",
+    "name": "demo__cm5_minima__CM5_MINIMA_3.kicad_pcb",
+    "kb": 3383,
+    "tree": {
+      "readMs": 60,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"tenting\" not registered for parent \"pad\""
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__complex_hierarchy__complex_hierarchy.kicad_pcb",
+    "kb": 908,
+    "tree": {
+      "readMs": 15,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 62,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', lin"
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__ecc83__ecc83-pp.kicad_pcb",
+    "kb": 161,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 31,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__ecc83__ecc83-pp_v2.kicad_pcb",
+    "kb": 176,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 17,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__interf_u__interf_u.kicad_pcb",
+    "kb": 627,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 57,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__jetson-agx-thor-baseboard.kicad_pcb",
+    "kb": 86667,
+    "tree": {
+      "readMs": 2782,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"component_classes\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__kit-dev-coldfire-xilinx_5213__kit-dev-coldfire-xilinx_5213.kicad_pcb",
+    "kb": 2747,
+    "tree": {
+      "readMs": 77,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 320,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>"
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__microwave__microwave.kicad_pcb",
+    "kb": 85,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 13,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__multichannel__multichannel_mixer-unrouted.kicad_pcb",
+    "kb": 1976,
+    "tree": {
+      "readMs": 41,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 227,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>"
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__multichannel__multichannel_mixer.kicad_pcb",
+    "kb": 2035,
+    "tree": {
+      "readMs": 46,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 226,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, off"
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__openair-max__One-Air-Max.kicad_pcb",
+    "kb": 2451,
+    "tree": {
+      "readMs": 62,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"net\" not registered for parent \"gr_rect\""
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__pic_programmer__pic_programmer.kicad_pcb",
+    "kb": 649,
+    "tree": {
+      "readMs": 15,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 79,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset "
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__royalblue54L_feather__RoyalBlue54L-Feather.kicad_pcb",
+    "kb": 3534,
+    "tree": {
+      "readMs": 86,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 388,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>"
+      },
+      "quoteFixed": {
+        "ok": false,
+        "error": "Failed to load board: Unknown token 'checksum' in '<scratch>"
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__royalblue54L_feather__nfc_antenna__RoyalBlue54L-NFC-Antenna__RoyalBlue54L-NFC-Antenna.kicad_pcb",
+    "kb": 147,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"dimension\" not registered for parent \"footprint\""
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__sonde xilinx__sonde xilinx.kicad_pcb",
+    "kb": 341,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 45,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__stickhub__StickHub.kicad_pcb",
+    "kb": 1086,
+    "tree": {
+      "readMs": 22,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"tenting\" not registered for parent \"pad\""
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__tiny_tapeout__tinytapeout-demo.kicad_pcb",
+    "kb": 4549,
+    "tree": {
+      "readMs": 121,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"thermal_bridge_width\" not registered for parent \"pad\""
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__video__video.kicad_pcb",
+    "kb": 5839,
+    "tree": {
+      "readMs": 140,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 714,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme-wren.kicad_pcb",
+    "kb": 69877,
+    "tree": {
+      "readMs": 1641,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "gr_rect requires a layer child token"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "h1__robot.kicad_pcb",
+    "kb": 80,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 10,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__cm5_minima__CM5_MINIMA_3.kicad_pcb",
+    "kb": 3291,
+    "tree": {
+      "readMs": 72,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"dimension\" not registered for parent \"footprint\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__complex_hierarchy__complex_hierarchy.kicad_pcb",
+    "kb": 908,
+    "tree": {
+      "readMs": 18,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 87,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', li"
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__ecc83__ecc83-pp.kicad_pcb",
+    "kb": 162,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 15,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__ecc83__ecc83-pp_v2.kicad_pcb",
+    "kb": 177,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 18,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__interf_u__interf_u.kicad_pcb",
+    "kb": 637,
+    "tree": {
+      "readMs": 8,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 66,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__jetson-agx-thor-baseboard.kicad_pcb",
+    "kb": 87503,
+    "tree": {
+      "readMs": 1869,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"component_classes\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__kit-dev-coldfire-xilinx_5213__kit-dev-coldfire-xilinx_5213.kicad_pcb",
+    "kb": 2747,
+    "tree": {
+      "readMs": 64,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 297,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>"
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__microwave__microwave.kicad_pcb",
+    "kb": 85,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 7,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__multichannel__multichannel_mixer-unrouted.kicad_pcb",
+    "kb": 1951,
+    "tree": {
+      "readMs": 44,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 209,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>"
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__multichannel__multichannel_mixer.kicad_pcb",
+    "kb": 2047,
+    "tree": {
+      "readMs": 48,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 234,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, of"
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__openair-max__One-Air-Max.kicad_pcb",
+    "kb": 2521,
+    "tree": {
+      "readMs": 57,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"net\" not registered for parent \"gr_rect\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__pic_programmer__pic_programmer.kicad_pcb",
+    "kb": 649,
+    "tree": {
+      "readMs": 15,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 84,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset"
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__royalblue54L_feather__RoyalBlue54L-Feather.kicad_pcb",
+    "kb": 3588,
+    "tree": {
+      "readMs": 83,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 382,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>"
+      },
+      "quoteFixed": {
+        "ok": false,
+        "error": "Failed to load board: Unknown token 'checksum' in '<scratch>"
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__royalblue54L_feather__nfc_antenna__RoyalBlue54L-NFC-Antenna__RoyalBlue54L-NFC-Antenna.kicad_pcb",
+    "kb": 149,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"dimension\" not registered for parent \"footprint\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__sonde xilinx__sonde xilinx.kicad_pcb",
+    "kb": 343,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 36,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__stickhub__StickHub.kicad_pcb",
+    "kb": 1061,
+    "tree": {
+      "readMs": 23,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"thermal_bridge_width\" not registered for parent \"pad\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__tiny_tapeout__tinytapeout-demo.kicad_pcb",
+    "kb": 4614,
+    "tree": {
+      "readMs": 108,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"thermal_bridge_width\" not registered for parent \"pad\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__video__video.kicad_pcb",
+    "kb": 5839,
+    "tree": {
+      "readMs": 130,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 655,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme-wren.kicad_pcb",
+    "kb": 70814,
+    "tree": {
+      "readMs": 1599,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "gr_rect requires a layer child token"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "h1__robot.kicad_pcb",
+    "kb": 87,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 5,
+      "asIs": {
+        "ok": false,
+        "error": "Failed to load board: Expecting ''symbol'' in '<scratch>', line 4, offset 22."
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  }
+]

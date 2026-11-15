@@ -1,0 +1,57 @@
+{
+  "altium-fan": {
+    "source_format": "Altium Designer",
+    "errors": [],
+    "warnings": [],
+    "statistics": {
+      "footprints": 15,
+      "tracks": 0,
+      "vias": 0,
+      "zones": 0
+    },
+    "layers_mapped": 31,
+    "messages": [
+      "Altium rule 'Width_HPOW' applies to netclass 'HPOW', which this board does not define. Its constraint is not imported.",
+      "Altium rule 'RoutingVias_HPOW' applies to netclass 'HPOW', which this board does not define. Its constraint is not imported."
+    ]
+  },
+  "altium-thermostat": {
+    "source_format": "Altium Designer",
+    "errors": [],
+    "warnings": [],
+    "statistics": {
+      "footprints": 1015,
+      "tracks": 9582,
+      "vias": 1236,
+      "zones": 146
+    },
+    "layers_mapped": 34,
+    "messages": []
+  },
+  "eagle-motor": {
+    "source_format": "Eagle",
+    "errors": [],
+    "warnings": [],
+    "statistics": {
+      "footprints": 62,
+      "tracks": 204,
+      "vias": 19,
+      "zones": 3
+    },
+    "layers_mapped": 25,
+    "messages": []
+  },
+  "eagle-stepper": {
+    "source_format": "Eagle",
+    "errors": [],
+    "warnings": [],
+    "statistics": {
+      "footprints": 139,
+      "tracks": 218,
+      "vias": 72,
+      "zones": 38
+    },
+    "layers_mapped": 27,
+    "messages": []
+  }
+}

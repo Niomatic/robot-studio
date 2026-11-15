@@ -1,0 +1,4058 @@
+[
+  {
+    "variant": "orig",
+    "name": "demo__cm5_minima__CM5.kicad_sch",
+    "kb": 196,
+    "tree": {
+      "readMs": 9,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__cm5_minima__CM5_MINIMA_3.kicad_sch",
+    "kb": 191,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__cm5_minima__DSI_CSI.kicad_sch",
+    "kb": 37,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__cm5_minima__Ethernet.kicad_sch",
+    "kb": 62,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__cm5_minima__HDMI.kicad_sch",
+    "kb": 70,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__cm5_minima__IO.kicad_sch",
+    "kb": 123,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__cm5_minima__PCIe-M2.kicad_sch",
+    "kb": 146,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__cm5_minima__USB.kicad_sch",
+    "kb": 74,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__complex_hierarchy__ampli_ht.kicad_sch",
+    "kb": 117,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 11,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__complex_hierarchy__complex_hierarchy.kicad_sch",
+    "kb": 71,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 9,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__ecc83__ecc83-pp.kicad_sch",
+    "kb": 57,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 7,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__ecc83__ecc83-pp_v2.kicad_sch",
+    "kb": 57,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 5,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__interf_u__interf_u.kicad_sch",
+    "kb": 378,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__csi.kicad_sch",
+    "kb": 652,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__dcdc.kicad_sch",
+    "kb": 1323,
+    "tree": {
+      "readMs": 15,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__expansion_connector.kicad_sch",
+    "kb": 1041,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__jetson-agx-thor-baseboard.kicad_sch",
+    "kb": 263,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__level_shifter_x8.kicad_sch",
+    "kb": 237,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__m2.kicad_sch",
+    "kb": 508,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__peripherals.kicad_sch",
+    "kb": 644,
+    "tree": {
+      "readMs": 9,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__power.kicad_sch",
+    "kb": 609,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"table\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__recovery_usb.kicad_sch",
+    "kb": 497,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__sfp.kicad_sch",
+    "kb": 382,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__som_io.kicad_sch",
+    "kb": 886,
+    "tree": {
+      "readMs": 8,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__som_io2.kicad_sch",
+    "kb": 1152,
+    "tree": {
+      "readMs": 12,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__som_power.kicad_sch",
+    "kb": 978,
+    "tree": {
+      "readMs": 11,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__usb.kicad_sch",
+    "kb": 770,
+    "tree": {
+      "readMs": 8,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__usb_debug_pd.kicad_sch",
+    "kb": 777,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__usb_dp.kicad_sch",
+    "kb": 609,
+    "tree": {
+      "readMs": 7,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__jetson-agx-thor-baseboard__usb_hub.kicad_sch",
+    "kb": 914,
+    "tree": {
+      "readMs": 11,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__kit-dev-coldfire-xilinx_5213__in_out_conn.kicad_sch",
+    "kb": 372,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__kit-dev-coldfire-xilinx_5213__kit-dev-coldfire-xilinx_5213.kicad_sch",
+    "kb": 364,
+    "tree": {
+      "readMs": 7,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__kit-dev-coldfire-xilinx_5213__xilinx.kicad_sch",
+    "kb": 186,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__multichannel__channel_strip.kicad_sch",
+    "kb": 280,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__multichannel__multichannel_mixer.kicad_sch",
+    "kb": 176,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 18,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__openair-max__Battery-Holder.kicad_sch",
+    "kb": 156,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__openair-max__One-Air-Max.kicad_sch",
+    "kb": 564,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 62,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__openair-max__Solar-Module.kicad_sch",
+    "kb": 234,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__pic_programmer__pic_programmer.kicad_sch",
+    "kb": 237,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 22,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__pic_programmer__pic_sockets.kicad_sch",
+    "kb": 102,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__royalblue54L_feather__RoyalBlue54L-Feather.kicad_sch",
+    "kb": 139,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__royalblue54L_feather__nfc_antenna__RoyalBlue54L-NFC-Antenna__RoyalBlue54L-NFC-Antenna.kicad_sch",
+    "kb": 4,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 1,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__royalblue54L_feather__sch__Connectors.kicad_sch",
+    "kb": 70,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__royalblue54L_feather__sch__Debugger.kicad_sch",
+    "kb": 266,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__royalblue54L_feather__sch__nPM1300.kicad_sch",
+    "kb": 207,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__royalblue54L_feather__sch__nRF54L15.kicad_sch",
+    "kb": 236,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__amplifier-ac__amplifier-ac.kicad_sch",
+    "kb": 76,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 8,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__analog-multiplier__a-multi.kicad_sch",
+    "kb": 22,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 2,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__class-d__Class-D.kicad_sch",
+    "kb": 118,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 9,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__gain_control__mult_vca810.kicad_sch",
+    "kb": 40,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 2,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__generic_models__generic_opamp_bip.kicad_sch",
+    "kb": 63,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 3,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__ibis__ibis.kicad_sch",
+    "kb": 86,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 6,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__laser_driver__laser_driver.kicad_sch",
+    "kb": 65,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 5,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__power_supplies__LM317_power_supply__power_supply.kicad_sch",
+    "kb": 55,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 3,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__power_supplies__boost__smps-com.kicad_sch",
+    "kb": 85,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 6,
+      "asIs": {
+        "ok": false
+      },
+      "quoteFixed": {
+        "ok": false
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__power_supplies__buck_conv__buck_conv.kicad_sch",
+    "kb": 44,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 3,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__power_supplies__hv_converter__hv_converter.kicad_sch",
+    "kb": 85,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 8,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__power_supplies__royer__royer1.kicad_sch",
+    "kb": 68,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 4,
+      "asIs": {
+        "ok": false
+      },
+      "quoteFixed": {
+        "ok": false
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__q17__Q17ng.kicad_sch",
+    "kb": 273,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 24,
+      "asIs": {
+        "ok": false
+      },
+      "quoteFixed": {
+        "ok": false
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__rectifier__rectifier.kicad_sch",
+    "kb": 23,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 3,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__sallen_key__sallen_key.kicad_sch",
+    "kb": 45,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__subsheets__mainsheet.kicad_sch",
+    "kb": 26,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 2,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__subsheets__subsheet1.kicad_sch",
+    "kb": 12,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__subsheets__subsheet2.kicad_sch",
+    "kb": 15,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__up-down-counter__up-down-c.kicad_sch",
+    "kb": 17,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 1,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__simulation__v_i_sources__v_i_sources.kicad_sch",
+    "kb": 219,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 13,
+      "asIs": {
+        "ok": false
+      },
+      "quoteFixed": {
+        "ok": false
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__sonde xilinx__sonde xilinx.kicad_sch",
+    "kb": 173,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 13,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__stickhub__StickHub.kicad_sch",
+    "kb": 380,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 39,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__tiny_tapeout__rp2040.kicad_sch",
+    "kb": 306,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__tiny_tapeout__tinytapeout-demo.kicad_sch",
+    "kb": 1138,
+    "tree": {
+      "readMs": 12,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"href\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__video__bus_pci.kicad_sch",
+    "kb": 430,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__video__esvideo.kicad_sch",
+    "kb": 198,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__video__graphic.kicad_sch",
+    "kb": 319,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__video__modul.kicad_sch",
+    "kb": 153,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__video__muxdata.kicad_sch",
+    "kb": 141,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__video__pal-ntsc.kicad_sch",
+    "kb": 223,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__video__rams.kicad_sch",
+    "kb": 401,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__video__video.kicad_sch",
+    "kb": 119,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__clocks.kicad_sch",
+    "kb": 1024,
+    "tree": {
+      "readMs": 14,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__ddr4-ps.kicad_sch",
+    "kb": 1119,
+    "tree": {
+      "readMs": 13,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__flash.kicad_sch",
+    "kb": 285,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fp_connectors.kicad_sch",
+    "kb": 137,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga-config.kicad_sch",
+    "kb": 1308,
+    "tree": {
+      "readMs": 21,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Unsupported child tokens inside polyline expression: fill"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga-hd-banks.kicad_sch",
+    "kb": 1277,
+    "tree": {
+      "readMs": 21,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga-hp-banks.kicad_sch",
+    "kb": 1384,
+    "tree": {
+      "readMs": 23,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga-mgts-power.kicad_sch",
+    "kb": 453,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga-mgts.kicad_sch",
+    "kb": 971,
+    "tree": {
+      "readMs": 13,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga-mio.kicad_sch",
+    "kb": 931,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga-power-gnd.kicad_sch",
+    "kb": 390,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 32,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga-power.kicad_sch",
+    "kb": 1468,
+    "tree": {
+      "readMs": 24,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga-ps-ddr.kicad_sch",
+    "kb": 381,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__fpga.kicad_sch",
+    "kb": 776,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__front-panel-io.kicad_sch",
+    "kb": 1352,
+    "tree": {
+      "readMs": 23,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__io_driver.kicad_sch",
+    "kb": 659,
+    "tree": {
+      "readMs": 8,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__io_driver_32x.kicad_sch",
+    "kb": 54,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__io_driver_8x.kicad_sch",
+    "kb": 167,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__pcie_connector.kicad_sch",
+    "kb": 159,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__power-supply-1.kicad_sch",
+    "kb": 911,
+    "tree": {
+      "readMs": 13,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__power-supply-2.kicad_sch",
+    "kb": 549,
+    "tree": {
+      "readMs": 8,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__power-supply-3.kicad_sch",
+    "kb": 657,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__pp_driver_2x.kicad_sch",
+    "kb": 257,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__pp_driver_32x.kicad_sch",
+    "kb": 31,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__pp_driver_8x.kicad_sch",
+    "kb": 88,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__sfp+.kicad_sch",
+    "kb": 346,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__slow_gpio.kicad_sch",
+    "kb": 171,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__user_interface.kicad_sch",
+    "kb": 248,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme-wren.kicad_sch",
+    "kb": 579,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme_buffers_addr.kicad_sch",
+    "kb": 467,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme_buffers_aux.kicad_sch",
+    "kb": 358,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme_buffers_data.kicad_sch",
+    "kb": 444,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme_buffers_p0_hwbyte.kicad_sch",
+    "kb": 504,
+    "tree": {
+      "readMs": 7,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme_buffers_userio_p2.kicad_sch",
+    "kb": 193,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme_interface.kicad_sch",
+    "kb": 667,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme_p0.kicad_sch",
+    "kb": 230,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "demo__vme-wren__vme_p1_p2.kicad_sch",
+    "kb": 634,
+    "tree": {
+      "readMs": 13,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bus_alias\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "h1__pcb1_sch1.kicad_sch",
+    "kb": 82,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 6,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "h1__pcb1_sch2.kicad_sch",
+    "kb": 23,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 1,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "h1__pcb1_sch3.kicad_sch",
+    "kb": 13,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 2,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "h1__robot.kicad_sch",
+    "kb": 3,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 1,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "h1__system-schematic__pcb1_sch1.kicad_sch",
+    "kb": 72,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 5,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "h1__system-schematic__pcb1_sch2.kicad_sch",
+    "kb": 49,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 3,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "h1__system-schematic__pcb1_sch3.kicad_sch",
+    "kb": 12,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 1,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "orig",
+    "name": "h1__system-schematic__robot.kicad_sch",
+    "kb": 183,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 12,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__cm5_minima__CM5.kicad_sch",
+    "kb": 203,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__cm5_minima__CM5_MINIMA_3.kicad_sch",
+    "kb": 207,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Unsupported child tokens inside polyline expression: fill"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__cm5_minima__DSI_CSI.kicad_sch",
+    "kb": 39,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__cm5_minima__Ethernet.kicad_sch",
+    "kb": 69,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__cm5_minima__HDMI.kicad_sch",
+    "kb": 77,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__cm5_minima__IO.kicad_sch",
+    "kb": 141,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__cm5_minima__PCIe-M2.kicad_sch",
+    "kb": 165,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__cm5_minima__USB.kicad_sch",
+    "kb": 85,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__complex_hierarchy__ampli_ht.kicad_sch",
+    "kb": 117,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 10,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__complex_hierarchy__complex_hierarchy.kicad_sch",
+    "kb": 71,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 5,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__ecc83__ecc83-pp.kicad_sch",
+    "kb": 66,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 4,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__ecc83__ecc83-pp_v2.kicad_sch",
+    "kb": 66,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 4,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__interf_u__interf_u.kicad_sch",
+    "kb": 397,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__csi.kicad_sch",
+    "kb": 717,
+    "tree": {
+      "readMs": 8,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__dcdc.kicad_sch",
+    "kb": 1516,
+    "tree": {
+      "readMs": 25,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__expansion_connector.kicad_sch",
+    "kb": 1083,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__jetson-agx-thor-baseboard.kicad_sch",
+    "kb": 267,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__level_shifter_x8.kicad_sch",
+    "kb": 246,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__m2.kicad_sch",
+    "kb": 553,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__peripherals.kicad_sch",
+    "kb": 713,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__power.kicad_sch",
+    "kb": 679,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"table\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__recovery_usb.kicad_sch",
+    "kb": 544,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__sfp.kicad_sch",
+    "kb": 415,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__som_io.kicad_sch",
+    "kb": 922,
+    "tree": {
+      "readMs": 11,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__som_io2.kicad_sch",
+    "kb": 1211,
+    "tree": {
+      "readMs": 12,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__som_power.kicad_sch",
+    "kb": 1071,
+    "tree": {
+      "readMs": 11,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__usb.kicad_sch",
+    "kb": 849,
+    "tree": {
+      "readMs": 11,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__usb_debug_pd.kicad_sch",
+    "kb": 860,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__usb_dp.kicad_sch",
+    "kb": 668,
+    "tree": {
+      "readMs": 8,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__jetson-agx-thor-baseboard__usb_hub.kicad_sch",
+    "kb": 1020,
+    "tree": {
+      "readMs": 11,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__kit-dev-coldfire-xilinx_5213__in_out_conn.kicad_sch",
+    "kb": 372,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__kit-dev-coldfire-xilinx_5213__kit-dev-coldfire-xilinx_5213.kicad_sch",
+    "kb": 360,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__kit-dev-coldfire-xilinx_5213__xilinx.kicad_sch",
+    "kb": 186,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__multichannel__channel_strip.kicad_sch",
+    "kb": 335,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__multichannel__multichannel_mixer.kicad_sch",
+    "kb": 211,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 16,
+      "asIs": {
+        "ok": false
+      },
+      "quoteFixed": {
+        "ok": false
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__openair-max__Battery-Holder.kicad_sch",
+    "kb": 178,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__openair-max__One-Air-Max.kicad_sch",
+    "kb": 644,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 47,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__openair-max__Solar-Module.kicad_sch",
+    "kb": 270,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__pic_programmer__pic_programmer.kicad_sch",
+    "kb": 236,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 17,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__pic_programmer__pic_sockets.kicad_sch",
+    "kb": 102,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__royalblue54L_feather__RoyalBlue54L-Feather.kicad_sch",
+    "kb": 142,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__royalblue54L_feather__nfc_antenna__RoyalBlue54L-NFC-Antenna__RoyalBlue54L-NFC-Antenna.kicad_sch",
+    "kb": 5,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 2,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__royalblue54L_feather__sch__Connectors.kicad_sch",
+    "kb": 77,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__royalblue54L_feather__sch__Debugger.kicad_sch",
+    "kb": 283,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__royalblue54L_feather__sch__nPM1300.kicad_sch",
+    "kb": 220,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__royalblue54L_feather__sch__nRF54L15.kicad_sch",
+    "kb": 251,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__amplifier-ac__amplifier-ac.kicad_sch",
+    "kb": 90,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__analog-multiplier__a-multi.kicad_sch",
+    "kb": 26,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 2,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__class-d__Class-D.kicad_sch",
+    "kb": 136,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 10,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__gain_control__mult_vca810.kicad_sch",
+    "kb": 47,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 4,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__generic_models__generic_opamp_bip.kicad_sch",
+    "kb": 73,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 7,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__ibis__ibis.kicad_sch",
+    "kb": 102,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__laser_driver__laser_driver.kicad_sch",
+    "kb": 76,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 7,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__power_supplies__LM317_power_supply__power_supply.kicad_sch",
+    "kb": 63,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 6,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__power_supplies__boost__smps-com.kicad_sch",
+    "kb": 98,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 8,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__power_supplies__buck_conv__buck_conv.kicad_sch",
+    "kb": 52,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 5,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__power_supplies__hv_converter__hv_converter.kicad_sch",
+    "kb": 98,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 8,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__power_supplies__royer__royer1.kicad_sch",
+    "kb": 79,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__q17__Q17ng.kicad_sch",
+    "kb": 317,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__rectifier__rectifier.kicad_sch",
+    "kb": 28,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 2,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__sallen_key__sallen_key.kicad_sch",
+    "kb": 53,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__subsheets__mainsheet.kicad_sch",
+    "kb": 31,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 2,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__subsheets__subsheet1.kicad_sch",
+    "kb": 14,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__subsheets__subsheet2.kicad_sch",
+    "kb": 18,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__up-down-counter__up-down-c.kicad_sch",
+    "kb": 20,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 1,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__simulation__v_i_sources__v_i_sources.kicad_sch",
+    "kb": 240,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 17,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__sonde xilinx__sonde xilinx.kicad_sch",
+    "kb": 190,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 14,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__stickhub__StickHub.kicad_sch",
+    "kb": 435,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 46,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__tiny_tapeout__rp2040.kicad_sch",
+    "kb": 324,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__tiny_tapeout__tinytapeout-demo.kicad_sch",
+    "kb": 1238,
+    "tree": {
+      "readMs": 13,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"href\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__video__bus_pci.kicad_sch",
+    "kb": 430,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__video__esvideo.kicad_sch",
+    "kb": 198,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__video__graphic.kicad_sch",
+    "kb": 319,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__video__modul.kicad_sch",
+    "kb": 153,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__video__muxdata.kicad_sch",
+    "kb": 141,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__video__pal-ntsc.kicad_sch",
+    "kb": 223,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__video__rams.kicad_sch",
+    "kb": 401,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__video__video.kicad_sch",
+    "kb": 119,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__clocks.kicad_sch",
+    "kb": 1249,
+    "tree": {
+      "readMs": 21,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Unsupported child tokens inside polyline expression: fill"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__ddr4-ps.kicad_sch",
+    "kb": 1350,
+    "tree": {
+      "readMs": 23,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__flash.kicad_sch",
+    "kb": 346,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Unsupported child tokens inside polyline expression: fill"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fp_connectors.kicad_sch",
+    "kb": 158,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga-config.kicad_sch",
+    "kb": 1463,
+    "tree": {
+      "readMs": 29,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Unsupported child tokens inside polyline expression: fill"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga-hd-banks.kicad_sch",
+    "kb": 1296,
+    "tree": {
+      "readMs": 22,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga-hp-banks.kicad_sch",
+    "kb": 1458,
+    "tree": {
+      "readMs": 28,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga-mgts-power.kicad_sch",
+    "kb": 490,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga-mgts.kicad_sch",
+    "kb": 1055,
+    "tree": {
+      "readMs": 14,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga-mio.kicad_sch",
+    "kb": 942,
+    "tree": {
+      "readMs": 12,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga-power-gnd.kicad_sch",
+    "kb": 398,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 26,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga-power.kicad_sch",
+    "kb": 1599,
+    "tree": {
+      "readMs": 27,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga-ps-ddr.kicad_sch",
+    "kb": 389,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__fpga.kicad_sch",
+    "kb": 777,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__front-panel-io.kicad_sch",
+    "kb": 2047,
+    "tree": {
+      "readMs": 35,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__io_driver.kicad_sch",
+    "kb": 767,
+    "tree": {
+      "readMs": 9,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__io_driver_32x.kicad_sch",
+    "kb": 62,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__io_driver_8x.kicad_sch",
+    "kb": 188,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__pcie_connector.kicad_sch",
+    "kb": 183,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__power-supply-1.kicad_sch",
+    "kb": 1109,
+    "tree": {
+      "readMs": 16,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__power-supply-2.kicad_sch",
+    "kb": 669,
+    "tree": {
+      "readMs": 9,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__power-supply-3.kicad_sch",
+    "kb": 800,
+    "tree": {
+      "readMs": 11,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__pp_driver_2x.kicad_sch",
+    "kb": 301,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"hierarchical_label\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__pp_driver_32x.kicad_sch",
+    "kb": 36,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus does not support repeated child tokens: pts, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__pp_driver_8x.kicad_sch",
+    "kb": 99,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__sfp+.kicad_sch",
+    "kb": 422,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__slow_gpio.kicad_sch",
+    "kb": 205,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__user_interface.kicad_sch",
+    "kb": 296,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme-wren.kicad_sch",
+    "kb": 659,
+    "tree": {
+      "readMs": 11,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Unsupported child tokens inside polyline expression: fill"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme_buffers_addr.kicad_sch",
+    "kb": 545,
+    "tree": {
+      "readMs": 6,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme_buffers_aux.kicad_sch",
+    "kb": 424,
+    "tree": {
+      "readMs": 5,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme_buffers_data.kicad_sch",
+    "kb": 519,
+    "tree": {
+      "readMs": 7,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme_buffers_p0_hwbyte.kicad_sch",
+    "kb": 602,
+    "tree": {
+      "readMs": 8,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme_buffers_userio_p2.kicad_sch",
+    "kb": 220,
+    "tree": {
+      "readMs": 2,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme_interface.kicad_sch",
+    "kb": 794,
+    "tree": {
+      "readMs": 12,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"margins\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme_p0.kicad_sch",
+    "kb": 245,
+    "tree": {
+      "readMs": 4,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "Class \"bezier\" not registered via SxClass.register"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "demo__vme-wren__vme_p1_p2.kicad_sch",
+    "kb": 695,
+    "tree": {
+      "readMs": 10,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "bus_entry does not support repeated child tokens: at, size, stroke, uuid"
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "h1__pcb1_sch1.kicad_sch",
+    "kb": 74,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "h1__pcb1_sch2.kicad_sch",
+    "kb": 23,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "h1__pcb1_sch3.kicad_sch",
+    "kb": 13,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "h1__robot.kicad_sch",
+    "kb": 3,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "readMs": 1,
+      "asIs": {
+        "ok": true
+      },
+      "quoteFixed": {
+        "ok": true
+      }
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "h1__system-schematic__pcb1_sch1.kicad_sch",
+    "kb": 64,
+    "tree": {
+      "readMs": 1,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "h1__system-schematic__pcb1_sch2.kicad_sch",
+    "kb": 47,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "h1__system-schematic__pcb1_sch3.kicad_sch",
+    "kb": 12,
+    "tree": {
+      "readMs": 0,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  },
+  {
+    "variant": "canon",
+    "name": "h1__system-schematic__robot.kicad_sch",
+    "kb": 173,
+    "tree": {
+      "readMs": 3,
+      "exact": true,
+      "formatted": {
+        "ok": true
+      }
+    },
+    "kicadts": {
+      "error": "property encountered unsupported child token \"show_name\""
+    }
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "kind": "pcb",
+    "name": "h1__robot.kicad_pcb",
+    "edited": "-27.94 → -27.939",
+    "charactersChanged": {
+      "removed": "4",
+      "written": "39"
+    },
+    "kicadLoaded": true,
+    "differenceSeen": true
+  },
+  {
+    "kind": "sch",
+    "name": "demo__ecc83__ecc83-pp.kicad_sch",
+    "edited": "185.42 → 185.421",
+    "charactersChanged": {
+      "removed": "",
+      "written": "1"
+    },
+    "kicadLoaded": true,
+    "differenceSeen": true
+  }
+]

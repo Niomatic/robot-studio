@@ -1,0 +1,154 @@
+[
+  {
+    "name": "demo__cm5_minima__CM5_MINIMA_3.kicad_pcb",
+    "readMs": 292,
+    "footprints": 112,
+    "pads": 633,
+    "tracks": 2528,
+    "zones": 14
+  },
+  {
+    "name": "demo__complex_hierarchy__complex_hierarchy.kicad_pcb",
+    "readMs": 74,
+    "footprints": 68,
+    "pads": 165,
+    "tracks": 365,
+    "zones": 168
+  },
+  {
+    "name": "demo__ecc83__ecc83-pp.kicad_pcb",
+    "readMs": 20,
+    "footprints": 15,
+    "pads": 33,
+    "tracks": 59,
+    "zones": 1
+  },
+  {
+    "name": "demo__ecc83__ecc83-pp_v2.kicad_pcb",
+    "readMs": 21,
+    "footprints": 15,
+    "pads": 34,
+    "tracks": 53,
+    "zones": 1
+  },
+  {
+    "name": "demo__interf_u__interf_u.kicad_pcb",
+    "readMs": 93,
+    "footprints": 25,
+    "pads": 379,
+    "tracks": 815,
+    "zones": 1
+  },
+  {
+    "name": "demo__jetson-agx-thor-baseboard__jetson-agx-thor-baseboard.kicad_pcb",
+    "readMs": 5057,
+    "footprints": 1125,
+    "pads": 4862,
+    "tracks": 25386,
+    "zones": 125
+  },
+  {
+    "name": "demo__kit-dev-coldfire-xilinx_5213__kit-dev-coldfire-xilinx_5213.kicad_pcb",
+    "readMs": 140,
+    "footprints": 160,
+    "pads": 825,
+    "tracks": 3187,
+    "zones": 3
+  },
+  {
+    "name": "demo__microwave__microwave.kicad_pcb",
+    "readMs": 13,
+    "footprints": 4,
+    "pads": 8,
+    "tracks": 0,
+    "zones": 0
+  },
+  {
+    "name": "demo__multichannel__multichannel_mixer-unrouted.kicad_pcb",
+    "readMs": 108,
+    "footprints": 114,
+    "pads": 327,
+    "tracks": 159,
+    "zones": 5
+  },
+  {
+    "name": "demo__multichannel__multichannel_mixer.kicad_pcb",
+    "readMs": 104,
+    "footprints": 114,
+    "pads": 327,
+    "tracks": 605,
+    "zones": 6
+  },
+  {
+    "name": "demo__openair-max__One-Air-Max.kicad_pcb",
+    "readMs": 127,
+    "footprints": 210,
+    "pads": 655,
+    "tracks": 2064,
+    "zones": 37
+  },
+  {
+    "name": "demo__pic_programmer__pic_programmer.kicad_pcb",
+    "readMs": 71,
+    "footprints": 63,
+    "pads": 247,
+    "tracks": 376,
+    "zones": 1
+  },
+  {
+    "name": "demo__royalblue54L_feather__RoyalBlue54L-Feather.kicad_pcb",
+    "error": "no answer within 240 s (process wall 240 s)"
+  },
+  {
+    "name": "demo__royalblue54L_feather__nfc_antenna__RoyalBlue54L-NFC-Antenna__RoyalBlue54L-NFC-Antenna.kicad_pcb",
+    "readMs": 62,
+    "footprints": 2,
+    "pads": 2,
+    "tracks": 162,
+    "zones": 0
+  },
+  {
+    "name": "demo__sonde xilinx__sonde xilinx.kicad_pcb",
+    "readMs": 69,
+    "footprints": 25,
+    "pads": 108,
+    "tracks": 211,
+    "zones": 1
+  },
+  {
+    "name": "demo__stickhub__StickHub.kicad_pcb",
+    "readMs": 49,
+    "footprints": 94,
+    "pads": 278,
+    "tracks": 1380,
+    "zones": 5
+  },
+  {
+    "name": "demo__tiny_tapeout__tinytapeout-demo.kicad_pcb",
+    "error": "no answer within 240 s (process wall 241 s)"
+  },
+  {
+    "name": "demo__video__video.kicad_pcb",
+    "readMs": 560,
+    "footprints": 189,
+    "pads": 2118,
+    "tracks": 8740,
+    "zones": 2
+  },
+  {
+    "name": "demo__vme-wren__vme-wren.kicad_pcb",
+    "readMs": 16226,
+    "footprints": 1508,
+    "pads": 6883,
+    "tracks": 31024,
+    "zones": 128
+  },
+  {
+    "name": "h1__robot.kicad_pcb",
+    "readMs": 14,
+    "footprints": 12,
+    "pads": 133,
+    "tracks": 128,
+    "zones": 0
+  }
+]

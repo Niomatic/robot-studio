@@ -1,0 +1,160 @@
+{
+  "files": 15468,
+  "mb": 158,
+  "tree": {
+    "read": 15468,
+    "exact": 15468,
+    "ms": 515,
+    "failures": []
+  },
+  "kicadts": {
+    "read": 15451,
+    "ms": 8573,
+    "failures": {
+      "gr_rect requires a layer child token": 1,
+      "drill requires a diameter value": 12,
+      "Class \"thermal_bridge_width\" not registered for parent \"pad\"": 1,
+      "Class \"margins\" not registered via SxClass.register": 2,
+      "Class \"dimension\" not registered for parent \"footprint\"": 1
+    }
+  },
+  "kicadSavedForm": {
+    "libraries": 10,
+    "files": 2393,
+    "tree": 2393,
+    "kicadts": 278,
+    "kicadtsFixed": 2323,
+    "perLibrary": [
+      {
+        "lib": "Package_QFP.pretty",
+        "files": 102,
+        "tree": 102,
+        "kicadts": 0,
+        "kicadtsFixed": 102,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "Package_DFN_QFN.pretty",
+        "files": 779,
+        "tree": 779,
+        "kicadts": 0,
+        "kicadtsFixed": 778,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "Package_BGA.pretty",
+        "files": 235,
+        "tree": 235,
+        "kicadts": 0,
+        "kicadtsFixed": 235,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "Package_SO.pretty",
+        "files": 401,
+        "tree": 401,
+        "kicadts": 0,
+        "kicadtsFixed": 401,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "Resistor_SMD.pretty",
+        "files": 67,
+        "tree": 67,
+        "kicadts": 0,
+        "kicadtsFixed": 67,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "Capacitor_SMD.pretty",
+        "files": 103,
+        "tree": 103,
+        "kicadts": 0,
+        "kicadtsFixed": 103,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "Connector_PinHeader_2.54mm.pretty",
+        "files": 278,
+        "tree": 278,
+        "kicadts": 278,
+        "kicadtsFixed": 278,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": true,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "RF_Module.pretty",
+        "files": 69,
+        "tree": 69,
+        "kicadts": 0,
+        "kicadtsFixed": 0,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": false
+        }
+      },
+      {
+        "lib": "Crystal.pretty",
+        "files": 192,
+        "tree": 192,
+        "kicadts": 0,
+        "kicadtsFixed": 192,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": true
+        }
+      },
+      {
+        "lib": "MountingHole.pretty",
+        "files": 167,
+        "tree": 167,
+        "kicadts": 0,
+        "kicadtsFixed": 167,
+        "kicadSaved": {
+          "orig": true,
+          "tree": true,
+          "kicadts": false,
+          "kicadtsFixed": true
+        }
+      }
+    ]
+  }
+}

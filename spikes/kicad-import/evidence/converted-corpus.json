@@ -1,0 +1,52 @@
+[
+  {
+    "kind": "pcb",
+    "name": "import__altium-fan.kicad_pcb",
+    "kb": 156,
+    "canonical": true,
+    "stable": true,
+    "saveMs": 363
+  },
+  {
+    "kind": "pcb",
+    "name": "import__altium-thermostat.kicad_pcb",
+    "kb": 10721,
+    "canonical": true,
+    "stable": true,
+    "saveMs": 756
+  },
+  {
+    "kind": "pcb",
+    "name": "import__eagle-motor-mended.kicad_pcb",
+    "kb": 685,
+    "canonical": true,
+    "stable": true,
+    "saveMs": 309
+  },
+  {
+    "kind": "pcb",
+    "name": "import__eagle-motor.kicad_pcb",
+    "kb": 686,
+    "canonical": false,
+    "stable": false,
+    "saveMs": 153,
+    "error": "Failed to load board: One or more items were found on undefined layers (UNDEFINED). Open the board in the PCB Editor to resolve."
+  },
+  {
+    "kind": "pcb",
+    "name": "import__eagle-stepper-mended.kicad_pcb",
+    "kb": 1616,
+    "canonical": true,
+    "stable": true,
+    "saveMs": 304
+  },
+  {
+    "kind": "pcb",
+    "name": "import__eagle-stepper.kicad_pcb",
+    "kb": 1618,
+    "canonical": false,
+    "stable": false,
+    "saveMs": 206,
+    "error": "Failed to load board: One or more items were found on undefined layers (UNDEFINED). Open the board in the PCB Editor to resolve."
+  }
+]

@@ -598,6 +598,19 @@ Added by the owner on 2026-11-14 (a list page for the heads of the schematic nav
      good-looking; on a wide window the list keeps a fixed maximum width. Folding a row open
      and closed is the chevron's alone; the name opens the list.
 
+Added by the owner on 2026-11-14 (a question about the cores under Schematic and PCB):
+
+107. **Professional PCB design, and boards opened from the standard formats.** The PCB
+     must have professional design capabilities, standing on the strong open-source core
+     and not on a weak home-grown one. Robot Studio must also **open** PCBs in the
+     well-known standard formats, not only write them: KiCad first, and the formats
+     KiCad's own importers read (Altium, Eagle, EasyEDA …). The answer given the same
+     day: the checks, the router and the fabrication output are KiCad 10 and Freerouting,
+     but the board model and the interactive editor are our own TypeScript, and nothing
+     reads a board a person brings. The plan, drafted the same day at the owner's request
+     and not started: `docs/pcb-kicad-plan.md` (KiCad as the PCB core — its format, engines,
+     libraries and editor; our model a lossless mirror of its objects).
+
 ### 1.2 Original wording (Persian, verbatim)
 
 > میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
@@ -967,6 +980,13 @@ On a list page for the heads of the schematic navigator (2026-11-14, brief 106; 
 > میکنه بره توی اون شیته. حالا دیگه اکسپند شدن اینا قاعدتا روی اون فلش باید کلیک کنه اکسپند و
 > کلپس رو تغییر بده.
 
+On the cores under Schematic and PCB (2026-11-14, brief 107):
+
+> میخوام بدونم برای طراحی شماتیک و PCB، مخصوصا PCB، آیا ما از همون هسته اوپن سورس خیلی قوی
+> استفاده کردیم در پروژمون یا نه داریم با JS و اینا می نویسیم و در نتیجه سیستم خیلی ضعیفه؟
+> میخوام بدونم چون قابلیت های حرفه‌ای طراحی PCB میخوام داشته باشه. عملا میخوام حتی PCB ها با
+> فرمت های استاندارد معروف هم حتی بتونه باز بکنه.
+
 Eleventh message (2026-11-14, about the first version of the second mock-up):
 
 > ببین، در نوار بالا فقط آیکون اگر بذاری کاربر اصلا نمیفهمه چی به چیه. باید نوشتش هم
@@ -1050,6 +1070,7 @@ the version pinned exactly.
 | Multi-board sheets and standard component symbols | One global net graph; board membership and independent PCB layouts in `core/boards.ts`. Compact vectors adapted from KiCad's Device and Connector_Generic libraries, behind `core/symbols.ts`; retained licence/attribution in `third_party/kicad-symbols/`. | **In use**, verified 2026-11-14: overview → board sheets, eight sourced THT component variants, board-scoped routing/check/export and native KiCad standard-symbol netlist/SVG tests. No new runtime dependency. |
 | Manufacturing drawings: views, sections, tolerances, sheets | Views and sections by **Open CASCADE's hidden-line removal** (`HLRBRep_Algo`) through the pinned `replicad` (`makeProjectedEdges`), behind `KernelApi.drawing` (`src/server/kernel/drawing.ts`) — no new dependency. Tolerances from the tables of **ISO 2768-1** and **ISO 286-1** (`core/drawing/tolerance.ts`). Sheets written by small writers of our own in `core/drawing`: SVG, PDF 1.4 (the reader's own Helvetica, nothing embedded) and DXF R12. | **In use**, verified 2026-11-14: the eleven sheets of the hexapod's made parts drawn, exported and looked at (the PDFs opened by Ghostscript, an independent reader); 18 tolerance classes checked against the published tables at 8 sizes each. Not there: geometric tolerances, dimensions beyond overall sizes and holes, detail views, assembly drawings. Evidence, with the eleven sheets: `docs/verification/2026-11-14-drawings-v1.md`. |
 | Parametric sketch and general assembly solvers | PlaneGCS through **`@salusoft89/planegcs` 1.3.0** WASM; separate **OndselSolver** native spike | **Spikes passed**, not product features. Reproducible probes and licensing/provenance notes are in `spikes/constraints/README.md`; sketch authoring and closed-loop assembly integration remain open. |
+| Reading KiCad files a person brings (brief 107) | A generic, lossless s-expression tree of our own (~100 lines, no KiCad knowledge), with typed views on top, each checked against a KiCad export that answers the same question (IPC-D-356 for pads and nets). **KiCad 10.0.8** is the judge of every file written: its saved form must equal its saved form of the original. Other formats reach it through `kicad-cli pcb import`. Not kicadts (it stops on KiCad 9/10 tokens and silently changed 5 sheets) and not `pcbnew` Python (deprecated). | **Spike passed** (IMP0, 2026-11-15), not a product feature. It reads all 40 boards, 246 sheets, 15,468 footprints and 223 symbol libraries of the corpus, byte for byte, and two Altium and two Eagle open-hardware boards after `pcb import`. KiCad refuses its own Eagle conversions until their `UNDEFINED` layers are mapped. KiCad keeps all of them written in a new layout. All 38,208 pads agree with KiCad. The 85 MB board reads in 1.3–2.8 s but takes 1.1 GB of heap. Evidence: `spikes/kicad-import/README.md`. The importer itself (IMP1) is not built. |
 
 Notes that decide how they are used:
 
@@ -2177,6 +2198,15 @@ they are finished and verified.
     of brief 86 and several boards once the main checkout is merged; prices and shops;
     a house's own assembly templates; mechanical assembly steps. (The Project place, briefs
     90–93, was merged beside it on 2026-11-14: the project's own files are there.)
+
+13. **The PCB on KiCad** (brief 107) — *planned 2026-11-14; IMP0 passed 2026-11-15:*
+    `docs/pcb-kicad-plan.md`. In order: ✔ IMP0 the lossless reader (the generic tree of
+    `spikes/kicad-import`, also on two Altium and two Eagle boards; Eagle conversions need a
+    layer mapping, which KiCad's CLI cannot take), PCB1 the board
+    model mirroring KiCad's objects (after brief 105 is in `main`), IMP1 opening KiCad
+    boards and schematics, IMP2 Altium / Eagle / PADS … through `kicad-cli pcb import`,
+    LIB1 KiCad's official libraries (SMT), ZONE1 copper pours filled by KiCad, KRT1 "Open
+    in KiCad" for its professional editor, PKG1 boards stored as `.kicad_pcb` (owner's call).
 
 ---
 

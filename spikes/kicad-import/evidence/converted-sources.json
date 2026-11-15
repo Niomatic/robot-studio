@@ -1,0 +1,30 @@
+{
+  "downloaded": "2026-11-15, with the owner's approval; kept in a scratch folder, not in this repository",
+  "check": "each file's size and git blob hash equal the ones GitHub lists for that path at that commit",
+  "files": [
+    {
+      "name": "altium-fan", "format": "Altium Designer",
+      "repository": "https://github.com/sinara-hw/Thermostat_EEM", "commit": "08ed984361f05f9027acdb13691928afbe9af14a",
+      "path": "Thermostat_EEM_Fan_board/Thermostat_EEM_Fan_board.PCBDOC", "bytes": 1696768,
+      "blob": "69b55b44624df511e22300313452ba6a7387f53a", "licence": "CERN-OHL-W-2.0 (LICENSE.CERN-OHL-v2 in the repository)"
+    },
+    {
+      "name": "altium-thermostat", "format": "Altium Designer",
+      "repository": "https://github.com/sinara-hw/Thermostat_EEM", "commit": "08ed984361f05f9027acdb13691928afbe9af14a",
+      "path": "Thermostat EEM/Thermostat_EEM.PCBDOC", "bytes": 14355968,
+      "blob": "650a88ba527151d3c8e8cf1adee251213949386a", "licence": "CERN-OHL-W-2.0 (LICENSE.CERN-OHL-v2 in the repository)"
+    },
+    {
+      "name": "eagle-motor", "format": "Eagle",
+      "repository": "https://github.com/sparkfun/Qwiic_Motor_Driver", "commit": "4ee98aac48f8d30d6c53dfdcd220d1536cd5a5a3",
+      "path": "Hardware/SparkFun_Qwiic_Motor_Driver.brd", "bytes": 260048,
+      "blob": "e56d3fa067f395736e66f1c0bbe9bee06d53e0d6", "licence": "CC BY-SA 4.0 for hardware (License.md in the repository)"
+    },
+    {
+      "name": "eagle-stepper", "format": "Eagle",
+      "repository": "https://github.com/sparkfun/SparkFun_ProDriver_TC78H670FTG", "commit": "fdb838258660af9c383c6d4891626c59fbfcd573",
+      "path": "Hardware/SparkFun_ProDriver_TC78H670FTG.brd", "bytes": 965274,
+      "blob": "07fe7b260ffb72c93e390a40b0f4de31d8c9f0d3", "licence": "CC BY-SA 4.0 for hardware (LICENSE.md in the repository)"
+    }
+  ]
+}
