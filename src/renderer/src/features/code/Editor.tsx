@@ -5,6 +5,8 @@ import { editorOptions, languageId, monaco, studioTheme, type EditorLanguage } f
 import { attachDiagnostics } from './editor/diagnostics';
 import { registerSource } from './editor/sources';
 import './editor/providers';
+import { attachNavigation } from './editor/navigation';
+import { NavigationPopups } from './popups/NavigationPopups';
 
 export interface Reveal {
   line: number;
@@ -55,7 +57,8 @@ export function Editor({ sourceFile, value, language, readOnly, diagnostics, rev
     const model = editor.getModel()!;
     const unregister = sourceFile && projectId ? registerSource(model, { projectId, ...sourceFile }) : () => undefined;
     const stopDiagnostics = sourceFile ? attachDiagnostics(model) : () => undefined;
-    const stopIntelligence = () => { stopDiagnostics(); unregister(); };
+    const navigation = attachNavigation(editor);
+    const stopIntelligence = () => { stopDiagnostics(); unregister(); navigation.dispose(); };
     const changes = editor.onDidChangeModelContent(() => {
       if (!remote.current) onEditRef.current(editor.getValue());
     });
@@ -108,5 +111,10 @@ export function Editor({ sourceFile, value, language, readOnly, diagnostics, rev
     editor.focus();
   }, [reveal]);
 
-  return <div className="editor-host" ref={host} />;
+  return (
+    <>
+      <div className="editor-host" ref={host} />
+      <NavigationPopups />
+    </>
+  );
 }

@@ -2,7 +2,8 @@
  * The keys of the Code place: JetBrains' default Windows keymap (IntelliJ IDEA 2026.3,
  * jetbrains.com/help/idea/reference-keymap-win-default.html) — brief 116. One table: a row
  * with `editor` is a command of Monaco, bound in the editor; any other row is an action of
- * the place, taken before the editor sees the key. Rows marked `jb` are JetBrains defaults
+ * the place, taken before the editor sees the key; an editor row whose command is `robot.*` is an
+ * action of ours, bound in each editor (editor/navigation.ts). Rows marked `jb` are JetBrains defaults
  * that page does not list (Go to Class, Recent Locations, Close tab …).
  */
 
@@ -41,15 +42,15 @@ export const KEYMAP: KeyBinding[] = [
   edit('editor.action.revealDefinition', 'Go to Declaration', ['Ctrl+B'], 'Code'),
   edit('editor.action.goToImplementation', 'Go to Implementation', ['Ctrl+Alt+B'], 'Code'),
   edit('editor.action.goToTypeDefinition', 'Go to Type Declaration', ['Ctrl+Shift+B'], 'Code'),
-  edit('editor.action.peekDefinition', 'Quick Definition', ['Ctrl+Shift+I'], 'Code'),
+  edit('robot.quickDefinition', 'Quick Definition', ['Ctrl+Shift+I'], 'Code'),
   edit('editor.action.showHover', 'Quick Documentation', ['Ctrl+Q'], 'Code'),
   edit('editor.action.triggerParameterHints', 'Parameter Info', ['Ctrl+P'], 'Code'),
   place('findUsages', 'Find Usages', ['Alt+F7'], 'Code'),
-  edit('editor.action.referenceSearch.trigger', 'Show Usages', ['Ctrl+Alt+F7'], 'Code'),
+  edit('robot.showUsages', 'Show Usages', ['Ctrl+Alt+F7'], 'Code'),
   edit('editor.action.wordHighlight.trigger', 'Highlight Usages in File', ['Ctrl+Shift+F7'], 'Code'),
   edit('editor.action.quickFix', 'Show Context Actions', ['Alt+Enter'], 'Code'),
-  edit('editor.action.marker.next', 'Next Problem', ['F2'], 'Code'),
-  edit('editor.action.marker.prev', 'Previous Problem', ['Shift+F2'], 'Code'),
+  edit('robot.nextProblem', 'Next Problem', ['F2'], 'Code'),
+  edit('robot.prevProblem', 'Previous Problem', ['Shift+F2'], 'Code'),
   edit('editor.action.triggerSuggest', 'Basic Completion', ['Ctrl+Space', 'Ctrl+Shift+Space'], 'Code'),
   place('toggleBookmark', 'Toggle Bookmark', ['F11'], 'Code'),
 

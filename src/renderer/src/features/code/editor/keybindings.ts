@@ -27,7 +27,8 @@ export function jetbrainsRules(m: Api): Monaco.editor.IKeybindingRule[] {
     if (keybinding !== null) rules.push({ keybinding, command: `-${r.command}` });
   }
   for (const b of KEYMAP) {
-    if (!b.editor) continue;
+    // Our own editor actions (robot.*) are bound by each editor that adds them (editor/navigation.ts).
+    if (!b.editor || b.editor.startsWith('robot.')) continue;
     for (const keys of b.keys) {
       const keybinding = monacoKey(m, keys);
       if (keybinding !== null) rules.push({ keybinding, command: b.editor, when: 'editorTextFocus' });

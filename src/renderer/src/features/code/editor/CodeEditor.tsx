@@ -4,6 +4,8 @@ import { editorOptions, monaco, studioTheme } from '../monaco';
 import { place } from '../ide/actions';
 import { useCode } from '../ide/codeStore';
 import { ensureModel, isGenerated, refKey, sameRef } from './sources';
+import { NavigationPopups } from '../popups/NavigationPopups';
+import { attachNavigation } from './navigation';
 import { useDecorations } from './useDecorations';
 import { useSymbolsSync } from './useSymbolsSync';
 import './providers';
@@ -28,8 +30,10 @@ export function CodeEditor() {
     editorRef.current = editor;
     place.editor = editor;
     const cursor = editor.onDidChangeCursorPosition((e) => useCode.getState().setCaret(e.position.lineNumber, e.position.column));
+    const navigation = attachNavigation(editor);
     return () => {
       cursor.dispose();
+      navigation.dispose();
       const model = editor.getModel();
       if (model) viewStates.set(model.uri.toString(), editor.saveViewState());
       editor.setModel(null);
@@ -74,5 +78,10 @@ export function CodeEditor() {
     editor.focus();
   }, [reveal, active?.partId, active?.path]);
 
-  return <div className="ide-editor-host" ref={host} />;
+  return (
+    <>
+      <div className="ide-editor-host" ref={host} />
+      <NavigationPopups />
+    </>
+  );
 }

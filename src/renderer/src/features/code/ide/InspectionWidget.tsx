@@ -14,19 +14,19 @@ export function InspectionWidget({ markers }: { markers: Problem[] }) {
   return (
     <div className="ide-inspect" title={errors || warnings ? 'Problems in this file — F2 goes to the next, Shift+F2 back' : 'clangd and the last build found nothing wrong in this file'}>
       {errors > 0 && (
-        <button className="err" onClick={() => runAction('editor.action.marker.next')}>
+        <button className="err" onClick={() => runAction('robot.nextProblem')}>
           <CircleAlert size={13} /> {errors}
         </button>
       )}
       {warnings > 0 && (
-        <button className="warn" onClick={() => runAction('editor.action.marker.next')}>
+        <button className="warn" onClick={() => runAction('robot.nextProblem')}>
           <TriangleAlert size={13} /> {warnings}
         </button>
       )}
       {errors + warnings > 0 ? (
         <>
-          <button onClick={() => runAction('editor.action.marker.prev')} title="Previous problem (Shift+F2)"><ChevronUp size={13} /></button>
-          <button onClick={() => runAction('editor.action.marker.next')} title="Next problem (F2)"><ChevronDown size={13} /></button>
+          <button onClick={() => runAction('robot.prevProblem')} title="Previous problem (Shift+F2)"><ChevronUp size={13} /></button>
+          <button onClick={() => runAction('robot.nextProblem')} title="Next problem (F2)"><ChevronDown size={13} /></button>
         </>
       ) : (
         <span className="ok"><Check size={13} /></span>
