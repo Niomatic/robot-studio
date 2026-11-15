@@ -1,0 +1,51 @@
+/* The "⋯" menu at the end of the Schematic bar, and the Export dialog (brief 120). */
+.schematic-more { position: relative; display: flex; align-items: center; }
+.schematic-more > .icon-btn { width: 30px; height: 30px; border-radius: var(--radius-sm); color: var(--text-2); }
+.schematic-more-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: 290px; padding: 5px; background: var(--float); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); }
+.schematic-more-menu button { display: flex; width: 100%; align-items: flex-start; gap: 11px; padding: 9px 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.schematic-more-menu button:hover, .schematic-more-menu button:focus-visible { background: var(--bg-3); outline: none; }
+.schematic-more-menu button > svg { flex: none; margin-top: 1px; color: var(--text-2); }
+.schematic-more-menu strong { display: block; font-size: 12px; font-weight: 600; }
+.schematic-more-menu small { display: block; margin-top: 3px; color: var(--text-3); font-size: 10.5px; line-height: 1.5; }
+
+.schematic-dialog .export-steps { display: flex; gap: 6px; margin: 0 0 4px; padding: 0; list-style: none; }
+.schematic-dialog .export-steps li { display: flex; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; border-radius: 99px; color: var(--text-3); font-size: 11px; }
+.schematic-dialog .export-steps li span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line-strong); font: 600 10px var(--font); }
+.schematic-dialog .export-steps li.active { background: var(--accent-soft); color: var(--accent); }
+.schematic-dialog .export-steps li.active span { border-color: var(--accent); background: var(--accent); color: var(--bg-1); }
+.schematic-dialog .export-steps li.passed span { border-color: var(--ok); color: var(--ok); }
+
+.schematic-dialog .export-formats { display: flex; flex-direction: column; gap: 6px; }
+.schematic-dialog label.export-format { display: flex; align-items: flex-start; gap: 11px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
+.schematic-dialog label.export-format:hover { border-color: var(--line-strong); }
+.schematic-dialog label.export-format.checked { border-color: var(--accent); background: var(--accent-soft); }
+.schematic-dialog label.export-format.unavailable { cursor: default; opacity: .55; }
+.schematic-dialog label.export-format input { margin: 2px 0 0; accent-color: var(--accent); }
+.schematic-dialog .export-format-text { flex: 1; min-width: 0; }
+.schematic-dialog .export-format-text strong { display: block; color: var(--text); font-size: 12px; font-weight: 600; }
+.schematic-dialog .export-format-text small { display: block; margin-top: 3px; color: var(--text-3); font-size: 10.5px; line-height: 1.5; }
+.schematic-dialog .export-format code { flex: none; padding: 2px 6px; border-radius: var(--radius-sm); background: var(--bg-3); color: var(--text-2); font: 10.5px var(--mono); }
+.schematic-dialog .export-callout { align-items: flex-start; margin-top: 12px; color: var(--text-2); line-height: 1.6; }
+.schematic-dialog .export-callout > svg { color: var(--warn); }
+
+.schematic-dialog .export-destination { display: flex; align-items: center; gap: 10px; padding: 9px 9px 9px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg-2); color: var(--text-2); }
+.schematic-dialog .export-destination code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font: 11.5px var(--mono); }
+.schematic-dialog .export-destination .btn { flex: none; }
+.schematic-dialog .export-tree { margin: 0; padding: 8px 12px; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.schematic-dialog .export-tree li { display: flex; align-items: baseline; gap: 10px; padding: 3px 0 3px 18px; color: var(--text-3); font-size: 10.5px; }
+.schematic-dialog .export-tree li code { color: var(--text); font: 11px var(--mono); overflow-wrap: anywhere; }
+.schematic-dialog .export-tree li.folder { display: flex; align-items: center; gap: 7px; padding-left: 0; color: var(--text); font: 600 11px var(--mono); }
+.schematic-dialog .export-tree li.folder svg { color: var(--accent); }
+.schematic-dialog .export-tree li.more { color: var(--text-3); }
+
+.schematic-dialog .export-progress { display: flex; align-items: center; gap: 14px; padding-top: 28px; padding-bottom: 28px; color: var(--accent); }
+.schematic-dialog .export-progress strong { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+.schematic-dialog .export-progress small { display: block; margin-top: 4px; color: var(--text-3); font-size: 11px; }
+.schematic-dialog .export-done { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.schematic-dialog .export-done > svg { flex: none; padding: 4px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); box-sizing: content-box; }
+.schematic-dialog .export-done strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.schematic-dialog .export-done code { color: var(--text-2); font: 11px var(--mono); overflow-wrap: anywhere; }
+.schematic-dialog .export-notes { margin-top: 12px; color: var(--text-3); font-size: 10.5px; line-height: 1.6; }
+.schematic-dialog .export-notes summary { cursor: pointer; color: var(--text-2); font-size: 11px; }
+.schematic-dialog .export-notes ul { margin: 6px 0 0; padding-left: 16px; }
+.schematic-dialog footer .btn svg { vertical-align: -2px; }

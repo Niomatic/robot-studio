@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { boardCircuit } from '@core/boardCircuit';
 import { ratsnest } from '@core/pcb';
 import { boardById } from '@core/boards';
 import { pcbConfiguration } from '@core/pcbConfiguration';
 import { pcbEngineeringReport } from '@core/pcbEngineering';
+import { schematicExportFormats, schematicExportName, type SchematicExportFormat } from '@core/schematicExport';
 import type { PinRef, Project } from '@core/types';
 import type { EdaApi } from '../eda/Eda';
 import type { ProjectStore } from '../store';
@@ -22,13 +23,16 @@ import { carrierSchematic } from './carrierSchematic';
 import { carrierFiles, writeCarrierFiles } from './carrierFiles';
 import { fabricationReadiness } from './fabricationReadiness';
 import { schematicProject } from './schematicProject';
+import { destinationFolder, newExportFolder, writeSchematicExport } from './schematicExport';
 import { modelPlacementCapability } from './modelTransform';
 import { locateAutorouter, type AutorouterStatus } from '../eda/freerouting/locator';
 
 export interface KicadJob {
   id: string;
-  kind: 'erc' | 'drc' | 'fabrication' | 'model';
+  kind: 'erc' | 'drc' | 'fabrication' | 'model' | 'schematic';
   format?: 'step' | 'glb';
+  /** What a schematic export writes (brief 120). */
+  formats?: SchematicExportFormat[];
   status: 'running' | 'completed' | 'failed' | 'cancelled';
   source: DesignSnapshot['source'];
   folder: string;
@@ -38,8 +42,8 @@ export interface KicadJob {
   error?: string;
 }
 
-/** Publish the complete hierarchy in one same-filesystem directory rename. */
-export function writeSchematicFiles(folder: string, generated: Pick<GeneratedSchematic, 'text' | 'files' | 'libraryFiles'>): string {
+/** Publish the complete hierarchy in one same-filesystem directory rename, as `folder/name`. */
+export function writeSchematicFiles(folder: string, generated: Pick<GeneratedSchematic, 'text' | 'files' | 'libraryFiles'>, name = 'schematic'): string {
   const files = generated.files ?? { 'robot.kicad_sch': generated.text };
   const entries = Object.entries({ ...files, ...generated.libraryFiles, 'robot.kicad_pro': schematicProject() });
   if (!entries.length || files['robot.kicad_sch'] !== generated.text) throw new Error('The schematic hierarchy is missing its root.');
@@ -54,7 +58,7 @@ export function writeSchematicFiles(folder: string, generated: Pick<GeneratedSch
   const stage = mkdtempSync(join(folder, '.schematic-'));
   try {
     for (const [name, content] of entries) writeFileSync(join(stage, name), content, { encoding: 'utf8', flag: 'wx' });
-    const target = join(folder, 'schematic');
+    const target = join(folder, name);
     renameSync(stage, target);
     return join(target, 'robot.kicad_sch');
   } finally {
@@ -68,8 +72,38 @@ export function writeSchematicFiles(folder: string, generated: Pick<GeneratedSch
 /** Orchestrates native KiCad on a source snapshot; never mutates the studio project. */
 export class KicadService {
   private jobs = new Map<string, { info: KicadJob; controller: AbortController }>();
+  /** Where schematic exports go, as last chosen; the app's exports folder until then. Not kept across restarts. */
+  private exportParent: string | null = null;
 
   constructor(private store: ProjectStore, private eda: EdaApi, private exportsDir: string) {}
+
+  /** Where a schematic export goes when no folder is given. */
+  exportPlace(): { folder: string; chosen: boolean } {
+    return { folder: this.exportParent ?? this.exportsDir, chosen: this.exportParent !== null };
+  }
+
+  chooseExportFolder(folder: string): { folder: string; chosen: boolean } {
+    this.exportParent = destinationFolder(folder);
+    return this.exportPlace();
+  }
+
+  /** A folder a schematic export of this run wrote: the only ones the window may ask to open. */
+  wrote(folder: string): boolean {
+    return [...this.jobs.values()].some((job) => job.info.kind === 'schematic' && job.info.folder === folder);
+  }
+
+  /**
+   * The schematic in the formats asked for (brief 120), written into a new folder inside `folder`
+   * (an existing folder), else where the window last chose, else the app's exports folder.
+   * Without a board, the whole robot. A job: poll it.
+   */
+  startSchematicExport(options: { boardId?: string; formats: unknown; folder?: string }): KicadJob & { stale: boolean } {
+    const formats = schematicExportFormats(options.formats);
+    const parent = options.folder === undefined ? this.exportPlace().folder : destinationFolder(options.folder);
+    if (!existsSync(parent)) mkdirSync(parent, { recursive: true });
+    const board = options.boardId === undefined ? undefined : boardById(this.store.project, options.boardId);
+    return this.start('schematic', options.boardId, { formats, folder: () => newExportFolder(parent, schematicExportName(this.store.project.name, board?.name)) });
+  }
 
   async status(): Promise<KicadStatus & { componentModels: ReturnType<typeof modelPlacementCapability>; autorouter: AutorouterStatus }> {
     const cli = await locateKicad(join(dirname(this.exportsDir), 'tools'));
@@ -96,7 +130,7 @@ export class KicadService {
 
   startModel(format: 'step' | 'glb', boardId?: string): KicadJob & { stale: boolean } {
     if (format !== 'step' && format !== 'glb') throw new Error('PCB model format must be step or glb.');
-    return this.start('model', boardId, format);
+    return this.start('model', boardId, { format });
   }
 
   job(id: string): KicadJob & { stale: boolean } {
@@ -120,10 +154,11 @@ export class KicadService {
     return source.projectId !== this.store.project.id || source.revision !== this.store.rev || source.catalogHash !== catalogIdentity(this.store);
   }
 
-  private start(kind: KicadJob['kind'], boardId?: string, format?: 'step' | 'glb'): KicadJob & { stale: boolean } {
+  private start(kind: KicadJob['kind'], boardId?: string, options: { format?: 'step' | 'glb'; formats?: SchematicExportFormat[]; folder?: () => string } = {}): KicadJob & { stale: boolean } {
     if ([...this.jobs.values()].some((job) => job.info.status === 'running')) throw new Error('A KiCad job is already running. Poll or cancel it before starting another.');
-    const snapshot = designSnapshot(this.store, kind === 'erc' ? boardId : boardById(this.store.project, boardId).id);
-    const info: KicadJob = { id: randomUUID(), kind, ...(format ? { format } : {}), status: 'running', source: snapshot.source, folder: exportFolder(this.exportsDir, snapshot.project), startedAt: new Date().toISOString() };
+    const snapshot = designSnapshot(this.store, kind === 'erc' || kind === 'schematic' ? boardId : boardById(this.store.project, boardId).id);
+    const { format, formats } = options;
+    const info: KicadJob = { id: randomUUID(), kind, ...(format ? { format } : {}), ...(formats ? { formats } : {}), status: 'running', source: snapshot.source, folder: options.folder?.() ?? exportFolder(this.exportsDir, snapshot.project), startedAt: new Date().toISOString() };
     const controller = new AbortController();
     this.jobs.set(info.id, { info, controller });
     while (this.jobs.size > 12) this.jobs.delete(this.jobs.keys().next().value!);
@@ -137,7 +172,34 @@ export class KicadService {
     return this.job(info.id);
   }
 
+  /** A schematic export: KiCad is looked for only when a format needs it. */
+  private async exportSchematicJob(job: KicadJob, snapshot: DesignSnapshot, signal: AbortSignal): Promise<unknown> {
+    const formats = job.formats!;
+    const generated = await generateSchematic(snapshot.project, snapshot.lookup);
+    signal.throwIfAborted();
+    let cli: string | undefined;
+    const files = await writeSchematicExport({
+      generated, folder: job.folder, formats,
+      // The folder's name without the number newExportFolder may have added: "robot-schematic-2" → "robot-schematic".
+      name: basename(job.folder).replace(/(-schematic)-\d+$/, '$1'),
+      write: (folder, name) => writeSchematicFiles(folder, generated, name),
+      staging: () => exportFolder(this.exportsDir, snapshot.project),
+      plot: async (args) => {
+        if (!cli) {
+          const found = await locateKicad(join(dirname(this.exportsDir), 'tools'), signal);
+          if (!found.available || !found.supported || !found.path) throw new Error(`${found.error ?? 'KiCad is unavailable.'} Only the KiCad schematic can be exported without it.`);
+          cli = found.path;
+        }
+        signal.throwIfAborted();
+        const result = await runKicad(cli, args, { timeoutMs: 120_000, signal, cwd: job.folder });
+        if (result.cancelled || result.timedOut || result.error || result.code !== 0) throw new Error(processFailure(result));
+      },
+    });
+    return { folder: job.folder, files, formats, warnings: generated.warnings };
+  }
+
   private async run(job: KicadJob, snapshot: DesignSnapshot, signal: AbortSignal): Promise<unknown> {
+    if (job.kind === 'schematic') return this.exportSchematicJob(job, snapshot, signal);
     const cli = await locateKicad(join(dirname(this.exportsDir), 'tools'), signal);
     if (!cli.available || !cli.supported || !cli.path) throw new Error(cli.error ?? 'KiCad is unavailable.');
     const modelCapability = modelPlacementCapability(cli.version);

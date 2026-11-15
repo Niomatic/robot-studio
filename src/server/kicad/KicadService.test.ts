@@ -42,6 +42,24 @@ describe('KiCad service jobs', () => {
     expect(locateKicad).not.toHaveBeenCalled();
   }, 30_000);
 
+  it('exports the schematic in the formats asked for into a new folder of the destination, KiCad only when a format needs it', async () => {
+    vi.mocked(locateKicad).mockResolvedValue({ available: false, supported: false, error: 'Install KiCad 9 or newer.' });
+    const t = service();
+    const destination = mkdtempSync(join(tmpdir(), 'robot-kicad-destination-'));
+    expect(t.service.exportPlace()).toMatchObject({ chosen: false });
+    expect(t.service.chooseExportFolder(destination)).toEqual({ folder: destination, chosen: true });
+    const kicadOnly = await finish(t.service, t.service.startSchematicExport({ formats: ['kicad'] }).id);
+    expect(kicadOnly).toMatchObject({ status: 'completed', kind: 'schematic', folder: join(destination, 'kicad-fixture-with-spaces-schematic'), result: { files: expect.arrayContaining(['kicad/robot.kicad_sch', 'kicad/robot.kicad_pro']) } });
+    expect(locateKicad).not.toHaveBeenCalled();
+    expect(t.service.wrote(kicadOnly.folder)).toBe(true);
+    expect(t.service.wrote(destination)).toBe(false);
+    // The next export takes a folder of its own; a PDF needs KiCad, and says so.
+    const pdf = await finish(t.service, t.service.startSchematicExport({ formats: ['pdf'] }).id);
+    expect(pdf).toMatchObject({ status: 'failed', folder: join(destination, 'kicad-fixture-with-spaces-schematic-2'), error: expect.stringContaining('Only the KiCad schematic can be exported without it') });
+    expect(() => t.service.startSchematicExport({ formats: ['gerber'] })).toThrow(/Unknown export format/);
+    expect(() => t.service.startSchematicExport({ formats: ['kicad'], folder: 'relative' })).toThrow(/full path/);
+  }, 30_000);
+
   it('returns immediately then records an actionable missing-tool failure', async () => {
     vi.mocked(locateKicad).mockResolvedValue({ available: false, supported: false, error: 'Install KiCad 9 or newer.' });
     const t = service();

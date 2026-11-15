@@ -121,8 +121,8 @@ async function main(): Promise<void> {
         const r = win ? await dialog.showSaveDialog(win, o) : await dialog.showSaveDialog(o);
         return r.canceled ? null : (r.filePath ?? null);
       },
-      pickFolder: async (startDir) => {
-        const o = { title: 'Where to write the build', properties: ['openDirectory' as const, 'createDirectory' as const], defaultPath: startDir ?? app.getPath('documents') };
+      pickFolder: async (startDir, title) => {
+        const o = { title: title ?? 'Where to write the build', properties: ['openDirectory' as const, 'createDirectory' as const], defaultPath: startDir ?? app.getPath('documents') };
         const win = windows?.main;
         const r = win ? await dialog.showOpenDialog(win, o) : await dialog.showOpenDialog(o);
         return r.canceled ? null : (r.filePaths[0] ?? null);

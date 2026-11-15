@@ -1,10 +1,10 @@
-import { Download, LayoutGrid, Minus, Plus, Rows3, Scan, Spline } from 'lucide-react';
+import { LayoutGrid, Minus, Plus, Rows3, Scan, Spline } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { boardById, partsForBoard } from '@core/boards';
+import { boardById } from '@core/boards';
 import { boardSheets } from '@core/schematicSheets';
 import { SCH } from '@core/schematic';
 import type { PinRef, Vec2 } from '@core/types';
-import { dispatch, request, useApp, useLookup } from '@/state/store';
+import { dispatch, useApp, useLookup } from '@/state/store';
 import { useSheetView } from '@/ui/useSheetView';
 import { NetLines } from '@/features/wiring/NetLines';
 import { NetList } from '@/features/wiring/NetList';
@@ -26,14 +26,12 @@ export function SchematicSheet({ scope, boardId, name, connections, place }: { s
   const target: SchematicScope = scope ?? (boardId === 'unassigned' ? { kind: 'modules' } : { kind: 'board', boardId: boardById(project, boardId).id, sheetId: boardSheets(project, boardId)[0].id });
   const targetKey = scopeKey(target);
   const editable = target.kind === 'board';
-  const physicalBoard = target.kind === 'board' ? target.boardId : undefined;
   const selection = useApp((s) => s.selection);
   const selectionKey = JSON.stringify(selection);
   const selectedNet = useApp((s) => s.selectedNet);
   const select = useApp((s) => s.select);
   const selectNet = useApp((s) => s.selectNet);
   const agentTouched = useApp((s) => s.agentTouched);
-  const toast = useApp((s) => s.toast);
   const lookup = useLookup();
   const key = `${project.id}:${targetKey}:eda-v4`;
   if (!places.has(key)) places.set(key, { x: 280, y: 90, k: 1, fitted: false });
@@ -47,7 +45,6 @@ export function SchematicSheet({ scope, boardId, name, connections, place }: { s
   const [hovered, setHovered] = useState<string | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
   const [flash, setFlash] = useState<string[]>([]);
-  const [exporting, setExporting] = useState(false);
   const local = useMemo(() => projectForSchematicScope(project, lookup, target), [project, lookup, targetKey]);
   const symbols = useMemo(() => sheetSymbols(local, lookup, allPins, drag.moved), [local, lookup, allPins, drag.moved]);
   // While a wire is dragged the sheet is drawn with the moved run, as it will be stored.
@@ -129,12 +126,6 @@ export function SchematicSheet({ scope, boardId, name, connections, place }: { s
     setFrom(null); setCursor(null);
     if (pinKey(start) !== pinKey(ref)) await dispatch({ type: 'net.connect', pins: [start, ref] });
   };
-  const exportSheet = async () => {
-    setExporting(true);
-    const result = await request<{ path: string; stale: boolean; warnings: string[] }>('kicad.schematic', { boardId: physicalBoard });
-    setExporting(false);
-    if (result) toast(result.stale || result.warnings.length ? 'error' : 'info', `KiCad schematic written: ${result.path}${result.stale ? ' · Project changed during export; export again.' : ''}${result.warnings.length ? ` · ${result.warnings.join(' ')}` : ''}`);
-  };
   const fromEnd = from ? endOf(symbols, from) : null;
   const peeked = peek ? symbols.find((sym) => sym.part.id === peek) : undefined;
   return <>
@@ -152,7 +143,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place }: { s
     {!symbols.length && <div className="schematic-empty"><Rows3 size={30} /><h2>{editable ? 'This sheet is ready for its first component' : `No ${target.kind} in this group yet`}</h2><p>{editable ? 'Add a component to this page, or organise existing parts between sheets.' : 'Add a real device from the library. Its connections use the same robot project.'}</p><button className="btn primary" onClick={place}><Plus size={14} />Add to electronics</button></div>}
     {connections && <NetList views={nets} selected={selectedNet} onPick={selectNet} onHover={setHovered} />}
     <div className="schematic-sheet-title"><strong>{name}</strong><span>{target.kind === 'board' ? `${target.boardId} / ${target.sheetId}` : 'Predefined device connections'} · {symbols.length} components{target.kind === 'modules' ? ' · Read-only pinouts' : ''}</span></div>
-    <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{target.kind === 'board' && <button className="btn sm" disabled={!symbols.length} onClick={() => void dispatch({ type: 'schematic.arrange', boardId: target.boardId, sheetId: target.sheetId })}><LayoutGrid size={14} />Tidy sheet</button>}{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}<button className="btn sm" disabled={!symbols.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div>{physicalBoard && <button className="btn sm" title="Export every drawing sheet of this control board" disabled={exporting || !partsForBoard(project, physicalBoard).some((part) => lookup(part.moduleId)?.pins?.length)} onClick={() => void exportSheet()}><Download size={14} />{exporting ? 'Exporting…' : 'Export KiCad'}</button>}</div>
+    <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{target.kind === 'board' && <button className="btn sm" disabled={!symbols.length} onClick={() => void dispatch({ type: 'schematic.arrange', boardId: target.boardId, sheetId: target.sheetId })}><LayoutGrid size={14} />Tidy sheet</button>}{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}<button className="btn sm" disabled={!symbols.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div></div>
     <div className={`schematic-sheet-hint ${from ? 'connecting' : ''}`}>{from ? `Connect ${pinKey(from)} · click another pin · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire to move it · Esc deselects` : editable ? 'Drag components · click two pins to connect · scroll to zoom' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
   </>;
 }

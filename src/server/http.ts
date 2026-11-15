@@ -53,8 +53,8 @@ export interface ServerHooks {
   /** `startDir` is where the dialog opens; `kind` chooses the file types offered. */
   pickOpenFile?: (startDir: string | undefined, kind: FileKind) => Promise<string | null>;
   pickSaveFile?: (suggestedName: string, kind: FileKind) => Promise<string | null>;
-  /** A folder to write into; `startDir` is where the dialog opens. */
-  pickFolder?: (startDir: string | undefined) => Promise<string | null>;
+  /** A folder to write into; `startDir` is where the dialog opens, `title` what it asks. */
+  pickFolder?: (startDir: string | undefined, title?: string) => Promise<string | null>;
   revealPath?: (path: string) => void;
   /** Windows of their own (brief 115): opened on one view (under the cursor when it was dragged out), brought forward, closed. */
   openWindow?: (view: WindowView, atCursor: boolean) => void;
@@ -333,6 +333,20 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'board.kicad': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.exportKicad(p?.boardId); },
     'kicad.status': () => kicad.status(),
     'kicad.schematic': (p?: { boardId?: string }) => kicad.exportSchematic(p?.boardId),
+    'kicad.exportPlace': () => ({ ...kicad.exportPlace(), canChoose: !!hooks.pickFolder }),
+    'kicad.chooseExportFolder': async () => {
+      if (!hooks.pickFolder) throw new Error("Choosing a folder needs the desktop app. The export is written into the app's exports folder.");
+      const folder = await hooks.pickFolder(kicad.exportPlace().folder, 'Where to export the schematic');
+      return folder ? kicad.chooseExportFolder(folder) : { cancelled: true };
+    },
+    'kicad.exportSchematic': (p: { boardId?: string; formats: unknown }) => kicad.startSchematicExport({ boardId: p?.boardId, formats: p?.formats }),
+    'kicad.reveal': (p: { path?: string }) => {
+      if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      // Only a folder a schematic export of this run wrote is ever opened.
+      if (!p?.path || !kicad.wrote(p.path)) throw new Error('Not a folder this export wrote.');
+      hooks.revealPath(p.path);
+      return { path: p.path };
+    },
     'kicad.check': (p: { kind: 'erc' | 'drc'; boardId?: string; projectId?: string }) => { currentProject(p.projectId); return kicad.startCheck(p.kind, p.boardId); },
     'kicad.fabrication': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return kicad.startFabrication(p?.boardId); },
     'kicad.model': (p: { format: 'step' | 'glb'; boardId?: string; projectId?: string }) => { currentProject(p.projectId); return kicad.startModel(p.format, p.boardId); },

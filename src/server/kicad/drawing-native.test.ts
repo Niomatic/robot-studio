@@ -1,16 +1,17 @@
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { applyCommand } from '@core/commands';
 import { partSymbolLayout } from '@core/schematic';
 import { schematicImageDataUrl } from '@core/schematicAppearanceImage';
+import { schematicExportName } from '@core/schematicExport';
 import { localEda } from '../eda/Eda';
 import { SampleService } from '../samples/SampleService';
 import type { SolidService } from '../solids/SolidService';
 import { ProjectStore } from '../store';
 import { electricalFixture, fixtureLookup, png } from './fixture';
-import { writeSchematicFiles } from './KicadService';
+import { KicadService, writeSchematicFiles } from './KicadService';
 import { locateKicad } from './locator';
 import { runKicad } from './process';
 import { generateSchematic } from './schematic';
@@ -73,3 +74,27 @@ it('native KiCad sizes a picture that states 72 dpi to fit its band', async (con
   // A 2 : 1 picture fitted into the band (0.127 mm a sheet unit); at 72 dpi KiCad would draw it 4 × larger.
   expect(width).toBeCloseTo(Math.min((band.x1 - band.x0) * 0.127, 2 * (band.y1 - band.y0) * 0.127), 1);
 }, 120_000);
+
+it('native KiCad exports H1 in every format of the Export dialog into a new folder', async (context) => {
+  const cli = await locateKicad();
+  if (!cli.available || !cli.supported || !cli.path) { context.skip(); return; }
+  const folder = mkdtempSync(join(tmpdir(), 'robot-kicad-export-'));
+  const store = new ProjectStore(join(folder, 'data'));
+  await new SampleService(store, null as unknown as SolidService, localEda).open('hexapod', 'test');
+  const service = new KicadService(store, localEda, join(folder, 'exports'));
+  const destination = join(folder, 'destination with spaces');
+  mkdirSync(destination);
+  try {
+    const started = service.startSchematicExport({ formats: ['kicad', 'pdf', 'svg', 'netlist', 'bom'], folder: destination });
+    await vi.waitFor(() => expect(service.job(started.id).status).not.toBe('running'), { timeout: 240_000, interval: 200 });
+    const done = service.job(started.id);
+    expect(done.status, done.error).toBe('completed');
+    const files = (done.result as { files: string[] }).files;
+    expect(done.folder).toBe(join(destination, `${schematicExportName(store.project.name)}`));
+    for (const file of ['kicad/robot.kicad_sch', 'kicad/pcb1_sch1.kicad_sch', 'hexapod-h1-schematic.pdf', 'hexapod-h1-schematic.net', 'hexapod-h1-schematic-bom.csv']) expect(files).toContain(file);
+    expect(files.filter((file) => file.startsWith('svg/') && file.endsWith('.svg'))).toHaveLength(4);
+    expect(readFileSync(join(done.folder, 'hexapod-h1-schematic.pdf')).subarray(0, 5).toString()).toBe('%PDF-');
+    expect(readFileSync(join(done.folder, 'hexapod-h1-schematic.net'), 'utf8')).toMatch(/\(net\s+\(code/);
+    expect(readFileSync(join(done.folder, 'hexapod-h1-schematic-bom.csv'), 'utf8')).toMatch(/U1/);
+  } finally { service.close(); }
+}, 300_000);

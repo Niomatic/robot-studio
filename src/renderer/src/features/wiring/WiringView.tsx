@@ -4,6 +4,7 @@ import { projectBoards } from '@core/boards';
 import { useApp } from '@/state/store';
 import { SchematicDialogs, type SchematicDialog } from '@/features/wiring/SchematicDialogs';
 import { SchematicListPage } from '@/features/wiring/SchematicListPage';
+import { SchematicMoreMenu } from '@/features/wiring/SchematicMoreMenu';
 import { SchematicOverview } from '@/features/wiring/SchematicOverview';
 import { SchematicSheet } from '@/features/wiring/SchematicSheet';
 import { SheetNavigator } from '@/features/wiring/SheetNavigator';
@@ -54,7 +55,7 @@ export function WiringView() {
   return <div className="view schematic-workspace">
     <div className="schematic-command-bar">
       <div className="schematic-breadcrumb"><button onClick={() => { select([]); navigate({ section: 'overview' }); }} title="Show the electrical system"><Layers size={15} /><span>System overview</span></button>{crumbs.map((crumb, i) => <span key={i} className="schematic-crumb"><ChevronRight size={13} />{crumb.open ? <button onClick={crumb.open} title={`Show everything in ${crumb.label}`}>{crumb.label}</button> : <strong>{crumb.label}</strong>}</span>)}</div>
-      <div className="schematic-command-actions">{section === 'modules' && <span className="schematic-context-readonly"><LockKeyhole size={12} />Predefined pinouts</span>}{!listing && <button className={`btn sm ${connections ? 'active' : ''}`} onClick={() => setConnections(!connections)}><List size={14} />Connections</button>}<button className="btn sm" onClick={() => setDialog({ kind: 'connect' })}><Cable size={14} />Connect</button>{document && <button className="btn sm" title={manageTarget ? 'Manage this item' : 'Select a device to manage'} disabled={!manageTarget} onClick={() => manageTarget && manage(manageTarget)}><MoreHorizontal size={14} />Manage</button>}<button className="btn sm primary" onClick={() => add()}><Plus size={14} />Add</button></div>
+      <div className="schematic-command-actions">{section === 'modules' && <span className="schematic-context-readonly"><LockKeyhole size={12} />Predefined pinouts</span>}{!listing && <button className={`btn sm ${connections ? 'active' : ''}`} onClick={() => setConnections(!connections)}><List size={14} />Connections</button>}<button className="btn sm" onClick={() => setDialog({ kind: 'connect' })}><Cable size={14} />Connect</button>{document && <button className="btn sm" title={manageTarget ? 'Manage this item' : 'Select a device to manage'} disabled={!manageTarget} onClick={() => manageTarget && manage(manageTarget)}><MoreHorizontal size={14} />Manage</button>}<button className="btn sm primary" onClick={() => add()}><Plus size={14} />Add</button><SchematicMoreMenu exportSchematic={() => setDialog({ kind: 'export', boardId: document?.section === 'boards' ? document.boardId : listing?.kind === 'sheets' ? listing.boardId : undefined })} /></div>
     </div>
     <div className="schematic-stage">
       <SheetNavigator key={`tree:${project.id}`} add={add} manage={manage} organize={() => setDialog({ kind: 'organize' })} />
