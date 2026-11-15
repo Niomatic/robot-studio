@@ -53,8 +53,8 @@ export function App() {
           <Outline />
         </ErrorBoundary>
       )}
-      {/* Controls and PCB provide their own contextual panels; Project shows files, Build its sheets and Code its tool windows, not what is selected. */}
-      {!home && !file && workspace !== 'controls' && workspace !== 'pcb' && workspace !== 'project' && workspace !== 'build' && workspace !== 'code' && (
+      {/* A click opens no card in Robot and Motion: their 3D view shows details when asked (brief 129). Schematic and Parts keep the card until they follow. */}
+      {!home && !file && (workspace === 'schematic' || workspace === 'mechanical') && (
         <ErrorBoundary name="The inspector">
           <Inspector />
         </ErrorBoundary>

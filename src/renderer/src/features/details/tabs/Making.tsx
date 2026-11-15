@@ -1,0 +1,160 @@
+import { Circle, CircleDot, Download, FileAxis3d, FileBox, PencilRuler, Ruler, ScrollText, SquareDashed } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { TOLERANCE_CLASSES, TOLERANCE_CLASS_LABEL, featureLimits, formatLimits, generalTolerance } from '@core/drawing/tolerance';
+import { PROCESS_LABEL, type ModuleDef, type ToleranceClass } from '@core/types';
+import { DrawingDialog } from '@/features/inspector/sections/Drawing';
+import { useMadeFiles } from '@/features/inspector/sections/HowMade';
+import { Specs } from '@/features/inspector/sections/Specs';
+import { dispatch, useApp } from '@/state/store';
+import { Block, Fact, Meter, Stat } from '../blocks';
+import { massText, sizeOf } from '../detailsModel';
+import { PROCESS_ICON, PROCESS_WHAT, materialFacts, partColor } from '../process';
+
+/** One file a maker works from: what it is, what it is for, and the button that saves or opens it. */
+function FileTile({ icon, name, what, title, disabled, onClick }: { icon: ReactNode; name: string; what: string; title?: string; disabled?: boolean; onClick(): void }) {
+  return (
+    <button className="dt-file" disabled={disabled} title={title ?? what} onClick={onClick}>
+      <span className="ico">{icon}</span>
+      <span className="grow">
+        <b>{name}</b>
+        <i>{what}</i>
+      </span>
+      <Download size={13} className="get" />
+    </button>
+  );
+}
+
+/**
+ * How a made part is made (briefs 36, 86, 129): the process and the material as two cards,
+ * how much of it is material, how exact it has to be, and the files a maker needs.
+ */
+export function Making({ def }: { def: ModuleDef }) {
+  const made = def.manufacturing!;
+  const count = useApp((s) => s.project!.parts.filter((p) => p.moduleId === def.id).length);
+  // Only a part of this project can be changed; a library part shows what it carries.
+  const own = useApp((s) => s.project!.customModules.some((m) => m.id === def.id));
+  const setWorkspace = useApp((s) => s.setWorkspace);
+  const [drawing, setDrawing] = useState(false);
+  const { desktop, needsDesktop, save, saveOutline } = useMadeFiles(def);
+  const ProcessIcon = PROCESS_ICON[made.process];
+  const material = materialFacts(made.material);
+  const sheet = made.process === 'laser-cut' || made.process === 'sheet-metal';
+  const solid = !!def.solid && made.process !== 'pcb';
+  const longest = Math.max(...sizeOf(def));
+  const allowed = made.tolerance ? generalTolerance(made.tolerance, longest) : null;
+  const features = made.tolerances ?? [];
+  const setTolerance = (tolerance: ToleranceClass | null) => void dispatch({ type: 'module.tolerances', id: def.id, tolerance });
+
+  return (
+    <>
+      <div className="dt-pair">
+        <div className="dt-card make">
+          <span className="k">Process</span>
+          <span className="ico">
+            <ProcessIcon size={20} />
+          </span>
+          <b>{PROCESS_LABEL[made.process]}</b>
+          <i>{PROCESS_WHAT[made.process]}</i>
+        </div>
+        <div className="dt-card">
+          <span className="k">Material</span>
+          <span className="swatch" style={{ background: partColor(def) }} />
+          <b>{made.material ?? 'Not chosen'}</b>
+          <i>{material ? `${material.kind} · ${material.density}` : made.material ? 'as named by its designer' : 'say what it is made of'}</i>
+        </div>
+      </div>
+
+      <div className="dt-stats">
+        <Stat icon={<Circle size={12} />} label="Each" value={def.mass_g !== undefined ? massText(def.mass_g) : '—'} sub="mass of one" />
+        <Stat icon={<CircleDot size={12} />} label="To make" value={`× ${count}`} sub={count === 1 ? 'one piece' : 'identical pieces'} />
+        <Stat icon={<Circle size={12} />} label="All of them" value={def.mass_g !== undefined ? massText(def.mass_g * count) : '—'} sub="material in total" />
+      </div>
+
+      {made.fill !== undefined && (
+        <Block title="Fill" right={`${Math.round(made.fill * 100)} %`}>
+          <Meter value={made.fill} tone="make" />
+          <p className="dt-note">How much of its volume is material — walls and infill. Its mass follows from it.</p>
+        </Block>
+      )}
+
+      {solid && (
+        <Block title="How exact" right={made.tolerance ? `ISO 2768-${made.tolerance}` : 'not set'}>
+          <div className="dt-classes" title="The general tolerance of every size that states none of its own (ISO 2768-1)">
+            {TOLERANCE_CLASSES.map((c) => (
+              <button key={c} className={made.tolerance === c ? 'on' : ''} disabled={!own} onClick={() => setTolerance(made.tolerance === c ? null : c)}>
+                <b>{c}</b>
+                {TOLERANCE_CLASS_LABEL[c]}
+              </button>
+            ))}
+          </div>
+          <p className="dt-note">
+            {made.tolerance
+              ? allowed !== null
+                ? `Every size that states nothing of its own may be off by ±${allowed} mm on its longest side (${longest} mm), less on shorter ones.`
+                : 'Every size that states nothing of its own follows this class.'
+              : 'No general tolerance yet: a workshop cannot tell how exact this part has to be.'}
+          </p>
+          {features.length > 0 && (
+            <div className="dt-fits">
+              {features.map((t, i) => {
+                const limits = featureLimits(t);
+                return (
+                  <div key={i} className="dt-fit" title={t.note}>
+                    {t.feature === 'hole' ? <SquareDashed size={13} /> : <CircleDot size={13} />}
+                    <span className="grow">
+                      {t.feature === 'hole' ? 'Hole' : 'Shaft'} Ø{t.diameter}
+                      {t.near ? ' (one)' : ''}
+                    </span>
+                    {t.fit && <b>{t.fit}</b>}
+                    {limits && <span className="mono">{formatLimits(limits)}</span>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {(made.ra_um !== undefined || made.finish || made.revision) && (
+            <div className="dt-facts">
+              {made.ra_um !== undefined && <Fact k="surface roughness">Ra {made.ra_um} µm</Fact>}
+              {made.finish && <Fact k="finish">{made.finish}</Fact>}
+              {made.revision && <Fact k="drawing revision">{made.revision}</Fact>}
+            </div>
+          )}
+        </Block>
+      )}
+
+      {made.note && (
+        <Block title="For the maker">
+          <p className="dt-quote">{made.note}</p>
+        </Block>
+      )}
+
+      {solid && (
+        <Block title="Files">
+          <div className="dt-files">
+            <FileTile icon={<FileBox size={17} />} name="STL" what="A mesh, for 3D printing" disabled={!desktop} title={needsDesktop} onClick={() => void save('stl')} />
+            <FileTile icon={<FileAxis3d size={17} />} name="STEP" what="The exact solid, for CNC or CAD" disabled={!desktop} title={needsDesktop} onClick={() => void save('step')} />
+            {sheet && <FileTile icon={<ScrollText size={17} />} name="DXF" what="The outline a laser cuts by, 1 : 1" disabled={!desktop} title={needsDesktop} onClick={() => void saveOutline()} />}
+            <FileTile icon={<Ruler size={17} />} name="Drawing" what="Views, sizes, holes, tolerances" onClick={() => setDrawing(true)} />
+          </div>
+          {def.parametric && (
+            <button className="btn ghost sm" style={{ marginTop: 8 }} title="Change its numbers in Parts" onClick={() => setWorkspace('mechanical')}>
+              <PencilRuler size={13} /> Edit the shape
+            </button>
+          )}
+        </Block>
+      )}
+
+      {made.process === 'pcb' && (
+        <Block title="Circuit board">
+          <p className="dt-note">Its copper, drills and the files a board house needs are in the PCB place.</p>
+          <button className="btn sm" style={{ marginTop: 8 }} onClick={() => setWorkspace('pcb')}>
+            Open PCB
+          </button>
+        </Block>
+      )}
+
+      {Object.keys(def.specs).length > 0 && <Specs def={def} />}
+      {drawing && <DrawingDialog def={def} onClose={() => setDrawing(false)} />}
+    </>
+  );
+}

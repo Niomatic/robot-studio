@@ -13,6 +13,12 @@ export interface WireDrawn {
   look: PartLook;
 }
 
+/** What a wire answers to: a click picks it, a right-click asks for its menu at that point of the window. */
+interface WireHandlers {
+  onPick(id: string, add: boolean): void;
+  onMenu(id: string, x: number, y: number): void;
+}
+
 /** A colour as the buffers want it (linear rgb), worked out once. */
 const linear = new Map<string, number[]>();
 const linearOf = (color: string): number[] => {
@@ -26,7 +32,7 @@ const linearOf = (color: string): number[] => {
  * the material the parts have for that. When the wires move, the buffers that are there are
  * written again; a new mesh is made only when a wire comes, goes or changes its length.
  */
-function Tubes({ wires, look, onPick }: { wires: WireDrawn[]; look: PartLook; onPick(id: string, add: boolean): void }) {
+function Tubes({ wires, look, onPick, onMenu }: { wires: WireDrawn[]; look: PartLook } & WireHandlers) {
   const invalidate = useThree((s) => s.invalidate);
   const mesh = useMemo(() => new THREE.Mesh(new THREE.BufferGeometry(), LOOK[look].rubber), [look]);
   const built = useRef<{ tubes: TubeMesh | null; wires: WireDrawn[] }>({ tubes: null, wires: [] });
@@ -52,15 +58,23 @@ function Tubes({ wires, look, onPick }: { wires: WireDrawn[]; look: PartLook; on
 
   // Context only (outside the opened sub-assembly, or its group made see-through): not clicked.
   const context = look === 'ghost' || look === 'faded';
-  const pick = (e: ThreeEvent<MouseEvent>) => {
+  // The wire under the cursor — unless the cursor travelled between press and release: that was a drag, not a pick.
+  const hit = (e: ThreeEvent<MouseEvent>): WireDrawn | undefined => {
     const { tubes, wires: drawn } = built.current;
     const wire = tubes && e.faceIndex != null ? drawn[tubeOf(tubes, e.faceIndex)] : undefined;
-    // The cursor travelled between press and release: that was a drag, not a pick.
-    if (!wire || e.delta > 3) return;
+    if (!wire || e.delta > 3) return undefined;
     e.stopPropagation();
-    onPick(wire.id, e.shiftKey || e.ctrlKey);
+    return wire;
   };
-  return <primitive object={mesh} onClick={context ? undefined : pick} />;
+  const pick = (e: ThreeEvent<MouseEvent>) => {
+    const wire = hit(e);
+    if (wire) onPick(wire.id, e.shiftKey || e.ctrlKey);
+  };
+  const menu = (e: ThreeEvent<MouseEvent>) => {
+    const wire = hit(e);
+    if (wire) onMenu(wire.id, e.nativeEvent.clientX, e.nativeEvent.clientY);
+  };
+  return <primitive object={mesh} onClick={context ? undefined : pick} onContextMenu={context ? undefined : menu} />;
 }
 
 /**
@@ -68,7 +82,7 @@ function Tubes({ wires, look, onPick }: { wires: WireDrawn[]; look: PartLook; on
  * parts — and drawn together. One mesh for every way of showing a wire that is in use, so
  * as a rule one draw for all of them, however many there are.
  */
-export function Wires({ wires, onPick }: { wires: WireDrawn[]; onPick(id: string, add: boolean): void }) {
+export function Wires({ wires, onPick, onMenu }: { wires: WireDrawn[] } & WireHandlers) {
   const byLook = useMemo(() => {
     const groups = new Map<PartLook, WireDrawn[]>();
     for (const wire of wires) groups.set(wire.look, [...(groups.get(wire.look) ?? []), wire]);
@@ -77,7 +91,7 @@ export function Wires({ wires, onPick }: { wires: WireDrawn[]; onPick(id: string
   return (
     <>
       {byLook.map(([look, shown]) => (
-        <Tubes key={look} wires={shown} look={look} onPick={onPick} />
+        <Tubes key={look} wires={shown} look={look} onPick={onPick} onMenu={onMenu} />
       ))}
     </>
   );

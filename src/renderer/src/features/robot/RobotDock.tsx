@@ -1,20 +1,31 @@
-import { Gamepad2, Magnet, MousePointerClick, Move3d, Rotate3d, Scan, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Gamepad2, Magnet, MousePointerClick, Move3d, PanelRight, Rotate3d, Scan, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { joints } from '@core/joints';
-import { dispatch, useApp } from '@/state/store';
+import { dispatch, useApp, useLookup } from '@/state/store';
 import { JointsPanel } from '@/features/inspector/JointsPanel';
+import { PickedFace } from '@/features/inspector/sections/PickedFace';
 import type { Mover } from '@/features/robot/mover';
 
 /**
  * The few tools of the 3D view, in one row under the robot. Only what the moment needs:
- * the gizmo's Move / Rotate appear when the selection is moved by the gizmo, Delete when
- * something is selected, and every joint's slider opens from "Pose". Behind a line of its
+ * the gizmo's Move / Rotate appear when the selection is moved by the gizmo, Details and
+ * Delete when something is selected (brief 129: a click opens no card — Details is asked for
+ * here), and every joint's slider opens from "Pose". A face picked with "Pick faces" says
+ * what it is right above the dock. Behind a line of its
  * own, because it is another thing than building: Controls, which leads into control mode.
  * No line of text: it took room, and the dock jumped as it changed (brief 81).
  */
 export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
   const jointCount = useApp((s) => joints(s.project!).length);
   const selection = useApp((s) => s.selection);
+  const selectedAssembly = useApp((s) => s.selectedAssembly);
+  const details = useApp((s) => s.details);
+  const setDetails = useApp((s) => s.setDetails);
+  const lookup = useLookup();
+  // The part a face was picked on, while faces are picked.
+  const faceOf = useApp((s) => (s.pickMode && s.pickedFace ? s.project!.parts.find((p) => p.id === s.pickedFace!.partId) : undefined));
+  const faceDef = faceOf && lookup(faceOf.moduleId);
+  const picked = selection.length > 0 || !!selectedAssembly;
   const mode = useApp((s) => s.transformMode);
   const snap = useApp((s) => s.snap);
   const pickMode = useApp((s) => s.pickMode);
@@ -33,10 +44,16 @@ export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
 
   return (
     <>
-      {pose && (
-        <div className="pop float pose-pop">
-          <JointsPanel />
+      {faceOf && faceDef ? (
+        <div className="pop float face-pop">
+          <PickedFace part={faceOf} def={faceDef} />
         </div>
+      ) : (
+        pose && (
+          <div className="pop float pose-pop">
+            <JointsPanel />
+          </div>
+        )
       )}
       <div className="dock float">
         {jointCount > 0 && (
@@ -50,9 +67,9 @@ export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
         <button className="tool" title="Fit the view (F)" onClick={onFit}>
           <Scan size={15} /> Fit
         </button>
+        {(mover.kind === 'group' || picked) && <span className="sep" />}
         {mover.kind === 'group' && (
           <>
-            <span className="sep" />
             <div className="seg">
               <button className={mode === 'translate' ? 'on' : ''} title="Move with the gizmo (W)" onClick={() => setMode('translate')}>
                 <Move3d size={14} /> Move
@@ -65,6 +82,11 @@ export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
               <Magnet size={15} /> Snap
             </button>
           </>
+        )}
+        {picked && (
+          <button className={`tool ${details ? 'on' : ''}`} title="Details of what is selected (D) — also by a double-click, or from its right-click menu" onClick={() => setDetails(!details)}>
+            <PanelRight size={15} /> Details
+          </button>
         )}
         {selection.length > 0 && (
           <button className="tool" title="Delete the selected parts (Del)" onClick={() => void dispatch({ type: 'part.remove', ids: selection })}>

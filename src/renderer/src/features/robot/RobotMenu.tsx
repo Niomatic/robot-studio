@@ -1,0 +1,54 @@
+import { useCallback, useEffect } from 'react';
+import { create } from 'zustand';
+import { dispatch, useApp, useLookup } from '@/state/store';
+import { ContextMenu } from '@/ui/ContextMenu';
+import { robotMenu, type RobotMenuActions, type RobotMenuTarget } from './menuItems';
+
+/** The menu that is open: where, and on what. One for the place — the 3D view and the outline both open it. */
+const useMenu = create<{ at: { x: number; y: number; target: RobotMenuTarget } | null }>(() => ({ at: null }));
+// Nothing is opened while no place is there to draw it (control mode has the outline but not this menu).
+let mounted = 0;
+
+/** Opens the right-click menu of the Robot place at a point of the window. What was right-clicked is selected first, as a click would. */
+export function openRobotMenu(x: number, y: number, target: RobotMenuTarget): void {
+  if (!mounted) return;
+  const s = useApp.getState();
+  if ('part' in target && !s.selection.includes(target.part)) s.select([target.part]);
+  if ('assembly' in target) s.selectAssembly(target.assembly);
+  useMenu.setState({ at: { x, y, target } });
+}
+
+const ACTIONS: RobotMenuActions = {
+  details: (tab) => useApp.getState().setDetails(true, tab),
+  openAssembly: (id) => useApp.getState().setFocusAssembly(id),
+  setVisible: (id, visible) => void dispatch({ type: 'part.update', id, patch: { visible } }),
+  duplicatePart: (id) => void dispatch({ type: 'part.duplicate', id }),
+  removeParts: (ids) => void dispatch({ type: 'part.remove', ids }),
+  duplicateAssembly: (id) => void dispatch<{ id: string }>({ type: 'assembly.duplicate', id }).then((r) => r && useApp.getState().selectAssembly(r.id)),
+  removeAssembly: (id, deleteParts) => void dispatch({ type: 'assembly.remove', id, deleteParts }),
+  add: () => useApp.getState().setAddDialog('part'),
+  fit: () => window.dispatchEvent(new CustomEvent('rs:fit')),
+  pickFaces: () => useApp.getState().togglePickMode(),
+};
+
+/** The right-click menu of the Robot place (briefs 123, 129), drawn once by the 3D view. */
+export function RobotMenu() {
+  const at = useMenu((s) => s.at);
+  const project = useApp((s) => s.project)!;
+  const selection = useApp((s) => s.selection);
+  const focus = useApp((s) => s.focusAssembly);
+  const pickMode = useApp((s) => s.pickMode);
+  const workspace = useApp((s) => s.workspace);
+  const lookup = useLookup();
+  const close = useCallback(() => useMenu.setState({ at: null }), []);
+  useEffect(() => {
+    mounted++;
+    return () => {
+      mounted--;
+      close();
+    };
+  }, [close]);
+  if (!at) return null;
+  const menu = robotMenu(project, lookup, at.target, { selection, focus, pickMode, canAdd: workspace === 'assembly' }, ACTIONS);
+  return menu && <ContextMenu x={at.x} y={at.y} title={menu.title} items={menu.items} close={close} />;
+}

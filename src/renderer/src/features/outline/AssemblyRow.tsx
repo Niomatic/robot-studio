@@ -1,11 +1,12 @@
 import { ChevronDown, ChevronRight, Folder, FolderOpen, LogIn } from 'lucide-react';
 import type { Assembly } from '@core/types';
 import { useApp } from '@/state/store';
+import { openRobotMenu } from '@/features/robot/RobotMenu';
 import type { TreeDrop } from './useTreeDrop';
 
 /**
  * A sub-assembly inside a group: click selects it, double-click opens it (drills the
- * views into it), and it can be dragged into another one or receive parts.
+ * views into it), right-click opens its menu, and it can be dragged into another one or receive parts.
  */
 export function AssemblyRow({ assembly, depth, partCount, open, drop, onToggle }: { assembly: Assembly; depth: number; partCount: number; open: boolean; drop: TreeDrop; onToggle: () => void }) {
   const selected = useApp((s) => s.selectedAssembly === assembly.id);
@@ -23,7 +24,11 @@ export function AssemblyRow({ assembly, depth, partCount, open, drop, onToggle }
       onDrop={(e) => drop.drop(e, { assembly: assembly.id })}
       onClick={() => selectAssembly(assembly.id)}
       onDoubleClick={() => setFocus(focused ? null : assembly.id)}
-      title="Click to select · double-click to open"
+      onContextMenu={(e) => {
+        e.preventDefault();
+        openRobotMenu(e.clientX, e.clientY, { assembly: assembly.id });
+      }}
+      title="Click to select · double-click to open · right-click for more"
     >
       <button
         className="icon-btn sm twisty"

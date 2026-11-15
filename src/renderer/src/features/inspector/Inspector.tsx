@@ -20,12 +20,11 @@ export function useCard(): 'parts' | 'part' | 'assembly' | 'net' | null {
   return null;
 }
 
-/** Width of the card in pixels, as the style sheet draws it: the 3D view keeps the robot clear of it. */
-export const cardWidth = (card: ReturnType<typeof useCard>, details: boolean): number => (card === null ? 0 : card === 'part' && details ? 420 : 320);
-
 /**
  * The card on the right: whatever is selected — a part, a sub-assembly, a connection.
  * With nothing selected there is no card: the work keeps the room.
+ * It is on its way out (brief 129): Robot and Motion show details only when asked (features/details);
+ * Schematic and Parts keep this card until they follow.
  */
 export function Inspector() {
   const project = useApp((s) => s.project)!;

@@ -2,6 +2,7 @@ import { Eye, EyeOff, Link2, Trash2 } from 'lucide-react';
 import type { Ref } from 'react';
 import type { PartInstance } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
+import { openRobotMenu } from '@/features/robot/RobotMenu';
 import type { TreeDrop } from './useTreeDrop';
 
 interface PartRowProps {
@@ -17,7 +18,7 @@ interface PartRowProps {
   rowRef?: Ref<HTMLDivElement>;
 }
 
-/** A part in the outline: click selects it, drag puts it into another sub-assembly or group. */
+/** A part in the outline: click selects it, double-click shows its details, right-click opens its menu, drag puts it into another sub-assembly or group. */
 export function PartRow({ part, depth, mated, flashing, unseen, drop, rowRef }: PartRowProps) {
   const selected = useApp((s) => s.selection.includes(part.id));
   const select = useApp((s) => s.select);
@@ -30,6 +31,17 @@ export function PartRow({ part, depth, mated, flashing, unseen, drop, rowRef }: 
       draggable
       onDragStart={(e) => drop.dragPart(e, part)}
       onClick={(e) => select([part.id], e.shiftKey || e.ctrlKey)}
+      onDoubleClick={() => {
+        // Only where the Details panel is: control mode has the outline but not the panel.
+        const s = useApp.getState();
+        if (s.workspace !== 'assembly') return;
+        select([part.id]);
+        s.setDetails(true);
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        openRobotMenu(e.clientX, e.clientY, { part: part.id });
+      }}
     >
       <span className="name">{part.name}</span>
       <span className="ref">{part.id}</span>

@@ -5,6 +5,7 @@ import { MATERIALS, MATERIALS_AGENT, MATERIALS_FADED, MATERIALS_GHOST, MATERIALS
 import { ModuleMeshes, PortMarkers } from '@/three/Scene';
 import { EDGE_MATERIAL } from '@/three/solidMesh';
 import { FaceHighlight, useFacePick } from '@/features/robot/facePick';
+import { openRobotMenu } from '@/features/robot/RobotMenu';
 
 /** normal · selected · agent (just changed by an agent) · problem (collides with another part) · ghost (outside the sub-assembly being looked at) · faded (its group was made see-through). */
 export type PartLook = 'normal' | 'selected' | 'agent' | 'problem' | 'ghost' | 'faded';
@@ -43,6 +44,27 @@ export function PartObject({ part, def, look, showPorts, origin = [0, 0, 0] }: P
               // In pick mode the click also picks the face it landed on.
               faces?.pick(e);
               select([part.id], e.shiftKey || e.ctrlKey);
+            }
+      }
+      // A double-click asks for its details; a right-click (not the end of a right-drag, which moves the view) for its menu.
+      onDoubleClick={
+        ghost
+          ? undefined
+          : (e) => {
+              e.stopPropagation();
+              // Control mode shows the robot but not the panel: nothing to open there.
+              if (useApp.getState().workspace === 'controls') return;
+              select([part.id]);
+              useApp.getState().setDetails(true);
+            }
+      }
+      onContextMenu={
+        ghost
+          ? undefined
+          : (e) => {
+              if (e.delta > 3) return;
+              e.stopPropagation();
+              openRobotMenu(e.nativeEvent.clientX, e.nativeEvent.clientY, { part: part.id });
             }
       }
       onPointerMove={ghost ? undefined : faces?.onPointerMove}

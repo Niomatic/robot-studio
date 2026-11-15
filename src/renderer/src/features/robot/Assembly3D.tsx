@@ -15,7 +15,7 @@ import { SnapshotSource } from '@/features/home/snapshot';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
 import { SCENE } from '@/three/theme';
-import { cardWidth, useCard } from '@/features/inspector/Inspector';
+import { DetailsPanel } from '@/features/details/DetailsPanel';
 import { Breadcrumb } from '@/features/robot/Breadcrumb';
 import { useWireShapes } from '@/features/robot/useWireShapes';
 import { Wires, type WireDrawn } from '@/features/robot/Wires';
@@ -25,15 +25,16 @@ import { JointMover } from '@/features/robot/JointMover';
 import { moverFor, type Mover } from '@/features/robot/mover';
 import { PartObject, type PartLook } from '@/features/robot/PartObject';
 import { RobotDock } from '@/features/robot/RobotDock';
+import { RobotMenu, openRobotMenu } from '@/features/robot/RobotMenu';
 import { ViewOffset } from '@/features/robot/ViewOffset';
 
-/** What the panels floating over the view cover on each side, in pixels: their width plus the gap to the window's edge. */
+/** What the outline floating over the view covers on the left, in pixels: its width plus the gap to the window's edge. */
 const OUTLINE = 272 + 12;
-const GAP = 12;
 
 /**
  * The robot in 3D: select parts, move what the mates and joints allow, and drill into the hierarchy.
  * `bare` leaves its own tools out (another place brings its own); `right` is what that place's panel covers.
+ * The Details panel lies over the view and never shifts it (brief 129): what is selected must not make the picture jump.
  */
 export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: number } = {}) {
   const project = useApp((s) => s.project)!;
@@ -46,14 +47,11 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
   const jointPreview = useApp((s) => s.jointPreview);
   const motionShown = useApp((s) => s.motionShown);
   const sim = useApp((s) => s.simFrame);
-  const pickMode = useApp((s) => s.pickMode);
-  const details = useApp((s) => s.partDetails);
   const groupView = useApp((s) => s.groupView);
   const select = useApp((s) => s.select);
   const selectAssembly = useApp((s) => s.selectAssembly);
   const lookup = useLookup();
   const issues = useIssues();
-  const card = useCard();
 
   const [fitSignal, setFitSignal] = useState(0);
   // The robot itself (parts and wires), for the picture the Home page keeps of it.
@@ -162,7 +160,9 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         dpr={[1, 2]}
         gl={{ antialias: true, preserveDrawingBuffer: true }}
         camera={{ position: savedView.position.toArray(), up: [0, 0, 1], fov: 38, near: 1, far: 100000 }}
-        onPointerMissed={() => {
+        onPointerMissed={(e) => {
+          // A right-click on nothing asks for the view's own menu and leaves the selection as it is.
+          if (e.type === 'contextmenu') return bare ? undefined : openRobotMenu(e.clientX, e.clientY, { view: true });
           select([]);
           selectAssembly(null);
         }}
@@ -175,7 +175,7 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         <SnapshotSource robot={robot} />
         <group ref={robot} position={sim ? [0, 0, sim.position[2]] : [0, 0, 0]} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]}>
           {project.parts.filter((p) => !carried?.has(p.id)).map((p) => draw(p))}
-          <Wires wires={wires} onPick={(id, add) => select([id], add)} />
+          <Wires wires={wires} onPick={(id, add) => select([id], add)} onMenu={(id, x, y) => openRobotMenu(x, y, { part: id })} />
           {mover.kind === 'group' && <GroupMover mover={mover}>{riding.map((p) => draw(p, mover.pivot))}</GroupMover>}
           {mover.kind === 'joint' && <JointMover mover={mover}>{riding.map((p) => draw(p))}</JointMover>}
         </group>
@@ -187,7 +187,7 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         ))}
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={0.9} mouseButtons={VIEW_MOUSE} />
         <CameraRig bounds={bounds} fitSignal={fitSignal} />
-        <ViewOffset left={workspace === 'assembly' || workspace === 'controls' ? OUTLINE : 0} right={right ?? (card ? cardWidth(card, details) + GAP : 0)} />
+        <ViewOffset left={workspace === 'assembly' || workspace === 'controls' ? OUTLINE : 0} right={right ?? 0} />
         <GizmoHelper alignment="bottom-left" margin={[workspace === 'assembly' || workspace === 'controls' ? OUTLINE + 56 : 68, 68]}>
           <GizmoViewport axisColors={['#ff6b6b', '#51cf66', '#4c8dff']} labelColor="#0b0d11" />
         </GizmoHelper>
@@ -207,6 +207,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         </div>
       )}
       {!bare && <RobotDock mover={mover} onFit={() => setFitSignal((n) => n + 1)} />}
+      {!bare && <DetailsPanel />}
+      {!bare && <RobotMenu />}
     </div>
   );
 }

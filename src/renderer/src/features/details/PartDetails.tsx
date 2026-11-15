@@ -1,0 +1,60 @@
+import { Cable, CodeXml, Factory, Info, MapPin, ScrollText } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { groupOf } from '@core/groups';
+import type { ModuleDef, PartInstance } from '@core/types';
+import { assemblyLabel } from '@/features/inspector/AssemblyInspector';
+import { Program } from '@/features/inspector/sections/Program';
+import { dispatch, useApp, type DetailsTab } from '@/state/store';
+import { CategoryIcon } from '@/ui/CategoryIcon';
+import { DetailsBody, DetailsHead, DetailsTabs } from './DetailsFrame';
+import { partTabs, tabShown } from './detailsModel';
+import { Making } from './tabs/Making';
+import { PartOverview } from './tabs/PartOverview';
+import { Placement } from './tabs/Placement';
+import { SpecSheet } from './tabs/SpecSheet';
+import { Wiring } from './tabs/Wiring';
+
+const ICON = 14;
+const TAB: Record<DetailsTab, { label: string; icon: ReactNode; title: string }> = {
+  overview: { label: 'Overview', icon: <Info size={ICON} />, title: 'What it is, at a glance' },
+  making: { label: 'Material', icon: <Factory size={ICON} />, title: 'Material and how it is made' },
+  specs: { label: 'Specs', icon: <ScrollText size={ICON} />, title: 'Its data sheet' },
+  wiring: { label: 'Wiring', icon: <Cable size={ICON} />, title: 'Its pins and what they are wired to' },
+  program: { label: 'Program', icon: <CodeXml size={ICON} />, title: 'The program on this board' },
+  placement: { label: 'Placement', icon: <MapPin size={ICON} />, title: 'Where it is and what it is mounted on' },
+};
+
+/** The details of one part (brief 129): its head, the tabs that say something about it, and the tab that is open. */
+export function PartDetails({ part, def }: { part: PartInstance; def: ModuleDef }) {
+  const project = useApp((s) => s.project)!;
+  const asked = useApp((s) => s.detailsTab);
+  const setDetails = useApp((s) => s.setDetails);
+  const tabs = partTabs(part, def);
+  const tab = tabShown(tabs, asked);
+  const go = (next: DetailsTab) => setDetails(true, next);
+  return (
+    <>
+      <DetailsHead
+        icon={<CategoryIcon category={def.category} size={19} />}
+        tint={`var(--group-${groupOf(part, def)})`}
+        name={part.name}
+        onRename={(name) => void dispatch({ type: 'part.update', id: part.id, patch: { name } })}
+        sub={
+          <>
+            <span className="path">{part.route ? 'Wire' : part.assemblyId ? assemblyLabel(project, part.assemblyId) : 'Robot'}</span>
+            <span className="badge">{part.id}</span>
+          </>
+        }
+      />
+      <DetailsTabs tabs={tabs.map((id) => ({ id, ...TAB[id] }))} tab={tab} onPick={go} />
+      <DetailsBody of={`${part.id}/${tab}`}>
+        {tab === 'overview' && <PartOverview part={part} def={def} go={go} />}
+        {tab === 'making' && <Making def={def} />}
+        {tab === 'specs' && <SpecSheet def={def} />}
+        {tab === 'wiring' && <Wiring part={part} def={def} />}
+        {tab === 'program' && <Program part={part} def={def} />}
+        {tab === 'placement' && <Placement part={part} def={def} />}
+      </DetailsBody>
+    </>
+  );
+}

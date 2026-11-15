@@ -16,20 +16,10 @@ const TILES: [ManufacturingProcess, string][] = [
 export function HowMade({ def }: { def: ModuleDef }) {
   const made = def.manufacturing!;
   const count = useApp((s) => s.project!.parts.filter((p) => p.moduleId === def.id).length);
-  const desktop = useApp((s) => s.info?.desktop);
-  const toast = useApp((s) => s.toast);
   const setWorkspace = useApp((s) => s.setWorkspace);
   const [drawing, setDrawing] = useState(false);
-  const save = async (format: 'step' | 'stl') => {
-    const r = await request<{ path?: string }>('solid.export', { moduleId: def.id, format });
-    if (r?.path) toast('info', `Saved ${r.path}`);
-  };
-  const saveOutline = async () => {
-    const r = await request<{ path?: string; warning?: string }>('drawing.export', { moduleId: def.id, format: 'outline' });
-    if (r?.path) toast('info', r.warning ?? `Saved ${r.path}`);
-  };
+  const { desktop, needsDesktop, save, saveOutline } = useMadeFiles(def);
   const sheet = made.process === 'laser-cut' || made.process === 'sheet-metal';
-  const needsDesktop = desktop ? undefined : 'Saving a file needs the desktop window';
   return (
     <div className="section">
       <div className="section-title">How it is made</div>
@@ -103,4 +93,19 @@ export function HowMade({ def }: { def: ModuleDef }) {
       {drawing && <DrawingDialog def={def} onClose={() => setDrawing(false)} />}
     </div>
   );
+}
+
+/** Saving the files a maker works from: the solid as STL or STEP, and a sheet part's flat outline. Only the desktop window can save. */
+export function useMadeFiles(def: ModuleDef) {
+  const desktop = useApp((s) => s.info?.desktop);
+  const toast = useApp((s) => s.toast);
+  const save = async (format: 'step' | 'stl') => {
+    const r = await request<{ path?: string }>('solid.export', { moduleId: def.id, format });
+    if (r?.path) toast('info', `Saved ${r.path}`);
+  };
+  const saveOutline = async () => {
+    const r = await request<{ path?: string; warning?: string }>('drawing.export', { moduleId: def.id, format: 'outline' });
+    if (r?.path) toast('info', r.warning ?? `Saved ${r.path}`);
+  };
+  return { desktop: !!desktop, needsDesktop: desktop ? undefined : 'Saving a file needs the desktop window', save, saveOutline };
 }

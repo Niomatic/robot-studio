@@ -16,6 +16,8 @@ import { openPopup } from '@/state/popups';
 export type TransformMode = 'translate' | 'rotate';
 /** What the drawer under the workspace shows; null = closed. */
 export type DrawerTab = 'problems' | 'activity' | 'bom';
+/** The tabs of the Details panel (brief 129); a thing has those that say something about it. */
+export type DetailsTab = 'overview' | 'making' | 'specs' | 'wiring' | 'program' | 'placement';
 /** What the Add dialog is adding: a part from the catalogue, a sub-assembly, a part still to be designed, or a control. */
 export type AddKind = 'part' | 'assembly' | 'design' | 'control';
 
@@ -61,6 +63,10 @@ interface AppState {
   theme: Theme;
   /** A selected part shows its summary; this opens all of its details. Kept while moving from part to part. */
   partDetails: boolean;
+  /** The Details panel of what is selected is open (brief 129). It is asked for — a click never opens it — follows the selection, and closes with it. */
+  details: boolean;
+  /** The tab of the Details panel looked at last: kept from one thing to the next where that one has it. */
+  detailsTab: DetailsTab;
   /** How each standard group is drawn in 3D; a group not named here is shown. The server keeps it, so an agent can set it too. */
   groupView: Partial<Record<PartGroup, GroupView>>;
   selection: string[];
@@ -113,6 +119,8 @@ interface AppState {
   setTheme(theme: Theme): void;
   setPcbView(patch: Partial<PcbViewSettings>): void;
   setPartDetails(open: boolean): void;
+  /** Opens or closes the Details panel of what is selected, on a tab when one is named. */
+  setDetails(open: boolean, tab?: DetailsTab): void;
   setGroupView(group: PartGroup, view: GroupView): void;
   select(ids: string[], additive?: boolean): void;
   selectNet(id: string | null): void;
@@ -166,6 +174,8 @@ export const useApp = create<AppState>((set, get) => ({
   home: false,
   theme: 'dark',
   partDetails: false,
+  details: false,
+  detailsTab: 'overview',
   groupView: {},
   selection: [],
   selectedNet: null,
@@ -251,6 +261,9 @@ export const useApp = create<AppState>((set, get) => ({
   },
   setPartDetails(open) {
     set({ partDetails: open });
+  },
+  setDetails(open, tab) {
+    set({ details: open, ...(tab ? { detailsTab: tab } : {}) });
   },
   setGroupView(group, view) {
     set({ groupView: { ...get().groupView, [group]: view } });
@@ -354,6 +367,16 @@ useApp.subscribe((s) => {
   if (document.documentElement.dataset.theme !== s.theme) document.documentElement.dataset.theme = s.theme;
 });
 document.documentElement.dataset.theme = useApp.getState().theme;
+
+// The Details panel closes with the selection, wherever that was cleared: the next click opens nothing (brief 129).
+// Looked at a moment later: going from a part to a sub-assembly clears the one before it sets the other.
+useApp.subscribe((s) => {
+  if (!s.details || s.selection.length || s.selectedAssembly) return;
+  queueMicrotask(() => {
+    const now = useApp.getState();
+    if (now.details && !now.selection.length && !now.selectedAssembly) useApp.setState({ details: false });
+  });
+});
 
 // The server greets a socket once, when it connects, with everything the window shows.
 // A store that comes to life after that — this module hot-swapped in development — would
