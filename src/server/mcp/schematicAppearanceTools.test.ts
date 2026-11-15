@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
@@ -57,5 +57,25 @@ it('reads effective inheritance compactly and returns embedded image data only o
     expect(suppressed.resolved).toEqual({ icon: 'servo', color: '#123456', hasImage: false, imageDataUrl: null });
     expect(suppressed.inheritedGroup).toEqual({ color: '#123456', hasImage: true });
     expect(JSON.stringify(suppressed)).not.toContain('data:image');
+  } finally { store.flush(); }
+});
+
+it('reads a picture an agent has as a file, and only a real image of the allowed size', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'robot-avatar-file-'));
+  const store = new ProjectStore(dir);
+  const partId = String(store.dispatch({ type: 'part.add', moduleId: 'motor.servo.ds3218' }, 'test').id);
+  const handlers = new Map<string, (args: any) => any>();
+  const tool: ToolRegistrar = (name, _options, handler) => { handlers.set(name, handler); };
+  registerSchematicAppearanceTools(tool, { store } as McpContext, (command) => store.dispatch(command, 'mcp'));
+  const set = (appearance: Record<string, unknown>) => handlers.get('set_schematic_appearance')!({ target: { kind: 'part', id: partId }, appearance });
+  try {
+    const png = join(dir, 'servo.png'), text = join(dir, 'notes.png');
+    writeFileSync(png, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=', 'base64'));
+    writeFileSync(text, 'not a picture');
+    expect(set({ imageFile: png })).toMatchObject({ hasImage: true });
+    expect(store.project.parts[0].schematicAppearance?.imageDataUrl).toMatch(/^data:image\/png;base64,/);
+    expect(() => set({ imageFile: text })).toThrow(/PNG, JPEG or WebP/);
+    expect(() => set({ imageFile: 'servo.png' })).toThrow(/absolute path/);
+    expect(() => set({ imageFile: png, imageDataUrl: null })).toThrow(/not both/);
   } finally { store.flush(); }
 });

@@ -71,6 +71,22 @@
       "summary": "31 nets"
     },
     {
+      "path": "electrical/schematic/pictures/part-U1.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of U1",
+      "summary": "WEBP · 7 KiB",
+      "id": "part:U1"
+    },
+    {
+      "path": "electrical/schematic/pictures/part-U2.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of U2",
+      "summary": "WEBP · 7 KiB",
+      "id": "part:U2"
+    },
+    {
       "path": "electrical/schematic/sheet.json",
       "holds": "parts",
       "kind": "schematic",

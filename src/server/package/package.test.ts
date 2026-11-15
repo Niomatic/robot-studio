@@ -113,6 +113,28 @@ describe('a project on disk', () => {
     expect(existsSync(join(dir, 'assets/models', STEP))).toBe(true);
   });
 
+  it('keeps a part\'s picture as a file of its own, reads it back, and removes it when the picture goes', () => {
+    const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=';
+    const store = robot();
+    const dir = store.folderPath;
+    store.dispatch({ type: 'schematic.appearance.set', target: { kind: 'part', id: 'U1' }, appearance: { icon: 'board', imageDataUrl: `data:image/png;base64,${PNG}` } }, 'test');
+    store.flush();
+    const path = 'electrical/schematic/pictures/part-U1.png';
+    expect(readFileSync(join(dir, path)).equals(Buffer.from(PNG, 'base64'))).toBe(true);
+    const sheet = readFileSync(join(dir, 'electrical/schematic/sheet.json'), 'utf8');
+    expect(sheet).toContain(`"image": "${path}"`);
+    expect(sheet).not.toContain('base64');
+    expect(store.listing().files.find((file) => file.path === path)).toMatchObject({ holds: 'image', kind: 'picture', id: 'part:U1', bytes: Buffer.from(PNG, 'base64').length });
+    expect(new ProjectStore(store.dataDir).project).toEqual(store.project);
+    // An archive carries it, too.
+    const archive = join(dataDir(), 'Rover.robotstudio.zip');
+    store.exportArchive(archive);
+    expect(Object.keys(unzip(readFileSync(archive)))).toContain(path);
+    store.dispatch({ type: 'schematic.appearance.set', target: { kind: 'part', id: 'U1' }, appearance: null }, 'test');
+    store.flush();
+    expect(existsSync(join(dir, 'electrical/schematic/pictures'))).toBe(false);
+  });
+
   it('travels as one archive, with everything in it', () => {
     const from = robot();
     const archive = join(dataDir(), 'Rover.robotstudio.zip');

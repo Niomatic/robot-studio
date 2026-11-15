@@ -29,7 +29,7 @@ describe('schematic sheet MCP tools', () => {
   it('creates and reads real page membership with original remote net references', () => {
     const t = fixture();
     try {
-      expect(t.writes).toEqual(['create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
+      expect(t.writes).toEqual(['draw_schematic_wires', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
       const sheet = t.call('create_schematic_sheet', { boardId: 'PCB1', name: 'Power supply' });
       t.call('assign_to_schematic_sheet', { boardId: 'PCB1', sheetId: sheet.id, partIds: [t.parts[1]] });
       expect(t.call('list_schematic_sheets').sheets.map((page: { id: string; parts: string[] }) => ({ id: page.id, parts: page.parts }))).toEqual([{ id: 'SCH1', parts: [t.parts[0]] }, { id: sheet.id, parts: [t.parts[1]] }]);
@@ -51,6 +51,26 @@ describe('schematic sheet MCP tools', () => {
       t.call('remove_schematic_sheet', { boardId: 'PCB1', sheetId: sheet.id });
       expect(t.call('get_schematic_sheet', { boardId: 'PCB1' }).parts).toHaveLength(2);
       expect(JSON.stringify({ pcb: t.store.project.pcb, nets: t.store.project.nets })).toBe(before);
+    } finally { t.store.flush(); }
+  });
+
+  it('gives agents the page as drawn, and lets them draw a net by hand and back to automatic', () => {
+    const t = fixture();
+    try {
+      const { drawing } = t.call('get_schematic_sheet', { boardId: 'PCB1' });
+      expect(drawing.grid).toBe(20);
+      const net = drawing.nets.find((item: { net: string }) => item.net === 'SHEET_LINK');
+      expect(net).toMatchObject({ drawnAs: 'wires', byHand: false });
+      const anchors = new Map(drawing.symbols.flatMap((sym: { pins: { pin: string; at: [number, number] }[] }) => sym.pins.map((pin) => [pin.pin, pin.at])));
+      const [a, b] = t.parts.map((id) => anchors.get(`${id}.1`) as [number, number]);
+      const via: [number, number][] = [[a[0], a[1] - 40], [a[0] - 60, a[1] - 40], [a[0] - 60, b[1] - 40], [b[0], b[1] - 40]];
+      expect(t.call('draw_schematic_wires', { net: 'SHEET_LINK', wires: [{ from: `${t.parts[0]}.1`, to: `${t.parts[1]}.1`, via }] })).toMatchObject({ drawn: 'by hand', wires: 1 });
+      const after = t.call('get_schematic_sheet', { boardId: 'PCB1' }).drawing.nets.find((item: { net: string }) => item.net === 'SHEET_LINK');
+      expect(after.byHand).toBe(true);
+      expect(after.wires[0].points).toEqual([a, ...via, b]);
+      expect(() => t.call('draw_schematic_wires', { net: 'SHEET_LINK', wires: [{ from: `${t.parts[0]}.1`, to: `${t.parts[0]}.2` }] })).toThrow(/not a pin of net/);
+      t.call('draw_schematic_wires', { net: 'SHEET_LINK', wires: null });
+      expect(t.store.project.schematicWires).toBeUndefined();
     } finally { t.store.flush(); }
   });
 });

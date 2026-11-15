@@ -12,6 +12,7 @@ import { ControlsOverview } from './ControlsOverview';
 import { JointsOverview } from './JointsOverview';
 import { MotionOverview } from './MotionOverview';
 import { NetsOverview } from './NetsOverview';
+import { PictureOverview } from './PictureOverview';
 import { ProjectOverview } from './ProjectOverview';
 import { SchematicOverview } from './SchematicOverview';
 import { TargetsOverview } from './TargetsOverview';
@@ -31,6 +32,7 @@ const BY_KIND: Record<string, ComponentType<OverviewProps>> = {
   controls: ControlsOverview,
   connections: ConnectionsOverview,
   model: AssetOverview,
+  picture: PictureOverview,
 };
 
 /** Files of a plain kind ("data") that still have a view: the electrical side's own. */
@@ -38,6 +40,7 @@ const BY_PATH: Record<string, ComponentType<OverviewProps>> = {
   'electrical/boards.json': SchematicOverview,
   'electrical/schematic/appearance.json': SchematicOverview,
   'electrical/schematic/overview.json': SchematicOverview,
+  'electrical/schematic/wires.json': SchematicOverview,
 };
 
 /**

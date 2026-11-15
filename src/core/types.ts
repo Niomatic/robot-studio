@@ -11,6 +11,7 @@ import type { SchematicSymbol } from './symbols';
 import type { ElectricalRole, SchematicList, SchematicSection } from './electricalRole';
 import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicAppearance';
 import type { SchematicOverviewLayout } from './schematicOverview';
+import type { SchematicWire } from './schematicWires';
 import type { PcbCopperLayer, PcbStackup, PcbRuleOverrides, PcbMountingHole } from './pcbConfiguration';
 import type { PcbViewSettings } from './pcbView';
 import type { PcbFootprint } from './pcbFootprint';
@@ -572,6 +573,8 @@ export interface Project {
   schematicAppearance?: Partial<Record<SchematicAppearanceGroup, SchematicAppearance>>;
   /** Saved diagram arrangement, independent of physical part poses and PCB placements. */
   schematicOverview?: SchematicOverviewLayout;
+  /** How nets are drawn on their sheets where somebody drew them, by net id; drawing only (core/schematicWires.ts). */
+  schematicWires?: Record<string, SchematicWire[]>;
   firmware: FirmwareFile[];
   /** The projection method of this project's drawings; first angle when absent. */
   projection?: Projection;

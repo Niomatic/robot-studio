@@ -12,6 +12,8 @@ const ASSETS = 'assets/models';
 export class PackageFolder {
   /** Every text file as it is on disk — read or written here last — by path; the manifest among them. */
   private onDisk = new Map<string, string>();
+  /** The same for the binary files the project holds (its pictures). */
+  private bytesOnDisk = new Map<string, Uint8Array>();
 
   constructor(readonly dir: string) {}
 
@@ -31,6 +33,14 @@ export class PackageFolder {
     return text;
   }
 
+  private bytes(path: string): Uint8Array {
+    const file = join(this.dir, path);
+    if (!existsSync(file)) throw new Error(`The project is incomplete: ${MANIFEST_NAME} lists "${path}", which is not in ${this.dir}.`);
+    const bytes = new Uint8Array(readFileSync(file));
+    this.bytesOnDisk.set(path, bytes);
+    return bytes;
+  }
+
   /** The manifest alone: enough to say what a package is without loading it. */
   manifest(): Manifest {
     if (!this.exists) throw new Error(`There is no ${MANIFEST_NAME} in ${this.dir}: not a Robot Studio project.`);
@@ -40,18 +50,29 @@ export class PackageFolder {
   /** The project this folder holds, still to be validated; `missing` names the assets that are listed but not there. */
   read(): Unpacked & { missing: string[] } {
     this.onDisk.clear();
+    this.bytesOnDisk.clear();
     if (!this.exists) throw new Error(`There is no ${MANIFEST_NAME} in ${this.dir}: not a Robot Studio project.`);
-    const unpacked = unpackProject(readManifest(this.text(MANIFEST_NAME)), (path) => this.text(path));
+    const unpacked = unpackProject(readManifest(this.text(MANIFEST_NAME)), (path) => this.text(path), (path) => this.bytes(path));
     return { ...unpacked, missing: unpacked.assets.filter((path) => !existsSync(join(this.dir, path))) };
   }
 
   /**
    * Writes the package: each changed file whole (a temporary file, then a rename), the
-   * manifest last, and then removes the text files it wrote before that the project no
-   * longer has. `asset` supplies an asset the folder does not have yet.
+   * manifest last, and then removes the files it wrote before that the project no
+   * longer has (its texts and pictures; never an imported model). `asset` supplies an asset the folder does not have yet.
    */
   write(pkg: Package, asset: (name: string) => Uint8Array | null): void {
     const texts: Record<string, string> = { ...pkg.texts, [MANIFEST_NAME]: toJson(pkg.manifest) };
+    // Pictures first: the manifest, written last, may name them.
+    for (const [path, bytes] of Object.entries(pkg.binaries)) {
+      const was = this.bytesOnDisk.get(path);
+      if (was && Buffer.from(was).equals(Buffer.from(bytes))) continue;
+      const file = join(this.dir, path);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(`${file}.tmp`, bytes);
+      renameSync(`${file}.tmp`, file);
+      this.bytesOnDisk.set(path, bytes);
+    }
     for (const [path, text] of Object.entries(texts)) {
       if (this.onDisk.get(path) === text) continue;
       const file = join(this.dir, path);
@@ -65,10 +86,11 @@ export class PackageFolder {
       const bytes = asset(basename(entry.path));
       if (bytes) this.putAsset(basename(entry.path), bytes);
     }
-    for (const path of [...this.onDisk.keys()]) {
-      if (path in texts) continue;
+    for (const path of [...this.onDisk.keys(), ...this.bytesOnDisk.keys()]) {
+      if (path in texts || path in pkg.binaries) continue;
       rmSync(join(this.dir, path), { force: true });
       this.onDisk.delete(path);
+      this.bytesOnDisk.delete(path);
       // A folder this left empty goes too, up to the project folder itself.
       for (let dir = dirname(join(this.dir, path)); dir.length > this.dir.length && existsSync(dir) && !readdirSync(dir).length; dir = dirname(dir)) rmdirSync(dir);
     }

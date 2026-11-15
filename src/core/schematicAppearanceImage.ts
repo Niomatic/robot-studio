@@ -88,3 +88,31 @@ export function validateSchematicImageDataUrl(value: unknown): string {
   if (!size || !bounded(size)) throw new Error('Avatar bitmap metadata must match its PNG/JPEG/WebP type and dimensions must be between 1 and 2048 pixels.');
   return value;
 }
+
+export type SchematicImageType = 'png' | 'jpeg' | 'webp';
+export const SCHEMATIC_IMAGE_EXTENSION: Record<SchematicImageType, string> = { png: 'png', jpeg: 'jpg', webp: 'webp' };
+
+/** An image's bytes and its type, out of a data URL that passed validation. */
+export function schematicImageBytes(dataUrl: string): { type: SchematicImageType; bytes: Uint8Array } {
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(validateSchematicImageDataUrl(dataUrl))!;
+  return { type: match[1] as SchematicImageType, bytes: decodeBase64(match[2]) };
+}
+
+function encodeBase64(bytes: Uint8Array): string {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const [a, b, c] = [bytes[i], bytes[i + 1] ?? 0, bytes[i + 2] ?? 0];
+    const n = (a << 16) | (b << 8) | c;
+    out += alphabet[n >> 18] + alphabet[(n >> 12) & 63] + (i + 1 < bytes.length ? alphabet[(n >> 6) & 63] : '=') + (i + 2 < bytes.length ? alphabet[n & 63] : '=');
+  }
+  return out;
+}
+
+/** A picture file's bytes as the data URL the project keeps; its type is read from its first bytes, never from a name. Throws like validation. */
+export function schematicImageDataUrl(bytes: Uint8Array): string {
+  if (bytes.length > MAX_SCHEMATIC_IMAGE_BYTES) throw new Error('Avatar images must contain at most 256 KiB.');
+  const type: SchematicImageType | null = bytes[0] === 0x89 && bytes[1] === 0x50 ? 'png' : bytes[0] === 0xff && bytes[1] === 0xd8 ? 'jpeg'
+    : String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP' ? 'webp' : null;
+  if (!type) throw new Error('A picture must be a PNG, JPEG or WebP file.');
+  return validateSchematicImageDataUrl(`data:image/${type};base64,${encodeBase64(bytes)}`);
+}

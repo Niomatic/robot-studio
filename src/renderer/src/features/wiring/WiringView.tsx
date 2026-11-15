@@ -9,7 +9,7 @@ import { SchematicSheet } from '@/features/wiring/SchematicSheet';
 import { SheetNavigator } from '@/features/wiring/SheetNavigator';
 import { SheetTabs } from '@/features/wiring/SheetTabs';
 import { listTarget } from '@/features/wiring/schematicListModel';
-import { scopeKey, type SchematicScope } from '@/features/wiring/schematicScope';
+import { scopeKey, type SchematicScope } from '@core/schematicScope';
 import { schematicDocument, type SchematicAddKind, type SchematicManageTarget } from '@/features/wiring/schematicUi';
 import '@/features/wiring/wiring.css';
 

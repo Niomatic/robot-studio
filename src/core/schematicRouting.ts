@@ -1,10 +1,13 @@
-import type { SymbolSide } from '@core/symbols';
+import type { SymbolSide } from './symbols';
 
 export interface WirePoint { x: number; y: number }
 export interface WireEnd extends WirePoint { side: SymbolSide }
 export interface WireBox { x0: number; y0: number; x1: number; y1: number }
 export type WireSegment = [WirePoint, WirePoint];
 export interface WireGeometry { segments: WireSegment[]; junctions: WirePoint[] }
+/** One run of a net from a pin to a pin, as its points (the pins first and last). */
+export interface WireLink<E extends WireEnd = WireEnd> { a: E; b: E; points: WirePoint[] }
+export interface RoutedConnections<E extends WireEnd = WireEnd> extends WireGeometry { links: WireLink<E>[] }
 
 const EPS = 1e-6;
 const same = (a: WirePoint, b: WirePoint) => Math.abs(a.x - b.x) < EPS && Math.abs(a.y - b.y) < EPS;
@@ -19,8 +22,25 @@ function enters([a, b]: WireSegment, box: WireBox): boolean {
     : between(a.y, box.y0, box.y1) && Math.min(Math.max(a.x, b.x), box.x1) - Math.max(Math.min(a.x, b.x), box.x0) > EPS;
 }
 
-function segmentsOf(points: WirePoint[]): WireSegment[] {
+export function segmentsOf(points: WirePoint[]): WireSegment[] {
   return points.slice(1).flatMap((point, i) => same(points[i], point) ? [] : [[points[i], point] as WireSegment]);
+}
+
+const inLine = (a: WirePoint, b: WirePoint, c: WirePoint) => (Math.abs(a.x - b.x) < EPS && Math.abs(b.x - c.x) < EPS) || (Math.abs(a.y - b.y) < EPS && Math.abs(b.y - c.y) < EPS);
+
+/** No repeated points, no point in the middle of a straight run (a run that doubles back on itself folds away). */
+export function simplifyPath(points: WirePoint[]): WirePoint[] {
+  const out: WirePoint[] = [];
+  for (const p of points) {
+    out.push(p);
+    for (;;) {
+      const n = out.length;
+      if (n >= 2 && same(out[n - 2], out[n - 1])) out.splice(n - 1, 1);
+      else if (n >= 3 && inLine(out[n - 3], out[n - 2], out[n - 1])) out.splice(n - 2, 1);
+      else break;
+    }
+  }
+  return out;
 }
 
 /** Crossings between different nets have no dot; touching an endpoint or sharing copper is avoided. */
@@ -28,7 +48,7 @@ function touchesForeign(segment: WireSegment, foreign: WireSegment[]): boolean {
   return foreign.some((other) => segment.some((point) => contains(other, point)) || other.some((point) => contains(segment, point)));
 }
 
-function routePair(a: WireEnd, b: WireEnd, obstacles: WireBox[], foreign: WireSegment[]): WireSegment[] | null {
+function routePair(a: WireEnd, b: WireEnd, obstacles: WireBox[], foreign: WireSegment[]): { segments: WireSegment[]; points: WirePoint[] } | null {
   const tip = (end: WireEnd): WirePoint | null => {
     const d = outward(end.side);
     for (let length = 16; length <= 160; length += 12) {
@@ -54,15 +74,15 @@ function routePair(a: WireEnd, b: WireEnd, obstacles: WireBox[], foreign: WireSe
     ...lanes(xs, ao.x, bo.x).map((x) => [a, ao, { x, y: ao.y }, { x, y: bo.y }, bo, b]),
     ...lanes(ys, ao.y, bo.y).map((y) => [a, ao, { x: ao.x, y }, { x: bo.x, y }, bo, b]),
   ];
-  let best: { cost: number; segments: WireSegment[] } | null = null;
+  let best: { cost: number; segments: WireSegment[]; points: WirePoint[] } | null = null;
   for (const points of candidates) {
     const segments = segmentsOf(points);
     const cost = segments.reduce((sum, [from, to]) => sum + distance(from, to), 0) + segments.length * 8;
     if (best && cost >= best.cost) continue;
     if (segments.some((segment) => obstacles.some((box) => enters(segment, box)) || touchesForeign(segment, foreign))) continue;
-    best = { cost, segments };
+    best = { cost, segments, points };
   }
-  return best?.segments ?? null;
+  return best ? { segments: best.segments, points: simplifyPath(best.points) } : null;
 }
 
 /** Merge common trunks before counting branch directions; duplicate strokes are not branches. */
@@ -111,24 +131,39 @@ export function wireGeometry(input: WireSegment[], ends: WireEnd[]): WireGeometr
   return { segments, junctions };
 }
 
-/** A bounded local drawing heuristic; ambiguous or blocked routes fall back to named labels. */
-export function routeConnections(ends: WireEnd[], bodies: WireBox[], otherPins: WirePoint[], foreign: WireSegment[]): WireGeometry | null {
+/**
+ * A bounded local drawing heuristic; ambiguous or blocked routes fall back to named labels.
+ * `drawn` are runs already drawn by hand (their ends among `ends`): the pins they join start out
+ * joined, and only what they leave apart is routed — one run per piece, never a second loop.
+ */
+export function routeConnections<E extends WireEnd>(ends: E[], bodies: WireBox[], otherPins: WirePoint[], foreign: WireSegment[], drawn: WireLink<E>[] = []): RoutedConnections<E> | null {
   if (ends.length < 2) return null;
   const obstacles = [...bodies, ...otherPins.map((p) => ({ x0: p.x - 4, y0: p.y - 4, x1: p.x + 4, y1: p.y + 4 }))];
-  const connected = [ends[0]];
-  const remaining = ends.slice(1);
-  const segments: WireSegment[] = [];
+  // The pieces the drawn runs make, largest first: that one is where routing starts.
+  const piece = new Map<E, E[]>(ends.map((end) => [end, [end]]));
+  for (const { a, b } of drawn) {
+    const [pa, pb] = [piece.get(a), piece.get(b)];
+    if (!pa || !pb || pa === pb) continue;
+    pa.push(...pb);
+    for (const end of pb) piece.set(end, pa);
+  }
+  const pieces = [...new Set(piece.values())].sort((x, y) => y.length - x.length);
+  const connected = [...pieces[0]];
+  const remaining = pieces.slice(1);
+  const segments: WireSegment[] = drawn.flatMap((link) => segmentsOf(link.points));
+  const links: WireLink<E>[] = [...drawn];
   while (remaining.length) {
-    const choices = connected.flatMap((a) => remaining.map((b) => ({ a, b, distance: distance(a, b) }))).sort((a, b) => a.distance - b.distance);
-    let next: { b: WireEnd; route: WireSegment[] } | undefined;
+    const choices = connected.flatMap((a) => remaining.flatMap((group) => group.map((b) => ({ a, b, group, distance: distance(a, b) })))).sort((a, b) => a.distance - b.distance);
+    let next: { a: E; b: E; group: E[]; route: { segments: WireSegment[]; points: WirePoint[] } } | undefined;
     for (const choice of choices) {
       const route = routePair(choice.a, choice.b, obstacles, foreign);
-      if (route) { next = { b: choice.b, route }; break; }
+      if (route) { next = { ...choice, route }; break; }
     }
-    if (!next?.route) return null;
-    segments.push(...next.route);
-    connected.push(next.b);
-    remaining.splice(remaining.indexOf(next.b), 1);
+    if (!next) return null;
+    segments.push(...next.route.segments);
+    links.push({ a: next.a, b: next.b, points: next.route.points });
+    connected.push(...next.group);
+    remaining.splice(remaining.indexOf(next.group), 1);
   }
-  return wireGeometry(segments, ends);
+  return { ...wireGeometry(segments, ends), links };
 }

@@ -24,6 +24,8 @@ when the two disagree, fix the code or change this document in the same change.
     schematic/
       nets.json                  the netlist: what is connected to what
       sheet.json                 where each symbol sits, on which board and page, and when it last changed
+      wires.json                 the nets drawn by hand: runs pin to pin through bend points, by net id
+      pictures/part-<id>.webp    a part's picture (also board-<id>, group-<id>), shown on its symbol
     pcb/
       board.json                 the board: outline, footprints placed, copper
   code/
@@ -124,6 +126,7 @@ An entry of `files`:
 | `module` | JSON: one module definition. | `scope: project` → a custom module of the project; `scope: library` → the project's copy of a standard part. |
 | `code` | Text: one source file. | appends it to that controller's files. |
 | `asset` | Bytes. | keeps it where the files that name it can find it. |
+| `image` | Bytes: a PNG, JPEG or WebP picture. `id` says whose (`part:U1`, `board:PCB1`, `group:modules`). | an appearance that names it by `"image": "<path>"` gets the picture back as its `imageDataUrl`; a picture named but not listed is an error. |
 
 So a part is described in one place per concern, always by its id: what and where it is
 in `mechanical/assembly.json`, its symbol in `electrical/schematic/sheet.json`, its route
@@ -160,6 +163,11 @@ package opens anywhere. Robot Studio's own library is live: when it knows a modu
 that id it uses its own, and it uses the package's copy for the ones it does not know
 (a part from another person's library, or one a later version dropped). Every save
 refreshes the copies.
+
+**Pictures.** The project keeps a picture of a part, a board or a schematic group as part of
+its appearance; the package writes each as a file of its own under `electrical/schematic/pictures/`
+(its type read from its bytes), never as text inside JSON, and removes the file when the
+picture goes. There is no built-in picture library: the pictures belong to the project.
 
 **Assets.** A STEP feature names its file (`{ "op": "step", "asset": "<name>.step" }`);
 the file is `assets/models/<name>.step`, named by the hash of its content.

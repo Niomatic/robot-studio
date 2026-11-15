@@ -1,4 +1,4 @@
-import { outward, wireGeometry, type WireBox, type WireEnd, type WirePoint, type WireSegment } from './schematicRouting';
+import { outward, wireGeometry, type WireBox, type WireEnd, type WirePoint, type WireSegment } from '@core/schematicRouting';
 import { overviewSegmentBlocked as blocked } from './overviewGeometry';
 const distance = (a: WirePoint, b: WirePoint) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 export interface OverviewVisibilityFailure { reason: 'escape' | 'grid-budget' | 'search-budget' | 'disconnected'; a: WireEnd; b: WireEnd; visits?: number; grid?: number }

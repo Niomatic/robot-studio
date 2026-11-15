@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" width="720" height="400">
+  <defs>
+    <linearGradient id="can" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9ecef"/><stop offset="0.55" stop-color="#bcc3ca"/><stop offset="1" stop-color="#9aa3ab"/></linearGradient>
+    <linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a36"/><stop offset="1" stop-color="#121a23"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#c79a35"/></linearGradient>
+    <linearGradient id="usb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde1"/><stop offset="1" stop-color="#8f979e"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter>
+  </defs>
+  <!-- the DevKit board: long side horizontal, USB on the left, the module with its antenna on the right -->
+  <g filter="url(#shadow)">
+    <rect x="18" y="30" width="324" height="140" rx="7" fill="url(#pcb)"/>
+  </g>
+  <rect x="18" y="30" width="324" height="140" rx="7" fill="none" stroke="#2f3d4c" stroke-width="1.5"/>
+  <!-- two rows of 15 header pins -->
+  <g fill="url(#gold)" stroke="#8a6a1e" stroke-width="0.8">
+    <g id="row">
+      <circle cx="44" cy="44" r="5.2"/><circle cx="62.4" cy="44" r="5.2"/><circle cx="80.8" cy="44" r="5.2"/><circle cx="99.2" cy="44" r="5.2"/><circle cx="117.6" cy="44" r="5.2"/>
+      <circle cx="136" cy="44" r="5.2"/><circle cx="154.4" cy="44" r="5.2"/><circle cx="172.8" cy="44" r="5.2"/><circle cx="191.2" cy="44" r="5.2"/><circle cx="209.6" cy="44" r="5.2"/>
+      <circle cx="228" cy="44" r="5.2"/><circle cx="246.4" cy="44" r="5.2"/><circle cx="264.8" cy="44" r="5.2"/><circle cx="283.2" cy="44" r="5.2"/><circle cx="301.6" cy="44" r="5.2"/>
+    </g>
+    <g transform="translate(0 112)">
+      <circle cx="44" cy="44" r="5.2"/><circle cx="62.4" cy="44" r="5.2"/><circle cx="80.8" cy="44" r="5.2"/><circle cx="99.2" cy="44" r="5.2"/><circle cx="117.6" cy="44" r="5.2"/>
+      <circle cx="136" cy="44" r="5.2"/><circle cx="154.4" cy="44" r="5.2"/><circle cx="172.8" cy="44" r="5.2"/><circle cx="191.2" cy="44" r="5.2"/><circle cx="209.6" cy="44" r="5.2"/>
+      <circle cx="228" cy="44" r="5.2"/><circle cx="246.4" cy="44" r="5.2"/><circle cx="264.8" cy="44" r="5.2"/><circle cx="283.2" cy="44" r="5.2"/><circle cx="301.6" cy="44" r="5.2"/>
+    </g>
+  </g>
+  <g fill="#1a1208">
+    <circle cx="44" cy="44" r="2"/><circle cx="62.4" cy="44" r="2"/><circle cx="80.8" cy="44" r="2"/><circle cx="99.2" cy="44" r="2"/><circle cx="117.6" cy="44" r="2"/><circle cx="136" cy="44" r="2"/><circle cx="154.4" cy="44" r="2"/><circle cx="172.8" cy="44" r="2"/><circle cx="191.2" cy="44" r="2"/><circle cx="209.6" cy="44" r="2"/><circle cx="228" cy="44" r="2"/><circle cx="246.4" cy="44" r="2"/><circle cx="264.8" cy="44" r="2"/><circle cx="283.2" cy="44" r="2"/><circle cx="301.6" cy="44" r="2"/>
+    <circle cx="44" cy="156" r="2"/><circle cx="62.4" cy="156" r="2"/><circle cx="80.8" cy="156" r="2"/><circle cx="99.2" cy="156" r="2"/><circle cx="117.6" cy="156" r="2"/><circle cx="136" cy="156" r="2"/><circle cx="154.4" cy="156" r="2"/><circle cx="172.8" cy="156" r="2"/><circle cx="191.2" cy="156" r="2"/><circle cx="209.6" cy="156" r="2"/><circle cx="228" cy="156" r="2"/><circle cx="246.4" cy="156" r="2"/><circle cx="264.8" cy="156" r="2"/><circle cx="283.2" cy="156" r="2"/><circle cx="301.6" cy="156" r="2"/>
+  </g>
+  <!-- micro-USB at the left edge -->
+  <rect x="8" y="86" width="30" height="28" rx="3" fill="url(#usb)" stroke="#6c747b"/>
+  <rect x="12" y="93" width="20" height="14" rx="2" fill="#30363c"/>
+  <!-- USB bridge chip and regulator -->
+  <rect x="58" y="80" width="30" height="30" rx="2" fill="#15191d" stroke="#3a434c"/>
+  <circle cx="63" cy="85" r="1.6" fill="#596572"/>
+  <rect x="58" y="117" width="22" height="13" rx="1.5" fill="#15191d" stroke="#3a434c"/>
+  <!-- the two buttons (EN, BOOT) -->
+  <g><rect x="98" y="62" width="20" height="14" rx="2" fill="#c9cfd4" stroke="#7b848c"/><circle cx="108" cy="69" r="4" fill="#2b2f33"/></g>
+  <g><rect x="98" y="124" width="20" height="14" rx="2" fill="#c9cfd4" stroke="#7b848c"/><circle cx="108" cy="131" r="4" fill="#2b2f33"/></g>
+  <!-- an LED -->
+  <rect x="134" y="66" width="8" height="5" rx="1" fill="#e8504a"/>
+  <!-- the radio module: its metal can, then the antenna on its own board -->
+  <rect x="160" y="58" width="176" height="84" rx="3" fill="#1b2230" stroke="#384456"/>
+  <rect x="166" y="63" width="110" height="74" rx="3" fill="url(#can)" stroke="#8a929a"/>
+  <path d="M170 67h102v66H170Z" fill="none" stroke="#ffffff" stroke-opacity="0.45"/>
+  <g fill="#7d868f" opacity="0.65"><rect x="180" y="84" width="60" height="4" rx="2"/><rect x="180" y="94" width="42" height="4" rx="2"/><rect x="180" y="104" width="50" height="4" rx="2"/></g>
+  <path d="M284 70h40v10h-34v10h34v10h-34v10h34v10h-34v10h40" fill="none" stroke="#c99b3a" stroke-width="3" stroke-linejoin="round"/>
+</svg>

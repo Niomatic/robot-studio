@@ -3,6 +3,7 @@ import { normalizeBoards } from './boards';
 import { normalizeSchematicSheets } from './schematicSheets';
 import { normalizeSchematicAppearance } from './schematicAppearance';
 import { normalizeSchematicOverview } from './schematicOverview';
+import { normalizeSchematicWires } from './schematicWires';
 import { ELECTRICAL_ROLES, isElectricalRole } from './electricalRole';
 import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
@@ -333,6 +334,7 @@ export function normalizeProject(raw: any): Project {
     ...(Array.isArray(raw.connections) ? { connections: raw.connections.filter((c: any) => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.kind === 'string') } : {}),
     ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
     ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),
+    ...(raw.schematicWires !== undefined ? { schematicWires: structuredClone(raw.schematicWires) } : {}),
     pcb: {
       width: raw.pcb?.width ?? base.pcb.width,
       height: raw.pcb?.height ?? base.pcb.height,
@@ -383,5 +385,6 @@ export function normalizeProject(raw: any): Project {
   normalizeSchematicSheets(p);
   normalizeSchematicAppearance(p);
   normalizeSchematicOverview(p);
+  normalizeSchematicWires(p);
   return p;
 }

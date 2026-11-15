@@ -11,7 +11,7 @@ import type { ModuleLookup, Net, Project } from './types';
 
 interface Face { face: string; sheet: string | null }
 
-/** Each electrical part as what its symbol and its row show: name, part, page, place, avatar, pins and connections. */
+/** Each electrical part as what its symbol and its row show: name, part, page, place, avatar, pins, connections and how they are drawn. */
 function faces(project: Project, lookup: ModuleLookup): Map<string, Face> {
   const nets = new Map<string, Net[]>();
   for (const net of project.nets) for (const node of net.nodes) {
@@ -25,7 +25,7 @@ function faces(project: Project, lookup: ModuleLookup): Map<string, Face> {
     if (!electricalRole(def)) continue;
     const at = schematicSheetOfPart(project, part.id);
     const sheet = at ? `${at.boardId}/${at.sheetId}` : null;
-    out.set(part.id, { sheet, face: JSON.stringify([part.name, part.moduleId, sheet, part.schematic ?? null, part.schematicAppearance ?? null, def!.pins, nets.get(part.id) ?? []]) });
+    out.set(part.id, { sheet, face: JSON.stringify([part.name, part.moduleId, sheet, part.schematic ?? null, part.schematicAppearance ?? null, def!.pins, (nets.get(part.id) ?? []).map((net) => [net, project.schematicWires?.[net.id] ?? null])]) });
   }
   return out;
 }

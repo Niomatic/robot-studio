@@ -1,9 +1,9 @@
-import { isInside } from '@core/assembly';
-import { boardById } from '@core/boards';
-import { electricalRole } from '@core/electricalRole';
-import { symbolLayout } from '@core/schematic';
-import { projectForSchematicSheet, schematicSheetById } from '@core/schematicSheets';
-import type { ModuleLookup, Project } from '@core/types';
+import { isInside } from './assembly';
+import { boardById } from './boards';
+import { electricalRole } from './electricalRole';
+import { symbolLayout } from './schematic';
+import { projectForSchematicSheet, schematicSheetById } from './schematicSheets';
+import type { ModuleLookup, Project } from './types';
 
 export type SchematicScope = { kind: 'board'; boardId: string; sheetId: string }
   | { kind: 'actuators' | 'batteries' | 'modules'; assemblyId?: string | null };

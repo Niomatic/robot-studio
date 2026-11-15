@@ -5,7 +5,7 @@ import { PASSIVES } from '@core/catalog/passives';
 import { createProject } from '@core/project';
 import type { ModuleDef, Project } from '@core/types';
 import { NetLines } from './NetLines';
-import { routeConnections, wireGeometry, type WireBox, type WireEnd, type WirePoint, type WireSegment } from './schematicRouting';
+import { routeConnections, wireGeometry, type WireBox, type WireEnd, type WirePoint, type WireSegment } from '@core/schematicRouting';
 import { netViews, sheetExtent, sheetSymbols } from './wiringModel';
 
 const onSegment = ([a, b]: WireSegment, p: WirePoint) => p.x >= Math.min(a.x, b.x) && p.x <= Math.max(a.x, b.x) && p.y >= Math.min(a.y, b.y) && p.y <= Math.max(a.y, b.y);

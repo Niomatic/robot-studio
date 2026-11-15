@@ -120,3 +120,13 @@
   stroke: none;
   font: 15px 'Times New Roman', Georgia, serif;
 }
+/* A selected net's wires in edit state (brief 111): grab a segment, drag it across itself. */
+.schematic-workspace .wire-edit-hit { stroke: transparent; stroke-width: 12; stroke-linecap: butt; pointer-events: stroke; }
+.schematic-workspace .wire-edit-hit.moves-y { cursor: ns-resize; }
+.schematic-workspace .wire-edit-hit.moves-x { cursor: ew-resize; }
+.schematic-workspace .wire-edit-hit:hover { stroke: var(--accent-soft); }
+.schematic-workspace .wire-edit-handle { fill: var(--sch-paper); stroke: var(--accent); stroke-width: 1.4; }
+.schematic-workspace .wire-edit-vertex { fill: var(--accent); stroke: none; }
+/* A part's picture at the top of its box, under a hairline. */
+.schematic-workspace .schematic-symbol-picture { image-rendering: auto; }
+.schematic-workspace .schematic-symbol-picture-rule { stroke: var(--sch-border); stroke-width: 1; opacity: 0.55; }

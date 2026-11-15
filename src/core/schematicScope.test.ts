@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { BUILTIN_CATALOG } from '@core/catalog';
-import { applyCommand, type Command } from '@core/commands';
-import { createProject } from '@core/project';
+import { BUILTIN_CATALOG } from './catalog';
+import { applyCommand, type Command } from './commands';
+import { createProject } from './project';
 import { projectForSchematicScope, scopeKey } from './schematicScope';
 
 it('keeps device groups separate from board drawings without changing PCB ownership or global wiring', () => {

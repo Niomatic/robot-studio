@@ -1,0 +1,108 @@
+import { simplifyPath, type WirePoint } from './schematicRouting';
+import type { SymbolSide } from './symbols';
+import type { Net, PinRef, Project, Vec2 } from './types';
+
+/**
+ * How a net is drawn on its schematic sheet, when somebody drew it (brief 111): runs from a pin
+ * to a pin through bend points, in sheet units (20 = one grid step). Drawing only — what is
+ * connected is the net's pins; a net nobody drew is routed automatically. Kept apart from the
+ * netlist in `Project.schematicWires`, by net id. (Not the robot's physical wires: those are parts.)
+ */
+export interface SchematicWire { from: PinRef; to: PinRef; via: Vec2[] }
+
+export const MAX_SCHEMATIC_WIRES = 256;
+export const MAX_SCHEMATIC_BENDS = 64;
+const LIMIT = 1e6;
+
+const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const key = (ref: PinRef) => `${ref.partId}.${ref.pinId}`;
+const round = (v: number) => Math.round(v * 10) / 10;
+
+function pinOf(value: unknown, net: Net, what: string): PinRef {
+  const ref = record(value) && typeof value.partId === 'string' && typeof value.pinId === 'string' ? { partId: value.partId, pinId: value.pinId } : null;
+  if (!ref) throw new Error(`A schematic wire's ${what} must be a pin ({ partId, pinId }).`);
+  if (!net.nodes.some((node) => key(node) === key(ref))) throw new Error(`${key(ref)} is not a pin of net ${net.name}: a schematic wire only draws a net, it never connects. Use connect_pins first.`);
+  return ref;
+}
+
+/** The wires given for one net, checked: both ends pins of that net, bend points finite. Throws an actionable error. */
+export function validateSchematicWires(net: Net, value: unknown): SchematicWire[] {
+  if (!Array.isArray(value)) throw new Error('Schematic wires must be a list of { from, to, via }.');
+  if (value.length > MAX_SCHEMATIC_WIRES) throw new Error(`A net is drawn with at most ${MAX_SCHEMATIC_WIRES} wires.`);
+  return value.map((wire) => {
+    if (!record(wire) || Object.keys(wire).some((k) => !['from', 'to', 'via'].includes(k))) throw new Error('A schematic wire accepts only from, to and via.');
+    const from = pinOf(wire.from, net, 'start'), to = pinOf(wire.to, net, 'end');
+    if (key(from) === key(to)) throw new Error(`A schematic wire must join two different pins (${key(from)} twice).`);
+    const via = wire.via ?? [];
+    if (!Array.isArray(via) || via.length > MAX_SCHEMATIC_BENDS) throw new Error(`Bend points ("via") are a list of at most ${MAX_SCHEMATIC_BENDS} [x, y] pairs.`);
+    return { from, to, via: via.map((point): Vec2 => {
+      if (!Array.isArray(point) || point.length !== 2 || !point.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= LIMIT)) throw new Error(`A bend point must be [x, y] with finite numbers within ±${LIMIT}.`);
+      return [round(point[0]), round(point[1])];
+    }) };
+  });
+}
+
+/** Wires whose net or pins are gone go; a net left with none is drawn automatically again. */
+export function pruneSchematicWires(project: Project): void {
+  const all = project.schematicWires;
+  if (!all) return;
+  const nets = new Map(project.nets.map((net) => [net.id, new Set(net.nodes.map(key))]));
+  for (const [id, wires] of Object.entries(all)) {
+    const pins = nets.get(id);
+    const kept = pins ? wires.filter((wire) => pins.has(key(wire.from)) && pins.has(key(wire.to))) : [];
+    if (kept.length) all[id] = kept;
+    else delete all[id];
+  }
+  if (!Object.keys(all).length) delete project.schematicWires;
+}
+
+/** A project file's drawn wires: refused when malformed, pruned when stale. */
+export function normalizeSchematicWires(project: Project): void {
+  const raw = project.schematicWires as unknown;
+  if (raw === undefined) return;
+  if (!record(raw)) throw new Error('Project schematicWires must be an object of net ids.');
+  const out: Record<string, SchematicWire[]> = {};
+  for (const [id, wires] of Object.entries(raw)) {
+    const net = project.nets.find((item) => item.id === id);
+    if (!net || !Array.isArray(wires)) continue;
+    // Pins may have left the net in an older file: keep what still holds, check the rest of the shape strictly.
+    const pins = new Set(net.nodes.map(key));
+    out[id] = validateSchematicWires(net, wires.filter((wire) => record(wire) && record(wire.from) && record(wire.to) && pins.has(key(wire.from as unknown as PinRef)) && pins.has(key(wire.to as unknown as PinRef))));
+  }
+  project.schematicWires = out;
+  pruneSchematicWires(project);
+}
+
+/** Moves the drawing of nets that were merged into one onto the one that stays. */
+export function mergeSchematicWires(project: Project, into: string, from: string): void {
+  const moved = project.schematicWires?.[from];
+  if (!moved) return;
+  project.schematicWires![into] = [...(project.schematicWires![into] ?? []), ...moved];
+  delete project.schematicWires![from];
+}
+
+const horizontal = (side: SymbolSide) => side === 'left' || side === 'right';
+
+/**
+ * The drawn line of a wire: pin, bend points, pin, made orthogonal. Two points that share no
+ * axis get a corner — leaving a pin along the pin's own direction, horizontal first elsewhere —
+ * which is also how a run follows a symbol that was moved after it was drawn.
+ */
+export function wirePath(from: WirePoint & { side: SymbolSide }, via: Vec2[], to: WirePoint & { side: SymbolSide }): WirePoint[] {
+  const points: WirePoint[] = [{ x: from.x, y: from.y }, ...via.map(([x, y]) => ({ x, y })), { x: to.x, y: to.y }];
+  const out: WirePoint[] = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const [p, q] = [points[i - 1], points[i]];
+    if (p.x !== q.x && p.y !== q.y) {
+      const first = i === 1, last = i === points.length - 1;
+      if (first && last && horizontal(from.side) === horizontal(to.side)) {
+        // Both pins face the same axis: a Z with its middle run half-way.
+        if (horizontal(from.side)) { const x = Math.round((p.x + q.x) / 40) * 20; out.push({ x, y: p.y }, { x, y: q.y }); }
+        else { const y = Math.round((p.y + q.y) / 40) * 20; out.push({ x: p.x, y }, { x: q.x, y }); }
+      } else if (first ? horizontal(from.side) : last ? !horizontal(to.side) : true) out.push({ x: q.x, y: p.y });
+      else out.push({ x: p.x, y: q.y });
+    }
+    out.push(q);
+  }
+  return simplifyPath(out);
+}

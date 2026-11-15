@@ -120,15 +120,21 @@
         "y": 40
       },
       "boardId": "PCB1",
-      "schematicSheetId": "SCH1"
+      "schematicSheetId": "SCH1",
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-U1.webp"
+      }
     },
     "U2": {
       "schematic": {
         "x": 80,
-        "y": 660
+        "y": 740
       },
       "boardId": "PCB1",
-      "schematicSheetId": "SCH1"
+      "schematicSheetId": "SCH1",
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-U2.webp"
+      }
     },
     "DRV1": {
       "schematic": {
@@ -149,7 +155,7 @@
     "S2": {
       "schematic": {
         "x": 420,
-        "y": 660
+        "y": 740
       },
       "boardId": "PCB1",
       "schematicSheetId": "SCH1"

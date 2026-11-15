@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useApp, useLookup } from '@/state/store';
 import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
-import { projectForSchematicScope } from '@/features/wiring/schematicScope';
+import { projectForSchematicScope } from '@core/schematicScope';
 import { netViews, sheetExtent, sheetSymbols } from '@/features/wiring/wiringModel';
 
 /** The sheet itself in miniature: its real symbols where they sit and its wires as routed — no picture is made up. */

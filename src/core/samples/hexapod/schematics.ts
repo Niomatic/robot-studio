@@ -1,5 +1,6 @@
 import type { Run } from './assembler';
 import type { Electronics } from './electronics';
+import { ESP32_DEVKIT_PICTURE, PI_ZERO_2W_PICTURE } from './pictures';
 
 /** Functional drawing pages of the same carrier PCB; no parts or connections are copied. */
 export function buildSchematics(run: Run, parts: Electronics): void {
@@ -11,5 +12,8 @@ export function buildSchematics(run: Run, parts: Electronics): void {
   run({ type: 'schematic.sheet.assign', boardId, sheetId: 'SCH1', partIds: [parts.esp32, parts.pi, parts.imu] });
   run({ type: 'schematic.sheet.assign', boardId, sheetId: drivers, partIds: [parts.drivers.L, parts.drivers.R, parts.pullup] });
   run({ type: 'schematic.sheet.assign', boardId, sheetId: power, partIds: [parts.buck, parts.input] });
+  // The two computers carry a picture, so a reader of the sheet knows them at a glance (brief 111).
+  run({ type: 'schematic.appearance.set', target: { kind: 'part', id: parts.esp32 }, appearance: { imageDataUrl: ESP32_DEVKIT_PICTURE } });
+  run({ type: 'schematic.appearance.set', target: { kind: 'part', id: parts.pi }, appearance: { imageDataUrl: PI_ZERO_2W_PICTURE } });
   for (const sheetId of ['SCH1', drivers, power]) run({ type: 'schematic.arrange', boardId, sheetId });
 }

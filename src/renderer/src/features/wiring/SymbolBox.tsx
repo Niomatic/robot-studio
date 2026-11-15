@@ -71,6 +71,10 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
         <text className="schematic-symbol-subtype" pointerEvents="none">{captions.map((line, i) => <tspan key={i} x={passive ? 66 : 0} y={(passive ? 45 : height + 36) + i * 13}>{line}</tspan>)}</text>
       </> : <>
         <rect className="sym-body" width={width} height={height} pointerEvents="none" />
+        {sym.picture && layout.picture && <>
+          <image className="schematic-symbol-picture" href={sym.picture} x={layout.picture.x0} y={layout.picture.y0} width={layout.picture.x1 - layout.picture.x0} height={layout.picture.y1 - layout.picture.y0} preserveAspectRatio="xMidYMid meet" pointerEvents="none" />
+          <line className="schematic-symbol-picture-rule" x1={0} x2={width} y1={layout.picture.y1 + 7} y2={layout.picture.y1 + 7} pointerEvents="none" />
+        </>}
         <text className="sym-ref" x={0} y={-12} pointerEvents="none">{part.id}</text>
         <text className="sym-name" pointerEvents="none">{names.map((line, i) => <tspan key={i} x={0} y={height + 21 + i * 18}>{line}</tspan>)}</text>
         <text className="schematic-symbol-role" pointerEvents="none">{roles.map((line, i) => <tspan key={i} x={0} y={height + 21 + names.length * 18 + i * 17}>{line}</tspan>)}</text>

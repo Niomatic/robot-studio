@@ -1,3 +1,4 @@
+import { schematicImageDataUrl } from '../schematicAppearanceImage';
 import { PROJECT_FORMAT } from '../types';
 import { MANIFEST_NAME, PACKAGE_FORMAT, checkPath, type Manifest, type PackageEntry } from './format';
 
@@ -35,7 +36,7 @@ export function readManifest(text: string): Manifest {
  * when it is not there). Files are taken in the order of the manifest, each by what it
  * `holds` — which is all a reader has to know about the layout.
  */
-export function unpackProject(manifest: Manifest, read: (path: string) => string): Unpacked {
+export function unpackProject(manifest: Manifest, read: (path: string) => string, readBytes?: (path: string) => Uint8Array): Unpacked {
   const project: Record<string, unknown> = { format: manifest.schema ?? PROJECT_FORMAT, ...(isObject(manifest.settings) ? manifest.settings : {}), ...manifest.project };
   const motions: unknown[] = [];
   const firmware: unknown[] = [];
@@ -43,6 +44,7 @@ export function unpackProject(manifest: Manifest, read: (path: string) => string
   const library: unknown[] = [];
   const assets: string[] = [];
   const ofParts: Record<string, unknown>[] = [];
+  const pictures = new Map<string, string>();
 
   const json = (entry: PackageEntry): unknown => {
     try {
@@ -80,6 +82,14 @@ export function unpackProject(manifest: Manifest, read: (path: string) => string
       case 'asset':
         assets.push(entry.path);
         break;
+      case 'image':
+        if (!readBytes) throw new Error(`${entry.path} is a picture, and this reader takes text only.`);
+        try {
+          pictures.set(entry.path, schematicImageDataUrl(readBytes(entry.path)));
+        } catch (e) {
+          throw new Error(`Could not read ${entry.path}: ${(e as Error).message}`);
+        }
+        break;
       default:
         // Saving would drop what this reader cannot take in.
         throw new Error(`${entry.path} holds "${String(entry.holds)}", which this Robot Studio does not know. Open the project with a newer Robot Studio.`);
@@ -91,6 +101,19 @@ export function unpackProject(manifest: Manifest, read: (path: string) => string
       if (!isObject(part)) continue;
       for (const doc of ofParts) if (isObject(doc[part.id as string])) Object.assign(part, doc[part.id as string]);
     }
+  }
+  // Every appearance that names a picture file gets the picture back.
+  const looks = [
+    ...(Array.isArray(project.parts) ? project.parts.map((part) => isObject(part) && part.schematicAppearance) : []),
+    ...(Array.isArray(project.boards) ? project.boards.map((board) => isObject(board) && board.appearance) : []),
+    ...(isObject(project.schematicAppearance) ? Object.values(project.schematicAppearance) : []),
+  ];
+  for (const look of looks) {
+    if (!isObject(look) || look.image === undefined) continue;
+    const image = typeof look.image === 'string' ? pictures.get(look.image) : undefined;
+    if (!image) throw new Error(`${MANIFEST_NAME}: a picture "${String(look.image)}" is named but not listed in the package.`);
+    look.imageDataUrl = image;
+    delete look.image;
   }
   return { project: { ...project, motions, firmware, customModules }, library, assets };
 }

@@ -10,7 +10,7 @@ export const MANIFEST_NAME = 'project.robotstudio';
 export const ARCHIVE_SUFFIX = '.robotstudio.zip';
 
 /** How a reader takes a file in. */
-export type Holds = 'project' | 'parts' | 'motion' | 'module' | 'code' | 'asset';
+export type Holds = 'project' | 'parts' | 'motion' | 'module' | 'code' | 'asset' | 'image';
 
 export interface PackageEntry {
   /** From the project folder: forward slashes, never absolute, never upwards. */
@@ -21,7 +21,7 @@ export interface PackageEntry {
   title: string;
   /** One line about what is in it. */
   summary?: string;
-  /** The module or motion it holds. */
+  /** The module or motion it holds; for a picture, whose it is ("part:U1", "board:PCB1", "group:modules"). */
   id?: string;
   /** A module: defined in this project, or the project's copy of a standard part. */
   scope?: 'project' | 'library';
@@ -46,6 +46,8 @@ export interface Package {
   manifest: Manifest;
   /** Every text file by path, the manifest excepted. */
   texts: Record<string, string>;
+  /** The binary files the project itself holds (its pictures), by path. */
+  binaries: Record<string, Uint8Array>;
 }
 
 /** The package as the Project place lists it: where it is, and every file with its size. */

@@ -1,6 +1,7 @@
 import { arrangeSchematic } from '../schematic';
 import { boardLayout, projectBoards, projectForBoard } from '../boards';
 import { projectForSchematicSheet } from '../schematicSheets';
+import { mergeSchematicWires, validateSchematicWires, type SchematicWire } from '../schematicWires';
 import type { ModuleLookup, Net, PinRef, Project } from '../types';
 import { AUTO_NET, defOf, findNet, nextAutoNetName, nextSeqId, partOf, pruneNets, uniqueNetName } from './shared';
 
@@ -11,7 +12,9 @@ export type NetCommand =
   | { type: 'net.remove'; net: string }
   | { type: 'net.rename'; net: string; name: string }
   /** Puts every symbol of the wiring sheet back in tidy columns. */
-  | { type: 'schematic.arrange'; boardId?: string | null; sheetId?: string };
+  | { type: 'schematic.arrange'; boardId?: string | null; sheetId?: string }
+  /** How one net is drawn on its sheet: pin-to-pin runs with bend points; null draws it automatically again. */
+  | { type: 'schematic.wires.set'; net: string; wires: SchematicWire[] | null };
 
 type Result = Record<string, unknown>;
 
@@ -67,6 +70,7 @@ function connect(p: Project, cmd: Extract<NetCommand, { type: 'net.connect' }>, 
       const pcb = boardLayout(p, board.id);
       for (const copper of [...pcb.traces, ...pcb.vias]) if (copper.netId === other.id) copper.netId = net.id;
     }
+    mergeSchematicWires(p, net.id, other.id);
     p.nets = p.nets.filter((n) => n !== other);
   }
   for (const r of refs) if (!net.nodes.some((x) => samePin(x, r))) net.nodes.push(r);
@@ -117,7 +121,20 @@ function arrange(p: Project, lookup: ModuleLookup, boardId?: string | null, shee
   const target = sheetId !== undefined ? projectForSchematicSheet(p, boardId ?? undefined, sheetId) : boardId === undefined ? p : projectForBoard(p, boardId);
   const places = arrangeSchematic(target, lookup);
   for (const part of p.parts) if (places[part.id]) part.schematic = places[part.id];
+  // Runs drawn by hand between symbols that were moved apart would make no sense: they are drawn automatically again.
+  for (const net of p.nets) if (p.schematicWires?.[net.id] && net.nodes.some((node) => places[node.partId])) delete p.schematicWires[net.id];
   return { arranged: Object.keys(places).length };
+}
+
+function drawWires(p: Project, cmd: Extract<NetCommand, { type: 'schematic.wires.set' }>): Result {
+  const net = findNet(p, cmd.net);
+  const wires = cmd.wires === null ? [] : validateSchematicWires(net, cmd.wires);
+  if (wires.length) p.schematicWires = { ...p.schematicWires, [net.id]: wires };
+  else if (p.schematicWires) {
+    delete p.schematicWires[net.id];
+    if (!Object.keys(p.schematicWires).length) delete p.schematicWires;
+  }
+  return { netId: net.id, net: net.name, drawn: wires.length ? 'by hand' : 'automatically', wires: wires.length };
 }
 
 export function applyNetCommand(p: Project, cmd: NetCommand, lookup: ModuleLookup): Result {
@@ -132,5 +149,7 @@ export function applyNetCommand(p: Project, cmd: NetCommand, lookup: ModuleLooku
       return rename(p, cmd);
     case 'schematic.arrange':
       return arrange(p, lookup, cmd.boardId, cmd.sheetId);
+    case 'schematic.wires.set':
+      return drawWires(p, cmd);
   }
 }

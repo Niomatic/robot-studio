@@ -1,10 +1,13 @@
-import type { Category, ModuleDef, ModuleLookup, PinDef, Project } from './types';
+import type { Category, ModuleDef, ModuleLookup, PartInstance, PinDef, Project } from './types';
+import { resolvedSchematicAppearance } from './schematicAppearance';
 import { symbolGraphic, type SymbolPrimitive, type SymbolSide } from './symbols';
 import { deviceSymbol } from './deviceSymbols';
 import type { SymbolGraphicData } from './symbols';
 
 /** Schematic sheet metrics (sheet units ≈ px at 100 % zoom). */
 export const SCH = { pitch: 20, stub: 20, header: 30, bottom: 12, charWidth: 8.4, minWidth: 160, grid: 20 };
+/** The band at the top of a module's box that shows its picture (brief 111): a whole number of grid steps, so pins stay on the grid. */
+export const PICTURE_BAND = 80;
 
 export interface SymbolPin {
   pin: PinDef;
@@ -28,11 +31,15 @@ export interface SymbolLayout {
   body: SymbolBounds;
   /** Leads and reserved reference/value/name space, used by Tidy without moving saved layouts. */
   bounds: SymbolBounds;
+  /** Where the part's picture goes, inside the top of the box; only module boxes of parts that have one. */
+  picture?: SymbolBounds;
 }
 
 const cache = new WeakMap<ModuleDef, SymbolLayout>();
+const pictured = new WeakMap<ModuleDef, SymbolLayout>();
 
-function layoutOf(def: ModuleDef, pinsShown: PinDef[]): SymbolLayout {
+function layoutOf(def: ModuleDef, pinsShown: PinDef[], picture = false): SymbolLayout {
+  const header = SCH.header + (picture ? PICTURE_BAND : 0);
   const left: PinDef[] = [];
   const right: PinDef[] = [];
   for (const p of pinsShown) {
@@ -49,11 +56,11 @@ function layoutOf(def: ModuleDef, pinsShown: PinDef[]): SymbolLayout {
   const raw = Math.max(SCH.minWidth, (longest('left') + longest('right')) * SCH.charWidth + 44);
   const width = Math.ceil(raw / SCH.grid) * SCH.grid;
   const rows = Math.max(left.length, right.length, 1);
-  const height = Math.ceil((SCH.header + rows * SCH.pitch + SCH.bottom) / SCH.grid) * SCH.grid;
+  const height = Math.ceil((header + rows * SCH.pitch + SCH.bottom) / SCH.grid) * SCH.grid;
 
   const pins: SymbolPin[] = [];
-  left.forEach((pin, i) => pins.push({ pin, side: 'left', x: -SCH.stub, y: SCH.header + i * SCH.pitch + SCH.pitch / 2 }));
-  right.forEach((pin, i) => pins.push({ pin, side: 'right', x: width + SCH.stub, y: SCH.header + i * SCH.pitch + SCH.pitch / 2 }));
+  left.forEach((pin, i) => pins.push({ pin, side: 'left', x: -SCH.stub, y: header + i * SCH.pitch + SCH.pitch / 2 }));
+  right.forEach((pin, i) => pins.push({ pin, side: 'right', x: width + SCH.stub, y: header + i * SCH.pitch + SCH.pitch / 2 }));
   const primitives: SymbolPrimitive[] = [
     { type: 'rect', x: 0, y: 0, width, height, strokeWidth: 1.6, fill: 'background' },
     ...pins.map(({ x, y, side }): SymbolPrimitive => ({ type: 'line', x1: side === 'left' ? 0 : width, y1: y, x2: x, y2: y, strokeWidth: 1.6 })),
@@ -61,14 +68,16 @@ function layoutOf(def: ModuleDef, pinsShown: PinDef[]): SymbolLayout {
   return { width, height, pins, byId: Object.fromEntries(pins.map((p) => [p.pin.id, p])), primitives,
     body: { x0: 0, y0: 0, x1: width, y1: height },
     bounds: { x0: -SCH.stub - 12, y0: -32, x1: width + SCH.stub + 12, y1: height + 110 },
+    ...(picture ? { picture: { x0: 8, y0: 8, x1: width - 8, y1: PICTURE_BAND + 16 } } : {}),
   };
 }
 
 /**
  * The symbol of a module: a box with its pins left and right. With `only`, just those
  * pins are drawn (the sheet's "connected pins" view); full bounds and all anchor positions stay fixed.
+ * With `picture`, a module box opens with a band for the part's picture and its pins sit lower.
  */
-export function symbolLayout(def: ModuleDef, only?: Set<string>): SymbolLayout {
+export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false): SymbolLayout {
   const device = !def.schematicSymbol && deviceSymbol(def);
   if (device) {
     const pins = device.pins.map(({ pinId, ...at }) => ({ ...at, pin: def.pins!.find((pin) => pin.id === pinId)! }));
@@ -85,10 +94,11 @@ export function symbolLayout(def: ModuleDef, only?: Set<string>): SymbolLayout {
     const bounds = { x0: connector ? -24 : -8, y0: connector ? -24 : -16, x1: graphic.width + (connector ? 40 : 110), y1: graphic.height + (connector ? 60 : 30) };
     return { width: graphic.width, height: graphic.height, pins, byId: Object.fromEntries(pins.map((pin) => [pin.pin.id, pin])), primitives: graphic.primitives, body, bounds };
   }
-  let layout = cache.get(def);
+  const store = picture ? pictured : cache;
+  let layout = store.get(def);
   if (!layout) {
-    layout = layoutOf(def, def.pins ?? []);
-    cache.set(def, layout);
+    layout = layoutOf(def, def.pins ?? [], picture);
+    store.set(def, layout);
   }
   if (!only) return layout;
   const pins = layout.pins.filter((pin) => only.has(pin.pin.id));
@@ -112,8 +122,20 @@ interface Box {
   y1: number;
 }
 
-function freeSlot(occupied: Box[], def: ModuleDef, columnX = COLUMN_X): { x: number; y: number } {
-  const me = symbolLayout(def);
+/** The picture a part's symbol shows: its own or its group's image, on a module box only. */
+export function schematicPicture(project: Project, lookup: ModuleLookup, part: PartInstance): string | undefined {
+  const def = lookup(part.moduleId);
+  if (!def?.pins?.length || def.schematicSymbol || deviceSymbol(def)) return undefined;
+  return resolvedSchematicAppearance(project, lookup, { kind: 'part', id: part.id }).imageDataUrl ?? undefined;
+}
+
+/** A part's symbol as its sheet draws it: with the band for its picture when it has one. */
+export function partSymbolLayout(project: Project, lookup: ModuleLookup, part: PartInstance, only?: Set<string>): SymbolLayout | null {
+  const def = lookup(part.moduleId);
+  return def?.pins?.length ? symbolLayout(def, only, !!schematicPicture(project, lookup, part)) : null;
+}
+
+function freeSlot(occupied: Box[], def: ModuleDef, columnX = COLUMN_X, me = symbolLayout(def)): { x: number; y: number } {
   const column = COLUMN_OF[def.category] ?? 3;
   const wraps = column === COLUMN_X.length - 1;
   for (let lane = 0; lane < (wraps ? 12 : 1); lane++) {
@@ -137,10 +159,7 @@ const boxAt = (at: { x: number; y: number }, layout: { bounds: SymbolBounds }): 
 export function nextSchematicSlot(project: Project, lookup: ModuleLookup, def: ModuleDef): { x: number; y: number } {
   const occupied = project.parts
     .filter((p) => p.schematic)
-    .map((p) => {
-      const d = lookup(p.moduleId);
-      return boxAt(p.schematic!, d ? symbolLayout(d) : { bounds: { x0: -SCH.stub, y0: -32, x1: SCH.minWidth + SCH.stub, y1: 210 } });
-    });
+    .map((p) => boxAt(p.schematic!, partSymbolLayout(project, lookup, p) ?? { bounds: { x0: -SCH.stub, y0: -32, x1: SCH.minWidth + SCH.stub, y1: 210 } }));
   return freeSlot(occupied, def);
 }
 
@@ -155,9 +174,10 @@ export function arrangeSchematic(project: Project, lookup: ModuleLookup): Record
   const compactX = COLUMN_X.map((x, column) => used.includes(column) ? COLUMN_X[used.indexOf(column)] : x);
   for (const part of project.parts) {
     const def = lookup(part.moduleId);
-    if (!def?.pins?.length) continue;
-    const at = freeSlot(occupied, def, compactX);
-    occupied.push(boxAt(at, symbolLayout(def)));
+    const layout = partSymbolLayout(project, lookup, part);
+    if (!def || !layout) continue;
+    const at = freeSlot(occupied, def, compactX, layout);
+    occupied.push(boxAt(at, layout));
     places[part.id] = at;
   }
   return places;

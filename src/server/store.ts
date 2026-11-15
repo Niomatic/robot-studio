@@ -330,9 +330,10 @@ export class ProjectStore extends EventEmitter {
 
   /** The package as the Project place lists it: every file, the manifest first, with its size. */
   listing(): PackageListing {
-    const { manifest, texts } = this.pack();
+    const { manifest, texts, binaries } = this.pack();
     const size = (path: string) => {
       if (path in texts) return Buffer.byteLength(texts[path]);
+      if (path in binaries) return binaries[path].length;
       const file = this.assetPath(path);
       return file ? statSync(file).size : 0;
     };
@@ -356,11 +357,11 @@ export class ProjectStore extends EventEmitter {
   /** Writes the whole project as one .zip archive: the package, with its assets. */
   exportArchive(path: string): { path: string; bytes: number; files: number; missing: string[] } {
     this.flush();
-    const { manifest, texts } = this.pack();
+    const { manifest, texts, binaries } = this.pack();
     const files: Record<string, Uint8Array> = { [MANIFEST_NAME]: Buffer.from(toJson(manifest)) };
     const missing: string[] = [];
     for (const entry of manifest.files) {
-      const bytes = entry.path in texts ? Buffer.from(texts[entry.path]) : this.asset(entry.path);
+      const bytes = entry.path in texts ? Buffer.from(texts[entry.path]) : binaries[entry.path] ?? this.asset(entry.path);
       if (bytes) files[entry.path] = bytes;
       else missing.push(entry.path);
     }

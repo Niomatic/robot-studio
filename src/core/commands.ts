@@ -22,6 +22,7 @@ import { applyWireCommand, type WireCommand } from './commands/wires';
 import { pruneControls } from './controls';
 import { pruneMotions } from './motion';
 import { pruneRoutes } from './routes';
+import { pruneSchematicWires } from './schematicWires';
 import { makeLookup } from './project';
 import type { ModuleLookup, Project } from './types';
 
@@ -85,6 +86,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'net.remove':
     case 'net.rename':
     case 'schematic.arrange':
+    case 'schematic.wires.set':
       result = applyNetCommand(p, cmd, lookup);
       break;
 
@@ -171,6 +173,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   pruneControls(p);
   // A wire goes when the parts it was tied to go.
   pruneRoutes(p);
+  // A drawn run goes when its net or one of its pins leaves.
+  pruneSchematicWires(p);
   const now = new Date().toISOString();
   stampSchematicEdits(project, p, makeLookup(project, library), makeLookup(p, library), now);
   p.updatedAt = now;

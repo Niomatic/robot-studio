@@ -4,6 +4,7 @@ export const FOLDERS: Record<string, { label: string; what: string }> = {
   'mechanical/motions': { label: 'Motions', what: 'What the robot does, one motion per file.' },
   electrical: { label: 'Electrical', what: 'The circuit: as a schematic and as copper.' },
   'electrical/schematic': { label: 'Schematic', what: 'What is connected to what, and where each symbol sits on the sheet.' },
+  'electrical/schematic/pictures': { label: 'Pictures', what: 'The pictures of the boards and modules, shown on their symbols so each is recognised at a glance.' },
   'electrical/pcb': { label: 'PCB', what: 'The boards: outline, footprints and copper.' },
   code: { label: 'Code', what: 'The programs on the boards: real source files, one folder per controller.' },
   controls: { label: 'Controls', what: 'What the robot can be told to do, and how commands reach it.' },

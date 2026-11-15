@@ -1,4 +1,4 @@
-import { outward, type WireEnd } from './schematicRouting';
+import { outward, type WireEnd } from '@core/schematicRouting';
 import { expandOverviewBox, overviewBoxesOverlap, overviewSegmentBlocked as segmentBlocked, OVERVIEW_LABEL, type OverviewBox, type OverviewNode, type OverviewPoint } from './overviewGeometry';
 import type { SystemBundle } from './schematicBundles';
 

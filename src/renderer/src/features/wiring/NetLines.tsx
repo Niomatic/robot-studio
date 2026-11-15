@@ -1,5 +1,5 @@
 import { pinKey, type NetView } from '@/features/wiring/wiringModel';
-import { outward } from '@/features/wiring/schematicRouting';
+import { outward } from '@core/schematicRouting';
 
 interface NetLinesProps {
   view: NetView;
@@ -13,7 +13,7 @@ interface NetLinesProps {
 
 /** Wires and ordinary net names; power marks describe electrical semantics, never safety earth. */
 export function NetLines({ view, strong, faded, onPick, onHover }: NetLinesProps) {
-  const { net, color, ends, labelled, paths, junctions, label } = view;
+  const { net, color, labelEnds, paths, junctions, label } = view;
   return (
     <g opacity={faded ? 0.22 : 1} onPointerDown={(e) => e.stopPropagation()} onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)}>
       {paths.map((d, i) => (
@@ -28,8 +28,7 @@ export function NetLines({ view, strong, faded, onPick, onHover }: NetLinesProps
         <circle key={i} className="junction" cx={e.x} cy={e.y} r={3} fill={color} />
       ))}
       {view.nameAt && <text className="net-name" x={view.nameAt.x} y={view.nameAt.y} textAnchor={view.nameAt.anchor} fill={color} pointerEvents="none">{net.name}</text>}
-      {labelled &&
-        ends.map((e) => {
+      {labelEnds.map((e) => {
           const text = label(e);
           const d = outward(e.side);
           const glyph = view.powerKind && view.powerGlyphs.includes(pinKey(e.ref));

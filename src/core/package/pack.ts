@@ -1,4 +1,5 @@
 import { joints } from '../joints';
+import { SCHEMATIC_IMAGE_EXTENSION, schematicImageBytes } from '../schematicAppearanceImage';
 import { motionDuration } from '../motion';
 import { stepAssets } from '../solid';
 import { CATEGORY_LABEL, PROCESS_LABEL, type ModuleDef, type Project } from '../types';
@@ -26,12 +27,25 @@ export function packProject({ project, library, generator }: PackInput): Package
   const texts: Record<string, string> = {};
   // Two things never share a file — not even on a disk that takes "Main.ino" and "main.ino" for one: the second is numbered.
   const taken = new Set<string>();
-  const add = (entry: PackageEntry, text?: string) => {
+  const add = (entry: PackageEntry, text?: string): string => {
     let path = entry.path;
     for (let n = 2; taken.has(path.toLowerCase()); n++) path = entry.path.replace(/(\.[^./]*)?$/, `-${n}$1`);
     taken.add(path.toLowerCase());
     files.push({ ...entry, path });
     if (text !== undefined) texts[path] = text;
+    return path;
+  };
+
+  // A picture is a file of its own, not text inside JSON: the appearance names it by `image`, and a reader puts it back.
+  const binaries: Record<string, Uint8Array> = {};
+  const pictures: { entry: PackageEntry; bytes: Uint8Array; owner: Record<string, unknown> }[] = [];
+  const picture = (appearance: unknown, id: string, title: string): unknown => {
+    if (!appearance || typeof appearance !== 'object' || typeof (appearance as { imageDataUrl?: unknown }).imageDataUrl !== 'string') return appearance;
+    const { imageDataUrl, ...kept } = appearance as { imageDataUrl: string };
+    const { type, bytes } = schematicImageBytes(imageDataUrl);
+    const owner: Record<string, unknown> = { ...kept, image: '' };
+    pictures.push({ entry: { path: `electrical/schematic/pictures/${fileName(id.replace(':', '-'))}.${SCHEMATIC_IMAGE_EXTENSION[type]}`, holds: 'image', kind: 'picture', title, summary: `${type.toUpperCase()} · ${Math.max(1, Math.round(bytes.length / 1024))} KiB`, id }, bytes, owner });
+    return owner;
   };
 
   /** A file of project keys; written when it has any. */
@@ -46,7 +60,10 @@ export function packProject({ project, library, generator }: PackInput): Package
   };
 
   /** Fields taken off the parts, by part id: one concern of a part, kept in the folder of that concern. Listed by the returned call. */
-  const bare = parts.map((part) => ({ ...part }) as Record<string, unknown>);
+  const bare = parts.map((part) => ({ ...part, ...(part.schematicAppearance ? { schematicAppearance: picture(part.schematicAppearance, `part:${part.id}`, `Picture of ${part.id}`) } : {}) }) as Record<string, unknown>);
+  const loose = rest as Record<string, unknown>;
+  if (Array.isArray(loose.boards)) loose.boards = (loose.boards as Record<string, unknown>[]).map((board) => (board.appearance ? { ...board, appearance: picture(board.appearance, `board:${board.id}`, `Picture of board ${board.id}`) } : board));
+  if (loose.schematicAppearance && typeof loose.schematicAppearance === 'object') loose.schematicAppearance = Object.fromEntries(Object.entries(loose.schematicAppearance).map(([group, look]) => [group, picture(look, `group:${group}`, `Picture of the ${group} group`)]));
   const fields = (path: string, kind: string, title: string, names: string[], what: string): (() => void) => {
     const byPart: Record<string, Record<string, unknown>> = {};
     for (const part of bare) {
@@ -79,7 +96,14 @@ export function packProject({ project, library, generator }: PackInput): Package
 
   // ── electrical ──
   keys('electrical/schematic/nets.json', 'nets', 'Netlist', ['nets'], count(project.nets.length, 'net'));
+  for (const { entry, bytes, owner } of pictures) {
+    const path = add(entry);
+    owner.image = path;
+    binaries[path] = bytes;
+  }
   sheet();
+  // How nets are drawn where somebody drew them: the drawing, by net id, apart from the netlist.
+  keys('electrical/schematic/wires.json', 'data', 'Drawn wires', ['schematicWires'], count(Object.keys(project.schematicWires ?? {}).length, 'net') + ' drawn by hand');
   // Keys of the multi-board schematic: the boards of the robot and how its drawings look.
   keys('electrical/schematic/appearance.json', 'data', 'Schematic appearance', ['schematicAppearance']);
   keys('electrical/schematic/overview.json', 'data', 'System overview layout', ['schematicOverview']);
@@ -123,5 +147,5 @@ export function packProject({ project, library, generator }: PackInput): Package
     files,
     ...(Object.keys(rest).length ? { settings: rest } : {}),
   };
-  return { manifest, texts };
+  return { manifest, texts, binaries };
 }

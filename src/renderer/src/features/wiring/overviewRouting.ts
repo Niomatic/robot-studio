@@ -1,4 +1,4 @@
-import { routeConnections, outward, type WireEnd, type WireSegment } from './schematicRouting';
+import { routeConnections, outward, type WireEnd, type WireGeometry, type WireSegment } from '@core/schematicRouting';
 import { expandOverviewBox, overviewBoxesOverlap, overviewGeometry, OVERVIEW_ZONE_BOUNDS, unionOverviewBoxes, overviewSegmentBlocked as segmentBlocked, type OverviewBox, type OverviewNode, type OverviewPoint, type OverviewPort, type OverviewRoute } from './overviewGeometry';
 import type { SystemBundle } from './schematicBundles';
 import { overviewVisibility } from './overviewVisibility';
@@ -102,7 +102,7 @@ function routePlan(bundles: SystemBundle[], nodes: OverviewNode[], externalLabel
     };
     route.ports = members.map(dock).filter((port): port is OverviewPort => !!port);
     const ends = [...route.ports, hub];
-    let drawn = route.ports.length === members.length ? routeConnections(ends, obstacles, [], foreign) : null;
+    let drawn: WireGeometry | null = route.ports.length === members.length ? routeConnections(ends, obstacles, [], foreign) : null;
     // Different visual bundles may cross, without a shared junction; hardware/label keepouts stay mandatory.
     if (!drawn && route.ports.length === members.length) drawn = routeConnections(ends, obstacles, [], []);
     if (!drawn && route.ports.length === members.length) drawn = overviewVisibility(ends, obstacles);

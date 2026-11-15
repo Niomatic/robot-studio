@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="720" height="360">
+  <defs>
+    <linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a4c"/><stop offset="1" stop-color="#1f6a37"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset="0.6" stop-color="#c3c9ce"/><stop offset="1" stop-color="#9aa2a9"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#c79a35"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter>
+  </defs>
+  <!-- a 65 × 30 mm board with four mounting holes -->
+  <g filter="url(#shadow)"><rect x="14" y="22" width="332" height="148" rx="14" fill="url(#pcb)"/></g>
+  <rect x="14" y="22" width="332" height="148" rx="14" fill="none" stroke="#17532b" stroke-width="1.5"/>
+  <g fill="#e2c46c" stroke="#a88a35"><circle cx="34" cy="42" r="9"/><circle cx="326" cy="42" r="9"/><circle cx="34" cy="150" r="9"/><circle cx="326" cy="150" r="9"/></g>
+  <g fill="#0f2f1a"><circle cx="34" cy="42" r="5"/><circle cx="326" cy="42" r="5"/><circle cx="34" cy="150" r="5"/><circle cx="326" cy="150" r="5"/></g>
+  <!-- the 2 × 20 header along the top edge -->
+  <g fill="url(#gold)" stroke="#8a6a1e" stroke-width="0.6">
+    <g id="pins">
+      <circle cx="68" cy="36" r="4.4"/><circle cx="80.5" cy="36" r="4.4"/><circle cx="93" cy="36" r="4.4"/><circle cx="105.5" cy="36" r="4.4"/><circle cx="118" cy="36" r="4.4"/>
+      <circle cx="130.5" cy="36" r="4.4"/><circle cx="143" cy="36" r="4.4"/><circle cx="155.5" cy="36" r="4.4"/><circle cx="168" cy="36" r="4.4"/><circle cx="180.5" cy="36" r="4.4"/>
+      <circle cx="193" cy="36" r="4.4"/><circle cx="205.5" cy="36" r="4.4"/><circle cx="218" cy="36" r="4.4"/><circle cx="230.5" cy="36" r="4.4"/><circle cx="243" cy="36" r="4.4"/>
+      <circle cx="255.5" cy="36" r="4.4"/><circle cx="268" cy="36" r="4.4"/><circle cx="280.5" cy="36" r="4.4"/><circle cx="293" cy="36" r="4.4"/><circle cx="305.5" cy="36" r="4.4"/>
+    </g>
+    <g transform="translate(0 13)">
+      <circle cx="68" cy="36" r="4.4"/><circle cx="80.5" cy="36" r="4.4"/><circle cx="93" cy="36" r="4.4"/><circle cx="105.5" cy="36" r="4.4"/><circle cx="118" cy="36" r="4.4"/>
+      <circle cx="130.5" cy="36" r="4.4"/><circle cx="143" cy="36" r="4.4"/><circle cx="155.5" cy="36" r="4.4"/><circle cx="168" cy="36" r="4.4"/><circle cx="180.5" cy="36" r="4.4"/>
+      <circle cx="193" cy="36" r="4.4"/><circle cx="205.5" cy="36" r="4.4"/><circle cx="218" cy="36" r="4.4"/><circle cx="230.5" cy="36" r="4.4"/><circle cx="243" cy="36" r="4.4"/>
+      <circle cx="255.5" cy="36" r="4.4"/><circle cx="268" cy="36" r="4.4"/><circle cx="280.5" cy="36" r="4.4"/><circle cx="293" cy="36" r="4.4"/><circle cx="305.5" cy="36" r="4.4"/>
+    </g>
+  </g>
+  <!-- the processor package, its markings left out -->
+  <rect x="150" y="76" width="58" height="58" rx="3" fill="url(#metal)" stroke="#8b939a"/>
+  <rect x="156" y="82" width="46" height="46" rx="2" fill="none" stroke="#ffffff" stroke-opacity="0.5"/>
+  <!-- the wireless chip and its antenna -->
+  <rect x="236" y="84" width="30" height="24" rx="2" fill="#20262c" stroke="#3a434c"/>
+  <path d="M282 76v42h10V80h10v38" fill="none" stroke="#d9c06a" stroke-width="2.5"/>
+  <!-- micro-SD at the left edge -->
+  <rect x="6" y="74" width="46" height="44" rx="3" fill="url(#metal)" stroke="#7d868d"/>
+  <rect x="10" y="84" width="22" height="24" rx="2" fill="#2a2f34"/>
+  <!-- mini-HDMI and two micro-USB along the bottom edge -->
+  <g fill="url(#metal)" stroke="#6f777e">
+    <rect x="70" y="146" width="46" height="26" rx="3"/>
+    <rect x="216" y="150" width="30" height="22" rx="3"/>
+    <rect x="270" y="150" width="30" height="22" rx="3"/>
+  </g>
+  <g fill="#30363c"><rect x="77" y="153" width="32" height="12" rx="2"/><rect x="221" y="156" width="20" height="10" rx="2"/><rect x="275" y="156" width="20" height="10" rx="2"/></g>
+  <!-- the camera connector at the right edge -->
+  <rect x="322" y="76" width="28" height="42" rx="2" fill="#e9e1cc" stroke="#9c947f"/>
+  <rect x="328" y="80" width="10" height="34" fill="#3a3a3a"/>
+  <!-- a status LED -->
+  <rect x="126" y="140" width="9" height="5" rx="1" fill="#6fdc6a"/>
+</svg>

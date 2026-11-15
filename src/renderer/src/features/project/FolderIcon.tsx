@@ -14,6 +14,7 @@ const STANDARD: Record<string, Look> = {
   'mechanical/motions': { glyph: Play, tone: 'var(--group-motion)' },
   electrical: { glyph: Zap, tone: 'var(--group-electronics)' },
   'electrical/schematic': { glyph: Workflow, tone: 'var(--group-electronics)' },
+  'electrical/schematic/pictures': { glyph: Image, tone: 'var(--group-electronics)' },
   'electrical/pcb': { glyph: CircuitBoard, tone: 'var(--group-electronics)' },
   code: { glyph: CodeXml, tone: 'var(--folder-code)' },
   controls: { glyph: Gamepad2, tone: 'var(--group-control)' },
