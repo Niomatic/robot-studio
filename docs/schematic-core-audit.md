@@ -30,11 +30,11 @@ views; ZiroEDA, a TypeScript port of KiCad 10, is unofficial and unfinished by i
 
 | KiCad capability | Used | How |
 | --- | --- | --- |
-| Writing `.kicad_sch` | Yes | through `circuit-json-to-kicad` and `kicadts`: board pages as a hierarchy, the symbols, every pin joined by a **label**, not by the wires drawn on our sheet |
+| Writing `.kicad_sch` | Yes | through `circuit-json-to-kicad` and `kicadts`: board pages as a hierarchy, the symbols. Since 2026-11-15 (step 1 below) a net drawn with wires on its page is written as **wires and junctions** named by one global label, and a part's picture as a sheet **image** in its symbol's band; the other nets are joined by a label at every pin, and so is all of the carrier schematic |
 | ERC (`kicad-cli sch erc`) | Yes | carrier and whole-system schematics, as release gates |
 | Netlist export | Yes | `sch export netlist` for schematic-to-copper parity |
 | BOM export | Yes | `sch export bom` in the fabrication package |
-| SVG / PDF / DXF plotting, with `--draw-hop-over` | No | |
+| SVG / PDF / DXF plotting, with `--draw-hop-over` | PDF, since 2026-11-15 | the whole-system schematic as `system-schematic/robot.pdf` in the fabrication package; the project turns hop-overs on at the sheet's size |
 | Its symbol libraries (224 libraries) | No | eight passives and connectors adapted by hand |
 | Reading a `.kicad_sch` a person brings, and Altium / Eagle / EasyEDA schematics | No | KiCad's CLI has no `sch import`; the GUI does. Our lossless reader (IMP0, `spikes/kicad-import`) reads all 246 sheets of its corpus but is not wired in. |
 | Hierarchical, global and directive labels, buses and bus aliases, no-connect flags, net classes, rule areas | Only what the export writes | our model has nets, pages and labels at pins |
@@ -67,11 +67,18 @@ The PCB answered the same question with `docs/pcb-kicad-plan.md` (brief 107): Ki
 as the exchange format, its engines for every job they do, its editor beside our window, and our
 model a lossless mirror of its objects. For the schematic the same path is, in order:
 
-1. **Export what is drawn.** Write our drawn wires as KiCad `wire` segments with `junction`s
-   (instead of a label at every pin), and each part's picture as an `image` on the sheet beside its
-   symbol (KiCad cannot hold it inside the symbol until 11.0). Then KiCad's ERC checks the drawing a
-   person sees, and its plots match it.
-2. **Plot with KiCad.** `kicad-cli sch export pdf | svg` with `--draw-hop-over` for printable sheets.
+1. **Export what is drawn.** *Done 2026-11-15.* Our drawn wires are KiCad `wire` segments, cut at
+   every joint, with `junction`s and one global label that keeps the net's name, through the
+   converter's own `schematic_trace` support (`src/server/kicad/sheetWires.ts`). Supplies, nets that
+   leave a page and nets the sheet labels keep a label at every pin. Each part's picture is an
+   `image` on the sheet, in its symbol's band; KiCad cannot hold it inside the symbol until 11.0.
+   KiCad 10.0.8 reads PNG, JPEG and WebP data and keeps the bytes; it sizes a picture by the
+   resolution the file states, so the export drops that and writes the scale itself
+   (`sheetPictures.ts`). KiCad's ERC now checks the drawing a person sees. On H1 the native netlist
+   is unchanged and ERC is clean.
+2. **Plot with KiCad.** *Done 2026-11-15 for the fabrication package.* `kicad-cli sch export pdf
+   --draw-hop-over` writes `system-schematic/robot.pdf`. Hop-overs are on in the project
+   (`hop_over_size_choice` 2: 0.61 mm, the sheet's own size).
 3. **Its libraries.** KiCad's official symbol libraries as the source of standard symbols (their
    licence read from the shipped files first, as for the footprints).
 4. **Open schematics a person brings.** The IMP0 reader already reads every sheet of the corpus
@@ -81,4 +88,4 @@ model a lossless mirror of its objects. For the schematic the same path is, in o
    each with its command and MCP tool, so agents and the window can use them.
 6. **Its editor for what ours does not do**: "Open in KiCad", as KRT1 does for the PCB.
 
-None of these steps is started; each is a ticket of its own.
+Steps 3 to 6 are not started; each is a ticket of its own.

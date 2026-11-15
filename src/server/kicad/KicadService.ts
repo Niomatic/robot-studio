@@ -191,7 +191,7 @@ export class KicadService {
       return { format: job.format, path, bytes: size, board, stackup: configuration.stackup, models: bundle.models, componentModels: modelCapability, warnings: [...bundle.warnings, ...(bundle.models ? ['Attached component models retain the documented vendor/library/envelope accuracy in assets.json.'] : ['No component 3D models are attached to this board.'])] };
     }
     const carrier = carrierSchematic(snapshot.project, snapshot.lookup);
-    const generated = await generateSchematic(carrier.project, carrier.lookup, { physicalPinIds: true, markUnused: true, footprintNames: bundle.footprintNames });
+    const generated = await generateSchematic(carrier.project, carrier.lookup, { physicalPinIds: true, markUnused: true, footprintNames: bundle.footprintNames, drawing: false });
     const schematic = writeCarrierFiles(job.folder, generated);
     const reportPath = join(job.folder, 'drc.json');
     const drcRun = await invoke(['pcb', 'drc', '--schematic-parity', '--format', 'json', '--units', 'mm', '--severity-all', '--exit-code-violations', '--output', reportPath, board], true);
@@ -209,6 +209,10 @@ export class KicadService {
     const sourceErcPath = join(job.folder, 'source-erc.json');
     const sourceErcRun = await invoke(['sch', 'erc', '--format', 'json', '--units', 'mm', '--severity-all', '--exit-code-violations', '--output', sourceErcPath, sourceSchematic], true);
     const sourceErc = readReport(sourceErcPath, 'erc', sourceErcRun.code, systemSchematic.uuidParts, systemSchematic.uuidPins, snapshot.systemProject);
+    // The sheets to print, as KiCad draws them: wires, hops where wires of two nets cross, pictures.
+    const sourcePdf = join(systemFolder, 'robot.pdf');
+    await invoke(['sch', 'export', 'pdf', '--draw-hop-over', '--output', sourcePdf, sourceSchematic]);
+    if (!existsSync(sourcePdf) || !statSync(sourcePdf).size) throw new Error('KiCad returned success without the schematic PDF.');
     const gerberDir = join(job.folder, 'gerbers');
     const drillDir = join(job.folder, 'drill');
     mkdirSync(gerberDir); mkdirSync(drillDir);
@@ -233,13 +237,14 @@ export class KicadService {
       'readiness.json': JSON.stringify(readiness, null, 2),
       'engineering.json': JSON.stringify(engineering ?? { available: false, reason: 'No PCB engineering profile is configured. Define source current budgets, material minima, tolerances and operating conditions.' }, null, 2),
       'pin-policy.json': JSON.stringify({ carrier: generated.pinPolicy, system: systemSchematic.pinPolicy }, null, 2),
-      'README.txt': `Robot Studio native KiCad fabrication package\n\nGerbers: gerbers/\nPlated and nonplated drills: drill/\nCarrier-contact BOM and placements: bom.csv and positions.csv (not a complete purchased assembly BOM)\nPurchased manufacturer/MPNs, mating headers/sockets, seating/support, external fuse/star-harness instructions: assembly.txt\nOpen standalone project: robot.kicad_pro\nCarrier mating-contact schematic: robot.kicad_sch and every child .kicad_sch\nWhole-system source schematic with off-board ports: system-schematic/ (all pages included)\nLocal libraries: fp-lib-table, sym-lib-table, RobotStudio.pretty/, RobotStudio.kicad_sym\nComponent STEP models:3dmodels/; provenance, physical/logical pad map and accuracy: assets.json\nRedistributed asset licences: asset-notices.txt and symbol-notices.txt\nStack: stackup.json\nSnapshot and checks: source.json, readiness.json, drc.json, erc.json, source-erc.json, pin-policy.json\nActual copper/current screening and fabrication material/tolerance contract: engineering.json\n\nFabrication process readiness does not mean hardware validation. The fabricator must confirm the engineering profile's minimum finished copper/plating and width/drill tolerances; these are explicit assumptions, not vendor qualification. Hardware validation remains false until physical tests are completed.\n\n${warnings.join('\n')}\n`,
+      'README.txt': `Robot Studio native KiCad fabrication package\n\nGerbers: gerbers/\nPlated and nonplated drills: drill/\nCarrier-contact BOM and placements: bom.csv and positions.csv (not a complete purchased assembly BOM)\nPurchased manufacturer/MPNs, mating headers/sockets, seating/support, external fuse/star-harness instructions: assembly.txt\nOpen standalone project: robot.kicad_pro\nCarrier mating-contact schematic: robot.kicad_sch and every child .kicad_sch\nWhole-system source schematic with off-board ports: system-schematic/ (all pages included; robot.pdf prints them)\nLocal libraries: fp-lib-table, sym-lib-table, RobotStudio.pretty/, RobotStudio.kicad_sym\nComponent STEP models:3dmodels/; provenance, physical/logical pad map and accuracy: assets.json\nRedistributed asset licences: asset-notices.txt and symbol-notices.txt\nStack: stackup.json\nSnapshot and checks: source.json, readiness.json, drc.json, erc.json, source-erc.json, pin-policy.json\nActual copper/current screening and fabrication material/tolerance contract: engineering.json\n\nFabrication process readiness does not mean hardware validation. The fabricator must confirm the engineering profile's minimum finished copper/plating and width/drill tolerances; these are explicit assumptions, not vendor qualification. Hardware validation remains false until physical tests are completed.\n\n${warnings.join('\n')}\n`,
     };
     for (const [name, text] of Object.entries(metadata)) writeFileSync(join(job.folder, name), text, 'utf8');
     const files: Record<string, string | Buffer> = { ...metadata, ...bundle.files, ...carrierFiles(generated) };
     for (const name of ['bom.csv', 'positions.csv', 'stackup.json', 'robot.kicad_pcb', 'robot.kicad_pro', 'robot.kicad_dru', 'drc.json', 'erc.json', 'source-erc.json']) files[name] = readFileSync(join(job.folder, name), 'utf8');
     for (const [name, text] of Object.entries(carrierFiles(systemSchematic))) files[`system-schematic/${name}`] = text;
     files['system-schematic/robot.kicad_pro'] = readFileSync(join(systemFolder, 'robot.kicad_pro'), 'utf8');
+    files['system-schematic/robot.pdf'] = readFileSync(sourcePdf);
     for (const [directory, names] of [['gerbers', readdirSync(gerberDir).filter((name) => /\.gbr(?:job)?$/.test(name))], ['drill', drills]] as const) {
       for (const name of names) {
         if (!/^[A-Za-z0-9_.-]+$/.test(name)) throw new Error('KiCad produced an unsafe fabrication filename.');
@@ -249,6 +254,6 @@ export class KicadService {
     signal.throwIfAborted();
     const zip = join(job.folder, 'fabrication.zip');
     writeFileSync(zip, zipFiles(files), { flag: 'wx' });
-    return { ok, readiness, engineering, engineeringPath, zip, board, schematic, reportPath, ercPath, sourceErcPath, findings: checked.findings, ercFindings: erc.findings, sourceErcFindings: sourceErc.findings, bom, positions, stackup: join(job.folder, 'stackup.json'), gerbers: gerbers.map((file) => join(gerberDir, file)), drills: drills.map((file) => join(drillDir, file)), unrouted: open, warnings };
+    return { ok, readiness, engineering, engineeringPath, zip, board, schematic, schematicPdf: sourcePdf, reportPath, ercPath, sourceErcPath, findings: checked.findings, ercFindings: erc.findings, sourceErcFindings: sourceErc.findings, bom, positions, stackup: join(job.folder, 'stackup.json'), gerbers: gerbers.map((file) => join(gerberDir, file)), drills: drills.map((file) => join(drillDir, file)), unrouted: open, warnings };
   }
 }

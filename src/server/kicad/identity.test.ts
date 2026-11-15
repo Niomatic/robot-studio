@@ -14,5 +14,6 @@ it.each(['duplicate-number', 'duplicate-uuid', 'missing-uuid'] as const)('fails 
   const output = { symbols, globalLabels: [{}, {}], libSymbols: { symbols: symbols.map((symbol) => ({ libraryId: symbol.libraryId, subSymbols: [{ pins: [{ numberString: '1' }, { numberString: '2' }] }] })) }, getString: () => '(kicad_sch)' };
   class Converter { runUntilFinished() {} getOutput() { return output; } }
   vi.spyOn(sidecar, 'loadEda').mockResolvedValue({ CircuitJsonToKicadSchConverter: Converter } as unknown as sidecar.EdaModules);
-  await expect(generateSchematic(project, fixtureLookup(project))).rejects.toThrow(fault === 'duplicate-number' ? /schematic pin identities/ : /schematic UUID identity/);
+  // Labels at both pins, as the faked converter returns them; the identity checks are the same with the sheet's drawing.
+  await expect(generateSchematic(project, fixtureLookup(project), { drawing: false })).rejects.toThrow(fault === 'duplicate-number' ? /schematic pin identities/ : /schematic UUID identity/);
 });

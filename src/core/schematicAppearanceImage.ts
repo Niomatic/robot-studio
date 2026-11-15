@@ -98,6 +98,12 @@ export function schematicImageBytes(dataUrl: string): { type: SchematicImageType
   return { type: match[1] as SchematicImageType, bytes: decodeBase64(match[2]) };
 }
 
+/** A validated picture's width and height in pixels. */
+export function schematicImageSize(dataUrl: string): Dimensions {
+  const { type, bytes } = schematicImageBytes(dataUrl), view = new DataView(bytes.buffer);
+  return (type === 'png' ? pngSize(bytes, view) : type === 'jpeg' ? jpegSize(bytes, view) : webpSize(bytes, view))!;
+}
+
 function encodeBase64(bytes: Uint8Array): string {
   let out = '';
   for (let i = 0; i < bytes.length; i += 3) {

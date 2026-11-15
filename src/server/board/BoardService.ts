@@ -129,7 +129,7 @@ export class BoardService {
     let schematic: string | undefined;
     if (Object.keys(project.pcb.placements).length) {
       const carrier = carrierSchematic(project, lookup);
-      const generated = await generateSchematic(carrier.project, carrier.lookup, { physicalPinIds: true, markUnused: true, footprintNames: bundle.footprintNames });
+      const generated = await generateSchematic(carrier.project, carrier.lookup, { physicalPinIds: true, markUnused: true, footprintNames: bundle.footprintNames, drawing: false });
       schematic = writeCarrierFiles(folder, generated);
       Object.assign(files, carrierFiles(generated));
     }
