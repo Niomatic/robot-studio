@@ -129,6 +129,16 @@ export interface JobInfo {
   startedAt: string;
 }
 
+/** The serial monitor of the Code place (src/server/serial). */
+export interface SerialMonitorState {
+  open: boolean;
+  partId?: string;
+  port?: string;
+  baud?: number;
+  /** Why it stopped, when it stopped by itself. */
+  error?: string;
+}
+
 export interface FirmwareState {
   toolchain: ToolchainStatus;
   /** The one toolchain job running right now, if any. */
@@ -168,6 +178,10 @@ export type ServerPush =
   | { type: 'close' }
   /** The robot in the physics engine, many times a second while a window drives it; null when the drive has ended. */
   | { type: 'sim'; frame: DriveFrame | null; reason?: string }
+  /** The serial monitor of the Code place: open on which port, or why it stopped. */
+  | { type: 'serial'; state: SerialMonitorState }
+  /** What a board printed while the serial monitor is open. */
+  | { type: 'serial-data'; text: string }
   | { type: 'reply'; id: number; ok: true; result: unknown }
   | { type: 'reply'; id: number; ok: false; error: string };
 

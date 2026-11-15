@@ -48,6 +48,16 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
   it('offers the hierarchy tools', async () => {
     const names = (await client.listTools()).tools.map((t) => t.name);
     expect(names).toEqual(expect.arrayContaining(['list_assemblies', 'create_assembly', 'move_to_assembly', 'transform_assembly', 'duplicate_assembly', 'remove_assembly']));
+    expect(names).toEqual(expect.arrayContaining(['search_code', 'code_references', 'code_symbols', 'code_rename', 'code_format', 'code_actions']));
+  });
+
+  it('searches the code of a controller, its generated pin map included', async () => {
+    const nano = await call('add_part', { moduleId: 'controller.arduino-nano' });
+    await call('write_firmware', { partId: nano.id, path: 'main.ino', content: '#include "pins.h"\nvoid setup() {}\nvoid loop() {}\n' });
+    const found = await call('search_code', { partId: nano.id, query: 'pins' });
+    expect(found.hits).toEqual(expect.arrayContaining([expect.objectContaining({ path: 'main.ino', line: 1, column: 11 }), expect.objectContaining({ path: 'pins.h' })]));
+    expect((await raw('search_code', { query: '(', regex: true })).isError).toBe(true);
+    await call('remove_parts', { partIds: [nano.id] });
   });
 
   it('builds one leg, then copies it around the body', async () => {

@@ -6,14 +6,18 @@ import 'monaco-editor/languages/definitions/python/register';
 import 'monaco-editor/languages/features/json/register';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import type { Theme } from '@core/types';
+import { jetbrainsRules } from './editor/keybindings';
 
 /**
- * Monaco — the editor of VS Code — set up once for the studio: every editing feature,
- * the two languages firmware is written in (and JSON, the project's own files), and a theme built from the design tokens
- * for each of the window's two themes. Nothing else in the app imports monaco-editor.
+ * Monaco — the editor of VS Code — set up once for the studio: every editing feature, the two
+ * languages firmware is written in (and JSON, the project's own files), JetBrains' keys (brief 116)
+ * and a theme built from the design tokens for each of the window's two themes. Nothing else in
+ * the app imports monaco-editor.
  */
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
+
+const keys = monaco.editor.addKeybindingRules(jetbrainsRules(monaco));
 
 const defined = new Set<Theme>();
 
@@ -24,6 +28,9 @@ function hex(css: string): string {
   const byte = (n: number) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0');
   return `#${byte(Number(parts[0]))}${byte(Number(parts[1]))}${byte(Number(parts[2]))}${byte(Number(parts[3] ?? 1) * 255)}`;
 }
+
+/** The colour of a token rule: hex without '#', its alpha dropped when opaque. */
+const ruleColour = (value: string): string => value.replace(/^#/, '').replace(/^([0-9a-f]{6})ff$/i, '$1');
 
 /**
  * The editor theme of a window theme. Monaco wants plain colours, so they are read from
@@ -36,18 +43,48 @@ export function studioTheme(theme: Theme): string {
   defined.add(theme);
   const css = getComputedStyle(document.documentElement);
   const token = (id: string) => hex(css.getPropertyValue(id).trim());
+  const colour = (id: string) => ruleColour(token(id));
+  const rule = (tokens: string[], id: string, fontStyle?: string) => tokens.map((t) => ({ token: t, foreground: colour(id), ...(fontStyle ? { fontStyle } : {}) }));
   monaco.editor.defineTheme(name, {
     base: theme === 'dark' ? 'vs-dark' : 'vs',
     inherit: true,
-    rules: [],
+    rules: [
+      // Monarch's tokens (every language) …
+      { token: '', foreground: colour('--syn-text') },
+      ...rule(['keyword', 'keyword.flow'], '--syn-keyword'),
+      ...rule(['string', 'string.escape', 'string.include.identifier'], '--syn-string'),
+      ...rule(['number', 'number.float', 'number.hex', 'number.octal', 'number.binary'], '--syn-number'),
+      ...rule(['comment', 'comment.doc'], '--syn-comment', 'italic'),
+      ...rule(['keyword.directive', 'keyword.directive.include', 'annotation', 'tag'], '--syn-macro'),
+      ...rule(['type', 'type.identifier'], '--syn-type'),
+      // … and clangd's semantic tokens over them.
+      ...rule(['function', 'method'], '--syn-function'),
+      ...rule(['macro'], '--syn-macro'),
+      ...rule(['property'], '--syn-field'),
+      ...rule(['variable.readonly', 'enumMember'], '--syn-constant', 'italic'),
+      ...rule(['namespace', 'type', 'class', 'struct', 'enum', 'interface', 'typeParameter', 'concept'], '--syn-type'),
+      ...rule(['comment'], '--syn-comment'),
+    ],
     colors: {
-      'editor.background': token('--bg-0'),
-      'editorGutter.background': token('--bg-0'),
-      'editor.foreground': token('--text'),
+      'editor.background': token('--ide-editor'),
+      'editorGutter.background': token('--ide-editor'),
+      'editor.foreground': token('--syn-text'),
+      'editor.lineHighlightBackground': token('--ide-curline'),
+      'editor.lineHighlightBorder': '#00000000',
       'editorLineNumber.foreground': token('--text-3'),
       'editorLineNumber.activeForeground': token('--text-2'),
+      'editor.wordHighlightBackground': token('--ide-usage'),
+      'editor.wordHighlightStrongBackground': token('--ide-usage'),
+      'editorInlayHint.foreground': token('--ide-hint'),
+      'editorInlayHint.background': token('--ide-hint-bg'),
+      'editorCodeLens.foreground': token('--text-3'),
       'editorWidget.background': token('--bg-2'),
       'editorWidget.border': token('--line-strong'),
+      'editorHoverWidget.background': token('--bg-2'),
+      'editorHoverWidget.border': token('--line-strong'),
+      'peekViewEditor.background': token('--ide-chrome'),
+      'peekViewResult.background': token('--ide-chrome'),
+      'peekViewTitle.background': token('--ide-chrome'),
       'input.background': token('--bg-1'),
       focusBorder: token('--accent'),
     },
@@ -58,5 +95,29 @@ export function studioTheme(theme: Theme): string {
 export type EditorLanguage = 'cpp' | 'python' | 'json' | 'plaintext';
 
 export const languageId = (language: EditorLanguage): string => language;
+
+/** The editor options every source editor of the studio shares. */
+export function editorOptions(): monaco.editor.IStandaloneEditorConstructionOptions {
+  return {
+    automaticLayout: true,
+    minimap: { enabled: false },
+    fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--mono').trim(),
+    fontSize: 13,
+    lineHeight: 20,
+    tabSize: 2,
+    scrollBeyondLastLine: true,
+    renderLineHighlight: 'line',
+    fixedOverflowWidgets: true,
+    glyphMargin: true,
+    'semanticHighlighting.enabled': true,
+    inlayHints: { enabled: 'on' },
+    codeLens: true,
+    stickyScroll: { enabled: true },
+    bracketPairColorization: { enabled: false },
+    guides: { indentation: true },
+  };
+}
+
+if (import.meta.hot) import.meta.hot.dispose(() => keys.dispose());
 
 export { monaco };

@@ -15,6 +15,8 @@ import type { ClearanceService } from './solids/ClearanceService';
 import type { DrawingService } from './solids/DrawingService';
 import type { WireService } from './wires/WireService';
 import type { LanguageService } from './language/LanguageService';
+import type { SerialMonitor } from './serial/SerialMonitor';
+import { registerSerialTools } from './mcp/serialTools';
 import { registerClearanceTools } from './mcp/clearanceTools';
 import { registerDrawingTools } from './mcp/drawingTools';
 import { registerKicadTools } from './mcp/kicadTools';
@@ -79,6 +81,8 @@ export interface McpContext {
   drawings?: DrawingService;
   wires?: WireService;
   language?: LanguageService;
+  /** The window's serial monitor; agents read what came in, only the person sends. */
+  serial?: SerialMonitor;
   approvals: ApprovalBroker;
   /** The windows of the studio; absent in tests that build a context without them. */
   windows?: WindowService;
@@ -168,8 +172,9 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPhysicsTools(tool, ctx);
   registerNetTools(tool, ctx, run);
   registerFirmwareFileTools(tool, ctx, run);
-  if (ctx.language) registerLanguageTools(tool, ctx.language);
+  registerLanguageTools(tool, ctx, run);
   registerFirmwareTools(tool, ctx, run);
+  if (ctx.serial) registerSerialTools(tool, ctx.serial);
   registerPcbTools(tool, ctx, run);
   if (ctx.kicad) registerKicadTools(tool, ctx.kicad);
   registerAnalysisTools(tool, ctx);

@@ -15,6 +15,38 @@ export interface ClangdDiagnostics {
   }[];
 }
 
+export interface SemanticLegend {
+  tokenTypes: string[];
+  tokenModifiers: string[];
+}
+
+interface ServerCapabilities {
+  positionEncoding?: string;
+  semanticTokensProvider?: { legend?: SemanticLegend };
+}
+
+/** What Robot Studio can take from clangd: the editor features of the Code place, nothing that runs commands on the host. */
+const TEXT_DOCUMENT_CAPABILITIES = {
+  completion: { completionItem: { snippetSupport: false } },
+  hover: { contentFormat: ['markdown', 'plaintext'] },
+  definition: {}, typeDefinition: {}, implementation: {}, references: {},
+  documentSymbol: { hierarchicalDocumentSymbolSupport: true },
+  documentHighlight: {},
+  signatureHelp: { signatureInformation: { parameterInformation: { labelOffsetSupport: true } } },
+  formatting: {},
+  rename: { prepareSupport: true },
+  codeAction: { codeActionLiteralSupport: { codeActionKind: { valueSet: ['quickfix', 'refactor', 'source'] } } },
+  inlayHint: {},
+  semanticTokens: {
+    requests: { full: true },
+    formats: ['relative'],
+    tokenTypes: ['namespace', 'type', 'class', 'enum', 'interface', 'struct', 'typeParameter', 'parameter', 'variable', 'property', 'enumMember', 'event', 'function', 'method', 'macro', 'keyword', 'modifier', 'comment', 'string', 'number', 'regexp', 'operator', 'decorator', 'concept', 'bracket', 'label', 'unknown'],
+    tokenModifiers: ['declaration', 'definition', 'readonly', 'static', 'deprecated', 'abstract', 'async', 'modification', 'documentation', 'defaultLibrary', 'deduced', 'virtual', 'dependentName', 'usedAsMutableReference', 'usedAsMutablePointer', 'constructorOrDestructor', 'userDefined', 'functionScope', 'classScope', 'fileScope', 'globalScope'],
+  },
+  foldingRange: {},
+  publishDiagnostics: { versionSupport: true },
+};
+
 export interface ClangdClientOptions {
   onDiagnostics?: (params: ClangdDiagnostics) => void;
   onExit?: (error: Error) => void;
@@ -34,6 +66,7 @@ export class ClangdClient {
   private pending = new Set<(error: Error) => void>();
   private startupTimeoutMs: number;
   private requestTimeoutMs: number;
+  private capabilities: ServerCapabilities = {};
 
   constructor(private executable: string, private root: string, private options: ClangdClientOptions = {}) {
     this.startupTimeoutMs = options.startupTimeoutMs ?? 15_000;
@@ -73,7 +106,7 @@ export class ClangdClient {
     connection.onRequest((method) => { throw new ResponseError(ErrorCodes.MethodNotFound, `Robot Studio does not accept server request ${method}.`); });
     connection.listen();
     const rootUri = pathToFileURL(this.root).href;
-    const initialized = await this.bounded(connection.sendRequest<{ capabilities?: { positionEncoding?: string } }>('initialize', {
+    const initialized = await this.bounded(connection.sendRequest<{ capabilities?: ServerCapabilities }>('initialize', {
       processId: process.pid,
       clientInfo: { name: 'Robot Studio' },
       rootUri,
@@ -81,13 +114,19 @@ export class ClangdClient {
       capabilities: {
         general: { positionEncodings: ['utf-16'] },
         workspace: { applyEdit: false },
-        textDocument: { completion: { completionItem: { snippetSupport: false } }, definition: {}, publishDiagnostics: { versionSupport: true } },
+        textDocument: TEXT_DOCUMENT_CAPABILITIES,
       },
     }), 'initialize', this.startupTimeoutMs);
+    this.capabilities = initialized.capabilities ?? {};
     if (initialized.capabilities?.positionEncoding && initialized.capabilities.positionEncoding !== 'utf-16') throw new Error('clangd did not accept UTF-16 positions.');
     await this.bounded(connection.sendNotification('initialized', {}), 'initialized', this.startupTimeoutMs);
     if (this.failure) throw this.failure;
     this.ready = true;
+  }
+
+  /** The token types and modifiers clangd numbers its semantic tokens by (from its initialize answer). */
+  get semanticLegend(): SemanticLegend {
+    return this.capabilities.semanticTokensProvider?.legend ?? { tokenTypes: [], tokenModifiers: [] };
   }
 
   open(uri: string, text: string, version = 1): Promise<void> {

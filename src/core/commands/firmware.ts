@@ -5,6 +5,8 @@ import { defOf, partOf } from './shared';
 /** Commands on a controller's source files and build target. */
 export type FirmwareCommand =
   | { type: 'firmware.write'; partId: string; path: string; content: string }
+  /** Several files of one controller at once — one step of the history (a rename across files). */
+  | { type: 'firmware.writeMany'; partId: string; files: { path: string; content: string }[] }
   | { type: 'firmware.remove'; partId: string; path: string }
   /** Build target of a controller. Pass null to go back to the module's default / auto-detection. */
   | { type: 'firmware.config'; partId: string; fqbn?: string | null; port?: string | null };
@@ -20,17 +22,47 @@ function checkFirmwarePath(path: string, def: ModuleDef): string {
   return clean;
 }
 
-function write(p: Project, cmd: Extract<FirmwareCommand, { type: 'firmware.write' }>, lookup: ModuleLookup): Result {
-  const part = partOf(p, cmd.partId);
+function controllerOf(p: Project, partId: string, lookup: ModuleLookup) {
+  const part = partOf(p, partId);
   const def = defOf(lookup, part.moduleId);
   if (!def.programmable) throw new Error(`${part.id} (${def.name}) is not a programmable controller.`);
-  if (typeof cmd.content !== 'string') throw new Error('content must be a string.');
-  if (cmd.content.length > 2_000_000) throw new Error('File is too large (limit 2 MB).');
+  return { part, def };
+}
+
+function checkContent(content: unknown): string {
+  if (typeof content !== 'string') throw new Error('content must be a string.');
+  if (content.length > 2_000_000) throw new Error('File is too large (limit 2 MB).');
+  return content;
+}
+
+function put(p: Project, partId: string, path: string, content: string): boolean {
+  const file = p.firmware.find((f) => f.partId === partId && f.path === path);
+  if (file) file.content = content;
+  else p.firmware.push({ partId, path, content });
+  return !file;
+}
+
+function write(p: Project, cmd: Extract<FirmwareCommand, { type: 'firmware.write' }>, lookup: ModuleLookup): Result {
+  const { part, def } = controllerOf(p, cmd.partId, lookup);
+  const content = checkContent(cmd.content);
   const path = checkFirmwarePath(cmd.path, def);
-  const file = p.firmware.find((f) => f.partId === part.id && f.path === path);
-  if (file) file.content = cmd.content;
-  else p.firmware.push({ partId: part.id, path, content: cmd.content });
-  return { partId: part.id, path, bytes: cmd.content.length, created: !file };
+  const created = put(p, part.id, path, content);
+  return { partId: part.id, path, bytes: content.length, created };
+}
+
+/** All or nothing: every file is checked before the first is written. */
+function writeMany(p: Project, cmd: Extract<FirmwareCommand, { type: 'firmware.writeMany' }>, lookup: ModuleLookup): Result {
+  const { part, def } = controllerOf(p, cmd.partId, lookup);
+  if (!Array.isArray(cmd.files) || !cmd.files.length) throw new Error('files must list at least one file.');
+  if (cmd.files.length > 200) throw new Error('At most 200 files can be written at once.');
+  const files = cmd.files.map((f) => ({ path: checkFirmwarePath(String(f?.path ?? ''), def), content: checkContent(f?.content) }));
+  const seen = new Set<string>();
+  for (const f of files) {
+    if (seen.has(f.path)) throw new Error(`"${f.path}" is listed twice.`);
+    seen.add(f.path);
+  }
+  const created = files.filter((f) => put(p, part.id, f.path, f.content)).map((f) => f.path);
+  return { partId: part.id, paths: files.map((f) => f.path), created };
 }
 
 function remove(p: Project, cmd: Extract<FirmwareCommand, { type: 'firmware.remove' }>): Result {
@@ -72,6 +104,8 @@ export function applyFirmwareCommand(p: Project, cmd: FirmwareCommand, lookup: M
   switch (cmd.type) {
     case 'firmware.write':
       return write(p, cmd, lookup);
+    case 'firmware.writeMany':
+      return writeMany(p, cmd, lookup);
     case 'firmware.remove':
       return remove(p, cmd);
     case 'firmware.config':

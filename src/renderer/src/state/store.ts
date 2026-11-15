@@ -7,7 +7,7 @@ import { DEFAULT_PCB_VIEW, pcbViewState, type PcbViewSettings } from '@core/pcbV
 import type { SchematicList, SchematicSection } from '@core/electricalRole';
 import type { DiagnosticsState } from '@core/diagnostics';
 import type { DriveFrame } from '@core/drive';
-import type { ApprovalRequest, FirmwareState, LibraryError, ServerInfo } from '@core/protocol';
+import type { ApprovalRequest, FirmwareState, LibraryError, SerialMonitorState, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
 import { placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import { client } from '@/state/api';
@@ -94,6 +94,11 @@ interface AppState {
   simEnded: number;
   /** A line of a controller's file the Code place is asked to open (a flow step's code); it takes it and clears it. */
   codeTarget: CodeTarget | null;
+  /** Who made the project the window shows now: 'mcp' (an agent), 'ui' (this window), 'load'. The Code place marks lines by it. */
+  projectOrigin: string;
+  /** The serial monitor of the Code place, and what came in while it was open (capped). */
+  serial: SerialMonitorState | null;
+  serialText: string;
 
   /** Goes to a place — in whichever window it lives: one that is out comes forward instead. */
   setWorkspace(w: Workspace): void;
@@ -176,6 +181,9 @@ export const useApp = create<AppState>((set, get) => ({
   drawer: null,
   addDialog: null,
   codeTarget: null,
+  projectOrigin: 'load',
+  serial: null,
+  serialText: '',
   simFrame: null,
   simEnded: 0,
 
@@ -360,6 +368,7 @@ client.onPush((msg) => {
         canUndo: msg.canUndo,
         canRedo: msg.canRedo,
         filePath: msg.filePath,
+        projectOrigin: 'load',
         catalog: msg.catalog,
         libraryErrors: msg.libraryErrors,
         activity: msg.activity,
@@ -389,6 +398,7 @@ client.onPush((msg) => {
         canUndo: msg.canUndo,
         canRedo: msg.canRedo,
         filePath: msg.filePath,
+        projectOrigin: msg.origin,
         selection: s.selection.filter((id) => ids.has(id)),
         ...navigation,
         pcbView: pcbViewState(msg.project, s.pcbView, undefined, navigation.boardId ?? undefined),
@@ -445,6 +455,12 @@ client.onPush((msg) => {
       break;
     case 'firmware':
       useApp.setState({ firmware: msg.state });
+      break;
+    case 'serial':
+      useApp.setState({ serial: msg.state });
+      break;
+    case 'serial-data':
+      useApp.setState({ serialText: (s.serialText + msg.text).slice(-200_000) });
       break;
     case 'job-log':
       // A new job starts a fresh log; the same job appends (capped so a long install cannot grow forever).

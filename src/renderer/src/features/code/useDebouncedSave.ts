@@ -1,33 +1,51 @@
 import { useEffect, useState } from 'react';
 import { dispatch } from '@/state/store';
-import type { OpenFile } from './FilePane';
+
+export interface OpenFile {
+  partId: string;
+  path: string;
+}
 
 const SAVE_DELAY_MS = 450;
+const keyOf = (file: OpenFile) => `${file.partId}/${file.path}`;
 
-/** Local edits of a source file are sent to the server a moment after typing stops, and flushed before anything that needs them. */
+/**
+ * Local edits of source files are sent to the server a moment after typing stops, each file on
+ * its own (several tabs can be waiting), and flushed before anything that needs them.
+ */
 function createSaver() {
-  let pending: { timer: number; file: OpenFile; content: string } | null = null;
-  let sent: string | null = null;
-  const flush = () => {
-    if (!pending) return;
-    const { timer, file, content } = pending;
-    window.clearTimeout(timer);
-    pending = null;
-    sent = content;
-    void dispatch({ type: 'firmware.write', partId: file.partId, path: file.path, content });
+  const pending = new Map<string, { timer: number; file: OpenFile; content: string }>();
+  const sent = new Map<string, string>();
+  let latest: string | null = null;
+  const send = (key: string) => {
+    const item = pending.get(key);
+    if (!item) return;
+    window.clearTimeout(item.timer);
+    pending.delete(key);
+    sent.set(key, item.content);
+    latest = item.content;
+    void dispatch({ type: 'firmware.write', partId: item.file.partId, path: item.file.path, content: item.content });
   };
   return {
-    flush,
+    /** Sends what is waiting: of one file, or of all. */
+    flush(file?: OpenFile) {
+      for (const key of file ? [keyOf(file)] : [...pending.keys()]) send(key);
+    },
     edit(file: OpenFile, content: string) {
-      if (pending) window.clearTimeout(pending.timer);
-      pending = { file, content, timer: window.setTimeout(flush, SAVE_DELAY_MS) };
+      const key = keyOf(file);
+      const item = pending.get(key);
+      if (item) window.clearTimeout(item.timer);
+      pending.set(key, { file, content, timer: window.setTimeout(() => send(key), SAVE_DELAY_MS) });
     },
-    /** Called when another file is opened: its text is not an echo of ours. */
+    /** Called when another file is opened in a one-file editor: its text is not an echo of ours. */
     forget() {
-      sent = null;
+      sent.clear();
+      latest = null;
     },
-    isPending: () => pending !== null,
-    lastSent: () => sent,
+    /** Whether an edit has not reached the server yet — of this file, or of any. */
+    isPending: (file?: OpenFile) => (file ? pending.has(keyOf(file)) : pending.size > 0),
+    /** The text most recently sent — of this file, or of any (its echo is not a change from elsewhere). */
+    lastSent: (file?: OpenFile) => (file ? (sent.get(keyOf(file)) ?? null) : latest),
   };
 }
 

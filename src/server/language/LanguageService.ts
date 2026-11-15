@@ -1,21 +1,20 @@
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { pinMapFileName } from '@core/pinmap';
 import { buildSketch } from '@core/sketch';
 import type { ProjectStore } from '../store';
 import { ClangdClient, type ClangdDiagnostics } from './ClangdClient';
 import { locateClangd } from './ClangdLocator';
 import { LanguageWorkspace, type PreparedWorkspace } from './LanguageWorkspace';
+import { answer, CODE_QUERY_KINDS, type CodeQuery, type CodeQueryKind, type OpenFile } from './requests';
+import { renameFiles, uriKey } from './results';
 
-export type CodeQueryKind = 'completion' | 'definition' | 'hover' | 'diagnostics';
-export interface CodeQuery {
-  partId: string;
-  path: string;
-  kind: CodeQueryKind;
-  /** Human/editor coordinates are one-based; LSP coordinates are converted here. */
-  line: number;
-  column: number;
-  text?: string;
-}
+export { CODE_QUERY_KINDS, type CodeQuery, type CodeQueryKind } from './requests';
+
+/** Where a source file is asked about: one-based positions, optional unsaved text of `path`. */
+type At = Pick<CodeQuery, 'partId' | 'path' | 'line' | 'column' | 'endLine' | 'endColumn' | 'text'>;
+export interface CodeRename extends Omit<At, 'endLine' | 'endColumn'> { newName: string }
+/** Questions whose answer lies in other files too: every file of the controller is opened in clangd first. */
+const CROSS_FILE = new Set<CodeQueryKind>(['references', 'implementation']);
 
 interface Session {
   client: ClangdClient;
@@ -25,13 +24,6 @@ interface Session {
   onExit: () => void;
   tail: Promise<void>;
   queued: number;
-}
-
-function uriKey(uri: string): string | null {
-  try {
-    const path = fileURLToPath(uri);
-    return process.platform === 'win32' ? path.toLowerCase() : path;
-  } catch { return null; }
 }
 
 /** Controller source workspaces and language servers are derived state, never project data. */
@@ -103,8 +95,28 @@ export class LanguageService {
   }
 
   async query(input: CodeQuery) {
-    if (!['completion', 'definition', 'hover', 'diagnostics'].includes(input.kind)) throw new Error('Unsupported language query.');
-    if (![input.line, input.column].every((n) => Number.isInteger(n) && n >= 1)) throw new Error('Line and column must be positive whole numbers.');
+    if (!CODE_QUERY_KINDS.includes(input.kind)) throw new Error('Unsupported language query.');
+    return this.withFile(input, (file) => answer(input.kind, file), CROSS_FILE.has(input.kind));
+  }
+
+  /** The files a rename rewrites, whole; the caller writes them in one step (firmware.writeMany). */
+  async rename(input: CodeRename) {
+    if (typeof input.newName !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(input.newName)) throw new Error(`"${input.newName}" is not a valid C++ name: use letters, digits and _, not starting with a digit.`);
+    this.key(input.partId);
+    const part = this.store.project.parts.find((p) => p.id === input.partId)!;
+    const pinMap = pinMapFileName(this.store.lookup(part.moduleId)!);
+    const reply = await this.withFile(input, async (file) => {
+      const edit = await file.client.request('textDocument/rename', { textDocument: { uri: file.file.uri }, position: file.position, newName: input.newName });
+      return renameFiles(edit, file.files.map((f) => (f.path === input.path ? { ...f, text: file.text } : f)), pinMap);
+    }, true);
+    return { ...reply.result, source: reply.source, stale: reply.stale };
+  }
+
+  /** Brings the controller's workspace and this file up to date in clangd (one request at a time per controller), then asks. */
+  private async withFile<T>(input: At, work: (file: OpenFile) => Promise<T>, everyFile = false) {
+    const ranged = input.endLine !== undefined || input.endColumn !== undefined;
+    const coordinates = [input.line, input.column, ...(ranged ? [input.endLine, input.endColumn] : [])];
+    if (!coordinates.every((n) => Number.isInteger(n) && (n as number) >= 1)) throw new Error('Line and column must be positive whole numbers.');
     if (input.text !== undefined && (typeof input.text !== 'string' || Buffer.byteLength(input.text, 'utf8') > 1_048_576)) throw new Error('Source overlay must be text up to 1 MB.');
     const key = this.key(input.partId);
     const session = await this.session(input.partId);
@@ -149,37 +161,32 @@ export class LanguageService {
       if (!file) throw new Error(`File "${input.path}" is not in ${input.partId}'s source workspace.`);
       const text = input.text ?? file.text;
       const lines = text.split('\n');
-      if (input.line > lines.length || input.column > lines[input.line - 1].replace(/\r$/, '').length + 1) throw new Error('The requested position is outside the source file.');
+      const inside = (line: number, column: number) => line <= lines.length && column <= lines[line - 1].replace(/\r$/, '').length + 1;
+      if (!inside(input.line, input.column) || (ranged && !inside(input.endLine!, input.endColumn!))) throw new Error('The requested position is outside the source file.');
       const opened = session.opened.get(file.uri);
       const version = opened ? opened.version + (opened.text === text && !dependenciesChanged ? 0 : 1) : 1;
       if (!opened) await session.client.open(file.uri, text, version);
       else if (opened.text !== text) await session.client.change(file.uri, text, version);
       session.opened.set(file.uri, { text, version });
-      const params = { textDocument: { uri: file.uri }, position: { line: input.line - 1, character: input.column - 1 } };
-      // Completion can otherwise return only heuristic keywords while the first preamble is still loading.
-      await session.client.request('textDocument/documentSymbol', { textDocument: params.textDocument });
-      let result: unknown;
-      if (input.kind === 'diagnostics') {
-        const published = session.diagnostics.get(uriKey(file.uri)!);
-        result = published?.version === version ? { pending: false, diagnostics: published.diagnostics } : { pending: true, diagnostics: [] };
-      } else {
-        result = await session.client.request(`textDocument/${input.kind}`, params);
-        if (input.kind === 'definition') result = this.definitions(result, session.prepared);
+      // Usages and renames reach across files, and clangd (without a background index) knows a file once it has parsed it.
+      if (everyFile) for (const other of session.prepared.files) {
+        if (other.uri === file.uri) continue;
+        if (!session.opened.has(other.uri)) {
+          await session.client.open(other.uri, other.text, 1);
+          session.opened.set(other.uri, { text: other.text, version: 1 });
+        }
+        await session.client.request('textDocument/documentSymbol', { textDocument: { uri: other.uri } });
       }
+      // Completion can otherwise return only heuristic keywords while the first preamble is still loading.
+      const symbols = await session.client.request('textDocument/documentSymbol', { textDocument: { uri: file.uri } });
+      const result = await work({
+        client: session.client, file, files: session.prepared.files, text, lines, version, symbols,
+        position: { line: input.line - 1, character: input.column - 1 },
+        ...(ranged ? { end: { line: input.endLine! - 1, character: input.endColumn! - 1 } } : {}),
+        published: session.diagnostics.get(uriKey(file.uri)!),
+      });
       return { source, partId: input.partId, path: input.path, mode: session.prepared.mode, warning: session.prepared.warning, stale: this.store.project.id !== source.projectId || this.store.rev !== source.revision, result };
     } finally { session.queued--; release(); }
-  }
-
-  private definitions(result: unknown, prepared: PreparedWorkspace) {
-    const locations = result == null ? [] : Array.isArray(result) ? result : [result];
-    return locations.flatMap((raw) => {
-      const item = raw as { uri?: string; targetUri?: string; range?: { start: { line: number; character: number } }; targetSelectionRange?: { start: { line: number; character: number } } };
-      const uri = item.uri ?? item.targetUri;
-      const range = item.range ?? item.targetSelectionRange;
-      if (!uri || !range) return [];
-      const file = prepared.files.find((f) => uriKey(f.uri) === uriKey(uri));
-      return [{ ...(file ? { path: file.path } : { external: true, uri }), line: range.start.line + 1, column: range.start.character + 1 }];
-    });
   }
 
   close(): void {

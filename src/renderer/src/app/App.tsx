@@ -53,8 +53,8 @@ export function App() {
           <Outline />
         </ErrorBoundary>
       )}
-      {/* Controls and PCB provide their own contextual panels; Project shows files and Build its sheets, not what is selected. */}
-      {!home && !file && workspace !== 'controls' && workspace !== 'pcb' && workspace !== 'project' && workspace !== 'build' && (
+      {/* Controls and PCB provide their own contextual panels; Project shows files, Build its sheets and Code its tool windows, not what is selected. */}
+      {!home && !file && workspace !== 'controls' && workspace !== 'pcb' && workspace !== 'project' && workspace !== 'build' && workspace !== 'code' && (
         <ErrorBoundary name="The inspector">
           <Inspector />
         </ErrorBoundary>

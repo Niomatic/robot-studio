@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { BuildDiagnostic } from '@core/protocol';
 import { useApp } from '@/state/store';
-import { languageId, monaco, studioTheme, type EditorLanguage } from './monaco';
-import { attachIntelligence } from './intelligence';
+import { editorOptions, languageId, monaco, studioTheme, type EditorLanguage } from './monaco';
+import { attachDiagnostics } from './editor/diagnostics';
+import { registerSource } from './editor/sources';
+import './editor/providers';
 
 export interface Reveal {
   line: number;
@@ -27,7 +29,7 @@ interface EditorProps {
   lastSent(): string | null;
 }
 
-/** One source file in Monaco. Create it with a `key` per file: it is not reused across files. */
+/** One file in Monaco, for the Project place's source view. Create it with a `key` per file: it is not reused across files. */
 export function Editor({ sourceFile, value, language, readOnly, diagnostics, reveal, onEdit, isPending, lastSent }: EditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
@@ -41,21 +43,19 @@ export function Editor({ sourceFile, value, language, readOnly, diagnostics, rev
 
   useEffect(() => {
     const editor = monaco.editor.create(host.current!, {
+      ...editorOptions(),
       value,
       language: languageId(language),
       readOnly,
       theme: studioTheme(useApp.getState().theme),
-      automaticLayout: true,
-      minimap: { enabled: false },
-      fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--mono').trim(),
-      fontSize: 13,
-      tabSize: 2,
       scrollBeyondLastLine: false,
-      renderLineHighlight: 'line',
-      fixedOverflowWidgets: true,
     });
     editorRef.current = editor;
-    const stopIntelligence = language === 'cpp' && sourceFile ? attachIntelligence(editor, sourceFile.partId, sourceFile.path) : () => undefined;
+    const projectId = useApp.getState().project?.id;
+    const model = editor.getModel()!;
+    const unregister = sourceFile && projectId ? registerSource(model, { projectId, ...sourceFile }) : () => undefined;
+    const stopDiagnostics = sourceFile ? attachDiagnostics(model) : () => undefined;
+    const stopIntelligence = () => { stopDiagnostics(); unregister(); };
     const changes = editor.onDidChangeModelContent(() => {
       if (!remote.current) onEditRef.current(editor.getValue());
     });

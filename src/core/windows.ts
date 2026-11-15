@@ -1,4 +1,4 @@
-import { WORKSPACES, type Workspace } from './types';
+import { WORKSPACES, type CodeTool, type Workspace } from './types';
 
 /**
  * The windows of the studio (brief 115). There is the main window, with the top bar,
@@ -23,6 +23,8 @@ export interface CodeFile {
 /** A line of a controller's file that the Code place is asked to open. */
 export interface CodeTarget extends CodeFile {
   line: number;
+  /** A tool window of the Code place to open beside it (brief 116). */
+  tool?: CodeTool;
 }
 
 /** What a window of its own shows. */

@@ -214,6 +214,8 @@ export class FirmwareService extends EventEmitter {
       const { result, paths } = await this.compile(sketch, 'upload', log);
       if (!result.ok) return this.finish(result);
       log(`Uploading to ${port}…\n`);
+      // Whatever holds the port (the serial monitor) lets go of it now.
+      this.emit('port', port);
       const started = Date.now();
       const run = await this.requireCli().cli.upload(paths.dir, sketch.fqbn, port, paths.buildPath, indexArgs(sketch.core), log);
       const ok = run.code === 0;

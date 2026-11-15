@@ -1,14 +1,25 @@
-import { CodeXml, Lock } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { generatePinMap, pinAssignments, pinMapFileName } from '@core/pinmap';
-import type { BuildDiagnostic } from '@core/protocol';
+import { CodeXml } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { addModule } from '@/features/add/addModule';
-import { dispatch, useApp, useLookup } from '@/state/store';
-import { BuildOutput } from '@/features/code/BuildOutput';
-import { Editor, type Reveal } from '@/features/code/Editor';
-import { FilePane, type Controller, type OpenFile } from '@/features/code/FilePane';
-import { ProgramPanel } from '@/features/code/ProgramPanel';
-import { useDebouncedSave } from '@/features/code/useDebouncedSave';
+import { useApp } from '@/state/store';
+import { CodeEditor } from './editor/CodeEditor';
+import { useBuildMarkers } from './editor/useBuildMarkers';
+import { useSourceModels } from './editor/useSourceModels';
+import { place } from './ide/actions';
+import { Breadcrumbs } from './ide/Breadcrumbs';
+import { useCode } from './ide/codeStore';
+import { filesOf, useControllers } from './ide/controllers';
+import { EditorTabs } from './ide/EditorTabs';
+import { InspectionWidget } from './ide/InspectionWidget';
+import { MainToolbar } from './ide/MainToolbar';
+import { StatusLine } from './ide/StatusLine';
+import { ToolStripe } from './ide/ToolStripe';
+import { useMarkers } from './ide/useMarkers';
+import { usePlaceKeys } from './ide/usePlaceKeys';
+import { CodePopups } from './popups/CodePopups';
+import { ToolWindows } from './windows/ToolWindows';
+import { useDebouncedSave } from './useDebouncedSave';
+import './code.css';
 
 function NoControllers() {
   return (
@@ -37,116 +48,75 @@ function NoControllers() {
   );
 }
 
-/** Firmware workspace: the controllers' source files, an editor, and the guided path onto the board. */
+/**
+ * The Code place, built like a JetBrains IDE (brief 116): a main toolbar, tool windows on
+ * stripes at the edges, editor tabs over one Monaco editor with clangd behind it, breadcrumbs
+ * and a status line — JetBrains' keys throughout, the app's two themes.
+ */
 export function FirmwareView() {
+  const controllers = useControllers();
   const project = useApp((s) => s.project)!;
-  const select = useApp((s) => s.select);
-  const result = useApp((s) => s.firmware?.results);
-  const lookup = useLookup();
-  const save = useDebouncedSave();
+  const active = useCode((s) => s.active);
+  const authors = useCode((s) => s.authors);
+  const saver = useDebouncedSave();
+  const root = useRef<HTMLDivElement>(null);
+  const markers = useMarkers();
+  const [picking, setPicking] = useState(false);
 
-  const controllers = useMemo(() => {
-    const list: Controller[] = [];
-    for (const part of project.parts) {
-      const def = lookup(part.moduleId);
-      if (def?.programmable) list.push({ part, def });
-    }
-    return list;
-  }, [project.parts, lookup]);
+  useEffect(() => {
+    place.saver = saver;
+    return () => { if (place.saver === saver) place.saver = null; };
+  }, [saver]);
+  useSourceModels(saver);
+  useBuildMarkers();
+  usePlaceKeys(root);
 
-  const [active, setActive] = useState<OpenFile | null>(null);
-  const [reveal, setReveal] = useState<Reveal | null>(null);
+  // Nothing open yet: the selected controller's first file, else the first controller's.
+  useEffect(() => {
+    if (active || !controllers.length) return;
+    const selected = useApp.getState().selection;
+    const c = controllers.find((x) => selected.includes(x.part.id)) ?? controllers[0];
+    useCode.getState().openFile(filesOf(c, project.firmware)[0]);
+  }, [active, controllers, project.firmware]);
 
-  const ctrl = active ? controllers.find((c) => c.part.id === active.partId) : undefined;
-  const generated = !!ctrl && active!.path === pinMapFileName(ctrl.def);
-  const file = active ? project.firmware.find((f) => f.partId === active.partId && f.path === active.path) : undefined;
-
-  // A line asked for from elsewhere (the code behind a step of a flow): open that file there.
+  // A line asked for from elsewhere (a step of a motion's flow, a definition, an agent): open it there.
   const codeTarget = useApp((s) => s.codeTarget);
   useEffect(() => {
     if (!codeTarget) return;
-    save.flush();
-    save.forget();
-    setActive({ partId: codeTarget.partId, path: codeTarget.path });
-    select([codeTarget.partId]);
-    setReveal({ line: codeTarget.line, nonce: Date.now() });
+    const { tool, ...at } = codeTarget;
+    useCode.getState().openFile({ partId: at.partId, path: at.path }, { line: at.line });
+    if (tool) useCode.getState().showTool(tool);
     useApp.getState().openCode(null);
-  }, [codeTarget, save, select]);
-
-  // Keep a file that still exists open.
-  useEffect(() => {
-    if (ctrl && (generated || file)) return;
-    const first = controllers.find((c) => useApp.getState().selection.includes(c.part.id)) ?? controllers[0];
-    if (!first) {
-      if (active) setActive(null);
-      return;
-    }
-    setActive({ partId: first.part.id, path: project.firmware.find((f) => f.partId === first.part.id)?.path ?? pinMapFileName(first.def) });
-  }, [active, ctrl, generated, file, controllers, project.firmware]);
+  }, [codeTarget]);
 
   if (!controllers.length) return <NoControllers />;
-
-  const text = ctrl ? (generated ? generatePinMap(project, lookup, ctrl.part.id) : (file?.content ?? '')) : '';
-  const diagnostics = ctrl && active ? (result?.[ctrl.part.id]?.diagnostics ?? []).filter((d) => d.file === active.path) : [];
-
-  const open = (next: OpenFile) => {
-    save.flush();
-    save.forget();
-    setActive(next);
-    select([next.partId]);
-  };
-
-  const revealDiagnostic = (d: BuildDiagnostic) => {
-    if (!ctrl) return;
-    const exists = d.file === pinMapFileName(ctrl.def) || project.firmware.some((f) => f.partId === ctrl.part.id && f.path === d.file);
-    if (exists && d.file !== active?.path) open({ partId: ctrl.part.id, path: d.file });
-    setReveal({ line: d.line, column: d.column, nonce: Date.now() });
-  };
+  const controller = controllers.find((c) => c.part.id === active?.partId) ?? controllers[0];
+  const problems = markers.filter((m) => m.partId === controller.part.id && m.severity !== 'info').length;
+  const agent = Object.values(authors).filter((a) => a.marks.includes('agent')).length;
 
   return (
-    <div className="code-layout">
-      <FilePane
-        controllers={controllers}
-        files={project.firmware}
-        active={active}
-        onOpen={open}
-        onCreate={(partId, path) => void dispatch({ type: 'firmware.write', partId, path, content: '' }).then((r) => r && open({ partId, path }))}
-        onDelete={(f) => { save.flush(); save.forget(); void dispatch({ type: 'firmware.remove', partId: f.partId, path: f.path }); }}
-      />
-      <div className="editor-pane">
-        {ctrl && active && (
-          <>
-            <div className="editor-head">
-              <span className="badge accent">{ctrl.part.id}</span>
-              <span className="path">{active.path}</span>
-              {generated && (
-                <span className="badge agent">
-                  <Lock size={10} />
-                  &nbsp;generated from the schematic
-                </span>
-              )}
-              <span className="grow" />
-              <span className="small muted">
-                {ctrl.def.programmable!.logicVoltage} V logic · {pinAssignments(project, lookup, ctrl.part.id).length} pins wired
-              </span>
+    <div className="ide" ref={root}>
+      <MainToolbar controller={controller} onPickController={() => setPicking(true)} />
+      <div className="ide-body">
+        <ToolStripe edge="left" badges={{ problems }} />
+        <ToolWindows side="left" controllers={controllers} controller={controller} markers={markers} />
+        <div className="ide-center">
+          <div className="ide-editor">
+            <EditorTabs />
+            <div className="ide-editor-area">
+              <CodeEditor />
+              <InspectionWidget markers={markers} />
+              {!active && <div className="ide-editor-empty">Open a file in Project (Alt+1), or find one with Ctrl+Shift+N.</div>}
             </div>
-            <Editor
-              key={`${project.id}:${active.partId}:${active.path}`}
-              sourceFile={active}
-              value={text}
-              language={active.path.endsWith('.py') ? 'python' : 'cpp'}
-              readOnly={generated}
-              diagnostics={diagnostics}
-              reveal={reveal}
-              onEdit={(content) => !generated && save.edit(active, content)}
-              isPending={save.isPending}
-              lastSent={save.lastSent}
-            />
-            <ProgramPanel part={ctrl.part} def={ctrl.def} />
-            <BuildOutput partId={ctrl.part.id} onReveal={revealDiagnostic} />
-          </>
-        )}
+            <Breadcrumbs />
+          </div>
+          <ToolWindows side="bottom" controllers={controllers} controller={controller} markers={markers} />
+        </div>
+        <ToolWindows side="right" controllers={controllers} controller={controller} markers={markers} />
+        <ToolStripe edge="right" badges={{ agent }} />
       </div>
+      <StatusLine controller={controller} />
+      <CodePopups controllers={controllers} picking={picking} onPicked={() => setPicking(false)} />
     </div>
   );
 }

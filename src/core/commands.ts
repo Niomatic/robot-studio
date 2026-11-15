@@ -115,6 +115,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       break;
 
     case 'firmware.write':
+    case 'firmware.writeMany':
     case 'firmware.remove':
     case 'firmware.config':
       result = applyFirmwareCommand(p, cmd, lookup);

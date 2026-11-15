@@ -645,6 +645,10 @@ export interface UiState {
   groups: Partial<Record<PartGroup, GroupView>>;
 }
 
+/** The tool windows of the Code place (brief 116), as agents name them. */
+export const CODE_TOOLS = ['project', 'structure', 'bookmarks', 'problems', 'find', 'build', 'serial', 'robot', 'agent'] as const;
+export type CodeTool = (typeof CODE_TOOLS)[number];
+
 export interface ActivityEntry {
   id: number;
   time: string;

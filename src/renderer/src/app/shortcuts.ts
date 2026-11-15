@@ -33,10 +33,11 @@ export function useShortcuts(): void {
       if (mod && key === 'z') {
         e.preventDefault();
         void (e.shiftKey ? redo() : undo());
-      } else if (mod && key === 'y') {
+      } else if (mod && key === 'y' && s.workspace !== 'code') {
         e.preventDefault();
         void redo();
-      } else if (mod && key === 'd') {
+      } else if (mod && key === 'd' && s.workspace !== 'code') {
+        // In Code, Ctrl+D and Ctrl+Y are JetBrains' (duplicate and delete a line) — never a part's.
         e.preventDefault();
         if (s.selection.length === 1) void dispatch({ type: 'part.duplicate', id: s.selection[0] });
       } else if (e.key === 'Delete' || e.key === 'Backspace') {

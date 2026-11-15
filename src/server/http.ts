@@ -30,7 +30,8 @@ import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
 import { createEda } from './eda/EdaClient';
 import { FirmwareService } from './firmware/FirmwareService';
 import { KicadService } from './kicad/KicadService';
-import { LanguageService, type CodeQuery } from './language/LanguageService';
+import { LanguageService, type CodeQuery, type CodeRename } from './language/LanguageService';
+import { applyRename } from './language/applyRename';
 import { createKernel } from './kernel/KernelClient';
 import { DrawingService, type DrawingFormat } from './solids/DrawingService';
 import { ToleranceAnalyzer } from './diagnostics/ToleranceAnalyzer';
@@ -40,6 +41,7 @@ import { SampleService } from './samples/SampleService';
 import { SolidService } from './solids/SolidService';
 import { ClearanceService } from './solids/ClearanceService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
+import { SerialMonitor, type LineEnding } from './serial/SerialMonitor';
 import { ProjectStore } from './store';
 import { WindowService, type WindowClient } from './windows/WindowService';
 
@@ -149,6 +151,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const clearance = new ClearanceService(store, kernel, solids);
   const drawings = new DrawingService(store, kernel, solids);
   const language = new LanguageService(store, opts.dataDir);
+  const serial = new SerialMonitor(() => (firmware.state.toolchain.available ? (firmware.state.toolchain.path ?? null) : null));
   const samples = new SampleService(store, solids, eda, opts.samplesDir);
   // The projects opened lately, for the Home page and for agents.
   const recent = new RecentProjects(store, opts.dataDir);
@@ -166,7 +169,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   // Which places and files are in a window of their own, and where a place is shown when it is asked for.
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, serial, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -272,6 +275,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   diagnostics.on('change', () => broadcast({ type: 'diagnostics', state: diagnostics.state }));
   firmware.on('state', () => broadcast({ type: 'firmware', state: firmware.state }));
   firmware.on('log', (jobId: number, text: string) => broadcast({ type: 'job-log', jobId, text }));
+  // An upload needs the port the monitor holds: the monitor lets go of it first.
+  firmware.on('port', () => serial.close());
+  serial.on('state', (state) => broadcast({ type: 'serial', state }));
+  serial.on('data', (text: string) => broadcast({ type: 'serial-data', text }));
   approvals.on('change', () => broadcast({ type: 'approvals', requests: approvals.requests }));
   windows.on('change', () => broadcast({ type: 'windows', windows: windows.list }));
   drive.on('frame', (frame: DriveFrame) => broadcast({ type: 'sim', frame }));
@@ -333,6 +340,12 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'kicad.cancel': (p: { id: string }) => kicad.cancel(p.id),
     'language.status': () => language.status(),
     'language.query': (p: CodeQuery) => language.query(p),
+    'language.rename': (p: CodeRename) => applyRename(language, store, p, 'ui'),
+    'serial.state': () => ({ ...serial.state, text: serial.read() }),
+    'serial.open': (p: { partId: string; port: string; baud: number }) => serial.open(p),
+    'serial.send': (p: { text: string; ending?: LineEnding }) => serial.send(p.text, p.ending),
+    'serial.close': () => serial.close(),
+    'serial.clear': () => serial.clear(),
     'exports.reveal': (p: { path?: string }) => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       // Only what Robot Studio wrote itself is ever opened.
@@ -458,6 +471,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
         drive.stop();
         kicad.close();
         language.close();
+        serial.close();
         store.flush();
         for (const ws of wss.clients) ws.terminate();
         wss.close();

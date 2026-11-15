@@ -1,0 +1,1367 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Studio — the Code place as an IDE (mock-up)</title>
+<style>
+/* Robot Studio — mock-up of the Code place as a full IDE in JetBrains' structure (brief 116).
+   One file, no dependencies. The code is the hexapod H1's own (samples/hexapod/code). In the app the
+   editor is Monaco and the answers come from clangd; here a small highlighter stands in for both. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+:root{
+  --bg-0:#0a0c10;--bg-1:#15181e;--bg-2:#1c2028;--bg-3:#242933;--bg-4:#2e3440;
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.14);
+  --text:#e6e9f0;--text-2:#9da5b4;--text-3:#687082;
+  --accent:#4f8cff;--accent-soft:rgba(79,140,255,.15);
+  --agent:#2dd4bf;--agent-soft:rgba(45,212,191,.13);
+  --ok:#3ecf8e;--warn:#f5a524;--err:#f2555a;--warn-soft:rgba(245,165,36,.13);--err-soft:rgba(242,85,90,.13);--ok-soft:rgba(62,207,142,.14);
+  --group-motion:#e0bb45;--group-electronics:#4cc38a;--group-control:#5ab8f5;--folder-code:#b48cf2;
+  --shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.55);
+  --radius:10px;--radius-sm:7px;
+  --font:'Segoe UI Variable Text','Segoe UI',Inter,system-ui,sans-serif;
+  --mono:'Cascadia Code','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
+  /* the IDE: the editor is the panel colour, the chrome around it one step lighter (as in JetBrains) */
+  --editor:var(--bg-1);--chrome:var(--bg-2);--field:var(--bg-1);
+  --curline:rgba(255,255,255,.035);--gut-no:#4b5263;--gut-no-cur:#a1a8b5;
+  --use-bg:rgba(79,140,255,.20);--hint-fg:#8b919c;--hint-bg:rgba(255,255,255,.06);
+  /* code colours, in JetBrains' spirit (they become --syn-* tokens in tokens.css) */
+  --syn-text:#bcbec4;--syn-kw:#cf8e6d;--syn-str:#6aab73;--syn-num:#2aacb8;--syn-com:#7a7e85;--syn-doc:#5f826b;
+  --syn-fn:#56a8f5;--syn-cst:#c77dbb;--syn-fld:#c77dbb;--syn-mac:#b3ae60;--syn-pre:#b3ae60;--syn-typ:#b5b6e3;
+  --syn-self:#94558d;--syn-bi:#8888c6;
+  --head:48px;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg-0:#e4e7ec;--bg-1:#fff;--bg-2:#f1f3f6;--bg-3:#e7eaef;--bg-4:#d9dde4;
+  --line:rgba(16,24,40,.09);--line-strong:rgba(16,24,40,.17);
+  --text:#161a22;--text-2:#525c70;--text-3:#8690a2;
+  --accent:#2563eb;--accent-soft:rgba(37,99,235,.10);
+  --agent:#0c9a8b;--agent-soft:rgba(12,154,139,.11);
+  --ok:#15993f;--warn:#c96a04;--err:#d92d3a;--warn-soft:rgba(201,106,4,.11);--err-soft:rgba(217,45,58,.09);--ok-soft:rgba(21,153,63,.11);
+  --group-motion:#a37c06;--group-electronics:#12855a;--group-control:#1b7fc4;--folder-code:#8048d4;
+  --shadow:0 8px 26px rgba(16,24,40,.12),0 0 0 .5px rgba(16,24,40,.12);
+  --editor:#fff;--chrome:#f4f5f8;--field:#fff;
+  --curline:#f5f8fe;--gut-no:#aeb3c2;--gut-no-cur:#5d6273;
+  --use-bg:#e4e1fb;--hint-fg:#7d818b;--hint-bg:#eceef2;
+  --syn-text:#080808;--syn-kw:#0033b3;--syn-str:#067d17;--syn-num:#1750eb;--syn-com:#8c8c8c;--syn-doc:#8c8c8c;
+  --syn-fn:#00627a;--syn-cst:#871094;--syn-fld:#871094;--syn-mac:#9e880d;--syn-pre:#9e880d;--syn-typ:#0e7c86;
+  --syn-self:#94558d;--syn-bi:#000080;
+  color-scheme:light;
+}
+body{font:13px/1.45 var(--font);color:var(--text);background:var(--bg-0);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;text-align:inherit}
+svg.i{flex:none;display:block;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg.i.s{width:14px;height:14px}
+.muted{color:var(--text-3)}.grow{flex:1}.mono{font-family:var(--mono)}
+kbd{font:500 11px var(--font);color:var(--text-2);background:var(--bg-3);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;white-space:nowrap}
+.app{position:fixed;inset:0;display:grid;grid-template-rows:var(--head) 40px minmax(0,1fr) 24px;background:var(--chrome)}
+
+/* the window's top bar: the places, Code is the one open */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 10px;background:var(--bg-1);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#7c5cff);display:grid;place-items:center;color:#fff}
+.brand small{font-weight:400;color:var(--text-3);font-size:13px}
+.places{display:flex;height:48px;gap:1px}
+.places button{position:relative;display:flex;align-items:center;gap:7px;padding:0 12px;color:var(--text-2);font-weight:500;white-space:nowrap}
+.places button:hover{color:var(--text)}
+.places button.on{color:var(--text);font-weight:600}
+.places button.on svg{color:var(--accent)}
+.places button.on::after{content:'';position:absolute;left:11px;right:11px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--accent)}
+.right{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.chip{display:flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:var(--radius-sm);font-weight:500;font-size:12.5px;white-space:nowrap}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.ok{color:var(--ok);background:var(--ok-soft)}.chip.agent{color:var(--agent);background:var(--agent-soft)}
+.ib{display:grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-sm);color:var(--text-2)}
+.ib:hover{background:var(--bg-3);color:var(--text)}
+.ib.sm{width:22px;height:22px;border-radius:5px}
+
+/* the main toolbar of the place: the target, build / upload / stop, search — one row */
+.mtb{display:flex;align-items:center;gap:6px;padding:0 8px 0 6px;border-bottom:1px solid var(--line);background:var(--chrome);min-width:0}
+.tb{display:flex;align-items:center;gap:6px;height:28px;padding:0 9px;border-radius:var(--radius-sm);color:var(--text-2);font-weight:500;white-space:nowrap}
+.tb:hover{background:var(--bg-3);color:var(--text)}
+.tb.on{background:var(--accent-soft);color:var(--text)}
+.tb[disabled]{opacity:.38;pointer-events:none}
+.tb .k{font-size:11px;color:var(--text-3);font-weight:400}
+.target{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px 0 8px;border-radius:var(--radius-sm);background:var(--bg-1);border:1px solid var(--line);font-weight:600;white-space:nowrap}
+.target:hover{border-color:var(--line-strong)}
+.target .sub{font-weight:400;color:var(--text-3)}
+.target svg:first-child{color:var(--group-electronics)}
+.vsep{width:1px;height:20px;background:var(--line-strong);margin:0 4px}
+.play svg{color:var(--ok)}.hammer svg{color:var(--text-2)}
+.port{display:flex;align-items:center;gap:6px;color:var(--text-3);font-size:12px;white-space:nowrap}
+.port .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+
+/* the body: stripes, tool windows, the editor */
+.body{display:grid;grid-template-columns:54px auto minmax(0,1fr) auto 54px;min-height:0;position:relative}
+.body>*{grid-row:1}
+.stripe.left{grid-column:1}.tw-left{grid-column:2}.center{grid-column:3}.tw-right{grid-column:4}.stripe.right{grid-column:5}
+.stripe{display:flex;flex-direction:column;justify-content:space-between;padding:6px 0;background:var(--chrome)}
+.stripe.left{border-right:1px solid var(--line)}.stripe.right{border-left:1px solid var(--line)}
+.stripe .grp{display:flex;flex-direction:column;gap:2px;align-items:center}
+.sbtn{position:relative;width:46px;padding:6px 0 4px;border-radius:var(--radius-sm);display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text-2)}
+.sbtn span{font-size:9.5px;line-height:1.1;letter-spacing:.01em;color:var(--text-3)}
+.sbtn:hover{background:var(--bg-3);color:var(--text)}
+.sbtn.on{background:var(--accent-soft);color:var(--accent)}.sbtn.on span{color:var(--text-2)}
+.sbtn .badge{position:absolute;top:2px;right:5px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;font:600 9.5px/15px var(--font);text-align:center;color:#111;background:var(--warn)}
+.sbtn .badge.agent{background:var(--agent)}
+.tw{background:var(--chrome);display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+.tw-left{border-right:1px solid var(--line)}.tw-right{border-left:1px solid var(--line)}
+.tw-bottom{border-top:1px solid var(--line)}
+.tw[hidden]{display:none}
+.tw-head{display:flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 12px;flex:none}
+.tw-title{font-weight:600;font-size:12.5px;white-space:nowrap}
+.tw-tabs{display:flex;gap:2px;margin-left:6px}
+.tw-tabs button{height:24px;padding:0 9px;border-radius:5px;color:var(--text-2);font-size:12px;white-space:nowrap}
+.tw-tabs button.on{background:var(--bg-3);color:var(--text)}
+.tw-body{flex:1;overflow:auto;min-height:0}
+.resize{position:absolute;z-index:3}
+.tw-left .resize{top:0;bottom:0;right:-3px;width:6px;cursor:col-resize}
+.tw-right .resize{top:0;bottom:0;left:-3px;width:6px;cursor:col-resize}
+.tw-bottom .resize{left:0;right:0;top:-3px;height:6px;cursor:row-resize}
+
+/* project and structure trees */
+.row{display:flex;align-items:center;gap:6px;height:24px;padding-right:10px;white-space:nowrap;cursor:pointer;color:var(--text)}
+.row:hover{background:var(--bg-3)}
+.row.sel{background:var(--accent-soft)}
+.row .tw-c{width:14px;color:var(--text-3);flex:none}
+.row .meta{color:var(--text-3);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.row .ago{margin-left:auto;font-size:11px;color:var(--text-3)}
+.row.ctrl{font-weight:600}
+.row.ctrl svg.chipi{color:var(--group-electronics)}
+.adot{width:7px;height:7px;border-radius:50%;background:var(--agent);flex:none}
+.fi{flex:none;display:grid;place-items:center;width:18px;height:15px;border-radius:4px;font:700 8.5px/1 var(--font);letter-spacing:.02em}
+.fi.h{color:var(--syn-typ);background:color-mix(in srgb,var(--syn-typ) 16%,transparent)}
+.fi.ino{color:var(--agent);background:var(--agent-soft);font-size:11px}
+.fi.py{color:var(--group-motion);background:color-mix(in srgb,var(--group-motion) 16%,transparent)}
+.fi.gen{position:relative}
+.sk{flex:none;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;font:700 9.5px/1 var(--mono)}
+.sk.fn{color:var(--syn-fn);background:color-mix(in srgb,var(--syn-fn) 18%,transparent)}
+.sk.ns,.sk.struct,.sk.class{color:var(--syn-typ);background:color-mix(in srgb,var(--syn-typ) 18%,transparent);border-radius:4px}
+.sk.const,.sk.field{color:var(--syn-cst);background:color-mix(in srgb,var(--syn-cst) 18%,transparent)}
+.sk.macro{color:var(--syn-mac);background:color-mix(in srgb,var(--syn-mac) 18%,transparent);border-radius:4px}
+.sk.var{color:var(--syn-kw);background:color-mix(in srgb,var(--syn-kw) 18%,transparent)}
+
+/* the editor: tabs, the text, breadcrumbs */
+.center{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0}
+.editor-wrap{display:grid;grid-template-rows:36px minmax(0,1fr) 26px;min-height:0;background:var(--editor)}
+.tabs{display:flex;align-items:stretch;background:var(--chrome);border-bottom:1px solid var(--line);overflow:hidden}
+.tab{position:relative;display:flex;align-items:center;gap:7px;padding:0 8px 0 12px;border-right:1px solid var(--line);color:var(--text-2);white-space:nowrap;cursor:pointer;min-width:0}
+.tab:hover{color:var(--text);background:var(--bg-3)}
+.tab.on{color:var(--text);background:var(--editor)}
+.tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+.tab .x{opacity:0;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;color:var(--text-3)}
+.tab:hover .x,.tab.on .x{opacity:1}.tab .x:hover{background:var(--bg-4);color:var(--text)}
+.tab .lock{color:var(--text-3)}
+.tab.mod .nm::after{content:' •';color:var(--accent)}
+.ed{position:relative;min-height:0}
+.code{position:absolute;inset:0;overflow:auto;font:13px/20px var(--mono);color:var(--syn-text);padding:6px 0 40vh;outline:0}
+.ln{display:flex;min-height:20px;min-width:max-content;position:relative}
+.ln.cur{background:var(--curline)}
+.ln.flash{animation:flash 1.1s ease-out}
+@keyframes flash{0%{background:var(--accent-soft)}100%{background:transparent}}
+.g{position:sticky;left:0;z-index:1;display:flex;align-items:center;flex:none;width:86px;background:var(--editor);user-select:none}
+.ln.cur .g{background:linear-gradient(var(--curline),var(--curline)),var(--editor)}
+.g .chg{position:absolute;left:2px;top:0;bottom:0;width:3px;border-radius:2px}
+.g .chg.agent{background:var(--agent)}.g .chg.mine{background:var(--accent)}
+.g .no{width:40px;text-align:right;color:var(--gut-no);font-variant-numeric:tabular-nums}
+.ln.cur .g .no{color:var(--gut-no-cur)}
+.g .mk{width:22px;display:grid;place-items:center;margin-left:4px}
+.g .mk svg{width:12px;height:12px}
+.g .fd{width:14px;height:20px;display:grid;place-items:center;color:var(--text-3);opacity:0;cursor:pointer}
+.code:hover .g .fd{opacity:.8}.g .fd.folded{opacity:1}
+.mk .run{color:var(--ok);cursor:pointer}.mk .bm{color:var(--accent)}
+.mk .mo{width:9px;height:9px;transform:rotate(45deg);border-radius:2px;background:var(--group-motion);cursor:pointer}
+.tx{white-space:pre;padding:0 24px 0 6px}
+.t-kw{color:var(--syn-kw)}.t-str,.t-chr,.t-inc{color:var(--syn-str)}.t-num{color:var(--syn-num)}
+.t-lc,.t-bc{color:var(--syn-com);font-style:italic}.t-doc{color:var(--syn-doc);font-style:italic}
+.t-pre{color:var(--syn-pre)}.t-fn{color:var(--syn-fn)}.t-cst{color:var(--syn-cst);font-style:italic}.t-mac{color:var(--syn-mac)}
+.t-typ,.t-ns{color:var(--syn-typ)}.t-fld{color:var(--syn-fld)}.t-self{color:var(--syn-self)}.t-bi{color:var(--syn-bi)}.t-deco{color:var(--syn-mac)}
+.use{background:var(--use-bg);border-radius:2px}
+.squig{text-decoration:underline wavy var(--warn);text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-skip-ink:none}
+.linky{text-decoration:underline;color:var(--accent)!important;cursor:pointer}
+.hint{display:inline-block;font:500 11px/16px var(--font);color:var(--hint-fg);background:var(--hint-bg);border-radius:4px;padding:0 5px;margin:0 4px 0 1px;vertical-align:1px}
+.fold-ph{display:inline-block;padding:0 6px;margin-left:4px;border-radius:4px;background:var(--bg-3);color:var(--text-3);font:12px/16px var(--mono);cursor:pointer}
+.cv{display:flex;min-height:19px;font:11.5px/19px var(--font);color:var(--text-3);min-width:max-content}
+.cv .g{background:var(--editor)}
+.cv .items{display:flex;gap:14px;padding-left:6px}
+.cv a{color:var(--text-3);cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.cv a:hover{color:var(--accent);text-decoration:underline}
+.cv .mo{width:7px;height:7px;transform:rotate(45deg);border-radius:1px;background:var(--group-motion)}
+.cv .ct{width:7px;height:7px;border-radius:50%;background:var(--group-control)}
+.insp{position:absolute;top:6px;right:18px;z-index:2;display:flex;align-items:center;gap:8px;height:24px;padding:0 8px;border-radius:6px;background:var(--editor);font-size:12px;cursor:pointer;border:1px solid transparent}
+.insp:hover{border-color:var(--line-strong)}
+.insp .w{color:var(--warn);display:flex;align-items:center;gap:4px}.insp .ok{color:var(--ok)}
+.crumbs{display:flex;align-items:center;gap:2px;padding:0 10px;border-top:1px solid var(--line);font-size:12px;color:var(--text-2);background:var(--editor);white-space:nowrap;overflow:hidden}
+.crumbs button{display:flex;align-items:center;gap:5px;height:20px;padding:0 6px;border-radius:4px}
+.crumbs button:hover{background:var(--bg-3);color:var(--text)}
+.crumbs .sep{color:var(--text-3)}
+
+/* tool window contents */
+.prob{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:4px 12px;cursor:pointer}
+.prob:hover{background:var(--bg-3)}
+.prob .loc{color:var(--text-3);font-size:12px;font-family:var(--mono)}
+.prob .src{color:var(--text-3);font-size:11.5px;margin-left:6px}
+.sev-w{color:var(--warn)}.sev-e{color:var(--err)}
+.log{font:12.5px/19px var(--mono);padding:6px 12px;white-space:pre-wrap;color:var(--text-2)}
+.log .ok{color:var(--ok)}.log .dim{color:var(--text-3)}.log .me{color:var(--accent)}
+.serial-tb{display:flex;align-items:center;gap:6px;padding:0 12px 6px;flex-wrap:wrap}
+.sel{height:24px;border-radius:5px;border:1px solid var(--line);background:var(--field);padding:0 6px;font-size:12px}
+.send{display:flex;gap:6px;padding:6px 12px;border-top:1px solid var(--line)}
+.send input{flex:1;height:26px;border-radius:5px;border:1px solid var(--line);background:var(--field);padding:0 8px;font:12.5px var(--mono);outline:0}
+.send input:focus{border-color:var(--accent)}
+.fgrp{padding:6px 12px 2px;font-size:12px;color:var(--text-2);display:flex;gap:6px;align-items:center}
+.fres{display:grid;grid-template-columns:40px 1fr;gap:8px;padding:2px 12px 2px 30px;font:12.5px/20px var(--mono);cursor:pointer;color:var(--syn-text);white-space:pre;overflow:hidden}
+.fres:hover,.fres.sel{background:var(--accent-soft)}
+.fres .n{color:var(--text-3);text-align:right}
+mark{background:var(--use-bg);color:inherit;border-radius:2px;outline:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.sec{padding:10px 12px 4px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);display:flex;align-items:center;gap:6px}
+.card{margin:4px 10px 8px;padding:10px 12px;border-radius:8px;background:var(--editor);border:1px solid var(--line)}
+.card h4{font-size:13px;font-weight:600;margin-bottom:2px;display:flex;align-items:center;gap:7px}
+.card p{color:var(--text-2);font-size:12.5px}
+.card .mono{font-size:12px}
+.pinrow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:7px 12px;cursor:pointer;border-radius:6px;margin:0 6px}
+.pinrow:hover{background:var(--bg-3)}
+.pinrow .nm{font:600 12px var(--mono);color:var(--syn-mac)}
+.pinrow .gp{font-size:12px;color:var(--text-3);text-align:right}
+.pinrow .to{grid-column:1/3;font-size:12px;color:var(--text-2)}
+.pinrow .to b{font-weight:500;color:var(--text)}
+.stp{display:flex;align-items:flex-start;gap:9px;padding:6px 12px;margin:0 6px;border-radius:6px;cursor:pointer}
+.stp:hover{background:var(--bg-3)}
+.stp .mo{flex:none;margin-top:5px;width:8px;height:8px;transform:rotate(45deg);border-radius:2px;background:var(--group-motion)}
+.stp .ct{flex:none;margin-top:5px;width:8px;height:8px;border-radius:50%;background:var(--group-control)}
+.stp small{display:block;color:var(--text-3);font-size:11.5px}
+.diff{margin-top:8px;border-radius:6px;overflow:hidden;font:12px/18px var(--mono);border:1px solid var(--line)}
+.diff div{padding:0 8px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.diff .add{background:var(--agent-soft);color:var(--syn-text)}
+.diff .add::before{content:'+ ';color:var(--agent)}
+.btns{display:flex;gap:6px;margin-top:9px}
+.btn{height:26px;padding:0 10px;border-radius:6px;border:1px solid var(--line-strong);font-size:12px;font-weight:500;color:var(--text-2)}
+.btn:hover{color:var(--text);background:var(--bg-3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.legend{display:flex;gap:14px;padding:4px 12px 10px;font-size:11.5px;color:var(--text-3)}
+.legend i{display:inline-block;width:3px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-2px}
+.empty{padding:22px 16px;color:var(--text-3);font-size:12.5px;text-align:center}
+
+/* the status line of the place */
+.sb{display:flex;align-items:center;gap:2px;padding:0 6px;font-size:12px;color:var(--text-2);background:var(--chrome);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.sb button{height:20px;padding:0 7px;border-radius:4px;display:flex;align-items:center;gap:5px}
+.sb button:hover{background:var(--bg-3);color:var(--text)}
+.sb .sep{color:var(--text-3)}
+.sb .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}.sb .dot.off{background:var(--text-3)}
+.sb .pos{min-width:52px;justify-content:center;font-variant-numeric:tabular-nums}
+
+/* popups: Search Everywhere and the rest — floating, no scrim, as in JetBrains */
+.pop{position:fixed;z-index:20;background:var(--bg-1);border:1px solid var(--line-strong);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;max-height:min(560px,calc(100vh - 120px))}
+.pop .ph{display:flex;align-items:center;gap:4px;padding:8px 10px 0;flex:none}
+.pop .ph .title{font-weight:600;padding:0 4px 0 4px}
+.pop .tabs2{display:flex;gap:2px}
+.pop .tabs2 button{height:26px;padding:0 10px;border-radius:6px;color:var(--text-2);font-size:12.5px}
+.pop .tabs2 button.on{background:var(--accent-soft);color:var(--text);font-weight:500}
+.pop .pin{display:flex;align-items:center;gap:8px;margin:8px 10px;padding:0 10px;height:34px;border-radius:8px;background:var(--bg-2);border:1px solid var(--line)}
+.pop .pin:focus-within{border-color:var(--accent)}
+.pop .pin input{flex:1;border:0;background:none;outline:0;font-size:14px;min-width:0}
+.pop .pin svg{color:var(--text-3)}
+.pop .tog{height:22px;min-width:24px;padding:0 5px;border-radius:5px;font:600 11px var(--mono);color:var(--text-3)}
+.pop .tog.on{background:var(--accent-soft);color:var(--accent)}
+.pop .list{overflow:auto;padding:0 6px 6px;min-height:0;flex:1}
+.pop .grp{padding:8px 8px 3px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3)}
+.pop .it{display:flex;align-items:center;gap:9px;height:30px;padding:0 9px;border-radius:7px;cursor:pointer;white-space:nowrap;min-width:0}
+.pop .it .lb{overflow:hidden;text-overflow:ellipsis}
+.pop .it .dt{color:var(--text-3);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.pop .it .rt{margin-left:auto;padding-left:10px;color:var(--text-3);font-size:12px;flex:none}
+.pop .it.sel{background:var(--accent-soft)}
+.pop .it b{color:var(--accent);font-weight:600}
+.pop .pf{display:flex;gap:14px;padding:7px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--text-3);flex:none;flex-wrap:wrap}
+.pop .preview{border-top:1px solid var(--line);font:12.5px/20px var(--mono);padding:6px 0;max-height:170px;overflow:hidden;flex:none;background:var(--editor);color:var(--syn-text)}
+.pop .preview .ln{min-width:0}.pop .preview .g{width:50px}.pop .preview .g .no{width:40px}
+.doc{padding:12px 14px;font-size:12.5px;max-width:480px}
+.doc pre{font:12.5px/1.5 var(--mono);white-space:pre-wrap;color:var(--syn-text);margin-bottom:8px}
+.doc p{color:var(--text-2);margin-bottom:6px}
+.doc .lnk{color:var(--accent);cursor:pointer}
+.doc .row2{display:flex;gap:6px;color:var(--text-3);font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.steps{padding:6px 8px 10px;min-width:400px}
+.steps .st{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;padding:6px 6px}
+.steps .st b{font-weight:600}
+.steps .st small{grid-column:2;color:var(--text-3);font-size:12px}
+.steps .ic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700}
+.ic.ok{background:var(--ok-soft);color:var(--ok)}.ic.wait{background:var(--warn-soft);color:var(--warn)}.ic.no{background:var(--bg-3);color:var(--text-3)}
+.km{columns:2;column-gap:28px;padding:4px 16px 14px;overflow:auto}
+.km section{break-inside:avoid;margin-bottom:12px}
+.km h5{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);margin:8px 0 4px}
+.km .r{display:flex;align-items:center;gap:8px;height:24px;font-size:12.5px}
+.km .r .live{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.km .r .live.no{background:transparent;border:1px solid var(--text-3)}
+.km .r kbd{margin-left:auto}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.2s;z-index:30;background:var(--bg-4);color:var(--text);padding:8px 14px;border-radius:8px;box-shadow:var(--shadow);font-size:12.5px;pointer-events:none;max-width:70vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.about{position:fixed;right:68px;bottom:36px;z-index:15;width:330px;padding:12px 14px 12px;border-radius:12px;background:var(--bg-1);border:1px solid var(--line-strong);box-shadow:var(--shadow);font-size:12.5px;color:var(--text-2)}
+.about h3{font-size:13px;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.about h3 .ib{margin-left:auto}
+.about ul{margin:6px 0 8px 16px;padding:0}
+.about li{margin:2px 0}
+.about[hidden]{display:none}
+.menu{padding:6px}
+.menu .it{height:auto;padding:7px 9px;align-items:flex-start}
+.menu .it small{display:block;color:var(--text-3);font-size:12px}
+
+@media (max-width:1300px){
+  :root{--head:86px}
+  .top{grid-template-columns:1fr auto;grid-template-rows:42px 44px;row-gap:0}
+  .places{grid-column:1/3;grid-row:2;height:44px;justify-content:center;border-top:1px solid var(--line)}
+  .tw-right{position:absolute;top:0;bottom:0;right:54px;z-index:6;box-shadow:var(--shadow)}
+}
+@media (max-width:900px){
+  .tw-left{position:absolute;top:0;bottom:0;left:54px;z-index:6;box-shadow:var(--shadow)}
+  .mtb .tb .lbl,.mtb .port{display:none}
+  .places button{padding:0 8px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><div class="logo"><svg class="i s" viewBox="0 0 24 24"><path d="M12 3v3M6 7h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 12v1M15 12v1"/></svg></div><small>Robot Studio /</small> Hexapod H1</div>
+    <nav class="places" id="places"></nav>
+    <div class="right">
+      <span class="chip ok"><span class="dot"></span>Ready</span>
+      <span class="chip agent"><span class="dot"></span>Agent connected</span>
+      <button class="ib" id="theme" title="Light or dark"></button>
+    </div>
+  </header>
+  <div class="mtb" id="mtb"></div>
+  <div class="body" id="body">
+    <nav class="stripe left" id="stripeL"></nav>
+    <section class="tw tw-left" id="twL"></section>
+    <main class="center">
+      <div class="editor-wrap">
+        <div class="tabs" id="tabs"></div>
+        <div class="ed"><div class="insp" id="insp" title="Problems in this file · F2 for the next"></div><div class="code" id="code" tabindex="0"></div></div>
+        <div class="crumbs" id="crumbs"></div>
+      </div>
+      <section class="tw tw-bottom" id="twB"></section>
+    </main>
+    <section class="tw tw-right" id="twR"></section>
+    <nav class="stripe right" id="stripeR"></nav>
+  </div>
+  <footer class="sb" id="sb"></footer>
+</div>
+<div id="layer"></div>
+<div class="toast" id="toast"></div>
+<aside class="about" id="about">
+  <h3>Mock-up · the Code place as an IDE <button class="ib sm" id="aboutX" title="Close">✕</button></h3>
+  JetBrains' structure and keys, the app's two themes, the hexapod's real code. Try:
+  <ul>
+    <li><kbd>Shift</kbd> <kbd>Shift</kbd> Search Everywhere · <kbd>Ctrl+E</kbd> Recent files</li>
+    <li><kbd>Ctrl+F12</kbd> File structure · <kbd>Ctrl+Shift+F</kbd> Find in files</li>
+    <li>Click a name, then <kbd>Ctrl+B</kbd> / <kbd>Ctrl+Q</kbd> / <kbd>Alt+F7</kbd> / <kbd>Shift+F6</kbd></li>
+    <li><kbd>Alt+Enter</kbd> on a warning · <kbd>Ctrl+D</kbd> <kbd>Ctrl+Y</kbd> <kbd>Ctrl+/</kbd> · <kbd>Ctrl+Z</kbd></li>
+    <li><kbd>Alt+1</kbd> <kbd>Alt+4</kbd> <kbd>Alt+6</kbd> <kbd>Alt+7</kbd> tool windows · <kbd>Ctrl+F9</kbd> build</li>
+  </ul>
+  Problems, the serial output and the agent's changes are examples.
+  <div class="btns"><button class="btn" id="aboutKeys">Keymap</button></div>
+</aside>
+<script id="files" type="application/json">{"U1/main.ino": "// Hexapod H1 — gait controller.\n//\n// Walks on a tripod gait and takes velocity commands as text lines, from the Raspberry Pi\n// over UART and (on the ESP32) from Wi-Fi:\n//   V <vx mm/s> <vy mm/s> <wz deg/s>   walk      S   stand still\n// With no command for a second it stops. Pin numbers come from the schematic (pins.h).\n#include <Wire.h>\n#include \"pins.h\"\n#include \"config.h\"\n#include \"servos.h\"\n#include \"kinematics.h\"\n#include \"gait.h\"\n\n#if defined(ARDUINO_ARCH_ESP32)\n#include <WiFi.h>\n#include <WiFiUdp.h>\nconst char *AP_NAME = \"Hexapod-H1\";\nconst char *AP_PASSWORD = \"walk-with-me\";   // change it before you take the robot out\nconst uint16_t UDP_PORT = 4210;\nWiFiUDP udp;\n#define PI_LINK Serial2\n#else\n#define PI_LINK Serial\n#endif\n\nconst uint32_t COMMAND_TIMEOUT_MS = 1000;\nconst uint32_t FRAME_MS = 20;   // 50 Hz, one servo frame\nuint32_t lastCommandAt = 0, lastFrameAt = 0;\nchar line[48];\nuint8_t lineLength = 0;\n\nvoid handle(const char *text) {\n  if (text[0] == 'V') {\n    char *end;\n    gait::command.vx = strtod(text + 1, &end);\n    gait::command.vy = strtod(end, &end);\n    gait::command.wz = strtod(end, &end);\n    lastCommandAt = millis();\n  } else if (text[0] == 'S') {\n    gait::command = gait::Command();\n  }\n}\n\nvoid readLines(Stream &in) {\n  while (in.available()) {\n    char c = in.read();\n    if (c == '\\n' || c == '\\r') {\n      line[lineLength] = 0;\n      if (lineLength) handle(line);\n      lineLength = 0;\n    } else if (lineLength < sizeof(line) - 1) {\n      line[lineLength++] = c;\n    }\n  }\n}\n\nvoid setup() {\n  digitalWrite(PIN_SERVO_EN, HIGH);   // preload the disabled level before enabling the output driver\n  pinMode(PIN_SERVO_EN, OUTPUT);\n  Serial.begin(115200);\n#if defined(ARDUINO_ARCH_ESP32)\n  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);\n  PI_LINK.begin(115200, SERIAL_8N1, PIN_PI_TO_ESP, PIN_ESP_TO_PI);\n  WiFi.softAP(AP_NAME, AP_PASSWORD);\n  udp.begin(UDP_PORT);\n#else\n  Wire.begin();\n#endif\n  Wire.setClock(400000);\n  servos::begin();\n  const bool standing = gait::update(0);\n  if (standing && servos::healthy) digitalWrite(PIN_SERVO_EN, LOW);\n  else { servos::healthy = false; Serial.println(\"Servo outputs disabled: pose or I2C initialization failed.\"); }\n}\n\nvoid loop() {\n  if (!servos::healthy) { digitalWrite(PIN_SERVO_EN, HIGH); delay(10); return; }\n  readLines(PI_LINK);\n#if defined(ARDUINO_ARCH_ESP32)\n  int size = udp.parsePacket();\n  if (size > 0) {\n    char packet[48];\n    int n = udp.read(packet, sizeof(packet) - 1);\n    packet[n > 0 ? n : 0] = 0;\n    handle(packet);\n  }\n#endif\n  uint32_t now = millis();\n  if (now - lastCommandAt > COMMAND_TIMEOUT_MS) gait::command = gait::Command();\n  if (now - lastFrameAt >= FRAME_MS) {\n    if (!gait::update((now - lastFrameAt) / 1000.0f)) servos::healthy = false;\n    if (!servos::healthy) digitalWrite(PIN_SERVO_EN, HIGH);\n    lastFrameAt = now;\n  }\n}\n", "U1/gait.h": "#pragma once\n// Tripod gait: legs 0, 2, 4 (front left, rear left, middle right) and 1, 3, 5 take turns\n// carrying the body. A command is a body velocity; every foot follows from it.\n#include <Arduino.h>\n#include \"config.h\"\n#include \"kinematics.h\"\n#include \"servos.h\"\n\nnamespace gait {\n\nstruct Command {\n  float vx = 0, vy = 0;   // mm/s, forward and to the left\n  float wz = 0;           // degrees/s, counter-clockwise\n};\n\nstatic Command command;\nstatic float phase = 0;   // 0..1 through one cycle\n\n// Tripod A is L1, L3 and R2; tripod B is R1, R3 and L2 (indices into LEGS).\ninline bool inTripodA(uint8_t leg) { return leg == 0 || leg == 2 || leg == 4; }\n\n// Where the foot of a leg rests when the robot stands still, in the body frame.\ninline void neutralFoot(uint8_t leg, float &x, float &y) {\n  float a = radians(LEGS[leg].dirDeg);\n  x = LEGS[leg].x + STANCE_REACH_MM * cosf(a);\n  y = LEGS[leg].y + STANCE_REACH_MM * sinf(a);\n}\n\n// Moves every servo to where the gait is now. Returns false if a foot was out of reach\n// (that leg keeps its last pose).\ninline bool update(float dt) {\n  bool moving = command.vx != 0 || command.vy != 0 || command.wz != 0;\n  if (moving) phase = fmodf(phase + dt / STEP_PERIOD_S, 1.0f);\n  bool ok = true;\n  for (uint8_t leg = 0; leg < LEG_COUNT; leg++) {\n    float fx, fy;\n    neutralFoot(leg, fx, fy);\n    // How far this foot travels over the ground during half a cycle, turning included.\n    float half = STEP_PERIOD_S * 0.5f;\n    float w = radians(command.wz);\n    float sx = (command.vx - w * fy) * half;\n    float sy = (command.vy + w * fx) * half;\n    float stride = sqrtf(sx * sx + sy * sy);\n    if (stride > MAX_STRIDE_MM) {\n      sx *= MAX_STRIDE_MM / stride;\n      sy *= MAX_STRIDE_MM / stride;\n    }\n    float p = fmodf(phase + (inTripodA(leg) ? 0.0f : 0.5f), 1.0f);\n    float along, lift = 0;\n    if (p < 0.5f) {\n      along = 0.5f - p * 2.0f;                 // on the ground, pushed back\n    } else {\n      float u = (p - 0.5f) * 2.0f;             // in the air, swung forward\n      along = u - 0.5f;\n      lift = moving ? STEP_LIFT_MM * sinf(PI * u) : 0;\n    }\n    float x, y, z;\n    bodyToLeg(leg, fx + sx * along, fy + sy * along, -STANCE_HEIGHT_MM + lift, x, y, z);\n    JointAngles q;\n    if (!legIK(x, y, z, q)) {\n      ok = false;\n      continue;\n    }\n    servos::setJoint(leg, 0, q.coxa);\n    servos::setJoint(leg, 1, q.femur);\n    servos::setJoint(leg, 2, q.tibia);\n  }\n  return ok;\n}\n\n}  // namespace gait\n", "U1/kinematics.h": "#pragma once\n// Inverse kinematics of one leg. Leg frame: origin on the coxa axis at the height of the\n// femur axis, x outward along the leg, y to its left, z up.\n#include <Arduino.h>\n#include <math.h>\n#include \"config.h\"\n\nstruct JointAngles {\n  float coxa, femur, tibia;   // degrees from the neutral pose\n};\n\n// Returns false when the point is out of reach or outside a joint's travel.\ninline bool legIK(float x, float y, float z, JointAngles &out) {\n  float reach = sqrtf(x * x + y * y) - COXA_MM;   // from the femur axis, horizontally\n  float d2 = reach * reach + z * z;\n  float d = sqrtf(d2);\n  if (d > FEMUR_MM + TIBIA_MM - 1.0f || d < fabsf(TIBIA_MM - FEMUR_MM) + 1.0f) return false;\n  float lift = atan2f(z, reach);\n  float hip = acosf((FEMUR_MM * FEMUR_MM + d2 - TIBIA_MM * TIBIA_MM) / (2.0f * FEMUR_MM * d));\n  float knee = acosf((FEMUR_MM * FEMUR_MM + TIBIA_MM * TIBIA_MM - d2) / (2.0f * FEMUR_MM * TIBIA_MM));\n  out.coxa = degrees(atan2f(y, x));\n  out.femur = degrees(lift + hip);\n  out.tibia = degrees(knee) - 90.0f;   // the knee is a right angle in the neutral pose\n  return out.coxa >= COXA_MIN && out.coxa <= COXA_MAX && out.femur >= FEMUR_MIN && out.femur <= FEMUR_MAX && out.tibia >= TIBIA_MIN && out.tibia <= TIBIA_MAX;\n}\n\n// A point of the body frame (x forward, y left, z up from the femur axes) in the frame of one leg.\ninline void bodyToLeg(uint8_t leg, float bx, float by, float bz, float &x, float &y, float &z) {\n  float a = radians(LEGS[leg].dirDeg);\n  float dx = bx - LEGS[leg].x, dy = by - LEGS[leg].y;\n  x = dx * cosf(a) + dy * sinf(a);\n  y = -dx * sinf(a) + dy * cosf(a);\n  z = bz;\n}\n", "U1/servos.h": "#pragma once\n// PCA9685 servo drivers on I2C, without a library: two boards, nine servos each.\n#include <Arduino.h>\n#include <Wire.h>\n#include \"config.h\"\n\nnamespace servos {\n\nconst uint8_t MODE1 = 0x00, PRESCALE = 0xFE, LED0_ON_L = 0x06;\nstatic bool healthy = true;  // an I2C fault stays latched until reset\ninline void fault() { healthy = false; digitalWrite(PIN_SERVO_EN, HIGH); }\n\ninline void write8(uint8_t address, uint8_t reg, uint8_t value) {\n  if (!healthy) return;\n  Wire.beginTransmission(address);\n  Wire.write(reg);\n  Wire.write(value);\n  if (Wire.endTransmission() != 0) fault();\n}\n\n// 50 Hz frames: prescale = 25 MHz / (4096 * 50 Hz) - 1 = 121.\ninline void begin() {\n  for (uint8_t i = 0; i < 2; i++) {\n    write8(DRIVER_ADDRESS[i], MODE1, 0x10);     // sleep, so the prescaler can be set\n    write8(DRIVER_ADDRESS[i], PRESCALE, 121);\n    write8(DRIVER_ADDRESS[i], MODE1, 0x20);     // wake, register auto-increment\n  }\n  delay(1);\n}\n\ninline void writeMicroseconds(uint8_t driver, uint8_t channel, float us) {\n  if (!healthy) return;\n  uint16_t off = (uint16_t)(constrain(us, 500.0f, 2500.0f) * 4096.0f / 20000.0f);\n  Wire.beginTransmission(DRIVER_ADDRESS[driver]);\n  Wire.write(LED0_ON_L + 4 * channel);\n  Wire.write((uint8_t)0);\n  Wire.write((uint8_t)0);\n  Wire.write((uint8_t)(off & 0xFF));\n  Wire.write((uint8_t)(off >> 8));\n  if (Wire.endTransmission() != 0) fault();\n}\n\n// joint: 0 coxa, 1 femur, 2 tibia. The angle is clamped to the joint's travel.\ninline void setJoint(uint8_t leg, uint8_t joint, float degreesFromNeutral) {\n  const float lo[3] = {COXA_MIN, FEMUR_MIN, TIBIA_MIN};\n  const float hi[3] = {COXA_MAX, FEMUR_MAX, TIBIA_MAX};\n  float angle = constrain(degreesFromNeutral, lo[joint], hi[joint]);\n  float us = 1500.0f + SERVO_SIGN[joint] * angle * US_PER_DEG + SERVO_TRIM_US[leg * 3 + joint];\n  writeMicroseconds(LEGS[leg].driver, LEGS[leg].channel + joint, us);\n}\n\n}  // namespace servos\n", "U1/config.h": "#pragma once\n// Hexapod H1 — geometry and wiring, generated with the robot model. Lengths in mm, angles in degrees.\n#include <Arduino.h>\n\nconst uint8_t LEG_COUNT = 6;\nconst float COXA_MM = 40.0f;\nconst float FEMUR_MM = 80.0f;\nconst float TIBIA_MM = 125.0f;\n\n// Where each coxa axis is on the body (x forward, y left), which way the leg points,\n// and where its three servos are plugged in: driver board (0 = left, 1 = right) and\n// the channel of the coxa servo; femur and tibia follow on the next two channels.\nstruct LegConfig {\n  float x, y, dirDeg;\n  uint8_t driver, channel;\n};\nconst LegConfig LEGS[LEG_COUNT] = {\n  {100.0f, 62.0f, 45.0f, 0, 0},  // L1 front left\n  {0.0f, 85.0f, 90.0f, 0, 3},  // L2 middle left\n  {-100.0f, 62.0f, 135.0f, 0, 6},  // L3 rear left\n  {100.0f, -62.0f, -45.0f, 1, 0},  // R1 front right\n  {0.0f, -85.0f, -90.0f, 1, 3},  // R2 middle right\n  {-100.0f, -62.0f, -135.0f, 1, 6},  // R3 rear right\n};\n\n// Joint travel from the neutral pose (femur level, tibia straight down): the range\n// Robot Studio found free of collisions. Positive lifts the femur and swings the foot out.\nconst float COXA_MIN = -45.0f, COXA_MAX = 45.0f;\nconst float FEMUR_MIN = -90.0f, FEMUR_MAX = 90.0f;\nconst float TIBIA_MIN = -60.0f, TIBIA_MAX = 90.0f;\n\n// Servos: 1500 us is the neutral pose; a 180-degree DS3218 moves 2000 us over its travel.\n// Set a sign to -1 if that joint turns the wrong way on your build, and trim the\n// neutral of a single servo in SERVO_TRIM_US (index = leg * 3 + joint).\nconst float US_PER_DEG = 2000.0f / 180.0f;\nconst int8_t SERVO_SIGN[3] = {1, 1, 1};\nconst int16_t SERVO_TRIM_US[LEG_COUNT * 3] = {0};\nconst uint8_t DRIVER_ADDRESS[2] = {0x40, 0x41};\n\n// Walking stance: feet this far out from the coxa axis and this far below the femur axis.\nconst float STANCE_REACH_MM = 110.0f;\nconst float STANCE_HEIGHT_MM = 95.0f;\nconst float STEP_LIFT_MM = 30.0f;\nconst float STEP_PERIOD_S = 0.8f;    // one full tripod cycle\nconst float MAX_STRIDE_MM = 60.0f;   // longest step a foot takes\n", "U1/pins.h": "#pragma once\n\n// Generated by Robot Studio from the schematic — do not edit.\n// Controller: U1 (Espressif ESP32-DevKitC-32UE)\n// Change the wiring in the Schematic workspace and this file follows.\n\n#define PIN_IMU_INT   34   // U1.D34 ↔ S2.INT  [IMU_INT]\n#define PIN_SERVO_EN  25   // U1.D25 ↔ DRV1.OE, DRV2.OE, R1.2  [SERVO_EN]\n#define PIN_I2C_SCL   22   // U1.D22 ↔ DRV1.SCL, DRV2.SCL, S2.SCL  [I2C_SCL]\n#define PIN_I2C_SDA   21   // U1.D21 ↔ DRV1.SDA, DRV2.SDA, S2.SDA  [I2C_SDA]\n#define PIN_ESP_TO_PI 17   // U1.TX2 ↔ U2.GPIO15  [ESP_TO_PI]\n#define PIN_PI_TO_ESP 16   // U1.RX2 ↔ U2.GPIO14  [PI_TO_ESP]\n", "U2/main.py": "\"\"\"Hexapod H1 — vision computer.\n\nLooks at the floor ahead through the camera, steers toward the widest stretch that is\nfree of edges (obstacles show up as edges in the lower half of the image) and tells the\ngait controller where to walk, as text lines over the serial link:\n\n    V <vx mm/s> <vy mm/s> <wz deg/s>\n\nNeeds: python3-picamera2, python3-opencv, python3-serial; the serial port enabled and\nthe login console on it disabled (raspi-config). Pin numbers are in pins.py (generated\nfrom the schematic): PIN_PI_TO_ESP is the Pi's TXD, PIN_ESP_TO_PI its RXD.\n\"\"\"\nimport time\n\nimport cv2\nimport numpy as np\nimport serial\nfrom picamera2 import Picamera2\n\nimport pins  # noqa: F401  (documents which header pins the link uses)\nfrom planner import steer\n\nLINK = \"/dev/serial0\"\nSPEED_MM_S = 60\nFRAME_SIZE = (320, 240)\n\n\ndef free_floor(frame: np.ndarray) -> np.ndarray:\n    \"\"\"Per image column, how far up from the bottom the floor is free of edges (0..1).\"\"\"\n    grey = cv2.cvtColor(frame, cv2.COLOR_RGB2GRAY)\n    edges = cv2.Canny(cv2.GaussianBlur(grey, (5, 5), 0), 50, 150)\n    lower = edges[edges.shape[0] // 2 :, :]\n    blocked = lower[::-1, :] > 0                    # row 0 is now the bottom of the image\n    first = np.where(blocked.any(axis=0), blocked.argmax(axis=0), lower.shape[0])\n    return first / lower.shape[0]\n\n\ndef main() -> None:\n    camera = Picamera2()\n    camera.configure(camera.create_preview_configuration(main={\"size\": FRAME_SIZE, \"format\": \"RGB888\"}))\n    camera.start()\n    with serial.Serial(LINK, 115200, timeout=0) as link:\n        try:\n            while True:\n                forward, turn = steer(free_floor(camera.capture_array()))\n                link.write(f\"V {forward * SPEED_MM_S:.0f} 0 {turn:.0f}\\n\".encode())\n                time.sleep(0.1)\n        finally:\n            link.write(b\"S\\n\")\n            camera.stop()\n\n\nif __name__ == \"__main__\":\n    main()\n", "U2/planner.py": "\"\"\"Path choice for the hexapod: where to walk, given how free the floor is in each direction.\n\nKept apart from the camera and the serial link so it can be tested on a desk.\n\"\"\"\nimport numpy as np\n\nFIELD_OF_VIEW_DEG = 66.0   # horizontal, Camera Module 3\nMAX_TURN_DEG_S = 40.0\nSTOP_BELOW = 0.25          # with less free floor than this straight ahead: turn on the spot\n\n\ndef steer(free: np.ndarray) -> tuple[float, float]:\n    \"\"\"Returns (forward 0..1, turn in deg/s, counter-clockwise positive).\n\n    `free` holds, per image column from left to right, the free floor depth 0..1.\n    The robot heads for the middle of the widest run of columns that is at least\n    half as free as the best one, and slows down as the floor ahead closes in.\n    \"\"\"\n    if free.size == 0:\n        return 0.0, 0.0\n    smooth = np.convolve(free, np.ones(15) / 15, mode=\"same\")\n    open_columns = smooth >= max(0.5 * smooth.max(), 1e-6)\n    best_start, best_length, start = 0, 0, None\n    for i, is_open in enumerate(np.append(open_columns, False)):\n        if is_open and start is None:\n            start = i\n        elif not is_open and start is not None:\n            if i - start > best_length:\n                best_start, best_length = start, i - start\n            start = None\n    target = best_start + best_length / 2\n    offset = target / max(free.size - 1, 1) - 0.5            # -0.5 left edge .. +0.5 right edge\n    ahead = float(smooth[free.size // 3 : 2 * free.size // 3].mean())\n    turn = float(np.clip(-offset * FIELD_OF_VIEW_DEG * 1.5, -MAX_TURN_DEG_S, MAX_TURN_DEG_S))\n    if ahead < STOP_BELOW:\n        return 0.0, turn if abs(turn) > 5 else MAX_TURN_DEG_S\n    return min(1.0, ahead), turn\n", "U2/pins.py": "# Generated by Robot Studio from the schematic — do not edit.\n# Controller: U2 (Raspberry Pi Zero 2 W (underside GPIO header))\n# Change the wiring in the Schematic workspace and this file follows.\n\nPIN_PI_TO_ESP = 14   # U2.GPIO14 ↔ U1.RX2  [PI_TO_ESP]\nPIN_ESP_TO_PI = 15   # U2.GPIO15 ↔ U1.TX2  [ESP_TO_PI]\n"}</script>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- icons ---------- */
+const P = {
+  robot: 'M12 3v3M6 7h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 12v1M15 12v1M9 16h6',
+  motion: 'M6 4l13 8-13 8z', schematic: 'M4 6h5v5H4zM15 13h5v5h-5zM9 8.5h3.5v7H15', pcb: 'M8 8h8v8H8zM5 5h14v14H5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',
+  code: 'M8 7l-5 5 5 5M16 7l5 5-5 5', parts: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
+  folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', build: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10',
+  chip: 'M8 8h8v8H8zM5 5h14v14H5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM20 20l-4-4', hammer: 'M13 4l7 7-3 3-7-7zM10 10l-7 7 3 3 7-7',
+  play: 'M7 4l13 8-13 8z', stop: 'M7 7h10v10H7z', structure: 'M5 4v16M5 8h5M5 16h5M13 6h7v4h-7zM13 14h7v4h-7z',
+  bookmark: 'M6 3h12v18l-6-4-6 4z', problems: 'M12 3l10 18H2zM12 10v5M12 18v.5', log: 'M4 5h16M4 10h16M4 15h10M4 20h7',
+  serial: 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4', terminal: 'M4 5h16v14H4zM7 9l3 3-3 3M12 15h5',
+  agent: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z',
+  keyboard: 'M3 6h18v12H3zM7 10h1M11 10h1M15 10h1M7 14h10', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z', chevR: 'M9 6l6 6-6 6', chevD: 'M6 9l6 6 6-6', x: 'M6 6l12 12M18 6L6 18',
+  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3', minus: 'M5 12h14', target: 'M12 5a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM12 2v3M12 19v3M2 12h3M19 12h3',
+  collapse: 'M8 4l4 4 4-4M8 20l4-4 4 4', find: 'M10 4a6 6 0 1 0 0 12 6 6 0 1 0 0-12zM20 20l-5.5-5.5M7 10h6',
+};
+const I = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+
+/* ---------- the project: files, controllers, what the code touches ---------- */
+const SRC = JSON.parse($('#files').textContent);
+const ORDER = Object.keys(SRC);
+const LINES = {}, ORIGINAL = {};
+for (const f of ORDER) { LINES[f] = SRC[f].replace(/\n$/, '').split('\n'); ORIGINAL[f] = LINES[f].slice(); }
+const GENERATED = new Set(['U1/pins.h', 'U2/pins.py']);
+const CTRL = {
+  U1: { board: 'ESP32-DevKitC-32UE', role: 'gait controller', lang: 'C++', server: 'clangd', ok: true, fqbn: 'esp32:esp32:esp32doit-devkit-v1', program: 'Built in — arduino-cli and esptool' },
+  U2: { board: 'Raspberry Pi Zero 2 W', role: 'vision computer', lang: 'Python', server: 'no language server yet (C7)', ok: false, program: 'Copied onto it — the Build place says how' },
+};
+const EXTERNAL = { U1: ['Arduino.h', 'Wire.h', 'WiFi.h', 'WiFiUdp.h', 'math.h'], U2: ['cv2', 'numpy', 'serial', 'picamera2'] };
+const PINS = {
+  U1: {
+    PIN_IMU_INT: { gpio: 34, pin: 'U1.D34', net: 'IMU_INT', to: 'S2.INT', what: "the IMU's interrupt" },
+    PIN_SERVO_EN: { gpio: 25, pin: 'U1.D25', net: 'SERVO_EN', to: 'DRV1.OE, DRV2.OE, R1.2', what: 'servo outputs on (LOW) or off (HIGH); R1 pulls it up' },
+    PIN_I2C_SCL: { gpio: 22, pin: 'U1.D22', net: 'I2C_SCL', to: 'DRV1.SCL, DRV2.SCL, S2.SCL', what: 'I²C clock to both servo drivers and the IMU' },
+    PIN_I2C_SDA: { gpio: 21, pin: 'U1.D21', net: 'I2C_SDA', to: 'DRV1.SDA, DRV2.SDA, S2.SDA', what: 'I²C data to both servo drivers and the IMU' },
+    PIN_ESP_TO_PI: { gpio: 17, pin: 'U1.TX2', net: 'ESP_TO_PI', to: 'U2.GPIO15', what: 'serial link to the vision computer' },
+    PIN_PI_TO_ESP: { gpio: 16, pin: 'U1.RX2', net: 'PI_TO_ESP', to: 'U2.GPIO14', what: 'commands from the vision computer' },
+  },
+  U2: {
+    PIN_PI_TO_ESP: { gpio: 14, pin: 'U2.GPIO14', net: 'PI_TO_ESP', to: 'U1.RX2', what: "the Pi's TXD: commands to the gait controller" },
+    PIN_ESP_TO_PI: { gpio: 15, pin: 'U2.GPIO15', net: 'ESP_TO_PI', to: 'U1.TX2', what: "the Pi's RXD" },
+  },
+};
+const MOTIONS = ['Walk forward', 'Walk backward', 'Turn left', 'Turn right'];
+const STEPS = [
+  { file: 'U1/main.ino', find: "if (text[0] == 'V') {", title: 'A command arrives' },
+  { file: 'U1/gait.h', find: 'along = 0.5f - p * 2.0f;', title: 'Legs A carry, legs B step' },
+  { file: 'U1/gait.h', find: 'lift = moving ? STEP_LIFT_MM * sinf(PI * u) : 0;', title: 'Legs B carry, legs A step' },
+  { file: 'U1/main.ino', find: 'if (now - lastCommandAt > COMMAND_TIMEOUT_MS) gait::command = gait::Command();', title: 'No command for a second' },
+];
+const CONTROLS = [['forward', 'W · left stick up'], ['back', 'S · left stick down'], ['turn left', 'A · right stick left'], ['turn right', 'D · right stick right'], ['stop', 'Space · button 1']];
+const AGENT = [
+  { file: 'U1/gait.h', find: 'if (stride > MAX_STRIDE_MM) {', count: 4, time: '14:02', what: 'Holds every stride to MAX_STRIDE_MM, so a fast turn never asks a foot to reach too far.', seen: false, gone: false },
+  { file: 'U1/main.ino', find: 'if (now - lastCommandAt > COMMAND_TIMEOUT_MS)', count: 1, time: '13:40', what: 'Stops the robot when no command has come for a second.', seen: false, gone: false },
+];
+const RULES = [{ files: /^U1\//, re: /=\s*strtod\(/, mark: 'strtod', msg: "Implicit conversion from 'double' to 'float' may lose precision", src: 'clangd · -Wfloat-conversion' }];
+const HINTS = [
+  ['U1/gait.h', 'servos::setJoint(leg, 0, q.coxa)', [['servos::setJoint(leg, ', 'joint:'], ['servos::setJoint(leg, 0, ', 'degreesFromNeutral:']]],
+  ['U1/gait.h', 'servos::setJoint(leg, 1, q.femur)', [['servos::setJoint(leg, ', 'joint:'], ['servos::setJoint(leg, 1, ', 'degreesFromNeutral:']]],
+  ['U1/gait.h', 'servos::setJoint(leg, 2, q.tibia)', [['servos::setJoint(leg, ', 'joint:'], ['servos::setJoint(leg, 2, ', 'degreesFromNeutral:']]],
+  ['U1/gait.h', 'bodyToLeg(leg, fx + sx * along, fy + sy * along, -STANCE_HEIGHT_MM + lift', [['bodyToLeg(leg, ', 'bx:'], ['bodyToLeg(leg, fx + sx * along, ', 'by:'], ['bodyToLeg(leg, fx + sx * along, fy + sy * along, ', 'bz:']]],
+  ['U1/main.ino', 'PI_LINK.begin(115200, SERIAL_8N1, PIN_PI_TO_ESP, PIN_ESP_TO_PI)', [['PI_LINK.begin(', 'baud:'], ['PI_LINK.begin(115200, ', 'config:'], ['PI_LINK.begin(115200, SERIAL_8N1, ', 'rxPin:'], ['PI_LINK.begin(115200, SERIAL_8N1, PIN_PI_TO_ESP, ', 'txPin:']]],
+  ['U1/servos.h', 'write8(DRIVER_ADDRESS[i], MODE1, 0x10)', [['write8(', 'address:'], ['write8(DRIVER_ADDRESS[i], ', 'reg:'], ['write8(DRIVER_ADDRESS[i], MODE1, ', 'value:']]],
+  ['U1/servos.h', 'write8(DRIVER_ADDRESS[i], PRESCALE, 121)', [['write8(', 'address:'], ['write8(DRIVER_ADDRESS[i], ', 'reg:'], ['write8(DRIVER_ADDRESS[i], PRESCALE, ', 'value:']]],
+  ['U1/servos.h', 'write8(DRIVER_ADDRESS[i], MODE1, 0x20)', [['write8(', 'address:'], ['write8(DRIVER_ADDRESS[i], ', 'reg:'], ['write8(DRIVER_ADDRESS[i], MODE1, ', 'value:']]],
+];
+
+const ctrlOf = (f) => f.split('/')[0];
+const base = (f) => f.split('/').pop();
+const langOf = (f) => (f.endsWith('.py') ? 'py' : 'cpp');
+const findLine = (f, s) => LINES[f].findIndex((l) => l.includes(s));
+const filesOf = (c) => ORDER.filter((f) => ctrlOf(f) === c);
+const fileIcon = (f) => f.endsWith('.py') ? '<span class="fi py">py</span>' : f.endsWith('.ino') ? '<span class="fi ino">∞</span>' : '<span class="fi h">h</span>';
+
+/* ---------- state ---------- */
+const state = {
+  theme: 'dark', file: 'U1/gait.h', tabs: ['U1/main.ino', 'U1/gait.h', 'U1/kinematics.h', 'U1/pins.h'],
+  line: 0, col: 0, word: null, left: 'project', bottom: null, right: 'robot', lastTw: 'project',
+  widths: { left: 270, right: 300, bottom: 210 }, expanded: { U1: true, U2: true, 'U1:ext': false, 'U2:ext': false },
+  probTab: 'file', recent: ['U1/gait.h', 'U1/main.ino', 'U1/kinematics.h', 'U1/pins.h'], bookmarks: [], folds: {},
+  hist: [], fwd: [], undo: [], ver: {}, pop: null, find: null, serial: [], build: null,
+};
+try { state.theme = localStorage.getItem('rs-mock-theme') || 'dark'; } catch {}
+
+/* ---------- tokenizer (stands in for TextMate grammars + clangd's semantic tokens) ---------- */
+const CPP_KW = new Set('if else for while do return break continue switch case default inline static const constexpr struct class namespace using typedef enum public private protected virtual override template typename new delete this true false nullptr sizeof void bool char short int long float double unsigned signed auto volatile extern'.split(' '));
+const CPP_TYPES = new Set('uint8_t uint16_t uint32_t int8_t int16_t int32_t size_t'.split(' '));
+const KNOWN_MACROS = new Set('HIGH LOW OUTPUT INPUT PI SERIAL_8N1 ARDUINO_ARCH_ESP32'.split(' '));
+const PY_KW = new Set('def class return if elif else for while in is not and or import from as with try finally except raise None True False lambda pass yield global break continue'.split(' '));
+const PY_BI = new Set('print len range float int min max abs str tuple list dict enumerate bool isinstance super open'.split(' '));
+const R = {
+  ws: /[ \t]+/y, nl: /\n/y, lc: /\/\/[^\n]*/y, bc: /\/\*[\s\S]*?\*\//y, pre: /#[ \t]*[a-z]+/y, inc: /<[\w./]+>/y,
+  str: /"(?:[^"\\\n]|\\.)*"/y, chr: /'(?:[^'\\\n]|\\.)*'/y, num: /(?:0[xX][\da-fA-F]+|\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?[fFuUlL]*/y,
+  id: /[A-Za-z_]\w*/y, pyc: /#[^\n]*/y, tri: /[rbfRBF]{0,2}(?:"""[\s\S]*?"""|'''[\s\S]*?''')/y,
+  pys: /[rbfRBF]{0,2}(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/y, deco: /@\w+/y, pyn: /\d+(?:\.\d*)?(?:[eE][-+]?\d+)?/y,
+};
+function macrosOf(c) {
+  const set = new Set(KNOWN_MACROS);
+  for (const f of filesOf(c)) for (const l of LINES[f]) { const m = /^\s*#\s*define\s+(\w+)/.exec(l); if (m) set.add(m[1]); }
+  return set;
+}
+function tokenize(text, lang, macros) {
+  const out = []; let i = 0, lineStart = true, incNext = false, prevSig = '', defNext = '';
+  const take = (re) => { re.lastIndex = i; const m = re.exec(text); return m ? m[0] : null; };
+  while (i < text.length) {
+    let s, t;
+    if ((s = take(R.nl))) { t = 'nl'; lineStart = true; }
+    else if ((s = take(R.ws))) t = 'ws';
+    else if (lang === 'cpp') {
+      if ((s = take(R.lc))) t = 'lc';
+      else if ((s = take(R.bc))) t = 'bc';
+      else if (lineStart && (s = take(R.pre))) { t = 'pre'; incNext = /include/.test(s); }
+      else if (incNext && (s = take(R.inc))) t = 'inc';
+      else if ((s = take(R.str))) t = 'str';
+      else if ((s = take(R.chr))) t = 'chr';
+      else if ((s = take(R.num))) t = 'num';
+      else if ((s = take(R.id))) {
+        const after = text.slice(i + s.length, i + s.length + 40);
+        if (CPP_KW.has(s)) t = 'kw';
+        else if (prevSig === '.' || prevSig === '->') t = 'fld';
+        else if (/^\s*::/.test(after)) t = 'ns';
+        else if (macros.has(s)) t = 'mac';
+        else if (/^\s*\(/.test(after)) t = 'fn';
+        else if (/^[A-Z][A-Z0-9_]+$/.test(s)) t = 'cst';
+        else if (CPP_TYPES.has(s) || /^[A-Z][a-z]/.test(s)) t = 'typ';
+        else t = 'id';
+      } else { s = text[i]; t = 'p'; if (text.slice(i, i + 2) === '->') s = '->'; else if (text.slice(i, i + 2) === '::') s = '::'; }
+    } else {
+      if ((s = take(R.pyc))) t = 'lc';
+      else if ((s = take(R.tri))) t = 'doc';
+      else if ((s = take(R.pys))) t = 'str';
+      else if ((s = take(R.deco))) t = 'deco';
+      else if ((s = take(R.pyn))) t = 'num';
+      else if ((s = take(R.id))) {
+        const after = text.slice(i + s.length, i + s.length + 10);
+        if (defNext === 'def') t = 'fn'; else if (defNext === 'class') t = 'typ';
+        else if (PY_KW.has(s)) t = 'kw';
+        else if (s === 'self') t = 'self';
+        else if (prevSig === '.') t = /^\s*\(/.test(after) ? 'fn' : 'fld';
+        else if (PY_BI.has(s) && /^\s*\(/.test(after)) t = 'bi';
+        else if (/^\s*\(/.test(after)) t = 'fn';
+        else if (/^[A-Z][A-Z0-9_]+$/.test(s)) t = 'cst';
+        else if (/^[A-Z][a-z]/.test(s)) t = 'typ';
+        else t = 'id';
+        defNext = s === 'def' || s === 'class' ? s : '';
+      } else { s = text[i]; t = 'p'; }
+    }
+    out.push({ t, s });
+    i += s.length;
+    if (t !== 'ws' && t !== 'nl') { lineStart = false; prevSig = s; if (t !== 'pre') incNext = incNext && t === 'ws'; }
+  }
+  return out;
+}
+const tokCache = new Map();
+function tokensByLine(f) {
+  const key = f + '@' + (state.ver[f] || 0);
+  if (tokCache.has(key)) return tokCache.get(key);
+  const toks = tokenize(LINES[f].join('\n'), langOf(f), langOf(f) === 'cpp' ? macrosOf(ctrlOf(f)) : new Set());
+  const lines = [[]]; let col = 0;
+  for (const t of toks) {
+    t.s.split('\n').forEach((part, k) => {
+      if (k > 0) { lines.push([]); col = 0; }
+      if (part) { lines[lines.length - 1].push({ t: t.t, s: part, c: col }); col += part.length; }
+    });
+  }
+  tokCache.set(key, lines);
+  return lines;
+}
+const WORDY = new Set(['id', 'fn', 'cst', 'mac', 'typ', 'ns', 'fld', 'self']);
+
+/* ---------- structure: what a file holds (stands in for clangd's document symbols) ---------- */
+const CTRL_WORDS = new Set(['if', 'for', 'while', 'switch', 'return', 'else']);
+function sig(params, ret) {
+  const types = params.split(',').map((p) => p.trim().replace(/\s*=.*$/, '').replace(/\s*\b\w+(\s*\[[^\]]*\])?$/, '').trim()).filter(Boolean);
+  return `(${types.join(', ')})${ret ? ': ' + ret.trim() : ''}`;
+}
+const structCache = new Map();
+function structure(f) {
+  const key = f + '@' + (state.ver[f] || 0);
+  if (structCache.has(key)) return structCache.get(key);
+  const lines = LINES[f], syms = [];
+  if (langOf(f) === 'py') {
+    lines.forEach((raw, i) => {
+      const ind = raw.match(/^\s*/)[0].length; let m;
+      if ((m = /^\s*def\s+(\w+)\s*\(([^)]*)\)\s*(?:->\s*([^:]+))?:/.exec(raw))) syms.push({ name: m[1], kind: 'fn', line: i, ind, detail: `(${m[2].split(',').map((p) => p.split(':')[0].trim()).filter(Boolean).join(', ')})${m[3] ? ' → ' + m[3].trim() : ''}` });
+      else if ((m = /^\s*class\s+(\w+)/.exec(raw))) syms.push({ name: m[1], kind: 'class', line: i, ind });
+      else if (ind === 0 && (m = /^([A-Za-z_]\w*)\s*=(?!=)/.exec(raw))) syms.push({ name: m[1], kind: /^[A-Z][A-Z0-9_]+$/.test(m[1]) ? 'const' : 'var', line: i, ind });
+    });
+    for (const s of syms) {
+      s.end = s.line;
+      if (s.kind === 'fn' || s.kind === 'class') for (let j = s.line + 1; j < lines.length; j++) {
+        if (!lines[j].trim()) continue;
+        if (lines[j].match(/^\s*/)[0].length <= s.ind) break;
+        s.end = j;
+      }
+      s.level = s.ind ? 1 : 0;
+    }
+  } else {
+    const toks = tokensByLine(f); let depth = 0; const stack = [];
+    lines.forEach((raw, i) => {
+      const code = raw.replace(/\/\/.*$/, ''); let m, sym = null;
+      const top = stack[stack.length - 1];
+      const scopeDepth = top ? top.depth + 1 : 0;
+      if ((m = /^\s*#\s*define\s+(\w+)/.exec(code))) sym = { name: m[1], kind: 'macro' };
+      else if ((m = /^\s*namespace\s+(\w+)/.exec(code))) sym = { name: m[1], kind: 'ns', block: true };
+      else if ((m = /^\s*struct\s+(\w+)/.exec(code))) sym = { name: m[1], kind: 'struct', block: true };
+      else if ((m = /^\s*(?:(?:inline|static)\s+)*((?:const\s+)?[\w:]+[\s*&]+)(\w+)\s*\(([^)]*)\)\s*(?:const\s*)?\{/.exec(code)) && !CTRL_WORDS.has(m[2]) && !CTRL_WORDS.has(m[1].trim())) sym = { name: m[2], kind: 'fn', block: true, detail: sig(m[3], m[1]) };
+      else if (depth === scopeDepth && (!top || top.sym.kind !== 'fn') && (m = /^\s*(?:static\s+)?(?:const\s+)?[\w:]+\s*\*?\s*(\w+)\s*(?:\[[^\]]*\])?\s*(?:=|;|,)/.exec(code)) && !CPP_KW.has(m[1]))
+        sym = { name: m[1], kind: top && top.sym.kind === 'struct' ? 'field' : /^[A-Z][A-Z0-9_]+$/.test(m[1]) ? 'const' : 'var' };
+      if (sym) { sym.line = i; sym.end = i; sym.level = stack.length; sym.parent = top ? top.sym.name : null; syms.push(sym); }
+      if (sym && sym.block) stack.push({ sym, depth });
+      for (const t of toks[i] || []) {
+        if (t.t !== 'p') continue;
+        if (t.s === '{') depth++;
+        else if (t.s === '}') { depth--; const st = stack[stack.length - 1]; if (st && depth === st.depth) { st.sym.end = i; stack.pop(); } }
+      }
+    });
+  }
+  structCache.set(key, syms);
+  return syms;
+}
+const allSymbols = () => ORDER.flatMap((f) => structure(f).map((s) => ({ ...s, file: f })));
+function findDef(word, c) {
+  const files = [...filesOf(c), ...ORDER.filter((f) => ctrlOf(f) !== c)];
+  for (const f of files) { const s = structure(f).find((x) => x.name === word); if (s) return { ...s, file: f }; }
+  return ctrlOf(state.file) === c ? localDef(state.file, word) : null;
+}
+/* a local variable or parameter of the open file: where it is first declared */
+function localDef(f, w) {
+  if (!/^[A-Za-z_]\w*$/.test(w)) return null;
+  const re = langOf(f) === 'py'
+    ? new RegExp(`(^|[\\s(,])${w}\\s*(=(?!=)|:\\s*\\w|,\\s*\\w+\\s*=)`)
+    : new RegExp(`\\b(?:float|double|int|bool|char|auto|uint\\d+_t|int\\d+_t|JointAngles|Command|Stream)\\s*[*&]?\\s*(?:\\w+\\s*(?:=[^,;]*)?,\\s*)*${w}\\b`);
+  const i = LINES[f].findIndex((l) => re.test(l.replace(/\/\/.*$/, '')));
+  return i < 0 ? null : { name: w, kind: 'var', line: i, file: f, local: true };
+}
+function usages(word, c) {
+  const out = [];
+  for (const f of filesOf(c)) tokensByLine(f).forEach((toks, i) => toks.forEach((t) => { if (t.s === word && WORDY.has(t.t)) out.push({ file: f, line: i, col: t.c }); }));
+  return out;
+}
+const enclosing = (f, line) => structure(f).filter((s) => s.line <= line && line <= s.end && ['ns', 'struct', 'fn', 'class'].includes(s.kind)).sort((a, b) => a.line - b.line);
+
+/* ---------- problems, changes, links ---------- */
+function problems(f) {
+  const out = [];
+  for (const r of RULES) if (r.files.test(f)) LINES[f].forEach((l, i) => { if (r.re.test(l)) out.push({ file: f, line: i, col: l.indexOf(r.mark), mark: r.mark, msg: r.msg, src: r.src }); });
+  return out;
+}
+const diffCache = new Map();
+function mineLines(f) {
+  const key = f + '@' + (state.ver[f] || 0);
+  if (diffCache.has(key)) return diffCache.get(key);
+  const a = ORIGINAL[f], b = LINES[f], n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out = new Set(); let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i] === b[j]) { i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else out.add(j++); }
+  while (j < m) out.add(j++);
+  diffCache.set(key, out);
+  return out;
+}
+function agentRanges(f) {
+  const out = [];
+  for (const a of AGENT) if (a.file === f && !a.gone) { const i = findLine(f, a.find); if (i >= 0) out.push({ a, from: i, to: i + a.count - 1 }); }
+  return out;
+}
+const unseen = () => AGENT.filter((a) => !a.seen && !a.gone).length;
+function stepsAt(f) { const m = new Map(); for (const s of STEPS) if (s.file === f) { const i = findLine(f, s.find); if (i >= 0) m.set(i, s); } return m; }
+function hintsAt(f) {
+  const m = new Map();
+  for (const [file, find, at] of HINTS) if (file === f) {
+    LINES[f].forEach((l, i) => { const b = l.indexOf(find); if (b < 0) return; const cols = m.get(i) || new Map(); for (const [prefix, label] of at) cols.set(b + prefix.length, label); m.set(i, cols); });
+  }
+  return m;
+}
+function runAt(f) {
+  if (f === 'U1/main.ino') return findLine(f, 'void setup() {');
+  if (f === 'U2/main.py') return findLine(f, 'if __name__ == "__main__":');
+  return -1;
+}
+function visionAt(f) {
+  const m = new Map(), c = ctrlOf(f), steps = stepsAt(f);
+  for (const s of structure(f)) {
+    if (s.kind !== 'fn') continue;
+    const items = [];
+    const inside = [...steps].filter(([i]) => i > s.line && i <= s.end).map(([, st]) => st);
+    if (inside.length) items.push(`<a data-cv="motion" data-line="${s.line}" title="${esc(MOTIONS.join(', '))}"><i class="mo"></i>${MOTIONS.length} motions · ${inside.length === 1 ? esc(inside[0].title) : inside.length + ' steps'}</a>`);
+    if (f === 'U1/main.ino' && s.name === 'handle') items.push(`<a data-cv="controls"><i class="ct"></i>${CONTROLS.length} controls · W A S D Space, a gamepad · by Wi-Fi and from U2</a>`);
+    if (!['setup', 'loop', 'main'].includes(s.name)) {
+      const u = usages(s.name, c).filter((x) => !(x.file === f && x.line === s.line)).length;
+      items.push(`<a data-cv="usages" data-word="${esc(s.name)}">${u ? u + (u > 1 ? ' usages' : ' usage') : 'no usages'}</a>`);
+    }
+    if (items.length) m.set(s.line, items);
+  }
+  return m;
+}
+
+/* ---------- rendering ---------- */
+const PLACES = [['Robot', 'robot'], ['Motion', 'motion'], ['Schematic', 'schematic'], ['PCB', 'pcb'], ['Code', 'code'], ['Parts', 'parts'], ['Project', 'folder'], ['Build', 'build']];
+function renderTop() {
+  $('#places').innerHTML = PLACES.map(([n, i]) => `<button class="${n === 'Code' ? 'on' : ''}" data-place="${n}" title="${n}">${I(i)}${n}</button>`).join('');
+  $('#theme').innerHTML = I(state.theme === 'dark' ? 'sun' : 'moon');
+}
+function renderToolbar() {
+  const c = ctrlOf(state.file), C = CTRL[c];
+  $('#mtb').innerHTML = `
+    <button class="target" id="tgt" title="The controller the code runs on">${I('chip')}${c} <span class="sub">${esc(C.board)} · ${esc(C.role)}</span>${I('chevD', 's')}</button>
+    <span class="port" title="Robot Studio never guesses a port: it shows the one the toolchain recognised">${c === 'U1' ? '<span class="dot"></span>No board on USB' : 'Network copy'}</span>
+    <span class="vsep"></span>
+    <button class="tb hammer" data-act="build" title="Build ${c} (Ctrl+F9)">${I('hammer')}<span class="lbl">Build</span></button>
+    <button class="tb play" data-act="upload" title="Upload to ${c} (Shift+F10)" id="upBtn">${I('play')}<span class="lbl">${c === 'U1' ? 'Upload' : 'Copy'}</span></button>
+    <button class="tb" disabled title="Stop (Ctrl+F2)">${I('stop')}</button>
+    <span class="vsep"></span>
+    <button class="tb${state.bottom === 'serial' ? ' on' : ''}" data-act="tw:serial" title="Serial monitor (Alt+4)">${I('serial')}<span class="lbl">Serial monitor</span></button>
+    <span class="grow"></span>
+    <button class="tb" data-act="se" title="Search Everywhere (Double Shift)">${I('search')}<span class="lbl">Search</span> <span class="k">⇧⇧</span></button>
+    <button class="tb" data-act="keymap" title="Every shortcut of the place">${I('keyboard')}<span class="lbl">Keymap</span></button>`;
+}
+const TW = {
+  project: { name: 'Project', icon: 'folder', key: 'Alt+1', side: 'left' },
+  structure: { name: 'Structure', icon: 'structure', key: 'Alt+7', side: 'left' },
+  bookmarks: { name: 'Bookmarks', icon: 'bookmark', key: 'Alt+2', side: 'left' },
+  problems: { name: 'Problems', icon: 'problems', key: 'Alt+6', side: 'bottom' },
+  find: { name: 'Find', icon: 'find', key: 'Alt+3', side: 'bottom' },
+  build: { name: 'Build', icon: 'log', key: 'Ctrl+F9 builds', side: 'bottom' },
+  serial: { name: 'Serial', icon: 'serial', key: 'Alt+4', side: 'bottom' },
+  terminal: { name: 'Terminal', icon: 'terminal', key: 'Alt+F12', side: 'bottom' },
+  robot: { name: 'Robot', icon: 'robot', key: 'what the code touches', side: 'right' },
+  agent: { name: 'Agent', icon: 'agent', key: 'what agents changed', side: 'right' },
+};
+function sbtn(id) {
+  const t = TW[id], on = state[t.side] === id;
+  let badge = '';
+  if (id === 'problems') { const n = filesOf(ctrlOf(state.file)).reduce((a, f) => a + problems(f).length, 0); if (n) badge = `<i class="badge">${n}</i>`; }
+  if (id === 'agent' && unseen()) badge = `<i class="badge agent">${unseen()}</i>`;
+  return `<button class="sbtn${on ? ' on' : ''}" data-tw="${id}" title="${t.name} · ${t.key}">${I(t.icon)}<span>${t.name}</span>${badge}</button>`;
+}
+function renderStripes() {
+  $('#stripeL').innerHTML = `<div class="grp">${['project', 'structure', 'bookmarks'].map(sbtn).join('')}</div><div class="grp">${['problems', 'find', 'build', 'serial', 'terminal'].map(sbtn).join('')}</div>`;
+  $('#stripeR').innerHTML = `<div class="grp">${['robot', 'agent'].map(sbtn).join('')}</div><div></div>`;
+}
+const twHead = (id, extra = '') => `<div class="tw-head"><span class="tw-title">${TW[id].name}</span>${extra}<span class="grow"></span><button class="ib sm" data-hide="${TW[id].side}" title="Hide (Shift+Esc)">${I('minus', 's')}</button></div>`;
+
+function renderLeft() {
+  const el = $('#twL'), id = state.left;
+  el.hidden = !id; if (!id) return;
+  el.style.width = state.widths.left + 'px';
+  let body = '';
+  if (id === 'project') {
+    const row = (pad, inner, attrs = '', sel = false) => `<div class="row${sel ? ' sel' : ''}" style="padding-left:${pad}px" ${attrs}>${inner}</div>`;
+    body += row(8, `${I('folder', 's')}<span>Hexapod H1</span><span class="meta">code/</span>`);
+    for (const c of ['U1', 'U2']) {
+      const open = state.expanded[c];
+      body += row(14, `<span class="tw-c">${I(open ? 'chevD' : 'chevR', 's')}</span>${I('chip', 's chipi')}<span>${c}</span><span class="meta">${esc(CTRL[c].board)} · ${esc(CTRL[c].role)}</span>`, `data-exp="${c}"`).replace('class="row', 'class="row ctrl');
+      if (!open) continue;
+      for (const f of filesOf(c)) {
+        const gen = GENERATED.has(f), agent = AGENT.some((a) => a.file === f && !a.seen && !a.gone);
+        body += row(48, `${fileIcon(f)}<span>${base(f)}</span>${gen ? `${I('lock', 's')}<span class="meta">from the schematic</span>` : ''}${agent ? '<span class="adot" title="Changed by an agent"></span>' : ''}`, `data-open="${f}"`, f === state.file);
+      }
+      const ext = state.expanded[c + ':ext'];
+      body += row(30, `<span class="tw-c">${I(ext ? 'chevD' : 'chevR', 's')}</span>${I('folder', 's')}<span class="muted">${c === 'U1' ? 'External headers' : 'External modules'}</span>`, `data-exp="${c}:ext"`);
+      if (ext) for (const h of EXTERNAL[c]) body += row(66, `${I('lock', 's')}<span class="muted">${h}</span>`, `data-ext="${h}"`);
+    }
+  } else if (id === 'structure') {
+    const syms = structure(state.file), here = enclosing(state.file, state.line).pop();
+    body += `<div class="fgrp">${fileIcon(state.file)} ${base(state.file)}</div>`;
+    body += syms.length ? syms.map((s) => `<div class="row${here && here.line === s.line ? ' sel' : ''}" style="padding-left:${14 + s.level * 16}px" data-jump="${state.file}:${s.line}"><span class="sk ${s.kind}">${symLetter(s.kind)}</span><span>${esc(s.name)}</span><span class="meta">${esc(s.detail || '')}</span></div>`).join('') : '<div class="empty">Nothing to show.</div>';
+  } else if (id === 'bookmarks') {
+    body += state.bookmarks.length ? state.bookmarks.map((b) => `<div class="row" style="padding-left:12px" data-jump="${b.f}:${b.line}">${I('bookmark', 's')}<span>${base(b.f)}:${b.line + 1}</span><span class="meta mono">${esc((LINES[b.f][b.line] || '').trim())}</span></div>`).join('') : '<div class="empty">No bookmarks yet.<br><kbd>F11</kbd> marks the line the caret is on.</div>';
+  }
+  el.innerHTML = twHead(id, id === 'project' ? `<span class="grow"></span><button class="ib sm" data-act="selectIn" title="Select the open file (Alt+F1)">${I('target', 's')}</button><button class="ib sm" data-act="collapseAll" title="Collapse all">${I('collapse', 's')}</button>` : '') + `<div class="tw-body">${body}</div><div class="resize" data-resize="left"></div>`;
+}
+const symLetter = (k) => ({ fn: 'f', ns: 'N', struct: 'S', class: 'C', const: 'c', field: 'f', macro: '#', var: 'v' }[k] || '·');
+
+function renderRight() {
+  const el = $('#twR'), id = state.right;
+  el.hidden = !id; if (!id) return;
+  el.style.width = state.widths.right + 'px';
+  const f = state.file, c = ctrlOf(f);
+  let body = '';
+  if (id === 'robot') {
+    body += `<div class="card"><h4>${I('chip', 's')}${c} · ${esc(CTRL[c].board)}</h4><p>${esc(CTRL[c].role[0].toUpperCase() + CTRL[c].role.slice(1))}. ${esc(CTRL[c].program)}.</p>${c === 'U1' ? '<p class="mono muted" style="margin-top:4px">Last build 927 860 bytes · 70 % of flash</p>' : ''}</div>`;
+    const used = Object.keys(PINS[c]).filter((p) => LINES[f].some((l) => new RegExp('\\b' + p + '\\b').test(l)));
+    body += `<div class="sec">Pins in ${esc(base(f))}</div>`;
+    body += used.length ? used.map((p) => { const x = PINS[c][p]; return `<div class="pinrow" data-pin="${p}" title="Show it in the Schematic"><span class="nm">${p}</span><span class="gp">GPIO ${x.gpio} · ${x.pin}</span><span class="to">→ <b>${esc(x.to)}</b> · ${esc(x.what)}</span></div>`; }).join('') : `<div class="empty" style="padding:8px 12px;text-align:left">This file uses no pin by name.</div>`;
+    const steps = [...stepsAt(f)];
+    body += `<div class="sec">Motions that point here</div>`;
+    body += steps.length ? steps.map(([i, s]) => `<div class="stp" data-jump="${f}:${i}"><i class="mo"></i><div>${esc(s.title)}<small>${MOTIONS.join(' · ')} · line ${i + 1}</small></div></div>`).join('') : `<div class="empty" style="padding:8px 12px;text-align:left">No motion step points into this file.</div>`;
+    if (f === 'U1/main.ino') {
+      body += `<div class="sec">Controls handled here</div>` + CONTROLS.map(([n, k]) => `<div class="stp" data-jump="${f}:${findLine(f, 'void handle(')}"><i class="ct"></i><div>${esc(n[0].toUpperCase() + n.slice(1))}<small>${esc(k)} · by Wi-Fi, UDP 4210, or from U2</small></div></div>`).join('');
+    }
+  } else {
+    body += `<div class="legend"><span><i style="background:var(--agent)"></i>changed by an agent</span><span><i style="background:var(--accent)"></i>changed by you</span></div>`;
+    const list = AGENT.filter((a) => !a.gone);
+    body += list.length ? list.map((a, k) => {
+      const i = findLine(a.file, a.find);
+      const diff = i < 0 ? '' : LINES[a.file].slice(i, i + a.count).map((l) => `<div class="add">${esc(l)}</div>`).join('');
+      return `<div class="card" style="${a.seen ? 'opacity:.62' : ''}"><h4>${a.seen ? '' : '<span class="adot"></span>'}${esc(base(a.file))}<span class="muted" style="font-weight:400">:${i + 1} · ${a.time} · write_firmware</span></h4><p>${esc(a.what)}</p><div class="diff">${diff}</div><div class="btns"><button class="btn" data-agent-show="${k}">Show</button>${a.seen ? '' : `<button class="btn" data-agent-seen="${k}">Mark as seen</button>`}<button class="btn" data-agent-undo="${k}">Undo</button></div></div>`;
+    }).join('') : '<div class="empty">Nothing new from agents.</div>';
+  }
+  el.innerHTML = twHead(id, id === 'robot' ? '<span class="muted" style="font-size:12px">what the code touches</span>' : '<span class="muted" style="font-size:12px">since you last looked</span>') + `<div class="tw-body">${body}</div><div class="resize" data-resize="right"></div>`;
+}
+
+function renderBottom() {
+  const el = $('#twB'), id = state.bottom;
+  el.hidden = !id; if (!id) return;
+  el.style.height = state.widths.bottom + 'px';
+  const c = ctrlOf(state.file);
+  let extra = '', body = '';
+  if (id === 'problems') {
+    const here = problems(state.file), all = filesOf(c).flatMap(problems);
+    extra = `<div class="tw-tabs"><button class="${state.probTab === 'file' ? 'on' : ''}" data-ptab="file">This file ${here.length}</button><button class="${state.probTab === 'ctrl' ? 'on' : ''}" data-ptab="ctrl">${c} ${all.length}</button></div>`;
+    const list = state.probTab === 'file' ? here : all;
+    body = list.length ? list.map((p) => `<div class="prob" data-jump="${p.file}:${p.line}"><span class="sev-w">${I('problems', 's')}</span><span>${esc(p.msg)}<span class="src">${esc(p.src)}</span></span><span class="loc">${base(p.file)}:${p.line + 1}</span></div>`).join('') : '<div class="empty">No problems. clangd and the compiler have nothing to say.</div>';
+  } else if (id === 'build') {
+    body = `<div class="log">${state.build ? state.build.join('\n') : '<span class="dim">Nothing built in this session. Ctrl+F9 builds ' + c + '.</span>'}</div>`;
+  } else if (id === 'serial') {
+    extra = `<span class="muted" style="font-size:12px;margin-left:8px">${c}</span>`;
+    body = `<div class="serial-tb"><select class="sel"><option>COM4 — no board answered</option><option>COM5 — no board answered</option></select><select class="sel"><option>115200 baud</option><option>9600 baud</option><option>57600 baud</option></select><select class="sel"><option>LF</option><option>CR LF</option><option>None</option></select><label style="font-size:12px;display:flex;gap:5px;align-items:center"><input type="checkbox" checked> Timestamps</label><span class="grow"></span><button class="btn" data-act="serialClear">Clear</button></div>
+      <div class="log" style="padding-top:0">${(state.serial.length ? state.serial : ['<span class="dim">[14:06:02.118]</span> ets Jul 29 2019 12:21:46', '<span class="dim">[14:06:02.118]</span> rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)', '<span class="dim">[14:06:02.141]</span> entry 0x400805f0', '<span class="dim">— U1 prints only when something is wrong. Its commands arrive by Wi-Fi and from U2. (example output) —</span>']).join('\n')}</div>`;
+    body = `<div class="tw-body" style="display:flex;flex-direction:column"><div style="flex:1;overflow:auto">${body}</div><div class="send"><input id="serialIn" placeholder="Send a line to ${c} — Enter" spellcheck="false"><button class="btn" data-act="serialSend">Send</button></div></div>`;
+    el.innerHTML = twHead(id, extra) + body + '<div class="resize" data-resize="bottom"></div>';
+    return;
+  } else if (id === 'terminal') {
+    body = `<div class="log"><span class="dim">The person's own shell, in the controller's folder. Never an MCP tool.</span>\n<span class="me">PS …\\Hexapod H1\\code\\${c}&gt;</span> <span style="border-left:2px solid var(--text);animation:none"> </span></div>`;
+  } else if (id === 'find') {
+    const fd = state.find;
+    if (!fd) body = '<div class="empty">Find in Files (Ctrl+Shift+F) and Find Usages (Alt+F7) put their results here.</div>';
+    else {
+      extra = `<span class="muted" style="font-size:12px;margin-left:8px">${esc(fd.title)}</span>`;
+      const byFile = groupBy(fd.results, (r) => r.file);
+      body = Object.entries(byFile).map(([f, rs]) => `<div class="fgrp">${fileIcon(f)} ${base(f)} <span class="muted">${rs.length}</span></div>` + rs.map((r) => `<div class="fres" data-jump="${f}:${r.line}"><span class="n">${r.line + 1}</span><span>${markLine(LINES[f][r.line].trim(), fd.q, fd.opts)}</span></div>`).join('')).join('');
+    }
+  }
+  el.innerHTML = twHead(id, extra) + `<div class="tw-body">${body}</div><div class="resize" data-resize="bottom"></div>`;
+}
+const groupBy = (xs, k) => xs.reduce((m, x) => ((m[k(x)] = m[k(x)] || []).push(x), m), {});
+
+function renderTabs() {
+  $('#tabs').innerHTML = state.tabs.map((f) => {
+    const gen = GENERATED.has(f), agent = AGENT.some((a) => a.file === f && !a.seen && !a.gone), mod = mineLines(f).size > 0;
+    return `<div class="tab${f === state.file ? ' on' : ''}${mod ? ' mod' : ''}" data-tab="${f}" title="${f}${gen ? ' — generated from the schematic, read only' : ''}">${fileIcon(f)}<span class="nm">${base(f)}</span>${gen ? `<span class="lock">${I('lock', 's')}</span>` : ''}${agent ? '<span class="adot" title="Changed by an agent"></span>' : ''}<span class="x" data-close="${f}" title="Close (Ctrl+F4)">${I('x', 's')}</span></div>`;
+  }).join('');
+}
+
+function renderEditor() {
+  const f = state.file, lines = LINES[f], toks = tokensByLine(f);
+  const probs = new Map(problems(f).map((p) => [p.line, p]));
+  const mine = mineLines(f), agentL = new Set(), steps = stepsAt(f), hints = hintsAt(f), vision = visionAt(f), run = runAt(f);
+  for (const r of agentRanges(f)) for (let i = r.from; i <= r.to; i++) agentL.add(i);
+  const blocks = new Map(structure(f).filter((s) => s.end > s.line && ['ns', 'struct', 'fn', 'class'].includes(s.kind)).map((s) => [s.line, s.end]));
+  const folds = state.folds[f] || new Set(), marks = new Set(state.bookmarks.filter((b) => b.f === f).map((b) => b.line));
+  let html = '', skip = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (i <= skip) continue;
+    const ind = lines[i].match(/^\s*/)[0].length;
+    if (vision.has(i)) html += `<div class="cv"><span class="g"></span><span class="items" style="padding-left:${6 + ind * 7.8}px">${vision.get(i).join('')}</span></div>`;
+    const folded = folds.has(i) && blocks.has(i);
+    const chg = agentL.has(i) ? 'agent' : mine.has(i) ? 'mine' : '';
+    let mk = '';
+    if (marks.has(i)) mk = `<span class="bm" title="Bookmark · F11">${I('bookmark')}</span>`;
+    else if (i === run) mk = `<span class="run" data-gut="run" title="${ctrlOf(f) === 'U1' ? 'Upload to U1 (Shift+F10)' : 'Copy onto U2'}">${I('play')}</span>`;
+    else if (steps.has(i)) mk = `<i class="mo" data-gut="motion" data-line="${i}" title="${esc(steps.get(i).title)} — a step of ${MOTIONS.join(', ')}"></i>`;
+    const fd = blocks.has(i) ? `<span class="fd${folded ? ' folded' : ''}" data-fold="${i}">${I(folded ? 'chevR' : 'chevD', 's')}</span>` : '<span class="fd"></span>';
+    let tx = '';
+    const hl = hints.get(i), pr = probs.get(i);
+    for (const t of toks[i] || []) {
+      if (hl && hl.has(t.c)) tx += `<span class="hint">${esc(hl.get(t.c))}</span>`;
+      if (t.t === 'ws') { tx += t.s; continue; }
+      const w = WORDY.has(t.t) ? ` data-w="${esc(t.s)}" data-c="${t.c}"` : '';
+      tx += `<span class="t-${t.t}${pr && t.s === pr.mark ? ' squig' : ''}"${w}${pr && t.s === pr.mark ? ` title="${esc(pr.msg)}"` : ''}>${esc(t.s)}</span>`;
+    }
+    if (folded) { tx += `<span class="fold-ph" data-unfold="${i}">${langOf(f) === 'py' ? '…' : '…}'}</span>`; skip = blocks.get(i) - (langOf(f) === 'py' ? 0 : 0); }
+    html += `<div class="ln${i === state.line ? ' cur' : ''}" data-l="${i}"><span class="g"><i class="chg ${chg}"></i><span class="no">${i + 1}</span><span class="mk">${mk}</span>${fd}</span><span class="tx">${tx || ' '}</span></div>`;
+  }
+  $('#code').innerHTML = html;
+  if (state.word) document.querySelectorAll(`#code [data-w="${CSS.escape(state.word)}"]`).forEach((el) => el.classList.add('use'));
+  const n = probs.size;
+  $('#insp').innerHTML = n ? `<span class="w">${I('problems', 's')}${n}</span><span class="muted">⌃⌄</span>` : `<span class="ok">✓</span>`;
+}
+
+function renderCrumbs() {
+  const syms = enclosing(state.file, state.line);
+  $('#crumbs').innerHTML = `<button data-act="selectIn">${fileIcon(state.file)}${base(state.file)}</button>` + syms.map((s) => `<span class="sep">›</span><button data-jump="${state.file}:${s.line}"><span class="sk ${s.kind}">${symLetter(s.kind)}</span>${esc(s.name)}${s.kind === 'fn' ? `<span class="muted">${esc((s.detail || '').replace(/:.*$/, ''))}</span>` : ''}</button>`).join('');
+}
+function renderStatus() {
+  const c = ctrlOf(state.file), C = CTRL[c];
+  $('#sb').innerHTML = `<button data-act="selectIn">Hexapod H1</button><span class="sep">›</span><button data-act="selectIn">code</button><span class="sep">›</span><button data-act="selectIn">${c}</button><span class="sep">›</span><button data-act="selectIn">${base(state.file)}</button><span class="grow"></span>
+    <button class="pos" data-act="gotoLine" title="Go to line (Ctrl+G)">${state.line + 1}:${state.col + 1}</button><button>LF</button><button>UTF-8</button><button>2 spaces</button>
+    <button title="The language server of this controller"><span class="dot${C.ok ? '' : ' off'}"></span>${C.lang} · ${esc(C.server)}</button>${GENERATED.has(state.file) ? `<button>${I('lock', 's')}Read only</button>` : ''}
+    <button title="${esc(C.fqbn || '')}">${I('chip', 's')}${c} · ${esc(C.board)}</button>`;
+}
+function render() {
+  document.documentElement.dataset.theme = state.theme;
+  renderTop(); renderToolbar(); renderStripes(); renderLeft(); renderRight(); renderBottom(); renderTabs(); renderEditor(); renderCrumbs(); renderStatus();
+}
+function renderCaret() { renderEditor(); renderCrumbs(); renderStatus(); if (state.left === 'structure') renderLeft(); }
+
+/* ---------- navigation ---------- */
+function reveal(line, flash = true) {
+  const el = $(`#code [data-l="${line}"]`); const code = $('#code');
+  if (!el) return;
+  if (el.offsetTop < code.scrollTop + 20 || el.offsetTop > code.scrollTop + code.clientHeight - 60) code.scrollTop = el.offsetTop - code.clientHeight / 3;
+  if (flash) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+function openFile(f, line, opts = {}) {
+  if (!opts.noHist && (f !== state.file || line !== undefined)) { state.hist.push({ f: state.file, line: state.line }); state.fwd = []; }
+  if (!state.tabs.includes(f)) state.tabs.push(f);
+  state.file = f; state.recent = [f, ...state.recent.filter((x) => x !== f)];
+  state.line = line ?? 0; state.col = 0; state.word = null;
+  if (line !== undefined) { const folds = state.folds[f]; if (folds) for (const s of [...folds]) { const b = structure(f).find((x) => x.line === s); if (b && line > b.line && line <= b.end) folds.delete(s); } }
+  render(); requestAnimationFrame(() => reveal(state.line, line !== undefined));
+}
+const jump = (f, line) => openFile(f, line);
+function setCaret(line, col = 0, word = null) { state.line = Math.max(0, Math.min(line, LINES[state.file].length - 1)); state.col = col; state.word = word; renderCaret(); }
+
+/* ---------- edits (in the app: Monaco's own, bound to JetBrains' keys) ---------- */
+function edit(fn) {
+  const f = state.file;
+  if (GENERATED.has(f)) { toast(`${base(f)} is generated from the schematic — change the wiring, and it follows.`); return; }
+  state.undo.push({ f, lines: LINES[f].slice(), line: state.line });
+  fn(LINES[f]);
+  state.ver[f] = (state.ver[f] || 0) + 1;
+  state.line = Math.max(0, Math.min(state.line, LINES[f].length - 1));
+  renderEditor(); renderTabs(); renderCrumbs(); renderStatus(); renderStripes();
+  if (state.bottom === 'problems') renderBottom();
+}
+const commentToken = () => (langOf(state.file) === 'py' ? '# ' : '// ');
+
+/* ---------- popups ---------- */
+let popKeys = null;
+function closePop() { $('#layer').innerHTML = ''; state.pop = null; popKeys = null; }
+function placePop(el, { top = 70, width = 640, at } = {}) {
+  el.style.width = width + 'px';
+  if (at) { el.style.left = Math.min(at.x, innerWidth - width - 12) + 'px'; el.style.top = Math.min(at.y, innerHeight - 260) + 'px'; }
+  else { el.style.left = `calc(50% - ${width / 2}px)`; el.style.top = top + 'px'; }
+}
+function caretAt() { const el = $(`#code [data-l="${state.line}"]`); const r = el ? el.getBoundingClientRect() : { left: 300, bottom: 200 }; return { x: Math.max(r.left + 90, 120), y: r.bottom + 4 }; }
+function score(q, label) {
+  if (!q) return 1; const l = label.toLowerCase(), s = q.toLowerCase();
+  if (l.startsWith(s)) return 4; if (l.includes(s)) return 3;
+  let j = 0; for (const ch of l) if (ch === s[j]) j++; return j === s.length ? 1 : 0;
+}
+const hl = (label, q) => { if (!q) return esc(label); const k = label.toLowerCase().indexOf(q.toLowerCase()); return k < 0 ? esc(label) : esc(label.slice(0, k)) + '<b>' + esc(label.slice(k, k + q.length)) + '</b>' + esc(label.slice(k + q.length)); };
+
+/* a list popup that filters as one types: Search Everywhere, Recent Files, File Structure, menus */
+function listPopup(o) {
+  closePop();
+  const el = document.createElement('div'); el.className = 'pop'; $('#layer').append(el);
+  placePop(el, o);
+  state.pop = o.kind;
+  let tab = o.tab, sel = 0, items = [];
+  const draw = () => {
+    const q = o.input ? el.querySelector('input').value.trim() : '';
+    items = o.source(q, tab);
+    sel = Math.min(sel, Math.max(0, items.length - 1));
+    let g = null, html = '';
+    items.forEach((it, k) => {
+      if (it.group && it.group !== g) { g = it.group; html += `<div class="grp">${esc(g)}</div>`; }
+      html += `<div class="it${k === sel ? ' sel' : ''}" data-k="${k}">${it.icon || ''}<span class="lb">${hl(it.label, q)}</span>${it.detail ? `<span class="dt">${esc(it.detail)}</span>` : ''}${it.right ? `<span class="rt">${it.right}</span>` : ''}</div>`;
+    });
+    el.querySelector('.list').innerHTML = html || `<div class="empty">Nothing found${q ? ` for “${esc(q)}”` : ''}.</div>`;
+    el.querySelector('.it.sel')?.scrollIntoView({ block: 'nearest' });
+    if (o.tabs) el.querySelectorAll('.tabs2 button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
+  };
+  el.innerHTML = `<div class="ph">${o.tabs ? `<div class="tabs2">${o.tabs.map((t) => `<button data-t="${t}">${t}</button>`).join('')}</div>` : `<span class="title">${esc(o.title)}</span>`}<span class="grow"></span>${o.note ? `<span class="muted" style="font-size:12px;padding-right:4px">${o.note}</span>` : ''}</div>
+    ${o.input ? `<label class="pin">${I('search')}<input placeholder="${esc(o.placeholder || 'Type to filter')}" spellcheck="false" value="${esc(o.value || '')}"></label>` : '<div style="height:6px"></div>'}
+    <div class="list"></div><div class="pf">${o.footer || '<span>↑ ↓ move</span><span>Enter open</span><span>Esc close</span>'}</div>`;
+  const pick = (k) => { const it = items[k]; if (!it) return; closePop(); it.run(); };
+  el.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-t]'); if (t) { tab = t.dataset.t; sel = 0; draw(); el.querySelector('input')?.focus(); return; }
+    const it = e.target.closest('.it'); if (it) pick(+it.dataset.k);
+  });
+  el.addEventListener('mousemove', (e) => { const it = e.target.closest('.it'); if (it && +it.dataset.k !== sel) { sel = +it.dataset.k; el.querySelectorAll('.it').forEach((x) => x.classList.toggle('sel', +x.dataset.k === sel)); } });
+  el.querySelector('input')?.addEventListener('input', () => { sel = 0; draw(); });
+  popKeys = (c) => {
+    if (c === 'Down') { sel = Math.min(items.length - 1, sel + 1); draw(); return true; }
+    if (c === 'Up') { sel = Math.max(0, sel - 1); draw(); return true; }
+    if (c === 'Enter') { pick(sel); return true; }
+    if ((c === 'Tab' || c === 'Shift+Tab') && o.tabs) { const k = o.tabs.indexOf(tab); tab = o.tabs[(k + (c === 'Tab' ? 1 : o.tabs.length - 1)) % o.tabs.length]; sel = 0; draw(); return true; }
+    return false;
+  };
+  draw();
+  const inp = el.querySelector('input'); if (inp) { inp.focus(); inp.select(); }
+  return el;
+}
+
+const ACTIONS = [
+  ['Build U1', 'Ctrl+F9', 'build'], ['Upload to the controller', 'Shift+F10', 'upload'], ['Serial monitor', 'Alt+4', 'tw:serial'], ['Problems', 'Alt+6', 'tw:problems'],
+  ['Project', 'Alt+1', 'tw:project'], ['Structure', 'Alt+7', 'tw:structure'], ['Bookmarks', 'Alt+2', 'tw:bookmarks'], ['Terminal', 'Alt+F12', 'tw:terminal'],
+  ['Find in Files…', 'Ctrl+Shift+F', 'findInFiles'], ['Recent Files', 'Ctrl+E', 'recent'], ['File Structure', 'Ctrl+F12', 'fileStructure'], ['Go to Line:Column…', 'Ctrl+G', 'gotoLine'],
+  ['Go to Declaration', 'Ctrl+B', 'gotoDecl'], ['Find Usages', 'Alt+F7', 'findUsages'], ['Rename…', 'Shift+F6', 'rename'], ['Quick Documentation', 'Ctrl+Q', 'quickDoc'],
+  ['Show Context Actions', 'Alt+Enter', 'context'], ['Reformat Code', 'Ctrl+Alt+L', 'reformat'], ['Toggle Bookmark', 'F11', 'bookmark'], ['Hide All Tool Windows', 'Ctrl+Shift+F12', 'hideAll'],
+  ['Robot — what the code touches', '', 'tw:robot'], ['Agent changes', '', 'tw:agent'], ['Keymap', '', 'keymap'], ['Switch light / dark', '', 'theme'],
+  ['Back', 'Ctrl+Alt+Left', 'back'], ['Forward', 'Ctrl+Alt+Right', 'forward'], ['Next problem', 'F2', 'nextProblem'], ['Comment with Line Comment', 'Ctrl+/', 'comment'],
+];
+function openSE(tab = 'All', value = '') {
+  const src = (q, t) => {
+    const files = ORDER.map((f) => ({ group: 'Files', icon: fileIcon(f), label: base(f), detail: `${ctrlOf(f)} · ${CTRL[ctrlOf(f)].role}`, run: () => openFile(f), s: score(q, base(f)) }));
+    const syms = allSymbols().filter((s) => s.kind !== 'field').map((s) => ({ group: 'Symbols', icon: `<span class="sk ${s.kind}">${symLetter(s.kind)}</span>`, label: s.name, detail: `${s.detail ? s.detail + '  ' : ''}${base(s.file)}:${s.line + 1}`, run: () => jump(s.file, s.line), s: score(q, s.name) }));
+    const acts = ACTIONS.map(([n, k, a]) => ({ group: 'Actions', icon: '<span style="width:16px"></span>', label: n, right: k ? `<kbd>${k}</kbd>` : '', run: () => act(a), s: score(q, n) }));
+    const pickN = (xs, n) => xs.filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, n);
+    if (t === 'Files') return pickN(files, 50); if (t === 'Symbols') return pickN(syms, 60); if (t === 'Actions') return pickN(acts, 60);
+    return [...pickN(files, q ? 5 : 4), ...pickN(syms, q ? 6 : 4), ...pickN(acts, q ? 5 : 3)];
+  };
+  listPopup({ kind: 'se', tabs: ['All', 'Files', 'Symbols', 'Actions'], tab, input: true, value, placeholder: 'Files, symbols, actions…', source: src, width: 680, footer: '<span>Shift Shift opens this</span><span>Tab next tab</span><span>↑ ↓ move · Enter open</span>' });
+}
+function openRecent() {
+  listPopup({ kind: 'recent', title: 'Recent Files', input: true, placeholder: 'Filter', width: 520, source: (q) => [
+    ...state.recent.filter((f) => score(q, base(f))).map((f) => ({ group: 'Recent files', icon: fileIcon(f), label: base(f), detail: ctrlOf(f), run: () => openFile(f) })),
+    ...Object.entries(TW).filter(([, t]) => score(q, t.name)).map(([id, t]) => ({ group: 'Tool windows', icon: I(t.icon, 's'), label: t.name, right: /^(Alt|Ctrl)/.test(t.key) ? `<kbd>${t.key}</kbd>` : '', run: () => act('tw:' + id) })),
+  ], footer: '<span>Ctrl+E</span><span>↑ ↓ move</span><span>Enter open</span>' });
+}
+function openFileStructure() {
+  const f = state.file;
+  listPopup({ kind: 'structure', title: `File structure · ${base(f)}`, input: true, placeholder: 'Filter by name', width: 520, at: { x: innerWidth / 2 - 260, y: 110 }, source: (q) => structure(f).filter((s) => score(q, s.name)).map((s) => ({ icon: `<span style="width:${s.level * 14}px"></span><span class="sk ${s.kind}">${symLetter(s.kind)}</span>`, label: s.name, detail: s.detail || '', right: `${s.line + 1}`, run: () => setCaretReveal(s.line) })), footer: '<span>Ctrl+F12</span><span>↑ ↓ move</span><span>Enter go</span>' });
+}
+const setCaretReveal = (line) => { setCaret(line); requestAnimationFrame(() => reveal(line)); };
+function menuPopup(kind, items, at, width = 380) {
+  listPopup({ kind, title: '', width, at, source: () => items, footer: '<span>↑ ↓ · Enter</span><span>Esc</span>' });
+  const el = $('#layer .pop'); el.querySelector('.ph').remove(); el.querySelector('.pf').remove(); el.classList.add('menu');
+}
+
+function openGotoLine() {
+  closePop();
+  const el = document.createElement('div'); el.className = 'pop'; $('#layer').append(el); placePop(el, { width: 360, top: 120 }); state.pop = 'goto';
+  el.innerHTML = `<div class="ph"><span class="title">Go to Line:Column</span></div><label class="pin"><input placeholder="${state.line + 1}:${state.col + 1}" spellcheck="false"></label><div class="pf"><span>1 – ${LINES[state.file].length}</span><span>Enter go · Esc close</span></div>`;
+  const inp = el.querySelector('input'); inp.focus();
+  popKeys = (c) => { if (c !== 'Enter') return false; const [l, col] = inp.value.split(':').map((x) => parseInt(x, 10)); closePop(); if (l) { setCaret(l - 1, (col || 1) - 1); reveal(l - 1); } return true; };
+}
+
+function openFindInFiles(q0 = '') {
+  closePop();
+  const el = document.createElement('div'); el.className = 'pop'; $('#layer').append(el); placePop(el, { width: 760, top: 64 }); state.pop = 'fif';
+  const opts = { cc: false, w: false, scope: 'All' }; let sel = 0, results = [];
+  el.innerHTML = `<div class="ph"><span class="title">Find in Files</span><span class="grow"></span><div class="tabs2">${['All', 'U1', 'U2'].map((s) => `<button data-scope="${s}">${s === 'All' ? 'All code' : s}</button>`).join('')}</div></div>
+    <label class="pin">${I('search')}<input spellcheck="false" placeholder="Text to find" value="${esc(q0)}"><button class="tog" data-o="cc" title="Match case">Cc</button><button class="tog" data-o="w" title="Words">W</button></label>
+    <div class="list" style="max-height:230px;padding:0"></div><div class="preview"></div>
+    <div class="pf"><span class="cnt"></span><span class="grow"></span><span>↑ ↓ move</span><span>Enter open</span><span>Ctrl+Enter open in the Find window</span></div>`;
+  const inp = el.querySelector('input');
+  const run = () => {
+    const q = inp.value; results = q ? searchAll(q, opts) : []; sel = Math.min(sel, Math.max(0, results.length - 1));
+    el.querySelectorAll('[data-scope]').forEach((b) => b.classList.toggle('on', b.dataset.scope === opts.scope));
+    el.querySelectorAll('[data-o]').forEach((b) => b.classList.toggle('on', opts[b.dataset.o]));
+    el.querySelector('.list').innerHTML = results.map((r, k) => `<div class="fres${k === sel ? ' sel' : ''}" data-k="${k}" style="grid-template-columns:110px 1fr;padding-left:12px"><span class="n" style="text-align:left">${base(r.file)}:${r.line + 1}</span><span>${markLine(LINES[r.file][r.line].trim(), q, opts)}</span></div>`).join('') || `<div class="empty">${q ? 'No matches.' : 'Type to search every file of the robot\'s code.'}</div>`;
+    el.querySelector('.cnt').textContent = q ? `${results.length} matches in ${new Set(results.map((r) => r.file)).size} files` : '';
+    const r = results[sel], pv = el.querySelector('.preview');
+    if (!r) { pv.innerHTML = ''; return; }
+    const toks = tokensByLine(r.file), from = Math.max(0, r.line - 3), to = Math.min(LINES[r.file].length - 1, r.line + 4);
+    let h = ''; for (let i = from; i <= to; i++) h += `<div class="ln${i === r.line ? ' cur' : ''}"><span class="g"><span class="no">${i + 1}</span></span><span class="tx">${(toks[i] || []).map((t) => t.t === 'ws' ? t.s : `<span class="t-${t.t}">${esc(t.s)}</span>`).join('') || ' '}</span></div>`;
+    pv.innerHTML = h;
+    el.querySelector('.fres.sel')?.scrollIntoView({ block: 'nearest' });
+  };
+  el.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-scope]'); if (s) { opts.scope = s.dataset.scope; run(); inp.focus(); return; }
+    const o = e.target.closest('[data-o]'); if (o) { e.preventDefault(); opts[o.dataset.o] = !opts[o.dataset.o]; run(); inp.focus(); return; }
+    const r = e.target.closest('.fres'); if (r) { const x = results[+r.dataset.k]; closePop(); jump(x.file, x.line); }
+  });
+  inp.addEventListener('input', () => { sel = 0; run(); });
+  popKeys = (c) => {
+    if (c === 'Down') { sel = Math.min(results.length - 1, sel + 1); run(); return true; }
+    if (c === 'Up') { sel = Math.max(0, sel - 1); run(); return true; }
+    if (c === 'Enter') { const x = results[sel]; closePop(); if (x) jump(x.file, x.line); return true; }
+    if (c === 'Ctrl+Enter') { const q = inp.value; closePop(); state.find = { title: `“${q}” · ${results.length} matches`, q, opts, results }; state.bottom = 'find'; render(); return true; }
+    return false;
+  };
+  inp.focus(); inp.select(); run();
+}
+function searchAll(q, opts) {
+  const out = []; const flags = opts.cc ? 'g' : 'gi';
+  const re = new RegExp((opts.w ? '\\b' : '') + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (opts.w ? '\\b' : ''), flags);
+  for (const f of ORDER) { if (opts.scope !== 'All' && ctrlOf(f) !== opts.scope) continue; LINES[f].forEach((l, i) => { re.lastIndex = 0; if (re.test(l)) out.push({ file: f, line: i }); }); }
+  return out;
+}
+function markLine(text, q, opts = {}) {
+  if (!q) return esc(text);
+  const re = new RegExp((opts.w ? '\\b' : '') + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (opts.w ? '\\b' : ''), opts.cc ? 'g' : 'gi');
+  let out = '', last = 0, m;
+  while ((m = re.exec(text))) { out += esc(text.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; if (!m[0].length) break; }
+  return out + esc(text.slice(last));
+}
+
+function openQuickDoc() {
+  const w = state.word; const c = ctrlOf(state.file);
+  if (!w) { toast('Click a name first — Ctrl+Q documents the name at the caret.'); return; }
+  closePop();
+  const el = document.createElement('div'); el.className = 'pop'; $('#layer').append(el); placePop(el, { width: 470, at: caretAt() }); state.pop = 'doc';
+  let html = '';
+  const pin = PINS[c][w];
+  const def = findDef(w, c);
+  if (def) {
+    const lines = LINES[def.file]; const docs = [];
+    if (!def.local) for (let j = def.line - 1; j >= 0 && /^\s*(\/\/|#(?!\s*(include|define|pragma|if|endif|else)))/.test(lines[j]); j--) docs.unshift(lines[j].trim().replace(/^(\/\/|#)\s?/, ''));
+    html += `<pre>${esc(lines[def.line].trim().replace(/\s*\{$/, ''))}</pre>`;
+    if (def.local) { const fn = enclosing(def.file, def.line).filter((s) => s.kind === 'fn').pop(); html += `<p>A local of <b>${esc(fn ? fn.name : base(def.file))}</b>${fn ? esc(fn.detail || '') : ''}.</p>`; }
+    if (docs.length) html += `<p>${esc(docs.join(' '))}</p>`;
+    if (langOf(def.file) === 'py') { const d = /"""([\s\S]*?)"""/.exec(lines.slice(def.line + 1, def.line + 12).join('\n')); if (d) html += `<p>${esc(d[1].trim().split('\n\n')[0].replace(/\s+/g, ' '))}</p>`; }
+  }
+  if (pin) html += `<p><b>${esc(pin.pin)}</b> · GPIO ${pin.gpio} → ${esc(pin.to)} · net <b>${esc(pin.net)}</b><br>${esc(pin.what[0].toUpperCase() + pin.what.slice(1))}.</p><p><span class="lnk" data-schem="${esc(pin.net)}">Show it in the Schematic →</span></p>`;
+  if (!html) html = `<p>No documentation for <b>${esc(w)}</b> in the project — it comes from the toolchain. In the app clangd answers for those too.</p>`;
+  if (def) html += `<div class="row2">${fileIcon(def.file)}${esc(def.file)}:${def.line + 1}<span class="grow"></span><span class="lnk" data-jumpdoc="${def.file}:${def.line}">Go to it · Ctrl+B</span></div>`;
+  el.innerHTML = `<div class="doc">${html}</div>`;
+  el.addEventListener('click', (e) => { const j = e.target.closest('[data-jumpdoc]'); if (j) { closePop(); const [f, l] = j.dataset.jumpdoc.split(':'); jump(f, +l); } const s = e.target.closest('[data-schem]'); if (s) { closePop(); toast(`In the app this opens the Schematic on net ${s.dataset.schem}.`); } });
+  popKeys = () => false;
+}
+
+function openContext() {
+  const f = state.file, line = LINES[f][state.line], items = [];
+  const pr = problems(f).find((p) => p.line === state.line);
+  if (pr) {
+    items.push({ icon: `<span class="sev-w">${I('problems', 's')}</span>`, label: 'Use strtof — it gives a float, no conversion', run: () => edit((L) => { L[state.line] = L[state.line].replace('strtod(', 'strtof('); }) });
+    items.push({ icon: '<span style="width:16px"></span>', label: 'Cast the result to float', run: () => edit((L) => { L[state.line] = L[state.line].replace(/=\s*strtod\(([^;]*)\);/, '= (float)strtod($1);'); }) });
+  }
+  if (state.word && PINS[ctrlOf(f)][state.word]) items.push({ icon: I('schematic', 's'), label: `Show ${state.word} in the Schematic`, run: () => toast(`In the app this opens the Schematic on net ${PINS[ctrlOf(f)][state.word].net}.`) });
+  const st = stepsAt(f).get(state.line); if (st) items.push({ icon: '<i class="mo" style="width:9px;height:9px;transform:rotate(45deg);background:var(--group-motion);border-radius:2px;margin:0 3px"></i>', label: `Show “${st.title}” in Motion`, run: () => toast('In the app this opens the Motion place at that step of the flow.') });
+  if (state.word && findDef(state.word, ctrlOf(f))) items.push({ icon: I('code', 's'), label: `Rename ${state.word}…`, right: '<kbd>Shift+F6</kbd>', run: () => openRename() });
+  items.push({ icon: I('bookmark', 's'), label: 'Toggle bookmark', right: '<kbd>F11</kbd>', run: () => act('bookmark') });
+  items.push({ icon: '<span style="width:16px"></span>', label: line.trim().startsWith(commentToken().trim()) ? 'Uncomment the line' : 'Comment the line', right: '<kbd>Ctrl+/</kbd>', run: () => act('comment') });
+  menuPopup('context', items, caretAt(), 400);
+}
+
+function openRename() {
+  const w = state.word, c = ctrlOf(state.file);
+  if (!w || !findDef(w, c)) { toast('Click a name of the project first — Shift+F6 renames it everywhere.'); return; }
+  const uses = usages(w, c).filter((u) => !GENERATED.has(u.file));
+  closePop();
+  const el = document.createElement('div'); el.className = 'pop'; $('#layer').append(el); placePop(el, { width: 380, at: caretAt() }); state.pop = 'rename';
+  el.innerHTML = `<div class="ph"><span class="title">Rename ${esc(w)}</span></div><label class="pin"><input value="${esc(w)}" spellcheck="false"></label><div class="pf"><span>${uses.length} usages in ${new Set(uses.map((u) => u.file)).size} files of ${c}</span><span>Enter rename · Esc</span></div>`;
+  const inp = el.querySelector('input'); inp.focus(); inp.select();
+  popKeys = (k) => {
+    if (k !== 'Enter') return false;
+    const to = inp.value.trim(); closePop();
+    if (!/^[A-Za-z_]\w*$/.test(to) || to === w) return true;
+    for (const f of new Set(uses.map((u) => u.file))) { state.undo.push({ f, lines: LINES[f].slice(), line: state.line }); LINES[f] = LINES[f].map((l) => l.replace(new RegExp(`\\b${w}\\b`, 'g'), to)); state.ver[f] = (state.ver[f] || 0) + 1; }
+    state.word = to; render(); toast(`Renamed ${w} to ${to} in ${uses.length} places. Ctrl+Z puts it back, file by file.`);
+    return true;
+  };
+}
+
+function openUpload() {
+  const c = ctrlOf(state.file); closePop();
+  const r = $('#upBtn').getBoundingClientRect();
+  const el = document.createElement('div'); el.className = 'pop'; $('#layer').append(el); placePop(el, { width: 440, at: { x: r.left, y: r.bottom + 6 } }); state.pop = 'upload';
+  const st = (ic, t, s) => `<div class="st"><span class="ic ${ic}">${ic === 'ok' ? '✓' : ic === 'wait' ? '!' : '·'}</span><b>${t}</b><small>${s}</small></div>`;
+  el.innerHTML = c === 'U1' ? `<div class="ph"><span class="title">Program U1 — the guided steps, as today</span></div><div class="steps">${st('ok', 'Toolchain', 'arduino-cli 1.6.0')}${st('ok', 'Board package', 'esp32 3.3.12')}${st('ok', 'Compile', '927 860 bytes · 70 % of flash')}${st('ok', 'Programmer', 'None needed: the board\'s USB and esptool')}${st('wait', 'Connection', 'No ESP32 answered on USB. Connect U1 with a data cable — Robot Studio never guesses a port.')}${st('no', 'Upload', 'Waits for the connection')}</div>`
+    : `<div class="ph"><span class="title">U2 — copied onto it</span></div><div class="steps">${st('ok', 'Files', 'main.py, planner.py, pins.py')}${st('no', 'Copy', 'A Linux computer: the Build place exports the files and says how to copy them.')}</div>`;
+  popKeys = () => false;
+}
+
+function openTargetMenu() {
+  const r = $('#tgt').getBoundingClientRect();
+  menuPopup('target', ['U1', 'U2'].map((c) => ({ icon: I('chip', 's'), label: `${c} · ${CTRL[c].board}`, detail: CTRL[c].role, run: () => openFile(filesOf(c).find((f) => /main\./.test(f))) })), { x: r.left, y: r.bottom + 6 }, 380);
+}
+
+const KEYMAP = [
+  ['Search and go to', [['Search Everywhere', 'Shift Shift', 1], ['Find Action', 'Ctrl+Shift+A', 1], ['Go to File', 'Ctrl+Shift+N', 1], ['Go to Symbol', 'Ctrl+Alt+Shift+N', 1], ['Recent Files', 'Ctrl+E', 1], ['Switcher', 'Ctrl+Tab', 0], ['File Structure', 'Ctrl+F12', 1], ['Go to Line:Column', 'Ctrl+G', 1], ['Back / Forward', 'Ctrl+Alt+Left / Right', 1], ['Last edit location', 'Ctrl+Shift+Backspace', 0], ['Select In', 'Alt+F1', 1]]],
+  ['Code', [['Go to Declaration', 'Ctrl+B · Ctrl+Click', 1], ['Go to Implementation', 'Ctrl+Alt+B', 0], ['Header ↔ source', 'Ctrl+Alt+Home', 0], ['Quick Documentation', 'Ctrl+Q', 1], ['Parameter Info', 'Ctrl+P', 0], ['Find Usages', 'Alt+F7', 1], ['Show Usages', 'Ctrl+Alt+F7', 1], ['Highlight Usages', 'Ctrl+Shift+F7', 1], ['Context Actions', 'Alt+Enter', 1], ['Next / Previous problem', 'F2 / Shift+F2', 1], ['Basic completion', 'Ctrl+Space', 0], ['Complete statement', 'Ctrl+Shift+Enter', 0], ['Surround with', 'Ctrl+Alt+T', 0], ['Generate', 'Alt+Insert', 0]]],
+  ['Edit', [['Duplicate line', 'Ctrl+D', 1], ['Delete line', 'Ctrl+Y', 1], ['Join lines', 'Ctrl+Shift+J', 1], ['Line comment', 'Ctrl+/', 1], ['Block comment', 'Ctrl+Shift+/', 0], ['Move statement', 'Ctrl+Shift+Up / Down', 1], ['Move line', 'Alt+Shift+Up / Down', 1], ['Extend / Shrink selection', 'Ctrl+W / Ctrl+Shift+W', 0], ['Next occurrence', 'Alt+J', 0], ['Fold / Unfold', 'Ctrl+NumPad− / +', 1], ['Find / Replace', 'Ctrl+F / Ctrl+R', 0], ['Find / Replace in Files', 'Ctrl+Shift+F / R', 1], ['Undo', 'Ctrl+Z', 1]]],
+  ['Refactor', [['Rename', 'Shift+F6', 1], ['Refactor This', 'Ctrl+Alt+Shift+T', 0], ['Reformat Code', 'Ctrl+Alt+L', 1]]],
+  ['Build and run', [['Build', 'Ctrl+F9', 1], ['Upload (Run)', 'Shift+F10', 1], ['Stop', 'Ctrl+F2', 0]]],
+  ['Tool windows', [['Project', 'Alt+1', 1], ['Bookmarks', 'Alt+2', 1], ['Find', 'Alt+3', 1], ['Serial monitor (Run)', 'Alt+4', 1], ['Problems', 'Alt+6', 1], ['Structure', 'Alt+7', 1], ['Terminal', 'Alt+F12', 1], ['Hide all', 'Ctrl+Shift+F12', 1], ['Toggle bookmark / list', 'F11 / Shift+F11', 1]]],
+];
+function openKeymap() {
+  closePop();
+  const el = document.createElement('div'); el.className = 'pop'; $('#layer').append(el); placePop(el, { width: 820, top: 60 }); state.pop = 'keymap';
+  el.innerHTML = `<div class="ph" style="padding:12px 14px 0"><span class="title">Keymap — JetBrains (IntelliJ IDEA 2026.3, Windows)</span><span class="grow"></span><span class="muted" style="font-size:12px;display:flex;gap:12px"><span><i class="live" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok)"></i> works in this mock-up</span><span><i style="display:inline-block;width:6px;height:6px;border-radius:50%;border:1px solid var(--text-3)"></i> in the app</span></span></div>
+    <div class="km">${KEYMAP.map(([g, rows]) => `<section><h5>${g}</h5>${rows.map(([n, k, live]) => `<div class="r"><i class="live${live ? '' : ' no'}"></i>${n}<kbd>${k}</kbd></div>`).join('')}</section>`).join('')}</div>
+    <div class="pf"><span>In a browser tab Chrome keeps Ctrl+W, Ctrl+N, Ctrl+T and Ctrl+Tab; in the desktop window every key reaches the place.</span></div>`;
+  popKeys = () => false;
+}
+
+/* ---------- actions ---------- */
+function toggleTw(id) {
+  const side = TW[id].side;
+  state[side] = state[side] === id ? null : id;
+  if (state[side]) state.lastTw = id;
+  render();
+}
+function act(a) {
+  const f = state.file, c = ctrlOf(f);
+  if (a.startsWith('tw:')) return toggleTw(a.slice(3));
+  switch (a) {
+    case 'se': return openSE('All');
+    case 'findAction': return openSE('Actions');
+    case 'gotoFile': return openSE('Files');
+    case 'gotoSymbol': case 'gotoClass': return openSE('Symbols');
+    case 'recent': return openRecent();
+    case 'fileStructure': return openFileStructure();
+    case 'gotoLine': return openGotoLine();
+    case 'findInFiles': return openFindInFiles(state.word || '');
+    case 'keymap': return openKeymap();
+    case 'quickDoc': return openQuickDoc();
+    case 'context': return openContext();
+    case 'rename': return openRename();
+    case 'upload': return openUpload();
+    case 'theme': state.theme = state.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('rs-mock-theme', state.theme); } catch {} return render();
+    case 'gotoDecl': {
+      if (!state.word) return toast('Click a name first — Ctrl+B goes to where it is declared.');
+      const d = findDef(state.word, c);
+      if (!d) return toast(`${state.word} is declared in the toolchain. In the app it opens read only.`);
+      if (d.file === f && d.line === state.line) return act('findUsages');
+      return jump(d.file, d.line);
+    }
+    case 'findUsages': case 'showUsages': {
+      if (!state.word) return toast('Click a name first.');
+      const res = usages(state.word, c);
+      state.find = { title: `Usages of ${state.word} · ${res.length} in ${new Set(res.map((r) => r.file)).size} files`, q: state.word, opts: { w: true, cc: true }, results: res };
+      if (a === 'showUsages') {
+        const w = state.word;
+        return menuPopup('usages', res.map((r) => ({ icon: fileIcon(r.file), label: LINES[r.file][r.line].trim(), detail: `${base(r.file)}:${r.line + 1}`, run: () => jump(r.file, r.line) })), caretAt(), 560) || void w;
+      }
+      state.bottom = 'find'; return render();
+    }
+    case 'highlightUsages': return renderEditor();
+    case 'nextProblem': case 'prevProblem': {
+      const ps = problems(f); if (!ps.length) return toast('No problems in this file.');
+      const nx = a === 'nextProblem' ? ps.find((p) => p.line > state.line) || ps[0] : [...ps].reverse().find((p) => p.line < state.line) || ps[ps.length - 1];
+      setCaret(nx.line, nx.col, nx.mark); reveal(nx.line); return toast(nx.msg);
+    }
+    case 'comment': return edit((L) => { const t = commentToken(), l = L[state.line], ind = l.match(/^\s*/)[0]; L[state.line] = l.trimStart().startsWith(t.trim()) ? ind + l.trimStart().replace(new RegExp('^' + t.trim().replace(/\//g, '\\/') + ' ?'), '') : ind + t + l.trimStart(); });
+    case 'dupLine': return edit((L) => { L.splice(state.line + 1, 0, L[state.line]); state.line++; });
+    case 'delLine': return edit((L) => { L.splice(state.line, 1); });
+    case 'joinLines': return edit((L) => { if (state.line + 1 < L.length) { L[state.line] = L[state.line].replace(/\s+$/, '') + ' ' + L[state.line + 1].trim(); L.splice(state.line + 1, 1); } });
+    case 'lineUp': return edit((L) => { const i = state.line; if (i > 0) { [L[i - 1], L[i]] = [L[i], L[i - 1]]; state.line--; } });
+    case 'lineDown': return edit((L) => { const i = state.line; if (i < L.length - 1) { [L[i + 1], L[i]] = [L[i], L[i + 1]]; state.line++; } });
+    case 'reformat': return toast(GENERATED.has(f) ? `${base(f)} is generated — nothing to format.` : 'Reformat Code runs clang-format through clangd. In the app the file is formatted; here nothing changes.');
+    case 'undo': {
+      const u = state.undo.pop(); if (!u) return toast('Nothing to undo.');
+      LINES[u.f] = u.lines; state.ver[u.f] = (state.ver[u.f] || 0) + 1; state.line = u.line;
+      if (u.f !== state.file) return openFile(u.f, u.line, { noHist: true });
+      return render();
+    }
+    case 'bookmark': {
+      const k = state.bookmarks.findIndex((b) => b.f === f && b.line === state.line);
+      if (k >= 0) state.bookmarks.splice(k, 1); else state.bookmarks.push({ f, line: state.line });
+      renderEditor(); if (state.left === 'bookmarks') renderLeft(); return;
+    }
+    case 'showBookmarks': state.left = 'bookmarks'; return render();
+    case 'closeTab': return closeTab(f);
+    case 'back': case 'forward': {
+      const from = a === 'back' ? state.hist : state.fwd, to = a === 'back' ? state.fwd : state.hist;
+      const p = from.pop(); if (!p) return;
+      to.push({ f, line: state.line }); return openFile(p.f, p.line, { noHist: true });
+    }
+    case 'build': {
+      state.bottom = 'build'; state.build = [`<span class="me">▸ Build ${c}</span> <span class="dim">· ${esc(CTRL[c].fqbn || 'no compiler: U2 runs Python')}</span>`]; render();
+      if (c !== 'U1') { state.build.push('<span class="dim">U2 runs its Python as it is: nothing to compile. Problems come from the language server (C7).</span>'); return renderBottom(); }
+      const lines = ['Compiling sketch…', 'Compiling libraries…', 'Compiling core…', 'Linking everything together…', 'Sketch uses 927860 bytes (70%) of program storage space. Maximum is 1310720 bytes.', '<span class="ok">✓ Build finished · 0 errors · 0 compiler warnings</span> <span class="dim">(example run)</span>'];
+      lines.forEach((l, k) => setTimeout(() => { state.build.push(l); if (state.bottom === 'build') renderBottom(); }, 350 * (k + 1)));
+      return;
+    }
+    case 'stop': return toast('Nothing is running.');
+    case 'hideAll': state.left = state.bottom = state.right = null; return render();
+    case 'lastTw': return toggleTw(state.lastTw);
+    case 'selectIn': state.left = 'project'; state.expanded[c] = true; render(); return;
+    case 'collapseAll': state.expanded = { U1: false, U2: false, 'U1:ext': false, 'U2:ext': false }; return renderLeft();
+    case 'fold': case 'unfold': case 'foldAll': case 'unfoldAll': {
+      const set = (state.folds[f] = state.folds[f] || new Set());
+      const blocks = structure(f).filter((s) => s.end > s.line && ['fn', 'struct', 'class'].includes(s.kind));
+      if (a === 'foldAll') blocks.forEach((b) => set.add(b.line));
+      else if (a === 'unfoldAll') set.clear();
+      else { const b = blocks.filter((s) => s.line <= state.line && state.line <= s.end).pop(); if (b) { a === 'fold' ? set.add(b.line) : set.delete(b.line); if (a === 'fold') state.line = b.line; } }
+      return renderCaret();
+    }
+    case 'caretUp': return setCaret(state.line - 1), reveal(state.line, false);
+    case 'caretDown': return setCaret(state.line + 1), reveal(state.line, false);
+    case 'serialClear': state.serial = ['<span class="dim">— cleared —</span>']; return renderBottom();
+    case 'serialSend': { const inp = $('#serialIn'); if (inp && inp.value.trim()) { state.serial = (state.serial.length ? state.serial : []).concat(`<span class="me">→ ${esc(inp.value.trim())}</span>`); renderBottom(); $('#serialIn').focus(); } return; }
+  }
+}
+function closeTab(f) {
+  const k = state.tabs.indexOf(f); if (k < 0) return;
+  state.tabs.splice(k, 1);
+  if (f === state.file) { const next = state.tabs[Math.min(k, state.tabs.length - 1)] || state.recent.find((x) => x !== f) || ORDER[0]; openFile(next, undefined, { noHist: true }); }
+  else renderTabs();
+}
+
+/* ---------- keys: JetBrains' default Windows keymap ---------- */
+const KEYS = {
+  'Ctrl+Shift+A': 'findAction', 'Ctrl+Shift+N': 'gotoFile', 'Ctrl+Alt+Shift+N': 'gotoSymbol', 'Ctrl+N': 'gotoClass', 'Ctrl+E': 'recent', 'Ctrl+F12': 'fileStructure',
+  'Ctrl+G': 'gotoLine', 'Ctrl+B': 'gotoDecl', 'Ctrl+Q': 'quickDoc', 'Alt+F7': 'findUsages', 'Ctrl+Alt+F7': 'showUsages', 'Ctrl+Shift+F7': 'highlightUsages',
+  'Shift+F6': 'rename', 'Alt+Enter': 'context', 'F2': 'nextProblem', 'Shift+F2': 'prevProblem', 'Ctrl+/': 'comment', 'Ctrl+D': 'dupLine', 'Ctrl+Y': 'delLine',
+  'Ctrl+Shift+J': 'joinLines', 'Alt+Shift+Up': 'lineUp', 'Alt+Shift+Down': 'lineDown', 'Ctrl+Shift+Up': 'lineUp', 'Ctrl+Shift+Down': 'lineDown', 'Ctrl+Alt+L': 'reformat',
+  'Ctrl+Shift+F': 'findInFiles', 'Ctrl+Shift+R': 'findInFiles', 'Ctrl+Alt+Left': 'back', 'Ctrl+Alt+Right': 'forward', 'F11': 'bookmark', 'Shift+F11': 'showBookmarks',
+  'Ctrl+F4': 'closeTab', 'Ctrl+F9': 'build', 'Shift+F10': 'upload', 'Ctrl+F2': 'stop', 'Alt+1': 'tw:project', 'Alt+2': 'tw:bookmarks', 'Alt+3': 'tw:find', 'Alt+4': 'tw:serial',
+  'Alt+6': 'tw:problems', 'Alt+7': 'tw:structure', 'Alt+F12': 'tw:terminal', 'Ctrl+Shift+F12': 'hideAll', 'F12': 'lastTw', 'Alt+F1': 'selectIn', 'Ctrl+Z': 'undo',
+  'Ctrl+NumPad-': 'fold', 'Ctrl+NumPad+': 'unfold', 'Ctrl+Shift+NumPad-': 'foldAll', 'Ctrl+Shift+NumPad+': 'unfoldAll', 'Ctrl+.': 'fold', 'Up': 'caretUp', 'Down': 'caretDown',
+};
+function combo(e) {
+  let k = e.code;
+  if (/^Key[A-Z]$/.test(k)) k = k.slice(3); else if (/^Digit\d$/.test(k)) k = k.slice(5);
+  else if (k === 'Slash' || k === 'NumpadDivide') k = '/'; else if (k === 'Period') k = '.';
+  else if (k === 'NumpadAdd') k = 'NumPad+'; else if (k === 'NumpadSubtract') k = 'NumPad-';
+  else if (k.startsWith('Arrow')) k = k.slice(5); else if (k === 'NumpadEnter') k = 'Enter';
+  return (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + k;
+}
+let shiftClean = false, lastShift = 0;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Shift') { shiftClean = !e.repeat; return; }
+  shiftClean = false; lastShift = 0;
+  const c = combo(e);
+  if (state.pop) {
+    if (c === 'Escape') { e.preventDefault(); closePop(); return; }
+    if (popKeys && popKeys(c)) { e.preventDefault(); return; }
+    if (e.target.closest && e.target.closest('.pop')) return;
+  }
+  if (e.target.matches && e.target.matches('input, select, textarea')) {
+    if (c === 'Escape') e.target.blur();
+    if (c === 'Enter' && e.target.id === 'serialIn') act('serialSend');
+    return;
+  }
+  if (c === 'Shift+Escape') { const side = ['bottom', 'right', 'left'].find((s) => state[s]); if (side) { state[side] = null; render(); } return; }
+  const a = KEYS[c];
+  if (a) { e.preventDefault(); act(a); }
+});
+document.addEventListener('keyup', (e) => {
+  if (e.key !== 'Shift') return;
+  if (!shiftClean) return;
+  const now = performance.now();
+  if (now - lastShift < 380) { lastShift = 0; openSE('All'); } else lastShift = now;
+  shiftClean = false;
+});
+
+/* ---------- mouse ---------- */
+document.addEventListener('mousedown', (e) => { if (state.pop && !e.target.closest('.pop') && !e.target.closest('[data-act="se"],[data-act="keymap"],#tgt,#upBtn')) closePop(); });
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  const q = (sel) => t.closest(sel);
+  let el;
+  if ((el = q('[data-tw]'))) return toggleTw(el.dataset.tw);
+  if ((el = q('[data-hide]'))) { state[el.dataset.hide] = null; return render(); }
+  if ((el = q('[data-act]'))) { if (el.dataset.act === 'se') return openSE('All'); return act(el.dataset.act); }
+  if ((el = q('#tgt'))) return openTargetMenu();
+  if ((el = q('#theme'))) return act('theme');
+  if ((el = q('[data-place]'))) return el.dataset.place === 'Code' ? null : toast(`The ${el.dataset.place} place — not part of this mock-up.`);
+  if ((el = q('[data-close]'))) { e.stopPropagation(); return closeTab(el.dataset.close); }
+  if ((el = q('[data-tab]'))) return openFile(el.dataset.tab);
+  if ((el = q('[data-exp]'))) { state.expanded[el.dataset.exp] = !state.expanded[el.dataset.exp]; return renderLeft(); }
+  if ((el = q('[data-open]'))) return openFile(el.dataset.open);
+  if ((el = q('[data-ext]'))) return toast(`${el.dataset.ext} comes from the toolchain: in the app it opens read only, and Ctrl+B reaches into it.`);
+  if ((el = q('[data-jump]'))) { const [f, l] = el.dataset.jump.split(':'); return f === state.file ? setCaretReveal(+l) : jump(f, +l); }
+  if ((el = q('[data-ptab]'))) { state.probTab = el.dataset.ptab; return renderBottom(); }
+  if ((el = q('[data-pin]'))) return toast(`In the app this opens the Schematic on net ${PINS[ctrlOf(state.file)][el.dataset.pin].net}.`);
+  if ((el = q('[data-agent-show]'))) { const a = AGENT.filter((x) => !x.gone)[+el.dataset.agentShow]; return jump(a.file, findLine(a.file, a.find)); }
+  if ((el = q('[data-agent-seen]'))) { AGENT.filter((x) => !x.gone)[+el.dataset.agentSeen].seen = true; return render(); }
+  if ((el = q('[data-agent-undo]'))) {
+    const a = AGENT.filter((x) => !x.gone)[+el.dataset.agentUndo]; const i = findLine(a.file, a.find);
+    if (i >= 0) { state.undo.push({ f: a.file, lines: LINES[a.file].slice(), line: i }); LINES[a.file].splice(i, a.count); ORIGINAL[a.file] = ORIGINAL[a.file].filter((l, k) => !(k >= i && k < i + a.count)); state.ver[a.file] = (state.ver[a.file] || 0) + 1; }
+    a.gone = true; render(); return toast(`The agent's change to ${base(a.file)} is undone. In the app it is one step of the project's history.`);
+  }
+  if ((el = q('[data-cv]'))) {
+    const k = el.dataset.cv;
+    if (k === 'usages') { state.word = el.dataset.word; return act('findUsages'); }
+    if (k === 'motion') return toast(`${MOTIONS.join(', ')} — in the app this opens their flow in the Motion place.`);
+    if (k === 'controls') { state.right = 'robot'; return render(); }
+  }
+  if ((el = q('[data-gut="run"]'))) return act('upload');
+  if ((el = q('[data-gut="motion"]'))) { const s = stepsAt(state.file).get(+el.dataset.line); return toast(`“${s.title}” — a step of ${MOTIONS.join(', ')}. In the app this opens Motion at that step.`); }
+  if ((el = q('[data-fold]'))) { const set = (state.folds[state.file] = state.folds[state.file] || new Set()), l = +el.dataset.fold; set.has(l) ? set.delete(l) : set.add(l); return renderEditor(); }
+  if ((el = q('[data-unfold]'))) { state.folds[state.file].delete(+el.dataset.unfold); return renderEditor(); }
+  if ((el = q('.insp'))) return act('nextProblem');
+  if ((el = q('#code .ln'))) {
+    const w = t.closest('[data-w]');
+    setCaret(+el.dataset.l, w ? +w.dataset.c : 0, w ? w.dataset.w : null);
+    if (w && (e.ctrlKey || e.metaKey)) act('gotoDecl');
+    $('#code').focus({ preventScroll: true });
+  }
+});
+document.addEventListener('auxclick', (e) => { const el = e.target.closest('[data-tab]'); if (el && e.button === 1) closeTab(el.dataset.tab); });
+document.addEventListener('mouseover', (e) => { const w = e.target.closest && e.target.closest('#code [data-w]'); document.querySelectorAll('.linky').forEach((x) => x.classList.remove('linky')); if (w && (e.ctrlKey || e.metaKey) && findDef(w.dataset.w, ctrlOf(state.file))) w.classList.add('linky'); });
+let drag = null;
+document.addEventListener('pointerdown', (e) => { const h = e.target.closest('[data-resize]'); if (!h) return; drag = { side: h.dataset.resize, x: e.clientX, y: e.clientY, w: state.widths[h.dataset.resize] }; e.preventDefault(); });
+document.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const d = drag.side === 'left' ? e.clientX - drag.x : drag.side === 'right' ? drag.x - e.clientX : drag.y - e.clientY;
+  state.widths[drag.side] = Math.max(drag.side === 'bottom' ? 90 : 200, Math.min(drag.side === 'bottom' ? innerHeight * 0.6 : 520, drag.w + d));
+  const el = drag.side === 'left' ? $('#twL') : drag.side === 'right' ? $('#twR') : $('#twB');
+  if (drag.side === 'bottom') el.style.height = state.widths.bottom + 'px'; else el.style.width = state.widths[drag.side] + 'px';
+});
+document.addEventListener('pointerup', () => { drag = null; });
+$('#aboutX').onclick = () => { $('#about').hidden = true; };
+$('#aboutKeys').onclick = () => openKeymap();
+
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); }
+
+/* ---------- start: gait.h, the caret on the stride ---------- */
+render();
+const startLine = findLine('U1/gait.h', 'float stride = sqrtf');
+setCaret(startLine, LINES['U1/gait.h'][startLine].indexOf('stride'), 'stride');
+requestAnimationFrame(() => reveal(startLine, false));
+</script>
+</body>
+</html>
