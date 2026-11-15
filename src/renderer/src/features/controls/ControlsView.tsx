@@ -1,5 +1,5 @@
 import { Gamepad2, Keyboard, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { hasInput, isGamepad } from '@core/controls';
 import { useApp } from '@/state/store';
 import { Assembly3D } from '@/features/robot/Assembly3D';
@@ -15,9 +15,10 @@ const PANEL = 428 + 12;
 /**
  * Control mode of the Robot place (briefs 37, 78): the keyboard and a gamepad drive the
  * robot — each key, button and stick gives the control it is linked to — with physics on
- * unless it is switched off. The panel shows the two devices with their links; the
- * controls themselves, and the connections, are in the outline. Entered and left from the
- * dock; nothing is stored and no hardware moves.
+ * unless it is switched off. The panel shows the two devices with their links. The view is
+ * the robot's (brief 139): the outline is put away while it is driven, and the dock holds
+ * the way out and the Physics switch, nothing else. Entered and left from the dock; nothing
+ * is stored and no hardware moves.
  */
 export function ControlsView() {
   const project = useApp((s) => s.project)!;
@@ -26,11 +27,14 @@ export function ControlsView() {
   // Physics is on by default (brief 78): the robot is driven as it would really move.
   const [physics, setPhysics] = useState(true);
   const setWorkspace = useApp((s) => s.setWorkspace);
+  const toast = useApp((s) => s.toast);
   const drive = useDrive(project, true);
-  const sim = useApp((s) => s.simFrame);
+  const fell = useApp((s) => !!s.simFrame?.fell);
   usePhysics(physics, () => setPhysics(false));
-  // What the physics did to the robot, beside what it was asked to do: three numbers, each in its own place.
-  const stats: [string, string, string][] = !sim || sim.fell ? [] : [['travelled', String(Math.round(Math.hypot(sim.position[0], sim.position[1]))), 'mm'], ['leaning', String(Math.round(sim.tilt)), '°'], ['servos', String(sim.load), '%']];
+  // The one thing the dock used to say that a person has to be told: why the keys do nothing any more.
+  useEffect(() => {
+    if (fell) toast('info', 'The robot fell over. Switch Physics off and on to stand it up again.');
+  }, [fell, toast]);
   const links = project.controls.filter(hasInput).filter((c) => isGamepad(c.input) === (device === 'gamepad'));
 
   return (
@@ -53,7 +57,7 @@ export function ControlsView() {
         <div className="binds">
           {project.controls.length === 0 ? (
             <div className="bottom-empty">
-              No key is linked yet. “Add” in the outline makes a control — or ask your agent: “link W to Walk forward and Space to stop”.
+              No key is linked yet. Leave control mode and “Add” in the outline makes a control — or ask your agent: “link W to Walk forward and Space to stop”.
             </div>
           ) : (
             <ControlList project={project} links={links} live={drive.down} open={open} onOpen={setOpen} />
@@ -75,15 +79,6 @@ export function ControlsView() {
         >
           <i /> Physics
         </button>
-        <span className="sep" />
-        <span className="readout">
-          <span className="state">{sim?.fell ? 'It fell over — switch Physics off and on' : drive.readout}</span>
-          {stats.map(([what, value, unit]) => (
-            <span key={what} className="stat">
-              {what} <b>{value}</b> {unit}
-            </span>
-          ))}
-        </span>
       </div>
     </div>
   );

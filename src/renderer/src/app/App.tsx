@@ -12,7 +12,7 @@ import { FileWindow } from '@/features/code/FileWindow';
 import { client } from '@/state/api';
 import { useApp } from '@/state/store';
 import { useShortcuts } from './shortcuts';
-import { placeOf, workspaceInfo } from './workspaces';
+import { workspaceInfo } from './workspaces';
 
 /**
  * The window: a bar across the top, and under it the place you are working in, filling
@@ -48,7 +48,8 @@ export function App() {
         </div>
       </main>
       {/* On the Home page no panel floats: there is no place under it. */}
-      {!home && placeOf(workspace) === 'assembly' && (
+      {/* The outline belongs to building the robot: in control mode it is put away, so the robot can be watched (brief 139). */}
+      {!home && workspace === 'assembly' && (
         <ErrorBoundary name="The outline">
           <Outline />
         </ErrorBoundary>

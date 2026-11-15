@@ -197,8 +197,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={0.9} mouseButtons={VIEW_MOUSE} />
         <CameraRig bounds={bounds} fitSignal={fitSignal} projection={projection} />
         <ViewRender realistic={realistic} />
-        <ViewOffset left={workspace === 'assembly' || workspace === 'controls' ? OUTLINE : 0} right={right ?? 0} />
-        <GizmoHelper alignment="bottom-left" renderPriority={2} margin={[workspace === 'assembly' || workspace === 'controls' ? OUTLINE + 56 : 68, 68]}>
+        <ViewOffset left={workspace === 'assembly' ? OUTLINE : 0} right={right ?? 0} />
+        <GizmoHelper alignment="bottom-left" renderPriority={2} margin={[workspace === 'assembly' ? OUTLINE + 56 : 68, 68]}>
           <GizmoViewport axisColors={['#ff6b6b', '#51cf66', '#4c8dff']} labelColor="#0b0d11" />
         </GizmoHelper>
       </Canvas>

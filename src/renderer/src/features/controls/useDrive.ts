@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { describeControl, hasInput, type KeyedControl } from '@core/controls';
+import { hasInput, type KeyedControl } from '@core/controls';
 import { joints } from '@core/joints';
 import type { ControlLink, Motion, Project } from '@core/types';
 import { useApp } from '@/state/store';
@@ -10,8 +10,6 @@ export interface Drive {
   down: string[];
   /** The motion the inputs are playing, if any. */
   motion: Motion | null;
-  /** What the robot is doing, in words. */
-  readout: string;
   /** The gamepad that is connected (its name), or null. */
   pad: string | null;
   /** Where its sticks are, −1 … 1: left x, left y, right x, right y. */
@@ -45,8 +43,6 @@ export function useDrive(project: Project, enabled: boolean): Drive {
   const [pad, setPad] = useState<string | null>(null);
   const [axes, setAxes] = useState<number[]>([0, 0, 0, 0]);
   const links = useMemo(() => new Map(project.controls.filter(hasInput).map((c) => [c.input, c])), [project.controls]);
-  // A command a board handles by itself moves nothing here: what was given is said instead.
-  const [said, setSaid] = useState<string | null>(null);
 
   // The motion that plays: the one of the input pressed last and still held, else one that was asked for once.
   const held = [...down].reverse().map((i) => links.get(i)).find((c): c is KeyedControl => c?.action.kind === 'motion' && c.action.mode === 'hold');
@@ -88,7 +84,6 @@ export function useDrive(project: Project, enabled: boolean): Drive {
       setDown((d) => (d.includes(input) ? d : [...d, input]));
       if (!link || !enabled) return;
       const { action } = link;
-      setSaid(action.kind === 'command' ? describeControl(projectRef.current, link) : null);
       if (action.kind === 'stop') stop();
       else if (action.kind === 'motion' && action.mode === 'once') setOnce(action.motion);
       else if (action.kind === 'joint') {
@@ -140,18 +135,5 @@ export function useDrive(project: Project, enabled: boolean): Drive {
     return () => cancelAnimationFrame(frame);
   }, [enabled, press, release]);
 
-  const nudged = Object.entries(nudge)[0];
-  const jointName = nudged && joints(project).find((m) => m.id === nudged[0])?.joint.name;
-  const readout = !enabled
-    ? 'Test drive is off — a key only shows what it is linked to'
-    : motion
-      ? `Playing ${motion.name}${playback.playing ? '' : ' — done'}`
-      : nudged
-        ? `${jointName} at ${nudged[1]}°`
-        : said
-          ? `It ${said} — nothing moves here`
-          : project.controls.length
-          ? 'Standing — press a linked key'
-          : 'Nothing is linked yet';
-  return { down, motion, readout, pad, axes, press, release };
+  return { down, motion, pad, axes, press, release };
 }
