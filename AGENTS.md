@@ -2757,6 +2757,12 @@ What was decided, and what has to stay true:
   `git update-ref refs/heads/main <commit> <old>`. A worktree session cannot edit
   `D:\Robot-Studio` with the editor (a guard refuses), which is why these steps are git
   commands. Push when the owner asks (brief 26).
+  Check that `main` is still the commit you merged against **right before writing the
+  files**, not only at `update-ref`. Other agents merge into the same checkout. On
+  2026-11-15 `main` moved between a dry run and the write: `update-ref` refused, as it
+  should, but the files written from the stale dry run had already replaced two files the
+  other merge had just brought in. The repair: rebase, merge each working file with the
+  stale commit's blob as base and the rebased blob as theirs, and set the index again.
 
 ---
 
