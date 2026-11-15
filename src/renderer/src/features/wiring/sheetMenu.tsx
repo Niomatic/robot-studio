@@ -1,4 +1,4 @@
-import { Box, Cable, CodeXml, Image, LayoutGrid, Maximize, PanelRight, Plus, RotateCw, Rows3, Scan, Settings2, Spline, Workflow } from 'lucide-react';
+import { Box, Cable, CodeXml, Image, Maximize, PanelRight, Plus, RotateCw, Rows3, Scan, Settings2, Spline, Workflow } from 'lucide-react';
 import type { SchematicAppearanceTarget } from '@core/schematicAppearance';
 import type { Project } from '@core/types';
 import type { DetailsTab } from '@/state/store';
@@ -23,7 +23,6 @@ export interface SheetActions {
   selectNet(netId: string): void;
   routeAutomatically(netId: string): void;
   add(): void;
-  tidy(): void;
   fit(): void;
   actualSize(): void;
   togglePins(): void;
@@ -67,6 +66,5 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
     { label: 'Fit view', icon: <Scan size={ICON} />, run: act.fit },
     { label: 'Actual size', hint: '100%', icon: <Maximize size={ICON} />, run: act.actualSize },
     { label: act.allPins ? 'Show connected pins only' : 'Show all pins', icon: <Rows3 size={ICON} />, run: act.togglePins },
-    ...(act.editable ? ['separator' as const, { label: 'Tidy sheet', hint: 'moves every symbol', icon: <LayoutGrid size={ICON} />, run: act.tidy }] : []),
   ] };
 }

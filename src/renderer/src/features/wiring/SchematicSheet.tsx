@@ -1,4 +1,4 @@
-import { LayoutGrid, Minus, PanelRight, Plus, Rows3, Scan, Spline } from 'lucide-react';
+import { Minus, PanelRight, Plus, Rows3, Scan, Spline } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { boardById } from '@core/boards';
 import { boardSheets } from '@core/schematicSheets';
@@ -48,7 +48,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const sheet = useSheetView(remembered, { min: Number.MIN_VALUE, max: 3 });
   const drag = useSymbolDrag(sheet.view.k);
   const wireDrag = useWireDrag(sheet.view.k);
-  const [allPins, setAllPins] = useState(!editable);
+  // Every pin is shown until the person asks for the connected ones only (the owner, 2026-11-15).
+  const [allPins, setAllPins] = useState(true);
   const [from, setFrom] = useState<PinRef | null>(null);
   const [cursor, setCursor] = useState<Vec2 | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -212,7 +213,6 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       selectNet,
       routeAutomatically: (net) => void dispatch({ type: 'schematic.wires.set', net, wires: null }),
       add: place,
-      tidy: () => target.kind === 'board' && void dispatch({ type: 'schematic.arrange', boardId: target.boardId, sheetId: target.sheetId }),
       fit: () => frame('fit'),
       actualSize: () => zoom(1),
       togglePins: () => setAllPins(!allPins),
@@ -234,7 +234,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     {!symbols.length && <div className="schematic-empty"><Rows3 size={30} /><h2>{editable ? 'This sheet is ready for its first component' : `No ${target.kind} in this group yet`}</h2><p>{editable ? 'Add a component to this page, or organise existing parts between sheets.' : 'Add a real device from the library. Its connections use the same robot project.'}</p><button className="btn primary" onClick={place}><Plus size={14} />Add to electronics</button></div>}
     {connections && <NetList views={nets} selected={selectedNet} onPick={selectNet} onHover={setHovered} />}
     <div className="schematic-sheet-title"><strong>{name}</strong><span>{target.kind === 'board' ? `${target.boardId} / ${target.sheetId}` : 'Predefined device connections'} · {symbols.length} components{target.kind === 'modules' ? ' · Read-only pinouts' : ''}</span></div>
-    <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{target.kind === 'board' && <button className="btn sm" disabled={!symbols.length} onClick={() => void dispatch({ type: 'schematic.arrange', boardId: target.boardId, sheetId: target.sheetId })}><LayoutGrid size={14} />Tidy sheet</button>}{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}{(selection.length > 0 || !!selectedNet) && <button className={`btn sm ${details ? 'active' : ''}`} title="Details of what is selected (D) — also by a double-click, or from its right-click menu" onClick={() => setDetails(!details)}><PanelRight size={14} />Details</button>}<button className="btn sm" disabled={!symbols.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div></div>
+    <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}{(selection.length > 0 || !!selectedNet) && <button className={`btn sm ${details ? 'active' : ''}`} title="Details of what is selected (D) — also by a double-click, or from its right-click menu" onClick={() => setDetails(!details)}><PanelRight size={14} />Details</button>}<button className="btn sm" disabled={!symbols.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div></div>
     <div className={`schematic-sheet-hint ${from || touches.length ? 'connecting' : ''}`}>{touches.length ? `Let go to connect ${touches.map((touch) => `${pinKey(touch.pin)} to ${touch.label}`).join(', ')}` : from ? `Connect ${pinKey(from)} · click another pin or a wire · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire to move it · Esc deselects` : editable ? 'Drag components · R turns a resistor or capacitor · click two pins to connect, or rest a pin on a pin or a wire' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
     {menu && <ContextMenu {...menu} close={() => setMenu(null)} />}
   </>;
