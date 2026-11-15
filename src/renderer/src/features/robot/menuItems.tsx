@@ -1,10 +1,12 @@
-import { Cable, Copy, Eye, EyeOff, Factory, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Scan, ScrollText, Trash2, Ungroup } from 'lucide-react';
+import { Cable, Copy, Eye, EyeOff, Factory, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Scan, ScrollText, ScanFace, Trash2, Ungroup } from 'lucide-react';
 import type { ModuleLookup, Project } from '@core/types';
 import type { DetailsTab } from '@/state/store';
 import type { MenuItem } from '@/ui/ContextMenu';
+import { OrientIcon } from './keys/OrientIcon';
+import { STANDARD_VIEWS, type StandardView } from './keys/orient';
 
-/** What was right-clicked in the Robot place: a part (or wire), a sub-assembly of the outline, or the view itself. */
-export type RobotMenuTarget = { part: string } | { assembly: string } | { view: true };
+/** What was right-clicked in the Robot place: a part (or wire), a sub-assembly of the outline, or the view itself — or the view's orientations (Space). */
+export type RobotMenuTarget = { part: string } | { assembly: string } | { view: true } | { orient: true };
 
 /** What the window is showing, as far as the menu cares. */
 export interface RobotMenuState {
@@ -14,6 +16,8 @@ export interface RobotMenuState {
   pickMode: boolean;
   /** Adding is the Robot place's: Motion shows the same robot but does not build it. */
   canAdd: boolean;
+  /** A face is picked with Pick faces: Normal To looks straight at it. */
+  facePicked?: boolean;
 }
 
 /** What the menu can do; the place supplies each. */
@@ -28,6 +32,10 @@ export interface RobotMenuActions {
   add(): void;
   fit(): void;
   pickFaces(): void;
+  /** One of SolidWorks' standard views, or Normal To. */
+  orient(view: StandardView | 'normal'): void;
+  orientMenu(): void;
+  keys(): void;
 }
 
 const ICON = 14;
@@ -84,10 +92,22 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
       { label: 'Delete with its parts', disabled: empty, icon: <Trash2 size={ICON} />, run: () => act.removeAssembly(assembly.id, true) },
     ] };
   }
+  if ('orient' in target) {
+    // SolidWorks' View Orientation (Space): the standard views with their keys, Ctrl+1 … Ctrl+8.
+    return { title: 'View orientation', items: [
+      ...STANDARD_VIEWS.map((v): MenuItem => ({ label: v.label, hint: `Ctrl+${v.key}`, icon: <OrientIcon view={v.id} />, run: () => act.orient(v.id) })),
+      { label: 'Normal to', hint: 'Ctrl+8', icon: <ScanFace size={ICON} />, detail: state.facePicked ? 'Straight at the face that is picked' : 'No face is picked: the nearest of the six square views', run: () => act.orient('normal') },
+      'separator',
+      { label: 'Fit the view', hint: 'F', icon: <Scan size={ICON} />, run: act.fit },
+    ] };
+  }
   return { title: 'This view', items: [
     ...(state.canAdd ? [{ label: 'Add…', hint: 'A', icon: <Plus size={ICON} />, run: act.add }, 'separator' as const] : []),
     { label: 'Fit the view', hint: 'F', icon: <Scan size={ICON} />, run: act.fit },
+    { label: 'View orientation', hint: 'Space', icon: <OrientIcon view="isometric" />, run: act.orientMenu },
     ...(state.canAdd ? [{ label: state.pickMode ? 'Stop picking faces' : 'Pick faces', hint: 'P', icon: <MousePointerClick size={ICON} />, run: act.pickFaces }] : []),
     ...(state.focus ? ['separator' as const, { label: 'Back to the whole robot', icon: <LogOut size={ICON} />, run: () => act.openAssembly(null) }] : []),
+    'separator',
+    { label: 'Keyboard shortcuts', hint: '?', icon: <Keyboard size={ICON} />, run: act.keys },
   ] };
 }

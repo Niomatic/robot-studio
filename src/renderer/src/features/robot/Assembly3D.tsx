@@ -24,6 +24,8 @@ import { Wires, type WireDrawn } from '@/features/robot/Wires';
 import { CameraRig, savedView } from '@/features/robot/CameraRig';
 import { GroupMover } from '@/features/robot/GroupMover';
 import { JointMover } from '@/features/robot/JointMover';
+import { KeysSheet } from '@/features/robot/keys/KeysSheet';
+import { ViewKeys } from '@/features/robot/keys/ViewKeys';
 import { moverFor, type Mover } from '@/features/robot/mover';
 import { PartObject } from '@/features/robot/PartObject';
 import { FOV } from '@/features/robot/projection';
@@ -196,6 +198,7 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         ))}
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={0.9} mouseButtons={VIEW_MOUSE} />
         <CameraRig bounds={bounds} fitSignal={fitSignal} projection={projection} />
+        <ViewKeys />
         <ViewRender realistic={realistic} />
         <ViewOffset left={workspace === 'assembly' ? OUTLINE : 0} right={right ?? 0} />
         <GizmoHelper alignment="bottom-left" renderPriority={2} margin={[workspace === 'assembly' ? OUTLINE + 56 : 68, 68]}>
@@ -219,6 +222,7 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
       {!bare && <RobotDock mover={mover} onFit={() => setFitSignal((n) => n + 1)} />}
       {!bare && <DetailsPanel />}
       {!bare && <RobotMenu />}
+      {!bare && <KeysSheet />}
     </div>
   );
 }

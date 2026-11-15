@@ -70,6 +70,9 @@ export function useGeometry(def: ModuleDef, enabled = true): GeometrySnapshot | 
 
 export const geometryFailure = (def: ModuleDef): string | undefined => known.get(identity(def))?.error;
 
+/** The face that was picked on a part of this module, as far as this window already knows its solid. */
+export const knownFace = (def: ModuleDef, pick: FaceSelection): FaceInfo | null => faceFromPick(known.get(identity(def))?.snapshot ?? null, pick, pick.partId);
+
 /** A module ID alone is not enough when another agent edits it before the request reaches the server. */
 export function geometryMatchesDefinition(snapshot: GeometrySnapshot, moduleId: string, features: string): boolean {
   return snapshot.moduleId === moduleId && snapshot.featureIdentity === features && snapshot.derived.hash === snapshot.hash;

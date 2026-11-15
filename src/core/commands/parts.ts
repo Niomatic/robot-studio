@@ -1,6 +1,6 @@
 import { whyHeld } from '../constraints';
 import { boardById, boardOfPart } from '../boards';
-import { boundsOverlap, geometryBounds, partWorldBounds } from '../geometry';
+import { boundsOverlap, geometryBounds, partWorldBounds, unionBounds } from '../geometry';
 import { isFiniteVec3, poseMatrix, round, roundVec } from '../math';
 import { defaultFirmware } from '../pinmap';
 import { checkedRoute } from '../routes';
@@ -25,7 +25,9 @@ export type PartCommand =
       moveAttached?: boolean;
     }
   | { type: 'part.remove'; ids: string[] }
-  | { type: 'part.duplicate'; id: string };
+  | { type: 'part.duplicate'; id: string }
+  /** Several parts copied together, as one step: the copies keep where they stand to each other, beside the originals. */
+  | { type: 'part.duplicate'; ids: string[] };
 
 type Result = Record<string, unknown>;
 
@@ -155,10 +157,27 @@ function remove(p: Project, cmd: Extract<PartCommand, { type: 'part.remove' }>):
 }
 
 function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate' }>, lookup: ModuleLookup): Result {
-  const src = partOf(p, cmd.id);
-  const def = defOf(lookup, src.moduleId);
+  if ('id' in cmd) {
+    const src = partOf(p, cmd.id);
+    const def = defOf(lookup, src.moduleId);
+    const b = partWorldBounds(def, src);
+    const copy = copyOf(p, lookup, src, def, b.max[0] - b.min[0] + 10);
+    return { id: copy.id, position: copy.position };
+  }
+  if (!Array.isArray(cmd.ids) || !cmd.ids.length) throw new Error('No part ids given.');
+  if (new Set(cmd.ids).size !== cmd.ids.length) throw new Error('A part is named twice.');
+  const sources = cmd.ids.map((id) => partOf(p, id));
+  const defs = sources.map((src) => defOf(lookup, src.moduleId));
+  // All of them move by the width of the whole set, so the copies stand to each other as the originals do.
+  const b = unionBounds(sources.flatMap((src, i) => (src.route ? [] : [partWorldBounds(defs[i], src)])));
+  const shift = b ? b.max[0] - b.min[0] + 10 : 0;
+  const ids = sources.map((src, i) => copyOf(p, lookup, src, defs[i], shift).id);
+  return { ids, translate: roundVec([shift, 0, 0]) };
+}
+
+/** A copy of one part, `shift` mm further along X (a wire keeps its route), added to the project. */
+function copyOf(p: Project, lookup: ModuleLookup, src: PartInstance, def: ModuleDef, shift: number): PartInstance {
   const id = nextPartId(p, def.refPrefix ?? CATEGORY_REF_PREFIX[def.category]);
-  const b = partWorldBounds(def, src);
   const boardId = boardOfPart(p, src.id);
   const sheet = schematicSheetOfPart(p, src.id);
   const copy: PartInstance = {
@@ -168,7 +187,7 @@ function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate
     ...(src.assemblyId ? { assemblyId: src.assemblyId } : {}),
     ...(boardId ? { boardId } : {}),
     ...(sheet ? { schematicSheetId: sheet.sheetId } : {}),
-    position: src.route ? src.position : roundVec([src.position[0] + (b.max[0] - b.min[0]) + 10, src.position[1], src.position[2]]),
+    position: src.route ? src.position : roundVec([src.position[0] + shift, src.position[1], src.position[2]]),
     rotation: src.rotation,
     // A copied wire starts on the same route; lay it where it belongs with wire.route.
     ...(src.route ? { route: structuredClone(src.route) } : {}),
@@ -179,7 +198,7 @@ function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate
   if (def.pins?.length) { copy.schematic = { x: 0, y: 0, ...turn }; copy.schematic = { ...symbolPlace(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, copy, def), ...turn }; }
   p.parts.push(copy);
   if (def.programmable) p.firmware.push({ partId: id, ...defaultFirmware(copy, def) });
-  return { id, position: copy.position };
+  return copy;
 }
 
 export function applyPartCommand(p: Project, cmd: PartCommand, lookup: ModuleLookup): Result {

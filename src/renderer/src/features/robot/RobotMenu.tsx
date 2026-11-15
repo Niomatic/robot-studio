@@ -2,12 +2,16 @@ import { useCallback, useEffect } from 'react';
 import { create } from 'zustand';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { ContextMenu } from '@/ui/ContextMenu';
+import { openKeys } from './keys/KeysSheet';
+import { sendView } from './keys/viewBus';
 import { robotMenu, type RobotMenuActions, type RobotMenuTarget } from './menuItems';
 
 /** The menu that is open: where, and on what. One for the place — the 3D view and the outline both open it. */
 const useMenu = create<{ at: { x: number; y: number; target: RobotMenuTarget } | null }>(() => ({ at: null }));
 // Nothing is opened while no place is there to draw it (control mode has the outline but not this menu).
 let mounted = 0;
+// Where the last menu opened: "View orientation" opens there, in place of the menu it was chosen from.
+let last = { x: 0, y: 0 };
 
 /** Opens the right-click menu of the Robot place at a point of the window. What was right-clicked is selected first, as a click would. */
 export function openRobotMenu(x: number, y: number, target: RobotMenuTarget): void {
@@ -15,6 +19,7 @@ export function openRobotMenu(x: number, y: number, target: RobotMenuTarget): vo
   const s = useApp.getState();
   if ('part' in target && !s.selection.includes(target.part)) s.select([target.part]);
   if ('assembly' in target) s.selectAssembly(target.assembly);
+  last = { x, y };
   useMenu.setState({ at: { x, y, target } });
 }
 
@@ -29,6 +34,9 @@ const ACTIONS: RobotMenuActions = {
   add: () => useApp.getState().setAddDialog('part'),
   fit: () => window.dispatchEvent(new CustomEvent('rs:fit')),
   pickFaces: () => useApp.getState().togglePickMode(),
+  orient: (view) => sendView(view === 'normal' ? { kind: 'normal' } : { kind: 'view', view }),
+  orientMenu: () => openRobotMenu(last.x, last.y, { orient: true }),
+  keys: () => openKeys(),
 };
 
 /** The right-click menu of the Robot place (briefs 123, 129), drawn once by the 3D view. */
@@ -38,6 +46,7 @@ export function RobotMenu() {
   const selection = useApp((s) => s.selection);
   const focus = useApp((s) => s.focusAssembly);
   const pickMode = useApp((s) => s.pickMode);
+  const facePicked = useApp((s) => s.pickedFace !== null);
   const workspace = useApp((s) => s.workspace);
   const lookup = useLookup();
   const close = useCallback(() => useMenu.setState({ at: null }), []);
@@ -49,6 +58,6 @@ export function RobotMenu() {
     };
   }, [close]);
   if (!at) return null;
-  const menu = robotMenu(project, lookup, at.target, { selection, focus, pickMode, canAdd: workspace === 'assembly' }, ACTIONS);
+  const menu = robotMenu(project, lookup, at.target, { selection, focus, pickMode, facePicked, canAdd: workspace === 'assembly' }, ACTIONS);
   return menu && <ContextMenu x={at.x} y={at.y} title={menu.title} items={menu.items} close={close} />;
 }

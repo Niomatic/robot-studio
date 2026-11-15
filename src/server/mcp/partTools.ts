@@ -97,7 +97,16 @@ export function registerPartTools(tool: ToolRegistrar, ctx: McpContext, run: (cm
     (a) => run({ type: 'part.remove', ids: a.partIds }),
   );
 
-  tool('duplicate_part', { description: 'Copy a part (same module and orientation, placed beside the original, not wired).', write: true, input: { partId: z.string() } }, (a) =>
-    run({ type: 'part.duplicate', id: a.partId }),
+  tool(
+    'duplicate_part',
+    {
+      description: 'Copy a part (same module and orientation, placed beside the original, not wired). partIds copies several together as one Undo step: all move by the width of the whole set along +X, so they stand to each other as the originals do (mates and wiring are not copied — duplicate_assembly copies a sub-assembly with its mates). Give partId or partIds.',
+      write: true,
+      input: { partId: z.string().optional(), partIds: z.array(z.string()).min(1).optional() },
+    },
+    (a) => {
+      if (!a.partId === !a.partIds) throw new Error('Give partId (one part) or partIds (several) — one of the two.');
+      return run(a.partIds ? { type: 'part.duplicate', ids: a.partIds } : { type: 'part.duplicate', id: a.partId! });
+    },
   );
 }

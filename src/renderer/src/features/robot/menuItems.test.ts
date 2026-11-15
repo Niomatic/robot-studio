@@ -18,7 +18,7 @@ function setup(state: Partial<RobotMenuState> = {}) {
     assemblies: [{ id: 'A1', name: 'Body' }, { id: 'A2', name: 'Spare' }],
     parts: [part('P1', 'cover', { assemblyId: 'A1' }), part('M1', 'servo'), part('W1', 'wire', { route: [{ partId: 'M1' }, { partId: 'P1' }] }), part('P2', 'cover', { visible: false })],
   };
-  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn() };
+  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn(), orient: vi.fn(), orientMenu: vi.fn(), keys: vi.fn() };
   const menu = (target: Parameters<typeof robotMenu>[2], more: Partial<RobotMenuState> = {}) => robotMenu(project, (id) => MODULES[id], target, { selection: [], focus: null, pickMode: false, canAdd: true, ...state, ...more }, act)!;
   return { act, menu };
 }
@@ -85,11 +85,30 @@ describe('the right-click menu of the Robot place (briefs 123, 129)', () => {
   it('gives the view itself its own few actions; adding and picking faces only where the robot is built', () => {
     const { act, menu } = setup();
     const m = menu({ view: true });
-    expect(labels(m.items)).toEqual(['Add…', '—', 'Fit the view', 'Pick faces']);
+    expect(labels(m.items)).toEqual(['Add…', '—', 'Fit the view', 'View orientation', 'Pick faces', '—', 'Keyboard shortcuts']);
     pick(m.items, 'Fit the view').run();
     expect(act.fit).toHaveBeenCalled();
-    expect(labels(menu({ view: true }, { canAdd: false }).items)).toEqual(['Fit the view']);
-    expect(labels(menu({ view: true }, { pickMode: true, focus: 'A1' }).items)).toEqual(['Add…', '—', 'Fit the view', 'Stop picking faces', '—', 'Back to the whole robot']);
+    pick(m.items, 'View orientation').run();
+    expect(act.orientMenu).toHaveBeenCalled();
+    pick(m.items, 'Keyboard shortcuts').run();
+    expect(act.keys).toHaveBeenCalled();
+    expect(labels(menu({ view: true }, { canAdd: false }).items)).toEqual(['Fit the view', 'View orientation', '—', 'Keyboard shortcuts']);
+    expect(labels(menu({ view: true }, { pickMode: true, focus: 'A1' }).items)).toEqual(['Add…', '—', 'Fit the view', 'View orientation', 'Stop picking faces', '—', 'Back to the whole robot', '—', 'Keyboard shortcuts']);
+  });
+
+  it('lists the standard views of SolidWorks with their keys under Space (brief 144)', () => {
+    const { act, menu } = setup();
+    const m = menu({ orient: true });
+    expect(m.title).toBe('View orientation');
+    expect(labels(m.items)).toEqual(['Front', 'Back', 'Left', 'Right', 'Top', 'Bottom', 'Isometric', 'Normal to', '—', 'Fit the view']);
+    expect((m.items.filter((i) => i !== 'separator') as Exclude<MenuItem, 'separator'>[]).map((i) => i.hint)).toEqual(['Ctrl+1', 'Ctrl+2', 'Ctrl+3', 'Ctrl+4', 'Ctrl+5', 'Ctrl+6', 'Ctrl+7', 'Ctrl+8', 'F']);
+    pick(m.items, 'Top').run();
+    expect(act.orient).toHaveBeenCalledWith('top');
+    pick(m.items, 'Normal to').run();
+    expect(act.orient).toHaveBeenCalledWith('normal');
+    // Normal To says what it will look at.
+    expect(pick(m.items, 'Normal to').detail).toMatch(/nearest/);
+    expect(pick(menu({ orient: true }, { facePicked: true }).items, 'Normal to').detail).toMatch(/face that is picked/);
   });
 
   it('has nothing to say about a part that is gone', () => {

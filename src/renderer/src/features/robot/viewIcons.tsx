@@ -14,11 +14,11 @@ const frame = (size: number, children: ReactNode) => (
 );
 
 // A cube seen from a corner: its outline is a hexagon, its three near edges meet in the middle.
-const OUTLINE = 'M12 3 19.8 7.5V16.5L12 21 4.2 16.5V7.5Z';
-const NEAR = 'M12 12 4.2 7.5M12 12 19.8 7.5M12 12V21';
-const TOP = 'M12 3 19.8 7.5 12 12 4.2 7.5Z';
-const LEFT = 'M4.2 7.5 12 12V21L4.2 16.5Z';
-const RIGHT = 'M19.8 7.5 12 12V21L19.8 16.5Z';
+export const OUTLINE = 'M12 3 19.8 7.5V16.5L12 21 4.2 16.5V7.5Z';
+export const NEAR = 'M12 12 4.2 7.5M12 12 19.8 7.5M12 12V21';
+export const TOP = 'M12 3 19.8 7.5 12 12 4.2 7.5Z';
+export const LEFT = 'M4.2 7.5 12 12V21L4.2 16.5Z';
+export const RIGHT = 'M19.8 7.5 12 12V21L19.8 16.5Z';
 
 /** Three faces in three tones, as light from above gives them. */
 const tones = (

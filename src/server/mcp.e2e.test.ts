@@ -51,6 +51,21 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(names).toEqual(expect.arrayContaining(['search_code', 'code_references', 'code_symbols', 'code_rename', 'code_format', 'code_actions']));
   });
 
+  it('copies several parts together as one Undo step, as Ctrl+V does in the window', async () => {
+    const a = await call('add_part', { moduleId: 'bearing.ball.625zz', position: [0, 0, 0] });
+    const b = await call('add_part', { moduleId: 'bearing.ball.625zz', position: [30, 0, 0] });
+    const copies = await call('duplicate_part', { partIds: [a.id, b.id] });
+    expect(copies.ids).toHaveLength(2);
+    const project = await call('get_project');
+    const at = (id: string) => project.parts.find((p: any) => p.id === id).position;
+    // They stand to each other as the originals do.
+    expect(at(copies.ids[1])[0] - at(copies.ids[0])[0]).toBe(30);
+    await call('undo');
+    expect((await call('get_project')).parts.some((p: any) => p.id === copies.ids[0])).toBe(false);
+    expect((await raw('duplicate_part', { partId: a.id, partIds: [b.id] })).isError).toBe(true);
+    await call('remove_parts', { partIds: [a.id, b.id] });
+  });
+
   it('searches the code of a controller, its generated pin map included', async () => {
     const nano = await call('add_part', { moduleId: 'controller.arduino-nano' });
     await call('write_firmware', { partId: nano.id, path: 'main.ino', content: '#include "pins.h"\nvoid setup() {}\nvoid loop() {}\n' });
