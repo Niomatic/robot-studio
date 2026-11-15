@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { searchModules } from '@core/catalog';
 import type { Command } from '@core/commands';
 import { boundsSize, footprintSize, geometryBounds } from '@core/geometry';
+import { WIDE_BOX, wideBox } from '@core/schematic';
 import { TEMPLATES, TEMPLATE_MATERIALS, buildTemplateModule } from '@core/templates';
 import type { ModuleDef } from '@core/types';
 import type { McpContext, ToolRegistrar } from '../mcp';
@@ -68,18 +69,22 @@ export function registerCatalogTools(tool: ToolRegistrar, ctx: McpContext, run: 
     'define_module',
     {
       description:
-        'Create or replace a custom module from primitives (box, cylinder, tube, sphere, extrude). Primitives are centred on their position; cylinder/tube/extrude run along local +Z. Give pins to make it electrical and ports to make it mateable. scope "project" keeps it in this project; "library" saves it for every project.',
+        'Create or replace a custom module from primitives (box, cylinder, tube, sphere, extrude). Primitives are centred on their position; cylinder/tube/extrude run along local +Z. Give pins to make it electrical and ports to make it mateable. Name each pin with the short label printed on the board ("EN", "VIN", "IO17"): its schematic box is as wide as the longest pin names, and the answer says when it comes out wider than ' + WIDE_BOX + '. scope "project" keeps it in this project; "library" saves it for every project.',
       write: true,
       input: { module: moduleSchema, scope: z.enum(['project', 'library']).optional().describe('Default "project"'), place: z.boolean().optional().describe('Also add one instance to the assembly') },
     },
     (a) => {
       let out: Record<string, unknown>;
+      let defined: ModuleDef | undefined;
       if (a.scope === 'library') {
-        const def = store.defineLibraryModule(a.module);
-        out = { id: def.id, scope: 'library' };
+        defined = store.defineLibraryModule(a.module);
+        out = { id: defined.id, scope: 'library' };
       } else {
         out = { ...run({ type: 'module.define', module: a.module }), scope: 'project' };
+        defined = store.lookup(a.module.id);
       }
+      const wide = defined && wideBox(defined);
+      if (wide) out.schematic = `Its box on the schematic is ${wide.width} wide, more than ${WIDE_BOX}: shorten the longest pin names (${wide.pins.map((name) => `"${name}"`).join(', ')}) to the labels printed on the board, and say what a pin is for in the description.`;
       if (a.place) out.part = run({ type: 'part.add', moduleId: a.module.id });
       return out;
     },

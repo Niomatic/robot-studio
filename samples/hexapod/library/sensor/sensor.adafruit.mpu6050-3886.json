@@ -304,7 +304,7 @@
     },
     {
       "id": "3VO",
-      "name": "3Vo (regulator output)",
+      "name": "3Vo",
       "kind": "power_out",
       "voltage": 3.3,
       "pos": [-3.8099999999999996, -6.35],

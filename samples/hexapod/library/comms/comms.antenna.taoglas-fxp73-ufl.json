@@ -32,12 +32,12 @@
   "pins": [
     {
       "id": "RF",
-      "name": "RF centre contact",
+      "name": "RF",
       "kind": "passive"
     },
     {
       "id": "GND",
-      "name": "Coax shield",
+      "name": "Shield",
       "kind": "ground"
     }
   ],

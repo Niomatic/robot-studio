@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { PASSIVES } from './catalog/passives';
 import { createProject } from './project';
-import { arrangeSchematic, nextSchematicSlot, symbolLayout } from './schematic';
-import type { ModuleDef, PartInstance } from './types';
+import { BUILTIN_CATALOG } from './catalog';
+import { SCH, WIDE_BOX, arrangeSchematic, nextSchematicSlot, symbolLayout, wideBox } from './schematic';
+import type { ModuleDef, PartInstance, PinDef } from './types';
 
 describe('compact schematic arrangement', () => {
   it('keeps full-module anchors fixed when unused pins are hidden', () => {
@@ -59,5 +60,29 @@ describe('compact schematic arrangement', () => {
     expect(project).toEqual(before);
     expect(arrangeSchematic(project, lookup)).toEqual(arranged);
     expect(nextSchematicSlot(createProject(), lookup, capacitor).x).toBe(800);
+  });
+});
+
+describe('narrow module boxes (2026-11-15)', () => {
+  const box = (pins: PinDef[]): ModuleDef => ({ ...PASSIVES[0], id: 'test.box', schematicSymbol: undefined, pins });
+
+  it('counts a pin with no side once, on the side it is drawn on', () => {
+    const long = 'EN (leave open for enabled)';
+    const layout = symbolLayout(box([{ id: 'EN', name: long, kind: 'input' }, { id: 'OUT', name: 'OUT', kind: 'power_out' }]));
+    expect(layout.width).toBe(Math.ceil(((long.length + 3) * SCH.charWidth + 44) / SCH.grid) * SCH.grid);
+  });
+
+  it('names the pins that make a box too wide', () => {
+    expect(wideBox(box([{ id: 'EN', name: 'EN', kind: 'input' }, { id: 'GND', name: 'GND', kind: 'ground' }]))).toBeNull();
+    const wide = wideBox(box([{ id: 'V+', name: 'V+ (optional distribution; unused)', kind: 'passive', side: 'left' }, { id: 'OE', name: 'OE (HIGH disables)', kind: 'input', side: 'right' }, { id: 'GND', name: 'GND', kind: 'ground' }]));
+    expect(wide!.width).toBeGreaterThan(WIDE_BOX);
+    expect(wide!.pins.slice(0, 2)).toEqual(['V+ (optional distribution; unused)', 'OE (HIGH disables)']);
+  });
+
+  it('keeps every box of the catalogue within the limit, with a picture too', () => {
+    for (const def of BUILTIN_CATALOG.filter((def) => def.pins?.length)) {
+      expect([def.id, wideBox(def)]).toEqual([def.id, null]);
+      expect([def.id, symbolLayout(def, undefined, true).width <= WIDE_BOX]).toEqual([def.id, true]);
+    }
   });
 });

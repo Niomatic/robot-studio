@@ -127,7 +127,7 @@
     },
     "U2": {
       "schematic": {
-        "x": 680,
+        "x": 560,
         "y": 160
       },
       "boardId": "PCB1",
@@ -202,7 +202,7 @@
     "PS2": {
       "schematic": {
         "x": 80,
-        "y": 320
+        "y": 860
       },
       "schematicAppearance": {
         "image": "electrical/schematic/pictures/part-PS2.webp"
@@ -211,7 +211,7 @@
     "PS3": {
       "schematic": {
         "x": 80,
-        "y": 600
+        "y": 1140
       },
       "schematicAppearance": {
         "image": "electrical/schematic/pictures/part-PS3.webp"
@@ -220,7 +220,7 @@
     "ANT1": {
       "schematic": {
         "x": 800,
-        "y": 2160
+        "y": 1460
       },
       "schematicAppearance": {
         "image": "electrical/schematic/pictures/part-ANT1.webp"

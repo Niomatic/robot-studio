@@ -57,7 +57,7 @@ export const moduleSchema = z.object({
     .array(
       z.object({
         id: z.string(),
-        name: z.string().optional(),
+        name: z.string().optional().describe('The short label printed beside the pin ("EN", "VIN", "IO17", "SDA"); it sets how wide the schematic box is, so no explanation in it'),
         kind: z.enum(['power_in', 'power_out', 'ground', 'io', 'input', 'output', 'passive']),
         functions: z.array(z.string()).optional(),
         gpio: z.string().optional().describe('Firmware pin token, e.g. "13" or "A0"'),

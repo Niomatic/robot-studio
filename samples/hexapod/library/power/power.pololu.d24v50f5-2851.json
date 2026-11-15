@@ -141,7 +141,7 @@
   "pins": [
     {
       "id": "EN",
-      "name": "EN (leave open for enabled)",
+      "name": "EN",
       "kind": "input",
       "pos": [-3.175, -8.89]
     },

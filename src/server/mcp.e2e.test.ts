@@ -233,6 +233,14 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     await call('remove_parts', { partIds: [base.id, arm.id, post.id] });
   });
 
+  it('tells the agent when a module it defines would be a wide box on the schematic', async () => {
+    const module = (name: string) => ({ id: 'test.regulator', name: 'Regulator', geometry: { primitives: [{ shape: { type: 'box', size: [10, 10, 2] } }] },
+      pins: [{ id: 'EN', name, kind: 'input' }, { id: 'VIN', name: 'VIN', kind: 'power_in' }, { id: 'OUT', name: 'VOUT5V', kind: 'power_out' }] });
+    const wide = await call('define_module', { module: module('EN (leave open for enabled)') });
+    expect(wide.schematic).toMatch(/300 wide.*"EN \(leave open for enabled\)"/);
+    expect((await call('define_module', { module: module('EN') })).schematic).toBeUndefined();
+  });
+
   it('dissolves a sub-assembly without deleting its parts, and reports bad ids clearly', async () => {
     const leg = (await call('list_assemblies')).children.find((c: any) => c.name === 'Leg 6');
     const before = (await call('get_project')).parts.length;

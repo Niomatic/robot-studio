@@ -27,7 +27,7 @@ interface SymbolBoxProps {
   onCode?(): void;
 }
 
-/** The link from a programmed unit to its code (brief 124): a small chip at the top right of its box. */
+/** The link from a programmed unit to its code (brief 124): a small chip just above the top right of its box. */
 function CodeLink({ sym, open }: { sym: Sym; open(): void }) {
   const at = sym.layout.code!;
   const files = sym.code?.files ?? 0;

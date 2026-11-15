@@ -15,6 +15,11 @@ export const PICTURE_BAND = 40;
 /** The avatar's side, and the narrowest a box with one may be (room for its title beside it). */
 export const AVATAR = 50;
 const PICTURED_MIN_WIDTH = 220;
+/**
+ * The widest a module's box should be. A box is as wide as its longest pin name on each side, so a wider one
+ * means pins named with sentences (the owner, 2026-11-15: half as wide). Agents are told; the catalogue keeps to it.
+ */
+export const WIDE_BOX = 240;
 /** The size of the link to a programmed unit's code. */
 export const CODE_LINK = { width: 54, height: 18 };
 
@@ -67,11 +72,11 @@ export interface SymbolText {
 const cache = new WeakMap<ModuleDef, SymbolLayout>();
 const pictured = new WeakMap<ModuleDef, SymbolLayout>();
 
-function layoutOf(def: ModuleDef, pinsShown: PinDef[], picture = false): SymbolLayout {
+function layoutOf(def: ModuleDef, picture = false): SymbolLayout {
   const header = SCH.header + (picture ? PICTURE_BAND : 0);
   const left: PinDef[] = [];
   const right: PinDef[] = [];
-  for (const p of pinsShown) {
+  for (const p of def.pins ?? []) {
     if (p.side === 'left') left.push(p);
     else if (p.side === 'right') right.push(p);
     else (left.length <= right.length ? left : right).push(p);
@@ -79,17 +84,18 @@ function layoutOf(def: ModuleDef, pinsShown: PinDef[], picture = false): SymbolL
   // A one-sided symbol reads badly when it is very tall: balance it.
   if (!right.length && left.length > 6) right.push(...left.splice(Math.ceil(left.length / 2)));
 
-  // The width is that of the whole module, so a symbol does not change width with the pins shown.
-  const all = def.pins ?? [];
-  const longest = (side: 'left' | 'right') => all.filter((p) => (p.side ?? side) === side).reduce((m, p) => Math.max(m, p.name.length), 0);
-  const raw = Math.max(picture ? PICTURED_MIN_WIDTH : SCH.minWidth, (longest('left') + longest('right')) * SCH.charWidth + 44);
+  // The box holds the longest name on each side, each pin counted on the side it is drawn on: a pin with no
+  // side counted on both doubled the box (the owner's screenshot, 2026-11-15). Laid out with all the module's
+  // pins, so a symbol does not change width with the pins shown.
+  const longest = (side: PinDef[]) => side.reduce((m, p) => Math.max(m, p.name.length), 0);
+  const raw = Math.max(picture ? PICTURED_MIN_WIDTH : SCH.minWidth, (longest(left) + longest(right)) * SCH.charWidth + 44);
   const width = Math.ceil(raw / SCH.grid) * SCH.grid;
   const rows = Math.max(left.length, right.length, 1);
   const height = Math.ceil((header + rows * SCH.pitch + SCH.bottom) / SCH.grid) * SCH.grid;
 
-  // A programmed unit links to its code from the top right of its box, in the header above its pins.
-  const top = picture ? 8 : 6;
-  const code = def.programmable ? { x0: width - 8 - CODE_LINK.width, y0: top, x1: width - 8, y1: top + CODE_LINK.height } : undefined;
+  // A programmed unit links to its code from just above the top right of its box, on its designator's line:
+  // inside, it took the room of a narrow box's title.
+  const code = def.programmable ? { x0: width - CODE_LINK.width, y0: -8 - CODE_LINK.height, x1: width, y1: -8 } : undefined;
   const pins: SymbolPin[] = [];
   left.forEach((pin, i) => pins.push({ pin, side: 'left', x: -SCH.stub, y: header + i * SCH.pitch + SCH.pitch / 2 }));
   right.forEach((pin, i) => pins.push({ pin, side: 'right', x: width + SCH.stub, y: header + i * SCH.pitch + SCH.pitch / 2 }));
@@ -102,7 +108,7 @@ function layoutOf(def: ModuleDef, pinsShown: PinDef[], picture = false): SymbolL
     // Its name and what it is sit under a plain box; a box with a picture carries them in its header.
     bounds: { x0: -SCH.stub - 12, y0: -32, x1: width + SCH.stub + 12, y1: height + (picture ? 24 : 110) },
     ...(code ? { code } : {}),
-    ...(picture ? { picture: { x0: 8, y0: 8, x1: 8 + AVATAR, y1: 8 + AVATAR }, title: { x0: 18 + AVATAR, y0: 8, x1: (code ? code.x0 - 6 : width - 8), y1: 8 + AVATAR } } : {}),
+    ...(picture ? { picture: { x0: 8, y0: 8, x1: 8 + AVATAR, y1: 8 + AVATAR }, title: { x0: 18 + AVATAR, y0: 8, x1: width - 8, y1: 8 + AVATAR } } : {}),
   };
 }
 
@@ -145,12 +151,19 @@ export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false
   const store = picture ? pictured : cache;
   let layout = store.get(def);
   if (!layout) {
-    layout = layoutOf(def, def.pins ?? [], picture);
+    layout = layoutOf(def, picture);
     store.set(def, layout);
   }
   if (!only) return layout;
   const pins = layout.pins.filter((pin) => only.has(pin.pin.id));
   return { ...layout, pins, byId: Object.fromEntries(pins.map((pin) => [pin.pin.id, pin])) };
+}
+
+/** A module whose box is wider than WIDE_BOX: how wide, and the longest pin names, which make it so. */
+export function wideBox(def: ModuleDef): { width: number; pins: string[] } | null {
+  const width = def.pins?.length ? symbolLayout(def).width : 0;
+  if (width <= WIDE_BOX) return null;
+  return { width, pins: [...new Set(def.pins!.map((pin) => pin.name))].sort((a, b) => b.length - a.length).slice(0, 3) };
 }
 
 /**

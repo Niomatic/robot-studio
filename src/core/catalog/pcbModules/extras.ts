@@ -2,7 +2,7 @@ import type { PinDef } from '../../types';
 import { builtin, box, cyl, COLOR, SEAT } from '../helpers';
 import { carrierPad, courtyard } from './common';
 
-const terminalPins: PinDef[] = [{ id: 'VBAT', name: 'VBAT+ (fused logic branch)', kind: 'passive', pos: [-2.54, 0] }, { id: 'GND', name: 'GND', kind: 'ground', pos: [2.54, 0] }];
+const terminalPins: PinDef[] = [{ id: 'VBAT', name: 'VBAT+', kind: 'passive', pos: [-2.54, 0] }, { id: 'GND', name: 'GND', kind: 'ground', pos: [2.54, 0] }];
 const terminalPads = terminalPins.map((pin, i) => ({ ...carrierPad(String(i + 1), pin.id, pin.pos!, i === 0), size: [2.6, 2.6] as [number, number], drill: 1.3 }));
 export const PHOENIX_LOGIC_INPUT = builtin({
   id: 'connector.phoenix.mkds-1715721', name: 'Phoenix MKDS 1,5/2-5,08 (logic power input)', manufacturer: 'Phoenix Contact', domain: 'electronic', category: 'connector', subcategory: 'Screw terminal',
@@ -26,6 +26,6 @@ export const TAOGLAS_WIFI_ANTENNA = builtin({
   id: 'comms.antenna.taoglas-fxp73-ufl', name: 'Taoglas FXP73.07.0100A Wi-Fi antenna', refPrefix: 'ANT', manufacturer: 'Taoglas', domain: 'electronic', category: 'comms', subcategory: '2.4 GHz antenna',
   description: 'Purchased 47×7×0.1 mm adhesive flex antenna with 100 mm Ø1.13 cable and I-PEX MHF I/U.FL-compatible connector. The flex envelope omits cable routing and connector detail; no antenna copper is manufactured on the carrier.',
   specs: { mpn: 'FXP73.07.0100A', band: '2.4 GHz Wi-Fi/Bluetooth', connector: 'I-PEX MHF I (U.FL-compatible)', impedance_ohm: 50, flex_mm: '47×7×0.1', cable_length_mm: 100, cable_diameter_mm: 1.13 },
-  geometry: { primitives: [box([47, 7, .1], [0, 0, .05], COLOR.black, 'plastic')] }, pins: [{ id: 'RF', name: 'RF centre contact', kind: 'passive' }, { id: 'GND', name: 'Coax shield', kind: 'ground' }], ports: [SEAT, { id: 'adhesive', kind: 'face', position: [0, 0, .1], axis: [0, 0, 1], note: 'Top adhesive face of the 0.1 mm flex envelope; RF feed/connector coordinates are not specified.' }],
+  geometry: { primitives: [box([47, 7, .1], [0, 0, .05], COLOR.black, 'plastic')] }, pins: [{ id: 'RF', name: 'RF', kind: 'passive' }, { id: 'GND', name: 'Shield', kind: 'ground' }], ports: [SEAT, { id: 'adhesive', kind: 'face', position: [0, 0, .1], axis: [0, 0, 1], note: 'Top adhesive face of the 0.1 mm flex envelope; RF feed/connector coordinates are not specified.' }],
   footprint: { width: 47, height: 7, name: 'Taoglas_FXP73_OffCarrier', pads: [], offboardPins: ['RF', 'GND'], provenance: { manufacturer: 'Taoglas', mpn: 'FXP73.07.0100A', revision: 'SPE-11-8-048', url: 'https://www.taoglas.com/datasheets/FXP73.07.0100A.pdf' }, assembly: ['Connect the supplied I-PEX MHF I plug to the ESP32-WROOM-32UE receptacle. No extra RF pigtail is needed; 100 mm coax is included.', 'Bond to a nonmetallic surface away from conductors. Do not place over the carrier ground plane or fold the active flex section.', 'Route the coax without sharp folds, provide strain relief, and check range in the assembled enclosure. The flex rectangle does not certify RF performance.'] },
 });

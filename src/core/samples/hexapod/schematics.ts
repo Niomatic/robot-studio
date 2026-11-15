@@ -49,7 +49,8 @@ function drawControlSheet(run: Run, parts: Electronics, look: Look): void {
   const grid = (v: number) => Math.ceil(v / 20) * 20;
   const [esp, pi, imu] = [layout(parts.esp32), layout(parts.pi), layout(parts.imu)];
   const ESP = { x: 80, y: 40 };
-  const PI = { x: 680, y: ESP.y + esp.byId.RX2.y - pi.byId.GPIO14.y };
+  // The Pi stands a fixed gap right of the ESP32's box, room for the labels of both, whatever its width.
+  const PI = { x: ESP.x + esp.width + 260, y: ESP.y + esp.byId.RX2.y - pi.byId.GPIO14.y };
   const IMU = { x: ESP.x, y: grid(ESP.y + esp.bounds.y1 + 40) };
   place(parts.esp32, ESP.x, ESP.y);
   place(parts.pi, PI.x, PI.y);

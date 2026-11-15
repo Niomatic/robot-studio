@@ -63,12 +63,13 @@ describe('a unit with a picture (brief 121)', () => {
 describe('a programmed unit links to its code (brief 124)', () => {
   const CONTROLLER: ModuleDef = { ...BOX, id: 'test.controller', programmable: { platform: 'arduino-avr', fqbn: 'arduino:avr:nano', logicVoltage: 5 } } as ModuleDef;
 
-  it('keeps a place for the link at the top right, beside the title, with or without a picture', () => {
+  it('keeps a place for the link above the top right of the box, so the title keeps the header, with or without a picture', () => {
     for (const picture of [false, true]) {
       const layout = symbolLayout(CONTROLLER, undefined, picture);
-      expect(layout.code!.x1).toBe(layout.width - 8);
-      expect(layout.code!.y1).toBeLessThanOrEqual(layout.pins[0].y - 10);
-      if (picture) expect(layout.title!.x1).toBeLessThan(layout.code!.x0);
+      expect(layout.code!.x1).toBe(layout.width);
+      expect(layout.code!.y1).toBeLessThanOrEqual(0);
+      expect(layout.code!.y0).toBeGreaterThanOrEqual(layout.bounds.y0);
+      if (picture) expect(layout.title!.x1).toBe(layout.width - 8);
     }
     expect(symbolLayout(BOX).code).toBeUndefined();
   });

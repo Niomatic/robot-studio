@@ -4,7 +4,7 @@ import { builtin, COLOR } from '../helpers';
 import { carrierPad, commonPins, courtyard, moduleSubstrate, mountingPorts, MODULE_GAP } from './common';
 
 const rows: PinDef[][] = [[
-  { id: 'VCC', name: 'VIN', kind: 'power_in', vmin: 3, vmax: 5 }, { id: '3VO', name: '3Vo (regulator output)', kind: 'power_out', voltage: 3.3 }, { id: 'GND', name: 'GND', kind: 'ground' }, { id: 'SCL', name: 'SCL', kind: 'io', functions: ['I2C_SCL'] }, { id: 'SDA', name: 'SDA', kind: 'io', functions: ['I2C_SDA'] }, { id: 'INT', name: 'INT', kind: 'output' },
+  { id: 'VCC', name: 'VIN', kind: 'power_in', vmin: 3, vmax: 5 }, { id: '3VO', name: '3Vo', kind: 'power_out', voltage: 3.3 }, { id: 'GND', name: 'GND', kind: 'ground' }, { id: 'SCL', name: 'SCL', kind: 'io', functions: ['I2C_SCL'] }, { id: 'SDA', name: 'SDA', kind: 'io', functions: ['I2C_SDA'] }, { id: 'INT', name: 'INT', kind: 'output' },
 ], [
   { id: 'AD0', name: 'AD0', kind: 'input' }, { id: 'FSYNC', name: 'FSYNC', kind: 'input' }, { id: 'SCL_EXT', name: 'SCL_EXT', kind: 'io' }, { id: 'SDA_EXT', name: 'SDA_EXT', kind: 'io' }, { id: 'CLKIN', name: 'CLKIN', kind: 'input' }, { id: 'GND', name: 'GND', kind: 'ground' },
 ]];

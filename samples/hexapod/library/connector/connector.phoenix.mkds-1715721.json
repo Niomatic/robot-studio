@@ -51,7 +51,7 @@
   "pins": [
     {
       "id": "VBAT",
-      "name": "VBAT+ (fused logic branch)",
+      "name": "VBAT+",
       "kind": "passive",
       "pos": [-2.54, 0]
     },

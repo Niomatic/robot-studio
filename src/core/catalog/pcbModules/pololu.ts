@@ -5,7 +5,7 @@ import { carrierPad, courtyard, moduleSubstrate, mountingPorts, MODULE_GAP } fro
 
 // The drawing's mil values retain the exact nominal pitch; printed mm are rounded.
 const physical: PinDef[] = [
-  { id: 'EN', name: 'EN (leave open for enabled)', kind: 'input', pos: [-3.175, -8.89] },
+  { id: 'EN', name: 'EN', kind: 'input', pos: [-3.175, -8.89] },
   { id: 'GND', name: 'GND', kind: 'ground', pos: [-.635, -8.89] },
   { id: 'IN+', name: 'VIN', kind: 'power_in', vmin: 6, vmax: 38, pos: [1.905, -8.89] },
   { id: 'GND', name: 'GND', kind: 'ground', pos: [4.445, -8.89] },

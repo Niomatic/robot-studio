@@ -891,7 +891,7 @@
     },
     {
       "id": "SD2",
-      "name": "SD2 / IO9 (flash)",
+      "name": "SD2",
       "gpio": "9",
       "kind": "io",
       "functions": [],
@@ -900,7 +900,7 @@
     },
     {
       "id": "SD3",
-      "name": "SD3 / IO10 (flash)",
+      "name": "SD3",
       "gpio": "10",
       "kind": "io",
       "functions": [],
@@ -909,7 +909,7 @@
     },
     {
       "id": "CMD",
-      "name": "CMD / IO11 (flash)",
+      "name": "CMD",
       "gpio": "11",
       "kind": "io",
       "functions": [],
@@ -999,7 +999,7 @@
     },
     {
       "id": "TX2",
-      "name": "IO17 / UART2 TX",
+      "name": "IO17",
       "gpio": "17",
       "kind": "io",
       "functions": ["UART_TX"],
@@ -1008,7 +1008,7 @@
     },
     {
       "id": "RX2",
-      "name": "IO16 / UART2 RX",
+      "name": "IO16",
       "gpio": "16",
       "kind": "io",
       "functions": ["UART_RX"],
@@ -1053,7 +1053,7 @@
     },
     {
       "id": "SD1",
-      "name": "SD1 / IO8 (flash)",
+      "name": "SD1",
       "gpio": "8",
       "kind": "io",
       "functions": [],
@@ -1062,7 +1062,7 @@
     },
     {
       "id": "SD0",
-      "name": "SD0 / IO7 (flash)",
+      "name": "SD0",
       "gpio": "7",
       "kind": "io",
       "functions": [],
@@ -1071,7 +1071,7 @@
     },
     {
       "id": "CLK",
-      "name": "CLK / IO6 (flash)",
+      "name": "CLK",
       "gpio": "6",
       "kind": "io",
       "functions": [],
@@ -1080,7 +1080,7 @@
     },
     {
       "id": "ANT",
-      "name": "U.FL antenna RF",
+      "name": "ANT",
       "kind": "passive"
     }
   ],

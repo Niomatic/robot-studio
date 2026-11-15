@@ -4,11 +4,11 @@ import { builtin, box, COLOR } from '../helpers';
 import { carrierPad, courtyard, moduleSubstrate, mountingPorts, MODULE_GAP } from './common';
 
 const bus: PinDef[] = [
-  { id: 'V+', name: 'V+ (optional distribution; unused)', kind: 'passive', pos: [-29.21, -6.223] },
+  { id: 'V+', name: 'V+', kind: 'passive', pos: [-29.21, -6.223] },
   { id: 'VCC', name: 'VCC', kind: 'power_in', vmin: 2.3, vmax: 5.5, pos: [-29.21, -3.683] },
   { id: 'SDA', name: 'SDA', kind: 'io', functions: ['I2C_SDA'], pos: [-29.21, -1.143] },
   { id: 'SCL', name: 'SCL', kind: 'io', functions: ['I2C_SCL'], pos: [-29.21, 1.397] },
-  { id: 'OE', name: 'OE (HIGH disables)', kind: 'input', pos: [-29.21, 3.937] },
+  { id: 'OE', name: 'OE', kind: 'input', pos: [-29.21, 3.937] },
   { id: 'GND', name: 'GND', kind: 'ground', pos: [-29.21, 6.477] },
 ];
 const pads = bus.map((pin, i) => carrierPad('JP3.' + (i + 1), pin.id, pin.pos!, i === 0));
@@ -30,6 +30,6 @@ export const ADAFRUIT_PCA9685_815 = builtin({
   geometry: { primitives: [...moduleSubstrate(62.23, 25.4, pads, holes, COLOR.pcbBlue, 1.57, 3.175).primitives, ...servoHeaders] }, pins: [...bus, ...outputs], ports: mountingPorts(holes),
   footprint: { width: 62.23, height: 25.4, name: 'Adafruit_815_RevC_JP3_Carrier', pads, holes, courtyard: courtyard(62.23, 25.4), models, offboardPins: outputs.map((pin) => pin.id),
     provenance: { manufacturer: 'Adafruit', mpn: '815', revision: 'rev C; EAGLE blob 4ca74e63242841a0d8bea589bc05ac07daf3caf4', url: 'https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/blob/master/Adafruit%20PCA9685%20rev%20C.brd' },
-    assembly: ['Carrier: Samtec SSW-106-01-G-S. Fit HTSW-106-07-G-S on JP3 underneath the module; servo headers stay on top.', 'Support all four mounting holes with M2 fasteners and 12 mm insulating supports. Module PCB underside is 12 mm above carrier.', 'Connect ONLY the PWM signal contact of each numbered servo header. Servo +6V and GND go directly to the external UBEC/star harness; neither servo power nor load-return current passes through this module or its JP3 socket.', 'Leave V+ and the module power terminal unconnected. Do not install ordinary three-wire servo plugs on the module: use the specified split signal/power harness.', 'R7 is 10 kΩ from OE to GND. Two drivers need the carrier 1 kΩ OE pull-up to 3V3. Firmware enables only after setting safe PWM values.', 'Bridge A0 on the right-leg driver for 0x41; leave the left driver at 0x40.', 'Source CAD: Adafruit Industries, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD.'],
+    assembly: ['Carrier: Samtec SSW-106-01-G-S. Fit HTSW-106-07-G-S on JP3 underneath the module; servo headers stay on top.', 'Support all four mounting holes with M2 fasteners and 12 mm insulating supports. Module PCB underside is 12 mm above carrier.', 'Connect ONLY the PWM signal contact of each numbered servo header. Servo +6V and GND go directly to the external UBEC/star harness; neither servo power nor load-return current passes through this module or its JP3 socket.', 'Leave V+ and the module power terminal unconnected. Do not install ordinary three-wire servo plugs on the module: use the specified split signal/power harness.', 'OE is active low: HIGH disables every output. R7 is 10 kΩ from OE to GND. Two drivers need the carrier 1 kΩ OE pull-up to 3V3. Firmware enables only after setting safe PWM values.', 'Bridge A0 on the right-leg driver for 0x41; leave the left driver at 0x40.', 'Source CAD: Adafruit Industries, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD.'],
   },
 });
