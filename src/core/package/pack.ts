@@ -1,8 +1,9 @@
+import { extensionPath } from '../extensions';
 import { joints } from '../joints';
 import { SCHEMATIC_IMAGE_EXTENSION, schematicImageBytes } from '../schematicAppearanceImage';
 import { motionDuration } from '../motion';
 import { stepAssets } from '../solid';
-import { CATEGORY_LABEL, PROCESS_LABEL, type ModuleDef, type Project } from '../types';
+import { CATEGORY_LABEL, PROCESS_LABEL, type Extension, type ModuleDef, type Project } from '../types';
 import { PACKAGE_FORMAT, fileName, toJson, type Manifest, type Package, type PackageEntry } from './format';
 
 export interface PackInput {
@@ -39,13 +40,23 @@ export function packProject({ project, library, generator }: PackInput): Package
   // A picture is a file of its own, not text inside JSON: the appearance names it by `image`, and a reader puts it back.
   const binaries: Record<string, Uint8Array> = {};
   const pictures: { entry: PackageEntry; bytes: Uint8Array; owner: Record<string, unknown> }[] = [];
-  const picture = (appearance: unknown, id: string, title: string): unknown => {
+  const picture = (appearance: unknown, id: string, title: string, at = `electrical/schematic/pictures/${fileName(id.replace(':', '-'))}`): unknown => {
     if (!appearance || typeof appearance !== 'object' || typeof (appearance as { imageDataUrl?: unknown }).imageDataUrl !== 'string') return appearance;
     const { imageDataUrl, ...kept } = appearance as { imageDataUrl: string };
     const { type, bytes } = schematicImageBytes(imageDataUrl);
-    const owner: Record<string, unknown> = { ...kept, image: '' };
-    pictures.push({ entry: { path: `electrical/schematic/pictures/${fileName(id.replace(':', '-'))}.${SCHEMATIC_IMAGE_EXTENSION[type]}`, holds: 'image', kind: 'picture', title, summary: `${type.toUpperCase()} · ${Math.max(1, Math.round(bytes.length / 1024))} KiB`, id }, bytes, owner });
+    const path = `${at}.${SCHEMATIC_IMAGE_EXTENSION[type]}`;
+    // Named by where it is meant to go; `place` corrects it should that name be taken.
+    const owner: Record<string, unknown> = { ...kept, image: path };
+    pictures.push({ entry: { path, holds: 'image', kind: 'picture', title, summary: `${type.toUpperCase()} · ${Math.max(1, Math.round(bytes.length / 1024))} KiB`, id }, bytes, owner });
     return owner;
+  };
+  /** Lists the pictures gathered so far. */
+  const place = () => {
+    for (const { entry, bytes, owner } of pictures.splice(0)) {
+      const path = add(entry);
+      owner.image = path;
+      binaries[path] = bytes;
+    }
   };
 
   /** A file of project keys; written when it has any. */
@@ -96,11 +107,7 @@ export function packProject({ project, library, generator }: PackInput): Package
 
   // ── electrical ──
   keys('electrical/schematic/nets.json', 'nets', 'Netlist', ['nets'], count(project.nets.length, 'net'));
-  for (const { entry, bytes, owner } of pictures) {
-    const path = add(entry);
-    owner.image = path;
-    binaries[path] = bytes;
-  }
+  place();
   sheet();
   // How nets are drawn where somebody drew them: the drawing, by net id, apart from the netlist.
   keys('electrical/schematic/wires.json', 'data', 'Drawn wires', ['schematicWires'], count(Object.keys(project.schematicWires ?? {}).length, 'net') + ' drawn by hand');
@@ -121,6 +128,14 @@ export function packProject({ project, library, generator }: PackInput): Package
   // ── controls ──
   keys('controls/controls.json', 'controls', 'Controls', ['controls'], count(project.controls.length, 'control'));
   keys('controls/connections.json', 'connections', 'Connections', ['connections'], count(project.connections?.length ?? 0, 'connection'));
+
+  // ── extensions: what each is and does, its picture beside its folder, and its files as they are on disk ──
+  const extensions = (Array.isArray(loose.extensions) ? loose.extensions : []) as Extension[];
+  // An extension's picture is "extensions/<id>.png": beside its folder, so it never meets a file of its own.
+  if (extensions.length) loose.extensions = extensions.map((e) => picture(e, `extension:${e.id}`, `Picture of ${e.title}`, extensionPath(e.id)));
+  keys('extensions/extensions.json', 'extensions', 'Apps & tools', ['extensions'], count(extensions.length, 'extension'));
+  place();
+  for (const e of extensions) for (const file of e.files) add({ path: extensionPath(e.id, file), holds: 'file', kind: 'extension-file', title: file.slice(file.lastIndexOf('/') + 1), id: e.id });
 
   // ── modules: the designs of this project, then its copy of the standard parts it uses ──
   const assets = new Map<string, string>();

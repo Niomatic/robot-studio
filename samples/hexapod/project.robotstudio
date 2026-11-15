@@ -263,6 +263,20 @@
       "summary": "2 connections"
     },
     {
+      "path": "extensions/extensions.json",
+      "holds": "project",
+      "kind": "extensions",
+      "title": "Apps & tools",
+      "summary": "1 extension"
+    },
+    {
+      "path": "extensions/remote/remote.py",
+      "holds": "file",
+      "kind": "extension-file",
+      "title": "remote.py",
+      "id": "remote"
+    },
+    {
       "path": "custom/hexapod.plate-top.json",
       "holds": "module",
       "kind": "custom",

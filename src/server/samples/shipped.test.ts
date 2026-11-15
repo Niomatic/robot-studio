@@ -8,7 +8,7 @@ import { schematicPicture } from '@core/schematic';
 import { sheetNets, sheetSymbols } from '@core/schematicDrawing';
 import type { WireSegment } from '@core/schematicRouting';
 import { projectForSchematicScope } from '@core/schematicScope';
-import { HEXAPOD } from '@core/samples/hexapod';
+import { HEXAPOD, hexapodFiles } from '@core/samples/hexapod';
 import { localEda } from '../eda/Eda';
 import { localKernel } from '../kernel/Kernel';
 import { SolidService } from '../solids/SolidService';
@@ -46,7 +46,8 @@ beforeAll(async () => {
   store = new ProjectStore(dataDir);
   const samples = new SampleService(store, new SolidService(store, localKernel, dataDir), localEda);
   const project = await samples.buildHexapod();
-  store.adopt({ ...project, id: `sample-${HEXAPOD.id}`, createdAt: FIXED, updatedAt: FIXED }, 'test');
+  // The files of its extensions are written beside the project: the project only names them.
+  store.adopt({ ...project, id: `sample-${HEXAPOD.id}`, createdAt: FIXED, updatedAt: FIXED }, 'test', hexapodFiles());
   built = store.folderPath;
   if (writing) {
     rmSync(shipped, { recursive: true, force: true });
@@ -76,6 +77,8 @@ describe('the shipped hexapod', () => {
     const opened = await samples.open(HEXAPOD.id, 'test');
     expect(opened.parts).toBe(generated.parts.length);
     expect(store.folderPath.startsWith(store.projectsDir)).toBe(true);
+    // The copy has the files its extensions name: they are not in the project, so they are copied beside it.
+    for (const [path, text] of Object.entries(hexapodFiles())) expect(readFileSync(join(store.folderPath, path), 'utf8'), path).toBe(text);
     expect(store.project.id).not.toBe(generated.id);
     // Everything but its identity and its copper is what the code builds.
     const same = ({ id: _id, createdAt: _c, updatedAt: _u, pcb, ...rest }: typeof generated) => ({ ...rest, pcb: { ...pcb, traces: null, vias: null } });

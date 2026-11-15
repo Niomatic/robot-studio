@@ -54,7 +54,7 @@ function ReadOnlySource({ file, listing, place }: { file: PackageFile; listing: 
     <>
       <div className="source-bar">
         <Lock size={12} />
-        Read only — the studio writes this file from the project{place ? `; change what it holds in ${workspaceInfo(place).label}` : ''}.
+        {file.holds === 'file' ? 'Read only — a file of an app made for this robot, kept as it is; an agent changes it (set_extension).' : `Read only — the studio writes this file from the project${place ? `; change what it holds in ${workspaceInfo(place).label}` : ''}.`}
       </div>
       {text === null ? (
         <div className="source-wait">Reading…</div>

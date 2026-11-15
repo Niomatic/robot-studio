@@ -750,6 +750,39 @@ place's languages, written the same day in the main checkout):
      The owner confirmed the mechanical part the same day ("تأیید، ادامه بده"), and it was
      carried on to the schematic and the PCB; the old card is gone from every place.
 
+Added by the owner on 2026-11-15 (what an agent makes for one robot, run from Build; the message
+opens with a word the dictation misheard; numbered 133 because 130–132 are PCB briefs written the
+same day in the main checkout):
+
+133. **An agent can add what one robot needs, as an extension, and it is run from Build.** Robot
+     Studio is agile: it does not define every board and is not a program of heavy libraries —
+     the AI builds much on top of it. An agent may decide to make an app for a robot — a
+     JavaScript app, a UI, even an executable — that the person runs to see an environment or
+     to make something happen: a control UI, the installer of one particular board's firmware
+     and its set-up, a program that builds the image of a complex robot's operating system. So:
+     - **A place of its own in the project.** What the agent gives through MCP — one file, a
+       set of files, a zip — is kept in a dedicated place of the project's structure, which
+       the project format defines, in a form an agent understands through MCP so that it puts
+       the files in the right place.
+     - **It may be for one thing.** It can be assigned to a specific board or a specific
+       control — or to nothing in particular (a deploy image, for instance).
+     - **It looks like an app.** It may carry an icon or an avatar, and has buttons whose
+       actions are linked to something: an executable the agent made.
+     - **It is in Build**, where the robot is made — not in Robot, Motion, Schematic, PCB, Code
+       or Parts. It is not part of the main code: it is extended code, or running what is
+       installed on the computer — a kind of extension. It has to be reasonable.
+     - **Code that runs on the computer gets its Run there too.** Code designed in the project
+       that runs on the computer — not what programs a board — can be run in the Code place,
+       and the agent may, at its own discretion, also add its Run to Build: a good button with
+       an icon, like an app, so the person starts the control environment (or whatever it is)
+       at once.
+
+How it was taken (section 6, "Apps & tools"): the thing is an **extension** in the data and for
+agents (the owner's word; "tool" already means an MCP tool) and "Apps & tools" in the window; its
+files are `extensions/<id>/` of the package; an extension's buttons run a file of it, open one, or
+run a controller's Python file; because a project may come from somebody else, the person is
+asked once before an extension of a project runs on their computer.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 > میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
@@ -1277,6 +1310,41 @@ On the card that opened on a click (2026-11-15, brief 129; dictated — "PCP" is
 > بده. از قسمت مکانیکال شروع کن، بعد از اینکه پیاده کردی تایید کردن میتونی برای باقی قسمت شماتیک
 > و PCP و هر چیزی که هستش، هر جایی که این هستش پیاده سازی رو انجام بده.
 
+On what an agent makes for one robot (2026-11-15, brief 133; dictated — the first word, "Problem",
+is a slip of the dictation; "اجایل" is agile, "فایل اگزه" an .exe file, "منیو" is taken as "the
+robot", "فایل اگزس" as "the exe file", "اساین" assign):
+
+> Problem یه چیزی که ممکنه اه، کاربردی باشه ولی خب ما که نمیدونیم برای بردها همه بردها رو که
+> نمیتونیم تو این تعریف بکنیم، اصلا هدف هم این نیست که یه نرم افزار بذاریم که بردها همه توش
+> تعریفش لایبری های سنگین داشته باشه، نه یه نرم افزار اجایل ربات استودیو داریم میسازیم و AI که
+> عملا خیلی از چیزها رو روش پیاده میکنه. مثلا فرض کن ممکنه AI ایجنت تصمیم بگیره که یه اپ مثلا
+> جاوا اسکریپتی چیزی مثلا درست کنه، یه UI درست بکنه که یا حتی فایل اگزه، یه فایل اجرایی هر چی
+> درست بکنه که اه، مثلا کاربر وقتی رانش میکنه مثلا یه محیطی رو ببینه یا یه اتفاقی بیفته، حالا
+> ممکنه یه UI کنترلی باشه، ممکنه اجراش میکنه و مثلا فریمور اون برد خاص نصب میشه، ستاپ میشه،
+> ایمیجش ساخته میشه، ممکنه همه این چیزا باشه دیگه. یه سری اکشن هایی که استاندارد مثلا برای اون
+> ربات انجام شده، مثلا ربات خیلی پیچیده ممکنه که سیستم اجرایشون ایمیجی داشته باشن برای سیستم
+> عاملشون، از این چیزا ممکنه همه اینا باشه. حالا من ازت چی میخوام یه قابلیتی بذاری که AI ایجنت
+> اگر خواست یه چیز این شکلی رو اضافه بکنه، البته باید منطقی باشه دیگه، اون چیزای منطقی مثلا این
+> قابلیت ها ممکنه در قسمت بیلد یعنی جایی که دیگه منیو میخوایم بسازیم اضافه بشه، خیلی بعیده توی
+> ربات و نمیدونم موشن و شماتیک و PCB و کد و پارت و اینجور چیزا باشه، در نتیجه تو قسمت بیلده.
+> میخوام بذاری اگر همچین چیزهایی برای خاص اساین بکنه برای یک اه، چیز خاصی، یه مثلا یه برد خاصی،
+> یه کنترل خاصی، یا اصلا نه به عنوان یه مثلا دیپلوی ایمیج چیزی بخواد اصلا کنه، اجازهش رو داشته
+> باشه که همچین چیزی رو توی استراکچر پراجکت بنویسه، باید یه ساختار داشته باشه که اون AI ایجنت
+> بتونه از طریق MCP این نرم افزار ربات استادیو بفهمتش دیگه، و اون فایل رو جای درست هم بذاره.
+> وقتی به MCP مثلا فایل اگزس هر چیزی که هست میده، ممکنه یه فایل زیپ بده، ممکنه یه مجموعه فایل
+> بده، هر چی ممکنه باشه دیگه. اونها باید در یه جای خاص اختصاصی در پراجکت در استراکچر پراجکت
+> ذخیره بشن که خب قاعدتش هم در فرمت فایل پراجکت ربات استودیو باید اضافه بکنی، و اینکه ممکنه
+> آیکون آواتاری آیکونی چیزی داشته باشن که ویژوال دیده بشه، دکمه ها اکشناشون لینک میشه قاعدتا به
+> یک چیزی دیگه، به یه مثلا فایل اجرایی که اون چیزه درست کرده، اون AI ایجنت درست کرده. قاعدتا جزء
+> مثلا کدای اصلی نیست این کار، این کار برای بخش در حقیقت یک کدای اکستند شده یا چیزای مثلا نصب شده
+> رو سیستم اجرا کردن و اینها هستش. یه جور اکستنشن. ولی خب این قابلیت رو هم باید داشته باشه که
+> اگر مثلا یک کد مثلا که قرار رو کامپیوتر اجرا بشه، خب جز کدایی نیست که برد رو قرار پروگرام بکنه
+> و اینجور چیزا دیگه، این کد هم اگر همچین کدی طراحی شده باشه توی این پراجکت، باید توی قسمت بیلد
+> گزینه اجراش رو بتونه AI ایجنت اضافه بکنه که اینطوری مثلا یه دکمه خیلی خوب داشته باشه، یه آیکونی
+> داشته باشه مثل یه اپ مثلا ران بشه، طرف سریع اونجا تو هم بیلدش رانو بزنه، محیط مثلا کنترل هر
+> چیزی که هستش اجرا بشه، یعنی علاوه بر اینکه قاعدتا در قسمت کد باید قابلیت اجراش وجود داشته باشه،
+> در قسمت بیلد هم میتونه حالا به صلاحیت خود AI ایجنت این اضافه بشه.
+
 Eleventh message (2026-11-14, about the first version of the second mock-up):
 
 > ببین، در نوار بالا فقط آیکون اگر بذاری کاربر اصلا نمیفهمه چی به چیه. باید نوشتش هم
@@ -1334,6 +1402,13 @@ Sixth message (2026-11-13, with the hexapod photo):
    write the model, the commands, the MCP tools and the UI that tie them together —
    not another kernel. Check a candidate's maintenance, licence and how it runs inside
    Electron *from its primary sources* before adopting it; record the decision in 2b.
+8. **Agile, not encyclopedic.** Robot Studio does not try to know every board, every
+   flasher and every robot's own tooling, and must not grow a heavy library to pretend it
+   does (brief 133). What one robot needs beyond the studio — a control panel, the
+   installer of one particular board, a script that builds its system image — is an
+   **extension of that project**, made by the agent and kept in its package. Before adding
+   a board-specific or robot-specific capability to the app, ask whether it is an
+   extension instead.
 
 ---
 
@@ -1531,6 +1606,9 @@ src/
     ik.ts           inverse kinematics of one limb, solved numerically on the robot's joints
     controls.ts     controls (what the robot can be told: a motion, one motor, stop, a command a board
                     handles) and connections (how commands reach it): names, what each does in words
+    extensions.ts   extensions (brief 133): the apps and tools made for one robot — their names, what starts
+                    a file (a script by its interpreter, a program as it is), what a button does in words;
+                    their files are on disk in the project folder, never in the project document
     flow.ts         a motion told as a flow: the step that is live at a time, the code a step points at
     groups.ts       the five standard groups (brief 48): what each is, the group of a part, the
                     check that a kind of wire says how it bends
@@ -1633,7 +1711,13 @@ src/
                     manifest (build.json) says it wrote
     serial/         SerialMonitor: arduino-cli's `monitor` on the port the person chose; agents read only
     python/         RunService (the Run console: a Python file run here, a Linux controller deployed over
-                    SSH), interpreters (the computer's Pythons), sourceTree (a controller's files in a run folder)
+                    SSH, a program of an extension), interpreters (the computer's Pythons), sourceTree (a
+                    controller's files in a run folder), hosted (a program started so that its console is
+                    hidden and its own windows show; ending it with everything it started)
+    extensions/     ExtensionService: an extension's files in the project folder (taken in as texts, files,
+                    a folder or a zip — checked before anything is written), what is on disk, and pressing a
+                    button: asked once for each extension of a project on this computer
+                    (trusted-extensions.json in the data folder). The only code that touches those files.
     language/       clangd behind LanguageService: ClangdClient, LanguageWorkspace (source mirrors),
                     CompilationDatabase, requests (kind → LSP request), results (LSP → our shapes),
                     applyRename (one Undo step)
@@ -1723,7 +1807,10 @@ src/
       build/        the Build place: BuildView (composition), BuildPanel (the steps, or the folder
                     as files: FileTree; the build folder and "Export all"), one sheet per step —
                     MakeSheet, BoardStep, BuySheet, ProgramSheet (reuses code/ProgramPanel) —,
-                    SheetHead (the head every sheet shares), useBuild, build.css
+                    SheetHead (the head every sheet shares), useBuild, build.css; and Apps & tools
+                    (brief 133): ToolsSheet (the cards, the console of what a button started, the question
+                    before a first run), ToolCard (one extension as an app), ToolAvatar (its picture or
+                    icon), useExtensions (what the server knows of their files; pressing, removing)
       project/      the Project place: ProjectView (composition), treeModel (the package's files as folders — pure),
                     FileTree, FolderIcon (each standard folder's own icon, brief 110), FilePreview (one file:
                     its overview, or the file itself), SourceView (the file
@@ -1731,7 +1818,7 @@ src/
                     pure), BoardThumb, useProjectFiles; views/ — one overview per kind of file (brief 109):
                     overviewOf (which view a file gets), blocks (the shared page, numbers, blocks, tags),
                     Project, Assembly, Joints, Wires, Motion, Nets, Schematic, Board, Targets, Code,
-                    Controls, Connections, Asset overviews and ModuleView (a part in 3D beside its sheet)
+                    Controls, Connections, Extensions, Asset overviews and ModuleView (a part in 3D beside its sheet)
       home/         the Home page behind "Robot Studio" (brief 102): HomeView (composition),
                     StartActions (new / open / the samples), ContinueCard (the project open now),
                     RecentCard, AgentStrip, useRecent; goHome + snapshot (the picture of the
@@ -1861,6 +1948,16 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   "Files"); under them where the build goes and "Export all". On the right the sheet of
   one step: what it is, one sentence on where it stands, its export, and its lists. Nothing
   is selected here, so no part card opens.
+- **Under the steps, Apps & tools** (brief 133): a line, then one more row — not a step, so
+  it has an icon and no number. Its sheet shows the project's extensions as **apps**: a card
+  each with its picture or icon on a tile of its colour, its title, what it is for ("For U1 ·
+  Gait controller"), a sentence of what it does, a button for each thing it does (the first
+  the main one), and where its files are; the "⋯" and the right-click menu hold "Show its
+  folder" and "Remove from the project". What a program prints appears under the cards,
+  with Stop and a line to type into it. The first press of an app of a project asks, naming
+  exactly what would start. An extension made for a board is also named with that
+  controller in step 4 ("Made for this board"), and leads here. Agents add extensions;
+  the window runs and removes them.
 - **Project shows what a file means** (brief 109): on the left the package as folders and
   files; on the right the picked file's **Overview** — never its text first — and, on
   request, its **Source** in VS Code's editor (Monaco): a controller's source file is edited
@@ -2075,7 +2172,7 @@ For whoever adds a feature:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-15 (no card opens on a click anywhere: the Details panel in Robot, Motion and Schematic — asked for from the dock, the right-click menu, a double-click or D, shown with tabs and without moving the view, a connection included — and the PCB's Properties asked for and floating over the canvas; before it, the Schematic place exports from "⋮" → "Export…": a dialog of formats, then the destination folder; before it, the KiCad schematic export carries the sheet's drawing: drawn wires as KiCad wires and junctions, pictures as sheet images, hop-overs on, and the system sheets plotted to PDF in the fabrication package; before it, the Code place as a JetBrains-style IDE: tool windows, tabs, JetBrains' keys, clangd's whole protocol, the robot and the agent in the code, a serial monitor; before it, several windows: a place or a source file dragged out of the main window becomes a window of its own, remembered across restarts; before it, the schematic's wires are dragged by hand and stored, crossings hop, a board or module shows its picture on its symbol — pictures kept as files of the package — and the schematic's core audited; before it, the Project place shows what each file means, with the file itself in VS Code's editor; before it, the Schematic's list pages and the edit date of every sheet and device; before them, the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: manufacturing drawings with tolerances for made parts; the hexapod's top cover; wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-15 (Apps & tools: an agent adds what one robot needs as an extension — its files in the project's `extensions/` folder, an app with buttons in Build, run after the person's yes; before it, no card opens on a click anywhere: the Details panel in Robot, Motion and Schematic — asked for from the dock, the right-click menu, a double-click or D, shown with tabs and without moving the view, a connection included — and the PCB's Properties asked for and floating over the canvas; before it, the Schematic place exports from "⋮" → "Export…": a dialog of formats, then the destination folder; before it, the KiCad schematic export carries the sheet's drawing: drawn wires as KiCad wires and junctions, pictures as sheet images, hop-overs on, and the system sheets plotted to PDF in the fabrication package; before it, the Code place as a JetBrains-style IDE: tool windows, tabs, JetBrains' keys, clangd's whole protocol, the robot and the agent in the code, a serial monitor; before it, several windows: a place or a source file dragged out of the main window becomes a window of its own, remembered across restarts; before it, the schematic's wires are dragged by hand and stored, crossings hop, a board or module shows its picture on its symbol — pictures kept as files of the package — and the schematic's core audited; before it, the Project place shows what each file means, with the file itself in VS Code's editor; before it, the Schematic's list pages and the edit date of every sheet and device; before them, the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: manufacturing drawings with tolerances for made parts; the hexapod's top cover; wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -2116,10 +2213,11 @@ _Last updated: 2026-11-15 (no card opens on a click anywhere: the Details panel 
 | Manufacturing drawings | **A made part has a drawing a workshop can work from** (brief 86, first version; `src/core/drawing`, `src/server/solids/DrawingService.ts`). How exact a part has to be is data on its `manufacturing`: a **general tolerance** (an ISO 2768-1 class: f, m, c, v), **tolerances on single holes and shafts** — found by what they are (kind, diameter, and a point on the axis to mean one of several), never by an index, each an **ISO 286 class** ("H7", "g6": letters d–h, js, k, m, n, p in grades 5–13, worked out to limits by the standard's rules) or explicit limits, with roughness and a note — a general roughness (Ra), a finish in words and a revision. They survive an edit of the part (`module.define` keeps them). The drawing itself is derived, like a mesh, and stored nowhere: the kernel projects the views with hidden lines told apart (OCCT hidden-line removal) and measures every cylindrical face (how long, how far round, whether a hole is blind); the pure core lays out **one A3 sheet** at the largest standard scale that fits — the main view (looking along the axis most holes run along, else along the thinnest side), the plan and side views in **first-angle or third-angle** arrangement (a setting of the project, first-angle by default), a **section A–A** through the hole that matters most with its cut faces hatched, an isometric view, centre lines, the **overall dimensions**, every **hole and round boss tagged and tabled** (diameter, through or how deep, how many, its fit with the limits that follow, its place from a marked corner of its view), notes, and a **title block** (title, drawing number, revision, material, process, general tolerance, surface, mass, how many the robot has, project, scale, projection symbol, date). It is written as **SVG, PDF and DXF**; a sheet part's **flat outline** — the section half-way through its thickness, lines and arcs as such — as DXF for a laser, with a warning when the part is more than its outline. Agents: `set_tolerances`, `get_drawing` (the drawing as data: sizes with what the general class allows, holes with fits, limits and places, warnings), `export_drawing` (one part or every made part of the robot), `export_part` format "dxf", `tolerance` on `create_solid_part`, `projection` on `set_project_info`, and a paragraph in the server's instructions. Checks: a made part without a general tolerance (`drawing.no_tolerance`), and a tolerance that finds nothing on the solid (`drawing.unmatched`, on the real solid after every change). In the window: the part card's "How it is made" chooses the general class, lists the tolerances of its own and opens **Drawing** — the sheet in the ink and paper of the theme, the projection switch, and PDF / SVG / DXF to save. The reference hexapod's eleven made parts carry tolerances (ISO 2768-c for the prints; screw holes H12 / H13 as ISO 273 has them; bearing seats −0.05 / −0.15 for a press fit) and each has a sheet without a warning (asserted). |
 | Analysis | Bill of materials with mass, split into buy and make. |
 | Build | **Everything it takes to build the robot, in the order it is done** (briefs 94–99, `src/core/build`, `src/server/build`, `features/build`; mock-up `docs/build-mockup.html`). The last place of the top bar. Read from the design, nothing typed in: **1 Make** — the made parts by process and material, how many, how each is made (the recipe the group shares said once), mass, and the files: STL and STEP for a 3D print, STEP for CNC, laser, sheet metal and the rest, named after the part and how many (`tibia_x6.stl`), saved one by one or all; a part with no exact solid says so. **2 Circuit board** — size, parts on it, open connections, rule problems, and the files for the board house (Gerber RS-274X layers and the Excellon drill file, also as one zip), for assembly (parts list, pick-and-place positions, CSV) and for KiCad. **3 Buy** — the bought parts by the five standard groups with maker, standard and where each goes, and the wire as a cut list (pieces, lengths, metres); printed from the window, or written as a PDF (A4, a box to tick on every line, page numbers) and a CSV with every designator. **4 Program** — each controller with how its program gets onto it: *built in* (arduino-cli and the open-source uploader of its board package — avrdude, esptool, picotool, bossac — run by Robot Studio, with the guided Program flow right there), *copied onto it* (a Linux computer: files and how to copy them), or *the maker's tool* (arduino-cli has no board for it: sources exported). **The build folder**: `<robot>-build/` with `1-make/<process>/`, `2-circuit-board/` (`gerbers/`), `3-buy/`, `4-program/<id>-<board>/` (the sketch in a folder named after it, as the Arduino IDE wants, its pin map, `compiled/` when it was compiled from its current code in this session, `HOW-TO.txt`), a `README.txt` in the order of the steps and `build.json`. "Export all" or one step at a time; the window chooses the folder with the desktop's dialog (the app's exports folder until then). It never writes into a folder that holds files it did not write, and on a new export removes only what its manifest says it wrote. "Files" shows that folder as a tree, as planned and, once written, as written with sizes. Agents: `get_build_plan`, `export_build` (`steps`, `folder`). The reference hexapod: 45 files in about 14 s — 17 part files, 15 board files, the list, both computers' programs (asserted: every made part has its files, the board is ready, 23 wire pieces, U1 built in with esptool, U2 copied). |
+| Apps & tools (extensions) | **An agent adds what one robot needs, and the person runs it from Build** (brief 133; `src/core/extensions.ts`, `src/server/extensions`, `features/build/Tool*`). An **extension** is something made for this robot that runs on the person's computer and is not the program of a board: a control panel, the installer of one particular board, a script that builds its system image. It is project data — `Project.extensions`: id, title, description, an icon (one of twelve) and a colour or a square picture of its own, what it is for (`partId` a board, `controlId` a control, neither = the robot), the list of its files, and up to six **buttons** — and its files are bytes on disk in the project's own folder, `extensions/<id>/` (docs/project-format.md: `extensions/extensions.json`, the picture beside the folder, each file listed in the manifest as `holds: "file"`). A button **runs** a file of the extension by what it is (`.py` with the chosen Python, `.js` / `.mjs` / `.cjs` with the studio's own Node.js — Electron told to be Node, nothing to install —, `.exe`, `.bat` / `.cmd`, `.ps1`, `.sh`) in the extension's folder with its arguments and `ROBOT_STUDIO_PROJECT` set; **opens** a page or a document with the computer's app for it (an `.html` page — never a program, which the computer would start); or runs a **controller's Python file** as the Code place does — the way code that lives in Code gets a Run button in Build. Agents: `set_extension` (files given as text, copied from a path on this computer, a whole folder, or a zip; added or replaced, `removeFiles` deletes; everything is checked as the project would take it before one file is written; **copying from the computer waits for the person's approval**, because what is in the project the agent can read back — text it gives itself needs none), `list_extensions` (with the rules), `remove_extension`, `run_extension` (waits for the person's approval every time; that yes is for one press and is not remembered), a paragraph in the server's instructions, and the extensions in `get_build_plan`. **In the window**: Build → **Apps & tools** — a card per extension with its buttons; the first press of an extension of a project on this computer asks, showing exactly what would start (remembered in `trusted-extensions.json` of the data folder, by the extension's folder — never in the package, so a project that comes back from somebody else as an archive is asked about again); a program's output is under the cards with Stop and a line of input (it is the Run console's job: one at a time, also shown in Code → Run); an extension for a board is named with that controller in step 4. Programs are started through a hidden `cmd.exe` on Windows (`python/hosted.ts`), so a console never flashes but a window the program opens itself shows — the Code place's Python runs now start the same way — and Stop ends the whole process tree. The files are not in the undo history; taking an extension out leaves its folder, so Undo brings it back whole (`deleteFiles` removes them for good). It travels in the exported zip and comes back out of it; a sample is copied with its files. The Project place shows the folder with its own icon, each extension as what it is and does, and a text file of one in the editor, read only. **The reference hexapod has one**: "Remote control", for its gait controller — a Python/tkinter window (W A S D, Q E, Space) that sends the lines its firmware reads over UDP 4210, and a button that only prints what each key would send. Tested: the commands and the package round trip; real programs started with awkward arguments, typed into, stopped; a batch script; the archive; the MCP tools end to end; the sample's script run for real (its lines, and its key logic with a stand-in link). Looked at in an isolated web sandbox, both themes; pictures in `docs/verification/extensions-v1/`. |
 | Home page | **"Robot Studio" in the top bar opens Home** (brief 102, `src/renderer/src/features/home`): New project (named in place), Open project… (a `project.robotstudio` or an exported archive; desktop only — in a browser the card says why it is off), the samples the `samples/` folder holds, the project open now with "Continue", how an agent connects (the address to copy, when an agent last called) and the **recent projects** — a card each with a picture of the robot, its name, what it is, when it was opened, its parts by group and its numbers; a click opens it, the × takes it off the list (never the files); a project that is gone or cannot be read says so. The list is the server's (`src/server/recent`): every project the studio moves to — opened, made, a sample — goes to the top, at most 16, kept in `recent.json` of the data folder; what each holds is read from its package without opening it. The picture is taken from the 3D view as the person leaves a place for Home (the robot alone, no floor or selection, see-through so it sits on either theme) and kept in `thumbs/`. Agents: `list_recent_projects`, `forget_recent_project` (and `open_project` opens one). Looked at in an isolated web sandbox (both themes, wide and narrow) before it was merged onto the project package. |
 | Windows | **Robot Studio is multi-window** (brief 115, section 5d; `src/core/windows.ts`, `src/server/windows`, `src/main/windows.ts`, `features/windows`). It opens as one window. A place's tab dragged out of the top bar, or a source file dragged out of the Code place's file list — or either Shift+clicked — becomes a **window of its own**, where it is let go, on any monitor: the same place (outline, inspector, dialogs and all) or one file in the editor, under a bar that names it and the project, with the pills, undo / redo and "Back into the main window". A place is in one window: its tab stays in the main bar, dimmed and marked, and leads to its window; the main window leaves a place that is taken out, and keeps at least one. The windows are one studio — selection, board and sheet, theme, group eyes, opened sub-assembly and the playing motion are shared (what a window reports goes to the others), each keeps its place — and going somewhere ("Open in Code", "Show" on a problem) is answered by the window that has that place, which comes forward. The server keeps the list from the windows that are connected (each says in its socket's address what it shows), so a browser tab opened on `?view=…` counts like the shell's. The desktop shell makes the windows (hooks `openWindow` / `focusWindow` / `closeWindow`), puts a dropped one under the cursor and whole on that screen, and **remembers which were out and where** (`windows.json` in the data folder, written on every change): they come back with the app, also after the restarts of development, without taking the keyboard, and on a screen that is still there. Closing the main window closes them all. Agents: `list_windows`, `open_window` (a place or a file), `close_window`; `get_ui_state` lists them; `set_ui_state` and `play_motion` show a place in the window that has it; `capture_view` captures that window, or the one named by `window`. Tried on the worktree's own desktop build on the owner's three monitors at 150 % (windows opened, captured, closed, restored over three hard restarts with the same bounds; the main window closed) and in an isolated web sandbox (both themes, wide and narrow; the drag by pointer events sent from the page). |
-| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 155 tools (146 counted on a sandbox server on 2026-11-15 with the three window tools; `draw_schematic_wires` came the same day; then the Code place's `code_references`, `code_symbols`, `code_rename`, `code_format`, `code_actions`, `search_code` and `read_serial`, and `export_schematic`) covering everything above plus `capture_view` (screenshot of a window; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, which sub-assembly the view is opened on, and the windows that are out). Agent calls are logged live in the UI. |
-| Tests | `npm test` (vitest, headless, 828 tests in 151 files on 2026-11-15, with the Code place on top of the windows and the schematic's drawn wires, hops and pictures — 804 pass, 24 are skipped, and `samples/firmwareSafety.test.ts` fails: its native C++ host build writes no log on this machine, the same before; run with `ROBOT_STUDIO_CLANGD` pointing at clangd so its tests run): clangd's protocol (references, symbols, rename across files and refusing the pin map, formatting, inlay hints, semantic tokens) and `search_code`; the JetBrains keymap (one meaning per key, which keys the place takes), who changed which line, popup matching, what a source file is to the robot, the serial monitor (with a stand-in process); several windows on one private server (sockets stand in for the windows, a recording shell for the desktop app: a place taken out, shared state, going to a place from another window, the agent's tools), the names of views and the remembered layout; the project package and the build folder (see their rows); what a source file holds, read for the Project place (C++ and Python); the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, wearing a cover that no leg touches with the joints of all legs moved together, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
+| MCP server | Stateless Streamable HTTP at `http://127.0.0.1:7801/mcp`, 166 tools (counted on a sandbox server on 2026-11-15, with the four extension tools `list_extensions`, `set_extension`, `remove_extension`, `run_extension`) covering everything above plus `capture_view` (screenshot of a window; `fit` frames the whole robot first) and `get_ui_state` / `set_ui_state` (workspace, selection, which sub-assembly the view is opened on, and the windows that are out). Agent calls are logged live in the UI. |
+| Tests | `npm test` (vitest, headless, 896 tests in 165 files on 2026-11-15, with the extensions on top of everything before — 889 pass, 7 are skipped, and `samples/firmwareSafety.test.ts` fails: its native C++ host build writes no log on this machine, the same before; run with `ROBOT_STUDIO_KICAD_CLI`, `ROBOT_STUDIO_FREEROUTING_DIR` and `ROBOT_STUDIO_CLANGD` pointing at the tools so their tests run; with the whole suite on a busy machine a few 5 s tests can time out and pass when run again): extensions — the commands and what they refuse, the package round trip, real programs started through the hidden host with awkward arguments, typed into and stopped, a batch script, the question before a first run and who it is remembered for, the archive there and back, the MCP tools and their approvals; clangd's protocol (references, symbols, rename across files and refusing the pin map, formatting, inlay hints, semantic tokens) and `search_code`; the JetBrains keymap (one meaning per key, which keys the place takes), who changed which line, popup matching, what a source file is to the robot, the serial monitor (with a stand-in process); several windows on one private server (sockets stand in for the windows, a recording shell for the desktop app: a place taken out, shared state, going to a place from another window, the agent's tools), the names of views and the remembered layout; the project package and the build folder (see their rows); what a source file holds, read for the Project place (C++ and Python); the hierarchy and joint commands, the standard groups and the input links in `src/core`; the rows of the outline (groups → sub-assemblies → parts); wires — their routes and the line laid through them, their length and kinds, a wire against solids (through, pressed, connections, settling) and the wire physics (length kept, hanging, too short, resting on a solid, going round one, the bend limit) and the one mesh of tubes they are drawn as; the real kernel (volumes against hand formulas, every template, every catalog module as a solid, inertia, interference volumes, STEP round trip); the EDA core on a small board (routing a crossed bus over two layers, the rule check finding hand-drawn copper that touches a foreign pad, Gerber and KiCad output); motions and inverse kinematics; an end-to-end run on a private server through MCP (hierarchy, a solid part, an agent being told about a collision it caused, a joint that jams); and the reference hexapod built from scratch and checked whole — standing in the physics engine, walking in it (distance, turn, lean and servo load asserted), walking without contact, wearing a cover that no leg touches with the joints of all legs moved together, its board routed and exportable. `npm run sandbox:web` starts an isolated server with no window (own data folder; `ROBOT_STUDIO_PORT` picks the port) for `http://localhost:5173/?port=<port>` in a background browser tab — the way to try a change without touching the owner's desktop (brief 46). `npm run sandbox` opens a second, isolated app window (own data folder, port 7811) for demos and screenshots. |
 | Approvals | Agent requests that reach the real world — flashing a board, downloading a toolchain — wait for the person at the window to allow or deny them (`src/server/Approvals.ts`). The same action started from the UI needs no extra confirmation. |
 
 `npm run mcp:smoke -- --demo` builds a complete small robot through MCP and asserts the
@@ -2200,6 +2298,29 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   (ImageMagick) and in a web sandbox, not printed on paper, and not in the owner's
   Electron window; mechanical assembly instructions (what goes on first) are not a step.
 
+- Apps & tools (extensions, brief 133): **agents add and change them; the window only runs and
+  removes** — there is no dialog to make one, to edit its buttons or to add a file by hand. Its
+  files are not listed or edited in the Code place (the Project place shows them, read only; a
+  JavaScript or HTML file is shown without colours), have no language server, and are **not in
+  the undo history**: Undo brings back what an extension is, not an older version of a file. An
+  extension that is taken out leaves its folder in the project folder until somebody deletes it
+  (or the agent passes `deleteFiles`); files in that folder which the extension does not list are
+  never touched, so they can lie beside the listed ones. **One job at a time**: a control panel
+  left open blocks Run, Deploy and every other button until it is stopped. A program's window is
+  the program's own — it is not embedded in the studio, and the studio does not know when it is
+  ready. An extension gets the project folder (`ROBOT_STUDIO_PROJECT`) but no address of the MCP
+  server and no say in the design; an agent cannot open the Apps & tools sheet for the person
+  (`set_ui_state` only goes to Build). At most 2000 files per extension and 256 MB for all the
+  extensions of a project together (the exported zip has to open again), so an
+  operating-system image is not kept in the project — its extension fetches or builds it. The
+  build folder (`export_build`) does not take the extensions with it. `.sh` needs a `sh` on the
+  PATH and `.ps1` PowerShell; a batch script is given plain arguments only. The yes that lets an
+  extension run is for its folder, not for its content: after it, a changed file runs
+  without a new question (an agent's own `run_extension` asks every time). Nothing checks that an extension's description is true. Opening a file
+  ("open") needs the desktop app. The hexapod's remote has **never driven a robot** (none is
+  built), and its window was not opened in testing (brief 46) — its lines and its key logic were
+  run. The place was looked at in an isolated web sandbox with clicks sent by element, not in the
+  owner's Electron window; `.js` there ran on Node, in the desktop app it runs on Electron's.
 - Physics: standing, a motion (`simulate_motion`) and the live drive in Controls are
   simulated — **on a simple model.** Parts are boxes of their size and mass that touch
   the ground but not each other (a leg can pass through a leg); the servos are ideal
@@ -2673,6 +2794,28 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   screenshot of a panel) made the canvas twice its box and the part left the picture. Look closer
   with a smaller window instead. And in a hidden Browser pane CSS animations stand still: a panel
   that fades in stays at opacity 0 in every screenshot — switch its animation off in the test tab.
+- **`windowsHide` hides a program's own window too.** Node's `windowsHide: true` asks Windows to
+  hide the console *and* the first window the program shows. Measured here (2026-11-15) with a
+  window far off every screen: a native (WinForms) window started that way reports
+  `IsWindowVisible` false, started through a hidden `cmd.exe` it shows; a Tk window shows either
+  way. Anything a person started that may open a window — a Python run, a button of an
+  extension — goes through `spawnHosted` (`src/server/python/hosted.ts`), and is stopped with
+  `killTree`: killing the child alone ends the shell and leaves the program running.
+- **Through cmd.exe the program is a word like its arguments.** With the path's spaces escaped by
+  carets (`C:\Program^ Files\nodejs\node.exe`) cmd finds the program, but the program then reads
+  its own command line as `C:\Program` and `Files\nodejs\node.exe`: quote the path. And a batch
+  script sees the quotes of a quoted argument (`%1` is `"there"`), so a word that needs none is
+  left bare.
+- **In the Browser pane's tree a button is called by its `title`.** A button with a tooltip is
+  found by the tooltip's text, not by what is written on it ("Show what it sends" was found as
+  "Prints the line each key sends …").
+- **A tool that copies a file into the project is a tool that reads it.** `set_extension` first
+  took any path on the computer; with `read_project_file` beside it, an agent that has nothing
+  but MCP could have read any file of the person's. The review caught it: copying from disk now
+  waits for the person's approval, as running does. An MCP tool that takes a path is checked
+  for what the agent can get back out — a parsed model or a validated picture is not the file;
+  a copy is. And "open" hands a file to the computer, which *starts* a program: it is allowed
+  for pages and documents only.
 - **A threshold meant for one case catches another.** "Goes all the way round" was first
   98 % of the turn; a hole crossed by another hole has lost more of its wall than that
   and vanished from the table. Loosened to 70 % it then called the round end of an arm a
@@ -2841,6 +2984,15 @@ they are finished and verified.
     the PCB rework), details of a board in the System Overview, and `set_ui_state details` so an agent
     can show a person a part's details.
 
+16. **Apps & tools: extensions of a project** (brief 133) — *first version built 2026-11-15:* ✔ the
+    model and its commands, ✔ the files in the package (`extensions/`), ✔ taking files in over MCP
+    (texts, files, a folder, a zip), ✔ running — hosted, asked once, stoppable —, ✔ the cards in
+    Build, ✔ the Project place's view, ✔ one on the reference hexapod. **Still open**, in the order
+    they would be missed: an extension's files in the Code place (listed, edited, run there);
+    several jobs at once, so a control panel can stay open; making and editing one in the window;
+    the MCP address handed to a running extension, so a panel can read the robot it drives; the
+    extensions in the build folder; a web page of an extension shown inside the studio.
+
 ---
 
 ## 6c. The reference robot (brief 23, 25)
@@ -2853,7 +3005,10 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
 - `dims.ts` holds every dimension, with the sources of the proportions; `parts.ts` the
   eleven made parts as feature lists with their ports; `mechanics.ts` the body, the six
   legs, every fastener and the 18 joints; `covers.ts` the top cover on its standoffs; `electronics.ts` the boards, the wiring and
-  the board layout; `firmware/` the two programs, written from the same numbers.
+  the board layout; `firmware/` the two programs, written from the same numbers;
+  `extensions.ts` what was made for it to run on a computer — its remote control — with the
+  text of its files (`hexapodFiles`, which the generator writes beside the project: an
+  extension's files are not in the project document).
 - What it is: 18 × DS3218 servos, three joints per leg (coxa 40, femur 80, tibia 125 mm),
   every joint held on both sides (horn on one, an F693ZZ bearing on the other), two
   printed body plates on standoffs, a carrier board above them, a 2S pack between them,
@@ -2866,7 +3021,8 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
   the feet stand on z = 0; the firmware's geometry, travel and channel table match the
   model; every board and every unit drawn as a box has a picture, and the computers'
   page has IMU_INT and the UART pair drawn by hand, through no symbol, crossing once
-  (`shipped.test.ts`, brief 114).
+  (`shipped.test.ts`, brief 114); its remote control is for the gait controller and sends
+  what that firmware reads — the same UDP port, `V` and `S` (brief 133).
 - Changing it: edit the numbers or features, run `npm test`, then look at it in a
   sandbox (a fresh sandbox opens it). Do not hand-edit a saved copy and call it the
   sample. **The code comes first** (brief 82): what the robot gains is written into
@@ -2905,6 +3061,12 @@ What was decided, and what has to stay true:
   one gate for what a project may contain.
 - **Nothing outside the folder.** Imported STEP files are in `assets/models` (they used to be
   in the app's data folder), and `library/` carries a copy of every standard part in use.
+- **Two kinds of file the project only names.** An imported model (`holds: "asset"`) and a file
+  of an extension (`holds: "file"`, brief 133) are bytes on disk that the project document does
+  not carry: it lists them, a save never rewrites them, and they are not in the undo history. A
+  file of an extension keeps its own path under `extensions/<id>/` and is written only by
+  `ExtensionService`; `ProjectStore.adopt` takes such files for a project built in memory (the
+  sample's generator), and `openCopy` and the archive carry them like the rest.
 - **The library is live.** The app uses its own definition of a standard part when it has one
   of that id and the package's copy when it has not (`ProjectStore.carry`); every save
   refreshes the copies. Pinning a project to its own copies is an open question for the

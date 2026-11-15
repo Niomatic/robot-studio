@@ -34,6 +34,10 @@ when the two disagree, fix the code or change this document in the same change.
   controls/
     controls.json                what the robot can be told to do
     connections.json             how commands reach it
+  extensions/
+    extensions.json              the apps and tools made for this robot: what each is, what its buttons start, its files
+    <extension id>.png           an extension's picture, when it has one (also .jpg, .webp)
+    <extension id>/…             that extension's files, as they are (remote.py, web/index.html, flash.exe …)
   custom/
     <module id>.json             a part designed for this robot, to be made
   library/
@@ -49,6 +53,7 @@ when the two disagree, fix the code or change this document in the same change.
 | `electrical/pcb/` | The circuit as copper. | One file per board. |
 | `code/` | The programs on the boards. | Real source files, one folder per controller. |
 | `controls/` | What the robot can be told, and by which way. | |
+| `extensions/` | Apps and tools made for this robot that run on a computer, not on its boards: a control panel, the installer of one board, a script that builds its system image. | One folder per extension, named by its id. Its files are kept as they are: a save never rewrites them. |
 | `custom/` | Parts designed here and made: features, material, process, ports. | One file per design. |
 | `library/` | Standard parts bought: specs, shape, pins, ports. A copy of each one the robot uses. | One file per module, in a folder per category. |
 | `assets/` | Binary sources other files refer to. | Named by content; never edited. |
@@ -112,7 +117,7 @@ An entry of `files`:
 | `holds` | How a reader takes it in — see section 3. |
 | `kind` | What it is, for people: decides its icon and its preview. |
 | `title`, `summary` | Its name and one line about it, as the Project place shows them. Information only. |
-| `id` | The module or motion it holds. |
+| `id` | The module or motion it holds; whose picture it is; the extension a file belongs to. |
 | `scope` | A module: `project` (defined in this project) or `library` (a copy of a standard part). |
 | `controller`, `file` | A source file: the controller it belongs to and its path within that controller. |
 
@@ -126,14 +131,15 @@ An entry of `files`:
 | `module` | JSON: one module definition. | `scope: project` → a custom module of the project; `scope: library` → the project's copy of a standard part. |
 | `code` | Text: one source file. | appends it to that controller's files. |
 | `asset` | Bytes. | keeps it where the files that name it can find it. |
-| `image` | Bytes: a PNG, JPEG or WebP picture. `id` says whose (`part:U1`, `board:PCB1`, `group:modules`). | an appearance that names it by `"image": "<path>"` gets the picture back as its `imageDataUrl`; a picture named but not listed is an error. |
+| `image` | Bytes: a PNG, JPEG or WebP picture. `id` says whose (`part:U1`, `board:PCB1`, `group:modules`, `extension:remote`). | an appearance — or an extension — that names it by `"image": "<path>"` gets the picture back as its `imageDataUrl`; a picture named but not listed is an error. |
+| `file` | Bytes: one file of an extension, at `extensions/<id>/<its path>`. `id` is the extension. | leaves it where it is. `extensions.json` lists the same file by its path inside the extension; when it is missing, the button that starts it says so and the rest of the project opens. |
 
 So a part is described in one place per concern, always by its id: what and where it is
 in `mechanical/assembly.json`, its symbol in `electrical/schematic/sheet.json`, its route
 when it is a wire in `mechanical/wires.json`, its build target in `code/targets.json`.
 There is still one project: the files are one model told in parts, not copies of it.
 
-Which key goes to which file is the writer's table (`src/core/package/layout.ts`). A
+Which key goes to which file is the writer's table (`src/core/package/pack.ts`). A
 reader does not need it: it goes by `holds` alone, so a package written with a newer
 table still opens.
 
@@ -154,7 +160,7 @@ table still opens.
    manifest last;
 2. writes only the files whose content changed;
 3. removes a file it wrote earlier that the project no longer has — text files only,
-   never an asset, never a file it did not list;
+   never an asset, never a file of an extension, never a file it did not list;
 4. writes JSON with two spaces, lists of plain values on one line, and a final newline;
    source files exactly as they are.
 
@@ -169,6 +175,59 @@ its appearance; the package writes each as a file of its own under `electrical/s
 (its type read from its bytes), never as text inside JSON, and removes the file when the
 picture goes. There is no built-in picture library: the pictures belong to the project.
 
+**Extensions.** An extension is something made for this one robot that runs on a person's
+computer and is not the program of a board — Robot Studio does not know every board, so an
+agent adds what a robot needs. `extensions/extensions.json` holds the project key
+`extensions`, a list in the order they are shown:
+
+```json
+{
+  "extensions": [
+    {
+      "id": "remote",
+      "title": "Remote control",
+      "description": "Drives the robot from this computer over its own Wi-Fi network …",
+      "icon": "gamepad",
+      "color": "#f26b21",
+      "image": "extensions/remote.png",
+      "partId": "U1",
+      "files": ["remote.py"],
+      "actions": [
+        { "id": "open", "label": "Open the remote", "kind": "run", "file": "remote.py" },
+        { "id": "check", "label": "Show what it sends", "kind": "run", "file": "remote.py", "args": ["--check"] }
+      ]
+    }
+  ]
+}
+```
+
+- `id` names it and its folder: 2–40 lowercase letters, digits or `-`.
+- `icon` is one of `app`, `gamepad`, `terminal`, `chip`, `disc`, `download`, `wrench`,
+  `camera`, `chart`, `globe`, `rocket`, `lamp`; `color` its accent; `image` a picture of
+  its own (a file beside its folder, so it never meets a file of the extension).
+- `partId` / `controlId` say what it is for — a part (a board), a control — when it is
+  for one thing; neither when it is for the robot as a whole.
+- `files` are its files by their path inside `extensions/<id>/`, forward slashes; the
+  manifest lists each of them as `holds: "file"`. At most 2000 files per extension, and
+  256 MB for all the extensions of a project together (the whole project is exported as
+  one zip, which must open again): a large image is fetched or built by the extension,
+  not kept in it.
+- `actions` are its buttons, the first the main one, at most six. `kind: "run"` starts a
+  file of the extension by what it is — `.py` with the person's Python, `.js` / `.mjs` /
+  `.cjs` with Node.js, `.exe` as it is, `.bat` / `.cmd`, `.ps1`, `.sh` — in the
+  extension's folder, with `args` (short texts on one line); `kind: "open"` opens a page
+  or a document of it with the computer's app for it — `.html`, `.pdf`, `.txt`, `.md`,
+  `.csv`, `.json` or a picture, never a program, which the computer would start;
+  `kind: "code"` runs the Python file `path` of the controller `partId`. A reader drops a
+  button that does not keep these rules.
+
+The files of an extension are bytes on disk, not project data: they are not in the undo
+history, and taking an extension out of the project leaves its folder where it is (it is
+no longer listed, and not exported) — so undoing the removal brings it back whole.
+Whether an extension may run is not in the package: every computer asks its own person,
+once for each extension in the folder it is in — a project unpacked from an archive is
+asked about again.
+
 **Assets.** A STEP feature names its file (`{ "op": "step", "asset": "<name>.step" }`);
 the file is `assets/models/<name>.step`, named by the hash of its content.
 
@@ -178,7 +237,8 @@ any zip tool makes or opens one. A reader also accepts an archive whose only top
 the project folder (what "Send to → Compressed folder" makes).
 
 **Not in the package:** anything derived (display meshes, build output, exported
-fabrication files), and anything about the window (selection, theme, undo history).
+fabrication files), anything about the window (selection, theme, undo history), and
+anything about one computer (which Python it runs with, which extensions it may run).
 
 ## 5. Older projects
 

@@ -28,6 +28,7 @@ import { createDrive } from './sim/DriveClient';
 import { DriveService } from './sim/DriveService';
 import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
 import { createEda } from './eda/EdaClient';
+import { ExtensionService } from './extensions/ExtensionService';
 import { FirmwareService } from './firmware/FirmwareService';
 import { KicadService } from './kicad/KicadService';
 import { LanguageService, type CodeQuery, type CodeRename } from './language/LanguageService';
@@ -153,6 +154,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const drawings = new DrawingService(store, kernel, solids);
   const language = new LanguageService(store, opts.dataDir);
   const runs = new RunService(store, opts.dataDir);
+  // The apps and tools made for this robot: their files in the project folder, and what their buttons start.
+  const extensions = new ExtensionService(store, runs, opts.dataDir, hooks.revealPath);
   const serial = new SerialMonitor(() => (firmware.state.toolchain.available ? (firmware.state.toolchain.path ?? null) : null));
   const samples = new SampleService(store, solids, eda, opts.samplesDir);
   // The projects opened lately, for the Home page and for agents.
@@ -171,7 +174,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   // Which places and files are in a window of their own, and where a place is shown when it is asked for.
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, serial, runs, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -371,6 +374,17 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'run.stop': () => runs.stop(),
     'run.send': (p: { text: string }) => runs.send(p?.text),
     'run.state': () => ({ ...runs.state, text: runs.read() }),
+    // Extensions (brief 133). A button pressed in the window is the person's own doing; the first press of an extension still asks (see ExtensionService.run).
+    'extension.state': () => extensions.state(),
+    'extension.run': (p: { id: string; action?: string; allow?: boolean }) => extensions.run(String(p?.id), p?.action, p?.allow === true),
+    'extension.remove': (p: { id: string }) => extensions.remove(String(p?.id), false, 'ui'),
+    'extension.reveal': (p: { id: string }) => {
+      if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      // Only the folder of an extension of the open project is ever opened.
+      const path = extensions.folderOf(String(p?.id));
+      hooks.revealPath(path);
+      return { path };
+    },
     'exports.reveal': (p: { path?: string }) => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       // Only what Robot Studio wrote itself is ever opened.

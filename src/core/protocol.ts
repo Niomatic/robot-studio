@@ -140,20 +140,44 @@ export interface SerialMonitorState {
 }
 
 /**
- * The Run console of the Code place (brief 126): the job it shows — a Python file run on this
- * computer, or a Linux controller's files deployed over SSH — and how it ended.
+ * The Run console (brief 126): the job it shows — a Python file run on this computer, a Linux
+ * controller's files deployed over SSH, or a button of an extension (brief 133) — and how it ended.
  */
 export interface RunState {
-  kind: 'run' | 'deploy' | null;
+  kind: 'run' | 'deploy' | 'tool' | null;
   running: boolean;
   partId?: string;
   path?: string;
+  /** A tool: the extension and the button of it that was pressed. */
+  extension?: string;
+  action?: string;
   /** What runs, in words: "python main.py", "Deploy U2 to pi@hexapod.local:~/hexapod". */
   label?: string;
   exitCode?: number | null;
   /** Why it could not start, or what went wrong, in a sentence. */
   error?: string;
   startedAt?: number;
+}
+
+/** What the server knows of the project's extensions that the project does not say: what is on disk, and what may run here. */
+export interface ExtensionsState {
+  /** The project's extensions folder on this computer. */
+  folder: string;
+  /** By extension id: what its files weigh, which of them are not there, and whether the person has allowed it to run. */
+  items: Record<string, { bytes: number; missing: string[]; trusted: boolean }>;
+  /** True when a file can be opened with the computer's own app for it (the desktop app). */
+  canOpen: boolean;
+}
+
+/** The answer to the first press of a button of an extension: nothing has started, the person is asked first. */
+export interface ExtensionConfirm {
+  confirm: true;
+  title: string;
+  label: string;
+  /** What the button does, in a sentence, and what it starts as a person would type it. */
+  does: string;
+  command: string;
+  folder: string;
 }
 
 /** The Python interpreter runs use on this computer (a setting of the computer, not of the project). */
@@ -177,7 +201,7 @@ export interface FirmwareState {
 /** Something an agent asked for that the user has to allow in the window. */
 export interface ApprovalRequest {
   id: number;
-  kind: 'upload' | 'install' | 'run' | 'deploy';
+  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files';
   title: string;
   detail: string;
 }

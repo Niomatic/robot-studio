@@ -82,6 +82,9 @@ export function unpackProject(manifest: Manifest, read: (path: string) => string
       case 'asset':
         assets.push(entry.path);
         break;
+      case 'file':
+        // A file of an extension stays where it is; extensions.json names it, and whoever starts it says when it is missing.
+        break;
       case 'image':
         if (!readBytes) throw new Error(`${entry.path} is a picture, and this reader takes text only.`);
         try {
@@ -107,6 +110,7 @@ export function unpackProject(manifest: Manifest, read: (path: string) => string
     ...(Array.isArray(project.parts) ? project.parts.map((part) => isObject(part) && part.schematicAppearance) : []),
     ...(Array.isArray(project.boards) ? project.boards.map((board) => isObject(board) && board.appearance) : []),
     ...(isObject(project.schematicAppearance) ? Object.values(project.schematicAppearance) : []),
+    ...(Array.isArray(project.extensions) ? project.extensions : []),
   ];
   for (const look of looks) {
     if (!isObject(look) || look.image === undefined) continue;

@@ -1,6 +1,7 @@
 import { applyAssemblyCommand, type AssemblyCommand } from './commands/assemblies';
 import { applyBoardCommand, type BoardCommand } from './commands/boards';
 import { applyControlCommand, type ControlCommand } from './commands/controls';
+import { applyExtensionCommand, type ExtensionCommand } from './commands/extensions';
 import { applyFirmwareCommand, type FirmwareCommand } from './commands/firmware';
 import { applyGroupCommand, type GroupCommand } from './commands/groups';
 import { applyJointCommand, type JointCommand } from './commands/joints';
@@ -20,6 +21,7 @@ import { stampSchematicEdits } from './schematicEdits';
 import { attachedParts } from './commands/shared';
 import { applyWireCommand, type WireCommand } from './commands/wires';
 import { pruneControls } from './controls';
+import { pruneExtensions } from './extensions';
 import { pruneMotions } from './motion';
 import { pruneRoutes } from './routes';
 import { pruneSchematicWires } from './schematicWires';
@@ -30,7 +32,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand;
 
 export type CommandType = Command['type'];
 
@@ -146,6 +148,11 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       result = applyControlCommand(p, cmd, lookup);
       break;
 
+    case 'extension.set':
+    case 'extension.remove':
+      result = applyExtensionCommand(p, cmd, lookup);
+      break;
+
     case 'part.group':
       result = applyGroupCommand(p, cmd, lookup);
       break;
@@ -172,6 +179,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   // A joint that is gone (its mate or part removed, made rigid again) leaves the motions too.
   pruneMotions(p);
   pruneControls(p);
+  // An extension forgets the board or control it was for when that goes; its files stay.
+  pruneExtensions(p);
   // A wire goes when the parts it was tied to go.
   pruneRoutes(p);
   // A drawn run goes when its net or one of its pins leaves.

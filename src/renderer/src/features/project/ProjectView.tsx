@@ -23,16 +23,17 @@ export function ProjectView() {
 
   const root = useMemo(() => {
     if (!listing) return null;
-    // A controller's folder is called by the part, a library folder by its category.
+    // A controller's folder is called by the part, an app's by its title, a library folder by its category.
     const name = (path: string) => {
       const [top, id, more] = path.split('/');
       if (more !== undefined || id === undefined) return undefined;
       if (top === 'library') return CATEGORY_LABEL[id as Category];
+      if (top === 'extensions') return project.extensions?.find((e) => e.id === id)?.title;
       const part = top === 'code' ? project.parts.find((p) => p.id === id || `_${p.id}` === id) : undefined;
       return part ? `${part.id} · ${part.name}` : undefined;
     };
     return fileTree(listing.files, name);
-  }, [listing, project.parts]);
+  }, [listing, project.parts, project.extensions]);
 
   if (!listing || !root) return <div className="project-place" />;
   const file = listing.files.find((f) => f.path === picked) ?? listing.files[0];

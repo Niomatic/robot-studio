@@ -112,3 +112,47 @@
 .bd-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
 .bd-legend-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
 .bd-legend-item p { margin: 6px 0 0; color: var(--text-2); font-size: 12.5px; }
+
+/* ── apps & tools: what was made for this robot (brief 133) ── */
+.bd-rule { height: 1px; margin: 8px 6px; background: var(--line); }
+.bd-step.tools .bd-n { border-radius: 7px; }
+.bd-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; margin-top: 18px; }
+.bd-tool { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); scroll-margin-top: 12px; }
+.bd-tool:hover { border-color: var(--line-strong); }
+.bd-tool.running { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.bd-tool-head { display: flex; align-items: center; gap: 12px; }
+/* The tile takes the colour the project gives the extension (--tool, set on the element); the accent when it has none. */
+.bd-avatar { --tool: var(--accent); flex: none; display: grid; place-items: center; overflow: hidden; background: color-mix(in srgb, var(--tool) 16%, transparent); color: var(--tool); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tool) 30%, transparent); }
+.bd-avatar img { width: 100%; height: 100%; object-fit: contain; }
+.bd-tool-text { flex: 1; min-width: 0; }
+.bd-tool-text h3 { margin: 0; font-size: 14.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-tool-for { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin-top: 3px; padding: 1px 7px; border-radius: 9px; background: var(--bg-3); color: var(--text-2); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-tool-for svg { flex: none; }
+.bd-tool-what { margin: 0; color: var(--text-2); font-size: 12.5px; line-height: 1.5; }
+.bd-tool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; }
+.bd-tool-quiet { color: var(--text-3); font-size: 12px; }
+.bd-tool-foot { display: flex; align-items: center; gap: 10px; padding-top: 9px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 11.5px; white-space: nowrap; }
+.bd-tool-foot .mono { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.bd-tool-missing { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--warn); }
+.bd-tools-none { display: flex; gap: 14px; max-width: 640px; margin-top: 18px; padding: 16px 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--text-2); }
+.bd-tools-none svg { flex: none; margin-top: 2px; color: var(--agent); }
+.bd-tools-none b { color: var(--text); }
+.bd-tools-none p { margin: 4px 0 0; line-height: 1.5; }
+
+.bd-console { display: flex; flex-direction: column; margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); overflow: hidden; }
+.bd-console header { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--line); }
+.bd-console-job { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; }
+.bd-console-state { padding: 1px 8px; border-radius: 10px; font-size: 11.5px; white-space: nowrap; }
+.bd-console-state.run { color: var(--accent); background: var(--accent-soft); }
+.bd-console-state.ok { color: var(--ok); background: var(--ok-soft); }
+.bd-console-state.err { color: var(--err); background: var(--err-soft); }
+.bd-console pre { margin: 0; min-height: 60px; max-height: 260px; overflow: auto; padding: 8px 12px; font: 12.5px/19px var(--mono); color: var(--text); white-space: pre-wrap; user-select: text; }
+.bd-console footer { display: flex; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--line); }
+.bd-console footer .input { flex: 1; height: 26px; }
+
+.bd-confirm-cmd { margin: 10px 0 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); color: var(--text); font: 12.5px/18px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.bd-confirm-where { margin: 0 0 10px; color: var(--text-3); overflow-wrap: anywhere; }
+
+.bd-ctl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; color: var(--text-3); font-size: 12px; }
+.bd-ctl-tool { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 3px; border: 1px solid var(--line-strong); border-radius: 13px; background: none; color: var(--text); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.bd-ctl-tool:hover { border-color: var(--accent); color: var(--accent); }

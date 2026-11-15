@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,7 +21,8 @@ import { generatePinMap, pinAssignments } from '@core/pinmap';
 import { makeLookup } from '@core/project';
 import { isRouted } from '@core/routes';
 import { wireLine } from '@core/wires';
-import { WALK } from '@core/samples/hexapod';
+import { actionCommand } from '@core/extensions';
+import { REMOTE, WALK, hexapodFiles } from '@core/samples/hexapod';
 import { GAIT, LEGS, STANCE, TRAVEL } from '@core/samples/hexapod/dims';
 import { channelOf } from '@core/samples/hexapod/electronics';
 import { PART } from '@core/samples/hexapod/parts';
@@ -33,6 +35,7 @@ import { PhysicsAnalyzer } from '../diagnostics/PhysicsAnalyzer';
 import { ruleAnalyzer } from '../diagnostics/RuleAnalyzer';
 import { localEda } from '../eda/Eda';
 import { localKernel } from '../kernel/Kernel';
+import { findInterpreters } from '../python/interpreters';
 import { simulateMotion } from '../sim/SimEngine';
 import { DrawingService } from '../solids/DrawingService';
 import { SolidService } from '../solids/SolidService';
@@ -508,4 +511,39 @@ describe('sample: Hexapod H1', () => {
       ['U2', 'copy', undefined],
     ]);
   });
+
+  it('brings a remote control made for it: an app for the gait controller that sends the lines its firmware reads', async () => {
+    const esp32 = project.parts.find((p) => p.moduleId === ESP32)!;
+    const remote = project.extensions!.find((e) => e.id === REMOTE)!;
+    expect(remote).toMatchObject({ title: 'Remote control', icon: 'gamepad', partId: esp32.id, files: ['remote.py'] });
+    expect(remote.actions.map((a) => [a.id, actionCommand(a)])).toEqual([['open', 'python remote.py'], ['check', 'python remote.py --check']]);
+    // Its one file is the one the project names, and speaks the firmware's own protocol: its port, its two commands.
+    const files = hexapodFiles();
+    expect(Object.keys(files)).toEqual(['extensions/remote/remote.py']);
+    const script = files['extensions/remote/remote.py'];
+    const main = project.firmware.find((f) => f.partId === esp32.id && f.path === 'main.ino')!.content;
+    expect(main).toContain(`const uint16_t UDP_PORT = ${/HOST, PORT = "[\d.]+", (\d+)/.exec(script)![1]};`);
+    expect(main).toContain("if (text[0] == 'V')");
+    expect(main).toContain("else if (text[0] == 'S')");
+
+    // Run for real where there is a Python: what it says it sends, and what it sends as keys are held and let go — with no window and no network.
+    const python = (await findInterpreters())[0]?.path;
+    if (!python) return;
+    const dir = join(dataDir, 'remote-check');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'remote.py'), script);
+    writeFileSync(
+      join(dir, 'drive.py'),
+      ['import remote', 'sent = []', 'class Link:', '    def sendto(self, data, to): sent.append(data.decode())', 'r = remote.Remote(Link())', 'r.tick()', "r.press('w'); r.press('q'); r.press('x'); r.tick()", "r.release('q'); r.tick()", "r.release('w'); r.tick(); r.tick()", 'print(repr(sent))'].join('\n'),
+    );
+    const run = (...args: string[]) => spawnSync(python, args, { cwd: dir, encoding: 'utf8', windowsHide: true });
+    const check = run('remote.py', '--check');
+    expect(check.status, check.stderr).toBe(0);
+    expect(check.stdout).toMatch(/W\s+Forward\s+V 60 0 0/);
+    expect(check.stdout).toMatch(/Space\s+Stop\s+S/);
+    const drive = run('drive.py');
+    expect(drive.status, drive.stderr).toBe(0);
+    // Speeds add up while keys are held; one stop when the last is let go; a key it does not know does nothing.
+    expect(drive.stdout.trim()).toBe(String.raw`['V 60 0 20\n', 'V 60 0 0\n', 'S\n']`);
+  }, 60_000);
 });

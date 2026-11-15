@@ -1,5 +1,5 @@
 import type { FirmwareState } from '../protocol';
-import { PROCESS_LABEL, type Issue } from '../types';
+import { PROCESS_LABEL, type Extension, type Issue } from '../types';
 import type { BuildPlan, BuildStepId } from './plan';
 
 /** Where each step stands, in words: the window's step list and an agent read the same sentences. */
@@ -72,6 +72,13 @@ export function stepStatus(step: BuildStepId, plan: BuildPlan, issues: Issue[], 
   if (done.length === flashed.length) return { state: 'ready', summary, verdict: `${flashed.map((i) => i.partId).join(', ')} ${flashed.length === 1 ? 'is' : 'are'} programmed.` };
   const left = flashed.filter((i) => !done.includes(i));
   return { state: 'todo', summary: `${summary} · ${left.length} not programmed`, verdict: `${left.map((i) => i.partId).join(', ')} ${left.length === 1 ? 'is' : 'are'} not programmed yet: connect ${left.length === 1 ? 'it' : 'them'} and press Program.` };
+}
+
+/** The apps and tools made for this robot (its extensions, brief 133), beside the four steps: how many, in words. */
+export function extensionsStatus(extensions: Extension[]): StepStatus {
+  if (!extensions.length) return { state: 'none', summary: 'None yet', verdict: 'Nothing has been made for this robot yet beyond its design.' };
+  const buttons = extensions.reduce((n, e) => n + e.actions.length, 0);
+  return { state: 'ready', summary: `${extensions.length} made for this robot`, verdict: `${extensions.length === 1 ? 'One app or tool' : `${extensions.length} apps and tools`} made for this robot, kept in the project · ${plural(buttons, 'button')}.` };
 }
 
 /** The heading of a group of made parts: "3D print · PETG". */

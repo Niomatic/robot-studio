@@ -1,5 +1,6 @@
 import { PART_GROUPS, isPartGroup } from './groups';
 import { normalizeBoards } from './boards';
+import { normalizeExtensions, pruneExtensions } from './extensions';
 import { normalizeSchematicSheets } from './schematicSheets';
 import { normalizeSchematicAppearance } from './schematicAppearance';
 import { normalizeSchematicOverview } from './schematicOverview';
@@ -320,6 +321,7 @@ export function normalizeProject(raw: any): Project {
     if (raw.pcb.placements !== undefined && (!raw.pcb.placements || typeof raw.pcb.placements !== 'object' || Array.isArray(raw.pcb.placements))) throw new Error('PCB placements must be an object; the saved footprints were not changed.');
   }
   const base = createProject(typeof raw.name === 'string' ? raw.name : 'Untitled robot');
+  const extensions = normalizeExtensions(raw.extensions);
   const p: Project = {
     ...base,
     id: typeof raw.id === 'string' ? raw.id : base.id,
@@ -332,6 +334,7 @@ export function normalizeProject(raw: any): Project {
     motions: Array.isArray(raw.motions) ? raw.motions.filter((m: any) => m && typeof m.id === 'string' && Array.isArray(m.keyframes)) : [],
     controls: Array.isArray(raw.controls) ? raw.controls.filter((c: any) => c && typeof c.id === 'string' && (c.input === undefined || typeof c.input === 'string') && c.action && typeof c.action.kind === 'string') : [],
     ...(Array.isArray(raw.connections) ? { connections: raw.connections.filter((c: any) => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.kind === 'string') } : {}),
+    ...(extensions.length ? { extensions } : {}),
     ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
     ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),
     ...(raw.schematicWires !== undefined ? { schematicWires: structuredClone(raw.schematicWires) } : {}),
@@ -386,5 +389,6 @@ export function normalizeProject(raw: any): Project {
   normalizeSchematicAppearance(p);
   normalizeSchematicOverview(p);
   normalizeSchematicWires(p);
+  pruneExtensions(p);
   return p;
 }

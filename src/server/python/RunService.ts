@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { describeTarget, sshArgs, unpackCommand } from '@core/deploy';
 import type { PythonInterpreterInfo, RunState } from '@core/protocol';
 import type { ProjectStore } from '../store';
+import { killTree, spawnHosted } from './hosted';
 import { findInterpreters, probe } from './interpreters';
 import { runRoot, writeSourceTree } from './sourceTree';
 
@@ -12,14 +13,16 @@ import { runRoot, writeSourceTree } from './sourceTree';
 const KEEP = 300_000;
 
 /**
- * The Run console of the Code place (brief 126): a Python file run on this computer with the
- * interpreter the person chose, or a Linux controller's files deployed to the device over SSH.
+ * The Run console (brief 126): a Python file run on this computer with the interpreter the
+ * person chose, a Linux controller's files deployed to the device over SSH, or a program an
+ * extension of the project brings (brief 133, started by src/server/extensions).
  * One job at a time; the files are the project's as they are now, written to a folder of their
  * own (with the generated pin map). Events: "state" (RunState), "output" (text).
  */
 export class RunService extends EventEmitter {
   state: RunState = { kind: null, running: false };
   private child: ChildProcess | null = null;
+  private stopping = false;
   private text = '';
   private found: PythonInterpreterInfo[] | null = null;
   private chosen: PythonInterpreterInfo | null;
@@ -56,8 +59,15 @@ export class RunService extends EventEmitter {
     const { dir, files } = writeSourceTree(runRoot(this.dataDir), this.store.project, this.store.lookup, partId);
     if (!files.includes(path)) throw new Error(`${partId} has no file ${path}.`);
     return this.start({ kind: 'run', partId, path, label: `python ${path}` }, `${chosen.path} -u ${path}   (Python ${chosen.version}, in a copy of ${partId}'s files)\n`, () =>
-      spawn(chosen.path, ['-u', path], { cwd: dir, windowsHide: true, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' } }),
+      // Hosted: a program that opens a window of its own (a control panel) is seen.
+      spawnHosted(chosen.path, ['-u', path], { cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' } }),
     );
+  }
+
+  /** Starts a program the project brings — a button of an extension — as the console's job. */
+  launch(job: { extension: string; action: string; label: string }, header: string, start: () => ChildProcess): RunState {
+    this.ensureIdle();
+    return this.start({ kind: 'tool', ...job }, header, start);
   }
 
   /** Copies a Linux controller's files to its device with the system's tar and ssh (the person's SSH key; never a password). */
@@ -85,12 +95,15 @@ export class RunService extends EventEmitter {
   }
 
   stop(): void {
-    this.child?.kill();
+    if (!this.child) return;
+    this.stopping = true;
+    // A run is hosted by a shell, and a tool may be a script that started the real program: all of it goes.
+    killTree(this.child);
   }
 
   /** A line to the running program's input. */
   send(text: string): void {
-    if (!this.child?.stdin || this.state.kind !== 'run' || !this.state.running) throw new Error('No program is running to type into.');
+    if (!this.child?.stdin || this.state.kind === 'deploy' || !this.state.running) throw new Error('No program is running to type into.');
     if (typeof text !== 'string' || text.length > 4096) throw new Error('Send at most 4096 characters at a time.');
     this.child.stdin.write(`${text}\n`);
     this.take(`${text}\n`);
@@ -110,6 +123,7 @@ export class RunService extends EventEmitter {
 
   private start(job: Omit<RunState, 'running' | 'startedAt'>, header: string, launch: () => ChildProcess, footer?: (code: number | null) => string): RunState {
     this.text = '';
+    this.stopping = false;
     this.set({ ...job, running: true, startedAt: Date.now() });
     this.take(header);
     const child = launch();
@@ -118,16 +132,19 @@ export class RunService extends EventEmitter {
     child.stderr?.on('data', (b: Buffer) => this.take(b.toString('utf8')));
     let failed: string | undefined;
     let ended = false;
-    const end = (code: number | null) => {
+    const end = (exit: number | null) => {
       if (ended) return;
       ended = true;
       if (this.child === child) this.child = null;
+      // A job that was stopped ended with whatever the kill left it; it is told as stopped.
+      const code = this.stopping ? null : exit;
+      this.stopping = false;
       if (footer && !failed) this.take(footer(code));
       this.take(`\n${failed ?? (code === null ? 'Stopped.' : `Ended with exit code ${code}.`)}\n`);
       this.set({ ...this.state, running: false, exitCode: code, ...(failed ? { error: failed } : {}) });
     };
     child.on('error', (e: NodeJS.ErrnoException) => {
-      failed = e.code === 'ENOENT' ? `${job.kind === 'deploy' ? 'ssh' : 'The interpreter'} could not be started (${e.message}).${job.kind === 'deploy' ? ' Windows: Settings → System → Optional features → OpenSSH Client.' : ''}` : e.message;
+      failed = e.code === 'ENOENT' ? `${job.kind === 'deploy' ? 'ssh' : job.kind === 'tool' ? 'The program' : 'The interpreter'} could not be started (${e.message}).${job.kind === 'deploy' ? ' Windows: Settings → System → Optional features → OpenSSH Client.' : ''}` : e.message;
       // A program that never started does not always send "close": end the job here.
       if (child.pid === undefined) end(null);
     });

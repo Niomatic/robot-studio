@@ -1,4 +1,4 @@
-import { Box, CircuitBoard, CodeXml, Cog, Cpu, Gamepad2, Image, Package, Play, Workflow, Wrench, Zap, type LucideIcon } from 'lucide-react';
+import { AppWindow, Box, CircuitBoard, CodeXml, Cog, Cpu, Gamepad2, Image, LayoutGrid, Package, Play, Workflow, Wrench, Zap, type LucideIcon } from 'lucide-react';
 import type { Category } from '@core/types';
 import { CATEGORY_ICON } from '@/ui/CategoryIcon';
 
@@ -18,18 +18,20 @@ const STANDARD: Record<string, Look> = {
   'electrical/pcb': { glyph: CircuitBoard, tone: 'var(--group-electronics)' },
   code: { glyph: CodeXml, tone: 'var(--folder-code)' },
   controls: { glyph: Gamepad2, tone: 'var(--group-control)' },
+  extensions: { glyph: LayoutGrid, tone: 'var(--folder-apps)' },
   custom: { glyph: Wrench, tone: 'var(--make)' },
   library: { glyph: Package, tone: 'var(--accent)' },
   assets: { glyph: Image, tone: 'var(--text-2)' },
   'assets/models': { glyph: Box, tone: 'var(--text-2)' },
 };
 
-/** A folder's look: a standard folder by its path; a controller's folder under code, a category's under library. */
+/** A folder's look: a standard folder by its path; a controller's folder under code, an app's under extensions, a category's under library. */
 export function folderLook(path: string): Look {
   const known = STANDARD[path];
   if (known) return known;
   const [top, inner] = path.split('/');
   if (top === 'code' && inner) return { glyph: Cpu, tone: 'var(--folder-code)' };
+  if (top === 'extensions' && inner) return { glyph: AppWindow, tone: 'var(--folder-apps)' };
   if (top === 'library' && inner) return { glyph: CATEGORY_ICON[inner as Category] ?? Package, tone: 'var(--accent)' };
   return { tone: 'var(--text-3)' };
 }

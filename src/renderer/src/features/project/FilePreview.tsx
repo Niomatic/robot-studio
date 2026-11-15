@@ -1,5 +1,6 @@
 import { ArrowUpRight, Code2, LayoutDashboard } from 'lucide-react';
 import { useState } from 'react';
+import { isTextFile } from '@core/extensions';
 import type { PackageListing } from '@core/package';
 import type { Workspace } from '@core/types';
 import { workspaceInfo } from '@/app/workspaces';
@@ -25,6 +26,8 @@ const KINDS: Record<string, { label: string; place?: Workspace }> = {
   code: { label: 'Source file', place: 'code' },
   controls: { label: 'Controls', place: 'controls' },
   connections: { label: 'Connections', place: 'controls' },
+  extensions: { label: 'Apps & tools', place: 'build' },
+  'extension-file': { label: 'File of an app', place: 'build' },
   custom: { label: 'Custom part', place: 'mechanical' },
   library: { label: 'Standard part' },
   model: { label: 'Imported model' },
@@ -53,7 +56,8 @@ export function FilePreview({ file, listing, root, onSelect }: FilePreviewProps)
   // Plain data is the electrical side's own, so far: anything else of that kind leads nowhere.
   const kind = (file.kind !== 'data' || file.path.startsWith('electrical/') ? KINDS[file.kind] : undefined) ?? { label: 'Project data' };
   const overview = overviewOf(file, file.holds === 'module' && file.id ? lookup(file.id) : undefined, root);
-  const hasSource = file.holds !== 'asset';
+  // An imported model has no text; a file of an app has when it is one a person can read.
+  const hasSource = file.holds !== 'asset' && (file.holds !== 'file' || isTextFile(file.path));
   const showSource = (line?: number) => {
     setTab('source');
     if (line) setReveal({ line, nonce: Date.now() });

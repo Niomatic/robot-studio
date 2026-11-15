@@ -31,6 +31,7 @@
   --group-cover: #a48bf5;
   --group-control: #5ab8f5; /* the two groups under the line of the outline: controls, connections (brief 84) */
   --folder-code: #b48cf2; /* the code folders of a project's package (brief 110) */
+  --folder-apps: #f08c5a; /* the apps and tools made for a robot: its extensions folder (brief 133) */
 
   --ok: #3ecf8e;
   --warn: #f5a524;
@@ -148,6 +149,7 @@
   --group-cover: #6d4fd6;
   --group-control: #1b7fc4;
   --folder-code: #8048d4;
+  --folder-apps: #c2571d;
 
   --ok: #15993f;
   --warn: #c96a04;

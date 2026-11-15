@@ -3,11 +3,16 @@ import type { ReactNode } from 'react';
 import type { BuildPlan, BuildStepId, StepStatus } from '@core/build';
 import type { BuildFolder } from './useBuild';
 
+/** A sheet of the Build place: one of the four steps, or the apps and tools made for the robot. */
+export type BuildSheet = BuildStepId | 'tools';
+
 /** What every step's sheet is given. */
 export interface SheetProps {
   plan: BuildPlan;
   status: StepStatus;
   folder: BuildFolder;
+  /** Shows another sheet, at one of its blocks when one is named. */
+  show(sheet: BuildSheet, block?: string): void;
 }
 
 /** The top of a step's sheet: what the step is, where it stands in one sentence, and its actions. */

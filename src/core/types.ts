@@ -483,6 +483,48 @@ export interface Connection {
   note?: string;
 }
 
+/** A button of an extension: what it is called, and the one thing it does. */
+export type ExtensionAction = {
+  /** Unique within its extension: "run", "flash". */
+  id: string;
+  /** On the button: "Open the remote". */
+  label: string;
+  /** One line of what happens. */
+  detail?: string;
+} & (
+  /** A file of the extension is started, by what it is: a script with its interpreter, a program as it is. */
+  | { kind: 'run'; file: string; args?: string[] }
+  /** A file of the extension is opened with the computer's own app for it: a page, a document. */
+  | { kind: 'open'; file: string }
+  /** A Python file of a controller is run on this computer, as the Code place runs it. */
+  | { kind: 'code'; partId: string; path: string }
+);
+
+/**
+ * An extension (brief 133): something made for this robot that runs on the person's computer and is not the
+ * program of a board — a control panel, the installer of one board, a script that builds its system image. Its
+ * files are kept as they are in the project's `extensions/<id>/` folder; the Build place shows it as an app with
+ * its buttons.
+ */
+export interface Extension {
+  /** Names it and its folder: lowercase letters, digits and "-". */
+  id: string;
+  title: string;
+  description?: string;
+  /** One of EXTENSION_ICONS (core/extensions.ts). */
+  icon?: string;
+  /** Its accent, "#rrggbb". */
+  color?: string;
+  /** A picture of its own in place of the icon: a PNG, JPEG or WebP data URL, kept as a file in the package. */
+  imageDataUrl?: string;
+  /** What it is for, when it is for one thing: a part (a board), a control. Neither = the robot as a whole. */
+  partId?: string;
+  controlId?: string;
+  /** Its files, from its own folder, with forward slashes. Their bytes are on disk, not in the project. */
+  files: string[];
+  actions: ExtensionAction[];
+}
+
 export type PcbSide = 'top' | 'bottom';
 
 export interface PcbPlacement {
@@ -568,6 +610,8 @@ export interface Project {
   controls: ControlLink[];
   /** How commands reach the robot. Optional: old projects have none. */
   connections?: Connection[];
+  /** Apps and tools made for this robot that run on a computer (brief 133). Optional: most projects have none. */
+  extensions?: Extension[];
   pcb: Pcb;
   /** Optional for old projects. First-board metadata does not duplicate Project.pcb. */
   boards?: Board[];

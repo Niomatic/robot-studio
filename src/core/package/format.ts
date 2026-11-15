@@ -10,7 +10,7 @@ export const MANIFEST_NAME = 'project.robotstudio';
 export const ARCHIVE_SUFFIX = '.robotstudio.zip';
 
 /** How a reader takes a file in. */
-export type Holds = 'project' | 'parts' | 'motion' | 'module' | 'code' | 'asset' | 'image';
+export type Holds = 'project' | 'parts' | 'motion' | 'module' | 'code' | 'asset' | 'image' | 'file';
 
 export interface PackageEntry {
   /** From the project folder: forward slashes, never absolute, never upwards. */
@@ -21,7 +21,7 @@ export interface PackageEntry {
   title: string;
   /** One line about what is in it. */
   summary?: string;
-  /** The module or motion it holds; for a picture, whose it is ("part:U1", "board:PCB1", "group:modules"). */
+  /** The module or motion it holds; for a picture, whose it is ("part:U1", "board:PCB1", "group:modules", "extension:remote"); for a file of an extension, that extension. */
   id?: string;
   /** A module: defined in this project, or the project's copy of a standard part. */
   scope?: 'project' | 'library';

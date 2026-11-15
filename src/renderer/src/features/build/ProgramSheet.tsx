@@ -3,6 +3,7 @@ import { ROUTE_LABEL, STEP_FOLDER, type ProgramItem, type ProgramRoute } from '@
 import { ProgramPanel } from '@/features/code/ProgramPanel';
 import { useApp, useLookup } from '@/state/store';
 import { Block, ExportButton, SheetHead, type SheetProps } from './SheetHead';
+import { ToolAvatar } from './ToolAvatar';
 
 const LEGEND: [ProgramRoute, string][] = [
   ['built-in', 'The whole way is open source — arduino-cli, and the uploader that comes with the board package: avrdude for AVR, esptool for ESP32, picotool for RP2040. Robot Studio runs them itself.'],
@@ -11,7 +12,7 @@ const LEGEND: [ProgramRoute, string][] = [
 ];
 
 /** Step 4: each controller, how its program gets onto it, the guided way there, and the files that go with it. */
-export function ProgramSheet({ plan, status, folder }: SheetProps) {
+export function ProgramSheet({ plan, status, folder, show }: SheetProps) {
   return (
     <>
       <SheetHead icon={Cpu} title="4 · Program the controllers" lead="Each controller, how its program gets onto it, and the files that go with it." status={status}>
@@ -20,7 +21,7 @@ export function ProgramSheet({ plan, status, folder }: SheetProps) {
       <div className="bd-body">
         {!plan.program.length && <p className="bd-none">This robot has no controller yet. A board that runs a program — an ESP32, an Arduino, a Raspberry Pi — appears here when it is added.</p>}
         {plan.program.map((item) => (
-          <Controller key={item.partId} item={item} />
+          <Controller key={item.partId} item={item} show={show} />
         ))}
         {plan.program.length > 0 && (
           <div className="bd-legend">
@@ -37,10 +38,12 @@ export function ProgramSheet({ plan, status, folder }: SheetProps) {
   );
 }
 
-function Controller({ item }: { item: ProgramItem }) {
+function Controller({ item, show }: { item: ProgramItem; show: SheetProps['show'] }) {
   const part = useApp((s) => s.project!.parts.find((p) => p.id === item.partId));
   const result = useApp((s) => s.firmware?.results[item.partId]);
   const openCode = useApp((s) => s.openCode);
+  // What was made for this very board: an installer, a flasher, a panel (brief 133).
+  const tools = (useApp((s) => s.project!.extensions) ?? []).filter((e) => e.partId === item.partId);
   const def = useLookup()(part?.moduleId ?? '');
   const src = item.sketch ? `${item.sketch}/` : '';
   const first = item.files.find((f) => f.endsWith('.ino')) ?? item.files[0];
@@ -58,6 +61,17 @@ function Controller({ item }: { item: ProgramItem }) {
           </div>
           <p className="bd-how-text">{item.how}</p>
           {item.route === 'built-in' && part && def && <ProgramPanel part={part} def={def} />}
+          {tools.length > 0 && (
+            <div className="bd-ctl-tools">
+              <span>Made for this board</span>
+              {tools.map((e) => (
+                <button key={e.id} className="bd-ctl-tool" title={e.description ?? 'Show it in Apps & tools'} onClick={() => show('tools', `tool-${e.id}`)}>
+                  <ToolAvatar extension={e} size={20} />
+                  {e.title}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="bd-ctl-files">
           <div className="section-title">

@@ -5,6 +5,7 @@ import { BUILTIN_CATALOG } from '@core/catalog';
 import { schematicNavigation } from '@core/schematicView';
 import { pcbViewState } from '@core/pcbView';
 import { applyCommand, type Command } from '@core/commands';
+import { isTextFile } from '@core/extensions';
 import { groupViews } from '@core/groups';
 import { MANIFEST_NAME, packProject, toJson, type Package, type PackageListing } from '@core/package';
 import { createProject, makeLookup, newId, normalizeModule, normalizeProject } from '@core/project';
@@ -19,6 +20,8 @@ const ACTIVITY_LIMIT = 300;
 const SAVE_DELAY_MS = 350;
 /** Consecutive edits of the same firmware file within this window share one undo step. */
 const COALESCE_MS = 4000;
+/** A file of an extension is read as text for a person or an agent up to this size. */
+const MAX_TEXT_BYTES = 2 * 1024 * 1024;
 
 /**
  * The single owner of the live project. Everything — the UI over WebSocket and agents
@@ -331,17 +334,17 @@ export class ProjectStore extends EventEmitter {
   /** The package as the Project place lists it: every file, the manifest first, with its size. */
   listing(): PackageListing {
     const { manifest, texts, binaries } = this.pack();
-    const size = (path: string) => {
+    const size = ({ path, holds }: Package['manifest']['files'][number]) => {
       if (path in texts) return Buffer.byteLength(texts[path]);
       if (path in binaries) return binaries[path].length;
-      const file = this.assetPath(path);
-      return file ? statSync(file).size : 0;
+      const file = holds === 'file' ? this.folder.filePath(path) : this.assetPath(path);
+      return file && existsSync(file) ? statSync(file).size : 0;
     };
     return {
       folder: this.folder.dir,
       files: [
         { path: MANIFEST_NAME, holds: 'project', kind: 'manifest', title: manifest.project.name, summary: 'What this project is, and where everything is', bytes: Buffer.byteLength(toJson(manifest)) },
-        ...manifest.files.map((entry) => ({ ...entry, bytes: size(entry.path) })),
+        ...manifest.files.map((entry) => ({ ...entry, bytes: size(entry) })),
       ],
     };
   }
@@ -350,8 +353,12 @@ export class ProjectStore extends EventEmitter {
   fileText(path: string): string | null {
     const { manifest, texts } = this.pack();
     if (path === MANIFEST_NAME) return toJson(manifest);
-    if (!manifest.files.some((f) => f.path === path)) throw new Error(`"${path}" is not a file of this project.`);
-    return texts[path] ?? null;
+    const entry = manifest.files.find((f) => f.path === path);
+    if (!entry) throw new Error(`"${path}" is not a file of this project.`);
+    if (entry.holds !== 'file') return texts[path] ?? null;
+    // A file of an extension is on disk as it is: read when it is text of a size worth reading.
+    const file = this.folder.filePath(path);
+    return isTextFile(path) && existsSync(file) && statSync(file).size <= MAX_TEXT_BYTES ? readFileSync(file, 'utf8') : null;
   }
 
   /** Writes the whole project as one .zip archive: the package, with its assets. */
@@ -361,7 +368,8 @@ export class ProjectStore extends EventEmitter {
     const files: Record<string, Uint8Array> = { [MANIFEST_NAME]: Buffer.from(toJson(manifest)) };
     const missing: string[] = [];
     for (const entry of manifest.files) {
-      const bytes = entry.path in texts ? Buffer.from(texts[entry.path]) : binaries[entry.path] ?? this.asset(entry.path);
+      const kept = entry.holds === 'file' ? this.folder.filePath(entry.path) : null;
+      const bytes = entry.path in texts ? Buffer.from(texts[entry.path]) : binaries[entry.path] ?? (kept ? (existsSync(kept) ? readFileSync(kept) : null) : this.asset(entry.path));
       if (bytes) files[entry.path] = bytes;
       else missing.push(entry.path);
     }
@@ -393,9 +401,14 @@ export class ProjectStore extends EventEmitter {
     return this.adopt(createProject(name?.trim() || 'Untitled robot'), origin);
   }
 
-  /** Opens a project that was built in memory as a new package. The previous project stays on disk. */
-  adopt(project: Project, origin: string): string {
-    this.replaceProject(project, new PackageFolder(newFolder(this.projectsDir, project.name)), [], origin);
+  /**
+   * Opens a project that was built in memory as a new package. The previous project stays on disk.
+   * `files` are the files it brings that are not in the project itself — those of its extensions — by their path in the package.
+   */
+  adopt(project: Project, origin: string, files: Record<string, string> = {}): string {
+    const folder = new PackageFolder(newFolder(this.projectsDir, project.name));
+    for (const [path, text] of Object.entries(files)) folder.putFile(path, Buffer.from(text, 'utf8'));
+    this.replaceProject(project, folder, [], origin);
     return this.filePath;
   }
 
@@ -412,8 +425,11 @@ export class ProjectStore extends EventEmitter {
     const now = new Date().toISOString();
     const folder = new PackageFolder(newFolder(this.projectsDir, from.project.name));
     for (const entry of from.folder.manifest().files) {
-      const file = entry.holds === 'asset' ? from.folder.assetPath(entry.path) : null;
-      if (file) folder.putAsset(entry.path, readFileSync(file));
+      const file = entry.holds === 'asset' ? from.folder.assetPath(entry.path) : entry.holds === 'file' ? from.folder.filePath(entry.path) : null;
+      if (!file || !existsSync(file)) continue;
+      // An imported model goes where models are kept; a file of an extension keeps its own path.
+      if (entry.holds === 'asset') folder.putAsset(entry.path, readFileSync(file));
+      else folder.putFile(entry.path, readFileSync(file));
     }
     this.replaceProject({ ...from.project, id: newId(), createdAt: now, updatedAt: now }, folder, from.carried, origin);
     return this.filePath;

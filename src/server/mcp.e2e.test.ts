@@ -225,4 +225,42 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(bad.isError).toBe(true);
     expect(bad.content[0].text).toMatch(/does not exist/);
   });
+
+  it('lets an agent add an app made for this robot: its files into the project, a button in Build — and nothing runs without the person', async () => {
+    const pi = await call('add_part', { moduleId: 'controller.raspberry-pi-zero-2w', name: 'Vision' });
+    const made = await call('set_extension', {
+      id: 'calibrate',
+      title: 'Servo calibration',
+      description: 'Finds each servo\'s neutral.',
+      icon: 'wrench',
+      partId: pi.id,
+      files: [{ path: 'calibrate.js', text: 'console.log("ok")\n' }, { path: 'guide.html', text: '<h1>Guide</h1>' }],
+      actions: [{ label: 'Calibrate', kind: 'run', file: 'calibrate.js' }, { label: 'Guide', kind: 'open', file: 'guide.html' }],
+    });
+    expect(made).toMatchObject({ id: 'calibrate', written: 2, files: ['calibrate.js', 'guide.html'], buttons: [{ id: 'calibrate', starts: 'node calibrate.js' }, { id: 'guide', starts: 'open guide.html' }] });
+    expect(readFileSync(join(made.folder, 'calibrate.js'), 'utf8')).toBe('console.log("ok")\n');
+
+    const listed = await call('list_extensions');
+    expect(listed.extensions).toMatchObject([{ id: 'calibrate', for: `${pi.id} · Vision`, bytes: 32, allowedToRun: false }]);
+    expect(listed.rules.runnable).toContain('.py');
+    // It is in the package, readable like any file of it, and in the build plan.
+    expect((await call('list_project_files')).files.map((f: any) => f.path)).toEqual(expect.arrayContaining(['extensions/extensions.json', 'extensions/calibrate/calibrate.js']));
+    expect((await call('read_project_file', { path: 'extensions/calibrate/guide.html' })).text).toBe('<h1>Guide</h1>');
+    expect((await call('get_build_plan')).extensions).toMatchObject([{ id: 'calibrate', title: 'Servo calibration' }]);
+
+    // Running it is the person's call: with no window open to ask in, the agent is refused.
+    const run = await raw('run_extension', { id: 'calibrate' });
+    expect(run.isError).toBe(true);
+    expect(run.content[0].text).toMatch(/needs the user's approval/);
+    // So is copying a file of this computer into the project, where the agent could read it back: only text is its own.
+    const copy = await raw('set_extension', { id: 'calibrate', files: [{ path: 'keys.txt', from: process.execPath }] });
+    expect(copy.isError).toBe(true);
+    expect(copy.content[0].text).toMatch(/needs the user's approval/);
+    expect((await call('list_extensions')).extensions[0].files).toEqual(['calibrate.js', 'guide.html']);
+    expect((await raw('set_extension', { id: 'calibrate', actions: [{ label: 'Go', kind: 'run', file: 'guide.html' }] })).content[0].text).toMatch(/cannot be started/);
+
+    expect(await call('remove_extension', { id: 'calibrate', deleteFiles: true })).toMatchObject({ removed: 'calibrate', filesOnDisk: 'deleted' });
+    expect((await call('list_extensions')).extensions).toEqual([]);
+    await call('remove_parts', { partIds: [pi.id] });
+  });
 });

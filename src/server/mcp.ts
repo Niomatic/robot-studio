@@ -6,6 +6,7 @@ import type { ApprovalBroker } from './Approvals';
 import type { BoardService } from './board/BoardService';
 import type { BuildService } from './build/BuildService';
 import type { DiagnosticsService } from './diagnostics/DiagnosticsService';
+import type { ExtensionService } from './extensions/ExtensionService';
 import type { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import type { MotionSweep } from './diagnostics/MotionSweep';
 import type { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
@@ -26,6 +27,7 @@ import { registerLanguageTools } from './mcp/languageTools';
 import { registerAnalysisTools } from './mcp/analysisTools';
 import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerBuildTools } from './mcp/buildTools';
+import { registerExtensionTools } from './mcp/extensionTools';
 import { registerWireTools } from './mcp/wireTools';
 import { registerCatalogTools } from './mcp/catalogTools';
 import { registerBoardTools } from './mcp/boardTools';
@@ -87,6 +89,8 @@ export interface McpContext {
   serial?: SerialMonitor;
   /** The Run console: Python run on this computer, files deployed to a Linux controller. */
   runs?: RunService;
+  /** The apps and tools made for this robot: their files in the project folder, and running them. */
+  extensions?: ExtensionService;
   approvals: ApprovalBroker;
   /** The windows of the studio; absent in tests that build a context without them. */
   windows?: WindowService;
@@ -184,6 +188,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   if (ctx.kicad) registerKicadTools(tool, ctx.kicad);
   registerAnalysisTools(tool, ctx);
   registerBuildTools(tool, ctx);
+  if (ctx.extensions) registerExtensionTools(tool, ctx, ctx.extensions);
   registerWindowTools(tool, ctx);
 
   return server;

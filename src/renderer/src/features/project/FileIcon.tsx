@@ -18,6 +18,7 @@ const ICONS: Record<string, LucideIcon> = {
   library: Box,
   model: Box,
   picture: Image,
+  extensions: LayoutGrid,
   data: FileJson,
 };
 

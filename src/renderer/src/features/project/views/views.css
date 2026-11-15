@@ -112,6 +112,10 @@
 .pv-control > footer, .pv-connection > footer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 
 /* ── connections: who sends, how, to which board ── */
+/* A button of an app: what is written on it, and what it starts. */
+.pv-app-button { display: flex; align-items: flex-start; gap: 10px; }
+.pv-app-button .pv-tag { flex: none; color: var(--text); font-weight: 600; }
+.pv-app-button.this .pv-tag { border-color: var(--accent); color: var(--accent); }
 .pv-connection { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
 .pv-connection > header { display: flex; align-items: center; gap: 12px; }
 .pv-connection > header b { font-size: 14px; font-weight: 650; }

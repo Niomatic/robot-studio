@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { MANIFEST_NAME, readManifest, toJson, unpackProject, type Manifest, type Package, type Unpacked } from '@core/package';
+import { MANIFEST_NAME, checkPath, readManifest, toJson, unpackProject, type Manifest, type Package, type Unpacked } from '@core/package';
 
 const ASSETS = 'assets/models';
 
@@ -105,5 +105,18 @@ export class PackageFolder {
   putAsset(name: string, bytes: Uint8Array): void {
     mkdirSync(join(this.dir, ASSETS), { recursive: true });
     writeFileSync(join(this.dir, ASSETS, basename(name)), bytes);
+  }
+
+  /** Where a file of the package is on disk, by its path in the manifest. A file of an extension is read from there: a save never rewrites it. */
+  filePath(path: string): string {
+    return join(this.dir, checkPath(path));
+  }
+
+  /** Puts a file the project brings with it — a file of an extension — into the folder, whole. */
+  putFile(path: string, bytes: Uint8Array): void {
+    const file = this.filePath(path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(`${file}.tmp`, bytes);
+    renameSync(`${file}.tmp`, file);
   }
 }

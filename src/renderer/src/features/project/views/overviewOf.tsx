@@ -9,6 +9,7 @@ import { BoardOverview } from './BoardOverview';
 import { CodeOverview } from './CodeOverview';
 import { ConnectionsOverview } from './ConnectionsOverview';
 import { ControlsOverview } from './ControlsOverview';
+import { ExtensionsOverview } from './ExtensionsOverview';
 import { JointsOverview } from './JointsOverview';
 import { MotionOverview } from './MotionOverview';
 import { NetsOverview } from './NetsOverview';
@@ -31,6 +32,8 @@ const BY_KIND: Record<string, ComponentType<OverviewProps>> = {
   code: CodeOverview,
   controls: ControlsOverview,
   connections: ConnectionsOverview,
+  extensions: ExtensionsOverview,
+  'extension-file': ExtensionsOverview,
   model: AssetOverview,
   picture: PictureOverview,
 };

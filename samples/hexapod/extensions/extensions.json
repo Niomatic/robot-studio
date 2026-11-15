@@ -1,0 +1,30 @@
+{
+  "extensions": [
+    {
+      "id": "remote",
+      "title": "Remote control",
+      "files": ["remote.py"],
+      "actions": [
+        {
+          "id": "open",
+          "label": "Open the remote",
+          "detail": "A small window with the keys; hold one to walk",
+          "kind": "run",
+          "file": "remote.py"
+        },
+        {
+          "id": "check",
+          "label": "Show what it sends",
+          "detail": "Prints the line each key sends — opens no window, sends nothing",
+          "kind": "run",
+          "file": "remote.py",
+          "args": ["--check"]
+        }
+      ],
+      "description": "Drives the robot from this computer over its own Wi-Fi network (Hexapod-H1): W A S D walk and step, Q E turn, Space stops. It sends the gait controller the lines its firmware reads, on UDP port 4210. Needs Python with tkinter; never tried on a real robot.",
+      "icon": "gamepad",
+      "color": "#f26b21",
+      "partId": "U1"
+    }
+  ]
+}
