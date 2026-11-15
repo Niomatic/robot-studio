@@ -1,5 +1,5 @@
 import { generatePinMap, isPython, pinMapFileName } from './pinmap';
-import type { ModuleLookup, Project } from './types';
+import type { ModuleDef, ModuleLookup, Project } from './types';
 
 /** A controller's firmware laid out the way the Arduino build system expects it. */
 export interface Sketch {
@@ -84,4 +84,15 @@ export function parseCompilerOutput(text: string, sketchDir: string): CompilerMe
     }
   }
   return out;
+}
+
+/**
+ * Where a controller's code opens (brief 124): its main file — the sketch's .ino, a main.py — else its
+ * first file, else the pin map the wiring generates (there before anyone writes code). `files` is how many
+ * source files it has.
+ */
+export function codeEntry(project: Project, partId: string, def: ModuleDef): { path: string; files: number } {
+  const files = project.firmware.filter((file) => file.partId === partId).map((file) => file.path);
+  const path = files.find((p) => p.endsWith('.ino')) ?? files.find((p) => /(^|\/)main\.py$/.test(p)) ?? files[0] ?? pinMapFileName(def);
+  return { path, files: files.length };
 }

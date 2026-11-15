@@ -12,18 +12,20 @@ const on = (attrs: Record<string, string>) => ({ closest: (selector: string) => 
 
 function setup(editable = true) {
   const project: Project = { ...createProject('Menu'), parts: [{ id: 'U1', moduleId: 'm', name: 'Gait controller', position: [0, 0, 0], rotation: [0, 0, 0], schematicAppearance: { title: 'ESP32 controller' } }], nets: [{ id: 'N1', name: 'TX', nodes: [] }] };
-  const act: SheetActions = { editable, allPins: false, customize: vi.fn(), manage: vi.fn(), showIn3D: vi.fn(), selectNet: vi.fn(), routeAutomatically: vi.fn(), add: vi.fn(), tidy: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn() };
+  const act: SheetActions = { editable, allPins: false, customize: vi.fn(), manage: vi.fn(), showIn3D: vi.fn(), openCode: vi.fn(), programmable: (id: string) => id === 'U1', selectNet: vi.fn(), routeAutomatically: vi.fn(), add: vi.fn(), tidy: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn() };
   return { project, act };
 }
 const labels = (items: MenuItem[]) => items.map((item) => item === 'separator' ? '—' : item.label);
 const pick = (items: MenuItem[], label: string) => (items.find((item) => item !== 'separator' && item.label === label) as Exclude<MenuItem, 'separator'>);
 
 describe('the right-click menu of a schematic sheet (brief 123)', () => {
-  it('offers a unit its picture and title, managing it, and the 3D view', () => {
+  it('offers a unit its code when it is programmed, its picture and title, managing it, and the 3D view', () => {
     const { project, act } = setup();
     const menu = sheetMenu(project, on({ 'data-part-id': 'U1' }), act);
     expect(menu.title).toBe('U1 · ESP32 controller');
-    expect(labels(menu.items)).toEqual(['Picture and title…', 'Manage…', '—', 'Show in 3D']);
+    expect(labels(menu.items)).toEqual(['Open its code', '—', 'Picture and title…', 'Manage…', '—', 'Show in 3D']);
+    pick(menu.items, 'Open its code').run();
+    expect(act.openCode).toHaveBeenCalledWith('U1');
     pick(menu.items, 'Picture and title…').run();
     expect(act.customize).toHaveBeenCalledWith({ kind: 'part', id: 'U1' });
     pick(menu.items, 'Show in 3D').run();

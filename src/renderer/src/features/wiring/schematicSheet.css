@@ -139,3 +139,9 @@
 .schematic-workspace .schematic-avatar-peek-card img { display: block; margin-bottom: 6px; object-fit: contain; }
 .schematic-workspace .schematic-avatar-peek-card strong { font-size: 13px; font-weight: 600; }
 .schematic-workspace .schematic-avatar-peek-card span { color: var(--text-2); font-size: 11px; }
+/* A programmed unit's link to its code (brief 124). */
+.schematic-workspace .schematic-code-link { color: var(--accent); cursor: pointer; outline: none; }
+.schematic-workspace .schematic-code-link rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; stroke-opacity: 0.55; }
+.schematic-workspace .schematic-code-link text { fill: var(--accent); font: 600 10.5px var(--font); }
+.schematic-workspace .schematic-code-link:hover rect,
+.schematic-workspace .schematic-code-link:focus-visible rect { stroke-opacity: 1; stroke-width: 1.4; }

@@ -50,6 +50,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const [peek, setPeek] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; title: string; items: MenuItem[] } | null>(null);
   const setWorkspace = useApp((s) => s.setWorkspace);
+  const openCode = useApp((s) => s.openCode);
   const [flash, setFlash] = useState<string[]>([]);
   const local = useMemo(() => projectForSchematicScope(project, lookup, target), [project, lookup, targetKey]);
   const symbols = useMemo(() => sheetSymbols(local, lookup, allPins, drag.moved), [local, lookup, allPins, drag.moved]);
@@ -141,6 +142,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     setMenu({ x: e.clientX, y: e.clientY, ...sheetMenu(project, e.target as Element, {
       editable, allPins, customize, manage,
       showIn3D: (id) => { select([id]); setWorkspace('assembly'); },
+      openCode: (id) => { const sym = symbols.find((item) => item.part.id === id); if (sym?.code) openCode({ partId: id, path: sym.code.path, line: 1 }); },
+      programmable: (id) => !!symbols.find((item) => item.part.id === id)?.code,
       selectNet,
       routeAutomatically: (net) => void dispatch({ type: 'schematic.wires.set', net, wires: null }),
       add: place,
@@ -156,7 +159,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       <g transform={sheet.transform}>
         <rect x={-20000} y={-20000} width={40000} height={40000} fill="url(#schematic-grid)" onPointerDown={sheet.beginPan} />
         {nets.map((view) => <NetLines key={view.net.id} view={view} strong={strong === view.net.id} faded={!!strong && strong !== view.net.id} onPick={() => selectNet(view.net.id)} onHover={(over) => setHovered(over ? view.net.id : null)} />)}
-        {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => { e.stopPropagation(); select([sym.part.id], e.shiftKey || e.ctrlKey); if (editable) drag.begin(e, sym.part.id, sym); }} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} />)}
+        {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => { e.stopPropagation(); select([sym.part.id], e.shiftKey || e.ctrlKey); if (editable) drag.begin(e, sym.part.id, sym); }} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} onCode={sym.code ? () => openCode({ partId: sym.part.id, path: sym.code!.path, line: 1 }) : undefined} />)}
         {peeked && !drag.moved && <AvatarPeek sym={peeked} scale={sheet.view.k} />}
         {editing && <WireEditor view={editing} onGrab={(e, link, segment) => wireDrag.begin(e, editing, link, segment)} />}
         {fromEnd && cursor && <path className="rubber" d={`M${fromEnd.x},${fromEnd.y}H${(fromEnd.x + cursor[0]) / 2}V${cursor[1]}H${cursor[0]}`} fill="none" />}

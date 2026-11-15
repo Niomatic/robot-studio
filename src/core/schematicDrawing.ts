@@ -2,6 +2,7 @@ import { AUTO_NET } from './commands/shared';
 import { schematicPicture, schematicTitle, symbolLayout, type SymbolLayout } from './schematic';
 import { outward, routeConnections, segmentsOf, wireGeometry, type WireLink, type WirePoint, type WireSegment } from './schematicRouting';
 import { wirePath } from './schematicWires';
+import { codeEntry } from './sketch';
 import type { SymbolSide } from './symbols';
 import type { ModuleDef, ModuleLookup, Net, PartInstance, PinRef, Project } from './types';
 
@@ -22,6 +23,8 @@ export interface Sym {
   /** Beside the picture: its friendly title, and what it exactly is. */
   title?: string;
   detail?: string;
+  /** A programmed unit: the file its code opens on, and how many source files it has (brief 124). */
+  code?: { path: string; files: number };
 }
 
 /** A pin of a symbol, where a wire or a label attaches on the sheet. */
@@ -127,7 +130,7 @@ export function sheetSymbols(project: Project, lookup: ModuleLookup, allPins: bo
     const at = moved?.id === part.id ? moved : (part.schematic ?? { x: 60, y: 40 });
     const picture = schematicPicture(project, lookup, part);
     const layout = symbolLayout(def, allPins || !connected.size ? undefined : connected, !!picture);
-    list.push({ part, def, layout, x: at.x, y: at.y, ...(picture ? { picture, ...schematicTitle(part, def) } : {}) });
+    list.push({ part, def, layout, x: at.x, y: at.y, ...(picture ? { picture, ...schematicTitle(part, def) } : {}), ...(def.programmable ? { code: codeEntry(project, part.id, def) } : {}) });
   }
   return list;
 }

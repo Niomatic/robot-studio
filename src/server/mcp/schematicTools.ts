@@ -19,8 +19,8 @@ function drawingOf(project: Project, lookup: ModuleLookup, boardId: string, shee
   const netOf = new Map(project.nets.flatMap((net) => net.nodes.map((node): [string, string] => [pinKey(node), net.name])));
   return {
     grid: SCH.grid,
-    symbols: symbols.map(({ part, layout, x, y, picture, title, detail }) => ({
-      part: part.id, at: [x, y], box: [x + layout.body.x0, y + layout.body.y0, x + layout.body.x1, y + layout.body.y1], picture: !!picture, ...(title ? { title, ...(detail ? { detail } : {}) } : {}),
+    symbols: symbols.map(({ part, layout, x, y, picture, title, detail, code }) => ({
+      part: part.id, at: [x, y], box: [x + layout.body.x0, y + layout.body.y0, x + layout.body.x1, y + layout.body.y1], picture: !!picture, ...(title ? { title, ...(detail ? { detail } : {}) } : {}), ...(code ? { code: { opens: code.path, files: code.files } } : {}),
       pins: layout.pins.map((pin) => ({ pin: `${part.id}.${pin.pin.id}`, at: [x + pin.x, y + pin.y], side: pin.side, ...(netOf.has(`${part.id}.${pin.pin.id}`) ? { net: netOf.get(`${part.id}.${pin.pin.id}`) } : {}) })),
     })),
     nets: nets.map((view) => ({
@@ -46,7 +46,7 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     const board = boardById(store.project, boardId);
     return { boardId: board.id, sheets: boardSheets(store.project, board.id).map((sheet, index) => ({ ...sheet, primary: index === 0, parts: partsForSchematicSheet(store.project, board.id, sheet.id).map((part) => part.id) })) };
   });
-  tool('get_schematic_sheet', { description: 'Read one drawing page with its real parts and global net references, including the physical board and drawing page of remote endpoints. Omitting sheetId reads the first sheet. The PCB is shared by all sheets of its board. "drawing" is the page as the window draws it, in sheet units (grid 20, +y down): every symbol with its box and each pin\'s anchor and side; every net drawn as wires (each run pin to pin with its points, hand-drawn or routed), junction dots, hops where it crosses another net, or as labels. Use it to draw wires with draw_schematic_wires.', input: { boardId: z.string(), sheetId: z.string().optional() } }, ({ boardId, sheetId }) => {
+  tool('get_schematic_sheet', { description: 'Read one drawing page with its real parts and global net references, including the physical board and drawing page of remote endpoints. Omitting sheetId reads the first sheet. The PCB is shared by all sheets of its board. "drawing" is the page as the window draws it, in sheet units (grid 20, +y down): every symbol with its box and each pin\'s anchor and side (a unit with a picture with its title; a programmed unit with "code", the file its link on the sheet opens — set_ui_state code opens it for the person); every net drawn as wires (each run pin to pin with its points, hand-drawn or routed), junction dots, hops where it crosses another net, or as labels. Use it to draw wires with draw_schematic_wires.', input: { boardId: z.string(), sheetId: z.string().optional() } }, ({ boardId, sheetId }) => {
     const project = store.project;
     const sheet = schematicSheetById(project, boardId, sheetId);
     const parts = partsForSchematicSheet(project, boardId, sheet.id);

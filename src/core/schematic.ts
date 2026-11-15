@@ -15,6 +15,8 @@ export const PICTURE_BAND = 40;
 /** The avatar's side, and the narrowest a box with one may be (room for its title beside it). */
 export const AVATAR = 50;
 const PICTURED_MIN_WIDTH = 220;
+/** The size of the link to a programmed unit's code. */
+export const CODE_LINK = { width: 54, height: 18 };
 
 export interface SymbolPin {
   pin: PinDef;
@@ -42,6 +44,8 @@ export interface SymbolLayout {
   picture?: SymbolBounds;
   /** Where its title and what it is go, beside the picture. */
   title?: SymbolBounds;
+  /** The link to its code, at the top right of the box: only a module that is programmed (brief 124). */
+  code?: SymbolBounds;
 }
 
 const cache = new WeakMap<ModuleDef, SymbolLayout>();
@@ -67,6 +71,9 @@ function layoutOf(def: ModuleDef, pinsShown: PinDef[], picture = false): SymbolL
   const rows = Math.max(left.length, right.length, 1);
   const height = Math.ceil((header + rows * SCH.pitch + SCH.bottom) / SCH.grid) * SCH.grid;
 
+  // A programmed unit links to its code from the top right of its box, in the header above its pins.
+  const top = picture ? 8 : 6;
+  const code = def.programmable ? { x0: width - 8 - CODE_LINK.width, y0: top, x1: width - 8, y1: top + CODE_LINK.height } : undefined;
   const pins: SymbolPin[] = [];
   left.forEach((pin, i) => pins.push({ pin, side: 'left', x: -SCH.stub, y: header + i * SCH.pitch + SCH.pitch / 2 }));
   right.forEach((pin, i) => pins.push({ pin, side: 'right', x: width + SCH.stub, y: header + i * SCH.pitch + SCH.pitch / 2 }));
@@ -78,7 +85,8 @@ function layoutOf(def: ModuleDef, pinsShown: PinDef[], picture = false): SymbolL
     body: { x0: 0, y0: 0, x1: width, y1: height },
     // Its name and what it is sit under a plain box; a box with a picture carries them in its header.
     bounds: { x0: -SCH.stub - 12, y0: -32, x1: width + SCH.stub + 12, y1: height + (picture ? 24 : 110) },
-    ...(picture ? { picture: { x0: 8, y0: 8, x1: 8 + AVATAR, y1: 8 + AVATAR }, title: { x0: 18 + AVATAR, y0: 8, x1: width - 8, y1: 8 + AVATAR } } : {}),
+    ...(code ? { code } : {}),
+    ...(picture ? { picture: { x0: 8, y0: 8, x1: 8 + AVATAR, y1: 8 + AVATAR }, title: { x0: 18 + AVATAR, y0: 8, x1: (code ? code.x0 - 6 : width - 8), y1: 8 + AVATAR } } : {}),
   };
 }
 

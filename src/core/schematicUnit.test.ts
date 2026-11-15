@@ -3,6 +3,7 @@ import { applyCommand, type Command } from './commands';
 import { createProject } from './project';
 import { AVATAR, PICTURE_BAND, schematicTitle, symbolLayout } from './schematic';
 import { sheetSymbols } from './schematicDrawing';
+import { codeEntry } from './sketch';
 import type { ModuleDef, Project } from './types';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=';
@@ -56,5 +57,28 @@ describe('a unit with a picture (brief 121)', () => {
     expect(() => set({ kind: 'part', id: t.id }, 'line\nbreak')).not.toThrow();
     expect(() => set({ kind: 'board', id: 'PCB1' }, 'Main board')).toThrow(/belongs to a part/);
     expect(() => set({ kind: 'group', id: 'modules' }, 'Modules')).toThrow(/belongs to a part/);
+  });
+});
+
+describe('a programmed unit links to its code (brief 124)', () => {
+  const CONTROLLER: ModuleDef = { ...BOX, id: 'test.controller', programmable: { platform: 'arduino-avr', fqbn: 'arduino:avr:nano', logicVoltage: 5 } } as ModuleDef;
+
+  it('keeps a place for the link at the top right, beside the title, with or without a picture', () => {
+    for (const picture of [false, true]) {
+      const layout = symbolLayout(CONTROLLER, undefined, picture);
+      expect(layout.code!.x1).toBe(layout.width - 8);
+      expect(layout.code!.y1).toBeLessThanOrEqual(layout.pins[0].y - 10);
+      if (picture) expect(layout.title!.x1).toBeLessThan(layout.code!.x0);
+    }
+    expect(symbolLayout(BOX).code).toBeUndefined();
+  });
+
+  it('opens on the main file, else the first, else the pin map the wiring generates', () => {
+    const project = createProject('Code');
+    const files = (paths: string[]) => ({ ...project, firmware: paths.map((path) => ({ partId: 'U1', path, content: '' })) });
+    expect(codeEntry(files(['lib/gait.h', 'main.ino']), 'U1', CONTROLLER)).toEqual({ path: 'main.ino', files: 2 });
+    expect(codeEntry(files(['vision/util.py', 'vision/main.py']), 'U1', CONTROLLER).path).toBe('vision/main.py');
+    expect(codeEntry(files(['notes.h']), 'U1', CONTROLLER).path).toBe('notes.h');
+    expect(codeEntry(files([]), 'U1', CONTROLLER)).toEqual({ path: 'pins.h', files: 0 });
   });
 });

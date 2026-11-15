@@ -1,3 +1,4 @@
+import { CodeXml } from 'lucide-react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { SymbolSide } from '@core/symbols';
 import type { PinRef } from '@core/types';
@@ -21,6 +22,20 @@ interface SymbolBoxProps {
   onPin(ref: PinRef): void;
   /** The pointer is on (true) or leaves (false) the part's picture: the sheet shows it large. */
   onPeek?(over: boolean): void;
+  /** Opens the unit's code in the Code place; only a programmed unit has the link. */
+  onCode?(): void;
+}
+
+/** The link from a programmed unit to its code (brief 124): a small chip at the top right of its box. */
+function CodeLink({ sym, open }: { sym: Sym; open(): void }) {
+  const at = sym.layout.code!;
+  const files = sym.code?.files ?? 0;
+  return <g className="schematic-code-link" role="link" tabIndex={0} aria-label={`Open the code of ${sym.part.id}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); open(); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(); } }}>
+    <title>{`Open the code of ${sym.part.id} in Code · ${files ? `${files} source file${files === 1 ? '' : 's'}, opens ${sym.code!.path}` : `no code yet: opens its pin map, ${sym.code?.path}`}`}</title>
+    <rect x={at.x0} y={at.y0} width={at.x1 - at.x0} height={at.y1 - at.y0} rx={5} />
+    <CodeXml x={at.x0 + 6} y={at.y0 + 3} width={12} height={12} />
+    <text x={at.x0 + 22} y={at.y0 + 13}>Code</text>
+  </g>;
 }
 
 /** At most `count` lines of `columns` characters; what does not fit ends in an ellipsis. */
@@ -69,7 +84,7 @@ function UnitHeader({ sym, onGrab, onPeek }: { sym: Sym; onGrab(e: ReactPointerE
   </>;
 }
 
-export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGrab, onPin, onPeek }: SymbolBoxProps) {
+export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGrab, onPin, onPeek, onCode }: SymbolBoxProps) {
   const { part, layout, def } = sym;
   const { width, height, body, bounds } = layout;
   const standard = def.schematicSymbol;
@@ -103,6 +118,7 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
       </> : <>
         <rect className="sym-body" width={width} height={height} pointerEvents="none" />
         <text className="sym-ref" x={0} y={-12} pointerEvents="none">{part.id}</text>
+        {layout.code && sym.code && onCode && <CodeLink sym={sym} open={onCode} />}
         {sym.picture && layout.picture && layout.title ? <UnitHeader sym={sym} onGrab={onGrab} onPeek={onPeek} /> : <>
           <text className="sym-name" pointerEvents="none">{names.map((line, i) => <tspan key={i} x={0} y={height + 21 + i * 18}>{line}</tspan>)}</text>
           <text className="schematic-symbol-role" pointerEvents="none">{roles.map((line, i) => <tspan key={i} x={0} y={height + 21 + names.length * 18 + i * 17}>{line}</tspan>)}</text>

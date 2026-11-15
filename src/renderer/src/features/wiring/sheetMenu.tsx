@@ -1,4 +1,4 @@
-import { Box, Image, LayoutGrid, Maximize, Plus, Rows3, Scan, Settings2, Spline, Workflow } from 'lucide-react';
+import { Box, CodeXml, Image, LayoutGrid, Maximize, Plus, Rows3, Scan, Settings2, Spline, Workflow } from 'lucide-react';
 import type { SchematicAppearanceTarget } from '@core/schematicAppearance';
 import type { Project } from '@core/types';
 import type { MenuItem } from '@/ui/ContextMenu';
@@ -11,6 +11,9 @@ export interface SheetActions {
   customize(target: SchematicAppearanceTarget): void;
   manage(target: SchematicManageTarget): void;
   showIn3D(partId: string): void;
+  /** Opens a programmed unit's code; `programmable` says which units have it. */
+  openCode(partId: string): void;
+  programmable(partId: string): boolean;
   selectNet(netId: string): void;
   routeAutomatically(netId: string): void;
   add(): void;
@@ -31,6 +34,7 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
   const part = partId ? project.parts.find((item) => item.id === partId) : undefined;
   if (part) {
     return { title: `${part.id} · ${part.schematicAppearance?.title ?? part.name}`, items: [
+      ...(act.programmable(part.id) ? [{ label: 'Open its code', icon: <CodeXml size={ICON} />, run: () => act.openCode(part.id) }, 'separator' as const] : []),
       { label: 'Picture and title…', icon: <Image size={ICON} />, run: () => act.customize({ kind: 'part', id: part.id }) },
       ...(act.editable ? [{ label: 'Manage…', icon: <Settings2 size={ICON} />, run: () => act.manage({ kind: 'part', partId: part.id }) }] : []),
       'separator',
