@@ -37,10 +37,16 @@
     "process": "3d-print",
     "material": "PETG",
     "fill": 1,
-    "note": "PETG in the accent colour, 0.2 mm layers, four layers flat on the bed. A drop of glue in the groove holds it.",
+    "note": "A drop of glue in the groove of the cover holds it.",
     "tolerance": "c",
     "finish": "as printed",
-    "revision": "A"
+    "revision": "A",
+    "steps": [
+      {
+        "op": "print",
+        "note": "In the accent colour: 0.2 mm layers, four layers flat on the bed."
+      }
+    ]
   },
   "solid": {
     "features": [

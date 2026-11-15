@@ -161,7 +161,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // The projects opened lately, for the Home page and for agents.
   const recent = new RecentProjects(store, opts.dataDir);
   // Everything it takes to build the robot, written into one folder (the Build place).
-  const build = new BuildService(store, solids, board, firmware, solids.exportsDir);
+  const build = new BuildService(store, solids, board, firmware, solids.exportsDir, drawings);
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
   const travel = new JointSweepAnalyzer(interference);
   const motions = new MotionSweep(interference);

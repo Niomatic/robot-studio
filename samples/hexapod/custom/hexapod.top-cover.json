@@ -97,7 +97,6 @@
     "process": "3d-print",
     "material": "PETG",
     "fill": 0.6,
-    "note": "PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print upside down, the roof on the bed: no supports. The four holes are M3 clearance.",
     "tolerance": "c",
     "finish": "as printed",
     "revision": "A",
@@ -107,6 +106,12 @@
         "diameter": 3.4,
         "fit": "H13",
         "note": "M3 clearance"
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print upside down, the roof on the bed: no supports."
       }
     ]
   },

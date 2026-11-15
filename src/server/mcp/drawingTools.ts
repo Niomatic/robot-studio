@@ -1,23 +1,32 @@
 import { z } from 'zod';
 import type { Command } from '@core/commands';
+import { THREAD_HELP } from '@core/drawing/thread';
 import { FIT_HELP } from '@core/drawing/tolerance';
+import { MAKING_OP, MAKING_OPS } from '@core/making';
+import { TEMPLATE_MATERIALS } from '@core/templates';
+import type { MakingOp } from '@core/types';
 import type { ToolRegistrar } from '../mcp';
 import type { DrawingService } from '../solids/DrawingService';
 import { settleWithin } from './settle';
 
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
 
-const featureTolerance = z.object({
+const featureRef = z.object({
   feature: z.enum(['hole', 'shaft']).describe('A hole (material around it) or a shaft / round boss'),
   diameter: z.number().positive().describe('Nominal diameter in mm, as the part is modelled: every round face of this kind and diameter is meant …'),
   near: vec3.optional().describe("… unless this is given: a point on the axis of the one that is meant, in the part's own frame (get_faces or get_drawing give the centres)"),
+});
+
+const featureTolerance = featureRef.extend({
   fit: z.string().optional().describe(`ISO 286 tolerance class: ${FIT_HELP}. Capital letters on a hole, small ones on a shaft`),
   limits: z.tuple([z.number(), z.number()]).optional().describe('Instead of a fit: [upper, lower] limit deviations in mm, e.g. [0.05, 0]'),
   ra_um: z.number().positive().optional().describe('Roughness of this surface, Ra in µm'),
-  note: z.string().optional().describe('A few words for the maker, e.g. "ream", "press fit for F693ZZ"'),
+  note: z.string().optional().describe('A few words for the maker, e.g. "press fit for F693ZZ"'),
+  thread: z.string().optional().describe(`A thread on it: ${THREAD_HELP}. The feature is modelled at the thread's nominal diameter (an M3 hole is Ø3, so that its screw fits it without a clash); the drawing gives the tap drill`),
+  thread_depth: z.number().positive().optional().describe('How far the thread runs, mm; left out: the whole length of the feature'),
 });
 
-/** MCP tools for how exact a made part has to be, and for its manufacturing drawing. */
+/** MCP tools for how a made part is made, how exact it has to be, and for its manufacturing drawing. */
 export function registerDrawingTools(tool: ToolRegistrar, drawings: DrawingService, run: (cmd: Command) => Record<string, unknown>): void {
   tool(
     'set_tolerances',
@@ -25,7 +34,7 @@ export function registerDrawingTools(tool: ToolRegistrar, drawings: DrawingServi
       description:
         'Say how exact a made part has to be — what its manufacturing drawing then states. ' +
         'tolerance: the general class of ISO 2768-1 for every size without a tolerance of its own — "f" fine (±0.05 up to 6 mm, ±0.1 to 30, ±0.15 to 120), "m" medium (±0.1, ±0.2, ±0.3), "c" coarse (±0.2 to 3 mm, ±0.3 to 6, ±0.5 to 30, ±0.8 to 120), "v" very coarse. As a guide: machined parts m or f, laser-cut sheet m, FDM prints c. ' +
-        'tolerances: fits or limits on single holes and shafts, found by what they are (kind, diameter and, to mean one of several, a point on its axis) — never by an index, so they survive an edit of the part; the list replaces the one before. ' +
+        'tolerances: what single holes and shafts have to be — a fit, limits or a thread ("thread":"M3": the hole table then says M3 and its tap drill) — found by what they are (kind, diameter and, to mean one of several, a point on its axis) — never by an index, so they survive an edit of the part; the list replaces the one before. ' +
         'ra_um: roughness of all surfaces, Ra in µm (preferred values 0.4, 0.8, 1.6, 3.2, 6.3, 12.5, 25). finish: surface treatment in words. revision: of the drawing. ' +
         'A field left out stays as it is; null clears it. Returns what the part now carries; a tolerance that matches no feature is reported in design_feedback (drawing.unmatched). ' +
         'Example: a bearing seat and a general class — {"moduleId":"custom.arm","tolerance":"m","tolerances":[{"feature":"hole","diameter":8,"near":[0,0,-40],"fit":"H7","note":"seat of F693ZZ"}]}',
@@ -43,10 +52,35 @@ export function registerDrawingTools(tool: ToolRegistrar, drawings: DrawingServi
   );
 
   tool(
+    'set_making',
+    {
+      description:
+        'Say how a made part is made — what a workshop reads on its drawing and in the build folder, and what the checks hold the part to. Every made part should say all of it; run_checks lists what one leaves unsaid (make.no_material, make.no_route, make.no_stock, make.thread_step …). ' +
+        `material: a real grade. Known, with their densities: ${TEMPLATE_MATERIALS.map((m) => m.name).join(', ')} — another name is kept as written, but its mass is then unknown. ` +
+        `stock: what it is cut from — form "sheet" [thickness], "rod" [diameter], "tube" [outer diameter, wall], "bar" [width, height] or "block" [x, y, z], sizes in mm. A laser-cut part must be as thick as its sheet. A printed part has none. ` +
+        `steps: its route, in the order it is done; the list replaces the one before. The first step gives the part its shape and follows from its process (3d-print → print · laser-cut → laser · cnc → mill, turn or saw). Each step is { op, note, on }: ${MAKING_OPS.map((op) => `"${op}" — ${MAKING_OP[op].what}`).join('; ')}. ` +
+        'note says what the step makes and what the maker has to know (for a print: layers, walls, infill, which face lies on the bed; for a finish: which). on names the holes or shafts the step works on, found by what they are (feature, diameter and, to mean one of several, a point on its axis — as in set_tolerances; get_drawing lists them); a hole no step names is made with the part\'s shape. ' +
+        'What a hole has to be — a fit, limits, a thread — is said with set_tolerances; a thread needs a "thread" step here. process changes how it is made as a whole. A field left out stays as it is; null clears it. ' +
+        'Example, a plate cut from sheet with four tapped holes and a reamed bearing seat: {"moduleId":"custom.plate","material":"Aluminium 5052","stock":{"form":"sheet","size":[3]},"steps":[{"op":"laser","note":"outline and all holes"},{"op":"ream","on":[{"feature":"hole","diameter":8}]},{"op":"thread","on":[{"feature":"hole","diameter":3}]},{"op":"deburr"},{"op":"finish","note":"anodise black"}]}',
+      write: true,
+      input: {
+        moduleId: z.string().describe('A custom part of this project'),
+        process: z.enum(['3d-print', 'cnc', 'laser-cut', 'sheet-metal', 'other']).optional(),
+        material: z.string().nullable().optional(),
+        fill: z.number().gt(0).max(1).nullable().optional().describe('How much of a printed part\'s volume is material, 0–1: its mass follows'),
+        note: z.string().nullable().optional().describe('Anything else the maker needs to know that is no step'),
+        stock: z.object({ form: z.enum(['sheet', 'rod', 'tube', 'bar', 'block']), size: z.array(z.number().positive()).min(1).max(3), note: z.string().optional() }).nullable().optional(),
+        steps: z.array(z.object({ op: z.enum(MAKING_OPS as [MakingOp, ...MakingOp[]]), note: z.string().optional(), on: z.array(featureRef).max(50).optional() })).max(40).nullable().optional(),
+      },
+    },
+    (a) => run({ type: 'module.making', id: a.moduleId, process: a.process, material: a.material, fill: a.fill, note: a.note, stock: a.stock, steps: a.steps }),
+  );
+
+  tool(
     'get_drawing',
     {
       description:
-        'The manufacturing drawing of a solid part, as data: its title block (material, process, general tolerance, surface, mass, scale, revision), the views of the sheet and where the section is cut, the overall sizes with what the general tolerance allows on each, and every hole and round boss — grouped by kind, with diameter, depth or "through", its fit and the limits that follow from it (mm), and the place of each one in the view that shows it as a circle and in the part\'s own frame. "warnings" lists what the sheet could not show or apply (a tolerance that matches no feature, a hole square to no view). ' +
+        'The manufacturing drawing of a solid part, as data: its title block (material, process, general tolerance, surface, mass, scale, revision), the views of the sheet and where the section is cut, the overall sizes with what the general tolerance allows on each, its stock and its route (how it is made, step by step, each step with the tags of the holes it works on), and every hole and round boss — grouped by kind, with its thread and tap drill when it has one, the step that makes it, with diameter, depth or "through", its fit and the limits that follow from it (mm), and the place of each one in the view that shows it as a circle and in the part\'s own frame. "warnings" lists what the sheet could not show or apply (a tolerance that matches no feature, a hole square to no view). ' +
         'Read it before set_tolerances to see which holes there are, and after it to check what the drawing now says. The sheet itself is written with export_drawing. Views follow the project\'s projection method (set_project_info "projection").',
       input: { moduleId: z.string() },
     },

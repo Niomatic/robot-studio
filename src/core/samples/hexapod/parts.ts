@@ -1,5 +1,5 @@
 import type { Feature } from '../../solid';
-import type { FeatureTolerance, MechPort, PartGroup, ToleranceClass, Vec2, Vec3 } from '../../types';
+import type { FeatureTolerance, MakingStep, MechPort, PartGroup, ToleranceClass, Vec2, Vec3 } from '../../types';
 import { ACROSS, BEARING, BOARD, BOARD_POSTS, BODY_OUTLINE, BRACKET, COLORS, COVER, COXA, FEMUR, FEMUR_POST, FRAME_POSTS, GAP, HORN, LEGS, LOBE, M3, MAST, ON_BOARD, PLATE, SERVO, TIBIA, TOP, type BoardSite, type LegSpec } from './dims';
 import { barXZ, block, drill, facePort, inset, nutPocket, roundY, roundZ, screwSeat } from './kit';
 import { h1CarrierDrills } from './pcbLayout';
@@ -30,7 +30,10 @@ export interface PartInput {
   description: string;
   material: 'PETG' | 'TPU' | 'FR-4';
   process: '3d-print' | 'pcb' | 'other';
-  note: string;
+  /** How it is made, step by step: its route (core/making.ts). The circuit board has none — a board house makes it from its fabrication files. */
+  steps?: MakingStep[];
+  /** What else the maker has to know, that is no step of its making. */
+  note?: string;
   /** How exact it has to be: the general class of its drawing, and the features that carry a tolerance of their own. */
   tolerance?: ToleranceClass;
   tolerances?: FeatureTolerance[];
@@ -47,7 +50,9 @@ export interface PartInput {
   group?: PartGroup;
 }
 
-const PRINT = 'PETG, 0.2 mm layers, 4 perimeters, 40 % gyroid infill.';
+/** How every structural part is printed; each adds how it lies on the bed, and what is pressed into it afterwards. */
+const PRINT = '0.2 mm layers, 4 perimeters, 40 % gyroid infill.';
+const printed = (how: string, ...then: MakingStep[]): MakingStep[] => [{ op: 'print', note: `${PRINT} ${how}` }, ...then];
 /** About what that recipe leaves of a small structural part — an estimate; weigh a print to refine it. */
 const PRINT_FILL = 0.6;
 const THROUGH = PLATE + 2;
@@ -97,7 +102,7 @@ function topPlate(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    note: `${PRINT} Print flat, top face down.`,
+    steps: printed('Print flat, top face down.'),
     ...PRINTED,
     tolerances: [M3_CLEAR],
     color: COLORS.frame,
@@ -131,7 +136,7 @@ function bottomPlate(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    note: `${PRINT} Print flat.`,
+    steps: printed('Print flat.'),
     ...PRINTED,
     tolerances: [M3_CLOSE, M3_CLEAR],
     color: COLORS.frame,
@@ -194,7 +199,7 @@ function coxaBracket(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    note: `${PRINT} Print with the web on the bed. Press an M3 nut into the pocket behind the femur pivot before fitting the servo.`,
+    steps: printed('Print with the web on the bed.', { op: 'insert', note: 'An M3 nut into the pocket behind the femur pivot, before the servo is fitted.' }),
     ...PRINTED,
     tolerances: [BEARING_SEAT, M3_CLOSE, M3_CLEAR],
     color: COLORS.bracket,
@@ -244,7 +249,7 @@ function femurPlate(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    note: `${PRINT} Print flat.`,
+    steps: printed('Print flat.'),
     ...PRINTED,
     tolerances: [M3_CLOSE, M3_CLEAR],
     color: COLORS.accent,
@@ -273,7 +278,7 @@ function femurFrame(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    note: `${PRINT} Print with the plate on the bed, post up. Press the two F693ZZ bearings in from the inside, flange first.`,
+    steps: printed('Print with the plate on the bed, post up.', { op: 'insert', on: [{ feature: 'hole', diameter: BEARING.od }], note: 'The two F693ZZ bearings, from the inside, flange first.' }),
     ...PRINTED,
     tolerances: [BEARING_SEAT, M3_CLOSE],
     color: COLORS.accent,
@@ -308,7 +313,7 @@ function tibia(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    note: `${PRINT} Print on its side (blade flat on the bed) for strength along the leg. Press an M3 nut into the pocket behind the pivot before fitting the servo.`,
+    steps: printed('Print on its side (blade flat on the bed) for strength along the leg.', { op: 'insert', note: 'An M3 nut into the pocket behind the pivot, before the servo is fitted.' }),
     ...PRINTED,
     tolerances: [M3_CLOSE, M3_CLEAR],
     color: COLORS.bracket,
@@ -342,7 +347,7 @@ function foot(): PartInput {
     material: 'TPU',
     process: '3d-print',
     fill: 0.5,
-    note: 'TPU 95A, 3 perimeters, 20 % infill. Print with the socket up.',
+    steps: [{ op: 'print', note: 'TPU 95A: 3 perimeters, 20 % infill. Print with the socket up.' }],
     ...PRINTED,
     tolerances: [{ feature: 'hole', diameter: 6, limits: [0, -0.2], note: 'push fit on the tibia peg' }],
     color: COLORS.foot,
@@ -385,7 +390,7 @@ function cameraMast(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    note: `${PRINT} Print with the upright's back on the bed.`,
+    steps: printed("Print with the upright's back on the bed."),
     ...PRINTED,
     // ISO 273 gives an M2 screw a close clearance hole of 2.2 mm.
     tolerances: [{ feature: 'hole', diameter: 2.2, fit: 'H12', note: 'M2 close clearance' }, M3_CLEAR],
@@ -436,7 +441,7 @@ function topCover(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    note: `${PRINT} Print upside down, the roof on the bed: no supports. The four holes are M3 clearance.`,
+    steps: printed('Print upside down, the roof on the bed: no supports.'),
     ...PRINTED,
     tolerances: [M3_CLEAR],
     color: COLORS.cover,
@@ -468,7 +473,8 @@ function coverLine(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: 1,
-    note: 'PETG in the accent colour, 0.2 mm layers, four layers flat on the bed. A drop of glue in the groove holds it.',
+    steps: [{ op: 'print', note: 'In the accent colour: 0.2 mm layers, four layers flat on the bed.' }],
+    note: 'A drop of glue in the groove of the cover holds it.',
     ...PRINTED,
     color: COLORS.accent,
     group: 'cover',

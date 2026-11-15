@@ -57,6 +57,18 @@ export const TEMPLATE_MATERIALS: TemplateMaterial[] = [
   { id: 'tpu', name: 'TPU', color: '#1c1d21', kind: 'plastic', density: 1.21e-3, process: '3d-print' },
   { id: 'acrylic', name: 'Acrylic', color: '#bfe3ee', kind: 'plastic', density: 1.18e-3, process: 'laser-cut' },
   { id: 'plywood', name: 'Plywood', color: '#c8a36a', kind: 'plastic', density: 0.6e-3, process: 'laser-cut' },
+  // The grades a robot's made parts are usually of (brief 137). Densities from the usual handbooks; those of brass and of carbon-fibre plate vary by a few per cent with the alloy and the lay-up.
+  { id: 'aluminium-5052', name: 'Aluminium 5052', color: '#cdd1d6', kind: 'metal', density: 2.68e-3, process: 'sheet-metal' },
+  { id: 'aluminium-7075', name: 'Aluminium 7075', color: '#bfc4cb', kind: 'metal', density: 2.81e-3, process: 'cnc' },
+  { id: 'stainless-304', name: 'Stainless steel 304', color: '#b4b9c0', kind: 'metal', density: 7.93e-3, process: 'cnc' },
+  { id: 'brass', name: 'Brass', color: '#c9a44c', kind: 'metal', density: 8.5e-3, process: 'cnc' },
+  { id: 'titanium-gr5', name: 'Titanium Grade 5', color: '#a5a8ad', kind: 'metal', density: 4.43e-3, process: 'cnc' },
+  { id: 'pom', name: 'POM (acetal)', color: '#f2f2ee', kind: 'plastic', density: 1.41e-3, process: 'cnc' },
+  { id: 'nylon-pa12', name: 'Nylon PA12', color: '#e9e7e1', kind: 'plastic', density: 1.01e-3, process: '3d-print' },
+  { id: 'abs', name: 'ABS', color: '#d8d6cf', kind: 'plastic', density: 1.04e-3, process: '3d-print' },
+  { id: 'asa', name: 'ASA', color: '#3b3d42', kind: 'plastic', density: 1.07e-3, process: '3d-print' },
+  { id: 'polycarbonate', name: 'Polycarbonate', color: '#cfe2ea', kind: 'plastic', density: 1.2e-3, process: 'laser-cut' },
+  { id: 'carbon-fibre', name: 'Carbon-fibre plate', color: '#23252a', kind: 'plastic', density: 1.55e-3, process: 'cnc' },
 ];
 
 /** Density in g/mm³ of a material given by template id ("pla") or display name ("PLA"); undefined when unknown. */

@@ -101,6 +101,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'module.define':
     case 'module.remove':
     case 'module.tolerances':
+    case 'module.making':
       result = applyModuleCommand(p, cmd, library);
       break;
 

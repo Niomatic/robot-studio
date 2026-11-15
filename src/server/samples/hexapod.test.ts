@@ -12,6 +12,7 @@ import { buildBom, totalMass } from '@core/checks';
 import { chainTo, pointAt } from '@core/ik';
 import { groupCounts } from '@core/groups';
 import { joints, poseAt } from '@core/joints';
+import { makingIssues } from '@core/making';
 import { motionDuration, motionJoints, motionOf, motionSpeeds, valuesAt } from '@core/motion';
 import { pcbPads, ratsnest } from '@core/pcb';
 import { pcbConfiguration } from '@core/pcbConfiguration';
@@ -491,6 +492,13 @@ describe('sample: Hexapod H1', () => {
     expect(bracket.find((h) => h.diameter === 8)).toMatchObject({ kind: 'hole', through: true, basis: 'limits', limits: { upper: -0.05, lower: -0.15 } });
     expect(bracket.filter((h) => h.diameter === 3.4).map((h) => [h.basis, h.limits])).toEqual([['H13', { upper: 0.18, lower: 0 }], ['H13', { upper: 0.18, lower: 0 }]]);
     expect((await holes(PART.femurFrame)).find((h) => h.diameter === 8)!.places).toHaveLength(2);
+
+    // Every made part says how it is made, step by step (brief 137) — and the bearings of the femur are pressed into the seats its drawing tags.
+    for (const def of made) expect(def.manufacturing!.steps?.[0], def.name).toMatchObject({ op: 'print', note: expect.stringMatching(/Print|layers/) });
+    const femur = (await drawings.drawing(PART.femurFrame)).data;
+    expect(femur.route.map((r) => [r.step, r.op, r.holes])).toEqual([[1, 'print', []], [2, 'insert', [femur.holes.find((h) => h.diameter === 8)!.tag]]]);
+    expect(femur.holes.find((h) => h.diameter === 8)).toMatchObject({ made_by: { step: 2, op: 'insert' }, callout: expect.stringContaining('· press in · press fit for F693ZZ') });
+    expect(makingIssues(project, lookup)).toEqual([]);
     const plate = (await drawings.drawing(PART.topPlate)).data;
     expect(plate.scale).toBe('1:2');
     // 24 servo screws, 8 frame posts, 4 board posts and 2 for the camera mast; a lead hole beside every coxa servo.

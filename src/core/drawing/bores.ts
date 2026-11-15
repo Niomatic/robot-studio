@@ -1,4 +1,4 @@
-import type { FeatureTolerance, Vec3 } from '../types';
+import type { FeatureRef, FeatureTolerance, MakingStep, Vec3 } from '../types';
 import type { CylinderFace } from './types';
 
 /**
@@ -86,14 +86,17 @@ function offAxis(bore: Bore, p: Vec3): number {
 /** How near its axis a tolerance's `near` point has to be to mean this bore. */
 const NEAR_MM = 0.05;
 
-const matches = (t: FeatureTolerance, bore: Bore): boolean => t.feature === bore.kind && Math.abs(t.diameter - bore.diameter) < 1e-3 && (!t.near || offAxis(bore, t.near) < NEAR_MM);
+const matches = (t: FeatureRef, bore: Bore): boolean => t.feature === bore.kind && Math.abs(t.diameter - bore.diameter) < 1e-3 && (!t.near || offAxis(bore, t.near) < NEAR_MM);
 
 /** The tolerance a bore carries: the one that names it by a point on its axis before the one for its whole diameter. */
 export const toleranceOf = (bore: Bore, tolerances: FeatureTolerance[]): FeatureTolerance | undefined =>
   tolerances.find((t) => t.near && matches(t, bore)) ?? tolerances.find((t) => !t.near && matches(t, bore));
 
-/** Tolerances that found no bore to apply to: the part changed, or the diameter or the point is off. */
-export const unmatched = (bores: Bore[], tolerances: FeatureTolerance[]): FeatureTolerance[] => tolerances.filter((t) => !bores.some((b) => matches(t, b)));
+/** Tolerances — or any other references to round features — that found no bore to apply to: the part changed, or the diameter or the point is off. */
+export const unmatched = <T extends FeatureRef>(bores: Bore[], refs: T[]): T[] => refs.filter((t) => !bores.some((b) => matches(t, b)));
+
+/** The step of a route that works on a bore: the last one that names it, by its place in the route; -1 when none does (it is made with the part's shape). */
+export const stepOn = (bore: Bore, steps: MakingStep[]): number => steps.findLastIndex((s) => s.on?.some((r) => matches(r, bore)));
 
 /** A feature tolerance in a line, for messages: "hole Ø8 H7 near [0, 0, -40]". */
-export const describeTolerance = (t: FeatureTolerance): string => `${t.feature} Ø${t.diameter}${t.fit ? ` ${t.fit}` : ''}${t.near ? ` near [${t.near.join(', ')}]` : ''}`;
+export const describeTolerance = (t: FeatureTolerance): string => `${t.feature} Ø${t.diameter}${t.fit ? ` ${t.fit}` : ''}${t.thread ? ` ${t.thread}` : ''}${t.near ? ` near [${t.near.join(', ')}]` : ''}`;

@@ -144,6 +144,18 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     const line = (await call('get_bom')).make.find((l: any) => l.moduleId === bracket.moduleId);
     expect(line).toMatchObject({ quantity: 1, manufacturing: { process: '3d-print', material: 'PETG' } });
 
+    // The agent is told what the part does not say of its making yet, completes it, and the drawing then carries it (brief 137).
+    const unsaid = async () => (await call('run_checks')).issues.filter((i: any) => i.code.startsWith('make.') && i.message.startsWith('Sensor bracket')).map((i: any) => i.code);
+    expect(await unsaid()).toEqual(['make.no_route']);
+    const wrong = await raw('set_making', { moduleId: bracket.moduleId, steps: [{ op: 'laser' }] });
+    expect(wrong.content[0].text).toMatch(/starts with the step that gives it its shape — "print"/);
+    const set = await call('set_making', { moduleId: bracket.moduleId, steps: [{ op: 'print', note: '0.2 mm layers, flat on the bed' }, { op: 'drill', on: [{ feature: 'hole', diameter: 3.2 }], note: 'drilled out to size' }] });
+    expect(set.manufacturing.steps).toHaveLength(2);
+    expect(await unsaid()).toEqual([]);
+    const drawing = await call('get_drawing', { moduleId: bracket.moduleId });
+    expect(drawing.route.map((r: any) => [r.label, r.holes])).toEqual([['3D print', []], ['Drill', [drawing.holes[0].tag]]]);
+    expect(drawing.holes[0].callout).toContain('· drill');
+
     const step = await call('export_part', { moduleId: bracket.moduleId, format: 'step' });
     expect(readFileSync(step.path, 'utf8').startsWith('ISO-10303-21;')).toBe(true);
     expect((await call('export_part', { moduleId: bracket.moduleId, format: 'stl' })).bytes).toBeGreaterThan(84);

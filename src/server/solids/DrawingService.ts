@@ -8,7 +8,7 @@ import { composeDrawing, type DrawingData } from '@core/drawing/sheet';
 import { sheetSvg } from '@core/drawing/svg';
 import type { DrawingGeometry, Sheet, ViewRequest } from '@core/drawing/types';
 import { extent, mainFrame, sectionAt, viewRequests } from '@core/drawing/views';
-import type { FeatureTolerance, ModuleDef } from '@core/types';
+import type { FeatureRef, FeatureTolerance, ModuleDef } from '@core/types';
 import type { KernelApi } from '../kernel/Kernel';
 import type { ProjectStore } from '../store';
 import { slug, type SolidService } from './SolidService';
@@ -75,6 +75,15 @@ export class DrawingService {
     if (!tolerances?.length || !def.solid) return [];
     const { cylinders } = await this.measure(def as ModuleDef & { solid: NonNullable<ModuleDef['solid']> }, []);
     return unmatched(boresOf(cylinders), tolerances);
+  }
+
+  /** The holes and shafts the steps of a part's route name that its solid does not have: each with its step, counted from 1. */
+  async strayStepRefs(def: ModuleDef): Promise<{ step: number; ref: FeatureRef }[]> {
+    const named = (def.manufacturing?.steps ?? []).flatMap((s, i) => (s.on ?? []).map((ref) => ({ step: i + 1, ref })));
+    if (!named.length || !def.solid) return [];
+    const { cylinders } = await this.measure(def as ModuleDef & { solid: NonNullable<ModuleDef['solid']> }, []);
+    const stray = new Set(unmatched(boresOf(cylinders), named.map((n) => n.ref)));
+    return named.filter((n) => stray.has(n.ref));
   }
 
   /** The made parts the robot uses: what a full set of drawings covers. */

@@ -6,6 +6,7 @@ import { BoardService } from '../board/BoardService';
 import { localEda } from '../eda/Eda';
 import { FirmwareService } from '../firmware/FirmwareService';
 import { localKernel } from '../kernel/Kernel';
+import { DrawingService } from '../solids/DrawingService';
 import { SolidService } from '../solids/SolidService';
 import { ProjectStore } from '../store';
 import { BuildService } from './BuildService';
@@ -28,7 +29,7 @@ beforeAll(async () => {
   store.newProject('Build Bot', 'test');
   const solids = new SolidService(store, localKernel, dataDir);
   const board = new BoardService(store, localEda, solids.exportsDir);
-  build = new BuildService(store, solids, board, new FirmwareService(store, dataDir), solids.exportsDir);
+  build = new BuildService(store, solids, board, new FirmwareService(store, dataDir), solids.exportsDir, new DrawingService(store, localKernel, solids));
 
   await solids.defineModule({ id: 'test.bracket', name: 'Bracket', solid: { features: [{ op: 'box', size: [20, 10, 4] }] }, manufacturing: { process: '3d-print', material: 'PETG', fill: 0.6 } }, 'test');
   bracket = store.dispatch({ type: 'part.add', moduleId: 'test.bracket' }, 'test').id as string;
@@ -51,6 +52,7 @@ describe('the build folder', () => {
     for (const path of [
       '1-make/3d-print/bracket_x2.stl',
       '1-make/3d-print/bracket_x2.step',
+      '1-make/3d-print/bracket_x2.pdf',
       '2-circuit-board/build-bot-gerbers.zip',
       '2-circuit-board/bom.csv',
       '2-circuit-board/positions.csv',
@@ -66,6 +68,8 @@ describe('the build folder', () => {
     expect(readFileSync(join(folder, sketch.replace('main.ino', 'pins.h')), 'utf8')).toContain('9'); // the servo's pin, from the wiring
     expect(readFileSync(join(folder, '3-buy/shopping-list.pdf'), 'latin1').startsWith('%PDF-1.4')).toBe(true);
     expect(readFileSync(join(folder, '1-make/3d-print/bracket_x2.step'), 'utf8')).toContain('ISO-10303-21');
+    // The part's drawing goes with its solid: what a workshop is handed.
+    expect(readFileSync(join(folder, '1-make/3d-print/bracket_x2.pdf'), 'latin1').startsWith('%PDF-1.4')).toBe(true);
     // Nothing was compiled, so only sources went in — and it says so.
     expect(done.warnings.some((w) => /not been compiled/.test(w))).toBe(true);
     expect(JSON.parse(readFileSync(join(folder, 'build.json'), 'utf8')).files.length).toBe(done.files.length);
@@ -94,7 +98,7 @@ describe('the build folder', () => {
   it('keeps a folder it failed to finish as its own, so the next export can still write into it', async () => {
     const solids = new SolidService(store, localKernel, dataDir);
     const broken = { fabricationFiles: () => Promise.reject(new Error('The EDA core is not installed')) } as unknown as BoardService;
-    const half = new BuildService(store, solids, broken, new FirmwareService(store, dataDir), join(dataDir, 'half'));
+    const half = new BuildService(store, solids, broken, new FirmwareService(store, dataDir), join(dataDir, 'half'), new DrawingService(store, localKernel, solids));
     await expect(half.export(['make', 'board'])).rejects.toThrow(/EDA core/);
     const manifest = JSON.parse(readFileSync(join(half.state.folder, 'build.json'), 'utf8'));
     expect(manifest.files.map((f: { path: string }) => f.path)).toContain('1-make/3d-print/bracket_x1.stl');

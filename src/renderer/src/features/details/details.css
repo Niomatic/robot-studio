@@ -159,6 +159,16 @@ button.dt-stat:hover { background: var(--bg-3); }
 .dt-fit svg { flex: none; color: var(--text-3); }
 .dt-fit b { padding: 1px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font: 600 11.5px var(--mono); }
 .dt-fit .mono { min-width: 92px; color: var(--text); text-align: right; }
+/* How it is made: what it is cut from, then its route as numbered steps (brief 137). */
+.dt-from { margin: 0 0 8px; color: var(--text-2); font-size: 12.5px; }
+.dt-from b { color: var(--text); font-weight: 600; }
+.dt-route { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.dt-route li { display: flex; gap: 9px; font-size: 12.5px; line-height: 1.45; }
+.dt-route .n { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--make-soft); color: var(--make); font: 600 11px/18px var(--mono); text-align: center; }
+.dt-route .grow { min-width: 0; }
+.dt-route b { color: var(--text); font-weight: 600; }
+.dt-route em { margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--bg-3); color: var(--text-2); font: 500 11px var(--mono); font-style: normal; }
+.dt-route i { display: block; color: var(--text-2); font-style: normal; user-select: text; }
 .dt-quote { margin: 0; padding-left: 10px; border-left: 2px solid var(--make); color: var(--text-2); font-size: 12.5px; line-height: 1.55; user-select: text; }
 .dt-files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .dt-file { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 8px 9px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: inherit; text-align: left; cursor: pointer; }

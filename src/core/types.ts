@@ -263,19 +263,53 @@ export interface Manufacturing {
   tolerances?: FeatureTolerance[];
   /** Revision of its drawing, for the maker to quote. */
   revision?: string;
+  /** What it is cut from: a sheet of a thickness, a rod, a bar. A printed part has none. */
+  stock?: Stock;
+  /** How it is made, step by step, in the order it is done (brief 137, core/making.ts). The first step gives it its shape. */
+  steps?: MakingStep[];
+}
+
+/** The forms stock comes in, and what `size` then is, in mm: sheet [thickness] · rod [diameter] · tube [outer diameter, wall] · bar [width, height] · block [x, y, z]. */
+export type StockForm = 'sheet' | 'rod' | 'tube' | 'bar' | 'block';
+
+export interface Stock {
+  form: StockForm;
+  size: number[];
+  /** Anything else of it: "cold rolled", "cast acrylic". */
+  note?: string;
+}
+
+/**
+ * What is done in one step of making a part. Shaping: print, laser (cut from sheet), mill, turn, saw, bend.
+ * On holes: drill, ream, bore, thread, countersink, counterbore. Then: insert (something pressed or melted in),
+ * deburr, finish (surface treatment), other.
+ */
+export type MakingOp = 'print' | 'laser' | 'mill' | 'turn' | 'saw' | 'bend' | 'drill' | 'ream' | 'bore' | 'thread' | 'countersink' | 'counterbore' | 'insert' | 'deburr' | 'finish' | 'other';
+
+export interface MakingStep {
+  op: MakingOp;
+  /** What it makes and what the maker has to know, in words. */
+  note?: string;
+  /** The holes or shafts it works on, found by what they are; left out: whatever its kind of work applies to. */
+  on?: FeatureRef[];
 }
 
 /** ISO 2768-1: fine, medium, coarse, very coarse. */
 export type ToleranceClass = 'f' | 'm' | 'c' | 'v';
 
 /**
- * A tolerance on the round faces of one diameter: every hole (or shaft) of `diameter` —
- * or, with `near`, only the one whose axis passes through that point of the part's own frame.
+ * The round faces of one diameter: every hole (or shaft) of `diameter` — or, with `near`,
+ * only the one whose axis passes through that point of the part's own frame. Features are
+ * found by what they are, never by an index, so the reference survives an edit of the part.
  */
-export interface FeatureTolerance {
+export interface FeatureRef {
   feature: 'hole' | 'shaft';
   diameter: number;
   near?: Vec3;
+}
+
+/** What a round feature has to be: how exact, how smooth — and, when it is threaded, which thread. */
+export interface FeatureTolerance extends FeatureRef {
   /** ISO 286 tolerance class: "H7" on a hole, "g6" on a shaft. */
   fit?: string;
   /** Or its limit deviations in mm: [upper, lower]. */
@@ -283,6 +317,10 @@ export interface FeatureTolerance {
   /** Roughness of this surface, Ra in µm. */
   ra_um?: number;
   note?: string;
+  /** A metric thread: "M3", or with a fine pitch "M8x1" (core/drawing/thread.ts). The feature is modelled at the thread's nominal diameter. */
+  thread?: string;
+  /** How far the thread runs, mm; left out: the whole length of the feature. */
+  thread_depth?: number;
 }
 
 /** How the views of a drawing are laid out: first angle (ISO, Europe and Asia) or third angle (ASME, North America). */

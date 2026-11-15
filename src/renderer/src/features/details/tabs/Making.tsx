@@ -1,6 +1,7 @@
 import { Circle, CircleDot, Download, FileAxis3d, FileBox, PencilRuler, Ruler, ScrollText, SquareDashed } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { TOLERANCE_CLASSES, TOLERANCE_CLASS_LABEL, featureLimits, formatLimits, generalTolerance } from '@core/drawing/tolerance';
+import { MAKING_OP, describeRef, stockText } from '@core/making';
 import { PROCESS_LABEL, type ModuleDef, type ToleranceClass } from '@core/types';
 import { DrawingDialog } from '@/features/inspector/sections/Drawing';
 import { useMadeFiles } from '@/features/inspector/sections/HowMade';
@@ -25,8 +26,9 @@ function FileTile({ icon, name, what, title, disabled, onClick }: { icon: ReactN
 }
 
 /**
- * How a made part is made (briefs 36, 86, 129): the process and the material as two cards,
- * how much of it is material, how exact it has to be, and the files a maker needs.
+ * How a made part is made (briefs 36, 86, 129, 137): the process and the material as two cards,
+ * its route step by step and what it is cut from, how much of it is material, how exact it
+ * has to be, and the files a maker needs.
  */
 export function Making({ def }: { def: ModuleDef }) {
   const made = def.manufacturing!;
@@ -63,6 +65,32 @@ export function Making({ def }: { def: ModuleDef }) {
           <i>{material ? `${material.kind} · ${material.density}` : made.material ? 'as named by its designer' : 'say what it is made of'}</i>
         </div>
       </div>
+
+      {made.process !== 'pcb' && (
+        <Block title="How it is made" right={made.steps?.length ? `${made.steps.length} ${made.steps.length === 1 ? 'step' : 'steps'}` : 'not said'}>
+          {made.stock && (
+            <p className="dt-from">
+              Cut from <b>{stockText(made.stock)}</b>
+            </p>
+          )}
+          {made.steps?.length ? (
+            <ol className="dt-route">
+              {made.steps.map((step, i) => (
+                <li key={i} title={MAKING_OP[step.op].what}>
+                  <span className="n">{i + 1}</span>
+                  <span className="grow">
+                    <b>{MAKING_OP[step.op].label}</b>
+                    {step.on && <em>{step.on.map(describeRef).join(', ')}</em>}
+                    {step.note && <i>{step.note}</i>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="dt-note">Its route is not said yet: the step that gives it its shape, and what is done to it after. The agent that designs it sets it (set_making); until then a workshop cannot tell how to make it.</p>
+          )}
+        </Block>
+      )}
 
       <div className="dt-stats">
         <Stat icon={<Circle size={12} />} label="Each" value={def.mass_g !== undefined ? massText(def.mass_g) : '—'} sub="mass of one" />
@@ -105,6 +133,7 @@ export function Making({ def }: { def: ModuleDef }) {
                       {t.feature === 'hole' ? 'Hole' : 'Shaft'} Ø{t.diameter}
                       {t.near ? ' (one)' : ''}
                     </span>
+                    {t.thread && <b>{t.thread}</b>}
                     {t.fit && <b>{t.fit}</b>}
                     {limits && <span className="mono">{formatLimits(limits)}</span>}
                   </div>

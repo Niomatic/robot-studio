@@ -42,7 +42,8 @@ export function moduleInput(part: PartInput): Record<string, unknown> {
     manufacturing: {
       process: part.process,
       material: part.material,
-      note: part.note,
+      ...(part.steps ? { steps: part.steps } : {}),
+      ...(part.note ? { note: part.note } : {}),
       ...(part.fill ? { fill: part.fill } : {}),
       ...(part.tolerance ? { tolerance: part.tolerance } : {}),
       ...(part.tolerances ? { tolerances: part.tolerances } : {}),

@@ -9,7 +9,7 @@ import { ELECTRICAL_ROLES, isElectricalRole } from './electricalRole';
 import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
 import { normalizeFeatures } from './solid';
-import { normalizeTolerances } from './drawing/tolerance';
+import { normalizeManufacturing } from './making';
 import { normalizeSchematicSymbol } from './symbols';
 import { normalizePcbFootprint } from './pcbFootprint';
 import { standardModule } from './library/standard';
@@ -238,16 +238,7 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
       ...(['usb', 'programmer', 'on-device'].includes(raw.programmable.upload?.via) ? { upload: { via: raw.programmable.upload.via, note: String(raw.programmable.upload.note ?? '') } } : {}),
     };
   }
-  if (raw.manufacturing) {
-    if (!(raw.manufacturing.process in PROCESS_LABEL)) throw new Error(`manufacturing.process must be one of ${Object.keys(PROCESS_LABEL).join(', ')}.`);
-    out.manufacturing = {
-      process: raw.manufacturing.process,
-      ...(raw.manufacturing.material ? { material: String(raw.manufacturing.material) } : {}),
-      ...(Number.isFinite(raw.manufacturing.fill) && raw.manufacturing.fill > 0 && raw.manufacturing.fill <= 1 ? { fill: raw.manufacturing.fill } : {}),
-      ...(raw.manufacturing.note ? { note: String(raw.manufacturing.note) } : {}),
-      ...normalizeTolerances(raw.manufacturing),
-    };
-  }
+  if (raw.manufacturing) out.manufacturing = normalizeManufacturing(raw.manufacturing);
   if (raw.solid) {
     const d = raw.solid.derived;
     // Derived data is only trusted when it is complete; otherwise the kernel recomputes it.

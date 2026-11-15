@@ -1,4 +1,5 @@
 import { describeTolerance } from '@core/drawing/bores';
+import { MAKING_OP, describeRef } from '@core/making';
 import type { Issue, ModuleLookup, Project } from '@core/types';
 import type { DrawingService } from '../solids/DrawingService';
 import type { Analyzer } from './Analyzer';
@@ -19,7 +20,18 @@ export class ToleranceAnalyzer implements Analyzer {
     for (const moduleId of new Set(project.parts.map((p) => p.moduleId))) {
       if (isStale()) break;
       const def = lookup(moduleId);
-      if (!def?.manufacturing?.tolerances?.length || !def.solid) continue;
+      if (!def?.manufacturing || !def.solid) continue;
+      const parts = project.parts.filter((p) => p.moduleId === moduleId).map((p) => p.id);
+      // A step of its route that works on a hole the part does not have: the route says more than the part can be given.
+      for (const { step, ref } of await this.drawings.strayStepRefs(def).catch(() => [])) {
+        issues.push({
+          severity: 'warning',
+          code: 'make.unmatched',
+          message: `${def.name}: step ${step} of its route (${MAKING_OP[def.manufacturing.steps![step - 1].op].label}) names a ${describeRef(ref)}, and the part has none. Read its holes with get_drawing and name them again with set_making.`,
+          parts,
+        });
+      }
+      if (!def.manufacturing.tolerances?.length) continue;
       const stray = await this.drawings.strayTolerances(def).catch(() => []);
       for (const t of stray) {
         issues.push({

@@ -1,5 +1,6 @@
 import { isFiniteVec3 } from '../math';
 import type { FeatureTolerance, Manufacturing, ToleranceClass } from '../types';
+import { parseThread } from './thread';
 
 /**
  * Tolerances as data: the general classes of ISO 2768-1 and the limits of an ISO 286 tolerance
@@ -166,7 +167,15 @@ function normalizeFeature(raw: any, i: number): FeatureTolerance {
   }
   if (raw.ra_um !== undefined) out.ra_um = positive(raw.ra_um, `${at}.ra_um`);
   if (raw.note !== undefined && String(raw.note).trim()) out.note = String(raw.note).trim().slice(0, 200);
-  if (!out.fit && !out.limits && out.ra_um === undefined && !out.note) throw new Error(`${at} says nothing: give a fit, limits, ra_um or a note.`);
+  if (raw.thread !== undefined && raw.thread !== null) {
+    const thread = parseThread(String(raw.thread));
+    if (out.fit) throw new Error(`${at}: a threaded ${out.feature} takes no fit — its thread says how exact it is.`);
+    // A screw is modelled at its nominal diameter too: in a hole of that size it fits without a clash, and the drawing gives the tap drill.
+    if (Math.abs(thread.nominal - out.diameter) > 1e-6) throw new Error(`${at}: a threaded feature is modelled at the thread's nominal diameter — ${thread.name} is Ø${thread.nominal}, and this ${out.feature} is Ø${out.diameter}.`);
+    out.thread = thread.name;
+    if (raw.thread_depth !== undefined && raw.thread_depth !== null) out.thread_depth = positive(raw.thread_depth, `${at}.thread_depth`);
+  } else if (raw.thread_depth !== undefined && raw.thread_depth !== null) throw new Error(`${at}.thread_depth needs a thread.`);
+  if (!out.fit && !out.limits && out.ra_um === undefined && !out.note && !out.thread) throw new Error(`${at} says nothing: give a fit, limits, a thread, ra_um or a note.`);
   return out;
 }
 

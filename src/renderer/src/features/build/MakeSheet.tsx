@@ -47,7 +47,7 @@ export function MakeSheet({ plan, status, folder }: SheetProps) {
           </Block>
         ))}
         <p className="bd-note">
-          Formats follow the process: <b>STL</b> for a 3D printer's slicer, <b>STEP</b> — the exact solid — for CNC, laser cutting and any other CAD program. A file is named after the part and how many it takes (<span className="mono">tibia_x6.stl</span>).
+          Formats follow the process: <b>STL</b> for a 3D printer's slicer, <b>STEP</b> — the exact solid — for CNC and any other CAD program, <b>DXF</b> — the outline — for a laser. <b>PDF</b> is the part's drawing: sizes, holes, threads, tolerances and how it is made. A file is named after the part and how many it takes (<span className="mono">tibia_x6.stl</span>).
         </p>
       </div>
     </>
@@ -59,9 +59,11 @@ function MakeRow({ item, group }: { item: MakeItem; group: MakeGroup }) {
   const toast = useApp((s) => s.toast);
   const select = useApp((s) => s.select);
   const setWorkspace = useApp((s) => s.setWorkspace);
+  // The solid as it is; the outline a sheet part is cut by and the part's drawing come from the drawing service.
   const save = async (format: MakeFormat) => {
-    const r = await request<{ path?: string }>('solid.export', { moduleId: item.moduleId, format });
-    if (r?.path) toast('info', `Saved ${r.path}`);
+    const solid = format === 'stl' || format === 'step';
+    const r = await request<{ path?: string; warning?: string }>(solid ? 'solid.export' : 'drawing.export', { moduleId: item.moduleId, format: format === 'dxf' ? 'outline' : format });
+    if (r?.path) toast('info', r.warning ?? `Saved ${r.path}`);
   };
   return (
     <tr>
@@ -69,6 +71,7 @@ function MakeRow({ item, group }: { item: MakeItem; group: MakeGroup }) {
       <td className="bd-strong">
         {item.name}
         <span className="bd-refs">{refRanges(item.refs, 30)}</span>
+        {item.stock && <span className="bd-stock">from {item.stock}</span>}
       </td>
       <td className="bd-how">{ownNote(item, group) ?? '—'}</td>
       <td className="num">{item.mass_g !== undefined ? `${item.mass_g} g` : '—'}</td>

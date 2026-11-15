@@ -76,18 +76,21 @@ export function titleBlock(f: TitleFields, projection: Projection): Mark[] {
 
 export const frame = (): Mark[] => [box(FRAME.x0, FRAME.y0, FRAME.x1 - FRAME.x0, FRAME.y1 - FRAME.y0, 'frame')];
 
-/** The notes, numbered, each broken to the width of its place. What does not fit is left out and said so in the last line. */
-export function notes(lines: string[]): Mark[] {
+/**
+ * A numbered list under a heading — the notes, or the steps of how the part is made — each line broken to the
+ * width of its place (`x0` … `x1` of the notes' room). What does not fit is left out and said so in the last line.
+ */
+export function notes(lines: string[], heading = 'NOTES', x0: number = NOTES.x0, x1: number = NOTES.x1): Mark[] {
   const size = 2.3;
   const step = 3.3;
-  const marks: Mark[] = [{ kind: 'text', at: [NOTES.x0, NOTES.y1 - 2.5], text: 'NOTES', size: 2.5, bold: true }];
+  const marks: Mark[] = [{ kind: 'text', at: [x0, NOTES.y1 - 2.5], text: heading, size: 2.5, bold: true }];
   const room = Math.floor((NOTES.y1 - 4 - NOTES.y0) / step);
-  const broken = lines.flatMap((line, i) => wrapText(line, (NOTES.x1 - NOTES.x0 - 6) * 0.92, size).map((text, k) => ({ text, lead: k === 0 ? `${i + 1}.` : '' })));
+  const broken = lines.flatMap((line, i) => wrapText(line, (x1 - x0 - 6) * 0.92, size).map((text, k) => ({ text, lead: k === 0 ? `${i + 1}.` : '' })));
   const shown = broken.length > room ? [...broken.slice(0, room - 1), { text: '… more in the data of this drawing (get_drawing).', lead: '' }] : broken;
   for (const [i, line] of shown.entries()) {
     const y = NOTES.y1 - 6.5 - i * step;
-    if (line.lead) marks.push({ kind: 'text', at: [NOTES.x0, y], text: line.lead, size });
-    marks.push({ kind: 'text', at: [NOTES.x0 + 5, y], text: line.text, size });
+    if (line.lead) marks.push({ kind: 'text', at: [x0, y], text: line.lead, size });
+    marks.push({ kind: 'text', at: [x0 + 5, y], text: line.text, size });
   }
   return marks;
 }

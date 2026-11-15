@@ -13,10 +13,10 @@ export function readmeText(plan: BuildPlan, date: string): string {
     lines.push(`   ${makeGroupTitle(g.process, g.material)} (${g.process}/)${g.recipe ? ` — every part: ${g.recipe}` : ''}`);
     for (const i of g.items) {
       const note = ownNote(i, g);
-      lines.push(`   - ${i.quantity} × ${i.name}${i.formats.length ? ` — ${i.file}.${i.formats.join(', .')}` : ' — no exact geometry: no file'}${note ? `\n     ${note}` : ''}`);
+      lines.push(`   - ${i.quantity} × ${i.name}${i.formats.length ? ` — ${i.file}.${i.formats.join(', .')}` : ' — no exact geometry: no file'}${i.stock ? `, from ${i.stock}` : ''}${note ? `\n     ${note.replaceAll('\n', '\n     ')}` : ''}`);
     }
   }
-  lines.push('   STL is for a 3D printer\'s slicer; STEP is the exact solid, for CNC, cutting and any CAD program.', '');
+  lines.push('   STL is for a 3D printer\'s slicer; STEP is the exact solid, for CNC, cutting and any CAD program; DXF is the outline a laser cuts a sheet part by.', '   The PDF is the part\'s drawing: its sizes, holes, threads and tolerances, what it is made of and how — hand it over with the part\'s file.', '');
   lines.push(`2. Order the circuit board — ${STEP_FOLDER.board}/`);
   lines.push(
     plan.board

@@ -5,6 +5,7 @@ import { generatePinMap } from '@core/pinmap';
 import type { BoardService } from '../board/BoardService';
 import { zipFiles } from '../board/zip';
 import type { FirmwareService } from '../firmware/FirmwareService';
+import type { DrawingService } from '../solids/DrawingService';
 import type { SolidService } from '../solids/SolidService';
 import type { ProjectStore } from '../store';
 
@@ -29,7 +30,7 @@ export class BuildService {
   private last: BuildExport | null = null;
   private running = false;
 
-  constructor(private store: ProjectStore, private solids: SolidService, private board: BoardService, private firmware: FirmwareService, private exportsDir: string) {}
+  constructor(private store: ProjectStore, private solids: SolidService, private board: BoardService, private firmware: FirmwareService, private exportsDir: string, private drawings: DrawingService) {}
 
   get state(): BuildState {
     return { folder: this.folder(), chosen: this.parent !== null, last: this.last?.folder === this.folder() ? this.last : null };
@@ -146,14 +147,21 @@ export class BuildService {
     }
   }
 
-  /** Each made part in the formats of its process, through the CAD kernel. */
+  /** Each made part in the formats of its process, through the CAD kernel: its solid, its outline when it is cut from sheet, and its drawing. */
   private async writeMake(plan: BuildPlan, at: (path: string) => string, written: WrittenFile[], warnings: string[]): Promise<void> {
     for (const group of plan.make) {
       for (const item of group.items) {
         if (!item.formats.length) warnings.push(`${item.name} is drawn from simple shapes, not as an exact solid, so no file was written for it.`);
         for (const format of item.formats) {
           const path = `${group.process}/${item.file}.${format}`;
-          const { bytes } = await this.solids.export(item.moduleId, format, at(path));
+          let bytes: number;
+          if (format === 'pdf') ({ bytes } = await this.drawings.export(item.moduleId, 'pdf', at(path)));
+          else if (format === 'dxf') {
+            // A part that is more than its outline is still written, and says what the outline leaves out.
+            const cut = await this.drawings.outline(item.moduleId, at(path));
+            bytes = cut.bytes;
+            if (cut.warning) warnings.push(cut.warning);
+          } else ({ bytes } = await this.solids.export(item.moduleId, format, at(path)));
           written.push({ path: `${STEP_FOLDER.make}/${path}`, step: 'make', bytes });
         }
       }

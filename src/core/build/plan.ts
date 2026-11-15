@@ -1,5 +1,6 @@
 import { buildBom } from '../checks';
 import { moduleGroup } from '../groups';
+import { stepText, stockText } from '../making';
 import { ratsnest } from '../pcb';
 import { isRouted } from '../routes';
 import type { ManufacturingProcess, ModuleLookup, PartGroup, Project } from '../types';
@@ -15,14 +16,18 @@ import { programItems, type ProgramItem } from './program';
 export type BuildStepId = 'make' | 'board' | 'buy' | 'program';
 export const BUILD_STEPS: BuildStepId[] = ['make', 'board', 'buy', 'program'];
 
-export type MakeFormat = 'stl' | 'step';
+/** STL and STEP are the solid; DXF is the outline a sheet part is cut by; PDF is its drawing. */
+export type MakeFormat = 'stl' | 'step' | 'dxf' | 'pdf';
 
 export interface MakeItem {
   moduleId: string;
   name: string;
   quantity: number;
   refs: string[];
+  /** How it is made, a line for each step of its route, then what else its designer wrote for the maker. */
   note?: string;
+  /** What it is cut from, in words. */
+  stock?: string;
   mass_g?: number;
   /** The formats it is written in, the one its process works from first; empty when it has no exact solid. */
   formats: MakeFormat[];
@@ -91,8 +96,14 @@ export const ownNote = (item: MakeItem, group: MakeGroup): string | undefined =>
 
 export const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'robot';
 
-/** STL is what a slicer prints from; STEP, the exact solid, is what CNC, cutting and other CAD work from. */
-const formatsFor = (process: ManufacturingProcess): MakeFormat[] => (process === '3d-print' ? ['stl', 'step'] : ['step']);
+/**
+ * STL is what a slicer prints from; STEP, the exact solid, is what CNC, cutting and other CAD work from; a laser cuts by
+ * the DXF outline. Every part has its drawing — but a circuit board, which is made from its fabrication files (step 2).
+ */
+function formatsFor(process: ManufacturingProcess): MakeFormat[] {
+  if (process === 'pcb') return ['step'];
+  return process === '3d-print' ? ['stl', 'step', 'pdf'] : process === 'laser-cut' ? ['dxf', 'step', 'pdf'] : ['step', 'pdf'];
+}
 
 /** The order the groups are bought in: what the robot is, then what holds it together. */
 const GROUP_ORDER: PartGroup[] = ['electronics', 'motion', 'structure', 'cover', 'wiring'];
@@ -109,7 +120,8 @@ export function buildPlan(project: Project, lookup: ModuleLookup): BuildPlan {
   for (const line of bom) {
     const def = lookup(line.moduleId);
     if (line.sourcing === 'make' && line.manufacturing) {
-      const { process, material, note } = line.manufacturing;
+      const { process, material, stock, steps } = line.manufacturing;
+      const note = [...(steps ?? []).map(stepText), ...(line.manufacturing.note ? [line.manufacturing.note] : [])].join('\n');
       const key = `${process}|${material ?? ''}`;
       const group = make.get(key) ?? { process, ...(material ? { material } : {}), items: [], pieces: 0, mass_g: 0 };
       group.items.push({
@@ -118,6 +130,7 @@ export function buildPlan(project: Project, lookup: ModuleLookup): BuildPlan {
         quantity: line.quantity,
         refs: line.refs,
         ...(note ? { note } : {}),
+        ...(stock ? { stock: stockText(stock) } : {}),
         ...(line.mass_g !== undefined ? { mass_g: line.mass_g } : {}),
         formats: def?.solid ? formatsFor(process) : [],
         file: `${slug(line.name)}_x${line.quantity}`,

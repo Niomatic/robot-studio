@@ -1,9 +1,10 @@
-import { PROCESS_LABEL, type Bounds, type ModuleDef, type Projection, type Vec2, type Vec3 } from '../types';
+import { MAKING_OP, stockText } from '../making';
+import { PROCESS_LABEL, type Bounds, type MakingOp, type ModuleDef, type Projection, type Vec2, type Vec3 } from '../types';
 import { boresOf, describeTolerance, unmatched, type Bore } from './bores';
 import { arrow, centreCross, dimension, TEXT } from './dimension';
 import { hatchLines, loopOf } from './hatch';
 import { describeGroup, holeGroups, type HoleGroup } from './holes';
-import { COLUMN, layoutViews, scaleName, SHEET } from './layout';
+import { COLUMN, layoutViews, NOTES, scaleName, SHEET } from './layout';
 import { fitText } from './text';
 import { frame as sheetFrame, notes as noteMarks, titleBlock, type TitleFields } from './titleBlock';
 import { generalTolerance, TOLERANCE_CLASS_LABEL, type Limits } from './tolerance';
@@ -43,6 +44,10 @@ export interface DrawingData {
   /** Overall sizes, each with what it may deviate by under the general tolerance. */
   dimensions: { view: string; what: string; value: number; limits: Limits | null; basis: string | null }[];
   holes: (HoleGroup & { callout: string })[];
+  /** What it is cut from, in words; absent when it does not say. */
+  stock?: string;
+  /** How it is made, step by step, each with the holes (their tags) it works on; empty when it does not say. */
+  route: { step: number; op: MakingOp; label: string; note?: string; holes: string[] }[];
   notes: string[];
   /** What this sheet could not show or apply. */
   warnings: string[];
@@ -235,11 +240,18 @@ export function composeDrawing(input: DrawingInput): { sheet: Sheet; data: Drawi
   const notes = [
     made?.tolerance ? `Sizes without a tolerance of their own: ISO 2768-${made.tolerance} (${TOLERANCE_CLASS_LABEL[made.tolerance]}).` : 'No general tolerance is set: sizes without a tolerance of their own are not controlled.',
     ...(made?.ra_um || made?.finish ? [`Surfaces${made.ra_um ? ` Ra ${made.ra_um} µm` : ''}${made.finish ? `${made.ra_um ? ',' : ''} ${made.finish}` : ''}, unless stated at the feature.`] : []),
+    ...(made?.stock ? [`Cut from ${stockText(made.stock)}.`] : []),
+    ...(groups.some((g) => g.thread) ? ['Threaded holes are modelled at their nominal diameter: drill the tap drill given in the table, then cut the thread.'] : []),
     ...(made?.note ? [made.note] : []),
     'Radii, chamfers and outlines are not dimensioned here: take every size not shown from the solid (STEP).',
     ...warnings,
   ];
-  marks.push(...noteMarks(notes), ...titleBlock(title, projection));
+  // How it is made: its route, each step with the tags of the holes it works on. With one, the notes share their room with it.
+  const route = (made?.steps ?? []).map((s, i) => ({ step: i + 1, op: s.op, label: MAKING_OP[s.op].label, ...(s.note ? { note: s.note } : {}), holes: groups.filter((g) => g.made_by?.step === i + 1).map((g) => g.tag) }));
+  const middle = (NOTES.x0 + NOTES.x1) / 2;
+  if (route.length) marks.push(...noteMarks(notes, 'NOTES', NOTES.x0, middle - 3), ...noteMarks(route.map((r) => `${r.label}${r.holes.length ? ` ${r.holes.join(', ')}` : ''}${r.note ? ` — ${r.note}` : ''}`), 'HOW IT IS MADE', middle + 1, NOTES.x1));
+  else marks.push(...noteMarks(notes));
+  marks.push(...titleBlock(title, projection));
 
   const data: DrawingData = {
     module: def.id,
@@ -251,6 +263,8 @@ export function composeDrawing(input: DrawingInput): { sheet: Sheet; data: Drawi
     views: [main, plan, side, section].map((view) => ({ id: view.request.id, seen_from: view.request.out, scale: title.scale, ...(view.request.cutAt !== undefined ? { cut_at: view.request.cutAt } : {}) })).concat([{ id: 'iso', seen_from: iso.out, scale: isoScale < layout.scale ? 'not to scale' : title.scale }]),
     dimensions,
     holes: groups.map((g) => ({ ...g, callout: describeGroup(g) })),
+    ...(made?.stock ? { stock: stockText(made.stock) } : {}),
+    route,
     notes,
     warnings,
   };

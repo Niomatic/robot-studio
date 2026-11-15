@@ -3,6 +3,7 @@ import { groupIssues } from './groups';
 import { motionIssues } from './motionChecks';
 import { boardIssues } from './boardChecks';
 import { drawingIssues } from './drawing/checks';
+import { makingIssues } from './making';
 import type { BomLine, Issue, ModuleLookup, PinDef, Project } from './types';
 import { wireIssues } from './wires';
 
@@ -125,6 +126,7 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
   issues.push(...groupIssues(project, lookup));
   issues.push(...wireIssues(project, lookup));
   issues.push(...drawingIssues(project, lookup));
+  issues.push(...makingIssues(project, lookup));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);
 }
