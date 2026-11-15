@@ -64,6 +64,9 @@ export function useShortcuts(): void {
       } else if (!mod && key === 'd' && (s.workspace === 'assembly' || s.workspace === 'motion' || s.workspace === 'schematic')) {
         // Details of what is selected (brief 129): asked for, never opened by a click.
         if (s.selection.length || s.selectedAssembly || s.selectedNet) s.setDetails(!s.details);
+      } else if (!mod && key === 'r' && s.workspace === 'schematic') {
+        // R turns the selected two-terminal symbols a quarter turn; Shift+R the other way (brief 138).
+        if (s.selection.length) window.dispatchEvent(new CustomEvent('rs:schematic-turn', { detail: e.shiftKey ? -90 : 90 }));
       } else if (!mod && s.workspace === 'assembly') {
         if (key === 'w' || key === 'g') s.setTransformMode('translate');
         else if (key === 'e' || key === 'r') s.setTransformMode('rotate');

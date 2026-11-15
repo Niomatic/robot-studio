@@ -10,7 +10,7 @@ import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
 import { normalizeFeatures } from './solid';
 import { normalizeManufacturing } from './making';
-import { normalizeSchematicSymbol } from './symbols';
+import { normalizeSchematicSymbol, normalizeTurn } from './symbols';
 import { normalizePcbFootprint } from './pcbFootprint';
 import { standardModule } from './library/standard';
 import {
@@ -356,6 +356,8 @@ export function normalizeProject(raw: any): Project {
     if (typeof part.name !== 'string') part.name = part.id;
     if (part.assemblyId !== undefined && !assemblyIds.has(part.assemblyId)) delete part.assemblyId;
     if (part.group !== undefined && !isPartGroup(part.group)) delete part.group;
+    // A turn is a quarter turn or nothing (brief 138); whether the symbol can turn is the layout's to say.
+    if (part.schematic && !normalizeTurn(part.schematic.rotation)) delete part.schematic.rotation;
     // A wire belongs to no sub-assembly (brief 58); its kinds were renamed the day they were made.
     if (part.route) {
       delete part.assemblyId;

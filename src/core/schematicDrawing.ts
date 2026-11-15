@@ -1,6 +1,6 @@
 import { AUTO_NET } from './commands/shared';
 import { isStandardId } from './library/standard';
-import { PASSIVE_PICTURE, schematicPicture, schematicTitle, symbolLayout, type SymbolLayout } from './schematic';
+import { schematicPicture, schematicTitle, symbolLayout, symbolTurn, type SymbolLayout } from './schematic';
 import { outward, routeConnections, segmentsOf, wireGeometry, type WireLink, type WirePoint, type WireSegment } from './schematicRouting';
 import { wirePath } from './schematicWires';
 import { codeEntry } from './sketch';
@@ -108,8 +108,15 @@ function wireName(net: Net, segments: WireSegment[], obstacles: Box[], foreign: 
 function annotations(sym: Sym): Box[] {
   const { x, y, layout, def, part } = sym;
   const ref = { x0: x - 3, y0: y + layout.bounds.y0, x1: x + part.id.length * 10 + 4, y1: y - 4 };
-  // A standard component's small picture sits under its value: wires keep clear of it too.
-  if (def.schematicSymbol && !def.schematicSymbol.kind.startsWith('connector')) return [{ x0: x + 62, y0: y - 8, x1: x + layout.bounds.x1, y1: y + (isStandardId(def.id) ? PASSIVE_PICTURE.y1 + 3 : 65) }];
+  const text = layout.text;
+  if (text) {
+    // A standard component's small picture sits under its value: wires keep clear of it too.
+    const foot = isStandardId(def.id) ? text.thumb.y1 + 3 : text.caption + 20;
+    return text.anchor === 'start'
+      ? [{ x0: x + 62, y0: y - 8, x1: x + layout.bounds.x1, y1: y + foot }]
+      // A lying symbol is written above and below: its two pins leave between the two.
+      : [{ x0: x + layout.bounds.x0, y0: y + text.ref - 14, x1: x + layout.bounds.x1, y1: y + text.ref + 4 }, { x0: x + layout.bounds.x0, y0: y + text.value - 14, x1: x + layout.bounds.x1, y1: y + foot }];
+  }
   return [ref, { x0: x - 3, y0: y + layout.height + 5, x1: x + Math.max(layout.width, layout.bounds.x1), y1: y + layout.bounds.y1 }];
 }
 
@@ -131,7 +138,7 @@ export function sheetSymbols(project: Project, lookup: ModuleLookup, allPins: bo
     const connected = new Set(def.pins.filter((pin) => wired.has(`${part.id}.${pin.id}`)).map((pin) => pin.id));
     const at = moved?.id === part.id ? moved : (part.schematic ?? { x: 60, y: 40 });
     const picture = schematicPicture(project, lookup, part);
-    const layout = symbolLayout(def, allPins || !connected.size ? undefined : connected, !!picture);
+    const layout = symbolLayout(def, allPins || !connected.size ? undefined : connected, !!picture, symbolTurn(part));
     list.push({ part, def, layout, x: at.x, y: at.y, ...(picture ? { picture, ...schematicTitle(part, def) } : {}), ...(def.programmable ? { code: codeEntry(project, part.id, def) } : {}) });
   }
   return list;
@@ -185,7 +192,7 @@ function crossings(views: SheetNet[]): void {
 /** Electrical identities stay global; only their local drawing is routed here. */
 export function sheetNets(project: Project, lookup: ModuleLookup, symbols: Sym[]): SheetNet[] {
   const bodies: Box[] = symbols.map((s) => ({ x0: s.x + s.layout.body.x0, y0: s.y + s.layout.body.y0, x1: s.x + s.layout.body.x1, y1: s.y + s.layout.body.y1 }));
-  const allPins = symbols.flatMap((s) => symbolLayout(s.def, undefined, !!s.picture).pins.map((pin): End => ({ x: s.x + pin.x, y: s.y + pin.y, side: pin.side, ref: { partId: s.part.id, pinId: pin.pin.id } })));
+  const allPins = symbols.flatMap((s) => symbolLayout(s.def, undefined, !!s.picture, symbolTurn(s.part)).pins.map((pin): End => ({ x: s.x + pin.x, y: s.y + pin.y, side: pin.side, ref: { partId: s.part.id, pinId: pin.pin.id } })));
   const symbolById = new Map(symbols.map((sym) => [sym.part.id, sym]));
   const pinLabels = allPins.flatMap((pin): Box[] => {
     const sym = symbolById.get(pin.ref.partId)!;

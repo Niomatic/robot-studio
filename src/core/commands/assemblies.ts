@@ -152,7 +152,7 @@ function duplicate(p: Project, cmd: Extract<AssemblyCommand, { type: 'assembly.d
     // The copy is a different physical board: it keeps the board type but not the port.
     if (copy.build?.fqbn) copy.build = { fqbn: copy.build.fqbn };
     else delete copy.build;
-    if (def.pins?.length) copy.schematic = nextSchematicSlot(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, def);
+    if (def.pins?.length) copy.schematic = { ...nextSchematicSlot(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, def), ...(copy.schematic?.rotation ? { rotation: copy.schematic.rotation } : {}) };
     p.parts.push(copy);
     for (const file of p.firmware.filter((f) => f.partId === src.id)) p.firmware.push({ ...file, partId: id });
   }

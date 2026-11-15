@@ -4,7 +4,8 @@ import { boundsOverlap, geometryBounds, partWorldBounds } from '../geometry';
 import { isFiniteVec3, poseMatrix, round, roundVec } from '../math';
 import { defaultFirmware } from '../pinmap';
 import { checkedRoute } from '../routes';
-import { nextSchematicSlot } from '../schematic';
+import { canTurn, nextSchematicSlot } from '../schematic';
+import { SYMBOL_TURNS, type SymbolTurn } from '../symbols';
 import { touchesNothing } from '../schematicConnect';
 import { projectForSchematicSheet, schematicSheetById, schematicSheetOfPart } from '../schematicSheets';
 import { CATEGORY_REF_PREFIX, type Bounds, type ModuleDef, type ModuleLookup, type PartInstance, type Project, type RoutePoint, type Vec3 } from '../types';
@@ -19,7 +20,7 @@ export type PartCommand =
   | {
       type: 'part.update';
       id: string;
-      patch: { name?: string; position?: Vec3; rotation?: Vec3; schematic?: { x: number; y: number }; visible?: boolean; locked?: boolean };
+      patch: { name?: string; position?: Vec3; rotation?: Vec3; schematic?: { x: number; y: number; rotation?: number }; visible?: boolean; locked?: boolean };
       /** Parts mated onto this one always move with it; `false` is refused when there are any. */
       moveAttached?: boolean;
     }
@@ -58,6 +59,19 @@ function freeSpot(p: Project, lookup: ModuleLookup, def: ModuleDef, rotation: Ve
     }
   }
   return roundVec([-cx, -cy, -local.min[2]]);
+}
+
+/**
+ * The turn a symbol has after a move, as it is stored: nothing for upright. `asked` is what the command says —
+ * refused when it is no quarter turn, or the symbol cannot turn — and without it the symbol keeps the turn it has.
+ */
+export function turnOf(asked: unknown, part: PartInstance, def: ModuleDef): { rotation?: SymbolTurn } {
+  // A stored turn the symbol can no longer have (its module was redefined) is dropped, never an error on a move.
+  if (asked === undefined) return part.schematic?.rotation && canTurn(def) ? { rotation: part.schematic.rotation } : {};
+  if (asked === 0) return {};
+  if (!SYMBOL_TURNS.includes(asked as SymbolTurn)) throw new Error('A symbol turns in quarter turns: rotation is 0, 90, 180 or 270.');
+  if (!canTurn(def)) throw new Error(`${part.id} cannot be turned on the sheet: only a two-terminal symbol — a resistor, a capacitor, an inductor — turns.`);
+  return { rotation: asked as SymbolTurn };
 }
 
 /** Where a new symbol goes on its sheet: the next free place where none of its pins rests on a pin or a wire (brief 136). */
@@ -103,7 +117,7 @@ function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup
   return { id, moduleId: def.id, position: part.position, rotation: part.rotation };
 }
 
-function update(p: Project, cmd: Extract<PartCommand, { type: 'part.update' }>): Result {
+function update(p: Project, cmd: Extract<PartCommand, { type: 'part.update' }>, lookup: ModuleLookup): Result {
   const part = partOf(p, cmd.id);
   const { patch } = cmd;
   if (patch.name !== undefined) {
@@ -126,7 +140,7 @@ function update(p: Project, cmd: Extract<PartCommand, { type: 'part.update' }>):
     if (!patch.schematic || !Number.isFinite(patch.schematic.x) || !Number.isFinite(patch.schematic.y)) throw new Error('schematic must contain finite x and y sheet coordinates.');
     const x = round(patch.schematic.x, 1), y = round(patch.schematic.y, 1);
     if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('schematic coordinates are too large to store as finite values.');
-    part.schematic = { x, y };
+    part.schematic = { x, y, ...turnOf(patch.schematic.rotation, part, defOf(lookup, part.moduleId)) };
   }
   if (patch.visible !== undefined) part.visible = patch.visible;
   if (patch.locked !== undefined) part.locked = patch.locked;
@@ -160,7 +174,9 @@ function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate
     ...(src.route ? { route: structuredClone(src.route) } : {}),
     ...(src.length !== undefined ? { length: src.length } : {}),
   };
-  if (def.pins?.length) copy.schematic = symbolPlace(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, copy, def);
+  // A copy stands as its original stands: turned the same way.
+  const turn = src.schematic?.rotation ? { rotation: src.schematic.rotation } : {};
+  if (def.pins?.length) { copy.schematic = { x: 0, y: 0, ...turn }; copy.schematic = { ...symbolPlace(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, copy, def), ...turn }; }
   p.parts.push(copy);
   if (def.programmable) p.firmware.push({ partId: id, ...defaultFirmware(copy, def) });
   return { id, position: copy.position };
@@ -171,7 +187,7 @@ export function applyPartCommand(p: Project, cmd: PartCommand, lookup: ModuleLoo
     case 'part.add':
       return add(p, cmd, lookup);
     case 'part.update':
-      return update(p, cmd);
+      return update(p, cmd, lookup);
     case 'part.remove':
       return remove(p, cmd);
     case 'part.duplicate':

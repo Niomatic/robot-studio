@@ -74,6 +74,55 @@ const graphics: Record<SchematicSymbolKind, SymbolGraphicData> = {
 
 export const symbolGraphic = (kind: SchematicSymbolKind): SymbolGraphicData => graphics[kind];
 
+/** How far a symbol is turned on its sheet, clockwise as it is seen, in quarter turns (brief 138). */
+export type SymbolTurn = 0 | 90 | 180 | 270;
+export const SYMBOL_TURNS: readonly SymbolTurn[] = [0, 90, 180, 270];
+export const normalizeTurn = (raw: unknown): SymbolTurn => (SYMBOL_TURNS.includes(raw as SymbolTurn) ? (raw as SymbolTurn) : 0);
+
+const SIDES: SymbolSide[] = ['top', 'right', 'bottom', 'left'];
+
+/**
+ * A point of a graphic `width` × `height` after the graphic was turned: the frame stays the top-left corner
+ * of what is drawn, so a turned graphic is `height` × `width` for a quarter turn. Pins stay on the grid.
+ */
+export function turnedPoint(x: number, y: number, width: number, height: number, turn: SymbolTurn): [number, number] {
+  return turn === 90 ? [height - y, x] : turn === 180 ? [width - x, height - y] : turn === 270 ? [y, width - x] : [x, y];
+}
+
+/** A box of the graphic, turned with it. */
+export function turnedBox(box: { x0: number; y0: number; x1: number; y1: number }, width: number, height: number, turn: SymbolTurn): { x0: number; y0: number; x1: number; y1: number } {
+  const [ax, ay] = turnedPoint(box.x0, box.y0, width, height, turn), [bx, by] = turnedPoint(box.x1, box.y1, width, height, turn);
+  return { x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by) };
+}
+
+const turned = new Map<string, SymbolGraphicData>();
+
+/** A standard symbol as it is drawn when turned: its strokes, its pins with the side each now leaves by, its size. */
+export function turnedGraphic(kind: SchematicSymbolKind, turn: SymbolTurn): SymbolGraphicData {
+  const upright = graphics[kind];
+  if (!turn) return upright;
+  const key = `${kind}:${turn}`;
+  let graphic = turned.get(key);
+  if (!graphic) {
+    const { width, height } = upright;
+    const at = (x: number, y: number) => turnedPoint(x, y, width, height, turn);
+    graphic = {
+      ...upright,
+      width: turn === 180 ? width : height,
+      height: turn === 180 ? height : width,
+      primitives: upright.primitives.map((shape): SymbolPrimitive => {
+        if (shape.type === 'line') { const [x1, y1] = at(shape.x1, shape.y1), [x2, y2] = at(shape.x2, shape.y2); return { ...shape, x1, y1, x2, y2 }; }
+        if (shape.type === 'circle') { const [cx, cy] = at(shape.cx, shape.cy); return { ...shape, cx, cy }; }
+        const box = turnedBox({ x0: shape.x, y0: shape.y, x1: shape.x + shape.width, y1: shape.y + shape.height }, width, height, turn);
+        return { ...shape, x: box.x0, y: box.y0, width: box.x1 - box.x0, height: box.y1 - box.y0 };
+      }),
+      pins: upright.pins.map((pin) => { const [x, y] = at(pin.x, pin.y); return { pinId: pin.pinId, x, y, side: SIDES[(SIDES.indexOf(pin.side) + turn / 90) % 4] }; }),
+    };
+    turned.set(key, graphic);
+  }
+  return graphic;
+}
+
 /** A symbol is opt-in; rejecting unmatched pin IDs prevents a plausible-looking miswired drawing. */
 export function normalizeSchematicSymbol(raw: unknown, pins: readonly Pick<PinDef, 'id'>[] = []): SchematicSymbol | undefined {
   if (raw === undefined) return undefined;

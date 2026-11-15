@@ -1,4 +1,4 @@
-import { Box, Cable, CodeXml, Image, LayoutGrid, Maximize, PanelRight, Plus, Rows3, Scan, Settings2, Spline, Workflow } from 'lucide-react';
+import { Box, Cable, CodeXml, Image, LayoutGrid, Maximize, PanelRight, Plus, RotateCw, Rows3, Scan, Settings2, Spline, Workflow } from 'lucide-react';
 import type { SchematicAppearanceTarget } from '@core/schematicAppearance';
 import type { Project } from '@core/types';
 import type { DetailsTab } from '@/state/store';
@@ -17,6 +17,9 @@ export interface SheetActions {
   /** Opens a programmed unit's code; `programmable` says which units have it. */
   openCode(partId: string): void;
   programmable(partId: string): boolean;
+  /** Turns a two-terminal symbol a quarter turn (brief 138); `turnable` says which symbols turn. */
+  turn(partId: string): void;
+  turnable(partId: string): boolean;
   selectNet(netId: string): void;
   routeAutomatically(netId: string): void;
   add(): void;
@@ -43,6 +46,7 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
       'separator',
       ...(act.programmable(part.id) ? [{ label: 'Open its code', icon: <CodeXml size={ICON} />, run: () => act.openCode(part.id) }, 'separator' as const] : []),
       { label: 'Picture and title…', icon: <Image size={ICON} />, run: () => act.customize({ kind: 'part', id: part.id }) },
+      ...(act.editable && act.turnable(part.id) ? [{ label: 'Turn a quarter', hint: 'R', icon: <RotateCw size={ICON} />, run: () => act.turn(part.id) }] : []),
       ...(act.editable ? [{ label: 'Manage…', icon: <Settings2 size={ICON} />, run: () => act.manage({ kind: 'part', partId: part.id }) }] : []),
       'separator',
       { label: 'Show in 3D', icon: <Box size={ICON} />, run: () => act.showIn3D(part.id) },

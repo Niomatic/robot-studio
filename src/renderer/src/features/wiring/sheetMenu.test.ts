@@ -12,7 +12,7 @@ const on = (attrs: Record<string, string>) => ({ closest: (selector: string) => 
 
 function setup(editable = true) {
   const project: Project = { ...createProject('Menu'), parts: [{ id: 'U1', moduleId: 'm', name: 'Gait controller', position: [0, 0, 0], rotation: [0, 0, 0], schematicAppearance: { title: 'ESP32 controller' } }], nets: [{ id: 'N1', name: 'TX', nodes: [] }] };
-  const act: SheetActions = { editable, allPins: false, details: vi.fn(), customize: vi.fn(), manage: vi.fn(), showIn3D: vi.fn(), openCode: vi.fn(), programmable: (id: string) => id === 'U1', selectNet: vi.fn(), routeAutomatically: vi.fn(), add: vi.fn(), tidy: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn() };
+  const act: SheetActions = { editable, allPins: false, details: vi.fn(), customize: vi.fn(), manage: vi.fn(), showIn3D: vi.fn(), openCode: vi.fn(), programmable: (id: string) => id === 'U1', turn: vi.fn(), turnable: () => false, selectNet: vi.fn(), routeAutomatically: vi.fn(), add: vi.fn(), tidy: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn() };
   return { project, act };
 }
 const labels = (items: MenuItem[]) => items.map((item) => item === 'separator' ? '—' : item.label);
@@ -54,5 +54,15 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     const { project, act } = setup();
     expect(labels(sheetMenu(project, on({}), act).items)).toEqual(['Add a component…', '—', 'Fit view', 'Actual size', 'Show all pins', '—', 'Tidy sheet']);
     expect(labels(sheetMenu(project, on({}), setup(false).act).items)).toEqual(['Fit view', 'Actual size', 'Show all pins']);
+  });
+  it('offers to turn a symbol that can be turned, on a sheet that can be edited (brief 138)', () => {
+    const { project, act } = setup();
+    expect(labels(sheetMenu(project, on({ 'data-part-id': 'U1' }), act).items)).not.toContain('Turn a quarter');
+    const turnable = { ...act, turnable: () => true };
+    const menu = sheetMenu(project, on({ 'data-part-id': 'U1' }), turnable);
+    expect(labels(menu.items)).toContain('Turn a quarter');
+    pick(menu.items, 'Turn a quarter').run();
+    expect(act.turn).toHaveBeenCalledWith('U1');
+    expect(labels(sheetMenu(project, on({ 'data-part-id': 'U1' }), { ...turnable, editable: false }).items)).not.toContain('Turn a quarter');
   });
 });

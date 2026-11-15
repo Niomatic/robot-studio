@@ -1,4 +1,4 @@
-import { symbolLayout } from './schematic';
+import { symbolLayout, symbolTurn } from './schematic';
 import { pinKey, sheetNets, sheetSymbols, type SheetNet, type Sym } from './schematicDrawing';
 import type { ModuleDef, ModuleLookup, PartInstance, PinRef, Project } from './types';
 
@@ -23,8 +23,11 @@ const near = (a: number, b: number) => Math.abs(a - b) <= NEAR;
 const between = (v: number, a: number, b: number) => v >= Math.min(a, b) - NEAR && v <= Math.max(a, b) + NEAR;
 
 /**
- * What the pins of `moved` touch where it stands now. `nets` are the wires as the person sees them —
- * drawn before the move — and a net the moved symbol is already on is left out: its wires follow the symbol.
+ * What the pins of `moved` touch where it stands now, as far as touching connects: a pin that is on no net
+ * joins the pin or the wire it rests on, and a free pin is taken into the net of a wired pin laid on it — but
+ * two nets are never merged by a touch (turning a wired resistor across a bus must not short it).
+ * `nets` are the wires as the person sees them — drawn before the move — and a net the moved symbol is
+ * already on is left out: its wires follow the symbol.
  */
 export function pinTouches(moved: Sym, symbols: Sym[], nets: SheetNet[]): PinTouch[] {
   const netOf = new Map<string, SheetNet>();
@@ -41,11 +44,13 @@ export function pinTouches(moved: Sym, symbols: Sym[], nets: SheetNet[]): PinTou
       if (!hit) continue;
       const to: PinRef = { partId: other.part.id, pinId: hit.pin.id };
       const theirs = netOf.get(pinKey(to));
-      if (!own || own !== theirs) touch = { pin, x, y, to, on: 'pin', label: theirs?.net.name ?? pinKey(to) };
+      // Two pins that are each on a net of their own are left as they are: touching never merges two nets.
+      if (!own || !theirs) touch = { pin, x, y, to, on: 'pin', label: (theirs ?? own)?.net.name ?? pinKey(to) };
       break;
     }
-    if (!touch) {
-      const wire = nets.find((view) => view !== own && !view.net.nodes.some((node) => node.partId === moved.part.id)
+    // Only a pin that is on no net yet joins the wire it rests on: a wired pin laid across another net stays on its own.
+    if (!touch && !own) {
+      const wire = nets.find((view) => !view.net.nodes.some((node) => node.partId === moved.part.id)
         && view.segments.some(([a, b]) => near(a.x, b.x) ? near(x, a.x) && between(y, a.y, b.y) : near(y, a.y) && between(x, a.x, b.x)));
       if (wire) touch = { pin, x, y, to: wire.net.nodes[0], on: 'wire', label: wire.net.name };
     }
@@ -60,7 +65,7 @@ export function pinTouches(moved: Sym, symbols: Sym[], nets: SheetNet[]): PinTou
  * `project` is the sheet without the new part.
  */
 export function touchesNothing(project: Project, lookup: ModuleLookup, part: PartInstance, def: ModuleDef): (at: { x: number; y: number }) => boolean {
-  const layout = symbolLayout(def);
+  const layout = symbolLayout(def, undefined, false, symbolTurn(part));
   let drawn: { symbols: Sym[]; nets: SheetNet[] } | undefined;
   return (at) => {
     // The sheet is drawn once, and only when a place is asked about.

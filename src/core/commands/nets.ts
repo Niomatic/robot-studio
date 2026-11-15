@@ -4,6 +4,7 @@ import { projectForSchematicSheet } from '../schematicSheets';
 import { round } from '../math';
 import { mergeSchematicWires, validateSchematicWires, type SchematicWire } from '../schematicWires';
 import type { ModuleLookup, Net, PinRef, Project } from '../types';
+import { turnOf } from './parts';
 import { AUTO_NET, defOf, findNet, nextAutoNetName, nextSeqId, partOf, pruneNets, uniqueNetName } from './shared';
 
 /** Commands on the wiring: nets that join pins, and where the symbols sit on the sheet. */
@@ -15,7 +16,7 @@ export type NetCommand =
   /** Puts every symbol of the wiring sheet back in tidy columns. */
   | { type: 'schematic.arrange'; boardId?: string | null; sheetId?: string }
   /** Moves a symbol on its sheet and joins the pins that came to rest on a pin or a wire, as one step (brief 136). */
-  | { type: 'schematic.move'; id: string; x: number; y: number; connect: PinRef[][] }
+  | { type: 'schematic.move'; id: string; x: number; y: number; rotation?: number; connect: PinRef[][] }
   /** How one net is drawn on its sheet: pin-to-pin runs with bend points; null draws it automatically again. */
   | { type: 'schematic.wires.set'; net: string; wires: SchematicWire[] | null };
 
@@ -123,7 +124,7 @@ function arrange(p: Project, lookup: ModuleLookup, boardId?: string | null, shee
   if (sheetId !== undefined && boardId === null) throw new Error('A schematic sheet needs a physical board.');
   const target = sheetId !== undefined ? projectForSchematicSheet(p, boardId ?? undefined, sheetId) : boardId === undefined ? p : projectForBoard(p, boardId);
   const places = arrangeSchematic(target, lookup);
-  for (const part of p.parts) if (places[part.id]) part.schematic = places[part.id];
+  for (const part of p.parts) if (places[part.id]) part.schematic = { ...places[part.id], ...(part.schematic?.rotation ? { rotation: part.schematic.rotation } : {}) };
   // Runs drawn by hand between symbols that were moved apart would make no sense: they are drawn automatically again.
   for (const net of p.nets) if (p.schematicWires?.[net.id] && net.nodes.some((node) => places[node.partId])) delete p.schematicWires[net.id];
   return { arranged: Object.keys(places).length };
@@ -133,7 +134,7 @@ function move(p: Project, cmd: Extract<NetCommand, { type: 'schematic.move' }>, 
   const part = partOf(p, cmd.id);
   const x = round(cmd.x, 1), y = round(cmd.y, 1);
   if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('A symbol needs finite x and y sheet coordinates.');
-  part.schematic = { x, y };
+  part.schematic = { x, y, ...turnOf(cmd.rotation, part, defOf(lookup, part.moduleId)) };
   // Pairs of pins, never net ids: an earlier pair of the same move may have merged the net a later one names.
   const connected = cmd.connect.map((pins) => connect(p, { type: 'net.connect', pins }, lookup).net);
   return { id: part.id, schematic: part.schematic, connected };

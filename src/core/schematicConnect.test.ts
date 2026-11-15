@@ -73,6 +73,24 @@ describe('a pin that comes to rest on a pin or a wire (brief 136)', () => {
     }
   });
 
+  it('never merges two nets by a touch: a wired pin laid on another net stays on its own', () => {
+    const s = sheet();
+    s.run({ type: 'net.connect', name: 'OTHER', pins: [{ partId: 'R1', pinId: '1' }, { partId: 'U1', pinId: 'RD' }] });
+    const before = drawn(s.project);
+    const link = before.nets.find((view) => view.net.name === 'LINK')!;
+    const run = link.segments.find(([a, b]) => a.y === b.y && Math.abs(a.x - b.x) >= 80)!;
+    const u1 = before.symbols.find((sym) => sym.part.id === 'U1')!;
+    // R1.1 is on OTHER: on the wire of LINK, and on the wired pin U1.RA, it joins nothing.
+    for (const at of [{ id: 'R1', x: Math.round((run[0].x + run[1].x) / 40) * 20 - 40, y: run[0].y }, { id: 'R1', x: u1.x + u1.layout.byId.RA.x - 40, y: u1.y + u1.layout.byId.RA.y }]) {
+      const after = drawn(s.project, at);
+      expect(pinTouches(after.symbols.find((sym) => sym.part.id === 'R1')!, after.symbols, before.nets).filter((touch) => touch.pin.pinId === '1')).toEqual([]);
+    }
+    // On a free pin it takes that pin into its own net.
+    const at = { id: 'R1', x: u1.x + u1.layout.byId.RB.x - 40, y: u1.y + u1.layout.byId.RB.y };
+    const after = drawn(s.project, at);
+    expect(pinTouches(after.symbols.find((sym) => sym.part.id === 'R1')!, after.symbols, before.nets).map((touch) => [pinKey(touch.pin), pinKey(touch.to), touch.label])).toContainEqual(['R1.1', 'U1.RB', 'OTHER']);
+  });
+
   it('refuses a move to nowhere and leaves the project as it was', () => {
     const s = sheet();
     expect(() => s.run({ type: 'schematic.move', id: 'R1', x: NaN, y: 0, connect: [] })).toThrow('finite');

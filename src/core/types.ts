@@ -372,7 +372,8 @@ export interface PartInstance {
   position: Vec3;
   rotation: Vec3;
   /** Symbol position on the schematic sheet (parts with pins only). */
-  schematic?: { x: number; y: number };
+  /** Where its symbol stands on its sheet; `rotation` turns a two-terminal symbol clockwise in quarter turns (brief 138). */
+  schematic?: { x: number; y: number; rotation?: 0 | 90 | 180 | 270 };
   visible?: boolean;
   locked?: boolean;
   /** Firmware target overrides for a controller (board variant, upload port). */

@@ -1,6 +1,6 @@
 import type { Category, ModuleDef, ModuleLookup, PartInstance, PinDef, Project } from './types';
 import { resolvedSchematicAppearance } from './schematicAppearance';
-import { symbolGraphic, type SymbolPrimitive, type SymbolSide } from './symbols';
+import { normalizeTurn, turnedBox, turnedGraphic, type SymbolPrimitive, type SymbolSide, type SymbolTurn } from './symbols';
 import { deviceSymbol } from './deviceSymbols';
 import type { SymbolGraphicData } from './symbols';
 
@@ -15,8 +15,6 @@ export const PICTURE_BAND = 40;
 /** The avatar's side, and the narrowest a box with one may be (room for its title beside it). */
 export const AVATAR = 50;
 const PICTURED_MIN_WIDTH = 220;
-/** Where a standard component shows its small picture: under its value, beside its symbol (brief 134). 4 : 3, like the picture. */
-export const PASSIVE_PICTURE = { x0: 66, y0: 63, x1: 98, y1: 87 };
 /** The size of the link to a programmed unit's code. */
 export const CODE_LINK = { width: 54, height: 18 };
 
@@ -48,6 +46,22 @@ export interface SymbolLayout {
   title?: SymbolBounds;
   /** The link to its code, at the top right of the box: only a module that is programmed (brief 124). */
   code?: SymbolBounds;
+  /** Where a two-terminal symbol's designator, value and captions are written, and its small picture drawn. */
+  text?: SymbolText;
+}
+
+/**
+ * The writing of a two-terminal symbol: beside it when it stands upright, above and below it when it lies
+ * (brief 136). Baselines in the symbol's frame; `caption` is the first of at most two lines, 13 apart.
+ */
+export interface SymbolText {
+  anchor: 'start' | 'middle';
+  x: number;
+  ref: number;
+  value: number;
+  caption: number;
+  /** A standard component's small picture (brief 134): 4 : 3, like the picture. */
+  thumb: SymbolBounds;
 }
 
 const cache = new WeakMap<ModuleDef, SymbolLayout>();
@@ -97,7 +111,7 @@ function layoutOf(def: ModuleDef, pinsShown: PinDef[], picture = false): SymbolL
  * pins are drawn (the sheet's "connected pins" view); full bounds and all anchor positions stay fixed.
  * With `picture`, a module box opens with a band for the part's picture and its pins sit lower.
  */
-export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false): SymbolLayout {
+export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false, turn: SymbolTurn = 0): SymbolLayout {
   const device = !def.schematicSymbol && deviceSymbol(def);
   if (device) {
     const pins = device.pins.map(({ pinId, ...at }) => ({ ...at, pin: def.pins!.find((pin) => pin.id === pinId)! }));
@@ -106,13 +120,27 @@ export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false
       body: device.body, bounds: { x0: -40, y0: -32, x1: labelRight, y1: device.height + 110 }, device: device.device, deviceCaption: device.caption, source: device.source };
   }
   if (def.schematicSymbol) {
-    const graphic = symbolGraphic(def.schematicSymbol.kind);
+    const kind = def.schematicSymbol.kind;
+    const connector = kind.startsWith('connector');
+    // Only a two-terminal symbol turns: a connector's row of pins and a module's box keep their writing upright.
+    const quarter = connector ? 0 : turn;
+    const upright = turnedGraphic(kind, 0), graphic = turnedGraphic(kind, quarter);
     const pins = graphic.pins.map(({ pinId, ...at }) => ({ ...at, pin: def.pins!.find((pin) => pin.id === pinId)! }));
-    const connector = def.schematicSymbol.kind.startsWith('connector');
-    const body = connector ? { x0: 30, y0: 30, x1: 50, y1: graphic.height - 30 }
-      : def.schematicSymbol.kind === 'resistor' ? { x0: 32, y0: 10, x1: 48, y1: 50 } : def.schematicSymbol.kind === 'inductor' ? { x0: 36, y0: 10, x1: 48, y1: 50 } : { x0: 22, y0: 22, x1: 58, y1: 38 };
-    const bounds = { x0: connector ? -24 : -8, y0: connector ? -24 : -16, x1: graphic.width + (connector ? 40 : 110), y1: graphic.height + (connector ? 60 : 30) };
-    return { width: graphic.width, height: graphic.height, pins, byId: Object.fromEntries(pins.map((pin) => [pin.pin.id, pin])), primitives: graphic.primitives, body, bounds };
+    const byId = Object.fromEntries(pins.map((pin) => [pin.pin.id, pin]));
+    if (connector) {
+      return { width: graphic.width, height: graphic.height, pins, byId, primitives: graphic.primitives, body: { x0: 30, y0: 30, x1: 50, y1: graphic.height - 30 },
+        bounds: { x0: -24, y0: -24, x1: graphic.width + 40, y1: graphic.height + 60 } };
+    }
+    const body = turnedBox(kind === 'resistor' ? { x0: 32, y0: 10, x1: 48, y1: 50 } : kind === 'inductor' ? { x0: 36, y0: 10, x1: 48, y1: 50 } : { x0: 22, y0: 22, x1: 58, y1: 38 }, upright.width, upright.height, quarter);
+    if (quarter % 180 === 0) {
+      // Upright: the writing stands beside the symbol.
+      const text: SymbolText = { anchor: 'start', x: 66, ref: 9, value: 29, caption: 45, thumb: { x0: 66, y0: 63, x1: 98, y1: 87 } };
+      return { width: graphic.width, height: graphic.height, pins, byId, primitives: graphic.primitives, body, bounds: { x0: -8, y0: -16, x1: graphic.width + 110, y1: graphic.height + 30 }, text };
+    }
+    // Lying: the designator above the symbol, the value, captions and picture below it, about its middle.
+    const middle = graphic.width / 2, value = body.y1 + 20;
+    const text: SymbolText = { anchor: 'middle', x: middle, ref: body.y0 - 8, value, caption: value + 16, thumb: { x0: middle - 16, y0: value + 35, x1: middle + 16, y1: value + 59 } };
+    return { width: graphic.width, height: graphic.height, pins, byId, primitives: graphic.primitives, body, bounds: { x0: middle - 70, y0: Math.min(-8, text.ref - 16), x1: middle + 70, y1: text.thumb.y1 + 4 }, text };
   }
   const store = picture ? pictured : cache;
   let layout = store.get(def);
@@ -158,10 +186,16 @@ export function schematicTitle(part: PartInstance, def: ModuleDef): { title: str
   return title === def.name ? { title } : { title, detail: def.name };
 }
 
-/** A part's symbol as its sheet draws it: with the band for its picture when it has one. */
+/** How far a part's symbol is turned on its sheet. */
+export const symbolTurn = (part: Pick<PartInstance, 'schematic'>): SymbolTurn => normalizeTurn(part.schematic?.rotation);
+
+/** Whether a module's symbol can be turned: a two-terminal standard symbol (resistor, capacitor, inductor). */
+export const canTurn = (def: ModuleDef | undefined): boolean => !!def?.schematicSymbol && !def.schematicSymbol.kind.startsWith('connector');
+
+/** A part's symbol as its sheet draws it: with the band for its picture when it has one, turned as it is turned. */
 export function partSymbolLayout(project: Project, lookup: ModuleLookup, part: PartInstance, only?: Set<string>): SymbolLayout | null {
   const def = lookup(part.moduleId);
-  return def?.pins?.length ? symbolLayout(def, only, !!schematicPicture(project, lookup, part)) : null;
+  return def?.pins?.length ? symbolLayout(def, only, !!schematicPicture(project, lookup, part), symbolTurn(part)) : null;
 }
 
 function freeSlot(occupied: Box[], def: ModuleDef, columnX = COLUMN_X, me = symbolLayout(def), accept?: (at: { x: number; y: number }) => boolean): { x: number; y: number } {

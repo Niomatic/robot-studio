@@ -2,7 +2,7 @@ import { LayoutGrid, Minus, PanelRight, Plus, Rows3, Scan, Spline } from 'lucide
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { boardById } from '@core/boards';
 import { boardSheets } from '@core/schematicSheets';
-import { SCH } from '@core/schematic';
+import { SCH, canTurn, symbolLayout, symbolTurn } from '@core/schematic';
 import { pinTouches } from '@core/schematicConnect';
 import type { PinRef, Vec2 } from '@core/types';
 import { dispatch, useApp, useLookup } from '@/state/store';
@@ -176,6 +176,25 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     setFrom(null); setCursor(null);
     void dispatch({ type: 'net.connect', pins: [start], net: id });
   };
+  // Turning a two-terminal symbol a quarter turn (brief 138): it stays where it stands, and a pin that comes to rest
+  // on a pin or a wire by the turn joins it, as when the symbol is dropped there — one step.
+  const turn = (ids: string[], by: number) => {
+    for (const id of ids) {
+      const sym = symbols.find((item) => item.part.id === id);
+      if (!sym || !canTurn(sym.def)) continue;
+      const rotation = (symbolTurn(sym.part) + by + 360) % 360;
+      const turned = { ...sym, layout: symbolLayout(sym.def, undefined, false, rotation as 0 | 90 | 180 | 270) };
+      void dispatch({ type: 'schematic.move', id, x: sym.x, y: sym.y, rotation, connect: pinTouches(turned, symbols, nets).map((touch) => [touch.pin, touch.to]) });
+    }
+  };
+  const turnRef = useRef(turn);
+  turnRef.current = turn;
+  useEffect(() => {
+    if (!editable) return;
+    const onTurn = (event: Event) => turnRef.current(useApp.getState().selection, (event as CustomEvent<number>).detail);
+    window.addEventListener('rs:schematic-turn', onTurn);
+    return () => window.removeEventListener('rs:schematic-turn', onTurn);
+  }, [editable]);
   const fromEnd = from ? endOf(symbols, from) : null;
   const peeked = peek ? symbols.find((sym) => sym.part.id === peek) : undefined;
   // Right-click: the menu of what is under the pointer (brief 123).
@@ -188,6 +207,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       showIn3D: (id) => { select([id]); setWorkspace('assembly'); },
       openCode: (id) => { const sym = symbols.find((item) => item.part.id === id); if (sym?.code) openCode({ partId: id, path: sym.code.path, line: 1 }); },
       programmable: (id) => !!symbols.find((item) => item.part.id === id)?.code,
+      turn: (id) => turn([id], 90),
+      turnable: (id) => canTurn(symbols.find((item) => item.part.id === id)?.def),
       selectNet,
       routeAutomatically: (net) => void dispatch({ type: 'schematic.wires.set', net, wires: null }),
       add: place,
@@ -214,7 +235,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     {connections && <NetList views={nets} selected={selectedNet} onPick={selectNet} onHover={setHovered} />}
     <div className="schematic-sheet-title"><strong>{name}</strong><span>{target.kind === 'board' ? `${target.boardId} / ${target.sheetId}` : 'Predefined device connections'} · {symbols.length} components{target.kind === 'modules' ? ' · Read-only pinouts' : ''}</span></div>
     <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{target.kind === 'board' && <button className="btn sm" disabled={!symbols.length} onClick={() => void dispatch({ type: 'schematic.arrange', boardId: target.boardId, sheetId: target.sheetId })}><LayoutGrid size={14} />Tidy sheet</button>}{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}{(selection.length > 0 || !!selectedNet) && <button className={`btn sm ${details ? 'active' : ''}`} title="Details of what is selected (D) — also by a double-click, or from its right-click menu" onClick={() => setDetails(!details)}><PanelRight size={14} />Details</button>}<button className="btn sm" disabled={!symbols.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div></div>
-    <div className={`schematic-sheet-hint ${from || touches.length ? 'connecting' : ''}`}>{touches.length ? `Let go to connect ${touches.map((touch) => `${pinKey(touch.pin)} to ${touch.label}`).join(', ')}` : from ? `Connect ${pinKey(from)} · click another pin or a wire · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire to move it · Esc deselects` : editable ? 'Drag components · click two pins to connect, or rest a pin on a pin or a wire · scroll to zoom' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
+    <div className={`schematic-sheet-hint ${from || touches.length ? 'connecting' : ''}`}>{touches.length ? `Let go to connect ${touches.map((touch) => `${pinKey(touch.pin)} to ${touch.label}`).join(', ')}` : from ? `Connect ${pinKey(from)} · click another pin or a wire · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire to move it · Esc deselects` : editable ? 'Drag components · R turns a resistor or capacitor · click two pins to connect, or rest a pin on a pin or a wire' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
     {menu && <ContextMenu {...menu} close={() => setMenu(null)} />}
   </>;
 }

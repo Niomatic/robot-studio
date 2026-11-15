@@ -1,11 +1,10 @@
 import { CodeXml } from 'lucide-react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { standardPictureUrl } from '@core/library/standard';
-import { PASSIVE_PICTURE } from '@core/schematic';
 import type { SymbolSide } from '@core/symbols';
 import type { PinRef } from '@core/types';
 import type { Sym } from '@/features/wiring/wiringModel';
-import { SymbolDrawing, SymbolGraphic } from '@/features/wiring/SymbolGraphic';
+import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
 
 interface SymbolBoxProps {
   sym: Sym;
@@ -94,7 +93,8 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
   // Leave the bottom terminal's power/ground label clear of the battery's value.
   const deviceTextY = height + (device === 'battery' && layout.pins.some((pin) => pin.side === 'bottom') ? 51 : 21);
   const connector = standard?.kind.startsWith('connector');
-  const passive = standard && !connector;
+  // A two-terminal symbol is written beside itself when upright, above and below when it lies (brief 138).
+  const text = layout.text;
   const columns = Math.max(18, Math.floor(width / 7.4));
   const names = labelLines(def.name, columns);
   const roles = part.name !== def.name ? labelLines(part.name, columns) : [];
@@ -115,14 +115,14 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
         <text className="schematic-device-caption" x={0} y={deviceTextY + names.length * 18} pointerEvents="none">{layout.deviceCaption}</text>
         <text className="schematic-symbol-role" pointerEvents="none">{roles.map((line, i) => <tspan key={i} x={0} y={deviceTextY + 18 + names.length * 18 + i * 17}>{line}</tspan>)}</text>
       </> : standard ? <>
-        <SymbolGraphic kind={standard.kind} width={width} height={height} />
-        <text className="schematic-standard-ref" x={passive ? 66 : 0} y={passive ? 9 : -12} pointerEvents="none">{part.id}</text>
-        <text className="schematic-standard-value" x={passive ? 66 : 0} y={passive ? 29 : height + 20} pointerEvents="none">{valueParts[0]}</text>
-        <text className="schematic-symbol-subtype" pointerEvents="none">{captions.map((line, i) => <tspan key={i} x={passive ? 66 : 0} y={(passive ? 45 : height + 36) + i * 13}>{line}</tspan>)}</text>
-        {thumb && <>
-          <rect className="schematic-part-thumb-frame" x={PASSIVE_PICTURE.x0} y={PASSIVE_PICTURE.y0} width={PASSIVE_PICTURE.x1 - PASSIVE_PICTURE.x0} height={PASSIVE_PICTURE.y1 - PASSIVE_PICTURE.y0} rx={3} pointerEvents="none" />
-          <image className="schematic-part-thumb" href={thumb} x={PASSIVE_PICTURE.x0} y={PASSIVE_PICTURE.y0} width={PASSIVE_PICTURE.x1 - PASSIVE_PICTURE.x0} height={PASSIVE_PICTURE.y1 - PASSIVE_PICTURE.y0} pointerEvents="none" />
-          <rect className="schematic-avatar-hit sym-drag" x={PASSIVE_PICTURE.x0} y={PASSIVE_PICTURE.y0} width={PASSIVE_PICTURE.x1 - PASSIVE_PICTURE.x0} height={PASSIVE_PICTURE.y1 - PASSIVE_PICTURE.y0} onPointerDown={onGrab} onPointerEnter={() => onPeek?.(true)} onPointerLeave={() => onPeek?.(false)} />
+        <SymbolDrawing primitives={layout.primitives} />
+        <text className="schematic-standard-ref" x={text?.x ?? 0} y={text?.ref ?? -12} textAnchor={text?.anchor} pointerEvents="none">{part.id}</text>
+        <text className="schematic-standard-value" x={text?.x ?? 0} y={text?.value ?? height + 20} textAnchor={text?.anchor} pointerEvents="none">{valueParts[0]}</text>
+        <text className="schematic-symbol-subtype" textAnchor={text?.anchor} pointerEvents="none">{captions.map((line, i) => <tspan key={i} x={text?.x ?? 0} y={(text?.caption ?? height + 36) + i * 13}>{line}</tspan>)}</text>
+        {thumb && text && <>
+          <rect className="schematic-part-thumb-frame" x={text.thumb.x0} y={text.thumb.y0} width={text.thumb.x1 - text.thumb.x0} height={text.thumb.y1 - text.thumb.y0} rx={3} pointerEvents="none" />
+          <image className="schematic-part-thumb" href={thumb} x={text.thumb.x0} y={text.thumb.y0} width={text.thumb.x1 - text.thumb.x0} height={text.thumb.y1 - text.thumb.y0} pointerEvents="none" />
+          <rect className="schematic-avatar-hit sym-drag" x={text.thumb.x0} y={text.thumb.y0} width={text.thumb.x1 - text.thumb.x0} height={text.thumb.y1 - text.thumb.y0} onPointerDown={onGrab} onPointerEnter={() => onPeek?.(true)} onPointerLeave={() => onPeek?.(false)} />
         </>}
       </> : <>
         <rect className="sym-body" width={width} height={height} pointerEvents="none" />
