@@ -130,3 +130,12 @@
 /* A part's picture at the top of its box, under a hairline. */
 .schematic-workspace .schematic-symbol-picture { image-rendering: auto; }
 .schematic-workspace .schematic-symbol-picture-rule { stroke: var(--sch-border); stroke-width: 1; opacity: 0.55; }
+/* A unit with a picture (brief 121): a square avatar, its title and what it is beside it. */
+.schematic-workspace .schematic-avatar-frame { fill: var(--sch-paper); stroke: var(--sch-border); stroke-width: 1; }
+.schematic-workspace .schematic-avatar-hit { fill: transparent; cursor: zoom-in; }
+.schematic-workspace .schematic-unit-title { fill: var(--sch-ink, var(--text)); font: 600 13px var(--font); }
+.schematic-workspace .schematic-unit-detail { fill: var(--sch-muted, var(--text-2)); font: 10.5px var(--font); }
+.schematic-workspace .schematic-avatar-peek-card { display: flex; flex-direction: column; gap: 3px; width: max-content; max-width: 256px; margin: 0; padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg-1); box-shadow: var(--shadow); color: var(--text); font: 12px var(--font); }
+.schematic-workspace .schematic-avatar-peek-card img { display: block; margin-bottom: 6px; object-fit: contain; }
+.schematic-workspace .schematic-avatar-peek-card strong { font-size: 13px; font-weight: 600; }
+.schematic-workspace .schematic-avatar-peek-card span { color: var(--text-2); font-size: 11px; }

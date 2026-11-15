@@ -19,8 +19,8 @@ function drawingOf(project: Project, lookup: ModuleLookup, boardId: string, shee
   const netOf = new Map(project.nets.flatMap((net) => net.nodes.map((node): [string, string] => [pinKey(node), net.name])));
   return {
     grid: SCH.grid,
-    symbols: symbols.map(({ part, layout, x, y, picture }) => ({
-      part: part.id, at: [x, y], box: [x + layout.body.x0, y + layout.body.y0, x + layout.body.x1, y + layout.body.y1], picture: !!picture,
+    symbols: symbols.map(({ part, layout, x, y, picture, title, detail }) => ({
+      part: part.id, at: [x, y], box: [x + layout.body.x0, y + layout.body.y0, x + layout.body.x1, y + layout.body.y1], picture: !!picture, ...(title ? { title, ...(detail ? { detail } : {}) } : {}),
       pins: layout.pins.map((pin) => ({ pin: `${part.id}.${pin.pin.id}`, at: [x + pin.x, y + pin.y], side: pin.side, ...(netOf.has(`${part.id}.${pin.pin.id}`) ? { net: netOf.get(`${part.id}.${pin.pin.id}`) } : {}) })),
     })),
     nets: nets.map((view) => ({

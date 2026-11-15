@@ -12,6 +12,7 @@ import { SymbolBox } from '@/features/wiring/SymbolBox';
 import { useSymbolDrag } from '@/features/wiring/useSymbolDrag';
 import { useWireDrag } from '@/features/wiring/useWireDrag';
 import { WireEditor } from '@/features/wiring/WireEditor';
+import { AvatarPeek } from '@/features/wiring/AvatarPeek';
 import { endOf, netViews, pinKey, sheetExtent, sheetSymbols, wiredPins } from '@/features/wiring/wiringModel';
 import { frameSchematic } from '@/features/wiring/schematicCamera';
 import { projectForSchematicScope, scopeKey, type SchematicScope } from '@core/schematicScope';
@@ -44,6 +45,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place }: { s
   const [from, setFrom] = useState<PinRef | null>(null);
   const [cursor, setCursor] = useState<Vec2 | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [peek, setPeek] = useState<string | null>(null);
   const [flash, setFlash] = useState<string[]>([]);
   const [exporting, setExporting] = useState(false);
   const local = useMemo(() => projectForSchematicScope(project, lookup, target), [project, lookup, targetKey]);
@@ -134,13 +136,15 @@ export function SchematicSheet({ scope, boardId, name, connections, place }: { s
     if (result) toast(result.stale || result.warnings.length ? 'error' : 'info', `KiCad schematic written: ${result.path}${result.stale ? ' · Project changed during export; export again.' : ''}${result.warnings.length ? ` · ${result.warnings.join(' ')}` : ''}`);
   };
   const fromEnd = from ? endOf(symbols, from) : null;
+  const peeked = peek ? symbols.find((sym) => sym.part.id === peek) : undefined;
   return <>
     <svg ref={sheet.ref} className={`sheet schematic-circuit-sheet ${editable ? '' : 'schematic-device-view'}`} aria-label={`${name} schematic`} onWheel={sheet.onWheel} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.cancel(); wireDrag.cancel(); sheet.endPan(); }}>
       <defs><pattern id="schematic-grid-minor" width={SCH.grid} height={SCH.grid} patternUnits="userSpaceOnUse"><path d={`M${SCH.grid},0H0V${SCH.grid}`} fill="none" stroke="var(--sch-grid)" strokeWidth={0.6} /></pattern><pattern id="schematic-grid" width={SCH.grid * 5} height={SCH.grid * 5} patternUnits="userSpaceOnUse"><rect width={SCH.grid * 5} height={SCH.grid * 5} fill="url(#schematic-grid-minor)" /><path d={`M${SCH.grid * 5},0H0V${SCH.grid * 5}`} fill="none" stroke="var(--sch-grid-major)" strokeWidth={0.65} /></pattern></defs>
       <g transform={sheet.transform}>
         <rect x={-20000} y={-20000} width={40000} height={40000} fill="url(#schematic-grid)" onPointerDown={sheet.beginPan} />
         {nets.map((view) => <NetLines key={view.net.id} view={view} strong={strong === view.net.id} faded={!!strong && strong !== view.net.id} onPick={() => selectNet(view.net.id)} onHover={(over) => setHovered(over ? view.net.id : null)} />)}
-        {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => { e.stopPropagation(); select([sym.part.id], e.shiftKey || e.ctrlKey); if (editable) drag.begin(e, sym.part.id, sym); }} onPin={(ref) => void onPin(ref)} />)}
+        {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => { e.stopPropagation(); select([sym.part.id], e.shiftKey || e.ctrlKey); if (editable) drag.begin(e, sym.part.id, sym); }} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} />)}
+        {peeked && !drag.moved && <AvatarPeek sym={peeked} scale={sheet.view.k} />}
         {editing && <WireEditor view={editing} onGrab={(e, link, segment) => wireDrag.begin(e, editing, link, segment)} />}
         {fromEnd && cursor && <path className="rubber" d={`M${fromEnd.x},${fromEnd.y}H${(fromEnd.x + cursor[0]) / 2}V${cursor[1]}H${cursor[0]}`} fill="none" />}
       </g>

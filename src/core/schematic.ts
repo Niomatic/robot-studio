@@ -6,8 +6,15 @@ import type { SymbolGraphicData } from './symbols';
 
 /** Schematic sheet metrics (sheet units ≈ px at 100 % zoom). */
 export const SCH = { pitch: 20, stub: 20, header: 30, bottom: 12, charWidth: 8.4, minWidth: 160, grid: 20 };
-/** The band at the top of a module's box that shows its picture (brief 114): a whole number of grid steps, so pins stay on the grid. */
-export const PICTURE_BAND = 80;
+/**
+ * A module box with a picture opens with a header (briefs 114, 121): the picture as a square avatar on the
+ * left, the unit's title and what it is beside it, and nothing under the box — so it does not grow long.
+ * The band is a whole number of grid steps, so the pins stay on the grid.
+ */
+export const PICTURE_BAND = 40;
+/** The avatar's side, and the narrowest a box with one may be (room for its title beside it). */
+export const AVATAR = 50;
+const PICTURED_MIN_WIDTH = 220;
 
 export interface SymbolPin {
   pin: PinDef;
@@ -31,8 +38,10 @@ export interface SymbolLayout {
   body: SymbolBounds;
   /** Leads and reserved reference/value/name space, used by Tidy without moving saved layouts. */
   bounds: SymbolBounds;
-  /** Where the part's picture goes, inside the top of the box; only module boxes of parts that have one. */
+  /** Where the part's picture goes, a square at the top left of the box; only module boxes of parts that have one. */
   picture?: SymbolBounds;
+  /** Where its title and what it is go, beside the picture. */
+  title?: SymbolBounds;
 }
 
 const cache = new WeakMap<ModuleDef, SymbolLayout>();
@@ -53,7 +62,7 @@ function layoutOf(def: ModuleDef, pinsShown: PinDef[], picture = false): SymbolL
   // The width is that of the whole module, so a symbol does not change width with the pins shown.
   const all = def.pins ?? [];
   const longest = (side: 'left' | 'right') => all.filter((p) => (p.side ?? side) === side).reduce((m, p) => Math.max(m, p.name.length), 0);
-  const raw = Math.max(SCH.minWidth, (longest('left') + longest('right')) * SCH.charWidth + 44);
+  const raw = Math.max(picture ? PICTURED_MIN_WIDTH : SCH.minWidth, (longest('left') + longest('right')) * SCH.charWidth + 44);
   const width = Math.ceil(raw / SCH.grid) * SCH.grid;
   const rows = Math.max(left.length, right.length, 1);
   const height = Math.ceil((header + rows * SCH.pitch + SCH.bottom) / SCH.grid) * SCH.grid;
@@ -67,8 +76,9 @@ function layoutOf(def: ModuleDef, pinsShown: PinDef[], picture = false): SymbolL
   ];
   return { width, height, pins, byId: Object.fromEntries(pins.map((p) => [p.pin.id, p])), primitives,
     body: { x0: 0, y0: 0, x1: width, y1: height },
-    bounds: { x0: -SCH.stub - 12, y0: -32, x1: width + SCH.stub + 12, y1: height + 110 },
-    ...(picture ? { picture: { x0: 8, y0: 8, x1: width - 8, y1: PICTURE_BAND + 16 } } : {}),
+    // Its name and what it is sit under a plain box; a box with a picture carries them in its header.
+    bounds: { x0: -SCH.stub - 12, y0: -32, x1: width + SCH.stub + 12, y1: height + (picture ? 24 : 110) },
+    ...(picture ? { picture: { x0: 8, y0: 8, x1: 8 + AVATAR, y1: 8 + AVATAR }, title: { x0: 18 + AVATAR, y0: 8, x1: width - 8, y1: 8 + AVATAR } } : {}),
   };
 }
 
@@ -127,6 +137,15 @@ export function schematicPicture(project: Project, lookup: ModuleLookup, part: P
   const def = lookup(part.moduleId);
   if (!def?.pins?.length || def.schematicSymbol || deviceSymbol(def)) return undefined;
   return resolvedSchematicAppearance(project, lookup, { kind: 'part', id: part.id }).imageDataUrl ?? undefined;
+}
+
+/**
+ * What the header of a box with a picture says (brief 121): a friendly title — the part's own, or its name —
+ * and, under it, what it exactly is (the module), unless that is the title already.
+ */
+export function schematicTitle(part: PartInstance, def: ModuleDef): { title: string; detail?: string } {
+  const title = part.schematicAppearance?.title ?? part.name;
+  return title === def.name ? { title } : { title, detail: def.name };
 }
 
 /** A part's symbol as its sheet draws it: with the band for its picture when it has one. */

@@ -8,7 +8,14 @@ export const SCHEMATIC_AVATAR_ICONS = ['board', 'module', 'sensor', 'component',
 export type SchematicAvatarIcon = typeof SCHEMATIC_AVATAR_ICONS[number];
 export const SCHEMATIC_APPEARANCE_GROUPS = ['boards', 'actuators', 'batteries', 'modules'] as const;
 export type SchematicAppearanceGroup = typeof SCHEMATIC_APPEARANCE_GROUPS[number];
-export interface SchematicAppearance { icon?: SchematicAvatarIcon; color?: string; imageDataUrl?: string | null }
+export interface SchematicAppearance {
+  icon?: SchematicAvatarIcon;
+  color?: string;
+  imageDataUrl?: string | null;
+  /** A part's friendly title on its symbol, beside its picture ("ESP32 controller"); the part's own name when absent. Parts only. */
+  title?: string;
+}
+export const MAX_SCHEMATIC_TITLE = 48;
 export type SchematicAppearanceTarget = { kind: 'board' | 'part' | 'group'; id: string };
 export type ResolvedSchematicAppearance = SchematicAppearance & { icon: SchematicAvatarIcon };
 
@@ -16,7 +23,7 @@ const record = (value: unknown): value is Record<string, unknown> => !!value && 
 export const isSchematicAppearanceGroup = (value: unknown): value is SchematicAppearanceGroup => SCHEMATIC_APPEARANCE_GROUPS.includes(value as SchematicAppearanceGroup);
 
 export function validateSchematicAppearance(value: unknown): SchematicAppearance {
-  if (!record(value) || Object.keys(value).some((key) => !['icon', 'color', 'imageDataUrl'].includes(key))) throw new Error('Schematic appearance accepts only icon, color and imageDataUrl.');
+  if (!record(value) || Object.keys(value).some((key) => !['icon', 'color', 'imageDataUrl', 'title'].includes(key))) throw new Error('Schematic appearance accepts only icon, color, imageDataUrl and title.');
   const appearance: SchematicAppearance = {};
   if (value.icon !== undefined) {
     if (!SCHEMATIC_AVATAR_ICONS.includes(value.icon as SchematicAvatarIcon)) throw new Error(`Avatar icon must be one of ${SCHEMATIC_AVATAR_ICONS.join(', ')}.`);
@@ -27,6 +34,12 @@ export function validateSchematicAppearance(value: unknown): SchematicAppearance
     appearance.color = value.color.toLowerCase();
   }
   if (value.imageDataUrl !== undefined) appearance.imageDataUrl = value.imageDataUrl === null ? null : validateSchematicImageDataUrl(value.imageDataUrl);
+  if (value.title !== undefined) {
+    const title = typeof value.title === 'string' ? value.title.replace(/\s+/g, ' ').trim() : '';
+    // eslint-disable-next-line no-control-regex
+    if (!title || title.length > MAX_SCHEMATIC_TITLE || /[\u0000-\u001f]/.test(title)) throw new Error(`A title is plain text of 1–${MAX_SCHEMATIC_TITLE} characters.`);
+    appearance.title = title;
+  }
   return appearance;
 }
 

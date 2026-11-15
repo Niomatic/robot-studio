@@ -1,5 +1,5 @@
 import { AUTO_NET } from './commands/shared';
-import { schematicPicture, symbolLayout, type SymbolLayout } from './schematic';
+import { schematicPicture, schematicTitle, symbolLayout, type SymbolLayout } from './schematic';
 import { outward, routeConnections, segmentsOf, wireGeometry, type WireLink, type WirePoint, type WireSegment } from './schematicRouting';
 import { wirePath } from './schematicWires';
 import type { SymbolSide } from './symbols';
@@ -17,8 +17,11 @@ export interface Sym {
   layout: SymbolLayout;
   x: number;
   y: number;
-  /** The part's picture, shown in the band at the top of its box. */
+  /** The part's picture, the square avatar at the top left of its box. */
   picture?: string;
+  /** Beside the picture: its friendly title, and what it exactly is. */
+  title?: string;
+  detail?: string;
 }
 
 /** A pin of a symbol, where a wire or a label attaches on the sheet. */
@@ -124,7 +127,7 @@ export function sheetSymbols(project: Project, lookup: ModuleLookup, allPins: bo
     const at = moved?.id === part.id ? moved : (part.schematic ?? { x: 60, y: 40 });
     const picture = schematicPicture(project, lookup, part);
     const layout = symbolLayout(def, allPins || !connected.size ? undefined : connected, !!picture);
-    list.push({ part, def, layout, x: at.x, y: at.y, ...(picture ? { picture } : {}) });
+    list.push({ part, def, layout, x: at.x, y: at.y, ...(picture ? { picture, ...schematicTitle(part, def) } : {}) });
   }
   return list;
 }

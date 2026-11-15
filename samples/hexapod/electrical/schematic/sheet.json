@@ -150,7 +150,7 @@
     "DRV2": {
       "schematic": {
         "x": 80,
-        "y": 580
+        "y": 440
       },
       "boardId": "PCB1",
       "schematicSheetId": "SCH2",
@@ -161,7 +161,7 @@
     "S2": {
       "schematic": {
         "x": 80,
-        "y": 720
+        "y": 600
       },
       "boardId": "PCB1",
       "schematicSheetId": "SCH1",
@@ -183,7 +183,7 @@
     "J1": {
       "schematic": {
         "x": 80,
-        "y": 400
+        "y": 260
       },
       "boardId": "PCB1",
       "schematicSheetId": "SCH3",
@@ -194,7 +194,7 @@
     "R1": {
       "schematic": {
         "x": 80,
-        "y": 1100
+        "y": 820
       },
       "boardId": "PCB1",
       "schematicSheetId": "SCH2"

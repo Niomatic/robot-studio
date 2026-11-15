@@ -3,7 +3,7 @@ import { isAbsolute } from 'node:path';
 import { z } from 'zod';
 import { boardById } from '@core/boards';
 import type { Command } from '@core/commands';
-import { MAX_SCHEMATIC_IMAGE_BYTES, SCHEMATIC_AVATAR_ICONS, resolvedSchematicAppearance, schematicAppearanceGroup, type SchematicAppearance } from '@core/schematicAppearance';
+import { MAX_SCHEMATIC_IMAGE_BYTES, MAX_SCHEMATIC_TITLE, SCHEMATIC_AVATAR_ICONS, resolvedSchematicAppearance, schematicAppearanceGroup, type SchematicAppearance } from '@core/schematicAppearance';
 import { schematicImageDataUrl } from '@core/schematicAppearanceImage';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
@@ -30,11 +30,11 @@ export function registerSchematicAppearanceTools(tool: ToolRegistrar, { store }:
     return { target, groupId, override: metadata(own, includeImageData), inheritedGroup: target.kind === 'group' ? null : metadata(group, includeImageData), resolved: { ...metadata(resolved, includeImageData), color: resolved.color ?? null } };
   });
   tool('set_schematic_appearance', {
-    description: 'Customize a control-board, electrical part or schematic group avatar. Group IDs are boards, actuators, batteries and modules. Partial appearance objects replace that target override; omitted fields inherit group/default values. Null appearance resets it; imageDataUrl:null explicitly uses an icon instead of an inherited image. A picture is given as imageFile (an absolute path to a PNG/JPEG/WebP file on this computer, read once) or as an embedded imageDataUrl; at most 256 KiB decoded and 2048 pixels per side; SVG and remote URLs are rejected. A part\'s picture is shown in the top band of its symbol on the schematic sheet, in the navigator and in System Overview, so give every purchased board or module one (a render or a photo the project may use) — a reader then knows the Raspberry Pi from the ESP32 at a glance. The picture is saved in the project package as a file of its own. This changes display only, never pins, PCB copper or module internals.',
+    description: 'Customize a control-board, electrical part or schematic group avatar. Group IDs are boards, actuators, batteries and modules. Partial appearance objects replace that target override; omitted fields inherit group/default values. Null appearance resets it; imageDataUrl:null explicitly uses an icon instead of an inherited image. A picture is given as imageFile (an absolute path to a PNG/JPEG/WebP file on this computer, read once) or as an embedded imageDataUrl; at most 256 KiB decoded and 2048 pixels per side; SVG and remote URLs are rejected. A part\'s picture is its square avatar: at the top left of its symbol on the schematic sheet (shown large when pointed at), in the navigator and in System Overview, so give every purchased board or module one (a render or a photo the project may use) — a reader then knows the Raspberry Pi from the ESP32 at a glance. Make pictures square (1 : 1, about 256 × 256 px, the unit centred on a transparent background); another shape is fitted inside the square. title (parts only, up to 48 characters) is the friendly name written beside the avatar — what the unit is to a reader, such as "ESP32 controller" or "Servo driver, left legs"; the exact module is written under it; absent, the part\'s own name is used. The picture is saved in the project package as a file of its own. This changes display only, never pins, PCB copper or module internals.',
     write: true,
     input: {
       target: targetSchema,
-      appearance: z.object({ icon: z.enum(SCHEMATIC_AVATAR_ICONS).optional(), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(), imageDataUrl: z.string().max(Math.ceil(MAX_SCHEMATIC_IMAGE_BYTES / 3) * 4 + 32).nullable().optional(), imageFile: z.string().max(1024).optional() }).strict().nullable(),
+      appearance: z.object({ icon: z.enum(SCHEMATIC_AVATAR_ICONS).optional(), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(), imageDataUrl: z.string().max(Math.ceil(MAX_SCHEMATIC_IMAGE_BYTES / 3) * 4 + 32).nullable().optional(), imageFile: z.string().max(1024).optional(), title: z.string().max(MAX_SCHEMATIC_TITLE).optional() }).strict().nullable(),
     },
   }, ({ target, appearance }) => {
     if (appearance?.imageFile !== undefined && appearance.imageDataUrl !== undefined) throw new Error('Give a picture as imageFile or as imageDataUrl, not both.');

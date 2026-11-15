@@ -8,6 +8,7 @@ export type SchematicAppearanceCommand = { type: 'schematic.appearance.set'; tar
 export function applySchematicAppearanceCommand(project: Project, command: SchematicAppearanceCommand, lookup: ModuleLookup): Record<string, unknown> {
   const group = schematicAppearanceGroup(project, lookup, command.target);
   const appearance = command.appearance === null ? null : validateSchematicAppearance(command.appearance);
+  if (appearance?.title !== undefined && command.target.kind !== 'part') throw new Error('A title belongs to a part on a sheet; a board and a group are titled by their names.');
   if (command.target.kind === 'board') {
     if (appearance && !project.boards?.length) project.boards = projectBoards(project).map((board) => ({ ...board }));
     const board = boardById(project, command.target.id);

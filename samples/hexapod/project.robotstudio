@@ -75,7 +75,7 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of U1",
-      "summary": "WEBP · 5 KiB",
+      "summary": "WEBP · 4 KiB",
       "id": "part:U1"
     },
     {
@@ -83,7 +83,7 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of U2",
-      "summary": "WEBP · 6 KiB",
+      "summary": "WEBP · 4 KiB",
       "id": "part:U2"
     },
     {
@@ -91,7 +91,7 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of DRV1",
-      "summary": "WEBP · 5 KiB",
+      "summary": "WEBP · 3 KiB",
       "id": "part:DRV1"
     },
     {
@@ -99,7 +99,7 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of DRV2",
-      "summary": "WEBP · 5 KiB",
+      "summary": "WEBP · 3 KiB",
       "id": "part:DRV2"
     },
     {
@@ -107,7 +107,7 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of S2",
-      "summary": "WEBP · 5 KiB",
+      "summary": "WEBP · 3 KiB",
       "id": "part:S2"
     },
     {
@@ -115,7 +115,7 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of PS1",
-      "summary": "WEBP · 4 KiB",
+      "summary": "WEBP · 3 KiB",
       "id": "part:PS1"
     },
     {
@@ -131,7 +131,7 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of PS2",
-      "summary": "WEBP · 3 KiB",
+      "summary": "WEBP · 2 KiB",
       "id": "part:PS2"
     },
     {
@@ -139,7 +139,7 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of PS3",
-      "summary": "WEBP · 3 KiB",
+      "summary": "WEBP · 2 KiB",
       "id": "part:PS3"
     },
     {

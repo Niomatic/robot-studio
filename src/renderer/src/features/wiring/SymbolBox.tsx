@@ -19,6 +19,17 @@ interface SymbolBoxProps {
   hidden: number;
   onGrab(e: ReactPointerEvent): void;
   onPin(ref: PinRef): void;
+  /** The pointer is on (true) or leaves (false) the part's picture: the sheet shows it large. */
+  onPeek?(over: boolean): void;
+}
+
+/** At most `count` lines of `columns` characters; what does not fit ends in an ellipsis. */
+function fitLines(text: string, columns: number, count: number): string[] {
+  const lines = labelLines(text, columns).flatMap((line) => line.length > columns ? [line.slice(0, columns)] : [line]);
+  if (lines.length <= count) return lines;
+  const kept = lines.slice(0, count);
+  kept[count - 1] = `${kept[count - 1].slice(0, Math.max(1, columns - 1)).trimEnd()}…`;
+  return kept;
 }
 
 function labelLines(text: string, columns: number): string[] {
@@ -38,7 +49,27 @@ function pinText(side: SymbolSide, x: number, y: number, width: number, height: 
 }
 
 /** Conventional engineering symbols; pin IDs and anchors come directly from the shared library. */
-export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGrab, onPin }: SymbolBoxProps) {
+/**
+ * The header of a unit with a picture (briefs 114, 121): its picture as a square avatar, its friendly title
+ * and what it exactly is beside it, a hairline under them. Pointing at the avatar shows it large.
+ */
+function UnitHeader({ sym, onGrab, onPeek }: { sym: Sym; onGrab(e: ReactPointerEvent): void; onPeek?(over: boolean): void }) {
+  const picture = sym.layout.picture!, title = sym.layout.title!;
+  const columns = Math.max(8, Math.floor((title.x1 - title.x0) / 7.6));
+  const titleLines = fitLines(sym.title ?? sym.part.name, columns, sym.detail ? 2 : 3);
+  const detail = sym.detail ? fitLines(sym.detail, Math.floor((title.x1 - title.x0) / 6.1), 1)[0] : undefined;
+  const top = title.y0 + (title.y1 - title.y0 - (titleLines.length * 16 + (detail ? 14 : 0))) / 2;
+  return <>
+    <rect className="schematic-avatar-frame" x={picture.x0} y={picture.y0} width={picture.x1 - picture.x0} height={picture.y1 - picture.y0} rx={6} pointerEvents="none" />
+    <image className="schematic-symbol-picture" href={sym.picture} x={picture.x0 + 3} y={picture.y0 + 3} width={picture.x1 - picture.x0 - 6} height={picture.y1 - picture.y0 - 6} preserveAspectRatio="xMidYMid meet" pointerEvents="none" />
+    <rect className="schematic-avatar-hit sym-drag" x={picture.x0} y={picture.y0} width={picture.x1 - picture.x0} height={picture.y1 - picture.y0} onPointerDown={onGrab} onPointerEnter={() => onPeek?.(true)} onPointerLeave={() => onPeek?.(false)} />
+    <text className="schematic-unit-title" pointerEvents="none">{titleLines.map((line, i) => <tspan key={i} x={title.x0} y={top + 12 + i * 16}>{line}</tspan>)}</text>
+    {detail && <text className="schematic-unit-detail" x={title.x0} y={top + titleLines.length * 16 + 11} pointerEvents="none">{detail}</text>}
+    <line className="schematic-symbol-picture-rule" x1={0} x2={sym.layout.width} y1={picture.y1 + 7} y2={picture.y1 + 7} pointerEvents="none" />
+  </>;
+}
+
+export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGrab, onPin, onPeek }: SymbolBoxProps) {
   const { part, layout, def } = sym;
   const { width, height, body, bounds } = layout;
   const standard = def.schematicSymbol;
@@ -71,13 +102,11 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
         <text className="schematic-symbol-subtype" pointerEvents="none">{captions.map((line, i) => <tspan key={i} x={passive ? 66 : 0} y={(passive ? 45 : height + 36) + i * 13}>{line}</tspan>)}</text>
       </> : <>
         <rect className="sym-body" width={width} height={height} pointerEvents="none" />
-        {sym.picture && layout.picture && <>
-          <image className="schematic-symbol-picture" href={sym.picture} x={layout.picture.x0} y={layout.picture.y0} width={layout.picture.x1 - layout.picture.x0} height={layout.picture.y1 - layout.picture.y0} preserveAspectRatio="xMidYMid meet" pointerEvents="none" />
-          <line className="schematic-symbol-picture-rule" x1={0} x2={width} y1={layout.picture.y1 + 7} y2={layout.picture.y1 + 7} pointerEvents="none" />
-        </>}
         <text className="sym-ref" x={0} y={-12} pointerEvents="none">{part.id}</text>
-        <text className="sym-name" pointerEvents="none">{names.map((line, i) => <tspan key={i} x={0} y={height + 21 + i * 18}>{line}</tspan>)}</text>
-        <text className="schematic-symbol-role" pointerEvents="none">{roles.map((line, i) => <tspan key={i} x={0} y={height + 21 + names.length * 18 + i * 17}>{line}</tspan>)}</text>
+        {sym.picture && layout.picture && layout.title ? <UnitHeader sym={sym} onGrab={onGrab} onPeek={onPeek} /> : <>
+          <text className="sym-name" pointerEvents="none">{names.map((line, i) => <tspan key={i} x={0} y={height + 21 + i * 18}>{line}</tspan>)}</text>
+          <text className="schematic-symbol-role" pointerEvents="none">{roles.map((line, i) => <tspan key={i} x={0} y={height + 21 + names.length * 18 + i * 17}>{line}</tspan>)}</text>
+        </>}
       </>}
       <rect className="schematic-symbol-selection" x={body.x0 - 5} y={body.y0 - 5} width={body.x1 - body.x0 + 10} height={body.y1 - body.y0 + 10} />
       {layout.pins.map(({ pin, x, y, side }) => {
