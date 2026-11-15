@@ -1793,8 +1793,8 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   **No panel opens across the editor** (the owner, 2026-11-15): what JetBrains shows in a
   popup is a popup of a fixed size beside the cursor here — Ctrl+Click on a declaration and
   Show Usages (Ctrl+Alt+F7) list the uses (600 px), Quick Definition (Ctrl+Shift+I) shows the
-  declaration in a small read-only editor (680 px), the right-click menu is JetBrains' few
-  entries with their keys, F2 / F8 move the caret to the next problem and say it in a hover.
+  declaration in a small read-only editor (680 px), the right-click menu (the app's
+  `ui/ContextMenu`, brief 123) is JetBrains' few entries with their keys, F2 / F8 move the caret to the next problem and say it in a hover.
   Monaco's peek views (zone widgets as wide as the editor) are never reached:
   `editor/navigation.ts` turns off every way into them.
 - **Each place says what to do next in one row.** Board: its state in words, "Route

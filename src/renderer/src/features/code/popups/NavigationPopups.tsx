@@ -1,6 +1,7 @@
 import { ExternalLink, ListTree } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
 import { useApp } from '@/state/store';
 import { editorOptions, monaco, studioTheme } from '../monaco';
 import { place, runAction } from '../ide/actions';
@@ -167,64 +168,45 @@ function DefinitionPopup({ target, word, at, editor }: { target: Usage; word: st
   );
 }
 
-/** The editor's right-click menu: JetBrains' few entries for code, with their keys — and no peek views. */
+/** The editor's right-click menu (brief 123, the app's one menu): JetBrains' few entries for code, with their keys — and no peek views. */
 function EditorMenu({ at, editor }: { at: Point; editor: monaco.editor.ICodeEditor }) {
   const model = editor.getModel();
   const cpp = model?.getLanguageId() === 'cpp';
   const writable = !editor.getOption(monaco.editor.EditorOption.readOnly);
   const inPlace = place.editor === editor;
-  const run = (id: string) => () => {
-    closeNav();
-    editor.focus();
-    if (id.startsWith('place:')) runAction(id.slice(6));
-    else editor.trigger('menu', id, null);
-  };
-  const items: ({ label: string; keys?: string; run(): void } | null)[] = [
-    cpp ? { label: 'Show Context Actions', keys: 'Alt+Enter', run: run('editor.action.quickFix') } : null,
-    cpp ? { label: 'Go to Declaration', keys: 'Ctrl+B', run: run('editor.action.revealDefinition') } : null,
-    cpp ? { label: 'Go to Implementation', keys: 'Ctrl+Alt+B', run: run('editor.action.goToImplementation') } : null,
-    cpp ? { label: 'Quick Definition', keys: 'Ctrl+Shift+I', run: run('robot.quickDefinition') } : null,
-    cpp ? { label: 'Show Usages', keys: 'Ctrl+Alt+F7', run: run('robot.showUsages') } : null,
-    cpp && inPlace ? { label: 'Find Usages', keys: 'Alt+F7', run: run('place:findUsages') } : null,
-    { label: 'Quick Documentation', keys: 'Ctrl+Q', run: run('editor.action.showHover') },
-    null,
-    cpp && inPlace && writable ? { label: 'Rename…', keys: 'Shift+F6', run: run('place:rename') } : null,
-    cpp && writable ? { label: 'Reformat Code', keys: 'Ctrl+Alt+L', run: run('editor.action.formatDocument') } : null,
-    writable ? { label: 'Comment with Line Comment', keys: 'Ctrl+/', run: run('editor.action.commentLine') } : null,
-    null,
-    writable ? { label: 'Cut', keys: 'Ctrl+X', run: run('editor.action.clipboardCutAction') } : null,
-    { label: 'Copy', keys: 'Ctrl+C', run: run('editor.action.clipboardCopyAction') },
-    writable ? { label: 'Paste', keys: 'Ctrl+V', run: run('editor.action.clipboardPasteAction') } : null,
+  const item = (label: string, hint: string, id: string, shown = true): MenuItem | null =>
+    shown
+      ? {
+          label,
+          hint,
+          run: () => {
+            editor.focus();
+            if (id.startsWith('place:')) runAction(id.slice(6));
+            else editor.trigger('menu', id, null);
+          },
+        }
+      : null;
+  const all: (MenuItem | null)[] = [
+    item('Show Context Actions', 'Alt+Enter', 'editor.action.quickFix', cpp),
+    item('Go to Declaration', 'Ctrl+B', 'editor.action.revealDefinition', cpp),
+    item('Go to Implementation', 'Ctrl+Alt+B', 'editor.action.goToImplementation', cpp),
+    item('Quick Definition', 'Ctrl+Shift+I', 'robot.quickDefinition', cpp),
+    item('Show Usages', 'Ctrl+Alt+F7', 'robot.showUsages', cpp),
+    item('Find Usages', 'Alt+F7', 'place:findUsages', cpp && inPlace),
+    item('Quick Documentation', 'Ctrl+Q', 'editor.action.showHover'),
+    'separator',
+    item('Rename…', 'Shift+F6', 'place:rename', cpp && inPlace && writable),
+    item('Reformat Code', 'Ctrl+Alt+L', 'editor.action.formatDocument', cpp && writable),
+    item('Comment with Line Comment', 'Ctrl+/', 'editor.action.commentLine', writable),
+    'separator',
+    item('Cut', 'Ctrl+X', 'editor.action.clipboardCutAction', writable),
+    item('Copy', 'Ctrl+C', 'editor.action.clipboardCopyAction'),
+    item('Paste', 'Ctrl+V', 'editor.action.clipboardPasteAction', writable),
   ];
-  // No separator at the ends or twice in a row.
-  const shown = items.filter((it, i, all) => it !== null || (i > 0 && all[i - 1] !== null && all.slice(i + 1).some((x) => x !== null)));
-  const actions = shown.filter((x): x is NonNullable<typeof x> => !!x);
-  const [sel, setSel] = useState(0);
-  return (
-    <Floating
-      at={{ x: at.x + 24, y: at.y - 4 }}
-      width={270}
-      className="menu"
-      onKey={(e) => {
-        if (e.key === 'ArrowDown') setSel((s) => Math.min(actions.length - 1, s + 1));
-        else if (e.key === 'ArrowUp') setSel((s) => Math.max(0, s - 1));
-        else if (e.key === 'Enter') actions[sel]?.run();
-        else return false;
-        return true;
-      }}
-    >
-      {shown.map((it, i) =>
-        it ? (
-          <button key={it.label} className={`item${actions.indexOf(it) === sel ? ' sel' : ''}`} onMouseMove={() => setSel(actions.indexOf(it))} onClick={it.run}>
-            <span>{it.label}</span>
-            {it.keys && <kbd>{it.keys}</kbd>}
-          </button>
-        ) : (
-          <div key={`sep${i}`} className="sep" />
-        ),
-      )}
-    </Floating>
-  );
+  // No separator at either end or twice in a row.
+  const items = all.filter((x): x is MenuItem => x !== null).filter((x, i, list) => x !== 'separator' || (i > 0 && i < list.length - 1 && list[i - 1] !== 'separator'));
+  const word = model && editor.getPosition() ? model.getWordAtPosition(editor.getPosition()!)?.word : undefined;
+  return <ContextMenu x={at.x} y={at.y} title={word} items={items} close={closeNav} />;
 }
 
 /** Whichever navigation popup is up (one at a time). */

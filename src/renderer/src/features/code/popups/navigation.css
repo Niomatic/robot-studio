@@ -17,8 +17,3 @@
 .ide-nav.definition .view { height: 260px; background: var(--ide-editor); }
 .monaco-editor .ide-def-line { background: var(--ide-usage); }
 
-.ide-nav.menu { padding: 4px; }
-.ide-nav.menu .item { display: flex; align-items: center; gap: 16px; height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.ide-nav.menu .item span { flex: 1; }
-.ide-nav.menu .item.sel { background: var(--accent-soft); }
-.ide-nav.menu .sep { height: 1px; margin: 4px 6px; background: var(--line); }
