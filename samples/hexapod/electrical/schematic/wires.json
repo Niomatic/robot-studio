@@ -1,0 +1,51 @@
+{
+  "schematicWires": {
+    "N12": [
+      {
+        "from": {
+          "partId": "U1",
+          "pinId": "RX2"
+        },
+        "to": {
+          "partId": "U2",
+          "pinId": "GPIO14"
+        },
+        "via": []
+      }
+    ],
+    "N11": [
+      {
+        "from": {
+          "partId": "U1",
+          "pinId": "TX2"
+        },
+        "to": {
+          "partId": "U2",
+          "pinId": "GPIO15"
+        },
+        "via": [
+          [560, 320],
+          [560, 760],
+          [920, 760],
+          [920, 340]
+        ]
+      }
+    ],
+    "N10": [
+      {
+        "from": {
+          "partId": "U1",
+          "pinId": "D34"
+        },
+        "to": {
+          "partId": "S2",
+          "pinId": "INT"
+        },
+        "via": [
+          [-100, 240],
+          [-100, 940]
+        ]
+      }
+    ]
+  }
+}

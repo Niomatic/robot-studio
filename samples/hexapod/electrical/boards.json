@@ -16,7 +16,10 @@
           "id": "SCH3",
           "name": "Power input"
         }
-      ]
+      ],
+      "appearance": {
+        "image": "electrical/schematic/pictures/board-PCB1.webp"
+      }
     }
   ]
 }

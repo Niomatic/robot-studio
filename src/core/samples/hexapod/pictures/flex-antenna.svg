@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 160" width="720" height="320">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#c79a35"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset="0.6" stop-color="#c3c9ce"/><stop offset="1" stop-color="#9aa2a9"/></linearGradient>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter>
+</defs>
+<g filter="url(#shadow)"><rect x="20" y="40" width="210" height="60" rx="6" fill="#20262c"/></g>
+<rect x="20" y="40" width="210" height="60" rx="6" fill="none" stroke="#3a434c" stroke-width="1.5"/>
+<path d="M36 56h120v28H60V64h80v12H84" fill="none" stroke="#c99b3a" stroke-width="4" stroke-linejoin="round"/><path d="M170 52h46v36h-46Z" fill="none" stroke="#c99b3a" stroke-width="4"/>
+<path d="M228 72C270 72 270 112 310 112" fill="none" stroke="#2b2f33" stroke-width="5" stroke-linecap="round"/>
+<circle cx="318" cy="112" r="11" fill="url(#gold)" stroke="#8a6a1e"/><circle cx="318" cy="112" r="5" fill="#d8dde2" stroke="#7e868d"/>
+</svg>

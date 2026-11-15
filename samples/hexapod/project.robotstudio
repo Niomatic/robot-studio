@@ -75,7 +75,7 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of U1",
-      "summary": "WEBP · 7 KiB",
+      "summary": "WEBP · 5 KiB",
       "id": "part:U1"
     },
     {
@@ -83,8 +83,80 @@
       "holds": "image",
       "kind": "picture",
       "title": "Picture of U2",
-      "summary": "WEBP · 7 KiB",
+      "summary": "WEBP · 6 KiB",
       "id": "part:U2"
+    },
+    {
+      "path": "electrical/schematic/pictures/part-DRV1.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of DRV1",
+      "summary": "WEBP · 5 KiB",
+      "id": "part:DRV1"
+    },
+    {
+      "path": "electrical/schematic/pictures/part-DRV2.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of DRV2",
+      "summary": "WEBP · 5 KiB",
+      "id": "part:DRV2"
+    },
+    {
+      "path": "electrical/schematic/pictures/part-S2.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of S2",
+      "summary": "WEBP · 5 KiB",
+      "id": "part:S2"
+    },
+    {
+      "path": "electrical/schematic/pictures/part-PS1.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of PS1",
+      "summary": "WEBP · 4 KiB",
+      "id": "part:PS1"
+    },
+    {
+      "path": "electrical/schematic/pictures/part-J1.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of J1",
+      "summary": "WEBP · 2 KiB",
+      "id": "part:J1"
+    },
+    {
+      "path": "electrical/schematic/pictures/part-PS2.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of PS2",
+      "summary": "WEBP · 3 KiB",
+      "id": "part:PS2"
+    },
+    {
+      "path": "electrical/schematic/pictures/part-PS3.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of PS3",
+      "summary": "WEBP · 3 KiB",
+      "id": "part:PS3"
+    },
+    {
+      "path": "electrical/schematic/pictures/part-ANT1.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of ANT1",
+      "summary": "WEBP · 2 KiB",
+      "id": "part:ANT1"
+    },
+    {
+      "path": "electrical/schematic/pictures/board-PCB1.webp",
+      "holds": "image",
+      "kind": "picture",
+      "title": "Picture of board PCB1",
+      "summary": "WEBP · 3 KiB",
+      "id": "board:PCB1"
     },
     {
       "path": "electrical/schematic/sheet.json",
@@ -92,6 +164,13 @@
       "kind": "schematic",
       "title": "Schematic sheet",
       "summary": "30 symbols"
+    },
+    {
+      "path": "electrical/schematic/wires.json",
+      "holds": "project",
+      "kind": "data",
+      "title": "Drawn wires",
+      "summary": "3 nets drawn by hand"
     },
     {
       "path": "electrical/boards.json",

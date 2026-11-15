@@ -127,8 +127,8 @@
     },
     "U2": {
       "schematic": {
-        "x": 80,
-        "y": 740
+        "x": 680,
+        "y": 160
       },
       "boardId": "PCB1",
       "schematicSheetId": "SCH1",
@@ -142,23 +142,32 @@
         "y": 40
       },
       "boardId": "PCB1",
-      "schematicSheetId": "SCH2"
+      "schematicSheetId": "SCH2",
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-DRV1.webp"
+      }
     },
     "DRV2": {
       "schematic": {
         "x": 80,
-        "y": 500
+        "y": 580
       },
       "boardId": "PCB1",
-      "schematicSheetId": "SCH2"
+      "schematicSheetId": "SCH2",
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-DRV2.webp"
+      }
     },
     "S2": {
       "schematic": {
-        "x": 420,
-        "y": 740
+        "x": 80,
+        "y": 720
       },
       "boardId": "PCB1",
-      "schematicSheetId": "SCH1"
+      "schematicSheetId": "SCH1",
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-S2.webp"
+      }
     },
     "PS1": {
       "schematic": {
@@ -166,20 +175,26 @@
         "y": 40
       },
       "boardId": "PCB1",
-      "schematicSheetId": "SCH3"
+      "schematicSheetId": "SCH3",
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-PS1.webp"
+      }
     },
     "J1": {
       "schematic": {
         "x": 80,
-        "y": 320
+        "y": 400
       },
       "boardId": "PCB1",
-      "schematicSheetId": "SCH3"
+      "schematicSheetId": "SCH3",
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-J1.webp"
+      }
     },
     "R1": {
       "schematic": {
         "x": 80,
-        "y": 940
+        "y": 1100
       },
       "boardId": "PCB1",
       "schematicSheetId": "SCH2"
@@ -188,18 +203,27 @@
       "schematic": {
         "x": 80,
         "y": 320
+      },
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-PS2.webp"
       }
     },
     "PS3": {
       "schematic": {
         "x": 80,
         "y": 600
+      },
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-PS3.webp"
       }
     },
     "ANT1": {
       "schematic": {
         "x": 800,
         "y": 2160
+      },
+      "schematicAppearance": {
+        "image": "electrical/schematic/pictures/part-ANT1.webp"
       }
     }
   }

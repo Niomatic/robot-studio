@@ -67,7 +67,7 @@ export function buildHexapod(run: Run, look: () => { project: Project; lookup: M
   const legs = buildLegs(asm, body);
   const electronics = buildElectronics(asm, run, body, legs);
   run({ type: 'pcb.configure', configuration: { engineering: h1PcbEngineering(look().project) } });
-  buildSchematics(run, electronics);
+  buildSchematics(run, electronics, look);
   const { esp32, pi } = electronics;
   buildWires(run, look, body, legs, electronics);
   const cover = buildCover(asm, body);

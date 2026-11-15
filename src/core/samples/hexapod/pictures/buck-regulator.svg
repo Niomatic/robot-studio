@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#c79a35"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset="0.6" stop-color="#c3c9ce"/><stop offset="1" stop-color="#9aa2a9"/></linearGradient>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter>
+</defs>
+<g filter="url(#shadow)"><rect x="28" y="22" width="184" height="196" rx="8" fill="#1f3d6a"/></g><rect x="28" y="22" width="184" height="196" rx="8" fill="none" stroke="#16304f" stroke-width="1.5"/>
+<circle cx="46" cy="40" r="9" fill="#d9bf6a" stroke="#9c7f2c"/><circle cx="46" cy="40" r="4.95" fill="#0d1a2c"/><circle cx="194" cy="200" r="9" fill="#d9bf6a" stroke="#9c7f2c"/><circle cx="194" cy="200" r="4.95" fill="#0d1a2c"/>
+<rect x="62" y="44" width="100" height="100" rx="14" fill="#2a2d31" stroke="#55595e" stroke-width="2"/><rect x="74" y="56" width="76" height="76" rx="10" fill="#33373c"/>
+<rect x="170" y="70" width="26" height="22" rx="2" fill="#15191d" stroke="#3a434c"/>
+<rect x="172" y="104" width="22" height="12" rx="1.5" fill="#c8a678"/><rect x="172" y="124" width="22" height="12" rx="1.5" fill="#c8a678"/><rect x="62" y="152" width="40" height="18" rx="2" fill="#c8a678"/><rect x="112" y="152" width="40" height="18" rx="2" fill="#c8a678"/>
+<circle cx="64" cy="196" r="7" fill="url(#gold)" stroke="#8a6a1e" stroke-width="0.7"/><circle cx="64" cy="196" r="2.94" fill="#1a1208"/><circle cx="92" cy="196" r="7" fill="url(#gold)" stroke="#8a6a1e" stroke-width="0.7"/><circle cx="92" cy="196" r="2.94" fill="#1a1208"/><circle cx="120" cy="196" r="7" fill="url(#gold)" stroke="#8a6a1e" stroke-width="0.7"/><circle cx="120" cy="196" r="2.94" fill="#1a1208"/><circle cx="148" cy="196" r="7" fill="url(#gold)" stroke="#8a6a1e" stroke-width="0.7"/><circle cx="148" cy="196" r="2.94" fill="#1a1208"/><circle cx="176" cy="196" r="7" fill="url(#gold)" stroke="#8a6a1e" stroke-width="0.7"/><circle cx="176" cy="196" r="2.94" fill="#1a1208"/>
+</svg>

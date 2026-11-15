@@ -2,7 +2,12 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } fr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { electricalRole } from '@core/electricalRole';
 import { MANIFEST_NAME, type Manifest } from '@core/package';
+import { schematicPicture } from '@core/schematic';
+import { sheetNets, sheetSymbols } from '@core/schematicDrawing';
+import type { WireSegment } from '@core/schematicRouting';
+import { projectForSchematicScope } from '@core/schematicScope';
 import { HEXAPOD } from '@core/samples/hexapod';
 import { localEda } from '../eda/Eda';
 import { localKernel } from '../kernel/Kernel';
@@ -79,5 +84,25 @@ describe('the shipped hexapod', () => {
     expect(store.project.pcb.traces.length).toBeGreaterThan(0);
     // The sample itself was not touched by being opened.
     expect(JSON.parse(readFileSync(join(shipped, MANIFEST_NAME), 'utf8')).project.id).toBe(`sample-${HEXAPOD.id}`);
+  });
+
+  it('shows its schematic as an agent should draw one: a picture on every unit, the computers\' page wired by hand', () => {
+    const { project, lookup } = store;
+    // Every board and every bought unit with its own box carries a picture; servos and the battery keep their drawings.
+    expect(project.boards?.[0]?.appearance?.imageDataUrl).toMatch(/^data:image\/webp;base64,/);
+    const units = project.parts.filter((part) => ['module', 'component'].includes(electricalRole(lookup(part.moduleId)) ?? '') && !lookup(part.moduleId)!.schematicSymbol);
+    expect(units.map((part) => part.id).sort()).toEqual(['ANT1', 'DRV1', 'DRV2', 'J1', 'PS1', 'PS2', 'PS3', 'S2', 'U1', 'U2']);
+    for (const part of units) expect(schematicPicture(project, lookup, part), part.id).toBeDefined();
+    const symbols = sheetSymbols(projectForSchematicScope(project, lookup, { kind: 'board', boardId: 'PCB1', sheetId: 'SCH1' }), lookup, false, null);
+    const nets = sheetNets(project, lookup, symbols);
+    const net = (name: string) => nets.find((view) => view.net.name === name)!;
+    for (const name of ['PI_TO_ESP', 'ESP_TO_PI', 'IMU_INT']) expect(net(name), name).toMatchObject({ drawn: true, labelled: false, labelEnds: [] });
+    expect(net('PI_TO_ESP').hops).toHaveLength(1);
+    // No drawn wire runs through a symbol.
+    const through = ([a, b]: WireSegment, s: (typeof symbols)[number]) => {
+      const [x0, y0, x1, y1] = [s.x + s.layout.body.x0, s.y + s.layout.body.y0, s.x + s.layout.body.x1, s.y + s.layout.body.y1];
+      return a.x === b.x ? a.x > x0 && a.x < x1 && Math.max(a.y, b.y) > y0 && Math.min(a.y, b.y) < y1 : a.y > y0 && a.y < y1 && Math.max(a.x, b.x) > x0 && Math.min(a.x, b.x) < x1;
+    };
+    for (const view of nets) for (const segment of view.segments) expect(symbols.some((s) => through(segment, s)), view.net.name).toBe(false);
   });
 });

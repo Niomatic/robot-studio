@@ -27,10 +27,12 @@ it('native KiCad reads H1\'s drawn wires and pictures with the same nets and a c
   mkdirSync(join(folder, 'out'));
   const schematic = writeSchematicFiles(join(folder, 'out'), generated);
   const page = readFileSync(join(folder, 'out', 'schematic', 'pcb1_sch1.kicad_sch'), 'utf8');
-  // The sheet draws IMU_INT and PI_TO_ESP with wires on its first page: wires, and one label each.
-  expect(page.match(/\(wire\b/g)?.length).toBeGreaterThanOrEqual(10);
-  for (const name of ['IMU_INT', 'PI_TO_ESP']) expect(page.match(new RegExp(`\\(global_label "${name}"`, 'g'))).toHaveLength(1);
-  expect(page.match(/\(image\b/g)).toHaveLength(2);
+  // The sheet draws IMU_INT and the UART pair with wires on its first page (drawn by hand): wires, and one label each.
+  // PI_TO_ESP straight (1 segment), IMU_INT round the left (3), ESP_TO_PI under the Pi (5).
+  expect(page.match(/\(wire\b/g)?.length).toBe(9);
+  for (const name of ['IMU_INT', 'PI_TO_ESP', 'ESP_TO_PI']) expect(page.match(new RegExp(`\\(global_label "${name}"`, 'g'))).toHaveLength(1);
+  // The pictures of the two computers and of the IMU.
+  expect(page.match(/\(image\b/g)).toHaveLength(3);
 
   const run = (args: string[]) => runKicad(cli.path!, args, { timeoutMs: 120_000 });
   expect((await run(['sch', 'erc', '--format', 'json', '--units', 'mm', '--severity-all', '--output', join(folder, 'erc.json'), schematic])).code).toBe(0);
@@ -48,10 +50,10 @@ it('native KiCad reads H1\'s drawn wires and pictures with the same nets and a c
     }).sort();
     expect(actual, `Native endpoints differ on ${net.name}.`).toEqual(expected);
   }
-  // KiCad draws the pictures, and hops where IMU_INT and PI_TO_ESP cross (0.61 mm, the project's size 2).
+  // KiCad draws the pictures, and hops where the UART pair crosses (0.61 mm, the project's size 2).
   expect((await run(['sch', 'export', 'svg', '--draw-hop-over', '--output', join(folder, 'svg'), schematic])).code).toBe(0);
   const svg = readFileSync(join(folder, 'svg', readdirSync(join(folder, 'svg')).find((name) => name.includes('Control'))!), 'utf8');
-  expect(svg.match(/<image\b/g)).toHaveLength(2);
+  expect(svg.match(/<image\b/g)).toHaveLength(3);
   expect(svg).toMatch(/A0\.6096 0\.6096/);
 }, 300_000);
 
