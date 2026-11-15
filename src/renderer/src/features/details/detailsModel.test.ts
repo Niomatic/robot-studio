@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ModuleDef } from '@core/types';
-import { groupCounts, massText, partTabs, shareText, sizeOf, specParts, tabShown, travelShare } from './detailsModel';
+import { groupCounts, massText, netKind, partTabs, shareText, sizeOf, specParts, tabShown, travelShare } from './detailsModel';
 
 const def = (extra: Partial<ModuleDef>): ModuleDef => ({ id: 'm', name: 'M', domain: 'mechanical', category: 'custom', specs: {}, geometry: { primitives: [] }, ...extra }) as ModuleDef;
 
@@ -46,6 +46,12 @@ describe('what the Details panel shows of a thing (brief 129)', () => {
   it('counts parts by standard group in the groups\' own order', () => {
     const parts = ['cover', 'structure', 'structure', 'motion'] as const;
     expect(groupCounts([...parts], (g) => g)).toEqual([{ group: 'structure', count: 2 }, { group: 'motion', count: 1 }, { group: 'cover', count: 1 }]);
+  });
+
+  it('tells what a connection carries by the pins on it', () => {
+    expect(netKind(['power_out', 'ground', 'power_in'])).toBe('ground');
+    expect(netKind(['power_out', 'power_in', 'io'])).toBe('power');
+    expect(netKind(['io', 'input', undefined])).toBe('signal');
   });
 
   it('places a joint\'s value on its travel', () => {

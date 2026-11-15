@@ -5,6 +5,7 @@ import type { ModuleDef } from '@core/types';
 import { isWireKind, wireFacts } from '@core/wires';
 import { dispatch, request, useApp, useIssues, useLookup } from '@/state/store';
 import { NumberField } from '@/ui/NumberField';
+import '../inspector.css';
 
 /**
  * A wire (brief 58): what it is — its kind, chosen among the standard sizes — how long it

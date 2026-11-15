@@ -14,14 +14,19 @@ import { massText, shareText, sizeOf } from '../detailsModel';
 import { Moves } from '../Moves';
 import { PartHero } from '../PartHero';
 import { PROCESS_ICON } from '../process';
+import { PinStrip, usePins } from './Wiring';
 
 /**
  * A part at a glance: the part itself to turn, what is wrong with it if anything, the three
- * numbers a person asks for first, whether it is made or bought, and how it moves.
+ * numbers a person asks for first, whether it is made or bought, how far it is wired — and,
+ * where the robot is looked at in 3D, how it moves.
  */
 export function PartOverview({ part, def, go }: { part: PartInstance; def: ModuleDef; go(tab: DetailsTab): void }) {
   const project = useApp((s) => s.project)!;
   const select = useApp((s) => s.select);
+  // How a part moves belongs to the places that show the robot: on a schematic sheet a joint's slider would move nothing in sight.
+  const in3d = useApp((s) => s.workspace === 'assembly' || s.workspace === 'motion');
+  const { pins, wired } = usePins(part, def);
   const lookup = useLookup();
   const issues = useIssues();
   const made = def.manufacturing;
@@ -100,7 +105,19 @@ export function PartOverview({ part, def, go }: { part: PartInstance; def: Modul
         </button>
       )}
 
-      {wire ? <Wire part={part} def={def} /> : <Moves part={part} />}
+      {pins.length > 0 && (
+        <button className="dt-block dt-jump" title="Its pins and what they are wired to" onClick={() => go('wiring')}>
+          <h4>
+            Wiring
+            <span className="right">
+              {wired} of {pins.length} pins wired <ChevronRight size={13} />
+            </span>
+          </h4>
+          <PinStrip pins={pins} />
+        </button>
+      )}
+
+      {wire ? <Wire part={part} def={def} /> : in3d && <Moves part={part} />}
       <PickedFace part={part} def={def} />
     </>
   );

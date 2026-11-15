@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { PROCESS_LABEL, type ManufacturingProcess, type ModuleDef } from '@core/types';
 import { request, useApp } from '@/state/store';
 import { DrawingDialog, ToleranceRows } from './Drawing';
+import '../inspector.css';
 
 /** The processes a part can be made by, in the words of the tiles. "Other" has no tile: it is named in the table. */
 const TILES: [ManufacturingProcess, string][] = [

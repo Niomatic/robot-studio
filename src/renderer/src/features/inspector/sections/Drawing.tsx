@@ -5,6 +5,7 @@ import type { DrawingData } from '@core/drawing/sheet';
 import { TOLERANCE_CLASSES, TOLERANCE_CLASS_LABEL } from '@core/drawing/tolerance';
 import type { ModuleDef, Projection, ToleranceClass } from '@core/types';
 import { dispatch, request, useApp } from '@/state/store';
+import '../inspector.css';
 
 /** How exact a made part has to be, as rows of the card's table: its general class (to choose) and what carries a tolerance of its own. */
 export function ToleranceRows({ def }: { def: ModuleDef }) {

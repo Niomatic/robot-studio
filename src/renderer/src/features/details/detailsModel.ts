@@ -52,5 +52,13 @@ export function groupCounts<T>(parts: T[], groupOf: (part: T) => PartGroup): { g
   return PART_GROUPS.filter((g) => counts.has(g)).map((group) => ({ group, count: counts.get(group)! }));
 }
 
+/** What a connection carries, told by the pins on it: ground when one of them is a ground pin, power when one supplies or takes supply, else a signal. */
+export type NetKind = 'ground' | 'power' | 'signal';
+export const NET_KIND_LABEL: Record<NetKind, string> = { ground: 'Ground', power: 'Power', signal: 'Signal' };
+export function netKind(pinKinds: (string | undefined)[]): NetKind {
+  if (pinKinds.includes('ground')) return 'ground';
+  return pinKinds.some((kind) => kind === 'power_in' || kind === 'power_out') ? 'power' : 'signal';
+}
+
 /** Where a value stands on a joint's travel, 0 … 1. */
 export const travelShare = (min: number, max: number, value: number): number => (max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0);

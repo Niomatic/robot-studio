@@ -1,17 +1,20 @@
-import { Focus, Layers2, MousePointer2, RotateCw, Route, Scan, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
+import { Focus, Layers2, MousePointer2, PanelRight, RotateCw, Route, Scan, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { PcbViewSettings } from '@core/pcbView';
 
 interface Props {
   view: PcbViewSettings; tool: 'select' | 'route'; locked: boolean; draft: boolean; placed: boolean; selected: boolean;
   setTool(tool: 'select' | 'route'): void; rotate(): void; remove(): void; zoom(factor: number): void; fit(): void; focus(): void;
   singleLayer(): void; preset(view: PcbViewSettings['view']): void; exportModel(): void;
+  /** Properties of what is selected — or of the board — are asked for here (brief 129): a click on the canvas opens nothing. */
+  properties(): void; propertiesOpen: boolean;
 }
-export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, setTool, rotate, remove, zoom, fit, focus, singleLayer, preset, exportModel }: Props) {
+export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, setTool, rotate, remove, zoom, fit, focus, singleLayer, preset, exportModel, properties, propertiesOpen }: Props) {
   return <div className="pcb-canvas-tools" role="toolbar" aria-label="PCB canvas tools">{view.mode === '2d' ? <>
     <button className={'btn sm ' + (tool === 'select' ? 'on' : '')} title="Select & arrange (V)" aria-pressed={tool === 'select'} disabled={locked} onClick={() => setTool('select')}><MousePointer2 size={14} />Select</button>
     <button className={'btn sm ' + (tool === 'route' ? 'on' : '')} title="Route copper (X)" aria-pressed={tool === 'route'} disabled={locked} onClick={() => setTool('route')}><Route size={14} />Route</button><span />
     <button className="icon-btn" title="Rotate selected component (R)" aria-label="Rotate component" disabled={locked || !placed || draft} onClick={rotate}><RotateCw size={15} /></button>
-    <button className="icon-btn" title="Remove selected copper or placement (Delete)" aria-label="Remove selected item from board" disabled={locked || !selected || draft} onClick={remove}><Trash2 size={14} /></button><span />
+    <button className="icon-btn" title="Remove selected copper or placement (Delete)" aria-label="Remove selected item from board" disabled={locked || !selected || draft} onClick={remove}><Trash2 size={14} /></button>
+    <button className={'btn sm ' + (propertiesOpen ? 'on' : '')} title="Properties of what is selected, or of the board" aria-pressed={propertiesOpen} disabled={locked} onClick={properties}><PanelRight size={14} />Properties</button><span />
     <button className="icon-btn" title="Zoom out" aria-label="Zoom out PCB" disabled={locked} onClick={() => zoom(1 / 1.2)}><ZoomOut size={15} /></button>
     <button className="icon-btn" title="Zoom in" aria-label="Zoom in PCB" disabled={locked} onClick={() => zoom(1.2)}><ZoomIn size={15} /></button>
     <button className="icon-btn" title="Focus selected component, copper or net" aria-label="Focus PCB selection" disabled={locked || !selected && !view.focusedNetId} onClick={focus}><Focus size={15} /></button>

@@ -61,8 +61,6 @@ interface AppState {
   home: boolean;
   /** Dark or light window. The server remembers it, so it survives a restart and an agent can set it. */
   theme: Theme;
-  /** A selected part shows its summary; this opens all of its details. Kept while moving from part to part. */
-  partDetails: boolean;
   /** The Details panel of what is selected is open (brief 129). It is asked for — a click never opens it — follows the selection, and closes with it. */
   details: boolean;
   /** The tab of the Details panel looked at last: kept from one thing to the next where that one has it. */
@@ -118,7 +116,6 @@ interface AppState {
   setHome(open: boolean): void;
   setTheme(theme: Theme): void;
   setPcbView(patch: Partial<PcbViewSettings>): void;
-  setPartDetails(open: boolean): void;
   /** Opens or closes the Details panel of what is selected, on a tab when one is named. */
   setDetails(open: boolean, tab?: DetailsTab): void;
   setGroupView(group: PartGroup, view: GroupView): void;
@@ -173,7 +170,6 @@ export const useApp = create<AppState>((set, get) => ({
   schematicList: null,
   home: false,
   theme: 'dark',
-  partDetails: false,
   details: false,
   detailsTab: 'overview',
   groupView: {},
@@ -258,9 +254,6 @@ export const useApp = create<AppState>((set, get) => ({
       set({ pcbView });
       void client.call('ui.update', { pcbView: patch }).catch((error) => get().toast('error', (error as Error).message));
     } catch (error) { get().toast('error', (error as Error).message); }
-  },
-  setPartDetails(open) {
-    set({ partDetails: open });
   },
   setDetails(open, tab) {
     set({ details: open, ...(tab ? { detailsTab: tab } : {}) });
@@ -369,12 +362,13 @@ useApp.subscribe((s) => {
 document.documentElement.dataset.theme = useApp.getState().theme;
 
 // The Details panel closes with the selection, wherever that was cleared: the next click opens nothing (brief 129).
-// Looked at a moment later: going from a part to a sub-assembly clears the one before it sets the other.
+// Looked at a moment later: going from a part to a sub-assembly or a connection clears the one before it sets the other.
+const nothingPicked = (s: AppState) => !s.selection.length && !s.selectedAssembly && !s.selectedNet;
 useApp.subscribe((s) => {
-  if (!s.details || s.selection.length || s.selectedAssembly) return;
+  if (!s.details || !nothingPicked(s)) return;
   queueMicrotask(() => {
     const now = useApp.getState();
-    if (now.details && !now.selection.length && !now.selectedAssembly) useApp.setState({ details: false });
+    if (now.details && nothingPicked(now)) useApp.setState({ details: false });
   });
 });
 

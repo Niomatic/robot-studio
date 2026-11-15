@@ -1,11 +1,12 @@
 import { Plus } from 'lucide-react';
 import { GROUP_INFO, moduleGroup } from '@core/groups';
 import { CATEGORY_LABEL, PROCESS_LABEL, type ModuleDef } from '@core/types';
-import { assemblyLabel } from '@/features/inspector/AssemblyInspector';
+import { assemblyLabel } from '@/ui/assemblyLabel';
 import { Specs } from '@/features/inspector/sections/Specs';
 import { PartPreview } from '@/features/parts/PartPreview';
 import { useApp } from '@/state/store';
 import { GroupIcon } from '@/ui/GroupIcon';
+import '@/features/inspector/inspector.css';
 
 interface ModuleDetailsProps {
   def: ModuleDef;

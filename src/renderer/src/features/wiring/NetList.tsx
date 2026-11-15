@@ -11,7 +11,7 @@ interface NetListProps {
 
 /**
  * Every connection of the robot by name — power first, then signals. Pointing at one
- * lights it up on the sheet; clicking selects it (its pins are then listed on the right).
+ * lights it up on the sheet; clicking selects it (its pins are in its Details, asked for from the dock).
  */
 export function NetList({ views, selected, onPick, onHover }: NetListProps) {
   const [open, setOpen] = useState(true);

@@ -6,6 +6,7 @@ import { Specs } from '@/features/inspector/sections/Specs';
 import { PartPreview } from '@/features/parts/PartPreview';
 import { useApp } from '@/state/store';
 import { GroupIcon } from '@/ui/GroupIcon';
+import '@/features/inspector/inspector.css';
 
 const SHOWN = 24;
 

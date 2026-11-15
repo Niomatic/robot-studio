@@ -6,7 +6,6 @@
   --topbar-h: 48px;
   --gap: 12px;
   --left-w: 272px;
-  --right-w: 320px;
 }
 /* Narrower than this the places get a row of their own: a name is never dropped (brief 39). */
 @media (max-width: 1399px) { :root { --topbar-h: 90px; } }
@@ -82,14 +81,6 @@
   position: absolute; z-index: 20; left: var(--gap); top: calc(var(--topbar-h) + var(--gap)); width: var(--left-w);
   max-height: calc(100% - var(--topbar-h) - 2 * var(--gap)); display: flex; flex-direction: column; overflow: hidden;
 }
-.inspector {
-  position: absolute; z-index: 20; right: var(--gap); top: calc(var(--topbar-h) + var(--gap)); width: var(--right-w);
-  max-height: calc(100% - var(--topbar-h) - 2 * var(--gap)); display: flex; flex-direction: column; overflow-y: auto; transition: width 0.18s ease;
-}
-.inspector.wide { width: 420px; }
-/* These places keep a row of their own tools along the top: the card starts under it. */
-.app[data-workspace='schematic'] .inspector, .app[data-workspace='pcb'] .inspector { top: calc(var(--topbar-h) + 58px); max-height: calc(100% - var(--topbar-h) - 70px); }
-.inspector > .section:last-child, .inspector > .disclosure:last-child { border-bottom: 0; }
 .insight {
   position: absolute; z-index: 35; right: var(--gap); top: calc(var(--topbar-h) + 6px); width: min(620px, calc(100% - 2 * var(--gap)));
   max-height: min(70%, 560px); display: flex; flex-direction: column; overflow: hidden;
@@ -129,16 +120,6 @@
 .tree-item .ref { min-width: 0; margin-left: auto; font-weight: 500; font-size: 11px; color: var(--text-3); }
 .tree-item .name { flex: 1; }
 .tree-item .name.asm { flex: 1; }
-.disclosure { border-bottom: 1px solid var(--line); }
-.disclosure > summary {
-  display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; list-style: none;
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3);
-}
-.disclosure > summary::before { content: '›'; font-size: 14px; line-height: 1; color: var(--text-3); transition: transform 0.12s; }
-.disclosure[open] > summary::before { transform: rotate(90deg); }
-.disclosure > summary:hover { color: var(--text); }
-.disclosure > summary span { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-3); }
-.disclosure > .section:last-child { border-bottom: 0; }
 a.link { color: var(--accent); cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 500; }
 a.link:hover { color: var(--accent-hover); }
 .joint-row.bare { grid-template-columns: minmax(0, 1fr) 44px; }

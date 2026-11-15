@@ -7,6 +7,10 @@
 @keyframes dt-in { from { opacity: 0; transform: translateX(12px); } }
 /* A view wide enough for the dock and the panel side by side: the panel takes the whole height. */
 @container (min-width: 1880px) { .details { bottom: var(--gap); } }
+/* In the schematic: under the place's own bar, level with the navigator, and above the sheet's dock and its tabs. */
+.schematic-workspace > .details { top: 70px; right: 16px; bottom: 124px; }
+/* The System Overview keeps its tools at the top right: the panel starts under them. */
+.schematic-workspace:has(.system-overview-dock) > .details { top: 128px; }
 
 /* ───────────── head ───────────── */
 .dt-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 10px 12px 14px; }
@@ -51,6 +55,8 @@ input.dt-name:focus { border-color: var(--accent); background: var(--bg-2); }
   font-size: 11px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase;
 }
 .dt-block > h4 .right { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: var(--text-2); font-weight: 500; letter-spacing: 0; text-transform: none; }
+button.dt-block { display: block; width: 100%; background: none; color: inherit; text-align: left; cursor: pointer; }
+button.dt-block:hover { border-color: var(--line-strong); background: var(--bg-2); }
 .dt-block.bad { border-color: transparent; background: var(--err-soft); }
 .dt-block.bad > h4, .dt-block.bad .dt-issue svg { color: var(--err); }
 .dt-block.warn { border-color: transparent; background: var(--warn-soft); }
@@ -183,6 +189,16 @@ button.dt-stat:hover { background: var(--bg-3); }
 .dt-pinstrip { display: flex; flex-wrap: wrap; gap: 3px; }
 .dt-pinstrip i { width: 12px; height: 18px; border-radius: 3px; background: var(--bg-4); }
 .dt-pinstrip i.on { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
+
+/* a connection: the parts it joins, each with its pins */
+.dt-nodes { display: flex; flex-direction: column; gap: 8px; }
+.dt-node-part { display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; padding: 0 8px; border: 0; border-radius: 7px; background: var(--bg-2); color: inherit; text-align: left; cursor: pointer; }
+.dt-node-part:hover { background: var(--bg-3); }
+.dt-node-part b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-node-part .mono { flex: 1; color: var(--text-3); font-size: 11px; }
+.dt-node-part svg { flex: none; color: var(--text-3); }
+.dt-node-pin { display: flex; align-items: center; gap: 8px; height: 26px; padding-left: 10px; font-size: 12px; }
+.dt-node-pin .k { color: var(--text-3); }
 
 /* placement */
 .dt-path { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; color: var(--text-3); }

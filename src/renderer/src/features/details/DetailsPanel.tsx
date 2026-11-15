@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useApp, useLookup } from '@/state/store';
 import { AssemblyDetails } from './AssemblyDetails';
+import { NetDetails } from './NetDetails';
 import { PartDetails } from './PartDetails';
 import { SelectionDetails } from './SelectionDetails';
 import './details.css';
@@ -9,13 +10,15 @@ import './details.css';
  * The Details panel (brief 129): what is selected, told well — when it is asked for. A click
  * never opens it: "Details" in the dock, in the right-click menu, a double-click or D does.
  * It lies over the right of the view and moves nothing in it; it follows the selection from
- * one thing to the next and goes when nothing is selected.
+ * one thing to the next and goes when nothing is selected. The same panel in every place that
+ * selects things: the 3D views, and the schematic — where a connection has its details too.
  */
 export function DetailsPanel() {
   const open = useApp((s) => s.details);
   const project = useApp((s) => s.project)!;
   const selection = useApp((s) => s.selection);
   const selectedAssembly = useApp((s) => s.selectedAssembly);
+  const selectedNet = useApp((s) => s.selectedNet);
   const lookup = useLookup();
   if (!open) return null;
 
@@ -28,7 +31,9 @@ export function DetailsPanel() {
     if (part && def) body = <PartDetails part={part} def={def} />;
   } else {
     const assembly = project.assemblies.find((a) => a.id === selectedAssembly);
+    const net = project.nets.find((n) => n.id === selectedNet);
     if (assembly) body = <AssemblyDetails key={assembly.id} assembly={assembly} />;
+    else if (net) body = <NetDetails key={net.id} net={net} />;
   }
   if (!body) return null;
   return (

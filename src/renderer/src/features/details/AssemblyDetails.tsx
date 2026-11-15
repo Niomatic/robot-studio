@@ -4,7 +4,7 @@ import { assemblyPath, childAssemblies, partsIn, subtreeIds } from '@core/assemb
 import { buildBom, totalMass } from '@core/checks';
 import { groupOf } from '@core/groups';
 import type { Assembly } from '@core/types';
-import { assemblyLabel } from '@/features/inspector/AssemblyInspector';
+import { assemblyLabel } from '@/ui/assemblyLabel';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { Block, GroupBar, Stat } from './blocks';
 import { DetailsBody, DetailsHead, DetailsTabs } from './DetailsFrame';

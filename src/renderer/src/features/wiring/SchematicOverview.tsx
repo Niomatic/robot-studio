@@ -1,4 +1,4 @@
-import { Cable, Component, RotateCcw, Scan } from 'lucide-react';
+import { Cable, Component, PanelRight, RotateCcw, Scan } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { resolvedSchematicAppearance, type SchematicAppearanceTarget } from '@core/schematicAppearance';
 import { dispatch, useApp, useLookup } from '@/state/store';
@@ -23,6 +23,7 @@ export function SchematicOverview({ connect, connections, organize, customize }:
   const selectedNet = useApp((s) => s.selectedNet);
   const navigate = useApp((s) => s.setSchematicView);
   const select = useApp((s) => s.select), selectNet = useApp((s) => s.selectNet);
+  const details = useApp((s) => s.details), setDetails = useApp((s) => s.setDetails);
   const lookup = useLookup();
   const [hovered, setHovered] = useState<string | null>(null), [bundleId, setBundleId] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | SystemBundle['kind']>('all'), [resetting, setResetting] = useState(false);
@@ -74,9 +75,9 @@ export function SchematicOverview({ connect, connections, organize, customize }:
         {routes.map(({ bundle, route }) => <OverviewBundle key={bundle.id} bundle={bundle} route={route} layer="labels" active={isActive(bundle)} dim={dim(bundle)} pick={() => pickBundle(bundle.id)} />)}
       </g>
     </svg>
-    {active && <OverviewBundleDetails bundle={active.bundle} route={active.route} nodes={nodes} close={() => setBundleId(null)} selectNet={(id) => { setBundleId(null); selectNet(id); }} />}
+    {active && <OverviewBundleDetails bundle={active.bundle} route={active.route} nodes={nodes} close={() => setBundleId(null)} selectNet={(id) => { setBundleId(null); selectNet(id); setDetails(true); }} />}
     {connections && !active && <NetList views={netList} selected={selectedNet} onPick={selectNet} onHover={setHovered} />}
-    <div className="schematic-sheet-dock system-overview-dock"><button className="btn sm" onClick={connect}><Cable size={14} />Connect</button><button className="btn sm" disabled={drag.active} onClick={() => fit()}><Scan size={14} />Fit system</button><button className="btn sm" disabled={drag.active || drag.saving || resetting || !Object.keys(project.schematicOverview?.positions ?? {}).length} onClick={() => void reset()}><RotateCcw size={13} />{resetting ? 'Resetting…' : 'Reset arrangement'}</button>{!!system.loose.length && <button className="btn sm" onClick={organize}><Component size={14} />Organize {system.loose.length} components</button>}</div>
+    <div className="schematic-sheet-dock system-overview-dock"><button className="btn sm" onClick={connect}><Cable size={14} />Connect</button>{selectedNet && <button className={`btn sm ${details ? 'active' : ''}`} title="Details of the selected connection (D)" onClick={() => setDetails(!details)}><PanelRight size={14} />Details</button>}<button className="btn sm" disabled={drag.active} onClick={() => fit()}><Scan size={14} />Fit system</button><button className="btn sm" disabled={drag.active || drag.saving || resetting || !Object.keys(project.schematicOverview?.positions ?? {}).length} onClick={() => void reset()}><RotateCcw size={13} />{resetting ? 'Resetting…' : 'Reset arrangement'}</button>{!!system.loose.length && <button className="btn sm" onClick={organize}><Component size={14} />Organize {system.loose.length} components</button>}</div>
     <div className="system-overview-note">Drag hardware to arrange · click to open · shared nets from actual pins</div>
     {(drag.active || drag.saving) && <div className="system-arrangement-status" role="status">{drag.saving ? 'Saving arrangement…' : `Arranging ${nodes.find((node) => node.id === drag.activeKey)?.name ?? 'hardware'} · Esc to cancel`}</div>}
   </>;

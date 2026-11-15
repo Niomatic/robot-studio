@@ -2,6 +2,7 @@ import type { ModuleDef, PartInstance } from '@core/types';
 import { useApp } from '@/state/store';
 import { netColor } from '@/ui/netColor';
 import { showSchematicPart } from '@/features/wiring/showSchematicPart';
+import '../inspector.css';
 
 const SHOWN = 8;
 

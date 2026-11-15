@@ -747,6 +747,8 @@ place's languages, written the same day in the main checkout):
      visual, tidy and orderly. Mechanical first; once the owner has confirmed it, the same is
      done for the schematic, the PCB and wherever such a card is. (This replaces the two steps
      of brief 36; what a part's details hold — how it is made, its program — stands.)
+     The owner confirmed the mechanical part the same day ("تأیید، ادامه بده"), and it was
+     carried on to the schematic and the PCB; the old card is gone from every place.
 
 ### 1.2 Original wording (Persian, verbatim)
 
@@ -1686,7 +1688,8 @@ src/
                     top bar, a file out of the file list; Shift+click does the same), windows.css
       board/        the PCB: BoardView (composition), BoardSheet (the drawing),
                     BoardToolbar, BoardActions (route / order), PartsTray,
-                    useFootprintDrag, useRouting (copper by hand, with vias)
+                    useFootprintDrag, useRouting (copper by hand, with vias), boardMenu (the
+                    right-click menu of the canvas: Properties are asked for there, brief 129)
       parts/        mechanical design (templates, kernel preview, custom parts)
       outline/      the robot's outline: treeModel (the rows: groups → sub-assemblies → parts,
                     pure), AssemblyTree (composition), GroupRow (with its eye), AssemblyRow,
@@ -1694,16 +1697,19 @@ src/
       add/          the Add dialog: AddDialog (the four kinds), CatalogPicker + CatalogFilters
                     + CatalogList + ModuleDetails (a part), NewAssembly, NewDesign, NewControl (a
                     control or a connection), addModule
-      inspector/    Inspector (the card that opens on a click — only Schematic and Parts still have it,
-                    until they follow brief 129), PartCard (summary, then "All details"), one file per
-                    other kind of selection, sections/ (HowMade, Program, WiredTo, Motion, Mating, Pins,
-                    Wire, Drawing … — the Details panel reuses them), inspector.css
+      inspector/    the sections a thing's details are made of, shared by the Details panel, the
+                    Project place and the Add dialog: sections/ (HowMade, Program, WiredTo, Mating,
+                    Pins, Wire, Drawing, Specs, Transform …), JointsPanel (every joint's slider),
+                    inspector.css — each section loads it itself. The card that opened on a click
+                    lived here; it is gone (brief 129)
       details/      the Details panel (brief 129): DetailsPanel (what is selected, when it is asked
-                    for), DetailsFrame (head, tabs, body), PartDetails + tabs/ (PartOverview, Making,
-                    SpecSheet, Wiring, Placement), PartHero (the part alone in 3D), Moves (a joint as
-                    a dial), AssemblyDetails, SelectionDetails, blocks (block, number tile, meter,
-                    group bar), detailsModel (which tabs a part has, numbers as words — pure),
-                    process (a picture and a line per process; what is known of a material), details.css
+                    for — in the 3D views and beside the schematic's stage), DetailsFrame (head,
+                    tabs, body), PartDetails + tabs/ (PartOverview, Making, SpecSheet, Wiring,
+                    Placement), PartHero (the part alone in 3D), Moves (a joint as a dial),
+                    AssemblyDetails, SelectionDetails, NetDetails (a connection), blocks (block,
+                    number tile, meter, group bar), detailsModel (which tabs a part has, what a
+                    connection carries, numbers as words — pure), process (a picture and a line
+                    per process; what is known of a material), details.css
       insight/      ChecksPanel, ActivityFeed, BomTable (what the InsightPanel shows)
       motion/       MotionView (the robot + the bar), MotionBar (controls), Flow (the motion as
                     steps, with the code behind each), Track (the time line), usePlayback (the
@@ -1731,7 +1737,7 @@ src/
                     RecentCard, AgentStrip, useRecent; goHome + snapshot (the picture of the
                     robot taken from the 3D view as the person leaves it), home.css
     src/ui/         shared controls, useSheetView (pan / zoom of a flat drawing), GroupIcon (a
-                    standard group's icon in its colour)
+                    standard group's icon in its colour), assemblyLabel ("Robot › Leg 1 › Foot")
     src/three/      scene helpers, kernel meshes, theme.ts (the 3D scene's colours per theme),
                     tubes.ts (many round tubes as one mesh: what the wires are drawn with)
     src/styles/     tokens.css (the only place colours are defined, once per theme), shell.css (the
@@ -1903,9 +1909,15 @@ The mock-ups are `docs/ui-mockup.html` (the first redesign) and `docs/ui-mockup-
   bought part), **Wiring** (the pins as a strip in their nets' colours, what it is wired
   to, every pin), **Program** (a board), **Placement** (its way down the sub-assemblies,
   its group, its place as numbers, what it is mounted on). A sub-assembly has Overview and
-  Organise; several parts have a summary. Built in **Robot and Motion** (`features/details`);
-  Schematic and Parts still open the old card until the owner has confirmed this one —
-  then `features/inspector/Inspector` and `PartCard` go.
+  Organise; several parts have a summary; a **connection** (a net) has its name, what it
+  carries, the pins it joins part by part, and how its wires are drawn. One panel
+  (`features/details`) in **Robot, Motion and Schematic**. In the schematic the sheet's dock
+  has Details while a unit or a connection is selected, their right-click menus ask for it,
+  and a click on the sheet no longer re-centres it (a part picked in the navigator, another
+  place or by an agent is still brought into view). The **PCB** follows the same rule with
+  its own Properties: selecting a component or copper opens nothing; Properties are asked
+  for from its toolbar, its canvas tools or a right-click, and lie over the canvas without
+  resizing it. The card that opened on a click is gone from every place.
 - **The tools of a place are a dock: one row under the work, and no line of text**
   (brief 81). In Robot: Pose (every joint's slider, on request), Pick faces, Fit — Move /
   Rotate / Snap only while the gizmo moves the selection, Details and Delete while
@@ -2063,7 +2075,7 @@ For whoever adds a feature:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-15 (the Details panel: in Robot and Motion a click opens no card — details are asked for from the dock, the right-click menu, a double-click or D, and shown in a panel with tabs that does not move the view; before it, the Schematic place exports from "⋮" → "Export…": a dialog of formats, then the destination folder; before it, the KiCad schematic export carries the sheet's drawing: drawn wires as KiCad wires and junctions, pictures as sheet images, hop-overs on, and the system sheets plotted to PDF in the fabrication package; before it, the Code place as a JetBrains-style IDE: tool windows, tabs, JetBrains' keys, clangd's whole protocol, the robot and the agent in the code, a serial monitor; before it, several windows: a place or a source file dragged out of the main window becomes a window of its own, remembered across restarts; before it, the schematic's wires are dragged by hand and stored, crossings hop, a board or module shows its picture on its symbol — pictures kept as files of the package — and the schematic's core audited; before it, the Project place shows what each file means, with the file itself in VS Code's editor; before it, the Schematic's list pages and the edit date of every sheet and device; before them, the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: manufacturing drawings with tolerances for made parts; the hexapod's top cover; wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-15 (no card opens on a click anywhere: the Details panel in Robot, Motion and Schematic — asked for from the dock, the right-click menu, a double-click or D, shown with tabs and without moving the view, a connection included — and the PCB's Properties asked for and floating over the canvas; before it, the Schematic place exports from "⋮" → "Export…": a dialog of formats, then the destination folder; before it, the KiCad schematic export carries the sheet's drawing: drawn wires as KiCad wires and junctions, pictures as sheet images, hop-overs on, and the system sheets plotted to PDF in the fabrication package; before it, the Code place as a JetBrains-style IDE: tool windows, tabs, JetBrains' keys, clangd's whole protocol, the robot and the agent in the code, a serial monitor; before it, several windows: a place or a source file dragged out of the main window becomes a window of its own, remembered across restarts; before it, the schematic's wires are dragged by hand and stored, crossings hop, a board or module shows its picture on its symbol — pictures kept as files of the package — and the schematic's core audited; before it, the Project place shows what each file means, with the file itself in VS Code's editor; before it, the Schematic's list pages and the edit date of every sheet and device; before them, the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: manufacturing drawings with tolerances for made parts; the hexapod's top cover; wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -2093,7 +2105,7 @@ _Last updated: 2026-11-15 (the Details panel: in Robot and Motion a click opens 
 | Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. **Shift-drag moves the whole limb**: every joint between the grabbed part and the body turns so that the grabbed point follows the cursor (inverse kinematics, `src/core/ik.ts`) — drag a foot and the leg follows. The joint's ring turns one joint too; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
 | The window | The mouse is the same in every view (brief 122): the wheel zooms, the wheel pressed and dragged pans every flat sheet and every 3D view wherever it is pressed (claimed by `useSheetView` before anything on the sheet sees it; `VIEW_MOUSE` on the 3D controls), the left button picks. Right-click opens a context menu (`ui/ContextMenu`, brief 123): on a schematic sheet the menu of a unit (picture and title, manage, show in 3D), of a net (select and edit its wires, route automatically) or of the sheet (add, fit, actual size, all pins, tidy); checked in an isolated web sandbox on the hexapod. The second redesign (section 5b): a bar across the top with the seven places by name; the place fills the window; the outline, the card of what is selected and what the pills open float over it. **Dark and light** themes (the 3D scene, the schematic and Monaco follow; remembered across restarts; `set_ui_state` sets it). The status strip and the always-open inspector are gone: their content is in the project menu, the pills' panel and the Pose popover. |
-| Details panel | **A click opens no card; details are asked for** (brief 129, `features/details`; Robot and Motion). Selecting a part, a wire or a sub-assembly only adds **Details** (and Delete) to the dock. Details — the dock's button, D, a double-click in the 3D view or on a part's row, or the right-click menu — opens a panel over the right of the view, from under the top bar to above the dock (to the bottom where the view is wide enough for both), 420 px wide. The view does not shift when it opens or closes (`ViewOffset` no longer knows the panel), it follows the selection, and it closes with it; Escape closes it before it clears the selection. **A part** has a head (its picture in its group's colour, its name typed over to rename it, where it is, its id) and tabs — only those that say something (`detailsModel.partTabs`): **Overview** — the part alone in 3D to turn (the kernel's solid, framed so its box fills the picture), its open problems, three tiles (mass with its share of the robot, size, how many — a click selects them all), "Made here · 3D print — PETG · 60 % fill · ISO 2768-c" or "Bought · Motors" leading to the next tab, its standard group in words, a board's program state, and how it moves: a joint as a dial (the arc it may turn through, zero, where it stands — following the slider live), its travel, what drives it and the slider; or what it is mounted on, as a button that selects that part. **Material** (a made part) — process and material as two cards (a picture and a line per process; the colour it is drawn in, plastic or metal, density), mass of one / how many / all, the fill as a bar, "How exact": the ISO 2768-1 class as four buttons with what it allows on the part's longest side, each fit with its limits, roughness, finish and revision, the maker's note, and the files as tiles (STL, STEP, DXF for a sheet part, Drawing). **Specs** (a bought part) — kind, maker, standard, catalogue id, the specifications with their units, mounting points. **Wiring** — the pins as one strip, each in the colour of its net, "10 of 37 wired", what it is wired to, every pin with its net. **Program** (a board) and **Placement** (its way down the sub-assemblies as buttons that open them, sub-assembly and group to choose, position and rotation, mounting points and the form that mounts it). A **wire** has its facts in place of the picture and no Placement. A **sub-assembly** has Overview (description, "Open this sub-assembly", parts / to buy / to make, its parts by standard group as one bar, mass) and Organise (belongs to, duplicate, dissolve, delete). **Several parts** have a summary (count, kinds, mass, the group bar, each part a click away). **The right-click menu** (`features/robot/menuItems`, briefs 123, 129) of a part or wire — in the 3D view or the outline: Details, Material & making or Specifications, Wiring, open its sub-assembly, hide / show, duplicate, delete; of a sub-assembly: Details, Open, Duplicate, Dissolve, Delete with its parts; of the view: Add…, Fit, Pick faces. A right-click selects what it is on; one on nothing leaves the selection alone; the end of a right-drag (which moves the view) opens nothing. A face picked with Pick faces is told in a small card above the dock, where the card used to say it. Looked at in an isolated web sandbox on the hexapod, both themes, 1600 and 1000 px wide, Robot and Motion; pictures in `docs/verification/details-panel-v1/`. |
+| Details panel | **A click opens no card; details are asked for** (brief 129, `features/details`; Robot, Motion and Schematic — and the PCB's own Properties by the same rule, at the end of this row). Selecting a part, a wire or a sub-assembly only adds **Details** (and Delete) to the dock. Details — the dock's button, D, a double-click in the 3D view or on a part's row, or the right-click menu — opens a panel over the right of the view, from under the top bar to above the dock (to the bottom where the view is wide enough for both), 420 px wide. The view does not shift when it opens or closes (`ViewOffset` no longer knows the panel), it follows the selection, and it closes with it; Escape closes it before it clears the selection. **A part** has a head (its picture in its group's colour, its name typed over to rename it, where it is, its id) and tabs — only those that say something (`detailsModel.partTabs`): **Overview** — the part alone in 3D to turn (the kernel's solid, framed so its box fills the picture), its open problems, three tiles (mass with its share of the robot, size, how many — a click selects them all), "Made here · 3D print — PETG · 60 % fill · ISO 2768-c" or "Bought · Motors" leading to the next tab, its standard group in words, a board's program state, and how it moves: a joint as a dial (the arc it may turn through, zero, where it stands — following the slider live), its travel, what drives it and the slider; or what it is mounted on, as a button that selects that part. **Material** (a made part) — process and material as two cards (a picture and a line per process; the colour it is drawn in, plastic or metal, density), mass of one / how many / all, the fill as a bar, "How exact": the ISO 2768-1 class as four buttons with what it allows on the part's longest side, each fit with its limits, roughness, finish and revision, the maker's note, and the files as tiles (STL, STEP, DXF for a sheet part, Drawing). **Specs** (a bought part) — kind, maker, standard, catalogue id, the specifications with their units, mounting points. **Wiring** — the pins as one strip, each in the colour of its net, "10 of 37 wired", what it is wired to, every pin with its net. **Program** (a board) and **Placement** (its way down the sub-assemblies as buttons that open them, sub-assembly and group to choose, position and rotation, mounting points and the form that mounts it). A **wire** has its facts in place of the picture and no Placement. A **sub-assembly** has Overview (description, "Open this sub-assembly", parts / to buy / to make, its parts by standard group as one bar, mass) and Organise (belongs to, duplicate, dissolve, delete). **Several parts** have a summary (count, kinds, mass, the group bar, each part a click away). **The right-click menu** (`features/robot/menuItems`, briefs 123, 129) of a part or wire — in the 3D view or the outline: Details, Material & making or Specifications, Wiring, open its sub-assembly, hide / show, duplicate, delete; of a sub-assembly: Details, Open, Duplicate, Dissolve, Delete with its parts; of the view: Add…, Fit, Pick faces. A right-click selects what it is on; one on nothing leaves the selection alone; the end of a right-drag (which moves the view) opens nothing. A face picked with Pick faces is told in a small card above the dock, where the card used to say it. **In the Schematic** the same panel lies over the right of the sheet (beside the stage, under the place's bar, above the sheet's dock): the dock gains Details while a unit or a connection is selected, the right-click menu of a unit has Details and Wiring and that of a net Details, a double-click on a unit or a wire asks too, and D. **A click on the sheet no longer moves it**: it used to re-centre and zoom on whatever was selected, and to leave room for the card; now only a part picked somewhere else (the navigator, another place, an agent) is brought into view. A part's Overview there leaves out how it moves and — in every place — says how far it is wired (the pin strip, "10 of 37 pins wired", leading to Wiring). **A connection** has details of its own (`NetDetails`): its name typed over to rename it, power / ground / signal by the pins on it, pins and parts counted, the parts it joins with their pins (a click shows the part on its sheet, a pin is taken off there), whether its wires are drawn by hand (with "Route automatically"), and Delete. In the System Overview a net picked in Connections adds Details to that view's tools, and a net picked in a bundle's callout opens it. **The PCB**: selecting a component or copper opens nothing; Properties are asked for from the toolbar, from a "Properties" button among the canvas tools, or from the canvas's new right-click menu (`boardMenu`: Properties, Focus, Rotate, Show on the schematic / the robot, Take off the board; the board's own when nothing is selected), and the panel lies over the canvas — the canvas keeps its size. Closing it from the toolbar or the tools keeps the selection. The old card (`Inspector`, `PartCard`, `NetInspector`, `AssemblyInspector`) and the store's `partDetails` are deleted. Looked at in an isolated web sandbox on the hexapod, both themes, 1600 and 1000 px wide — Robot, Motion, Schematic (a sheet and the System Overview) and PCB; pictures in `docs/verification/details-panel-v1/`. |
 | Controls | **What the robot can be told to do** (`src/core/controls.ts`, briefs 37, 78–81). A control is more general than a motion: it plays a motion (while held, or once), moves one motor (a step per press), stops the robot — or is a **command a board handles by itself** (a lamp, a sound, an algorithm: the board, the words it is sent, and optionally the file and the piece of its code that handles them, checked to be there). A keyboard key, a gamepad button or a stick may give a control from the window; one without is given over a connection only. **Connections** are how commands reach the robot — Wi-Fi, Bluetooth, a cable, a server on the Internet, a radio link — each with the board that listens; a control may say which it arrives by. Agents: `set_control`, `list_controls`, `remove_control`, `set_connection`, `remove_connection`; a control goes when its motion, joint or board goes. In the window the controls and the connections are two groups of the **robot's outline**, under a line: they open with a click like the groups above them (brief 84; one row per control, with every key and stick that gives it), and **Add** makes a control or a connection by hand. **Control mode** — the Controls button of the Robot dock; Controls is no longer a place in the top bar — draws the keyboard and a gamepad with their links and lets the real keyboard and a real gamepad (Gamepad API) give them on the robot — as a preview: nothing is stored and no hardware moves. The reference hexapod has seven controls — forward, back, turn left, turn right, stop, and two that nudge one coxa — on W / S / A / D, Space, Z / X and the sticks, and two connections to its gait controller: Wi-Fi (a line of text on UDP port 4210) and the serial link from the vision computer. **Physics** (a switch in control mode, on by default — briefs 47, 78): the robot is put into MuJoCo as it is built, under gravity on the ground, and the servos chase what the keys ask for — it really walks, turns, slips or falls, and the dock says how far it went, how much it leans and how hard the servos work. Nothing of it runs while the switch is off; while on, the server steps the engine (every 20 ms, in a worker thread once `sim-worker` is built) and sends frames, the window only draws them. It stops by itself when the design changes or the window stops asking. |
 | Motion flows | A motion can be told as a flow (`set_motion_flow`, `src/core/flow.ts`): what starts it, its steps with the moments they are live, what ends it — each with the code that does it (a controller's file and a piece of its text, checked to be there). The Motion place shows the flow where the time line is (Flow / Timeline), lights the step the robot is in while it plays, and opens the code behind a step — as the file stands now, with "Open in Code" at that line. A rewritten piece of code is reported (`motion.flow_code`). The hexapod's four gait motions (walk forward / backward, turn left / right) carry a flow that points into `gait.h` and `main.ino`. |
 | Motion place | The robot in 3D with its motions under it: pick a motion, **Play** it on the model's own joints (the body is held still), drag the time cursor over the keyframes, change the speed. To make or change one: **Edit this moment** puts the robot in the pose shown, the robot is posed by dragging its parts or with the sliders, and **Record pose** stores it at the time cursor. **Test** plays the motion through the real solids and says where parts collide. While a moment of a motion is shown nothing can be dragged and the sliders wait — the picture is not the robot's pose. Agents show a motion to the person with `play_motion`. |
@@ -2245,18 +2257,22 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   poses, and in a place shut in on every side it gives up and says what is left. A wire
   whose route is clear but which still lies in a solid (too much slack, too little
   length) is not mended by it: that takes a tie or another length.
-- The Details panel (brief 129): built for the Robot and Motion places only — **Schematic and Parts
-  still open the old card on a click**, and the PCB keeps its own Properties panel, until the owner has
-  confirmed the new one. An agent cannot open the panel for the person (`set_ui_state` has no
-  `details`: it is that window's own state, like what the pills open), and each window has its own. The
-  panel covers the right of the view: a part that lies under it is seen by turning or moving the view.
-  The part alone in 3D is one more WebGL view while the panel is open (drawn only when something
-  changes); a catalogue part is drawn there from its simple shapes, and a wire has no picture. Process
-  and material are shown there, not chosen (the tolerance class is); fits on single holes are still set
-  by agents. The tab is remembered from thing to thing, not across restarts. A hidden part cannot be
-  right-clicked in 3D (the outline's menu and eye show it again); hiding several parts at once is left
-  to the outline. Looked at in an isolated web sandbox with pointer events sent from the page — not in
-  the owner's Electron window, and not with a real mouse.
+- The Details panel (brief 129): an agent cannot open it for the person (`set_ui_state` has no `details`: it
+  is that window's own state, like what the pills open), and each window has its own. The panel covers the
+  right of the view: what lies under it is seen by turning or moving the view — the schematic does not pan a
+  clicked symbol out from under it. The part alone in 3D is one more WebGL view while the panel is open
+  (drawn only when something changes); a catalogue part is drawn there from its simple shapes, and a wire
+  has no picture. Process and material are shown there, not chosen (the tolerance class is); fits on single
+  holes are still set by agents. The tab is remembered from thing to thing, not across restarts. A hidden
+  part cannot be right-clicked in 3D (the outline's menu and eye show it again); hiding several parts at
+  once is left to the outline. In the System Overview a board or a device group has no details of its own (a
+  click opens its sheet), and a bundle keeps its callout. **The PCB's Properties were only moved, not
+  retold**: they are asked for and float, but hold what they held — the PCB is being rebuilt by another
+  agent, and its Properties, routing and zone panels are theirs. There the right-click menu knows the
+  component under the pointer only (a track or a via is reached by selecting it first), the panel's own ×
+  still clears the selection, there is no double-click and no D, and the 3D board has no menu. Looked at
+  in an isolated web sandbox with pointer events sent from the page — not in the owner's Electron window,
+  and not with a real mouse.
 - Windows (brief 115): a window of its own goes back by its button or by being closed — it cannot be dragged
   back onto the bar, windows do not dock into each other, split or carry tabs, and nothing but a place or one
   source file can be taken out (not the outline, the inspector, a sheet of the schematic, a board). A **real
@@ -2642,6 +2658,16 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   selected" ran between the two, and the panel closed on the way from a part to a sub-assembly. A
   subscription that judges several fields together looks a microtask later (`queueMicrotask`) —
   or the fields are set in one `set`.
+- **A place's blanket rule restyles what is mounted inside it.** `.schematic-stage input, .schematic-stage
+  select { … }` gave the Details panel's fields the stage's borders and padding the moment the panel was
+  mounted inside the stage. A panel shared by several places is mounted beside such a container, not in it.
+  And a style sheet can have one importer that everybody else relies on: deleting the old card took
+  `inspector.css` out of the page — every file that uses a style sheet's classes imports it itself.
+- **Two agents, one long line.** The PCB's view is a few very long lines that another agent was rewriting,
+  uncommitted, in the shared checkout: a three-way merge of a change on such a line always conflicts. My
+  change was written as an edit script (each edit finds its place exactly once, in the committed text and
+  in their working text) and applied to both — the commit and their file say the same thing, and nothing
+  had to be guessed. Where a file is shared like that, prefer new files and one-token edits.
 - **A scaled ancestor doubles a 3D view.** react-three-fiber sizes its canvas from
   `getBoundingClientRect`, so a CSS `transform: scale(2)` on an ancestor (tried to magnify a
   screenshot of a panel) made the canvas twice its box and the part left the picture. Look closer
@@ -2809,9 +2835,11 @@ they are finished and verified.
     `.kicad_sch` (with IMP1); labels of each kind, no-connect flags, buses and net classes in our
     model; "Open in KiCad".
 
-15. **Details where the card was** (brief 129) — *Robot and Motion built 2026-11-15.* Waiting for
-    the owner's word on it; then, in the same manner: Schematic (a part, a net), Parts, and the
-    PCB's Properties — after which `Inspector`, `PartCard` and the store's `partDetails` are deleted.
+15. **Details where the card was** (brief 129) — *2026-11-15:* ✔ Robot and Motion, ✔ Schematic (a part, a
+    connection; the sheet no longer jumps on a click), ✔ the PCB's Properties asked for and floating,
+    ✔ the old card deleted. **Still open:** the PCB's Properties told as well as a part's Details (with
+    the PCB rework), details of a board in the System Overview, and `set_ui_state details` so an agent
+    can show a person a part's details.
 
 ---
 

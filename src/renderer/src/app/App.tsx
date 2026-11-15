@@ -2,7 +2,6 @@ import { AddDialog } from '@/features/add/AddDialog';
 import { ApprovalDialog } from '@/features/agent/ApprovalDialog';
 import { McpDialog } from '@/features/agent/McpDialog';
 import { HomeView } from '@/features/home/HomeView';
-import { Inspector } from '@/features/inspector/Inspector';
 import { Outline } from '@/features/outline/Outline';
 import { ErrorBoundary } from '@/shell/ErrorBoundary';
 import { InsightPanel } from '@/shell/InsightPanel';
@@ -17,8 +16,9 @@ import { placeOf, workspaceInfo } from './workspaces';
 
 /**
  * The window: a bar across the top, and under it the place you are working in, filling
- * everything. Panels float over the place: the robot's outline (in Robot), the card of
- * what is selected, and what the pills of the top bar open. Nothing else is on screen.
+ * everything. Panels float over the place: the robot's outline (in Robot), the details of
+ * what is selected when they are asked for, and what the pills of the top bar open.
+ * Nothing else is on screen.
  *
  * A window of its own (brief 115) is the same composition around one place — or around
  * one source file — with a bar that names it in place of the top bar.
@@ -53,12 +53,7 @@ export function App() {
           <Outline />
         </ErrorBoundary>
       )}
-      {/* A click opens no card in Robot and Motion: their 3D view shows details when asked (brief 129). Schematic and Parts keep the card until they follow. */}
-      {!home && !file && (workspace === 'schematic' || workspace === 'mechanical') && (
-        <ErrorBoundary name="The inspector">
-          <Inspector />
-        </ErrorBoundary>
-      )}
+      {/* No card opens on a click (brief 129): each place shows the details of what is selected when asked — the 3D views and the schematic in their Details panel, the PCB in its Properties. */}
       <InsightPanel />
       <ErrorBoundary name="The Add dialog">
         <AddDialog />

@@ -1,6 +1,6 @@
 import { FolderPlus } from 'lucide-react';
 import { useState } from 'react';
-import { assemblyLabel } from '@/features/inspector/AssemblyInspector';
+import { assemblyLabel } from '@/ui/assemblyLabel';
 import { dispatch, useApp } from '@/state/store';
 
 /** Making a sub-assembly: what one is, its name, where it sits, and whether the selected parts go into it. */

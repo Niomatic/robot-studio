@@ -69,6 +69,14 @@
 .pcb-context-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 15px 0; }
 .pcb-context .pcb-fields { gap: 12px; }
 .pcb-context .pcb-field { font-size: 10px; }
+/* Properties are asked for (brief 129) — by the toolbar, the canvas tools or a right-click — and lie over the
+   canvas, so opening them resizes nothing. The routing and zone panels are tools with a column of their own. */
+.pcb-workarea { position: relative; }
+.pcb-context:not(.pcb-routing-panel):not(.pcb-zones-panel) {
+  position: absolute; z-index: 6; top: 12px; right: 12px; bottom: 12px; width: 300px; flex: none; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); animation: pcb-context-in 0.16s ease-out;
+}
+@keyframes pcb-context-in { from { opacity: 0; transform: translateX(12px); } }
 .pcb-placement-form { padding: 15px 0; margin-top: 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .pcb-placement-form > button { margin-top: 14px; }
 .pcb-component-entry { display: flex; align-items: center; gap: 3px; margin: 4px 0; }

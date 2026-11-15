@@ -1,8 +1,4 @@
-/* The card of what is selected: a summary first, the details when asked (brief 36). */
-.card-title { display: flex; align-items: center; gap: 11px; }
-.card-ico { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
-.card-ico.make { background: var(--make-soft); color: var(--make); }
-.card-head .desc { margin: 11px 0 0; }
+/* The sections a part's details are made of, shared by the Details panel, the Project place and the Add dialog. */
 .facts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
 .fact { display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 8px; border-radius: 5px; background: var(--bg-2); color: var(--text-2); font-size: 12px; white-space: nowrap; }
 .fact.make { background: var(--make-soft); color: var(--make); font-weight: 500; }
@@ -13,8 +9,6 @@
 .card-state.idle { color: var(--text-3); }
 .card-state svg { flex: none; }
 .section-title + .card-state { margin-top: 0; }
-/* "All details" stays in reach while the card scrolls. */
-.card-foot { position: sticky; bottom: 0; border-bottom: 0; border-top: 1px solid var(--line); background: var(--bg-1); padding-top: 10px; padding-bottom: 10px; margin-top: -1px; }
 
 /* how it is made */
 .proc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 11px; }

@@ -1,5 +1,5 @@
 import type { PartInstance } from '@core/types';
-import { assemblyLabel } from '@/features/inspector/AssemblyInspector';
+import { assemblyLabel } from '@/ui/assemblyLabel';
 import { dispatch, useApp } from '@/state/store';
 
 /** Which sub-assembly a part lives in; shown only once the robot has sub-assemblies. */

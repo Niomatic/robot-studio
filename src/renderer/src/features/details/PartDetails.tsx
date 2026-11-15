@@ -2,7 +2,7 @@ import { Cable, CodeXml, Factory, Info, MapPin, ScrollText } from 'lucide-react'
 import type { ReactNode } from 'react';
 import { groupOf } from '@core/groups';
 import type { ModuleDef, PartInstance } from '@core/types';
-import { assemblyLabel } from '@/features/inspector/AssemblyInspector';
+import { assemblyLabel } from '@/ui/assemblyLabel';
 import { Program } from '@/features/inspector/sections/Program';
 import { dispatch, useApp, type DetailsTab } from '@/state/store';
 import { CategoryIcon } from '@/ui/CategoryIcon';

@@ -2,6 +2,7 @@ import { Cable, ChevronRight, Layers, List, LockKeyhole, MoreHorizontal, Plus } 
 import { useEffect, useState } from 'react';
 import { projectBoards } from '@core/boards';
 import { useApp } from '@/state/store';
+import { DetailsPanel } from '@/features/details/DetailsPanel';
 import { SchematicDialogs, type SchematicDialog } from '@/features/wiring/SchematicDialogs';
 import { SchematicListPage } from '@/features/wiring/SchematicListPage';
 import { SchematicMoreMenu } from '@/features/wiring/SchematicMoreMenu';
@@ -64,6 +65,8 @@ export function WiringView() {
           : <SchematicOverview key={`overview:${project.id}`} connect={() => setDialog({ kind: 'connect' })} connections={connections} organize={() => setDialog({ kind: 'organize' })} customize={(target) => setDialog({ kind: 'appearance', target })} />}
       <SheetTabs key={`tabs:${project.id}`} current={document} addSheet={() => add('sheet')} />
     </div>
+    {/* What is selected, told when it is asked for (brief 129): over the right of the sheet, which stays where it is. */}
+    <DetailsPanel />
     <SchematicDialogs key={`dialogs:${project.id}`} dialog={dialog} change={setDialog} close={() => setDialog(null)} />
   </div>;
 }

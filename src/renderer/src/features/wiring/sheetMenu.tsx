@@ -1,6 +1,7 @@
-import { Box, CodeXml, Image, LayoutGrid, Maximize, Plus, Rows3, Scan, Settings2, Spline, Workflow } from 'lucide-react';
+import { Box, Cable, CodeXml, Image, LayoutGrid, Maximize, PanelRight, Plus, Rows3, Scan, Settings2, Spline, Workflow } from 'lucide-react';
 import type { SchematicAppearanceTarget } from '@core/schematicAppearance';
 import type { Project } from '@core/types';
+import type { DetailsTab } from '@/state/store';
 import type { MenuItem } from '@/ui/ContextMenu';
 import type { SchematicManageTarget } from '@/features/wiring/schematicUi';
 
@@ -8,6 +9,8 @@ import type { SchematicManageTarget } from '@/features/wiring/schematicUi';
 export interface SheetActions {
   editable: boolean;
   allPins: boolean;
+  /** Opens the Details panel on a unit or a connection (brief 129): a click alone opens nothing. */
+  details(target: { part: string } | { net: string }, tab?: DetailsTab): void;
   customize(target: SchematicAppearanceTarget): void;
   manage(target: SchematicManageTarget): void;
   showIn3D(partId: string): void;
@@ -27,13 +30,17 @@ const ICON = 14;
 
 /**
  * The right-click menu of a schematic sheet (brief 123), for what is under the pointer: a unit, a net, or the sheet
- * itself. It holds what need not be at hand in the dock — the dock keeps what is used all the time.
+ * itself. It is where a thing's details are asked for, and it holds what need not be at hand in the dock —
+ * the dock keeps what is used all the time.
  */
 export function sheetMenu(project: Project, target: Element, act: SheetActions): { title: string; items: MenuItem[] } {
   const partId = target.closest('[data-part-id]')?.getAttribute('data-part-id');
   const part = partId ? project.parts.find((item) => item.id === partId) : undefined;
   if (part) {
     return { title: `${part.id} · ${part.schematicAppearance?.title ?? part.name}`, items: [
+      { label: 'Details', hint: 'D', icon: <PanelRight size={ICON} />, run: () => act.details({ part: part.id }, 'overview') },
+      { label: 'Wiring', icon: <Cable size={ICON} />, run: () => act.details({ part: part.id }, 'wiring') },
+      'separator',
       ...(act.programmable(part.id) ? [{ label: 'Open its code', icon: <CodeXml size={ICON} />, run: () => act.openCode(part.id) }, 'separator' as const] : []),
       { label: 'Picture and title…', icon: <Image size={ICON} />, run: () => act.customize({ kind: 'part', id: part.id }) },
       ...(act.editable ? [{ label: 'Manage…', icon: <Settings2 size={ICON} />, run: () => act.manage({ kind: 'part', partId: part.id }) }] : []),
@@ -46,6 +53,7 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
   if (net) {
     const drawn = !!project.schematicWires?.[net.id];
     return { title: net.name, items: [
+      { label: 'Details', hint: 'D', icon: <PanelRight size={ICON} />, run: () => act.details({ net: net.id }) },
       { label: act.editable ? 'Select and edit its wires' : 'Select', icon: <Workflow size={ICON} />, run: () => act.selectNet(net.id) },
       ...(act.editable ? [{ label: 'Route automatically', hint: drawn ? undefined : 'already', disabled: !drawn, icon: <Spline size={ICON} />, run: () => act.routeAutomatically(net.id) }] : []),
     ] };

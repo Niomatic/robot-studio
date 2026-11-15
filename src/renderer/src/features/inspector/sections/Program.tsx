@@ -3,6 +3,7 @@ import { pinMapFileName } from '@core/pinmap';
 import { programSteps } from '@core/programFlow';
 import type { ModuleDef, PartInstance } from '@core/types';
 import { useApp } from '@/state/store';
+import '../inspector.css';
 
 /** Where the program of a board stands, in one line: built, failed, or not built yet. */
 export function ProgramState({ part }: { part: PartInstance }) {

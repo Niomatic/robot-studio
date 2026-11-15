@@ -61,9 +61,9 @@ export function useShortcuts(): void {
         // The number keys walk the top bar: a window of its own has none, and stays where it is.
         const place = client.view ? undefined : WORKSPACE_LIST[Number(e.key) - 1];
         if (place) s.setWorkspace(place.id);
-      } else if (!mod && key === 'd' && (s.workspace === 'assembly' || s.workspace === 'motion')) {
+      } else if (!mod && key === 'd' && (s.workspace === 'assembly' || s.workspace === 'motion' || s.workspace === 'schematic')) {
         // Details of what is selected (brief 129): asked for, never opened by a click.
-        if (s.selection.length || s.selectedAssembly) s.setDetails(!s.details);
+        if (s.selection.length || s.selectedAssembly || s.selectedNet) s.setDetails(!s.details);
       } else if (!mod && s.workspace === 'assembly') {
         if (key === 'w' || key === 'g') s.setTransformMode('translate');
         else if (key === 'e' || key === 'r') s.setTransformMode('rotate');
