@@ -85,9 +85,11 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   }, [strong, project.nets]);
 
   useEffect(() => {
-    if (!agentTouched.ids.length) return;
+    // Only for what is left of the flash: a sheet opened later must not flash an old change again.
+    const left = 1600 - (Date.now() - agentTouched.at);
+    if (!agentTouched.ids.length || left <= 0) return;
     setFlash(agentTouched.ids);
-    const timer = window.setTimeout(() => setFlash([]), 1600);
+    const timer = window.setTimeout(() => setFlash([]), left);
     return () => window.clearTimeout(timer);
   }, [agentTouched]);
   useEffect(() => {

@@ -12,9 +12,11 @@ import { STUDIO } from '@/three/theme';
 /**
  * The studio of the realistic display (brief 135): soft panels all round for the
  * reflections, one key light that throws the shadows, and a floor that shows them.
- * `bounds` is what stands in it: the light and its shadow are fitted to that.
+ * `bounds` is what stands in it: the light and its shadow are fitted to that. `slide` is how
+ * far the ground has moved under a driven robot, which is kept in the middle: the floor then
+ * shows tiles that slide with it, or a robot walking forward would seem to tread in place.
  */
-export function RealisticStudio({ theme, bounds }: { theme: Theme; bounds: Bounds | null }) {
+export function RealisticStudio({ theme, bounds, slide }: { theme: Theme; bounds: Bounds | null; slide?: [number, number] }) {
   const c = STUDIO[theme];
   const target = useMemo(() => new THREE.Object3D(), []);
   const { centre, reach } = useMemo(() => {
@@ -48,7 +50,42 @@ export function RealisticStudio({ theme, bounds }: { theme: Theme; bounds: Bound
         <circleGeometry args={[reach * 6, 64]} />
         <meshStandardMaterial color={c.floor} roughness={0.92} metalness={0} transparent alphaMap={FADE} depthWrite={false} />
       </mesh>
+      {slide && <FloorTiles centre={centre} radius={reach * 6} slide={slide} />}
     </>
+  );
+}
+
+/** The side of one floor tile, in millimetres. */
+const TILE = 100;
+
+/** The seams of the floor's tiles, just above it and fading out with it. */
+function FloorTiles({ centre, radius, slide }: { centre: [number, number, number]; radius: number; slide: [number, number] }) {
+  const seams = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const g = canvas.getContext('2d')!;
+    g.fillStyle = 'rgba(0, 0, 0, 0.32)';
+    g.fillRect(0, 0, 128, 3);
+    g.fillRect(0, 0, 3, 128);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 8;
+    return texture;
+  }, []);
+  useEffect(() => () => seams.dispose(), [seams]);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const repeat = (2 * radius) / TILE;
+    seams.repeat.set(repeat, repeat);
+    // Moving the texture by one unit moves its seams one tile the other way.
+    seams.offset.set(-slide[0] / TILE, -slide[1] / TILE);
+    invalidate();
+  }, [seams, radius, slide, invalidate]);
+  return (
+    <mesh position={[centre[0], centre[1], -0.04]} receiveShadow>
+      <circleGeometry args={[radius, 64]} />
+      <meshStandardMaterial map={seams} roughness={0.92} metalness={0} transparent alphaMap={FADE} depthWrite={false} />
+    </mesh>
   );
 }
 

@@ -96,9 +96,11 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
   );
 
   useEffect(() => {
-    if (!agentTouched.ids.length) return;
+    // Only for what is left of the flash: a view opened later must not flash an old change again.
+    const left = 1500 - (Date.now() - agentTouched.at);
+    if (!agentTouched.ids.length || left <= 0) return;
     setFlash(agentTouched.ids);
-    const t = window.setTimeout(() => setFlash([]), 1500);
+    const t = window.setTimeout(() => setFlash([]), left);
     return () => window.clearTimeout(t);
   }, [agentTouched]);
 
@@ -179,7 +181,7 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
       >
         <color attach="background" args={[scene.background]} />
         {/* Realistic is a studio of its own — its lights, its floor — and no drawing aids. */}
-        {realistic ? <RealisticStudio theme={theme} bounds={bounds} /> : <StudioLights theme={theme} />}
+        {realistic ? <RealisticStudio theme={theme} bounds={bounds} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} /> : <StudioLights theme={theme} />}
         {/* A simulated robot is kept in the middle: the ground slides away under it instead. */}
         {!realistic && <GroundGrid theme={theme} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} />}
         {!sim && !realistic && <OriginTriad />}

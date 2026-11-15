@@ -55,9 +55,11 @@ export function AssemblyTree() {
   }, [primary, rows.length]);
 
   useEffect(() => {
-    if (!agentTouched.ids.length) return;
+    // Only for what is left of the flash: an outline opened later must not flash an old change again.
+    const left = 1600 - (Date.now() - agentTouched.at);
+    if (!agentTouched.ids.length || left <= 0) return;
     setFlash(agentTouched.ids);
-    const t = window.setTimeout(() => setFlash([]), 1600);
+    const t = window.setTimeout(() => setFlash([]), left);
     return () => window.clearTimeout(t);
   }, [agentTouched]);
 
