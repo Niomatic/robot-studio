@@ -60,7 +60,7 @@ export function WiringView() {
     <div className="schematic-stage">
       <SheetNavigator key={`tree:${project.id}`} add={add} manage={manage} organize={() => setDialog({ kind: 'organize' })} />
       {listing ? <SchematicListPage key={`list:${project.id}`} target={listing} add={add} manage={manage} />
-        : scope && document ? <SchematicSheet key={`sheet:${project.id}:${scopeKey(scope)}`} scope={scope} name={document.name} connections={connections} place={() => add(document.section === 'boards' ? 'component' : document.section === 'actuators' ? 'actuator' : document.section === 'batteries' ? 'battery' : 'module')} />
+        : scope && document ? <SchematicSheet key={`sheet:${project.id}:${scopeKey(scope)}`} scope={scope} name={document.name} connections={connections} place={() => add(document.section === 'boards' ? 'component' : document.section === 'actuators' ? 'actuator' : document.section === 'batteries' ? 'battery' : 'module')} customize={(target) => setDialog({ kind: 'appearance', target })} manage={manage} />
           : <SchematicOverview key={`overview:${project.id}`} connect={() => setDialog({ kind: 'connect' })} connections={connections} organize={() => setDialog({ kind: 'organize' })} customize={(target) => setDialog({ kind: 'appearance', target })} />}
       <SheetTabs key={`tabs:${project.id}`} current={document} addSheet={() => add('sheet')} />
     </div>

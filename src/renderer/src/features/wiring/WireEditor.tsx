@@ -17,7 +17,7 @@ function shortened(a: WirePoint, b: WirePoint, fromPin: boolean, toPin: boolean)
  * itself; a handle marks its middle and a square each bend, as an EDA editor shows them.
  */
 export function WireEditor({ view, onGrab }: { view: NetView; onGrab(e: ReactPointerEvent, link: number, segment: number): void }) {
-  return <g className="wire-editor" style={{ color: view.color }}>
+  return <g className="wire-editor" data-net-id={view.net.id} style={{ color: view.color }}>
     {view.links.map((link, l) => link.points.slice(1).map((b, s) => {
       const a = link.points[s];
       const horizontal = a.y === b.y;

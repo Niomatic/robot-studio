@@ -704,6 +704,17 @@ Added by the owner on 2026-11-15 (the sample, and a unit's look on the sheet; th
      - **Units do not grow long.** The structure keeps a component compact: nothing is
        added under the box.
 
+Added by the owner on 2026-11-15 (how the mouse works, everywhere; the message breaks off before its next
+point):
+
+122. **The wheel pressed and dragged pans, in every view.** Pressing the mouse wheel and moving
+     moves the view — the hand that drags the page — in the schematic, the PCB and the 3D and
+     mechanical views alike, wherever it is pressed: over a component too, which it must never
+     click or drag. It is a standard that holds everywhere.
+123. **Right-click opens a context menu.** Actions and settings can sit in a context menu on
+     right-click — here on the schematic, and as a general rule of the app: whatever is added or
+     designed, what need not be at hand goes into the context menu of the thing it acts on.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 > میخوام یه پروژه‌ای درست بکنی به اسم ربات استودیو و این ایدم درش اینه که یه محیطی میخوام
@@ -1181,6 +1192,20 @@ the first opens with a word the dictation misheard, "برده" is taken as "boar
 > میتونه مثلا سایزش همواره مربعی باشه آواتارش، موس که روش میره یه زومات بکنه مثلا بزرگ بشه عکسه
 > که راحت‌تر بفهمه چیه. خب سایزش دیگه استاندارد مربعی باشه. بعد از اینکه خب این توی فضای کمتری
 > میگیره و خیلی مهمه برام که این گفتم یونیتا در طراحی شماتی انقدر کش پیدا نکنه.
+
+On the mouse wheel pressed, and on right-click (2026-11-15, briefs 122, 123; dictated, "PCP" is PCB,
+"پنه" pan, "سالید" the solid / mechanical design; it breaks off):
+
+> ببین، موقعی که اه، اون دکمه ویل که معمولا برای اسکرول و زوم و اینا استفاده میشه رو فشار میدیم و
+> حرکت کنیم، دیگه نباید روی کامپوننت ها مثل کلیک دیده بشه. یعنی حتی رو کامپوننت ها هم وقتی که اون
+> ویل فشار داده میشه باید بره تو همون حالت در حقیقت درک کردن برای موو کردن صفحه. این جز استاندارد
+> در حقیقت همه جا باید برقرار باشه. از بحث شماتیک و PCP تا بخش سالید، یعنی همون طراحی مکانیکیمون،
+> این دکمه ویل وقتی فشار داده میشه عملکردش پنه، یعنی دستیه که اینا تکون میده، جابجا میشیم توی صفحه،
+> رو هر جا حالا این کار رو انجام بده. در ضمن برای رایت کلیک هم کانتکست منو میتونی بذاری، یعنی این
+> فانکشنالیتی کانتکست منو یه سری از کارها، اکشنها، تنظیمات، اینا میتونه توی کانتکست منو باشه دیگه.
+> رایت کلیک میکنه، حالا اینجا برای شماتیکه ولی خب توی گایدلاین بنویس که این قاعده کلی هر جای چیزی
+> اضافه کردیم طراحی شد چیزایی که خیلی لازم نیست جلو دست باشه میتونه بره توی همین کانتکست منو قرار
+> بگیره. مورد بعدی که باید رعایت بکنی بحث همین رو
 
 Eleventh message (2026-11-14, about the first version of the second mock-up):
 
@@ -1906,6 +1931,15 @@ For whoever adds a feature:
 - Every workspace has: a clear empty state that says what to do next, keyboard shortcuts
   for the frequent actions, and visible feedback for agent-driven changes.
 - No modal dialogs for routine work. No layout jumps. No horizontal scrolling.
+- **One way to move around, in every view** (brief 122): the wheel zooms; the wheel pressed and
+  dragged pans — every flat sheet (schematic, System Overview, PCB) and every 3D view — wherever it
+  is pressed, and never clicks or drags what is under it; the left button picks and drags. A flat
+  view gets this from `ui/useSheetView`, a 3D view from `three/viewMouse` (`VIEW_MOUSE` on its
+  controls): a new view uses them rather than handling the buttons itself.
+- **Right-click opens the context menu of what is under the pointer** (brief 123,
+  `ui/ContextMenu`). What need not be at hand — rarer actions, settings — goes there instead of
+  into a toolbar or a panel; the toolbar keeps what is used all the time. Whatever is added from now
+  on puts its secondary actions in the context menu of the thing they act on.
 - UI text in English, short, sentence case.
 
 ---
@@ -1944,7 +1978,7 @@ _Last updated: 2026-11-15 (the Schematic place exports from "⋮" → "Export…
 | Diagnostics | After **every** change the server analyses the design and keeps one list of issues (`src/server/diagnostics`): the electrical rules, **real interference** — every pair of parts whose boxes overlap is intersected as solids in the kernel (catalog parts are turned into solids too), giving the shared volume in mm³ and where it is — and **joint travel**: each joint is moved through its range and the parts it carries are tested against the rest, which finds where a leg jams; the other joints stay where they stand, and when one of them is away from rest and moves one of the two parts that meet, the issue says so ("It depends on the pose: M6 moves with L2 coxa, which stands at 45°") and `check_joint_travel` lists it as `posed`. Each change is compared with the one before and logged (who did it, what appeared, what was resolved). **Agents are told**: the answer of any tool that changes the design carries `design_feedback`; `run_checks` gives the full list, `get_diagnostic_log` the history. In the window: the Checks tab (open issues / history), clashing parts drawn red with a marker at the spot. Results are cached per pair of shapes in a relative pose, so six identical legs cost one. |
 | Mates are constraints | A part mounted on another is **held** there (`src/core/constraints.ts`): `update_part` and `transform_assembly` refuse to pull it off and say what to move instead. In the 3D view a selected part that hangs on a joint is **dragged by its body**: the point that was grabbed follows the cursor, but only around (or along) that joint's axis and within its limits — it cannot be pulled off. **Shift-drag moves the whole limb**: every joint between the grabbed part and the body turns so that the grabbed point follows the cursor (inverse kinematics, `src/core/ik.ts`) — drag a foot and the leg follows. The joint's ring turns one joint too; a group of parts fixed together has one gizmo for the whole group. The hint line says which applies. Position fields of a held part are read-only. |
 | Joints | A mate becomes a joint (`set_joint`): revolute or prismatic about the mate's axis, with limits, a name and the part that drives it. `move_joints` poses the robot (the parts beyond a joint follow, through the tree of mates); `check_joint_travel` reports the collision-free range of each joint. In the window every joint has a slider in the project inspector: dragging shows the robot move at once (a local preview), letting go stores the pose; "Back to 0" returns to the built pose. |
-| The window | The second redesign (section 5b): a bar across the top with the seven places by name; the place fills the window; the outline, the card of what is selected and what the pills open float over it. **Dark and light** themes (the 3D scene, the schematic and Monaco follow; remembered across restarts; `set_ui_state` sets it). The status strip and the always-open inspector are gone: their content is in the project menu, the pills' panel and the Pose popover. |
+| The window | The mouse is the same in every view (brief 122): the wheel zooms, the wheel pressed and dragged pans every flat sheet and every 3D view wherever it is pressed (claimed by `useSheetView` before anything on the sheet sees it; `VIEW_MOUSE` on the 3D controls), the left button picks. Right-click opens a context menu (`ui/ContextMenu`, brief 123): on a schematic sheet the menu of a unit (picture and title, manage, show in 3D), of a net (select and edit its wires, route automatically) or of the sheet (add, fit, actual size, all pins, tidy); checked in an isolated web sandbox on the hexapod. The second redesign (section 5b): a bar across the top with the seven places by name; the place fills the window; the outline, the card of what is selected and what the pills open float over it. **Dark and light** themes (the 3D scene, the schematic and Monaco follow; remembered across restarts; `set_ui_state` sets it). The status strip and the always-open inspector are gone: their content is in the project menu, the pills' panel and the Pose popover. |
 | Part card | Selecting a part shows a summary — what it is, made or bought, mass, how many, where a board's program stands, how it moves. **All details** opens how it is made (process, material, fill, STL / STEP export), the program on a board (build state, the steps onto the board, files, "Open the code" at that board), what it is wired to, and the numbers. |
 | Controls | **What the robot can be told to do** (`src/core/controls.ts`, briefs 37, 78–81). A control is more general than a motion: it plays a motion (while held, or once), moves one motor (a step per press), stops the robot — or is a **command a board handles by itself** (a lamp, a sound, an algorithm: the board, the words it is sent, and optionally the file and the piece of its code that handles them, checked to be there). A keyboard key, a gamepad button or a stick may give a control from the window; one without is given over a connection only. **Connections** are how commands reach the robot — Wi-Fi, Bluetooth, a cable, a server on the Internet, a radio link — each with the board that listens; a control may say which it arrives by. Agents: `set_control`, `list_controls`, `remove_control`, `set_connection`, `remove_connection`; a control goes when its motion, joint or board goes. In the window the controls and the connections are two groups of the **robot's outline**, under a line: they open with a click like the groups above them (brief 84; one row per control, with every key and stick that gives it), and **Add** makes a control or a connection by hand. **Control mode** — the Controls button of the Robot dock; Controls is no longer a place in the top bar — draws the keyboard and a gamepad with their links and lets the real keyboard and a real gamepad (Gamepad API) give them on the robot — as a preview: nothing is stored and no hardware moves. The reference hexapod has seven controls — forward, back, turn left, turn right, stop, and two that nudge one coxa — on W / S / A / D, Space, Z / X and the sticks, and two connections to its gait controller: Wi-Fi (a line of text on UDP port 4210) and the serial link from the vision computer. **Physics** (a switch in control mode, on by default — briefs 47, 78): the robot is put into MuJoCo as it is built, under gravity on the ground, and the servos chase what the keys ask for — it really walks, turns, slips or falls, and the dock says how far it went, how much it leans and how hard the servos work. Nothing of it runs while the switch is off; while on, the server steps the engine (every 20 ms, in a worker thread once `sim-worker` is built) and sends frames, the window only draws them. It stops by itself when the design changes or the window stops asking. |
 | Motion flows | A motion can be told as a flow (`set_motion_flow`, `src/core/flow.ts`): what starts it, its steps with the moments they are live, what ends it — each with the code that does it (a controller's file and a piece of its text, checked to be there). The Motion place shows the flow where the time line is (Flow / Timeline), lights the step the robot is in while it plays, and opens the code behind a step — as the file stands now, with "Open in Code" at that line. A rewritten piece of code is reported (`motion.flow_code`). The hexapod's four gait motions (walk forward / backward, turn left / right) carry a flow that points into `gait.h` and `main.ino`. |

@@ -1,4 +1,5 @@
 import { OrbitControls } from '@react-three/drei';
+import { VIEW_MOUSE } from '@/three/viewMouse';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
@@ -119,7 +120,7 @@ export function PartPreview({ module }: { module: ModuleDef | null }) {
             <PortMarkers def={def} scale={Math.max(0.6, Math.min(3, (size ? Math.max(...size) : 60) / 90))} />
           </>
         )}
-        <OrbitControls makeDefault enableDamping dampingFactor={0.14} />
+        <OrbitControls makeDefault enableDamping dampingFactor={0.14} mouseButtons={VIEW_MOUSE} />
         {bounds && <Framing bounds={bounds} />}
       </Canvas>
       {def && size && (

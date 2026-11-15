@@ -15,7 +15,7 @@ interface NetLinesProps {
 export function NetLines({ view, strong, faded, onPick, onHover }: NetLinesProps) {
   const { net, color, labelEnds, paths, junctions, label } = view;
   return (
-    <g opacity={faded ? 0.22 : 1} onPointerDown={(e) => e.stopPropagation()} onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)}>
+    <g data-net-id={net.id} opacity={faded ? 0.22 : 1} onPointerDown={(e) => e.stopPropagation()} onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)}>
       {paths.map((d, i) => (
         <g key={i}>
           <path className={`wire ${strong ? 'selected' : ''}`} d={d} stroke={color} />

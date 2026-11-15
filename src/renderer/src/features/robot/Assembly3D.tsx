@@ -1,4 +1,5 @@
 import { GizmoHelper, GizmoViewport, OrbitControls } from '@react-three/drei';
+import { VIEW_MOUSE } from '@/three/viewMouse';
 import { Canvas } from '@react-three/fiber';
 import { Boxes } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -184,7 +185,7 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
             <meshBasicMaterial color="#ff4d57" depthTest={false} transparent opacity={0.9} />
           </mesh>
         ))}
-        <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={0.9} />
+        <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={0.9} mouseButtons={VIEW_MOUSE} />
         <CameraRig bounds={bounds} fitSignal={fitSignal} />
         <ViewOffset left={workspace === 'assembly' || workspace === 'controls' ? OUTLINE : 0} right={right ?? (card ? cardWidth(card, details) + GAP : 0)} />
         <GizmoHelper alignment="bottom-left" margin={[workspace === 'assembly' || workspace === 'controls' ? OUTLINE + 56 : 68, 68]}>

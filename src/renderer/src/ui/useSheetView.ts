@@ -14,6 +14,8 @@ interface Pan {
   origX: number;
   origY: number;
   moved: boolean;
+  /** Started by the wheel pressed: a pan, never a click. */
+  middle?: boolean;
 }
 
 export interface SheetView {
@@ -43,10 +45,29 @@ export function useSheetView(remembered: SheetPlace, zoom: { min: number; max: n
   const ref = useRef<SVGSVGElement>(null);
   const [view, setView] = useState<SheetPlace>({ x: remembered.x, y: remembered.y, k: remembered.k });
   const pan = useRef<Pan | null>(null);
+  const latest = useRef(view);
+  latest.current = view;
 
   useEffect(() => {
     Object.assign(remembered, view);
   }, [remembered, view]);
+
+  // The wheel pressed and dragged pans, wherever it is pressed (brief 122): it is claimed before anything on the
+  // sheet sees it, so a symbol, a wire or a footprint under the pointer is never clicked or dragged by it.
+  // Bound after every commit, so it follows the sheet element whatever re-mounts it (a few listeners, no cost).
+  useEffect(() => {
+    const sheet = ref.current;
+    if (!sheet) return;
+    const down = (e: PointerEvent) => {
+      if (e.button !== 1) return;
+      e.preventDefault();
+      e.stopPropagation();
+      try { sheet.setPointerCapture(e.pointerId); } catch { /* a pointer that cannot be captured still pans while it is over the sheet */ }
+      pan.current = { startX: e.clientX, startY: e.clientY, origX: latest.current.x, origY: latest.current.y, moved: false, middle: true };
+    };
+    sheet.addEventListener('pointerdown', down, true);
+    return () => sheet.removeEventListener('pointerdown', down, true);
+  });
 
   return {
     ref,
@@ -86,7 +107,7 @@ export function useSheetView(remembered: SheetPlace, zoom: { min: number; max: n
     endPan() {
       const p = pan.current;
       pan.current = null;
-      return p ? (p.moved ? 'pan' : 'click') : null;
+      return p ? (p.moved || p.middle ? 'pan' : 'click') : null;
     },
   };
 }

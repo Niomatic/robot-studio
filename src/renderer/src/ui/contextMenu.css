@@ -1,0 +1,6 @@
+/* The menu a right-click opens (brief 123): the app's menu, at the pointer. */
+.menu.context-menu { position: fixed; z-index: 400; min-width: 220px; max-width: 320px; }
+.context-menu-title { padding: 5px 9px 6px; color: var(--text-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu.context-menu button:disabled { color: var(--text-3); cursor: default; }
+.menu.context-menu button:disabled:hover { background: transparent; }
+.menu.context-menu button:focus-visible { outline: none; background: var(--bg-4); }

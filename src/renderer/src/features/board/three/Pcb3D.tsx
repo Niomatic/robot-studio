@@ -1,4 +1,5 @@
 import { OrbitControls } from '@react-three/drei';
+import { VIEW_MOUSE } from '@/three/viewMouse';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo } from 'react';
 import { ACESFilmicToneMapping, Color, PCFSoftShadowMap } from 'three';
@@ -40,7 +41,7 @@ export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view
     <Canvas aria-label="Interactive 3D PCB review" frameloop="demand" shadows={{ type: PCFSoftShadowMap }} gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1 }} dpr={[1, 1.75]} camera={{ position: [160, -200, 170], up: [0, 0, 1], fov: 38, near: 0.01, far: 10000 }}>
       <BoardBackground color={PCB_STUDIO[theme].background} />
       <BoardStudio board={scene} theme={theme} />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={2} maxDistance={100000} />
+      <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={2} maxDistance={100000} mouseButtons={VIEW_MOUSE} />
       <BoardCamera scene={scene} cameraKey={`${project.id}:${boardId}`} view={view} viewRevision={viewRevision} />
       <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} />
     </Canvas>
