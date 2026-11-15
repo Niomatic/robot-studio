@@ -17,8 +17,9 @@ export function BoardThumb() {
       {(['bottom', 'top'] as const).map((layer) =>
         pcb.traces.filter((t) => t.layer === layer).map((t) => <polyline key={t.id} className={`trace ${layer}`} points={line(t.points)} strokeWidth={t.width} />),
       )}
-      {pads.map((pad) => (
-        <g key={`${pad.partId}.${pad.pinId}`}>
+      {/* A logical pin may have several pads (two ground contacts): the index tells them apart. */}
+      {pads.map((pad, i) => (
+        <g key={`${pad.partId}.${pad.pinId}.${i}`}>
           <circle className="pad" cx={pad.x} cy={pad.y} r={PCB_RULES.padDiameter / 2} fill="var(--pad-idle)" />
           <circle className="pad-hole" cx={pad.x} cy={pad.y} r={PCB_RULES.padDrill / 2} />
         </g>

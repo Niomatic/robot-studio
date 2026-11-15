@@ -1,13 +1,11 @@
-import { Bluetooth, CircleStop, Cog, Gamepad2, Globe, Link2, Radio, RadioTower, Trash2, Usb, Waves, Wifi, Zap, type LucideIcon } from 'lucide-react';
+import { Gamepad2, Radio, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { controlName, describeConnection, describeControl, inputName } from '@core/controls';
-import type { ConnectionKind, ControlAction, ControlLink } from '@core/types';
+import type { ControlLink } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
 import { ControlGroup } from './ControlGroup';
+import { ACTION_ICON, CONNECTION_ICON } from './icons';
 import './controls.css';
-
-const ACTION_ICON: Record<ControlAction['kind'], LucideIcon> = { motion: Waves, joint: Cog, stop: CircleStop, command: Zap };
-const CONNECTION_ICON: Record<ConnectionKind, LucideIcon> = { wifi: Wifi, bluetooth: Bluetooth, usb: Usb, internet: Globe, radio: RadioTower, other: Link2 };
 
 type Group = 'controls' | 'connections';
 /** Where a row inside a group starts: under its group's icon, like a part under the groups above. */

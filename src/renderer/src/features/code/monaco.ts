@@ -2,12 +2,14 @@ import * as monaco from 'monaco-editor/editor/editor.api';
 import 'monaco-editor/features/register.all';
 import 'monaco-editor/languages/definitions/cpp/register';
 import 'monaco-editor/languages/definitions/python/register';
+// JSON with its own worker (the language starts it itself): the project's files, read in the Project place.
+import 'monaco-editor/languages/features/json/register';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import type { Theme } from '@core/types';
 
 /**
  * Monaco — the editor of VS Code — set up once for the studio: every editing feature,
- * the two languages firmware is written in, and a theme built from the design tokens
+ * the two languages firmware is written in (and JSON, the project's own files), and a theme built from the design tokens
  * for each of the window's two themes. Nothing else in the app imports monaco-editor.
  */
 
@@ -53,6 +55,8 @@ export function studioTheme(theme: Theme): string {
   return name;
 }
 
-export const languageId = (language: 'cpp' | 'python'): string => language;
+export type EditorLanguage = 'cpp' | 'python' | 'json' | 'plaintext';
+
+export const languageId = (language: EditorLanguage): string => language;
 
 export { monaco };

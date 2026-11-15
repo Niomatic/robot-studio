@@ -1,16 +1,15 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Code2, LayoutDashboard } from 'lucide-react';
 import { useState } from 'react';
 import type { PackageListing } from '@core/package';
-import { stepAssets } from '@core/solid';
 import type { Workspace } from '@core/types';
 import { workspaceInfo } from '@/app/workspaces';
+import type { Reveal } from '@/features/code/Editor';
 import { useApp, useLookup } from '@/state/store';
-import { BoardThumb } from './BoardThumb';
 import { FileIcon } from './FileIcon';
+import { SourceView } from './SourceView';
 import { formatBytes, type FolderNode, type PackageFile } from './treeModel';
-import { ModuleView } from './ModuleView';
-import { ProjectSummary } from './ProjectSummary';
-import { useFileText } from './useProjectFiles';
+import { overviewOf } from './views/overviewOf';
+import './views/views.css';
 
 /** What a kind of file is called, and the place where what it holds is worked on. */
 const KINDS: Record<string, { label: string; place?: Workspace }> = {
@@ -22,13 +21,14 @@ const KINDS: Record<string, { label: string; place?: Workspace }> = {
   nets: { label: 'Netlist', place: 'schematic' },
   schematic: { label: 'Schematic sheet', place: 'schematic' },
   pcb: { label: 'Circuit board', place: 'pcb' },
-  targets: { label: 'Build targets', place: 'code' },
+  targets: { label: 'Build targets', place: 'build' },
   code: { label: 'Source file', place: 'code' },
   controls: { label: 'Controls', place: 'controls' },
   connections: { label: 'Connections', place: 'controls' },
   custom: { label: 'Custom part', place: 'mechanical' },
   library: { label: 'Standard part' },
   model: { label: 'Imported model' },
+  data: { label: 'Project data', place: 'schematic' },
 };
 
 interface FilePreviewProps {
@@ -38,47 +38,57 @@ interface FilePreviewProps {
   onSelect(path: string): void;
 }
 
-/** One file of the project: what it is, where it is, and what is in it — as a picture where it has one, as the file itself always. */
+/**
+ * One file of the project (brief 109): first what it means — the view of its kind — and,
+ * on request, the file itself in VS Code's editor. Each file leads to the place that works on it.
+ */
 export function FilePreview({ file, listing, root, onSelect }: FilePreviewProps) {
-  const project = useApp((s) => s.project)!;
   const setWorkspace = useApp((s) => s.setWorkspace);
   const openCode = useApp((s) => s.openCode);
+  const setPlayingMotion = useApp((s) => s.setPlayingMotion);
   const lookup = useLookup();
-  const [raw, setRaw] = useState(false);
+  const [tab, setTab] = useState<'overview' | 'source'>('overview');
+  const [reveal, setReveal] = useState<Reveal | null>(null);
 
-  const kind = KINDS[file.kind] ?? { label: 'File' };
-  const def = file.holds === 'module' && file.id ? lookup(file.id) : undefined;
-  const picture =
-    file.kind === 'manifest' ? <ProjectSummary root={root} onSelect={onSelect} /> : def ? <ModuleView def={def} /> : file.kind === 'pcb' ? <BoardThumb /> : null;
-  const showText = file.holds !== 'asset' && (raw || !picture);
-  const text = useFileText(showText ? file.path : null, listing);
-  const users = file.holds === 'asset' ? project.customModules.filter((m) => stepAssets(m.solid?.features ?? []).some((asset) => file.path.endsWith(`/${asset}`))) : [];
+  // Plain data is the electrical side's own, so far: anything else of that kind leads nowhere.
+  const kind = (file.kind !== 'data' || file.path.startsWith('electrical/') ? KINDS[file.kind] : undefined) ?? { label: 'Project data' };
+  const overview = overviewOf(file, file.holds === 'module' && file.id ? lookup(file.id) : undefined, root);
+  const hasSource = file.holds !== 'asset';
+  const showSource = (line?: number) => {
+    setTab('source');
+    if (line) setReveal({ line, nonce: Date.now() });
+  };
+  const source = hasSource && (tab === 'source' || !overview);
 
-  const open = () => (file.kind === 'code' && file.controller && file.file ? openCode({ partId: file.controller, path: file.file, line: 1 }) : kind.place && setWorkspace(kind.place));
+  const open = () => {
+    if (file.kind === 'code' && file.controller && file.file) return openCode({ partId: file.controller, path: file.file, line: 1 });
+    if (file.kind === 'motion' && file.id) setPlayingMotion(file.id);
+    if (kind.place) setWorkspace(kind.place);
+  };
 
   return (
     <div className="file-preview">
       <header className="file-head">
-        <div className="file-head-icon">
+        <div className={`file-head-icon kind-${file.kind}`}>
           <FileIcon kind={file.kind} size={18} />
         </div>
         <div className="file-head-text">
-          <div className="insp-title">{file.title}</div>
-          <div className="insp-sub">
-            {kind.label}
-            {file.summary ? ` · ${file.summary}` : ''}
-          </div>
-          <div className="file-path mono" title={`${listing.folder}/${file.path}`}>
-            {file.path} · {formatBytes(file.bytes)}
+          <div className="file-title">{file.title}</div>
+          <div className="file-sub">
+            <span className="file-kind">{kind.label}</span>
+            {file.summary && <span>{file.summary}</span>}
+            <span className="file-path mono" title={`${listing.folder}/${file.path}`}>
+              {file.path} · {formatBytes(file.bytes)}
+            </span>
           </div>
         </div>
-        {picture && (
-          <div className="seg">
-            <button className={raw ? '' : 'on'} onClick={() => setRaw(false)}>
-              Preview
+        {overview && hasSource && (
+          <div className="seg" role="tablist">
+            <button role="tab" aria-selected={!source} className={source ? '' : 'on'} title="What this file means" onClick={() => setTab('overview')}>
+              <LayoutDashboard size={13} /> Overview
             </button>
-            <button className={raw ? 'on' : ''} onClick={() => setRaw(true)}>
-              File
+            <button role="tab" aria-selected={source} className={source ? 'on' : ''} title={file.kind === 'code' ? 'The code, in the editor of VS Code — it can be edited here' : 'The file itself, as it is saved'} onClick={() => showSource()}>
+              <Code2 size={13} /> {file.kind === 'code' ? 'Code' : 'Source'}
             </button>
           </div>
         )}
@@ -88,18 +98,11 @@ export function FilePreview({ file, listing, root, onSelect }: FilePreviewProps)
           </button>
         )}
       </header>
-      <div className="file-body">
-        {showText ? (
-          <pre className="file-text">{text ?? 'Reading…'}</pre>
-        ) : picture ? (
-          picture
-        ) : (
-          <div className="file-note">
-            <p>Geometry imported from a STEP file, kept with the project so that the parts made from it can always be rebuilt.</p>
-            {users.length > 0 && <p>Used by {users.map((m) => m.name).join(', ')}.</p>}
-          </div>
-        )}
-      </div>
+      {source ? (
+        <SourceView file={file} listing={listing} place={kind.place} reveal={reveal} />
+      ) : (
+        <div className="file-body">{overview ? overview({ file, listing, go: onSelect, showSource }) : <div className="pv-none">Nothing to show for this file.</div>}</div>
+      )}
     </div>
   );
 }

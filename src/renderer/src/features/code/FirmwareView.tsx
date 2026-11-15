@@ -8,41 +8,7 @@ import { BuildOutput } from '@/features/code/BuildOutput';
 import { Editor, type Reveal } from '@/features/code/Editor';
 import { FilePane, type Controller, type OpenFile } from '@/features/code/FilePane';
 import { ProgramPanel } from '@/features/code/ProgramPanel';
-
-const SAVE_DELAY_MS = 450;
-
-/** Local edits are sent to the server a moment after typing stops, and flushed before anything that needs them. */
-function createSaver() {
-  let pending: { timer: number; file: OpenFile; content: string } | null = null;
-  let sent: string | null = null;
-  const flush = () => {
-    if (!pending) return;
-    const { timer, file, content } = pending;
-    window.clearTimeout(timer);
-    pending = null;
-    sent = content;
-    void dispatch({ type: 'firmware.write', partId: file.partId, path: file.path, content });
-  };
-  return {
-    flush,
-    edit(file: OpenFile, content: string) {
-      if (pending) window.clearTimeout(pending.timer);
-      pending = { file, content, timer: window.setTimeout(flush, SAVE_DELAY_MS) };
-    },
-    /** Called when another file is opened: its text is not an echo of ours. */
-    forget() {
-      sent = null;
-    },
-    isPending: () => pending !== null,
-    lastSent: () => sent,
-  };
-}
-
-function useDebouncedSave() {
-  const [saver] = useState(createSaver);
-  useEffect(() => () => saver.flush(), [saver]);
-  return saver;
-}
+import { useDebouncedSave } from '@/features/code/useDebouncedSave';
 
 function NoControllers() {
   return (

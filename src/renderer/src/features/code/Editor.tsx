@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { BuildDiagnostic } from '@core/protocol';
 import { useApp } from '@/state/store';
-import { languageId, monaco, studioTheme } from './monaco';
+import { languageId, monaco, studioTheme, type EditorLanguage } from './monaco';
 import { attachIntelligence } from './intelligence';
 
 export interface Reveal {
@@ -14,7 +14,7 @@ export interface Reveal {
 interface EditorProps {
   sourceFile?: { partId: string; path: string };
   value: string;
-  language: 'cpp' | 'python';
+  language: EditorLanguage;
   readOnly: boolean;
   /** Compiler messages for this file, shown in the margin and under the text. */
   diagnostics: BuildDiagnostic[];
