@@ -5,6 +5,7 @@ import { joints } from '@core/joints';
 import { useRecent } from '@/features/home/useRecent';
 import { useApp, useLookup } from '@/state/store';
 import { FileIcon } from '../FileIcon';
+import { FolderIcon } from '../FolderIcon';
 import { formatBytes, type FolderNode, type PackageFile } from '../treeModel';
 import { Block, GroupBar, Page, Stats, type OverviewProps } from './blocks';
 
@@ -52,6 +53,7 @@ export function ProjectOverview({ root, go }: OverviewProps & { root: FolderNode
             return (
               <section key={folder.path} className="project-tile">
                 <header>
+                  <FolderIcon path={folder.path} size={20} />
                   <span className="tile-name">{folder.label}</span>
                   <span className="tile-count">
                     {folder.count} {folder.count === 1 ? 'file' : 'files'} · {formatBytes(folder.bytes)}

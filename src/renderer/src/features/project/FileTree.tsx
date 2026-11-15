@@ -1,6 +1,7 @@
-import { ChevronDown, ChevronRight, Folder } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { FileIcon } from './FileIcon';
+import { FolderIcon } from './FolderIcon';
 import { formatBytes, type FolderNode } from './treeModel';
 
 interface FileTreeProps {
@@ -31,7 +32,7 @@ export function FileTree({ root, selected, onSelect }: FileTreeProps) {
       return [
         <div key={folder.path} className="tree-item folder-row" style={{ paddingLeft: 8 + depth * 14 }} title={folder.what ?? folder.path} onClick={() => toggle(folder.path)}>
           {open ? <ChevronDown size={13} className="folder" /> : <ChevronRight size={13} className="folder" />}
-          <Folder size={14} className="folder" />
+          <FolderIcon path={folder.path} />
           <span className="name asm">{folder.label}</span>
           <span className="ref">{folder.count}</span>
         </div>,
