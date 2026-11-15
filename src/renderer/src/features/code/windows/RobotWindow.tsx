@@ -66,16 +66,22 @@ export function RobotWindow({ controller }: { controller: Controller | null }) {
           )}
 
           <div className="ide-sec">Motions that point here</div>
-          {links.motions.map((m, i) => (
-            <div key={i} className="ide-step" onClick={() => go(m.line)}>
+          {/* One row per step and line: several motions often share the same code (a gait's four directions). */}
+          {[...new Map(links.motions.map((m) => [`${m.line}:${m.step}`, links.motions.filter((x) => x.line === m.line && x.step === m.step)])).values()].map((same) => (
+            <div key={`${same[0].line}:${same[0].step}`} className="ide-step" onClick={() => go(same[0].line)}>
               <i className="mo" />
               <div>
-                {m.step}
+                {same[0].step}
                 <small>
-                  {m.motion} · line {m.line} ·{' '}
-                  <button className="link-btn" onClick={(e) => { e.stopPropagation(); motion(m.motionId); }}>
-                    open in Motion
-                  </button>
+                  line {same[0].line} ·{' '}
+                  {same.map((m, i) => (
+                    <span key={m.motionId}>
+                      {i > 0 && ' · '}
+                      <button className="link-btn" title="Open it in Motion" onClick={(e) => { e.stopPropagation(); motion(m.motionId); }}>
+                        {m.motion}
+                      </button>
+                    </span>
+                  ))}
                 </small>
               </div>
             </div>
