@@ -108,23 +108,45 @@ export function buildModule(def: ModuleDef): BuiltMesh[] {
   return built;
 }
 
-function makeMaterials(emissive: number | null): Record<MaterialKind, THREE.MeshStandardMaterial> {
+const edgeCache = new WeakMap<ModuleDef, THREE.BufferGeometry>();
+
+/** The edges of a module drawn from simple shapes: where its surface turns by more than 30° (a round side has none). Worked out once per module. */
+export function moduleEdges(def: ModuleDef): THREE.BufferGeometry {
+  let edges = edgeCache.get(def);
+  if (!edges) {
+    const parts = buildModule(def).map((m) => new THREE.EdgesGeometry(m.geometry, 30));
+    edges = (parts.length === 1 ? parts[0] : parts.length ? mergeGeometries(parts, false) : null) ?? new THREE.BufferGeometry();
+    edgeCache.set(def, edges);
+  }
+  return edges;
+}
+
+/** The colours a part glows in when it is selected, was just changed by an agent, or collides. */
+export const HIGHLIGHT = { selected: 0x2f6fe8, agent: 0x1fa893, problem: 0xc8323a };
+
+/** `studio`: the realistic display — glossier surfaces that take more of the studio's light. */
+function makeMaterials(emissive: number | null, studio = false): Record<MaterialKind, THREE.MeshStandardMaterial> {
   const base = (metalness: number, roughness: number) => {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, metalness, roughness });
+    if (studio) m.envMapIntensity = 1.15;
     if (emissive !== null) {
       m.emissive = new THREE.Color(emissive);
       m.emissiveIntensity = 0.42;
     }
     return m;
   };
-  return { metal: base(0.82, 0.36), plastic: base(0.02, 0.58), rubber: base(0, 0.95), pcb: base(0.12, 0.62) };
+  return studio
+    ? { metal: base(0.95, 0.26), plastic: base(0, 0.44), rubber: base(0, 0.88), pcb: base(0.1, 0.42) }
+    : { metal: base(0.82, 0.36), plastic: base(0.02, 0.58), rubber: base(0, 0.95), pcb: base(0.12, 0.62) };
 }
 
 export const MATERIALS = makeMaterials(null);
-export const MATERIALS_SELECTED = makeMaterials(0x2f6fe8);
-export const MATERIALS_AGENT = makeMaterials(0x1fa893);
+export const MATERIALS_SELECTED = makeMaterials(HIGHLIGHT.selected);
+export const MATERIALS_AGENT = makeMaterials(HIGHLIGHT.agent);
 /** Parts that collide with another part. */
-export const MATERIALS_PROBLEM = makeMaterials(0xc8323a);
+export const MATERIALS_PROBLEM = makeMaterials(HIGHLIGHT.problem);
+/** The same four, for the realistic display. */
+export const MATERIALS_STUDIO = { normal: makeMaterials(null, true), selected: makeMaterials(HIGHLIGHT.selected, true), agent: makeMaterials(HIGHLIGHT.agent, true), problem: makeMaterials(HIGHLIGHT.problem, true) };
 
 /** Parts outside the sub-assembly being looked at: a faint, see-through shell that keeps the context. */
 const ghost = new THREE.MeshBasicMaterial({ color: 0x8c96ab, transparent: true, opacity: 0.07, depthWrite: false });

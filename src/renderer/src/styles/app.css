@@ -138,6 +138,11 @@ textarea.input { height: auto; padding: 7px 9px; resize: vertical; }
 }
 .crumbs button:hover { background: var(--bg-3); color: var(--text); }
 .crumbs button.here { background: var(--bg-3); color: var(--text); font-weight: 600; }
+/* The path gives way in a narrow view; how the robot is drawn (brief 135) stays, behind a line. */
+.crumb-path { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; }
+.crumbs .sep { flex: none; width: 1px; height: 16px; margin: 0 5px; background: var(--line-strong); }
+.crumbs button.view-mode { flex: none; gap: 3px; padding: 0 6px; overflow: visible; }
+.crumbs button.view-mode.open { background: var(--bg-3); color: var(--text); }
 .table tr.group td { background: var(--bg-2); color: var(--text); font-weight: 600; font-size: 11.5px; padding-top: 6px; padding-bottom: 6px; }
 
 /* ───────────── inspector ───────────── */

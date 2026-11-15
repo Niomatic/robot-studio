@@ -7,6 +7,7 @@ import { pcbViewState } from '@core/pcbView';
 import { applyCommand, type Command } from '@core/commands';
 import { isTextFile } from '@core/extensions';
 import { groupViews } from '@core/groups';
+import { DEFAULT_ROBOT_VIEW, robotView } from '@core/robotView';
 import { MANIFEST_NAME, packProject, toJson, type Package, type PackageListing } from '@core/package';
 import { createProject, makeLookup, newId, normalizeModule, normalizeProject } from '@core/project';
 import type { LibraryError, ProjectState } from '@core/protocol';
@@ -42,7 +43,7 @@ export class ProjectStore extends EventEmitter {
   libraryErrors: LibraryError[] = [];
   /** Standard parts the open project brought in its own library that this app does not have. */
   carried: ModuleDef[] = [];
-  ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null, theme: 'dark', groups: {} };
+  ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null, theme: 'dark', groups: {}, robotView: DEFAULT_ROBOT_VIEW };
   activity: ActivityEntry[] = [];
 
   /** True when nothing had ever been saved in this data folder: a first run. */
@@ -73,6 +74,7 @@ export class ProjectStore extends EventEmitter {
 
     const state = this.readState();
     if (state.theme === 'light') this.ui = { ...this.ui, theme: 'light' };
+    this.ui.robotView = robotView(DEFAULT_ROBOT_VIEW, state.robotView);
     // The project that was open last; else the one an unnamed project is kept in (a single file, before packages).
     const candidate = [state.lastFile, join(this.projectsDir, 'untitled-robot', MANIFEST_NAME), join(this.projectsDir, 'autosave.rsproj')].find((p): p is string => !!p && existsSync(p));
     let opened: ReturnType<ProjectStore['load']> | null = null;
@@ -259,7 +261,7 @@ export class ProjectStore extends EventEmitter {
     return { folder, project: normalizeProject(read.project), carried, converted: false };
   }
 
-  private readState(): { lastFile?: string; theme?: string } {
+  private readState(): { lastFile?: string; theme?: string; robotView?: unknown } {
     try {
       return JSON.parse(readFileSync(join(this.dataDir, 'state.json'), 'utf8'));
     } catch {
@@ -269,7 +271,7 @@ export class ProjectStore extends EventEmitter {
 
   private writeState(): void {
     try {
-      const state = { ...this.readState(), ...(!this.recoveryPending ? { lastFile: this.filePath } : {}), theme: this.ui.theme };
+      const state = { ...this.readState(), ...(!this.recoveryPending ? { lastFile: this.filePath } : {}), theme: this.ui.theme, robotView: this.ui.robotView };
       writeFileSync(join(this.dataDir, 'state.json'), JSON.stringify(state, null, 2), 'utf8');
     } catch {
       /* non-fatal */
@@ -451,8 +453,9 @@ export class ProjectStore extends EventEmitter {
       playing: patch.playing === undefined ? this.ui.playing : this.project.motions.some((m) => m.id === patch.playing) ? patch.playing : null,
       theme: patch.theme === 'dark' || patch.theme === 'light' ? patch.theme : this.ui.theme,
       groups: patch.groups ? groupViews({ ...this.ui.groups, ...patch.groups }) : this.ui.groups,
+      robotView: robotView({ ...DEFAULT_ROBOT_VIEW, ...this.ui.robotView }, patch.robotView),
     };
-    if (patch.theme) this.writeState();
+    if (patch.theme || patch.robotView) this.writeState();
     this.emit('ui', this.ui, origin);
     return this.ui;
   }

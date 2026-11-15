@@ -13,8 +13,10 @@ import type { GroupView, PartInstance, Vec3 } from '@core/types';
 import type { Group } from 'three';
 import { SnapshotSource } from '@/features/home/snapshot';
 import { useApp, useIssues, useLookup } from '@/state/store';
+import { drawn, type PartLook } from '@/three/display';
 import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
-import { SCENE } from '@/three/theme';
+import { RealisticStudio, ViewRender } from '@/three/Studio';
+import { SCENE, STUDIO } from '@/three/theme';
 import { DetailsPanel } from '@/features/details/DetailsPanel';
 import { Breadcrumb } from '@/features/robot/Breadcrumb';
 import { useWireShapes } from '@/features/robot/useWireShapes';
@@ -23,7 +25,8 @@ import { CameraRig, savedView } from '@/features/robot/CameraRig';
 import { GroupMover } from '@/features/robot/GroupMover';
 import { JointMover } from '@/features/robot/JointMover';
 import { moverFor, type Mover } from '@/features/robot/mover';
-import { PartObject, type PartLook } from '@/features/robot/PartObject';
+import { PartObject } from '@/features/robot/PartObject';
+import { FOV } from '@/features/robot/projection';
 import { RobotDock } from '@/features/robot/RobotDock';
 import { RobotMenu, openRobotMenu } from '@/features/robot/RobotMenu';
 import { ViewOffset } from '@/features/robot/ViewOffset';
@@ -48,6 +51,9 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
   const motionShown = useApp((s) => s.motionShown);
   const sim = useApp((s) => s.simFrame);
   const groupView = useApp((s) => s.groupView);
+  // How the robot is drawn (brief 135): the projection is the camera's, the display style the materials' and the lights'.
+  const { projection, display } = useApp((s) => s.robotView);
+  const realistic = display === 'realistic';
   const select = useApp((s) => s.select);
   const selectAssembly = useApp((s) => s.selectAssembly);
   const lookup = useLookup();
@@ -131,7 +137,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
     // The wires are drawn all at once, as one mesh (see `wires` below).
     if (part.route) return null;
     const posed = preview?.get(part.id);
-    return <PartObject key={part.id} part={posed ? { ...part, ...posed } : part} def={def} look={lookOf(part, view)} showPorts={part.id === primary} origin={origin} />;
+    const look = lookOf(part, view);
+    return <PartObject key={part.id} part={posed ? { ...part, ...posed } : part} def={def} look={look} style={drawn(display, look, theme)} showPorts={part.id === primary} origin={origin} />;
   };
   // Every wire that is shown: as it lies; until that is known, along the line through its ties where the parts stand right now.
   const wires = useMemo(
@@ -151,7 +158,7 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
   // Parts the mover carries are drawn inside it: a group fixed together, or everything beyond a joint.
   const carried = useMemo(() => (mover.kind === 'group' ? mover.ids : mover.kind === 'joint' ? new Set(movingParts(project, mover.mate)) : null), [project, mover]);
   const riding = carried ? project.parts.filter((p) => carried.has(p.id)) : [];
-  const scene = SCENE[theme];
+  const scene = realistic ? STUDIO[theme] : SCENE[theme];
 
   return (
     <div className="view">
@@ -159,7 +166,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         frameloop="demand"
         dpr={[1, 2]}
         gl={{ antialias: true, preserveDrawingBuffer: true }}
-        camera={{ position: savedView.position.toArray(), up: [0, 0, 1], fov: 38, near: 1, far: 100000 }}
+        shadows={realistic ? 'percentage' : false}
+        camera={{ position: savedView.position.toArray(), up: [0, 0, 1], fov: FOV, near: 1, far: 100000 }}
         onPointerMissed={(e) => {
           // A right-click on nothing asks for the view's own menu and leaves the selection as it is.
           if (e.type === 'contextmenu') return bare ? undefined : openRobotMenu(e.clientX, e.clientY, { view: true });
@@ -168,14 +176,15 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         }}
       >
         <color attach="background" args={[scene.background]} />
-        <StudioLights theme={theme} />
+        {/* Realistic is a studio of its own — its lights, its floor — and no drawing aids. */}
+        {realistic ? <RealisticStudio theme={theme} bounds={bounds} /> : <StudioLights theme={theme} />}
         {/* A simulated robot is kept in the middle: the ground slides away under it instead. */}
-        <GroundGrid theme={theme} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} />
-        {!sim && <OriginTriad />}
+        {!realistic && <GroundGrid theme={theme} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} />}
+        {!sim && !realistic && <OriginTriad />}
         <SnapshotSource robot={robot} />
         <group ref={robot} position={sim ? [0, 0, sim.position[2]] : [0, 0, 0]} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]}>
           {project.parts.filter((p) => !carried?.has(p.id)).map((p) => draw(p))}
-          <Wires wires={wires} onPick={(id, add) => select([id], add)} onMenu={(id, x, y) => openRobotMenu(x, y, { part: id })} />
+          <Wires wires={wires} styleOf={(look) => drawn(display, look, theme)} onPick={(id, add) => select([id], add)} onMenu={(id, x, y) => openRobotMenu(x, y, { part: id })} />
           {mover.kind === 'group' && <GroupMover mover={mover}>{riding.map((p) => draw(p, mover.pivot))}</GroupMover>}
           {mover.kind === 'joint' && <JointMover mover={mover}>{riding.map((p) => draw(p))}</JointMover>}
         </group>
@@ -186,9 +195,10 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
           </mesh>
         ))}
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={0.9} mouseButtons={VIEW_MOUSE} />
-        <CameraRig bounds={bounds} fitSignal={fitSignal} />
+        <CameraRig bounds={bounds} fitSignal={fitSignal} projection={projection} />
+        <ViewRender realistic={realistic} />
         <ViewOffset left={workspace === 'assembly' || workspace === 'controls' ? OUTLINE : 0} right={right ?? 0} />
-        <GizmoHelper alignment="bottom-left" margin={[workspace === 'assembly' || workspace === 'controls' ? OUTLINE + 56 : 68, 68]}>
+        <GizmoHelper alignment="bottom-left" renderPriority={2} margin={[workspace === 'assembly' || workspace === 'controls' ? OUTLINE + 56 : 68, 68]}>
           <GizmoViewport axisColors={['#ff6b6b', '#51cf66', '#4c8dff']} labelColor="#0b0d11" />
         </GizmoHelper>
       </Canvas>

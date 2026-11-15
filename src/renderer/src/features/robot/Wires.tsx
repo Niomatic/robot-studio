@@ -1,7 +1,7 @@
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { LOOK, type PartLook } from '@/features/robot/PartObject';
+import type { Drawn, PartLook } from '@/three/display';
 import { buildTubes, tubeOf, type TubeMesh } from '@/three/tubes';
 
 /** A wire to draw: the line it runs along (flat xyz), how thick it is, its own colour, and how it is shown. */
@@ -32,11 +32,17 @@ const linearOf = (color: string): number[] => {
  * the material the parts have for that. When the wires move, the buffers that are there are
  * written again; a new mesh is made only when a wire comes, goes or changes its length.
  */
-function Tubes({ wires, look, onPick, onMenu }: { wires: WireDrawn[]; look: PartLook } & WireHandlers) {
+function Tubes({ wires, look, style, onPick, onMenu }: { wires: WireDrawn[]; look: PartLook; style: Drawn } & WireHandlers) {
   const invalidate = useThree((s) => s.invalidate);
-  const mesh = useMemo(() => new THREE.Mesh(new THREE.BufferGeometry(), LOOK[look].rubber), [look]);
+  const mesh = useMemo(() => new THREE.Mesh(), []);
   const built = useRef<{ tubes: TubeMesh | null; wires: WireDrawn[] }>({ tubes: null, wires: [] });
   useEffect(() => () => mesh.geometry.dispose(), [mesh]);
+  // Another display style is another material on the same mesh: nothing is built again.
+  useLayoutEffect(() => {
+    mesh.material = style.tube;
+    mesh.castShadow = mesh.receiveShadow = style.shadows;
+    invalidate();
+  }, [mesh, style, invalidate]);
 
   useLayoutEffect(() => {
     const before = built.current.tubes;
@@ -82,7 +88,7 @@ function Tubes({ wires, look, onPick, onMenu }: { wires: WireDrawn[]; look: Part
  * parts — and drawn together. One mesh for every way of showing a wire that is in use, so
  * as a rule one draw for all of them, however many there are.
  */
-export function Wires({ wires, onPick, onMenu }: { wires: WireDrawn[] } & WireHandlers) {
+export function Wires({ wires, styleOf, onPick, onMenu }: { wires: WireDrawn[]; styleOf(look: PartLook): Drawn } & WireHandlers) {
   const byLook = useMemo(() => {
     const groups = new Map<PartLook, WireDrawn[]>();
     for (const wire of wires) groups.set(wire.look, [...(groups.get(wire.look) ?? []), wire]);
@@ -91,7 +97,7 @@ export function Wires({ wires, onPick, onMenu }: { wires: WireDrawn[] } & WireHa
   return (
     <>
       {byLook.map(([look, shown]) => (
-        <Tubes key={look} wires={shown} look={look} onPick={onPick} onMenu={onMenu} />
+        <Tubes key={look} wires={shown} look={look} style={styleOf(look)} onPick={onPick} onMenu={onMenu} />
       ))}
     </>
   );

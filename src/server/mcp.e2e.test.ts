@@ -109,6 +109,14 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect((await call('set_ui_state', { focus: '' })).focus).toBeNull();
   });
 
+  it('lets an agent choose how the robot is drawn in 3D', async () => {
+    expect((await call('get_ui_state')).robotView).toEqual({ projection: 'perspective', display: 'edges' });
+    expect((await call('set_ui_state', { robotView: { display: 'wireframe' } })).robotView).toEqual({ projection: 'perspective', display: 'wireframe' });
+    expect((await call('set_ui_state', { robotView: { projection: 'isometric' } })).robotView).toEqual({ projection: 'isometric', display: 'wireframe' });
+    // What an agent only looks through, it puts back.
+    expect((await call('set_ui_state', { robotView: { projection: 'perspective', display: 'edges' } })).robotView).toEqual({ projection: 'perspective', display: 'edges' });
+  });
+
   it('designs a real solid part, serves its mesh and exports it for manufacturing', async () => {
     const bracket = await call('create_solid_part', {
       name: 'Sensor bracket',

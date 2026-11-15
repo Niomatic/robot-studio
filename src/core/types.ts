@@ -15,6 +15,7 @@ import type { SchematicOverviewLayout } from './schematicOverview';
 import type { SchematicWire } from './schematicWires';
 import type { PcbCopperLayer, PcbStackup, PcbRuleOverrides, PcbMountingHole } from './pcbConfiguration';
 import type { PcbViewSettings } from './pcbView';
+import type { RobotView } from './robotView';
 import type { PcbFootprint } from './pcbFootprint';
 export type { PcbCopperLayer } from './pcbConfiguration';
 
@@ -689,6 +690,8 @@ export interface UiState {
   theme: Theme;
   /** How each standard group is drawn in the 3D view; a group not named here is shown. */
   groups: Partial<Record<PartGroup, GroupView>>;
+  /** How the robot is drawn in the 3D view: projection and display style (brief 135); remembered across restarts. */
+  robotView?: Partial<RobotView>;
 }
 
 /** The tool windows of the Code place (brief 116), as agents name them. */

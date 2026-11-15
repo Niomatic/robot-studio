@@ -1,8 +1,8 @@
 import { Environment, Lightformer } from '@react-three/drei';
 import { useMemo } from 'react';
 import * as THREE from 'three';
-import type { ModuleDef, Theme } from '@core/types';
-import { MATERIALS, MATERIALS_GHOST, PORT_COLORS, buildModule } from '@/three/build';
+import type { MaterialKind, ModuleDef, Theme } from '@core/types';
+import { MATERIALS, PORT_COLORS, buildModule, moduleEdges } from '@/three/build';
 import { EDGE_MATERIAL, useSolid } from '@/three/solidMesh';
 import { SCENE } from '@/three/theme';
 
@@ -14,16 +14,22 @@ export function StudioLights({ theme = 'dark' }: { theme?: Theme }) {
       <hemisphereLight args={[c.sky, c.ground, theme === 'dark' ? 0.55 : 0.75]} />
       <directionalLight position={[300, -400, 600]} intensity={1.5} />
       <directionalLight position={[-400, 300, 200]} intensity={0.45} />
-      {/* Drawn once; a new theme is a new set of reflections. */}
-      <Environment key={theme} resolution={256} frames={1}>
-        <color attach="background" args={[c.reflections]} />
-        <Lightformer form="rect" intensity={3.2} position={[0, 0, 12]} rotation={[0, 0, 0]} scale={[14, 14, 1]} />
-        <Lightformer form="rect" intensity={1.6} position={[12, -4, 3]} rotation={[0, -Math.PI / 2, 0]} scale={[12, 6, 1]} />
-        <Lightformer form="rect" intensity={1.1} position={[-12, 5, 2]} rotation={[0, Math.PI / 2, 0]} scale={[12, 6, 1]} color="#bcd3ff" />
-        <Lightformer form="rect" intensity={0.8} position={[0, 12, 1]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 5, 1]} />
-        <Lightformer form="rect" intensity={0.5} position={[0, -12, 1]} rotation={[-Math.PI / 2, 0, 0]} scale={[14, 5, 1]} color="#ffe2c4" />
-      </Environment>
+      <Softboxes theme={theme} background={c.reflections} />
     </>
+  );
+}
+
+/** What the parts reflect: light panels above and around, in front of `background`. Drawn once; a new theme is a new set of reflections. */
+export function Softboxes({ theme, background, resolution = 256, intensity = 1 }: { theme: Theme; background: string; resolution?: number; intensity?: number }) {
+  return (
+    <Environment key={`${theme}|${background}|${resolution}`} resolution={resolution} frames={1} environmentIntensity={intensity}>
+      <color attach="background" args={[background]} />
+      <Lightformer form="rect" intensity={3.2} position={[0, 0, 12]} rotation={[0, 0, 0]} scale={[14, 14, 1]} />
+      <Lightformer form="rect" intensity={1.6} position={[12, -4, 3]} rotation={[0, -Math.PI / 2, 0]} scale={[12, 6, 1]} />
+      <Lightformer form="rect" intensity={1.1} position={[-12, 5, 2]} rotation={[0, Math.PI / 2, 0]} scale={[12, 6, 1]} color="#bcd3ff" />
+      <Lightformer form="rect" intensity={0.8} position={[0, 12, 1]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 5, 1]} />
+      <Lightformer form="rect" intensity={0.5} position={[0, -12, 1]} rotation={[-Math.PI / 2, 0, 0]} scale={[14, 5, 1]} color="#ffe2c4" />
+    </Environment>
   );
 }
 
@@ -55,18 +61,19 @@ export function OriginTriad({ length = 40 }: { length?: number }) {
 }
 
 /**
- * The meshes of one module, in module space: the kernel's solid with its feature edges
- * when the module has one and it has arrived, the quick primitive shape otherwise.
+ * The meshes of one module, in module space: the kernel's solid when the module has one
+ * and it has arrived, the quick primitive shape otherwise — with its edges (`edges`: the
+ * material they are drawn in, null for none), throwing and taking shadows when asked.
  */
-export function ModuleMeshes({ def, materials = MATERIALS }: { def: ModuleDef; materials?: typeof MATERIALS }) {
+export function ModuleMeshes({ def, materials = MATERIALS, edges = EDGE_MATERIAL, shadows = false }: { def: ModuleDef; materials?: Record<MaterialKind, THREE.Material>; edges?: THREE.Material | null; shadows?: boolean }) {
   const solid = useSolid(def);
   const built = useMemo(() => (solid ? [solid.faces] : buildModule(def)), [def, solid]);
   return (
     <>
       {built.map((m) => (
-        <mesh key={m.material} geometry={m.geometry} material={materials[m.material]} />
+        <mesh key={m.material} geometry={m.geometry} material={materials[m.material]} castShadow={shadows} receiveShadow={shadows} />
       ))}
-      {solid && materials !== MATERIALS_GHOST && <lineSegments geometry={solid.edges} material={EDGE_MATERIAL} />}
+      {edges && <lineSegments geometry={solid ? solid.edges : moduleEdges(def)} material={edges} />}
     </>
   );
 }

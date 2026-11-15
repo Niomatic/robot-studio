@@ -1,6 +1,6 @@
 import { useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
-import type { PerspectiveCamera } from 'three';
+import type { ViewCamera } from '@/features/robot/projection';
 
 /**
  * Panels float over the 3D view, so the middle of the canvas is not the middle of what
@@ -8,7 +8,7 @@ import type { PerspectiveCamera } from 'three';
  * area the panels leave free (`left` and `right` are what they cover, in pixels).
  */
 export function ViewOffset({ left, right }: { left: number; right: number }) {
-  const camera = useThree((s) => s.camera) as PerspectiveCamera;
+  const camera = useThree((s) => s.camera) as ViewCamera;
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {

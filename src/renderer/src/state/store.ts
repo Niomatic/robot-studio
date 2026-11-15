@@ -5,6 +5,7 @@ import { makeLookup } from '@core/project';
 import { schematicNavigation } from '@core/schematicView';
 import { DEFAULT_PCB_VIEW, pcbViewState, type PcbViewSettings } from '@core/pcbView';
 import type { SchematicList, SchematicSection } from '@core/electricalRole';
+import { DEFAULT_ROBOT_VIEW, robotView, type RobotView } from '@core/robotView';
 import type { DiagnosticsState } from '@core/diagnostics';
 import type { DriveFrame } from '@core/drive';
 import type { ApprovalRequest, FirmwareState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
@@ -67,6 +68,8 @@ interface AppState {
   detailsTab: DetailsTab;
   /** How each standard group is drawn in 3D; a group not named here is shown. The server keeps it, so an agent can set it too. */
   groupView: Partial<Record<PartGroup, GroupView>>;
+  /** How the robot is drawn in 3D: projection and display style (brief 135). The server keeps it, like the theme. */
+  robotView: RobotView;
   selection: string[];
   selectedNet: string | null;
   /** Sub-assembly selected as a whole (instead of individual parts). */
@@ -119,6 +122,7 @@ interface AppState {
   /** Opens or closes the Details panel of what is selected, on a tab when one is named. */
   setDetails(open: boolean, tab?: DetailsTab): void;
   setGroupView(group: PartGroup, view: GroupView): void;
+  setRobotView(patch: Partial<RobotView>): void;
   select(ids: string[], additive?: boolean): void;
   selectNet(id: string | null): void;
   selectAssembly(id: string | null): void;
@@ -173,6 +177,7 @@ export const useApp = create<AppState>((set, get) => ({
   details: false,
   detailsTab: 'overview',
   groupView: {},
+  robotView: DEFAULT_ROBOT_VIEW,
   selection: [],
   selectedNet: null,
   selectedAssembly: null,
@@ -261,6 +266,12 @@ export const useApp = create<AppState>((set, get) => ({
   setGroupView(group, view) {
     set({ groupView: { ...get().groupView, [group]: view } });
     void client.call('ui.update', { groups: { [group]: view } }).catch(() => undefined);
+  },
+  setRobotView(patch) {
+    const next = robotView(get().robotView, patch);
+    if (next === get().robotView) return;
+    set({ robotView: next });
+    void client.call('ui.update', { robotView: patch }).catch(() => undefined);
   },
   select(ids, additive = false) {
     const cur = get().selection;
@@ -400,6 +411,8 @@ client.onPush((msg) => {
         theme: msg.ui.theme,
         pcbView: pcbViewState(msg.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined),
         groupView: msg.ui.groups ?? {},
+        // A server from before this says nothing of it: the view it always drew.
+        robotView: robotView(DEFAULT_ROBOT_VIEW, msg.ui.robotView),
         ...schematicNavigation(msg.project, msg.ui),
         // A server from before windows says nothing of them (in development the page can be newer than its server for a moment).
         windows: msg.windows ?? [],
@@ -450,6 +463,7 @@ client.onPush((msg) => {
         ...(s.project && navigation ? { ...navigation, pcbView: pcbViewState(s.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined) } : {}),
         theme: msg.ui.theme,
         groupView: sameJson(s.groupView, msg.ui.groups ?? {}) ? s.groupView : (msg.ui.groups ?? {}),
+        robotView: robotView(s.robotView, msg.ui.robotView),
         selection: sameSelection ? s.selection : msg.ui.selection,
         focusAssembly: msg.ui.focus,
         playingMotion: msg.ui.playing,
