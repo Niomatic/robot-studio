@@ -1,5 +1,7 @@
 import { decomposePose, poseMatrix, roundVec } from '../math';
 import { boardLayout, projectBoards, pruneBoardCopper } from '../boards';
+import { prunePcbRoutingReferences } from '../pcbRoutingReferences';
+import { prunePcbZoneReferences } from '../pcbZoneReferences';
 import type { ModuleDef, ModuleLookup, Net, PartInstance, Project, Vec3 } from '../types';
 
 /** Building blocks shared by the command handlers. They mutate the (already cloned) project they are given. */
@@ -96,6 +98,8 @@ export function pruneNets(p: Project): void {
     pcb.vias = pcb.vias.filter((v) => alive.has(v.netId));
     pruneBoardCopper(p, pcb);
   }
+  prunePcbRoutingReferences(p);
+  prunePcbZoneReferences(p);
 }
 
 /** Removes parts together with everything that referred to them: wiring, mates, firmware, PCB placement. */

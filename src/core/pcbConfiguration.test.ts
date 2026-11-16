@@ -5,6 +5,7 @@ import { pcbConfiguration } from './pcbConfiguration';
 import { pcbViewState } from './pcbView';
 import { pcbRoutingSource } from './pcbRoutingSource';
 import { createProject, normalizeProject } from './project';
+import { packProject, unpackProject } from './package';
 import type { ModuleDef } from './types';
 
 const module: ModuleDef = { id: 'test.conn', name: 'Test header', domain: 'electronic', category: 'connector', specs: {}, geometry: { primitives: [] }, pins: [{ id: '1', name: '1', kind: 'passive', pos: [0, 0] }] };
@@ -18,6 +19,26 @@ function fixture() {
 const lookup = () => module;
 
 describe('canonical PCB configuration', () => {
+  it('persists board-local differential rules and targets with guarded replacement', () => {
+    const original = fixture();
+    original.parts.push(...['J3', 'J4'].map((id) => ({ ...original.parts[0], id, name: id, boardId: 'PCB1' })));
+    original.nets.push({ id: 'N2', name: 'SIGNAL_N', nodes: ['J3', 'J4'].map((partId) => ({ partId, pinId: '1' })) });
+    const routing = { pairs: [{ id: 'DP1', name: 'Data', positiveNetId: 'N1', negativeNetId: 'N2', width: .25, gap: .2, viaGap: .3 }], lengthTargets: [{ netId: 'N1', target: 40, tolerance: .1 }], pairTargets: [{ pairId: 'DP1', length: { target: 40, tolerance: .2 }, skew: { target: 0, tolerance: .05 } }] };
+    const configured = applyCommand(original, { type: 'pcb.configure', configuration: { routing }, expected: { routing: null } }, lookup).project;
+    expect(normalizeProject(JSON.parse(JSON.stringify(configured))).pcb.routing).toEqual(routing);
+    const pkg = packProject({ project: configured, library: [module], generator: 'routing-test' });
+    expect(normalizeProject(unpackProject(pkg.manifest, (path) => pkg.texts[path]).project).pcb.routing).toEqual(routing);
+    const next = applyCommand(configured, { type: 'pcb.configure', configuration: { routing: { ...routing, lengthTargets: [] } }, expected: { routing } }, lookup).project;
+    expect(() => applyCommand(next, { type: 'pcb.configure', configuration: { routing: null }, expected: { routing } }, lookup)).toThrow(/changed since/);
+    expect(applyCommand(next, { type: 'pcb.configure', configuration: { routing: null }, expected: { routing: next.pcb.routing! } }, lookup).project.pcb.routing).toBeUndefined();
+    expect(() => applyCommand(original, { type: 'pcb.configure', configuration: { routing: { ...routing, pairs: [{ ...routing.pairs[0], negativeNetId: 'missing' }] } } }, lookup)).toThrow(/outside this board/);
+    expect(original.pcb.routing).toBeUndefined();
+    const removed = applyCommand(configured, { type: 'net.remove', net: 'N2' }, lookup).project;
+    expect(removed.pcb.routing).toEqual({ pairs: [], pairTargets: [], lengthTargets: routing.lengthTargets });
+    const custom = structuredClone(configured); custom.customModules = [module];
+    const edited = applyCommand(custom, { type: 'module.define', module: { ...module, pins: [], geometry: { primitives: [{ shape: { type: 'box', size: [1, 1, 1] } }] } } }, () => undefined).project;
+    expect(edited.pcb.routing).toEqual({ pairs: [], pairTargets: [], lengthTargets: [] });
+  });
   it('keeps legacy defaults implicit, resolves detached values and retains new settings through reopen', () => {
     const p = fixture(), before = structuredClone(p), defaults = pcbConfiguration(p.pcb);
     expect(defaults.stackup).toEqual({ copperLayers: 2, thickness: 1.6, copperThickness: 0.035, solderMaskColor: 'green' });

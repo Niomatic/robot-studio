@@ -26,6 +26,8 @@ import { schematicProject } from './schematicProject';
 import { destinationFolder, newExportFolder, writeSchematicExport } from './schematicExport';
 import { modelPlacementCapability } from './modelTransform';
 import { locateAutorouter, type AutorouterStatus } from '../eda/freerouting/locator';
+import { fillNativeZones, needsNativeFill } from '../zones/provider';
+import { attachPcbZoneFill } from '@core/pcbZones';
 
 export interface KicadJob {
   id: string;
@@ -235,16 +237,21 @@ export class KicadService {
     const board = join(job.folder, 'robot.kicad_pcb');
     const circuit = boardCircuit(snapshot.project, snapshot.lookup);
     const bundle = await nativeFootprintBundle(await configureNativeBoard(await this.eda.kicadPcb(circuit), snapshot.project.pcb), snapshot.project, snapshot.lookup, resolvePcbModel);
+    if (needsNativeFill(snapshot.project.pcb)) {
+      const native = await fillNativeZones(snapshot.project, snapshot.lookup, this.eda, { toolsDir: join(dirname(this.exportsDir), 'tools'), signal });
+      bundle.text = native.boardText;
+      attachPcbZoneFill(snapshot.project, snapshot.lookup, native.fill, native.fill.source);
+    }
     signal.throwIfAborted();
     writeFileSync(board, bundle.text, 'utf8');
     writeFootprintBundle(job.folder, bundle.files);
-    writeFileSync(join(job.folder, 'robot.kicad_pro'), await nativeProject(circuit, snapshot.project.pcb), 'utf8');
-    writeFileSync(join(job.folder, 'robot.kicad_dru'), nativeDrcRules(snapshot.project.pcb), 'utf8');
+    writeFileSync(join(job.folder, 'robot.kicad_pro'), await nativeProject(circuit, snapshot.project.pcb, snapshot.project.nets), 'utf8');
+    writeFileSync(join(job.folder, 'robot.kicad_dru'), nativeDrcRules(snapshot.project.pcb, snapshot.project.nets, circuit), 'utf8');
     const configuration = pcbConfiguration(snapshot.project.pcb);
     writeFileSync(join(job.folder, 'stackup.json'), JSON.stringify({ ...configuration, source: snapshot.source, note: 'Generic equal-gap FR4 stack; not a manufacturer-qualified impedance specification.' }, null, 2));
     if (job.kind === 'model') {
       const path = join(job.folder, `robot.${job.format!}`);
-      await invoke(['pcb', 'export', job.format!, '--include-tracks', '--include-pads', '--include-inner-copper', '--include-silkscreen', '--include-soldermask', '--cut-vias-in-body', '--output', path, board]);
+      await invoke(['pcb', 'export', job.format!, '--include-tracks', '--include-pads', '--include-zones', '--include-inner-copper', '--include-silkscreen', '--include-soldermask', '--cut-vias-in-body', '--output', path, board]);
       const size = statSync(path).size;
       if (!size || size > 256 * 1024 * 1024) throw new Error('KiCad model export is empty or exceeds 256 MiB.');
       const bytes = readFileSync(path);

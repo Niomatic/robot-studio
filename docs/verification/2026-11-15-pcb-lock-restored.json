@@ -1,0 +1,65 @@
+{
+  "projectId": "k0ecye91ax7z",
+  "placements": {
+    "U1": {
+      "x": 35,
+      "y": 50,
+      "rotation": 270,
+      "side": "top",
+      "locked": true
+    },
+    "U2": {
+      "x": 117,
+      "y": 50,
+      "rotation": 0,
+      "side": "top",
+      "locked": true
+    },
+    "DRV1": {
+      "x": 70,
+      "y": 14,
+      "rotation": 180,
+      "side": "top",
+      "locked": true
+    },
+    "DRV2": {
+      "x": 70,
+      "y": 86,
+      "rotation": 0,
+      "side": "top",
+      "locked": true
+    },
+    "S2": {
+      "x": 72.5,
+      "y": 50,
+      "rotation": 90,
+      "side": "top",
+      "locked": true
+    },
+    "PS1": {
+      "x": 132,
+      "y": 14,
+      "rotation": 0,
+      "side": "top",
+      "locked": true
+    },
+    "J1": {
+      "x": 14,
+      "y": 16,
+      "rotation": 0,
+      "side": "top",
+      "locked": true
+    },
+    "R1": {
+      "x": 25,
+      "y": 84,
+      "rotation": 0,
+      "side": "top",
+      "locked": true
+    }
+  },
+  "fillStatus": "current",
+  "traces": 127,
+  "vias": 1,
+  "opens": 0
+}

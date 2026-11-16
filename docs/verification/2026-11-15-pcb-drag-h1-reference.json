@@ -1,0 +1,6522 @@
+{
+  "operations": [
+    {
+      "kind": "drag",
+      "anchorId": "VI1",
+      "at": [
+        53.75,
+        21.09
+      ],
+      "to": [
+        53.75,
+        20.59
+      ]
+    },
+    {
+      "kind": "slide",
+      "originalSourceId": "TR35:0",
+      "anchorId": "TR127:0",
+      "at": [
+        75.15350000000001,
+        20.59
+      ],
+      "to": [
+        75.15350000000001,
+        20.09
+      ]
+    }
+  ],
+  "source": {
+    "projectId": "r6ic29t33vlj",
+    "revision": 1,
+    "catalogHash": "421f673d4c562352ae6329ed5878b5fe4f452ee0b58b2c37eb0cbd9f1da5926a",
+    "boardId": "PCB1"
+  },
+  "result": {
+    "sessionId": "70335e19-b47e-408d-9069-38f4f5c9b942",
+    "gesture": "slide",
+    "source": {
+      "projectId": "r6ic29t33vlj",
+      "revision": 2,
+      "catalogHash": "421f673d4c562352ae6329ed5878b5fe4f452ee0b58b2c37eb0cbd9f1da5926a",
+      "boardId": "PCB1"
+    },
+    "candidate": {
+      "status": "idle",
+      "traces": [
+        {
+          "id": "pns:4",
+          "sourceId": "TR5:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              78.85,
+              56.35
+            ],
+            [
+              74.123,
+              56.35
+            ]
+          ]
+        },
+        {
+          "id": "pns:26",
+          "sourceId": "TR27:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              24.39,
+              48.637
+            ],
+            [
+              26.203,
+              48.637
+            ]
+          ]
+        },
+        {
+          "id": "pns:31",
+          "sourceId": "TR32:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              59.019,
+              62.054
+            ],
+            [
+              58.342,
+              61.377
+            ]
+          ]
+        },
+        {
+          "id": "pns:33",
+          "sourceId": "TR34:0",
+          "netId": "N7",
+          "net": "I2C_SDA",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              45.16,
+              62.7
+            ],
+            [
+              50.029,
+              57.831
+            ]
+          ]
+        },
+        {
+          "id": "pns:34",
+          "sourceId": "TR35:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              86.495,
+              10.317
+            ],
+            [
+              59.512,
+              37.3
+            ]
+          ]
+        },
+        {
+          "id": "pns:38",
+          "sourceId": "TR39:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              59.512,
+              56.716
+            ],
+            [
+              59.512,
+              37.3
+            ]
+          ]
+        },
+        {
+          "id": "pns:13",
+          "sourceId": "TR14:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              99.21,
+              15.397
+            ],
+            [
+              84.584,
+              30.023
+            ]
+          ]
+        },
+        {
+          "id": "pns:10",
+          "sourceId": "TR11:0",
+          "netId": "N7",
+          "net": "I2C_SDA",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              81.248,
+              30.819
+            ],
+            [
+              81.248,
+              43.792
+            ]
+          ]
+        },
+        {
+          "id": "pns:35",
+          "sourceId": "TR36:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              78.85,
+              48.73
+            ],
+            [
+              68.45,
+              59.13
+            ]
+          ]
+        },
+        {
+          "id": "pns:36",
+          "sourceId": "TR37:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              40.79,
+              84.603
+            ],
+            [
+              52.78,
+              72.613
+            ]
+          ]
+        },
+        {
+          "id": "pns:39",
+          "sourceId": "TR40:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              40.79,
+              79.523
+            ],
+            [
+              39.774,
+              78.507
+            ]
+          ]
+        },
+        {
+          "id": "pns:40",
+          "sourceId": "TR41:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              128.43,
+              37.23
+            ],
+            [
+              126.776,
+              35.576
+            ]
+          ]
+        },
+        {
+          "id": "pns:23",
+          "sourceId": "TR24:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              28.81,
+              84
+            ],
+            [
+              10.861,
+              66.051
+            ]
+          ]
+        },
+        {
+          "id": "pns:1",
+          "sourceId": "TR2:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              52.78,
+              72.613
+            ],
+            [
+              52.78,
+              62.7
+            ]
+          ]
+        },
+        {
+          "id": "pns:3",
+          "sourceId": "TR4:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              66.961,
+              62.054
+            ],
+            [
+              59.019,
+              62.054
+            ]
+          ]
+        },
+        {
+          "id": "pns:2",
+          "sourceId": "TR3:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              54.103,
+              61.377
+            ],
+            [
+              52.78,
+              62.7
+            ]
+          ]
+        },
+        {
+          "id": "pns:7",
+          "sourceId": "TR8:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              68.45,
+              59.13
+            ],
+            [
+              68.45,
+              60.565
+            ]
+          ]
+        },
+        {
+          "id": "pns:8",
+          "sourceId": "TR9:0",
+          "netId": "N7",
+          "net": "I2C_SDA",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              50.029,
+              57.831
+            ],
+            [
+              67.209,
+              57.831
+            ]
+          ]
+        },
+        {
+          "id": "pns:0",
+          "sourceId": "TR1:0",
+          "netId": "N7",
+          "net": "I2C_SDA",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              81.248,
+              43.792
+            ],
+            [
+              78.85,
+              46.19
+            ]
+          ]
+        },
+        {
+          "id": "pns:14",
+          "sourceId": "TR15:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              66.635,
+              63.839
+            ],
+            [
+              40.79,
+              89.683
+            ]
+          ]
+        },
+        {
+          "id": "pns:18",
+          "sourceId": "TR19:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              84.584,
+              42.996
+            ],
+            [
+              78.85,
+              48.73
+            ]
+          ]
+        },
+        {
+          "id": "pns:20",
+          "sourceId": "TR21:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              58.342,
+              61.377
+            ],
+            [
+              54.103,
+              61.377
+            ]
+          ]
+        },
+        {
+          "id": "pns:16",
+          "sourceId": "TR17:0",
+          "netId": "N7",
+          "net": "I2C_SDA",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              40.79,
+              87.143
+            ],
+            [
+              45.16,
+              82.773
+            ]
+          ]
+        },
+        {
+          "id": "pns:21",
+          "sourceId": "TR22:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              99.21,
+              10.317
+            ],
+            [
+              86.495,
+              10.317
+            ]
+          ]
+        },
+        {
+          "id": "pns:24",
+          "sourceId": "TR25:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              19.92,
+              84
+            ],
+            [
+              21.472,
+              84
+            ]
+          ]
+        },
+        {
+          "id": "pns:27",
+          "sourceId": "TR28:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              30.08,
+              84
+            ],
+            [
+              38.853,
+              84
+            ]
+          ]
+        },
+        {
+          "id": "pns:28",
+          "sourceId": "TR29:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              10.861,
+              66.051
+            ],
+            [
+              10.861,
+              62.166
+            ]
+          ]
+        },
+        {
+          "id": "pns:32",
+          "sourceId": "TR33:0",
+          "netId": "N7",
+          "net": "I2C_SDA",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              67.209,
+              57.831
+            ],
+            [
+              78.85,
+              46.19
+            ]
+          ]
+        },
+        {
+          "id": "pns:37",
+          "sourceId": "TR38:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              27.155,
+              89.683
+            ],
+            [
+              40.79,
+              89.683
+            ]
+          ]
+        },
+        {
+          "id": "pns:6",
+          "sourceId": "TR7:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              68.45,
+              60.565
+            ],
+            [
+              66.961,
+              62.054
+            ]
+          ]
+        },
+        {
+          "id": "pns:19",
+          "sourceId": "TR20:0",
+          "netId": "N7",
+          "net": "I2C_SDA",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              45.16,
+              82.773
+            ],
+            [
+              45.16,
+              62.7
+            ]
+          ]
+        },
+        {
+          "id": "pns:22",
+          "sourceId": "TR23:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              30.08,
+              84
+            ],
+            [
+              28.81,
+              84
+            ]
+          ]
+        },
+        {
+          "id": "pns:12",
+          "sourceId": "TR13:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              66.635,
+              63.839
+            ],
+            [
+              59.512,
+              56.716
+            ]
+          ]
+        },
+        {
+          "id": "pns:5",
+          "sourceId": "TR6:0",
+          "netId": "N7",
+          "net": "I2C_SDA",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              99.21,
+              12.857
+            ],
+            [
+              81.248,
+              30.819
+            ]
+          ]
+        },
+        {
+          "id": "pns:9",
+          "sourceId": "TR10:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              21.472,
+              84
+            ],
+            [
+              27.155,
+              89.683
+            ]
+          ]
+        },
+        {
+          "id": "pns:11",
+          "sourceId": "TR12:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              74.123,
+              56.35
+            ],
+            [
+              66.635,
+              63.839
+            ]
+          ]
+        },
+        {
+          "id": "pns:15",
+          "sourceId": "TR16:0",
+          "netId": "N5",
+          "net": "+3V3",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              57.86,
+              37.3
+            ],
+            [
+              59.512,
+              37.3
+            ]
+          ]
+        },
+        {
+          "id": "pns:17",
+          "sourceId": "TR18:0",
+          "netId": "N8",
+          "net": "I2C_SCL",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              84.584,
+              30.023
+            ],
+            [
+              84.584,
+              42.996
+            ]
+          ]
+        },
+        {
+          "id": "pns:29",
+          "sourceId": "TR30:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              38.853,
+              84
+            ],
+            [
+              40.79,
+              82.063
+            ]
+          ]
+        },
+        {
+          "id": "pns:30",
+          "sourceId": "TR31:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              10.861,
+              62.166
+            ],
+            [
+              24.39,
+              48.637
+            ]
+          ]
+        },
+        {
+          "id": "pns:25",
+          "sourceId": "TR26:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              26.203,
+              48.637
+            ],
+            [
+              37.54,
+              37.3
+            ]
+          ]
+        },
+        {
+          "id": "pns:45",
+          "sourceId": "TR46:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              123.35,
+              39.77
+            ],
+            [
+              125.029,
+              41.449
+            ]
+          ]
+        },
+        {
+          "id": "pns:58",
+          "sourceId": "TR59:0",
+          "netId": "N10",
+          "net": "IMU_INT",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              77.555,
+              42.355
+            ],
+            [
+              52.755,
+              42.355
+            ]
+          ]
+        },
+        {
+          "id": "pns:69",
+          "sourceId": "TR70:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              142.783,
+              38.117
+            ],
+            [
+              142.783,
+              36.541
+            ]
+          ]
+        },
+        {
+          "id": "pns:80",
+          "sourceId": "TR81:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              88.671,
+              41.449
+            ],
+            [
+              78.85,
+              51.27
+            ]
+          ]
+        },
+        {
+          "id": "pns:84",
+          "sourceId": "TR85:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              141.13,
+              39.77
+            ],
+            [
+              142.783,
+              38.117
+            ]
+          ]
+        },
+        {
+          "id": "pns:66",
+          "sourceId": "TR67:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              78.85,
+              51.27
+            ],
+            [
+              70.048,
+              60.072
+            ]
+          ]
+        },
+        {
+          "id": "pns:91",
+          "sourceId": "TR92:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              16.54,
+              16
+            ],
+            [
+              24.84,
+              24.3
+            ]
+          ]
+        },
+        {
+          "id": "pns:53",
+          "sourceId": "TR54:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              130.575,
+              35.085
+            ],
+            [
+              128.43,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:47",
+          "sourceId": "TR48:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              41.732,
+              54.192
+            ],
+            [
+              24.84,
+              37.3
+            ]
+          ]
+        },
+        {
+          "id": "pns:48",
+          "sourceId": "TR49:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              41.732,
+              62.7
+            ],
+            [
+              41.732,
+              54.192
+            ]
+          ]
+        },
+        {
+          "id": "pns:67",
+          "sourceId": "TR68:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              115.73,
+              35.576
+            ],
+            [
+              108.11,
+              35.576
+            ]
+          ]
+        },
+        {
+          "id": "pns:72",
+          "sourceId": "TR73:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              136.445,
+              22.89
+            ],
+            [
+              134.793,
+              21.238
+            ]
+          ]
+        },
+        {
+          "id": "pns:73",
+          "sourceId": "TR74:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              58.118,
+              62.958
+            ],
+            [
+              57.86,
+              62.7
+            ]
+          ]
+        },
+        {
+          "id": "pns:76",
+          "sourceId": "TR77:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              130.089,
+              24.552
+            ],
+            [
+              131.365,
+              23.276
+            ]
+          ]
+        },
+        {
+          "id": "pns:60",
+          "sourceId": "TR61:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              134.793,
+              21.238
+            ],
+            [
+              133.017,
+              21.238
+            ]
+          ]
+        },
+        {
+          "id": "pns:94",
+          "sourceId": "TR95:0",
+          "netId": "N11",
+          "net": "ESP_TO_PI",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              14.668,
+              16.741
+            ],
+            [
+              14.668,
+              15.457
+            ]
+          ]
+        },
+        {
+          "id": "pns:46",
+          "sourceId": "TR47:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              142.783,
+              36.541
+            ],
+            [
+              141.797,
+              35.554
+            ]
+          ]
+        },
+        {
+          "id": "pns:44",
+          "sourceId": "TR45:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              135.186,
+              35.554
+            ],
+            [
+              133.51,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:93",
+          "sourceId": "TR94:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              39.774,
+              78.507
+            ],
+            [
+              39.774,
+              65.342
+            ]
+          ]
+        },
+        {
+          "id": "pns:68",
+          "sourceId": "TR69:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              67.396,
+              62.958
+            ],
+            [
+              58.118,
+              62.958
+            ]
+          ]
+        },
+        {
+          "id": "pns:57",
+          "sourceId": "TR58:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              41.732,
+              62.7
+            ],
+            [
+              42.62,
+              62.7
+            ]
+          ]
+        },
+        {
+          "id": "pns:49",
+          "sourceId": "TR50:0",
+          "netId": "N10",
+          "net": "IMU_INT",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              52.755,
+              42.355
+            ],
+            [
+              47.7,
+              37.3
+            ]
+          ]
+        },
+        {
+          "id": "pns:74",
+          "sourceId": "TR75:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              108.11,
+              35.576
+            ],
+            [
+              99.604,
+              35.576
+            ]
+          ]
+        },
+        {
+          "id": "pns:79",
+          "sourceId": "TR80:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              131.365,
+              35.085
+            ],
+            [
+              133.51,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:85",
+          "sourceId": "TR86:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              103.03,
+              39.77
+            ],
+            [
+              103.03,
+              41.449
+            ]
+          ]
+        },
+        {
+          "id": "pns:95",
+          "sourceId": "TR96:0",
+          "netId": "N11",
+          "net": "ESP_TO_PI",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              14.668,
+              15.457
+            ],
+            [
+              27.539,
+              2.586
+            ]
+          ]
+        },
+        {
+          "id": "pns:64",
+          "sourceId": "TR65:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              125.029,
+              41.449
+            ],
+            [
+              139.451,
+              41.449
+            ]
+          ]
+        },
+        {
+          "id": "pns:52",
+          "sourceId": "TR53:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              141.797,
+              35.554
+            ],
+            [
+              135.186,
+              35.554
+            ]
+          ]
+        },
+        {
+          "id": "pns:89",
+          "sourceId": "TR90:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              123.35,
+              39.77
+            ],
+            [
+              121.671,
+              41.449
+            ]
+          ]
+        },
+        {
+          "id": "pns:96",
+          "sourceId": "TR97:0",
+          "netId": "N4",
+          "net": "+5V",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              12.14,
+              37.3
+            ],
+            [
+              13.815,
+              35.625
+            ]
+          ]
+        },
+        {
+          "id": "pns:65",
+          "sourceId": "TR66:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              131.365,
+              23.276
+            ],
+            [
+              131.365,
+              22.89
+            ]
+          ]
+        },
+        {
+          "id": "pns:41",
+          "sourceId": "TR42:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              73.77,
+              51.27
+            ],
+            [
+              78.85,
+              51.27
+            ]
+          ]
+        },
+        {
+          "id": "pns:55",
+          "sourceId": "TR56:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              66.15,
+              43.65
+            ],
+            [
+              73.77,
+              51.27
+            ]
+          ]
+        },
+        {
+          "id": "pns:50",
+          "sourceId": "TR51:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              70.048,
+              60.306
+            ],
+            [
+              67.396,
+              62.958
+            ]
+          ]
+        },
+        {
+          "id": "pns:56",
+          "sourceId": "TR57:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              39.774,
+              65.342
+            ],
+            [
+              41.732,
+              63.384
+            ]
+          ]
+        },
+        {
+          "id": "pns:70",
+          "sourceId": "TR71:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              139.451,
+              41.449
+            ],
+            [
+              141.13,
+              39.77
+            ]
+          ]
+        },
+        {
+          "id": "pns:51",
+          "sourceId": "TR52:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              126.776,
+              35.576
+            ],
+            [
+              115.73,
+              35.576
+            ]
+          ]
+        },
+        {
+          "id": "pns:75",
+          "sourceId": "TR76:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              121.671,
+              41.449
+            ],
+            [
+              103.03,
+              41.449
+            ]
+          ]
+        },
+        {
+          "id": "pns:78",
+          "sourceId": "TR79:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              131.365,
+              35.085
+            ],
+            [
+              130.575,
+              35.085
+            ]
+          ]
+        },
+        {
+          "id": "pns:81",
+          "sourceId": "TR82:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              115.73,
+              35.576
+            ],
+            [
+              115.73,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:42",
+          "sourceId": "TR43:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              103.03,
+              41.449
+            ],
+            [
+              88.671,
+              41.449
+            ]
+          ]
+        },
+        {
+          "id": "pns:59",
+          "sourceId": "TR60:0",
+          "netId": "N10",
+          "net": "IMU_INT",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              78.85,
+              43.65
+            ],
+            [
+              77.555,
+              42.355
+            ]
+          ]
+        },
+        {
+          "id": "pns:63",
+          "sourceId": "TR64:0",
+          "netId": "N4",
+          "net": "+5V",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              13.815,
+              35.625
+            ],
+            [
+              91.265,
+              35.625
+            ]
+          ]
+        },
+        {
+          "id": "pns:71",
+          "sourceId": "TR72:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              133.017,
+              21.238
+            ],
+            [
+              131.365,
+              22.89
+            ]
+          ]
+        },
+        {
+          "id": "pns:43",
+          "sourceId": "TR44:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              44.282,
+              61.038
+            ],
+            [
+              56.198,
+              61.038
+            ]
+          ]
+        },
+        {
+          "id": "pns:77",
+          "sourceId": "TR78:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              70.048,
+              60.072
+            ],
+            [
+              70.048,
+              60.306
+            ]
+          ]
+        },
+        {
+          "id": "pns:86",
+          "sourceId": "TR87:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              103.285,
+              24.552
+            ],
+            [
+              130.089,
+              24.552
+            ]
+          ]
+        },
+        {
+          "id": "pns:82",
+          "sourceId": "TR83:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              131.365,
+              22.89
+            ],
+            [
+              131.365,
+              35.085
+            ]
+          ]
+        },
+        {
+          "id": "pns:87",
+          "sourceId": "TR88:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              99.21,
+              20.477
+            ],
+            [
+              103.285,
+              24.552
+            ]
+          ]
+        },
+        {
+          "id": "pns:61",
+          "sourceId": "TR62:0",
+          "netId": "N4",
+          "net": "+5V",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              138.985,
+              22.89
+            ],
+            [
+              128.733,
+              33.142
+            ]
+          ]
+        },
+        {
+          "id": "pns:62",
+          "sourceId": "TR63:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              56.198,
+              61.038
+            ],
+            [
+              57.86,
+              62.7
+            ]
+          ]
+        },
+        {
+          "id": "pns:83",
+          "sourceId": "TR84:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              108.11,
+              35.576
+            ],
+            [
+              108.11,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:88",
+          "sourceId": "TR89:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              99.604,
+              35.576
+            ],
+            [
+              97.95,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:90",
+          "sourceId": "TR91:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              42.62,
+              62.7
+            ],
+            [
+              44.282,
+              61.038
+            ]
+          ]
+        },
+        {
+          "id": "pns:92",
+          "sourceId": "TR93:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              24.84,
+              24.3
+            ],
+            [
+              24.84,
+              37.3
+            ]
+          ]
+        },
+        {
+          "id": "pns:54",
+          "sourceId": "TR55:0",
+          "netId": "N6",
+          "net": "GND",
+          "layer": "bottom",
+          "width": 1,
+          "points": [
+            [
+              41.732,
+              63.384
+            ],
+            [
+              41.732,
+              62.7
+            ]
+          ]
+        },
+        {
+          "id": "pns:124",
+          "sourceId": "TR125:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              37.54,
+              37.3
+            ],
+            [
+              53.75,
+              21.09
+            ]
+          ]
+        },
+        {
+          "id": "pns:104",
+          "sourceId": "TR105:0",
+          "netId": "N11",
+          "net": "ESP_TO_PI",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              32.46,
+              62.7
+            ],
+            [
+              10.816,
+              41.056
+            ]
+          ]
+        },
+        {
+          "id": "pns:119",
+          "sourceId": "TR120:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              59.822,
+              80.481
+            ],
+            [
+              59.822,
+              76.462
+            ]
+          ]
+        },
+        {
+          "id": "pns:122",
+          "sourceId": "TR123:0",
+          "netId": "N11",
+          "net": "ESP_TO_PI",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              103.03,
+              6.86
+            ],
+            [
+              103.03,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:118",
+          "sourceId": "TR119:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              36.715,
+              92.858
+            ],
+            [
+              41.321,
+              97.464
+            ]
+          ]
+        },
+        {
+          "id": "pns:108",
+          "sourceId": "TR109:0",
+          "netId": "N1",
+          "net": "VBAT",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              23.34,
+              25.829
+            ],
+            [
+              130.966,
+              25.829
+            ]
+          ]
+        },
+        {
+          "id": "pns:105",
+          "sourceId": "TR106:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              99.163,
+              35.903
+            ],
+            [
+              100.49,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:116",
+          "sourceId": "TR117:0",
+          "netId": "N4",
+          "net": "+5V",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              99.499,
+              33.142
+            ],
+            [
+              95.41,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:106",
+          "sourceId": "TR107:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              36.715,
+              69.495
+            ],
+            [
+              36.715,
+              92.858
+            ]
+          ]
+        },
+        {
+          "id": "pns:113",
+          "sourceId": "TR114:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              78.555,
+              57.729
+            ],
+            [
+              79.815,
+              57.729
+            ]
+          ]
+        },
+        {
+          "id": "pns:109",
+          "sourceId": "TR110:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              41.321,
+              97.464
+            ],
+            [
+              42.839,
+              97.464
+            ]
+          ]
+        },
+        {
+          "id": "pns:110",
+          "sourceId": "TR111:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              29.92,
+              62.7
+            ],
+            [
+              36.715,
+              69.495
+            ]
+          ]
+        },
+        {
+          "id": "pns:114",
+          "sourceId": "TR115:0",
+          "netId": "N1",
+          "net": "VBAT",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              11.46,
+              16
+            ],
+            [
+              13.512,
+              16
+            ]
+          ]
+        },
+        {
+          "id": "pns:120",
+          "sourceId": "TR121:0",
+          "netId": "N11",
+          "net": "ESP_TO_PI",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              98.756,
+              2.586
+            ],
+            [
+              103.03,
+              6.86
+            ]
+          ]
+        },
+        {
+          "id": "pns:98",
+          "sourceId": "TR99:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              92.387,
+              35.903
+            ],
+            [
+              99.163,
+              35.903
+            ]
+          ]
+        },
+        {
+          "id": "pns:117",
+          "sourceId": "TR118:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              59.822,
+              76.462
+            ],
+            [
+              78.555,
+              57.729
+            ]
+          ]
+        },
+        {
+          "id": "pns:103",
+          "sourceId": "TR104:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              91.591,
+              36.699
+            ],
+            [
+              92.387,
+              35.903
+            ]
+          ]
+        },
+        {
+          "id": "pns:99",
+          "sourceId": "TR100:0",
+          "netId": "N11",
+          "net": "ESP_TO_PI",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              27.539,
+              2.586
+            ],
+            [
+              98.756,
+              2.586
+            ]
+          ]
+        },
+        {
+          "id": "pns:100",
+          "sourceId": "TR101:0",
+          "netId": "N11",
+          "net": "ESP_TO_PI",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              10.816,
+              20.593
+            ],
+            [
+              14.668,
+              16.741
+            ]
+          ]
+        },
+        {
+          "id": "pns:115",
+          "sourceId": "TR116:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              42.839,
+              97.464
+            ],
+            [
+              59.822,
+              80.481
+            ]
+          ]
+        },
+        {
+          "id": "pns:121",
+          "sourceId": "TR122:0",
+          "netId": "N4",
+          "net": "+5V",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              95.41,
+              37.23
+            ],
+            [
+              92.87,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:123",
+          "sourceId": "TR124:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              91.591,
+              45.953
+            ],
+            [
+              91.591,
+              36.699
+            ]
+          ]
+        },
+        {
+          "id": "pns:125",
+          "sourceId": "TR126:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              53.75,
+              21.09
+            ],
+            [
+              53.75,
+              20.59
+            ]
+          ]
+        },
+        {
+          "id": "pns:101",
+          "sourceId": "TR102:0",
+          "netId": "N1",
+          "net": "VBAT",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              13.512,
+              16
+            ],
+            [
+              23.34,
+              25.829
+            ]
+          ]
+        },
+        {
+          "id": "pns:102",
+          "sourceId": "TR103:0",
+          "netId": "N1",
+          "net": "VBAT",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              130.966,
+              25.829
+            ],
+            [
+              133.905,
+              22.89
+            ]
+          ]
+        },
+        {
+          "id": "pns:111",
+          "sourceId": "TR112:0",
+          "netId": "N4",
+          "net": "+5V",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              128.733,
+              33.142
+            ],
+            [
+              99.499,
+              33.142
+            ]
+          ]
+        },
+        {
+          "id": "pns:97",
+          "sourceId": "TR98:0",
+          "netId": "N11",
+          "net": "ESP_TO_PI",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              10.816,
+              41.056
+            ],
+            [
+              10.816,
+              20.593
+            ]
+          ]
+        },
+        {
+          "id": "pns:107",
+          "sourceId": "TR108:0",
+          "netId": "N12",
+          "net": "PI_TO_ESP",
+          "layer": "bottom",
+          "width": 0.25,
+          "points": [
+            [
+              79.815,
+              57.729
+            ],
+            [
+              91.591,
+              45.953
+            ]
+          ]
+        },
+        {
+          "id": "pns:112",
+          "sourceId": "TR113:0",
+          "netId": "N4",
+          "net": "+5V",
+          "layer": "top",
+          "width": 1,
+          "points": [
+            [
+              91.265,
+              35.625
+            ],
+            [
+              92.87,
+              37.23
+            ]
+          ]
+        },
+        {
+          "id": "pns:153",
+          "sourceId": "TR127:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              97.057,
+              20.09
+            ],
+            [
+              54.25,
+              20.09
+            ]
+          ]
+        },
+        {
+          "id": "pns:154",
+          "sourceId": "TR127:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              54.25,
+              20.09
+            ],
+            [
+              53.75,
+              20.59
+            ]
+          ]
+        },
+        {
+          "id": "pns:152",
+          "sourceId": "TR127:0",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "layer": "top",
+          "width": 0.25,
+          "points": [
+            [
+              99.21,
+              17.937
+            ],
+            [
+              97.057,
+              20.09
+            ]
+          ]
+        }
+      ],
+      "vias": [
+        {
+          "id": "pns:128",
+          "sourceId": "VI1",
+          "netId": "N9",
+          "net": "SERVO_EN",
+          "at": [
+            53.75,
+            20.59
+          ],
+          "drill": 1.2,
+          "diameter": 1.9
+        }
+      ]
+    },
+    "ok": true,
+    "stale": false,
+    "problems": [],
+    "result": {
+      "traces": 129,
+      "vias": 1
+    }
+  },
+  "findings": [],
+  "before": {
+    "traces": [
+      {
+        "id": "TR1",
+        "netId": "N5",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            19.92,
+            84
+          ],
+          [
+            21.472,
+            84
+          ]
+        ]
+      },
+      {
+        "id": "TR2",
+        "netId": "N5",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            27.155,
+            89.683
+          ],
+          [
+            40.79,
+            89.683
+          ]
+        ]
+      },
+      {
+        "id": "TR3",
+        "netId": "N5",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            21.472,
+            84
+          ],
+          [
+            27.155,
+            89.683
+          ]
+        ]
+      },
+      {
+        "id": "TR4",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            66.635,
+            63.839
+          ],
+          [
+            59.512,
+            56.716
+          ]
+        ]
+      },
+      {
+        "id": "TR5",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            66.635,
+            63.839
+          ],
+          [
+            40.79,
+            89.683
+          ]
+        ]
+      },
+      {
+        "id": "TR6",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            74.123,
+            56.35
+          ],
+          [
+            66.635,
+            63.839
+          ]
+        ]
+      },
+      {
+        "id": "TR7",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            59.512,
+            56.716
+          ],
+          [
+            59.512,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR8",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            57.86,
+            37.3
+          ],
+          [
+            59.512,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR9",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            99.21,
+            10.317
+          ],
+          [
+            86.495,
+            10.317
+          ]
+        ]
+      },
+      {
+        "id": "TR10",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            86.495,
+            10.317
+          ],
+          [
+            59.512,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR11",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            78.85,
+            56.35
+          ],
+          [
+            74.123,
+            56.35
+          ]
+        ]
+      },
+      {
+        "id": "TR12",
+        "netId": "N7",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            67.209,
+            57.831
+          ],
+          [
+            78.85,
+            46.19
+          ]
+        ]
+      },
+      {
+        "id": "TR13",
+        "netId": "N7",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            50.029,
+            57.831
+          ],
+          [
+            67.209,
+            57.831
+          ]
+        ]
+      },
+      {
+        "id": "TR14",
+        "netId": "N7",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            45.16,
+            62.7
+          ],
+          [
+            50.029,
+            57.831
+          ]
+        ]
+      },
+      {
+        "id": "TR15",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            81.248,
+            30.819
+          ],
+          [
+            81.248,
+            43.792
+          ]
+        ]
+      },
+      {
+        "id": "TR16",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            45.16,
+            82.773
+          ],
+          [
+            45.16,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR17",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            81.248,
+            43.792
+          ],
+          [
+            78.85,
+            46.19
+          ]
+        ]
+      },
+      {
+        "id": "TR18",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            99.21,
+            12.857
+          ],
+          [
+            81.248,
+            30.819
+          ]
+        ]
+      },
+      {
+        "id": "TR19",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            40.79,
+            87.143
+          ],
+          [
+            45.16,
+            82.773
+          ]
+        ]
+      },
+      {
+        "id": "TR20",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            66.961,
+            62.054
+          ],
+          [
+            59.019,
+            62.054
+          ]
+        ]
+      },
+      {
+        "id": "TR21",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            59.019,
+            62.054
+          ],
+          [
+            58.342,
+            61.377
+          ]
+        ]
+      },
+      {
+        "id": "TR22",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            78.85,
+            48.73
+          ],
+          [
+            68.45,
+            59.13
+          ]
+        ]
+      },
+      {
+        "id": "TR23",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            40.79,
+            84.603
+          ],
+          [
+            52.78,
+            72.613
+          ]
+        ]
+      },
+      {
+        "id": "TR24",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            68.45,
+            59.13
+          ],
+          [
+            68.45,
+            60.565
+          ]
+        ]
+      },
+      {
+        "id": "TR25",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            52.78,
+            72.613
+          ],
+          [
+            52.78,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR26",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            54.103,
+            61.377
+          ],
+          [
+            52.78,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR27",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            68.45,
+            60.565
+          ],
+          [
+            66.961,
+            62.054
+          ]
+        ]
+      },
+      {
+        "id": "TR28",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            58.342,
+            61.377
+          ],
+          [
+            54.103,
+            61.377
+          ]
+        ]
+      },
+      {
+        "id": "TR29",
+        "netId": "N8",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            99.21,
+            15.397
+          ],
+          [
+            84.584,
+            30.023
+          ]
+        ]
+      },
+      {
+        "id": "TR30",
+        "netId": "N8",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            84.584,
+            30.023
+          ],
+          [
+            84.584,
+            42.996
+          ]
+        ]
+      },
+      {
+        "id": "TR31",
+        "netId": "N8",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            84.584,
+            42.996
+          ],
+          [
+            78.85,
+            48.73
+          ]
+        ]
+      },
+      {
+        "id": "TR32",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            99.21,
+            17.937
+          ],
+          [
+            96.057,
+            21.09
+          ]
+        ]
+      },
+      {
+        "id": "TR33",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            28.81,
+            84
+          ],
+          [
+            10.861,
+            66.051
+          ]
+        ]
+      },
+      {
+        "id": "TR34",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            10.861,
+            66.051
+          ],
+          [
+            10.861,
+            62.166
+          ]
+        ]
+      },
+      {
+        "id": "TR35",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            96.057,
+            21.09
+          ],
+          [
+            53.75,
+            21.09
+          ]
+        ]
+      },
+      {
+        "id": "TR36",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            30.08,
+            84
+          ],
+          [
+            28.81,
+            84
+          ]
+        ]
+      },
+      {
+        "id": "TR37",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            24.39,
+            48.637
+          ],
+          [
+            26.203,
+            48.637
+          ]
+        ]
+      },
+      {
+        "id": "TR38",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            26.203,
+            48.637
+          ],
+          [
+            37.54,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR39",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            30.08,
+            84
+          ],
+          [
+            38.853,
+            84
+          ]
+        ]
+      },
+      {
+        "id": "TR40",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            38.853,
+            84
+          ],
+          [
+            40.79,
+            82.063
+          ]
+        ]
+      },
+      {
+        "id": "TR41",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            10.861,
+            62.166
+          ],
+          [
+            24.39,
+            48.637
+          ]
+        ]
+      },
+      {
+        "id": "TR42",
+        "netId": "N9",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            53.75,
+            21.09
+          ],
+          [
+            37.54,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR43",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            142.783,
+            36.541
+          ],
+          [
+            141.797,
+            35.554
+          ]
+        ]
+      },
+      {
+        "id": "TR44",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            131.365,
+            23.276
+          ],
+          [
+            131.365,
+            22.89
+          ]
+        ]
+      },
+      {
+        "id": "TR45",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            126.776,
+            35.576
+          ],
+          [
+            115.73,
+            35.576
+          ]
+        ]
+      },
+      {
+        "id": "TR46",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            99.21,
+            20.477
+          ],
+          [
+            103.285,
+            24.552
+          ]
+        ]
+      },
+      {
+        "id": "TR47",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            88.671,
+            41.449
+          ],
+          [
+            78.85,
+            51.27
+          ]
+        ]
+      },
+      {
+        "id": "TR48",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            141.13,
+            39.77
+          ],
+          [
+            142.783,
+            38.117
+          ]
+        ]
+      },
+      {
+        "id": "TR49",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            108.11,
+            35.576
+          ],
+          [
+            99.604,
+            35.576
+          ]
+        ]
+      },
+      {
+        "id": "TR50",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            70.048,
+            60.306
+          ],
+          [
+            67.396,
+            62.958
+          ]
+        ]
+      },
+      {
+        "id": "TR51",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            121.671,
+            41.449
+          ],
+          [
+            103.03,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR52",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            103.03,
+            39.77
+          ],
+          [
+            103.03,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR53",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            58.118,
+            62.958
+          ],
+          [
+            57.86,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR54",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            130.089,
+            24.552
+          ],
+          [
+            131.365,
+            23.276
+          ]
+        ]
+      },
+      {
+        "id": "TR55",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            103.285,
+            24.552
+          ],
+          [
+            130.089,
+            24.552
+          ]
+        ]
+      },
+      {
+        "id": "TR56",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            115.73,
+            35.576
+          ],
+          [
+            108.11,
+            35.576
+          ]
+        ]
+      },
+      {
+        "id": "TR57",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            103.03,
+            41.449
+          ],
+          [
+            88.671,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR58",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            99.604,
+            35.576
+          ],
+          [
+            97.95,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR59",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            78.85,
+            51.27
+          ],
+          [
+            70.048,
+            60.072
+          ]
+        ]
+      },
+      {
+        "id": "TR60",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            108.11,
+            35.576
+          ],
+          [
+            108.11,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR61",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            135.186,
+            35.554
+          ],
+          [
+            133.51,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR62",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            123.35,
+            39.77
+          ],
+          [
+            121.671,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR63",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            67.396,
+            62.958
+          ],
+          [
+            58.118,
+            62.958
+          ]
+        ]
+      },
+      {
+        "id": "TR64",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            70.048,
+            60.072
+          ],
+          [
+            70.048,
+            60.306
+          ]
+        ]
+      },
+      {
+        "id": "TR65",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            115.73,
+            35.576
+          ],
+          [
+            115.73,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR66",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            142.783,
+            38.117
+          ],
+          [
+            142.783,
+            36.541
+          ]
+        ]
+      },
+      {
+        "id": "TR67",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            128.43,
+            37.23
+          ],
+          [
+            126.776,
+            35.576
+          ]
+        ]
+      },
+      {
+        "id": "TR68",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            141.797,
+            35.554
+          ],
+          [
+            135.186,
+            35.554
+          ]
+        ]
+      },
+      {
+        "id": "TR69",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            125.029,
+            41.449
+          ],
+          [
+            139.451,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR70",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            42.62,
+            62.7
+          ],
+          [
+            44.282,
+            61.038
+          ]
+        ]
+      },
+      {
+        "id": "TR71",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            131.365,
+            35.085
+          ],
+          [
+            133.51,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR72",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            130.575,
+            35.085
+          ],
+          [
+            128.43,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR73",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            16.54,
+            16
+          ],
+          [
+            24.84,
+            24.3
+          ]
+        ]
+      },
+      {
+        "id": "TR74",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            131.365,
+            35.085
+          ],
+          [
+            130.575,
+            35.085
+          ]
+        ]
+      },
+      {
+        "id": "TR75",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            39.774,
+            65.342
+          ],
+          [
+            41.732,
+            63.384
+          ]
+        ]
+      },
+      {
+        "id": "TR76",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            139.451,
+            41.449
+          ],
+          [
+            141.13,
+            39.77
+          ]
+        ]
+      },
+      {
+        "id": "TR77",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            44.282,
+            61.038
+          ],
+          [
+            56.198,
+            61.038
+          ]
+        ]
+      },
+      {
+        "id": "TR78",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            133.017,
+            21.238
+          ],
+          [
+            131.365,
+            22.89
+          ]
+        ]
+      },
+      {
+        "id": "TR79",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            41.732,
+            63.384
+          ],
+          [
+            41.732,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR80",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            56.198,
+            61.038
+          ],
+          [
+            57.86,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR81",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            131.365,
+            22.89
+          ],
+          [
+            131.365,
+            35.085
+          ]
+        ]
+      },
+      {
+        "id": "TR82",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            73.77,
+            51.27
+          ],
+          [
+            78.85,
+            51.27
+          ]
+        ]
+      },
+      {
+        "id": "TR83",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            24.84,
+            24.3
+          ],
+          [
+            24.84,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR84",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            41.732,
+            54.192
+          ],
+          [
+            24.84,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR85",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            66.15,
+            43.65
+          ],
+          [
+            73.77,
+            51.27
+          ]
+        ]
+      },
+      {
+        "id": "TR86",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            136.445,
+            22.89
+          ],
+          [
+            134.793,
+            21.238
+          ]
+        ]
+      },
+      {
+        "id": "TR87",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            134.793,
+            21.238
+          ],
+          [
+            133.017,
+            21.238
+          ]
+        ]
+      },
+      {
+        "id": "TR88",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            39.774,
+            78.507
+          ],
+          [
+            39.774,
+            65.342
+          ]
+        ]
+      },
+      {
+        "id": "TR89",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            40.79,
+            79.523
+          ],
+          [
+            39.774,
+            78.507
+          ]
+        ]
+      },
+      {
+        "id": "TR90",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            123.35,
+            39.77
+          ],
+          [
+            125.029,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR91",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            41.732,
+            62.7
+          ],
+          [
+            41.732,
+            54.192
+          ]
+        ]
+      },
+      {
+        "id": "TR92",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            41.732,
+            62.7
+          ],
+          [
+            42.62,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR93",
+        "netId": "N10",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            52.755,
+            42.355
+          ],
+          [
+            47.7,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR94",
+        "netId": "N10",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            77.555,
+            42.355
+          ],
+          [
+            52.755,
+            42.355
+          ]
+        ]
+      },
+      {
+        "id": "TR95",
+        "netId": "N10",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            78.85,
+            43.65
+          ],
+          [
+            77.555,
+            42.355
+          ]
+        ]
+      },
+      {
+        "id": "TR96",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            138.985,
+            22.89
+          ],
+          [
+            128.733,
+            33.142
+          ]
+        ]
+      },
+      {
+        "id": "TR97",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            13.815,
+            35.625
+          ],
+          [
+            91.265,
+            35.625
+          ]
+        ]
+      },
+      {
+        "id": "TR98",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            12.14,
+            37.3
+          ],
+          [
+            13.815,
+            35.625
+          ]
+        ]
+      },
+      {
+        "id": "TR99",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            128.733,
+            33.142
+          ],
+          [
+            99.499,
+            33.142
+          ]
+        ]
+      },
+      {
+        "id": "TR100",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            99.499,
+            33.142
+          ],
+          [
+            95.41,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR101",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            95.41,
+            37.23
+          ],
+          [
+            92.87,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR102",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            91.265,
+            35.625
+          ],
+          [
+            92.87,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR103",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            42.839,
+            97.464
+          ],
+          [
+            59.822,
+            80.481
+          ]
+        ]
+      },
+      {
+        "id": "TR104",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            91.591,
+            36.699
+          ],
+          [
+            92.387,
+            35.903
+          ]
+        ]
+      },
+      {
+        "id": "TR105",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            29.92,
+            62.7
+          ],
+          [
+            36.715,
+            69.495
+          ]
+        ]
+      },
+      {
+        "id": "TR106",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            99.163,
+            35.903
+          ],
+          [
+            100.49,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR107",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            92.387,
+            35.903
+          ],
+          [
+            99.163,
+            35.903
+          ]
+        ]
+      },
+      {
+        "id": "TR108",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            78.555,
+            57.729
+          ],
+          [
+            79.815,
+            57.729
+          ]
+        ]
+      },
+      {
+        "id": "TR109",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            41.321,
+            97.464
+          ],
+          [
+            42.839,
+            97.464
+          ]
+        ]
+      },
+      {
+        "id": "TR110",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            59.822,
+            80.481
+          ],
+          [
+            59.822,
+            76.462
+          ]
+        ]
+      },
+      {
+        "id": "TR111",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            91.591,
+            45.953
+          ],
+          [
+            91.591,
+            36.699
+          ]
+        ]
+      },
+      {
+        "id": "TR112",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            59.822,
+            76.462
+          ],
+          [
+            78.555,
+            57.729
+          ]
+        ]
+      },
+      {
+        "id": "TR113",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            36.715,
+            69.495
+          ],
+          [
+            36.715,
+            92.858
+          ]
+        ]
+      },
+      {
+        "id": "TR114",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            36.715,
+            92.858
+          ],
+          [
+            41.321,
+            97.464
+          ]
+        ]
+      },
+      {
+        "id": "TR115",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            79.815,
+            57.729
+          ],
+          [
+            91.591,
+            45.953
+          ]
+        ]
+      },
+      {
+        "id": "TR116",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            14.668,
+            16.741
+          ],
+          [
+            14.668,
+            15.457
+          ]
+        ]
+      },
+      {
+        "id": "TR117",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            10.816,
+            20.593
+          ],
+          [
+            14.668,
+            16.741
+          ]
+        ]
+      },
+      {
+        "id": "TR118",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            27.539,
+            2.586
+          ],
+          [
+            98.756,
+            2.586
+          ]
+        ]
+      },
+      {
+        "id": "TR119",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            32.46,
+            62.7
+          ],
+          [
+            10.816,
+            41.056
+          ]
+        ]
+      },
+      {
+        "id": "TR120",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            10.816,
+            41.056
+          ],
+          [
+            10.816,
+            20.593
+          ]
+        ]
+      },
+      {
+        "id": "TR121",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            98.756,
+            2.586
+          ],
+          [
+            103.03,
+            6.86
+          ]
+        ]
+      },
+      {
+        "id": "TR122",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            103.03,
+            6.86
+          ],
+          [
+            103.03,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR123",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            14.668,
+            15.457
+          ],
+          [
+            27.539,
+            2.586
+          ]
+        ]
+      },
+      {
+        "id": "TR124",
+        "netId": "N1",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            23.34,
+            25.829
+          ],
+          [
+            130.966,
+            25.829
+          ]
+        ]
+      },
+      {
+        "id": "TR125",
+        "netId": "N1",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            13.512,
+            16
+          ],
+          [
+            23.34,
+            25.829
+          ]
+        ]
+      },
+      {
+        "id": "TR126",
+        "netId": "N1",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            130.966,
+            25.829
+          ],
+          [
+            133.905,
+            22.89
+          ]
+        ]
+      },
+      {
+        "id": "TR127",
+        "netId": "N1",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            11.46,
+            16
+          ],
+          [
+            13.512,
+            16
+          ]
+        ]
+      }
+    ],
+    "vias": [
+      {
+        "id": "VI1",
+        "netId": "N9",
+        "at": [
+          53.75,
+          21.09
+        ],
+        "drill": 1.2,
+        "diameter": 1.9
+      }
+    ]
+  },
+  "after": {
+    "traces": [
+      {
+        "id": "TR1",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            78.85,
+            56.35
+          ],
+          [
+            74.123,
+            56.35
+          ]
+        ]
+      },
+      {
+        "id": "TR2",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            24.39,
+            48.637
+          ],
+          [
+            26.203,
+            48.637
+          ]
+        ]
+      },
+      {
+        "id": "TR3",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            59.019,
+            62.054
+          ],
+          [
+            58.342,
+            61.377
+          ]
+        ]
+      },
+      {
+        "id": "TR4",
+        "netId": "N7",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            45.16,
+            62.7
+          ],
+          [
+            50.029,
+            57.831
+          ]
+        ]
+      },
+      {
+        "id": "TR5",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            86.495,
+            10.317
+          ],
+          [
+            59.512,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR6",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            59.512,
+            56.716
+          ],
+          [
+            59.512,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR7",
+        "netId": "N8",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            99.21,
+            15.397
+          ],
+          [
+            84.584,
+            30.023
+          ]
+        ]
+      },
+      {
+        "id": "TR8",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            81.248,
+            30.819
+          ],
+          [
+            81.248,
+            43.792
+          ]
+        ]
+      },
+      {
+        "id": "TR9",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            78.85,
+            48.73
+          ],
+          [
+            68.45,
+            59.13
+          ]
+        ]
+      },
+      {
+        "id": "TR10",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            40.79,
+            84.603
+          ],
+          [
+            52.78,
+            72.613
+          ]
+        ]
+      },
+      {
+        "id": "TR11",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            40.79,
+            79.523
+          ],
+          [
+            39.774,
+            78.507
+          ]
+        ]
+      },
+      {
+        "id": "TR12",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            128.43,
+            37.23
+          ],
+          [
+            126.776,
+            35.576
+          ]
+        ]
+      },
+      {
+        "id": "TR13",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            28.81,
+            84
+          ],
+          [
+            10.861,
+            66.051
+          ]
+        ]
+      },
+      {
+        "id": "TR14",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            52.78,
+            72.613
+          ],
+          [
+            52.78,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR15",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            66.961,
+            62.054
+          ],
+          [
+            59.019,
+            62.054
+          ]
+        ]
+      },
+      {
+        "id": "TR16",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            54.103,
+            61.377
+          ],
+          [
+            52.78,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR17",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            68.45,
+            59.13
+          ],
+          [
+            68.45,
+            60.565
+          ]
+        ]
+      },
+      {
+        "id": "TR18",
+        "netId": "N7",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            50.029,
+            57.831
+          ],
+          [
+            67.209,
+            57.831
+          ]
+        ]
+      },
+      {
+        "id": "TR19",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            81.248,
+            43.792
+          ],
+          [
+            78.85,
+            46.19
+          ]
+        ]
+      },
+      {
+        "id": "TR20",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            66.635,
+            63.839
+          ],
+          [
+            40.79,
+            89.683
+          ]
+        ]
+      },
+      {
+        "id": "TR21",
+        "netId": "N8",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            84.584,
+            42.996
+          ],
+          [
+            78.85,
+            48.73
+          ]
+        ]
+      },
+      {
+        "id": "TR22",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            58.342,
+            61.377
+          ],
+          [
+            54.103,
+            61.377
+          ]
+        ]
+      },
+      {
+        "id": "TR23",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            40.79,
+            87.143
+          ],
+          [
+            45.16,
+            82.773
+          ]
+        ]
+      },
+      {
+        "id": "TR24",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            99.21,
+            10.317
+          ],
+          [
+            86.495,
+            10.317
+          ]
+        ]
+      },
+      {
+        "id": "TR25",
+        "netId": "N5",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            19.92,
+            84
+          ],
+          [
+            21.472,
+            84
+          ]
+        ]
+      },
+      {
+        "id": "TR26",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            30.08,
+            84
+          ],
+          [
+            38.853,
+            84
+          ]
+        ]
+      },
+      {
+        "id": "TR27",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            10.861,
+            66.051
+          ],
+          [
+            10.861,
+            62.166
+          ]
+        ]
+      },
+      {
+        "id": "TR28",
+        "netId": "N7",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            67.209,
+            57.831
+          ],
+          [
+            78.85,
+            46.19
+          ]
+        ]
+      },
+      {
+        "id": "TR29",
+        "netId": "N5",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            27.155,
+            89.683
+          ],
+          [
+            40.79,
+            89.683
+          ]
+        ]
+      },
+      {
+        "id": "TR30",
+        "netId": "N8",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            68.45,
+            60.565
+          ],
+          [
+            66.961,
+            62.054
+          ]
+        ]
+      },
+      {
+        "id": "TR31",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            45.16,
+            82.773
+          ],
+          [
+            45.16,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR32",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            30.08,
+            84
+          ],
+          [
+            28.81,
+            84
+          ]
+        ]
+      },
+      {
+        "id": "TR33",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            66.635,
+            63.839
+          ],
+          [
+            59.512,
+            56.716
+          ]
+        ]
+      },
+      {
+        "id": "TR34",
+        "netId": "N7",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            99.21,
+            12.857
+          ],
+          [
+            81.248,
+            30.819
+          ]
+        ]
+      },
+      {
+        "id": "TR35",
+        "netId": "N5",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            21.472,
+            84
+          ],
+          [
+            27.155,
+            89.683
+          ]
+        ]
+      },
+      {
+        "id": "TR36",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            74.123,
+            56.35
+          ],
+          [
+            66.635,
+            63.839
+          ]
+        ]
+      },
+      {
+        "id": "TR37",
+        "netId": "N5",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            57.86,
+            37.3
+          ],
+          [
+            59.512,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR38",
+        "netId": "N8",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            84.584,
+            30.023
+          ],
+          [
+            84.584,
+            42.996
+          ]
+        ]
+      },
+      {
+        "id": "TR39",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            38.853,
+            84
+          ],
+          [
+            40.79,
+            82.063
+          ]
+        ]
+      },
+      {
+        "id": "TR40",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            10.861,
+            62.166
+          ],
+          [
+            24.39,
+            48.637
+          ]
+        ]
+      },
+      {
+        "id": "TR41",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            26.203,
+            48.637
+          ],
+          [
+            37.54,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR42",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            123.35,
+            39.77
+          ],
+          [
+            125.029,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR43",
+        "netId": "N10",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            77.555,
+            42.355
+          ],
+          [
+            52.755,
+            42.355
+          ]
+        ]
+      },
+      {
+        "id": "TR44",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            142.783,
+            38.117
+          ],
+          [
+            142.783,
+            36.541
+          ]
+        ]
+      },
+      {
+        "id": "TR45",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            88.671,
+            41.449
+          ],
+          [
+            78.85,
+            51.27
+          ]
+        ]
+      },
+      {
+        "id": "TR46",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            141.13,
+            39.77
+          ],
+          [
+            142.783,
+            38.117
+          ]
+        ]
+      },
+      {
+        "id": "TR47",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            78.85,
+            51.27
+          ],
+          [
+            70.048,
+            60.072
+          ]
+        ]
+      },
+      {
+        "id": "TR48",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            16.54,
+            16
+          ],
+          [
+            24.84,
+            24.3
+          ]
+        ]
+      },
+      {
+        "id": "TR49",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            130.575,
+            35.085
+          ],
+          [
+            128.43,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR50",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            41.732,
+            54.192
+          ],
+          [
+            24.84,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR51",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            41.732,
+            62.7
+          ],
+          [
+            41.732,
+            54.192
+          ]
+        ]
+      },
+      {
+        "id": "TR52",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            115.73,
+            35.576
+          ],
+          [
+            108.11,
+            35.576
+          ]
+        ]
+      },
+      {
+        "id": "TR53",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            136.445,
+            22.89
+          ],
+          [
+            134.793,
+            21.238
+          ]
+        ]
+      },
+      {
+        "id": "TR54",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            58.118,
+            62.958
+          ],
+          [
+            57.86,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR55",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            130.089,
+            24.552
+          ],
+          [
+            131.365,
+            23.276
+          ]
+        ]
+      },
+      {
+        "id": "TR56",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            134.793,
+            21.238
+          ],
+          [
+            133.017,
+            21.238
+          ]
+        ]
+      },
+      {
+        "id": "TR57",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            14.668,
+            16.741
+          ],
+          [
+            14.668,
+            15.457
+          ]
+        ]
+      },
+      {
+        "id": "TR58",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            142.783,
+            36.541
+          ],
+          [
+            141.797,
+            35.554
+          ]
+        ]
+      },
+      {
+        "id": "TR59",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            135.186,
+            35.554
+          ],
+          [
+            133.51,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR60",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            39.774,
+            78.507
+          ],
+          [
+            39.774,
+            65.342
+          ]
+        ]
+      },
+      {
+        "id": "TR61",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            67.396,
+            62.958
+          ],
+          [
+            58.118,
+            62.958
+          ]
+        ]
+      },
+      {
+        "id": "TR62",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            41.732,
+            62.7
+          ],
+          [
+            42.62,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR63",
+        "netId": "N10",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            52.755,
+            42.355
+          ],
+          [
+            47.7,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR64",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            108.11,
+            35.576
+          ],
+          [
+            99.604,
+            35.576
+          ]
+        ]
+      },
+      {
+        "id": "TR65",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            131.365,
+            35.085
+          ],
+          [
+            133.51,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR66",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            103.03,
+            39.77
+          ],
+          [
+            103.03,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR67",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            14.668,
+            15.457
+          ],
+          [
+            27.539,
+            2.586
+          ]
+        ]
+      },
+      {
+        "id": "TR68",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            125.029,
+            41.449
+          ],
+          [
+            139.451,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR69",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            141.797,
+            35.554
+          ],
+          [
+            135.186,
+            35.554
+          ]
+        ]
+      },
+      {
+        "id": "TR70",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            123.35,
+            39.77
+          ],
+          [
+            121.671,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR71",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            12.14,
+            37.3
+          ],
+          [
+            13.815,
+            35.625
+          ]
+        ]
+      },
+      {
+        "id": "TR72",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            131.365,
+            23.276
+          ],
+          [
+            131.365,
+            22.89
+          ]
+        ]
+      },
+      {
+        "id": "TR73",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            73.77,
+            51.27
+          ],
+          [
+            78.85,
+            51.27
+          ]
+        ]
+      },
+      {
+        "id": "TR74",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            66.15,
+            43.65
+          ],
+          [
+            73.77,
+            51.27
+          ]
+        ]
+      },
+      {
+        "id": "TR75",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            70.048,
+            60.306
+          ],
+          [
+            67.396,
+            62.958
+          ]
+        ]
+      },
+      {
+        "id": "TR76",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            39.774,
+            65.342
+          ],
+          [
+            41.732,
+            63.384
+          ]
+        ]
+      },
+      {
+        "id": "TR77",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            139.451,
+            41.449
+          ],
+          [
+            141.13,
+            39.77
+          ]
+        ]
+      },
+      {
+        "id": "TR78",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            126.776,
+            35.576
+          ],
+          [
+            115.73,
+            35.576
+          ]
+        ]
+      },
+      {
+        "id": "TR79",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            121.671,
+            41.449
+          ],
+          [
+            103.03,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR80",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            131.365,
+            35.085
+          ],
+          [
+            130.575,
+            35.085
+          ]
+        ]
+      },
+      {
+        "id": "TR81",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            115.73,
+            35.576
+          ],
+          [
+            115.73,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR82",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            103.03,
+            41.449
+          ],
+          [
+            88.671,
+            41.449
+          ]
+        ]
+      },
+      {
+        "id": "TR83",
+        "netId": "N10",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            78.85,
+            43.65
+          ],
+          [
+            77.555,
+            42.355
+          ]
+        ]
+      },
+      {
+        "id": "TR84",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            13.815,
+            35.625
+          ],
+          [
+            91.265,
+            35.625
+          ]
+        ]
+      },
+      {
+        "id": "TR85",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            133.017,
+            21.238
+          ],
+          [
+            131.365,
+            22.89
+          ]
+        ]
+      },
+      {
+        "id": "TR86",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            44.282,
+            61.038
+          ],
+          [
+            56.198,
+            61.038
+          ]
+        ]
+      },
+      {
+        "id": "TR87",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            70.048,
+            60.072
+          ],
+          [
+            70.048,
+            60.306
+          ]
+        ]
+      },
+      {
+        "id": "TR88",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            103.285,
+            24.552
+          ],
+          [
+            130.089,
+            24.552
+          ]
+        ]
+      },
+      {
+        "id": "TR89",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            131.365,
+            22.89
+          ],
+          [
+            131.365,
+            35.085
+          ]
+        ]
+      },
+      {
+        "id": "TR90",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            99.21,
+            20.477
+          ],
+          [
+            103.285,
+            24.552
+          ]
+        ]
+      },
+      {
+        "id": "TR91",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            138.985,
+            22.89
+          ],
+          [
+            128.733,
+            33.142
+          ]
+        ]
+      },
+      {
+        "id": "TR92",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            56.198,
+            61.038
+          ],
+          [
+            57.86,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR93",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            108.11,
+            35.576
+          ],
+          [
+            108.11,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR94",
+        "netId": "N6",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            99.604,
+            35.576
+          ],
+          [
+            97.95,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR95",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            42.62,
+            62.7
+          ],
+          [
+            44.282,
+            61.038
+          ]
+        ]
+      },
+      {
+        "id": "TR96",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            24.84,
+            24.3
+          ],
+          [
+            24.84,
+            37.3
+          ]
+        ]
+      },
+      {
+        "id": "TR97",
+        "netId": "N6",
+        "layer": "bottom",
+        "width": 1,
+        "points": [
+          [
+            41.732,
+            63.384
+          ],
+          [
+            41.732,
+            62.7
+          ]
+        ]
+      },
+      {
+        "id": "TR98",
+        "netId": "N9",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            37.54,
+            37.3
+          ],
+          [
+            53.75,
+            21.09
+          ]
+        ]
+      },
+      {
+        "id": "TR99",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            32.46,
+            62.7
+          ],
+          [
+            10.816,
+            41.056
+          ]
+        ]
+      },
+      {
+        "id": "TR100",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            59.822,
+            80.481
+          ],
+          [
+            59.822,
+            76.462
+          ]
+        ]
+      },
+      {
+        "id": "TR101",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            103.03,
+            6.86
+          ],
+          [
+            103.03,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR102",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            36.715,
+            92.858
+          ],
+          [
+            41.321,
+            97.464
+          ]
+        ]
+      },
+      {
+        "id": "TR103",
+        "netId": "N1",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            23.34,
+            25.829
+          ],
+          [
+            130.966,
+            25.829
+          ]
+        ]
+      },
+      {
+        "id": "TR104",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            99.163,
+            35.903
+          ],
+          [
+            100.49,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR105",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            99.499,
+            33.142
+          ],
+          [
+            95.41,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR106",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            36.715,
+            69.495
+          ],
+          [
+            36.715,
+            92.858
+          ]
+        ]
+      },
+      {
+        "id": "TR107",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            78.555,
+            57.729
+          ],
+          [
+            79.815,
+            57.729
+          ]
+        ]
+      },
+      {
+        "id": "TR108",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            41.321,
+            97.464
+          ],
+          [
+            42.839,
+            97.464
+          ]
+        ]
+      },
+      {
+        "id": "TR109",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            29.92,
+            62.7
+          ],
+          [
+            36.715,
+            69.495
+          ]
+        ]
+      },
+      {
+        "id": "TR110",
+        "netId": "N1",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            11.46,
+            16
+          ],
+          [
+            13.512,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "TR111",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            98.756,
+            2.586
+          ],
+          [
+            103.03,
+            6.86
+          ]
+        ]
+      },
+      {
+        "id": "TR112",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            92.387,
+            35.903
+          ],
+          [
+            99.163,
+            35.903
+          ]
+        ]
+      },
+      {
+        "id": "TR113",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            59.822,
+            76.462
+          ],
+          [
+            78.555,
+            57.729
+          ]
+        ]
+      },
+      {
+        "id": "TR114",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            91.591,
+            36.699
+          ],
+          [
+            92.387,
+            35.903
+          ]
+        ]
+      },
+      {
+        "id": "TR115",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            27.539,
+            2.586
+          ],
+          [
+            98.756,
+            2.586
+          ]
+        ]
+      },
+      {
+        "id": "TR116",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            10.816,
+            20.593
+          ],
+          [
+            14.668,
+            16.741
+          ]
+        ]
+      },
+      {
+        "id": "TR117",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            42.839,
+            97.464
+          ],
+          [
+            59.822,
+            80.481
+          ]
+        ]
+      },
+      {
+        "id": "TR118",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            95.41,
+            37.23
+          ],
+          [
+            92.87,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR119",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            91.591,
+            45.953
+          ],
+          [
+            91.591,
+            36.699
+          ]
+        ]
+      },
+      {
+        "id": "TR120",
+        "netId": "N9",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            53.75,
+            21.09
+          ],
+          [
+            53.75,
+            20.59
+          ]
+        ]
+      },
+      {
+        "id": "TR121",
+        "netId": "N1",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            13.512,
+            16
+          ],
+          [
+            23.34,
+            25.829
+          ]
+        ]
+      },
+      {
+        "id": "TR122",
+        "netId": "N1",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            130.966,
+            25.829
+          ],
+          [
+            133.905,
+            22.89
+          ]
+        ]
+      },
+      {
+        "id": "TR123",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            128.733,
+            33.142
+          ],
+          [
+            99.499,
+            33.142
+          ]
+        ]
+      },
+      {
+        "id": "TR124",
+        "netId": "N11",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            10.816,
+            41.056
+          ],
+          [
+            10.816,
+            20.593
+          ]
+        ]
+      },
+      {
+        "id": "TR125",
+        "netId": "N12",
+        "layer": "bottom",
+        "width": 0.25,
+        "points": [
+          [
+            79.815,
+            57.729
+          ],
+          [
+            91.591,
+            45.953
+          ]
+        ]
+      },
+      {
+        "id": "TR126",
+        "netId": "N4",
+        "layer": "top",
+        "width": 1,
+        "points": [
+          [
+            91.265,
+            35.625
+          ],
+          [
+            92.87,
+            37.23
+          ]
+        ]
+      },
+      {
+        "id": "TR127",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            97.057,
+            20.09
+          ],
+          [
+            54.25,
+            20.09
+          ]
+        ]
+      },
+      {
+        "id": "TR128",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            54.25,
+            20.09
+          ],
+          [
+            53.75,
+            20.59
+          ]
+        ]
+      },
+      {
+        "id": "TR129",
+        "netId": "N9",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            99.21,
+            17.937
+          ],
+          [
+            97.057,
+            20.09
+          ]
+        ]
+      }
+    ],
+    "vias": [
+      {
+        "id": "VI1",
+        "netId": "N9",
+        "at": [
+          53.75,
+          20.59
+        ],
+        "drill": 1.2,
+        "diameter": 1.9
+      }
+    ]
+  }
+}

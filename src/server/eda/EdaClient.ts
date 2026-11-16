@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { CircuitElement, DrcFinding, RouteRequest, RouteResult } from '@core/boardCircuit';
 import { WorkerHost } from '../threads/WorkerHost';
 import { localEda, type EdaApi } from './Eda';
+import type { GeometryFinding } from './geometryFindings';
 
 /** The EDA core in a worker thread: routing a board takes seconds and must not stall the server. */
 export class WorkerEda implements EdaApi {
@@ -18,6 +19,10 @@ export class WorkerEda implements EdaApi {
 
   check(circuit: CircuitElement[], size: { width: number; height: number }): Promise<DrcFinding[]> {
     return this.host.call('check', [circuit, size]) as Promise<DrcFinding[]>;
+  }
+
+  checkGeometry(circuit: CircuitElement[], size: { width: number; height: number }): Promise<GeometryFinding[]> {
+    return this.host.call('checkGeometry', [circuit, size]) as Promise<GeometryFinding[]>;
   }
 
   gerbers(circuit: CircuitElement[]): Promise<Record<string, string>> {

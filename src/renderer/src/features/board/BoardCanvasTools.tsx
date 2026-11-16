@@ -1,17 +1,22 @@
 import { Focus, Layers2, MousePointer2, PanelRight, RotateCw, Route, Scan, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { PcbViewSettings } from '@core/pcbView';
 
 interface Props {
-  view: PcbViewSettings; tool: 'select' | 'route'; locked: boolean; draft: boolean; placed: boolean; selected: boolean;
-  setTool(tool: 'select' | 'route'): void; rotate(): void; remove(): void; zoom(factor: number): void; fit(): void; focus(): void;
+  view: PcbViewSettings; tool: 'select' | 'route' | 'drag' | 'slide'; locked: boolean; draft: boolean; placed: boolean; selected: boolean;
+  editing?: ('drag' | 'slide')[];
+  positionLock: ReactNode;
+  setTool(tool: 'select' | 'route' | 'drag' | 'slide'): void; rotate(): void; remove(): void; zoom(factor: number): void; fit(): void; focus(): void;
   singleLayer(): void; preset(view: PcbViewSettings['view']): void; exportModel(): void;
   /** Properties of what is selected — or of the board — are asked for here (brief 129): a click on the canvas opens nothing. */
   properties(): void; propertiesOpen: boolean;
 }
-export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, setTool, rotate, remove, zoom, fit, focus, singleLayer, preset, exportModel, properties, propertiesOpen }: Props) {
+export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, positionLock, editing = [], setTool, rotate, remove, zoom, fit, focus, singleLayer, preset, exportModel, properties, propertiesOpen }: Props) {
   return <div className="pcb-canvas-tools" role="toolbar" aria-label="PCB canvas tools">{view.mode === '2d' ? <>
     <button className={'btn sm ' + (tool === 'select' ? 'on' : '')} title="Select & arrange (V)" aria-pressed={tool === 'select'} disabled={locked} onClick={() => setTool('select')}><MousePointer2 size={14} />Select</button>
-    <button className={'btn sm ' + (tool === 'route' ? 'on' : '')} title="Route copper (X)" aria-pressed={tool === 'route'} disabled={locked} onClick={() => setTool('route')}><Route size={14} />Route</button><span />
+    <button className={'btn sm ' + (tool === 'route' ? 'on' : '')} title="Route copper (X)" aria-pressed={tool === 'route'} disabled={locked} onClick={() => setTool('route')}><Route size={14} />Route</button>
+    {editing.length > 0 && <select className="pcb-copper-edit-select" aria-label="Edit existing copper" title="Native KiCad connected copper editing" value={tool === 'drag' || tool === 'slide' ? tool : ''} disabled={locked || draft} onChange={(event) => setTool(event.target.value as 'drag' | 'slide')}><option value="" disabled>Edit copper</option>{editing.includes('drag') && <option value="drag">Drag corner / via (G)</option>}{editing.includes('slide') && <option value="slide">Slide track (D)</option>}</select>}
+    {positionLock}<span />
     <button className="icon-btn" title="Rotate selected component (R)" aria-label="Rotate component" disabled={locked || !placed || draft} onClick={rotate}><RotateCw size={15} /></button>
     <button className="icon-btn" title="Remove selected copper or placement (Delete)" aria-label="Remove selected item from board" disabled={locked || !selected || draft} onClick={remove}><Trash2 size={14} /></button>
     <button className={'btn sm ' + (propertiesOpen ? 'on' : '')} title="Properties of what is selected, or of the board" aria-pressed={propertiesOpen} disabled={locked} onClick={properties}><PanelRight size={14} />Properties</button><span />

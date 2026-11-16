@@ -103,6 +103,11 @@ export function buildBoardGeometry(scene: Board3DScene, showHoles = true): Board
       if (showHoles && pad.drill > 0) ring.holes.push(new Path(circle(pad.x, pad.y, pad.drill / 2).reverse().map(([x, y]) => new Vector2(x, y))));
       add(ring, pads);
     }
+    for (const zone of (scene.zones ?? []).filter((zone) => zone.layer === layer.id)) for (const polygon of zone.polygons) {
+      const filled = shapeOf(polygon.outer);
+      filled.holes.push(...polygon.holes.map((ring) => new Path(ring.map(([x, y]) => new Vector2(x, y)))));
+      add(filled, tracks);
+    }
     for (const trace of scene.traces.filter((trace) => trace.layer === layer.id)) {
       const polygons = trace.points.map(([x, y]) => circle(x, y, trace.width / 2, 16));
       trace.points.slice(1).forEach((b, i) => {

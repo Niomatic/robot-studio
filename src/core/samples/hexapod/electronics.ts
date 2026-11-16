@@ -86,6 +86,7 @@ export function buildElectronics(asm: Assembler, run: Run, body: Body, legs: Leg
   // ── the carrier board: what is soldered or socketed on it, where
   run({ type: 'pcb.board', width: BOARD.width, height: BOARD.height });
   run({ type: 'pcb.configure', boardId: 'PCB1', configuration: {
+    units: 'mm',
     stackup: { copperLayers: 2, thickness: BOARD.thickness, copperThickness: .07, solderMaskColor: 'green' },
     rules: { signalWidth: .25, powerWidth: 1, clearance: .25, edgeClearance: .5, viaDrill: 1.2, viaDiameter: 1.9 },
     holes: BOARD_POSTS.map(([x, y], i) => ({ id: 'CHASSIS' + (i + 1), at: [x + BOARD.width / 2, BOARD.height / 2 - y], diameter: M3.close })),

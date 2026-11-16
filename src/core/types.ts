@@ -8,12 +8,18 @@
 import type { DeployTarget } from './deploy';
 import type { SolidDef } from './solid';
 import type { PcbEngineeringSpec } from './pcbEngineeringSpec';
+import type { PcbRoutingRules } from './pcbRoutingRules';
+import type { PcbNetClasses } from './pcbNetClasses';
+import type { PcbKeepout, PcbZone, PcbZoneFill } from './pcbZones';
+import type { PcbTeardrops } from './pcbTeardrops';
+import type { PcbStitching } from './pcbStitching';
 import type { SchematicSymbol } from './symbols';
 import type { ElectricalRole, SchematicList, SchematicSection } from './electricalRole';
 import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicAppearance';
 import type { SchematicOverviewLayout } from './schematicOverview';
 import type { SchematicWire } from './schematicWires';
 import type { PcbCopperLayer, PcbStackup, PcbRuleOverrides, PcbMountingHole } from './pcbConfiguration';
+import type { PcbUnits } from './pcbUnits';
 import type { PcbViewSettings } from './pcbView';
 import type { RobotView } from './robotView';
 import type { PcbFootprint } from './pcbFootprint';
@@ -576,6 +582,8 @@ export interface PcbPlacement {
   /** Degrees, counter-clockwise seen from the top. */
   rotation: number;
   side: PcbSide;
+  /** Freeze footprint position, rotation and mount side until explicitly unlocked. */
+  locked?: boolean;
 }
 
 export interface PcbTrace {
@@ -594,10 +602,13 @@ export interface PcbVia {
   /** Hole and copper diameter, mm. */
   drill: number;
   diameter: number;
+  /** The via stitching that placed it (a free via joined to its net's pours), absent for routing vias. */
+  stitch?: string;
 }
 
 /** PCB coordinates: mm, origin at the board's top-left corner, +Y down. */
 export interface Pcb {
+  units?: PcbUnits;
   width: number;
   height: number;
   placements: Record<string, PcbPlacement>;
@@ -609,6 +620,16 @@ export interface Pcb {
   holes?: PcbMountingHole[];
   /** Explicit calculation assumptions and rail budgets; physical qualification is separate. */
   engineering?: PcbEngineeringSpec;
+  /** Explicit differential-pair identities and path length/skew targets. */
+  routing?: PcbRoutingRules;
+  netClasses?: PcbNetClasses;
+  zones?: PcbZone[];
+  keepouts?: PcbKeepout[];
+  zoneFill?: PcbZoneFill;
+  /** Teardrops KiCad makes at track-to-pad and track-to-via joints during the native fill; absent = none. */
+  teardrops?: PcbTeardrops;
+  /** Fields of free vias that tie a net's pours on several layers together. */
+  stitching?: PcbStitching[];
 }
 
 export interface FirmwareFile {

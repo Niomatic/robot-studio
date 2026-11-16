@@ -6,8 +6,9 @@ const canonical = (value: unknown): unknown => Array.isArray(value) ? value.map(
 const referenceKey = JSON.stringify(canonical(reference.request));
 
 /**
- * Reuse the reference robot's native-checked Freerouting copper only for its exact
+ * Reuse the reference robot's native-checked routed/edited copper only for its exact
  * physical request. A fresh install can open the sample without optional toolchains.
+ * Its SERVO_EN via and connected run include checked native KiCad Drag and Slide.
  * This is design data, never a manufacturing approval: exports run current checks.
  */
 export function h1ReferenceRouting(request: RouteRequest): RouteResult | null {

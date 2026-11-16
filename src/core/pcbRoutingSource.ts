@@ -1,6 +1,6 @@
 import { pcbPads, type PcbPad } from './pcb';
 import { resolvedFootprint } from './pcbFootprint';
-import { pcbConfiguration } from './pcbConfiguration';
+import { pcbPhysicalConfiguration } from './pcbConfiguration';
 import type { ModuleLookup, Project } from './types';
 
 export type PcbRoutingPad = Pick<PcbPad, 'key' | 'partId' | 'pinId' | 'x' | 'y' | 'size' | 'drill' | 'shape' | 'rotation'>;
@@ -14,5 +14,5 @@ export function pcbRoutingSource(project: Project, lookup: ModuleLookup, netId: 
     const part = project.parts.find((part) => part.id === id), def = part && lookup(part.moduleId);
     return [id, def ? resolvedFootprint(def) : null];
   });
-  return JSON.stringify([project.pcb.width, project.pcb.height, pcbConfiguration(project.pcb), orderedRoutingPads(pcbPads(project, lookup)), interfaces, nodes]);
+  return JSON.stringify([project.pcb.width, project.pcb.height, pcbPhysicalConfiguration(project.pcb), orderedRoutingPads(pcbPads(project, lookup)), interfaces, nodes, project.pcb.zones ?? [], project.pcb.keepouts ?? []]);
 }

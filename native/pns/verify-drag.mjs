@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..'),flag=process.argv.indexOf('--executable');
+const executable=flag<0?resolve(root,'.tools/kicad-pns/robot-pns.exe'):resolve(process.argv[flag+1]);
+const evidence=resolve(root,'.tools/pns-spike/drag-proof');mkdirSync(evidence,{recursive:true});
+const nm=value=>Math.round(value*1e6),at=(x,y)=>[nm(x),nm(y)],op=(method,params={})=>({method,params});
+const pad=(id,netId,x,y)=>({id:'pad:'+id,key:id,netId,atNm:at(x,y),sizeNm:at(1.2,1.2),drillNm:nm(.6),shape:'circle',rotation:0});
+const segment=(id,netId,a,b,layer='top')=>({id,sourceId:id,netId,layer,widthNm:nm(.5),pointsNm:[at(...a),at(...b)]});
+function fixture(){return{sizeNm:at(30,20),layers:['top','bottom'],layerZNm:[0,nm(1.6)],nets:[{id:'A',name:'A',minWidthNm:nm(.25)},{id:'B',name:'B',minWidthNm:nm(.25)}],pads:[pad('A1','A',5,5),pad('A2','A',25,5),pad('B1','B',2,12),pad('B2','B',28,12)],holes:[],traces:[segment('A0','A',[5,5],[10,10]),segment('A1','A',[10,10],[20,10]),segment('A2','A',[20,10],[25,5]),segment('B0','B',[2,12],[28,12])],vias:[],rules:{clearanceNm:nm(.2),edgeClearanceNm:nm(.5),viaDrillNm:nm(.4),viaDiameterNm:nm(.8)}}}
+function run(name,snapshot,ops,reject=false){const requests=[op('hello'),op('init',{snapshot}),...ops].map((value,index)=>({id:index+1,...value}));const proc=spawnSync(executable,[],{input:requests.map(value=>JSON.stringify(value)).join('\n')+'\n',encoding:'utf8',timeout:20000,maxBuffer:16*1024*1024,windowsHide:true,env:{...process.env,PATH:resolve(root,'.tools/kicad-pns-build/deps/wx-3.3.3/lib/vc14x_x64_dll')+';'+process.env.PATH}});const replies=proc.stdout.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));writeFileSync(resolve(evidence,name+'.json'),JSON.stringify({requests,replies,stderr:proc.stderr,exitCode:proc.status},null,2));assert.equal(proc.status,0,proc.stderr);assert.equal(replies.length,requests.length);assert.deepEqual(replies[0].result.editing,['slide','drag']);if(!reject)for(const reply of replies)assert.equal(reply.ok,true,name+':'+reply.error);console.log('PASS',name);return replies;}
+const slide=op('start-drag',{kind:'slide',netId:'A',anchorId:'A1',atNm:at(15,10),layer:'top',behavior:'shove'});
+const moved=op('move',{atNm:at(15,12)}),fixed=op('fix',{atNm:at(15,12),finish:true});
+const slid=run('slide-and-shove-foreign-copper',fixture(),[slide,moved,op('checkpoint'),fixed]).at(-1).result.state;
+assert.equal(slid.status,'idle');assert(slid.traces.some(t=>t.netId==='B'&&t.pointsNm.some(p=>p[1]>nm(12))));assert(slid.traces.every(t=>t.sourceId));
+const restored=run('slide-terminal-checkpoint-restore',fixture(),[slide,moved,op('checkpoint'),fixed,op('restore'),fixed]).at(-1).result.state;assert.equal(restored.status,'idle');
+const free=fixture();free.traces=free.traces.filter(t=>t.netId==='A');free.pads=free.pads.filter(p=>p.netId==='A');
+const arbitrary=run('native-free-angle-corner-drag',free,[op('start-drag',{kind:'drag',netId:'A',anchorId:'A1',atNm:at(10,10),layer:'top',behavior:'highlight'}),op('move',{atNm:at(11,13)}),op('fix',{atNm:at(11,13),finish:true})]).at(-1).result.state;
+assert(arbitrary.traces.some(t=>{const dx=Math.abs(t.pointsNm[0][0]-t.pointsNm[1][0]),dy=Math.abs(t.pointsNm[0][1]-t.pointsNm[1][1]);return dx&&dy&&dx!==dy;}));
+const via=fixture();via.pads=[pad('A1','A',5,10),pad('A2','A',25,10)];via.traces=[segment('A0','A',[5,10],[15,10]),segment('A1','A',[15,10],[25,10],'bottom')];via.vias=[{id:'V1',sourceId:'V1',netId:'A',atNm:at(15,10),drillNm:nm(.4),diameterNm:nm(.8)}];
+const viaStart=op('start-drag',{kind:'drag',netId:'A',anchorId:'V1',atNm:at(15,10),layer:'bottom',behavior:'shove'});
+const viaReplies=run('native-via-drag-multilayer-fanout',via,[viaStart,op('move',{atNm:at(16,13)}),op('fix',{atNm:at(16,13),finish:true})]);
+assert.equal(viaReplies[2].result.state.activeLayer,'bottom');assert.equal(viaReplies[3].result.state.activeLayer,'bottom');
+const dragged=viaReplies.at(-1).result.state;
+assert.equal(dragged.vias.length,1);assert.deepEqual(dragged.vias[0].atNm,at(16,13));assert.equal(dragged.vias[0].sourceId,'V1');assert(dragged.traces.some(t=>t.layer==='bottom'));assert(dragged.traces.some(t=>t.layer==='top'));
+const cancelled=run('drag-cancel-keeps-original-copper',fixture(),[slide,moved,op('cancel')]).at(-1).result.state;assert.equal(cancelled.traces.length,4);assert.deepEqual(cancelled.traces.map(t=>t.pointsNm).sort(),fixture().traces.map(t=>t.pointsNm).sort());
+assert.equal(run('reject-via-slide',via,[op('start-drag',{...viaStart.params,kind:'slide'})],true).at(-1).ok,false);
+assert.equal(run('reject-free-angle-shove-claim',free,[op('start-drag',{kind:'drag',netId:'A',anchorId:'A1',atNm:at(10,10),layer:'top',behavior:'shove'})],true).at(-1).ok,false);
+const keepout=fixture();keepout.keepouts=[{id:'K1',layers:['top'],polygonNm:{outer:[at(13,14),at(17,14),at(17,17),at(13,17)],holes:[]},tracks:true,vias:true,pads:true,pours:true}];
+const blocked=run('native-drag-collision-status-and-correction',keepout,[op('start-drag',{...slide.params,behavior:'highlight'}),op('move',{atNm:at(15,15)}),op('fix',{atNm:at(15,15),finish:true}),op('move',{atNm:at(15,11)}),op('fix',{atNm:at(15,11),finish:true})],true);
+assert.equal(blocked[3].result.state.status,'blocked');assert.equal(blocked[4].ok,false);assert.equal(blocked.at(-1).ok,true);assert.equal(blocked.at(-1).result.state.status,'idle');
+console.log('8 actual KiCad DRAGGER proofs passed.');

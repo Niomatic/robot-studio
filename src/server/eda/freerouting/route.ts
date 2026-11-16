@@ -19,7 +19,7 @@ export async function routeNative(request: RouteRequest, toolsDir?: string): Pro
     await Promise.all([
       writeFile(join(folder, 'robot.kicad_pcb'), native.board), writeFile(join(folder, 'robot.kicad_pro'), native.project),
       writeFile(join(folder, 'robot.kicad_dru'), native.rules), writeFile(join(folder, 'bridge.py'), PYTHON_BRIDGE),
-      writeFile(join(folder, 'request.json'), JSON.stringify({ origin: native.origin })),
+      writeFile(join(folder, 'request.json'), JSON.stringify({ origin: native.origin, keepouts: native.keepouts })),
     ]);
     const invoke = async (file: string, args: string[], timeoutMs = 120000) => {
       const result = await runKicad(file, args, { timeoutMs, cwd: folder });

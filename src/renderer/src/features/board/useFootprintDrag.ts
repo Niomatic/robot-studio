@@ -38,7 +38,7 @@ export function useFootprintDrag(project: Project, scale: number, boardId: strin
       const stale = boardInteractionConflict(current, source, state.boardId, state.pcbView.mode) ?? placementEditConflict(current, source, id, project.pcb.placements[id] ?? null);
       if (stale) return useApp.getState().toast('info', stale);
       const before = boardLayout(current, boardId).placements[id];
-      if (!before) return;
+      if (!before || before.locked) return;
       e.preventDefault();
       (e.currentTarget as Element).setPointerCapture(e.pointerId);
       session.current = { id, source: { projectId: current.id, boardId }, before: { ...before }, config: placementBoardIdentity(current, boardId), clientX: e.clientX, clientY: e.clientY, pointer: e.pointerId, element: e.currentTarget, point: { id, x: before.x, y: before.y }, moved: false };

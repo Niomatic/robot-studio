@@ -4,6 +4,9 @@ import { footprintSize } from '../geometry';
 import { round } from '../math';
 import { MAX_PCB_COORDINATE, pcbConfiguration, type PcbCopperLayer } from '../pcbConfiguration';
 import { pcbRoutingSource } from '../pcbRoutingSource';
+import { samePcbPlacement } from '../pcbPlacement';
+import { pcbNetRules } from '../pcbNetRules';
+import { attachPcbZoneFill, currentPcbZoneFill, normalizePcbZones, pcbZoneFillSource, type PcbZoneFill } from '../pcbZones';
 import type { ModuleLookup, PcbPlacement, PcbSide, PcbTrace, PcbVia, Project, Vec2 } from '../types';
 import { defOf, findNet, nextSeqId, partOf } from './shared';
 
@@ -12,16 +15,18 @@ type PcbCommandValue =
   | { type: 'pcb.board'; width?: number; height?: number }
   | { type: 'pcb.place'; partId: string; x: number; y: number; rotation?: number; side?: PcbSide; expected?: PcbPlacement | null }
   | { type: 'pcb.unplace'; partId: string; expected?: PcbPlacement | null }
+  | { type: 'pcb.placement.lock'; partId: string; locked: boolean; expected?: PcbPlacement | null }
+  | { type: 'pcb.placements.lock'; locked: boolean; expected?: Record<string, PcbPlacement> }
   | { type: 'pcb.autoplace' }
   | { type: 'pcb.trace.add'; net: string; points: Vec2[]; layer?: PcbCopperLayer; width?: number }
-  | { type: 'pcb.path.add'; net: string; stretches: { layer: PcbCopperLayer; points: Vec2[] }[]; width?: number; expectedSource?: string }
+  | { type: 'pcb.path.add'; net: string; stretches: { layer: PcbCopperLayer; points: Vec2[] }[]; width?: number; expectedSource?: string; zoneFill?: PcbZoneFill }
   /** Removes traces and vias by id. */
   | { type: 'pcb.trace.remove'; ids: string[]; expected?: Record<string, PcbTrace | PcbVia | null> }
   /** Removes the traces and vias of one net, or of the whole board. */
   | { type: 'pcb.trace.clear'; net?: string }
   | { type: 'pcb.via.add'; net: string; at: Vec2; drill?: number; diameter?: number }
   /** Replaces all the copper of the board at once — what the autorouter hands back. */
-  | { type: 'pcb.route.set'; traces: RoutedTrace[]; vias: RoutedVia[] };
+  | { type: 'pcb.route.set'; traces: RoutedTrace[]; vias: RoutedVia[]; zoneFill?: PcbZoneFill };
 
 export type PcbCommand = PcbCommandValue & { boardId?: string; projectId?: string };
 
@@ -46,8 +51,11 @@ function place(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.place' }>, look
   if (cmd.side !== undefined && cmd.side !== 'top' && cmd.side !== 'bottom') throw new Error('A footprint must mount on top or bottom.');
   const prev = p.pcb.placements[part.id];
   if (cmd.expected !== undefined) {
-    const fields = (value: PcbPlacement | undefined | null) => value ? [value.x, value.y, value.rotation, value.side] : null;
-    if (JSON.stringify(fields(prev)) !== JSON.stringify(fields(cmd.expected))) throw new Error(`${part.id} moved since the gesture started. Retry from its current position.`);
+    if (!samePcbPlacement(prev, cmd.expected)) throw new Error(`${part.id} moved or its position lock changed since the gesture started. Retry from its current placement.`);
+  }
+  if (prev?.locked) {
+    if (cmd.x !== prev.x || cmd.y !== prev.y || (cmd.rotation ?? prev.rotation) !== prev.rotation || (cmd.side ?? prev.side) !== prev.side) throw new Error(`${part.id} position is locked. Unlock it before moving, rotating or changing its mount side.`);
+    return { partId: part.id, ...prev };
   }
   p.pcb.placements[part.id] = {
     x: round(cmd.x, 3),
@@ -61,15 +69,48 @@ function place(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.place' }>, look
 function unplace(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.unplace' }>): Result {
   partOf(p, cmd.partId);
   if (cmd.expected !== undefined) {
-    const fields = (value: PcbPlacement | undefined | null) => value ? [value.x, value.y, value.rotation, value.side] : null;
-    if (JSON.stringify(fields(p.pcb.placements[cmd.partId])) !== JSON.stringify(fields(cmd.expected))) throw new Error(`${cmd.partId} moved since it was read. Refresh the selection.`);
+    if (!samePcbPlacement(p.pcb.placements[cmd.partId], cmd.expected)) throw new Error(`${cmd.partId} moved or its position lock changed since it was read. Refresh the selection.`);
   }
+  if (p.pcb.placements[cmd.partId]?.locked) throw new Error(`${cmd.partId} position is locked. Unlock it before unplacing the component.`);
   if (!p.pcb.placements[cmd.partId]) return { partId: cmd.partId };
   delete p.pcb.placements[cmd.partId];
   const affected = new Set(p.nets.filter((net) => net.nodes.some((node) => node.partId === cmd.partId)).map((net) => net.id));
   p.pcb.traces = p.pcb.traces.filter((trace) => !affected.has(trace.netId));
   p.pcb.vias = p.pcb.vias.filter((via) => !affected.has(via.netId));
   return { partId: cmd.partId };
+}
+
+/** Lock metadata changes no physical copper; only an already-current fill can follow it. */
+function setPlacementLocks(p: Project, ids: string[], locked: boolean, lookup: ModuleLookup): void {
+  const fresh = currentPcbZoneFill(p, lookup), previous = p.pcb.zoneFill;
+  for (const id of ids) { if (locked) p.pcb.placements[id].locked = true; else delete p.pcb.placements[id].locked; }
+  if (fresh) p.pcb.zoneFill = { ...fresh, source: pcbZoneFillSource(p, lookup) };
+  else if (previous && previous.source === pcbZoneFillSource(p, lookup)) p.pcb.zoneFill = { ...previous, source: 'stale:placement-lock' };
+}
+
+function lockPlacement(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.placement.lock' }>, lookup: ModuleLookup): Result {
+  partOf(p, cmd.partId);
+  if (typeof cmd.locked !== 'boolean') throw new Error('A PCB position lock must be true or false.');
+  const placement = p.pcb.placements[cmd.partId];
+  if (!placement) throw new Error(`${cmd.partId} must be placed on this board before its position can be locked.`);
+  if (cmd.expected !== undefined && !samePcbPlacement(placement, cmd.expected)) throw new Error(`${cmd.partId} moved or its position lock changed since it was read. Refresh the selection.`);
+  setPlacementLocks(p, [cmd.partId], cmd.locked, lookup);
+  return { partId: cmd.partId, locked: cmd.locked };
+}
+
+function lockPlacements(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.placements.lock' }>, lookup: ModuleLookup): Result {
+  if (typeof cmd.locked !== 'boolean') throw new Error('PCB position locks must be true or false.');
+  const ids = Object.keys(p.pcb.placements), expected = cmd.expected;
+  if (expected !== undefined) {
+    if (!expected || typeof expected !== 'object' || Array.isArray(expected) || ![Object.prototype, null].includes(Object.getPrototypeOf(expected))) throw new Error('Expected placements must be an ID map of complete placements.');
+    for (const value of Object.values(expected)) {
+      if (!value || typeof value !== 'object' || Array.isArray(value) || ![Object.prototype, null].includes(Object.getPrototypeOf(value)) || Object.keys(value).some((key) => !['x', 'y', 'rotation', 'side', 'locked'].includes(key))
+        || ![value.x, value.y].every(coordinate) || !Number.isFinite(value.rotation) || !['top', 'bottom'].includes(value.side) || value.locked !== undefined && typeof value.locked !== 'boolean') throw new Error('Expected placements must contain finite x/y/rotation, a mount side and an optional boolean lock.');
+    }
+    if (ids.length !== Object.keys(expected).length || ids.some((id) => !Object.hasOwn(expected, id) || !samePcbPlacement(p.pcb.placements[id], expected[id]))) throw new Error('PCB placements or their locks changed since they were read. Refresh the board.');
+  }
+  setPlacementLocks(p, ids, cmd.locked, lookup);
+  return { partIds: ids, count: ids.length, locked: cmd.locked };
 }
 
 function autoplace(p: Project, lookup: ModuleLookup): Result {
@@ -107,13 +148,15 @@ function autoplace(p: Project, lookup: ModuleLookup): Result {
   return { placed, overflow, hint: overflow ? 'Some footprints fall outside the board outline — enlarge the board or move them.' : undefined };
 }
 
-function addTrace(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.trace.add' }>): Result {
+function addTrace(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.trace.add' }>, lookup: ModuleLookup): Result {
   const net = findNet(p, cmd.net);
   if (!net.nodes.some((node) => p.pcb.placements[node.partId])) throw new Error(`${net.name} has no placed pin on this board.`);
   const ok = Array.isArray(cmd.points) && cmd.points.length >= 2 && cmd.points.every(isPoint);
   if (!ok) throw new Error('points must be at least two [x, y] positions in board mm.');
-  const width = cmd.width ?? 0.5;
+  const rules = pcbNetRules(p, lookup, net.id);
+  const width = cmd.width ?? (rules.classId ? rules.trackWidth : .5);
   if (!Number.isFinite(width) || width < 0.1 || width > 10) throw new Error('Trace width must be between 0.1 and 10 mm.');
+  if (rules.classId && (width < rules.minWidth || width > rules.maxWidth)) throw new Error(`${net.name} net class requires a trace width between ${rules.minWidth} and ${rules.maxWidth} mm.`);
   const id = nextSeqId(p.pcb.traces, 'TR');
   const layer = copperLayer(p, cmd.layer ?? 'top');
   p.pcb.traces.push({ id, netId: net.id, layer, width, points: cmd.points.map((q) => [round(q[0], 3), round(q[1], 3)]) });
@@ -127,14 +170,15 @@ function copperLayer(p: Project, layer: unknown): PcbCopperLayer {
   return layer as PcbCopperLayer;
 }
 
-function addVia(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.via.add' }>): Result {
+function addVia(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.via.add' }>, lookup: ModuleLookup): Result {
   const net = findNet(p, cmd.net);
   if (!net.nodes.some((node) => p.pcb.placements[node.partId])) throw new Error(`${net.name} has no placed pin on this board.`);
   if (!isPoint(cmd.at)) throw new Error('at must be an [x, y] position in board mm.');
-  const rules = pcbConfiguration(p.pcb).rules;
+  const rules = pcbNetRules(p, lookup, net.id);
   const drill = cmd.drill ?? rules.viaDrill;
   const diameter = cmd.diameter ?? rules.viaDiameter;
-  if (!(drill >= 0.2 && diameter >= drill + 0.2 && diameter <= 5)) throw new Error('A via needs a hole of at least 0.2 mm and copper at least 0.2 mm wider than the hole (at most 5 mm).');
+  if (!(drill >= 0.2 && diameter - drill >= .2 - 1e-9 && diameter <= 5)) throw new Error('A via needs a hole of at least 0.2 mm and copper at least 0.2 mm wider than the hole (at most 5 mm).');
+  if (rules.classId && (drill < rules.viaDrill || diameter < rules.viaDiameter)) throw new Error(`${net.name} net class requires at least ${rules.viaDrill} mm via drill and ${rules.viaDiameter} mm diameter.`);
   const id = nextSeqId(p.pcb.vias, 'VI');
   p.pcb.vias.push({ id, netId: net.id, at: [round(cmd.at[0], 3), round(cmd.at[1], 3)], drill, diameter });
   return { id, net: net.name };
@@ -159,8 +203,11 @@ function addPath(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.path.add' }>,
   if (!cmd.stretches.some((stretch) => stretch.points.length >= 2)) throw new Error('A PCB path needs at least one trace segment.');
   const traces: unknown[] = [], vias: unknown[] = [];
   cmd.stretches.forEach((stretch, i) => {
-    if (stretch.points.length >= 2) traces.push(addTrace(p, { type: 'pcb.trace.add', net: cmd.net, layer: stretch.layer, points: stretch.points, width: cmd.width }).id);
-    if (i) vias.push(addVia(p, { type: 'pcb.via.add', net: cmd.net, at: stretch.points[0] }).id);
+    if (stretch.points.length >= 2) traces.push(addTrace(p, { type: 'pcb.trace.add', net: cmd.net, layer: stretch.layer, points: stretch.points, width: cmd.width }, lookup).id);
+    if (i) {
+      const at: Vec2 = [round(stretch.points[0][0], 3), round(stretch.points[0][1], 3)], netId = findNet(p, cmd.net).id;
+      if (!p.pcb.vias.some((via) => via.netId === netId && via.at[0] === at[0] && via.at[1] === at[1])) vias.push(addVia(p, { type: 'pcb.via.add', net: cmd.net, at }, lookup).id);
+    }
   });
   return { traces, vias };
 }
@@ -178,8 +225,12 @@ function setRoute(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.route.set' }
     if (!isPoint(v.at)) throw new Error(`Via ${i + 1} needs an [x, y] position.`);
     const net = findNet(p, v.net);
     if (!net.nodes.some((node) => p.pcb.placements[node.partId])) throw new Error(`${net.name} has no placed pin on this board.`);
-    if (!Number.isFinite(v.drill) || !Number.isFinite(v.diameter) || v.drill < 0.2 || v.diameter < v.drill + 0.2 || v.diameter > 5) throw new Error(`Via ${i + 1} has invalid hole or copper dimensions.`);
-    return { id: `VI${i + 1}`, netId: net.id, at: [round(v.at[0], 3), round(v.at[1], 3)] as Vec2, drill: round(v.drill, 3), diameter: round(v.diameter, 3) };
+    if (!Number.isFinite(v.drill) || !Number.isFinite(v.diameter) || v.drill < 0.2 || v.diameter - v.drill < .2 - 1e-9 || v.diameter > 5) throw new Error(`Via ${i + 1} has invalid hole or copper dimensions.`);
+    const via: PcbVia = { id: `VI${i + 1}`, netId: net.id, at: [round(v.at[0], 3), round(v.at[1], 3)] as Vec2, drill: round(v.drill, 3), diameter: round(v.diameter, 3) };
+    // A stitching via keeps its mark through a route that kept it where it was (a native router returns it unmarked).
+    const stitch = v.stitch ?? p.pcb.vias.find((old) => old.stitch && old.netId === via.netId && old.at[0] === via.at[0] && old.at[1] === via.at[1] && old.drill === via.drill && old.diameter === via.diameter)?.stitch;
+    if (stitch !== undefined && p.pcb.stitching?.some((item) => item.id === stitch && item.netId === via.netId)) via.stitch = stitch;
+    return via;
   });
   p.pcb.traces = traces;
   p.pcb.vias = vias;
@@ -233,22 +284,26 @@ export function applyPcbCommand(p: Project, cmd: PcbCommand, lookup: ModuleLooku
   }
   switch (cmd.type) {
     case 'pcb.board':
-      { const result = board(selected, cmd); pcbConfiguration(selected.pcb); return result; }
+      { const result = board(selected, cmd); pcbConfiguration(selected.pcb); normalizePcbZones(selected.pcb); return result; }
     case 'pcb.place':
       return place(selected, cmd, lookup);
     case 'pcb.unplace':
       return unplace(selected, cmd);
+    case 'pcb.placement.lock':
+      return lockPlacement(selected, cmd, lookup);
+    case 'pcb.placements.lock':
+      return { ...lockPlacements(selected, cmd, lookup), boardId: target.id };
     case 'pcb.trace.add':
-      return addTrace(selected, cmd);
+      return addTrace(selected, cmd, lookup);
     case 'pcb.path.add':
-      return addPath(selected, cmd, lookup, projectForBoard(p, target.id));
+      { const result = addPath(selected, cmd, lookup, projectForBoard(p, target.id)); if (cmd.zoneFill !== undefined) attachPcbZoneFill(p, lookup, cmd.zoneFill, cmd.zoneFill.source, target.id); return result; }
     case 'pcb.trace.remove':
       return removeTraces(selected, cmd);
     case 'pcb.trace.clear':
       return clearTraces(selected, cmd);
     case 'pcb.via.add':
-      return addVia(selected, cmd);
+      return addVia(selected, cmd, lookup);
     case 'pcb.route.set':
-      return setRoute(selected, cmd);
+      { const result = setRoute(selected, cmd); if (cmd.zoneFill !== undefined) attachPcbZoneFill(p, lookup, cmd.zoneFill, cmd.zoneFill.source, target.id); return result; }
   }
 }

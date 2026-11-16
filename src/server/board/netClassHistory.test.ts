@@ -1,0 +1,37 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { boardLayout, projectForBoard } from '@core/boards';
+import { pcbNetRules } from '@core/pcbNetRules';
+import type { PcbNetClasses } from '@core/pcbNetClasses';
+import { electricalFixture } from '../kicad/fixture';
+import { ProjectStore } from '../store';
+
+it('keeps board-local net classes through real Undo/Redo, guarded replacement, save/reopen and package copy', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'robot-netclass-history-'));
+  const store = new ProjectStore(directory); store.project = electricalFixture();
+  const netId = store.project.nets[0].id, copper = structuredClone(store.project.pcb.traces);
+  const first: PcbNetClasses = { classes: [{ id: 'Logic', name: 'Logic', minWidth: .2, trackWidth: .35, maxWidth: .6, clearance: .3 }], assignments: [{ netId, classId: 'Logic' }] };
+  store.dispatch({ type: 'pcb.configure', boardId: 'PCB1', configuration: { netClasses: first }, expected: { netClasses: null } }, 'test');
+  expect(store.project.pcb.traces).toEqual(copper); expect(store.undo('test')).toBe(true); expect(store.project.pcb.netClasses).toBeUndefined();
+  expect(store.redo('test')).toBe(true); expect(store.project.pcb.netClasses).toEqual(first);
+  const id = String(store.dispatch({ type: 'board.create', name: 'Auxiliary' }, 'test').boardId), partId = store.project.parts[1].id;
+  store.dispatch({ type: 'board.assign', partIds: [partId], boardId: id }, 'test');
+  store.dispatch({ type: 'pcb.place', boardId: id, partId, x: 40, y: 20 }, 'test');
+  const second: PcbNetClasses = { classes: [{ id: 'Power', name: 'Power', minWidth: .5, trackWidth: .8, maxWidth: 2, clearance: .5, viaDrill: .4, viaDiameter: .6 }], assignments: [{ netId, classId: 'Power' }] };
+  store.dispatch({ type: 'pcb.configure', boardId: id, configuration: { netClasses: second }, expected: { netClasses: null } }, 'test');
+  expect(store.undo('test')).toBe(true); expect(boardLayout(store.project, id).netClasses).toBeUndefined(); expect(store.project.pcb.netClasses).toEqual(first);
+  expect(store.redo('test')).toBe(true); store.flush();
+  const reopened = new ProjectStore(directory);
+  expect(reopened.project.pcb.netClasses).toEqual(first); expect(boardLayout(reopened.project, id).netClasses).toEqual(second);
+  expect(pcbNetRules(projectForBoard(reopened.project, id), reopened.lookup, netId)).toMatchObject({ classId: 'Power', trackWidth: .8, clearance: .5, viaDiameter: .6 });
+  const revised = structuredClone(first); revised.classes[0].maxWidth = .9;
+  reopened.dispatch({ type: 'pcb.configure', configuration: { netClasses: revised }, expected: { netClasses: first } }, 'test');
+  const revision = reopened.rev;
+  expect(() => reopened.dispatch({ type: 'pcb.configure', configuration: { netClasses: null }, expected: { netClasses: first } }, 'test')).toThrow(/changed since/);
+  expect(reopened.rev).toBe(revision); expect(boardLayout(reopened.project, id).netClasses).toEqual(second);
+  reopened.flush(); const oldId = reopened.project.id; reopened.openCopy(reopened.folderPath, 'test');
+  expect(reopened.project.id).not.toBe(oldId); expect(reopened.project.pcb.netClasses).toEqual(revised); expect(boardLayout(reopened.project, id).netClasses).toEqual(second);
+  reopened.flush();
+});

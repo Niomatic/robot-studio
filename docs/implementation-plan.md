@@ -6,6 +6,22 @@ The first release gate is mechanical CAD. Preserve the running Windows app, exis
 
 ## Assignment and current work
 
+### Native Drag/Slide and Board Setup v2 (briefs 130–132, 2026-11-15)
+
+| Executor | Exclusive scope | Dependencies | Completion criteria |
+| --- | --- | --- | --- |
+| A0 root | Renderer native-drag integration, canvas interaction/status, caption-safe PCB modal, sample/live deployment, integration docs and acceptance | Native mode/anchor contract; unit helpers; visually inspected mockup | Real preview/Finish/Cancel and Undo through UI/MCP; no lost connections or illegal committed copper; canonical geometry unchanged by units; native caption area protected; live healthy |
+| pcb_core_audit | `native/pns`, `third_party/kicad-pns`, `server/pns`, native route types and MCP native schemas | Pinned KiCad 10.0.8 DRAGGER; existing candidate/source/final gates | Actual KiCad drag/slide, deterministic tests with vias/shove/classes/regions, safe failure recovery and verified managed runtime |
+| pcb_route_geometry | Core unit preference/configuration/validation, shared conversion helpers, non-dialog PCB numeric UI except A0 canvas files | Canonical mm/nm remains engineering truth | mm/mil/in entry and display agree, preferences persist per board with MCP/Undo, unit changes preserve physical caches, meaningful conversion tests |
+| pcb_route_checks | `docs/pcb-board-setup-mockup-v2.html`, Board Setup dialogs except `PcbModal.tsx`, configuration drafts | Mockup inspected before renderer edits; shared unit helpers; `--pcb-caption-height` safe-area contract | Actual draft-driven perspective via and stackup leaders, one board unit selector, six stable responsive pages in both themes |
+
+Shared files are coordinated before edits. Other agents' UI/Code/Parts work remains
+untouched. Acceptance used private project data and a hidden browser; the owner's
+open project was not replaced. Status: **Integrated**. Actual H1 Drag/Slide,
+unit-preserving geometry, native caption bounds, responsive dialogs, Undo/recovery,
+full tests and live update passed; see
+`docs/verification/2026-11-15-pcb-drag-units.md`.
+
 The owner assigned this chat to A0 and authorized execution on 2026-11-14. A0 has dispatched the worker scopes below. An external AI agent is actively modernizing the UI; it retains the renderer/shell/controls changes already in progress. A0 integrates backend capabilities and supplies UI handoffs rather than replacing that work. An existing executor may fill several roles sequentially; a new assignment never overwrites work already in progress.
 
 Execution baseline is pushed commit `62211b3`, which includes the accepted second UI redesign and its model/controls changes. The UI agent's handoff below is complete. UI1 and the shared-shell part of UI2 are delivered; preserve that implementation. Current uncommitted changes are tracked by the execution claims below, rather than assuming the older planning-time tree is still current.
@@ -245,6 +261,153 @@ and other agents' changes remain intact. The actual reference-board drag moved U
 and X-ray were checked. Full suite 745 passed / one optional skip; final targeted
 rendering delta 122 passed; typecheck, isolated production build and live read-only
 MCP smoke passed. Details: `docs/verification/2026-11-14-pcb-rendering-v4.md`.
+
+### Checked interactive PCB routing (brief 105)
+
+The capability audit is `docs/pcb-core-capabilities.md`; the interaction study is
+`docs/pcb-routing-mockup-v5.html`. This work exposes checked manual routing on the
+installed engines. KiCad CLI and its supported IPC API do not embed its PNS router.
+
+| Executor | Exclusive files | Dependencies | Acceptance |
+| --- | --- | --- | --- |
+| Root | `pcbView`/tests, `mcp/windowTools`, `BoardView`, `BoardSheet`, routing hooks/draft helpers, guideline/plan/evidence | New geometry providers and checked server contract | 45/90/free route preview, grid/width, existing track/via anchors, layer transitions and Back/Finish/Cancel; shared settings through MCP; actual isolated browser acceptance and healthy live window |
+| pcb_route_geometry | New `core/pcbRouteGeometry`, `pcbRouteAnchor` and tests; draft helper tests | Actual board point/layer types | Exact endpoints, alternate elbows, safe nearest-track projection, snap only cursor, degenerate and fractional cases |
+| pcb_route_checks | `server/board/routePath`, `BoardService`, request endpoint/MCP PCB schema, EDA interface/sidecar/worker adapter and tests; `DiagnosticsService` and source-generation regression tests | Installed pinned upstream checks; immutable project snapshots | Debounced read-only check and authoritative guarded commit, no new short/clearance/edge/width violations, same-net/layer correctness, stale rejection, atomic Undo; no markers/history from another project or stale library source |
+| pcb_core_audit | New capability doc, mockup, `BoardRoutingBar`, `pcbRouting.css` | Official core docs; root view/draft types | Honest engine boundaries; labelled angle/width/grid/via/bend/back/finish controls, rule measurements and engine markers, both themes |
+
+Integrated with actual background browser acceptance on the four-layer fixture and
+real H1. Both themes, track/via anchors, blocked rule markers, width/Back, layer
+transitions, Finish, atomic Undo/Redo and reduced-canvas layout were inspected.
+No user project was replaced. See `docs/verification/2026-11-14-pcb-routing-v5.md`
+for exact validation, measured source and remaining native-router limitations.
+
+### Native KiCad Push & Shove (brief 108)
+
+Started 2026-11-15. Live desktop health and served-code freshness were verified
+first: Vite 5173, MCP 7801, owner's existing H1 preserved. Native integration is
+gated on executing the pinned upstream PNS engine; IPC/CLI and the checked manual
+router are not substitutes for it. Interaction study:
+`docs/pcb-routing-native-mockup.html`.
+
+| Executor | Exclusive scope | Dependencies | Completion gate |
+| --- | --- | --- | --- |
+| Root | `server/pns/PnsProcess` and process tests; lifecycle/session and final UI/MCP integration; guideline/plan/evidence | Working native helper and typed candidate validation | Bounded native RPC, source/sequence guards, all displaced copper previewed, atomic checked commit/Undo, clean UI, actual background acceptance and healthy live desktop |
+| pcb_core_audit | `.tools/pns-spike/**`; native PNS host/build sources after proof | Official pinned KiCad 10.0.8 source; compiler/dependency provider | Compile and execute actual upstream Shove/Walkaround, preserve engine provenance, prove a foreign-net track moves without breaking its connection; no replacement algorithm |
+| pcb_route_checks | New `server/pns/contract`, `snapshot`, `validate` and their tests | Actual board model and native full-candidate protocol | Integer nm, real pad/hole shapes, all local net IDs, strict lineage/net/layer/size bounds, safe conversion and explicit unsupported geometry |
+| pcb_route_geometry | Read-only live health; `.tools/pns-deps/**` build dependencies | MSVC/CMake and official pinned dependency distributions | Existing app remains live; local compiler and wx/Boost build inputs verified without global installation or project mutation |
+
+The native compiler/runtime gate passed: the official KiCad 10.0.8 C++ PNS engine
+is built from commit `e432beac2668303194ba2040274f9e5efe773fc0`, with reproducible
+Windows build sources, verified dependency pins, GPL notices and a hashed managed
+runtime. Shove, Walkaround and Highlight are connected to the compact routing UI
+and the same five MCP operations. Full candidate copper includes displaced foreign
+tracks; previews never edit the project. Finish validates source/identity, rounded
+geometry, existing connectivity, local rules and independent native KiCad DRC,
+then stores one Undo step. Rejected final checks restore the editable native fork.
+
+Actual process/service tests and isolated browser acceptance cover foreign-net
+shove, avoidance, physical endpoints, four-layer through-vias and atomic Undo/Redo.
+The existing format/import roadmap in `docs/pcb-kicad-plan.md` remains separate.
+Detailed evidence and the explicit single-track/through-via scope are recorded in
+`docs/verification/2026-11-15-native-pns.md`; this integration does not expose all
+KiCad PCB Editor tools.
+
+### Native differential routing, tuning and placement locks (briefs 111–113)
+
+Integrated and verified 2026-11-15. Actual KiCad differential and single/pair/skew
+tuning, persisted placement locks, compact controls and optional settings are in
+the running app. Background acceptance preserved the owner's live project; the
+mockup preceded implementation. See
+[`docs/verification/2026-11-15-native-routing-v2.md`](verification/2026-11-15-native-routing-v2.md)
+for native, service, UI, MCP, Undo/Redo and build evidence and explicit host limits.
+Interaction study: `docs/pcb-routing-native-v2-mockup.html`.
+
+| Executor | Exclusive scope | Dependencies | Completion gate |
+| --- | --- | --- | --- |
+| Root | PCB routing UI/hooks, view preferences, MCP window/native tool wiring, integration, guideline/plan/evidence | Native/provider contract and lock command | Minimal default controls; contextual on-demand tabs; actual differential and single/pair/skew tuning visible and usable in both themes; source checks, Undo/MCP parity, healthy current live app |
+| pcb_core_audit | `native/pns/**`, `third_party/kicad-pns/**`, native research docs | Pinned KiCad 10.0.8 PNS/meander sources | Real differential router and single-length/pair-length/skew tuning; native measurements; actual helper regressions, reproducible runtime, previous shove/via/checkpoint behavior preserved |
+| pcb_route_checks | `server/pns/**` except process/socket/locator; `core/pcbNativeRouting.ts`; coordinated small routing metadata module | Agreed native modes/rules contract | Explicit paired net identities, strict multi-net candidate/source validation, canonical rounded connectivity/native DRC gates and actual service tests for each mode |
+| pcb_route_geometry | Canonical placement lock types/normalization/commands/tests; placement MCP tool; `useFootprintDrag`, `BoardContext`, optional Components lock indicator | Existing pose/CAS/history/persistence model | Saved lock/unlock command and Undo; pose/side/rotation cannot change while locked; stale drag/agent operations cannot bypass; compact contextual control and meaningful tests |
+
+No replacement meander geometry, invented differential partners or unverified
+length numbers may be shown as KiCad functionality. Extra engineering controls
+belong in an on-demand panel, not permanently across the canvas.
+
+### Native copper zones, keepouts and capability coverage (briefs 117–119)
+
+Integrated and verified 2026-11-15. Preserve current desktop, independent boards and concurrent
+Code/Project/Schematic work. Mock up before renderer implementation; mutations
+for acceptance use a private backend. Source: current shared checkout after native
+advanced routing integration. Never build into live `out/` for verification.
+
+| Executor | Exclusive scope | Dependencies | Completion gate |
+| --- | --- | --- | --- |
+| Root | Command dispatcher/pruning, view preferences/window MCP, zone MCP/WS wiring, existing KiCad/board export/check integration, TS PNS snapshot, sample code/package, capability audit and acceptance | Canonical/provider contracts below | Real native fill reaches connectivity, DRC, 2D/3D and fabrication; meaningful H1 pours/keepout ship in sample and appear live; precise primary-source capability matrix and next implementation steps |
+| pcb_core_audit | New `server/zones/**`; native PNS host extensions and tests; `docs/pcb-zone-native-research.md` | Canonical polygon/zone/keepout types; installed pinned KiCad | Actual KiCad fill produces contours/holes, thermal relief and isolation; actual keepout/PNS obstacle behavior; bounded private processes and native regression evidence |
+| pcb_route_geometry | New canonical zone/geometry/command modules and tests, narrow zone fields/normalization in types/boards/project, `core/pcb.ts` fresh-zone connectivity | Agreed board-local zone and fill contract | Valid polygon outlines/holes/settings, atomic CAS/Undo/persistence, fresh-source recognition, correct connected copper islands; invalid/stale fill never becomes copper |
+| pcb_route_checks | Zone UI mockup, board renderer zone hooks/panel/tools, 2D/3D artwork and feature-local CSS/tests | Canonical types; fill WS; root view fields | Minimal Add → Copper pour/Keepout flow, optional one-at-a-time detail panel, draw/edit/remove/refill and clear stale state; usable in both themes without crowded toolbars |
+
+Saved zones use explicit net/layer identities; keepouts use explicit enabled layers
+and tracks/vias/pads/pours prohibitions. A native fill is derived from an exact
+board/footprint/net/rules/copper/region source, and is stored as a single command.
+Only matching fill polygons participate as copper. No homemade polygon filler or
+decorative plane may stand in for actual KiCad output. The sample demonstrates
+applicable design needs without inventing differential signals or timing targets.
+
+Acceptance: [native zones, UI, H1 and live deployment](verification/2026-11-15-pcb-zones.md).
+The final full suite passed 1,083 tests with one optional skip, typecheck and an
+isolated production build passed, and 59 actual native routing cases passed.
+H1 ships two actual native pours, four mounting pour keepouts and eight placement
+locks with current native fill and no native findings/open connections. The
+owner's open H1 received the same guarded additions while retaining its 127
+tracks, one via and all component poses. The remaining professional capability
+queue is explicit in [the coverage audit](pcb-feature-coverage.md); those rows
+are not implied delivered by the current zone work.
+
+### Native net classes and visual Board Setup (briefs 127–128)
+
+Integrated and verified 2026-11-15. Preserve the live desktop and concurrent Code/Project/Schematic
+changes. Existing rules and saved projects keep their meaning when no net classes
+are configured. Mock up before implementing the enlarged visual settings UI.
+
+| Executor | Exclusive scope | Dependencies | Completion gate |
+| --- | --- | --- | --- |
+| Root | Integration, local check preparation/gates, manual route service and renderer rule consumers, MCP schemas/instructions, sample code/package/native fill cache, docs and acceptance | Shared canonical/native contracts | One consistent rule set across UI/MCP, checked copper, outputs and H1; native proof and actual both-theme UI evidence; healthy live app |
+| pcb_route_geometry | Canonical net class validation/resolution, configuration/CAS/load, net references and core board/routing defaults/tests | Existing board-local model | Explicit classes/membership, min/preferred/max widths, larger foreign clearance, via inheritance; strict validation, persistence, Undo and conflict-safe net edits |
+| pcb_core_audit | Native PNS host/protocol/runtime, KiCad class project/rules/filler/export, Freerouting propagation and native proof | Canonical resolved net rules | Actual pinned native algorithms respect class constraints, class-to-foreign clearances and scoped pair overrides; verified helper and independent DRC remain strict |
+| pcb_route_checks | Board Setup mockup, fixed expanded modal, visual stack/rules/class editor, draft/CAS/frontend tests | Canonical class contract and root visual review | Stable header/navigation/footer across tabs, actual draft isometric stack, understandable diagrams and explicit assignments, responsive and accessible both themes |
+
+Native classes are saved board-local design data; a name is not used to guess
+membership. General custom DRC expressions and impedance-qualified material
+stacks remain separate features. Use the actual class rules in the sample without
+inventing electrical constraints, and regenerate its package/native fill after
+changing its source. Verification builds never write to live `out/`.
+
+Acceptance: `docs/verification/2026-11-15-pcb-netclasses.md`. The final full suite
+passed 1,159 tests with one optional skip (222 files); typecheck, isolated build,
+69 actual native routing proofs and live read-only MCP smoke passed. Actual
+six-page bounds were identical in both themes at 1280 × 720 and 960 × 760.
+H1 code/package and the open live H1 carry two classes/29 assignments with
+current native fill, zero native findings/open connections and unchanged copper,
+poses, keepouts and locks. Native via diameter/annulus parity and paired/common
+via limits were verified before deployment.
+
+### PCB placement padlock (brief 125)
+
+PCB lock affordance, brief 125 (2026-11-15): root owns the toolbar padlock,
+dispatcher, UI acceptance and documentation; pcb_route_geometry owns the atomic
+`pcb.placements.lock` command, matching MCP and core/service regressions. The
+button acts on all placed components of the current board and reflects their
+saved locks. One click and one Undo; stale placement sets/poses are rejected.
+Locks must preserve existing copper, poses and current native fill. Acceptance
+includes actual locked/unlocked mouse drags in a private web project, both
+themes, existing single-component controls and a healthy owner live window.
+
+Implemented and independently reviewed. Actual locked/unlocked H1 drags,
+one-step lock Undo/Redo and both themes passed; typecheck, isolated production
+build and live read-only MCP smoke passed. Final full suite: 1,093 passed,
+one optional skip, 205 test files. Evidence:
+`docs/verification/2026-11-15-pcb-placement-lock.md`.
 
 ### Accurate PCB components and H1 fabrication (brief 89)
 

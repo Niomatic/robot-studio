@@ -1,4 +1,4 @@
-import { Crosshair, Search } from 'lucide-react';
+import { Crosshair, Lock, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { ModuleLookup, PartInstance, Pcb } from '@core/types';
 
@@ -16,7 +16,7 @@ export function PartsTray({ parts, pcb, lookup, selection, onPick, onPlace, onSc
     <div className="pcb-panel-summary"><span>{members.length} components</span><span>{placed} placed · {members.length - placed} unplaced</span></div>
     {rows.map((part) => {
       const placement = pcb.placements[part.id];
-      return <div className="pcb-component-entry" key={part.id}><button className={'pcb-component-row ' + (selection.includes(part.id) ? 'active' : '')} aria-pressed={selection.includes(part.id)} title={part.id + ' · ' + part.name} onClick={() => onPick(part.id)} onDoubleClick={() => placement && onFocus?.(part.id)}><code>{part.id}</code><span>{part.name}<small>{placement ? (placement.side === 'top' ? 'Top' : 'Bottom') + ' · ' + placement.rotation + '°' : 'Unplaced'}</small></span></button>{!placement ? <button className="btn sm" onClick={() => onPlace(part.id)}>Place</button> : onFocus && <button className="icon-btn sm" aria-label={'Focus component ' + part.id} title="Zoom to component" onClick={() => onFocus(part.id)}><Crosshair size={12} /></button>}</div>;
+      return <div className="pcb-component-entry" key={part.id}><button className={'pcb-component-row ' + (selection.includes(part.id) ? 'active' : '')} aria-pressed={selection.includes(part.id)} title={part.id + ' · ' + part.name} onClick={() => onPick(part.id)} onDoubleClick={() => placement && onFocus?.(part.id)}><code>{part.id}</code><span>{part.name}<small>{placement ? (placement.side === 'top' ? 'Top' : 'Bottom') + ' · ' + placement.rotation + '°' : 'Unplaced'}</small></span>{placement?.locked && <Lock size={12} role="img" aria-label="Position locked" style={{ flexShrink: 0, marginLeft: 'auto' }}><title>Position locked</title></Lock>}</button>{!placement ? <button className="btn sm" onClick={() => onPlace(part.id)}>Place</button> : onFocus && <button className="icon-btn sm" aria-label={'Focus component ' + part.id} title="Zoom to component" onClick={() => onFocus(part.id)}><Crosshair size={12} /></button>}</div>;
     })}
     {!rows.length && <p className="pcb-note">{members.length ? 'No components match this search.' : 'This board has no assigned electrical components.'}</p>}
     <button className="btn sm ghost" onClick={onSchematic}>Add in Schematic</button><p className="pcb-note">Only this board’s components are listed. Place an assigned component to add its physical footprint.</p>

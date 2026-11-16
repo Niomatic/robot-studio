@@ -21,8 +21,8 @@ it('rejects stale-project PCB requests before routing or starting native export 
       };
       socket.on('message', message); socket.send(JSON.stringify({ id: requestId, method, params }));
     });
-    for (const method of ['board.route', 'board.export', 'board.kicad', 'kicad.check', 'kicad.fabrication', 'kicad.model']) {
-      const reply = await invoke(method, { projectId: 'another-project', boardId: 'PCB1', kind: 'drc', format: 'glb' });
+    for (const method of ['board.route', 'board.export', 'board.kicad', 'pcb.path.check', 'pcb.path.commit', 'kicad.check', 'kicad.fabrication', 'kicad.model']) {
+      const reply = await invoke(method, { projectId: 'another-project', boardId: 'PCB1', kind: 'drc', format: 'glb', net: 'SIGNAL', stretches: [{ layer: 'top', points: [[10, 10], [20, 10]] }] });
       expect(reply, method).toMatchObject({ ok: false }); expect(reply.error).toMatch(/project changed/);
     }
     expect(server.store.rev).toBe(0);

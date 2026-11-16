@@ -1,0 +1,268 @@
+{
+  "sessionId": "c43121af-37a8-4cd5-8698-a3cb86496cef",
+  "source": {
+    "projectId": "gvwhxpg4acky",
+    "revision": 85,
+    "catalogHash": "d59310baf643e5ef74fcb054cd9c0777bfa365b20756eb21e07f116bc7575eb7",
+    "boardId": "PCB1"
+  },
+  "candidate": {
+    "status": "idle",
+    "traces": [
+      {
+        "id": "pns:5858",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            15.5,
+            10.5
+          ],
+          [
+            16.025,
+            10.5
+          ]
+        ]
+      },
+      {
+        "id": "pns:5862",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.675,
+            7.429
+          ],
+          [
+            16.875,
+            7.429
+          ]
+        ]
+      },
+      {
+        "id": "pns:5864",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.275,
+            7.829
+          ],
+          [
+            17.275,
+            9.6
+          ]
+        ]
+      },
+      {
+        "id": "pns:5857",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            15,
+            10
+          ],
+          [
+            15.5,
+            10.5
+          ]
+        ]
+      },
+      {
+        "id": "pns:5865",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.275,
+            9.6
+          ],
+          [
+            17.675,
+            10
+          ]
+        ]
+      },
+      {
+        "id": "pns:5863",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.875,
+            7.429
+          ],
+          [
+            17.275,
+            7.829
+          ]
+        ]
+      },
+      {
+        "id": "pns:1",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            5,
+            11
+          ],
+          [
+            80,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "pns:5859",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.025,
+            10.5
+          ],
+          [
+            16.275,
+            10.25
+          ]
+        ]
+      },
+      {
+        "id": "pns:5860",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.275,
+            10.25
+          ],
+          [
+            16.275,
+            7.829
+          ]
+        ]
+      },
+      {
+        "id": "pns:5861",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.275,
+            7.829
+          ],
+          [
+            16.675,
+            7.429
+          ]
+        ]
+      },
+      {
+        "id": "pns:5856",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            5,
+            10
+          ],
+          [
+            15,
+            10
+          ]
+        ]
+      },
+      {
+        "id": "pns:5866",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.675,
+            10
+          ],
+          [
+            65,
+            10
+          ]
+        ]
+      },
+      {
+        "id": "pns:5867",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            65,
+            10
+          ],
+          [
+            75,
+            10
+          ]
+        ]
+      }
+    ],
+    "vias": [],
+    "measurements": {
+      "mode": "tune-skew",
+      "positiveNetId": "N1",
+      "negativeNetId": "N2",
+      "length": 75,
+      "positiveLength": 74.999715,
+      "negativeLength": 75,
+      "skew": -0.000285,
+      "target": 0,
+      "tolerance": 0.1,
+      "tuningStatus": "tuned"
+    }
+  },
+  "ok": true,
+  "stale": false,
+  "problems": [],
+  "result": {
+    "traces": 13,
+    "vias": 0
+  }
+}

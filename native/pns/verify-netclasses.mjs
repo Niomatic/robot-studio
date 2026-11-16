@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..'),flag=process.argv.indexOf('--executable');
+const executable=flag<0?resolve(root,'.tools/kicad-pns/robot-pns.exe'):resolve(process.argv[flag+1]);
+const evidence=resolve(root,'.tools/pns-spike/netclass-proof');mkdirSync(evidence,{recursive:true});
+const nm=v=>Math.round(v*1e6),at=(x,y)=>[nm(x),nm(y)],op=(method,params={})=>({method,params});
+const pad=(id,netId,x,y)=>({id:'pad:'+id,key:id,netId,atNm:at(x,y),sizeNm:at(1.2,1.2),drillNm:nm(.6),shape:'circle',rotation:0});
+function fixture(){return{sizeNm:at(30,20),layers:['top','inner1','inner2','bottom'],layerZNm:[0,nm(.54),nm(1.06),nm(1.6)],nets:[{id:'A',name:'A',minWidthNm:nm(.3),preferredWidthNm:nm(.5),maxWidthNm:nm(.6),clearanceNm:nm(.1),viaDrillNm:nm(.2),viaDiameterNm:nm(.6)},{id:'B',name:'B',minWidthNm:nm(.5),preferredWidthNm:nm(.5),maxWidthNm:nm(.8),clearanceNm:nm(1.2),viaDrillNm:nm(.4),viaDiameterNm:nm(.8)}],pads:[pad('A1','A',5,3),pad('A2','A',25,3),pad('B1','B',2,5.6),pad('B2','B',28,5.6)],holes:[],traces:[{id:'B:0',sourceId:'B:0',netId:'B',layer:'top',widthNm:nm(.5),pointsNm:[at(2,5.6),at(28,5.6)]}],vias:[],rules:{clearanceNm:nm(.2),edgeClearanceNm:nm(.5),viaDrillNm:nm(.4),viaDiameterNm:nm(.8)}}}
+function run(name,source,operations,reject=false){const requests=[op('hello'),op('init',{snapshot:source}),...operations].map((value,id)=>({id:id+1,...value}));const proc=spawnSync(executable,[],{input:requests.map(v=>JSON.stringify(v)).join('\n')+'\n',encoding:'utf8',windowsHide:true,timeout:20000,maxBuffer:16*1024*1024,env:{...process.env,PATH:resolve(root,'.tools/kicad-pns-build/deps/wx-3.3.3/lib/vc14x_x64_dll')+';'+process.env.PATH}});const replies=proc.stdout.split(/\r?\n/).filter(Boolean).map(v=>JSON.parse(v));writeFileSync(resolve(evidence,name+'.json'),JSON.stringify({requests,replies,stderr:proc.stderr,exitCode:proc.status},null,2));assert.equal(proc.status,0,proc.stderr);assert.equal(replies.length,requests.length);assert.equal(replies[0].result.netClasses,true);if(!reject)for(const reply of replies)assert.equal(reply.ok,true,name+':'+reply.error);console.log('PASS',name);return replies;}
+const start=op('start',{netId:'A',atNm:at(5,3),anchorId:'pad:A1',layer:'top',widthNm:nm(.5),behavior:'shove',angle:'45'});
+const moves=[op('move',{atNm:at(5,5)}),op('fix',{atNm:at(5,5)}),op('move',{atNm:at(25,5)}),op('fix',{atNm:at(25,5)}),op('move',{atNm:at(25,3),anchorId:'pad:A2'}),op('fix',{atNm:at(25,3),anchorId:'pad:A2',finish:true})];
+const shove=run('larger-foreign-class-clearance-shove',fixture(),[start,...moves]).at(-1).result.state;
+assert.equal(shove.status,'idle');assert(shove.traces.some(t=>t.netId==='B'&&t.pointsNm.some(p=>p[1]>=nm(6.7)-2)));
+const clear=fixture();clear.traces=[];clear.pads=clear.pads.filter(p=>p.netId==='A');
+for(const width of [.2,.7])assert.equal(run('reject-class-width-'+width,clear,[op('start',{...start.params,widthNm:nm(width)})],true).at(-1).ok,false);
+const configured=run('configure-class-range-keeps-active-draft',clear,[start,op('configure',{widthNm:nm(.7)}),op('configure',{widthNm:nm(.4)}),op('move',{atNm:at(25,3),anchorId:'pad:A2'}),op('fix',{atNm:at(25,3),anchorId:'pad:A2',finish:true})],true);
+assert.equal(configured[3].ok,false);assert.equal(configured.at(-1).ok,true);assert(configured.at(-1).result.state.traces.every(t=>t.widthNm===nm(.4)));
+const via=run('class-specific-through-via-and-back',clear,[start,op('move',{atNm:at(10,3)}),op('via',{layer:'inner2'}),op('back'),op('via',{layer:'inner2'}),op('move',{atNm:at(25,3),anchorId:'pad:A2'}),op('checkpoint'),op('fix',{atNm:at(25,3),anchorId:'pad:A2',finish:true}),op('restore'),op('fix',{atNm:at(25,3),anchorId:'pad:A2',finish:true})]).at(-1).result.state;
+assert.equal(via.vias.length,1);assert.equal(via.vias[0].drillNm,nm(.2));assert.equal(via.vias[0].diameterNm,nm(.6));
+const malformed=fixture();malformed.nets[0].maxWidthNm=nm(.4);
+assert.equal(run('reject-inconsistent-resolved-class',malformed,[],true).at(-1).ok,false);
+const paired=fixture();paired.traces=[];paired.pads=[pad('A1','A',5,3),pad('A2','A',25,3),pad('B1','B',5,4),pad('B2','B',25,4)].map(p=>({...p,sizeNm:at(.7,.7),drillNm:nm(.3)}));
+const pairStart=op('start',{...start.params,mode:'differential',pair:{positiveNetId:'A',negativeNetId:'B',gapNm:nm(.2),viaGapNm:nm(.2)}});
+const pairVia=run('pair-class-gap-and-larger-member-vias',paired,[pairStart,op('move',{atNm:at(10,3)}),op('via',{layer:'inner2'}),op('move',{atNm:at(25,3),anchorId:'pad:A2'}),op('fix',{atNm:at(25,3),anchorId:'pad:A2',finish:true})]).at(-1).result.state;
+assert.equal(pairVia.vias.length,2);assert(pairVia.vias.every(v=>v.drillNm===nm(.4)&&v.diameterNm===nm(.8)));
+assert.equal(run('pair-width-must-fit-both-class-ranges',paired,[op('start',{...pairStart.params,widthNm:nm(.7)})],true).at(-1).ok,false);
+const unequalRings=structuredClone(paired);unequalRings.nets[0].viaDiameterNm=nm(1);unequalRings.nets[0].viaDrillNm=nm(.2);
+const ringVia=run('paired-via-satisfies-both-annular-widths',unequalRings,[pairStart,op('move',{atNm:at(10,3)}),op('via',{layer:'inner2'}),op('move',{atNm:at(25,3),anchorId:'pad:A2'}),op('fix',{atNm:at(25,3),anchorId:'pad:A2',finish:true})]).at(-1).result.state;
+assert.equal(ringVia.vias.length,2);assert(ringVia.vias.every(v=>v.drillNm===nm(.4)&&v.diameterNm===nm(1.2)));
+const impossible=structuredClone(paired);impossible.nets[0].viaDiameterNm=nm(5);impossible.nets[0].viaDrillNm=nm(.2);impossible.nets[1].viaDiameterNm=nm(3.2);impossible.nets[1].viaDrillNm=nm(3);
+const recovered=run('unsupported-common-via-keeps-planar-gesture',impossible,[pairStart,op('move',{atNm:at(10,3)}),op('via',{layer:'inner2'}),op('move',{atNm:at(25,3),anchorId:'pad:A2'}),op('fix',{atNm:at(25,3),anchorId:'pad:A2',finish:true})],true);
+assert.equal(recovered[4].ok,false);assert.match(recovered[4].error,/5 mm diameter limit/);assert.equal(recovered.at(-1).ok,true);assert.equal(recovered.at(-1).result.state.vias.length,0);assert.equal(recovered.at(-1).result.state.status,'idle');
+console.log('10 actual KiCad PNS net-class proofs passed.');

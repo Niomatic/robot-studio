@@ -3,6 +3,13 @@ import { createProject } from '@core/project';
 import { boardInteractionConflict, placementEditConflict } from './boardEditSource';
 
 describe('PCB placement source guards', () => {
+  it('cancels a drag captured before the component was locked by another actor', () => {
+    const project = createProject('Concurrent lock');
+    project.parts = [{ id: 'U1', moduleId: 'module', name: 'U1', boardId: 'PCB1', position: [0, 0, 0], rotation: [0, 0, 0] }];
+    const previous = { x: 10, y: 20, rotation: 0, side: 'top' as const };
+    project.pcb.placements.U1 = { ...previous, locked: true };
+    expect(placementEditConflict(project, { projectId: project.id, boardId: 'PCB1' }, 'U1', previous)).toContain('changed elsewhere');
+  });
   it('preserves an unrelated placement edit but rejects changed, removed or reassigned target', () => {
     const project = createProject('Board'), source = { projectId: project.id, boardId: 'PCB1' };
     project.parts = ['U1', 'U2'].map((id) => ({ id, moduleId: 'module', name: id, boardId: 'PCB1', position: [0, 0, 0], rotation: [0, 0, 0] }));

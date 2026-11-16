@@ -13,6 +13,7 @@ export function h1PcbEngineering(project: Project): PcbEngineeringSpec {
       return { netId: found[0].id, current };
     }),
     notes: [
+      'Ground and controller 3V3 pours use solid pad connections: the existing dense header routing leaves incomplete isolated thermal spokes at two contacts. Original 1 mm supply/return tracks remain. Account for plane thermal mass when soldering the carrier headers; assembly and load measurements remain required.',
       'H1 carrier only: 3.5 A logic design budget (Pi 2.5 A plus ESP/peripherals 1 A), 3.6 A common-return budget, 50 mA on 3V3. Servo power/return current stays in the external UBEC/star harness; only PWM signals connect to driver headers. Driver V+ remains unconnected.',
       'Order 2 oz nominal 70 µm copper with finished minimum 60 µm; minimum PTH plating 20 µm. Obtain fabricator confirmation of 20% maximum width loss and ±0.10 mm finished-hole tolerance.',
       'Prototype operating condition: 40 °C ambient and 20 °C copper-rise target (60 °C copper). This does not prove Pi/component temperatures from an uncoupled copper estimate; verify all component temperature ratings in the assembled enclosure.',

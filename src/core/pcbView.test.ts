@@ -17,6 +17,37 @@ function fixture() {
 }
 
 describe('PCB drawing preferences', () => {
+  it('shares optional region tools and clears selection on a board switch or removal', () => {
+    const project = fixture(), polygon = { outer: [[1, 1], [4, 1], [4, 4], [1, 4]] as [number, number][], holes: [] };
+    project.pcb.keepouts = [{ id: 'K1', name: 'Mount', layers: ['top'], polygon, tracks: true, vias: true, pads: false, pours: true }];
+    const selectedRegion = { kind: 'keepout' as const, id: 'K1' };
+    const view = pcbViewState(project, undefined, { zoneTool: 'pour', zonesPanel: true, selectedRegion });
+    expect(view).toMatchObject({ zoneTool: 'pour', zonesPanel: true, selectedRegion });
+    expect(pcbViewState(project, view, undefined, 'PCB2').selectedRegion).toBeNull();
+    expect(() => pcbViewState(project, view, { selectedRegion: { kind: 'zone', id: 'K1' } })).toThrow(/region on the current PCB/);
+    project.pcb.keepouts = [];
+    expect(pcbViewState(project, view).selectedRegion).toBeNull();
+    for (const patch of [{ zoneTool: 'circle' }, { zonesPanel: 'yes' }, { selectedRegion: { kind: 'zone', id: 'K1', extra: true } }]) expect(() => pcbViewState(project, view, patch as Partial<PcbViewSettings>)).toThrow();
+  });
+  it('keeps native routing and tuning preferences local to actual saved pairs', () => {
+    const project = fixture();
+    project.pcb.routing = { pairs: [{ id: 'DP1', name: 'Control', positiveNetId: 'N1', negativeNetId: 'N3', width: .25, gap: .2, viaGap: .3 }], lengthTargets: [], pairTargets: [] };
+    const view = pcbViewState(project, undefined, { routeOperation: 'tune-skew', routePairId: 'DP1', routeTarget: -.5, routeTolerance: .05, routeSpacing: .8 });
+    expect(view).toMatchObject({ routeOperation: 'tune-skew', routePairId: 'DP1', routeTarget: -.5, routeTolerance: .05, routeSpacing: .8 });
+    expect(pcbViewState(project, view, undefined, 'PCB2').routePairId).toBeNull();
+    for (const patch of [{ routeOperation: 'automatic' }, { routePairId: 'missing' }, { routeTarget: NaN }, { routeSpacing: 0 }, { routeMaxAmplitude: Infinity }]) expect(() => pcbViewState(project, undefined, patch as Partial<PcbViewSettings>)).toThrow();
+  });
+  it('validates routing preferences and clips the via target to the selected stack', () => {
+    const project = fixture();
+    const view = pcbViewState(project, undefined, { routeMode: 'orthogonal', routeWidth: .4, routeGrid: 1.27, routeViaLayer: 'inner1', routeAlternate: true, routeBehavior: 'walkaround' });
+    expect(view).toMatchObject({ routeMode: 'orthogonal', routeWidth: .4, routeGrid: 1.27, routeViaLayer: 'inner1', routeAlternate: true });
+    expect(pcbViewState(project, view, undefined, 'PCB2').routeViaLayer).toBe('bottom');
+    expect(pcbViewState(project, view, { activeLayer: 'inner1' }).routeViaLayer).not.toBe('inner1');
+    for (const patch of [{ routeMode: 'shove' }, { routeWidth: 0 }, { routeWidth: Infinity }, { routeGrid: 0 }, { routeGrid: NaN }, { routeViaLayer: 'inner4' }, { routeAlternate: 'yes' }]) expect(() => pcbViewState(project, undefined, patch as Partial<PcbViewSettings>)).toThrow();
+    expect(pcbViewState(project, view, { routeWidth: null }).routeWidth).toBeNull();
+    expect(pcbViewState(project, view, undefined, 'PCB2').routeBehavior).toBe('walkaround');
+    expect(() => pcbViewState(project, view, { routeBehavior: 'autoroute' } as unknown as Partial<PcbViewSettings>)).toThrow(/route behavior/);
+  });
   it('fills older view state with quiet defaults without changing project data', () => {
     const project = fixture(), before = structuredClone(project);
     const legacy = { mode: '3d' as const, activeLayer: 'inner1' as const, hiddenLayers: ['bottom' as const], xray: true };

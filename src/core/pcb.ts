@@ -2,6 +2,8 @@ import { DEG2RAD, round } from './math';
 import { projectForBoard } from './boards';
 import { DEFAULT_PCB_RULES, pcbConfiguration } from './pcbConfiguration';
 import { resolvedFootprint } from './pcbFootprint';
+import { currentPcbZoneFill } from './pcbZones';
+import { pcbPolygonTouchesStroke, pcbPolygonsTouch, pointInPcbPolygon } from './pcbZoneGeometry';
 import type { ModuleLookup, Net, PcbPlacement, PcbSide, Project, Vec2 } from './types';
 
 /**
@@ -119,20 +121,16 @@ export function padTouches(pad: Pick<PcbPad, 'x' | 'y' | 'size' | 'shape' | 'rot
   return local.some(([x, y]) => Math.abs(x) <= w && Math.abs(y) <= h) || local.some((at, i) => i > 0 && corners.some((corner, j) => segmentsTouch(local[i - 1], at, corner, corners[(j + 1) % 4], gap)));
 }
 
-/**
- * Connections that still have to be routed: for every net, the shortest set of
- * straight lines joining pad groups that the existing traces do not already connect.
- */
-export function ratsnest(project: Project, lookup: ModuleLookup, boardId?: string): RatsLine[] {
-  if (boardId !== undefined) return ratsnest(projectForBoard(project, boardId), lookup);
+function netCopperConnectivity(project: Project, lookup: ModuleLookup) {
   const pads = pcbPads(project, lookup);
-  const lines: RatsLine[] = [];
-  for (const net of project.nets) {
+  const filled = currentPcbZoneFill(project, lookup)?.zones.flatMap((zone) => zone.polygons.map((polygon) => ({ ...zone, polygon }))) ?? [];
+  return project.nets.map((net) => {
     const mine = pads.filter((p) => p.netId === net.id);
-    if (mine.length < 2) continue;
     const traces = project.pcb.traces.filter((t) => t.netId === net.id);
     const vias = project.pcb.vias.filter((v) => v.netId === net.id);
-    const parent = Array.from({ length: mine.length + traces.length + vias.length }, (_, i) => i);
+    const polygons = filled.filter((zone) => zone.netId === net.id);
+    const polygonStart = mine.length + traces.length + vias.length;
+    const parent = Array.from({ length: polygonStart + polygons.length }, (_, i) => i);
     const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
     const union = (a: number, b: number) => {
       parent[find(a)] = find(b);
@@ -156,6 +154,39 @@ export function ratsnest(project: Project, lookup: ModuleLookup, boardId?: strin
       vias.slice(0, i).forEach((other, j) => { if (Math.hypot(other.at[0] - via.at[0], other.at[1] - via.at[1]) <= (other.diameter + via.diameter) / 2) union(index, mine.length + traces.length + j); });
     });
 
+    polygons.forEach((zone, i) => {
+      const index = polygonStart + i, polygon = zone.polygon;
+      mine.forEach((pad, j) => {
+        if (pointInPcbPolygon([pad.x, pad.y], polygon) || [polygon.outer, ...polygon.holes].some((ring) => padTouches(pad, [...ring, ring[0]], 0))) union(index, j);
+      });
+      traces.forEach((trace, j) => { if (trace.layer === zone.layer && pcbPolygonTouchesStroke(polygon, trace.points, trace.width)) union(index, mine.length + j); });
+      vias.forEach((via, j) => { if (pcbPolygonTouchesStroke(polygon, [via.at], via.diameter)) union(index, mine.length + traces.length + j); });
+      polygons.slice(0, i).forEach((other, j) => { if (zone.layer === other.layer && pcbPolygonsTouch(polygon, other.polygon)) union(index, polygonStart + j); });
+    });
+
+    return { net, mine, find, union };
+  });
+}
+
+/** Real connected pad groups before hypothetical airwire joins; used to guard native rerouting. */
+export function connectedPcbPads(project: Project, lookup: ModuleLookup, boardId?: string): { netId: string; groups: string[][] }[] {
+  if (boardId !== undefined) return connectedPcbPads(projectForBoard(project, boardId), lookup);
+  return netCopperConnectivity(project, lookup).map(({ net, mine, find }) => {
+    const groups = new Map<number, string[]>();
+    mine.forEach((pad, i) => { const root = find(i), group = groups.get(root) ?? []; group.push(pad.key); groups.set(root, group); });
+    return { netId: net.id, groups: [...groups.values()] };
+  });
+}
+
+/**
+ * Connections that still have to be routed: for every net, the shortest set of
+ * straight lines joining pad groups that the existing traces do not already connect.
+ */
+export function ratsnest(project: Project, lookup: ModuleLookup, boardId?: string): RatsLine[] {
+  if (boardId !== undefined) return ratsnest(projectForBoard(project, boardId), lookup);
+  const lines: RatsLine[] = [];
+  for (const { net, mine, find, union } of netCopperConnectivity(project, lookup)) {
+    if (mine.length < 2) continue;
     // Kruskal over the remaining groups.
     const edges: { a: number; b: number; d: number }[] = [];
     for (let i = 0; i < mine.length; i++) {

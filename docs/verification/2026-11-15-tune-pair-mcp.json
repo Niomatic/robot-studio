@@ -1,0 +1,556 @@
+{
+  "sessionId": "6185d42a-bc7b-4065-9865-9353502dc60b",
+  "source": {
+    "projectId": "8m07fodpa7lk",
+    "revision": 67,
+    "catalogHash": "d59310baf643e5ef74fcb054cd9c0777bfa365b20756eb21e07f116bc7575eb7",
+    "boardId": "PCB1"
+  },
+  "candidate": {
+    "status": "idle",
+    "traces": [
+      {
+        "id": "pns:1943",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.53,
+            12.748
+          ],
+          [
+            17.61,
+            12.828
+          ]
+        ]
+      },
+      {
+        "id": "pns:1952",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            15.414,
+            11
+          ],
+          [
+            16.08,
+            10.334
+          ]
+        ]
+      },
+      {
+        "id": "pns:1958",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.53,
+            13.162
+          ],
+          [
+            17.196,
+            13.828
+          ]
+        ]
+      },
+      {
+        "id": "pns:1959",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.196,
+            13.828
+          ],
+          [
+            18.314,
+            13.828
+          ]
+        ]
+      },
+      {
+        "id": "pns:1960",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            18.314,
+            13.828
+          ],
+          [
+            18.98,
+            13.162
+          ]
+        ]
+      },
+      {
+        "id": "pns:1938",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            15.08,
+            9.92
+          ],
+          [
+            15.08,
+            7.838
+          ]
+        ]
+      },
+      {
+        "id": "pns:1942",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.53,
+            7.838
+          ],
+          [
+            17.53,
+            12.748
+          ]
+        ]
+      },
+      {
+        "id": "pns:1945",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.9,
+            12.828
+          ],
+          [
+            17.98,
+            12.748
+          ]
+        ]
+      },
+      {
+        "id": "pns:1936",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            5,
+            10
+          ],
+          [
+            15,
+            10
+          ]
+        ]
+      },
+      {
+        "id": "pns:1939",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            15.08,
+            7.838
+          ],
+          [
+            15.746,
+            7.172
+          ]
+        ]
+      },
+      {
+        "id": "pns:1946",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.98,
+            12.748
+          ],
+          [
+            17.98,
+            10.666
+          ]
+        ]
+      },
+      {
+        "id": "pns:1950",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            5,
+            11
+          ],
+          [
+            15,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "pns:1949",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            65,
+            10
+          ],
+          [
+            75,
+            10
+          ]
+        ]
+      },
+      {
+        "id": "pns:1951",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            15,
+            11
+          ],
+          [
+            15.414,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "pns:1940",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            15.746,
+            7.172
+          ],
+          [
+            16.864,
+            7.172
+          ]
+        ]
+      },
+      {
+        "id": "pns:1953",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.08,
+            10.334
+          ],
+          [
+            16.08,
+            8.252
+          ]
+        ]
+      },
+      {
+        "id": "pns:1937",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            15,
+            10
+          ],
+          [
+            15.08,
+            9.92
+          ]
+        ]
+      },
+      {
+        "id": "pns:1954",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.08,
+            8.252
+          ],
+          [
+            16.16,
+            8.172
+          ]
+        ]
+      },
+      {
+        "id": "pns:1948",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            18.646,
+            10
+          ],
+          [
+            65,
+            10
+          ]
+        ]
+      },
+      {
+        "id": "pns:1955",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.16,
+            8.172
+          ],
+          [
+            16.45,
+            8.172
+          ]
+        ]
+      },
+      {
+        "id": "pns:1947",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.98,
+            10.666
+          ],
+          [
+            18.646,
+            10
+          ]
+        ]
+      },
+      {
+        "id": "pns:1944",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            17.61,
+            12.828
+          ],
+          [
+            17.9,
+            12.828
+          ]
+        ]
+      },
+      {
+        "id": "pns:1941",
+        "sourceId": "TR1:0",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.864,
+            7.172
+          ],
+          [
+            17.53,
+            7.838
+          ]
+        ]
+      },
+      {
+        "id": "pns:1956",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.45,
+            8.172
+          ],
+          [
+            16.53,
+            8.252
+          ]
+        ]
+      },
+      {
+        "id": "pns:1957",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            16.53,
+            8.252
+          ],
+          [
+            16.53,
+            13.162
+          ]
+        ]
+      },
+      {
+        "id": "pns:1962",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            18.98,
+            11.08
+          ],
+          [
+            19.06,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "pns:1961",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            18.98,
+            13.162
+          ],
+          [
+            18.98,
+            11.08
+          ]
+        ]
+      },
+      {
+        "id": "pns:1963",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            19.06,
+            11
+          ],
+          [
+            65,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "pns:1964",
+        "sourceId": "TR2:0",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            65,
+            11
+          ],
+          [
+            75,
+            11
+          ]
+        ]
+      }
+    ],
+    "vias": [],
+    "measurements": {
+      "mode": "tune-pair",
+      "positiveNetId": "N1",
+      "negativeNetId": "N2",
+      "length": 80.001009,
+      "positiveLength": 80.001009,
+      "negativeLength": 80.001009,
+      "skew": 0,
+      "target": 80,
+      "tolerance": 0.1,
+      "tuningStatus": "tuned"
+    }
+  },
+  "ok": true,
+  "stale": false,
+  "problems": [],
+  "result": {
+    "traces": 29,
+    "vias": 0
+  }
+}

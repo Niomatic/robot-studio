@@ -17,13 +17,13 @@ export class BoardAnalyzer implements Analyzer {
   constructor(private board: BoardService) {}
 
   async analyze(project: Project, lookup: ModuleLookup): Promise<Issue[]> {
-    const boards = projectBoards(project).filter((board) => boardLayout(project, board.id).traces.length);
+    const boards = projectBoards(project).filter((board) => { const pcb = boardLayout(project, board.id); return pcb.traces.length || pcb.vias.length || pcb.zones?.length || pcb.keepouts?.length || pcb.teardrops || pcb.netClasses?.classes.length && Object.keys(pcb.placements).length; });
     return (await Promise.all(boards.map(async (board): Promise<Issue[]> => {
       let findings;
       try { findings = await this.board.check(project, lookup, board.id); }
       catch (e) { return [{ severity: 'info', code: 'pcb.unchecked', boardId: board.id, message: `${board.name}: copper could not be checked: ${e instanceof Error ? e.message : String(e)}` }]; }
-      const issues: Issue[] = findings.slice(0, LISTED).map((f) => ({ severity: 'error', code: `pcb.${f.kind}`, boardId: board.id, message: `${board.name}: ${f.message}${f.at ? ` — at ${f.at[0]}, ${f.at[1]} mm` : ''}.`, ...(f.at ? { board: f.at } : {}) }));
-      if (findings.length > LISTED) issues.push({ severity: 'error', code: 'pcb.more', boardId: board.id, message: `${board.name}: ${findings.length - LISTED} more places break the fabrication rules.` });
+      const issues: Issue[] = findings.slice(0, LISTED).map((f) => ({ severity: f.severity ?? 'error', code: `pcb.${f.kind}`, boardId: board.id, message: `${board.name}: ${f.message}${f.at ? ` — at ${f.at[0]}, ${f.at[1]} mm` : ''}.`, ...(f.at ? { board: f.at } : {}) }));
+      if (findings.length > LISTED) issues.push({ severity: findings.slice(LISTED).some((finding) => !finding.severity || finding.severity === 'error') ? 'error' : 'warning', code: 'pcb.more', boardId: board.id, message: `${board.name}: ${findings.length - LISTED} more rule findings.` });
       return issues;
     }))).flat();
   }

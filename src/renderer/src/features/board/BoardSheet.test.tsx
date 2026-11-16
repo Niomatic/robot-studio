@@ -5,6 +5,27 @@ import type { PcbPad } from '@core/pcb';
 import { DEFAULT_PCB_VIEW } from '@core/pcbView';
 import type { ModuleDef } from '@core/types';
 import { BoardSheet } from './BoardSheet';
+import type { BoardPathDraft } from './boardRouteDraft';
+
+it('keeps both explicitly paired nets visible during native routing', () => {
+  const project = createProject('Pair preview');
+  project.pcb.traces = ['P', 'N'].map((netId, i) => ({ id: netId, netId, layer: 'top', width: .25, points: [[1, i + 1], [20, i + 1]] }));
+  const draft = { netId: 'P', netIds: ['P', 'N'], net: 'Data', width: .25, source: { projectId: project.id, boardId: 'PCB1' }, expectedSource: 'native:1', stretches: [] };
+  const markup = renderToStaticMarkup(<svg><BoardSheet project={project} lookup={() => undefined} pads={[]} rats={[]} view={DEFAULT_PCB_VIEW} selection={[]} copper={null} draft={draft} cursor={null} marks={[]} scale={15} onFootprint={() => {}} onPad={() => {}} onCopper={() => {}} /></svg>);
+  expect(markup).toContain('data-net-id="P"'); expect(markup).toContain('data-net-id="N"');
+  expect(markup).not.toContain('opacity:0.12');
+});
+
+it('previews manual through-vias and copper clearance using the assigned net class', () => {
+  const project = createProject('Class preview');
+  project.nets = [{ id: 'N1', name: 'Signal', nodes: [] }];
+  project.pcb.netClasses = { classes: [{ id: 'DATA', name: 'Data', minWidth: .2, trackWidth: .25, maxWidth: .5, clearance: .4, viaDrill: .4, viaDiameter: .6 }], assignments: [{ netId: 'N1', classId: 'DATA' }] };
+  const draft: BoardPathDraft = { netId: 'N1', net: 'Signal', width: .25, source: { projectId: project.id, boardId: 'PCB1' }, expectedSource: '1', stretches: [{ layer: 'top', points: [[5, 5], [10, 5]] }, { layer: 'bottom', points: [[10, 5], [15, 5]] }] };
+  const markup = renderToStaticMarkup(<svg><BoardSheet project={project} lookup={() => undefined} pads={[]} rats={[]} view={DEFAULT_PCB_VIEW} selection={[]} copper={null} draft={draft} cursor={null} marks={[]} scale={15} onFootprint={() => {}} onPad={() => {}} onCopper={() => {}} /></svg>);
+  expect(markup).toContain('class="via-ring" cx="10" cy="5" r="0.3"');
+  expect(markup).toContain('class="pcb-route-clearance"');
+  expect(markup).toContain('stroke-width="1.05"');
+});
 
 it('isolates only the active copper layer, dims foreign nets and reveals pad identity at readable zoom', () => {
   const project = createProject('Display');
@@ -40,6 +61,11 @@ it('uses layer copper and common plated-pad colors while retaining physical shap
   const markup = renderToStaticMarkup(<svg><BoardSheet {...props} view={DEFAULT_PCB_VIEW} scale={15} /></svg>);
   expect(markup).toContain('class="pcb-eda-drawing"');
   expect(markup).toContain('class="fp-body" pointer-events="all"');
+  const routing = renderToStaticMarkup(<svg><BoardSheet {...props} view={DEFAULT_PCB_VIEW} routing routeProblems={[{ kind: 'trace', message: 'Clearance failure', at: [12.34, 21.56] }]} scale={15} /></svg>);
+  expect(routing).toContain('class="fp-body" pointer-events="none"');
+  expect(routing).toContain('class="pad"');
+  expect(routing).toContain('data-track-hit="T1"');
+  expect(routing).toContain('data-route-violation="trace" transform="translate(12.34,21.56)"');
   expect(markup).toContain('stroke:var(--copper-top)');
   expect(markup).toContain('stroke:var(--copper-bottom);opacity:0.72');
   expect(markup).toContain('stroke-width="0.3"');

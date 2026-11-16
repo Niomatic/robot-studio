@@ -1,0 +1,37 @@
+Robot Studio native PCB routing helper
+
+Engine: KiCad 10.0.8 Push and Shove router (C++), GPL-3.0-or-later.
+Official source: https://github.com/KiCad/kicad-source-mirror
+Exact source commit: e432beac2668303194ba2040274f9e5efe773fc0
+Release tag: 10.0.8
+
+The PNS routing algorithms and KiCad math/Clipper implementation are compiled
+from that source. Robot Studio supplies a board/rule/session process adapter;
+its source and build instructions are native/pns/ in the Robot Studio repository.
+See third_party/kicad-pns/README.md for the exact host-only adaptations.
+The helper is a separate local process. It does not open KiCad's GUI or contact
+an online service. Its JSON input/output uses integer nanometres.
+
+Copyright notices remain in each upstream source file. AUTHORS.txt and the
+upstream licence texts accompany this runtime. wxWidgets 3.3.3 and Boost 1.90.0
+are used under their included licences. Build dependencies are pinned, fetched
+only by the developer build script and verified before extraction.
+
+Included upstream components retain their own notices in LICENSE-*.txt:
+Clipper2, copyright Angus Johnson 2010-2026 (Boost Software License);
+nlohmann/json, thread-pool and dynamic_bitset (MIT); tl::expected (CC0).
+The equals() comparison in KiCad math/util.h is adapted from Bruce Dawson's
+AlmostEqualRelativeAndAbs(), copyright Bruce Dawson, Apache License 2.0.
+KiCad's polygon triangulation includes Mapbox earcut-derived code; its notice
+is retained in LICENSE-KiMath-notices.txt.
+
+Build from source: powershell -File native/pns/build.ps1 -Acquire
+Verify: node native/pns/verify.mjs
+
+This bridge exposes single-track Shove, Walk Around and Highlight collisions,
+straight/45/90-degree routing, native 45-degree differential pairs, paired
+through-vias, single/pair length and skew tuning, and active gesture editing.
+The actual native meander and path topology code runs locally; the original
+pad/via clipping functions are compiled from the same pinned source. Geometric
+length-domain measurements use configured copper layer distances. Time-domain
+delay/impedance tuning is not exposed.

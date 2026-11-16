@@ -587,6 +587,16 @@ Added by the owner on 2026-11-14 (while the Home page was being merged; the mess
      must be able to build the project. The owner asked for this merge to be pushed too
      (brief 26); how to merge into a checkout that other agents share is in section 7.
 
+Added by the owner on 2026-11-14 (PCB routing functionality, beyond appearance):
+
+105. **PCB tools must actually work, especially routing and layers.** The owner found
+     too few usable tools and could not follow a clean routing workflow. Provide an
+     organised, Altium-inspired route experience with real layer transitions, widths,
+     corners and meaningful rule markers, backed by the integrated open-source engines.
+     Audit what the cores and our integration really support; never present a CLI or
+     interchange integration as a complete embedded professional interactive router.
+     Functionality and correct engineering behaviour come before further decoration.
+
 Added by the owner on 2026-11-14 (a list page for the heads of the schematic navigator; 104 and
 105 were taken by the Parts and PCB-routing briefs in the main checkout the same day):
 
@@ -611,6 +621,14 @@ Added by the owner on 2026-11-14 (a question about the cores under Schematic and
      and not started: `docs/pcb-kicad-plan.md` (KiCad as the PCB core — its format, engines,
      libraries and editor; our model a lossless mirror of its objects).
 
+Added by the owner on 2026-11-15 (native Push & Shove and live development):
+
+108. **Integrate KiCad's actual Push & Shove router.** Professional routing must use
+     the real native engine and its capabilities, while retaining Robot Studio's
+     organised, simple UI. A substitute geometry algorithm is not this requirement.
+     Verify the application is up to date and keep its live development window
+     running so the owner can watch it. Preserve the open project and concurrent work.
+
 Added by the owner on 2026-11-15 (the Project place, on its first version; 108 is the Push & Shove
 brief in the main checkout):
 
@@ -631,6 +649,20 @@ Added by the owner on 2026-11-15 (the Project place's folders; the message break
      own — mechanical, motions, electrical, schematic, PCB, code, controls … — so that a
      person sees at a glance where the motions or the electrical side are. Minimal, like
      the other icons; a more detailed designed picture is allowed where one is needed.
+
+Added by the owner on 2026-11-15 (complete native routing, placement locks and minimal UI):
+
+111. **Expose real KiCad differential routing and tuning.** Integrate KiCad's own
+     differential-pair routing, length tuning and pair/skew tuning into the live
+     PCB workspace, with the same reliable shared model, checks, Undo and MCP access.
+     Routing features must execute the real engine, not illustrative copper.
+112. **Lock PCB component positions.** A component can be locked and unlocked so
+     clicking or dragging while routing cannot accidentally move its footprint.
+     Locks belong to the shared saved board and work consistently for people and agents.
+113. **Keep PCB design truly minimal.** Show the essential controls for the current
+     action; unrelated or minor details must not fill the canvas. Extra settings and
+     detail panels open on demand, for example as tabs like Altium's panels, with a
+     clean, simple and coherent interface in both themes.
 
 Added by the owner on 2026-11-15 (the Schematic place against its core and against Altium; the
 message breaks off; numbered 114 because 111–113 are the main checkout's PCB briefs of the same day):
@@ -678,6 +710,22 @@ branch, numbered 116 when it was merged after the main checkout's 111–115):
      has to be strong now, because robotics features will be added to it later. The
      plan and the mock-up: `docs/code-ide-plan.md`, `docs/code-ide-mockup.html`.
 
+Added by the owner on 2026-11-15 (native copper pours, keepouts and sample coverage):
+
+117. **Real KiCad copper pours and keepouts.** Integrate Polygon Pour and Keepout
+     regions with KiCad's actual engine, including useful ground and power copper,
+     correct clearance/connectivity and consistent 2D/3D, checks and manufacturing
+     output. Keep the live app running and retain the minimal, simple interface.
+118. **The sample demonstrates the capabilities.** Every suitable new PCB feature
+     must be used meaningfully in the generated H1 sample and its shipped package,
+     not left as an empty tool. Use real nets and design needs; do not invent a
+     differential signal or unnecessary circuitry just to demonstrate a control.
+119. **Audit Altium features against the actual KiCad integration.** Identify useful
+     professional PCB capabilities present in Altium, supported by the chosen
+     open-source core and still absent here. Record their precise integration gaps
+     and executable implementation plan. Keep simplifying PCB layout and contextual
+     controls as these capabilities become available.
+
 Added by the owner on 2026-11-15 (the schematic's export; numbered 120, after the main checkout's
 117–119, written the same day and not yet committed when this was):
 
@@ -721,6 +769,14 @@ Added by the owner on 2026-11-15 (the schematic, with a picture of the computers
      is programmed has a link to its code project: one click takes the person straight to its
      code in the Code place.
 
+Added by the owner on 2026-11-15 (the PCB lock must be directly usable):
+
+125. **A small open/closed padlock directly in PCB tools.** One click locks or
+     unlocks the placed component positions on the current board. Closed means
+     mouse clicks and dragging cannot move components; selection, inspection and
+     routing still work. Use the actual saved placement locks, with atomic Undo
+     and MCP parity, rather than hiding this essential action inside Properties.
+
 Added by the owner on 2026-11-15 (the Code place: languages, running Python, and actions that follow
 the file; numbered 126 because 125 is the main checkout's PCB padlock brief; the message breaks off):
 
@@ -731,6 +787,20 @@ the file; numbered 126 because 125 is the main checkout's PCB padlock brief; the
      follow the file that is open**: a sketch of a board is built and uploaded; a Python file
      is run (it has no build); a Raspberry Pi's files are **deployed** to it — a standard way
      that can really be implemented.
+
+Added by the owner on 2026-11-15 (native net classes and visual Board Setup):
+
+127. **Net classes and real routing rules.** Integrate named board-local Net Classes,
+     track-width limits/preferences and copper clearances through the actual KiCad
+     core, with consistent interactive/automatic routing, DRC, fill and output.
+     Expose them through the minimal UI and MCP, use meaningful classes in the
+     generated and shipped H1 sample, and keep the desktop live and updated.
+128. **Board Setup is large, stable and visual.** Use a near-fullscreen dialog with
+     fixed dimensions, stable navigation/header/footer and internal scrolling, so
+     switching tabs never makes the dialog jump. Design a modern, orderly interface
+     with useful icons and diagrams: a legible isometric board/layer stack using
+     actual stackup settings, visual design-rule widths/clearances and clear details.
+     Mock up first, preserve both themes and make the settings easy to understand.
 
 Added by the owner on 2026-11-15 (the card that opened whenever something was clicked, sent with a
 picture of the Robot place; numbered 129: 125, 127 and 128 are PCB briefs and 126 the Code
@@ -749,6 +819,24 @@ place's languages, written the same day in the main checkout):
      of brief 36; what a part's details hold — how it is made, its program — stands.)
      The owner confirmed the mechanical part the same day ("تأیید، ادامه بده"), and it was
      carried on to the schematic and the PCB; the old card is gone from every place.
+
+Added by the owner on 2026-11-15 (native copper dragging, PCB units and Board Setup v2):
+
+130. **Drag and Slide use the actual KiCad router.** Expose connected dragging of
+     existing tracks and vias and sliding of existing track segments through KiCad's
+     native routing core. Preserve connections and legal clearances, preview safely,
+     save as one Undo step, provide the same operations through MCP, exercise them
+     against meaningful sample copper and keep the live app updated.
+131. **One standard unit system per PCB.** Board Setup chooses mm, mil or inch for
+     all PCB measurements and numeric entry. Changing units converts displayed and
+     entered values consistently without resizing physical geometry. Components
+     defined in millimetres retain their real size under any selected board unit;
+     native engineering data and exports retain their explicit canonical units.
+132. **Mock up Board Setup again, then build it.** Use modern, orderly visual detail,
+     including a perspective via section with scientific angled/straight leaders
+     and outside labels. Preserve stable dialog dimensions and minimal navigation.
+     Reserve the actual native window-caption area so minimise, maximise and close
+     controls never overlap the dialog or its close button.
 
 Added by the owner on 2026-11-15 (what an agent makes for one robot, run from Build; the message
 opens with a word the dictation misheard; numbered 133 because 130–132 are PCB briefs written the
@@ -948,6 +1036,22 @@ cross-probing to the PCB. Those were built the same day; what is still open is i
 and power ports placed at a spot, turning boxes, annotation, KiCad's ERC in the window, opening a `.kicad_sch`). On the sheet the
 left button on the empty paper now draws a selection box, and the right button pans, as in Altium; the wheel pressed still pans
 everywhere (brief 122).
+
+Added by the owner on 2026-11-16 (what the PCB place still lacks, and teardrops and via stitching; numbered 151 because 150
+is the Schematic's brief of the same day; the owner said a sample would follow — none had arrived when this was built):
+
+151. **Every feature a board needs, from the simplest PCB to Altium's level — teardrops and via stitching first, on KiCad's
+     own core.** See what PCB design still lacks and build it: whatever a professional PCB tool has belongs in Robot Studio's
+     PCB place, so that boards from very simple ones to professional ones of Altium Designer's level can be designed in it.
+     Now: **teardrops** and **via stitching**, made by KiCad's core itself, in the same minimal, simple UI; the sample board
+     uses both, and the live app is kept up to date.
+
+How it was taken (section 6, "Teardrops and via stitching"): teardrops are KiCad's own `TEARDROP_MANAGER`, which
+`kicad-cli pcb drc --refill-zones` runs before it fills; they are a board setting given to every pad and via of the private
+native board. KiCad has no automatic stitcher: its stitching via is a free via inside a pour of its net, joined by the zone
+filler and checked by the DRC. So the grid is placed by Robot Studio on KiCad's own fill, with KiCad's own polygon
+operations, and KiCad connects the vias, checks them and fills again; this is said wherever stitching is described. What else
+the PCB place lacks, in order, is `docs/pcb-feature-coverage.md`.
 
 ### 1.2 Original wording (Persian, verbatim)
 
@@ -1656,6 +1760,13 @@ On what the schematic still lacks (2026-11-16, brief 150):
 > ازت میخوام بررسی کنی که بخش شماتیک، طراحی شماتیک و منیج و دیدنش و همه این داستان ها، چه چیزاییش هنوز فیچرهای باقی مونده که باید بزنیم
 > و پیادهشون بکنی. میخوام این کار رو انجام بدیم.
 
+On what the PCB place lacks, and teardrops and via stitching (2026-11-16, brief 151):
+
+> واسه طراحی PCB ببین چه فیچرهایش مونده که باید بزنیم و انجامشون بده. حالا من یه نمونه رو برات میفرستم. قاعدتا هر فیچری،
+> هر امکانی هست باید در بخش طراحی PCB اپلیکیشنمون باشه که از PCB های خیلی ساده تا PCB های خیلی حرفه‌ای مثل آلتیوم دیزاین
+> بشه طراحی کرد. خب حالا Teardrop و Via Stitching رو هم با خود هسته KiCad اضافه کن، با همون UI مینیمال و ساده. توی برد سمپل
+> هم ازشون استفاده کن و لایو رو به‌روز نگه دار.
+
 ---
 
 ## 2. Product principles (do not drift from these)
@@ -1898,6 +2009,8 @@ src/
     schematicExport.ts what the schematic is exported as (brief 120): the formats, what each is for, the
                     file each writes, the export's name
     pcb.ts          pads in board coordinates, open connections (ratsnest), fabrication rules
+    pcbTeardrops.ts teardrops as a board setting: KiCad's parameters, checked (brief 151)
+    pcbStitching.ts via stitching: the spec, its marked free vias, what the native job is given (brief 151)
     boardCircuit.ts the board as a routing job and as circuit-json (for the EDA core)
     boardFiles.ts   the board's parts list and positions as CSV
     templates.ts    parametric mechanical part templates
@@ -2016,6 +2129,9 @@ src/
                     route (board → autorouter → our copper), Eda (check / Gerber / KiCad),
                     worker + EdaClient. The only folder that knows which packages answer.
     board/          BoardService: autoroute, design-rule check, fabrication and KiCad export
+    zones/          KiCad's own fill: provider (a private native board, the fixed pcbnew bridge — zones, keepouts,
+                    teardrop parameters, free stitching vias, the stitching grid —, kicad-cli refill and DRC),
+                    ZoneFillService (one fill or stitching job at a time, committed only to an unchanged board)
     kicad/          KiCad 10 headless (KicadService: ERC, DRC with parity, the fabrication package).
                     schematic: the project as .kicad_sch pages; sheetWires (a page's drawn nets
                     as KiCad wires, junctions and a naming label), sheetPictures (a part's picture as
@@ -2618,7 +2734,7 @@ For whoever adds a feature:
 Kept current by whoever changes the code. Update it in the same change as the code.
 
 <!-- STATUS:BEGIN -->
-_Last updated: 2026-11-16 (the schematic edited as in Altium (brief 150): a box that selects, several symbols moved together with the wires drawn between them, copy / paste / duplicate with the connections among the copies, mirror, no-connect flags, a net drawn with labels by choice, what a sheet shows that it is not marked on it with the checks of its parts, Show on the PCB, the right button panning; before it, the same day, the libraries looked through in the Add dialog — each opening onto its groups and parts —, a part's dimension drawing beside its 3D view, and the libraries listed, paged and searched over MCP (brief 149); before it, the same day, the standard library of fasteners — 1,607 screws, set screws, nuts, washers, retaining rings and pins made from 393 rows of their standards' tables, found by standard and size, and held against the standards' own text; before it, the same day, the standard library of rolling bearings — 2,460 bearings made from 1,418 rows, found by the designation printed on them — and libraries as packages: both built-in libraries are packages in one published format, and a package of a source is added with one click (brief 148); before it, 2026-11-15: floor tiles that slide under a robot driven in the realistic view, and an agent's teal flash no longer played again when a view is opened later; before it, the keys of the 3D view, SolidWorks' among them — standard views, turning, zoom, copy and paste, hiding under the pointer, a list of the keys; before it, a schematic shows all pins by default and has no Tidy button; before it, a switch that is on stands raised everywhere (brief 142) — a white surface, a medium shadow, the primary blue — and the board-component picker reads in order: the app's tabs for its families and the catalogue, kinds as picture cards in a surface-mount and a through-hole column, one grid for every row; before it, a unit's box on the schematic is narrow — pins named with their printed labels, a pin with no side counted once, agents told over MCP; before it, control mode shows the robot: its outline put away, its dock down to Controls and Physics; before it, symbols turn on the schematic — R lays a resistor, capacitor or inductor flat or turns it over — and a touch never merges two nets; before it, every made part says how it is made: its material, its stock and its route step by step, threads on holes — checked, on the drawing and in the build folder; before it, the standard library of board components — resistors, capacitors and inductors made from a choice, with KiCad's footprints, pictures and surface-mount lands on the board — and schematic pins that connect by touch; before them, how the robot is drawn: perspective or isometric, and four display styles — shaded with edges, shaded, wireframe, realistic — chosen in the bar over the 3D view; before it, Apps & tools: an agent adds what one robot needs as an extension — its files in the project's `extensions/` folder, an app with buttons in Build, run after the person's yes; before it, no card opens on a click anywhere: the Details panel in Robot, Motion and Schematic — asked for from the dock, the right-click menu, a double-click or D, shown with tabs and without moving the view, a connection included — and the PCB's Properties asked for and floating over the canvas; before it, the Schematic place exports from "⋮" → "Export…": a dialog of formats, then the destination folder; before it, the KiCad schematic export carries the sheet's drawing: drawn wires as KiCad wires and junctions, pictures as sheet images, hop-overs on, and the system sheets plotted to PDF in the fabrication package; before it, the Code place as a JetBrains-style IDE: tool windows, tabs, JetBrains' keys, clangd's whole protocol, the robot and the agent in the code, a serial monitor; before it, several windows: a place or a source file dragged out of the main window becomes a window of its own, remembered across restarts; before it, the schematic's wires are dragged by hand and stored, crossings hop, a board or module shows its picture on its symbol — pictures kept as files of the package — and the schematic's core audited; before it, the Project place shows what each file means, with the file itself in VS Code's editor; before it, the Schematic's list pages and the edit date of every sheet and device; before them, the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: manufacturing drawings with tolerances for made parts; the hexapod's top cover; wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
+_Last updated: 2026-11-16 (teardrops and via stitching made by KiCad's own core — a board setting KiCad's teardrop generator applies at the fill, and a stitching job that places free vias on KiCad's fill, has them checked by its DRC and fills again; the hexapod's carrier is poured with ground on both sides, stitched and has teardrops (brief 151); before it, the schematic edited as in Altium (brief 150): a box that selects, several symbols moved together with the wires drawn between them, copy / paste / duplicate with the connections among the copies, mirror, no-connect flags, a net drawn with labels by choice, what a sheet shows that it is not marked on it with the checks of its parts, Show on the PCB, the right button panning; before it, the same day, the libraries looked through in the Add dialog — each opening onto its groups and parts —, a part's dimension drawing beside its 3D view, and the libraries listed, paged and searched over MCP (brief 149); before it, the same day, the standard library of fasteners — 1,607 screws, set screws, nuts, washers, retaining rings and pins made from 393 rows of their standards' tables, found by standard and size, and held against the standards' own text; before it, the same day, the standard library of rolling bearings — 2,460 bearings made from 1,418 rows, found by the designation printed on them — and libraries as packages: both built-in libraries are packages in one published format, and a package of a source is added with one click (brief 148); before it, 2026-11-15: floor tiles that slide under a robot driven in the realistic view, and an agent's teal flash no longer played again when a view is opened later; before it, the keys of the 3D view, SolidWorks' among them — standard views, turning, zoom, copy and paste, hiding under the pointer, a list of the keys; before it, a schematic shows all pins by default and has no Tidy button; before it, a switch that is on stands raised everywhere (brief 142) — a white surface, a medium shadow, the primary blue — and the board-component picker reads in order: the app's tabs for its families and the catalogue, kinds as picture cards in a surface-mount and a through-hole column, one grid for every row; before it, a unit's box on the schematic is narrow — pins named with their printed labels, a pin with no side counted once, agents told over MCP; before it, control mode shows the robot: its outline put away, its dock down to Controls and Physics; before it, symbols turn on the schematic — R lays a resistor, capacitor or inductor flat or turns it over — and a touch never merges two nets; before it, every made part says how it is made: its material, its stock and its route step by step, threads on holes — checked, on the drawing and in the build folder; before it, the standard library of board components — resistors, capacitors and inductors made from a choice, with KiCad's footprints, pictures and surface-mount lands on the board — and schematic pins that connect by touch; before them, how the robot is drawn: perspective or isometric, and four display styles — shaded with edges, shaded, wireframe, realistic — chosen in the bar over the 3D view; before it, Apps & tools: an agent adds what one robot needs as an extension — its files in the project's `extensions/` folder, an app with buttons in Build, run after the person's yes; before it, no card opens on a click anywhere: the Details panel in Robot, Motion and Schematic — asked for from the dock, the right-click menu, a double-click or D, shown with tabs and without moving the view, a connection included — and the PCB's Properties asked for and floating over the canvas; before it, the Schematic place exports from "⋮" → "Export…": a dialog of formats, then the destination folder; before it, the KiCad schematic export carries the sheet's drawing: drawn wires as KiCad wires and junctions, pictures as sheet images, hop-overs on, and the system sheets plotted to PDF in the fabrication package; before it, the Code place as a JetBrains-style IDE: tool windows, tabs, JetBrains' keys, clangd's whole protocol, the robot and the agent in the code, a serial monitor; before it, several windows: a place or a source file dragged out of the main window becomes a window of its own, remembered across restarts; before it, the schematic's wires are dragged by hand and stored, crossings hop, a board or module shows its picture on its symbol — pictures kept as files of the package — and the schematic's core audited; before it, the Project place shows what each file means, with the file itself in VS Code's editor; before it, the Schematic's list pages and the edit date of every sheet and device; before them, the Home page and the list of recent projects; before it, the Build place: what it takes to build the robot — make, order the board, buy, program — and the build folder; the project as a package with a standard layout, the sample opened from its package, the Project place; before them: manufacturing drawings with tolerances for made parts; the hexapod's top cover; wires as their own thing, with a length, standard sizes and physics — laid once and kept, drawn solid as one mesh; wiring diagnostics and settling; the hexapod's wiring; the outline by group and the Add dialog; the five standard groups and the Physics switch in Controls; before them the second redesign: two themes, the floating frame, the part card, the Controls place and motions as flows; before it, the night run: constraints, motions, the PCB on tscircuit, Monaco)._
 
 ### Built and verified
 
@@ -2651,7 +2767,8 @@ _Last updated: 2026-11-16 (the schematic edited as in Altium (brief 150): a box 
 | Library packages | **A library is a package, and a package is added from an address with one click** (brief 148; `core/library/{packages,assemble,builtin,check}.ts`, `src/server/library`, `features/libraries`). A package is a folder with a manifest `library.json` — id, name, version, kind, licence, and its files with what each `holds`: tables of `bearings`, an `electrical-family`, `footprints`, or `modules` listed one by one; a source is the address of an `index.json` that lists packages (`library/README.md`). **The built-in libraries are such packages** — Board components (`robotstudio.passives`), Rolling bearings (`robotstudio.bearings`) and, since the same day, Fasteners (`robotstudio.fasteners`) — put together from their own manifests by the same code that reads a fetched one, so the `library/` folder can be published as it stands (a test holds the manifests, the index and what is built in together). The electrical families follow the packages in effect: a package adds kinds and packages to a family; what is already there under an id stays, and nothing of the app's own can be replaced. **In the window**: project menu → Libraries… (also from the Add dialog) lists the libraries in effect with what each holds ("2,460 bearings", "61 packages of board components") and where it came from; a person adds a **source** — the https address of an index, of its folder, or of a GitHub repository (read from raw.githubusercontent.com; plain http only for this computer) — and each package it offers has one button: **Add**, or **Update** when the source has a higher version; an added one has Remove. **What Add does**: the manifest and its files are fetched (no more than 8 MB a file and 32 MB a package, https after any redirect, paths that cannot leave the package's folder), put together and checked for form, put in effect and checked for *every part they make* through the module gate, and only then written to the data folder (`library/packages/<id>.json`, whole, then renamed) — a failure anywhere leaves everything as it was and says why. Its parts are then made on the server and in every window (the added packages travel with the greeting), found by the same search, and there again after a restart without the network. Taking a library out leaves the open project the parts it uses (it carries them itself, as its package does). **Agents**: `list_libraries` (what is in effect, what the sources offer; `refresh` reads them again) and `install_library` — only a package of a source the person added, and only after the person's yes in the window (a new kind of approval, "library"); an agent never gives an address. Tested on a private server with a source served from this computer: reading a source, adding, a restart, an update, removing with a part in use, parts listed one by one, every refusal (not https, not JSON, a path that leaves the folder, an unknown source, a series that is not one, a part that is not sound, an id of the app's own catalogue), and the agent's request with the person's no and yes. Tried in an isolated web sandbox: a source added by typing its address, a package added with one click and its bearings found in the Add dialog at once. |
 | Library browser | **A library is looked through in the Add dialog, a part is seen as its drawing, and an agent lists, pages and searches the libraries** (brief 149; `core/library/{browse,partDrawing}.ts`, `mcp/libraryBrowseTools.ts`, `features/add/{LibraryBrowser,PartRow}`). **The libraries as outlines** (`browse`): every library in effect is its **groups** — bearings by kind (18: "Deep-groove ball bearings · ISO 15 · bore 10 … 200 mm · 773"), fasteners by the family of a standard (18: "Socket head cap screw · ISO 4762 · DIN 912 · M1.6 … M24 · 188"), board components by kind (12; their parts are made from a choice, so a group lists one typical value for each package and says so), and the parts a package lists one by one — each group with its standard, its sizes, how many parts it makes and where its table was read. `libraryParts` gives the parts of a group, or what a search finds inside one library, a page at a time; `libraryOfPart` says which library and group a part comes from. **The dimension drawing** (`partDrawing`) is derived from the simple shapes a part is drawn with and from what its table says, and stored nowhere: the view along its axis — a ring (a bearing, a washer, a retaining ring) cut along the axis and hatched, anything else seen from outside with its hidden edges dashed (the socket in a head, the thread in a nut) — and the view onto its end beside it, with centre lines, and its sizes under the letters of its standard: D, d, B (T, L) and Df on a bearing; dk, k, L and the thread on a screw; m and s on a nut; d1, d2 and h on a washer; d2 and s on a retaining ring; d and L on a pin; the overall sizes of a part no table describes (a standoff, a spacer). A size too short for its number moves a row down rather than write over its neighbour. It is marks of `core/drawing`, written by the same SVG writer as a manufacturing drawing. It exists for a part whose shapes all stand about one axis — every bearing and fastener of the libraries but the 44 rod ends — and not for a part built beside its axis or of turned pieces (a board, a motor, a chip), nor for a part designed here, which has its manufacturing drawing. **In the window**: the left column of Add → Part ends with **Libraries** — each library in effect with how many parts it makes — and a click opens one in the middle: what it is (version, parts, groups, where it came from), then its groups, each with its standard, sizes and count; a group folds open onto a line of what it is and its parts (one group at a time, its head staying at the top while its parts scroll, and brought back into view when another folds above it); the search then looks through that library ("M5x12" is that size in every family); until a part is picked the right side says what the library is and under which licence. "Manage…" leads to the Libraries dialog, whose new **Look through** on each library leads back here. **The picked part** — from a library or the catalogue — has a switch at the top right of its picture wherever a drawing can be made: **Drawing** shows its dimension drawing in the theme's ink (without its name, which stands right under it), **3D** turns it again; a standard board component has **Footprint** there (its land pattern to scale, as the board carries it) and its small picture beside its name. The choice stays while one part after another is picked, and the picture keeps its size. The part's standard and the library it comes from are among its tags; a fastener's row in a list names its standard. **Agents**: `list_libraries` (each library now with its part count and the ids of its groups), `get_library` (the groups with standards, sizes, counts and sources, and the way on), `list_library_parts` (a group, a query or both; `offset` / `limit`, `total` and `nextOffset`; each part with its id, name, kind, standard, the sizes that tell it apart and its mass), `get_module` (every detail of one part; it now says which library and group the part comes from and whether it has a dimension drawing), `get_dimension_drawing` (the sizes with letter, value, unit and meaning, and which views; `svg: true` gives the sheet), `search_catalog` with `library` and `offset`, and the paragraph on libraries in the server's instructions. Tested: every library as its groups with what each is and how many parts it makes, a board component once for each package, an added package and its going, the parts of a library page by page, by group and by a search with the named part first, the sizes written on a bearing and on each type of fastener, a ring cut and anything else seen from outside, every drawable bearing and fastener inside its sheet, what has no drawing, and the MCP tools end to end (a library opened, paged and searched, one part with its library and its drawing, the catalogue searched inside one library). Looked at in a hidden offscreen window on an isolated sandbox with the hexapod, both themes, 1280 × 800: a library opened, groups folded open and changed, parts picked, the switch there and back on a screw, a nut, a pin, a bearing and a chip resistor, a rod end without one, a search, and Look through from the Libraries dialog; the drawings of twenty parts were also rasterised from the tool's SVG and looked at. Pictures in `docs/verification/library-browser-v1/`. |
 | Surface-mount on the board | **A pad without a hole is a land on its part's side** (brief 134; `drill: 0` in a footprint's pad, `corner` for a rounded rectangle, `silk` for the footprint's silkscreen). It is drawn so in 2D (rounded corners, no hole, shown with its layer, the silkscreen in its printed width) and 3D (copper on one side, no hole through the board); joined only by copper of its own layer in the open-connections count; skipped by the barrel and annular-ring check; written to KiCad as an `smd` pad on F / B copper, mask and paste with its `roundrect_rratio`, the footprint as `attr smd` with its silkscreen; given to the local rule check and Gerber writer as a land with its paste; and asked of the routers on its side (a request of through-hole pads is byte for byte what it was, so H1's reference copper still opens). A part on the bottom carries its lands there, mirrored. Looked at on the hexapod's board in an isolated web sandbox, 2D and 3D. |
-| PCB | Board-scoped **2D Layout / 3D Board**, with Altium-style PCB navigation and contextual Properties (brief 100, mockup `docs/pcb-workspace-mockup-v3.html`). Search Nets, Components and Layers; inspect actual logical pins, physical pad numbers, copper and open connections; highlight a net, frame it or a component/copper item, clear the highlight, isolate the active copper layer and show pad numbers/net labels at readable zoom. Both themes use shared PCB tokens. Keys 2/3 change PCB view locally, Shift+S isolates a layer, F fits; editable fields/dialogs retain their keyboard. Properties keep guarded numeric placement and show actual footprint provenance, physical pads, module holes, assembly notes and model accuracy. Canonical `pcb.configure` defines rectangular dimensions, 2/4/6 copper layers, equal-gap FR4 thickness, mask, routing rules and NPTH; field-level guards preserve concurrent changes. Placement, settings and complete multilayer paths retain atomic Undo and stale-source/CAS guards. Local **Freerouting** handles autorouting; tscircuit supplies local checks/interchange; native **KiCad** supplies DRC/ERC/parity and fabrication, portable source and STEP/GLB jobs. The same physical pads, copper, holes and sourced/nominal/envelope model transforms serve UI and output; model limits remain explicit. Jobs retain cancellation and stale-download protection. `set_ui_state.pcbView` exposes `focusedNetId`, `singleLayer` and `showPadLabels`, with board-scoped validation and stale focus recovery. Push/shove, SMT footprint authoring, pours, blind/buried vias, differential-pair tuning and impedance-qualified stacks are not implemented. Evidence: `docs/verification/2026-11-14-pcb-altium-ui.md`, plus the native-core verification. |
+| PCB | Board-scoped **2D Layout / 3D Board**, with Altium-style PCB navigation and contextual Properties (brief 100, mockup `docs/pcb-workspace-mockup-v3.html`). Search Nets, Components and Layers; inspect actual logical pins, physical pad numbers, copper and open connections; highlight a net, frame it or a component/copper item, clear the highlight, isolate the active copper layer and show pad numbers/net labels at readable zoom. Both themes use shared PCB tokens. Keys 2/3 change PCB view locally, Shift+S isolates a layer, F fits; editable fields/dialogs retain their keyboard. Properties keep guarded numeric placement and show actual footprint provenance, physical pads, module holes, assembly notes and model accuracy. Canonical `pcb.configure` defines rectangular dimensions, 2/4/6 copper layers, equal-gap FR4 thickness, mask, routing rules and NPTH; field-level guards preserve concurrent changes. Placement, settings and complete multilayer paths retain atomic Undo and stale-source/CAS guards. Local **Freerouting** handles autorouting; tscircuit supplies local checks/interchange; native **KiCad** supplies DRC/ERC/parity and fabrication, portable source and STEP/GLB jobs. The same physical pads, copper, holes and sourced/nominal/envelope model transforms serve UI and output; model limits remain explicit. Jobs retain cancellation and stale-download protection. `set_ui_state.pcbView` exposes `focusedNetId`, `singleLayer` and `showPadLabels`, with board-scoped validation and stale focus recovery. Actual native **KiCad 10.0.8 Push & Shove**, Walkaround and Highlight single-track routing now run in a pinned, hashed local C++ helper (brief 108), with full displaced-copper previews, width/posture, through-vias, Back/cancel, guarded UI/MCP sessions and one atomic checked Finish/Undo. Source/identity, existing connectivity and independent local/native DRC gates protect canonical copper; failed final checks recover the editable native draft. Reproducible build sources and GPL/dependency notices are in `native/pns` and `third_party/kicad-pns`. Actual native differential routing and single/pair length and P-minus-N skew tuning are integrated (briefs 111-113), with real paired vias, dynamic tuning settings/side, explicit saved pair identities and target rules, native measurements of rounded saved copper, safe recovery and atomic Undo. A compact route bar opens optional Route/Pairs/Tuning settings tabs. Saved component position locks freeze placement/rotation/side and unplace, with compact Lock/Unlock, lock indicators, MCP parity and stale-drag guards. Scoped pair clearance rules are shared by routing, board checks and portable/native fabrication outputs; foreign clearances remain enforced. Evidence: `docs/verification/2026-11-15-native-routing-v2.md`. Native KiCad polygon pours and typed layer keepouts are also delivered (briefs 117-119), with one optional Zones panel, guarded draw/edit/refill/locks, actual 2D/3D fill and shared connectivity/check/export geometry. Only current source-bound fill participates as copper; routing commits refill around new copper atomically. The generated/shipped H1 uses bottom GND, local top 3V3, four mounting pour exclusions and eight placement locks. Evidence: `docs/verification/2026-11-15-pcb-zones.md`; remaining supported-core gaps: `docs/pcb-feature-coverage.md`. SMT footprint authoring, arbitrary outlines, blind/buried vias and impedance-qualified stacks are not implemented. Native routing evidence: `docs/verification/2026-11-15-native-pns.md`. Evidence: `docs/verification/2026-11-14-pcb-altium-ui.md`, plus the native-core verification. |
+| Teardrops and via stitching | **Made by KiCad's own core** (brief 151; `core/pcbTeardrops.ts`, `core/pcbStitching.ts`, `core/commands/pcbFinishing.ts`, `server/zones` — the pcbnew bridge and the provider —, `mcp/pcbFinishingTools.ts`, `features/board/{BoardFinishingRows,BoardFinishingForm,BoardTeardrops,useBoardFinishing}`). **Teardrops** are a board setting (`pcb.teardrops`: on vias, on pads, preferred length and width as shares of the pad or via, their limits, curved sides — KiCad's `TEARDROP_PARAMETERS`, KiCad's defaults but curved); the bridge gives every plated pad and routed via of the private native board those parameters, and `kicad-cli pcb drc --refill-zones` runs KiCad's `TEARDROP_MANAGER` before it fills. KiCad judges "the pad and the track lie in a pour of their own net" on the pour's existing fill, so a board with teardrops is filled twice, as the board in KiCad's own window already is. The teardrop zones' fill comes back as copper by net and layer (`zoneFill.teardrops`), drawn solid under the tracks in 2D, as copper in 3D and counted in connectivity; the fabrication files plot KiCad's own board, teardrops included. A teardrop change makes the fill stale; the window refills at once. **Via stitching** (`pcb.stitching`: net, pitch, via, hole, margin, staggered or grid) is a native job like a fill: KiCad fills; the bridge intersects the net's fill on every layer the net is poured on with KiCad's `SHAPE_POLY_SET` and deflates it by the via's radius and the margin, places the grid there clear of every pad and via (the widest clearance and KiCad's hole-to-hole distance) as KiCad free vias; KiCad refills and runs its DRC; every via the DRC names is taken out (up to three rounds) and KiCad fills again. The vias are ordinary board vias with `stitch: <id>`; they and the new fill are stored together as one Undo step, only if the board did not change meanwhile; stitching again replaces them, and settings left out keep the saved ones. The mark is not copper and stays out of the fill's source. **Routing keeps them**: the autorouter's private board has a track-and-via keepout disk round each, and the vias are added back to the route it stores; a route commit (Push & Shove included) keeps a via's mark where it left the via in place, and a via a router moved becomes an ordinary via. **In the window**: the Zones panel has a strip under its regions — **Teardrops** with an on/off switch ("Vias and pads · 40 made by KiCad"), and each stitching ("Ground stitching · GND · 125 vias · 10 mm staggered") — and "+ Via stitching" beside "+ Copper pour" and "+ Keepout" (disabled with a tooltip until a net is poured on two layers). A click on a row shows its settings in the panel: for teardrops what KiCad does in a line, on vias / on pads / curved, and the sizes under a fold; for a stitching the net, the pattern, pitch, margin, via and hole in the board's units, what it ties in a line, and **Stitch** ("Stitch again", "Stitch with these settings") and remove; while KiCad works the panel says so, and then how many vias it kept and removed. **Agents**: `set_pcb_teardrops`, `stitch_pcb_vias` (a job: `get_pcb_zone_fill_job`, whose result says the vias kept and rejected), `remove_pcb_stitching`, `get_pcb_finishing`, and a paragraph in the server's instructions. **The reference hexapod** is poured with ground on both sides (the local 3V3 copper wins on top) and stitched — 125 vias at 10 mm staggered, 1.2 / 1.9 mm by the board's via rule, none rejected — with 40 KiCad teardrops on its signal and power joints and none on ground pads in ground pours; KiCad's DRC is clean; its stitching is kept in `pcbStitching.json` for the exact board it was made for, as its route and fill are. Tested: the settings and what they refuse, one-step stitching and its replacement, marks through a route, the source, the autorouter's keepouts, net removal (core); KiCad on the real H1 board — vias in both ground fills, teardrops, DRC clean, connectivity, one Undo (native); the shipped package. Looked at in a hidden offscreen window on an isolated sandbox, dark and light, 2D and 3D: the switch turned off and on (KiCad refilled, 0 then 40 teardrops), the stitching re-run at 8 mm from the window (179 vias) and at 12 mm grid over MCP (77). |
 | Code place | **A JetBrains-style IDE** (brief 116, section 5b; `features/code`): the main toolbar (the controller, Build, Upload, Serial monitor, Search Everywhere, Keymap), nine tool windows on named stripes — **Project** (controllers and their files; new, delete), **Structure** (clangd's document symbols, nested; the one the caret is in marked), **Bookmarks** (F11), **Problems** (clangd's and the compiler's, this file or the controller), **Find** (Find in Files, Find Usages), **Build** (the guided Program flow and the compiler's output), **Serial** (arduino-cli's monitor: port chosen, never guessed — or the one the toolchain recognised; baud from `Serial.begin` in the code; line endings; it lets go of the port when an upload starts), **Robot** (what the open file touches: the board, the pins it names with what each is wired to, the motion steps that point into it, the controls and connections that reach the board) and **Agent** (what agents changed since you looked, with a diff; Show, Mark as seen, Undo when the file has not been edited since) — sizes and which are open remembered in the browser; editor **tabs** (one Monaco editor, each tab keeps its view; a lock on the generated pin map; a teal dot where an agent changed something; tabs and bookmarks remembered per project), **breadcrumbs**, an **inspection widget**, a **status line**. Popups: **Search Everywhere** (Double Shift; Files / Symbols / Actions — every action of the place and of Monaco with its key), **Recent Files** (Ctrl+E), **File Structure** (Ctrl+F12), **Find in Files** (Ctrl+Shift+F: case, words, regex, a controller or all, the line in context; Ctrl+Enter keeps it in Find), **Rename** (Shift+F6), the **Keymap**. **JetBrains' default Windows keymap** (IntelliJ IDEA 2026.3) for 60 actions, bound once for every editor of the window (also the Project place's). In the editor, from clangd: completion, Ctrl+B / Ctrl+Click, Ctrl+Alt+B, Ctrl+Shift+B, Ctrl+Q, Ctrl+P, Alt+F7, usage highlighting; Ctrl+Click on a declaration and Ctrl+Alt+F7 open a **usages popup** and Ctrl+Shift+I a **Quick Definition popup**, both of a fixed size beside the cursor as in IntelliJ (no full-width peek), a JetBrains-style right-click menu,, Alt+Enter quick fixes, Ctrl+Alt+L (clang-format), inlay hints (parameter names), **semantic colouring** in a JetBrains-like scheme from the tokens (`--syn-*`), folding, sticky scroll, live diagnostics. **The robot in the code**: hovering a `PIN_…` name says the pin, GPIO, what it is wired to and the net; a diamond in the gutter where a step of a motion's flow points (a click opens Motion); code vision above a function — the motions whose steps it does, the controls it handles; an upload mark beside `setup()`. **The agent in the code**: every line an agent changed in this session marked teal (yours blue), mapped through later edits. Agents: `set_ui_state.code` opens a file at a line with a tool window. Looked at in an isolated web sandbox on the hexapod in both themes (2026-11-15). **Languages and running** (brief 126): C/C++ and Python coloured as JetBrains does it before any server answers (functions, types, constants, builtins, `self`, decorators, docstrings); **Run** — a Python file runs on this computer with the interpreter chosen among the ones found (the `py` launcher, the PATH; remembered on this computer), in a copy of its controller's files with the generated `pins.py`, in the **Run** tool window (Alt+4) with its output, a line of input, Stop and Rerun; **Deploy** — a Raspberry Pi's files (with `pins.py`) are copied to `user@host:folder` with the system's `ssh` and `tar`, signing in with the person's SSH key, never a password, and saying what to do when the device does not answer or let it in. Agents: `list_python_interpreters`, `choose_python_interpreter`, `run_python` and `deploy_controller` (both wait for the person's yes), `stop_run`, `read_run_output`, `set_deploy_target`. |
 | Firmware | Per-controller source files in **Monaco, the editor of VS Code** (C++ / Python, find, folding, multi-cursor), and a pin map (`pins.h` / `pins.py`) generated from the wiring. **Build and upload** through arduino-cli with a guided *Program flow* (toolchain → board package → compile → programmer → connection → upload): each step says what is missing and offers the one action that fixes it. Compiler errors are listed, link to the file and line, and are marked in the editor. Robot Studio can install arduino-cli itself (pinned release, SHA-256 verified) and board packages from an allow-list. Verified here with a real compile for `arduino:avr:nano`, and on 2026-11-14 for `esp32:esp32:esp32doit-devkit-v1` (esp32 core 3.3.12, installed through the app's own approval dialog): the hexapod's gait controller, Wi-Fi included, builds without a warning — 927 860 bytes (71 % of flash), about two minutes the first time. |
 | Mechanical | Eight parametric templates (plate, L-bracket, NEMA 17 mount, disc/flange, shaft, spacer, spur gear, wheel), six materials with mass estimate, live preview, re-editable. |
@@ -2716,6 +2833,56 @@ envelopes remain identified. Mockup: `docs/pcb-rendering-mockup-v4.html`.
 Evidence: `docs/verification/2026-11-14-pcb-rendering-v4.md` (745 full-suite passes,
 one optional skip; final rendering delta 122 passes; typecheck, isolated build,
 live read-only smoke and dark/light 2D/3D browser inspection passed).
+
+**Checked PCB routing (brief 105, 2026-11-14).** The Route tool now exposes
+45/90/free legs, alternate bends, net-rule/custom widths, cursor grid, enabled via
+destination, Back/Finish/Cancel and exact pad/track/via anchors. Upstream worker
+checks preview candidate copper and gate atomic path commits, including net width,
+clearance, holes, edges and all-layer through-vias. Existing defects are compared
+by physical identity; revision/catalog/copper changes reject stale results.
+Repeated in-place destinations and existing same-net through-vias are reused.
+`check_pcb_path` / `route_pcb_path` match the UI, and routing preferences are shared
+through `set_ui_state`. Project/catalog source changes cannot leave old diagnostic
+markers on another board. This does not embed KiCad PNS or add pours/differential
+pairs. Full checkout suite: 800 passed / one optional skip; final routing regression
+set 42 passed, typecheck, isolated production build and live read-only smoke passed.
+Evidence and limitations: `docs/verification/2026-11-14-pcb-routing-v5.md`,
+`docs/pcb-core-capabilities.md`.
+
+PCB placement padlock (brief 125, verified 2026-11-15): the small open/closed
+icon beside Select/Route locks or unlocks all placed component positions on the
+current board in one guarded command/Undo. It reflects actual saved locks, keeps
+selection and routing usable, rejects stale placement snapshots and preserves
+current native fill without moving copper or components. Actual locked/unlocked
+mouse drags and both themes were inspected in an isolated web H1; the live
+desktop's current workspace/project were retained. Evidence:
+`docs/verification/2026-11-15-pcb-placement-lock.md`.
+
+Native PCB Drag/Slide, units and Board Setup v2 (briefs 130–132, 2026-11-15):
+actual KiCad DRAGGER powers connected track Slide, free-angle corner Drag and
+multilayer via Drag, with native previews, source guards, final DRC/refill,
+recovery, Cancel and one Undo per edit. Track free-angle Drag uses Highlight;
+vias support Drag, not Slide. UI tools and `begin_native_pcb_drag` share the core.
+One saved mm/mil/in preference converts PCB entry/readouts without rescaling
+canonical mm/nm geometry or invalidating physical fill. Board Setup v2 was mocked
+up first, has actual perspective via/stack leaders, stable pages and a native
+caption safe area. H1 code/package/live use checked Drag and Slide copper:
+129 segments, one via, current fill, zero opens/native DRC findings. Acceptance:
+1,191 full-suite passes/one optional skip, 77 direct native proofs, typecheck,
+isolated production build, 42 responsive/theme/unit layout measurements and
+actual UI commit/Undo/rejected-Finish/correction/Cancel. Evidence:
+`docs/verification/2026-11-15-pcb-drag-units.md`.
+
+Native PCB Net Classes and visual Board Setup (briefs 127–128, 2026-11-15): named
+board-local classes save explicit membership, min/preferred/max widths, clearance
+and inherited/custom through-via dimensions. Actual KiCad PNS, native fill/DRC,
+DSN/SES and portable outputs share those rules; lower global floors never replace
+the per-net constraints. The enlarged Board Setup keeps a stable header/navigation/
+footer across its six pages, with actual draft isometric stack and rule diagrams.
+H1 code/package use Logic power and Control and data over 29 nets, retaining its
+127 tracks, one via, native pours, keepouts and component locks. UI class edits,
+CAS/Undo, both themes and fixed bounds were checked in a private web workspace.
+Evidence: `docs/verification/2026-11-15-pcb-netclasses.md`.
 
 ### Not built yet (do not present these as existing)
 
@@ -3005,14 +3172,15 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   fasteners are left out of it; there is no clearance (minimum distance) check, only
   interference; a part that is positioned but not mated to anything does not follow
   its joint.
-- The reference hexapod: its carrier board is a **carrier for modules** (pin-header
-  footprints for the ESP32, the Pi, two servo drivers, the IMU and the regulator; the
-  servos, battery and UBECs join by cable) — its Gerbers have not been reviewed by a
-  person or sent to a fabricator, it has no mounting holes, connectors for the cables,
-  silkscreen text or copper pours; its firmware builds for the ESP32 but has never
-  been uploaded, and nothing has been built or run on hardware; there
-  is no battery-voltage monitor (no resistors in the catalog); servo direction signs
-  and neutral trims in `config.h` are placeholders to calibrate on a real robot.
+- The reference hexapod: H1 remains a **carrier for purchased modules**, using sourced
+  physical interfaces, real chassis mounting holes and the documented harness topology.
+  It now ships a bottom GND plane, local top 3V3 copper, four mounting pour keepouts
+  and eight locked component positions, with actual current KiCad fill and no native
+  DRC findings or open connections. This is not hardware release approval: the
+  Gerbers have not been reviewed by a person or sent to a fabricator; firmware has
+  not been uploaded and nothing has been built or run on hardware. Servo direction
+  signs and neutral trims still require calibration on a real robot. See
+  `docs/verification/2026-11-15-pcb-zones.md` and the sample's engineering notes.
 - CAD kernel limits: **the standard-part catalog is still drawn from simple shapes** (no
   STEP models are bundled; import them); a person can only edit solids through the
   parametric templates — free feature lists are edited by agents over MCP, there is no
@@ -3081,11 +3249,22 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   Ctrl+N, Ctrl+T and Ctrl+Tab. The place was looked at in an isolated web sandbox with
   clangd in generic mode (no arduino-cli there), not in the owner's Electron window.
 - STL / mesh import.
-- PCB: no interactive SMT footprint editor, copper pours, push/shove routing,
-  arbitrary board outline, blind/buried vias, differential-pair length tuning or
-  impedance-qualified stackup. Existing fabrication/assembly exports, 2/4/6-layer
-  configuration, sourced physical pads/NPTH, native checks and interactive 3D are
-  delivered; do not describe the old generic-pad/two-layer-only prototype as current.
+- Teardrops and via stitching (brief 151): no per-pad or per-via teardrop override, and no teardrops between two tracks of
+  different widths (KiCad's track-to-track target); teardrops exist only in a current fill — a stale board shows none, and
+  the router does not see them (KiCad's PNS does not either). Stitching fills a net's whole poured area: no stitching inside
+  a drawn area only, no via fence (shielding) along a net or round an antenna, no thermal or tented-via choice, no editing of
+  single stitching vias in the window (an agent removes vias like any copper), and nothing restitches by itself after the
+  route changes — a router that moves a stitching via turns it into an ordinary via, and KiCad's DRC reports any that a
+  later change put in the way. Big boards are slow: each round of stitching is a KiCad fill and DRC (H1: about 5 s). The
+  panel was driven with events sent from the page in an offscreen window — not with a real mouse in the owner's window.
+- PCB: no general SMT footprint editor, arbitrary board outline,
+  general custom-rule expression editor, blind/buried/microvias, curved canonical tracks or
+  impedance-qualified stackup. Actual KiCad Push & Shove, differential routing,
+  length/skew tuning, native pours, typed keepouts, teardrops and via stitching are delivered alongside
+  fabrication/assembly exports, 2/4/6-layer configuration, sourced physical pads/NPTH,
+  native checks and interactive 3D. Precise upstream support, integration gaps and
+  acceptance steps are in `docs/pcb-feature-coverage.md`; do not describe historical
+  prototype limitations as current or imply the remaining queue is implemented.
 - Schematic: board/page hierarchy and dedicated assembly-filtered device inventories;
   bounded orthogonal routing avoids bodies, annotations and unrelated leads, with exact
   named-label fallback for blocked connections; no buses; no KiCad schematic import.
@@ -3125,7 +3304,7 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   rearranged, a row has no menu of its own (the navigator's has), the miniature leaves out
   text and net names, and the Batteries / Modules lists do not open the assembly-filtered
   views (agents still can, with `schematicAssemblyId`).
-- The second redesign, what is still missing from the mock-up: PCB, Code and
+- The second redesign, what is still missing from the mock-up: Code and
   Parts keep their earlier inner layout (their own tool rows and side panels) inside the
   new frame; panels do not fold away in a narrow window (the outline, Connections,
   Program); Motion has no list of motions as a card (a drop-down picks one); the 3D view
@@ -3394,6 +3573,14 @@ live read-only smoke and dark/light 2D/3D browser inspection passed).
   provenance.
 - **In circuit-json the solder paste is an element of its own.** A `pcb_smtpad` alone gave copper and mask but an
   empty paste layer; each land needs its `pcb_solder_paste`.
+- **KiCad decides where a teardrop is not needed from a fill that already exists.** `TEARDROP_MANAGER` leaves out a pad and
+  track that share a pour of their net — judged with `HasFilledPolysForLayer`, on the pour's current fill. The private
+  board of every native run is made with unfilled zones, so its first `--refill-zones` put teardrops on every ground pad in
+  the ground pour. A board with teardrops is filled twice (`server/zones/provider.ts`). Before trusting what a KiCad tool
+  derives in one headless run, read whether it depends on state its GUI board would already hold.
+- **`sed -i` in Git Bash turns CRLF into LF.** Several files of the main checkout end their lines with CRLF; `sed -i` on
+  them rewrote every line, which a three-way merge into a checkout others share would show as a change of the whole
+  file. Edit such files with the editor or a script that writes the line endings it read, and compare them before merging.
 - **A threshold meant for one case catches another.** "Goes all the way round" was first
   98 % of the turn; a hole crossed by another hole has lost more of its wall than that
   and vanished from the table. Loosened to 70 % it then called the round end of an arm a
@@ -3558,7 +3745,9 @@ they are finished and verified.
     layer mapping, which KiCad's CLI cannot take), PCB1 the board
     model mirroring KiCad's objects (after brief 105 is in `main`), IMP1 opening KiCad
     boards and schematics, IMP2 Altium / Eagle / PADS … through `kicad-cli pcb import`,
-    LIB1 KiCad's official libraries (SMT), ZONE1 copper pours filled by KiCad, KRT1 "Open
+    LIB1 KiCad's official libraries (SMT), ✔ ZONE1 copper pours filled by KiCad
+    (with rule-area keepouts, briefs 117–119; `docs/verification/2026-11-15-pcb-zones.md`), ✔ TD1 KiCad's teardrops and
+    ✔ STITCH1 via stitching on KiCad's fill (brief 151), KRT1 "Open
     in KiCad" for its professional editor, PKG1 boards stored as `.kicad_pcb` (owner's call).
 
 14. **The schematic on KiCad** (brief 114) — *audited 2026-11-15:* `docs/schematic-core-audit.md`.

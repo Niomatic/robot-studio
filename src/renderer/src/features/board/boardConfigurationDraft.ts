@@ -1,12 +1,14 @@
 import { pcbConfiguration, DEFAULT_PCB_STACKUP, PCB_RULE_KEYS, type PcbConfigurationPatch, type PcbMountingHole, type PcbRuleOverrides, type PcbStackup } from '@core/pcbConfiguration';
 import type { Pcb } from '@core/types';
 import type { PcbEngineeringSpec } from '@core/pcbEngineeringSpec';
+import type { PcbNetClasses } from '@core/pcbNetClasses';
+import type { PcbUnits } from '@core/pcbUnits';
 
-export interface BoardConfigurationDraft { width: number; height: number; stackup: Required<PcbStackup>; rules: PcbRuleOverrides; holes: PcbMountingHole[]; engineering: PcbEngineeringSpec | null }
+export interface BoardConfigurationDraft { width: number; height: number; units: PcbUnits; stackup: Required<PcbStackup>; rules: PcbRuleOverrides; holes: PcbMountingHole[]; engineering: PcbEngineeringSpec | null; netClasses: PcbNetClasses | null }
 
 export function boardConfigurationDraft(pcb: Pcb): BoardConfigurationDraft {
   const config = pcbConfiguration(pcb);
-  return { width: pcb.width, height: pcb.height, stackup: { ...config.stackup }, rules: Object.fromEntries(PCB_RULE_KEYS.map((key) => [key, config.rules[key]])) as unknown as PcbRuleOverrides, holes: structuredClone(config.holes), engineering: structuredClone(config.engineering) };
+  return { width: pcb.width, height: pcb.height, units: config.units, stackup: { ...config.stackup }, rules: Object.fromEntries(PCB_RULE_KEYS.map((key) => [key, config.rules[key]])) as unknown as PcbRuleOverrides, holes: structuredClone(config.holes), engineering: structuredClone(config.engineering), netClasses: structuredClone(config.netClasses ?? null) };
 }
 
 function editedFields<T extends object>(before: T, after: T) {
@@ -18,21 +20,29 @@ function editedFields<T extends object>(before: T, after: T) {
 /** Compare only edited fields, allowing other agents to change unrelated board settings. */
 export function boardConfigurationChanges(before: BoardConfigurationDraft, after: BoardConfigurationDraft) {
   const configuration: PcbConfigurationPatch = {}, expected: PcbConfigurationPatch = {};
-  for (const key of ['width', 'height'] as const) if (before[key] !== after[key]) { configuration[key] = after[key]; expected[key] = before[key]; }
+  for (const key of ['width', 'height', 'units'] as const) if (before[key] !== after[key]) { Object.assign(configuration, { [key]: after[key] }); Object.assign(expected, { [key]: before[key] }); }
   for (const key of ['stackup', 'rules'] as const) {
     const difference = editedFields(before[key], after[key]);
     if (Object.keys(difference.change).length) { Object.assign(configuration, { [key]: difference.change }); Object.assign(expected, { [key]: difference.expected }); }
   }
   if (JSON.stringify(before.holes) !== JSON.stringify(after.holes)) { configuration.holes = structuredClone(after.holes); expected.holes = structuredClone(before.holes); }
   if (JSON.stringify(before.engineering) !== JSON.stringify(after.engineering)) { configuration.engineering = structuredClone(after.engineering); expected.engineering = structuredClone(before.engineering); }
+  if (JSON.stringify(before.netClasses) !== JSON.stringify(after.netClasses)) { configuration.netClasses = structuredClone(after.netClasses); expected.netClasses = structuredClone(before.netClasses); }
   return Object.keys(configuration).length ? { configuration, expected } : null;
 }
 
-export function boardConfigurationError(pcb: Pcb, before: BoardConfigurationDraft, draft: BoardConfigurationDraft): string | null {
+export function boardConfigurationCandidate(pcb: Pcb, before: BoardConfigurationDraft, draft: BoardConfigurationDraft): Pcb {
   const patch = boardConfigurationChanges(before, draft)?.configuration ?? {};
-  const candidate: Pcb = { ...pcb, width: patch.width ?? pcb.width, height: patch.height ?? pcb.height, stackup: { ...DEFAULT_PCB_STACKUP, ...pcb.stackup, ...patch.stackup }, rules: { ...pcb.rules, ...patch.rules }, ...(patch.holes !== undefined ? { holes: patch.holes } : {}) };
+  const candidate: Pcb = { ...pcb, width: patch.width ?? pcb.width, height: patch.height ?? pcb.height, ...(patch.units !== undefined ? { units: patch.units } : {}), stackup: { ...DEFAULT_PCB_STACKUP, ...pcb.stackup, ...patch.stackup }, rules: { ...pcb.rules, ...patch.rules }, ...(patch.holes !== undefined ? { holes: patch.holes } : {}) };
   if (patch.engineering === null) delete candidate.engineering;
   else if (patch.engineering !== undefined) candidate.engineering = patch.engineering;
+  if (patch.netClasses === null) delete candidate.netClasses;
+  else if (patch.netClasses !== undefined) candidate.netClasses = patch.netClasses;
+  return candidate;
+}
+
+export function boardConfigurationError(pcb: Pcb, before: BoardConfigurationDraft, draft: BoardConfigurationDraft): string | null {
+  const candidate = boardConfigurationCandidate(pcb, before, draft);
   if (![candidate.width, candidate.height].every((value) => Number.isFinite(value) && value >= 5 && value <= 1000)) return 'Board width and height must be between 5 and 1000 mm.';
   try { pcbConfiguration(candidate); return null; }
   catch (cause) { return (cause as Error).message; }

@@ -1,5 +1,8 @@
 import type { Pcb, Vec2 } from './types';
 import { normalizePcbEngineering, type PcbEngineeringSpec } from './pcbEngineeringSpec';
+import { normalizePcbRoutingRules, type PcbRoutingRules } from './pcbRoutingRules';
+import { normalizePcbNetClasses, type PcbNetClasses } from './pcbNetClasses';
+import { pcbUnits, type PcbUnits } from './pcbUnits';
 
 export const PCB_COPPER_LAYERS = ['top', 'inner1', 'inner2', 'inner3', 'inner4', 'bottom'] as const;
 export type PcbCopperLayer = typeof PCB_COPPER_LAYERS[number];
@@ -37,7 +40,8 @@ export function pcbConfiguration(pcb: Pcb) {
   range(rules.clearance, 0.1, 5, 'Copper clearance');
   range(rules.edgeClearance, 0.1, 10, 'Board edge clearance');
   range(rules.viaDrill, 0.2, 3, 'Via drill');
-  range(rules.viaDiameter, rules.viaDrill + 0.2, 5, 'Via diameter');
+  range(rules.viaDiameter, .4, 5, 'Via diameter');
+  if (rules.viaDiameter - rules.viaDrill < .2 - 1e-9) throw new Error('Via diameter must be at least 0.2 mm larger than its drill.');
   const copperLayers: PcbCopperLayer[] = ['top', ...PCB_COPPER_LAYERS.slice(1, stackup.copperLayers - 1), 'bottom'];
   for (const trace of pcb.traces) if (!copperLayers.includes(trace.layer)) throw new Error(`Trace ${trace.id} uses disabled copper layer ${trace.layer}. Move or remove that copper before reducing the stack.`);
   if (pcb.holes !== undefined && (!Array.isArray(pcb.holes) || pcb.holes.length > 128)) throw new Error('PCB mounting holes must be a list of at most 128 holes.');
@@ -53,18 +57,29 @@ export function pcbConfiguration(pcb: Pcb) {
     holes.push({ id: hole.id, at: [x, y], diameter: hole.diameter }); ids.add(hole.id);
   }
   const engineering = pcb.engineering === undefined ? null : normalizePcbEngineering(pcb.engineering);
-  return { stackup, rules, copperLayers, holes, engineering };
+  const routing = pcb.routing === undefined ? null : normalizePcbRoutingRules(pcb.routing);
+  const netClasses = pcb.netClasses === undefined ? undefined : normalizePcbNetClasses(pcb.netClasses);
+  return { stackup, rules, copperLayers, holes, engineering, routing, ...(netClasses ? { netClasses } : {}), units: pcbUnits(pcb) };
+}
+
+/** Keep presentation changes out of native geometry/cache identities, including legacy boards. */
+export function pcbPhysicalConfiguration(pcb: Pcb) {
+  const { units: _units, ...physical } = pcbConfiguration(pcb);
+  return physical;
 }
 
 export type PcbConfiguration = ReturnType<typeof pcbConfiguration>;
-export interface PcbConfigurationPatch { width?: number; height?: number; stackup?: Partial<PcbStackup>; rules?: Partial<PcbRuleOverrides>; holes?: PcbMountingHole[]; engineering?: PcbEngineeringSpec | null }
+export interface PcbConfigurationPatch { width?: number; height?: number; units?: PcbUnits; stackup?: Partial<PcbStackup>; rules?: Partial<PcbRuleOverrides>; holes?: PcbMountingHole[]; engineering?: PcbEngineeringSpec | null; routing?: PcbRoutingRules | null; netClasses?: PcbNetClasses | null }
 
 /** Shared trust-boundary validation for commands and saved documents. */
 export function validatePcbConfigurationPatch(value: unknown): asserts value is PcbConfigurationPatch {
-  object(value, ['width', 'height', 'stackup', 'rules', 'holes', 'engineering'], 'PCB configuration patch');
+  object(value, ['width', 'height', 'units', 'stackup', 'rules', 'holes', 'engineering', 'routing', 'netClasses'], 'PCB configuration patch');
+  if ('units' in value) pcbUnits({ units: value.units as PcbUnits });
   if (!Object.keys(value).length) throw new Error('PCB configuration patch is empty.');
   if (value.stackup !== undefined) object(value.stackup, STACK_KEYS, 'PCB stackup patch');
   if (value.rules !== undefined) object(value.rules, PCB_RULE_KEYS, 'PCB rule patch');
   if (value.engineering !== undefined && value.engineering !== null) normalizePcbEngineering(value.engineering);
+  if (value.routing !== undefined && value.routing !== null) normalizePcbRoutingRules(value.routing);
+  if (value.netClasses !== undefined && value.netClasses !== null) normalizePcbNetClasses(value.netClasses);
   for (const key of ['width', 'height'] as const) if (value[key] !== undefined) range(value[key], 5, 1000, `Board ${key}`);
 }

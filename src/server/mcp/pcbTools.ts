@@ -4,17 +4,20 @@ import { footprintSize } from '@core/geometry';
 import { pcbPads, ratsnest } from '@core/pcb';
 import { pcbConfiguration, PCB_COPPER_LAYERS } from '@core/pcbConfiguration';
 import { pcbRoutingSource } from '@core/pcbRoutingSource';
+import { pcbZoneFillStatus } from '@core/pcbZones';
 import { boardById, projectForBoard } from '@core/boards';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { catalogIdentity, designSnapshot } from '../kicad/snapshot';
 import { vec2 } from './schemas';
 import { settleWithin } from './settle';
+import { pcbPathInput } from '../board/routePath';
 
 /** MCP tools for the carrier board: outline, footprint placement, copper, checks and fabrication files. */
 export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
   const { store } = ctx;
   const scope = { boardId: z.string().optional().describe('Independent board ID; omit for the primary board') };
-  const placement = z.object({ x: z.number(), y: z.number(), rotation: z.number(), side: z.enum(['top', 'bottom']) }).strict().nullable().optional();
+  const placementValue = z.object({ x: z.number(), y: z.number(), rotation: z.number(), side: z.enum(['top', 'bottom']), locked: z.boolean().optional() }).strict();
+  const placement = placementValue.nullable().optional();
 
   tool('get_pcb', { description: 'One independent PCB: outline, placed footprints, pad positions, copper and remaining local connections. Board coordinates are mm from the top-left corner, +Y down. Cross-board connections are cable nets, never copper.', input: scope }, (args) => {
     const selected = boardById(store.project, args.boardId);
@@ -33,10 +36,16 @@ export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
       pads: pcbPads(p, lookup).map((pad) => ({ ...pad, pad: `${pad.partId}.${pad.pinId}` })),
       traces: p.pcb.traces.map((t) => ({ id: t.id, netId: t.netId, net: p.nets.find((n) => n.id === t.netId)?.name, layer: t.layer, width: t.width, points: t.points })),
       vias: p.pcb.vias.map((v) => ({ id: v.id, netId: v.netId, net: p.nets.find((n) => n.id === v.netId)?.name, at: v.at, drill: v.drill, diameter: v.diameter })),
+      units: configuration.units,
       rules_mm: configuration.rules,
       stackup: configuration.stackup,
       copperLayers: configuration.copperLayers,
       holes: configuration.holes,
+      routing: configuration.routing,
+      netClasses: configuration.netClasses ?? null,
+      zones: p.pcb.zones ?? [],
+      keepouts: p.pcb.keepouts ?? [],
+      zoneFillStatus: pcbZoneFillStatus(store.project, lookup, selected.id),
       unrouted: ratsnest(p, lookup).map((l) => ({ net: l.net, from: l.fromPad, to: l.toPad })),
     };
   });
@@ -56,6 +65,8 @@ export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
   );
 
   tool('remove_from_pcb', { description: 'Take a part\'s footprint off the board; membership remains. Optional expected raw placement protects concurrent movement.', write: true, input: { ...scope, projectId: z.string().optional(), partId: z.string(), expected: placement } }, (a) => run({ type: 'pcb.unplace', ...a }));
+  tool('set_pcb_placement_lock', { description: 'Lock or unlock one placed component position, rotation and mount side. Locked components cannot be moved, rotated, flipped or unplaced until explicitly unlocked. Copper routing remains available. Optional expected placement guards concurrent position or lock changes.', write: true, input: { ...scope, projectId: z.string().optional(), partId: z.string(), locked: z.boolean(), expected: placement } }, (a) => run({ type: 'pcb.placement.lock', ...a }));
+  tool('set_pcb_placements_locked', { description: 'Lock or unlock every placed component on one board in one Undo step, preserving copper and fill geometry. Optional expected is a complete map keyed by partId, derived from the get_pcb placements array: each value contains only x, y, rotation, side and optional locked (omit partId and footprint). Any added/removed placement, changed pose or changed lock rejects the whole update.', write: true, input: { ...scope, projectId: z.string().optional(), locked: z.boolean(), expected: z.record(z.string(), placementValue).optional() } }, (a) => run({ type: 'pcb.placements.lock', ...a }));
   tool('autoplace_pcb', { description: 'Place this board\'s electrical members in rows. Other boards are untouched. Optional projectId protects a project switch.', write: true, input: { ...scope, projectId: z.string().optional() } }, (a) => run({ type: 'pcb.autoplace', ...a }));
 
   tool(
@@ -79,6 +90,8 @@ export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
     if (!net) throw new Error('The net does not have a member on this board.');
     return { projectId: store.project.id, boardId: selected.id, netId: net.id, expectedSource: pcbRoutingSource(project, store.lookup, net.id) };
   });
+  tool('check_pcb_path', { description: 'Preview an incremental multilayer path without changing the project. Checks actual pads, copper, vias, holes, board-edge clearance and minimum net width with the installed EDA core. Reports only new violations relative to existing copper; unfinished ends are allowed. Returns board/revision/catalog source and stale status. Native KiCad DRC remains the final fabrication gate.', input: pcbPathInput }, (args) => ctx.board.checkPath(args));
+  tool('route_pcb_path', { description: 'Check and atomically append an incremental path plus through-vias in one Undo step. Uses the same preflight as check_pcb_path and reruns it against an immutable current snapshot; changed project/copper/pads/catalog or any new violation stores nothing. Read ok, stale and problems; a previous preview never authorizes a later commit. Prefer this guarded workflow over low-level add_pcb_path.', write: true, input: pcbPathInput }, (args) => ctx.board.commitPath(args, 'mcp'));
 
   tool(
     'remove_pcb_traces',

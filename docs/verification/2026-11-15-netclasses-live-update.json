@@ -1,0 +1,53 @@
+{
+  "plan": {
+    "projectId": "6gzlaytkkbnr",
+    "boardId": "PCB1",
+    "classes": [
+      {
+        "id": "POWER",
+        "name": "Logic power",
+        "trackWidth": 1,
+        "minWidth": 1,
+        "maxWidth": 2,
+        "clearance": 0.25
+      },
+      {
+        "id": "CONTROL",
+        "name": "Control and data",
+        "trackWidth": 0.25,
+        "minWidth": 0.2,
+        "maxWidth": 0.5,
+        "clearance": 0.25
+      }
+    ],
+    "assignments": 29,
+    "existingClasses": 0,
+    "preservedTraces": 127,
+    "preservedVias": 1
+  },
+  "result": {
+    "classes": 2,
+    "assignments": 29,
+    "fillStatus": "current",
+    "traces": 127,
+    "vias": 1,
+    "opens": 0
+  },
+  "filled": {
+    "status": "completed",
+    "stale": false,
+    "findings": []
+  },
+  "checked": {
+    "source": {
+      "projectId": "6gzlaytkkbnr",
+      "revision": 2,
+      "catalogHash": "421f673d4c562352ae6329ed5878b5fe4f452ee0b58b2c37eb0cbd9f1da5926a",
+      "boardId": "PCB1"
+    },
+    "stale": false,
+    "ok": true,
+    "problems": [],
+    "unrouted": []
+  }
+}

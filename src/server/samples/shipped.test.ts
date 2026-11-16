@@ -9,6 +9,10 @@ import { sheetNets, sheetSymbols } from '@core/schematicDrawing';
 import type { WireSegment } from '@core/schematicRouting';
 import { projectForSchematicScope } from '@core/schematicScope';
 import { HEXAPOD, hexapodFiles } from '@core/samples/hexapod';
+import { stitchingVias } from '@core/pcbStitching';
+import { h1Stitching, h1Teardrops } from '@core/samples/hexapod/pcbFinishing';
+import { h1ReferenceZoneFill } from '@core/samples/hexapod/pcbZonesReference';
+import { currentPcbZoneFill } from '@core/pcbZones';
 import { localEda } from '../eda/Eda';
 import { localKernel } from '../kernel/Kernel';
 import { SolidService } from '../solids/SolidService';
@@ -59,6 +63,30 @@ beforeAll(async () => {
 afterAll(() => rmSync(dataDir, { recursive: true, force: true }));
 
 describe('the shipped hexapod', () => {
+  it('ships checked native ground/power pours, mounting keepouts and locked placements', () => {
+    const { project, lookup } = store;
+    expect(project.pcb.units).toBe('mm');
+    expect(project.pcb.zones?.map((zone) => project.nets.find((net) => net.id === zone.netId)?.name).sort()).toEqual(['+3V3', 'GND', 'GND']);
+    // Ground poured on both sides and stitched by KiCad-checked vias; KiCad's teardrops on the signal joints.
+    const ground = project.nets.find((net) => net.name === 'GND')!.id;
+    expect(project.pcb.stitching).toEqual([h1Stitching(project)]);
+    expect(stitchingVias(project.pcb, 'SGND').length).toBeGreaterThan(20);
+    expect(stitchingVias(project.pcb, 'SGND').every((via) => via.netId === ground)).toBe(true);
+    expect(project.pcb.teardrops).toEqual(h1Teardrops());
+    expect(project.pcb.zoneFill!.teardrops?.length).toBeGreaterThan(0);
+    expect(project.pcb.zoneFill!.teardrops!.some((entry) => entry.netId === ground)).toBe(false);
+    expect(project.pcb.keepouts).toHaveLength(4);
+    expect(Object.values(project.pcb.placements).every((placement) => placement.locked)).toBe(true);
+    expect(currentPcbZoneFill(project, lookup)).not.toBeNull();
+    expect(h1ReferenceZoneFill(project, lookup)).toEqual(project.pcb.zoneFill);
+    expect(project.pcb.zoneFill!.zones.every((zone) => zone.polygons.length > 0)).toBe(true);
+    expect(project.pcb.netClasses?.classes.map((entry) => entry.id)).toEqual(['POWER', 'CONTROL']);
+    expect(project.pcb.netClasses?.assignments.length).toBeGreaterThan(4);
+    for (const name of ['GND', '+3V3', '+5V', 'VBAT']) {
+      const netId = project.nets.find((net) => net.name === name)!.id;
+      expect(project.pcb.netClasses?.assignments.find((entry) => entry.netId === netId)?.classId, name).toBe('POWER');
+    }
+  });
   it('is the robot its code builds — run "npm run samples" after changing it', () => {
     expect(existsSync(join(shipped, MANIFEST_NAME)), `${shipped} is missing: run "npm run samples"`).toBe(true);
     expect(files(shipped)).toEqual(files(built));

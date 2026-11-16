@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { ProjectStore } from '../store';
 import type { McpContext, ToolRegistrar } from '../mcp';
-import { registerPcbConfigurationTools } from './pcbConfigurationTools';
+import { pcbConfigurationPatchSchema, registerPcbConfigurationTools } from './pcbConfigurationTools';
 import { registerWindowTools } from './windowTools';
 import { registerPcbTools } from './pcbTools';
 
@@ -18,14 +18,19 @@ it('exposes shared settings/history/persistence and UI 3D navigation through the
   const call = (name: string, args: Record<string, unknown> = {}) => handlers.get(name)!(args);
   try {
     const before = call('get_pcb_configuration');
-    call('set_pcb_configuration', { projectId: before.projectId, configuration: { stackup: { copperLayers: 4, thickness: 1.2 }, holes: [{ id: 'H1', at: [5, 5], diameter: 3.2 }] }, expected: { stackup: { copperLayers: 2, thickness: 1.6 }, holes: [] } });
+    expect(before.units).toBe('mm');
+    expect(pcbConfigurationPatchSchema.safeParse({ units: 'mil' }).success).toBe(true);
+    expect(pcbConfigurationPatchSchema.safeParse({ units: 'cm' }).success).toBe(false);
+    call('set_pcb_configuration', { projectId: before.projectId, configuration: { units: 'mil', stackup: { copperLayers: 4, thickness: 1.2 }, holes: [{ id: 'H1', at: [5, 5], diameter: 3.2 }] }, expected: { units: 'mm', stackup: { copperLayers: 2, thickness: 1.6 }, holes: [] } });
     call('set_ui_state', { workspace: 'pcb', pcbView: { mode: '3d', activeLayer: 'inner2', xray: true } });
     expect(call('get_ui_state').pcbView).toMatchObject({ mode: '3d', activeLayer: 'inner2', xray: true });
     store.undo('test');
     expect(call('get_pcb_configuration').copperLayers).toEqual(['top', 'bottom']);
+    expect(call('get_pcb_configuration').units).toBe('mm');
     expect(call('get_ui_state').pcbView.activeLayer).toBe('top');
     store.redo('test'); store.flush();
     const expected = call('get_pcb_configuration');
+    expect(expected.units).toBe('mil');
     store.openFile(store.filePath, 'test');
     expect(call('get_pcb_configuration')).toEqual(expected);
     const read = call('get_pcb_configuration'); read.holes[0].at[0] = 99;

@@ -1,0 +1,4 @@
+#pragma once
+#define KICOMMON_API
+#define KICOMMON_NO_EXPORT
+#define KICOMMON_DEPRECATED

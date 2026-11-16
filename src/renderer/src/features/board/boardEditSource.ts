@@ -1,9 +1,10 @@
 import { boardById, boardLayout, boardOfPart, projectBoards } from '@core/boards';
+import { samePcbPlacement } from '@core/pcbPlacement';
 import type { PcbPlacement, Project } from '@core/types';
 import { boardConfigurationDraft } from './boardConfigurationDraft';
 
 export interface BoardEditSource { projectId: string; boardId: string }
-export const samePlacement = (a: PcbPlacement | null | undefined, b: PcbPlacement | null | undefined): boolean => a?.x === b?.x && a?.y === b?.y && a?.rotation === b?.rotation && a?.side === b?.side;
+export const samePlacement = samePcbPlacement;
 export const placementBoardIdentity = (project: Project, boardId: string): string => JSON.stringify(boardConfigurationDraft(boardLayout(project, boardId)));
 
 export function boardEditConflict(project: Project | null, source: BoardEditSource): string | null {

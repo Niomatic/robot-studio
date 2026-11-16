@@ -7,7 +7,9 @@ import { PCB_MODEL_ASSETS, pcbModelAsset } from '@core/pcbModelAssets';
 import { resolvedFootprint, type PcbFootprintModel } from '@core/pcbFootprint';
 import { pcbConfiguration, type PcbCopperLayer } from '@core/pcbConfiguration';
 import { padPosition, pcbPads } from '@core/pcb';
+import type { PcbPolygon } from '@core/pcbZones';
 import type { ModuleDef, ModuleLookup, PcbPlacement, Project, Vec2, Vec3 } from '@core/types';
+import { boardZoneFillDisplay } from '../boardZoneFill';
 
 export interface SceneHole { id: string; x: number; y: number; diameter: number; plated: boolean; cutout: boolean }
 export interface ScenePad { id: string; partId: string; pinId: string; x: number; y: number; diameter: number; drill: number; size: Vec2; shape: 'circle' | 'rect' | 'oval'; rotation: number; netId?: string; /** A surface-mount land: the one side it is on. */ side?: 'top' | 'bottom' }
@@ -23,6 +25,9 @@ export interface Board3DScene {
   dielectric: { bottom: number; top: number }[];
   pads: ScenePad[]; vias: ScenePad[]; holes: SceneHole[]; components: SceneComponent[];
   traces: { id: string; layer: PcbCopperLayer; width: number; points: Vec2[]; netId: string }[];
+  zones?: { id: string; layer: PcbCopperLayer; polygons: PcbPolygon[] }[];
+  regionOutlines?: { id: string; layer: PcbCopperLayer; kind: 'zone' | 'keepout'; polygon: PcbPolygon }[];
+  zoneFillStatus?: 'unfilled' | 'stale' | 'current';
   warnings: string[]; missingModules: string[];
 }
 
@@ -62,6 +67,17 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
   const local = projectForBoard(project, boardId), { pcb } = local, config = pcbConfiguration(pcb);
   const { width, height } = pcb, { thickness, copperThickness } = config.stackup;
   const point = (at: Vec2) => boardPoint3d(width, height, at[0], at[1]);
+  const polygon = (value: PcbPolygon): PcbPolygon => ({ outer: value.outer.map(point), holes: value.holes.map((ring) => ring.map(point)) });
+  const zoneDisplay = boardZoneFillDisplay(project, lookup, boardId);
+  // KiCad's teardrops are copper of the same kind as a pour: drawn with the fills, layer by layer.
+  const zones = [
+    ...(zoneDisplay.fill?.zones ?? []).map((zone) => ({ id: zone.zoneId, layer: zone.layer, polygons: zone.polygons.map(polygon) })),
+    ...(zoneDisplay.fill?.teardrops ?? []).map((entry) => ({ id: `teardrops:${entry.layer}:${entry.netId}`, layer: entry.layer, polygons: entry.polygons.map(polygon) })),
+  ];
+  const regionOutlines = [
+    ...(zoneDisplay.fill ? [] : (pcb.zones ?? []).map((zone) => ({ id: zone.id, layer: zone.layer, kind: 'zone' as const, polygon: polygon(zone.polygon) }))),
+    ...(pcb.keepouts ?? []).flatMap((keepout) => keepout.layers.map((layer) => ({ id: keepout.id, layer, kind: 'keepout' as const, polygon: polygon(keepout.polygon) }))),
+  ];
   const layers = config.copperLayers.map((id, index) => ({ id, z: (thickness - copperThickness) / 2 - index * (thickness - copperThickness) / (config.copperLayers.length - 1) }));
   const dielectric = layers.slice(1).map((layer, index) => ({ bottom: layer.z + copperThickness / 2, top: layers[index].z - copperThickness / 2 }));
   const pads: ScenePad[] = pcbPads(local, lookup).map((pad) => { const [x, y] = point([pad.x, pad.y]); return { id: pad.key, partId: pad.partId, pinId: pad.pinId, x, y, diameter: Math.max(...pad.size), drill: pad.drill, ...(pad.drill === 0 ? { side: pad.side } : {}), size: pad.size, shape: pad.shape, rotation: pad.rotation, netId: pad.netId }; });
@@ -95,6 +111,8 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
     else components.push(component(part.id, part.name, def, placement, width, height, thickness));
   }
   const warnings = ['Generic FR4 stack: equal dielectric spacing; confirm the stack with the fabricator.'];
+  if (pcb.zones?.length && !zoneDisplay.fill) warnings.push('Copper zones need a native refill. Their boundaries are shown without stale solid copper.');
+  if (zoneDisplay.error) warnings.push(zoneDisplay.error);
   const catalog = components.filter((item) => item.kind === 'catalog').length, proxies = components.filter((item) => item.kind === 'connection').length;
   const modeled = components.filter((item) => item.kind === 'models').length;
   if (modeled) warnings.push(`${modeled} component assemblies use the same licensed or dimensioned model assets as native KiCad; consult their model provenance.`);
@@ -109,5 +127,5 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
   if (invalidHoles) warnings.push(`${invalidHoles} overlapping or edge-crossing bores are not cut in this preview; inspect the design rules.`);
   const fallbackPins = components.reduce((count, item) => count + (item.def.footprint?.pads === undefined ? item.def.pins?.filter((pin) => !pin.pos).length ?? 0 : 0), 0);
   if (fallbackPins) warnings.push(`${fallbackPins} pins use the model's generic 2.54 mm fallback row.`);
-  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, layers, dielectric, pads, vias, holes, components, missingModules, warnings, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
+  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, layers, dielectric, pads, vias, holes, components, missingModules, warnings, zones, regionOutlines, zoneFillStatus: zoneDisplay.status, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
 }

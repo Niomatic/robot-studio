@@ -16,6 +16,16 @@ export interface EdaModules {
     on(event: string, listener: (payload: { error?: { message?: string } }) => void): void;
   };
   runAllRoutingChecks(circuit: CircuitElement[]): Promise<CircuitElement[]>;
+  checkEachPcbTraceNonOverlapping(circuit: CircuitElement[]): CircuitElement[];
+  checkPadTraceClearance(circuit: CircuitElement[]): CircuitElement[];
+  checkHoleTraceClearance(circuit: CircuitElement[]): CircuitElement[];
+  checkViaTraceClearance(circuit: CircuitElement[]): CircuitElement[];
+  checkViaPadClearance(circuit: CircuitElement[]): CircuitElement[];
+  checkSameNetViaSpacing(circuit: CircuitElement[]): CircuitElement[];
+  checkDifferentNetViaSpacing(circuit: CircuitElement[]): CircuitElement[];
+  checkPcbTracesOutOfBoard(circuit: CircuitElement[]): CircuitElement[];
+  checkCopperToBoardEdgeClearance(circuit: CircuitElement[]): CircuitElement[];
+  checkSourceTracesMatchPcbTraceThickness(circuit: CircuitElement[]): CircuitElement[];
   convertCircuitJsonToGerberFiles(circuit: CircuitElement[]): Record<string, string>;
   CircuitJsonToKicadPcbConverter: new (circuit: CircuitElement[]) => { runUntilFinished(): void; getOutputString(): string };
 }

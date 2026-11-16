@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createProject, normalizeModule } from './project';
-import { padTouches, pcbPads, ratsnest } from './pcb';
+import { connectedPcbPads, padTouches, pcbPads, ratsnest } from './pcb';
 import { pcbRoutingSource } from './pcbRoutingSource';
 import type { ModuleDef, ModuleLookup } from './types';
 
@@ -20,6 +20,20 @@ it('never joins different copper layers at coincident vertices without a through
   expect(ratsnest(project, lookup)).toHaveLength(1);
   project.pcb.vias.push({ id: 'V1', netId: 'N1', at: [25, 20], drill: 0.4, diameter: 0.8 });
   expect(ratsnest(project, lookup)).toEqual([]);
+});
+
+it('exposes actual pad groups so rerouting cannot trade a lost connection for another one', () => {
+  const project = fixture();
+  project.parts = ['J1', 'J2', 'J3', 'J4'].map((id) => ({ ...project.parts[0], id, name: id }));
+  project.nets[0].nodes = project.parts.map((part) => ({ partId: part.id, pinId: '1' }));
+  project.pcb.placements = Object.fromEntries(project.parts.map((part, i) => [part.id, { x: 10 + i * 20, y: 20, side: 'top' as const, rotation: 0 }]));
+  project.pcb.traces = [{ id: 'T1', netId: 'N1', layer: 'top', width: .25, points: [[10, 20], [30, 20]] }];
+  const before = connectedPcbPads(project, lookup);
+  const opens = ratsnest(project, lookup).length;
+  expect(before).toEqual([{ netId: 'N1', groups: [['J1.1', 'J2.1'], ['J3.1'], ['J4.1']] }]);
+  project.pcb.traces[0].points = [[50, 20], [70, 20]];
+  expect(ratsnest(project, lookup)).toHaveLength(opens);
+  expect(connectedPcbPads(project, lookup)).toEqual([{ netId: 'N1', groups: [['J1.1'], ['J2.1'], ['J3.1', 'J4.1']] }]);
 });
 
 it('connects crossing segments on the same layer and a via at the middle of a segment', () => {

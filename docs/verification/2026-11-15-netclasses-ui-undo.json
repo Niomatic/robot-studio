@@ -1,0 +1,151 @@
+{
+  "projectId": "p3d05f69rnqe",
+  "classes": {
+    "classes": [
+      {
+        "id": "POWER",
+        "name": "Logic power",
+        "trackWidth": 1,
+        "minWidth": 1,
+        "maxWidth": 2,
+        "clearance": 0.25
+      },
+      {
+        "id": "CONTROL",
+        "name": "Control and data",
+        "trackWidth": 0.25,
+        "minWidth": 0.2,
+        "maxWidth": 0.5,
+        "clearance": 0.25
+      }
+    ],
+    "assignments": [
+      {
+        "netId": "N1",
+        "classId": "POWER"
+      },
+      {
+        "netId": "N4",
+        "classId": "POWER"
+      },
+      {
+        "netId": "N5",
+        "classId": "POWER"
+      },
+      {
+        "netId": "N6",
+        "classId": "POWER"
+      },
+      {
+        "netId": "N7",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N8",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N9",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N10",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N11",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N12",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N13",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N14",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N15",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N16",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N17",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N18",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N19",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N20",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N21",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N22",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N23",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N24",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N25",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N26",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N27",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N28",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N29",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N30",
+        "classId": "CONTROL"
+      },
+      {
+        "netId": "N31",
+        "classId": "CONTROL"
+      }
+    ]
+  },
+  "stackup": {
+    "copperLayers": 2,
+    "thickness": 1.6,
+    "copperThickness": 0.07,
+    "solderMaskColor": "green"
+  },
+  "fillStatus": "current",
+  "traces": 127,
+  "vias": 1,
+  "opens": 0
+}

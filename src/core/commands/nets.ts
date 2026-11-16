@@ -3,6 +3,7 @@ import { boardLayout, projectBoards, projectForBoard } from '../boards';
 import { projectForSchematicSheet } from '../schematicSheets';
 import { round } from '../math';
 import { mergeSchematicWires, setDrawnAsLabels, validateSchematicWires, type SchematicWire } from '../schematicWires';
+import { mergePcbNetClassReferences } from '../pcbNetClassReferences';
 import type { ModuleLookup, Net, PinRef, Project } from '../types';
 import { keptMarks, mirrorOf, turnOf } from './parts';
 import { AUTO_NET, defOf, findNet, nextAutoNetName, nextSeqId, partOf, pruneNets, uniqueNetName } from './shared';
@@ -74,11 +75,13 @@ function connect(p: Project, cmd: Extract<NetCommand, { type: 'net.connect' }>, 
   }
   for (const other of touched) {
     if (other === net) continue;
+    mergePcbNetClassReferences(p, net.id, other.id);
     for (const nd of other.nodes) if (!net.nodes.some((x) => samePin(x, nd))) net.nodes.push(nd);
     if ((!net.name || AUTO_NET.test(net.name)) && other.name && !AUTO_NET.test(other.name)) net.name = other.name;
     for (const board of projectBoards(p)) {
       const pcb = boardLayout(p, board.id);
       for (const copper of [...pcb.traces, ...pcb.vias]) if (copper.netId === other.id) copper.netId = net.id;
+      for (const zone of pcb.zones ?? []) if (zone.netId === other.id) zone.netId = net.id;
     }
     mergeSchematicWires(p, net.id, other.id);
     p.nets = p.nets.filter((n) => n !== other);

@@ -12,6 +12,8 @@ import { applyNetCommand, type NetCommand } from './commands/nets';
 import { applyPartCommand, type PartCommand } from './commands/parts';
 import { applyPcbCommand, type PcbCommand } from './commands/pcb';
 import { applyPcbConfigurationCommand, type PcbConfigurationCommand } from './commands/pcbConfiguration';
+import { applyPcbZoneCommand, type PcbZoneCommand } from './commands/pcbZones';
+import { applyPcbFinishingCommand, type PcbFinishingCommand } from './commands/pcbFinishing';
 import { applyProjectCommand, type ProjectCommand } from './commands/project';
 import { applySchematicSheetCommand, type SchematicSheetCommand } from './commands/schematicSheets';
 import { applySchematicAppearanceCommand, type SchematicAppearanceCommand } from './commands/schematicAppearance';
@@ -25,6 +27,8 @@ import { pruneControls } from './controls';
 import { pruneExtensions } from './extensions';
 import { pruneMotions } from './motion';
 import { pruneRoutes } from './routes';
+import { prunePcbRoutingReferences } from './pcbRoutingReferences';
+import { prunePcbZoneReferences } from './pcbZoneReferences';
 import { pruneSchematicWires } from './schematicWires';
 import { makeLookup } from './project';
 import type { ModuleLookup, Project } from './types';
@@ -33,7 +37,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbFinishingCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
 
 export type CommandType = Command['type'];
 
@@ -54,6 +58,20 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   let result: Record<string, unknown>;
 
   switch (cmd.type) {
+    case 'pcb.zone.set':
+    case 'pcb.zone.remove':
+    case 'pcb.zone.lock':
+    case 'pcb.keepout.set':
+    case 'pcb.keepout.remove':
+    case 'pcb.keepout.lock':
+    case 'pcb.zoneFill.set':
+      result = applyPcbZoneCommand(p, cmd, lookup);
+      break;
+    case 'pcb.teardrops.set':
+    case 'pcb.stitching.set':
+    case 'pcb.stitching.remove':
+      result = applyPcbFinishingCommand(p, cmd, lookup);
+      break;
     case 'pcb.configure':
       result = applyPcbConfigurationCommand(p, cmd);
       break;
@@ -115,6 +133,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'pcb.board':
     case 'pcb.place':
     case 'pcb.unplace':
+    case 'pcb.placement.lock':
+    case 'pcb.placements.lock':
     case 'pcb.autoplace':
     case 'pcb.trace.add':
     case 'pcb.path.add':
@@ -194,6 +214,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   pruneRoutes(p);
   // A drawn run goes when its net or one of its pins leaves.
   pruneSchematicWires(p);
+  if (['net.connect', 'board.assign', 'board.remove'].includes(cmd.type)) { prunePcbRoutingReferences(p); prunePcbZoneReferences(p); }
   const now = new Date().toISOString();
   stampSchematicEdits(project, p, makeLookup(project, library), makeLookup(p, library), now);
   p.updatedAt = now;

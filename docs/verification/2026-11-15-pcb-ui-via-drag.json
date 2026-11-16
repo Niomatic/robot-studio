@@ -1,0 +1,23 @@
+{
+  "projectId": "q3jbf9tytniv",
+  "units": "mil",
+  "dimensionsMM": {
+    "width": 160,
+    "height": 100,
+    "thickness": 1.6
+  },
+  "viaPositionsMM": [
+    {
+      "id": "VI1",
+      "at": [
+        53.67,
+        20.56
+      ]
+    }
+  ],
+  "fill": "current",
+  "traces": 128,
+  "vias": 1,
+  "opens": 0,
+  "physicalHash": "b7a03b32048d11cc834c1eeeb9469a6b24b3db85871022a703ea36657d179fe2"
+}

@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const flag = process.argv.indexOf('--executable');
+const executable = flag < 0 ? resolve(root, '.tools/kicad-pns/robot-pns.exe') : resolve(process.argv[flag + 1]);
+const evidence = resolve(root, '.tools/zone-spike/pns-proof'); mkdirSync(evidence, { recursive: true });
+const nm = value => Math.round(value * 1e6), at = (x, y) => [nm(x), nm(y)];
+const op = (method, params = {}) => ({ method, params });
+const polygon = (x1, y1, x2, y2) => [at(x1,y1),at(x2,y1),at(x2,y2),at(x1,y2)];
+const keepout = () => ({ id: 'K1', layers: ['top'], polygonNm: { outer: polygon(12,6,18,14), holes: [] }, tracks: true, vias: true, pads: true, pours: true });
+function fixture() {
+  return { sizeNm:at(30,20),layers:['top','inner1','inner2','bottom'],layerZNm:[0,nm(.54),nm(1.06),nm(1.6)],nets:[{id:'A',name:'A',minWidthNm:nm(.25)}],pads:[5,25].map((x,i)=>({id:'pad:A'+i,key:'A'+i,netId:'A',atNm:at(x,10),sizeNm:at(1.2,1.2),drillNm:nm(.6),shape:'circle',rotation:0})),holes:[],traces:[],vias:[],rules:{clearanceNm:nm(.2),edgeClearanceNm:nm(.5),viaDrillNm:nm(.4),viaDiameterNm:nm(.8)},keepouts:[keepout()] };
+}
+function run(name, source, operations, rejection = false) {
+  const requests = [op('hello'),op('init',{snapshot:source}),...operations].map((value,id)=>({id:id+1,...value}));
+  const proc = spawnSync(executable,[],{input:requests.map(value=>JSON.stringify(value)).join('\n')+'\n',encoding:'utf8',timeout:20000,maxBuffer:16*1024*1024,windowsHide:true,env:{...process.env,PATH:resolve(root,'.tools/kicad-pns-build/deps/wx-3.3.3/lib/vc14x_x64_dll')+';'+process.env.PATH}});
+  const replies = proc.stdout.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
+  writeFileSync(resolve(evidence,name+'.json'),JSON.stringify({requests,replies,stderr:proc.stderr,exitCode:proc.status},null,2));
+  assert.equal(proc.status,0,proc.stderr); assert.equal(replies.length,requests.length);
+  assert.equal(replies[0].result.keepouts,true);
+  if(!rejection) for(const reply of replies) assert.equal(reply.ok,true,name+': '+reply.error);
+  console.log('PASS',name); return replies;
+}
+const start = op('start',{netId:'A',atNm:at(5,10),anchorId:'pad:A0',layer:'top',widthNm:nm(.25),behavior:'walkaround',angle:'45'});
+const finish = [op('move',{atNm:at(25,10),anchorId:'pad:A1'}),op('fix',{atNm:at(25,10),anchorId:'pad:A1',finish:true})];
+const detour = run('native-track-rule-area-detour',fixture(),[start,...finish]).at(-1).result.state;
+assert.equal(detour.status,'idle'); assert(detour.traces.length>1);
+assert(detour.traces.some(trace=>trace.pointsNm.some(point=>point[1]<nm(6)||point[1]>nm(14))));
+const permitted=fixture();permitted.keepouts[0].tracks=false;
+const straight=run('native-via-only-area-allows-tracks',permitted,[start,...finish]).at(-1).result.state;
+assert.equal(straight.traces.length,1);assert.deepEqual(straight.traces[0].pointsNm,[at(5,10),at(25,10)]);
+const otherLayer=fixture();otherLayer.keepouts[0].layers=['bottom'];
+const top=run('native-rule-area-layer-isolation',otherLayer,[start,...finish]).at(-1).result.state;
+assert.equal(top.traces.length,1);
+const viaSource=fixture();viaSource.keepouts[0].tracks=false;viaSource.keepouts[0].layers=['inner1'];
+const denied=run('native-via-restriction-on-intermediate-layer',viaSource,[start,op('move',{atNm:at(15,10)}),op('via',{layer:'inner2'})],true);
+assert.equal(denied.at(-1).ok,false);assert.match(denied.at(-1).error,/via|route|fit/i);
+const viaAllowed=fixture();viaAllowed.keepouts[0].tracks=false;viaAllowed.keepouts[0].vias=false;viaAllowed.keepouts[0].pads=false;
+const through=run('native-pour-only-area-allows-vias',viaAllowed,[start,op('move',{atNm:at(15,10)}),op('via',{layer:'inner2'})]).at(-1).result.state;
+assert.equal(through.vias.length,1);assert.deepEqual(through.vias[0].atNm,at(15,10));
+const hole=fixture();hole.keepouts[0].polygonNm={outer:polygon(10,4,20,16),holes:[polygon(11,8,19,12)]};hole.pads[0].atNm=at(12,10);hole.pads[1].atNm=at(18,10);
+const inHole=run('native-triangulated-rule-area-preserves-hole',hole,[op('start',{...start.params,atNm:at(12,10)}),op('move',{atNm:at(18,10),anchorId:'pad:A1'}),op('fix',{atNm:at(18,10),anchorId:'pad:A1',finish:true})]).at(-1).result.state;
+assert.equal(inHole.traces.length,1);assert.deepEqual(inHole.traces[0].pointsNm,[at(12,10),at(18,10)]);
+const cancelled=run('native-rule-area-cancel-restores-source',fixture(),[start,op('move',{atNm:at(10,10)}),op('fix',{atNm:at(10,10)}),op('back'),op('cancel')]).at(-1).result.state;
+assert.equal(cancelled.traces.length,0);assert.equal(cancelled.vias.length,0);
+const invalid=fixture();invalid.keepouts[0].polygonNm.outer[0]=at(-1,6);
+assert.equal(run('native-rejects-outside-rule-area',invalid,[],true).at(-1).ok,false);
+console.log('8 actual KiCad PNS keepout proofs passed.');

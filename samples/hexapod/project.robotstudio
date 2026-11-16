@@ -183,7 +183,7 @@
       "holds": "project",
       "kind": "pcb",
       "title": "Board",
-      "summary": "160 × 100 mm · 8 footprints · 127 tracks"
+      "summary": "160 × 100 mm · 8 footprints · 129 tracks"
     },
     {
       "path": "code/U1/main.ino",

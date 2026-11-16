@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { createProject } from '@core/project';
 import { applyPcbConfigurationCommand } from '@core/commands/pcbConfiguration';
 import type { PcbEngineeringSpec } from '@core/pcbEngineeringSpec';
+import type { PcbNetClasses } from '@core/pcbNetClasses';
 import { boardConfigurationChanges, boardConfigurationDraft, boardConfigurationError } from './boardConfigurationDraft';
 
 const profile = (): PcbEngineeringSpec => ({ temperatureRise: 20, ambient: 40, minCopper: .03, minPlating: .025, widthTolerance: .1, drillTolerance: .05, currents: [{ netId: 'N1', current: 3.5 }], notes: ['Prototype assumptions; physical validation required.'], sources: ['https://example.com/fabricator-specification'] });
+const classes = (): PcbNetClasses => ({ classes: [{ id: 'POWER', name: 'Power', trackWidth: .6, minWidth: .5, maxWidth: 1.2, clearance: .25 }], assignments: [{ netId: 'N1', classId: 'POWER' }] });
 
 describe('PCB configuration dialog patches', () => {
   it('sends only edited nested settings and their resolved old values', () => {
@@ -101,5 +103,46 @@ describe('PCB configuration dialog patches', () => {
     draft.engineering = profile(); draft.engineering.currents[0].current = -1;
     expect(boardConfigurationError(pcb, before, draft)).toContain('current');
     expect(pcb.engineering).toBeUndefined();
+  });
+  it('replaces net classes with their complete original CAS while preserving unrelated edits', () => {
+    const project = createProject('Net classes');
+    project.parts = [{ id: 'J1', moduleId: 'header', name: 'J1', boardId: 'PCB1', position: [0, 0, 0], rotation: [0, 0, 0] }];
+    project.nets = [{ id: 'N1', name: 'Power', nodes: [{ partId: 'J1', pinId: '1' }] }];
+    project.pcb.netClasses = classes();
+    const before = boardConfigurationDraft(project.pcb), draft = structuredClone(before);
+    draft.netClasses!.classes[0].trackWidth = .7;
+    const patch = boardConfigurationChanges(before, draft)!;
+    expect(patch.configuration).toEqual({ netClasses: { ...classes(), classes: [{ ...classes().classes[0], trackWidth: .7 }] } });
+    expect(patch.expected.netClasses).toEqual(classes());
+    project.pcb.rules = { clearance: .3 }; project.pcb.width += 10;
+    expect(boardConfigurationError(project.pcb, before, draft)).toBeNull();
+    applyPcbConfigurationCommand(project, { type: 'pcb.configure', ...patch });
+    expect(project.pcb.rules.clearance).toBe(.3); expect(project.pcb.width).toBe(before.width + 10);
+    draft.netClasses!.classes[0].name = 'Unsubmitted';
+    expect(project.pcb.netClasses!.classes[0].name).toBe('Power');
+  });
+  it('does not overwrite concurrently assigned nets and supports explicit class removal', () => {
+    const pcb = createProject('Class draft').pcb, before = boardConfigurationDraft(pcb), draft = structuredClone(before);
+    expect(before.netClasses).toBeNull(); draft.width += 10;
+    pcb.netClasses = classes();
+    expect(boardConfigurationChanges(before, draft)!.configuration).toEqual({ width: draft.width });
+    expect(boardConfigurationError(pcb, before, draft)).toBeNull();
+    const current = boardConfigurationDraft(pcb), removal = structuredClone(current); removal.netClasses = null;
+    expect(boardConfigurationChanges(current, removal)).toEqual({ configuration: { netClasses: null }, expected: { netClasses: classes() } });
+    removal.netClasses = classes(); removal.netClasses.classes[0].minWidth = 2;
+    expect(boardConfigurationError(pcb, current, removal)).toMatch(/width/i);
+    expect(pcb.netClasses).toEqual(classes());
+  });
+  it('changes the board-wide display unit without converting or resubmitting physical dimensions', () => {
+    const project = createProject('Unit preference'), before = boardConfigurationDraft(project.pcb), draft = structuredClone(before);
+    draft.units = 'mil';
+    const patch = boardConfigurationChanges(before, draft)!;
+    expect(patch).toEqual({ configuration: { units: 'mil' }, expected: { units: 'mm' } });
+    const physical = structuredClone(project.pcb);
+    applyPcbConfigurationCommand(project, { type: 'pcb.configure', ...patch });
+    expect(project.pcb).toEqual({ ...physical, units: 'mil' });
+    draft.units = 'in';
+    expect(boardConfigurationError(project.pcb, before, draft)).toBeNull();
+    expect(boardConfigurationChanges(before, draft)!.configuration).toEqual({ units: 'in' });
   });
 });

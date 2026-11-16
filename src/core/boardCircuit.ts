@@ -1,8 +1,10 @@
-import { isSupplyNet, padPosition, pcbPads, type PcbPad } from './pcb';
+import { padPosition, pcbPads, type PcbPad } from './pcb';
 import { resolvedFootprint } from './pcbFootprint';
 import { pcbConfiguration, type PcbConfiguration, type PcbCopperLayer } from './pcbConfiguration';
 import { projectForBoard } from './boards';
 import type { ModuleLookup, Project, Vec2 } from './types';
+import type { PcbKeepout } from './pcbZones';
+import { pcbNetRules } from './pcbNetRules';
 
 /**
  * The carrier board in the two forms the EDA core (tscircuit) takes: a routing job for
@@ -23,10 +25,15 @@ export interface RouteRequest {
   layers?: PcbCopperLayer[];
   stackup?: PcbConfiguration['stackup'];
   holes?: { at: Vec2; diameter: number; partId?: string }[];
+  keepouts?: PcbKeepout[];
+  /** Stitching vias that stay where they are: routes keep their clearance from them. */
+  stitchVias?: { at: Vec2; diameter: number; clearance: number }[];
   /** Every placed part with its pads, in board coordinates. */
   parts: { id: string; courtyard?: Vec2[]; pads: { pin: string; x: number; y: number; size?: Vec2; drill?: number; side?: PcbPad['side']; shape?: PcbPad['shape']; rotation?: number }[] }[];
   /** Nets with at least two pads on the board. */
-  nets: { name: string; width: number; nodes: string[] }[];
+  nets: { name: string; width: number; nodes: string[]; minWidth?: number; maxWidth?: number; clearance?: number; viaDrill?: number; viaDiameter?: number }[];
+  /** Foreign one-pad obstacles whose explicit class clearance differs from board defaults. */
+  singlePadNets?: RouteRequest['nets'];
   rules: PcbConfiguration['rules'];
 }
 
@@ -42,6 +49,8 @@ export interface RoutedVia {
   at: Vec2;
   drill: number;
   diameter: number;
+  /** The via stitching it belongs to, when it is one of its free vias. */
+  stitch?: string;
 }
 
 export interface RouteResult {
@@ -54,6 +63,7 @@ export interface RouteResult {
 export interface DrcFinding {
   kind: string;
   message: string;
+  severity?: 'error' | 'warning' | 'info';
   at?: Vec2;
 }
 
@@ -99,19 +109,29 @@ export function routeRequest(project: Project, lookup: ModuleLookup, boardId?: s
     if (!def) throw new Error(`Cannot resolve routing courtyard: module of ${id} is missing.`);
     return { id, courtyard: resolvedFootprint(def).courtyard.map((point) => padPosition(project.pcb.placements[id], point)), pads: pads.filter((p) => p.partId === id).map((p) => ({ pin: p.key.slice(id.length + 1), x: p.x, y: p.y, size: p.size, drill: p.drill, ...(p.drill === 0 ? { side: p.side } : {}), shape: p.shape, rotation: p.rotation })) };
   });
-  const nets = boardNets(project, pads).map((net) => ({
-    name: net.name,
-    width: isSupplyNet(project, lookup, project.nets.find((n) => n.id === net.id)!) ? rules.powerWidth : rules.signalWidth,
-    nodes: net.nodes,
-  }));
-  return { width: project.pcb.width, height: project.pcb.height, parts: parts.filter((p) => p.pads.length), nets, rules, layers: copperLayers, stackup, holes: [...holes, ...moduleHoles(project, lookup)] };
+  const allNets = boardNets(project, pads, 1).map((net) => {
+    const resolved = pcbNetRules(project, lookup, net.id);
+    return { name: net.name, width: resolved.trackWidth, nodes: net.nodes, ...(resolved.classId ? { minWidth: resolved.minWidth, maxWidth: resolved.maxWidth, clearance: resolved.clearance, viaDrill: resolved.viaDrill, viaDiameter: resolved.viaDiameter } : {}) };
+  });
+  const nets = allNets.filter((net) => net.nodes.length >= 2);
+  const singlePadNets = allNets.filter((net) => net.nodes.length === 1 && net.clearance !== undefined && net.clearance !== rules.clearance);
+  const keepouts = (project.pcb.keepouts ?? []).filter((region) => region.tracks || region.vias || region.pads);
+  // Copper of any class keeps its widest clearance from a stitching via, which the router may not move.
+  const widest = Math.max(rules.clearance, ...(pcbConfiguration(project.pcb).netClasses?.classes ?? []).map((netClass) => netClass.clearance));
+  const stitchVias = project.pcb.vias.filter((via) => via.stitch !== undefined).map((via) => ({ at: via.at, diameter: via.diameter, clearance: widest }));
+  return { width: project.pcb.width, height: project.pcb.height, parts: parts.filter((p) => p.pads.length), nets, rules, layers: copperLayers, stackup, holes: [...holes, ...moduleHoles(project, lookup)], ...(keepouts.length ? { keepouts: structuredClone(keepouts) } : {}), ...(stitchVias.length ? { stitchVias } : {}), ...(singlePadNets.length ? { singlePadNets } : {}) };
 }
 
 /** The board as circuit-json: outline, parts, plated pads, nets, traces and vias. */
 export function boardCircuit(project: Project, lookup: ModuleLookup, boardId?: string): CircuitElement[] {
   if (boardId !== undefined) return boardCircuit(projectForBoard(project, boardId), lookup);
   const { pcb } = project;
-  const { rules: R, stackup, copperLayers, holes } = pcbConfiguration(pcb);
+  const { rules: R, stackup, copperLayers, holes, netClasses } = pcbConfiguration(pcb);
+  const classes = netClasses?.classes ?? [];
+  const minimumWidth = Math.min(R.signalWidth, R.powerWidth, ...classes.map((netClass) => netClass.minWidth));
+  const minimumClearance = Math.min(R.clearance, ...classes.map((netClass) => netClass.clearance));
+  const minimumViaDrill = Math.min(R.viaDrill, ...classes.map((netClass) => netClass.viaDrill ?? R.viaDrill));
+  const minimumViaDiameter = Math.min(R.viaDiameter, ...classes.map((netClass) => netClass.viaDiameter ?? R.viaDiameter));
   const at = (x: number, y: number) => ({ x: +(x - pcb.width / 2).toFixed(4), y: +(pcb.height / 2 - y).toFixed(4) });
   const sub = 'sub0';
   const key = (netId: string) => `ck_${netId}`;
@@ -120,14 +140,14 @@ export function boardCircuit(project: Project, lookup: ModuleLookup, boardId?: s
     { type: 'source_group', source_group_id: 'sg0', is_subcircuit: true, subcircuit_id: sub },
     {
       type: 'pcb_board', pcb_board_id: 'pcb_board_0', center: { x: 0, y: 0 }, width: pcb.width, height: pcb.height, thickness: stackup.thickness, num_layers: stackup.copperLayers, material: 'fr4', solder_mask_color: stackup.solderMaskColor,
-      min_trace_width: Math.min(R.signalWidth, R.powerWidth), min_trace_to_pad_edge_clearance: R.clearance, min_pad_edge_to_pad_edge_clearance: R.clearance, min_trace_to_hole_edge_clearance: R.clearance, min_board_edge_clearance: R.edgeClearance,
-      min_via_hole_diameter: R.viaDrill, min_via_pad_diameter: R.viaDiameter,
+      min_trace_width: minimumWidth, min_trace_to_pad_edge_clearance: minimumClearance, min_pad_edge_to_pad_edge_clearance: minimumClearance, min_trace_to_hole_edge_clearance: R.clearance, min_board_edge_clearance: R.edgeClearance,
+      min_via_hole_diameter: minimumViaDrill, min_via_pad_diameter: minimumViaDiameter,
     },
   ];
   const pads = pcbPads(project, lookup);
   const nets = boardNets(project, pads, 1);
   const routed = new Set(nets.map((n) => n.id));
-  for (const net of nets) out.push({ type: 'source_net', source_net_id: `net_${net.id}`, name: net.name, trace_width: isSupplyNet(project, lookup, project.nets.find((n) => n.id === net.id)!) ? R.powerWidth : R.signalWidth, member_source_group_ids: [], subcircuit_id: sub, subcircuit_connectivity_map_key: key(net.id) });
+  for (const net of nets) out.push({ type: 'source_net', source_net_id: `net_${net.id}`, name: net.name, trace_width: pcbNetRules(project, lookup, net.id).trackWidth, member_source_group_ids: [], subcircuit_id: sub, subcircuit_connectivity_map_key: key(net.id) });
   for (const hole of [...holes, ...moduleHoles(project, lookup)]) out.push({ type: 'pcb_hole', pcb_hole_id: `hole_${hole.id}`, hole_shape: 'circle', hole_diameter: hole.diameter, ...at(...hole.at) });
 
   const portOf = new Map<string, string>();

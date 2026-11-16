@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCB placement lock · brief 125</title>
+<style>
+:root{color-scheme:dark;--bg:#171b23;--panel:#202630;--line:#394150;--text:#e2e6ef;--accent:#80aaff;--soft:#29416c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px 'Segoe UI',sans-serif;padding:32px}h1{font-size:16px;font-weight:500;margin:0 0 24px}.toolbar{display:flex;gap:4px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:5px;padding:4px;width:max-content}button{height:28px;background:none;border:0;color:inherit;border-radius:3px;padding:0 10px}button:hover{background:var(--line)}button.on{background:var(--soft);color:var(--accent)}.divider{height:18px;width:1px;background:var(--line);margin:0 5px}.lock{width:29px;padding:5px;display:grid;place-items:center}svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lock[aria-pressed=false] .closed,.lock[aria-pressed=true] .open{display:none}.board{margin-top:24px;width:min(850px,100%);height:350px;border:1px solid #668fce;background:#29323c;display:grid;place-items:center}.part{width:220px;height:115px;border:1px solid #d8cca8;position:relative}.part:before{content:'U1';position:absolute;top:-21px;left:8px;color:#d8cca8}.part:after{content:'● ● ● ● ● ● ● ● ● ●';position:absolute;bottom:9px;left:10px;color:#e9c66c;letter-spacing:4px}p{max-width:650px;color:#a5afc2;font-size:12px;line-height:1.6}
+</style>
+<h1>PCB · component position lock</h1>
+<div class="toolbar" role="toolbar" aria-label="PCB canvas tools">
+<button class="on">↖ Select</button><button>⌁ Route</button>
+<button class="lock on" aria-label="Unlock all component positions" aria-pressed="true" title="Unlock all component positions" onclick="const locked=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',locked);this.classList.toggle('on',locked);this.title=this.ariaLabel=locked?'Unlock all component positions':'Lock all component positions';document.querySelector('output').textContent=locked?'Positions locked. Select, inspect and route freely.':'Positions unlocked. Components can be arranged.'">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path class="closed" d="M8 10V6a4 4 0 0 1 8 0v4"/><path class="open" d="M8 10V6a4 4 0 0 1 7.5-2"/></svg></button>
+<span class="divider"></span><button title="Rotate selected component">↻</button><button title="Remove selection">⌫</button><span class="divider"></span><button>−</button><button>+</button><button>⛶ Fit</button>
+</div>
+<div class="board"><div class="part"></div></div>
+<p><output>Positions locked. Select, inspect and route freely.</output><br>One visible padlock controls the current board's saved placement locks. Individual locks remain available in component Properties. No extra panel or permanent explanatory bar is added to the product.</p>
+</html>

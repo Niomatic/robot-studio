@@ -61,6 +61,35 @@ when the two disagree, fix the code or change this document in the same change.
 A file is written only when it has something in it, except the five that every project
 has: `assembly.json`, `mates.json`, `nets.json`, `board.json`, `controls.json`.
 
+A saved board includes net-assigned zones, layer/object-specific keepouts,
+component position locks and an optional native zone-fill cache. Contours and
+holes carry their exact physical source and KiCad version; stale caches remain
+recorded but are never counted as copper. Copying a project preserves matching
+fill because project identity and timestamps are not fill geometry. Native
+checks and manufacturing output refill their private snapshot.
+
+Each board may save `teardrops` (KiCad's teardrop parameters; absent = none) and
+`stitching`: via stitchings, each a net, pitch, via size, margin and pattern. The vias
+a stitching placed are ordinary entries of `vias` carrying `stitch: <its id>`; the
+mark is not copper and is left out of the fill's source, the teardrop settings are in
+it. A fill made with teardrops carries their copper in `zoneFill.teardrops`.
+
+Each board may also save `netClasses`: named definitions with minimum, preferred
+and maximum track width, copper clearance and optional paired through-via
+drill/diameter overrides, plus explicit `{netId, classId}` assignments. It travels
+with that board in `board.json`; names never infer membership. Missing classes
+preserve legacy board defaults. Net merges reject conflicting class assignments;
+deleting or reassigning electrical members prunes departed board references.
+Replacing/removing the complete class value uses `pcb.configure` with an optional
+`expected.netClasses` guard, shared with UI/MCP and one Undo.
+
+Each board may save a display preference `units`: `mm`, `mil` or `in`; an omitted
+preference resolves to `mm`. All saved coordinates, widths, clearances, holes,
+stack dimensions and numeric MCP geometry remain in millimetres (areas in mm²).
+One mil is 0.0254 mm and one inch is 25.4 mm. `pcb.configure` changes the board-local
+preference with an optional `expected.units` guard and Undo/Redo. Changing it never
+converts stored geometry or invalidates matching routing/zone-fill physical sources.
+
 A file is named after what it holds (a motion's id, a module's id, a source file's own
 path), made writable on every system: a name Windows reserves gets a leading `_`, and of
 two names that differ only in case the second is numbered (`Main-2.ino`). The manifest

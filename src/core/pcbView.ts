@@ -1,6 +1,10 @@
 import { boardLayout, projectForBoard } from './boards';
 import { PCB_COPPER_LAYERS, pcbConfiguration, type PcbCopperLayer } from './pcbConfiguration';
 import type { Project } from './types';
+import type { PcbRouteMode } from './pcbRouteGeometry';
+import type { NativeRouteMode, PcbRoutingBehavior } from './pcbNativeRouting';
+
+export const PCB_ROUTE_OPERATIONS = ['single', 'differential', 'tune-length', 'tune-pair', 'tune-skew'] as const;
 
 export interface PcbViewSettings {
   mode: '2d' | '3d';
@@ -16,12 +20,31 @@ export interface PcbViewSettings {
   focusedNetId: string | null;
   xray: boolean;
   view: 'isometric' | 'top' | 'bottom';
+  routeMode: PcbRouteMode;
+  routeWidth: number | null;
+  routeGrid: number;
+  routeViaLayer: PcbCopperLayer;
+  routeAlternate: boolean;
+  routeBehavior: PcbRoutingBehavior;
+  routeOperation: NativeRouteMode;
+  routePairId: string | null;
+  routeTarget: number | null;
+  routeTolerance: number;
+  routeSpacing: number;
+  routeMinAmplitude: number;
+  routeMaxAmplitude: number;
+  routingPanel: 'route' | 'pairs' | 'tuning' | null;
+  zoneTool: 'pour' | 'keepout' | null;
+  zonesPanel: boolean;
+  selectedRegion: { kind: 'zone' | 'keepout'; id: string } | null;
 }
-export const DEFAULT_PCB_VIEW: PcbViewSettings = { mode: '2d', activeLayer: 'top', hiddenLayers: [], showRatsnest: true, showReferences: true, showComponents: true, showCopper: true, showHoles: true, showPadLabels: false, singleLayer: false, focusedNetId: null, xray: false, view: 'isometric' };
+export const DEFAULT_PCB_VIEW: PcbViewSettings = { mode: '2d', activeLayer: 'top', hiddenLayers: [], showRatsnest: true, showReferences: true, showComponents: true, showCopper: true, showHoles: true, showPadLabels: false, singleLayer: false, focusedNetId: null, xray: false, view: 'isometric', routeMode: '45', routeWidth: null, routeGrid: .25, routeViaLayer: 'bottom', routeAlternate: false, routeBehavior: 'shove', routeOperation: 'single', routePairId: null, routeTarget: null, routeTolerance: .1, routeSpacing: .6, routeMinAmplitude: .5, routeMaxAmplitude: 10, routingPanel: null, zoneTool: null, zonesPanel: false, selectedRegion: null };
 
 /** A board switch clips only drawing preferences; it never changes the board itself. */
 export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>, patch?: Partial<PcbViewSettings>, boardId?: string): PcbViewSettings {
   const layers = pcbConfiguration(boardLayout(project, boardId)).copperLayers;
+  const pcb = boardLayout(project, boardId);
+  const hasRegion = (region: PcbViewSettings['selectedRegion']) => region === null || (region.kind === 'zone' ? pcb.zones : pcb.keepouts)?.some((item) => item.id === region.id);
   const nets = new Set(projectForBoard(project, boardId).nets.map((net) => net.id));
   if (patch !== undefined) {
     if (!patch || typeof patch !== 'object' || Array.isArray(patch) || Object.keys(patch).some((key) => !Object.hasOwn(DEFAULT_PCB_VIEW, key))) throw new Error('PCB view contains unsupported settings.');
@@ -29,12 +52,28 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
     if (patch.view !== undefined && !['isometric', 'top', 'bottom'].includes(patch.view)) throw new Error('Unsupported PCB camera preset.');
     if (patch.activeLayer !== undefined && !layers.includes(patch.activeLayer)) throw new Error(`PCB layer ${patch.activeLayer} is not enabled on this board.`);
     if (patch.hiddenLayers !== undefined && (!Array.isArray(patch.hiddenLayers) || patch.hiddenLayers.length > 6 || patch.hiddenLayers.some((layer) => !PCB_COPPER_LAYERS.includes(layer)))) throw new Error('Hidden PCB layers must name supported copper layers.');
-    for (const key of ['showRatsnest', 'showReferences', 'showComponents', 'showCopper', 'showHoles', 'showPadLabels', 'singleLayer', 'xray'] as const) if (patch[key] !== undefined && typeof patch[key] !== 'boolean') throw new Error(`PCB ${key} must be a boolean.`);
+    for (const key of ['showRatsnest', 'showReferences', 'showComponents', 'showCopper', 'showHoles', 'showPadLabels', 'singleLayer', 'xray', 'routeAlternate', 'zonesPanel'] as const) if (patch[key] !== undefined && typeof patch[key] !== 'boolean') throw new Error(`PCB ${key} must be a boolean.`);
+    if (patch.zoneTool !== undefined && patch.zoneTool !== null && !['pour', 'keepout'].includes(patch.zoneTool)) throw new Error('PCB zone tool must be pour, keepout or null.');
+    if (patch.selectedRegion !== undefined && patch.selectedRegion !== null && (typeof patch.selectedRegion !== 'object' || Array.isArray(patch.selectedRegion) || Object.keys(patch.selectedRegion).some((key) => !['kind', 'id'].includes(key)) || !['zone', 'keepout'].includes(patch.selectedRegion.kind) || typeof patch.selectedRegion.id !== 'string' || !patch.selectedRegion.id.length || patch.selectedRegion.id.length > 100)) throw new Error('PCB region selection must identify a zone or keepout, or be null.');
+    if (patch.selectedRegion !== undefined && !hasRegion(patch.selectedRegion)) throw new Error('Choose a region on the current PCB.');
+    if (patch.routeMode !== undefined && !['45', 'orthogonal', 'free'].includes(patch.routeMode)) throw new Error('PCB route mode must be 45, orthogonal or free.');
+    if (patch.routeBehavior !== undefined && !['shove', 'walkaround', 'highlight'].includes(patch.routeBehavior)) throw new Error('PCB route behavior must be shove, walkaround or highlight.');
+    if (patch.routingPanel !== undefined && patch.routingPanel !== null && !['route', 'pairs', 'tuning'].includes(patch.routingPanel)) throw new Error('Unknown PCB routing panel.');
+    if (patch.routeOperation !== undefined && !PCB_ROUTE_OPERATIONS.includes(patch.routeOperation)) throw new Error('Unsupported native PCB routing operation.');
+    if (patch.routePairId !== undefined && patch.routePairId !== null && (typeof patch.routePairId !== 'string' || !boardLayout(project, boardId).routing?.pairs.some((pair) => pair.id === patch.routePairId))) throw new Error('Choose a differential pair on this board.');
+    if (patch.routeTarget !== undefined && patch.routeTarget !== null && (!Number.isFinite(patch.routeTarget) || Math.abs(patch.routeTarget) > 100000)) throw new Error('Routing target must be a finite length in mm.');
+    for (const key of ['routeTolerance', 'routeSpacing', 'routeMinAmplitude', 'routeMaxAmplitude'] as const) if (patch[key] !== undefined && (!Number.isFinite(patch[key]) || patch[key] < .001 || patch[key] > 1000)) throw new Error(`PCB ${key} must be 0.001–1000 mm.`);
+    if (patch.routeWidth !== undefined && patch.routeWidth !== null && (!Number.isFinite(patch.routeWidth) || patch.routeWidth < .1 || patch.routeWidth > 10)) throw new Error('PCB route width must be null (net rule) or 0.1–10 mm.');
+    if (patch.routeGrid !== undefined && (!Number.isFinite(patch.routeGrid) || patch.routeGrid < .01 || patch.routeGrid > 10)) throw new Error('PCB route grid must be 0.01–10 mm.');
+    if (patch.routeViaLayer !== undefined && !layers.includes(patch.routeViaLayer)) throw new Error('PCB via target must be an enabled copper layer.');
     if (patch.focusedNetId !== undefined && patch.focusedNetId !== null && (typeof patch.focusedNetId !== 'string' || !nets.has(patch.focusedNetId))) throw new Error('PCB focusedNetId must be a net ID on this board or null.');
   }
   const view = { ...DEFAULT_PCB_VIEW, ...input, ...patch };
   view.activeLayer = layers.includes(view.activeLayer) ? view.activeLayer : 'top';
+  if (!layers.includes(view.routeViaLayer) || view.routeViaLayer === view.activeLayer) view.routeViaLayer = layers.find((layer) => layer !== view.activeLayer)!;
   view.hiddenLayers = [...new Set(view.hiddenLayers)].filter((layer) => layers.includes(layer));
   view.focusedNetId = typeof view.focusedNetId === 'string' && nets.has(view.focusedNetId) ? view.focusedNetId : null;
+  view.routePairId = boardLayout(project, boardId).routing?.pairs.some((pair) => pair.id === view.routePairId) ? view.routePairId : null;
+  if (!hasRegion(view.selectedRegion)) view.selectedRegion = null;
   return view;
 }

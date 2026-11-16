@@ -1,0 +1,73 @@
+{
+  "sessionId": "f1cd0bec-ba82-4dd2-865c-04be51f8c8a6",
+  "source": {
+    "projectId": "os5xooqp9z6u",
+    "revision": 31,
+    "catalogHash": "d59310baf643e5ef74fcb054cd9c0777bfa365b20756eb21e07f116bc7575eb7",
+    "boardId": "PCB1"
+  },
+  "candidate": {
+    "status": "idle",
+    "traces": [
+      {
+        "id": "pns:1406",
+        "netId": "N2",
+        "net": "Companion_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            5,
+            11
+          ],
+          [
+            75,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "pns:1405",
+        "netId": "N1",
+        "net": "Positive_signal",
+        "layer": "top",
+        "width": 0.25,
+        "points": [
+          [
+            5,
+            10
+          ],
+          [
+            75,
+            10
+          ]
+        ]
+      }
+    ],
+    "vias": [],
+    "measurements": {
+      "mode": "differential",
+      "positiveNetId": "N1",
+      "negativeNetId": "N2"
+    },
+    "connections": [
+      {
+        "netId": "N1",
+        "fromPadId": "pad:J1.1",
+        "toPadId": "pad:J3.1"
+      },
+      {
+        "netId": "N2",
+        "fromPadId": "pad:J2.1",
+        "toPadId": "pad:J4.1"
+      }
+    ]
+  },
+  "ok": true,
+  "stale": false,
+  "problems": [],
+  "result": {
+    "traces": 2,
+    "vias": 0
+  }
+}

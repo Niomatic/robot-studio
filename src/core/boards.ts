@@ -1,5 +1,8 @@
 import type { Board, ModuleLookup, PartInstance, Pcb, PinRef, Project } from './types';
 import { MAX_PCB_COORDINATE, pcbConfiguration } from './pcbConfiguration';
+import { validatePcbRoutingReferences } from './pcbRoutingRules';
+import { validatePcbNetClassReferences } from './pcbNetClasses';
+import { normalizePcbZones } from './pcbZones';
 
 export const DEFAULT_BOARD_ID = 'PCB1';
 const defaultBoard = (): Board => ({ id: DEFAULT_BOARD_ID, name: 'Main board' });
@@ -111,7 +114,7 @@ function validLayout(pcb: Pcb | undefined): pcb is Pcb {
   let layers: string[];
   try { layers = pcbConfiguration(pcb).copperLayers; } catch { return false; }
   const point = (value: unknown) => Array.isArray(value) && value.length === 2 && value.every((at) => Number.isFinite(at) && Math.abs(at) <= MAX_PCB_COORDINATE);
-  return Object.values(pcb.placements).every((value) => value && point([value.x, value.y]) && Number.isFinite(value.rotation) && side(value.side))
+  return Object.values(pcb.placements).every((value) => value && point([value.x, value.y]) && Number.isFinite(value.rotation) && side(value.side) && (value.locked === undefined || typeof value.locked === 'boolean'))
     && pcb.traces.every((trace) => trace && typeof trace.id === 'string' && typeof trace.netId === 'string' && layers.includes(trace.layer) && Number.isFinite(trace.width) && trace.width > 0 && trace.width <= 10 && Array.isArray(trace.points) && trace.points.length >= 2 && trace.points.every(point))
     && pcb.vias.every((via) => via && typeof via.id === 'string' && typeof via.netId === 'string' && point(via.at) && Number.isFinite(via.drill) && Number.isFinite(via.diameter) && via.drill > 0 && via.diameter > via.drill);
 }
@@ -147,13 +150,18 @@ export function normalizeBoards(project: Project, raw: unknown): void {
   const placed = new Set<string>();
   for (const board of projectBoards(project)) {
     const pcb = boardLayout(project, board.id);
-    pcbConfiguration(pcb);
+    const configuration = pcbConfiguration(pcb);
+    if (configuration.routing) pcb.routing = configuration.routing;
+    if (configuration.netClasses) pcb.netClasses = configuration.netClasses;
     for (const id of Object.keys(pcb.placements)) {
       const part = parts.get(id);
       if (!part || placed.has(id) || (part.boardId && part.boardId !== board.id)) delete pcb.placements[id];
       else { placed.add(id); if (board.id !== DEFAULT_BOARD_ID) part.boardId = board.id; }
     }
     pruneBoardCopper(project, pcb);
+    if (pcb.routing) validatePcbRoutingReferences(pcb.routing, projectForBoard(project, board.id).nets.map((net) => net.id));
+    if (pcb.netClasses) validatePcbNetClassReferences(pcb.netClasses, projectForBoard(project, board.id).nets.map((net) => net.id));
+    normalizePcbZones(pcb, projectForBoard(project, board.id).nets.map((net) => net.id));
     if (!validLayout(pcb)) throw new Error(`Board ${board.id} has an invalid PCB layout; check its coordinates, placements and copper.`);
   }
 }

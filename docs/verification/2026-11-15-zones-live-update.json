@@ -1,0 +1,69 @@
+{
+  "plan": {
+    "projectId": "6gzlaytkkbnr",
+    "boardId": "PCB1",
+    "parts": 476,
+    "zonesToAdd": [
+      {
+        "id": "ZGND",
+        "name": "Ground plane",
+        "layer": "bottom"
+      },
+      {
+        "id": "Z3V3",
+        "name": "Controller 3V3 copper",
+        "layer": "top"
+      }
+    ],
+    "keepoutsToAdd": [
+      "KO_CHASSIS1",
+      "KO_CHASSIS2",
+      "KO_CHASSIS3",
+      "KO_CHASSIS4"
+    ],
+    "positionsToLock": [
+      "U1",
+      "U2",
+      "DRV1",
+      "DRV2",
+      "S2",
+      "PS1",
+      "J1",
+      "R1"
+    ],
+    "preservedTraces": 127,
+    "preservedVias": 1
+  },
+  "filled": {
+    "id": "ad58c8cb-c60c-48e0-ae58-67afc7b59067",
+    "status": "completed",
+    "source": {
+      "projectId": "6gzlaytkkbnr",
+      "revision": 14,
+      "catalogHash": "421f673d4c562352ae6329ed5878b5fe4f452ee0b58b2c37eb0cbd9f1da5926a",
+      "boardId": "PCB1"
+    },
+    "stale": false,
+    "findings": []
+  },
+  "checked": {
+    "source": {
+      "projectId": "6gzlaytkkbnr",
+      "revision": 15,
+      "catalogHash": "421f673d4c562352ae6329ed5878b5fe4f452ee0b58b2c37eb0cbd9f1da5926a",
+      "boardId": "PCB1"
+    },
+    "stale": false,
+    "ok": true,
+    "problems": [],
+    "unrouted": []
+  },
+  "result": {
+    "zones": 2,
+    "keepouts": 4,
+    "traces": 127,
+    "vias": 1,
+    "fillStatus": "current",
+    "locked": 8
+  }
+}

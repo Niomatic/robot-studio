@@ -1,0 +1,101 @@
+# Professional PCB capability coverage
+
+Owner brief 119 · audited 2026-11-15 · KiCad 10.0.8 pinned source
+`e432beac2668303194ba2040274f9e5efe773fc0`.
+
+This is an integration backlog, not a claim that embedding a router embeds an
+entire PCB editor. The comparison uses Altium as a workflow reference. A matching
+KiCad feature may require another native tool, richer saved objects and renderer
+work before Robot Studio can expose it. The table records those dependencies.
+
+## Evidence and interpretation
+
+The official KiCad 10 manual documents zones, rule areas, net classes, track
+dragging, teardrops, custom outlines, tuning profiles, footprint editing, repeat
+layout and board import. Its CLI documents native checks and exports, including
+zone refill. These capabilities establish upstream support; the integration
+status below is determined from this checkout and its tests.
+[KiCad PCB Editor](https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html),
+[KiCad CLI](https://docs.kicad.org/10.0/en/cli/cli.html).
+
+Altium's documented workflows include contextual routing properties and scoped
+constraints, polygon management, object-specific keepouts, teardrops and automated
+via stitching/shielding. Similar purpose does not imply identical algorithms or
+file compatibility.
+[Routing](https://www.altium.com/documentation/altium-designer/pcb/routing),
+[rules](https://www.altium.com/documentation/altium-designer/pcb/design-rule-types),
+[polygons](https://www.altium.com/documentation/altium-designer/pcb/signal-layer-polygons),
+[keepouts](https://www.altium.com/documentation/altium-designer/pcb/object-specific-keepouts),
+[teardrops](https://www.altium.com/documentation/altium-designer/pcb/removing-unused-pads-adding-teardrops),
+[via stitching](https://www.altium.com/documentation/altium-designer/pcb/via-stitching-via-shielding).
+
+## Coverage and remaining implementation
+
+Priority means implementation order after the delivered routing, region and net-class integration, not
+importance to every board. Native, UI, sample and live acceptance evidence is in
+the [zone verification report](verification/2026-11-15-pcb-zones.md).
+
+| Capability / Altium-style workflow | Upstream KiCad support | Robot Studio evidence / remaining gap | Next implementation and acceptance |
+| --- | --- | --- | --- |
+| Single-track Shove / Walk Around / collision highlight | Native PNS | Delivered: `native/pns`, `server/pns`, five-mode UI | Retain checked source lineage, native DRC, atomic Undo and MCP parity. |
+| Differential pair, paired vias, length and skew | Native placers | Delivered: explicit pairs and physical length targets; chamfered canonical copper | Curved geometry and delay calculations remain separate gaps. Never label UART TX/RX as a differential pair. |
+| Copper pour, priority, thermals, island handling, polygon holes | Native zone filler | Delivered: canonical zones, actual fill, optional Zones panel; native thermal/clearance/island tests, dark/light UI and H1 ground/power pours | Retain native contour/connectivity checks and stale-fill exclusion for every future edit path. Hatch patterns and per-pad overrides remain absent. |
+| Object-specific layer keepouts | Native rule areas | Delivered: tracks/vias/pads/pours flags, exact layer/polygon/cutout handling, actual routing/DRC checks; four H1 mounting pour exclusions | Retain flag/layer and through-via regressions; do not describe pour-only exclusions as track prohibitions. |
+| Polygon manager, shelf/unfill and automatic refill | Zone objects / filler | Partial: optional region list, explicit refill and checked routing commits with refill; no independent shelf/general automatic policy yet | P1: named visibility and fill policy without treating hidden copper as deleted; debounce/cancel stale work. |
+| Drag/slide existing tracks and vias | Native PNS dragger | Delivered: actual track Slide, free-angle corner Drag and multilayer via Drag, native preview/DRC/refill/source guards, UI/MCP and one Undo; H1 code/package/live exercise both edits | Track free-angle Drag uses Highlight; via Slide is unsupported. Preserve connected groups, foreign clearances and rejected-edit recovery. See [acceptance](verification/2026-11-15-pcb-drag-units.md). |
+| Standard PCB measurement units | Native integer geometry; explicit EDA units | Delivered: one saved mm/mil/in preference, consistent numeric entry/readouts and draft-driven setup figures; canonical mm/nm and exact physical caches stay unchanged | New geometric UI must use the shared conversion helpers; native diagnostic prose and explicit export units remain authoritative. |
+| Net classes: widths, clearance and via dimensions | Native net classes and custom constraints | Delivered: named board-local classes, explicit membership, min/preferred/max widths, copper clearance and inherited/custom through-via sizes; actual PNS, CLI DRC/fill, DSN/SES, UI and MCP | Retain class-to-foreign maximum clearance, scoped pair exceptions and independent default/class via limits. General custom expressions and region rule editing remain separate. See [acceptance](verification/2026-11-15-pcb-netclasses.md). |
+| Per-region electrical constraints | Rule areas and custom rules | Keepouts only; no custom region rule editor | P1: typed rule scopes, priorities and native expression validation; test overlapping region/net rules. |
+| SMD footprints / pad stacks / footprint authoring | Footprint objects/editor | Partial: sourced THT interfaces and aligned models; no general SMD editor | P1: lossless native footprint objects, logical/physical pad mapping, mask/paste, courtyard, bottom transforms; SMT fabrication fixture. |
+| Board perimeter and internal cutouts | Native Edge.Cuts | Rectangular width/height only | P1: lines/arcs/cutouts with closed-outline validation, shared solids, native fill/DRC/Gerbers/STEP and dimensioned sample. |
+| Native board open and external-format import | Native board/import plugins | IMP0 format spike only; product import and roundtrip remain absent | P1: follow `pcb-kicad-plan.md`, preserve unknown native objects, import preview, explicit supported edits, save/reopen and foreign-board fixtures. |
+| Teardrops | Native generator | Delivered (brief 151): a board setting (`pcb.teardrops`: vias, pads, length/width ratios and limits, curved) set on every target pad and via in the private native board; KiCad's own `TEARDROP_MANAGER` makes them when `kicad-cli pcb drc --refill-zones` fills, the board is filled twice so KiCad judges pads in same-net pours on a real fill, and the teardrop zones' fill comes back as copper by net/layer for 2D, 3D and connectivity; fabrication plots KiCad's own board. H1: 40 teardrops on signal/power joints, none on ground pads in ground pours; DRC clean | Per-pad overrides and track-to-track teardrops (KiCad's `TARGET_TRACK`) are not exposed; teardrops exist only in a current fill. |
+| Via stitching | Free vias + zone filler + DRC (no automatic stitcher in the core) | Delivered (brief 151): `pcb.stitching` specs and marked free vias; the native job fills, intersects the net's fills on every poured layer with KiCad's own `SHAPE_POLY_SET` (deflated by via radius and margin), places a grid/staggered field clear of every pad and via (clearance and KiCad's hole-to-hole), refills and runs KiCad's DRC, removes every via the DRC names, fills again; vias and fill commit as one guarded Undo. Autoroute keeps clear of stitching vias (track/via keepout disks in the private DSN board); route commits keep their mark. H1: GND poured on both sides, 125 vias at 10 mm staggered, none rejected | Via fencing / shielding along a net, stitching inside a drawn area only, per-via editing in the window and automatic restitching after a route change are not built. |
+| Track arcs and rounded tuning | Native geometry / router | Current canonical traces are straight polylines | P2: retain arcs losslessly, native measurements and snapping, both renderers and all outputs; remove host rejection only after roundtrip tests. |
+| Blind/buried/microvias and layer-specific pad shapes | Native via/pad-stack objects | Through-vias span all enabled layers | P2: typed start/end layers and fabrication constraints, native PNS adapter, DRC/3D/drill files; suitable separate HDI fixture. |
+| Controlled impedance and delay targets | Native tuning profiles | Physical copper length only; equal-gap FR4 stack, no qualified dielectric data | P2: sourced dielectric/material stack, native calculator/profile and measured delay targets; no fabricated impedance or vendor qualification. |
+| Repeated channel layout | Native Repeat Layout tool | No exposed topology matching or repeat-layout command | P2: native topology matcher plus scoped source/target regions and net remap; a real repeated actuator-interface fixture. |
+| Placement alignment, grouping and placement areas | Native editing tools | Position lock delivered; no board placement group/alignment workflow | P2: typed board groups and scoped native operations; do not duplicate physical assembly ownership. |
+| Silkscreen, dimensions, fabrication notes and test points | Native graphics/footprints | Auto reference/body artwork only; no general PCB drawing authoring | P2: native graphic/text objects and real test-point footprints; preview/DRC/output agreement and useful H1 labels. |
+| Batch copper cleanup and unused pad removal | Native tools | No user-facing native cleanup operation | P2: show a proposed diff; apply checked cleanup atomically; preserve connectivity and retain intentionally routed stubs when configured. |
+| Full manufacturing-rule review | Native DRC / output jobs | Partial: native DRC/ERC, fabrication readiness and actual engineering screening | P2: contextual rule browser and deliberate waivers bound to source; never hide findings to make an export pass. |
+| Rich fabrication documentation / assembly variants | Native plot/BOM/position/variant facilities | Partial: Gerber/drill/BOM/positions/STEP and integrated Build place | P3: explicit variants, DNP, assembly drawings and native plot presets with checked filenames and provenance. |
+| Multi-board electrical / mechanical review | Native interchange plus Robot Studio shared model | Delivered independent boards and robot integration; richer board-to-board connector review absent | P3: connector mates, pinout/voltage checks and assembly collision review, tied to the same physical instances. |
+
+### Features that must not be described as ready-made equivalents
+
+KiCad can place free vias, which permits manually designed stitching; the pinned
+core has no automatic stitching/shielding tool. Robot Studio's stitching (brief 151)
+places the grid itself on KiCad's fill polygons, and KiCad connects and checks the
+vias; via shielding (a fence along a net) is not built. Likewise Altium xSignals, rigid-flex bending,
+3D component clearance workflows, signal/power-integrity solvers, managed-library
+services and ODB++/IPC-2581 handoff are not assumed supported by the current native
+helpers merely because a format or another product advertises them. They require
+individual primary-source and runtime checks before entering the implementation
+queue. No imitation control belongs in the UI.
+
+## Sample coverage policy
+
+Every delivered engineering capability needs both a meaningful native regression
+and appropriate real sample usage. H1 now contains actual bottom and top GND
+pours (the local top 3V3 zone wins over the top one), four mounting pour keepouts,
+eight position-locked seated components, KiCad teardrops and a staggered field of
+ground stitching vias that ties the two ground pours together. Its code and regenerated `samples/hexapod` package agree; a checked
+source-bound native fill is bundled so first load displays real copper. Native
+filled copper is reproducible derived design data; every physical source change
+invalidates it until refill.
+
+H1 has single-ended I²C, UART, PWM and an external-antenna module. Its UART TX/RX
+are separate directions, not P/N. No invented USB/DDR differential pair, timing
+constraint, RF antenna clearance or unnecessary microvia may be added merely to
+make a screenshot demonstrate a tool. Differential/tuning and future HDI features
+use electrically meaningful dedicated fixtures when H1 does not need them.
+
+Before each later row is marked delivered: extend the canonical/native contract,
+command and MCP, then the contextual UI; add native and persistence regressions;
+demonstrate suitable sample usage; regenerate sample packages; inspect the actual
+web UI in both themes; retain the owner's current live project and publish
+evidence. Optional details remain in one panel at a time, not new permanent bars.
+
+Implementation ownership: [execution plan](implementation-plan.md).
+Current boundaries: [core capability report](pcb-core-capabilities.md).

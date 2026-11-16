@@ -2,6 +2,7 @@ import { CircuitBoard, Layers, MoreHorizontal, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { boardLayout, projectBoards } from '@core/boards';
 import { pcbConfiguration } from '@core/pcbConfiguration';
+import { pcbUnits, formatPcbLength, formatPcbValue } from '@core/pcbUnits';
 import type { PcbViewSettings } from '@core/pcbView';
 import type { ModuleLookup, Project } from '@core/types';
 import { BoardLayers } from './BoardLayers';
@@ -21,7 +22,8 @@ export function BoardNavigator({ project, local, boardId, lookup, view, selectio
   const layers = pcbConfiguration(local.pcb).copperLayers;
   return <aside className="pcb-navigator" aria-label="PCB navigator"><div className="pcb-nav-scroll"><div className="pcb-nav-heading"><span>Project boards</span><button className="icon-btn" title="Create control board" aria-label="Create control board" onClick={create}><Plus size={13} /></button></div><div className="pcb-boards">{projectBoards(project).map((board) => {
     const pcb = boardLayout(project, board.id);
-    return <div className="pcb-board-entry" key={board.id}><button className={'pcb-board-link ' + (boardId === board.id ? 'active' : '')} aria-current={boardId === board.id ? 'page' : undefined} onClick={() => pickBoard(board.id)}><CircuitBoard size={16} /><span><b>{board.name}</b><small>{board.id} · {pcb.width} × {pcb.height} mm</small></span></button><button className="icon-btn" title={'Rename ' + board.name} aria-label={'Rename ' + board.name} onClick={() => rename(board.id)}><MoreHorizontal size={13} /></button></div>;
+    const units = pcbUnits(pcb);
+    return <div className="pcb-board-entry" key={board.id}><button className={'pcb-board-link ' + (boardId === board.id ? 'active' : '')} aria-current={boardId === board.id ? 'page' : undefined} onClick={() => pickBoard(board.id)}><CircuitBoard size={16} /><span><b>{board.name}</b><small>{board.id} · {formatPcbValue(pcb.width, units)} × {formatPcbLength(pcb.height, units)}</small></span></button><button className="icon-btn" title={'Rename ' + board.name} aria-label={'Rename ' + board.name} onClick={() => rename(board.id)}><MoreHorizontal size={13} /></button></div>;
   })}</div><div className="pcb-panel-caption"><CircuitBoard size={13} /><b>PCB</b><span>{boardId}</span></div>
     <div className="pcb-nav-tabs" role="tablist" aria-label="PCB navigation" onKeyDown={(event) => {
       const index = tabs.indexOf(tab);

@@ -6,6 +6,12 @@ Nothing of it is built yet. It follows the ticket form of `docs/implementation-p
 work starts. Read `docs/pcb-core-capabilities.md` (the audit made for brief 105) first: this
 plan builds on its findings and does not repeat them.
 
+Update 2026-11-15, brief 108: actual native KiCad single-track Push & Shove,
+Walkaround and Highlight are now integrated inside Robot Studio through the pinned
+C++ PNS helper. This changes the interactive-routing baseline below; it does not
+complete the format/import tickets. See `docs/verification/2026-11-15-native-pns.md`
+and `docs/pcb-core-capabilities.md` for the supported host scope and evidence.
+
 ## 1. Where we stand
 
 Measured in this worktree and on the KiCad 10.0.8 in `.tools/kicad`, 2026-11-14.

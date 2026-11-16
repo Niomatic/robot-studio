@@ -1,6 +1,9 @@
-import { boardById, boardLayout } from '../boards';
+import { boardById, boardLayout, projectForBoard } from '../boards';
+import { normalizePcbRoutingRules, validatePcbRoutingReferences } from '../pcbRoutingRules';
 import { pcbConfiguration, validatePcbConfigurationPatch, type PcbConfigurationPatch } from '../pcbConfiguration';
 import type { Project } from '../types';
+import { normalizePcbZones } from '../pcbZones';
+import { normalizePcbNetClasses, validatePcbNetClassReferences } from '../pcbNetClasses';
 
 export interface PcbConfigurationCommand {
   type: 'pcb.configure';
@@ -18,7 +21,7 @@ export function applyPcbConfigurationCommand(project: Project, command: PcbConfi
   const before = pcbConfiguration(pcb), patch = command.configuration;
   if (command.expected !== undefined) {
     validatePcbConfigurationPatch(command.expected);
-    const actual = { width: pcb.width, height: pcb.height, stackup: before.stackup, rules: before.rules, holes: before.holes, engineering: before.engineering };
+    const actual = { width: pcb.width, height: pcb.height, units: before.units, stackup: before.stackup, rules: before.rules, holes: before.holes, engineering: before.engineering, routing: before.routing, netClasses: before.netClasses ?? null };
     for (const key of Object.keys(command.expected) as (keyof PcbConfigurationPatch)[]) {
       if (patch[key] === undefined) throw new Error(`Expected PCB ${key} must also be edited.`);
       const expected = command.expected[key];
@@ -29,16 +32,32 @@ export function applyPcbConfigurationCommand(project: Project, command: PcbConfi
         }
       } else {
         const canonical = key === 'holes' ? pcbConfiguration({ ...pcb, holes: expected as typeof pcb.holes }).holes
-          : key === 'engineering' && expected !== null ? pcbConfiguration({ ...pcb, engineering: expected as typeof pcb.engineering }).engineering : expected;
+          : key === 'engineering' && expected !== null ? pcbConfiguration({ ...pcb, engineering: expected as typeof pcb.engineering }).engineering
+          : key === 'routing' && expected !== null ? normalizePcbRoutingRules(expected)
+          : key === 'netClasses' && expected !== null ? normalizePcbNetClasses(expected) : expected;
         if (JSON.stringify(actual[key]) !== JSON.stringify(canonical)) throw new Error(`PCB ${key} changed since it was read. Reopen board setup.`);
       }
     }
   }
   const candidate = { ...pcb, ...(patch.width !== undefined ? { width: patch.width } : {}), ...(patch.height !== undefined ? { height: patch.height } : {}), ...(patch.stackup ? { stackup: { ...before.stackup, ...patch.stackup } } : {}), ...(patch.rules ? { rules: { ...pcb.rules, ...patch.rules } } : {}), ...(patch.holes !== undefined ? { holes: structuredClone(patch.holes) } : {}) };
+  if (patch.units !== undefined) candidate.units = patch.units;
   if (patch.engineering === null) delete candidate.engineering;
   else if (patch.engineering !== undefined) candidate.engineering = structuredClone(patch.engineering);
+  if (patch.routing === null) delete candidate.routing;
+  else if (patch.routing !== undefined) {
+    candidate.routing = normalizePcbRoutingRules(patch.routing);
+    validatePcbRoutingReferences(candidate.routing, projectForBoard(project, target.id).nets.map((net) => net.id));
+  }
+  if (patch.netClasses === null) delete candidate.netClasses;
+  else if (patch.netClasses !== undefined) {
+    candidate.netClasses = normalizePcbNetClasses(patch.netClasses);
+    validatePcbNetClassReferences(candidate.netClasses, projectForBoard(project, target.id).nets.map((net) => net.id));
+  }
   const resolved = pcbConfiguration(candidate);
+  normalizePcbZones(candidate, projectForBoard(project, target.id).nets.map((net) => net.id));
   Object.assign(pcb, candidate);
   if (patch.engineering === null) delete pcb.engineering;
+  if (patch.routing === null) delete pcb.routing;
+  if (patch.netClasses === null) delete pcb.netClasses;
   return { boardId: target.id, width: pcb.width, height: pcb.height, ...resolved };
 }

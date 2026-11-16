@@ -7,6 +7,11 @@ import { clearSchematicEdits } from '@core/schematicEdits';
 import type { SampleInfo } from '@core/protocol';
 import { HEXAPOD, buildHexapod, hexapodModules } from '@core/samples/hexapod';
 import { h1ReferenceRouting } from '@core/samples/hexapod/pcbRouting';
+import { h1ReferenceZoneFill } from '@core/samples/hexapod/pcbZonesReference';
+import { h1Stitching } from '@core/samples/hexapod/pcbFinishing';
+import { h1ReferenceStitching } from '@core/samples/hexapod/pcbStitchingReference';
+import { stitchingJob } from '@core/pcbStitching';
+import { fillNativeZones, stitchNativeVias } from '../zones/provider';
 import type { Project } from '@core/types';
 import type { EdaApi } from '../eda/Eda';
 import { PackageFolder } from '../package/PackageFolder';
@@ -60,6 +65,13 @@ export class SampleService {
     const request = routeRequest(project, makeLookup(project, this.store.libraryLookup));
     const routed = h1ReferenceRouting(request) ?? await this.eda.route(request);
     run({ type: 'pcb.route.set', traces: routed.traces, vias: routed.vias });
+    // Its ground pours are stitched where KiCad's fill and DRC let the vias go (the kept placement when the board is unchanged).
+    const stitching = h1Stitching(project), stitchLookup = makeLookup(project, this.store.libraryLookup);
+    const vias = h1ReferenceStitching(project, stitchLookup, stitching) ?? (await stitchNativeVias(project, stitchLookup, this.eda, stitchingJob(project, stitching))).vias;
+    run({ type: 'pcb.stitching.set', stitching, vias });
+    const zoneLookup = makeLookup(project, this.store.libraryLookup);
+    const fill = h1ReferenceZoneFill(project, zoneLookup) ?? (await fillNativeZones(project, zoneLookup, this.eda)).fill;
+    run({ type: 'pcb.zoneFill.set', fill, expectedSource: fill.source });
     clearSchematicEdits(project);
     return project;
   }

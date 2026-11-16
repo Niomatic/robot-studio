@@ -12,6 +12,8 @@ import { hexapodParts, type PartInput } from './parts';
 import type { ModuleLookup, Project } from '../../types';
 import { poseMatrix } from '../../math';
 import { h1PcbEngineering } from './pcbEngineering';
+import { h1PcbNetClasses } from './pcbNetClasses';
+import { buildH1PcbRegions } from './pcbRegions';
 
 /**
  * The reference robot: an 18-servo hexapod that is complete in every view. It is built
@@ -80,6 +82,8 @@ export function buildHexapod(run: Run, look: () => { project: Project; lookup: M
     for (const [path, content] of Object.entries(files)) run({ type: 'firmware.write', partId, path, content });
   }
   buildBehaviour(run, look, legs, esp32);
+  buildH1PcbRegions(run, look().project, look().lookup);
+  run({ type: 'pcb.configure', configuration: { netClasses: h1PcbNetClasses(look().project, look().lookup) } });
   buildExtensions(run, esp32);
   run({ type: 'project.meta', name: HEXAPOD.name, description: HEXAPOD.description });
 }

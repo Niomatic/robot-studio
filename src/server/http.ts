@@ -16,6 +16,10 @@ import { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
 import { motionOf } from '@core/motion';
 import { BoardService } from './board/BoardService';
+import { PnsRoutingService } from './pns/PnsRoutingService';
+import { PnsUiSessions } from './pns/PnsUiSessions';
+import { ZoneFillService, type ZoneFillArgs } from './zones/ZoneFillService';
+import { nativeStepSchema } from './mcp/pnsTools';
 import { exportDownloadFile } from './board/exportDownload';
 import { BuildService } from './build/BuildService';
 import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
@@ -150,6 +154,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const solids = new SolidService(store, kernel, opts.dataDir);
   const eda = createEda();
   const board = new BoardService(store, eda, solids.exportsDir);
+  const nativeRouter = new PnsRoutingService(store, eda);
+  const zones = new ZoneFillService(store, eda);
   const kicad = new KicadService(store, eda, solids.exportsDir);
   const clearance = new ClearanceService(store, kernel, solids);
   const drawings = new DrawingService(store, kernel, solids);
@@ -177,7 +183,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -339,7 +345,20 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'sim.start': () => drive.start(),
     'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
     'sim.stop': () => drive.stop(),
+    'pcb.native.status': () => nativeRouter.status(),
+    'pcb.zones.status': () => zones.status(),
+    'pcb.zones.fill': (input: { projectId?: string; boardId?: string }) => zones.fill(input, 'ui'),
+    'pcb.zones.stitch': (input: Required<Pick<ZoneFillArgs, 'stitching'>> & ZoneFillArgs) => { if (!input?.stitching) throw new Error('Stitching needs its settings.'); return zones.fill(input, 'ui'); },
+    'pcb.zones.start': (input: { projectId?: string; boardId?: string }) => zones.start(input, 'ui'),
+    'pcb.zones.job': (input: { id: string }) => zones.job(input.id),
+    'pcb.zones.cancel': (input: { id: string }) => zones.cancel(input.id),
+    'pcb.native.begin': (input) => nativeRouter.begin(input),
+    'pcb.native.drag': (input) => nativeRouter.beginDrag(input),
+    'pcb.native.step': (input) => { const args = nativeStepSchema.parse(input); return nativeRouter.operation(args.sessionId, args.operation, args.params); },
+    'pcb.native.finish': (input: { sessionId: string }) => nativeRouter.finish(input.sessionId, 'ui'),
     'board.route': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.autoroute('ui', p?.boardId); },
+    'pcb.path.check': (p: unknown) => board.checkPath(p),
+    'pcb.path.commit': (p: unknown) => board.commitPath(p, 'ui'),
     'board.export': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.exportFabrication(p?.boardId); },
     'board.kicad': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.exportKicad(p?.boardId); },
     'kicad.status': () => kicad.status(),
@@ -486,6 +505,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, ...store.state });
 
   wss.on('connection', (ws: WebSocket, upgrade: IncomingMessage) => {
+    const nativeSessions = new PnsUiSessions((id) => { nativeRouter.cancel(id); });
+    ws.on('close', () => nativeSessions.close());
     // A window says what it shows in its address; one that says nothing is a main window.
     const client = { ws, view: parseView(new URL(upgrade.url ?? '/', 'http://127.0.0.1').searchParams.get('view')), send: (msg: ServerPush) => send(ws, msg) };
     greet(ws);
@@ -506,7 +527,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       const fn = methods[req.method];
       try {
         if (!fn) throw new Error(`Unknown method "${req.method}"`);
-        send(ws, { type: 'reply', id: req.id, ok: true, result: (await fn(req.params, client)) ?? null });
+        const result = await nativeSessions.run(req.method, req.params, () => fn(req.params, client));
+        send(ws, { type: 'reply', id: req.id, ok: true, result: result ?? null });
       } catch (e) {
         send(ws, { type: 'reply', id: req.id, ok: false, error: e instanceof Error ? e.message : String(e) });
       }
@@ -521,6 +543,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     close: () =>
       new Promise<void>((resolve) => {
         drive.stop();
+        nativeRouter.close();
+        zones.close();
         kicad.close();
         language.close();
         serial.close();

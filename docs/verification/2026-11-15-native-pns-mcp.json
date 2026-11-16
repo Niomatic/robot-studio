@@ -1,0 +1,195 @@
+{
+  "foreign": [
+    {
+      "id": "pns:201",
+      "sourceId": "TR1:0",
+      "netId": "N2",
+      "net": "EXISTING_B",
+      "layer": "top",
+      "width": 0.5,
+      "points": [
+        [
+          27.4,
+          6.2
+        ],
+        [
+          28,
+          5.6
+        ]
+      ]
+    },
+    {
+      "id": "pns:199",
+      "sourceId": "TR1:0",
+      "netId": "N2",
+      "net": "EXISTING_B",
+      "layer": "top",
+      "width": 0.5,
+      "points": [
+        [
+          2,
+          5.6
+        ],
+        [
+          2.6,
+          6.2
+        ]
+      ]
+    },
+    {
+      "id": "pns:200",
+      "sourceId": "TR1:0",
+      "netId": "N2",
+      "net": "EXISTING_B",
+      "layer": "top",
+      "width": 0.5,
+      "points": [
+        [
+          2.6,
+          6.2
+        ],
+        [
+          27.4,
+          6.2
+        ]
+      ]
+    }
+  ],
+  "committed": {
+    "sessionId": "59bcdcb9-de3a-4102-ae77-ad3e5bbdd04e",
+    "source": {
+      "projectId": "otpinue7fudm",
+      "revision": 14,
+      "catalogHash": "5bc155c5c5cded143a73a27781cde0a9fbb2dda24c5b577f88404c07affa0b4f",
+      "boardId": "PCB1"
+    },
+    "candidate": {
+      "status": "idle",
+      "traces": [
+        {
+          "id": "pns:201",
+          "sourceId": "TR1:0",
+          "netId": "N2",
+          "net": "EXISTING_B",
+          "layer": "top",
+          "width": 0.5,
+          "points": [
+            [
+              27.4,
+              6.2
+            ],
+            [
+              28,
+              5.6
+            ]
+          ]
+        },
+        {
+          "id": "pns:206",
+          "netId": "N1",
+          "net": "ROUTE_A",
+          "layer": "top",
+          "width": 0.5,
+          "points": [
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "pns:199",
+          "sourceId": "TR1:0",
+          "netId": "N2",
+          "net": "EXISTING_B",
+          "layer": "top",
+          "width": 0.5,
+          "points": [
+            [
+              2,
+              5.6
+            ],
+            [
+              2.6,
+              6.2
+            ]
+          ]
+        },
+        {
+          "id": "pns:219",
+          "netId": "N1",
+          "net": "ROUTE_A",
+          "layer": "top",
+          "width": 0.5,
+          "points": [
+            [
+              5,
+              5
+            ],
+            [
+              25,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "pns:200",
+          "sourceId": "TR1:0",
+          "netId": "N2",
+          "net": "EXISTING_B",
+          "layer": "top",
+          "width": 0.5,
+          "points": [
+            [
+              2.6,
+              6.2
+            ],
+            [
+              27.4,
+              6.2
+            ]
+          ]
+        },
+        {
+          "id": "pns:233",
+          "netId": "N1",
+          "net": "ROUTE_A",
+          "layer": "top",
+          "width": 0.5,
+          "points": [
+            [
+              25,
+              5
+            ],
+            [
+              25,
+              3
+            ]
+          ]
+        }
+      ],
+      "vias": []
+    },
+    "ok": true,
+    "stale": false,
+    "problems": [],
+    "result": {
+      "traces": 6,
+      "vias": 0
+    },
+    "design_feedback": {
+      "resolved": [
+        "Main board: 1 connection is not routed yet (ROUTE_A). Route the board again, or draw the missing traces."
+      ],
+      "open": {
+        "errors": 0,
+        "warnings": 0,
+        "info": 0
+      }
+    }
+  }
+}

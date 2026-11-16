@@ -1,6 +1,8 @@
 import { boardCircuit, type RouteRequest } from '@core/boardCircuit';
 import { createProject } from '@core/project';
 import { pcbConfiguration } from '@core/pcbConfiguration';
+import { normalizePcbKeepout } from '@core/pcbZones';
+import { normalizePcbNetClasses } from '@core/pcbNetClasses';
 import type { ModuleDef, Vec2 } from '@core/types';
 import { configureNativeBoard, nativeDrcRules, nativeProject } from '../../kicad/board';
 import { nativeFootprintBundle } from '../../kicad/footprintBundle';
@@ -10,6 +12,9 @@ import { routingTemplate } from './routingTemplate';
 /** A private geometric routing template, never a manufacturer footprint or assembly BOM. */
 export async function requestBoard(request: RouteRequest) {
   const project = createProject('Private routing job');
+  const singles = request.singlePadNets ?? [];
+  if (!Array.isArray(singles) || singles.length > 4096 || singles.some((net) => !Array.isArray(net.nodes) || net.nodes.length !== 1)) throw new Error('Single-pad routing constraints require at most 4096 nets with exactly one physical contact each.');
+  const routingNets = [...request.nets, ...singles];
   const placedParts = new Set(request.parts.filter((part) => part.pads.length).map((part) => part.id));
   const count = request.layers?.length ?? 2;
   if (![2, 4, 6].includes(count)) throw new Error('Routing supports the configured 2, 4 or 6 copper layers.');
@@ -20,6 +25,24 @@ export async function requestBoard(request: RouteRequest) {
     holes: (request.holes ?? []).filter((hole) => !hole.partId || !placedParts.has(hole.partId)).map((hole, index) => ({ id: `H${index}`, at: hole.at, diameter: hole.diameter })),
   };
   const config = pcbConfiguration(project.pcb);
+  if (request.keepouts !== undefined) {
+    if (!Array.isArray(request.keepouts) || request.keepouts.length > 256) throw new Error('A routing request supports at most 256 native keepouts.');
+    const keepouts = request.keepouts.map((region) => normalizePcbKeepout(region, project.pcb));
+    if (new Set(keepouts.map((region) => region.id)).size !== keepouts.length) throw new Error('Routing keepout IDs must be unique.');
+    if (keepouts.length) project.pcb.keepouts = keepouts;
+  }
+  if (request.stitchVias !== undefined) {
+    // A stitching via is fixed copper the router must keep its clearance from: a track and via keepout of its size.
+    if (!Array.isArray(request.stitchVias) || request.stitchVias.length > 5000) throw new Error('A routing request supports at most 5000 stitching vias.');
+    const sides = 12, grow = 1 / Math.cos(Math.PI / sides), clamp = (value: number, max: number) => +Math.min(max, Math.max(0, value)).toFixed(4);
+    const disks = request.stitchVias.map((via, index) => {
+      const radius = (via.diameter / 2 + via.clearance) * grow;
+      if (!Array.isArray(via.at) || !via.at.every(Number.isFinite) || !(radius > 0 && radius < 10)) throw new Error('A stitching via of the routing request is malformed.');
+      return normalizePcbKeepout({ id: `stitch_${index}`, layers: config.copperLayers, tracks: true, vias: true, pads: false, pours: false,
+        polygon: { outer: Array.from({ length: sides }, (_, i) => [clamp(via.at[0] + radius * Math.cos(2 * Math.PI * i / sides), request.width), clamp(via.at[1] + radius * Math.sin(2 * Math.PI * i / sides), request.height)]), holes: [] } });
+    });
+    if (disks.length) project.pcb.keepouts = [...project.pcb.keepouts ?? [], ...disks];
+  }
   if (JSON.stringify(config.copperLayers) !== JSON.stringify(request.layers ?? ['top', 'bottom'])) throw new Error('Routing stackup and enabled layers disagree.');
   const padNodes = new Map<string, { partId: string; pinId: string }>();
   request.parts.forEach((part, partIndex) => {
@@ -48,16 +71,27 @@ export async function requestBoard(request: RouteRequest) {
     project.pcb.placements[part.id] = { x, y, rotation, side };
   });
   const names = new Set<string>(), bound = new Set<string>();
-  project.nets = request.nets.map((net, index) => {
+  project.nets = routingNets.map((net, index) => {
     if (names.has(net.name) || !net.name || !Number.isFinite(net.width) || net.width <= 0) throw new Error('Routing nets require unique names and positive finite widths.');
     names.add(net.name);
     const nodes = net.nodes.map((id) => { const node = padNodes.get(id); if (!node || bound.has(id)) throw new Error(`Routing pad ${id} is missing or assigned more than once.`); bound.add(id); return node; });
     return { id: `N${index}`, name: net.name, nodes };
   });
+  const classNets = routingNets.flatMap((net, index) => net.minWidth === undefined && net.maxWidth === undefined && net.clearance === undefined && net.viaDrill === undefined && net.viaDiameter === undefined ? [] : [{ net, index }]);
+  if (classNets.length) {
+    const definitions = new Map<string, { id: string; name: string; trackWidth: number; minWidth: number; maxWidth: number; clearance: number; viaDrill: number; viaDiameter: number }>();
+    const assignments = classNets.map(({ net, index }) => {
+      const dimensions = { trackWidth: net.width, minWidth: net.minWidth ?? net.width, maxWidth: net.maxWidth ?? 10, clearance: net.clearance ?? request.rules.clearance, viaDrill: net.viaDrill ?? request.rules.viaDrill, viaDiameter: net.viaDiameter ?? request.rules.viaDiameter };
+      const key = JSON.stringify(dimensions);
+      if (!definitions.has(key)) definitions.set(key, { id: `route${definitions.size}`, name: `Routing class ${definitions.size + 1}`, ...dimensions });
+      return { netId: `N${index}`, classId: definitions.get(key)!.id };
+    });
+    project.pcb.netClasses = normalizePcbNetClasses({ classes: [...definitions.values()], assignments });
+  }
   const lookup = (id: string) => project.customModules.find((module) => module.id === id);
   const circuit = boardCircuit(project, lookup);
   // Preserve arbitrary per-net targets, including ground, rather than re-inferring pin kinds.
-  for (const element of circuit) if (element.type === 'source_net') element.trace_width = request.nets.find((net) => net.name === element.name)!.width;
+  for (const element of circuit) if (element.type === 'source_net') element.trace_width = routingNets.find((net) => net.name === element.name)!.width;
   const eda = await loadEda(), converter = new eda.CircuitJsonToKicadPcbConverter(circuit);
   converter.runUntilFinished();
   const bundle = await nativeFootprintBundle(await configureNativeBoard(converter.getOutputString(), project.pcb), project, lookup);
@@ -71,5 +105,5 @@ export async function requestBoard(request: RouteRequest) {
   const edges = native.graphicLines.filter((line) => line.layer?.getString().includes('Edge.Cuts')).flatMap((line) => [line.start, line.end]).filter((point) => !!point);
   const origin = [Math.min(...edges.map((point) => point!.x)), Math.min(...edges.map((point) => point!.y))];
   if (origin.some((value) => !Number.isFinite(value))) throw new Error('Private routing board has no exact outline datum.');
-  return { board: bundle.text, project: await nativeProject(circuit, project.pcb), rules: nativeDrcRules(project.pcb), files: bundle.files, origin };
+  return { board: bundle.text, project: await nativeProject(circuit, project.pcb, project.nets), rules: nativeDrcRules(project.pcb, project.nets, circuit), files: bundle.files, origin, keepouts: project.pcb.keepouts ?? [] };
 }

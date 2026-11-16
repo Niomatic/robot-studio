@@ -1,14 +1,16 @@
 import type { CircuitElement } from '@core/boardCircuit';
 import { pcbConfiguration } from '@core/pcbConfiguration';
-import type { Pcb } from '@core/types';
+import type { Pcb, Project } from '@core/types';
 import { loadEda, type EdaModules } from '../eda/sidecar';
+import { nativePairDrcRules } from '../pns/rules';
+import { configureNativeNetClasses, nativeNetClassRules, type NativeNetSettings } from './netClassRules';
 
 interface NativeLayer { type?: string; thickness?: number; color?: string; material?: string }
 type BoardEda = EdaModules & {
   KicadPcb: { parse(text: string): { setup: { stackup?: unknown }; getString(): string }[] };
   Stackup: new (options: { layers: NativeLayer[] }) => unknown;
   StackupLayer: new (name: string) => NativeLayer;
-  CircuitJsonToKicadProConverter: new (circuit: CircuitElement[]) => { runUntilFinished(): void; getOutput(): { board: { last_opened_board?: string; design_settings: { rules: Record<string, unknown>; rule_severities?: Record<string, string> } }; schematic?: { last_opened_files?: string[] } }; getOutputString(): string };
+  CircuitJsonToKicadProConverter: new (circuit: CircuitElement[]) => { runUntilFinished(): void; getOutput(): { board: { last_opened_board?: string; design_settings: { rules: Record<string, unknown>; rule_severities?: Record<string, string> } }; net_settings: NativeNetSettings; schematic?: { last_opened_files?: string[] } }; getOutputString(): string };
 };
 
 /** Preserve the converter's copper/pin identity, adding the project's real physical stack. */
@@ -38,17 +40,22 @@ export async function configureNativeBoard(text: string, pcb: Pcb): Promise<stri
 }
 
 /** KiCad DRC loads design minima from a same-basename project, not from Gerber settings. */
-export async function nativeProject(circuit: CircuitElement[], pcb: Pcb): Promise<string> {
+export async function nativeProject(circuit: CircuitElement[], pcb: Pcb, nets: Project['nets'] = []): Promise<string> {
   const eda = await loadEda() as BoardEda;
   const converter = new eda.CircuitJsonToKicadProConverter(circuit);
   converter.runUntilFinished();
   const project = converter.getOutput();
-  const { rules } = pcbConfiguration(pcb);
+  const { rules, routing } = pcbConfiguration(pcb);
+  const classes = pcb.netClasses?.classes ?? [];
+  const clearanceFloor = Math.min(rules.clearance, ...classes.map((item) => item.clearance), ...(routing?.pairs ?? []).flatMap((pair) => [pair.gap, pair.viaGap]));
+  // KiCad's absolute floor cannot be overridden by a scoped custom pair rule.
+  for (const netClass of project.net_settings.classes) netClass.clearance = rules.clearance;
+  configureNativeNetClasses(project.net_settings, pcb, nets, circuit);
   const padDrills = circuit.filter((element) => element.type === 'pcb_plated_hole').map((element) => Number(element.hole_diameter ?? element.hole_width)).filter((drill) => Number.isFinite(drill) && drill > 0);
   Object.assign(project.board.design_settings.rules, {
-    min_clearance: rules.clearance, min_copper_edge_clearance: rules.edgeClearance,
-    min_track_width: Math.min(rules.signalWidth, rules.powerWidth), min_via_diameter: rules.viaDiameter,
-    min_through_hole_diameter: Math.min(rules.viaDrill, ...padDrills), min_via_annular_width: (rules.viaDiameter - rules.viaDrill) / 2,
+    min_clearance: clearanceFloor, min_copper_edge_clearance: rules.edgeClearance,
+    min_track_width: Math.min(rules.signalWidth, rules.powerWidth, ...classes.map((item) => item.minWidth)), min_via_diameter: Math.min(rules.viaDiameter, ...classes.map((item) => item.viaDiameter ?? rules.viaDiameter)),
+    min_through_hole_diameter: Math.min(rules.viaDrill, ...padDrills, ...classes.map((item) => item.viaDrill ?? rules.viaDrill)), min_via_annular_width: Math.min((rules.viaDiameter - rules.viaDrill) / 2, ...classes.map((item) => ((item.viaDiameter ?? rules.viaDiameter) - (item.viaDrill ?? rules.viaDrill)) / 2)),
   });
   project.board.design_settings.rule_severities = {
     ...project.board.design_settings.rule_severities,
@@ -60,7 +67,7 @@ export async function nativeProject(circuit: CircuitElement[], pcb: Pcb): Promis
 }
 
 /** Via targets and sourced component-hole dimensions have different native constraints. */
-export function nativeDrcRules(pcb: Pcb): string {
+export function nativeDrcRules(pcb: Pcb, nets: Project['nets'] = [], circuit: CircuitElement[] = []): string {
   const { rules } = pcbConfiguration(pcb);
-  return `(version 1)\n(rule "Configured through-via drill" (condition "A.Type == 'Via'") (constraint hole_size (min ${rules.viaDrill})))\n`;
+  return `(version 1)\n(rule "Configured through-via drill" (condition "A.Type == 'Via'") (constraint hole_size (min ${rules.viaDrill}mm)))\n` + nativeNetClassRules(pcb, nets, circuit) + nativePairDrcRules({ pcb, nets });
 }
