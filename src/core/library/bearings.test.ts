@@ -3,6 +3,7 @@ import { BUILTIN_CATALOG, searchModules } from '../catalog';
 import { createProject, makeLookup, normalizeModule } from '../project';
 import iso15 from './iso15.fixture.json';
 import { bearingByDesignation, bearingModule, bearingParts, bearingsSkipped, bearingsStarting, designationKey, findBearings, popularBearings } from './bearings';
+import { fastenerParts } from './fasteners';
 import { libraryModule, searchLibrary } from './index';
 
 /** The bearings the catalogue listed by hand before the library (brief 148): id → bore × outside × width. Saved projects name them. */
@@ -127,7 +128,8 @@ describe('the standard library of rolling bearings (brief 148)', () => {
     expect(ids('needle 8').length).toBeGreaterThan(0);
     expect(ids('nema17')).toEqual([]);
     expect(searchLibrary({ query: '6204', category: 'motor' })).toEqual([]);
-    expect(searchLibrary({}).length).toBe(bearingParts().length);
+    expect(searchLibrary({ category: 'bearing' }).length).toBe(bearingParts().length);
+    expect(searchLibrary({}).length).toBe(bearingParts().length + fastenerParts().length);
     // The plain catalogue search finds the popular ones as before.
     expect(searchModules(BUILTIN_CATALOG, { query: '608' }).map((def) => def.id)).toContain('bearing.ball.608zz');
   });

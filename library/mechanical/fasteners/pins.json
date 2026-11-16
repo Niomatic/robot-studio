@@ -1,0 +1,87 @@
+{
+  "families": [
+    {
+      "id": "iso8734",
+      "type": "pin",
+      "kind": "pin",
+      "code": "dowel",
+      "noun": "dowel pin, hardened",
+      "subcategory": "Dowel pin",
+      "standard": "ISO 8734",
+      "also": ["DIN 6325"],
+      "words": ["dowel pin", "dowel", "hardened pin", "locating pin"],
+      "summary": "Parallel pin of hardened steel, ground to m6: the dowel pin. Pressed into a reamed H7 hole it locates two parts on each other exactly and takes shear; two of them fix a position that screws only clamp.",
+      "tags": ["pin", "dowel", "پین"],
+      "specs": {
+        "tolerance": "m6",
+        "hardened": "yes"
+      },
+      "popular": ["2x8", "2x10", "3x8", "3x10", "3x12", "3x16", "4x12", "4x16", "5x16", "5x20", "6x20", "6x30", "8x30"],
+      "source": {
+        "title": "the FreeCAD Fasteners Workbench",
+        "url": "https://github.com/shaise/FreeCAD_FastenersWB",
+        "license": "LGPL-2.1",
+        "note": "iso8734def.csv. c is the chamfer; diameters from 1 to 20 mm are taken. Held against IS 6689:2003 (identical to ISO 8734:1997), Table 1 (page image): a cell that reading gives is the one the library has."
+      },
+      "lengths": [3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100],
+      "columns": ["c", "lmin", "lmax"],
+      "rows": {
+        "1": [0.2, 3, 10],
+        "2": [0.35, 5, 20],
+        "3": [0.5, 8, 30],
+        "4": [0.63, 10, 40],
+        "5": [0.8, 12, 50],
+        "6": [1.2, 14, 60],
+        "8": [1.6, 18, 80],
+        "10": [2, 22, 100],
+        "12": [2.5, 26, 100],
+        "16": [3, 40, 100],
+        "20": [3.5, 50, 100],
+        "1.5": [0.3, 4, 16],
+        "2.5": [0.4, 6, 24]
+      }
+    },
+    {
+      "id": "iso2338",
+      "type": "pin",
+      "kind": "pin",
+      "code": "parallel",
+      "noun": "parallel pin",
+      "subcategory": "Parallel pin",
+      "standard": "ISO 2338",
+      "also": ["DIN 7"],
+      "words": ["parallel pin", "cylindrical pin", "unhardened pin"],
+      "summary": "Parallel pin of unhardened steel or stainless steel: a plain pin as an axle, a hinge or a locator under light load. Made to m6 (a press fit in H7) or h8 (a sliding fit).",
+      "tags": ["pin", "dowel", "پین"],
+      "specs": {
+        "tolerance": "m6 or h8 — say which when ordering",
+        "hardened": "no"
+      },
+      "popular": ["3x10", "4x16", "5x20", "6x24"],
+      "source": {
+        "title": "the FreeCAD Fasteners Workbench",
+        "url": "https://github.com/shaise/FreeCAD_FastenersWB",
+        "license": "LGPL-2.1",
+        "note": "iso2338def.csv. c is the chamfer; diameters from 1 to 20 mm are taken. Held against IS 2393:2010 (identical to ISO 2338:1997), Table 1 (page image): a cell that reading gives is the one the library has."
+      },
+      "lengths": [4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 120, 140, 160, 180, 200],
+      "columns": ["c", "lmin", "lmax"],
+      "rows": {
+        "1": [0.2, 4, 10],
+        "2": [0.35, 6, 20],
+        "3": [0.5, 8, 30],
+        "4": [0.63, 8, 40],
+        "5": [0.8, 10, 50],
+        "6": [1.2, 12, 60],
+        "8": [1.6, 14, 80],
+        "10": [2, 18, 95],
+        "12": [2.5, 22, 140],
+        "16": [3, 26, 180],
+        "20": [3.5, 35, 200],
+        "1.2": [0.25, 4, 12],
+        "1.5": [0.3, 4, 16],
+        "2.5": [0.4, 6, 24]
+      }
+    }
+  ]
+}

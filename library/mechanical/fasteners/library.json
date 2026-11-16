@@ -1,0 +1,20 @@
+{
+  "format": "robot-studio-library",
+  "formatVersion": 1,
+  "id": "robotstudio.fasteners",
+  "name": "Fasteners",
+  "version": "1.0.0",
+  "kind": "mechanical",
+  "description": "Screws, set screws, nuts, washers, retaining rings and pins by their standard and size: the dimensions of ISO 4762, 7380-1, 10642, 4017, 4026 / 4027 / 4029, 4032, 4035, 7040, 10511, 7089, 7092, 7093-1, DIN 471 / 472, ISO 2338 and 8734.",
+  "license": "Data converted from bd_warehouse (Apache-2.0) and the FreeCAD Fasteners Workbench (LGPL-2.1); each family names what it took from which. Dimensions are those of the standards named.",
+  "files": [
+    { "path": "screws.json", "holds": "fasteners" },
+    { "path": "setscrews.json", "holds": "fasteners" },
+    { "path": "nuts.json", "holds": "fasteners" },
+    { "path": "locknuts.json", "holds": "fasteners" },
+    { "path": "washers.json", "holds": "fasteners" },
+    { "path": "washers-small.json", "holds": "fasteners" },
+    { "path": "rings.json", "holds": "fasteners" },
+    { "path": "pins.json", "holds": "fasteners" }
+  ]
+}

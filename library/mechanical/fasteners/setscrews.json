@@ -1,0 +1,118 @@
+{
+  "families": [
+    {
+      "id": "iso4026",
+      "type": "set-screw",
+      "kind": "setscrew",
+      "code": "flat",
+      "noun": "set screw, flat point",
+      "subcategory": "Set screw",
+      "standard": "ISO 4026",
+      "also": ["DIN 913"],
+      "point": "flat",
+      "words": ["flat point set screw", "flat set screw", "flat grub screw", "set screw", "grub screw", "setscrew"],
+      "summary": "Hexagon socket set screw (grub screw) with a flat point: headless, it disappears into its thread and holds a hub, a pulley or a collar on a shaft. A flat point presses on a flat or a hardened shaft without marking it much; the usual set screw.",
+      "tags": ["set screw", "grub screw", "screw", "flat", "allen", "پیچ مغزی"],
+      "popular": ["M3x4", "M4x6"],
+      "source": {
+        "title": "bd_warehouse and the FreeCAD Fasteners Workbench",
+        "url": "https://github.com/gumyr/bd_warehouse",
+        "license": "Apache-2.0 (bd_warehouse) and LGPL-2.1 (FreeCAD Fasteners Workbench)",
+        "note": "bd_warehouse: setscrew_parameters.csv, nominal_screw_lengths.csv (its table of ISO 4026). FreeCAD Fasteners Workbench: iso4026def.csv. Socket, socket depth of the longer screws, length range and nominal lengths are bd_warehouse's for ISO 4026. Held against IS 6094 (Part 1):2006 (identical to ISO 4026:2003), Table 1 (page image): a cell that reading gives is the one the library has."
+      },
+      "lengths": [2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+      "columns": ["s", "t", "lmin", "lmax"],
+      "rows": {
+        "M1.6": [0.7, 1.5, 2, 8],
+        "M2": [0.9, 1.7, 2, 10],
+        "M2.5": [1.3, 2, 2.5, 12],
+        "M3": [1.5, 2, 3, 16],
+        "M4": [2, 2.5, 4, 20],
+        "M5": [2.5, 3, 5, 25],
+        "M6": [3, 3.5, 6, 30],
+        "M8": [4, 5, 8, 40],
+        "M10": [5, 6, 10, 50],
+        "M12": [6, 8, 12, 60],
+        "M16": [8, 10, 16, 60],
+        "M20": [10, 12, 20, 60],
+        "M24": [12, 15, 25, 60]
+      }
+    },
+    {
+      "id": "iso4027",
+      "type": "set-screw",
+      "kind": "setscrew",
+      "code": "cone",
+      "noun": "set screw, cone point",
+      "subcategory": "Set screw",
+      "standard": "ISO 4027",
+      "also": ["DIN 914"],
+      "point": "cone",
+      "words": ["cone point set screw", "cone set screw", "cone grub screw"],
+      "summary": "Hexagon socket set screw (grub screw) with a cone point: headless, it disappears into its thread and holds a hub, a pulley or a collar on a shaft. A cone point digs into a drilled spot or the shaft itself and locates as well as it holds.",
+      "tags": ["set screw", "grub screw", "screw", "cone", "allen", "پیچ مغزی"],
+      "popular": [],
+      "source": {
+        "title": "bd_warehouse and the FreeCAD Fasteners Workbench",
+        "url": "https://github.com/gumyr/bd_warehouse",
+        "license": "Apache-2.0 (bd_warehouse) and LGPL-2.1 (FreeCAD Fasteners Workbench)",
+        "note": "bd_warehouse: setscrew_parameters.csv, nominal_screw_lengths.csv (its table of ISO 4026). FreeCAD Fasteners Workbench: iso4026def.csv. Socket, socket depth of the longer screws, length range and nominal lengths are bd_warehouse's for ISO 4026; the workbench gives ISO 4027 the same table, which is what this family rests on — the dimensions of the point itself are not held. Held against IS 6094 (Part 2):2006 (identical to ISO 4027:2003), Table 1 (page image): a cell that reading gives is the one the library has."
+      },
+      "lengths": [2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+      "columns": ["s", "t", "lmin", "lmax"],
+      "rows": {
+        "M1.6": [0.7, 1.5, 2, 8],
+        "M2": [0.9, 1.7, 2, 10],
+        "M2.5": [1.3, 2, 2.5, 12],
+        "M3": [1.5, 2, 3, 16],
+        "M4": [2, 2.5, 4, 20],
+        "M5": [2.5, 3, 5, 25],
+        "M6": [3, 3.5, 6, 30],
+        "M8": [4, 5, 8, 40],
+        "M10": [5, 6, 10, 50],
+        "M12": [6, 8, 12, 60],
+        "M16": [8, 10, 16, 60],
+        "M20": [10, 12, 20, 60],
+        "M24": [12, 15, 25, 60]
+      }
+    },
+    {
+      "id": "iso4029",
+      "type": "set-screw",
+      "kind": "setscrew",
+      "code": "cup",
+      "noun": "set screw, cup point",
+      "subcategory": "Set screw",
+      "standard": "ISO 4029",
+      "also": ["DIN 916"],
+      "point": "cup",
+      "words": ["cup point set screw", "cup set screw", "cup grub screw"],
+      "summary": "Hexagon socket set screw (grub screw) with a cup point: headless, it disappears into its thread and holds a hub, a pulley or a collar on a shaft. A cup point bites a ring into the shaft: the firmest hold, and it marks the shaft.",
+      "tags": ["set screw", "grub screw", "screw", "cup", "allen", "پیچ مغزی"],
+      "popular": ["M3x3", "M3x4", "M4x4", "M4x6", "M5x5", "M5x8"],
+      "source": {
+        "title": "bd_warehouse and the FreeCAD Fasteners Workbench",
+        "url": "https://github.com/gumyr/bd_warehouse",
+        "license": "Apache-2.0 (bd_warehouse) and LGPL-2.1 (FreeCAD Fasteners Workbench)",
+        "note": "bd_warehouse: setscrew_parameters.csv, nominal_screw_lengths.csv (its table of ISO 4026). FreeCAD Fasteners Workbench: iso4026def.csv. Socket, socket depth of the longer screws, length range and nominal lengths are bd_warehouse's for ISO 4026; the workbench gives ISO 4029 the same table, which is what this family rests on — the dimensions of the point itself are not held. Held against IS 6094 (Part 4):2006 (identical to ISO 4029:2003), Table 1 (page image): a cell that reading gives is the one the library has."
+      },
+      "lengths": [2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+      "columns": ["s", "t", "lmin", "lmax"],
+      "rows": {
+        "M1.6": [0.7, 1.5, 2, 8],
+        "M2": [0.9, 1.7, 2, 10],
+        "M2.5": [1.3, 2, 2.5, 12],
+        "M3": [1.5, 2, 3, 16],
+        "M4": [2, 2.5, 4, 20],
+        "M5": [2.5, 3, 5, 25],
+        "M6": [3, 3.5, 6, 30],
+        "M8": [4, 5, 8, 40],
+        "M10": [5, 6, 10, 50],
+        "M12": [6, 8, 12, 60],
+        "M16": [8, 10, 16, 60],
+        "M20": [10, 12, 20, 60],
+        "M24": [12, 15, 25, 60]
+      }
+    }
+  ]
+}

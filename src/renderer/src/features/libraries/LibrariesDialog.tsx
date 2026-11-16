@@ -125,7 +125,7 @@ export function LibrariesDialog() {
           </button>
         </div>
         <div className="dialog-body">
-          <p>Standard parts come in libraries: a bearing is found by the code printed on it, a resistor by its value and package. Two libraries ship with Robot Studio; more are added from an address where libraries are published.</p>
+          <p>Standard parts come in libraries: a bearing is found by the code printed on it, a screw by its standard and size, a resistor by its value and package. The ones below ship with Robot Studio; more are added from an address where libraries are published.</p>
 
           <h4>In Robot Studio</h4>
           <div className="lib-list">

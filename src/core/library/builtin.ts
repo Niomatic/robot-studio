@@ -15,6 +15,15 @@ import linear from '../../../library/mechanical/bearings/linear.json';
 import plain from '../../../library/mechanical/bearings/plain.json';
 import roller from '../../../library/mechanical/bearings/roller.json';
 import thrust from '../../../library/mechanical/bearings/thrust.json';
+import fasteners from '../../../library/mechanical/fasteners/library.json';
+import locknuts from '../../../library/mechanical/fasteners/locknuts.json';
+import nuts from '../../../library/mechanical/fasteners/nuts.json';
+import pins from '../../../library/mechanical/fasteners/pins.json';
+import rings from '../../../library/mechanical/fasteners/rings.json';
+import screws from '../../../library/mechanical/fasteners/screws.json';
+import setscrews from '../../../library/mechanical/fasteners/setscrews.json';
+import washersSmall from '../../../library/mechanical/fasteners/washers-small.json';
+import washers from '../../../library/mechanical/fasteners/washers.json';
 import { assemblePackage } from './assemble';
 import { packageManifest, setBuiltinLibraries } from './packages';
 
@@ -38,10 +47,11 @@ export const BUILTIN_FILES: Record<string, Record<string, unknown>> = {
     'footprints/Inductor_THT.json': inductorTht,
   },
   'mechanical/bearings/library.json': { 'ball.json': ball, 'roller.json': roller, 'thrust.json': thrust, 'linear.json': linear, 'plain.json': plain },
+  'mechanical/fasteners/library.json': { 'screws.json': screws, 'setscrews.json': setscrews, 'nuts.json': nuts, 'locknuts.json': locknuts, 'washers.json': washers, 'washers-small.json': washersSmall, 'rings.json': rings, 'pins.json': pins },
 };
 
 /** The manifests of the built-in packages, by their path in `library/` — as `library/index.json` lists them. */
-export const BUILTIN_MANIFESTS: Record<string, unknown> = { 'electrical/library.json': passives, 'mechanical/bearings/library.json': bearings };
+export const BUILTIN_MANIFESTS: Record<string, unknown> = { 'electrical/library.json': passives, 'mechanical/bearings/library.json': bearings, 'mechanical/fasteners/library.json': fasteners };
 
 setBuiltinLibraries(
   Object.entries(BUILTIN_MANIFESTS).map(([path, manifest]) =>

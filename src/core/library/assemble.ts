@@ -1,5 +1,6 @@
 import type { ModuleDef } from '../types';
 import { bearingFile } from './bearingData';
+import { fastenerFile } from './fastenerData';
 import type { FamilyId, FootprintLibrary, LibraryFootprint, StdFamily, StdTechnology } from './electrical';
 import type { LibraryPackage, PackageManifest } from './packages';
 
@@ -83,6 +84,12 @@ export function assemblePackage(manifest: PackageManifest, read: (path: string) 
     try {
       const raw = read(file.path);
       if (file.holds === 'bearings') (pkg.bearings ??= []).push(...bearingFile(raw));
+      else if (file.holds === 'fasteners') {
+        const { threads, families } = fastenerFile(raw), own = (pkg.fasteners ??= { threads: {}, families: [] });
+        own.families.push(...families);
+        // What a file says of a thread holds for the files after it.
+        own.threads = { ...threads, ...own.threads };
+      }
       else if (file.holds === 'electrical-family') (pkg.electrical ??= { families: [], footprints: [] }).families.push(electricalFamily(raw));
       else if (file.holds === 'footprints') (pkg.electrical ??= { families: [], footprints: [] }).footprints.push(footprintLibrary(raw));
       else (pkg.modules ??= []).push(...modulesFile(raw));
@@ -93,9 +100,9 @@ export function assemblePackage(manifest: PackageManifest, read: (path: string) 
   return pkg;
 }
 
-/** What a package holds, in a few words: "1,240 bearings", "61 packages of board components", "12 parts". */
-export function packageHolds(pkg: LibraryPackage, bearings: number): string {
+/** What a package holds, in a few words: "1,240 bearings", "1,600 fasteners", "61 packages of board components", "12 parts". */
+export function packageHolds(pkg: LibraryPackage, bearings: number, fasteners = 0): string {
   const count = (n: number, one: string, many: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
   const packages = pkg.electrical?.families.reduce((sum, family) => sum + family.technologies.reduce((n, item) => n + item.packages.length, 0), 0) ?? 0;
-  return [bearings ? count(bearings, 'bearing', 'bearings') : '', packages ? `${count(packages, 'package', 'packages')} of board components` : '', pkg.modules?.length ? count(pkg.modules.length, 'part', 'parts') : ''].filter(Boolean).join(' · ') || 'Nothing this version can use';
+  return [bearings ? count(bearings, 'bearing', 'bearings') : '', fasteners ? count(fasteners, 'fastener', 'fasteners') : '', packages ? `${count(packages, 'package', 'packages')} of board components` : '', pkg.modules?.length ? count(pkg.modules.length, 'part', 'parts') : ''].filter(Boolean).join(' · ') || 'Nothing this version can use';
 }

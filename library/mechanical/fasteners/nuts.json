@@ -1,0 +1,84 @@
+{
+  "families": [
+    {
+      "id": "iso4032",
+      "type": "hex-nut",
+      "kind": "nut",
+      "code": "hex",
+      "noun": "hex nut",
+      "subcategory": "Hex nut",
+      "standard": "ISO 4032",
+      "also": ["DIN 934"],
+      "words": ["nut", "hex nut", "hexagon nut", "full nut"],
+      "summary": "Hexagon nut, style 1: the ordinary nut.",
+      "tags": ["nut", "مهره"],
+      "popular": ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M10"],
+      "source": {
+        "title": "bd_warehouse",
+        "url": "https://github.com/gumyr/bd_warehouse",
+        "license": "Apache-2.0",
+        "note": "hex_nut_parameters.csv. Compared cell by cell with the FreeCAD Fasteners Workbench (iso4032def.csv). Held against IS 1364 (Part 3):2002 (identical to ISO 4032:1999), Table 1 (page image): a cell that reading gives is the one the library has."
+      },
+      "columns": ["m", "s"],
+      "rows": {
+        "M1.6": [1.3, 3.2],
+        "M2": [1.6, 4],
+        "M2.5": [2, 5],
+        "M3": [2.4, 5.5],
+        "M3.5": [2.8, 6],
+        "M4": [3.2, 7],
+        "M5": [4.7, 8],
+        "M6": [5.2, 10],
+        "M8": [6.8, 13],
+        "M10": [8.4, 16],
+        "M12": [10.8, 18],
+        "M14": [12.8, 21],
+        "M16": [14.8, 24],
+        "M18": [15.8, 27],
+        "M20": [18, 30],
+        "M22": [19.4, 34],
+        "M24": [21.5, 36]
+      }
+    },
+    {
+      "id": "iso4035",
+      "type": "hex-nut",
+      "kind": "nut",
+      "code": "thin",
+      "noun": "thin hex nut",
+      "subcategory": "Thin nut",
+      "standard": "ISO 4035",
+      "also": ["DIN 439"],
+      "words": ["thin nut", "jam nut", "low nut", "lock nut thin", "half nut"],
+      "summary": "Thin hexagon nut (chamfered): about half the height of a full nut — a jam nut against another nut, or a nut where there is no room. It does not carry the full load of its screw.",
+      "tags": ["nut", "thin", "jam nut", "مهره"],
+      "popular": ["M3", "M4", "M5", "M6"],
+      "source": {
+        "title": "bd_warehouse",
+        "url": "https://github.com/gumyr/bd_warehouse",
+        "license": "Apache-2.0",
+        "note": "hex_nut_parameters.csv. Compared cell by cell with the FreeCAD Fasteners Workbench (iso4035def.csv). Held against IS 1364 (Part 4):2003 (identical to ISO 4035:1999), Table 1 (page image): a cell that reading gives is the one the library has."
+      },
+      "columns": ["m", "s"],
+      "rows": {
+        "M1.6": [1, 3.2],
+        "M2": [1.2, 4],
+        "M2.5": [1.6, 5],
+        "M3": [1.8, 5.5],
+        "M3.5": [2, 6],
+        "M4": [2.2, 7],
+        "M5": [2.7, 8],
+        "M6": [3.2, 10],
+        "M8": [4, 13],
+        "M10": [5, 16],
+        "M12": [6, 18],
+        "M14": [7, 21],
+        "M16": [8, 24],
+        "M18": [9, 27],
+        "M20": [10, 30],
+        "M22": [11, 34],
+        "M24": [12, 36]
+      }
+    }
+  ]
+}

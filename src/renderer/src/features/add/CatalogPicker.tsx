@@ -57,7 +57,7 @@ export function CatalogPicker({ onDone }: { onDone: () => void }) {
       <div className="add-list">
         <div className="search">
           <Search size={14} />
-          <input autoFocus value={query} placeholder="Search: servo, 6204-2RS, 20x47, ESP32…" spellCheck={false} onChange={(e) => setQuery(e.target.value)} />
+          <input autoFocus value={query} placeholder="Search: servo, 6204-2RS, M3x10 SHCS, ESP32…" spellCheck={false} onChange={(e) => setQuery(e.target.value)} />
         </div>
         {errors.length > 0 && (
           <div className="add-warning">

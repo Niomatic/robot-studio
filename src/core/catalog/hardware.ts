@@ -3,95 +3,8 @@ import { COLOR, box, builtin, cyl, extrude, hexPoints, sphere, tube } from './he
 
 // ═══════════════════════════ Fasteners ═══════════════════════════
 
-// thread, head diameter, head height (ISO 4762), lengths
-const CAP_SCREWS: [number, number, number, number[]][] = [
-  [2, 3.8, 2, [6, 10]],
-  [2.5, 4.5, 2.5, [6, 10]],
-  [3, 5.5, 3, [6, 8, 10, 12, 16, 20, 30]],
-  [4, 7, 4, [10, 16, 20, 30]],
-  [5, 8.5, 5, [12, 20, 30]],
-  [6, 10, 6, [16, 30]],
-];
-
-const capScrews = CAP_SCREWS.flatMap(([d, dk, k, lengths]) =>
-  lengths.map((L) =>
-    builtin({
-      id: `fastener.screw.shcs-m${d}x${L}`,
-      name: `M${d}×${L} socket head cap screw`,
-      domain: 'mechanical',
-      category: 'fastener',
-      subcategory: 'Socket head cap screw',
-      standard: 'ISO 4762',
-      description: `Hex-socket cap screw M${d}×${L}, class 12.9. Origin is under the head; the thread runs along −Z.`,
-      tags: ['screw', 'bolt', `m${d}`, 'پیچ'],
-      specs: { thread: `M${d}`, length_mm: L, head_diameter_mm: dk, head_height_mm: k, clearance_hole_mm: Math.round((d * 1.1 + 0.1) * 10) / 10 },
-      mass_g: Math.round((Math.PI / 4) * (d * d * L + dk * dk * k) * 7.85e-3 * 10) / 10,
-      geometry: {
-        primitives: [
-          cyl(dk / 2, k, [0, 0, k / 2], COLOR.black, 'metal'),
-          cyl(d / 2, L, [0, 0, -L / 2], COLOR.darkSteel, 'metal'),
-        ],
-      },
-      ports: [
-        { id: 'shank', kind: 'shaft', position: [0, 0, 0], axis: [0, 0, -1], diameter: d, length: L, note: 'Under-head seat, pointing to the tip' },
-      ],
-    }),
-  ),
-);
-
-// thread, across flats, height (ISO 4032)
-const NUTS: [number, number, number][] = [
-  [2, 4, 1.6],
-  [2.5, 5, 2],
-  [3, 5.5, 2.4],
-  [4, 7, 3.2],
-  [5, 8, 4.7],
-  [6, 10, 5.2],
-];
-
-const nuts = NUTS.map(([d, af, h]) =>
-  builtin({
-    id: `fastener.nut.hex-m${d}`,
-    name: `M${d} hex nut`,
-    domain: 'mechanical',
-    category: 'fastener',
-    subcategory: 'Hex nut',
-    standard: 'ISO 4032',
-    description: `Hexagon nut M${d}, ${af} mm across flats.`,
-    tags: ['nut', `m${d}`, 'مهره'],
-    specs: { thread: `M${d}`, across_flats_mm: af, height_mm: h },
-    mass_g: Math.round(0.866 * af * af * h * 7.85e-3 * 0.75 * 10) / 10,
-    geometry: { primitives: [extrude(hexPoints(af), h, [0, 0, 0], COLOR.steel, 'metal', { circles: [[0, 0, d / 2]] })] },
-    ports: [
-      { id: 'bore', kind: 'bore', position: [0, 0, 0], axis: [0, 0, 1], diameter: d, length: h },
-      { id: 'face', kind: 'face', position: [0, 0, h / 2], axis: [0, 0, 1] },
-    ],
-  }),
-);
-
-// thread, inner Ø, outer Ø, thickness (ISO 7089)
-const WASHERS: [number, number, number, number][] = [
-  [3, 3.2, 7, 0.5],
-  [4, 4.3, 9, 0.8],
-  [5, 5.3, 10, 1],
-];
-
-const washers = WASHERS.map(([d, di, da, t]) =>
-  builtin({
-    id: `fastener.washer.m${d}`,
-    name: `M${d} flat washer`,
-    domain: 'mechanical',
-    category: 'fastener',
-    subcategory: 'Washer',
-    standard: 'ISO 7089',
-    description: `Plain washer for M${d}: ${di}×${da}×${t} mm.`,
-    tags: ['washer', `m${d}`, 'واشر'],
-    specs: { thread: `M${d}`, inner_diameter_mm: di, outer_diameter_mm: da, thickness_mm: t },
-    mass_g: Math.round((Math.PI / 4) * (da * da - di * di) * t * 7.85e-3 * 100) / 100,
-    geometry: { primitives: [tube(da / 2, di / 2, t, [0, 0, 0], COLOR.steel, 'metal')] },
-    ports: [{ id: 'bore', kind: 'bore', position: [0, 0, 0], axis: [0, 0, 1], diameter: di, length: t }],
-  }),
-);
+// Screws, nuts, washers, retaining rings and pins of a standard are made by the standard library
+// (catalog/fasteners.ts): only what no standard table holds is written here.
 
 const standoffs = [6, 10, 15, 20, 30].map((L) =>
   builtin({
@@ -531,9 +444,6 @@ const caster = builtin({
 });
 
 export const HARDWARE: ModuleDef[] = [
-  ...capScrews,
-  ...nuts,
-  ...washers,
   ...standoffs,
   ...studStandoffs,
   ...extrusions,

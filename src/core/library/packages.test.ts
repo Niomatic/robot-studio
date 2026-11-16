@@ -39,7 +39,7 @@ describe('library packages (brief 148)', () => {
       expect({ id: item.id, name: item.name, version: item.version, kind: item.kind, description: item.description }).toEqual({ id: own.id, name: own.name, version: own.version, kind: own.kind, description: own.description });
       expect(own.files.map((file) => file.path).sort()).toEqual(Object.keys(BUILTIN_FILES[item.manifest]).sort());
     }
-    expect(libraryPackages().map((pkg) => [pkg.id, pkg.builtin])).toEqual([['robotstudio.passives', true], ['robotstudio.bearings', true]]);
+    expect(libraryPackages().map((pkg) => [pkg.id, pkg.builtin])).toEqual([['robotstudio.passives', true], ['robotstudio.bearings', true], ['robotstudio.fasteners', true]]);
     expect(FAMILIES.map((family) => family.family)).toEqual(['resistor', 'capacitor', 'inductor']);
   });
 
@@ -79,6 +79,7 @@ describe('library packages (brief 148)', () => {
     expect(libraryModule('bearing.ball.t900zz')).toMatchObject({ name: 'T900ZZ ball bearing 9×20×6', source: 'library', specs: { dynamic_load_N: 1000 } });
     expect(bearingByDesignation('T900-2Z')?.def.id).toBe('bearing.ball.t900zz');
     expect(packageHolds(pkg, 2)).toBe('2 bearings');
+    expect(packageHolds(pkg, 2, 1614)).toBe('2 bearings · 1,614 fasteners');
     setAddedLibraries([]);
     expect(bearingParts().length).toBe(count);
     expect(libraryModule('bearing.ball.t900zz')).toBeUndefined();

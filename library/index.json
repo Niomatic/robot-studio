@@ -18,6 +18,14 @@
       "kind": "mechanical",
       "description": "Ball, roller, needle, thrust, linear and plain bearings by their designation: boundary dimensions as their standards give them, load ratings as makers' catalogues list them.",
       "manifest": "mechanical/bearings/library.json"
+    },
+    {
+      "id": "robotstudio.fasteners",
+      "name": "Fasteners",
+      "version": "1.0.0",
+      "kind": "mechanical",
+      "description": "Screws, set screws, nuts, washers, retaining rings and pins by their standard and size: the dimensions of ISO 4762, 7380-1, 10642, 4017, 4026 / 4027 / 4029, 4032, 4035, 7040, 10511, 7089, 7092, 7093-1, DIN 471 / 472, ISO 2338 and 8734.",
+      "manifest": "mechanical/fasteners/library.json"
     }
   ]
 }

@@ -50,7 +50,8 @@ describe('library packages from a source (brief 148)', () => {
   it('reads a source, adds a package with one call, and has it again after a restart', async () => {
     publish();
     const { store, libraries } = fixture();
-    expect(libraries.state.installed.map((item) => [item.id, item.builtin])).toEqual([['robotstudio.passives', true], ['robotstudio.bearings', true]]);
+    expect(libraries.state.installed.map((item) => [item.id, item.builtin])).toEqual([['robotstudio.passives', true], ['robotstudio.bearings', true], ['robotstudio.fasteners', true]]);
+    expect(libraries.state.installed.map((item) => item.holds)).toEqual(['61 packages of board components', '2,460 bearings', '1,607 fasteners']);
     expect(libraries.state.installed[1].holds).toMatch(/^[\d,]+ bearings$/);
     const count = bearingParts().length;
 
@@ -74,7 +75,7 @@ describe('library packages from a source (brief 148)', () => {
     setAddedLibraries([]);
     served = {};
     const again = new LibraryService(new ProjectStore(store.dataDir));
-    expect(again.state.installed.map((item) => item.id)).toEqual(['robotstudio.passives', 'robotstudio.bearings', 'test.extra']);
+    expect(again.state.installed.map((item) => item.id)).toEqual(['robotstudio.passives', 'robotstudio.bearings', 'robotstudio.fasteners', 'test.extra']);
     expect(again.state.sources).toEqual([{ url: source }]);
     expect(again.state.problems).toEqual([]);
     expect(bearingParts().length).toBe(count + 2);
@@ -94,7 +95,7 @@ describe('library packages from a source (brief 148)', () => {
     expect(libraries.state.installed.filter((item) => item.id === 'test.extra')).toHaveLength(1);
 
     libraries.remove('test.extra');
-    expect(libraries.state.installed.map((item) => item.id)).toEqual(['robotstudio.passives', 'robotstudio.bearings']);
+    expect(libraries.state.installed.map((item) => item.id)).toEqual(['robotstudio.passives', 'robotstudio.bearings', 'robotstudio.fasteners']);
     expect(libraries.state.sources[0].offers?.[0].state).toBe('new');
     expect(store.lookup('bearing.ball.t901')).toBeUndefined();
     // The bearing the project has is the project's own now, as in its package.
@@ -144,7 +145,7 @@ describe('library packages from a source (brief 148)', () => {
     await expect(libraries.install(source, 'test.extra')).rejects.toThrow("Robot Studio's own catalogue");
     served['/libs/extra/library.json'] = { ...(served['/libs/extra/library.json'] as object), id: 'robotstudio.bearings' };
     await expect(libraries.install(source, 'test.extra')).rejects.toThrow('its manifest says');
-    expect(libraries.state.installed.map((item) => item.id)).toEqual(['robotstudio.passives', 'robotstudio.bearings']);
+    expect(libraries.state.installed.map((item) => item.id)).toEqual(['robotstudio.passives', 'robotstudio.bearings', 'robotstudio.fasteners']);
     expect(bearingParts().length).toBe(count);
     expect(existsSync(join(store.libraryDir, 'packages', 'test.extra.json'))).toBe(false);
   });

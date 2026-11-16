@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { BUILTIN_CATALOG } from '@core/catalog';
 import { assemblePackage, packageHolds } from '@core/library/assemble';
 import { bearingParts } from '@core/library/bearings';
+import { fastenerParts } from '@core/library/fasteners';
 import { checkLibrary, sourceAddress } from '@core/library/check';
 import { compareVersions, libraryIndex, libraryPackages, packageManifest, setAddedLibraries, type LibraryIndex, type LibraryPackage, type PackageManifest } from '@core/library/packages';
 import type { LibrariesState, LibraryOffer, LibrarySource, LibrarySummary } from '@core/protocol';
@@ -79,9 +80,11 @@ export class LibraryService extends EventEmitter {
   get state(): LibrariesState {
     const made = new Map<unknown, number>();
     for (const part of bearingParts()) made.set(part.series, (made.get(part.series) ?? 0) + 1);
+    for (const part of fastenerParts()) made.set(part.family, (made.get(part.family) ?? 0) + 1);
     const installed = libraryPackages().map((pkg): LibrarySummary => {
-      const { bearings, electrical: _electrical, modules: _modules, builtin, source, ...info } = pkg;
-      return { ...info, builtin: builtin === true, ...(source ? { source } : {}), holds: packageHolds(pkg, (bearings ?? []).reduce((sum, series) => sum + (made.get(series) ?? 0), 0)) };
+      const { bearings, fasteners, electrical: _electrical, modules: _modules, builtin, source, ...info } = pkg;
+      const count = (tables: unknown[] | undefined) => (tables ?? []).reduce<number>((sum, table) => sum + (made.get(table) ?? 0), 0);
+      return { ...info, builtin: builtin === true, ...(source ? { source } : {}), holds: packageHolds(pkg, count(bearings), count(fasteners?.families)) };
     });
     return { installed, sources: this.sources, problems: this.problems };
   }

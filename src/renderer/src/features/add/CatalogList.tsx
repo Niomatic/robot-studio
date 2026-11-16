@@ -57,7 +57,7 @@ export function CatalogList({ modules, more, picked, query, onPick, onAdd }: Cat
           ))}
         </div>
       ))}
-      {more > 0 && <div className="add-more">And {more.toLocaleString('en-US')} more. Type the code on the part — 6204, NU205, HK0810 — or its size, 20x47, to find it.</div>}
+      {more > 0 && <div className="add-more">And {more.toLocaleString('en-US')} more. Type the code on the part — 6204, NU205 — its size, 20x47, or its standard and size — ISO 4762 M4x16, DIN 471 20 — to find it.</div>}
     </div>
   );
 }

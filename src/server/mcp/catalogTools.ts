@@ -30,7 +30,7 @@ export function registerCatalogTools(tool: ToolRegistrar, ctx: McpContext, run: 
     'search_catalog',
     {
       description:
-        'Search the module catalog (built-in standard parts, the standard libraries, the user library and this project\'s custom parts). Every word of the query must match the id, name, tags or specs; a bearing is also found by its designation as any maker writes it, and by its size. Examples: "608", "6204-2RS", "NU 205", "20x47x14", "nema17", "stepper driver", "bore_mm 8".',
+        'Search the module catalog (built-in standard parts, the standard libraries, the user library and this project\'s custom parts). Every word of the query must match the id, name, tags or specs; a bearing is also found by its designation as any maker writes it, and by its size, a fastener by its standard or kind and its size. Examples: "608", "6204-2RS", "NU 205", "20x47x14", "ISO 4762 M4x16", "M3x10 SHCS", "DIN 471 20", "nema17", "stepper driver", "bore_mm 8".',
       input: {
         query: z.string().optional(),
         category: z.enum(categories).optional(),
@@ -40,15 +40,15 @@ export function registerCatalogTools(tool: ToolRegistrar, ctx: McpContext, run: 
     },
     (a) => {
       const all = [...store.catalog, ...store.project.customModules];
-      // The bearings of the standard library are made, not listed: the one a query names comes first.
+      // The bearings and fasteners of the standard libraries are made, not listed: the one a query names comes first.
       const hits = searchCatalog(all, a);
-      const made = hits.some((m) => libraryModule(m.id));
+      const made = hits.some((m) => m.category === 'bearing' && libraryModule(m.id)), fasteners = hits.some((m) => m.category === 'fastener' && libraryModule(m.id));
       const limit = a.limit ?? 25;
       const byCategory: Record<string, number> = {};
       for (const m of hits) byCategory[m.category] = (byCategory[m.category] ?? 0) + 1;
       // Standard resistors, capacitors and inductors are made from a choice, not listed: say where they are.
       const standard = a.category === 'passive' || /resist|capacit|induct|tantal|electroly|ceramic|mlcc|ohm|farad|henry|\b(0402|0603|0805|1206|1210|2512)\b/i.test(a.query ?? '');
-      return { total: hits.length, shown: Math.min(limit, hits.length), byCategory, modules: hits.slice(0, limit).map(moduleBrief), ...(made ? { bearings: 'Bearings come from the standard library: find_bearing gives the one a designation names, or the ones that fit a bore and a housing; list_standard_bearings shows the series.' } : {}), ...(standard ? { standardLibrary: 'Resistors, capacitors and inductors of standard values and packages are not listed here one by one. list_standard_components shows what there is; standard_component gives the module id for a package and a value.' } : {}) };
+      return { total: hits.length, shown: Math.min(limit, hits.length), byCategory, modules: hits.slice(0, limit).map(moduleBrief), ...(made ? { bearings: 'Bearings come from the standard library: find_bearing gives the one a designation names, or the ones that fit a bore and a housing; list_standard_bearings shows the series.' } : {}), ...(fasteners ? { fasteners: 'Screws, nuts, washers, retaining rings and pins come from the standard library: find_fastener gives the one a standard and a size name ("ISO 4762 M4x16"), the standard lengths of a size, or the ones that fit a need; list_standard_fasteners shows the families.' } : {}), ...(standard ? { standardLibrary: 'Resistors, capacitors and inductors of standard values and packages are not listed here one by one. list_standard_components shows what there is; standard_component gives the module id for a package and a value.' } : {}) };
     },
   );
 

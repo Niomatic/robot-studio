@@ -1,5 +1,6 @@
 import type { ModuleDef } from '../types';
 import type { BearingSeries } from './bearingData';
+import type { FastenerFile } from './fastenerData';
 import type { FootprintLibrary, StdFamily } from './electrical';
 
 /**
@@ -15,8 +16,8 @@ export const INDEX_FORMAT = 'robot-studio-library-index';
 export const FORMAT_VERSION = 1;
 export const MANIFEST_FILE = 'library.json';
 
-/** What a file of a package holds. A new kind of content is a new word here, and its reader in src/server/library/assemble.ts. */
-export const HOLDS = ['bearings', 'electrical-family', 'footprints', 'modules'] as const;
+/** What a file of a package holds. A new kind of content is a new word here, and its reader in core/library/assemble.ts. */
+export const HOLDS = ['bearings', 'fasteners', 'electrical-family', 'footprints', 'modules'] as const;
 export type Holds = (typeof HOLDS)[number];
 
 export type LibraryKind = 'mechanical' | 'electrical';
@@ -55,6 +56,8 @@ export interface LibraryPackage extends PackageInfo {
   /** The index it was added from. */
   source?: string;
   bearings?: BearingSeries[];
+  /** Families of fasteners, with what their thread sizes need to be known by. */
+  fasteners?: FastenerFile;
   electrical?: { families: StdFamily[]; footprints: FootprintLibrary[] };
   /** Parts listed one by one, as module definitions. */
   modules?: ModuleDef[];

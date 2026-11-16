@@ -1,0 +1,81 @@
+{
+  "families": [
+    {
+      "id": "iso7089",
+      "type": "washer",
+      "kind": "washer",
+      "code": "",
+      "noun": "flat washer",
+      "subcategory": "Washer",
+      "standard": "ISO 7089",
+      "also": ["DIN 125"],
+      "words": ["washer", "flat washer", "plain washer"],
+      "summary": "Plain washer, normal series: spreads the load of a screw head or a nut and protects the surface under it.",
+      "tags": ["washer", "واشر"],
+      "popular": ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8"],
+      "source": {
+        "title": "bd_warehouse and the FreeCAD Fasteners Workbench",
+        "url": "https://github.com/gumyr/bd_warehouse",
+        "license": "Apache-2.0 (bd_warehouse) and LGPL-2.1 (FreeCAD Fasteners Workbench)",
+        "note": "bd_warehouse: plain_washer_parameters.csv. FreeCAD Fasteners Workbench: iso7089def.csv. Hole and outside diameter are bd_warehouse's, which lists the largest thickness (hmax); the nominal thickness h, which the part is drawn with, is the workbench's. Held against ISO 7089:2000, Tables 1 and 2 (text layer): a cell that reading gives is the one the library has."
+      },
+      "columns": ["d1", "d2", "h", "hmax"],
+      "rows": {
+        "M1.6": [1.7, 4, 0.3, 0.35],
+        "M2": [2.2, 5, 0.3, 0.35],
+        "M2.5": [2.7, 6, 0.5, 0.55],
+        "M3": [3.2, 7, 0.5, 0.55],
+        "M3.5": [3.7, 8, 0.5, 0.55],
+        "M4": [4.3, 9, 0.8, 0.9],
+        "M5": [5.3, 10, 1, 1.1],
+        "M6": [6.4, 12, 1.6, 1.8],
+        "M8": [8.4, 16, 1.6, 1.8],
+        "M10": [10.5, 20, 2, 2.2],
+        "M12": [13, 24, 2.5, 2.7],
+        "M14": [15, 28, 2.5, 2.7],
+        "M16": [17, 30, 3, 3.3],
+        "M18": [19, 34, 3, 3.3],
+        "M20": [21, 37, 3, 3.3],
+        "M22": [23, 39, 3, 3.3],
+        "M24": [25, 44, 4, 4.3]
+      }
+    },
+    {
+      "id": "iso7093-1",
+      "type": "washer",
+      "kind": "washer",
+      "code": "large",
+      "noun": "flat washer, large",
+      "subcategory": "Washer",
+      "standard": "ISO 7093-1",
+      "also": ["DIN 9021"],
+      "words": ["large washer", "wide washer", "fender washer", "penny washer"],
+      "summary": "Plain washer, large series: about three times the thread in diameter — for plastic, printed parts, wood and slots, where a normal washer would sink in.",
+      "tags": ["washer", "large", "fender", "واشر"],
+      "popular": ["M3", "M4", "M5", "M6"],
+      "source": {
+        "title": "bd_warehouse and the FreeCAD Fasteners Workbench",
+        "url": "https://github.com/gumyr/bd_warehouse",
+        "license": "Apache-2.0 (bd_warehouse) and LGPL-2.1 (FreeCAD Fasteners Workbench)",
+        "note": "bd_warehouse: plain_washer_parameters.csv. FreeCAD Fasteners Workbench: iso7093def.csv. Hole and outside diameter are bd_warehouse's, which lists the largest thickness (hmax); the nominal thickness h, which the part is drawn with, is the workbench's. Held against ISO 7093-1:2000, Tables 1 and 2 (text layer): a cell that reading gives is the one the library has."
+      },
+      "columns": ["d1", "d2", "h", "hmax"],
+      "rows": {
+        "M3": [3.2, 9, 0.8, 0.9],
+        "M3.5": [3.7, 11, 0.8, 0.9],
+        "M4": [4.3, 12, 1, 1.1],
+        "M5": [5.3, 15, 1, 1.1],
+        "M6": [6.4, 18, 1.6, 1.8],
+        "M8": [8.4, 24, 2, 2.2],
+        "M10": [10.5, 30, 2.5, 2.7],
+        "M12": [13, 37, 3, 3.3],
+        "M14": [15, 44, 3, 3.3],
+        "M16": [17, 50, 3, 3.3],
+        "M18": [19, 56, 4, 4.3],
+        "M20": [21, 60, 4, 4.3],
+        "M22": [23, 66, 5, 5.6],
+        "M24": [25, 72, 5, 5.6]
+      }
+    }
+  ]
+}

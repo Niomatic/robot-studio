@@ -2,6 +2,7 @@ import { normalizeModule } from '../project';
 import type { ModuleDef } from '../types';
 import { bearingParts } from './bearings';
 import { FAMILIES } from './electrical';
+import { fastenerParts } from './fasteners';
 import type { LibraryPackage } from './packages';
 import { standardModule, standardPart } from './standard';
 
@@ -11,7 +12,7 @@ import { standardModule, standardPart } from './standard';
  * so the package has to be in effect while it is checked (the server puts it there, and takes
  * it out again when this throws).
  */
-export function checkLibrary(pkg: LibraryPackage): { bearings: number; packages: number; modules: ModuleDef[] } {
+export function checkLibrary(pkg: LibraryPackage): { bearings: number; fasteners: number; packages: number; modules: ModuleDef[] } {
   const gate = (def: ModuleDef) => normalizeModule(JSON.parse(JSON.stringify(def)), 'library');
   const fail = (what: string, e: unknown): never => {
     throw new Error(`Library ${pkg.id}: ${what} is not a part this Robot Studio can use — ${(e as Error).message}`);
@@ -28,6 +29,18 @@ export function checkLibrary(pkg: LibraryPackage): { bearings: number; packages:
     bearings++;
   }
   if (pkg.bearings?.length && !bearings) throw new Error(`Library ${pkg.id}: every bearing in it is already in the libraries you have.`);
+
+  let fasteners = 0;
+  for (const part of fastenerParts()) {
+    if (!pkg.fasteners?.families.includes(part.family)) continue;
+    try {
+      gate(part.def);
+    } catch (e) {
+      fail(`fastener ${part.designation}`, e);
+    }
+    fasteners++;
+  }
+  if (pkg.fasteners?.families.length && !fasteners) throw new Error(`Library ${pkg.id}: every fastener in it is already in the libraries you have.`);
 
   let packages = 0;
   for (const family of pkg.electrical?.families ?? []) {
@@ -63,8 +76,8 @@ export function checkLibrary(pkg: LibraryPackage): { bearings: number; packages:
       return fail(`part "${(def as { id?: string })?.id}"`, e);
     }
   });
-  if (!bearings && !packages && !modules.length) throw new Error(`Library ${pkg.id} holds nothing this Robot Studio can use.`);
-  return { bearings, packages, modules };
+  if (!bearings && !fasteners && !packages && !modules.length) throw new Error(`Library ${pkg.id} holds nothing this Robot Studio can use.`);
+  return { bearings, fasteners, packages, modules };
 }
 
 /**
