@@ -34,6 +34,7 @@ import { registerStandardTools } from './mcp/standardTools';
 import { registerBearingTools } from './mcp/bearingTools';
 import { registerFastenerTools } from './mcp/fastenerTools';
 import { registerLibraryTools } from './mcp/libraryTools';
+import { registerLibraryBrowseTools } from './mcp/libraryBrowseTools';
 import type { LibraryService } from './library/LibraryService';
 import { registerBoardTools } from './mcp/boardTools';
 import { registerSchematicTools } from './mcp/schematicTools';
@@ -170,6 +171,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerBearingTools(tool, run);
   registerFastenerTools(tool, run);
   if (ctx.libraries) registerLibraryTools(tool, ctx.libraries, ctx.approvals);
+  registerLibraryBrowseTools(tool, (id) => ctx.store.lookup(id));
   registerBoardTools(tool, ctx, run);
   registerSchematicTools(tool, ctx, run);
   registerSchematicAppearanceTools(tool, ctx, run);

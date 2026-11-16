@@ -7,6 +7,7 @@ export function moduleSummary(m: ModuleDef): string {
   if (m.category === 'motor' && s.holding_torque_Nm !== undefined) return `${m.subcategory} · ${s.holding_torque_Nm} N·m`;
   if (m.category === 'motor' && s.stall_torque_kgcm !== undefined) return `${m.subcategory} · ${s.stall_torque_kgcm} kg·cm`;
   if (m.category === 'controller' && s.mcu !== undefined) return `${s.mcu} · ${s.logic_V} V logic`;
+  if (m.category === 'fastener' && m.standard) return `${m.subcategory} · ${m.standard}`;
   return m.subcategory ?? '';
 }
 

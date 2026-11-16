@@ -343,6 +343,9 @@ export const bearingParts = (): BearingPart[] => all().parts;
 /** What was left out of the packages in effect, in words. */
 export const bearingsSkipped = (): string[] => all().skipped;
 
+/** A bearing by its module id, with what its row says of it. */
+export const bearingPart = (id: string): BearingPart | undefined => (id.startsWith('bearing.') ? all().byId.get(id) : undefined);
+
 /** The module of a bearing by its id ("bearing.ball.6204zz"); the same object every time. */
 export const bearingModule = (id: string): ModuleDef | undefined => (id.startsWith('bearing.') ? all().byId.get(id)?.def : undefined);
 

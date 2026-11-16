@@ -341,6 +341,9 @@ export const fastenerFamilies = (): FastenerFamily[] => all().families;
 /** What was left out of the packages in effect, in words. */
 export const fastenersSkipped = (): string[] => all().skipped;
 
+/** A fastener by its module id, with its family and size. */
+export const fastenerPart = (id: string): FastenerPart | undefined => (id.startsWith('fastener.') ? all().byId.get(id) : undefined);
+
 /** The module of a fastener by its id ("fastener.screw.shcs-m3x10"); the same object every time. */
 export const fastenerModule = (id: string): ModuleDef | undefined => (id.startsWith('fastener.') ? all().byId.get(id)?.def : undefined);
 

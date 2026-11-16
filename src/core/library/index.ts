@@ -30,7 +30,7 @@ export function searchLibrary(q: CatalogQuery): ModuleDef[] {
 }
 
 /** The parts a query names by designation, or by the start of one — best first. */
-function namedParts(q: CatalogQuery): ModuleDef[] {
+export function namedParts(q: CatalogQuery): ModuleDef[] {
   const query = (q.query ?? '').trim();
   if (!query) return [];
   const named = new Set<ModuleDef>();

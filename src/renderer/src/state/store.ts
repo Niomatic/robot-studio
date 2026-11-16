@@ -101,6 +101,8 @@ interface AppState {
   drawer: DrawerTab | null;
   /** The Add dialog is open on this kind of thing; null = closed. */
   addDialog: AddKind | null;
+  /** A library somebody asked the Add dialog to open (brief 149): the dialog takes it and clears it; null = nothing asked. */
+  addLibrary: string | null;
   /** The robot as the physics engine has it right now, while Controls drives it with physics on; null otherwise. */
   simFrame: DriveFrame | null;
   /** How many times the server ended a physics drive by itself (the design changed, the engine failed). */
@@ -146,6 +148,8 @@ interface AppState {
   setLibrariesDialog(open: boolean): void;
   setDrawer(tab: DrawerTab | null): void;
   setAddDialog(kind: AddKind | null): void;
+  /** Opens the Add dialog on one library, to look through its parts. */
+  openLibrary(id: string): void;
   /** Goes to the Code place at this line; null once the place has taken it. */
   openCode(target: CodeTarget | null): void;
 }
@@ -204,6 +208,7 @@ export const useApp = create<AppState>((set, get) => ({
   librariesDialog: false,
   drawer: null,
   addDialog: null,
+  addLibrary: null,
   codeTarget: null,
   projectOrigin: 'load',
   serial: null,
@@ -355,7 +360,10 @@ export const useApp = create<AppState>((set, get) => ({
     set({ drawer: tab });
   },
   setAddDialog(kind) {
-    set({ addDialog: kind });
+    set({ addDialog: kind, addLibrary: null });
+  },
+  openLibrary(id) {
+    set({ addDialog: 'part', addLibrary: id, librariesDialog: false });
   },
 }));
 

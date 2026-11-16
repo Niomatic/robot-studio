@@ -1,4 +1,4 @@
-import { Check, CircuitBoard, Cog, Download, Globe, Library, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { BookOpen, Check, CircuitBoard, Cog, Download, Globe, Library, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { LibraryOffer, LibrarySource, LibrarySummary } from '@core/protocol';
 import { request, useApp } from '@/state/store';
@@ -26,6 +26,7 @@ function KindIcon({ kind }: { kind: LibrarySummary['kind'] }) {
 
 /** A library that is in effect: what it is, what it holds, and — one that was added — taking it out. */
 function Installed({ item, busy, onRemove }: { item: LibrarySummary; busy: boolean; onRemove(): void }) {
+  const openLibrary = useApp((s) => s.openLibrary);
   return (
     <div className="lib-row">
       <KindIcon kind={item.kind} />
@@ -40,6 +41,9 @@ function Installed({ item, busy, onRemove }: { item: LibrarySummary; busy: boole
           {item.license && <span title={item.license}>Licence: {item.license.length > 46 ? `${item.license.slice(0, 44)}…` : item.license}</span>}
         </div>
       </div>
+      <button className="btn sm" title="Look through its groups and parts, each in 3D and as its drawing" onClick={() => openLibrary(item.id)}>
+        <BookOpen size={13} /> Look through
+      </button>
       {!item.builtin && (
         <button className="btn sm danger" disabled={busy} title="Take this library out. Projects keep the parts they use." onClick={onRemove}>
           <Trash2 size={13} /> Remove

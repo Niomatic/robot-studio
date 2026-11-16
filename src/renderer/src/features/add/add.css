@@ -33,10 +33,24 @@
 .add-nothing { display: grid; place-items: center; flex: 1; padding: 24px; color: var(--text-3); text-align: center; }
 
 .add-details { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
-.add-details .mech-preview { flex: none; height: 200px; border-bottom: 1px solid var(--line); }
+/* The picked part: turning in 3D, or as its dimension drawing — one switch on the picture (brief 149). */
+.add-preview { position: relative; flex: none; height: 236px; border-bottom: 1px solid var(--line); }
+.add-preview .mech-preview { height: 100%; }
+/* The room at the top is the switch's. */
+.part-drawing { display: grid; place-items: center; height: 100%; padding: 34px 6px 6px; background: var(--bg-1); color: var(--text); }
+.part-drawing svg { display: block; width: 100%; height: 100%; color: var(--text); }
+.part-drawing .paper { fill: none; }
+.preview-switch { position: absolute; top: 8px; right: 8px; z-index: 6; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--float); color: var(--text-2); font-size: 12px; cursor: pointer; }
+.preview-switch:hover { color: var(--text); border-color: var(--line-strong); }
+.preview-switch.on { background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); color: var(--accent); border-color: transparent; }
+.add-title { display: flex; align-items: center; gap: 10px; }
+.add-title img { flex: none; border-radius: 6px; background: var(--picture-paper); object-fit: contain; }
 /* The preview's own caption repeats what is written under it here. */
 .add-details .preview-badge { display: none; }
-.add-details-body { flex: 1; min-height: 0; overflow-y: auto; padding: 13px 14px 4px; }
+.add-details-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 13px 14px 4px; }
+/* A long standard is cut, not scrolled sideways. */
+.add-details-body .fact { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 23px; }
+.add-details-body .fact > svg { vertical-align: -2px; margin-right: 5px; }
 .add-details-body .desc { margin: 11px 0 0; }
 .add-details-body .section { margin-top: 13px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 0; }
 .add-details-foot { flex: none; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
@@ -55,3 +69,25 @@
   .add-details { display: none; }
   .add-kind small { display: none; }
 }
+
+/* A library opened: what it is, then its groups, each onto its parts (brief 149). */
+.add-filter .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.add-filter.quiet { color: var(--text-3); }
+.lib-head { flex: none; margin: 0 12px 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.lib-head-name { color: var(--text); font-weight: 600; font-size: 13px; }
+.lib-head .lib-version { margin-left: 4px; color: var(--text-3); font: 500 11px var(--mono); }
+.lib-head-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; color: var(--text-3); font-size: 11.5px; }
+.lib-family { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 5px 12px 5px 10px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text-2); text-align: left; cursor: pointer; }
+.lib-family:hover { background: var(--bg-2); }
+.lib-family.open { position: sticky; top: 0; z-index: 2; background: var(--bg-2); color: var(--text); }
+.lib-family .chevron { flex: none; color: var(--text-3); transition: transform 0.12s; }
+.lib-family.open .chevron { transform: rotate(90deg); }
+.lib-family .txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lib-family .name { color: var(--text); font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-family .sub { color: var(--text-3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lib-family .n { flex: none; color: var(--text-3); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.lib-family-body { padding-bottom: 6px; }
+.lib-family-about { margin: 0; padding: 8px 14px 8px 32px; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+.lib-family-note { color: var(--text-3); }
+.lib-about-panel .muted { color: var(--text-3); }
+.lib-licence { margin: 12px 0 0; color: var(--text-3); font-size: 11.5px; line-height: 1.5; }

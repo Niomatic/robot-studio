@@ -1,8 +1,6 @@
-import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { CATEGORY_LABEL, type ModuleDef } from '@core/types';
-import { CategoryIcon } from '@/ui/CategoryIcon';
-import { moduleSummary } from '@/ui/moduleText';
+import { PartRow } from './PartRow';
 
 interface CatalogListProps {
   modules: ModuleDef[];
@@ -34,26 +32,7 @@ export function CatalogList({ modules, more, picked, query, onPick, onAdd }: Cat
         <div key={title}>
           <div className="lib-group">{title}</div>
           {list.map((m) => (
-            <div key={m.id} className={`lib-item ${picked === m.id ? 'picked' : ''}`} title="Click to look at it · double-click to add it" onClick={() => onPick(m.id)} onDoubleClick={() => onAdd(m.id)}>
-              <div className="ico">
-                <CategoryIcon category={m.category} />
-              </div>
-              <div className="txt">
-                <div className="name">{m.name}</div>
-                <div className="sub">{moduleSummary(m)}</div>
-              </div>
-              {m.manufacturing && <span className="badge make">Made here</span>}
-              <button
-                className="icon-btn sm add"
-                title="Add to the robot"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAdd(m.id);
-                }}
-              >
-                <Plus size={15} />
-              </button>
-            </div>
+            <PartRow key={m.id} def={m} picked={picked === m.id} onPick={onPick} onAdd={onAdd} />
           ))}
         </div>
       ))}
