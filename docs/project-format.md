@@ -23,8 +23,8 @@ when the two disagree, fix the code or change this document in the same change.
   electrical/
     schematic/
       nets.json                  the netlist: what is connected to what
-      sheet.json                 where each symbol sits, on which board and page, and when it last changed
-      wires.json                 the nets drawn by hand: runs pin to pin through bend points, by net id
+      sheet.json                 where each symbol sits (turned, mirrored, its pins flagged not connected), on which board and page, and when it last changed
+      wires.json                 the nets drawn by hand: runs pin to pin through bend points, by net id; the nets drawn with labels by choice
       pictures/part-<id>.webp    a part's picture (also board-<id>, group-<id>), shown on its symbol
     pcb/
       board.json                 the board: outline, footprints placed, copper

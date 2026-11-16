@@ -7,6 +7,11 @@ import { WORKSPACE_LIST } from './workspaces';
 // The code editor does not always type into an <input>, so anything inside it counts as typing too.
 const typing = (el: EventTarget | null): boolean => el instanceof HTMLElement && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable || !!el.closest('.monaco-editor'));
 
+/** Ctrl+ keys and plain keys of a schematic sheet, as the events its sheet listens for. */
+const SHEET_MOD_KEYS: Record<string, string> = { c: 'rs:schematic-copy', v: 'rs:schematic-paste', d: 'rs:schematic-duplicate', a: 'rs:schematic-select-all' };
+const SHEET_KEYS: Record<string, string> = { x: 'rs:schematic-mirror' };
+const own = (keys: Record<string, string>, key: string): string | undefined => (Object.hasOwn(keys, key) ? keys[key] : undefined);
+
 /** Keyboard shortcuts of the whole window. Views listen for the rs:* events they care about. */
 export function useShortcuts(): void {
   useEffect(() => {
@@ -35,6 +40,15 @@ export function useShortcuts(): void {
       if (runRobotKey(e)) return;
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
+      // The schematic's editing keys (Altium's): the sheet that is shown acts on its own selection.
+      // Highlighted text (in the Details panel, say) is copied as text, as anywhere.
+      const textChosen = mod && key === 'c' && !!window.getSelection()?.toString();
+      const sheetKey = s.workspace === 'schematic' && !e.altKey && !textChosen && (mod ? own(SHEET_MOD_KEYS, key) : !e.shiftKey ? own(SHEET_KEYS, key) : undefined);
+      if (sheetKey) {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent(sheetKey));
+        return;
+      }
       if (mod && key === 'z') {
         e.preventDefault();
         void (e.shiftKey ? redo() : undo());

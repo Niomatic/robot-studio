@@ -150,3 +150,15 @@
 .schematic-workspace .schematic-code-link text { fill: var(--accent); font: 600 10.5px var(--font); }
 .schematic-workspace .schematic-code-link:hover rect,
 .schematic-workspace .schematic-code-link:focus-visible rect { stroke-opacity: 1; stroke-width: 1.4; }
+/* A pin left unconnected on purpose: a no-connect flag, as KiCad and Altium draw it. */
+.schematic-workspace .sym .pin-nc { fill: none; stroke: var(--sch-symbol, var(--text)); stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+/* The box a drag on the empty sheet draws: wholly inside it is taken; dragged right to left (crossing), whatever it touches. */
+.schematic-workspace .schematic-select-box { fill: color-mix(in srgb, var(--accent) 9%, transparent); stroke: var(--accent); pointer-events: none; }
+.schematic-workspace .schematic-select-box.crossing { fill: color-mix(in srgb, var(--ok) 9%, transparent); stroke: var(--ok); stroke-dasharray: 6 4; }
+/* What is wrong on the sheet, where it is: a ringed "!" that says what when pointed at. */
+.schematic-workspace .schematic-mark circle { fill: var(--sch-paper); stroke: var(--warn); stroke-width: 1.8; }
+.schematic-workspace .schematic-mark text { fill: var(--warn); font: 700 13px var(--font); pointer-events: none; }
+.schematic-workspace .schematic-mark.error circle { stroke: var(--err); }
+.schematic-workspace .schematic-mark.error text { fill: var(--err); }
+.schematic-workspace .schematic-mark.current circle { fill: var(--warn-soft); stroke-width: 2.6; }
+.schematic-workspace .schematic-marks-button svg { color: var(--warn); }

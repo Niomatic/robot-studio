@@ -42,8 +42,23 @@ export function validateSchematicWires(net: Net, value: unknown): SchematicWire[
   });
 }
 
-/** Wires whose net or pins are gone go; a net left with none is drawn automatically again. */
+/** Whether a net is drawn with a label at each pin by choice (brief 114's "labels by hand"), where it could have been wires. */
+export const drawnAsLabels = (project: Pick<Project, 'schematicLabels'>, netId: string): boolean => !!project.schematicLabels?.includes(netId);
+
+/** Draws a net with labels (true) or as wires again (false); its drawn wires are kept for when it is wires again. */
+export function setDrawnAsLabels(project: Project, netId: string, labels: boolean): void {
+  const kept = (project.schematicLabels ?? []).filter((id) => id !== netId);
+  if (labels) kept.push(netId);
+  if (kept.length) project.schematicLabels = kept.sort(); else delete project.schematicLabels;
+}
+
+/** Wires whose net or pins are gone go; a net left with none is drawn automatically again. A label choice goes with its net. */
 export function pruneSchematicWires(project: Project): void {
+  if (project.schematicLabels) {
+    const nets = new Set(project.nets.map((net) => net.id));
+    const kept = [...new Set(project.schematicLabels.filter((id) => typeof id === 'string' && nets.has(id)))].sort();
+    if (kept.length) project.schematicLabels = kept; else delete project.schematicLabels;
+  }
   const all = project.schematicWires;
   if (!all) return;
   const nets = new Map(project.nets.map((net) => [net.id, new Set(net.nodes.map(key))]));
@@ -58,8 +73,9 @@ export function pruneSchematicWires(project: Project): void {
 
 /** A project file's drawn wires: refused when malformed, pruned when stale. */
 export function normalizeSchematicWires(project: Project): void {
+  if (project.schematicLabels !== undefined && !Array.isArray(project.schematicLabels)) throw new Error('Project schematicLabels must be a list of net ids.');
   const raw = project.schematicWires as unknown;
-  if (raw === undefined) return;
+  if (raw === undefined) { pruneSchematicWires(project); return; }
   if (!record(raw)) throw new Error('Project schematicWires must be an object of net ids.');
   const out: Record<string, SchematicWire[]> = {};
   for (const [id, wires] of Object.entries(raw)) {
@@ -75,6 +91,8 @@ export function normalizeSchematicWires(project: Project): void {
 
 /** Moves the drawing of nets that were merged into one onto the one that stays. */
 export function mergeSchematicWires(project: Project, into: string, from: string): void {
+  // A net that was drawn with labels keeps them once it has taken another in.
+  if (drawnAsLabels(project, from)) setDrawnAsLabels(project, into, true);
   const moved = project.schematicWires?.[from];
   if (!moved) return;
   project.schematicWires![into] = [...(project.schematicWires![into] ?? []), ...moved];

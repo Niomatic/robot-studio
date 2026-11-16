@@ -334,6 +334,7 @@ export function normalizeProject(raw: any): Project {
     ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
     ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),
     ...(raw.schematicWires !== undefined ? { schematicWires: structuredClone(raw.schematicWires) } : {}),
+    ...(raw.schematicLabels !== undefined ? { schematicLabels: structuredClone(raw.schematicLabels) } : {}),
     pcb: {
       width: raw.pcb?.width ?? base.pcb.width,
       height: raw.pcb?.height ?? base.pcb.height,
@@ -359,6 +360,12 @@ export function normalizeProject(raw: any): Project {
     if (part.group !== undefined && !isPartGroup(part.group)) delete part.group;
     // A turn is a quarter turn or nothing (brief 138); whether the symbol can turn is the layout's to say.
     if (part.schematic && !normalizeTurn(part.schematic.rotation)) delete part.schematic.rotation;
+    // A mirror is on or absent; no-connect flags are pin ids, each once (which pins exist is the module's to say).
+    if (part.schematic && part.schematic.mirror !== true) delete part.schematic.mirror;
+    if (part.schematic?.noConnect !== undefined) {
+      const flags = Array.isArray(part.schematic.noConnect) ? [...new Set(part.schematic.noConnect.filter((pin: unknown) => typeof pin === 'string'))].sort() : [];
+      if (flags.length) part.schematic.noConnect = flags; else delete part.schematic.noConnect;
+    }
     // A wire belongs to no sub-assembly (brief 58); its kinds were renamed the day they were made.
     if (part.route) {
       delete part.assemblyId;

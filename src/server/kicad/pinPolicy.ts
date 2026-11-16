@@ -20,10 +20,10 @@ export function sourcePinPolicy(project: Project, lookup: ModuleLookup, matingCo
   return {
     version: 1,
     scope: matingContacts ? 'Carrier mating contacts; device power is checked in the whole-system design.' : 'Whole-system purchased-device pin types from the shared catalog.',
-    noConnectPolicy: matingContacts ? 'Every unused mating contact is intentionally unconnected.' : 'Unused signal/passive/power-output pins are intentional NC. Required power-input and ground pins remain unchecked-open findings.',
+    noConnectPolicy: matingContacts ? 'Every unused mating contact is intentionally unconnected.' : 'Unused signal/passive/power-output pins are intentional NC, and so is any pin flagged not connected on the sheet. Other required power-input and ground pins remain unchecked-open findings.',
     pins: project.parts.flatMap((part) => {
       const def = lookup(part.moduleId);
-      return (def?.pins ?? []).map((pin) => ({ partId: part.id, moduleId: part.moduleId, pinId: pin.id, catalogKind: pin.kind, connected: connected.has(`${part.id}.${pin.id}`), intentionalNoConnect: !connected.has(`${part.id}.${pin.id}`) && intentionalUnused(pin, matingContacts), batteryReturnSource: def ? batteryReturn(def, pin) : false }));
+      return (def?.pins ?? []).map((pin) => ({ partId: part.id, moduleId: part.moduleId, pinId: pin.id, catalogKind: pin.kind, connected: connected.has(`${part.id}.${pin.id}`), intentionalNoConnect: !connected.has(`${part.id}.${pin.id}`) && (intentionalUnused(pin, matingContacts) || !!part.schematic?.noConnect?.includes(pin.id)), ...(part.schematic?.noConnect?.includes(pin.id) ? { flaggedOnSheet: true } : {}), batteryReturnSource: def ? batteryReturn(def, pin) : false }));
     }),
   };
 }

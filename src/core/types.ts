@@ -372,8 +372,11 @@ export interface PartInstance {
   position: Vec3;
   rotation: Vec3;
   /** Symbol position on the schematic sheet (parts with pins only). */
-  /** Where its symbol stands on its sheet; `rotation` turns a two-terminal symbol clockwise in quarter turns (brief 138). */
-  schematic?: { x: number; y: number; rotation?: 0 | 90 | 180 | 270 };
+  /**
+   * Where its symbol stands on its sheet; `rotation` turns a two-terminal symbol clockwise in quarter turns (brief 138),
+   * `mirror` flips it left for right after the turn; `noConnect` names the pins left unconnected on purpose (their flags).
+   */
+  schematic?: { x: number; y: number; rotation?: 0 | 90 | 180 | 270; mirror?: true; noConnect?: string[] };
   visible?: boolean;
   locked?: boolean;
   /** Firmware target overrides for a controller (board variant, upload port). */
@@ -661,6 +664,8 @@ export interface Project {
   schematicOverview?: SchematicOverviewLayout;
   /** How nets are drawn on their sheets where somebody drew them, by net id; drawing only (core/schematicWires.ts). */
   schematicWires?: Record<string, SchematicWire[]>;
+  /** Nets drawn with a label at each pin where they could have been wires, by net id; drawing only (core/schematicWires.ts). */
+  schematicLabels?: string[];
   firmware: FirmwareFile[];
   /** The projection method of this project's drawings; first angle when absent. */
   projection?: Projection;

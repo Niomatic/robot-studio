@@ -53,6 +53,8 @@ export interface SymbolLayout {
   code?: SymbolBounds;
   /** Where a two-terminal symbol's designator, value and captions are written, and its small picture drawn. */
   text?: SymbolText;
+  /** Flipped left for right on its sheet: its pins and strokes, never its writing. */
+  mirrored?: boolean;
 }
 
 /**
@@ -117,7 +119,40 @@ function layoutOf(def: ModuleDef, picture = false): SymbolLayout {
  * pins are drawn (the sheet's "connected pins" view); full bounds and all anchor positions stay fixed.
  * With `picture`, a module box opens with a band for the part's picture and its pins sit lower.
  */
-export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false, turn: SymbolTurn = 0): SymbolLayout {
+export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false, turn: SymbolTurn = 0, mirror = false): SymbolLayout {
+  const layout = uprightLayout(def, only, picture, turn);
+  return mirror && canMirror(def) ? mirrored(layout) : layout;
+}
+
+const flips = new WeakMap<SymbolLayout, SymbolLayout>();
+
+/**
+ * A symbol flipped left for right (as Altium's X): its pins change sides and its strokes turn over, its writing
+ * stays readable where it was — a box keeps its header, a two-terminal symbol its text — and its pins stay on the grid.
+ */
+function mirrored(layout: SymbolLayout): SymbolLayout {
+  const kept = flips.get(layout);
+  if (kept) return kept;
+  const w = layout.width, fx = (x: number) => w - x;
+  const flip = (box: SymbolBounds): SymbolBounds => ({ x0: fx(box.x1), y0: box.y0, x1: fx(box.x0), y1: box.y1 });
+  const side = (s: SymbolSide): SymbolSide => s === 'left' ? 'right' : s === 'right' ? 'left' : s;
+  const pins = layout.pins.map((pin) => ({ ...pin, x: fx(pin.x), side: side(pin.side) }));
+  const out: SymbolLayout = {
+    ...layout,
+    pins,
+    byId: Object.fromEntries(pins.map((pin) => [pin.pin.id, pin])),
+    primitives: layout.primitives.map((shape): SymbolPrimitive => shape.type === 'line' ? { ...shape, x1: fx(shape.x1), x2: fx(shape.x2) }
+      : shape.type === 'circle' ? { ...shape, cx: fx(shape.cx) } : { ...shape, x: fx(shape.x + shape.width) }),
+    body: flip(layout.body),
+    // A two-terminal symbol keeps its writing beside or under itself: its room stays where the writing is.
+    bounds: layout.text ? layout.bounds : flip(layout.bounds),
+    mirrored: true,
+  };
+  flips.set(layout, out);
+  return out;
+}
+
+function uprightLayout(def: ModuleDef, only: Set<string> | undefined, picture: boolean, turn: SymbolTurn): SymbolLayout {
   const device = !def.schematicSymbol && deviceSymbol(def);
   if (device) {
     const pins = device.pins.map(({ pinId, ...at }) => ({ ...at, pin: def.pins!.find((pin) => pin.id === pinId)! }));
@@ -205,10 +240,19 @@ export const symbolTurn = (part: Pick<PartInstance, 'schematic'>): SymbolTurn =>
 /** Whether a module's symbol can be turned: a two-terminal standard symbol (resistor, capacitor, inductor). */
 export const canTurn = (def: ModuleDef | undefined): boolean => !!def?.schematicSymbol && !def.schematicSymbol.kind.startsWith('connector');
 
+/** Whether a part's symbol is flipped left for right on its sheet. */
+export const symbolMirror = (part: Pick<PartInstance, 'schematic'>): boolean => part.schematic?.mirror === true;
+
+/** Whether a module's symbol can be mirrored: a box, a connector or a two-terminal symbol — not a motor's or a battery's drawing. */
+export const canMirror = (def: ModuleDef | undefined): boolean => !!def?.pins?.length && (!!def.schematicSymbol || !deviceSymbol(def));
+
+/** The pins of a part marked "not connected" on purpose (a no-connect flag, as KiCad's and Altium's). */
+export const noConnectPins = (part: Pick<PartInstance, 'schematic'>): ReadonlySet<string> => new Set(part.schematic?.noConnect ?? []);
+
 /** A part's symbol as its sheet draws it: with the band for its picture when it has one, turned as it is turned. */
 export function partSymbolLayout(project: Project, lookup: ModuleLookup, part: PartInstance, only?: Set<string>): SymbolLayout | null {
   const def = lookup(part.moduleId);
-  return def?.pins?.length ? symbolLayout(def, only, !!schematicPicture(project, lookup, part), symbolTurn(part)) : null;
+  return def?.pins?.length ? symbolLayout(def, only, !!schematicPicture(project, lookup, part), symbolTurn(part), symbolMirror(part)) : null;
 }
 
 function freeSlot(occupied: Box[], def: ModuleDef, columnX = COLUMN_X, me = symbolLayout(def), accept?: (at: { x: number; y: number }) => boolean): { x: number; y: number } {

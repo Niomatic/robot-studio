@@ -30,7 +30,7 @@ function sheet() {
   return { get project() { return project; }, run };
 }
 const drawn = (project: Project, moved: { id: string; x: number; y: number } | null = null) => {
-  const symbols = sheetSymbols(project, lookup, true, moved);
+  const symbols = sheetSymbols(project, lookup, true, moved && { [moved.id]: moved });
   return { symbols, nets: sheetNets(project, lookup, symbols) };
 };
 

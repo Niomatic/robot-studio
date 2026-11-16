@@ -25,7 +25,7 @@ function faces(project: Project, lookup: ModuleLookup): Map<string, Face> {
     if (!electricalRole(def)) continue;
     const at = schematicSheetOfPart(project, part.id);
     const sheet = at ? `${at.boardId}/${at.sheetId}` : null;
-    out.set(part.id, { sheet, face: JSON.stringify([part.name, part.moduleId, sheet, part.schematic ?? null, part.schematicAppearance ?? null, def!.pins, (nets.get(part.id) ?? []).map((net) => [net, project.schematicWires?.[net.id] ?? null])]) });
+    out.set(part.id, { sheet, face: JSON.stringify([part.name, part.moduleId, sheet, part.schematic ?? null, part.schematicAppearance ?? null, def!.pins, (nets.get(part.id) ?? []).map((net) => [net, project.schematicWires?.[net.id] ?? null, !!project.schematicLabels?.includes(net.id)])]) });
   }
   return out;
 }

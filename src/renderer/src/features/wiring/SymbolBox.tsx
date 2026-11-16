@@ -104,6 +104,8 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
   const captions = standard ? labelLines(metadata, 22).slice(0, 2) : [];
   // A standard component shows what it physically is, small: a tantalum is told from an electrolytic at a glance (brief 134).
   const thumb = standard && standardPictureUrl(def.id);
+  // Pins left unconnected on purpose carry a no-connect flag: an × where a wire would attach.
+  const flagged = new Set(part.schematic?.noConnect ?? []);
   return (
     <g className={`sym ${standard ? 'schematic-standard' : device ? `schematic-device schematic-${device}` : 'schematic-module'} ${selected ? 'selected' : ''} ${flash ? 'agent' : ''}`} transform={`translate(${sym.x},${sym.y})`} data-part-id={part.id}>
       <title>{`${part.id} · ${part.name} · ${def.name}${standard ? ` · ${standard.value}` : ''}${hidden ? ` · ${hidden} free pins hidden` : ''}`}</title>
@@ -139,7 +141,7 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
         const active = from?.partId === part.id && from.pinId === pin.id;
         const at = pinText(side, x, y, width, height);
         return (
-          <g key={pin.id} opacity={lit && !lit.has(key) ? 0.35 : 1}>
+          <g key={pin.id} className="pin" data-pin-id={pin.id} opacity={lit && !lit.has(key) ? 0.35 : 1}>
             {!standard && !device && <>
               <line className="pin-line" x1={at.edgeX} y1={at.edgeY} x2={x} y2={y} />
               <text className="pin-label" x={at.nameX} y={at.nameY} textAnchor={at.anchor} pointerEvents="none">{pin.name}</text>
@@ -149,7 +151,7 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
               <text className="schematic-pin-id" x={side === 'left' ? x + 25 : side === 'right' ? x - 25 : x + 8} y={side === 'bottom' ? y - 9 : side === 'top' ? y + 17 : y + 5} textAnchor={side === 'right' ? 'end' : 'start'} pointerEvents="none">{side === 'left' || side === 'right' ? pin.name : pin.id}</text>
               {pin.name !== pin.id && <text className="schematic-pin-id" x={side === 'left' ? x + 5 : side === 'right' ? x - 5 : 80} y={side === 'top' ? 20 : side === 'bottom' ? height - 10 : y - 6} textAnchor={side === 'right' ? 'end' : 'start'} pointerEvents="none">{side === 'left' || side === 'right' ? pin.id : pin.name}</text>}
             </>}
-            {connector && <text className="schematic-pin-id" x={17} y={y - 6} textAnchor="middle" pointerEvents="none">{pin.id}</text>}
+            {connector && <text className="schematic-pin-id" x={layout.mirrored ? width - 17 : 17} y={y - 6} textAnchor="middle" pointerEvents="none">{pin.id}</text>}
             <circle
               className="pin-hit"
               cx={x}
@@ -163,7 +165,9 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
             >
               <title>{`${key} · ${pin.kind.replace('_', ' ')}${pin.functions ? ` · ${pin.functions.join(', ')}` : ''}`}</title>
             </circle>
-            <circle className={`pin-dot ${wired.has(key) ? 'wired' : ''} ${active ? 'active' : ''}`} cx={x} cy={y} r={3} />
+            {flagged.has(pin.id) && !wired.has(key)
+              ? <path className="pin-nc" d={`M${x - 5},${y - 5}L${x + 5},${y + 5}M${x - 5},${y + 5}L${x + 5},${y - 5}`}><title>{`${key} is left unconnected on purpose`}</title></path>
+              : <circle className={`pin-dot ${wired.has(key) ? 'wired' : ''} ${active ? 'active' : ''}`} cx={x} cy={y} r={3} />}
           </g>
         );
       })}

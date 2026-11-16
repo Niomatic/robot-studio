@@ -29,8 +29,8 @@ export interface SheetView {
   onWheel(e: WheelEvent): void;
   /** Frames a rectangle of the sheet, leaving room for panels that float over the view. */
   fit(width: number, height: number, margin?: { left?: number; right?: number; top?: number; bottom?: number }): void;
-  /** Pointer-down on the background starts a pan. */
-  beginPan(e: ReactPointerEvent): void;
+  /** Pointer-down on the background starts a pan; with `right`, the right button pans too (a drag that never moves is still a right-click). */
+  beginPan(e: ReactPointerEvent, right?: boolean): void;
   /** Call on every pointer move; true while a pan is under way. */
   movePan(e: ReactPointerEvent): boolean;
   /** Ends a pan: "click" when the pointer never really moved, "pan" when it did, null when none was under way. */
@@ -91,9 +91,9 @@ export function useSheetView(remembered: SheetPlace, zoom: { min: number; max: n
       const k = Math.min(zoom.max, Math.max(zoom.min, Math.min((r.width - left - right) / width, (r.height - top - bottom) / height)));
       setView({ k, x: left + (r.width - left - right - width * k) / 2, y: top + (r.height - top - bottom - height * k) / 2 });
     },
-    beginPan(e) {
-      if (e.button !== 0 && e.button !== 1) return;
-      (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    beginPan(e, right = false) {
+      if (e.button !== 0 && e.button !== 1 && !(right && e.button === 2)) return;
+      try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* a pointer that cannot be captured still pans while it is over the sheet */ }
       pan.current = { startX: e.clientX, startY: e.clientY, origX: view.x, origY: view.y, moved: false };
     },
     movePan(e) {

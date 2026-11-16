@@ -20,6 +20,7 @@ import { normalizeSchematicOverview } from './schematicOverview';
 import { stampSchematicEdits } from './schematicEdits';
 import { attachedParts } from './commands/shared';
 import { applyWireCommand, type WireCommand } from './commands/wires';
+import { applySchematicCopyCommand, type SchematicCopyCommand } from './commands/schematicCopy';
 import { pruneControls } from './controls';
 import { pruneExtensions } from './extensions';
 import { pruneMotions } from './motion';
@@ -32,7 +33,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
 
 export type CommandType = Command['type'];
 
@@ -90,7 +91,13 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'schematic.arrange':
     case 'schematic.move':
     case 'schematic.wires.set':
+    case 'schematic.shift':
+    case 'schematic.noConnect':
+    case 'schematic.labels':
       result = applyNetCommand(p, cmd, lookup);
+      break;
+    case 'schematic.copy':
+      result = applySchematicCopyCommand(p, cmd, lookup);
       break;
 
     case 'mate.create':

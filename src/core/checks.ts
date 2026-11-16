@@ -75,8 +75,10 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
     const def = lookup(part.moduleId);
     if (!def?.pins?.length) continue;
     const anyWired = def.pins.some((x) => connected.has(`${part.id}.${x.id}`));
-    const powerIn = def.pins.filter((x) => x.kind === 'power_in');
-    const grounds = def.pins.filter((x) => x.kind === 'ground');
+    // A pin flagged "not connected" was left open on purpose: it is not asked for.
+    const open = new Set(part.schematic?.noConnect ?? []);
+    const powerIn = def.pins.filter((x) => x.kind === 'power_in' && !open.has(x.id));
+    const grounds = def.pins.filter((x) => x.kind === 'ground' && !open.has(x.id));
     if (powerIn.length && !powerIn.some((x) => connected.has(`${part.id}.${x.id}`))) {
       const controller = !!def.programmable;
       if (anyWired || !controller) {

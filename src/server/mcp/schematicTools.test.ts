@@ -29,7 +29,7 @@ describe('schematic sheet MCP tools', () => {
   it('creates and reads real page membership with original remote net references', () => {
     const t = fixture();
     try {
-      expect(t.writes).toEqual(['draw_schematic_wires', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
+      expect(t.writes).toEqual(['draw_schematic_wires', 'draw_schematic_net_as_labels', 'move_schematic_symbols', 'copy_schematic_parts', 'mark_no_connect', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
       const sheet = t.call('create_schematic_sheet', { boardId: 'PCB1', name: 'Power supply' });
       t.call('assign_to_schematic_sheet', { boardId: 'PCB1', sheetId: sheet.id, partIds: [t.parts[1]] });
       expect(t.call('list_schematic_sheets').sheets.map((page: { id: string; parts: string[] }) => ({ id: page.id, parts: page.parts }))).toEqual([{ id: 'SCH1', parts: [t.parts[0]] }, { id: sheet.id, parts: [t.parts[1]] }]);
@@ -71,6 +71,29 @@ describe('schematic sheet MCP tools', () => {
       expect(() => t.call('draw_schematic_wires', { net: 'SHEET_LINK', wires: [{ from: `${t.parts[0]}.1`, to: `${t.parts[0]}.2` }] })).toThrow(/not a pin of net/);
       t.call('draw_schematic_wires', { net: 'SHEET_LINK', wires: null });
       expect(t.store.project.schematicWires).toBeUndefined();
+    } finally { t.store.flush(); }
+  });
+
+  it('lets agents edit a sheet as a person does: labels, a block moved, a piece copied, a pin flagged, what looks wrong', () => {
+    const t = fixture();
+    try {
+      const [r1, r2] = t.parts;
+      expect(t.call('draw_schematic_net_as_labels', { net: 'SHEET_LINK', labels: true })).toMatchObject({ drawnAs: 'labels' });
+      const sheet = () => t.call('get_schematic_sheet', { boardId: 'PCB1' }).drawing;
+      expect(sheet().nets.find((net: { net: string }) => net.net === 'SHEET_LINK')).toMatchObject({ drawnAs: 'labels', labelsByChoice: true });
+      t.call('draw_schematic_net_as_labels', { net: 'SHEET_LINK', labels: false });
+      const before = t.store.project.parts.map((part) => part.schematic);
+      expect(t.call('move_schematic_symbols', { partIds: t.parts, dx: 40, dy: 20 })).toMatchObject({ by: [40, 20] });
+      expect(t.store.project.parts.map((part) => part.schematic)).toEqual(before.map((at) => ({ ...at!, x: at!.x + 40, y: at!.y + 20 })));
+      const copied = t.call('copy_schematic_parts', { partIds: t.parts, at: { x: 1000, y: 1000 } });
+      expect(copied.ids).toHaveLength(2);
+      const link = t.store.project.nets.find((net) => net.nodes.some((node) => node.partId === copied.ids[0]))!;
+      expect(link.name).toBe('SHEET_LINK_2');
+      t.call('mark_no_connect', { pins: [`${r1}.2`] });
+      expect(sheet().symbols.find((sym: { part: string }) => sym.part === r1).noConnect).toEqual([`${r1}.2`]);
+      expect(() => t.call('mark_no_connect', { pins: [`${r1}.1`] })).toThrow(/disconnect it/);
+      expect(sheet().findings).toEqual([]);
+      expect(r2).toBeTruthy();
     } finally { t.store.flush(); }
   });
 });

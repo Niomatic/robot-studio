@@ -2,9 +2,9 @@ import { arrangeSchematic } from '../schematic';
 import { boardLayout, projectBoards, projectForBoard } from '../boards';
 import { projectForSchematicSheet } from '../schematicSheets';
 import { round } from '../math';
-import { mergeSchematicWires, validateSchematicWires, type SchematicWire } from '../schematicWires';
+import { mergeSchematicWires, setDrawnAsLabels, validateSchematicWires, type SchematicWire } from '../schematicWires';
 import type { ModuleLookup, Net, PinRef, Project } from '../types';
-import { turnOf } from './parts';
+import { keptMarks, mirrorOf, turnOf } from './parts';
 import { AUTO_NET, defOf, findNet, nextAutoNetName, nextSeqId, partOf, pruneNets, uniqueNetName } from './shared';
 
 /** Commands on the wiring: nets that join pins, and where the symbols sit on the sheet. */
@@ -16,9 +16,15 @@ export type NetCommand =
   /** Puts every symbol of the wiring sheet back in tidy columns. */
   | { type: 'schematic.arrange'; boardId?: string | null; sheetId?: string }
   /** Moves a symbol on its sheet and joins the pins that came to rest on a pin or a wire, as one step (brief 136). */
-  | { type: 'schematic.move'; id: string; x: number; y: number; rotation?: number; connect: PinRef[][] }
+  | { type: 'schematic.move'; id: string; x: number; y: number; rotation?: number; mirror?: boolean; connect: PinRef[][] }
+  /** Moves several symbols together by (dx, dy): runs drawn by hand between two of them move along; joins what their pins came to rest on. */
+  | { type: 'schematic.shift'; ids: string[]; dx: number; dy: number; connect?: PinRef[][] }
+  /** Flags pins as left unconnected on purpose (on: true), or takes the flags away (a no-connect flag, as in KiCad). */
+  | { type: 'schematic.noConnect'; pins: PinRef[]; on: boolean }
   /** How one net is drawn on its sheet: pin-to-pin runs with bend points; null draws it automatically again. */
-  | { type: 'schematic.wires.set'; net: string; wires: SchematicWire[] | null };
+  | { type: 'schematic.wires.set'; net: string; wires: SchematicWire[] | null }
+  /** Draws a net with a label at each pin (true) or as wires again (false), where it could be wires. */
+  | { type: 'schematic.labels'; net: string; labels: boolean };
 
 type Result = Record<string, unknown>;
 
@@ -78,6 +84,8 @@ function connect(p: Project, cmd: Extract<NetCommand, { type: 'net.connect' }>, 
     p.nets = p.nets.filter((n) => n !== other);
   }
   for (const r of refs) if (!net.nodes.some((x) => samePin(x, r))) net.nodes.push(r);
+  // A pin that is connected is no longer left unconnected on purpose: its flag goes.
+  for (const r of refs) clearNoConnect(p, r);
   if (cmd.name) net.name = uniqueNetName(p, cmd.name, net.id);
   else if (!net.name || AUTO_NET.test(net.name)) net.name = suggestNetName(p, lookup, net);
   return { net: net.name, netId: net.id, pins: net.nodes.map((nd) => `${nd.partId}.${nd.pinId}`) };
@@ -134,10 +142,63 @@ function move(p: Project, cmd: Extract<NetCommand, { type: 'schematic.move' }>, 
   const part = partOf(p, cmd.id);
   const x = round(cmd.x, 1), y = round(cmd.y, 1);
   if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('A symbol needs finite x and y sheet coordinates.');
-  part.schematic = { x, y, ...turnOf(cmd.rotation, part, defOf(lookup, part.moduleId)) };
+  const def = defOf(lookup, part.moduleId);
+  part.schematic = { x, y, ...turnOf(cmd.rotation, part, def), ...mirrorOf(cmd.mirror, part, def), ...keptMarks(part) };
   // Pairs of pins, never net ids: an earlier pair of the same move may have merged the net a later one names.
-  const connected = cmd.connect.map((pins) => connect(p, { type: 'net.connect', pins }, lookup).net);
+  const connected = (cmd.connect ?? []).map((pins) => connect(p, { type: 'net.connect', pins }, lookup).net);
   return { id: part.id, schematic: part.schematic, connected };
+}
+
+function shift(p: Project, cmd: Extract<NetCommand, { type: 'schematic.shift' }>, lookup: ModuleLookup): Result {
+  if (!Array.isArray(cmd.ids) || !cmd.ids.length) throw new Error('Name the symbols to move.');
+  if (!Number.isFinite(cmd.dx) || !Number.isFinite(cmd.dy) || Math.abs(cmd.dx) > 1e5 || Math.abs(cmd.dy) > 1e5) throw new Error('dx and dy are finite sheet units within ±100000.');
+  const ids = new Set(cmd.ids);
+  const parts = [...ids].map((id) => partOf(p, id));
+  for (const part of parts) if (!defOf(lookup, part.moduleId).pins?.length) throw new Error(`${part.id} has no symbol on the schematic: it has no electrical pins.`);
+  const dx = round(cmd.dx, 1), dy = round(cmd.dy, 1);
+  for (const part of parts) {
+    const at = part.schematic ?? { x: 60, y: 40 };
+    part.schematic = { ...at, x: round(at.x + dx, 1), y: round(at.y + dy, 1) };
+  }
+  // A run drawn by hand between two symbols that move together moves with them; one that leaves the group turns a corner at its pin.
+  let carried = 0;
+  for (const wires of Object.values(p.schematicWires ?? {})) for (const wire of wires) {
+    if (!ids.has(wire.from.partId) || !ids.has(wire.to.partId)) continue;
+    wire.via = wire.via.map(([x, y]) => [round(x + dx, 1), round(y + dy, 1)]);
+    carried++;
+  }
+  const connected = (cmd.connect ?? []).map((pins) => connect(p, { type: 'net.connect', pins }, lookup).net);
+  return { moved: [...ids], by: [dx, dy], wiresCarried: carried, connected };
+}
+
+function clearNoConnect(p: Project, ref: PinRef): void {
+  const place = p.parts.find((part) => part.id === ref.partId)?.schematic;
+  if (!place?.noConnect) return;
+  place.noConnect = place.noConnect.filter((pin) => pin !== ref.pinId);
+  if (!place.noConnect.length) delete place.noConnect;
+}
+
+function noConnect(p: Project, cmd: Extract<NetCommand, { type: 'schematic.noConnect' }>, lookup: ModuleLookup): Result {
+  if (!Array.isArray(cmd.pins) || !cmd.pins.length) throw new Error('No pins given.');
+  for (const ref of cmd.pins) {
+    checkPin(p, lookup, ref);
+    const net = cmd.on && p.nets.find((item) => item.nodes.some((node) => samePin(node, ref)));
+    if (net) throw new Error(`${ref.partId}.${ref.pinId} is connected (net ${net.name}): disconnect it before flagging it as not connected.`);
+  }
+  for (const ref of cmd.pins) {
+    if (!cmd.on) { clearNoConnect(p, ref); continue; }
+    const part = partOf(p, ref.partId);
+    part.schematic ??= { x: 60, y: 40 };
+    part.schematic.noConnect = [...new Set([...(part.schematic.noConnect ?? []), ref.pinId])].sort();
+  }
+  return { [cmd.on ? 'flagged' : 'cleared']: cmd.pins.map((ref) => `${ref.partId}.${ref.pinId}`) };
+}
+
+function labels(p: Project, cmd: Extract<NetCommand, { type: 'schematic.labels' }>): Result {
+  const net = findNet(p, cmd.net);
+  if (typeof cmd.labels !== 'boolean') throw new Error('labels is true (a label at each pin) or false (wires).');
+  setDrawnAsLabels(p, net.id, cmd.labels);
+  return { netId: net.id, net: net.name, drawnAs: cmd.labels ? 'labels' : 'wires' };
 }
 
 function drawWires(p: Project, cmd: Extract<NetCommand, { type: 'schematic.wires.set' }>): Result {
@@ -167,5 +228,11 @@ export function applyNetCommand(p: Project, cmd: NetCommand, lookup: ModuleLooku
       return move(p, cmd, lookup);
     case 'schematic.wires.set':
       return drawWires(p, cmd);
+    case 'schematic.shift':
+      return shift(p, cmd, lookup);
+    case 'schematic.noConnect':
+      return noConnect(p, cmd, lookup);
+    case 'schematic.labels':
+      return labels(p, cmd);
   }
 }

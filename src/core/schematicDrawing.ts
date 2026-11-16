@@ -1,8 +1,8 @@
 import { AUTO_NET } from './commands/shared';
 import { isStandardId } from './library/standard';
-import { schematicPicture, schematicTitle, symbolLayout, symbolTurn, type SymbolLayout } from './schematic';
+import { schematicPicture, schematicTitle, symbolLayout, symbolMirror, symbolTurn, type SymbolLayout } from './schematic';
 import { outward, routeConnections, segmentsOf, wireGeometry, type WireLink, type WirePoint, type WireSegment } from './schematicRouting';
-import { wirePath } from './schematicWires';
+import { drawnAsLabels, wirePath } from './schematicWires';
 import { codeEntry } from './sketch';
 import type { SymbolSide } from './symbols';
 import type { ModuleDef, ModuleLookup, Net, PartInstance, PinRef, Project } from './types';
@@ -67,6 +67,14 @@ export interface SheetNet {
   nameAt?: WirePoint & { anchor: 'start' | 'middle' | 'end' };
   /** Original net endpoints that live on another sheet. */
   offSheet: PinRef[];
+  /** Drawn with labels because somebody chose it, though all of it is on this sheet and it is no supply. */
+  byChoice?: boolean;
+}
+
+/** A net of supply or ground, by the pins on it: what is drawn with labels and power symbols, and what a copied part keeps. */
+export function netPowerKind(project: Project, lookup: ModuleLookup, net: Net): 'ground' | 'rail' | null {
+  const kinds = net.nodes.map((ref) => lookup(project.parts.find((p) => p.id === ref.partId)?.moduleId ?? '')?.pins?.find((x) => x.id === ref.pinId)?.kind);
+  return kinds.includes('ground') ? 'ground' : kinds.some((kind) => kind === 'power_in' || kind === 'power_out') ? 'rail' : null;
 }
 
 interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -129,16 +137,16 @@ export const wiredPins = (project: Project): Set<string> => new Set(project.nets
  * The symbols of the sheet. With `allPins` false a symbol shows only its connected pins,
  * which is what keeps a 40-pin board readable; a part with nothing connected shows them all.
  */
-export function sheetSymbols(project: Project, lookup: ModuleLookup, allPins: boolean, moved: { id: string; x: number; y: number } | null): Sym[] {
+export function sheetSymbols(project: Project, lookup: ModuleLookup, allPins: boolean, moved: Readonly<Record<string, { x: number; y: number }>> | null): Sym[] {
   const wired = wiredPins(project);
   const list: Sym[] = [];
   for (const part of project.parts) {
     const def = lookup(part.moduleId);
     if (!def?.pins?.length) continue;
     const connected = new Set(def.pins.filter((pin) => wired.has(`${part.id}.${pin.id}`)).map((pin) => pin.id));
-    const at = moved?.id === part.id ? moved : (part.schematic ?? { x: 60, y: 40 });
+    const at = moved?.[part.id] ?? part.schematic ?? { x: 60, y: 40 };
     const picture = schematicPicture(project, lookup, part);
-    const layout = symbolLayout(def, allPins || !connected.size ? undefined : connected, !!picture, symbolTurn(part));
+    const layout = symbolLayout(def, allPins || !connected.size ? undefined : connected, !!picture, symbolTurn(part), symbolMirror(part));
     list.push({ part, def, layout, x: at.x, y: at.y, ...(picture ? { picture, ...schematicTitle(part, def) } : {}), ...(def.programmable ? { code: codeEntry(project, part.id, def) } : {}) });
   }
   return list;
@@ -192,7 +200,7 @@ function crossings(views: SheetNet[]): void {
 /** Electrical identities stay global; only their local drawing is routed here. */
 export function sheetNets(project: Project, lookup: ModuleLookup, symbols: Sym[]): SheetNet[] {
   const bodies: Box[] = symbols.map((s) => ({ x0: s.x + s.layout.body.x0, y0: s.y + s.layout.body.y0, x1: s.x + s.layout.body.x1, y1: s.y + s.layout.body.y1 }));
-  const allPins = symbols.flatMap((s) => symbolLayout(s.def, undefined, !!s.picture, symbolTurn(s.part)).pins.map((pin): End => ({ x: s.x + pin.x, y: s.y + pin.y, side: pin.side, ref: { partId: s.part.id, pinId: pin.pin.id } })));
+  const allPins = symbols.flatMap((s) => symbolLayout(s.def, undefined, !!s.picture, symbolTurn(s.part), symbolMirror(s.part)).pins.map((pin): End => ({ x: s.x + pin.x, y: s.y + pin.y, side: pin.side, ref: { partId: s.part.id, pinId: pin.pin.id } })));
   const symbolById = new Map(symbols.map((sym) => [sym.part.id, sym]));
   const pinLabels = allPins.flatMap((pin): Box[] => {
     const sym = symbolById.get(pin.ref.partId)!;
@@ -210,19 +218,18 @@ export function sheetNets(project: Project, lookup: ModuleLookup, symbols: Sym[]
   const reserved: Box[] = symbols.flatMap(annotations);
   const nameBoxes = new Map<Net, Box>();
   const foreign: WireSegment[] = [];
-  const kindOf = (ref: PinRef) => lookup(project.parts.find((p) => p.id === ref.partId)?.moduleId ?? '')?.pins?.find((x) => x.id === ref.pinId)?.kind;
   const views: SheetNet[] = project.nets.flatMap((net) => {
     const ends = net.nodes.map((ref) => endOf(symbols, ref)).filter((e): e is End => e !== null);
     if (!ends.length) return [];
     const local = new Set(ends.map((end) => pinKey(end.ref)));
     const offSheet = net.nodes.filter((ref) => !local.has(pinKey(ref)));
-    const kinds = net.nodes.map(kindOf);
-    const powerKind = kinds.includes('ground') ? 'ground' as const : kinds.some((kind) => kind === 'power_in' || kind === 'power_out') ? 'rail' as const : null;
+    const powerKind = netPowerKind(project, lookup, net);
     const own = new Set(net.nodes.map(pinKey));
     const pinObstacles = leads.filter(({ pin }) => !own.has(pinKey(pin.ref))).map(({ box }) => box);
     const obstacles = [...bodies, ...reserved, ...pinObstacles];
-    // Supplies and nets that leave the sheet are drawn with labels; the rest as wires, by hand where somebody drew them.
-    const wired = !powerKind && !offSheet.length;
+    // Supplies, nets that leave the sheet and nets somebody chose to label are drawn with labels; the rest as wires, by hand where somebody drew them.
+    const byChoice = !powerKind && !offSheet.length && drawnAsLabels(project, net.id);
+    const wired = !powerKind && !offSheet.length && !byChoice;
     const drawn = wired ? drawnLinks(project, net, ends) : [];
     const routed = wired ? routeConnections(ends, obstacles, [], foreign, drawn) : null;
     const geometry = routed ?? (drawn.length ? { ...wireGeometry(drawn.flatMap((link) => segmentsOf(link.points)), ends), links: drawn } : null);
@@ -259,6 +266,7 @@ export function sheetNets(project: Project, lookup: ModuleLookup, symbols: Sym[]
       hops: [],
       labelText,
       ...(nameAt ? { nameAt } : {}),
+      ...(byChoice ? { byChoice } : {}),
     }];
   });
   crossings(views);

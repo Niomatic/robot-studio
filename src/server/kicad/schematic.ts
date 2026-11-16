@@ -96,7 +96,8 @@ function nativeCircuit(project: Project, lookup: ModuleLookup, options: CircuitO
       const schematicPort = `schp_${index}_${pinIndex}`;
       const center = point(at.x + position.x, at.y + position.y);
       const number = graphic ? Number(pin.id) : pinIndex + 1;
-      const noConnect = !connectedPins.has(`${part.id}.${pin.id}`) && (options.markUnused || ((options.markUnusedSignals ?? true) && intentionalUnused(pin)));
+      // A pin flagged "not connected" on the sheet is a no-connect in KiCad too, whatever kind it is.
+      const noConnect = !connectedPins.has(`${part.id}.${pin.id}`) && (options.markUnused || !!part.schematic?.noConnect?.includes(pin.id) || ((options.markUnusedSignals ?? true) && intentionalUnused(pin)));
       out.push({ type: 'source_port', source_port_id: sourcePort, source_component_id: source, name: pin.id, pin_number: number, port_hints: [pin.id, `pin${number}`], subcircuit_id: 'root', ...nativePinFlags(def, pin), ...(noConnect ? { do_not_connect: true } : {}) });
       // The pinned custom-symbol builder deduplicates display labels; repeated 5V/GND names must keep distinct terminals.
       out.push({ type: 'schematic_port', ...sheet, schematic_port_id: schematicPort, schematic_component_id: schematic, source_port_id: sourcePort, pin_number: number, display_pin_label: pin.id, center, side_of_component: position.side, distance_from_component_edge: 0 });

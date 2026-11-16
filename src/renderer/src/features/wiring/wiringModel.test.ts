@@ -76,7 +76,7 @@ describe('shared schematic sheet contract', () => {
     expect(view.ends).toHaveLength(2);
     expect(view.labelled).toBe(false);
     expect(view.paths.some((path) => path.includes('140,260'))).toBe(true);
-    const moved = sheetSymbols(projectForBoard(t.project, 'PCB1'), t.lookup, false, { id: t.a, x: 180, y: 300 });
+    const moved = sheetSymbols(projectForBoard(t.project, 'PCB1'), t.lookup, false, { [t.a]: { x: 180, y: 300 } });
     expect(endOf(moved, { partId: t.a, pinId: '2' })).toEqual({ x: 220, y: 360, side: 'bottom', ref: { partId: t.a, pinId: '2' } });
     expect(t.project.parts.find((part) => part.id === t.a)!.schematic).toEqual({ x: 100, y: 200 });
     expect(netViews(t.project, t.lookup, [])).toEqual([]);

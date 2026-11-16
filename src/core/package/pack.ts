@@ -110,7 +110,7 @@ export function packProject({ project, library, generator }: PackInput): Package
   place();
   sheet();
   // How nets are drawn where somebody drew them: the drawing, by net id, apart from the netlist.
-  keys('electrical/schematic/wires.json', 'data', 'Drawn wires', ['schematicWires'], count(Object.keys(project.schematicWires ?? {}).length, 'net') + ' drawn by hand');
+  keys('electrical/schematic/wires.json', 'data', 'Drawn wires', ['schematicWires', 'schematicLabels'], count(Object.keys(project.schematicWires ?? {}).length, 'net') + ' drawn by hand' + (project.schematicLabels?.length ? `, ${count(project.schematicLabels.length, 'net')} as labels` : ''));
   // Keys of the multi-board schematic: the boards of the robot and how its drawings look.
   keys('electrical/schematic/appearance.json', 'data', 'Schematic appearance', ['schematicAppearance']);
   keys('electrical/schematic/overview.json', 'data', 'System overview layout', ['schematicOverview']);

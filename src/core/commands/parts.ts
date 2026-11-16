@@ -4,7 +4,7 @@ import { boundsOverlap, geometryBounds, partWorldBounds, unionBounds } from '../
 import { isFiniteVec3, poseMatrix, round, roundVec } from '../math';
 import { defaultFirmware } from '../pinmap';
 import { checkedRoute } from '../routes';
-import { canTurn, nextSchematicSlot } from '../schematic';
+import { canMirror, canTurn, nextSchematicSlot } from '../schematic';
 import { SYMBOL_TURNS, type SymbolTurn } from '../symbols';
 import { touchesNothing } from '../schematicConnect';
 import { projectForSchematicSheet, schematicSheetById, schematicSheetOfPart } from '../schematicSheets';
@@ -20,7 +20,7 @@ export type PartCommand =
   | {
       type: 'part.update';
       id: string;
-      patch: { name?: string; position?: Vec3; rotation?: Vec3; schematic?: { x: number; y: number; rotation?: number }; visible?: boolean; locked?: boolean };
+      patch: { name?: string; position?: Vec3; rotation?: Vec3; schematic?: { x: number; y: number; rotation?: number; mirror?: boolean }; visible?: boolean; locked?: boolean };
       /** Parts mated onto this one always move with it; `false` is refused when there are any. */
       moveAttached?: boolean;
     }
@@ -75,6 +75,18 @@ export function turnOf(asked: unknown, part: PartInstance, def: ModuleDef): { ro
   if (!canTurn(def)) throw new Error(`${part.id} cannot be turned on the sheet: only a two-terminal symbol — a resistor, a capacitor, an inductor — turns.`);
   return { rotation: asked as SymbolTurn };
 }
+
+/** Whether a symbol stands mirrored after a move: as it stood when nothing is asked, else as asked — where it can be. */
+export function mirrorOf(asked: unknown, part: PartInstance, def: ModuleDef): { mirror?: true } {
+  if (asked === undefined) return part.schematic?.mirror && canMirror(def) ? { mirror: true } : {};
+  if (typeof asked !== 'boolean') throw new Error('mirror is true (flipped left for right) or false.');
+  if (!asked) return {};
+  if (!canMirror(def)) throw new Error(`${part.id} cannot be mirrored on the sheet: a motor's or a battery's drawing keeps its side.`);
+  return { mirror: true };
+}
+
+/** What a symbol keeps when it is placed again: its no-connect flags. */
+export const keptMarks = (part: PartInstance): { noConnect?: string[] } => part.schematic?.noConnect?.length ? { noConnect: part.schematic.noConnect } : {};
 
 /** Where a new symbol goes on its sheet: the next free place where none of its pins rests on a pin or a wire (brief 136). */
 function symbolPlace(sheet: Project, lookup: ModuleLookup, part: PartInstance, def: ModuleDef): { x: number; y: number } {
@@ -142,7 +154,8 @@ function update(p: Project, cmd: Extract<PartCommand, { type: 'part.update' }>, 
     if (!patch.schematic || !Number.isFinite(patch.schematic.x) || !Number.isFinite(patch.schematic.y)) throw new Error('schematic must contain finite x and y sheet coordinates.');
     const x = round(patch.schematic.x, 1), y = round(patch.schematic.y, 1);
     if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('schematic coordinates are too large to store as finite values.');
-    part.schematic = { x, y, ...turnOf(patch.schematic.rotation, part, defOf(lookup, part.moduleId)) };
+    const def = defOf(lookup, part.moduleId);
+    part.schematic = { x, y, ...turnOf(patch.schematic.rotation, part, def), ...mirrorOf(patch.schematic.mirror, part, def), ...keptMarks(part) };
   }
   if (patch.visible !== undefined) part.visible = patch.visible;
   if (patch.locked !== undefined) part.locked = patch.locked;
@@ -176,10 +189,14 @@ function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate
 }
 
 /** A copy of one part, `shift` mm further along X (a wire keeps its route), added to the project. */
-function copyOf(p: Project, lookup: ModuleLookup, src: PartInstance, def: ModuleDef, shift: number): PartInstance {
+/**
+ * A copy of one part, `shift` mm further along X (a wire keeps its route), added to the project. `onto` puts it on
+ * another board's sheet, `place` its symbol where it says (the next free place on its sheet when absent).
+ */
+export function copyOf(p: Project, lookup: ModuleLookup, src: PartInstance, def: ModuleDef, shift: number, onto?: { boardId: string; sheetId: string }, place?: { x: number; y: number }): PartInstance {
   const id = nextPartId(p, def.refPrefix ?? CATEGORY_REF_PREFIX[def.category]);
-  const boardId = boardOfPart(p, src.id);
-  const sheet = schematicSheetOfPart(p, src.id);
+  const boardId = onto?.boardId ?? boardOfPart(p, src.id);
+  const sheet = onto ?? schematicSheetOfPart(p, src.id);
   const copy: PartInstance = {
     id,
     moduleId: src.moduleId,
@@ -193,9 +210,9 @@ function copyOf(p: Project, lookup: ModuleLookup, src: PartInstance, def: Module
     ...(src.route ? { route: structuredClone(src.route) } : {}),
     ...(src.length !== undefined ? { length: src.length } : {}),
   };
-  // A copy stands as its original stands: turned the same way.
-  const turn = src.schematic?.rotation ? { rotation: src.schematic.rotation } : {};
-  if (def.pins?.length) { copy.schematic = { x: 0, y: 0, ...turn }; copy.schematic = { ...symbolPlace(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, copy, def), ...turn }; }
+  // A copy stands as its original stands: turned and mirrored the same way (its flags are the original's own).
+  const turn = { ...(src.schematic?.rotation ? { rotation: src.schematic.rotation } : {}), ...(src.schematic?.mirror ? { mirror: true as const } : {}) };
+  if (def.pins?.length) { copy.schematic = { x: 0, y: 0, ...turn }; copy.schematic = { ...(place ?? symbolPlace(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, copy, def)), ...turn }; }
   p.parts.push(copy);
   if (def.programmable) p.firmware.push({ partId: id, ...defaultFirmware(copy, def) });
   return copy;

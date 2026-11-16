@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { boardById } from '@core/boards';
 import type { Command } from '@core/commands';
 import { SCH } from '@core/schematic';
+import { sheetFindings } from '@core/schematicConnect';
 import { pinKey, sheetNets, sheetSymbols } from '@core/schematicDrawing';
 import { projectForSchematicScope } from '@core/schematicScope';
 import { boardSheets, partsForSchematicSheet, schematicSheetById, schematicSheetOfPart } from '@core/schematicSheets';
@@ -21,15 +22,18 @@ function drawingOf(project: Project, lookup: ModuleLookup, boardId: string, shee
     grid: SCH.grid,
     symbols: symbols.map(({ part, layout, x, y, picture, title, detail, code }) => ({
       part: part.id, at: [x, y], box: [x + layout.body.x0, y + layout.body.y0, x + layout.body.x1, y + layout.body.y1], picture: !!picture, ...(title ? { title, ...(detail ? { detail } : {}) } : {}), ...(code ? { code: { opens: code.path, files: code.files } } : {}),
+      ...(part.schematic?.rotation ? { rotation: part.schematic.rotation } : {}), ...(layout.mirrored ? { mirror: true } : {}), ...(part.schematic?.noConnect?.length ? { noConnect: part.schematic.noConnect.map((pin) => `${part.id}.${pin}`) } : {}),
       pins: layout.pins.map((pin) => ({ pin: `${part.id}.${pin.pin.id}`, at: [x + pin.x, y + pin.y], side: pin.side, ...(netOf.has(`${part.id}.${pin.pin.id}`) ? { net: netOf.get(`${part.id}.${pin.pin.id}`) } : {}) })),
     })),
     nets: nets.map((view) => ({
-      netId: view.net.id, net: view.net.name, drawnAs: view.labelled ? 'labels' : 'wires', byHand: view.drawn,
+      netId: view.net.id, net: view.net.name, drawnAs: view.labelled ? 'labels' : 'wires', ...(view.byChoice ? { labelsByChoice: true } : {}), byHand: view.drawn,
       ...(view.links.length ? { wires: view.links.map((link) => ({ from: pinKey(link.from.ref), to: pinKey(link.to.ref), points: link.points.map(xy) })) } : {}),
       ...(view.labelEnds.length ? { labels: view.labelEnds.map((end) => pinKey(end.ref)) } : {}),
       ...(view.junctions.length ? { junctions: view.junctions.map(xy) } : {}),
       ...(view.hops.length ? { hops: view.hops.map(xy) } : {}),
     })),
+    // What the page shows that it is not: a pin resting on a wire or a pin it is not connected to, a flagged pin on a net.
+    findings: sheetFindings(symbols, nets).map((finding) => ({ code: finding.code, pin: pinKey(finding.pin), at: [finding.x, finding.y], message: finding.message })),
   };
 }
 
@@ -58,6 +62,26 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     write: true,
     input: { net: z.string().describe('Net name or id'), wires: z.array(wireSchema).max(MAX_SCHEMATIC_WIRES).nullable() },
   }, ({ net, wires }) => run({ type: 'schematic.wires.set', net, wires: wires?.map((wire) => ({ from: pinRef(wire.from), to: pinRef(wire.to), via: wire.via ?? [] })) ?? null }));
+  tool('draw_schematic_net_as_labels', {
+    description: 'Draw one net with a label (its name) at each of its pins instead of wires — as a person chooses "Draw as labels" in the window — or as wires again (labels: false). Use it for a long run that would cross the page, or a bus of signals a reader follows by name; wires drawn by hand are kept for when it is wires again. Supplies, grounds and nets with pins on other pages are always labels. Drawing only: what is connected does not change. One undo step.',
+    write: true,
+    input: { net: z.string().describe('Net name or id'), labels: z.boolean() },
+  }, ({ net, labels }) => run({ type: 'schematic.labels', net, labels }));
+  tool('move_schematic_symbols', {
+    description: `Move several symbols of a sheet together by dx, dy (sheet units, grid ${SCH.grid}, +y down), as a person drags a selection: they keep where they stand to each other, wires drawn by hand between two of them move along, a run that leaves the group turns a corner at its pin. Nothing is connected by it. One undo step. Use update_part for one symbol.`,
+    write: true,
+    input: { partIds: z.array(z.string()).min(1), dx: z.number(), dy: z.number() },
+  }, ({ partIds, dx, dy }) => run({ type: 'schematic.shift', ids: partIds, dx, dy }));
+  tool('copy_schematic_parts', {
+    description: 'Copy symbols of the schematic as a piece of circuit, as Ctrl+C / Ctrl+V do in the window: the copies get new designators and stand to each other as the originals; the connections among the copied parts are copied as new nets (a named net as NAME_2) with their hand-drawn wires; a pin on a supply or ground stays on that supply; a connection to a part that was not copied is left out. The parts are copied in 3D too, beside the originals. boardId (+ sheetId) puts the copies on that page, else each stays on the page of its original; at places the top-left symbol, else they go beside the originals where they cover and touch nothing. One undo step.',
+    write: true,
+    input: { partIds: z.array(z.string()).min(1).max(200), boardId: z.string().optional(), sheetId: z.string().optional(), at: z.object({ x: z.number(), y: z.number() }).optional() },
+  }, ({ partIds, ...rest }) => run({ type: 'schematic.copy', ids: partIds, ...rest }));
+  tool('mark_no_connect', {
+    description: 'Flag pins as left unconnected on purpose (a no-connect flag, as KiCad\'s and Altium\'s), or take the flags away (on: false). A flagged pin is drawn with an ×, the checks stop asking for a flagged supply or ground pin, and the KiCad export writes it as a no-connect, so its ERC accepts it. A connected pin cannot be flagged; connecting a flagged pin takes its flag away. One undo step.',
+    write: true,
+    input: { pins: z.array(z.string()).min(1).describe('"PART.PIN" each'), on: z.boolean().default(true) },
+  }, ({ pins, on }) => run({ type: 'schematic.noConnect', pins: pins.map(pinRef), on: on !== false }));
   tool('create_schematic_sheet', { description: 'Add a named drawing sheet to an existing control board. It owns drawing membership only; the physical PCB, copper, nets and 3D assembly stay shared.', write: true, input: { boardId: z.string(), name: z.string().min(1).max(120), description: z.string().optional() } }, (args) => run({ type: 'schematic.sheet.create', ...args }));
   tool('update_schematic_sheet', { description: 'Rename a schematic sheet or edit its description while keeping its stable ID and electrical connections.', write: true, input: { boardId: z.string(), sheetId: z.string(), name: z.string().optional(), description: z.string().optional() } }, ({ boardId, sheetId, ...patch }) => run({ type: 'schematic.sheet.update', boardId, id: sheetId, patch }));
   tool('remove_schematic_sheet', { description: 'Remove an additional drawing sheet and return its parts to the first sheet. It keeps their positions, PCB copper, nets and 3D geometry. The first sheet cannot be removed. One undo restores the change.', write: true, input: { boardId: z.string(), sheetId: z.string() } }, ({ boardId, sheetId }) => run({ type: 'schematic.sheet.remove', boardId, id: sheetId }));
