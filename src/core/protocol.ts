@@ -1,5 +1,6 @@
 import type { DriveFrame } from './drive';
 import type { DiagnosticsState } from './diagnostics';
+import type { LibraryPackage, PackageInfo } from './library/packages';
 import type { ProjectSummary } from './projectSummary';
 import type { ActivityEntry, ModuleDef, Project, UiState, Workspace } from './types';
 import type { CodeTarget, StudioWindow } from './windows';
@@ -48,6 +49,38 @@ export interface ProjectState {
 export interface LibraryError {
   file: string;
   error: string;
+}
+
+/** A library package that is in effect, as the Libraries dialog lists it. */
+export interface LibrarySummary extends PackageInfo {
+  /** Ships with the app. */
+  builtin: boolean;
+  /** The index it was added from. */
+  source?: string;
+  /** What it holds, in a few words: "1,240 bearings". */
+  holds: string;
+}
+
+/** A package a source offers: new, the one that is installed, a newer version of it, or one the app ships itself. */
+export interface LibraryOffer extends PackageInfo {
+  state: 'new' | 'installed' | 'update' | 'builtin';
+}
+
+/** A source of libraries the person added: the address of its index, and what it offered when it was last read. */
+export interface LibrarySource {
+  url: string;
+  name?: string;
+  /** Why it could not be read. */
+  error?: string;
+  /** Not read yet in this run of the app when absent. */
+  offers?: LibraryOffer[];
+}
+
+export interface LibrariesState {
+  installed: LibrarySummary[];
+  sources: LibrarySource[];
+  /** Added packages that were left out at start-up, and why. */
+  problems: string[];
 }
 
 /** A project opened lately, as the Home page lists it. */
@@ -201,13 +234,13 @@ export interface FirmwareState {
 /** Something an agent asked for that the user has to allow in the window. */
 export interface ApprovalRequest {
   id: number;
-  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files';
+  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library';
   title: string;
   detail: string;
 }
 
 export type ServerPush =
-  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState } & ProjectState)
+  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[] } & ProjectState)
   | ({ type: 'project'; origin: string } & ProjectState)
   | { type: 'firmware'; state: FirmwareState }
   | { type: 'diagnostics'; state: DiagnosticsState }
@@ -216,6 +249,8 @@ export type ServerPush =
   /** A one-off request to the 3D view, e.g. an agent asking to frame everything before a screenshot. */
   | { type: 'view'; action: 'fit' }
   | { type: 'catalog'; catalog: ModuleDef[]; libraryErrors: LibraryError[] }
+  /** The library packages changed: what is installed and offered, and the added packages themselves — a window makes their parts as the server does (brief 148). */
+  | { type: 'libraries'; libraries: LibrariesState; data: LibraryPackage[] }
   | { type: 'activity'; entry: ActivityEntry }
   /** `from: 'window'` is what another window reported: windows share it all but the place each one shows. */
   | { type: 'ui'; ui: UiState; from?: 'window' }

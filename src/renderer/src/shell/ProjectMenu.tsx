@@ -1,4 +1,4 @@
-import { Bug, ChevronDown, FilePlus, FolderOpen, FolderTree, PackageOpen, Table } from 'lucide-react';
+import { Bug, ChevronDown, FilePlus, FolderOpen, FolderTree, Library, PackageOpen, Table } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildBom, totalMass } from '@core/checks';
 import { joints } from '@core/joints';
@@ -33,6 +33,7 @@ export function ProjectMenu() {
   const filePath = useApp((s) => s.filePath);
   const toast = useApp((s) => s.toast);
   const setDrawer = useApp((s) => s.setDrawer);
+  const setLibraries = useApp((s) => s.setLibrariesDialog);
   const lookup = useLookup();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -92,6 +93,9 @@ export function ProjectMenu() {
           </button>
           <button onClick={run(() => setWorkspace('project'))} title="Every file of the project, in its standard folders">
             <FolderTree size={14} /> Project files
+          </button>
+          <button onClick={run(() => setLibraries(true))} title="The libraries of standard parts — bearings, board components — and adding more from an address">
+            <Library size={14} /> Libraries…
           </button>
           <hr />
           <div className="about" title={filePath}>

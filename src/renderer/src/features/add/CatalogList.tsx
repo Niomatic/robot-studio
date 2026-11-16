@@ -6,6 +6,8 @@ import { moduleSummary } from '@/ui/moduleText';
 
 interface CatalogListProps {
   modules: ModuleDef[];
+  /** How many more match than are drawn. */
+  more: number;
   picked: string | null;
   query: string;
   onPick(id: string): void;
@@ -13,7 +15,7 @@ interface CatalogListProps {
 }
 
 /** The parts that match, under a heading per kind. A click shows one on the right; a double-click or + adds it. */
-export function CatalogList({ modules, picked, query, onPick, onAdd }: CatalogListProps) {
+export function CatalogList({ modules, more, picked, query, onPick, onAdd }: CatalogListProps) {
   const sections = useMemo(() => {
     const map = new Map<string, ModuleDef[]>();
     for (const m of modules) {
@@ -55,6 +57,7 @@ export function CatalogList({ modules, picked, query, onPick, onAdd }: CatalogLi
           ))}
         </div>
       ))}
+      {more > 0 && <div className="add-more">And {more.toLocaleString('en-US')} more. Type the code on the part — 6204, NU205, HK0810 — or its size, 20x47, to find it.</div>}
     </div>
   );
 }

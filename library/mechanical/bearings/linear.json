@@ -1,0 +1,222 @@
+{
+  "series": [
+    {
+      "id": "lm",
+      "type": "linear",
+      "kind": "linear",
+      "noun": "linear ball bearing",
+      "subcategory": "Linear ball",
+      "summary": "Linear ball bushing of the Asian dimension series: recirculating balls carry a carriage along a hardened round rod with next to no friction. Seals at both ends (UU). Held in its bore by two retaining rings or a clamp.",
+      "tags": ["linear bearing", "bushing", "بلبرینگ خطی"],
+      "source": {
+        "title": "THK, General Catalog No. 515-1E, Linear Bushing, pages A4-42–A4-65",
+        "url": "https://tech.thk.com/en/products/pdf/en_a04_041.pdf",
+        "note": "Dimensions, basic load ratings and masses are THK's; its table lists the bushing without seals and says UU is added for a seal at both ends — the mass is that of the table."
+      },
+      "popular": ["LM6UU", "LM8UU", "LM10UU", "LM12UU"],
+      "columns": ["d", "D", "L", "C", "C0", "m"],
+      "rows": {
+        "LM3UU": [3, 7, 10, 88.2, 108, 1.6],
+        "LM4UU": [4, 8, 12, 88.2, 127, 2.2],
+        "LM5UU": [5, 10, 15, 167, 206, 4],
+        "LM6UU": [6, 12, 19, 206, 265, 8],
+        "LM8SUU": [8, 15, 17, 176, 225, 9.3],
+        "LM8UU": [8, 15, 24, 265, 402, 13.5],
+        "LM10UU": [10, 19, 29, 373, 549, 25],
+        "LM12UU": [12, 21, 30, 412, 598, 28],
+        "LM13UU": [13, 23, 32, 510, 775, 38],
+        "LM16UU": [16, 28, 37, 775, 1180, 78],
+        "LM20UU": [20, 32, 42, 863, 1370, 86],
+        "LM25UU": [25, 40, 59, 980, 1570, 210],
+        "LM30UU": [30, 45, 64, 1570, 2750, 221],
+        "LM35UU": [35, 52, 70, 1670, 3140, 358],
+        "LM40UU": [40, 60, 80, 2160, 4020, 557],
+        "LM50UU": [50, 80, 100, 3820, 7940, 1418],
+        "LM60UU": [60, 90, 110, 4710, 10000, 1733]
+      }
+    },
+    {
+      "id": "lm-l",
+      "type": "linear",
+      "kind": "linear",
+      "noun": "linear ball bearing",
+      "subcategory": "Linear ball",
+      "summary": "Long linear ball bushing (two ball circuits in line): a stiffer guide on one rod than the standard length, and it resists tilting.",
+      "tags": ["linear bearing", "bushing", "بلبرینگ خطی"],
+      "source": {
+        "title": "THK, General Catalog No. 515-1E, Linear Bushing, pages A4-42–A4-65",
+        "url": "https://tech.thk.com/en/products/pdf/en_a04_041.pdf",
+        "note": "Dimensions, basic load ratings and masses are THK's; its table lists the bushing without seals and says UU is added for a seal at both ends — the mass is that of the table."
+      },
+      "columns": ["d", "D", "L", "C", "C0", "m"],
+      "rows": {
+        "LM3LUU": [3, 7, 19, 139, 216, 3],
+        "LM4LUU": [4, 8, 23, 139, 254, 4],
+        "LM5LUU": [5, 10, 29, 263, 412, 10],
+        "LM6LUU": [6, 12, 35, 324, 529, 15],
+        "LM8LUU": [8, 15, 45, 431, 784, 26],
+        "LM10LUU": [10, 19, 55, 588, 1100, 48],
+        "LM12LUU": [12, 21, 57, 657, 1200, 56],
+        "LM13LUU": [13, 23, 61, 814, 1570, 75],
+        "LM16LUU": [16, 28, 70, 1230, 2350, 147],
+        "LM20LUU": [20, 32, 80, 1400, 2750, 163],
+        "LM25LUU": [25, 40, 112, 1560, 3140, 397],
+        "LM30LUU": [30, 45, 123, 2490, 5490, 434],
+        "LM35LUU": [35, 52, 135, 2650, 6270, 696],
+        "LM40LUU": [40, 60, 154, 3430, 8040, 1087],
+        "LM50LUU": [50, 80, 192, 6080, 15900, 2770],
+        "LM60LUU": [60, 90, 211, 7650, 20000, 3340]
+      }
+    },
+    {
+      "id": "lme",
+      "type": "linear",
+      "kind": "linear",
+      "noun": "linear ball bearing",
+      "subcategory": "Linear ball",
+      "summary": "Linear ball bushing of the European dimension series (LME): other outside diameters and lengths than the LM series on the same rod.",
+      "tags": ["linear bearing", "bushing", "بلبرینگ خطی"],
+      "source": {
+        "title": "THK, General Catalog No. 515-1E, Linear Bushing, pages A4-42–A4-65",
+        "url": "https://tech.thk.com/en/products/pdf/en_a04_041.pdf",
+        "note": "Dimensions, basic load ratings and masses are THK's; its table lists the bushing without seals and says UU is added for a seal at both ends — the mass is that of the table."
+      },
+      "columns": ["d", "D", "L", "C", "C0", "m"],
+      "rows": {
+        "LME5UU": [5, 12, 22, 206, 265, 11.4],
+        "LME8UU": [8, 16, 25, 265, 402, 18.5],
+        "LME12UU": [12, 22, 32, 510, 775, 37],
+        "LME16UU": [16, 26, 36, 775, 1180, 52],
+        "LME20UU": [20, 32, 45, 863, 1370, 89],
+        "LME25UU": [25, 40, 58, 980, 1570, 203],
+        "LME30UU": [30, 47, 68, 1570, 2750, 306],
+        "LME40UU": [40, 62, 80, 2160, 4020, 673],
+        "LME50UU": [50, 75, 100, 3820, 7940, 1025],
+        "LME60UU": [60, 90, 125, 4710, 10000, 1914],
+        "LME80GAUU": [80, 120, 165, 7350, 16000, 4800]
+      }
+    },
+    {
+      "id": "lmf",
+      "type": "linear-flanged",
+      "kind": "linear",
+      "noun": "linear ball bearing",
+      "subcategory": "Flanged linear ball",
+      "summary": "Linear ball bushing with a round flange: bolted to a plate through the flange, with no housing to bore.",
+      "tags": ["linear bearing", "bushing", "بلبرینگ خطی"],
+      "source": {
+        "title": "THK, General Catalog No. 515-1E, Linear Bushing, pages A4-42–A4-65",
+        "url": "https://tech.thk.com/en/products/pdf/en_a04_041.pdf",
+        "note": "Dimensions, basic load ratings and masses are THK's; its table lists the bushing without seals and says UU is added for a seal at both ends — the mass is that of the table."
+      },
+      "columns": ["d", "D", "L", "Df", "Bf", "pcd", "hole", "C", "C0", "m"],
+      "rows": {
+        "LMF6UU": [6, 12, 19, 28, 5, 20, 3.4, 206, 265, 23],
+        "LMF8SUU": [8, 15, 17, 32, 5, 24, 3.4, 176, 225, 29],
+        "LMF8UU": [8, 15, 24, 32, 5, 24, 3.4, 265, 402, 33],
+        "LMF10UU": [10, 19, 29, 39, 6, 29, 4.5, 373, 549, 59],
+        "LMF12UU": [12, 21, 30, 42, 6, 32, 4.5, 412, 598, 68],
+        "LMF13UU": [13, 23, 32, 43, 6, 33, 4.5, 510, 775, 80],
+        "LMF16UU": [16, 28, 37, 48, 6, 38, 4.5, 775, 1180, 126],
+        "LMF20UU": [20, 32, 42, 54, 8, 43, 5.5, 863, 1370, 160],
+        "LMF25UU": [25, 40, 59, 62, 8, 51, 5.5, 980, 1570, 305],
+        "LMF30UU": [30, 45, 64, 74, 10, 60, 6.6, 1570, 2750, 422],
+        "LMF35UU": [35, 52, 70, 82, 10, 67, 6.6, 1670, 3140, 583],
+        "LMF40UU": [40, 60, 80, 96, 13, 78, 9, 2160, 4020, 960],
+        "LMF50UU": [50, 80, 100, 116, 13, 98, 9, 3820, 7940, 1920],
+        "LMF60UU": [60, 90, 110, 134, 18, 112, 11, 4710, 10000, 2720]
+      }
+    },
+    {
+      "id": "lmf-l",
+      "type": "linear-flanged",
+      "kind": "linear",
+      "noun": "linear ball bearing",
+      "subcategory": "Flanged linear ball",
+      "summary": "Long linear ball bushing with a round flange.",
+      "tags": ["linear bearing", "bushing", "بلبرینگ خطی"],
+      "source": {
+        "title": "THK, General Catalog No. 515-1E, Linear Bushing, pages A4-42–A4-65",
+        "url": "https://tech.thk.com/en/products/pdf/en_a04_041.pdf",
+        "note": "Dimensions, basic load ratings and masses are THK's; its table lists the bushing without seals and says UU is added for a seal at both ends — the mass is that of the table."
+      },
+      "columns": ["d", "D", "L", "Df", "Bf", "pcd", "hole", "C", "C0", "m"],
+      "rows": {
+        "LMF6LUU": [6, 12, 35, 28, 5, 20, 3.4, 324, 529, 29],
+        "LMF8LUU": [8, 15, 45, 32, 5, 24, 3.4, 431, 784, 45],
+        "LMF10LUU": [10, 19, 55, 39, 6, 29, 4.5, 588, 1100, 81],
+        "LMF12LUU": [12, 21, 57, 42, 6, 32, 4.5, 657, 1200, 93],
+        "LMF13LUU": [13, 23, 61, 43, 6, 33, 4.5, 814, 1570, 115],
+        "LMF16LUU": [16, 28, 70, 48, 6, 38, 4.5, 1230, 2350, 194],
+        "LMF20LUU": [20, 32, 80, 54, 8, 43, 5.5, 1400, 2750, 250],
+        "LMF25LUU": [25, 40, 112, 62, 8, 51, 5.5, 1560, 3140, 500],
+        "LMF30LUU": [30, 45, 123, 74, 10, 60, 6.6, 2490, 5490, 646],
+        "LMF35LUU": [35, 52, 135, 82, 10, 67, 6.6, 2650, 6270, 930],
+        "LMF40LUU": [40, 60, 154, 96, 13, 78, 9, 3430, 8040, 1488],
+        "LMF50LUU": [50, 80, 192, 116, 13, 98, 9, 6080, 15900, 3268],
+        "LMF60LUU": [60, 90, 211, 134, 18, 112, 11, 7650, 20000, 4342]
+      }
+    },
+    {
+      "id": "lmk",
+      "type": "linear-flanged",
+      "kind": "linear",
+      "noun": "linear ball bearing",
+      "subcategory": "Flanged linear ball",
+      "summary": "Linear ball bushing with a square flange: bolted to a plate through the flange; the flat sides let it sit close to a wall.",
+      "tags": ["linear bearing", "bushing", "بلبرینگ خطی"],
+      "source": {
+        "title": "THK, General Catalog No. 515-1E, Linear Bushing, pages A4-42–A4-65",
+        "url": "https://tech.thk.com/en/products/pdf/en_a04_041.pdf",
+        "note": "Dimensions, basic load ratings and masses are THK's; its table lists the bushing without seals and says UU is added for a seal at both ends — the mass is that of the table."
+      },
+      "columns": ["d", "D", "L", "Df", "K", "Bf", "pcd", "hole", "C", "C0", "m"],
+      "rows": {
+        "LMK6UU": [6, 12, 19, 28, 22, 5, 20, 3.4, 206, 265, 17],
+        "LMK8SUU": [8, 15, 17, 32, 25, 5, 24, 3.4, 176, 225, 25],
+        "LMK8UU": [8, 15, 24, 32, 25, 5, 24, 3.4, 265, 402, 26],
+        "LMK10UU": [10, 19, 29, 39, 30, 6, 29, 4.5, 373, 549, 45],
+        "LMK12UU": [12, 21, 30, 42, 32, 6, 32, 4.5, 412, 598, 50],
+        "LMK13UU": [13, 23, 32, 43, 34, 6, 33, 4.5, 510, 775, 67],
+        "LMK16UU": [16, 28, 37, 48, 37, 6, 38, 4.5, 775, 1180, 105],
+        "LMK20UU": [20, 32, 42, 54, 42, 8, 43, 5.5, 863, 1370, 130],
+        "LMK25UU": [25, 40, 59, 62, 50, 8, 51, 5.5, 980, 1570, 270],
+        "LMK30UU": [30, 45, 64, 74, 58, 10, 60, 6.6, 1570, 2750, 344],
+        "LMK35UU": [35, 52, 70, 82, 64, 10, 67, 6.6, 1670, 3140, 487],
+        "LMK40UU": [40, 60, 80, 96, 75, 13, 78, 9, 2160, 4020, 790],
+        "LMK50UU": [50, 80, 100, 116, 92, 13, 98, 9, 3820, 7940, 1705],
+        "LMK60UU": [60, 90, 110, 134, 106, 18, 112, 11, 4710, 10000, 2278]
+      }
+    },
+    {
+      "id": "lmk-l",
+      "type": "linear-flanged",
+      "kind": "linear",
+      "noun": "linear ball bearing",
+      "subcategory": "Flanged linear ball",
+      "summary": "Long linear ball bushing with a square flange.",
+      "tags": ["linear bearing", "bushing", "بلبرینگ خطی"],
+      "source": {
+        "title": "THK, General Catalog No. 515-1E, Linear Bushing, pages A4-42–A4-65",
+        "url": "https://tech.thk.com/en/products/pdf/en_a04_041.pdf",
+        "note": "Dimensions, basic load ratings and masses are THK's; its table lists the bushing without seals and says UU is added for a seal at both ends — the mass is that of the table."
+      },
+      "columns": ["d", "D", "L", "Df", "K", "Bf", "pcd", "hole", "C", "C0", "m"],
+      "rows": {
+        "LMK6LUU": [6, 12, 35, 28, 22, 5, 20, 3.4, 324, 529, 24],
+        "LMK8LUU": [8, 15, 45, 32, 25, 5, 24, 3.4, 431, 784, 39],
+        "LMK10LUU": [10, 19, 55, 39, 30, 6, 29, 4.5, 588, 1100, 68],
+        "LMK12LUU": [12, 21, 57, 42, 32, 6, 32, 4.5, 657, 1200, 76],
+        "LMK13LUU": [13, 23, 61, 43, 34, 6, 33, 4.5, 814, 1570, 100],
+        "LMK16LUU": [16, 28, 70, 48, 37, 6, 38, 4.5, 1230, 2350, 176],
+        "LMK20LUU": [20, 32, 80, 54, 42, 8, 43, 5.5, 1400, 2750, 210],
+        "LMK25LUU": [25, 40, 112, 62, 50, 8, 51, 5.5, 1560, 3140, 466],
+        "LMK30LUU": [30, 45, 123, 74, 58, 10, 60, 6.6, 2490, 5490, 569],
+        "LMK35LUU": [35, 52, 135, 82, 64, 10, 67, 6.6, 2650, 6270, 825],
+        "LMK40LUU": [40, 60, 154, 96, 75, 13, 78, 9, 3430, 8040, 1321],
+        "LMK50LUU": [50, 80, 192, 116, 92, 13, 98, 9, 6080, 15900, 2952],
+        "LMK60LUU": [60, 90, 211, 134, 106, 18, 112, 11, 7650, 20000, 3883]
+      }
+    }
+  ]
+}

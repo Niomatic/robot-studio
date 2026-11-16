@@ -1,6 +1,7 @@
 import { AddDialog } from '@/features/add/AddDialog';
 import { ApprovalDialog } from '@/features/agent/ApprovalDialog';
 import { McpDialog } from '@/features/agent/McpDialog';
+import { LibrariesDialog } from '@/features/libraries/LibrariesDialog';
 import { HomeView } from '@/features/home/HomeView';
 import { Outline } from '@/features/outline/Outline';
 import { ErrorBoundary } from '@/shell/ErrorBoundary';
@@ -60,6 +61,7 @@ export function App() {
         <AddDialog />
       </ErrorBoundary>
       <McpDialog />
+      <LibrariesDialog />
       <ApprovalDialog />
       <Toasts />
     </div>

@@ -1,0 +1,23 @@
+{
+  "format": "robot-studio-library-index",
+  "formatVersion": 1,
+  "name": "Robot Studio standard libraries",
+  "packages": [
+    {
+      "id": "robotstudio.passives",
+      "name": "Board components",
+      "version": "1.0.0",
+      "kind": "electrical",
+      "description": "Resistors, capacitors and inductors, surface-mount and through-hole: IEC 60063 values in the packages they are made in, with KiCad's land patterns.",
+      "manifest": "electrical/library.json"
+    },
+    {
+      "id": "robotstudio.bearings",
+      "name": "Rolling bearings",
+      "version": "1.0.0",
+      "kind": "mechanical",
+      "description": "Ball, roller, needle, thrust, linear and plain bearings by their designation: boundary dimensions as their standards give them, load ratings as makers' catalogues list them.",
+      "manifest": "mechanical/bearings/library.json"
+    }
+  ]
+}

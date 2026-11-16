@@ -9,7 +9,7 @@ import { isTextFile } from '@core/extensions';
 import { groupViews } from '@core/groups';
 import { DEFAULT_ROBOT_VIEW, robotView } from '@core/robotView';
 import { MANIFEST_NAME, packProject, toJson, type Package, type PackageListing } from '@core/package';
-import { standardModule } from '@core/library/standard';
+import { libraryModule } from '@core/library';
 import { createProject, makeLookup, newId, normalizeModule, normalizeProject } from '@core/project';
 import type { LibraryError, ProjectState } from '@core/protocol';
 import type { ActivityEntry, ModuleDef, ModuleLookup, Project, UiState } from '@core/types';
@@ -42,6 +42,8 @@ export class ProjectStore extends EventEmitter {
   generator = 'Robot Studio';
   library: ModuleDef[] = [];
   libraryErrors: LibraryError[] = [];
+  /** Parts the added library packages list one by one (src/server/library); the parts they make are not listed anywhere. */
+  packageModules: ModuleDef[] = [];
   /** Standard parts the open project brought in its own library that this app does not have. */
   carried: ModuleDef[] = [];
   ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null, theme: 'dark', groups: {}, robotView: DEFAULT_ROBOT_VIEW };
@@ -104,7 +106,9 @@ export class ProjectStore extends EventEmitter {
   // ───────────── catalog ─────────────
 
   get catalog(): ModuleDef[] {
-    return [...BUILTIN_CATALOG, ...this.library, ...this.carried];
+    // A part of the person's own library takes the place of a package's part of the same id: an id is listed once.
+    const own = new Set(this.library.map((m) => m.id));
+    return [...BUILTIN_CATALOG, ...this.packageModules.filter((m) => !own.has(m.id)), ...this.library, ...this.carried];
   }
 
   /** Shared library lookup (built-in + user library), without project-local modules. */
@@ -149,9 +153,9 @@ export class ProjectStore extends EventEmitter {
    * is live: a part it has under the same id is its own; only the others are the project's.
    */
   private carry(modules: ModuleDef[]): void {
-    const own = new Map([...BUILTIN_CATALOG, ...this.library].map((m) => [m.id, m]));
-    // A standard board component is the app's own too: it is made from its id, whatever copy a package carries.
-    this.carried = modules.filter((m) => !own.has(m.id) && !standardModule(m.id));
+    const own = new Map([...this.packageModules, ...this.library, ...BUILTIN_CATALOG].map((m) => [m.id, m]));
+    // A part the standard libraries make — a board component, a bearing — is the app's own too, whatever copy a package carries.
+    this.carried = modules.filter((m) => !own.has(m.id) && !libraryModule(m.id));
     this.libraryMap = new Map([...own, ...this.carried.map((m): [string, ModuleDef] => [m.id, m])]);
     this.packed = null;
   }
@@ -170,6 +174,19 @@ export class ProjectStore extends EventEmitter {
     } catch {
       /* watching is a convenience; the library still loads at start-up */
     }
+  }
+
+  /** The parts the added library packages list: they join the catalogue for every project. */
+  setPackageModules(modules: ModuleDef[]): void {
+    this.packageModules = modules;
+    this.carry(this.carried);
+    this.emit('catalog');
+  }
+
+  /** Keeps parts for the open project that the libraries are about to lose: it carries them itself from now on, as it does in its package. */
+  carryAlso(modules: ModuleDef[]): void {
+    this.carry([...this.carried, ...modules.filter((m) => !this.carried.some((have) => have.id === m.id))]);
+    this.emit('catalog');
   }
 
   /** Saves a module into the user library so every project can use it. */
@@ -290,7 +307,7 @@ export class ProjectStore extends EventEmitter {
   private pack(): Package {
     if (this.packed?.rev !== this.rev) {
       const used = new Set(this.project.parts.map((p) => p.moduleId));
-      const standard = [...used].flatMap((id) => (this.libraryMap.has(id) ? [] : standardModule(id) ?? []));
+      const standard = [...used].flatMap((id) => (this.libraryMap.has(id) ? [] : libraryModule(id) ?? []));
       const library = [...[...this.libraryMap.values()].filter((m) => used.has(m.id) || this.carried.includes(m)), ...standard];
       this.packed = { rev: this.rev, pkg: packProject({ project: this.project, library, generator: this.generator }) };
     }

@@ -2,6 +2,7 @@ import type { PcbFootprint } from '../pcbFootprint';
 import type { ModuleDef, PinDef } from '../types';
 import { bodyGeometry } from './body';
 import { FAMILIES, familyOf, libraryFootprint, packageOf, type FamilyId, type StdFamily, type StdPackage, type StdTechnology } from './electrical';
+import { onLibraries } from './packages';
 import { componentPicture, pictureUrl } from './picture';
 import { formatValue, inSeries, nearestStandard, parseValue, tidy, valueCode, type SeriesName } from './values';
 
@@ -261,6 +262,12 @@ function build(part: StandardPart): ModuleDef {
 }
 
 const made = new Map<string, ModuleDef | null>();
+
+// A part is made from the families in effect: when the libraries change, what was made is made again.
+onLibraries(() => {
+  made.clear();
+  pictures.clear();
+});
 
 /** The module of a standard part, from its id alone; the same object every time. Undefined for any other id. */
 export function standardModule(id: string): ModuleDef | undefined {

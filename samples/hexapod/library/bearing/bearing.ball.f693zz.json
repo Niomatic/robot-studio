@@ -4,18 +4,23 @@
   "domain": "mechanical",
   "category": "bearing",
   "subcategory": "Flanged ball",
-  "standard": "ISO 15",
-  "description": "Flanged deep-groove ball bearing F693; the flange locates the bearing axially in a through bore.",
-  "tags": ["ball bearing", "flanged", "F693", "بلبرینگ"],
+  "standard": "ISO 15 · ISO 8443 (flange)",
+  "description": "Flanged miniature deep-groove ball bearing: the flange on the outer ring locates it axially in a plain through bore, with no shoulder to machine. Metal shields on both sides (ZZ, also written 2Z); greased for life. Load ratings and limiting speed as listed in NSK, Rolling Bearings for Industrial Machinery, CAT. No. E1103, pages C 062–C 065: another maker's bearing of this designation has the same boundary dimensions and may be rated differently.",
+  "tags": ["ball bearing", "flanged", "miniature", "بلبرینگ", "F693ZZ", "F693", "ZZ", "3x8x4"],
   "specs": {
+    "designation": "F693ZZ",
     "bore_mm": 3,
     "outer_diameter_mm": 8,
     "width_mm": 4,
+    "chamfer_mm": 0.15,
+    "dynamic_load_N": 615,
+    "static_load_N": 179,
+    "limiting_speed_rpm": 60000,
+    "seal": "ZZ",
     "flange_diameter_mm": 9.5,
-    "flange_width_mm": 0.9,
-    "seal": "ZZ"
+    "flange_width_mm": 0.9
   },
-  "mass_g": 0.9,
+  "mass_g": 0.97,
   "geometry": {
     "primitives": [
       {
@@ -96,6 +101,13 @@
       "position": [0, 0, -2],
       "axis": [0, 0, -1],
       "note": "Side face −Z"
+    },
+    {
+      "id": "flange",
+      "kind": "face",
+      "position": [0, 0, -1.1],
+      "axis": [0, 0, 1],
+      "note": "Flange face that rests on the housing"
     }
   ]
 }

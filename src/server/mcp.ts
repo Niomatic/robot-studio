@@ -31,6 +31,9 @@ import { registerExtensionTools } from './mcp/extensionTools';
 import { registerWireTools } from './mcp/wireTools';
 import { registerCatalogTools } from './mcp/catalogTools';
 import { registerStandardTools } from './mcp/standardTools';
+import { registerBearingTools } from './mcp/bearingTools';
+import { registerLibraryTools } from './mcp/libraryTools';
+import type { LibraryService } from './library/LibraryService';
 import { registerBoardTools } from './mcp/boardTools';
 import { registerSchematicTools } from './mcp/schematicTools';
 import { registerSchematicAppearanceTools } from './mcp/schematicAppearanceTools';
@@ -92,6 +95,8 @@ export interface McpContext {
   runs?: RunService;
   /** The apps and tools made for this robot: their files in the project folder, and running them. */
   extensions?: ExtensionService;
+  /** The library packages a person added, and their sources; absent in tests that build a context without them. */
+  libraries?: LibraryService;
   approvals: ApprovalBroker;
   /** The windows of the studio; absent in tests that build a context without them. */
   windows?: WindowService;
@@ -161,6 +166,8 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerRecentTools(tool, ctx);
   registerCatalogTools(tool, ctx, run);
   registerStandardTools(tool, run);
+  registerBearingTools(tool, run);
+  if (ctx.libraries) registerLibraryTools(tool, ctx.libraries, ctx.approvals);
   registerBoardTools(tool, ctx, run);
   registerSchematicTools(tool, ctx, run);
   registerSchematicAppearanceTools(tool, ctx, run);

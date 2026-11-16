@@ -8,7 +8,8 @@ import type { SchematicList, SchematicSection } from '@core/electricalRole';
 import { DEFAULT_ROBOT_VIEW, robotView, type RobotView } from '@core/robotView';
 import type { DiagnosticsState } from '@core/diagnostics';
 import type { DriveFrame } from '@core/drive';
-import type { ApprovalRequest, FirmwareState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
+import { setAddedLibraries } from '@core/library/packages';
+import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
 import { placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import { client } from '@/state/api';
@@ -92,6 +93,11 @@ interface AppState {
   agentTouched: { ids: string[]; at: number };
   toasts: Toast[];
   mcpDialog: boolean;
+  /** The library packages in effect and what the sources offer (brief 148); null until the server said. */
+  libraries: LibrariesState | null;
+  /** Counts up when the library packages change: what was searched or made from them is stale. */
+  libraryRev: number;
+  librariesDialog: boolean;
   drawer: DrawerTab | null;
   /** The Add dialog is open on this kind of thing; null = closed. */
   addDialog: AddKind | null;
@@ -137,6 +143,7 @@ interface AppState {
   toast(kind: Toast['kind'], text: string): void;
   dismissToast(id: number): void;
   setMcpDialog(open: boolean): void;
+  setLibrariesDialog(open: boolean): void;
   setDrawer(tab: DrawerTab | null): void;
   setAddDialog(kind: AddKind | null): void;
   /** Goes to the Code place at this line; null once the place has taken it. */
@@ -192,6 +199,9 @@ export const useApp = create<AppState>((set, get) => ({
   agentTouched: { ids: [], at: 0 },
   toasts: [],
   mcpDialog: false,
+  libraries: null,
+  libraryRev: 0,
+  librariesDialog: false,
   drawer: null,
   addDialog: null,
   codeTarget: null,
@@ -338,6 +348,9 @@ export const useApp = create<AppState>((set, get) => ({
   setMcpDialog(open) {
     set({ mcpDialog: open });
   },
+  setLibrariesDialog(open) {
+    set({ librariesDialog: open });
+  },
   setDrawer(tab) {
     set({ drawer: tab });
   },
@@ -394,7 +407,11 @@ client.onPush((msg) => {
   const s = useApp.getState();
   switch (msg.type) {
     case 'hello':
+      // The packages a person added make their parts here as they do on the server; a server from before libraries says none.
+      setAddedLibraries(msg.libraryData ?? []);
       useApp.setState({
+        libraries: msg.libraries ?? null,
+        libraryRev: s.libraryRev + 1,
         info: msg.info,
         project: reuseModules(s.project, msg.project),
         revision: msg.rev,
@@ -446,6 +463,10 @@ client.onPush((msg) => {
     }
     case 'catalog':
       useApp.setState({ catalog: msg.catalog, libraryErrors: msg.libraryErrors });
+      break;
+    case 'libraries':
+      setAddedLibraries(msg.data);
+      useApp.setState({ libraries: msg.libraries, libraryRev: s.libraryRev + 1 });
       break;
     case 'activity':
       useApp.setState({ activity: [...s.activity.slice(-299), msg.entry] });
@@ -555,11 +576,12 @@ export const useIssues = (): Issue[] => useApp((s) => s.diagnostics?.issues ?? N
 export function useLookup(): ModuleLookup {
   const catalog = useApp((s) => s.catalog);
   const project = useApp((s) => s.project);
+  const libraryRev = useApp((s) => s.libraryRev);
   const custom = project?.customModules;
   return useMemo(() => {
     const map = new Map(catalog.map((m) => [m.id, m]));
     const library: ModuleLookup = (id) => map.get(id);
     return project ? makeLookup(project, library) : library;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [catalog, custom]);
+  }, [catalog, custom, libraryRev]);
 }

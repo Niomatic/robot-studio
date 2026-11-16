@@ -1,0 +1,17 @@
+{
+  "format": "robot-studio-library",
+  "formatVersion": 1,
+  "id": "robotstudio.bearings",
+  "name": "Rolling bearings",
+  "version": "1.0.0",
+  "kind": "mechanical",
+  "description": "Ball, roller, needle, thrust, linear and plain bearings by their designation: boundary dimensions as their standards give them, load ratings as makers' catalogues list them.",
+  "license": "Robot Studio. Dimensions are those of the standards named in each series; ratings are quoted from the catalogues named there.",
+  "files": [
+    { "path": "ball.json", "holds": "bearings" },
+    { "path": "roller.json", "holds": "bearings" },
+    { "path": "thrust.json", "holds": "bearings" },
+    { "path": "linear.json", "holds": "bearings" },
+    { "path": "plain.json", "holds": "bearings" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "format": "robot-studio-library",
+  "formatVersion": 1,
+  "id": "robotstudio.passives",
+  "name": "Board components",
+  "version": "1.0.0",
+  "kind": "electrical",
+  "description": "Resistors, capacitors and inductors, surface-mount and through-hole: IEC 60063 values in the packages they are made in, with KiCad's land patterns.",
+  "license": "Families: Robot Studio. Land patterns: KiCad footprint libraries, CC-BY-SA 4.0 with the KiCad libraries exception.",
+  "files": [
+    { "path": "families/resistors.json", "holds": "electrical-family" },
+    { "path": "families/capacitors.json", "holds": "electrical-family" },
+    { "path": "families/inductors.json", "holds": "electrical-family" },
+    { "path": "footprints/Resistor_SMD.json", "holds": "footprints" },
+    { "path": "footprints/Resistor_THT.json", "holds": "footprints" },
+    { "path": "footprints/Capacitor_SMD.json", "holds": "footprints" },
+    { "path": "footprints/Capacitor_Tantalum_SMD.json", "holds": "footprints" },
+    { "path": "footprints/Capacitor_THT.json", "holds": "footprints" },
+    { "path": "footprints/Inductor_SMD.json", "holds": "footprints" },
+    { "path": "footprints/Inductor_THT.json", "holds": "footprints" }
+  ]
+}

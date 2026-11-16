@@ -42,6 +42,7 @@ import { SampleService } from './samples/SampleService';
 import { SolidService } from './solids/SolidService';
 import { ClearanceService } from './solids/ClearanceService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
+import { LibraryService } from './library/LibraryService';
 import { SerialMonitor, type LineEnding } from './serial/SerialMonitor';
 import { RunService } from './python/RunService';
 import { ProjectStore } from './store';
@@ -174,7 +175,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   // Which places and files are in a window of their own, and where a place is shown when it is asked for.
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  // The library packages a person added from a source, and the sources themselves (brief 148).
+  const libraries = new LibraryService(store);
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -275,6 +278,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
   store.on('project', (origin: string) => broadcast({ type: 'project', origin, ...store.state }));
   store.on('catalog', () => broadcast({ type: 'catalog', catalog: store.catalog, libraryErrors: store.libraryErrors }));
+  libraries.on('change', () => broadcast({ type: 'libraries', libraries: libraries.state, data: libraries.data }));
   store.on('activity', (entry) => broadcast({ type: 'activity', entry }));
   store.on('view', (action: 'fit') => broadcast({ type: 'view', action }));
   diagnostics.on('change', () => broadcast({ type: 'diagnostics', state: diagnostics.state }));
@@ -374,6 +378,15 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'run.stop': () => runs.stop(),
     'run.send': (p: { text: string }) => runs.send(p?.text),
     'run.state': () => ({ ...runs.state, text: runs.read() }),
+    // Library packages (brief 148). Only the window adds a source: an address is the person's to give.
+    'library.state': async (p: { refresh?: boolean }) => {
+      if (p?.refresh) await libraries.refreshAll();
+      return libraries.state;
+    },
+    'library.addSource': (p: { url: string }) => libraries.addSource(String(p?.url ?? '')),
+    'library.removeSource': (p: { url: string }) => libraries.removeSource(String(p?.url)),
+    'library.install': (p: { url: string; id: string }) => libraries.install(String(p?.url), String(p?.id)),
+    'library.remove': (p: { id: string }) => libraries.remove(String(p?.id)),
     // Extensions (brief 133). A button pressed in the window is the person's own doing; the first press of an extension still asks (see ExtensionService.run).
     'extension.state': () => extensions.state(),
     'extension.run': (p: { id: string; action?: string; allow?: boolean }) => extensions.run(String(p?.id), p?.action, p?.allow === true),
@@ -470,7 +483,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
   /** Everything a window needs to draw the studio. Sent when a socket connects, and again whenever the window asks. */
   const greet = (ws: WebSocket) =>
-    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, ...store.state });
+    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, ...store.state });
 
   wss.on('connection', (ws: WebSocket, upgrade: IncomingMessage) => {
     // A window says what it shows in its address; one that says nothing is a main window.

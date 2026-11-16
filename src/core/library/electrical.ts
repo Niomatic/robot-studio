@@ -1,13 +1,5 @@
-import capacitors from '../../../library/electrical/families/capacitors.json';
-import inductors from '../../../library/electrical/families/inductors.json';
-import resistors from '../../../library/electrical/families/resistors.json';
-import capacitorSmd from '../../../library/electrical/footprints/Capacitor_SMD.json';
-import capacitorTantalum from '../../../library/electrical/footprints/Capacitor_Tantalum_SMD.json';
-import capacitorTht from '../../../library/electrical/footprints/Capacitor_THT.json';
-import inductorSmd from '../../../library/electrical/footprints/Inductor_SMD.json';
-import inductorTht from '../../../library/electrical/footprints/Inductor_THT.json';
-import resistorSmd from '../../../library/electrical/footprints/Resistor_SMD.json';
-import resistorTht from '../../../library/electrical/footprints/Resistor_THT.json';
+import './builtin';
+import { libraryPackages, onLibraries } from './packages';
 import type { SchematicSymbolKind } from '../symbols';
 import type { Vec2 } from '../types';
 import type { SeriesName } from './values';
@@ -99,11 +91,41 @@ export interface LibraryFootprint {
   model?: string;
   sha256: string;
 }
-interface FootprintLibrary { library: string; source: { url: string; author: string; license: string; licenseUrl: string; formatVersion: string }; footprints: Record<string, LibraryFootprint> }
+export interface FootprintLibrary { library: string; source: { url: string; author: string; license: string; licenseUrl: string; formatVersion: string }; footprints: Record<string, LibraryFootprint> }
 
-export const FAMILIES = [resistors, capacitors, inductors] as unknown as StdFamily[];
+/**
+ * The families of every library package in effect, as one: a package adds kinds (technologies)
+ * to a family, and packages to a kind — what is already there under the same id stays.
+ * The array is the same object for good; its content follows the packages.
+ */
+export const FAMILIES: StdFamily[] = [];
 
-const LIBRARIES = new Map(([resistorSmd, resistorTht, capacitorSmd, capacitorTantalum, capacitorTht, inductorSmd, inductorTht] as unknown as FootprintLibrary[]).map((lib) => [lib.library, lib]));
+const LIBRARIES = new Map<string, FootprintLibrary>();
+
+onLibraries(() => {
+  FAMILIES.length = 0;
+  LIBRARIES.clear();
+  for (const pkg of libraryPackages()) {
+    for (const lib of pkg.electrical?.footprints ?? []) {
+      const have = LIBRARIES.get(lib.library);
+      LIBRARIES.set(lib.library, have ? { ...have, footprints: { ...lib.footprints, ...have.footprints } } : lib);
+    }
+    for (const family of pkg.electrical?.families ?? []) {
+      const have = FAMILIES.find((item) => item.family === family.family);
+      if (!have) {
+        FAMILIES.push({ ...family, technologies: family.technologies.map((technology) => ({ ...technology, packages: [...technology.packages] })) });
+        continue;
+      }
+      for (const technology of family.technologies) {
+        // A package id is unique in its family: one that is taken, in any kind, is not added again.
+        const fresh = technology.packages.filter((item) => !have.technologies.some((kind) => kind.packages.some((taken) => taken.id === item.id)));
+        const kind = have.technologies.find((item) => item.id === technology.id);
+        if (kind) kind.packages.push(...fresh);
+        else if (fresh.length) have.technologies.push({ ...technology, packages: fresh });
+      }
+    }
+  }
+});
 
 /** A converted footprint and where it came from, by "Library:Name". */
 export function libraryFootprint(ref: string): { name: string; footprint: LibraryFootprint; source: FootprintLibrary['source'] & { library: string } } {

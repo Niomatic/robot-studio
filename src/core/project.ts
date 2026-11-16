@@ -12,7 +12,7 @@ import { normalizeFeatures } from './solid';
 import { normalizeManufacturing } from './making';
 import { normalizeSchematicSymbol, normalizeTurn } from './symbols';
 import { normalizePcbFootprint } from './pcbFootprint';
-import { standardModule } from './library/standard';
+import { libraryModule } from './library';
 import {
   CATEGORY_LABEL,
   PROCESS_LABEL,
@@ -55,11 +55,12 @@ export function createProject(name = 'Untitled robot'): Project {
 
 /**
  * Resolves module ids: project-local custom modules first, then the shared library, then the
- * standard board components — which are made from their id, not listed (core/library/standard.ts).
+ * parts of the standard libraries that are made rather than listed — a board component from its
+ * id, a bearing from its row (core/library).
  */
 export function makeLookup(project: Project, library: ModuleLookup): ModuleLookup {
   const local = new Map(project.customModules.map((m) => [m.id, m]));
-  return (id) => local.get(id) ?? library(id) ?? standardModule(id);
+  return (id) => local.get(id) ?? library(id) ?? libraryModule(id);
 }
 
 // ───────────────────────────── Module validation ─────────────────────────────

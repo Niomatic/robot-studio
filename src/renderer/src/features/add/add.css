@@ -29,6 +29,7 @@
 .add-list .lib-item.picked { background: var(--accent-soft); border-left-color: var(--accent); }
 .add-list .lib-item .badge { flex: none; }
 .add-warning { padding: 0 12px 8px; color: var(--warn); font-size: 12px; }
+.add-more { padding: 12px 14px 6px; color: var(--text-3); font-size: 12px; line-height: 1.5; }
 .add-nothing { display: grid; place-items: center; flex: 1; padding: 24px; color: var(--text-3); text-align: center; }
 
 .add-details { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }

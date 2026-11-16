@@ -1,16 +1,72 @@
 # The standard library
 
 What ships with Robot Studio as *standards* rather than as single catalogue parts
-(AGENTS.md brief 134). One folder per side of a robot:
+(AGENTS.md briefs 134, 148). One folder per side of a robot:
 
-- `electrical/` — board components for schematic and PCB design. Built: resistors,
-  capacitors and inductors.
-- `mechanical/` — bearings and the like. Not started; it will sit here, beside it.
+- `electrical/` — board components for schematic and PCB design: resistors, capacitors
+  and inductors.
+- `mechanical/bearings/` — rolling bearings by their designation: 2,460 of them from
+  1,418 rows (`mechanical/bearings/README.md`).
 
 Nothing in this folder is code. The app reads it (`src/core/library`) and makes a part
-from one *choice* — a package, a value, a rating — so there is no list of ten thousand
-resistors anywhere. The part's id says the choice: `std.r.0603.10k.1pct`,
-`std.c.tant-b.10u.16v`, `std.l.pwr-4x4.4u7`.
+from data — a board component from one *choice* of package, value and rating, a bearing
+from one *row* of its series — so there is no list of ten thousand parts anywhere. A
+part's id says what it is: `std.r.0603.10k.1pct`, `std.c.tant-b.10u.16v`,
+`bearing.ball.6204-2rs`, `bearing.cylindrical.nu205`.
+
+## Libraries are packages
+
+Each library is a **package**: a folder with a manifest, `library.json`, that names its
+files and what each holds. `index.json` lists the packages of this folder. The app is
+built with these packages inside (`src/core/library/builtin.ts` imports the files the
+manifests name — a test holds the two together), and reads them through the same code as
+a package that is fetched from an address.
+
+```
+library/
+  index.json                          the packages offered here
+  electrical/library.json             robotstudio.passives
+  mechanical/bearings/library.json    robotstudio.bearings
+```
+
+`library.json`:
+
+| Field | What it says |
+| --- | --- |
+| `format`, `formatVersion` | `"robot-studio-library"`, `1`. |
+| `id` | Lowercase letters, digits, `.`, `-`, `_` — unique: `robotstudio.bearings`. |
+| `name`, `description`, `license`, `homepage` | For the person who decides to add it. |
+| `version` | Three numbers. A source offers an update when its version is higher. |
+| `kind` | `"mechanical"` or `"electrical"`. |
+| `files` | Each `{ "path", "holds" }` — a path beside the manifest (no `..`, no address). |
+
+What a file `holds`:
+
+| `holds` | The file | Read by |
+| --- | --- | --- |
+| `bearings` | `{ "series": [ … ] }` — tables of bearings | `core/library/bearingData.ts` |
+| `electrical-family` | One family of board components: kinds and packages | `core/library/assemble.ts` |
+| `footprints` | One library of land patterns | the same |
+| `modules` | `{ "modules": [ … ] }` — parts listed one by one, as module definitions | the module gate (`normalizeModule`) |
+
+`index.json` is `{ "format": "robot-studio-library-index", "formatVersion": 1, "name",
+"packages": [ { id, name, version, kind, description, "manifest": "<path beside the index>" } ] }`.
+
+**Publishing.** Put this folder — or any folder laid out the same way — where it can be
+read over https: a static site, a bucket, a public GitHub repository. Its address is a
+*source*. In the app, project menu → Libraries → paste the address of the `index.json`,
+of the folder, or of the GitHub repository (it is read from raw.githubusercontent.com):
+the packages appear with **Add**. A package the app already ships is shown as built in;
+a higher `version` than the one installed is offered as an update.
+
+**What a package may be.** Data only. An added package is fetched (at most 8 MB a file,
+32 MB a package), checked for its form, then put in effect and checked for *every part it
+makes* — each goes through the gate every module from outside goes through — and only
+then kept (in the data folder, `library/packages/<id>.json`). It can add series of
+bearings of the types the app draws, kinds and packages to the three electrical
+families, and parts listed one by one. It cannot replace a part or a package of the app's
+own: what is already there under an id stays. A new *type* of part (a generator the app
+does not have) needs the app.
 
 ## `electrical/families/*.json`
 
