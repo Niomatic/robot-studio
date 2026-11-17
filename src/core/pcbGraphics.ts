@@ -1,3 +1,4 @@
+import { pcbConfiguration } from './pcbConfiguration';
 import { normalizePcbPolygon } from './pcbZoneGeometry';
 import type { Issue, Pcb, Vec2 } from './types';
 
@@ -156,10 +157,16 @@ export function describePcbGraphic(graphic: PcbGraphic): string {
   return `${{ line: 'Line', rect: 'Rectangle', circle: 'Circle', polygon: 'Polygon' }[graphic.kind]} ${size}`;
 }
 
-/** Silkscreen too fine for a board house to print legibly. Overlaps with copper are KiCad's DRC's to judge. */
+/**
+ * Silkscreen too fine for a board house to print legibly, and graphics on a side the stack makes no silkscreen or mask
+ * for (brief 156): they are kept, but nothing of them is made. Overlaps with copper are KiCad's DRC's to judge.
+ */
 export function pcbGraphicIssues(pcb: Pcb, boardId: string, boardName: string): Issue[] {
   const issues: Issue[] = [];
+  const stack = pcb.graphics?.length ? pcbConfiguration(pcb).stackup.stack : undefined;
   for (const graphic of pcb.graphics ?? []) {
+    const side = graphic.layer.startsWith('top') ? 'top' : 'bottom';
+    if (stack && !(isMaskLayer(graphic.layer) ? stack.masks[side] : stack.silkscreen[side])) { issues.push({ severity: 'warning', code: 'pcb.graphic_unmade', boardId, board: ((box) => [+((box[0] + box[2]) / 2).toFixed(2), +((box[1] + box[3]) / 2).toFixed(2)] as Vec2)(pcbGraphicBox(graphic)), message: `${boardName}: ${graphic.id} is drawn on the ${side} ${isMaskLayer(graphic.layer) ? 'solder mask' : 'silkscreen'}, which this board's stack does not have — it will not be made. Give that side a ${isMaskLayer(graphic.layer) ? 'mask' : 'silkscreen'} in Board setup, or move it.` }); continue; }
     if (isMaskLayer(graphic.layer)) continue;
     const at = ((box) => [+((box[0] + box[2]) / 2).toFixed(2), +((box[1] + box[3]) / 2).toFixed(2)] as Vec2)(pcbGraphicBox(graphic));
     if (graphic.kind === 'text' && graphic.height < SILK_MIN_TEXT) issues.push({ severity: 'warning', code: 'pcb.silk_small', boardId, board: at, message: `${boardName}: silkscreen text “${graphic.text}” (${graphic.id}) is ${graphic.height} mm high; board houses print text of ${SILK_MIN_TEXT} mm and more legibly.` });

@@ -1,6 +1,7 @@
 import { padPosition, pcbPads, type PcbPad } from './pcb';
 import { resolvedFootprint } from './pcbFootprint';
-import { pcbConfiguration, type PcbConfiguration, type PcbCopperLayer } from './pcbConfiguration';
+import { pcbConfiguration, type PcbConfiguration, type PcbCopperLayer, type PcbStackup } from './pcbConfiguration';
+import { STACK_SPEC_KEYS } from './pcbStack';
 import { projectForBoard } from './boards';
 import type { ModuleLookup, Project, Vec2 } from './types';
 import type { PcbKeepout } from './pcbZones';
@@ -23,7 +24,8 @@ export interface RouteRequest {
   width: number;
   height: number;
   layers?: PcbCopperLayer[];
-  stackup?: PcbConfiguration['stackup'];
+  /** The stack-up as the board writes it: the four fields, and its own layers when it has them (brief 156). */
+  stackup?: PcbStackup;
   holes?: { at: Vec2; diameter: number; partId?: string }[];
   keepouts?: PcbKeepout[];
   /** Stitching vias that stay where they are: routes keep their clearance from them. */
@@ -103,7 +105,9 @@ function moduleHoles(project: Project, lookup: ModuleLookup): { id: string; at: 
 export function routeRequest(project: Project, lookup: ModuleLookup, boardId?: string): RouteRequest {
   if (boardId !== undefined) return routeRequest(projectForBoard(project, boardId), lookup);
   const pads = pcbPads(project, lookup);
-  const { rules, copperLayers, holes, stackup } = pcbConfiguration(project.pcb);
+  const { rules, copperLayers, holes, stackup: resolved } = pcbConfiguration(project.pcb);
+  const { copperLayers: count, thickness, copperThickness, solderMaskColor } = resolved;
+  const stackup: PcbStackup = { copperLayers: count, thickness, copperThickness, solderMaskColor, ...Object.fromEntries(STACK_SPEC_KEYS.filter((key) => project.pcb.stackup?.[key] !== undefined).map((key) => [key, project.pcb.stackup![key]])) };
   const parts = Object.keys(project.pcb.placements).map((id) => {
     const part = project.parts.find((part) => part.id === id), def = part && lookup(part.moduleId);
     if (!def) throw new Error(`Cannot resolve routing courtyard: module of ${id} is missing.`);
@@ -139,7 +143,7 @@ export function boardCircuit(project: Project, lookup: ModuleLookup, boardId?: s
   const out: CircuitElement[] = [
     { type: 'source_group', source_group_id: 'sg0', is_subcircuit: true, subcircuit_id: sub },
     {
-      type: 'pcb_board', pcb_board_id: 'pcb_board_0', center: { x: 0, y: 0 }, width: pcb.width, height: pcb.height, thickness: stackup.thickness, num_layers: stackup.copperLayers, material: 'fr4', solder_mask_color: stackup.solderMaskColor,
+      type: 'pcb_board', pcb_board_id: 'pcb_board_0', center: { x: 0, y: 0 }, width: pcb.width, height: pcb.height, thickness: stackup.thickness, num_layers: Math.max(2, stackup.copperLayers), material: 'fr4', solder_mask_color: stackup.solderMaskColor,
       min_trace_width: minimumWidth, min_trace_to_pad_edge_clearance: minimumClearance, min_pad_edge_to_pad_edge_clearance: minimumClearance, min_trace_to_hole_edge_clearance: R.clearance, min_board_edge_clearance: R.edgeClearance,
       min_via_hole_diameter: minimumViaDrill, min_via_pad_diameter: minimumViaDiameter,
     },

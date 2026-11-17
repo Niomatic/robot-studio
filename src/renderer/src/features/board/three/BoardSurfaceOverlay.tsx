@@ -13,7 +13,7 @@ function surfaceTexture(scene: Board3DScene, side: 'top' | 'bottom', showHoles: 
   const point = ([x, y]: Vec2): Vec2 => [(x + scene.width / 2) * sx, (scene.height / 2 - (side === 'bottom' ? -y : y)) * sy];
   const path = (points: Vec2[]) => { context.beginPath(); points.forEach((at, i) => { const [x, y] = point(at); if (i) context.lineTo(x, y); else context.moveTo(x, y); }); };
   const artwork = boardSurfaceArtwork(scene, side);
-  const dark = scene.maskColor === 'white';
+  const dark = scene.masks[side] === 'white';
   context.strokeStyle = dark ? '#2a2c30' : '#dedfd1'; context.fillStyle = dark ? '#24262a' : '#e9e9dc'; context.lineWidth = Math.max(1, .1 * sx);
   context.lineCap = 'square'; context.lineJoin = 'miter';
   for (const line of artwork.lines) { path(line); context.stroke(); }

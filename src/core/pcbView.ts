@@ -81,7 +81,7 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
   }
   const view = { ...DEFAULT_PCB_VIEW, ...input, ...patch };
   view.activeLayer = layers.includes(view.activeLayer) ? view.activeLayer : 'top';
-  if (!layers.includes(view.routeViaLayer) || view.routeViaLayer === view.activeLayer) view.routeViaLayer = layers.find((layer) => layer !== view.activeLayer)!;
+  if (!layers.includes(view.routeViaLayer) || view.routeViaLayer === view.activeLayer) view.routeViaLayer = layers.find((layer) => layer !== view.activeLayer) ?? view.activeLayer;
   view.hiddenLayers = [...new Set(view.hiddenLayers)].filter((layer) => layers.includes(layer));
   view.focusedNetId = typeof view.focusedNetId === 'string' && nets.has(view.focusedNetId) ? view.focusedNetId : null;
   view.routePairId = boardLayout(project, boardId).routing?.pairs.some((pair) => pair.id === view.routePairId) ? view.routePairId : null;

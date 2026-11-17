@@ -1,13 +1,13 @@
 import { useEffect, useMemo } from 'react';
 import { CanvasTexture, DoubleSide, SRGBColorSpace } from 'three';
 import type { PcbGraphic, PcbGraphicLayer } from '@core/pcbGraphics';
-import { silkInkOn } from '@core/pcbConfiguration';
 import type { Vec2 } from '@core/types';
 import type { Board3DScene } from './board3d';
 import { boardPadOutline } from './boardGeometry';
 
 /** Display finishes: bare copper as a silver finish, the bare laminate under an opening, the ink. Not a claimed process. */
-const COLORS = { copper: '#cfcbb3', laminate: '#b8a46c', ink: '#eeeee4', blackInk: '#1d1f22' };
+const COLORS = { copper: '#cfcbb3', laminate: '#b8a46c' };
+const INK = { white: '#eeeee4', black: '#1d1f22', yellow: '#e6cf45' } as const;
 /** Roughness (green) and metalness (blue) of each, for three's maps. */
 const PBR = { copper: 'rgb(0,72,220)', laminate: 'rgb(0,190,0)', ink: 'rgb(0,205,0)' };
 
@@ -17,8 +17,10 @@ type Painter = CanvasRenderingContext2D;
 function paint(scene: Board3DScene, side: 'top' | 'bottom', hidden: PcbGraphicLayer[]) {
   const graphics = scene.graphics ?? [];
   const openings = hidden.includes(`${side}-mask`) ? [] : graphics.filter((graphic) => graphic.layer === `${side}-mask`);
-  const silk = hidden.includes(`${side}-silk`) ? [] : graphics.filter((graphic) => graphic.layer === `${side}-silk`);
-  const outlines = hidden.includes(`${side}-silk`) ? [] : (scene.footprintSilk ?? []).filter((item) => item.side === side).map((item) => item.outline);
+  // A side the board prints no silkscreen on has none to show (brief 156).
+  const printed = scene.silkscreen[side] && !hidden.includes(`${side}-silk`);
+  const silk = printed ? graphics.filter((graphic) => graphic.layer === `${side}-silk`) : [];
+  const outlines = printed ? (scene.footprintSilk ?? []).filter((item) => item.side === side).map((item) => item.outline) : [];
   if (!openings.length && !silk.length && !outlines.length) return null;
   // As fine as the review overlay's texture; the canvases that only stencil are let go once used.
   const scale = Math.min(20, 2048 / Math.max(scene.width, scene.height));
@@ -60,7 +62,7 @@ function paint(scene: Board3DScene, side: 'top' | 'bottom', hidden: PcbGraphicLa
   // The ink, never on a pad, a hole, an uncovered via or bare copper (a board house clips it there); a covered via takes it.
   const bare = [...scene.pads.filter((item) => item.drill > 0 || item.side === side), ...(scene.tentVias === false ? scene.vias : [])];
   const ink = make(), inkPbr = make();
-  const inkColor = silkInkOn(scene.maskColor) === 'black' ? COLORS.blackInk : COLORS.ink;
+  const inkColor = INK[scene.silkscreen[side] ?? 'white'];
   for (const [target, tone] of [[ink.context, inkColor], [inkPbr.context, PBR.ink]] as const) {
     for (const graphic of silk) draw(target, graphic, tone);
     target.strokeStyle = tone; target.lineWidth = Math.max(1, .12 * scale); target.lineCap = 'round';

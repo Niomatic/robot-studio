@@ -84,7 +84,8 @@ export function buildBoardGeometry(scene: Board3DScene, showHoles = true): Board
     slab.clearGroups();
     let start = 0, previous = -1;
     for (let vertex = 0; vertex < normals.count; vertex += 3) {
-      const z = normals.getZ(vertex), material = index === 0 && z > .99 || index === scene.dielectric.length - 1 && z < -.99 ? 0 : 1;
+      // The top face of the top slab, the edges and inner faces, the bottom face of the bottom slab: each side takes its own mask.
+      const z = normals.getZ(vertex), material = index === 0 && z > .99 ? 0 : index === scene.dielectric.length - 1 && z < -.99 ? 2 : 1;
       if (material !== previous) {
         if (previous !== -1) slab.addGroup(start, vertex - start, previous);
         start = vertex; previous = material;

@@ -1,0 +1,29 @@
+/* Board setup's Layer stack (brief 156): the stack as rows, the picked layer's fields beside it. */
+.pcb-stack-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+.pcb-stack-toolbar .seg button { padding: 0 12px; height: 28px; font-size: 11px; }
+.pcb-stack-editor { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.pcb-stack-rows { list-style: none; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-1); display: flex; flex-direction: column; gap: 2px; }
+.pcb-stack-row { display: flex; align-items: center; gap: 4px; }
+.pcb-stack-pick { flex: 1; min-width: 0; display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 5px 9px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--text-2); text-align: left; cursor: pointer; font: inherit; }
+.pcb-stack-pick:hover { background: var(--bg-2); }
+.pcb-stack-row.active .pcb-stack-pick { background: var(--accent-soft); border-color: var(--line); color: var(--text); }
+.pcb-stack-band { display: block; width: 74px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .22); }
+.pcb-stack-row.absent .pcb-stack-band { background-image: repeating-linear-gradient(135deg, var(--line-strong) 0 1px, transparent 1px 5px) !important; box-shadow: inset 0 0 0 1px var(--line); }
+.pcb-stack-pick b { display: block; font-size: 11px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcb-stack-pick small { display: block; margin-top: 2px; color: var(--text-3); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcb-stack-pick em { font-style: normal; color: var(--text-3); font: 10px var(--mono); }
+.pcb-stack-row.copper .pcb-stack-pick b { color: var(--text); }
+.pcb-stack-row .icon-btn { width: 22px; height: 22px; flex: none; }
+.pcb-stack-properties { display: flex; flex-direction: column; gap: 16px; }
+.pcb-stack-properties h3 { margin: 0; }
+.pcb-stack-properties .pcb-note { margin: 0; color: var(--text-3); font-size: 10px; line-height: 1.6; }
+.pcb-stack-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pcb-stack-chips button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg-0); color: var(--text-2); font: 11px var(--font); cursor: pointer; }
+.pcb-stack-chips button.on { background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); color: var(--accent); border-color: transparent; }
+.pcb-stack-chips i { width: 10px; height: 10px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
+.pcb-stack-swatches { align-items: center; }
+.pcb-stack-swatches .pcb-stack-none { width: auto; height: 24px; padding: 0 9px; border-radius: 5px; background: var(--bg-0); color: var(--text-2); font: 11px var(--font); }
+.pcb-stack-swatches .pcb-stack-none { display: inline-flex; align-items: center; gap: 6px; }
+.pcb-stack-theme { width: 10px; height: 10px; border-radius: 2px; }
+.pcb-stack-warning { border-left-color: var(--warn); color: var(--warn); }
+@media (max-width: 1100px) { .pcb-stack-editor { grid-template-columns: minmax(0, 1fr); } }

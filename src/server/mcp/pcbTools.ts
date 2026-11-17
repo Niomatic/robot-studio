@@ -118,7 +118,7 @@ export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
     'autoroute_pcb',
     {
       description:
-        'Route the whole board on its configured 2/4/6 copper layers with local headless Freerouting and KiCad DSN/SES. Requested net widths, real pads/NPTH and strict native DRC are retained; automatic neckdown is disabled. The optional verified runtime is reported by get_kicad_status.autorouter. Successful copper replaces all board traces/vias in one undo step; failures preserve existing copper. Read "unrouted", "problems" and "stale" before using the result. "pending" means it was still running.',
+        'Route the whole board on its configured copper layers (1 to 10; a single-sided board on its one side, with no vias) with local headless Freerouting and KiCad DSN/SES. Requested net widths, real pads/NPTH and strict native DRC are retained; automatic neckdown is disabled. The optional verified runtime is reported by get_kicad_status.autorouter. Successful copper replaces all board traces/vias in one undo step; failures preserve existing copper. Read "unrouted", "problems" and "stale" before using the result. "pending" means it was still running.',
       write: true,
       input: { ...scope, projectId: z.string().optional() },
     },

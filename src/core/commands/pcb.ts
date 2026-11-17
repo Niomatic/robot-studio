@@ -171,6 +171,7 @@ function copperLayer(p: Project, layer: unknown): PcbCopperLayer {
 }
 
 function addVia(p: Project, cmd: Extract<PcbCommand, { type: 'pcb.via.add' }>, lookup: ModuleLookup): Result {
+  if (pcbConfiguration(p.pcb).copperLayers.length === 1) throw new Error('A single-sided board has no vias: its copper is one layer (brief 156).');
   const net = findNet(p, cmd.net);
   if (!net.nodes.some((node) => p.pcb.placements[node.partId])) throw new Error(`${net.name} has no placed pin on this board.`);
   if (!isPoint(cmd.at)) throw new Error('at must be an [x, y] position in board mm.');

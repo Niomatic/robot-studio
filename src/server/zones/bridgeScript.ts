@@ -24,7 +24,7 @@ origin = [min(p.x for p in points), min(p.y for p in points)]
 size = [max(p.x for p in points)-origin[0], max(p.y for p in points)-origin[1]]
 if size != request['sizeNm']:
     raise RuntimeError('The native board dimensions changed')
-layers = {'top':k.F_Cu, 'bottom':k.B_Cu, **{'inner'+str(i):getattr(k,'In'+str(i)+'_Cu') for i in range(1,5)}}
+layers = {'top':k.F_Cu, 'bottom':k.B_Cu, **{'inner'+str(i):getattr(k,'In'+str(i)+'_Cu') for i in range(1,9)}}
 
 def xy(point):
     return [point.x, point.y]

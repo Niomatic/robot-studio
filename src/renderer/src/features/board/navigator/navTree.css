@@ -1,0 +1,23 @@
+/* The PCB navigator as a tree (brief 156): a group's node, and its rows hanging from one line, each on its own branch. */
+.nav-tree-group { margin: 2px 0; }
+.nav-tree-head { display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px 4px; border: 0; border-radius: 5px; background: none; color: var(--text-2); font: 11px var(--font); text-align: left; cursor: pointer; }
+.nav-tree-head:hover { background: var(--bg-2); color: var(--text); }
+.nav-tree-head > span { flex: 1; min-width: 0; }
+.nav-tree-head b { display: block; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-tree-head small { display: block; margin-top: 2px; color: var(--text-3); font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-tree-head em { font-style: normal; min-width: 18px; padding: 1px 6px; border-radius: 9px; background: var(--bg-2); color: var(--text-3); font: 9px var(--mono); text-align: center; }
+.nav-tree-chevron { flex: none; color: var(--text-3); transition: transform .15s; }
+.nav-tree-group.open .nav-tree-chevron { transform: rotate(90deg); }
+.nav-tree-node { flex: none; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--nav-tone); background: var(--bg-1); box-sizing: border-box; }
+.nav-tree-group.open .nav-tree-node { background: var(--nav-tone); }
+/* The line runs down from under the node; each row has its branch; the last row ends it. */
+.nav-tree-children { list-style: none; margin: 0 0 6px 21px; padding: 0 0 0 12px; border-left: 1px solid color-mix(in srgb, var(--nav-tone) 45%, transparent); }
+.nav-tree-item { position: relative; }
+.nav-tree-item::before { content: ''; position: absolute; left: -12px; top: 50%; width: 9px; border-top: 1px solid color-mix(in srgb, var(--nav-tone) 45%, transparent); }
+.nav-tree-item:last-child::after { content: ''; position: absolute; left: -13px; top: calc(50% + 1px); bottom: -6px; width: 2px; background: var(--bg-1); }
+.nav-tree-item > * { width: 100%; }
+.nav-tree-mode { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; color: var(--text-3); font-size: 9px; text-transform: uppercase; letter-spacing: .8px; }
+.nav-tree-mode .seg button { height: 22px; padding: 0 8px; font-size: 10px; text-transform: none; letter-spacing: 0; }
+/* Inside a group the rows lose the width of the line: names do not wrap, they end with an ellipsis. */
+.nav-tree-item .pcb-layer-name > span, .nav-tree-item .pcb-component-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-tree-item .pcb-layer-row { margin: 1px 0; }

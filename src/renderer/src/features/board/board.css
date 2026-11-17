@@ -34,6 +34,8 @@
 .pcb-layer-name { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; border: 0; background: none; color: var(--text-2); font: 11px var(--font); padding: 7px 2px; cursor: pointer; text-align: left; }
 .pcb-layer-name > small { margin-left: auto; color: var(--text-3); font: 9px var(--mono); }
 .pcb-layer-row.active .pcb-layer-name { color: var(--text); }
+.pcb-layer-row.absent .pcb-layer-name { opacity: .55; }
+.pcb-layer-use { margin-left: 6px; padding: 0 5px; border-radius: 3px; background: var(--bg-2); color: var(--text-3); font: 9px var(--mono); font-style: normal; }
 .pcb-layer-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; vertical-align: middle; margin-right: 2px; }
 .pcb-view-label { color: var(--text-3); font-size: 10px; text-transform: uppercase; letter-spacing: .8px; margin: 24px 3px 9px; }
 .pcb-visibility { display: flex; align-items: center; gap: 8px; padding: 6px 3px; color: var(--text-2); font-size: 11px; cursor: pointer; }

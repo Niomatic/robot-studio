@@ -55,7 +55,9 @@ it('changes only the selected board preference with CAS and package/reopen prese
 it('preserves legacy source bytes and current or stale fill identity across display-unit changes', () => {
   const project = fixture(), before = structuredClone(project.pcb);
   const { units: _units, ...legacyConfiguration } = pcbConfiguration(project.pcb);
-  expect(pcbPhysicalConfiguration(project.pcb)).toEqual(legacyConfiguration);
+  // The stack worked out for an old board stays out of its identity: the four fields it always had (brief 156).
+  const { copperLayers, thickness, copperThickness, solderMaskColor } = legacyConfiguration.stackup;
+  expect(JSON.stringify(pcbPhysicalConfiguration(project.pcb))).toBe(JSON.stringify({ ...legacyConfiguration, stackup: { copperLayers, thickness, copperThickness, solderMaskColor } }));
   const route = pcbRoutingSource(project, lookup, 'N1'), fillSource = pcbZoneFillSource(project, lookup), circuit = boardCircuit(project, lookup), request = routeRequest(project, lookup);
   // Empty synthetic cache verifies source identity only, not native filling.
   project.pcb.zoneFill = { source: fillSource, engine: 'kicad', version: '10.0.8', zones: [] };

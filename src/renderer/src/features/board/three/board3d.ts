@@ -9,6 +9,7 @@ import { pcbConfiguration, type PcbCopperLayer } from '@core/pcbConfiguration';
 import { padPosition, pcbPads } from '@core/pcb';
 import type { PcbPolygon } from '@core/pcbZones';
 import { pcbMask, type PcbGraphic } from '@core/pcbGraphics';
+import { copperDepths, type PcbSilkColor } from '@core/pcbStack';
 import type { ModuleDef, ModuleLookup, PcbPlacement, Project, Vec2, Vec3 } from '@core/types';
 import { boardZoneFillDisplay } from '../boardZoneFill';
 
@@ -22,6 +23,9 @@ export interface SceneComponent {
 export interface Board3DScene {
   boardId: string; width: number; height: number; thickness: number; copperThickness: number;
   maskColor: ReturnType<typeof pcbConfiguration>['stackup']['solderMaskColor'];
+  /** Each side's mask colour, null where the board has none (brief 156); and the ink printed on each side. */
+  masks: { top: ReturnType<typeof pcbConfiguration>['stackup']['solderMaskColor'] | null; bottom: ReturnType<typeof pcbConfiguration>['stackup']['solderMaskColor'] | null };
+  silkscreen: { top: PcbSilkColor | null; bottom: PcbSilkColor | null };
   layers: { id: PcbCopperLayer; z: number }[];
   dielectric: { bottom: number; top: number }[];
   pads: ScenePad[]; vias: ScenePad[]; holes: SceneHole[]; components: SceneComponent[];
@@ -84,8 +88,13 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
     ...(zoneDisplay.fill ? [] : (pcb.zones ?? []).map((zone) => ({ id: zone.id, layer: zone.layer, kind: 'zone' as const, polygon: polygon(zone.polygon) }))),
     ...(pcb.keepouts ?? []).flatMap((keepout) => keepout.layers.map((layer) => ({ id: keepout.id, layer, kind: 'keepout' as const, polygon: polygon(keepout.polygon) }))),
   ];
-  const layers = config.copperLayers.map((id, index) => ({ id, z: (thickness - copperThickness) / 2 - index * (thickness - copperThickness) / (config.copperLayers.length - 1) }));
-  const dielectric = layers.slice(1).map((layer, index) => ({ bottom: layer.z + copperThickness / 2, top: layers[index].z - copperThickness / 2 }));
+  // Each copper layer at its own depth in the stack (brief 156); a single-sided board's layer on its side, the substrate beside it.
+  const stack = config.stackup.stack, depths = copperDepths(stack), single = stack.copper.length === 1;
+  const layers = single ? [{ id: stack.copper[0].layer, z: (stack.copper[0].layer === 'top' ? 1 : -1) * (thickness - stack.copper[0].thickness) / 2 }]
+    : depths.map((depth) => ({ id: depth.layer, z: thickness / 2 - (depth.top + depth.bottom) / 2 }));
+  const half = (index: number) => stack.copper[index].thickness / 2;
+  const dielectric = single ? [stack.copper[0].layer === 'top' ? { bottom: -thickness / 2, top: layers[0].z - half(0) } : { bottom: layers[0].z + half(0), top: thickness / 2 }]
+    : layers.slice(1).map((layer, index) => ({ bottom: layer.z + half(index + 1), top: layers[index].z - half(index) }));
   const pads: ScenePad[] = pcbPads(local, lookup).map((pad) => { const [x, y] = point([pad.x, pad.y]); return { id: pad.key, partId: pad.partId, pinId: pad.pinId, x, y, diameter: Math.max(...pad.size), drill: pad.drill, ...(pad.drill === 0 ? { side: pad.side } : {}), size: pad.size, shape: pad.shape, rotation: pad.rotation, netId: pad.netId }; });
   const vias: ScenePad[] = pcb.vias.map((via) => { const [x, y] = point(via.at); return { id: via.id, partId: '', pinId: '', x, y, diameter: via.diameter, drill: via.drill, size: [via.diameter, via.diameter], shape: 'circle', rotation: 0, netId: via.netId }; });
   const holes: SceneHole[] = [];
@@ -139,7 +148,7 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
   if (invalidHoles) warnings.push(`${invalidHoles} overlapping or edge-crossing bores are not cut in this preview; inspect the design rules.`);
   const fallbackPins = components.reduce((count, item) => count + (item.def.footprint?.pads === undefined ? item.def.pins?.filter((pin) => !pin.pos).length ?? 0 : 0), 0);
   if (fallbackPins) warnings.push(`${fallbackPins} pins use the model's generic 2.54 mm fallback row.`);
-  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, layers, dielectric, pads, vias, holes, components, missingModules, warnings, zones, regionOutlines, zoneFillStatus: zoneDisplay.status, graphics, footprintSilk, tentVias: pcbMask(pcb).tentVias, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
+  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, masks: { top: stack.masks.top?.color ?? null, bottom: stack.masks.bottom?.color ?? null }, silkscreen: stack.silkscreen, layers, dielectric, pads, vias, holes, components, missingModules, warnings, zones, regionOutlines, zoneFillStatus: zoneDisplay.status, graphics, footprintSilk, tentVias: pcbMask(pcb).tentVias, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
 }
 
 /** A board graphic with its points in scene coordinates. */

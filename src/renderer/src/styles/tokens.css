@@ -72,6 +72,10 @@
   --pcb-inner-2: #e3a755;
   --pcb-inner-3: #66b8b1;
   --pcb-inner-4: #d77eaf;
+  --pcb-inner-5: #7fb2f0;
+  --pcb-inner-6: #b5d16a;
+  --pcb-inner-7: #ef9070;
+  --pcb-inner-8: #a7a7f0;
   --via: #d9dde6;
 
   /* schematic symbols */
@@ -196,6 +200,10 @@
   --pcb-inner-2: #a87528;
   --pcb-inner-3: #287f77;
   --pcb-inner-4: #aa5081;
+  --pcb-inner-5: #3d72b5;
+  --pcb-inner-6: #6b8a1e;
+  --pcb-inner-7: #bd5733;
+  --pcb-inner-8: #5a5ac2;
   --copper-bottom: #2f6fe0;
 
   --sym-body: #ffffff;

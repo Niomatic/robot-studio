@@ -8,18 +8,24 @@ import { RuleDiagram } from './RuleDiagram';
 import { NetClassSettings } from './NetClassSettings';
 import { ViaDiagram } from './ViaDiagram';
 import { formatPcbLength } from '@core/pcbUnits';
+import { addLayerPair, scaleStack, setSingleSided } from './stackEdit';
 
 it('renders actual draft board proportions and copper/dielectric depths for every supported layer count', () => {
-  const draft = boardConfigurationDraft(createProject('Actual stack').pcb); draft.width = 160; draft.height = 100; draft.stackup.thickness = 2.4;
-  for (const count of [2, 4, 6] as const) {
-    draft.stackup.copperLayers = count;
-    const markup = renderToStaticMarkup(<StackupSettings draft={draft} change={() => {}} />);
-    expect(markup).toContain('data-width="160" data-height="100" data-thickness="2.4"');
+  const draft = boardConfigurationDraft(createProject('Actual stack').pcb); draft.width = 160; draft.height = 100; draft.stackup = scaleStack(draft.stackup, 2.4);
+  const stacks = [setSingleSided(draft.stackup, 'top'), draft.stackup];
+  while (stacks.at(-1)!.copperLayers < 10) stacks.push(addLayerPair(stacks.at(-1)!));
+  for (const stackup of stacks) {
+    const count = stackup.copperLayers, view = { ...draft, stackup };
+    const markup = renderToStaticMarkup(<BoardStackPreview draft={view} />);
+    expect(markup).toContain(`data-width="160" data-height="100" data-thickness="${stackup.thickness}"`);
+    expect(stackup.thickness).toBeCloseTo(2.4, 3);
     expect(markup.match(/data-stack-layer=/g)).toHaveLength(count);
-    expect(markup.match(/FR4 dielectric \d/g)).toHaveLength(count - 1);
     const depths = [...markup.matchAll(/data-depth-mm="([^"]+)"/g)].map((match) => Number(match[1]));
-    expect(depths[0]).toBe(0); expect(depths.at(-1)).toBeCloseTo(2.4 - .035, 10);
+    expect(depths[0]).toBe(0); if (count > 1) expect(depths.at(-1)).toBeCloseTo(stackup.thickness - .035, 6);
     expect(markup).toContain('thickness enlarged for clarity');
+    const editor = renderToStaticMarkup(<StackupSettings draft={view} change={() => {}} />);
+    expect(editor.match(/class="pcb-stack-row copper/g)).toHaveLength(count);
+    expect(editor.match(/class="pcb-stack-row dielectric/g)).toHaveLength(Math.max(1, count - 1));
   }
   const before = renderToStaticMarkup(<BoardStackPreview draft={draft} />);
   draft.width = 100; draft.stackup.copperThickness = .07;

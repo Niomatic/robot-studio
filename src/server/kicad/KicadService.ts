@@ -15,7 +15,7 @@ import { processFailure, runKicad } from './process';
 import { parseReport } from './report';
 import { generateSchematic, validateSchematicFilename, type GeneratedSchematic } from './schematic';
 import { catalogIdentity, designSnapshot, exportFolder, type DesignSnapshot } from './snapshot';
-import { configureNativeBoard, nativeDrcRules, nativeProject } from './board';
+import { configureNativeBoard, nativeDrcRules, nativePlotLayers, nativeProject } from './board';
 import { zipFiles } from '../board/zip';
 import { resolvePcbModel } from '../pcbModels';
 import { nativeFootprintBundle, writeFootprintBundle } from './footprintBundle';
@@ -285,8 +285,7 @@ export class KicadService {
     const gerberDir = join(job.folder, 'gerbers');
     const drillDir = join(job.folder, 'drill');
     mkdirSync(gerberDir); mkdirSync(drillDir);
-    const copperNames = configuration.copperLayers.map((layer) => layer === 'top' ? 'F.Cu' : layer === 'bottom' ? 'B.Cu' : `In${layer.slice(5)}.Cu`);
-    await invoke(['pcb', 'export', 'gerbers', '--layers', [...copperNames, 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste', 'F.SilkS', 'B.SilkS', 'Edge.Cuts'].join(','), '--no-protel-ext', '--output', gerberDir, board]);
+    await invoke(['pcb', 'export', 'gerbers', '--layers', nativePlotLayers(snapshot.project.pcb).join(','), '--no-protel-ext', '--output', gerberDir, board]);
     await invoke(['pcb', 'export', 'drill', '--format', 'excellon', '--excellon-units', 'mm', '--excellon-separate-th', '--output', drillDir, board]);
     const bom = join(job.folder, 'bom.csv');
     await invoke(['sch', 'export', 'bom', '--output', bom, schematic]);

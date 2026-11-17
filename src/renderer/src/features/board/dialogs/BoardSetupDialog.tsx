@@ -66,7 +66,7 @@ export function BoardSetupDialog({ project, boardId, initialTab = 'board', close
       <div className="pcb-setup-content" ref={content} data-setup-page={tab}><div className="pcb-setup-page-title"><page.Icon size={25} /><div><h2>{page.title}</h2><p>{page.description}</p></div></div>
       <fieldset className="pcb-setup-fields" disabled={busy || !!conflict}>
         {tab === 'board' && <BoardDimensions draft={draft} identity={`${label} · ${boardId}`} change={(patch) => setDraft({ ...draft, ...patch })} />}
-        {tab === 'stackup' && <StackupSettings draft={draft} change={(patch) => setDraft({ ...draft, stackup: { ...draft.stackup, ...patch } })} />}
+        {tab === 'stackup' && <StackupSettings draft={draft} change={(stackup) => setDraft({ ...draft, stackup })} />}
         {tab === 'rules' && <RulesSettings rules={draft.rules} units={draft.units} stackup={draft.stackup} change={(patch) => setDraft({ ...draft, rules: { ...draft.rules, ...patch } })} />}
         {tab === 'netClasses' && current && preview && <NetClassSettings current={current} draft={preview} units={draft.units} lookup={lookup} rules={preview.pcb.rules} value={preview.pcb.netClasses ?? null} change={(netClasses) => setDraft({ ...draft, netClasses })} />}
         {tab === 'holes' && <div className="pcb-setup-card pcb-setup-table-scroll"><MountingHoles units={draft.units} holes={draft.holes} width={draft.width} height={draft.height} change={(holes) => setDraft({ ...draft, holes })} /></div>}

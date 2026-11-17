@@ -1,11 +1,11 @@
 import type { CircuitElement } from '@core/boardCircuit';
-import { pcbConfiguration, silkInkOn } from '@core/pcbConfiguration';
+import { pcbConfiguration } from '@core/pcbConfiguration';
 import type { Pcb, Project } from '@core/types';
 import { loadEda, type EdaModules } from '../eda/sidecar';
 import { nativePairDrcRules } from '../pns/rules';
 import { configureNativeNetClasses, nativeNetClassRules, type NativeNetSettings } from './netClassRules';
 
-interface NativeLayer { type?: string; thickness?: number; color?: string; material?: string }
+interface NativeLayer { type?: string; thickness?: number; color?: string; material?: string; epsilonR?: number; lossTangent?: number }
 type BoardEda = EdaModules & {
   KicadPcb: { parse(text: string): { setup: { stackup?: unknown }; getString(): string }[] };
   Stackup: new (options: { layers: NativeLayer[] }) => unknown;
@@ -18,25 +18,30 @@ export async function configureNativeBoard(text: string, pcb: Pcb): Promise<stri
   const eda = await loadEda() as BoardEda;
   const native = eda.KicadPcb.parse(text)[0];
   if (!native?.setup) throw new Error('The generated KiCad board has no setup section.');
-  const { stackup, copperLayers } = pcbConfiguration(pcb);
+  const { stackup } = pcbConfiguration(pcb), { stack } = stackup;
   const rows: NativeLayer[] = [];
-  const add = (name: string, type: string, thickness?: number, color?: string, material?: string) => {
+  const add = (name: string, type: string, values: Omit<NativeLayer, 'type'> = {}) => {
     const row = new eda.StackupLayer(name);
-    row.type = type; row.thickness = thickness; row.color = color; row.material = material;
+    row.type = type; row.thickness = values.thickness; row.color = values.color; row.material = values.material; row.epsilonR = values.epsilonR; row.lossTangent = values.lossTangent;
     rows.push(row);
   };
   // KiCad matches a colour by its own name, as written ("Green", "White"): a name in lower case is none of them.
-  const named = (color: string) => color[0].toUpperCase() + color.slice(1), mask = named(stackup.solderMaskColor), ink = named(silkInkOn(stackup.solderMaskColor));
-  add('F.SilkS', 'Top Silk Screen', undefined, ink);
-  add('F.Mask', 'Top Solder Mask', undefined, mask);
-  const gap = (stackup.thickness - stackup.copperLayers * stackup.copperThickness) / (stackup.copperLayers - 1);
-  copperLayers.forEach((layer, i) => {
-    const name = layer === 'top' ? 'F.Cu' : layer === 'bottom' ? 'B.Cu' : `In${layer.slice(5)}.Cu`;
-    add(name, 'copper', stackup.copperThickness);
-    if (i < copperLayers.length - 1) add(`dielectric ${i + 1}`, 'core', gap, undefined, 'FR4');
+  const named = (color: string | null | undefined) => color ? color[0].toUpperCase() + color.slice(1) : undefined;
+  const dielectric = (index: number, item: (typeof stack.dielectrics)[number], thickness = item.thickness) => add(`dielectric ${index + 1}`, item.kind, { thickness, material: item.material, epsilonR: item.epsilon, lossTangent: item.lossTangent });
+  add('F.SilkS', 'Top Silk Screen', { color: named(stack.silkscreen.top) });
+  add('F.Mask', 'Top Solder Mask', { thickness: stack.masks.top?.thickness, color: named(stack.masks.top?.color) });
+  if (stack.copper.length === 1) {
+    // A single-sided board is built by KiCad as two copper layers; the empty one is as thin as copper comes and plots nothing (brief 156).
+    const empty = .0175, own = stack.copper[0], substrate = stack.dielectrics[0];
+    add('F.Cu', 'copper', { thickness: own.layer === 'top' ? own.thickness : empty });
+    dielectric(0, substrate, Math.max(.025, substrate.thickness - empty));
+    add('B.Cu', 'copper', { thickness: own.layer === 'bottom' ? own.thickness : empty });
+  } else stack.copper.forEach((layer, i) => {
+    add(layer.layer === 'top' ? 'F.Cu' : layer.layer === 'bottom' ? 'B.Cu' : `In${layer.layer.slice(5)}.Cu`, 'copper', { thickness: layer.thickness });
+    if (i < stack.copper.length - 1) dielectric(i, stack.dielectrics[i]);
   });
-  add('B.Mask', 'Bottom Solder Mask', undefined, mask);
-  add('B.SilkS', 'Bottom Silk Screen', undefined, ink);
+  add('B.Mask', 'Bottom Solder Mask', { thickness: stack.masks.bottom?.thickness, color: named(stack.masks.bottom?.color) });
+  add('B.SilkS', 'Bottom Silk Screen', { color: named(stack.silkscreen.bottom) });
   native.setup.stackup = new eda.Stackup({ layers: rows });
   return native.getString();
 }
@@ -72,4 +77,14 @@ export async function nativeProject(circuit: CircuitElement[], pcb: Pcb, nets: P
 export function nativeDrcRules(pcb: Pcb, nets: Project['nets'] = [], circuit: CircuitElement[] = []): string {
   const { rules } = pcbConfiguration(pcb);
   return `(version 1)\n(rule "Configured through-via drill" (condition "A.Type == 'Via'") (constraint hole_size (min ${rules.viaDrill}mm)))\n` + nativeNetClassRules(pcb, nets, circuit) + nativePairDrcRules({ pcb, nets });
+}
+
+/**
+ * The layers a board house gets as Gerbers: the copper the board has, the solder mask and silkscreen of each side that
+ * has them, paste for both sides and the outline. A single-sided board's empty side is not plotted (brief 156).
+ */
+export function nativePlotLayers(pcb: Pcb): string[] {
+  const { copperLayers, stackup: { stack } } = pcbConfiguration(pcb);
+  const copper = copperLayers.map((layer) => layer === 'top' ? 'F.Cu' : layer === 'bottom' ? 'B.Cu' : `In${layer.slice(5)}.Cu`);
+  return [...copper, ...(stack.masks.top ? ['F.Mask'] : []), ...(stack.masks.bottom ? ['B.Mask'] : []), 'F.Paste', 'B.Paste', ...(stack.silkscreen.top ? ['F.SilkS'] : []), ...(stack.silkscreen.bottom ? ['B.SilkS'] : []), 'Edge.Cuts'];
 }

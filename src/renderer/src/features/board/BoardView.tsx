@@ -23,7 +23,7 @@ import { BoardToolbar } from './BoardToolbar';
 import { boardCamera, boardDrawingBounds } from './boardCamera';
 import { boardFocusBounds, type BoardFocus } from './boardFocus';
 import { placementEditConflict } from './boardEditSource';
-import { boardLayerColor, boardLayerName } from './layerPresentation';
+import { boardLayerColor, boardLayerColorVariables, boardLayerName } from './layerPresentation';
 import { useFootprintDrag } from './useFootprintDrag';
 import { useBoardRouting } from './useBoardRouting';
 import { pcbUnits, pcbUnitLabel, formatPcbValue, formatPcbLength } from '@core/pcbUnits';
@@ -281,7 +281,8 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
     else if (id) pickPart(id);
     setMenu({ x: event.clientX, y: event.clientY });
   };
-  return <div className="pcb-workspace">
+  // A layer's own display colour overrides the theme's for this board (brief 156).
+  return <div className="pcb-workspace" style={boardLayerColorVariables(config.stackup.stack)}>
     <BoardToolbar name={boardById(source, boardId).name} boardId={boardId} mode={view.mode} setMode={setMode} navigator={() => setNavigator(!navigator)} navigatorOpen={navigator} propertiesOpen={context} setup={() => showDialog({ kind: 'setup', tab: 'board' })} properties={toggleProperties}>
       <BoardZonesMenu disabled={locked || !!routing.draft || !!zones.draft || copperEdit.active} canPour={!!project.nets.length} open={view.zonesPanel} start={startRegion} toggle={() => { zones.cancel(); graphics.cancel(); setProperties(false); setRoutingTab(null); changeView({ zonesPanel: !view.zonesPanel, graphicsPanel: false }); }} graphicsOpen={view.graphicsPanel} toggleGraphics={() => showGraphics(!view.graphicsPanel)} startGraphic={(kind, on) => { cancel(); graphics.start(kind, `${view.graphicLayer.startsWith('bottom') ? 'bottom' : 'top'}-${on}`); }} />
       <BoardActions projectId={source.id} boardId={boardId} placed={placed} routed={!!pcb.traces.length} disabled={locked || !!routing.draft || !!zones.draft || copperEdit.active} manufacture={(tab) => showDialog({ kind: 'manufacture', tab })} />

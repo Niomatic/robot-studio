@@ -31,7 +31,8 @@ BridgeHost::BridgeHost(Json source) : snapshot(std::move(source)) {
     // KiCad's vector differences and diagonal lengths must fit signed integer coordinates.
     if (minX < -1500000000 || minY < -1500000000 || maxX > 1500000000 || maxY > 1500000000 || std::hypot(maxX - minX + 20000000, maxY - minY + 20000000) > 2000000000) throw std::runtime_error("Board geometry exceeds the native router's safe coordinate extent");
     layers = snapshot.at("layers").get<std::vector<std::string>>();
-    if (layers.size() != 2 && layers.size() != 4 && layers.size() != 6) throw std::runtime_error("The native model supports 2, 4 or 6 layers");
+    // Even copper counts from 2 to 10 (brief 156): PNS layer k is In<k>.Cu, so the mapping below holds for any of them.
+    if (layers.size() < 2 || layers.size() > 10 || layers.size() % 2) throw std::runtime_error("The native model supports an even number of copper layers from 2 to 10");
     if (snapshot.contains("layerZNm")) { for (const auto& z : snapshot.at("layerZNm")) layerZ.push_back(integer(z)); if (layerZ.size() != layers.size() || !std::is_sorted(layerZ.begin(), layerZ.end())) throw std::runtime_error("Invalid copper layer heights"); }
     clearance = integer(snapshot.at("rules").at("clearanceNm")); edgeClearance = integer(snapshot.at("rules").at("edgeClearanceNm"));
     drill = integer(snapshot.at("rules").at("viaDrillNm")); diameter = integer(snapshot.at("rules").at("viaDiameterNm"));

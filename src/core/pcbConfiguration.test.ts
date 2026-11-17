@@ -41,7 +41,8 @@ describe('canonical PCB configuration', () => {
   });
   it('keeps legacy defaults implicit, resolves detached values and retains new settings through reopen', () => {
     const p = fixture(), before = structuredClone(p), defaults = pcbConfiguration(p.pcb);
-    expect(defaults.stackup).toEqual({ copperLayers: 2, thickness: 1.6, copperThickness: 0.035, solderMaskColor: 'green' });
+    expect(defaults.stackup).toMatchObject({ copperLayers: 2, thickness: 1.6, copperThickness: 0.035, solderMaskColor: 'green' });
+    expect(defaults.stackup.stack.dielectrics).toEqual([{ thickness: 1.53, kind: 'core', material: 'FR4', epsilon: 4.5, lossTangent: .02 }]);
     defaults.rules.clearance = 4; defaults.copperLayers.push('inner1'); defaults.holes.push({ id: 'H1', at: [5, 5], diameter: 3.2 });
     expect(p).toEqual(before);
     const configured = applyCommand(p, { type: 'pcb.configure', configuration: { stackup: { copperLayers: 6, thickness: 1.2, solderMaskColor: 'blue' }, rules: { clearance: 0.3 }, holes: [{ id: 'H1', at: [5, 5], diameter: 3.2 }] } }, lookup).project;

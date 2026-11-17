@@ -4,6 +4,7 @@ import { pcbConfiguration, validatePcbConfigurationPatch, type PcbConfigurationP
 import type { Project } from '../types';
 import { normalizePcbZones } from '../pcbZones';
 import { normalizePcbNetClasses, validatePcbNetClassReferences } from '../pcbNetClasses';
+import { explicitPcbStackup, mergePcbStackup, STACK_SPEC_KEYS } from '../pcbStack';
 
 export interface PcbConfigurationCommand {
   type: 'pcb.configure';
@@ -21,14 +22,15 @@ export function applyPcbConfigurationCommand(project: Project, command: PcbConfi
   const before = pcbConfiguration(pcb), patch = command.configuration;
   if (command.expected !== undefined) {
     validatePcbConfigurationPatch(command.expected);
-    const actual = { width: pcb.width, height: pcb.height, units: before.units, stackup: before.stackup, rules: before.rules, holes: before.holes, engineering: before.engineering, routing: before.routing, netClasses: before.netClasses ?? null };
+    // The stack is compared layer by layer as it is worked out, whether the board wrote its layers or not (brief 156).
+    const actual = { width: pcb.width, height: pcb.height, units: before.units, stackup: explicitPcbStackup(before.stackup), rules: before.rules, holes: before.holes, engineering: before.engineering, routing: before.routing, netClasses: before.netClasses ?? null };
     for (const key of Object.keys(command.expected) as (keyof PcbConfigurationPatch)[]) {
       if (patch[key] === undefined) throw new Error(`Expected PCB ${key} must also be edited.`);
       const expected = command.expected[key];
       if (key === 'stackup' || key === 'rules') {
         for (const field of Object.keys(expected!)) {
           if ((patch[key] as Record<string, unknown>)[field] === undefined) throw new Error(`Expected PCB ${key}.${field} must also be edited.`);
-          if ((actual[key] as unknown as Record<string, unknown>)[field] !== (expected as Record<string, unknown>)[field]) throw new Error(`PCB ${key}.${field} changed since it was read. Reopen board setup.`);
+          if (JSON.stringify((actual[key] as unknown as Record<string, unknown>)[field]) !== JSON.stringify((expected as Record<string, unknown>)[field])) throw new Error(`PCB ${key}.${field} changed since it was read. Reopen board setup.`);
         }
       } else {
         const canonical = key === 'holes' ? pcbConfiguration({ ...pcb, holes: expected as typeof pcb.holes }).holes
@@ -39,7 +41,7 @@ export function applyPcbConfigurationCommand(project: Project, command: PcbConfi
       }
     }
   }
-  const candidate = { ...pcb, ...(patch.width !== undefined ? { width: patch.width } : {}), ...(patch.height !== undefined ? { height: patch.height } : {}), ...(patch.stackup ? { stackup: { ...before.stackup, ...patch.stackup } } : {}), ...(patch.rules ? { rules: { ...pcb.rules, ...patch.rules } } : {}), ...(patch.holes !== undefined ? { holes: structuredClone(patch.holes) } : {}) };
+  const candidate = { ...pcb, ...(patch.width !== undefined ? { width: patch.width } : {}), ...(patch.height !== undefined ? { height: patch.height } : {}), ...(patch.stackup ? { stackup: mergePcbStackup({ copperLayers: before.stackup.copperLayers, thickness: before.stackup.thickness, copperThickness: before.stackup.copperThickness, solderMaskColor: before.stackup.solderMaskColor, ...Object.fromEntries(STACK_SPEC_KEYS.filter((key) => pcb.stackup?.[key] !== undefined).map((key) => [key, pcb.stackup![key]])) }, patch.stackup as Record<string, unknown>) as unknown as typeof pcb.stackup } : {}), ...(patch.rules ? { rules: { ...pcb.rules, ...patch.rules } } : {}), ...(patch.holes !== undefined ? { holes: structuredClone(patch.holes) } : {}) };
   if (patch.units !== undefined) candidate.units = patch.units;
   if (patch.engineering === null) delete candidate.engineering;
   else if (patch.engineering !== undefined) candidate.engineering = structuredClone(patch.engineering);

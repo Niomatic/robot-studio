@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { PcbConfiguration } from '@core/pcbConfiguration';
 import { MASK_SWATCH } from '../maskColors';
 import type { PcbPad } from '@core/pcb';
 import type { PcbCopperLayer, PcbStackup } from '@core/pcbConfiguration';
@@ -67,18 +68,17 @@ export function ViaArt({ via, layers, thickness, units }: { via: Pick<PcbVia, 'd
 
 
 /** The board's layers from top to bottom: mask, copper and the dielectric between, each as thick as it is (the thin ones made visible). */
-export function StackArt({ stackup, layers, units }: { stackup: Required<PcbStackup>; layers: PcbCopperLayer[]; units: PcbUnits }) {
-  const copper = stackup.copperThickness, gap = (stackup.thickness - layers.length * copper) / Math.max(1, layers.length - 1), mask = MASK_SWATCH[stackup.solderMaskColor] ?? MASK_SWATCH.green;
-  const rows: { name: string; thick: number; color: string; kind: string }[] = [{ name: 'Solder mask', thick: .02, color: mask, kind: 'mask' }];
-  layers.forEach((layer, i) => {
-    rows.push({ name: boardLayerName(layer), thick: copper, color: boardLayerColor(layer), kind: 'copper' });
-    if (i < layers.length - 1) rows.push({ name: i === 0 || i === layers.length - 2 ? 'FR4 dielectric' : 'FR4 core / prepreg', thick: gap, color: 'var(--pcb-substrate)', kind: 'dielectric' });
-  });
-  rows.push({ name: 'Solder mask', thick: .02, color: mask, kind: 'mask' });
+export function StackArt({ stackup, layers, units }: { stackup: PcbConfiguration['stackup']; layers: PcbCopperLayer[]; units: PcbUnits }) {
+  // The stack as it is, layer by layer, each mask its own colour (brief 156).
+  const { stack } = stackup;
+  const mask = (side: 'top' | 'bottom') => { const item = stack.masks[side]; return item ? [{ name: `${side === 'top' ? 'Top' : 'Bottom'} solder mask`, thick: item.thickness, color: MASK_SWATCH[item.color] ?? MASK_SWATCH.green, kind: 'mask', label: item.color as string }] : []; };
+  const rows: { name: string; thick: number; color: string; kind: string; label?: string }[] = [...mask('top')];
+  const copper = stack.copper.map((layer, i) => [{ name: boardLayerName(layers[i]), thick: layer.thickness, color: layer.color ?? boardLayerColor(layers[i]), kind: 'copper' }, ...(stack.dielectrics[i] && (layers.length > 1 || i === 0) ? [{ name: `${stack.dielectrics[i].material} ${stack.dielectrics[i].kind}`, thick: stack.dielectrics[i].thickness, color: 'var(--pcb-substrate)', kind: 'dielectric' }] : [])]);
+  rows.push(...(layers.length === 1 && layers[0] === 'bottom' ? [copper[0][1], copper[0][0]] : copper.flat()), ...mask('bottom'));
   return <div className="pcbd-stack" data-pcbd-stack={layers.length}>
     {rows.map((row, i) => <div key={i} className={'row ' + row.kind}>
       <i style={{ background: row.color, height: Math.max(5, Math.min(34, row.thick / stackup.thickness * 150)) }} />
-      <span>{row.name}</span><b>{row.kind === 'mask' ? stackup.solderMaskColor : formatPcbLength(row.thick, units)}</b>
+      <span>{row.name}</span><b>{row.label ?? formatPcbLength(row.thick, units)}</b>
     </div>)}
   </div>;
 }

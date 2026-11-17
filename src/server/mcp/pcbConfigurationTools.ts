@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Command } from '@core/commands';
 import { boardById, boardLayout } from '@core/boards';
 import { pcbConfiguration, PCB_MASK_COLORS } from '@core/pcbConfiguration';
+import { PCB_COPPER_USES, PCB_SILK_COLORS } from '@core/pcbStack';
 import { PCB_UNITS } from '@core/pcbUnits';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { vec2 } from './schemas';
@@ -24,10 +25,19 @@ const routingSchema = z.object({
   pairTargets: z.array(z.object({ pairId: z.string(), length: target.optional(), skew: target.optional() }).strict()).max(1024),
 }).strict();
 
+const maskSide = z.object({ color: z.enum(PCB_MASK_COLORS), thickness: z.number().optional() }).strict().nullable();
+
 export const pcbConfigurationPatchSchema = z.object({
   width: z.number().optional(), height: z.number().optional(),
   units: z.enum(PCB_UNITS).optional(),
-  stackup: z.object({ copperLayers: z.union([z.literal(2), z.literal(4), z.literal(6)]).optional(), thickness: z.number().optional(), copperThickness: z.number().optional(), solderMaskColor: z.enum(PCB_MASK_COLORS).optional() }).strict().optional(),
+  stackup: z.object({
+    copperLayers: z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(6), z.literal(8), z.literal(10)]).optional(), thickness: z.number().optional(), copperThickness: z.number().optional(), solderMaskColor: z.enum(PCB_MASK_COLORS).optional(),
+    side: z.enum(['top', 'bottom']).optional(),
+    copper: z.array(z.object({ thickness: z.number(), use: z.enum(PCB_COPPER_USES).optional(), color: z.string().optional() }).strict()).max(10).optional(),
+    dielectrics: z.array(z.object({ thickness: z.number(), kind: z.enum(['core', 'prepreg']).optional(), material: z.string().optional(), epsilon: z.number().optional(), lossTangent: z.number().optional() }).strict()).max(9).optional(),
+    masks: z.object({ top: maskSide, bottom: maskSide }).strict().optional(),
+    silkscreen: z.object({ top: z.enum(PCB_SILK_COLORS).nullable(), bottom: z.enum(PCB_SILK_COLORS).nullable() }).strict().optional(),
+  }).strict().optional(),
   rules: z.object({ signalWidth: z.number().optional(), powerWidth: z.number().optional(), clearance: z.number().optional(), edgeClearance: z.number().optional(), viaDrill: z.number().optional(), viaDiameter: z.number().optional() }).strict().optional(),
   holes: z.array(z.object({ id: z.string(), at: vec2, diameter: z.number() }).strict()).max(128).optional(),
   engineering: engineeringSchema.nullable().optional(),
@@ -36,9 +46,9 @@ export const pcbConfigurationPatchSchema = z.object({
 }).strict();
 
 export function registerPcbConfigurationTools(tool: ToolRegistrar, { store }: McpContext, run: (command: Command) => Record<string, unknown>): void {
-  tool('get_pcb_configuration', { description: 'Read one board’s real stackup, enabled copper layers, fabrication rules and nonplated mounting holes. Numeric geometry remains millimetres throughout; units is the board-wide UI display preference (mm, mil or in). Generic FR4 uses equal dielectric gaps; it is not an impedance-qualified vendor stack. Existing copper is never silently reassigned.', input: { boardId: z.string().optional() } }, ({ boardId }) => {
+  tool('get_pcb_configuration', { description: 'Read one board’s real stackup, enabled copper layers, fabrication rules and nonplated mounting holes. stackup.stack is the whole stack resolved layer by layer: copper (layer, thickness, use, display colour), dielectrics (thickness, core or prepreg, material, εr, loss tangent), each side’s solder mask (colour, thickness, or null) and silkscreen ink (or null), and the total thickness. Numeric geometry remains millimetres throughout; units is the board-wide UI display preference (mm, mil or in). A board that gives no dielectrics of its own has equal FR4 gaps; no stack here is impedance-qualified. Existing copper is never silently reassigned.', input: { boardId: z.string().optional() } }, ({ boardId }) => {
     const board = boardById(store.project, boardId), pcb = boardLayout(store.project, board.id);
     return { projectId: store.project.id, boardId: board.id, width: pcb.width, height: pcb.height, ...pcbConfiguration(pcb) };
   });
-  tool('set_pcb_configuration', { description: 'Atomically configure an independent PCB: display units (mm, mil or in), rectangle dimensions, 2/4/6 copper layers, board and per-layer copper thickness, mask color, routing rules and NPTH mounting holes. Engineering holds explicit current budgets (A), temperature rise/ambient (C), minimum copper/plating and drill loss (mm), fractional track width loss, source URLs and assembly notes; it replaces the whole profile, null removes it. This is calculation input, never hardware approval. One Undo step; partial nested settings preserve other agents’ edits. Reducing the stack is rejected if copper uses a removed layer. Optional projectId and expected edited fields reject stale dialogs. routing defines explicit differential pairs (positive/negative net IDs, width, gap, viaGap), per-net length targets and independent pair length/skew targets in mm. netClasses defines explicit named classes with minWidth/trackWidth/maxWidth, clearance and optional paired viaDrill/viaDiameter, plus one classId per assigned board netId. Native KiCad enforces these during routing, filling, DRC and output. Unassigned nets retain board defaults. All numeric lengths remain millimetres regardless of units; changing units only changes display. holes, engineering, routing and netClasses replace their full values; protect them with expected fields.', write: true, input: { boardId: z.string().optional(), projectId: z.string().optional(), configuration: pcbConfigurationPatchSchema, expected: pcbConfigurationPatchSchema.optional() } }, (args) => run({ type: 'pcb.configure', ...args }));
+  tool('set_pcb_configuration', { description: 'Atomically configure an independent PCB: display units (mm, mil or in), rectangle dimensions, the stack (below), routing rules, routing rules and NPTH mounting holes. stackup: copperLayers 1 (single-sided: side says which face has the copper; no vias), 2, 4, 6, 8 or 10; copper lists every copper layer top to bottom (thickness mm — 0.035 is 1 oz —, use signal/plane/mixed, display colour #rrggbb); dielectrics lists every layer between two copper layers (count − 1, one for a single-sided board: its base), thickness mm, core or prepreg, material, epsilon, lossTangent; masks gives the top and bottom solder mask each its own colour and thickness, or null for none; silkscreen gives each side’s ink (white, black, yellow) or null. Given arrays set the total thickness; give copper and dielectrics together with a new copperLayers, or leave both out for even FR4 gaps. solderMaskColor alone recolours every mask. Engineering holds explicit current budgets (A), temperature rise/ambient (C), minimum copper/plating and drill loss (mm), fractional track width loss, source URLs and assembly notes; it replaces the whole profile, null removes it. This is calculation input, never hardware approval. One Undo step; partial nested settings preserve other agents’ edits. Reducing the stack is rejected if copper uses a removed layer. Optional projectId and expected edited fields reject stale dialogs. routing defines explicit differential pairs (positive/negative net IDs, width, gap, viaGap), per-net length targets and independent pair length/skew targets in mm. netClasses defines explicit named classes with minWidth/trackWidth/maxWidth, clearance and optional paired viaDrill/viaDiameter, plus one classId per assigned board netId. Native KiCad enforces these during routing, filling, DRC and output. Unassigned nets retain board defaults. All numeric lengths remain millimetres regardless of units; changing units only changes display. holes, engineering, routing and netClasses replace their full values; protect them with expected fields.', write: true, input: { boardId: z.string().optional(), projectId: z.string().optional(), configuration: pcbConfigurationPatchSchema, expected: pcbConfigurationPatchSchema.optional() } }, (args) => run({ type: 'pcb.configure', ...args }));
 }

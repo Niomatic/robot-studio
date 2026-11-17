@@ -49,7 +49,7 @@ it('shows inner copper only on its configured plane and can hide the visual bore
   } finally { display.dispose(); }
 });
 
-it('puts mask only on the two outside dielectric caps and retains FR4 cut edges and internal interfaces', () => {
+it('puts each side’s mask only on its outside dielectric cap and retains FR4 cut edges and internal interfaces', () => {
   const project = createProject();
   project.pcb.stackup = { copperLayers: 4, thickness: 1.6, copperThickness: .035 };
   project.pcb.traces.push({ id: 'T1', netId: 'N1', layer: 'top', width: .4, points: [[20, 20], [40, 30]] });
@@ -61,7 +61,7 @@ it('puts mask only on the two outside dielectric caps and retains FR4 cut edges 
       expect(slab.groups.reduce((count, group) => count + group.count, 0)).toBe(normals.count);
       for (const group of slab.groups) for (let vertex = group.start; vertex < group.start + group.count; vertex++) {
         const z = normals.getZ(vertex);
-        expect(group.materialIndex).toBe(index === 0 && z > .99 || index === display.dielectric.length - 1 && z < -.99 ? 0 : 1);
+        expect(group.materialIndex).toBe(index === 0 && z > .99 ? 0 : index === display.dielectric.length - 1 && z < -.99 ? 2 : 1);
       }
     });
   } finally { display.dispose(); }

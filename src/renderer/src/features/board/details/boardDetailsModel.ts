@@ -1,4 +1,5 @@
 import { pcbConfiguration, type PcbCopperLayer } from '@core/pcbConfiguration';
+import { copperDepths } from '@core/pcbStack';
 import type { PcbPad, RatsLine } from '@core/pcb';
 import type { PcbTrace, PcbVia, Project, Vec2 } from '@core/types';
 
@@ -38,9 +39,8 @@ export function netCopper(project: Project, pads: PcbPad[], rats: RatsLine[], ne
 
 /** The copper layers of a via's stack, top to bottom, at their depth: what its section is drawn from. */
 export function stackLayers(project: Project): { layer: PcbCopperLayer; z: number }[] {
-  const { stackup, copperLayers } = pcbConfiguration(project.pcb);
-  const copper = stackup.copperThickness ?? .035, gap = (stackup.thickness - copperLayers.length * copper) / Math.max(1, copperLayers.length - 1);
-  return copperLayers.map((layer, i) => ({ layer, z: i * (gap + copper) }));
+  // Each layer at its own depth in the stack (brief 156).
+  return copperDepths(pcbConfiguration(project.pcb).stackup.stack).map((depth) => ({ layer: depth.layer, z: depth.top }));
 }
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }

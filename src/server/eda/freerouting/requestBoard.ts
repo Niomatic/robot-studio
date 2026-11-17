@@ -1,6 +1,7 @@
 import { boardCircuit, type RouteRequest } from '@core/boardCircuit';
 import { createProject } from '@core/project';
 import { pcbConfiguration } from '@core/pcbConfiguration';
+import { PCB_COPPER_COUNTS } from '@core/pcbStack';
 import { normalizePcbKeepout } from '@core/pcbZones';
 import { normalizePcbNetClasses } from '@core/pcbNetClasses';
 import type { ModuleDef, Vec2 } from '@core/types';
@@ -17,10 +18,10 @@ export async function requestBoard(request: RouteRequest) {
   const routingNets = [...request.nets, ...singles];
   const placedParts = new Set(request.parts.filter((part) => part.pads.length).map((part) => part.id));
   const count = request.layers?.length ?? 2;
-  if (![2, 4, 6].includes(count)) throw new Error('Routing supports the configured 2, 4 or 6 copper layers.');
+  if (!PCB_COPPER_COUNTS.includes(count as typeof PCB_COPPER_COUNTS[number])) throw new Error(`Routing supports ${PCB_COPPER_COUNTS.join(', ')} copper layers.`);
   project.pcb = {
     width: request.width, height: request.height, placements: {}, traces: [], vias: [],
-    stackup: request.stackup ?? { copperLayers: count as 2 | 4 | 6, thickness: request.rules.thickness },
+    stackup: request.stackup ?? { copperLayers: count, thickness: request.rules.thickness },
     rules: Object.fromEntries(['signalWidth', 'powerWidth', 'clearance', 'edgeClearance', 'viaDrill', 'viaDiameter'].map((key) => [key, request.rules[key as keyof RouteRequest['rules']]])) as typeof project.pcb.rules,
     holes: (request.holes ?? []).filter((hole) => !hole.partId || !placedParts.has(hole.partId)).map((hole, index) => ({ id: `H${index}`, at: hole.at, diameter: hole.diameter })),
   };
@@ -105,5 +106,14 @@ export async function requestBoard(request: RouteRequest) {
   const edges = native.graphicLines.filter((line) => line.layer?.getString().includes('Edge.Cuts')).flatMap((line) => [line.start, line.end]).filter((point) => !!point);
   const origin = [Math.min(...edges.map((point) => point!.x)), Math.min(...edges.map((point) => point!.y))];
   if (origin.some((value) => !Number.isFinite(value))) throw new Error('Private routing board has no exact outline datum.');
-  return { board: bundle.text, project: await nativeProject(circuit, project.pcb, project.nets), rules: nativeDrcRules(project.pcb, project.nets, circuit), files: bundle.files, origin, keepouts: project.pcb.keepouts ?? [] };
+  return { board: bundle.text, project: await nativeProject(circuit, project.pcb, project.nets), rules: nativeDrcRules(project.pcb, project.nets, circuit), files: bundle.files, origin, keepouts: [...project.pcb.keepouts ?? [], ...emptySide(config.copperLayers, request.width, request.height)] };
+}
+
+/**
+ * KiCad builds a single-sided board as two copper layers (brief 156): the side without copper is one keepout for the
+ * router, so it never lays a track or a via there.
+ */
+function emptySide(layers: readonly string[], width: number, height: number) {
+  if (layers.length !== 1) return [];
+  return [{ id: 'single_sided', name: 'Single-sided board: no copper on this side', layers: [layers[0] === 'top' ? 'bottom' : 'top'], polygon: { outer: [[0, 0], [width, 0], [width, height], [0, height]], holes: [] }, tracks: true, vias: true, pads: false, pours: true }];
 }

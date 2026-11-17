@@ -13,7 +13,7 @@ if pcbnew.GetBuildVersion() != '10.0.8':
 config = json.loads((folder / 'request.json').read_text(encoding='utf-8'))
 origin = config['origin']
 point = lambda p: [round(pcbnew.ToMM(p.x) - origin[0], 6), round(pcbnew.ToMM(p.y) - origin[1], 6)]
-layer_ids = {'top':pcbnew.F_Cu,'bottom':pcbnew.B_Cu, **{'inner'+str(i):getattr(pcbnew,'In'+str(i)+'_Cu') for i in range(1,5)}}
+layer_ids = {'top':pcbnew.F_Cu,'bottom':pcbnew.B_Cu, **{'inner'+str(i):getattr(pcbnew,'In'+str(i)+'_Cu') for i in range(1,9)}}
 
 def keepouts():
     result = []
@@ -68,7 +68,7 @@ elif sys.argv[1] == 'import':
         raise RuntimeError('SES import changed native keepout flags, layers or geometry')
     pcbnew.SaveBoard(str(board_file), board)
     layers = {'F.Cu': 'top', 'B.Cu': 'bottom'}
-    layers.update({'In%d.Cu' % i: 'inner%d' % i for i in range(1, 5)})
+    layers.update({'In%d.Cu' % i: 'inner%d' % i for i in range(1, 9)})
     traces, vias = [], []
     for raw in board.GetTracks():
         track = pcbnew.Cast_to_PCB_TRACK(raw)
