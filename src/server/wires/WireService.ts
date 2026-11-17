@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { Vector3 } from 'three';
-import { distanceField, type DistanceField } from '@core/distanceField';
+import type { DistanceField } from '@core/distanceField';
+import { localCompute, type ComputeApi } from '../compute/ComputeApi';
 import { joints, poseAt, restValues } from '@core/joints';
 import { poseMatrix, round, toVec3 } from '@core/math';
 import { decodeMesh } from '@core/meshCodec';
@@ -103,7 +104,7 @@ export class WireService {
   private lain = new Map<string, Lie>();
   private turn: Promise<unknown> = Promise.resolve();
 
-  constructor(private store: ProjectStore, private solids: SolidService, dataDir: string) {
+  constructor(private store: ProjectStore, private solids: SolidService, dataDir: string, private compute: ComputeApi = localCompute) {
     this.indexFile = join(dataDir, 'cache', 'wire-fields.json');
     try {
       if (existsSync(this.indexFile)) this.known = JSON.parse(readFileSync(this.indexFile, 'utf8'));
@@ -138,7 +139,8 @@ export class WireService {
       let made = this.shapes_.get(hash);
       if (!made) {
         const decoded = decodeMesh(mesh);
-        made = { mesh: meshField(decoded), grid: distanceField(decoded) };
+        // The grid takes up to a second for a large part: worked out in a worker thread (brief 154).
+        made = { mesh: meshField(decoded), grid: await this.compute.distanceField(decoded) };
         if (this.shapes_.size > 400) this.shapes_.clear();
         this.shapes_.set(hash, made);
       }

@@ -8,6 +8,7 @@ import type { KicadFinding } from '../kicad/report';
 import { catalogIdentity, designSnapshot, type DesignSnapshot } from '../kicad/snapshot';
 import type { ProjectStore } from '../store';
 import { fillNativeZones, locateZoneEngine, stitchNativeVias, type NativeStitchJob } from './provider';
+import { Jobs } from '../jobs/Jobs';
 
 /** With `stitching`, the job places that stitching's vias on KiCad's fill and fills again (its earlier vias go). */
 export interface ZoneFillArgs { projectId?: string; boardId?: string; stitching?: Partial<PcbStitching> & Pick<PcbStitching, 'id' | 'netId'> }
@@ -17,9 +18,12 @@ export interface ZoneFillJob {
   source: DesignSnapshot['source']; startedAt: string; finishedAt?: string;
   result?: ZoneFillResult; error?: string;
 }
-interface Job { info: ZoneFillJob; snapshot: DesignSnapshot; physicalSource: string; controller: AbortController; promise: Promise<ZoneFillResult>; committing: boolean; committedRevision?: number; stitch?: NativeStitchJob }
+interface Job { info: ZoneFillJob; snapshot: DesignSnapshot; physicalSource: string; controller: AbortController; promise: Promise<ZoneFillResult>; committing: boolean; committedRevision?: number; stitch?: NativeStitchJob; superseded?: boolean }
 
-/** One bounded native fill at a time; only its unchanged design can receive the result. */
+/**
+ * One bounded native fill at a time; only its unchanged design can receive the result. A fill asked for while another
+ * runs takes its place: the older one is stopped (brief 154), as is one whose board changes under it.
+ */
 export class ZoneFillService {
   private jobs = new Map<string, Job>();
   private closed = false;
@@ -27,7 +31,10 @@ export class ZoneFillService {
     for (const job of this.jobs.values()) if (job.info.status === 'running' && !job.committing && this.isStale(job, true)) job.controller.abort();
   };
 
-  constructor(private store: ProjectStore, private eda: EdaApi, private options: { toolsDir?: string } = {}) {
+  private background: Jobs;
+
+  constructor(private store: ProjectStore, private eda: EdaApi, private options: { toolsDir?: string; jobs?: Jobs } = {}) {
+    this.background = options.jobs ?? new Jobs();
     store.on('project', this.changed); store.on('catalog', this.changed);
   }
 
@@ -36,18 +43,22 @@ export class ZoneFillService {
   start(args: ZoneFillArgs = {}, origin = 'zones'): ZoneFillJob & { stale: boolean } {
     if (this.closed) throw new Error('The zone filling service is closed.');
     if (args.projectId !== undefined && args.projectId !== this.store.project.id) throw new Error('The project changed before zone filling. Refresh the board.');
-    if ([...this.jobs.values()].some((job) => job.info.status === 'running')) throw new Error('A zone fill is already running. Poll or cancel it before starting another.');
+    if ([...this.jobs.values()].some((job) => job.info.status === 'running' && job.committing)) throw new Error('A zone fill is being stored. Try again in a moment.');
+    for (const running of this.jobs.values()) if (running.info.status === 'running') { running.superseded = true; running.controller.abort(); }
     const snapshot = designSnapshot(this.store, boardById(this.store.project, args.boardId).id);
     const stitch = args.stitching ? stitchingJob(projectForBoard(snapshot.systemProject, snapshot.source.boardId), args.stitching) : undefined;
     const info: ZoneFillJob = { id: randomUUID(), status: 'running', source: snapshot.source, startedAt: new Date().toISOString() };
     const job: Job = { info, snapshot, physicalSource: pcbZoneFillSource(snapshot.project, snapshot.lookup), controller: new AbortController(), promise: undefined!, committing: false, ...(stitch ? { stitch } : {}) };
     this.jobs.set(info.id, job);
     while (this.jobs.size > 12) this.jobs.delete(this.jobs.keys().next().value!);
-    job.promise = this.run(job, origin).then((result) => {
-      info.result = result; info.status = job.controller.signal.aborted ? 'cancelled' : 'completed'; return result;
+    job.promise = this.background.run({ key: `pcb.fill:${snapshot.source.boardId ?? 'board'}`, label: stitch ? 'Stitching vias' : 'Filling copper pours', place: 'pcb', cancellable: true, signal: job.controller.signal }, (background) => {
+      background.progress(null, stitch ? 'KiCad places and checks the vias' : 'KiCad fills the pours');
+      return this.run(job, origin);
+    }).then((result) => {
+      info.result = result; info.status = job.controller.signal.aborted ? 'cancelled' : 'completed'; if (job.superseded) info.error = 'A newer fill of this board took its place.'; return result;
     }).catch((error: unknown) => {
       info.status = job.controller.signal.aborted ? 'cancelled' : 'failed';
-      info.error = error instanceof Error ? error.message : String(error);
+      info.error = job.superseded ? 'A newer fill of this board took its place.' : error instanceof Error ? error.message : String(error);
       if (job.controller.signal.aborted) return { source: job.physicalSource, stale: this.isStale(job), fill: null, findings: [] };
       throw error;
     }).finally(() => { info.finishedAt = new Date().toISOString(); });

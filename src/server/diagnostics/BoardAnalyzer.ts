@@ -1,7 +1,7 @@
 import type { Issue, ModuleLookup, Project } from '@core/types';
 import { boardLayout, projectBoards } from '@core/boards';
 import type { BoardService } from '../board/BoardService';
-import type { Analyzer } from './Analyzer';
+import { boardInputs, type Analyzer } from './Analyzer';
 
 /** The most findings listed one by one; a board with more has one cause, not forty. */
 const LISTED = 8;
@@ -13,6 +13,8 @@ const LISTED = 8;
  */
 export class BoardAnalyzer implements Analyzer {
   readonly id = 'board';
+  readonly label = 'Board copper';
+  readonly depends = boardInputs;
 
   constructor(private board: BoardService) {}
 

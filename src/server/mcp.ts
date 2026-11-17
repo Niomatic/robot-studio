@@ -62,6 +62,7 @@ import type { PnsRoutingService } from './pns/PnsRoutingService';
 import { registerPhysicsTools } from './mcp/physicsTools';
 import { registerProjectTools } from './mcp/projectTools';
 import { registerRecentTools } from './mcp/recentTools';
+import { registerJobTools } from './mcp/jobTools';
 import type { RecentProjects } from './recent/RecentProjects';
 import { registerSolidTools } from './mcp/solidTools';
 import { registerWindowTools } from './mcp/windowTools';
@@ -69,6 +70,7 @@ import type { SampleService } from './samples/SampleService';
 import type { SolidService } from './solids/SolidService';
 import type { ProjectStore } from './store';
 import type { WindowService } from './windows/WindowService';
+import type { Jobs } from './jobs/Jobs';
 
 /** Registers one MCP tool; shared by the per-domain tool files in ./mcp/. */
 export type ToolRegistrar = <S extends z.ZodRawShape>(
@@ -109,6 +111,8 @@ export interface McpContext {
   approvals: ApprovalBroker;
   /** The windows of the studio; absent in tests that build a context without them. */
   windows?: WindowService;
+  /** The server's background work (brief 154); absent in tests that build a context without it. */
+  jobs?: Jobs;
   version: string;
   /** Present when running inside the desktop app. `window` is the one to capture: "main", or the id of a window of its own. */
   captureScreenshot?: (maxWidth: number, workspace?: string, window?: string) => Promise<{ data: Buffer; mimeType: string }>;
@@ -173,6 +177,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerProjectTools(tool, ctx, run);
   registerPackageTools(tool, ctx);
   registerRecentTools(tool, ctx);
+  registerJobTools(tool, ctx);
   registerCatalogTools(tool, ctx, run);
   registerStandardTools(tool, run);
   registerBearingTools(tool, run);

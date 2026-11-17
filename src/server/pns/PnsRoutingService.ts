@@ -11,7 +11,8 @@ import { addedRouteFindings } from '../board/routePath';
 import type { ProjectStore } from '../store';
 import { pointToNm, toNm, type PnsActiveRoute, type PnsPoint, type PnsSnapshot, type ValidatedPnsCandidate } from './contract';
 import { preparePnsCommit, segmentedPnsBoard } from './commit';
-import { nativeRouteDrc, type NativeRouteDrc } from './nativeDrc';
+import { nativeRouteDrc, warmNativeBaseline, type NativeRouteDrc } from './nativeDrc';
+import { Jobs } from '../jobs/Jobs';
 import { locatePns, PNS_SOURCE_COMMIT, PNS_VERSION } from './locator';
 import { PnsProcess, type PnsOperation } from './PnsProcess';
 import { pnsSnapshot } from './snapshot';
@@ -29,7 +30,7 @@ export type PnsStepOperation = Exclude<PnsOperation, 'hello' | 'init' | 'start' 
 export interface PnsEngine { call<T>(method: PnsOperation, params?: unknown): Promise<T>; close(): void }
 export interface PnsSessionView { sessionId: string; gesture?: NativeCopperGesture; source: DesignSnapshot['source']; candidate: ValidatedPnsCandidate }
 export interface PnsFinishResult extends PnsSessionView { ok: boolean; stale: boolean; problems: DrcFinding[]; result?: Record<string, unknown> }
-interface Options { toolsDir?: string; createProcess?: () => PnsEngine | Promise<PnsEngine>; nativeDrc?: NativeRouteDrc }
+interface Options { toolsDir?: string; createProcess?: () => PnsEngine | Promise<PnsEngine>; nativeDrc?: NativeRouteDrc; jobs?: Jobs }
 interface Session {
   id: string; snapshot: DesignSnapshot; input: PnsSnapshot; key: string; netId: string; engine: PnsEngine; candidate: ValidatedPnsCandidate;
   layer: PnsSnapshot['layers'][number];
@@ -50,7 +51,10 @@ export class PnsRoutingService {
   private timer: ReturnType<typeof setInterval>;
   private changed = () => { for (const session of this.sessions.values()) { session.stale = true; session.controller.abort(); session.engine.close(); } };
 
+  private jobs: Jobs;
+
   constructor(private store: ProjectStore, private eda: EdaApi, private options: Options = {}) {
+    this.jobs = options.jobs ?? new Jobs();
     store.on('project', this.changed); store.on('catalog', this.changed);
     this.timer = setInterval(() => this.prune(), 30000); this.timer.unref?.();
   }
@@ -92,6 +96,7 @@ export class PnsRoutingService {
       if (snapshot.project.pcb.netClasses?.assignments.length && !capabilities.netClasses) throw new Error('The native helper does not support PCB net classes. Update the verified native runtime.');
       await this.call(session, 'init', { snapshot: board }, false);
       await this.call(session, 'start', { netId: args.netId, atNm: session.atNm, anchorId: session.anchorId, layer: args.layer, widthNm: active.widthNm, behavior: args.behavior, angle: args.angle, alternate: args.alternate, mode: active.mode, pair: active.pair, tuning: active.tuning });
+      this.warm(session);
       return this.view(session);
     } catch (error) { if (session) this.drop(session); else engine?.close(); throw error; }
     finally { this.starting--; }
@@ -119,6 +124,7 @@ export class PnsRoutingService {
       if (snapshot.project.pcb.netClasses?.assignments.length && !capabilities.netClasses) throw new Error('The native helper does not support PCB net classes. Update the verified native runtime.');
       await this.call(session, 'init', { snapshot: board }, false);
       await this.call(session, 'start-drag', { netId: resolved.netId, atNm: session.atNm, anchorId: args.anchorId, layer: args.layer, kind: args.kind, behavior: resolved.behavior });
+      this.warm(session);
       return this.view(session);
     } catch (error) { if (session) this.drop(session); else engine?.close(); throw error; }
     finally { this.starting--; }
@@ -184,13 +190,16 @@ export class PnsRoutingService {
     if (session.finishing) throw new Error('The native path is already being checked.');
     session.finishing = true;
     try {
-      return await this.enqueue(session, async () => {
+      const label = session.gesture ? 'Checking the copper edit' : 'Checking the route';
+      return await this.enqueue(session, () => this.jobs.run({ key: `pcb.edit:${session.id}`, label, place: 'pcb', signal: session.controller.signal }, async (job) => {
         this.guard(session);
+        job.progress(.05, 'Finishing the path in KiCad');
         if (session.candidate.status === 'routing') await this.terminalFix(session, { atNm: session.atNm, anchorId: this.anchor(session, session.anchorId), finish: true });
         if (session.candidate.status !== 'idle') return this.rejectFinish(session, [{ kind: 'pns_blocked', message: 'The native router cannot finish this path at the current position.' }]);
         const paired = session.active.mode === 'differential';
         const intent = !paired && session.startPad && session.endPad ? { fromPad: session.startPad, toPad: session.endPad } : undefined;
         let prepared = preparePnsCommit(session.snapshot, session.candidate, session.input, session.netId, intent, session.active);
+        if (needsNativeFill(prepared.board.pcb)) job.progress(.15, 'KiCad fills the copper pours');
         const filled = needsNativeFill(prepared.board.pcb) ? await fillNativeZones(prepared.board, session.snapshot.lookup, this.eda, { toolsDir: this.options.toolsDir, signal: session.controller.signal }) : undefined;
         this.guard(session);
         if (filled) prepared = preparePnsCommit(session.snapshot, session.candidate, session.input, session.netId, intent, session.active, filled.fill);
@@ -199,6 +208,7 @@ export class PnsRoutingService {
         if (paired && session.startPad && session.endPad && session.candidate.connections?.length !== 2) problems.push({ kind: 'pns_endpoint', message: 'The native differential route did not identify both actual pad-pair connections.' });
         if (!problems.length && isTuning(session.active.mode)) problems.push(...await this.measureRounded(session));
         if (!problems.length) {
+          job.progress(.5, 'Checking clearances');
           if (!session.baseline) {
             const baseline = this.eda.checkGeometry(this.localCircuit(session, segmentedPnsBoard(session.snapshot.project)), session.snapshot.project.pcb);
             session.baseline = baseline;
@@ -208,12 +218,14 @@ export class PnsRoutingService {
           problems.push(...addedRouteFindings(before, after));
         }
         this.guard(session);
+        if (!problems.length) job.progress(.7, 'KiCad design-rule check');
         if (!problems.length) problems.push(...await (this.options.nativeDrc ?? nativeRouteDrc)(session.snapshot.project, prepared.board, session.snapshot.lookup, this.eda, { toolsDir: this.options.toolsDir, signal: session.controller.signal, filledAfter: filled }));
         this.guard(session);
         if (problems.length) return this.rejectFinish(session, problems);
+        job.progress(.95, 'Storing');
         const result = this.store.dispatch(prepared.command, origin), response = { ...this.view(session), ok: true, stale: false, problems: [], result };
         this.drop(session); return response;
-      });
+      }));
     } catch (error) {
       if (this.isStale(session)) { session.stale = true; session.engine.close(); return this.failed(session, [{ kind: 'pns_session', message: error instanceof Error ? error.message : String(error) }], true); }
       return await this.rejectFinish(session, [{ kind: 'pns_check', message: error instanceof Error ? error.message : String(error) }]);
@@ -264,6 +276,12 @@ export class PnsRoutingService {
   private async rejectFinish(session: Session, problems: DrcFinding[]): Promise<PnsFinishResult> {
     try { await this.restoreActive(session); return this.failed(session, problems); }
     catch (error) { return this.failed(session, [...problems, { kind: 'pns_restore', message: error instanceof Error ? error.message : String(error) }], true); }
+  }
+  /** KiCad checks the board as it stands while the person still drags; the finish compares against it (nativeDrc.ts). */
+  private warm(session: Session): void {
+    if (this.options.nativeDrc) return;
+    const { project, lookup } = session.snapshot;
+    if (needsNativeFill(project.pcb) || project.pcb.netClasses?.classes.length) warmNativeBaseline(project, lookup, this.eda, { toolsDir: this.options.toolsDir });
   }
   private cursorFromHead(session: Session): void { const end = session.candidate.heads?.at(-1)?.points.at(-1); if (end) session.atNm = pointToNm(end); }
   private get(id: string): Session { this.prune(); const session = this.sessions.get(id); if (!session) throw new Error('The native routing session has ended. Start a new route.'); return session; }

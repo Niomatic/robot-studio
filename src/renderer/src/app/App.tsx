@@ -14,6 +14,7 @@ import { client } from '@/state/api';
 import { useApp } from '@/state/store';
 import { useShortcuts } from './shortcuts';
 import { workspaceInfo } from './workspaces';
+import { BackgroundWork } from '@/shell/BackgroundWork';
 
 /**
  * The window: a bar across the top, and under it the place you are working in, filling
@@ -64,6 +65,8 @@ export function App() {
       <LibrariesDialog />
       <ApprovalDialog />
       <Toasts />
+      {/* The server's background work, in the corner where the place has no bar of its own at its foot (brief 154). */}
+      <BackgroundWork floating />
     </div>
   );
 }

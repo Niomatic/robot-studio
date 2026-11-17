@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import type { DrcFinding } from '@core/boardCircuit';
+import { pcbZoneFillSource } from '@core/pcbZones';
 import type { ModuleLookup, Project, Vec2 } from '@core/types';
 import type { EdaApi } from '../eda/Eda';
 import { nativeBoardDrc, type NativeBoardDrcOptions } from '../kicad/boardDrc';
@@ -22,9 +24,44 @@ export function addedNativeFindings(before: KicadFinding[], after: KicadFinding[
 export type NativeDrcOptions = NativeBoardDrcOptions & { filledAfter?: { findings: KicadFinding[]; origin: Vec2 } };
 export type NativeRouteDrc = (before: Project, after: Project, lookup: ModuleLookup, eda: EdaApi, options?: NativeDrcOptions) => Promise<DrcFinding[]>;
 
+type BoardDrc = Awaited<ReturnType<typeof nativeBoardDrc>>;
+/** KiCad's answer for a board as it stands, under its physical source: every edit of an unchanged board compares against it. */
+const baselines = new Map<string, Promise<BoardDrc>>();
+const KEPT = 4;
+
+function sourceKey(project: Project, lookup: ModuleLookup): string | null {
+  try { return createHash('sha1').update(pcbZoneFillSource(project, lookup)).digest('hex'); } catch { return null; }
+}
+
+/**
+ * The native DRC of the board before an edit, worked out once per physical source (brief 154). It runs to its end
+ * whoever stops waiting for it, so a cancelled edit leaves a finished baseline for the next one; each caller waits
+ * only as long as its own signal lets it.
+ */
+export function nativeBaselineDrc(project: Project, lookup: ModuleLookup, eda: EdaApi, options: NativeBoardDrcOptions = {}): Promise<BoardDrc> {
+  const key = sourceKey(project, lookup);
+  if (!key) return nativeBoardDrc(project, lookup, eda, options);
+  let known = baselines.get(key);
+  if (!known) {
+    known = nativeBoardDrc(project, lookup, eda, { toolsDir: options.toolsDir });
+    baselines.set(key, known);
+    known.catch(() => { if (baselines.get(key) === known) baselines.delete(key); });
+    while (baselines.size > KEPT) baselines.delete(baselines.keys().next().value!);
+  }
+  const signal = options.signal;
+  if (!signal) return known;
+  signal.throwIfAborted();
+  return Promise.race([known, new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))]);
+}
+
+/** Starts the baseline while the person is still dragging: by the time they let go, KiCad has checked the board before. */
+export function warmNativeBaseline(project: Project, lookup: ModuleLookup, eda: EdaApi, options: { toolsDir?: string } = {}): void {
+  void nativeBaselineDrc(project, lookup, eda, options).catch(() => undefined);
+}
+
 /** Private snapshot files only; the rounded canonical candidate is the native DRC master. */
 export const nativeRouteDrc: NativeRouteDrc = async (before, after, lookup, eda, options = {}) => {
-  const baseline = await nativeBoardDrc(before, lookup, eda, options);
+  const baseline = await nativeBaselineDrc(before, lookup, eda, options);
   const candidate = options.filledAfter ?? await nativeBoardDrc(after, lookup, eda, options);
   return addedNativeFindings(baseline.findings, candidate.findings, candidate.origin);
 };

@@ -1,3 +1,4 @@
+import type { BackgroundJob } from './jobs';
 import type { DriveFrame } from './drive';
 import type { DiagnosticsState } from './diagnostics';
 import type { LibraryPackage, PackageInfo } from './library/packages';
@@ -240,10 +241,12 @@ export interface ApprovalRequest {
 }
 
 export type ServerPush =
-  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[] } & ProjectState)
+  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[]; jobs?: BackgroundJob[] } & ProjectState)
   | ({ type: 'project'; origin: string } & ProjectState)
   | { type: 'firmware'; state: FirmwareState }
   | { type: 'diagnostics'; state: DiagnosticsState }
+  /** The server's background work (brief 154): what runs, how far it is. Sent at most ten times a second. */
+  | { type: 'jobs'; jobs: BackgroundJob[] }
   | { type: 'job-log'; jobId: number; text: string }
   | { type: 'approvals'; requests: ApprovalRequest[] }
   /** A one-off request to the 3D view, e.g. an agent asking to frame everything before a screenshot. */

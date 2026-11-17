@@ -32,6 +32,7 @@ import { createDrive } from './sim/DriveClient';
 import { DriveService } from './sim/DriveService';
 import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
 import { createEda } from './eda/EdaClient';
+import { createCompute } from './compute/ComputeClient';
 import { ExtensionService } from './extensions/ExtensionService';
 import { FirmwareService } from './firmware/FirmwareService';
 import { KicadService } from './kicad/KicadService';
@@ -51,6 +52,7 @@ import { SerialMonitor, type LineEnding } from './serial/SerialMonitor';
 import { RunService } from './python/RunService';
 import { ProjectStore } from './store';
 import { WindowService, type WindowClient } from './windows/WindowService';
+import { Jobs } from './jobs/Jobs';
 
 export type FileKind = 'project' | 'archive' | 'step' | 'stl' | 'pdf' | 'svg' | 'dxf';
 
@@ -153,9 +155,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const kernel = createKernel();
   const solids = new SolidService(store, kernel, opts.dataDir);
   const eda = createEda();
-  const board = new BoardService(store, eda, solids.exportsDir);
-  const nativeRouter = new PnsRoutingService(store, eda);
-  const zones = new ZoneFillService(store, eda);
+  // The background work of every service, shown at the foot of the window and listed for agents (brief 154).
+  const jobs = new Jobs();
+  const board = new BoardService(store, eda, solids.exportsDir, jobs);
+  const nativeRouter = new PnsRoutingService(store, eda, { jobs });
+  const zones = new ZoneFillService(store, eda, { jobs });
   const kicad = new KicadService(store, eda, solids.exportsDir);
   const clearance = new ClearanceService(store, kernel, solids);
   const drawings = new DrawingService(store, kernel, solids);
@@ -176,14 +180,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // The robot driven in the physics engine for the Controls place: runs only while a window asks for it.
   const drive = new DriveService(store, createDrive());
   // Wires against the solids they run past: which one runs into what, and moving one clear.
-  const wires = new WireService(store, solids, opts.dataDir);
-  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), new ToleranceAnalyzer(drawings), physics, travel]);
+  const wires = new WireService(store, solids, opts.dataDir, createCompute());
+  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), new ToleranceAnalyzer(drawings), physics, travel], jobs);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   // Which places and files are in a window of their own, and where a place is shown when it is asked for.
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -288,6 +292,13 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   store.on('activity', (entry) => broadcast({ type: 'activity', entry }));
   store.on('view', (action: 'fit') => broadcast({ type: 'view', action }));
   diagnostics.on('change', () => broadcast({ type: 'diagnostics', state: diagnostics.state }));
+  // Progress comes many times a second; the windows hear of it at most every 100 ms, and at once when the list empties.
+  let jobsTimer: NodeJS.Timeout | null = null;
+  const sendJobs = () => { jobsTimer = null; broadcast({ type: 'jobs', jobs: jobs.list }); };
+  jobs.on('change', () => {
+    if (!jobs.list.length) { if (jobsTimer) clearTimeout(jobsTimer); sendJobs(); return; }
+    jobsTimer ??= setTimeout(sendJobs, 100);
+  });
   firmware.on('state', () => broadcast({ type: 'firmware', state: firmware.state }));
   firmware.on('log', (jobId: number, text: string) => broadcast({ type: 'job-log', jobId, text }));
   // An upload needs the port the monitor holds: the monitor lets go of it first.
@@ -345,6 +356,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'sim.start': () => drive.start(),
     'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
     'sim.stop': () => drive.stop(),
+    'jobs.cancel': (input: { id: number }) => ({ cancelled: jobs.cancel(input.id) }),
     'pcb.native.status': () => nativeRouter.status(),
     'pcb.zones.status': () => zones.status(),
     'pcb.zones.fill': (input: { projectId?: string; boardId?: string }) => zones.fill(input, 'ui'),
@@ -357,7 +369,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'pcb.native.step': (input) => { const args = nativeStepSchema.parse(input); return nativeRouter.operation(args.sessionId, args.operation, args.params); },
     'pcb.native.finish': (input: { sessionId: string }) => nativeRouter.finish(input.sessionId, 'ui'),
     'board.route': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.autoroute('ui', p?.boardId); },
-    'pcb.path.check': (p: unknown) => board.checkPath(p),
+    'pcb.path.check': (p: unknown) => board.checkPath(p, 'window'),
     'pcb.path.commit': (p: unknown) => board.commitPath(p, 'ui'),
     'pcb.copper.update': (p: unknown) => board.updateCopper(p, 'ui'),
     'board.export': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.exportFabrication(p?.boardId); },
@@ -503,7 +515,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
   /** Everything a window needs to draw the studio. Sent when a socket connects, and again whenever the window asks. */
   const greet = (ws: WebSocket) =>
-    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, ...store.state });
+    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, jobs: jobs.list, ...store.state });
 
   wss.on('connection', (ws: WebSocket, upgrade: IncomingMessage) => {
     const nativeSessions = new PnsUiSessions((id) => { nativeRouter.cancel(id); });

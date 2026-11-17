@@ -12,6 +12,8 @@ import type { Analyzer } from './Analyzer';
  */
 export class ToleranceAnalyzer implements Analyzer {
   readonly id = 'tolerances';
+  readonly label = 'Tolerances on made parts';
+  depends = (project: Project): readonly unknown[] => [project.parts, project.customModules];
 
   constructor(private drawings: DrawingService) {}
 

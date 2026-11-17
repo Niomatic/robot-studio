@@ -21,6 +21,7 @@ await build({
         'kernel-worker': resolve(root, 'src/server/kernel/worker.ts'),
         'eda-worker': resolve(root, 'src/server/eda/worker.ts'),
         'sim-worker': resolve(root, 'src/server/sim/worker.ts'),
+        'compute-worker': resolve(root, 'src/server/compute/worker.ts'),
       },
       output: { format: 'cjs', entryFileNames: '[name].js' },
     },

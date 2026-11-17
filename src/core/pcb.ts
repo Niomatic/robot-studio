@@ -3,7 +3,7 @@ import { projectForBoard } from './boards';
 import { DEFAULT_PCB_RULES, pcbConfiguration } from './pcbConfiguration';
 import { resolvedFootprint } from './pcbFootprint';
 import { currentPcbZoneFill } from './pcbZones';
-import { pcbPolygonTouchesStroke, pcbPolygonsTouch, pointInPcbPolygon } from './pcbZoneGeometry';
+import { pcbPolygonEdgesNear, pcbPolygonTouchesStroke, pcbPolygonsTouch, pointInPcbPolygon } from './pcbZoneGeometry';
 import type { ModuleLookup, Net, PcbPlacement, PcbSide, Project, Vec2 } from './types';
 
 /**
@@ -157,7 +157,8 @@ function netCopperConnectivity(project: Project, lookup: ModuleLookup) {
     polygons.forEach((zone, i) => {
       const index = polygonStart + i, polygon = zone.polygon;
       mine.forEach((pad, j) => {
-        if (pointInPcbPolygon([pad.x, pad.y], polygon) || [polygon.outer, ...polygon.holes].some((ring) => padTouches(pad, [...ring, ring[0]], 0))) union(index, j);
+        const reach = Math.hypot(pad.size[0], pad.size[1]) / 2 + 1e-5;
+        if (pointInPcbPolygon([pad.x, pad.y], polygon) || pcbPolygonEdgesNear(polygon, [pad.x - reach, pad.y - reach, pad.x + reach, pad.y + reach], (a, b) => padTouches(pad, [a, b], 0))) union(index, j);
       });
       traces.forEach((trace, j) => { if (trace.layer === zone.layer && pcbPolygonTouchesStroke(polygon, trace.points, trace.width)) union(index, mine.length + j); });
       vias.forEach((via, j) => { if (pcbPolygonTouchesStroke(polygon, [via.at], via.diameter)) union(index, mine.length + traces.length + j); });

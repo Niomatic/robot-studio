@@ -7,6 +7,7 @@ import { DEFAULT_PCB_VIEW, pcbViewState, type PcbViewSettings } from '@core/pcbV
 import type { SchematicList, SchematicSection } from '@core/electricalRole';
 import { DEFAULT_ROBOT_VIEW, robotView, type RobotView } from '@core/robotView';
 import type { DiagnosticsState } from '@core/diagnostics';
+import type { BackgroundJob } from '@core/jobs';
 import type { DriveFrame } from '@core/drive';
 import { setAddedLibraries } from '@core/library/packages';
 import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
@@ -48,6 +49,8 @@ interface AppState {
   approvals: ApprovalRequest[];
   /** Design issues and their log, kept current by the server. */
   diagnostics: DiagnosticsState | null;
+  /** The server's background work, as it last told it (brief 154). */
+  jobs: BackgroundJob[];
 
   workspace: Workspace;
   /** The places and source files that are in a window of their own (brief 115); the server keeps the list. */
@@ -173,6 +176,7 @@ export const useApp = create<AppState>((set, get) => ({
   jobLog: { jobId: 0, text: '' },
   approvals: [],
   diagnostics: null,
+  jobs: [],
 
   // A window of its own shows one place for as long as it lives; a file's window is a piece of the Code place.
   workspace: client.view ? ('place' in client.view ? client.view.place : 'code') : 'assembly',
@@ -433,6 +437,8 @@ client.onPush((msg) => {
         firmware: msg.firmware,
         approvals: msg.approvals,
         diagnostics: msg.diagnostics,
+        // A server from before brief 154 says nothing of its jobs.
+        jobs: msg.jobs ?? [],
         theme: msg.ui.theme,
         pcbView: pcbViewState(msg.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined),
         groupView: msg.ui.groups ?? {},
@@ -542,6 +548,9 @@ client.onPush((msg) => {
       break;
     case 'diagnostics':
       useApp.setState({ diagnostics: msg.state });
+      break;
+    case 'jobs':
+      useApp.setState({ jobs: msg.jobs });
       break;
     case 'view':
       window.dispatchEvent(new CustomEvent('rs:fit'));

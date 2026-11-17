@@ -2,7 +2,7 @@ import { joints } from '@core/joints';
 import { buildMjcf } from '@core/mjcf';
 import type { Issue, ModuleLookup, Project } from '@core/types';
 import { simulateStand, type StandReport } from '../sim/SimEngine';
-import type { Analyzer } from './Analyzer';
+import { mechanicalInputs, type Analyzer } from './Analyzer';
 
 /** A joint that needs this share of its servo's stall torque just to stand will run hot. */
 const HOT_PCT = 70;
@@ -14,6 +14,8 @@ const HOT_PCT = 70;
  */
 export class PhysicsAnalyzer implements Analyzer {
   readonly id = 'physics';
+  readonly label = 'Standing in the physics engine';
+  readonly depends = mechanicalInputs;
 
   async stand(project: Project, lookup: ModuleLookup, seconds?: number): Promise<StandReport> {
     return simulateStand(buildMjcf(project, lookup), seconds);

@@ -1,7 +1,7 @@
 import type { Issue, ModuleLookup, Project } from '@core/types';
 import { clashIssue } from '@core/wireClash';
 import type { WireService } from '../wires/WireService';
-import type { Analyzer } from './Analyzer';
+import { mechanicalInputs, type Analyzer } from './Analyzer';
 
 /** The most clashes listed one by one for a single wire: a wire laid straight through the robot has one cause. */
 const LISTED = 4;
@@ -16,6 +16,8 @@ const REACHES_MM = 0.5;
  */
 export class WireAnalyzer implements Analyzer {
   readonly id = 'wires';
+  readonly label = 'Wires against the solids';
+  readonly depends = mechanicalInputs;
 
   constructor(private wires: WireService) {}
 

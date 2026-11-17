@@ -5,7 +5,7 @@ import { stepAssets, type Feature } from '@core/solid';
 import { moduleFeatures } from '@core/solidShape';
 import type { Issue, ModuleDef, ModuleLookup, Project } from '@core/types';
 import type { KernelApi, PairQuery, PairResult } from '../kernel/Kernel';
-import type { Analyzer } from './Analyzer';
+import { mechanicalInputs, type Analyzer } from './Analyzer';
 
 /** Small enough that mesh requests from the UI are never stuck behind a long run for long. */
 const BATCH = 24;
@@ -44,6 +44,8 @@ export interface InterferenceReport {
  */
 export class InterferenceAnalyzer implements Analyzer {
   readonly id = 'interference';
+  readonly label = 'Interference between parts';
+  readonly depends = mechanicalInputs;
   private shapes = new WeakMap<ModuleDef, { key: string; features: Feature[] }>();
   private results = new Map<string, PairResult>();
 

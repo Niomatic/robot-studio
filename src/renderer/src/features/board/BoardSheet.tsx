@@ -1,4 +1,4 @@
-import { Fragment, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { Fragment, memo, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { footprintSize } from '@core/geometry';
 import { pcbConfiguration } from '@core/pcbConfiguration';
 import { pcbNetRules } from '@core/pcbNetRules';
@@ -15,6 +15,7 @@ import type { PcbZoneFill } from '@core/pcbZones';
 import { BoardZonesArtwork } from './BoardZonesArtwork';
 import { BoardTeardrops } from './BoardTeardrops';
 import { slideCursor, trackCorners, type CopperHandle } from './copperHandles';
+import { NO_FINDINGS, NOTHING_CHANGED } from '@/ui/stable';
 
 const line = (points: Vec2[]) => points.map((point) => point.join(',')).join(' ');
 
@@ -47,7 +48,10 @@ interface BoardSheetProps {
 }
 
 /** The same physical board as the native writer: enabled copper, THT pads and NPTH bores. */
-export function BoardSheet({ project, lookup, pads, rats, view, selection, copper, draft, marks, routeProblems = [], routing = false, changedCopper = new Set<string>(), zoneFill = null, regionEditing = false, scale, onFootprint, onPad, onCopper, onRegion, editing, onCopperPress }: BoardSheetProps) {
+/** Memoized: the PCB view re-renders as the pointer moves over it, the sheet only when what it draws changes (brief 154). */
+export const BoardSheet = memo(BoardSheetDrawing);
+
+function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, copper, draft, marks, routeProblems = NO_FINDINGS, routing = false, changedCopper = NOTHING_CHANGED as Set<string>, zoneFill = null, regionEditing = false, scale, onFootprint, onPad, onCopper, onRegion, editing, onCopperPress }: BoardSheetProps) {
   const { pcb } = project, { rules, stackup, copperLayers, holes } = pcbConfiguration(pcb);
   const units = pcbUnits(pcb);
   const k = Number.isFinite(scale) && scale > 0 ? scale : 1;

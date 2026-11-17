@@ -1,7 +1,7 @@
 import type { Interference } from '@core/interference';
 import { jointUnit, joints, movingParts, poseAt, posedBetween, travelSamples, type JointMate, type PosedJoint } from '@core/joints';
 import type { Issue, ModuleLookup, Project } from '@core/types';
-import type { Analyzer } from './Analyzer';
+import { mechanicalInputs, type Analyzer } from './Analyzer';
 import type { InterferenceAnalyzer, PlacedPart } from './InterferenceAnalyzer';
 
 /** Revolute joints are tested every this many degrees. */
@@ -32,6 +32,8 @@ export interface TravelReport {
  */
 export class JointSweepAnalyzer implements Analyzer {
   readonly id = 'joint-travel';
+  readonly label = 'Joint travel';
+  readonly depends = mechanicalInputs;
 
   constructor(private interference: InterferenceAnalyzer) {}
 

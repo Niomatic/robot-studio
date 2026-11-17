@@ -37,6 +37,8 @@ const MAX_TEXT_BYTES = 2 * 1024 * 1024;
 export class ProjectStore extends EventEmitter {
   project: Project;
   rev = 0;
+  /** Counts the changes of the catalogue ("catalog" events): what is worked out from module definitions is kept until it moves. */
+  catalogVersion = 0;
   filePath: string;
   /** Who writes the package, as its manifest says: the app and its version. */
   generator = 'Robot Studio';
@@ -68,6 +70,7 @@ export class ProjectStore extends EventEmitter {
 
   constructor(readonly dataDir: string) {
     super();
+    this.on('catalog', () => { this.catalogVersion++; });
     this.projectsDir = join(dataDir, 'projects');
     this.libraryDir = join(dataDir, 'library');
     mkdirSync(this.projectsDir, { recursive: true });

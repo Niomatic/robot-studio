@@ -22,6 +22,7 @@ export default defineConfig({
           'eda-worker': resolve(__dirname, 'src/server/eda/worker.ts'),
           // And the physics drive: a robot driven in real time is stepped many times a second.
           'sim-worker': resolve(__dirname, 'src/server/sim/worker.ts'),
+          'compute-worker': resolve(__dirname, 'src/server/compute/worker.ts'),
         },
       },
     },

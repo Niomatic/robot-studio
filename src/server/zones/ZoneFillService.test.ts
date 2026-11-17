@@ -50,9 +50,18 @@ it.each(['revision', 'catalog', 'physical', 'project'] as const)('aborts and dis
   expect(service.job(job.id).stale).toBe(true); expect(store.project.pcb.zoneFill).toBeUndefined();
 });
 
+it('stops a running fill when a newer one of the board is asked for (brief 154)', async () => {
+  const first = pending(), older = service.start();
+  expect(vi.mocked(fillNativeZones).mock.calls[0][3]?.signal?.aborted).toBe(false);
+  pending(); const newer = service.start();
+  expect(vi.mocked(fillNativeZones).mock.calls[0][3]?.signal?.aborted).toBe(true);
+  first.resolve(output());
+  await vi.waitFor(() => expect(service.job(older.id)).toMatchObject({ status: 'cancelled', error: 'A newer fill of this board took its place.' }));
+  expect(service.job(newer.id).status).toBe('running');
+});
+
 it('retains failures for polling and permits a new job after failure', async () => {
   const gate = pending(), job = service.start();
-  expect(() => service.start()).toThrow(/already running/);
   gate.reject(new Error('Native fill failed'));
   await vi.waitFor(() => expect(service.job(job.id)).toMatchObject({ status: 'failed', error: 'Native fill failed' }));
   vi.mocked(fillNativeZones).mockResolvedValueOnce(output());

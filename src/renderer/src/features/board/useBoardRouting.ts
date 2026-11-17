@@ -5,6 +5,7 @@ import { client } from '@/state/api';
 import { useApp } from '@/state/store';
 import { useManualBoardRouting } from './useManualBoardRouting';
 import { useNativeBoardRouting } from './useNativeBoardRouting';
+import { NOTHING_CHANGED } from '@/ui/stable';
 export type { BoardPathDraft } from './boardRouteDraft';
 
 /** A verified native runtime is preferred; missing installations retain explicitly manual routing. */
@@ -19,5 +20,5 @@ export function useBoardRouting(boardId: string, cursor: Vec2 | null, active = f
     return () => { current = false; };
   }, [connected, active]);
   const useNative = !!native.draft || status.available && !manual.draft;
-  return { ...(useNative ? native : { ...manual, live: null, measurements: undefined, changedCopper: new Set<string>() }), engine: useNative ? 'native' as const : 'manual' as const, nativeStatus: status };
+  return { ...(useNative ? native : { ...manual, live: null, measurements: undefined, changedCopper: NOTHING_CHANGED as Set<string> }), engine: useNative ? 'native' as const : 'manual' as const, nativeStatus: status };
 }

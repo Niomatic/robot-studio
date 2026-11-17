@@ -6,6 +6,7 @@ import { isGenerated, languageOfPath } from '../editor/sources';
 import { place } from './actions';
 import { useCode } from './codeStore';
 import type { Controller } from './controllers';
+import { BackgroundWork } from '@/shell/BackgroundWork';
 
 interface LanguageStatus {
   available: boolean;
@@ -30,6 +31,7 @@ export function StatusLine({ controller }: { controller: Controller | null }) {
     <footer className="ide-status">
       <span className="path">{active ? `${project.name} › code › ${active.partId} › ${active.path}` : project.name}</span>
       <span className="grow" />
+      <BackgroundWork />
       {active && (
         <>
           <button className="pos" title="Go to Line:Column (Ctrl+G)" onClick={() => { place.editor?.focus(); place.editor?.trigger('keyboard', 'editor.action.gotoLine', null); }}>

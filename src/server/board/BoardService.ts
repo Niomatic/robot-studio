@@ -17,6 +17,7 @@ import { carrierSchematic } from '../kicad/carrierSchematic';
 import { carrierFiles, writeCarrierFiles } from '../kicad/carrierFiles';
 import { generateSchematic } from '../kicad/schematic';
 import { RoutePathService } from './routePath';
+import type { Jobs } from '../jobs/Jobs';
 import { checkBoardCopper } from './checkBoardCopper';
 import { nativeRegionGerbers } from './nativeRegionOutputs';
 import { fillNativeZones, needsNativeFill } from '../zones/provider';
@@ -34,9 +35,10 @@ export class BoardService {
   private checked: { key: string; findings: DrcFinding[] } | null = null;
   private paths: RoutePathService;
 
-  constructor(private store: ProjectStore, private eda: EdaApi, private exportsDir: string) { this.paths = new RoutePathService(store, eda); }
+  constructor(private store: ProjectStore, private eda: EdaApi, private exportsDir: string, jobs?: Jobs) { this.paths = new RoutePathService(store, eda, jobs); }
 
-  checkPath(input: unknown) { return this.paths.check(input); }
+  /** `caller` keeps one caller's previews from superseding another's: the window's hover and an agent's check run side by side. */
+  checkPath(input: unknown, caller?: string) { return this.paths.check(input, undefined, caller); }
   commitPath(input: unknown, origin: string) { return this.paths.check(input, origin); }
   updateCopper(input: unknown, origin?: string) { return this.paths.updateCopper(input, origin); }
 

@@ -14,6 +14,7 @@ import { attachPcbZoneFill, type PcbZoneFill } from '@core/pcbZones';
 import { fillNativeZones, needsNativeFill } from '../zones/provider';
 import { nativeRouteDrc } from '../pns/nativeDrc';
 import { disconnectedPadGroups } from '../pns/commit';
+import { Jobs } from '../jobs/Jobs';
 
 const point = z.tuple([z.number(), z.number()]);
 export const pcbPathInput = {
@@ -36,6 +37,7 @@ export const pcbCopperInput = {
 };
 const copperSchema = z.object(pcbCopperInput).strict();
 type GatedCommand = Extract<Command, { type: 'pcb.path.add' | 'pcb.copper.set' }>;
+type Prepare = (snapshot: DesignSnapshot, boardId: string) => { problems: DrcFinding[]; stale?: boolean; command?: GatedCommand };
 
 export interface PcbPathCheck {
   ok: boolean;
@@ -61,9 +63,9 @@ export function addedRouteFindings(before: GeometryFinding[], after: GeometryFin
 export class RoutePathService {
   private baseline: { key: string; findings: Promise<GeometryFinding[]> } | null = null;
 
-  constructor(private store: ProjectStore, private eda: EdaApi) {}
+  constructor(private store: ProjectStore, private eda: EdaApi, private jobs = new Jobs()) {}
 
-  async check(input: unknown, origin?: string): Promise<PcbPathCheck> {
+  async check(input: unknown, origin?: string, caller = 'agent'): Promise<PcbPathCheck> {
     const args = pathSchema.parse(input);
     return this.gate(args.projectId, args.boardId, ({ project, lookup, source }, boardId) => {
       const net = project.nets.find((net) => net.id === args.net || net.name === args.net);
@@ -78,7 +80,7 @@ export class RoutePathService {
         }
       }
       return { problems, command: { type: 'pcb.path.add' as const, ...args, projectId: source.projectId, boardId, width } };
-    }, origin);
+    }, origin, caller);
   }
 
   /** A track's width or a via's size, changed only when the copper at its new size is as clean as before (brief 152). */
@@ -100,11 +102,17 @@ export class RoutePathService {
   /**
    * The one gate of every copper edit drawn or asked for here: the edit is applied to a snapshot, the local check
    * reports only what it adds, KiCad fills and checks where the board needs it, and a source that moved meanwhile
-   * stores nothing.
+   * stores nothing. A background job (brief 154): a check that only looks is superseded by the next one of the board,
+   * an edit to be stored waits its turn.
    */
-  private async gate(projectId: string | undefined, boardInput: string | undefined, prepare: (snapshot: DesignSnapshot, boardId: string) => { problems: DrcFinding[]; stale?: boolean; command?: GatedCommand }, origin?: string): Promise<PcbPathCheck> {
+  private gate(projectId: string | undefined, boardInput: string | undefined, prepare: Prepare, origin?: string, caller = 'agent'): Promise<PcbPathCheck> {
     if (projectId !== undefined && projectId !== this.store.project.id) throw new Error('The project changed before the copper edit started. Retry on the current board.');
     const boardId = boardById(this.store.project, boardInput).id;
+    const spec = origin ? { key: `pcb.commit:${boardId}`, label: 'Checking the copper edit', mode: 'queue' as const } : { key: `pcb.check:${boardId}:${caller}`, label: 'Checking the path' };
+    return this.jobs.run({ ...spec, place: 'pcb' }, (job) => this.checked(boardId, prepare, origin, job.signal, (value, detail) => job.progress(value, detail)));
+  }
+
+  private async checked(boardId: string, prepare: Prepare, origin: string | undefined, signal: AbortSignal, progress: (value: number, detail: string) => void): Promise<PcbPathCheck> {
     const snapshot = designSnapshot(this.store, boardId), { project, systemProject, lookup, source } = snapshot;
     const prepared = prepare(snapshot, boardId);
     if (!prepared.command) return { ok: false, stale: !!prepared.stale, source, problems: prepared.problems };
@@ -118,17 +126,22 @@ export class RoutePathService {
       this.baseline = entry;
       entry.findings.catch(() => { if (this.baseline === entry) this.baseline = null; });
     }
+    progress(.1, 'Checking clearances');
     const before = await this.baseline!.findings;
     const after = await this.eda.checkGeometry(boardCircuit(proposed, lookup), proposed.pcb);
+    signal.throwIfAborted();
     problems.push(...addedRouteFindings(before, after));
     if (!problems.length && needsNativeFill(project.pcb)) {
-      const filled = await fillNativeZones(proposed, lookup, this.eda);
+      progress(.35, 'KiCad fills the copper pours');
+      const filled = await fillNativeZones(proposed, lookup, this.eda, { signal });
       attachPcbZoneFill(proposed, lookup, filled.fill, filled.fill.source, boardId);
       command.zoneFill = filled.fill;
       problems.push(...disconnectedPadGroups(project, proposed, lookup));
-      problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda, { filledAfter: filled }));
+      progress(.7, 'KiCad design-rule check');
+      problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda, { filledAfter: filled, signal }));
     }
-    else if (!problems.length && project.pcb.netClasses?.classes.length) problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda));
+    else if (!problems.length && project.pcb.netClasses?.classes.length) { progress(.5, 'KiCad design-rule check'); problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda, { signal })); }
+    signal.throwIfAborted();
     const stale = source.projectId !== this.store.project.id || source.revision !== this.store.rev || source.catalogHash !== catalogIdentity(this.store)
       || key !== JSON.stringify(boardCircuit(projectForBoard(this.store.project, boardId), this.store.lookup));
     const response: PcbPathCheck = { ok: !stale && !problems.length, stale, problems, source };

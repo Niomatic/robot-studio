@@ -13,6 +13,7 @@ import type { BoardPathDraft } from './boardRouteDraft';
 import { NativeRouteClient } from './NativeRouteClient';
 import { nativeChangedCopper, nativeCopperAnchor, nativeEmptyHeadAt } from './nativeRoutingAnchor';
 import { nativeRouteIntent } from './nativeRouteIntent';
+import { NOTHING_CHANGED } from '@/ui/stable';
 
 type NativeDraft = BoardPathDraft & { mode: NativeRouteMode; anchorId: string; tuning?: NativeRouteTuning };
 
@@ -140,8 +141,9 @@ export function useNativeBoardRouting(boardId: string, cursor: Vec2 | null) {
     const current = useApp.getState().pcbView;
     routedLayer.current = layer; changeView({ activeLayer: layer, hiddenLayers: current.hiddenLayers.filter((item) => item !== layer) });
   };
+  const changedCopper = useMemo(() => project && reply ? nativeChangedCopper(projectForBoard(project, boardId), reply.candidate) : NOTHING_CHANGED as Set<string>, [project, reply, boardId]);
   return {
-    draft, preview, live, changedCopper: project && reply ? nativeChangedCopper(projectForBoard(project, boardId), reply.candidate) : new Set<string>(), layer: view.activeLayer, saving, problems, status: saving ? 'checking' as const : error ? 'error' as const : problems.length || reply?.candidate.status === 'blocked' ? 'blocked' as const : draft ? 'clear' as const : 'idle' as const,
+    draft, preview, live, changedCopper, layer: view.activeLayer, saving, problems, status: saving ? 'checking' as const : error ? 'error' as const : problems.length || reply?.candidate.status === 'blocked' ? 'blocked' as const : draft ? 'clear' as const : 'idle' as const,
     measurements: reply?.candidate.measurements, cancel, finish, setLayer, canBack: steps > 0,
     pad(pad: PcbPad) {
       if (!pad.netId) return useApp.getState().toast('info', 'Connect this pin in Schematic before routing it.');

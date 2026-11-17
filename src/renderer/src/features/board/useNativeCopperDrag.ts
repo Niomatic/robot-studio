@@ -7,6 +7,8 @@ import { client } from '@/state/api';
 import { useApp, useLookup } from '@/state/store';
 import { NativeRouteClient } from './NativeRouteClient';
 import { nativeChangedCopper, nativeCopperAnchor } from './nativeRoutingAnchor';
+import { NO_FINDINGS, NOTHING_CHANGED } from '@/ui/stable';
+import type { DrcFinding } from '@core/boardCircuit';
 
 export type CopperGesture = 'drag' | 'slide';
 /** How a copper edit ended: stored, refused by its checks, overtaken by another change, or failed. */
@@ -74,5 +76,6 @@ export function useNativeCopperDrag(boardId: string, cursor: Vec2 | null, tool: 
     } catch (cause) { if (options.cancelOnReject) cancel(); else heldCursor.current = cursor ?? at ?? null; fail(cause); return 'error'; }
     finally { busy.current = false; if (mounted.current) setSaving(false); }
   };
-  return { active, via, live, saving, cancel, begin, finish, problems: reply?.problems ?? [], changedCopper: project && reply ? nativeChangedCopper(projectForBoard(project, boardId), reply.candidate) : new Set<string>(), status: saving ? 'checking' as const : error ? 'error' as const : reply?.candidate.status === 'blocked' || reply?.problems?.length ? 'blocked' as const : active && reply ? 'clear' as const : 'idle' as const };
+  const changedCopper = useMemo(() => project && reply ? nativeChangedCopper(projectForBoard(project, boardId), reply.candidate) : NOTHING_CHANGED as Set<string>, [project, reply, boardId]);
+  return { active, via, live, saving, cancel, begin, finish, problems: reply?.problems ?? NO_FINDINGS, changedCopper, status: saving ? 'checking' as const : error ? 'error' as const : reply?.candidate.status === 'blocked' || reply?.problems?.length ? 'blocked' as const : active && reply ? 'clear' as const : 'idle' as const };
 }
