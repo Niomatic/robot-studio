@@ -1,0 +1,24 @@
+/* The Silkscreen & mask panel (brief 155): the layer to draw on, the tools, the list and the form. */
+.pcb-graphics-draw { display: flex; flex-direction: column; gap: 9px; padding: 12px 12px 13px; border-bottom: 1px solid var(--line); flex: none; }
+.pcb-graphics-label { font-size: 9px; color: var(--text-3); text-transform: uppercase; letter-spacing: 1px; }
+.pcb-graphic-layers { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-0); }
+.pcb-graphic-layers button { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--text-2); font: 11px var(--font); cursor: pointer; }
+.pcb-graphic-layers button:hover { color: var(--text); }
+.pcb-graphic-layers button.on { background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); color: var(--accent); }
+.pcb-graphic-layers i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.pcb-graphics-meaning { margin: 0; color: var(--text-3); font-size: 10px; line-height: 1.55; }
+.pcb-graphic-tools { display: flex; flex-wrap: wrap; gap: 5px; }
+.pcb-graphic-tools .btn { font-size: 10px; padding: 5px 7px; }
+.pcb-graphics-hint { margin: 0; color: var(--accent); font-size: 10px; }
+.pcb-zone-row > .pcb-graphic-swatch { flex: none; display: flex; align-items: center; gap: 6px; margin-top: 1px; color: var(--text-3); }
+/* The silkscreen's pale ink needs an edge on the light theme's white. */
+.pcb-graphic-dot { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .28); }
+.pcb-graphic-swatch .pcb-graphic-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.pcb-graphics-id { margin-right: auto; align-self: center; color: var(--text-3); font: 10px var(--mono); }
+.pcb-graphics-panel .pcb-zone-list { max-height: 24vh; }
+.pcb-mask-settings { margin-top: auto; }
+.pcb-graphics [data-graphic] { outline: none; }
+.pcb-layer-strip .pcb-strip-gap { width: 1px; margin: 7px 4px; background: var(--line); }
+@media (max-width: 1100px) {
+  .pcb-workarea:has(> .pcb-graphics-panel) > .pcb-navigator { display: none; }
+}

@@ -6,13 +6,20 @@ import type { ModuleLookup, Project } from '@core/types';
 import type { EdaApi } from '../eda/Eda';
 import { locateKicad } from '../kicad/locator';
 import { processFailure, runKicad } from '../kicad/process';
-import { fillNativeZones } from '../zones/provider';
+import { fillNativeZones, needsNativeFill } from '../zones/provider';
+import { boardCircuit } from '@core/boardCircuit';
+import { configureNativeBoard } from '../kicad/board';
+import { nativeFootprintBundle } from '../kicad/footprintBundle';
+import { resolvePcbModel } from '../pcbModels';
 
-/** The circuit-json plotter cannot emit native pours; region boards use KiCad's actual plots. */
+/**
+ * The circuit-json plotter draws neither native pours nor the board's own silkscreen and mask openings: such boards are
+ * plotted by KiCad itself, filled first where they have pours.
+ */
 export async function nativeRegionGerbers(project: Project, lookup: ModuleLookup, eda: EdaApi, toolsDir?: string) {
-  const native = await fillNativeZones(project, lookup, eda, { toolsDir });
+  const native = needsNativeFill(project.pcb) ? await fillNativeZones(project, lookup, eda, { toolsDir }) : { fill: undefined, boardText: (await nativeFootprintBundle(await configureNativeBoard(await eda.kicadPcb(boardCircuit(project, lookup)), project.pcb), project, lookup, resolvePcbModel)).text };
   const cli = await locateKicad(toolsDir);
-  if (!cli.path || cli.version !== '10.0.8') throw new Error('Zone fabrication requires the pinned KiCad 10.0.8 CLI.');
+  if (!cli.path || cli.version !== '10.0.8') throw new Error('Plotting pours, silkscreen and mask openings requires the pinned KiCad 10.0.8 CLI.');
   const folder = await mkdtemp(join(tmpdir(), 'robot-zone-gerbers-'));
   try {
     await writeFile(join(folder, 'robot.kicad_pcb'), native.boardText);

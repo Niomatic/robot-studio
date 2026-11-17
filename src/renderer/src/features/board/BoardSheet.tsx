@@ -91,7 +91,7 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
           <polygon className="fp-body" pointerEvents={routing ? 'none' : 'all'} points={line(footprint.courtyard.map((point) => padPosition(placement, point)))} onPointerDown={(event) => { event.stopPropagation(); onFootprint(event, part.id); }}>
             <title>{[part.id, part.name, def.name, placement.side + ' footprint, ' + placement.rotation + '°'].join(' · ')}</title>
           </polygon>
-          {(footprint.silk ?? []).map((outline, i) => <polyline key={i} className="fp-silk" pointerEvents="none" points={line(outline.map((point) => padPosition(placement, point)))} />)}
+          {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && (footprint.silk ?? []).map((outline, i) => <polyline key={i} className="fp-silk" pointerEvents="none" points={line(outline.map((point) => padPosition(placement, point)))} />)}
         </g>}
         {view.showReferences && <text className="fp-ref" x={placement.x} y={placement.y - halfHeight - 7 / k} style={{ fontSize: 11 / k, fill: selected ? selectedColor : 'var(--pcb-2d-silk)' }} pointerEvents="none">{part.id}<title>{[part.id, part.name, def.name].join(' · ')}</title></text>}
       </g>;

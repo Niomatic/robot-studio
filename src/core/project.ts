@@ -353,6 +353,8 @@ export function normalizeProject(raw: any): Project {
       ...(raw.pcb?.zoneFill !== undefined ? { zoneFill: structuredClone(raw.pcb.zoneFill) } : {}),
       ...(raw.pcb?.teardrops !== undefined ? { teardrops: structuredClone(raw.pcb.teardrops) } : {}),
       ...(raw.pcb?.stitching !== undefined ? { stitching: structuredClone(raw.pcb.stitching) } : {}),
+      ...(raw.pcb?.graphics !== undefined ? { graphics: structuredClone(raw.pcb.graphics) } : {}),
+      ...(raw.pcb?.mask !== undefined ? { mask: structuredClone(raw.pcb.mask) } : {}),
     },
     firmware: Array.isArray(raw.firmware) ? raw.firmware : [],
     ...(raw.projection === 'first' || raw.projection === 'third' ? { projection: raw.projection } : {}),

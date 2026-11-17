@@ -3,6 +3,7 @@ import { PCB_COPPER_LAYERS, pcbConfiguration, type PcbCopperLayer } from './pcbC
 import type { Project } from './types';
 import type { PcbRouteMode } from './pcbRouteGeometry';
 import type { NativeRouteMode, PcbRoutingBehavior } from './pcbNativeRouting';
+import { PCB_GRAPHIC_KINDS, PCB_GRAPHIC_LAYERS, type PcbGraphicKind, type PcbGraphicLayer } from './pcbGraphics';
 
 export const PCB_ROUTE_OPERATIONS = ['single', 'differential', 'tune-length', 'tune-pair', 'tune-skew'] as const;
 
@@ -37,8 +38,14 @@ export interface PcbViewSettings {
   zoneTool: 'pour' | 'keepout' | null;
   zonesPanel: boolean;
   selectedRegion: { kind: 'zone' | 'keepout'; id: string } | null;
+  /** The silkscreen and mask (brief 155): which are hidden, which new graphics go on, the drawing tool, the panel, the graphic selected. */
+  hiddenGraphicLayers: PcbGraphicLayer[];
+  graphicLayer: PcbGraphicLayer;
+  graphicTool: PcbGraphicKind | null;
+  graphicsPanel: boolean;
+  selectedGraphic: string | null;
 }
-export const DEFAULT_PCB_VIEW: PcbViewSettings = { mode: '2d', activeLayer: 'top', hiddenLayers: [], showRatsnest: true, showReferences: true, showComponents: true, showCopper: true, showHoles: true, showPadLabels: false, singleLayer: false, focusedNetId: null, xray: false, view: 'isometric', routeMode: '45', routeWidth: null, routeGrid: .25, routeViaLayer: 'bottom', routeAlternate: false, routeBehavior: 'shove', routeOperation: 'single', routePairId: null, routeTarget: null, routeTolerance: .1, routeSpacing: .6, routeMinAmplitude: .5, routeMaxAmplitude: 10, routingPanel: null, zoneTool: null, zonesPanel: false, selectedRegion: null };
+export const DEFAULT_PCB_VIEW: PcbViewSettings = { mode: '2d', activeLayer: 'top', hiddenLayers: [], showRatsnest: true, showReferences: true, showComponents: true, showCopper: true, showHoles: true, showPadLabels: false, singleLayer: false, focusedNetId: null, xray: false, view: 'isometric', routeMode: '45', routeWidth: null, routeGrid: .25, routeViaLayer: 'bottom', routeAlternate: false, routeBehavior: 'shove', routeOperation: 'single', routePairId: null, routeTarget: null, routeTolerance: .1, routeSpacing: .6, routeMinAmplitude: .5, routeMaxAmplitude: 10, routingPanel: null, zoneTool: null, zonesPanel: false, selectedRegion: null, hiddenGraphicLayers: [], graphicLayer: 'top-silk', graphicTool: null, graphicsPanel: false, selectedGraphic: null };
 
 /** A board switch clips only drawing preferences; it never changes the board itself. */
 export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>, patch?: Partial<PcbViewSettings>, boardId?: string): PcbViewSettings {
@@ -52,8 +59,12 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
     if (patch.view !== undefined && !['isometric', 'top', 'bottom'].includes(patch.view)) throw new Error('Unsupported PCB camera preset.');
     if (patch.activeLayer !== undefined && !layers.includes(patch.activeLayer)) throw new Error(`PCB layer ${patch.activeLayer} is not enabled on this board.`);
     if (patch.hiddenLayers !== undefined && (!Array.isArray(patch.hiddenLayers) || patch.hiddenLayers.length > 6 || patch.hiddenLayers.some((layer) => !PCB_COPPER_LAYERS.includes(layer)))) throw new Error('Hidden PCB layers must name supported copper layers.');
-    for (const key of ['showRatsnest', 'showReferences', 'showComponents', 'showCopper', 'showHoles', 'showPadLabels', 'singleLayer', 'xray', 'routeAlternate', 'zonesPanel'] as const) if (patch[key] !== undefined && typeof patch[key] !== 'boolean') throw new Error(`PCB ${key} must be a boolean.`);
+    for (const key of ['showRatsnest', 'showReferences', 'showComponents', 'showCopper', 'showHoles', 'showPadLabels', 'singleLayer', 'xray', 'routeAlternate', 'zonesPanel', 'graphicsPanel'] as const) if (patch[key] !== undefined && typeof patch[key] !== 'boolean') throw new Error(`PCB ${key} must be a boolean.`);
     if (patch.zoneTool !== undefined && patch.zoneTool !== null && !['pour', 'keepout'].includes(patch.zoneTool)) throw new Error('PCB zone tool must be pour, keepout or null.');
+    if (patch.hiddenGraphicLayers !== undefined && (!Array.isArray(patch.hiddenGraphicLayers) || patch.hiddenGraphicLayers.length > 4 || patch.hiddenGraphicLayers.some((layer) => !PCB_GRAPHIC_LAYERS.includes(layer)))) throw new Error('Hidden silkscreen and mask layers must be top-silk, bottom-silk, top-mask or bottom-mask.');
+    if (patch.graphicLayer !== undefined && !PCB_GRAPHIC_LAYERS.includes(patch.graphicLayer)) throw new Error('The drawing layer must be top-silk, bottom-silk, top-mask or bottom-mask.');
+    if (patch.graphicTool !== undefined && patch.graphicTool !== null && !PCB_GRAPHIC_KINDS.includes(patch.graphicTool)) throw new Error('The drawing tool must be line, rect, circle, polygon, text or null.');
+    if (patch.selectedGraphic !== undefined && patch.selectedGraphic !== null && (typeof patch.selectedGraphic !== 'string' || !pcb.graphics?.some((item) => item.id === patch.selectedGraphic))) throw new Error('Choose a silkscreen or mask graphic on the current PCB.');
     if (patch.selectedRegion !== undefined && patch.selectedRegion !== null && (typeof patch.selectedRegion !== 'object' || Array.isArray(patch.selectedRegion) || Object.keys(patch.selectedRegion).some((key) => !['kind', 'id'].includes(key)) || !['zone', 'keepout'].includes(patch.selectedRegion.kind) || typeof patch.selectedRegion.id !== 'string' || !patch.selectedRegion.id.length || patch.selectedRegion.id.length > 100)) throw new Error('PCB region selection must identify a zone or keepout, or be null.');
     if (patch.selectedRegion !== undefined && !hasRegion(patch.selectedRegion)) throw new Error('Choose a region on the current PCB.');
     if (patch.routeMode !== undefined && !['45', 'orthogonal', 'free'].includes(patch.routeMode)) throw new Error('PCB route mode must be 45, orthogonal or free.');
@@ -75,5 +86,8 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
   view.focusedNetId = typeof view.focusedNetId === 'string' && nets.has(view.focusedNetId) ? view.focusedNetId : null;
   view.routePairId = boardLayout(project, boardId).routing?.pairs.some((pair) => pair.id === view.routePairId) ? view.routePairId : null;
   if (!hasRegion(view.selectedRegion)) view.selectedRegion = null;
+  view.hiddenGraphicLayers = [...new Set(view.hiddenGraphicLayers ?? [])].filter((layer) => PCB_GRAPHIC_LAYERS.includes(layer));
+  if (!PCB_GRAPHIC_LAYERS.includes(view.graphicLayer)) view.graphicLayer = 'top-silk';
+  if (!pcb.graphics?.some((item) => item.id === view.selectedGraphic)) view.selectedGraphic = null;
   return view;
 }

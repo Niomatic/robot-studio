@@ -15,6 +15,7 @@ import { applyPcbConfigurationCommand, type PcbConfigurationCommand } from './co
 import { applyPcbZoneCommand, type PcbZoneCommand } from './commands/pcbZones';
 import { applyPcbFinishingCommand, type PcbFinishingCommand } from './commands/pcbFinishing';
 import { applyPcbCopperCommand, type PcbCopperCommand } from './commands/pcbCopper';
+import { applyPcbGraphicCommand, type PcbGraphicCommand } from './commands/pcbGraphics';
 import { applyProjectCommand, type ProjectCommand } from './commands/project';
 import { applySchematicSheetCommand, type SchematicSheetCommand } from './commands/schematicSheets';
 import { applySchematicAppearanceCommand, type SchematicAppearanceCommand } from './commands/schematicAppearance';
@@ -38,7 +39,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbFinishingCommand | PcbCopperCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
 
 export type CommandType = Command['type'];
 
@@ -75,6 +76,13 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       break;
     case 'pcb.copper.set':
       result = applyPcbCopperCommand(p, cmd, lookup);
+      break;
+    case 'pcb.graphic.set':
+    case 'pcb.graphic.remove':
+    case 'pcb.graphic.move':
+    case 'pcb.graphic.lock':
+    case 'pcb.mask.set':
+      result = applyPcbGraphicCommand(p, cmd);
       break;
     case 'pcb.configure':
       result = applyPcbConfigurationCommand(p, cmd);

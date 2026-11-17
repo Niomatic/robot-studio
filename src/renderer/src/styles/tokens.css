@@ -54,6 +54,10 @@
   --pcb-2d-edge: #b9c1cf;
   --pcb-2d-courtyard: #b9b99d;
   --pcb-2d-silk: #e0dfc7;
+  --pcb-top-silk: #f2eda1;
+  --pcb-bottom-silk: #e8b2a7;
+  --pcb-top-mask: #d864ff;
+  --pcb-bottom-mask: #32d8e6;
   --pcb-2d-pad: #d7b962;
   --pcb-2d-drill: #0d1118;
   --pcb-2d-airwire: #9ca9bd;
@@ -174,6 +178,10 @@
   --pcb-2d-edge: #717e93;
   --pcb-2d-courtyard: #c8c6ab;
   --pcb-2d-silk: #e6e3c9;
+  --pcb-top-silk: #f2eda1;
+  --pcb-bottom-silk: #e8b2a7;
+  --pcb-top-mask: #d864ff;
+  --pcb-bottom-mask: #32d8e6;
   --pcb-2d-pad: #e0bc60;
   --pcb-2d-drill: #10151d;
   --pcb-2d-airwire: #a4aec0;

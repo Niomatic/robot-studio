@@ -2,12 +2,14 @@ import { projectBoards, projectForBoard } from './boards';
 import { ratsnest } from './pcb';
 import type { Issue, ModuleLookup, Project } from './types';
 import { pcbZoneFillStatus } from './pcbZones';
+import { pcbGraphicIssues } from './pcbGraphics';
 
 /** Board membership and local copper are checked independently of cable nets. */
 export function boardIssues(project: Project, lookup: ModuleLookup): Issue[] {
   const issues: Issue[] = [];
   for (const board of projectBoards(project)) {
     const local = projectForBoard(project, board.id);
+    issues.push(...pcbGraphicIssues(local.pcb, board.id, board.name));
     if ((local.pcb.zones?.length || local.pcb.teardrops) && pcbZoneFillStatus(project, lookup, board.id) !== 'current') issues.push({ severity: 'warning', code: 'pcb.zones.refill', boardId: board.id, message: `${board.name}: ${local.pcb.zones?.length ? 'copper zones need' : 'teardrops need'} native refill after design changes. Old fill is not counted as connected copper.` });
     if (Object.keys(local.pcb.placements).length) {
       const missing = local.parts.filter((p) => lookup(p.moduleId)?.pins?.length && !local.pcb.placements[p.id] && local.nets.some((n) => n.nodes.some((nd) => nd.partId === p.id)));

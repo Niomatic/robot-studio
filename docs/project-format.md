@@ -27,7 +27,7 @@ when the two disagree, fix the code or change this document in the same change.
       wires.json                 the nets drawn by hand: runs pin to pin through bend points, by net id; the nets drawn with labels by choice
       pictures/part-<id>.webp    a part's picture (also board-<id>, group-<id>), shown on its symbol
     pcb/
-      board.json                 the board: outline, footprints placed, copper
+      board.json                 the board: outline, footprints placed, copper, silkscreen and mask openings
   code/
     targets.json                 build target of a controller, where it differs from its kind
     <controller id>/…            that controller's source files, as they are (main.ino, gait.h …)

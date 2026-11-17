@@ -33,7 +33,7 @@ it('checks a real track ending in native plane copper and plots actual regions i
   expect(copper![1]).toContain('G36*');
   expect(copper![1]).toContain('G37*');
   expect(Object.keys(plotted.files).some((name) => name.endsWith('.drl'))).toBe(true);
-  expect(plotted.fill.source).toBe(native.fill.source);
+  expect(plotted.fill?.source).toBe(native.fill.source);
 }, 60000);
 
 it('stores native keepout detour and refilled ground connectivity together in one Undo', async (context) => {

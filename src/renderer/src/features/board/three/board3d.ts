@@ -8,6 +8,7 @@ import { resolvedFootprint, type PcbFootprintModel } from '@core/pcbFootprint';
 import { pcbConfiguration, type PcbCopperLayer } from '@core/pcbConfiguration';
 import { padPosition, pcbPads } from '@core/pcb';
 import type { PcbPolygon } from '@core/pcbZones';
+import { pcbMask, type PcbGraphic } from '@core/pcbGraphics';
 import type { ModuleDef, ModuleLookup, PcbPlacement, Project, Vec2, Vec3 } from '@core/types';
 import { boardZoneFillDisplay } from '../boardZoneFill';
 
@@ -28,6 +29,11 @@ export interface Board3DScene {
   zones?: { id: string; layer: PcbCopperLayer; polygons: PcbPolygon[] }[];
   regionOutlines?: { id: string; layer: PcbCopperLayer; kind: 'zone' | 'keepout'; polygon: PcbPolygon }[];
   zoneFillStatus?: 'unfilled' | 'stale' | 'current';
+  /** The silkscreen and mask openings (brief 155) and the footprints' own silkscreen, in scene coordinates. */
+  graphics?: PcbGraphic[];
+  footprintSilk?: { side: 'top' | 'bottom'; outline: Vec2[] }[];
+  /** Vias under the mask: the ink prints over them. */
+  tentVias?: boolean;
   warnings: string[]; missingModules: string[];
 }
 
@@ -110,6 +116,12 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
     if (!def) missingModules.push(part.id);
     else components.push(component(part.id, part.name, def, placement, width, height, thickness));
   }
+  // A graphic's coordinates go into the scene as points do; a text's angle stays counter-clockwise seen from above.
+  const graphics = (pcb.graphics ?? []).map((graphic) => sceneGraphic(graphic, point));
+  const footprintSilk = local.parts.flatMap((part) => {
+    const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
+    return placement && def ? (resolvedFootprint(def).silk ?? []).map((outline) => ({ side: placement.side, outline: outline.map((at) => point(padPosition(placement, at))) })) : [];
+  });
   const warnings = ['Generic FR4 stack: equal dielectric spacing; confirm the stack with the fabricator.'];
   if (pcb.zones?.length && !zoneDisplay.fill) warnings.push('Copper zones need a native refill. Their boundaries are shown without stale solid copper.');
   if (zoneDisplay.error) warnings.push(zoneDisplay.error);
@@ -127,5 +139,15 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
   if (invalidHoles) warnings.push(`${invalidHoles} overlapping or edge-crossing bores are not cut in this preview; inspect the design rules.`);
   const fallbackPins = components.reduce((count, item) => count + (item.def.footprint?.pads === undefined ? item.def.pins?.filter((pin) => !pin.pos).length ?? 0 : 0), 0);
   if (fallbackPins) warnings.push(`${fallbackPins} pins use the model's generic 2.54 mm fallback row.`);
-  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, layers, dielectric, pads, vias, holes, components, missingModules, warnings, zones, regionOutlines, zoneFillStatus: zoneDisplay.status, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
+  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, layers, dielectric, pads, vias, holes, components, missingModules, warnings, zones, regionOutlines, zoneFillStatus: zoneDisplay.status, graphics, footprintSilk, tentVias: pcbMask(pcb).tentVias, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
+}
+
+/** A board graphic with its points in scene coordinates. */
+function sceneGraphic(graphic: PcbGraphic, point: (at: Vec2) => Vec2): PcbGraphic {
+  switch (graphic.kind) {
+    case 'line': case 'polygon': return { ...graphic, points: graphic.points.map(point) };
+    case 'rect': return { ...graphic, from: point(graphic.from), to: point(graphic.to) };
+    case 'circle': return { ...graphic, center: point(graphic.center) };
+    case 'text': return { ...graphic, at: point(graphic.at) };
+  }
 }

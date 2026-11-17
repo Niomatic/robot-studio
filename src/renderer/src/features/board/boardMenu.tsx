@@ -1,4 +1,4 @@
-import { ArrowUpRight, Focus, PanelRight, RotateCw, Scan, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Focus, LockKeyhole, PanelRight, PenTool, RotateCw, Scan, SlidersHorizontal, Trash2, UnlockKeyhole } from 'lucide-react';
 import type { MenuItem } from '@/ui/ContextMenu';
 
 /** What the menu is about: the selected component, else the selected copper, else the board itself. */
@@ -9,6 +9,8 @@ export interface BoardMenuState {
   copper: string | null;
   /** Properties are showing. */
   open: boolean;
+  /** The selected silkscreen or mask graphic (brief 155). */
+  graphic?: { id: string; what: string; locked: boolean } | null;
 }
 
 /** What the menu can do; the PCB place supplies each, acting on what is selected now. */
@@ -21,6 +23,9 @@ export interface BoardMenuActions {
   robot(): void;
   fit(): void;
   setup(): void;
+  editGraphic?(): void;
+  lockGraphic?(): void;
+  removeGraphic?(): void;
 }
 
 const ICON = 14;
@@ -32,6 +37,14 @@ const ICON = 14;
  */
 export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title: string; items: MenuItem[] } {
   const properties: MenuItem = { label: state.open ? 'Hide properties' : 'Properties', icon: <PanelRight size={ICON} />, run: act.properties };
+  if (state.graphic) {
+    return { title: `${state.graphic.what} · ${state.graphic.id}`, items: [
+      { label: 'Edit in Silkscreen & mask', icon: <PenTool size={ICON} />, run: () => act.editGraphic?.() },
+      { label: state.graphic.locked ? 'Unlock' : 'Lock', icon: state.graphic.locked ? <UnlockKeyhole size={ICON} /> : <LockKeyhole size={ICON} />, run: () => act.lockGraphic?.() },
+      'separator',
+      { label: 'Delete', hint: 'Del', disabled: state.graphic.locked, icon: <Trash2 size={ICON} />, run: () => act.removeGraphic?.() },
+    ] };
+  }
   if (state.part) {
     return { title: `${state.part.id} · ${state.part.name}`, items: [
       properties,

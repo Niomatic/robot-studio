@@ -14,6 +14,7 @@ import { poseMatrix } from '../../math';
 import { h1PcbEngineering } from './pcbEngineering';
 import { h1PcbNetClasses } from './pcbNetClasses';
 import { buildH1PcbRegions } from './pcbRegions';
+import { buildH1PcbMarkings } from './pcbMarkings';
 
 /**
  * The reference robot: an 18-servo hexapod that is complete in every view. It is built
@@ -83,6 +84,7 @@ export function buildHexapod(run: Run, look: () => { project: Project; lookup: M
   }
   buildBehaviour(run, look, legs, esp32);
   buildH1PcbRegions(run, look().project, look().lookup);
+  buildH1PcbMarkings(run, look().project, look().lookup);
   run({ type: 'pcb.configure', configuration: { netClasses: h1PcbNetClasses(look().project, look().lookup) } });
   buildExtensions(run, esp32);
   run({ type: 'project.meta', name: HEXAPOD.name, description: HEXAPOD.description });

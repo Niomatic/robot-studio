@@ -44,7 +44,14 @@ import './board.css';
 import './dialogs/boardDialogs.css';
 import { BackgroundWork } from '@/shell/BackgroundWork';
 import { NO_FINDINGS, useStable } from '@/ui/stable';
+import { PCB_GRAPHIC_LAYERS, describePcbGraphic, type PcbGraphic, type PcbGraphicLayer } from '@core/pcbGraphics';
+import { useBoardGraphics } from './graphics/useBoardGraphics';
+import { BoardGraphicsArtwork } from './graphics/BoardGraphicsArtwork';
+import { BoardGraphicsPanel } from './graphics/BoardGraphicsPanel';
+import { BoardGraphicsDrawingBar } from './graphics/BoardGraphicsDrawingBar';
+import { GRAPHIC_LAYER_SHORT, graphicLayerColor } from './graphics/graphicsModel';
 
+const NO_GRAPHICS: PcbGraphic[] = [];
 const Pcb3D = lazy(() => import('./three/Pcb3D').then((module) => ({ default: module.Pcb3D })));
 type Dialog = { kind: 'setup'; tab: BoardSetupTab } | { kind: 'name'; boardId?: string } | { kind: 'manufacture'; tab: 'drc' | 'fabrication' | 'model' };
 
@@ -68,17 +75,18 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
   const setCopper = (id: string | null) => setCopperRecord(id ? pcb.traces.find((item) => item.id === id) ?? pcb.vias.find((item) => item.id === id) ?? null : null);
   const [cursor, setCursor] = useState<Vec2 | null>(null), [properties, setProperties] = useState(false), [dialog, setDialog] = useState<Dialog | null>(null);
   const [navigator, setNavigator] = useState(true), [focusTarget, setFocusTarget] = useState<BoardFocus | null>(null);
-  const routingTab = view.routingPanel, setRoutingTab = (tab: RoutingSettingsTab | null) => { if (tab) zones.cancel(); changeView({ routingPanel: tab, ...(tab ? { zonesPanel: false, selectedRegion: null } : {}) }); };
+  const routingTab = view.routingPanel, setRoutingTab = (tab: RoutingSettingsTab | null) => { if (tab) { zones.cancel(); graphics.cancel(); } changeView({ routingPanel: tab, ...(tab ? { zonesPanel: false, selectedRegion: null, graphicsPanel: false } : {}) }); };
   const [viewRevision, setViewRevision] = useState(remembered.revision);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null), [detailsTab, setDetailsTab] = useState<PcbDetailsTab | null>(null);
   const zones = useBoardZones(project, boardId, view, changeView);
+  const graphics = useBoardGraphics(project, boardId, view, changeView);
   const routing = useBoardRouting(boardId, cursor, tool === 'route' && !view.zoneTool), drag = useFootprintDrag(project, sheet.view.k, boardId);
   const editGesture = tool === 'drag' || tool === 'slide' ? tool : null;
   const copperEdit = useNativeCopperDrag(boardId, cursor, editGesture);
   const press = useCopperPress(copperEdit);
   const slideable = !!routing.nativeStatus.editing?.includes('slide'), draggable = !!routing.nativeStatus.editing?.includes('drag');
   const editing = useMemo(() => ({ slide: slideable, drag: draggable }), [slideable, draggable]);
-  const locked = drag.active || drag.saving || routing.saving || zones.saving || copperEdit.saving;
+  const locked = drag.active || drag.saving || routing.saving || zones.saving || copperEdit.saving || graphics.saving;
   const drawing = copperEdit.live ?? routing.live ?? drag.live;
   const zoneDisplay = useMemo(() => ({ ...drawing, boards: [{ id: boardId, name: boardById(source, boardId).name }] }), [drawing, boardId]);
   const zoneFill = useMemo(() => boardZoneFillDisplay(zoneDisplay, lookup, boardId).fill, [zoneDisplay, lookup, boardId]);
@@ -88,15 +96,15 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
   const problems = useMemo(() => allIssues.filter((issue) => issue.code.startsWith('pcb.') && issue.severity === 'error' && (!issue.boardId || issue.boardId === boardId)), [allIssues, boardId]);
   const partId = selection.length === 1 && project.parts.some((part) => part.id === selection[0]) ? selection[0] : null;
   const placed = Object.keys(pcb.placements).length;
-  const context = !editGesture && !routingTab && !view.zonesPanel && properties;
+  const context = !editGesture && !routingTab && !view.zonesPanel && !view.graphicsPanel && properties;
   const focusedNet = project.nets.find((net) => net.id === view.focusedNetId);
   const grid = sheet.view.k < 5 ? 10 : sheet.view.k > 20 ? 1 : 5;
 
-  const cancel = () => { press.clear(); drag.cancel(); routing.cancel(); copperEdit.cancel(); zones.cancel(); sheet.endPan(); setCursor(null); };
+  const cancel = () => { press.clear(); drag.cancel(); routing.cancel(); copperEdit.cancel(); zones.cancel(); graphics.cancel(); sheet.endPan(); setCursor(null); };
   const chooseTool = (next: 'select' | 'route' | CopperGesture) => {
     routing.cancel(); copperEdit.cancel(); zones.cancel(); setTool(next);
     if (next === 'select') setRoutingTab(null);
-    else { setProperties(false); setCopper(null); select([]); changeView({ zonesPanel: false, selectedRegion: null }); }
+    else { setProperties(false); setCopper(null); select([]); changeView({ zonesPanel: false, selectedRegion: null, selectedGraphic: null, graphicTool: null }); }
     if (next !== 'select') changeView({ showCopper: true, hiddenLayers: view.hiddenLayers.filter((layer) => layer !== view.activeLayer), ...(next !== 'route' ? { routingPanel: null } : {}) });
   };
   const setMode = (mode: '2d' | '3d') => { if (locked) return; cancel(); setRoutingTab(null); changeView({ mode }); };
@@ -142,7 +150,7 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
     sheet.setView({ k, x: x - (x - sheet.view.x) * k / sheet.view.k, y: y - (y - sheet.view.y) * k / sheet.view.k });
   };
   const activate = (layer: PcbCopperLayer) => { if (locked) return; routing.setLayer(layer, cursor ?? undefined); if (view.hiddenLayers.includes(layer)) changeView({ hiddenLayers: view.hiddenLayers.filter((item) => item !== layer) }); };
-  const pickPart = (id: string) => { zones.cancel(); changeView({ zonesPanel: false, selectedRegion: null }); setRoutingTab(null); setCopper(null); select([id]); };
+  const pickPart = (id: string) => { zones.cancel(); changeView({ zonesPanel: false, selectedRegion: null, selectedGraphic: null }); setRoutingTab(null); setCopper(null); select([id]); };
   const pickNet = (id: string | null) => { if (locked) return; cancel(); setCopper(null); select([]); changeView({ focusedNetId: id, ...(id ? { mode: '2d' } : {}) }); };
   const schematic = () => { cancel(); const state = useApp.getState(); state.setSchematicView({ section: 'boards', boardId }); state.setWorkspace('schematic'); };
   const place = async (id: string) => {
@@ -161,7 +169,8 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
   };
   const remove = () => {
     if (locked || routing.draft || copperEdit.active) return;
-    if (zones.draft) return;
+    if (zones.draft || graphics.drawing) return;
+    if (graphics.selected) return graphics.remove();
     if (view.selectedRegion) return void zones.remove();
     if (partId && pcb.placements[partId]?.locked) return useApp.getState().toast('info', 'Unlock the component position before unplacing it.');
     if (copper && copperRecord) { void dispatch({ type: 'pcb.trace.remove', projectId: source.id, boardId, ids: [copper], expected: { [copper]: copperRecord } }); setCopper(null); }
@@ -176,6 +185,8 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
       if ((event.key === 'Enter' || event.key === ' ') && target?.closest('button,a,[role=button]')) return;
       if (event.key === 'Enter' && copperEdit.active) { event.preventDefault(); event.stopImmediatePropagation(); void copperEdit.finish(cursor ?? undefined); }
       else if ((event.key.toLowerCase() === 'g' || event.key.toLowerCase() === 'd') && !routing.draft && !zones.draft && !copperEdit.active) { const next = event.key.toLowerCase() === 'g' ? 'drag' : 'slide'; if (routing.nativeStatus.editing?.includes(next)) { event.preventDefault(); event.stopImmediatePropagation(); chooseTool(next); } }
+      else if (event.key === 'Enter' && graphics.drawing) { event.preventDefault(); event.stopImmediatePropagation(); graphics.finish(); }
+      else if (event.key === 'Backspace' && graphics.drawing) { event.preventDefault(); event.stopImmediatePropagation(); graphics.back(); }
       else if (event.key === 'Enter' && zones.draft) { event.preventDefault(); event.stopImmediatePropagation(); void zones.finish(); }
       else if (event.key === 'Backspace' && zones.draft?.ring !== null && zones.draft?.ring !== undefined) { event.preventDefault(); event.stopImmediatePropagation(); zones.back(); }
       else if (event.key.toLowerCase() === 'b' && !routing.draft && !zones.draft && !copperEdit.active) { event.preventDefault(); event.stopImmediatePropagation(); void zones.fill(); }
@@ -192,7 +203,7 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
     window.addEventListener('keydown', key, true); window.addEventListener('rs:escape', escape); window.addEventListener('rs:pcb-delete', remove);
     return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('rs:escape', escape); window.removeEventListener('rs:pcb-delete', remove); };
   });
-  const at = (event: { clientX: number; clientY: number }): Vec2 => snapPcbPoint(sheet.toSheet(event.clientX, event.clientY), tool !== 'select' || copperEdit.active || press.active() ? view.routeGrid : .5);
+  const at = (event: { clientX: number; clientY: number }): Vec2 => snapPcbPoint(sheet.toSheet(event.clientX, event.clientY), graphics.drawing || graphics.drag ? .1 : tool !== 'select' || copperEdit.active || press.active() ? view.routeGrid : .5);
   const move = (event: ReactPointerEvent) => {
     let next = at(event);
     if (tool === 'route') {
@@ -203,8 +214,8 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
     const pressing = press.move(event);
     if (pressing === 'started') try { sheet.ref.current?.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
     if (pressing) return;
-    if (zones.moveVertex(event, next)) return; if (!drag.move(event)) sheet.movePan(event); };
-  const up = (event: ReactPointerEvent) => { if (press.active()) { if (event.button === 0) void letGo(at(event)); return; } if (zones.endVertex() || drag.end(event)) return; if (locked || event.button !== 0) { sheet.endPan(); return; } if (sheet.endPan() !== 'click') return; if (copperEdit.active) void copperEdit.finish(at(event)); else if (zones.draft) zones.corner(at(event)); else if (routing.draft) routing.corner(at(event)); else { select([]); setCopper(null); setProperties(false); if (view.selectedRegion) changeView({ selectedRegion: null }); } };
+    if (graphics.moveDrag(event, next) || zones.moveVertex(event, next)) return; if (!drag.move(event)) sheet.movePan(event); };
+  const up = (event: ReactPointerEvent) => { if (press.active()) { if (event.button === 0) void letGo(at(event)); return; } if (graphics.endDrag() || zones.endVertex() || drag.end(event)) return; if (locked || event.button !== 0) { sheet.endPan(); return; } if (sheet.endPan() !== 'click') return; if (copperEdit.active) void copperEdit.finish(at(event)); else if (graphics.drawing) graphics.click(at(event)); else if (zones.draft) zones.corner(at(event)); else if (routing.draft) routing.corner(at(event)); else { select([]); setCopper(null); setProperties(false); if (view.selectedRegion || view.selectedGraphic) changeView({ selectedRegion: null, selectedGraphic: null }); } };
   const footprint = (event: ReactPointerEvent, id: string) => { if (event.button !== 0 || tool !== 'select' || locked || routing.draft) return; event.stopPropagation(); pickPart(id); drag.begin(event, id); };
   const pad = (item: PcbPad) => { if (locked) return; if (tool === 'route') routing.pad(item); else if (editGesture) { if (copperEdit.active) void copperEdit.finish([item.x, item.y]); else useApp.getState().toast('info', 'Choose an existing track or via. Component pads stay fixed.'); } else pickPart(item.partId); };
   const showDialog = (next: Dialog) => { cancel(); setDialog(next); };
@@ -212,17 +223,29 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
   const marks = useMemo(() => checksPending ? NO_FINDINGS : problems.filter((issue) => issue.board), [checksPending, problems]);
   const onFootprint = useStable((event: ReactPointerEvent, id: string) => footprint(event, id)), onPad = useStable((item: PcbPad) => pad(item));
   const onRegion = useStable((kind: 'zone' | 'keepout', id: string) => pickRegion(kind, id));
+  // A silkscreen or mask graphic is picked and dragged with Select (brief 155).
+  const onGraphic = useStable((event: ReactPointerEvent, id: string) => {
+    if (tool !== 'select' || locked || routing.draft || zones.draft || copperEdit.active || graphics.drawing || event.button !== 0) return;
+    setCopper(null); select([]); setProperties(false); changeView({ selectedGraphic: id, selectedRegion: null });
+    graphics.beginDrag(event, id, at(event));
+    try { sheet.ref.current?.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
+  });
+  const showGraphics = (open: boolean, patch: Partial<PcbViewSettings> = {}) => { zones.cancel(); if (!open) graphics.cancel(); setProperties(false); changeView({ graphicsPanel: open, zonesPanel: false, zoneTool: null, routingPanel: null, selectedRegion: null, ...(open ? {} : { graphicTool: null }), ...patch }); };
+  const drawOn = (layer: PcbGraphicLayer) => showGraphics(true, { graphicLayer: layer, hiddenGraphicLayers: view.hiddenGraphicLayers.filter((item) => item !== layer) });
   const onCopperPress = useStable((id: string, handle: CopperHandle, event: ReactPointerEvent, where?: Vec2 | [Vec2, Vec2]) => pressCopper(id, handle, event, where));
   const onCopper = useStable((id: string, event: ReactMouseEvent) => { if (press.takeDrag()) return; if (!locked) { if (tool === 'route') routing.copper(id, sheet.toSheet(event.clientX, event.clientY)); else if (editGesture) { if (copperEdit.active) void copperEdit.finish(at(event)); else void copperEdit.begin(id, sheet.toSheet(event.clientX, event.clientY)); } else pickCopper(id); } });
   const preset = (next: PcbViewSettings['view']) => { remembered.revision++; setViewRevision(remembered.revision); changeView({ view: next }); };
-  const startRegion = (kind: 'pour' | 'keepout') => { if (locked || routing.draft) return; cancel(); setTool('select'); setProperties(false); setCopper(null); select([]); changeView({ mode: '2d', zoneTool: kind, zonesPanel: true, routingPanel: null, selectedRegion: null, showCopper: true }); };
+  const startRegion = (kind: 'pour' | 'keepout') => { if (locked || routing.draft) return; cancel(); setTool('select'); setProperties(false); setCopper(null); select([]); changeView({ mode: '2d', zoneTool: kind, zonesPanel: true, routingPanel: null, selectedRegion: null, showCopper: true, graphicsPanel: false, graphicTool: null, selectedGraphic: null }); };
   const pickRegion = (kind: 'zone' | 'keepout', id: string) => { if (locked) return; cancel(); setTool('select'); setCopper(null); select([]); setProperties(false); const selected = regionById(project, { kind, id }); const layer = selected?.kind === 'zone' ? selected.value.layer : selected?.value.layers.includes(view.activeLayer) ? view.activeLayer : selected?.value.layers[0]; changeView({ selectedRegion: { kind, id }, zonesPanel: true, routingPanel: null, ...(layer ? { activeLayer: layer, hiddenLayers: view.hiddenLayers.filter((item) => item !== layer), showCopper: true } : {}) }); };
   // A track or a via is selected with Select, dragged where it lies and asked about by a double-click (brief 152).
   const copperUnder = (target: EventTarget) => { const element = target as Element; return element.closest?.('[data-track-hit]')?.getAttribute('data-track-hit') ?? element.closest?.('[data-track-corner]')?.getAttribute('data-track-corner') ?? element.closest?.('[data-via]')?.getAttribute('data-via') ?? null; };
-  const pickCopper = (id: string) => { zones.cancel(); changeView({ selectedRegion: null, zonesPanel: false }); setCopper(id); select([]); };
-  const openProperties = () => { if (editGesture) { copperEdit.cancel(); setTool('select'); } zones.cancel(); changeView({ zonesPanel: false, selectedRegion: null }); setRoutingTab(null); setProperties(true); };
+  const pickCopper = (id: string) => { zones.cancel(); changeView({ selectedRegion: null, zonesPanel: false, selectedGraphic: null }); setCopper(id); select([]); };
+  const openProperties = () => { if (editGesture) { copperEdit.cancel(); setTool('select'); } zones.cancel(); changeView({ zonesPanel: false, selectedRegion: null, graphicsPanel: false }); setRoutingTab(null); setProperties(true); };
   const doubleClick = (target: EventTarget) => {
+    if (graphics.drawing) return graphics.finish();
     if (tool !== 'select' || locked || routing.draft || zones.draft || copperEdit.active) return;
+    const graphicId = (target as Element).closest?.('[data-graphic]')?.getAttribute('data-graphic');
+    if (graphicId) return showGraphics(true, { selectedGraphic: graphicId });
     const copperId = copperUnder(target), footprintId = (target as Element).closest?.('[data-footprint]')?.getAttribute('data-footprint');
     if (copperId) pickCopper(copperId); else if (footprintId) pickPart(footprintId); else return;
     openProperties();
@@ -247,32 +270,35 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
     if (latest?.id === source.id) setCopperRecord(copperNear(projectForBoard(latest, boardId), outcome.press.netId, point, outcome.press.handle));
   };
   // Properties are asked for (brief 129) — by the toolbar, the canvas tools and the right-click menu, all through here.
-  const toggleProperties = () => { if (editGesture) { copperEdit.cancel(); setTool('select'); } zones.cancel(); changeView({ zonesPanel: false, selectedRegion: null }); setRoutingTab(null); setProperties(!context); };
+  const toggleProperties = () => { if (editGesture) { copperEdit.cancel(); setTool('select'); } zones.cancel(); graphics.cancel(); changeView({ zonesPanel: false, selectedRegion: null, graphicsPanel: false }); setRoutingTab(null); setProperties(!context); };
   // Right-click: the menu of the component under the pointer, else of what is selected, else of the board (brief 123).
   const openMenu = (event: { preventDefault(): void; clientX: number; clientY: number; target: EventTarget }) => {
     event.preventDefault();
     if (locked || routing.draft || tool !== 'select') return;
-    const id = (event.target as Element).closest('[data-footprint]')?.getAttribute('data-footprint'), under = copperUnder(event.target);
-    if (under) pickCopper(under);
+    const id = (event.target as Element).closest('[data-footprint]')?.getAttribute('data-footprint'), under = copperUnder(event.target), graphicId = (event.target as Element).closest('[data-graphic]')?.getAttribute('data-graphic');
+    if (graphicId) { setCopper(null); select([]); changeView({ selectedGraphic: graphicId, selectedRegion: null }); }
+    else if (under) pickCopper(under);
     else if (id) pickPart(id);
     setMenu({ x: event.clientX, y: event.clientY });
   };
   return <div className="pcb-workspace">
     <BoardToolbar name={boardById(source, boardId).name} boardId={boardId} mode={view.mode} setMode={setMode} navigator={() => setNavigator(!navigator)} navigatorOpen={navigator} propertiesOpen={context} setup={() => showDialog({ kind: 'setup', tab: 'board' })} properties={toggleProperties}>
-      <BoardZonesMenu disabled={locked || !!routing.draft || !!zones.draft || copperEdit.active} canPour={!!project.nets.length} open={view.zonesPanel} start={startRegion} toggle={() => { zones.cancel(); setProperties(false); setRoutingTab(null); changeView({ zonesPanel: !view.zonesPanel }); }} />
+      <BoardZonesMenu disabled={locked || !!routing.draft || !!zones.draft || copperEdit.active} canPour={!!project.nets.length} open={view.zonesPanel} start={startRegion} toggle={() => { zones.cancel(); graphics.cancel(); setProperties(false); setRoutingTab(null); changeView({ zonesPanel: !view.zonesPanel, graphicsPanel: false }); }} graphicsOpen={view.graphicsPanel} toggleGraphics={() => showGraphics(!view.graphicsPanel)} startGraphic={(kind, on) => { cancel(); graphics.start(kind, `${view.graphicLayer.startsWith('bottom') ? 'bottom' : 'top'}-${on}`); }} />
       <BoardActions projectId={source.id} boardId={boardId} placed={placed} routed={!!pcb.traces.length} disabled={locked || !!routing.draft || !!zones.draft || copperEdit.active} manufacture={(tab) => showDialog({ kind: 'manufacture', tab })} />
     </BoardToolbar>
-    <div className="pcb-workarea">{navigator && <BoardNavigator project={source} local={project} boardId={boardId} lookup={lookup} view={view} selection={selection} focusedNetId={view.focusedNetId} pickNet={pickNet} focusNet={(id) => { pickNet(id); focus({ kind: 'net', id }); }} focusPart={(id) => { pickPart(id); focus({ kind: 'part', id }); }} pickBoard={(id) => { cancel(); setBoardId(id); }} changeView={changeView} activate={activate} pickPart={pickPart} placePart={(id) => void place(id)} create={() => showDialog({ kind: 'name' })} rename={(id) => showDialog({ kind: 'name', boardId: id })} setup={() => showDialog({ kind: 'setup', tab: 'stackup' })} schematic={schematic} />}
+    <div className="pcb-workarea">{navigator && <BoardNavigator project={source} local={project} boardId={boardId} lookup={lookup} view={view} selection={selection} focusedNetId={view.focusedNetId} pickNet={pickNet} focusNet={(id) => { pickNet(id); focus({ kind: 'net', id }); }} focusPart={(id) => { pickPart(id); focus({ kind: 'part', id }); }} pickBoard={(id) => { cancel(); setBoardId(id); }} changeView={changeView} activate={activate} pickPart={pickPart} placePart={(id) => void place(id)} create={() => showDialog({ kind: 'name' })} rename={(id) => showDialog({ kind: 'name', boardId: id })} setup={() => showDialog({ kind: 'setup', tab: 'stackup' })} schematic={schematic} drawOn={drawOn} />}
       <main className={'pcb-editor ' + (view.mode === '2d' ? 'design' : 'review')}>
         {view.mode === '2d' ? <svg ref={sheet.ref} className="pcb-sheet" aria-label="PCB design canvas" onPointerDown={(event) => { if (!locked) sheet.beginPan(event); }} onWheel={(event) => { if (!locked) sheet.onWheel(event); }} onContextMenu={openMenu} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.cancel(); zones.endVertex(); sheet.endPan(); }} onLostPointerCapture={() => { drag.cancel(); zones.endVertex(); sheet.endPan(); }} onDoubleClick={(event) => { if (zones.draft && zones.draft.ring !== null) { event.preventDefault(); void zones.finish(); } else doubleClick(event.target); }}>
           <defs><pattern id="pcb-screen-grid" x={sheet.view.x} y={sheet.view.y} width={grid * sheet.view.k} height={grid * sheet.view.k} patternUnits="userSpaceOnUse"><circle cx={0} cy={0} r={.7} fill="var(--pcb-grid)" /></pattern></defs><rect width="100%" height="100%" fill="url(#pcb-screen-grid)" />
           <g transform={sheet.transform}>
-            <BoardSheet project={drawing} lookup={lookup} pads={pads} rats={rats} view={view} selection={selection} copper={copper} draft={routing.preview} routing={tool !== 'select'} changedCopper={copperEdit.active ? copperEdit.changedCopper : routing.changedCopper} zoneFill={zoneFill} regionEditing={!!zones.draft} onRegion={onRegion} cursor={null} routeProblems={copperEdit.active ? copperEdit.problems : routing.problems} marks={marks} scale={sheet.view.k} onFootprint={onFootprint} onPad={onPad} editing={editing} onCopperPress={onCopperPress} onCopper={onCopper} />
+            <BoardSheet project={drawing} lookup={lookup} pads={pads} rats={rats} view={view} selection={selection} copper={copper} draft={routing.preview} routing={tool !== 'select'} changedCopper={copperEdit.active ? copperEdit.changedCopper : routing.changedCopper} zoneFill={zoneFill} regionEditing={!!zones.draft || graphics.drawing} onRegion={onRegion} cursor={null} routeProblems={copperEdit.active ? copperEdit.problems : routing.problems} marks={marks} scale={sheet.view.k} onFootprint={onFootprint} onPad={onPad} editing={editing} onCopperPress={onCopperPress} onCopper={onCopper} />
+            <BoardGraphicsArtwork graphics={drawing.pcb.graphics ?? NO_GRAPHICS} hidden={view.hiddenGraphicLayers} selected={view.selectedGraphic} scale={sheet.view.k} interactive={tool === 'select' && !graphics.drawing && !zones.draft && !routing.draft && !copperEdit.active} preview={graphics.preview(cursor)} drag={graphics.drag} onPress={onGraphic} />
             <BoardZonesDraft zones={zones} cursor={cursor} scale={sheet.view.k} toBoard={(event) => at(event)} />
           </g>
-        </svg> : <Suspense fallback={<div className="pcb-loading" role="status">Preparing 3D board…</div>}><Pcb3D project={source} boardId={boardId} lookup={lookup} selection={selection} onSelect={pickPart} view={view.view} viewRevision={viewRevision} xray={view.xray} showBodies={view.showComponents} showCopper={view.showCopper} showHoles={view.showHoles} showReferences={view.showReferences} visibleLayers={config.copperLayers.filter((layer) => !view.hiddenLayers.includes(layer))} /></Suspense>}
-        <BoardCanvasTools positionLock={<BoardPlacementLock project={source} boardId={boardId} disabled={locked || !!routing.draft || !!zones.draft || copperEdit.active} />} editing={routing.nativeStatus.editing} view={view} tool={tool} locked={locked} draft={!!routing.draft || !!zones.draft || copperEdit.active} placed={!!partId && !!pcb.placements[partId] && !pcb.placements[partId].locked} selected={!!partId || !!copper || !!view.selectedRegion} setTool={chooseTool} rotate={rotate} remove={remove} zoom={zoom} fit={fit} focus={focusSelection} properties={toggleProperties} propertiesOpen={context} singleLayer={() => changeView({ singleLayer: !view.singleLayer })} preset={preset} exportModel={() => showDialog({ kind: 'manufacture', tab: 'model' })} />
+        </svg> : <Suspense fallback={<div className="pcb-loading" role="status">Preparing 3D board…</div>}><Pcb3D project={source} boardId={boardId} lookup={lookup} selection={selection} onSelect={pickPart} view={view.view} viewRevision={viewRevision} xray={view.xray} showBodies={view.showComponents} showCopper={view.showCopper} showHoles={view.showHoles} showReferences={view.showReferences} visibleLayers={config.copperLayers.filter((layer) => !view.hiddenLayers.includes(layer))} hiddenGraphicLayers={view.hiddenGraphicLayers} /></Suspense>}
+        <BoardCanvasTools positionLock={<BoardPlacementLock project={source} boardId={boardId} disabled={locked || !!routing.draft || !!zones.draft || copperEdit.active} />} editing={routing.nativeStatus.editing} view={view} tool={tool} locked={locked} draft={!!routing.draft || !!zones.draft || copperEdit.active} placed={!!partId && !!pcb.placements[partId] && !pcb.placements[partId].locked} selected={!!partId || !!copper || !!view.selectedRegion || !!graphics.selected} setTool={chooseTool} rotate={rotate} remove={remove} zoom={zoom} fit={fit} focus={focusSelection} properties={toggleProperties} propertiesOpen={context} singleLayer={() => changeView({ singleLayer: !view.singleLayer })} preset={preset} exportModel={() => showDialog({ kind: 'manufacture', tab: 'model' })} />
         {view.mode === '2d' && <BoardZonesDrawingBar zones={zones} />}
+        {view.mode === '2d' && <BoardGraphicsDrawingBar graphics={graphics} view={view} />}
         {view.mode === '2d' && editGesture && <BoardCopperEditBar gesture={editGesture} active={copperEdit.active} via={copperEdit.via} saving={copperEdit.saving} status={copperEdit.status} problems={copperEdit.problems} view={view} changeView={changeView} finish={() => void copperEdit.finish(cursor ?? undefined)} cancel={() => { copperEdit.cancel(); setTool('select'); }} />}
         {view.mode === '2d' && copperEdit.active && !editGesture && <div className="pcb-net-highlight" role="status"><i style={{ background: copperEdit.problems.length ? 'var(--err)' : 'var(--accent)' }} />{copperEdit.saving ? 'KiCad is working on the edit…' : copperEdit.problems.length ? copperEdit.problems[0].message : 'Let go to store · Esc puts it back'}</div>}
         {view.mode === '2d' && focusedNet && !routing.draft && !copperEdit.active && tool === 'select' && <div className="pcb-net-highlight" role="status"><i style={{ background: 'var(--accent)' }} />Highlighting <b>{focusedNet.name}</b><button className="icon-btn" title="Clear net highlight (Esc)" aria-label="Clear net highlight" onClick={() => pickNet(null)}><X size={12} /></button></div>}
@@ -280,9 +306,10 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
         {view.mode === '2d' && tool === 'route' && <BoardRoutingBar units={pcbUnits(pcb)} displaced={routing.changedCopper.size} native={routing.engine === 'native'} availableModes={routing.nativeStatus.modes} fallbackReason={routing.nativeStatus.error} view={view} settingsOpen={!!routingTab} measurements={routing.measurements} settings={(tab) => setRoutingTab(tab ?? (routingTab ? null : 'route'))} draft={routing.draft} status={routing.status} problems={routing.problems} saving={routing.saving} changeView={changeView} via={() => routing.via(cursor ?? undefined)} back={routing.back} finish={() => void routing.finish(cursor ?? undefined)} cancel={routing.cancel} flip={routing.flip} canBack={routing.canBack} />}
       </main>
       {view.zonesPanel && <BoardZonesPanel project={project} boardId={boardId} view={view} zones={{ ...zones, error: zones.error || zoneState.error || '' }} status={zoneState.status} fill={zoneState.fill} select={pickRegion} clearRegion={() => changeView({ selectedRegion: null })} start={startRegion} close={() => { zones.cancel(); changeView({ zonesPanel: false }); }} />}
-      {!view.zonesPanel && routingTab && view.mode === '2d' && <BoardRoutingPanel project={project} lookup={lookup} boardId={boardId} view={view} tab={routingTab} active={!!routing.draft} saving={routing.saving} native={routing.engine === 'native'} netId={routing.draft?.netId} activeWidth={routing.draft?.width} measurements={routing.measurements} changeView={changeView} selectTab={setRoutingTab} close={() => setRoutingTab(null)} />}{context && <BoardContext project={source} boardId={boardId} lookup={lookup} partId={partId} copperId={copper} focus={focusSelection} close={() => { setProperties(false); setCopper(null); select([]); }} setup={() => showDialog({ kind: 'setup', tab: 'board' })} schematic={schematic} robot={() => { cancel(); useApp.getState().setWorkspace('assembly'); }} remove={remove} tab={detailsTab} onTab={setDetailsTab} highlightedNet={view.focusedNetId} highlightNet={(id) => changeView({ focusedNetId: view.focusedNetId === id ? null : id })} />}</div>
-    <footer className="pcb-statusbar"><div className="pcb-layer-strip">{config.copperLayers.map((layer) => <button aria-pressed={view.activeLayer === layer} className={view.activeLayer === layer ? 'active' : ''} key={layer} disabled={locked} onClick={() => activate(layer)}><i style={{ background: boardLayerColor(layer), opacity: view.hiddenLayers.includes(layer) ? .3 : 1 }} />{boardLayerName(layer)}</button>)}</div><BackgroundWork />{view.mode === '2d' && <span className="pcb-coordinate">X {cursor ? formatPcbValue(cursor[0], pcbUnits(pcb)) : '—'}　Y {cursor ? formatPcbValue(cursor[1], pcbUnits(pcb)) : '—'} {pcbUnitLabel(pcbUnits(pcb))}</span>}<span>Snap {formatPcbLength(tool !== 'select' ? view.routeGrid : .5, pcbUnits(pcb))}</span><span>{placed} placed · {rats.length} open</span><button onClick={() => showDialog({ kind: 'manufacture', tab: 'drc' })}>{checksPending ? 'Updating checks…' : problems.length + ' local findings ↗'}</button><span>{formatPcbValue(pcb.width, pcbUnits(pcb))} × {formatPcbValue(pcb.height, pcbUnits(pcb))} × {formatPcbLength(config.stackup.thickness, pcbUnits(pcb))}</span></footer>
+      {!view.zonesPanel && view.graphicsPanel && <BoardGraphicsPanel pcb={pcb} view={view} graphics={graphics} changeView={changeView} close={() => showGraphics(false)} />}
+      {!view.zonesPanel && !view.graphicsPanel && routingTab && view.mode === '2d' && <BoardRoutingPanel project={project} lookup={lookup} boardId={boardId} view={view} tab={routingTab} active={!!routing.draft} saving={routing.saving} native={routing.engine === 'native'} netId={routing.draft?.netId} activeWidth={routing.draft?.width} measurements={routing.measurements} changeView={changeView} selectTab={setRoutingTab} close={() => setRoutingTab(null)} />}{context && <BoardContext project={source} boardId={boardId} lookup={lookup} partId={partId} copperId={copper} focus={focusSelection} close={() => { setProperties(false); setCopper(null); select([]); }} setup={() => showDialog({ kind: 'setup', tab: 'board' })} schematic={schematic} robot={() => { cancel(); useApp.getState().setWorkspace('assembly'); }} remove={remove} tab={detailsTab} onTab={setDetailsTab} highlightedNet={view.focusedNetId} highlightNet={(id) => changeView({ focusedNetId: view.focusedNetId === id ? null : id })} />}</div>
+    <footer className="pcb-statusbar"><div className="pcb-layer-strip">{config.copperLayers.map((layer) => <button aria-pressed={view.activeLayer === layer} className={view.activeLayer === layer ? 'active' : ''} key={layer} disabled={locked} onClick={() => activate(layer)}><i style={{ background: boardLayerColor(layer), opacity: view.hiddenLayers.includes(layer) ? .3 : 1 }} />{boardLayerName(layer)}</button>)}<i className="pcb-strip-gap" />{PCB_GRAPHIC_LAYERS.map((layer) => <button aria-pressed={view.graphicsPanel && view.graphicLayer === layer} className={view.graphicsPanel && view.graphicLayer === layer ? 'active' : ''} key={layer} disabled={locked} title={'Draw on the ' + GRAPHIC_LAYER_SHORT[layer].toLowerCase() + (layer.endsWith('silk') ? 'screen' : '')} onClick={() => drawOn(layer)}><i className="pcb-graphic-dot" style={{ background: graphicLayerColor(layer), opacity: view.hiddenGraphicLayers.includes(layer) ? .3 : 1 }} />{GRAPHIC_LAYER_SHORT[layer]}</button>)}</div><BackgroundWork />{view.mode === '2d' && <span className="pcb-coordinate">X {cursor ? formatPcbValue(cursor[0], pcbUnits(pcb)) : '—'}　Y {cursor ? formatPcbValue(cursor[1], pcbUnits(pcb)) : '—'} {pcbUnitLabel(pcbUnits(pcb))}</span>}<span>Snap {formatPcbLength(tool !== 'select' ? view.routeGrid : .5, pcbUnits(pcb))}</span><span>{placed} placed · {rats.length} open</span><button onClick={() => showDialog({ kind: 'manufacture', tab: 'drc' })}>{checksPending ? 'Updating checks…' : problems.length + ' local findings ↗'}</button><span>{formatPcbValue(pcb.width, pcbUnits(pcb))} × {formatPcbValue(pcb.height, pcbUnits(pcb))} × {formatPcbLength(config.stackup.thickness, pcbUnits(pcb))}</span></footer>
     {dialog?.kind === 'setup' && <BoardSetupDialog project={source} boardId={boardId} initialTab={dialog.tab} close={() => setDialog(null)} />}{dialog?.kind === 'name' && <BoardNameDialog project={source} boardId={dialog.boardId} close={() => setDialog(null)} />}{dialog?.kind === 'manufacture' && <ManufactureDialog projectId={source.id} boardId={boardId} initial={dialog.tab} close={() => setDialog(null)} />}
-    {menu && <ContextMenu x={menu.x} y={menu.y} close={() => setMenu(null)} {...boardMenu({ board: boardById(source, boardId).name, part: partId ? { id: partId, name: project.parts.find((part) => part.id === partId)?.name ?? partId, placed: !!pcb.placements[partId] } : null, copper, open: context }, { properties: toggleProperties, focus: focusSelection, rotate, remove, schematic, robot: () => { cancel(); useApp.getState().setWorkspace('assembly'); }, fit, setup: () => showDialog({ kind: 'setup', tab: 'board' }) })} />}
+    {menu && <ContextMenu x={menu.x} y={menu.y} close={() => setMenu(null)} {...boardMenu({ board: boardById(source, boardId).name, part: partId ? { id: partId, name: project.parts.find((part) => part.id === partId)?.name ?? partId, placed: !!pcb.placements[partId] } : null, copper, open: context, graphic: graphics.selected ? { id: graphics.selected.id, what: describePcbGraphic(graphics.selected), locked: !!graphics.selected.locked } : null }, { editGraphic: () => showGraphics(true), lockGraphic: graphics.toggleLock, removeGraphic: graphics.remove, properties: toggleProperties, focus: focusSelection, rotate, remove, schematic, robot: () => { cancel(); useApp.getState().setWorkspace('assembly'); }, fit, setup: () => showDialog({ kind: 'setup', tab: 'board' }) })} />}
   </div>;
 }

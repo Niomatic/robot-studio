@@ -2,6 +2,7 @@ import { CircuitBoard, Layers, MoreHorizontal, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { boardLayout, projectBoards } from '@core/boards';
 import { pcbConfiguration } from '@core/pcbConfiguration';
+import type { PcbGraphicLayer } from '@core/pcbGraphics';
 import { pcbUnits, formatPcbLength, formatPcbValue } from '@core/pcbUnits';
 import type { PcbViewSettings } from '@core/pcbView';
 import type { ModuleLookup, Project } from '@core/types';
@@ -15,9 +16,11 @@ interface Props {
   pickBoard(id: string): void; changeView(patch: Partial<PcbViewSettings>): void; activate(layer: PcbViewSettings['activeLayer']): void;
   pickPart(id: string): void; placePart(id: string): void; create(): void; rename(id: string): void; setup(): void; schematic(): void;
   focusedNetId?: string | null; pickNet?(id: string | null): void; focusNet?(id: string): void; focusPart?(id: string): void;
+  /** Draw on a silkscreen or mask layer (brief 155). */
+  drawOn?(layer: PcbGraphicLayer): void;
 }
 const tabs = ['nets', 'components', 'layers'] as const;
-export function BoardNavigator({ project, local, boardId, lookup, view, selection, pickBoard, changeView, activate, pickPart, placePart, create, rename, setup, schematic, focusedNetId, pickNet, focusNet, focusPart }: Props) {
+export function BoardNavigator({ project, local, boardId, lookup, view, selection, pickBoard, changeView, activate, pickPart, placePart, create, rename, setup, schematic, focusedNetId, pickNet, focusNet, focusPart, drawOn }: Props) {
   const [tab, setTab] = useState<typeof tabs[number]>('nets');
   const layers = pcbConfiguration(local.pcb).copperLayers;
   return <aside className="pcb-navigator" aria-label="PCB navigator"><div className="pcb-nav-scroll"><div className="pcb-nav-heading"><span>Project boards</span><button className="icon-btn" title="Create control board" aria-label="Create control board" onClick={create}><Plus size={13} /></button></div><div className="pcb-boards">{projectBoards(project).map((board) => {
@@ -32,7 +35,7 @@ export function BoardNavigator({ project, local, boardId, lookup, view, selectio
       event.preventDefault(); setTab(next); event.currentTarget.querySelector<HTMLButtonElement>('#pcb-nav-tab-' + next)?.focus();
     }}>{tabs.map((item) => <button key={item} id={'pcb-nav-tab-' + item} role="tab" aria-controls={'pcb-nav-panel-' + item} aria-selected={tab === item} tabIndex={tab === item ? 0 : -1} className={tab === item ? 'active' : ''} onClick={() => setTab(item)}>{item === 'nets' ? 'Nets' : item === 'components' ? 'Components' : 'Layers'}</button>)}</div>
     <div id={'pcb-nav-panel-' + tab} role="tabpanel" aria-labelledby={'pcb-nav-tab-' + tab}>
-      {tab === 'nets' ? <BoardNets project={local} lookup={lookup} focusedNetId={focusedNetId === undefined ? view.focusedNetId : focusedNetId} pickNet={pickNet ?? ((id) => changeView({ focusedNetId: id }))} pickPart={pickPart} focusNet={focusNet} focusPart={focusPart} /> : tab === 'layers' ? <BoardLayers layers={layers} view={view} change={changeView} activate={activate} /> : <PartsTray parts={local.parts} pcb={local.pcb} lookup={lookup} selection={selection} onPick={pickPart} onPlace={placePart} onSchematic={schematic} onFocus={focusPart} />}
+      {tab === 'nets' ? <BoardNets project={local} lookup={lookup} focusedNetId={focusedNetId === undefined ? view.focusedNetId : focusedNetId} pickNet={pickNet ?? ((id) => changeView({ focusedNetId: id }))} pickPart={pickPart} focusNet={focusNet} focusPart={focusPart} /> : tab === 'layers' ? <BoardLayers layers={layers} view={view} change={changeView} activate={activate} draw={drawOn} /> : <PartsTray parts={local.parts} pcb={local.pcb} lookup={lookup} selection={selection} onPick={pickPart} onPlace={placePart} onSchematic={schematic} onFocus={focusPart} />}
     </div>
   </div><div className="pcb-nav-footer"><button className="btn sm" onClick={setup}><Layers size={14} />Stackup & board setup</button></div></aside>;
 }

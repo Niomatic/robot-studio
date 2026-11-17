@@ -20,6 +20,7 @@ import { RoutePathService } from './routePath';
 import type { Jobs } from '../jobs/Jobs';
 import { checkBoardCopper } from './checkBoardCopper';
 import { nativeRegionGerbers } from './nativeRegionOutputs';
+import { needsNativeArtwork } from '../kicad/boardGraphics';
 import { fillNativeZones, needsNativeFill } from '../zones/provider';
 import { attachPcbZoneFill, type PcbZoneFill } from '@core/pcbZones';
 import { applyCommand } from '@core/commands';
@@ -44,9 +45,9 @@ export class BoardService {
 
   /** Refresh only a private export snapshot, so readiness and plots use the same copper. */
   private async gerbers(project: Project, lookup: ModuleLookup): Promise<Record<string, string>> {
-    if (!needsNativeFill(project.pcb)) return this.eda.gerbers(boardCircuit(project, lookup));
+    if (!needsNativeFill(project.pcb) && !needsNativeArtwork(project.pcb)) return this.eda.gerbers(boardCircuit(project, lookup));
     const native = await nativeRegionGerbers(project, lookup, this.eda, join(dirname(this.exportsDir), 'tools'));
-    attachPcbZoneFill(project, lookup, native.fill, native.fill.source);
+    if (native.fill) attachPcbZoneFill(project, lookup, native.fill, native.fill.source);
     return native.files;
   }
 
@@ -144,7 +145,9 @@ export class BoardService {
   /** One board as the text of a KiCad board file, for the Build place (exportKicad writes the whole KiCad project). */
   async kicadText(boardId?: string): Promise<string> {
     const { project, lookup } = designSnapshot(this.store, boardById(this.store.project, boardId).id);
-    return needsNativeFill(project.pcb) ? (await fillNativeZones(project, lookup, this.eda, { toolsDir: join(dirname(this.exportsDir), 'tools') })).boardText : this.eda.kicadPcb(boardCircuit(project, lookup));
+    if (needsNativeFill(project.pcb)) return (await fillNativeZones(project, lookup, this.eda, { toolsDir: join(dirname(this.exportsDir), 'tools') })).boardText;
+    // A board with silkscreen or mask openings is the native board, which carries them; one without stays the converter's.
+    return needsNativeArtwork(project.pcb) ? (await nativeFootprintBundle(await configureNativeBoard(await this.eda.kicadPcb(boardCircuit(project, lookup)), project.pcb), project, lookup, resolvePcbModel)).text : this.eda.kicadPcb(boardCircuit(project, lookup));
   }
 
   /** Writes the board as a KiCad file, for work beyond what Robot Studio does. */

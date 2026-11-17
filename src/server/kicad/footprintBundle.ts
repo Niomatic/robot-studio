@@ -6,6 +6,7 @@ import { resolvedFootprint, type ResolvedPcbFootprint } from '@core/pcbFootprint
 import type { ModuleLookup, Project } from '@core/types';
 import { loadEda, type EdaModules } from '../eda/sidecar';
 import { footprintName, footprintText } from './footprintText';
+import { withNativeArtwork } from './boardGraphics';
 import { symbolProvenance } from './symbolProvenance';
 
 interface NativeFootprint { properties: { key: string; value: string }[]; position?: { x: number; y: number } }
@@ -103,7 +104,7 @@ export async function nativeFootprintBundle(text: string, project: Project, look
   files['assets.json'] = JSON.stringify({ format: 1, frames: { canonical: 'millimetres; module +Yup/Zup; XYZ Euler; model offset from finished outer copper surface', nativeAdapter: 'KiCad10.0.8 Rz(-z)Ry(-y)Rx(-x) tokens; offsetZ compensates native0.05mm model lift; native board Zorigin is bottom dielectric', source: 'https://github.com/KiCad/kicad-source-mirror/blob/10.0.8/pcbnew/exporters/step/step_pcb_model.cpp#L3405-L3464' }, assets: manifest }, null, 2) + '\n';
   files['asset-notices.txt'] = [...notices.values()].join('\n\n---\n\n') + '\n';
   files['assembly.txt'] = 'Robot Studio carrier assembly instructions\n\nThe native bom.csv lists schematic contacts/modules, not a complete purchased or automated-assembly BOM. Buy the exact mating parts and supports in the source instructions below. Unspecified substitutes are not verified.\n\n' + assembly.join('\n\n---\n\n') + '\n\nSYSTEM OPERATING/ASSEMBLY ASSUMPTIONS\n' + (project.pcb.engineering?.notes.join('\n\n') ?? 'No engineering assumptions are configured. Electrical review is incomplete.') + '\n';
-  return { text: native.getString(), files, warnings, verified, models: Object.keys(files).filter((name) => name.startsWith('3dmodels/')).length, footprintNames };
+  return { text: withNativeArtwork(native.getString(), project.pcb, offset), files, warnings, verified, models: Object.keys(files).filter((name) => name.startsWith('3dmodels/')).length, footprintNames };
 }
 
 /** Filenames originate from the bounded provider, but publication still validates every path. */

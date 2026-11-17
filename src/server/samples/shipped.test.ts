@@ -13,6 +13,10 @@ import { stitchingVias } from '@core/pcbStitching';
 import { h1Stitching, h1Teardrops } from '@core/samples/hexapod/pcbFinishing';
 import { h1ReferenceZoneFill } from '@core/samples/hexapod/pcbZonesReference';
 import { currentPcbZoneFill } from '@core/pcbZones';
+import { normalizePcbGraphic, pcbGraphicBox } from '@core/pcbGraphics';
+import { pcbPads } from '@core/pcb';
+import { pointInPcbPolygon } from '@core/pcbZoneGeometry';
+import { h1PcbMarkings } from '@core/samples/hexapod/pcbMarkings';
 import { localEda } from '../eda/Eda';
 import { localKernel } from '../kernel/Kernel';
 import { SolidService } from '../solids/SolidService';
@@ -86,6 +90,19 @@ describe('the shipped hexapod', () => {
       const netId = project.nets.find((net) => net.name === name)!.id;
       expect(project.pcb.netClasses?.assignments.find((entry) => entry.netId === netId)?.classId, name).toBe('POWER');
     }
+  });
+  it('is marked for its builder, and bares only ground where its mask is open (brief 155)', () => {
+    const { project, lookup } = store;
+    expect(project.pcb.graphics).toEqual(h1PcbMarkings(project, lookup).map((graphic) => normalizePcbGraphic(graphic, project.pcb)));
+    expect(project.pcb.graphics!.filter((graphic) => graphic.kind === 'text').map((graphic) => graphic.kind === 'text' && graphic.text)).toEqual(expect.arrayContaining(['HEXAPOD H1 · CONTROLLER CARRIER', 'BATT 2S', '+', '-', 'GND']));
+    const opening = project.pcb.graphics!.find((graphic) => graphic.layer === 'bottom-mask')!, [x0, y0, x1, y1] = pcbGraphicBox(opening);
+    const ground = project.nets.find((net) => net.name === 'GND')!.id, fill = project.pcb.zoneFill!.zones.find((zone) => zone.layer === 'bottom' && zone.netId === ground)!;
+    // Every point of the opening is on the bottom ground pour, and no pad of another net comes within a millimetre of it.
+    for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+      const at: [number, number] = [x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * j / 8];
+      expect(fill.polygons.some((polygon) => pointInPcbPolygon(at, polygon)), `bare copper at ${at}`).toBe(true);
+    }
+    expect(pcbPads(project, lookup).filter((pad) => pad.netId !== ground && pad.x > x0 - 2 && pad.x < x1 + 2 && pad.y > y0 - 2 && pad.y < y1 + 2)).toEqual([]);
   });
   it('is the robot its code builds — run "npm run samples" after changing it', () => {
     expect(existsSync(join(shipped, MANIFEST_NAME)), `${shipped} is missing: run "npm run samples"`).toBe(true);

@@ -30,7 +30,8 @@ const baselines = new Map<string, Promise<BoardDrc>>();
 const KEPT = 4;
 
 function sourceKey(project: Project, lookup: ModuleLookup): string | null {
-  try { return createHash('sha1').update(pcbZoneFillSource(project, lookup)).digest('hex'); } catch { return null; }
+  // The silkscreen and the mask are no copper, but KiCad's DRC judges them (brief 155): a baseline is of them too.
+  try { return createHash('sha1').update(pcbZoneFillSource(project, lookup)).update(JSON.stringify([project.pcb.graphics ?? [], project.pcb.mask ?? null])).digest('hex'); } catch { return null; }
 }
 
 /**

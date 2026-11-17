@@ -13,6 +13,7 @@ import type { PcbNetClasses } from './pcbNetClasses';
 import type { PcbKeepout, PcbZone, PcbZoneFill } from './pcbZones';
 import type { PcbTeardrops } from './pcbTeardrops';
 import type { PcbStitching } from './pcbStitching';
+import type { PcbGraphic, PcbMaskSettings } from './pcbGraphics';
 import type { SchematicSymbol } from './symbols';
 import type { ElectricalRole, SchematicList, SchematicSection } from './electricalRole';
 import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicAppearance';
@@ -630,6 +631,10 @@ export interface Pcb {
   teardrops?: PcbTeardrops;
   /** Fields of free vias that tie a net's pours on several layers together. */
   stitching?: PcbStitching[];
+  /** What is printed on the silkscreen and opened in the solder mask (brief 155); absent = none. */
+  graphics?: PcbGraphic[];
+  /** How the mask meets pads and vias; absent = KiCad's defaults. */
+  mask?: PcbMaskSettings;
 }
 
 export interface FirmwareFile {

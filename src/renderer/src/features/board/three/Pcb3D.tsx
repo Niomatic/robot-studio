@@ -1,4 +1,5 @@
 import { OrbitControls } from '@react-three/drei';
+import type { PcbGraphicLayer } from '@core/pcbGraphics';
 import { VIEW_MOUSE } from '@/three/viewMouse';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo } from 'react';
@@ -21,6 +22,8 @@ export interface Pcb3DProps {
   selection?: string[]; onSelect?(id: string): void;
   view?: Pcb3DView; viewRevision?: number; xray?: boolean;
   showBodies?: boolean; showCopper?: boolean; showHoles?: boolean; showReferences?: boolean; visibleLayers?: PcbCopperLayer[];
+  /** The silkscreen and mask layers not shown (brief 155). */
+  hiddenGraphicLayers?: PcbGraphicLayer[];
 }
 
 /** Demand rendering must explicitly repaint a changed scene background. */
@@ -31,7 +34,7 @@ function BoardBackground({ color }: { color: string }) {
 }
 
 /** Mount only in 3D mode: idle boards render on demand and never run robot simulation. */
-export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers }: Pcb3DProps) {
+export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers, hiddenGraphicLayers }: Pcb3DProps) {
   const theme = useApp((state) => state.theme);
   const pcb = boardLayout(project, boardId), units = pcbUnits(pcb), { units: _units, ...physical } = pcb;
   const inputKey = JSON.stringify({ id: project.id, boardId, pcb: physical, parts: partsForBoard(project, boardId).map((part) => ({ id: part.id, name: part.name, module: lookup(part.moduleId) })) });
@@ -45,7 +48,7 @@ export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view
       <BoardStudio board={scene} theme={theme} />
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={2} maxDistance={100000} mouseButtons={VIEW_MOUSE} />
       <BoardCamera scene={scene} cameraKey={`${project.id}:${boardId}`} view={view} viewRevision={viewRevision} />
-      <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} />
+      <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} hiddenGraphicLayers={hiddenGraphicLayers} />
     </Canvas>
     {scene.regionOutlines?.some((region) => region.kind === 'zone') && <div className="pcb-zone-fill-state" role="status">Zones need refill · boundaries shown</div>}
     <details style={{ position: 'absolute', bottom: 12, left: 14, right: 14, width: 'fit-content', maxWidth: 'calc(100% - 28px)', font: '11px var(--font)', color: 'var(--text-3)', background: 'var(--bg-1)', borderRadius: 5, padding: '4px 7px' }}>
@@ -53,7 +56,7 @@ export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view
       {scene.layers.length} copper layers · {formatPcbLength(scene.thickness, units)} · {modeled} sourced model assemblies{catalog ? ` · ${catalog} unverified catalog bodies` : ''}{proxies ? ` · ${proxies} connection footprints` : ''}{scene.missingModules.length ? ` · ${scene.missingModules.length} missing modules` : ''}{scene.holes.some((hole) => !hole.cutout) ? ' · Invalid bores: review design rules' : ''}
       {limited ? ` · ${limited} assets have limited detail or nominal dimensions` : ''} · Model notes
       </summary>
-      <ul style={{ maxHeight: 180, overflow: 'auto', paddingLeft: 18, margin: '8px 0 2px', color: 'var(--text-2)', lineHeight: 1.5 }}><li>Identification labels and corner marks are review artwork. Fabrication silkscreen comes from the native board export.</li>{scene.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
+      <ul style={{ maxHeight: 180, overflow: 'auto', paddingLeft: 18, margin: '8px 0 2px', color: 'var(--text-2)', lineHeight: 1.5 }}><li>Identification labels and corner marks are review artwork. The silkscreen and mask openings drawn on the board are the board's own; their text is shown in a system font, KiCad plots its stroke font.</li>{scene.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
     </details>
   </div>;
 }
