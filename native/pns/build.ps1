@@ -61,7 +61,8 @@ foreach ($name in @('wxbase333u_vc14x_x64.dll','wxmsw333u_core_vc14x_x64.dll')) 
 $files = @{}
 foreach ($name in @('robot-pns.exe','wxbase333u_vc14x_x64.dll','wxmsw333u_core_vc14x_x64.dll')) { $files[$name] = (Get-FileHash -LiteralPath (Join-Path $runtime $name) -Algorithm SHA256).Hash.ToLowerInvariant() }
 $manifest = @{engine='kicad-pns';version='10.0.8';sourceCommit=$sourceCommit;platform='win32-x64';executable='robot-pns.exe';files=$files}
-$manifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runtime 'manifest.json') -Encoding utf8
+# Without a byte-order mark: Windows PowerShell's -Encoding utf8 writes one, and the server's JSON reader refuses it.
+[IO.File]::WriteAllText((Join-Path $runtime 'manifest.json'), ($manifest | ConvertTo-Json -Depth 4), [Text.UTF8Encoding]::new($false))
 Copy-Item -Path (Join-Path $repository 'third_party/kicad-pns/LICENSE*') -Destination $runtime -Force
 Copy-Item -LiteralPath (Join-Path $repository 'third_party/kicad-pns/AUTHORS.txt'),(Join-Path $repository 'third_party/kicad-pns/NOTICE.txt') -Destination $runtime -Force
 Write-Output "Built verified native KiCad PNS runtime: $runtime"
