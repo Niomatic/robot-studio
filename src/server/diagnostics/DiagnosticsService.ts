@@ -5,8 +5,8 @@ import { isJobAbort, Jobs } from '../jobs/Jobs';
 import type { ProjectStore } from '../store';
 import type { Analyzer } from './Analyzer';
 
-/** Edits that come in a burst (a drag, an agent's run of calls) are analysed once, after it. */
-const DEBOUNCE_MS = 150;
+/** Edits that come in a burst (an agent's run of calls) are analysed once, after it; a run in flight gives way to a newer change. */
+const DEBOUNCE_MS = 60;
 const LOG_KEPT = 200;
 
 /** What happened to the design since an agent was last told, as attached to the answer of its tool call. */
@@ -74,7 +74,7 @@ export class DiagnosticsService extends EventEmitter {
         const all = async (analyzers: Analyzer[]) => (await Promise.all(analyzers.map(async (analyzer) => {
           const kept = this.reusable(analyzer, project);
           if (kept) return kept;
-          job.progress(done / fresh.length, analyzer.label);
+          job.progress(done / fresh.length, analyzer.label ?? analyzer.id);
           const issues = await analyzer.analyze(project, lookup, isStale);
           if (!isStale() && analyzer.depends) this.kept.set(analyzer.id, { inputs: this.inputs(analyzer, project), issues });
           job.progress(++done / fresh.length);
