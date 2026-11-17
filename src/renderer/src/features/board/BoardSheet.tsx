@@ -14,6 +14,7 @@ import type { DrcFinding } from '@core/boardCircuit';
 import type { PcbZoneFill } from '@core/pcbZones';
 import { BoardZonesArtwork } from './BoardZonesArtwork';
 import { BoardTeardrops } from './BoardTeardrops';
+import { slideCursor, trackCorners, type CopperHandle } from './copperHandles';
 
 const line = (points: Vec2[]) => points.map((point) => point.join(',')).join(' ');
 
@@ -39,10 +40,14 @@ interface BoardSheetProps {
   onFootprint(e: ReactPointerEvent, partId: string): void;
   onPad(pad: PcbPad): void;
   onCopper(id: string, event: ReactMouseEvent): void;
+  /** Which native copper edits Select offers on the canvas (brief 152): a segment slides, a corner or a via is dragged. */
+  editing?: { slide: boolean; drag: boolean };
+  /** `where` is the segment pressed, or the corner. */
+  onCopperPress?(id: string, handle: CopperHandle, event: ReactPointerEvent, where?: Vec2 | [Vec2, Vec2]): void;
 }
 
 /** The same physical board as the native writer: enabled copper, THT pads and NPTH bores. */
-export function BoardSheet({ project, lookup, pads, rats, view, selection, copper, draft, marks, routeProblems = [], routing = false, changedCopper = new Set<string>(), zoneFill = null, regionEditing = false, scale, onFootprint, onPad, onCopper, onRegion }: BoardSheetProps) {
+export function BoardSheet({ project, lookup, pads, rats, view, selection, copper, draft, marks, routeProblems = [], routing = false, changedCopper = new Set<string>(), zoneFill = null, regionEditing = false, scale, onFootprint, onPad, onCopper, onRegion, editing, onCopperPress }: BoardSheetProps) {
   const { pcb } = project, { rules, stackup, copperLayers, holes } = pcbConfiguration(pcb);
   const units = pcbUnits(pcb);
   const k = Number.isFinite(scale) && scale > 0 ? scale : 1;
@@ -51,6 +56,9 @@ export function BoardSheet({ project, lookup, pads, rats, view, selection, coppe
   const netName = (id: string) => project.nets.find((net) => net.id === id)?.name ?? id;
   const hold = (event: ReactPointerEvent) => event.stopPropagation();
   const copperClick = (event: ReactMouseEvent, id: string) => { event.stopPropagation(); onCopper(id, event); };
+  const slide = !routing && !!editing?.slide, drag = !routing && !!editing?.drag;
+  const press = (event: ReactPointerEvent, id: string, handle: CopperHandle, where?: Vec2 | [Vec2, Vec2]) => { hold(event); if (event.button === 0) onCopperPress?.(id, handle, event, where); };
+  const selectedTrace = drag ? pcb.traces.find((trace) => trace.id === copper && visible.includes(trace.layer)) : undefined;
   const selectedColor = 'var(--accent)';
   const focusedNet = draft?.netId ?? view.focusedNetId;
   const focusedNets = new Set(draft?.netIds ?? (focusedNet ? [focusedNet] : []));
@@ -66,7 +74,7 @@ export function BoardSheet({ project, lookup, pads, rats, view, selection, coppe
 
     {layers.map((layer) => <Fragment key={layer}><BoardTeardrops fill={zoneFill} layer={layer} opacity={(netId) => dim(netId) * (focusedNet || layer === view.activeLayer ? 1 : .72)} />{pcb.traces.filter((trace) => trace.layer === layer).map((trace) => <g key={trace.id}><polyline className={['trace', layer, copper === trace.id ? 'selected' : ''].join(' ')} data-copper-layer={layer} data-displaced={changedCopper.has(trace.id) || undefined} data-net-id={trace.netId} points={line(trace.points)} strokeWidth={trace.width} style={{ fill: 'none', stroke: copper === trace.id ? selectedColor : boardLayerColor(layer), opacity: copper === trace.id ? 1 : dim(trace.netId, trace.id) * (focusedNet || layer === view.activeLayer ? 1 : .72) }} onPointerDown={hold} onClick={(event) => copperClick(event, trace.id)}>
       <title>{[trace.id, netName(trace.netId), boardLayerName(layer), formatPcbLength(trace.width, units)].join(' · ')}</title>
-    </polyline><polyline data-track-hit={trace.id} points={line(trace.points)} fill="none" stroke="transparent" strokeWidth={Math.max(trace.width, 7 / k)} pointerEvents="stroke" onPointerDown={hold} onClick={(event) => copperClick(event, trace.id)}><title>{trace.id + ' · ' + netName(trace.netId)}</title></polyline></g>)}</Fragment>)}
+    </polyline>{trace.points.slice(1).map((end, i) => { const start = trace.points[i]; return start[0] === end[0] && start[1] === end[1] ? null : <line key={i} data-track-hit={trace.id} data-track-edge={i} x1={start[0]} y1={start[1]} x2={end[0]} y2={end[1]} stroke="transparent" strokeLinecap="round" strokeWidth={Math.max(trace.width, 7 / k)} pointerEvents="stroke" style={slide ? { cursor: slideCursor(start, end) } : undefined} onPointerDown={(event) => press(event, trace.id, 'segment', [start, end])} onClick={(event) => copperClick(event, trace.id)}><title>{trace.id + ' · ' + netName(trace.netId) + (slide ? ' · drag to slide it' : '')}</title></line>; })}</g>)}</Fragment>)}
 
     {(view.showComponents || view.showReferences) && project.parts.map((part) => {
       const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
@@ -107,9 +115,11 @@ export function BoardSheet({ project, lookup, pads, rats, view, selection, coppe
     })}
 
     {pcb.vias.map((via) => <g key={via.id} data-via={via.id} data-net-id={via.netId} opacity={copper === via.id ? 1 : dim(via.netId, via.id)} className={['via', copper === via.id ? 'selected' : '', focusedNet === via.netId ? 'focused' : ''].join(' ')}>
-      {visible.length > 0 && <circle className="via-ring" cx={via.at[0]} cy={via.at[1]} r={via.diameter / 2} onPointerDown={hold} onClick={(event) => copperClick(event, via.id)}><title>{[via.id, netName(via.netId), 'through via, joins all ' + copperLayers.length + ' copper layers', 'drill Ø' + formatPcbLength(via.drill, units)].join(' · ')}</title></circle>}
+      {visible.length > 0 && <circle className="via-ring" cx={via.at[0]} cy={via.at[1]} r={via.diameter / 2} style={drag ? { cursor: 'move' } : undefined} onPointerDown={(event) => press(event, via.id, 'via')} onClick={(event) => copperClick(event, via.id)}><title>{[via.id, netName(via.netId), 'through via, joins all ' + copperLayers.length + ' copper layers', 'drill Ø' + formatPcbLength(via.drill, units)].join(' · ')}</title></circle>}
       {view.showHoles && <circle className="pad-hole" cx={via.at[0]} cy={via.at[1]} r={via.drill / 2} pointerEvents="none" />}
     </g>)}
+
+    {selectedTrace && trackCorners(project, selectedTrace, pads.filter((pad) => pad.netId === selectedTrace.netId).map((pad) => [pad.x, pad.y] as Vec2)).map((at) => { const size = Math.max(selectedTrace.width, 7 / k); return <rect key={at.join(',')} className="pcb-track-corner" data-track-corner={selectedTrace.id} x={at[0] - size / 2} y={at[1] - size / 2} width={size} height={size} strokeWidth={1.2 / k} onPointerDown={(event) => press(event, selectedTrace.id, 'corner', at)} onClick={(event) => copperClick(event, selectedTrace.id)}><title>Drag this corner</title></rect>; })}
 
     {view.showHoles && holes.map((hole) => <g key={hole.id} className="pcb-hole" pointerEvents="none">
       <circle cx={hole.at[0]} cy={hole.at[1]} r={hole.diameter / 2} fill="var(--bg-0)" stroke="var(--text-3)" strokeWidth={0.12}><title>{hole.id + ' · nonplated mounting hole Ø' + formatPcbLength(hole.diameter, units)}</title></circle>

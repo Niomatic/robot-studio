@@ -79,6 +79,11 @@
 @keyframes pcb-context-in { from { opacity: 0; transform: translateX(12px); } }
 .pcb-placement-form { padding: 15px 0; margin-top: 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .pcb-placement-form > button { margin-top: 14px; }
+/* A track's width or a via's size (brief 152). */
+.pcb-copper-form { padding: 14px 0; margin: 10px 0 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pcb-copper-form .pcb-note { margin: 8px 0 0; }
+.pcb-copper-form > button { margin-top: 12px; }
+.pcb-copper-problems { margin: 10px 0 0; padding: 8px 10px 8px 24px; border-radius: 5px; background: var(--err-soft); color: var(--err); font-size: 11px; line-height: 1.45; }
 .pcb-component-entry { display: flex; align-items: center; gap: 3px; margin: 4px 0; }
 .pcb-component-row { flex: 1; min-width: 0; display: flex; gap: 7px; border: 0; background: none; padding: 8px 4px; border-radius: 4px; color: var(--text-2); text-align: left; font: 11px var(--font); cursor: pointer; }
 .pcb-component-row.active { background: var(--accent-soft); color: var(--text); }

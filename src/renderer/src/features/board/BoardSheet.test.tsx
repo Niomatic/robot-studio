@@ -83,3 +83,20 @@ it('uses layer copper and common plated-pad colors while retaining physical shap
   const noReferences = renderToStaticMarkup(<svg><BoardSheet {...props} view={{ ...DEFAULT_PCB_VIEW, showReferences: false }} scale={15} /></svg>);
   expect(noReferences).not.toContain('data-first-pad=');
 });
+
+it('turns the cursor along each segment and shows the corners of the selected track where Select can edit copper (brief 152)', () => {
+  const project = createProject('Copper edit');
+  project.pcb.traces = [{ id: 'TR1', netId: 'N1', layer: 'top', width: .25, points: [[1, 1], [10, 1]] }, { id: 'TR2', netId: 'N1', layer: 'top', width: .25, points: [[10, 1], [10, 9]] }];
+  project.pcb.vias = [{ id: 'VI1', netId: 'N1', at: [10, 9], drill: .4, diameter: .8 }];
+  const props = { project, lookup: () => undefined, pads: [], rats: [], view: DEFAULT_PCB_VIEW, selection: [], draft: null, cursor: null, marks: [], scale: 15, onFootprint() {}, onPad() {}, onCopper() {} };
+  const plain = renderToStaticMarkup(<svg><BoardSheet {...props} copper="TR1" /></svg>);
+  expect(plain).toContain('data-track-edge="0"'); expect(plain).not.toContain('cursor:url'); expect(plain).not.toContain('pcb-track-corner');
+  const editing = renderToStaticMarkup(<svg><BoardSheet {...props} copper="TR1" editing={{ slide: true, drag: true }} /></svg>);
+  expect(editing.match(/cursor:url/g)).toHaveLength(2);
+  expect(editing).toContain('ns-resize'); expect(editing).toContain('ew-resize');
+  expect(editing.match(/class="pcb-track-corner"/g)).toHaveLength(1);
+  expect(editing).toContain('data-track-corner="TR1" x="9.766666666666667"');
+  expect(editing).toMatch(/class="via-ring"[^>]*style="cursor:move"/);
+  const routing = renderToStaticMarkup(<svg><BoardSheet {...props} copper="TR1" routing editing={{ slide: true, drag: true }} /></svg>);
+  expect(routing).not.toContain('cursor:url'); expect(routing).not.toContain('pcb-track-corner');
+});

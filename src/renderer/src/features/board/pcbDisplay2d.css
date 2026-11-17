@@ -10,6 +10,8 @@
 .pcb-workspace .pcb-eda-drawing .via-ring { fill: var(--pcb-2d-pad); stroke: var(--pcb-2d-drill); }
 .pcb-workspace .pcb-eda-drawing .via.focused .via-ring { stroke: var(--accent); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
 .pcb-workspace .pcb-eda-drawing .via.selected .via-ring { fill: var(--accent); }
+/* A corner of the selected track that can be dragged (brief 152). */
+.pcb-workspace .pcb-eda-drawing .pcb-track-corner { fill: var(--bg-1); stroke: var(--accent); cursor: move; }
 .pcb-workspace .pcb-eda-drawing circle.pcb-hole, .pcb-workspace .pcb-eda-drawing .pcb-hole > circle { fill: var(--pcb-2d-drill); stroke: var(--pcb-2d-courtyard); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .pcb-workspace .pcb-eda-drawing .pcb-hole-label { fill: var(--pcb-2d-silk); stroke: none; opacity: .7; }
 .pcb-workspace .pcb-eda-drawing .pcb-pad-label { fill: var(--pcb-2d-silk); stroke: var(--pcb-2d-drill); stroke-width: 2px; vector-effect: non-scaling-stroke; }

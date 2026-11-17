@@ -6,7 +6,9 @@ import { pcbNetRules } from '@core/pcbNetRules';
 import { PCB_COPPER_LAYERS } from '@core/pcbConfiguration';
 import type { GeometryFinding } from '../eda/geometryFindings';
 import type { EdaApi } from '../eda/Eda';
-import { catalogIdentity, designSnapshot } from '../kicad/snapshot';
+import { catalogIdentity, designSnapshot, type DesignSnapshot } from '../kicad/snapshot';
+import { copperIdentity } from '@core/commands/pcbCopper';
+import type { Command } from '@core/commands';
 import type { ProjectStore } from '../store';
 import { attachPcbZoneFill, type PcbZoneFill } from '@core/pcbZones';
 import { fillNativeZones, needsNativeFill } from '../zones/provider';
@@ -22,6 +24,18 @@ export const pcbPathInput = {
 };
 const pathSchema = z.object(pcbPathInput);
 export type PcbPathInput = z.infer<typeof pathSchema>;
+
+const copperRecord = z.union([
+  z.object({ id: z.string(), netId: z.string(), layer: z.enum(PCB_COPPER_LAYERS), width: z.number(), points: z.array(point) }).strict(),
+  z.object({ id: z.string(), netId: z.string(), at: point, drill: z.number(), diameter: z.number(), stitch: z.string().optional() }).strict(),
+]);
+export const pcbCopperInput = {
+  projectId: z.string().optional(), boardId: z.string().optional(), id: z.string().min(1).max(200),
+  width: z.number().min(.1).max(10).optional(), diameter: z.number().min(.4).max(5).optional(), drill: z.number().min(.2).max(4.8).optional(),
+  expected: copperRecord.optional(),
+};
+const copperSchema = z.object(pcbCopperInput).strict();
+type GatedCommand = Extract<Command, { type: 'pcb.path.add' | 'pcb.copper.set' }>;
 
 export interface PcbPathCheck {
   ok: boolean;
@@ -51,22 +65,52 @@ export class RoutePathService {
 
   async check(input: unknown, origin?: string): Promise<PcbPathCheck> {
     const args = pathSchema.parse(input);
-    if (args.projectId !== undefined && args.projectId !== this.store.project.id) throw new Error('The project changed before routing started. Retry on the current board.');
-    const boardId = boardById(this.store.project, args.boardId).id;
-    const { project, systemProject, lookup, source } = designSnapshot(this.store, boardId);
-    const net = project.nets.find((net) => net.id === args.net || net.name === args.net);
-    if (!net) throw new Error('The net does not have a member on this board.');
-    const rules = pcbNetRules(project, lookup, net.id);
-    const width = args.width ?? rules.trackWidth;
-    if (width + 1e-6 < rules.minWidth || width - 1e-6 > rules.maxWidth) return { ok: false, stale: false, source, problems: [{ kind: 'trace_width', message: `${net.name} needs ${rules.minWidth}–${rules.maxWidth} mm trace width; the path is ${width} mm.`, at: args.stretches[0].points[0] }] };
-    const command = { type: 'pcb.path.add' as const, ...args, projectId: source.projectId, boardId, width, zoneFill: undefined as PcbZoneFill | undefined };
-    const proposed = projectForBoard(applyCommand(systemProject, command, lookup).project, boardId);
-    const problems: DrcFinding[] = [];
-    for (const stretch of args.stretches) for (const at of stretch.points) {
-      if (at[0] < 0 || at[1] < 0 || at[0] > project.pcb.width || at[1] > project.pcb.height) {
-        problems.push({ kind: 'board_boundary', message: 'A route point is outside the board outline.', at });
+    return this.gate(args.projectId, args.boardId, ({ project, lookup, source }, boardId) => {
+      const net = project.nets.find((net) => net.id === args.net || net.name === args.net);
+      if (!net) throw new Error('The net does not have a member on this board.');
+      const rules = pcbNetRules(project, lookup, net.id);
+      const width = args.width ?? rules.trackWidth;
+      if (width + 1e-6 < rules.minWidth || width - 1e-6 > rules.maxWidth) return { problems: [{ kind: 'trace_width', message: `${net.name} needs ${rules.minWidth}–${rules.maxWidth} mm trace width; the path is ${width} mm.`, at: args.stretches[0].points[0] }] };
+      const problems: DrcFinding[] = [];
+      for (const stretch of args.stretches) for (const at of stretch.points) {
+        if (at[0] < 0 || at[1] < 0 || at[0] > project.pcb.width || at[1] > project.pcb.height) {
+          problems.push({ kind: 'board_boundary', message: 'A route point is outside the board outline.', at });
+        }
       }
-    }
+      return { problems, command: { type: 'pcb.path.add' as const, ...args, projectId: source.projectId, boardId, width } };
+    }, origin);
+  }
+
+  /** A track's width or a via's size, changed only when the copper at its new size is as clean as before (brief 152). */
+  async updateCopper(input: unknown, origin?: string): Promise<PcbPathCheck> {
+    const args = copperSchema.parse(input);
+    if (args.width === undefined && args.diameter === undefined && args.drill === undefined) throw new Error('Give a track width, or a via diameter, drill or both.');
+    return this.gate(args.projectId, args.boardId, ({ project, lookup, source }, boardId) => {
+      const trace = project.pcb.traces.find((item) => item.id === args.id), via = project.pcb.vias.find((item) => item.id === args.id), item = trace ?? via;
+      if (!item) throw new Error(`Copper ${args.id} is not on this board.`);
+      if (args.expected !== undefined && JSON.stringify(copperIdentity(item)) !== JSON.stringify(copperIdentity(args.expected))) return { problems: [], stale: true };
+      if (trace && (args.diameter !== undefined || args.drill !== undefined)) throw new Error('A track has a width; diameter and drill belong to a via.');
+      if (via && args.width !== undefined) throw new Error('A via has a diameter and a drill; width belongs to a track.');
+      const net = project.nets.find((net) => net.id === item.netId), rules = pcbNetRules(project, lookup, item.netId);
+      if (trace && args.width !== undefined && (args.width + 1e-6 < rules.minWidth || args.width - 1e-6 > rules.maxWidth)) return { problems: [{ kind: 'trace_width', message: `${net?.name ?? item.netId} needs ${rules.minWidth}–${rules.maxWidth} mm track width; ${args.width} mm was asked for.`, at: trace.points[0] }] };
+      return { problems: [], command: { type: 'pcb.copper.set' as const, projectId: source.projectId, boardId, id: item.id, expected: item, ...(args.width !== undefined ? { width: args.width } : {}), ...(args.diameter !== undefined ? { diameter: args.diameter } : {}), ...(args.drill !== undefined ? { drill: args.drill } : {}) } };
+    }, origin);
+  }
+
+  /**
+   * The one gate of every copper edit drawn or asked for here: the edit is applied to a snapshot, the local check
+   * reports only what it adds, KiCad fills and checks where the board needs it, and a source that moved meanwhile
+   * stores nothing.
+   */
+  private async gate(projectId: string | undefined, boardInput: string | undefined, prepare: (snapshot: DesignSnapshot, boardId: string) => { problems: DrcFinding[]; stale?: boolean; command?: GatedCommand }, origin?: string): Promise<PcbPathCheck> {
+    if (projectId !== undefined && projectId !== this.store.project.id) throw new Error('The project changed before the copper edit started. Retry on the current board.');
+    const boardId = boardById(this.store.project, boardInput).id;
+    const snapshot = designSnapshot(this.store, boardId), { project, systemProject, lookup, source } = snapshot;
+    const prepared = prepare(snapshot, boardId);
+    if (!prepared.command) return { ok: false, stale: !!prepared.stale, source, problems: prepared.problems };
+    const command: GatedCommand = { ...prepared.command, zoneFill: undefined };
+    const proposed = projectForBoard(applyCommand(systemProject, command, lookup).project, boardId);
+    const problems = [...prepared.problems];
     const circuit = boardCircuit(project, lookup);
     const key = JSON.stringify(circuit);
     if (this.baseline?.key !== key) {

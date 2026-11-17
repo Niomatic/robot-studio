@@ -359,6 +359,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'board.route': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.autoroute('ui', p?.boardId); },
     'pcb.path.check': (p: unknown) => board.checkPath(p),
     'pcb.path.commit': (p: unknown) => board.commitPath(p, 'ui'),
+    'pcb.copper.update': (p: unknown) => board.updateCopper(p, 'ui'),
     'board.export': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.exportFabrication(p?.boardId); },
     'board.kicad': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.exportKicad(p?.boardId); },
     'kicad.status': () => kicad.status(),

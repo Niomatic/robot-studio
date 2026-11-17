@@ -38,6 +38,7 @@ export class BoardService {
 
   checkPath(input: unknown) { return this.paths.check(input); }
   commitPath(input: unknown, origin: string) { return this.paths.check(input, origin); }
+  updateCopper(input: unknown, origin?: string) { return this.paths.updateCopper(input, origin); }
 
   /** Refresh only a private export snapshot, so readiness and plots use the same copper. */
   private async gerbers(project: Project, lookup: ModuleLookup): Promise<Record<string, string>> {

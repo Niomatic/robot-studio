@@ -7,6 +7,7 @@ import { dispatch, useApp } from '@/state/store';
 import { placementEditConflict } from './boardEditSource';
 import { boardLayerName } from './layerPresentation';
 import { BoardFootprintDetails } from './BoardFootprintDetails';
+import { BoardCopperFields } from './BoardCopperFields';
 import { pcbUnits, formatPcbLength, formatPcbValue } from '@core/pcbUnits';
 import { BoardLengthInput } from './dialogs/BoardLengthInput';
 
@@ -31,7 +32,8 @@ export function BoardContext({ project, boardId, lookup, partId, copperId, close
       </> : copper ? <>
         <h4>{net?.name ?? copper.netId}</h4><p className="pcb-note">{trace ? 'Copper track' : 'Plated through via'} on {boardById(project, boardId).name}</p>
         {focus && <button className="btn sm" onClick={focus}><Scan size={12} />Focus selected copper</button>}
-        <dl><dt>Net ID</dt><dd>{copper.netId}</dd>{trace ? <><dt>Layer</dt><dd>{boardLayerName(trace.layer)}</dd><dt>Width</dt><dd>{formatPcbLength(trace.width, units)}</dd><dt>Vertices</dt><dd>{trace.points.length}</dd></> : via ? <><dt>Diameter / drill</dt><dd>{formatPcbValue(via.diameter, units)} / {formatPcbLength(via.drill, units)}</dd><dt>Position</dt><dd>{via.at.map((value) => formatPcbValue(value, units)).join(', ')} {units}</dd><dt>Layers</dt><dd>All {config.copperLayers.length} layers</dd></> : null}</dl>
+        <BoardCopperFields key={project.id + ':' + boardId + ':' + JSON.stringify(copper)} project={project} boardId={boardId} lookup={lookup} item={copper} />
+        <dl><dt>Net ID</dt><dd>{copper.netId}</dd>{trace ? <><dt>Layer</dt><dd>{boardLayerName(trace.layer)}</dd><dt>Length</dt><dd>{formatPcbLength(trace.points.slice(1).reduce((sum, end, i) => sum + Math.hypot(end[0] - trace.points[i][0], end[1] - trace.points[i][1]), 0), units)}</dd><dt>Vertices</dt><dd>{trace.points.length}</dd></> : via ? <><dt>Position</dt><dd>{via.at.map((value) => formatPcbValue(value, units)).join(', ')} {units}</dd><dt>Layers</dt><dd>All {config.copperLayers.length} layers</dd>{via.stitch && <><dt>Stitching</dt><dd>{via.stitch}</dd></>}</> : null}</dl>
         <button className="btn sm" onClick={remove}><Trash2 size={12} />Remove selected copper</button>
       </> : <>
         <h4>{boardById(project, boardId).name}</h4><p className="pcb-note">One board model for 2D design, 3D review and fabrication.</p>

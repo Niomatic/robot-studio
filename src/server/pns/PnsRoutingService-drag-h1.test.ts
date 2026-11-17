@@ -36,7 +36,8 @@ for (const kind of ['slide', 'drag'] as const) it(`checks actual H1 ${kind === '
     writeFileSync(join(evidence, `pcb-drag-h1-${kind}.json`), JSON.stringify({ at, to, source: start.source, preview: moved.candidate, result, before: { traces: before.pcb.traces, vias: before.pcb.vias }, after: { traces: store.project.pcb.traces, vias: store.project.pcb.vias } }, null, 2));
     expect(result.problems).toEqual([]); expect(result.ok).toBe(true);
     expect(store.project.pcb.traces).not.toEqual(before.pcb.traces);
-    if (kind === 'drag') expect(store.project.pcb.vias[0].at).toEqual(to);
+    // The ground stitching vias of brief 151 keep their mark and may come first; the routed via is the one without it.
+    if (kind === 'drag') expect(store.project.pcb.vias.filter((item) => item.stitch === undefined).map((item) => item.at)).toEqual([to]);
     expect(store.project.pcb.placements).toEqual(before.pcb.placements);
     expect(currentPcbZoneFill(store.project, store.lookup, 'PCB1')).not.toBeNull();
     expect(ratsnest(store.project, store.lookup)).toEqual([]);

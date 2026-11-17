@@ -10,7 +10,7 @@ import type { McpContext, ToolRegistrar } from '../mcp';
 import { catalogIdentity, designSnapshot } from '../kicad/snapshot';
 import { vec2 } from './schemas';
 import { settleWithin } from './settle';
-import { pcbPathInput } from '../board/routePath';
+import { pcbCopperInput, pcbPathInput } from '../board/routePath';
 
 /** MCP tools for the carrier board: outline, footprint placement, copper, checks and fabrication files. */
 export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
@@ -92,6 +92,7 @@ export function registerPcbTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
   });
   tool('check_pcb_path', { description: 'Preview an incremental multilayer path without changing the project. Checks actual pads, copper, vias, holes, board-edge clearance and minimum net width with the installed EDA core. Reports only new violations relative to existing copper; unfinished ends are allowed. Returns board/revision/catalog source and stale status. Native KiCad DRC remains the final fabrication gate.', input: pcbPathInput }, (args) => ctx.board.checkPath(args));
   tool('route_pcb_path', { description: 'Check and atomically append an incremental path plus through-vias in one Undo step. Uses the same preflight as check_pcb_path and reruns it against an immutable current snapshot; changed project/copper/pads/catalog or any new violation stores nothing. Read ok, stale and problems; a previous preview never authorizes a later commit. Prefer this guarded workflow over low-level add_pcb_path.', write: true, input: pcbPathInput }, (args) => ctx.board.commitPath(args, 'mcp'));
+  tool('set_pcb_copper_size', { description: "Change one existing track's width, or one via's copper diameter and drill, in mm (brief 152). The edit runs through the same gate as route_pcb_path: the board with the new size is checked locally for what it adds, KiCad refills the pours and runs its DRC where the board has pours or net classes, and the change is stored as one Undo step only when nothing new is wrong and the board did not change meanwhile. A width outside the net's class limits is refused. Pass expected (the record from get_pcb) to refuse the edit if that copper changed since it was read; preview: true checks without storing. Read ok, stale and problems.", write: true, input: { ...pcbCopperInput, preview: z.boolean().optional() } }, ({ preview, ...args }) => ctx.board.updateCopper(args, preview ? undefined : 'mcp'));
 
   tool(
     'remove_pcb_traces',
