@@ -1,7 +1,7 @@
 import { Color } from 'three';
 import type { Board3DScene } from './board3d';
 
-const solderMask = { green: '#185b3e', blue: '#193f78', red: '#792b31', black: '#20262a', purple: '#56336e' };
+const solderMask = { green: '#185b3e', blue: '#193f78', red: '#792b31', black: '#20262a', purple: '#56336e', white: '#e4e6e8', yellow: '#c9a21d' };
 
 /** Display finishes only: the project does not claim a specified HASL or ENIG process. */
 export function boardSurfaceMaterials(mask: Board3DScene['maskColor'], xray: boolean) {

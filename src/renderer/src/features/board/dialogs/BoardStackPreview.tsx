@@ -4,8 +4,8 @@ import { boardLayerColor, boardLayerName } from '../layerPresentation';
 import type { PcbCopperLayer } from '@core/pcbConfiguration';
 import { formatPcbLength, formatPcbValue } from '@core/pcbUnits';
 import { DiagramLeader } from './DiagramLeader';
+import { MASK_SWATCH as mask } from '../maskColors';
 
-const mask = { green: '#31765b', blue: '#315c91', red: '#913f49', black: '#343b44', purple: '#72518b' };
 const points = (values: number[][]) => values.map((point) => point.join(',')).join(' ');
 
 /** The drawing exaggerates only Z; material depths and X/Y proportions follow the draft. */

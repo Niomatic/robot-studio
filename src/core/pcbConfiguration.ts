@@ -6,7 +6,8 @@ import { pcbUnits, type PcbUnits } from './pcbUnits';
 
 export const PCB_COPPER_LAYERS = ['top', 'inner1', 'inner2', 'inner3', 'inner4', 'bottom'] as const;
 export type PcbCopperLayer = typeof PCB_COPPER_LAYERS[number];
-export const PCB_MASK_COLORS = ['green', 'blue', 'red', 'black', 'purple'] as const;
+/** The colours board houses make the mask in (JLCPCB, PCBWay: green, blue, red, black, purple, white, yellow). */
+export const PCB_MASK_COLORS = ['green', 'blue', 'red', 'black', 'purple', 'white', 'yellow'] as const;
 export const MAX_PCB_COORDINATE = 100000;
 export type PcbMaskColor = typeof PCB_MASK_COLORS[number];
 export interface PcbStackup { copperLayers: 2 | 4 | 6; thickness: number; copperThickness?: number; solderMaskColor?: PcbMaskColor }
@@ -65,8 +66,12 @@ export function pcbConfiguration(pcb: Pcb) {
 /** Keep presentation changes out of native geometry/cache identities, including legacy boards. */
 export function pcbPhysicalConfiguration(pcb: Pcb) {
   const { units: _units, ...physical } = pcbConfiguration(pcb);
-  return physical;
+  // The mask's colour is no copper either: held at the default, so a fill or a route made before it changes stays current.
+  return { ...physical, stackup: { ...physical.stackup, solderMaskColor: DEFAULT_PCB_STACKUP.solderMaskColor } };
 }
+
+/** The ink a board house prints on a mask of this colour: black on white, white on every other. */
+export const silkInkOn = (mask: PcbMaskColor): 'white' | 'black' => mask === 'white' ? 'black' : 'white';
 
 export type PcbConfiguration = ReturnType<typeof pcbConfiguration>;
 export interface PcbConfigurationPatch { width?: number; height?: number; units?: PcbUnits; stackup?: Partial<PcbStackup>; rules?: Partial<PcbRuleOverrides>; holes?: PcbMountingHole[]; engineering?: PcbEngineeringSpec | null; routing?: PcbRoutingRules | null; netClasses?: PcbNetClasses | null }

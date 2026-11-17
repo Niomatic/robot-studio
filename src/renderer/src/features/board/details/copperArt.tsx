@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { MASK_SWATCH } from '../maskColors';
 import type { PcbPad } from '@core/pcb';
 import type { PcbCopperLayer, PcbStackup } from '@core/pcbConfiguration';
 import { formatPcbLength, type PcbUnits } from '@core/pcbUnits';
@@ -64,11 +65,10 @@ export function ViaArt({ via, layers, thickness, units }: { via: Pick<PcbVia, 'd
   </svg>;
 }
 
-const MASK: Record<string, string> = { green: '#31765b', blue: '#315c91', red: '#913f49', black: '#343b44', purple: '#72518b', white: '#d9dde3' };
 
 /** The board's layers from top to bottom: mask, copper and the dielectric between, each as thick as it is (the thin ones made visible). */
 export function StackArt({ stackup, layers, units }: { stackup: Required<PcbStackup>; layers: PcbCopperLayer[]; units: PcbUnits }) {
-  const copper = stackup.copperThickness, gap = (stackup.thickness - layers.length * copper) / Math.max(1, layers.length - 1), mask = MASK[stackup.solderMaskColor] ?? MASK.green;
+  const copper = stackup.copperThickness, gap = (stackup.thickness - layers.length * copper) / Math.max(1, layers.length - 1), mask = MASK_SWATCH[stackup.solderMaskColor] ?? MASK_SWATCH.green;
   const rows: { name: string; thick: number; color: string; kind: string }[] = [{ name: 'Solder mask', thick: .02, color: mask, kind: 'mask' }];
   layers.forEach((layer, i) => {
     rows.push({ name: boardLayerName(layer), thick: copper, color: boardLayerColor(layer), kind: 'copper' });

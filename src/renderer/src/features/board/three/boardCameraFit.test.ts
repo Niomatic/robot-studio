@@ -1,7 +1,7 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { Bounds } from '@core/types';
-import { fitBoardCamera, type Pcb3DView } from './boardCameraFit';
+import { clipPlanes, fitBoardCamera, type Pcb3DView } from './boardCameraFit';
 
 const shapes: { name: string; bounds: Bounds }[] = [
   { name: 'H1 with raised modules', bounds: { min: [-80, -50, -0.8], max: [80, 50, 30] } },
@@ -35,5 +35,17 @@ describe('perspective board camera framing', () => {
     const radius = new Vector3(...bounds.max).sub(new Vector3(...bounds.min)).length() / 2;
     const oldDistance = radius / Math.sin(38 * Math.PI / 360) * 1.15;
     expect(fit.position.distanceTo(fit.target)).toBeLessThan(oldDistance / 1.45);
+  });
+
+  it('keeps the whole board between its clipping planes however far it is zoomed out or in', () => {
+    const radius = 95;
+    for (const distance of [5, 60, 250, 900, 4000, 40000]) {
+      const { near, far } = clipPlanes(distance, radius);
+      // Nothing of the board is beyond the far plane or in front of the near one, from any direction.
+      expect(far, `far at ${distance}`).toBeGreaterThanOrEqual(distance + radius);
+      if (distance > radius) expect(near, `near at ${distance}`).toBeLessThanOrEqual(distance - radius);
+      expect(near).toBeGreaterThan(0);
+      expect(far / near).toBeLessThan(1e5);
+    }
   });
 });

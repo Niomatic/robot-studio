@@ -4,6 +4,7 @@ import { applyCommand } from './commands';
 import { createProject, makeLookup, normalizeProject } from './project';
 import { DEFAULT_PCB_MASK, describePcbGraphic, normalizePcbGraphic, pcbGraphicBox, pcbMask } from './pcbGraphics';
 import { pcbZoneFillSource } from './pcbZones';
+import { pcbConfiguration, silkInkOn } from './pcbConfiguration';
 import type { Project } from './types';
 
 const run = (project: Project, command: Parameters<typeof applyCommand>[1]) => applyCommand(project, command, () => undefined).project;
@@ -57,6 +58,14 @@ describe('board graphics (brief 155)', () => {
     const project = board(), lookup = makeLookup(project, () => undefined), before = pcbZoneFillSource(project, lookup);
     const marked = run(run(project, { type: 'pcb.graphic.set', graphic: { id: 'M1', layer: 'bottom-mask', kind: 'rect', from: [5, 5], to: [9, 11] } }), { type: 'pcb.mask.set', mask: { tentVias: false } });
     expect(pcbZoneFillSource(marked, lookup)).toBe(before);
+  });
+
+  it('change the colour of the mask without the copper: a fill stays current, and the ink follows the colour', () => {
+    const project = board(), lookup = makeLookup(project, () => undefined), before = pcbZoneFillSource(project, lookup);
+    const white = run(project, { type: 'pcb.configure', configuration: { stackup: { solderMaskColor: 'white' } } });
+    expect(pcbConfiguration(white.pcb).stackup.solderMaskColor).toBe('white');
+    expect(pcbZoneFillSource(white, lookup)).toBe(before);
+    expect([silkInkOn('white'), silkInkOn('yellow'), silkInkOn('black')]).toEqual(['black', 'white', 'white']);
   });
 
   it('keep the mask settings, refuse what is out of range, and put the defaults back', () => {

@@ -17,7 +17,7 @@ import { locateKicad } from './locator';
 import { runKicad } from './process';
 
 /** Two resistors joined on top, a via down to the bottom, and a marking and a mask opening on each side. */
-function board(mask?: Parameters<typeof applyCommand>[1]) {
+function board(...extra: Parameters<typeof applyCommand>[1][]) {
   let project: Project = createProject('Board graphics');
   const run = (cmd: Command) => { const outcome = applyCommand(project, cmd, () => undefined); project = outcome.project; return outcome.result; };
   const resistor = standardPart({ family: 'resistor', package: '0603', value: 10e3 }).id;
@@ -37,7 +37,7 @@ function board(mask?: Parameters<typeof applyCommand>[1]) {
     { id: 'M1', layer: 'bottom-mask', kind: 'rect', from: [28.5, 25], to: [31.5, 31] },
     { id: 'P1', layer: 'top-mask', kind: 'polygon', points: [[60, 50], [66, 50], [63, 55]] },
   ]) run({ type: 'pcb.graphic.set', graphic });
-  if (mask) run(mask);
+  for (const command of extra) run(command);
   return { project, lookup: makeLookup(project, () => undefined) };
 }
 
@@ -59,7 +59,7 @@ describe('silkscreen and mask openings in the native board (brief 155)', () => {
   it('is a board KiCad loads, keeps item for item, and finds no fault in', async (context) => {
     const cli = await locateKicad();
     if (!cli.available || !cli.supported || !cli.path) { context.skip(); return; }
-    const { project, lookup } = board({ type: 'pcb.mask.set', mask: { expansion: .05, tentVias: false } });
+    const { project, lookup } = board({ type: 'pcb.mask.set', mask: { expansion: .05, tentVias: false } }, { type: 'pcb.configure', configuration: { stackup: { solderMaskColor: 'white' } } });
     const circuit = boardCircuit(project, lookup), folder = mkdtempSync(join(tmpdir(), 'robot board graphics-'));
     const bundle = await nativeFootprintBundle(await configureNativeBoard(await localEda.kicadPcb(circuit), project.pcb), project, lookup);
     writeFootprintBundle(folder, bundle.files);
@@ -76,6 +76,9 @@ describe('silkscreen and mask openings in the native board (brief 155)', () => {
     expect((native.match(/\(layer "F\.SilkS"\) \(uuid/g) ?? []).length).toBeGreaterThanOrEqual(4);
     expect(native).toContain(`(uuid "${graphicUuid('M1')}")`);
     expect(native).toMatch(/\(pad_to_mask_clearance 0\.05\)/);
+    // KiCad's own colour names, which it matches as written: a white mask, and the black ink printed on it.
+    expect(native).toMatch(/\(layer "F\.Mask" \(type "Top Solder Mask"\) \(color "White"\)/);
+    expect(native).toMatch(/\(layer "F\.SilkS" \(type "Top Silk Screen"\) \(color "Black"\)/);
     expect(native).toMatch(/\(tenting \(front no\) \(back no\) ?\)/);
     const drcPath = join(folder, 'drc.json');
     const drc = await runKicad(cli.path, ['pcb', 'drc', '--format', 'json', '--units', 'mm', '--severity-all', '--exit-code-violations', '--output', drcPath, join(folder, 'robot.kicad_pcb')], { timeoutMs: 120_000, cwd: folder });
@@ -87,7 +90,7 @@ describe('silkscreen and mask openings in the native board (brief 155)', () => {
   it('reaches the Gerbers a board house gets: printed text, the openings, and vias left bare when asked', async (context) => {
     const cli = await locateKicad();
     if (!cli.available || !cli.supported || !cli.path) { context.skip(); return; }
-    const plot = async (mask?: Parameters<typeof applyCommand>[1]) => { const { project, lookup } = board(mask); return (await nativeRegionGerbers(project, lookup, localEda)).files; };
+    const plot = async (...extra: Parameters<typeof applyCommand>[1][]) => { const { project, lookup } = board(...extra); return (await nativeRegionGerbers(project, lookup, localEda)).files; };
     const files = await plot(), layer = (name: string) => Object.entries(files).find(([file]) => file.endsWith(name + '.gbr'))![1];
     // The silkscreen holds the strokes of the text and the drawing; the bottom mask opens the rectangle as a region.
     expect((layer('F_Silkscreen').match(/D01\*/g) ?? []).length).toBeGreaterThan(40);

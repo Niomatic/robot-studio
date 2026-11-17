@@ -1,5 +1,5 @@
 import type { CircuitElement } from '@core/boardCircuit';
-import { pcbConfiguration } from '@core/pcbConfiguration';
+import { pcbConfiguration, silkInkOn } from '@core/pcbConfiguration';
 import type { Pcb, Project } from '@core/types';
 import { loadEda, type EdaModules } from '../eda/sidecar';
 import { nativePairDrcRules } from '../pns/rules';
@@ -25,16 +25,18 @@ export async function configureNativeBoard(text: string, pcb: Pcb): Promise<stri
     row.type = type; row.thickness = thickness; row.color = color; row.material = material;
     rows.push(row);
   };
-  add('F.SilkS', 'Top Silk Screen');
-  add('F.Mask', 'Top Solder Mask', undefined, stackup.solderMaskColor);
+  // KiCad matches a colour by its own name, as written ("Green", "White"): a name in lower case is none of them.
+  const named = (color: string) => color[0].toUpperCase() + color.slice(1), mask = named(stackup.solderMaskColor), ink = named(silkInkOn(stackup.solderMaskColor));
+  add('F.SilkS', 'Top Silk Screen', undefined, ink);
+  add('F.Mask', 'Top Solder Mask', undefined, mask);
   const gap = (stackup.thickness - stackup.copperLayers * stackup.copperThickness) / (stackup.copperLayers - 1);
   copperLayers.forEach((layer, i) => {
     const name = layer === 'top' ? 'F.Cu' : layer === 'bottom' ? 'B.Cu' : `In${layer.slice(5)}.Cu`;
     add(name, 'copper', stackup.copperThickness);
     if (i < copperLayers.length - 1) add(`dielectric ${i + 1}`, 'core', gap, undefined, 'FR4');
   });
-  add('B.Mask', 'Bottom Solder Mask', undefined, stackup.solderMaskColor);
-  add('B.SilkS', 'Bottom Silk Screen');
+  add('B.Mask', 'Bottom Solder Mask', undefined, mask);
+  add('B.SilkS', 'Bottom Silk Screen', undefined, ink);
   native.setup.stackup = new eda.Stackup({ layers: rows });
   return native.getString();
 }

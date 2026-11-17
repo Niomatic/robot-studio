@@ -1,8 +1,8 @@
-import { useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { PerspectiveCamera, Sphere, Vector3 } from 'three';
 import { boardSceneBounds, type Board3DScene } from './board3d';
-import { fitBoardCamera, type Pcb3DView } from './boardCameraFit';
+import { clipPlanes, fitBoardCamera, type Pcb3DView } from './boardCameraFit';
 
 export type { Pcb3DView } from './boardCameraFit';
 const views = new Map<string, { position: Vector3; target: Vector3; preset: Pcb3DView; revision: number; near: number; far: number }>();
@@ -13,6 +13,13 @@ export function BoardCamera({ scene, cameraKey, view, viewRevision }: { scene: B
   const controls = useThree((state) => state.controls) as unknown as { target: Vector3; update(): void } | null;
   const invalidate = useThree((state) => state.invalidate);
   const current = useRef(scene), applied = useRef<{ key: string; cameraKey: string; controls: typeof controls } | null>(null); current.current = scene;
+  // What has to stay between the clipping planes: the board with its parts, and the floor it casts its shadow on.
+  const reach = useMemo(() => { const bounds = boardSceneBounds(scene), sphere = new Sphere(); sphere.setFromPoints([new Vector3(...bounds.min), new Vector3(...bounds.max)]); return sphere; }, [scene]);
+  // The planes follow the camera: framed once, a far plane left behind cut the back of the board off as it was zoomed out.
+  useFrame(() => {
+    const { near, far } = clipPlanes(camera.position.distanceTo(reach.center), reach.radius);
+    if (Math.abs(camera.near - near) > near * 1e-3 || Math.abs(camera.far - far) > far * 1e-3) { camera.near = near; camera.far = far; camera.updateProjectionMatrix(); }
+  });
   useEffect(() => {
     if (!controls) return;
     const key = JSON.stringify([cameraKey, view, viewRevision, scene.width, scene.height, scene.thickness]);

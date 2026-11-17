@@ -1,12 +1,13 @@
 import { useEffect, useMemo } from 'react';
 import { CanvasTexture, DoubleSide, SRGBColorSpace } from 'three';
 import type { PcbGraphic, PcbGraphicLayer } from '@core/pcbGraphics';
+import { silkInkOn } from '@core/pcbConfiguration';
 import type { Vec2 } from '@core/types';
 import type { Board3DScene } from './board3d';
 import { boardPadOutline } from './boardGeometry';
 
 /** Display finishes: bare copper as a silver finish, the bare laminate under an opening, the ink. Not a claimed process. */
-const COLORS = { copper: '#cfcbb3', laminate: '#b8a46c', ink: '#eeeee4' };
+const COLORS = { copper: '#cfcbb3', laminate: '#b8a46c', ink: '#eeeee4', blackInk: '#1d1f22' };
 /** Roughness (green) and metalness (blue) of each, for three's maps. */
 const PBR = { copper: 'rgb(0,72,220)', laminate: 'rgb(0,190,0)', ink: 'rgb(0,205,0)' };
 
@@ -59,7 +60,8 @@ function paint(scene: Board3DScene, side: 'top' | 'bottom', hidden: PcbGraphicLa
   // The ink, never on a pad, a hole, an uncovered via or bare copper (a board house clips it there); a covered via takes it.
   const bare = [...scene.pads.filter((item) => item.drill > 0 || item.side === side), ...(scene.tentVias === false ? scene.vias : [])];
   const ink = make(), inkPbr = make();
-  for (const [target, tone] of [[ink.context, COLORS.ink], [inkPbr.context, PBR.ink]] as const) {
+  const inkColor = silkInkOn(scene.maskColor) === 'black' ? COLORS.blackInk : COLORS.ink;
+  for (const [target, tone] of [[ink.context, inkColor], [inkPbr.context, PBR.ink]] as const) {
     for (const graphic of silk) draw(target, graphic, tone);
     target.strokeStyle = tone; target.lineWidth = Math.max(1, .12 * scale); target.lineCap = 'round';
     for (const outline of outlines) { path(target, outline, false); target.stroke(); }

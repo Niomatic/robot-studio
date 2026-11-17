@@ -2,6 +2,8 @@ import { Circle, LockKeyhole, Pentagon, Slash, Square, Trash2, Type, UnlockKeyho
 import type { ReactNode } from 'react';
 import { describePcbGraphic, isMaskLayer, movePcbGraphic, PCB_GRAPHIC_LAYERS, pcbGraphicLayerName, pcbMask, type PcbGraphic, type PcbGraphicKind, type PcbGraphicLayer } from '@core/pcbGraphics';
 import { pcbUnits, type PcbUnits } from '@core/pcbUnits';
+import { pcbConfiguration, PCB_MASK_COLORS, silkInkOn } from '@core/pcbConfiguration';
+import { MASK_SWATCH, maskColorName } from '../maskColors';
 import type { PcbViewSettings } from '@core/pcbView';
 import type { Pcb } from '@core/types';
 import { NumberField } from '@/ui/NumberField';
@@ -43,7 +45,7 @@ export function BoardGraphicsPanel({ pcb, view, graphics, changeView, close }: P
     </div>
     <div className="pcb-context-scroll pcb-zone-form">
       {selected ? <GraphicForm graphic={selected} units={units} disabled={!!selected.locked || graphics.saving} edit={graphics.edit} /> : <p className="pcb-zone-empty">Select a graphic in the list or on the board to edit it. Drag it with Select to move it.</p>}
-      <MaskSettings pcb={pcb} units={units} disabled={graphics.saving} set={graphics.setMask} />
+      <MaskSettings pcb={pcb} units={units} disabled={graphics.saving} set={graphics.setMask} color={graphics.setMaskColor} />
     </div>
     <footer className="pcb-zone-footer">
       {graphics.error && <div className="pcb-zone-error" role="alert">{graphics.error}</div>}
@@ -75,14 +77,18 @@ function GraphicForm({ graphic, units, disabled, edit }: { graphic: PcbGraphic; 
 }
 
 /** How the mask meets pads and vias: the board's own setting, or KiCad's defaults. */
-function MaskSettings({ pcb, units, disabled, set }: { pcb: Pcb; units: PcbUnits; disabled: boolean; set(mask: Parameters<BoardGraphicsController['setMask']>[0]): void }) {
-  const mask = pcbMask(pcb);
-  return <details className="pcb-property-fold pcb-mask-settings"><summary>Solder mask settings{pcb.mask ? '' : ' · KiCad defaults'}</summary>
+function MaskSettings({ pcb, units, disabled, set, color }: { pcb: Pcb; units: PcbUnits; disabled: boolean; set(mask: Parameters<BoardGraphicsController['setMask']>[0]): void; color: BoardGraphicsController['setMaskColor'] }) {
+  const mask = pcbMask(pcb), current = pcbConfiguration(pcb).stackup.solderMaskColor;
+  return <div className="pcb-mask-settings">
+    <div className="pcb-zone-field"><span>Solder mask colour · {maskColorName(current)}, {silkInkOn(current)} silkscreen</span>
+      <div className="pcb-mask-colors" role="radiogroup" aria-label="Solder mask colour">{PCB_MASK_COLORS.map((item) => <button key={item} type="button" role="radio" aria-checked={current === item} aria-label={maskColorName(item)} title={`${maskColorName(item)} mask, ${silkInkOn(item)} silkscreen`} className={current === item ? 'on' : ''} disabled={disabled} style={{ background: MASK_SWATCH[item] }} onClick={() => color(item)} />)}</div>
+    </div>
+    <details className="pcb-property-fold"><summary>Pads and vias{pcb.mask ? '' : ' · KiCad defaults'}</summary>
     <fieldset className="pcb-zone-fields" disabled={disabled} style={{ border: 0, padding: '12px 0 0', margin: 0 }}>
       <label className="pcb-zone-field"><span>Pad expansion · {units}</span><PcbNumberInput className="input num" required units={units} value={mask.expansion} min={0} max={1} step={.01} title="How far the mask opening stands off every pad" onCommit={(expansion) => { if (expansion !== null) set({ expansion }); }} /></label>
       <label className="pcb-zone-field"><span>Minimum web · {units}</span><PcbNumberInput className="input num" required units={units} value={mask.minWeb} min={0} max={1} step={.01} title="The narrowest web of mask kept between two openings" onCommit={(minWeb) => { if (minWeb !== null) set({ minWeb }); }} /></label>
       <label className="pcb-zone-check full" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={mask.tentVias} onChange={(event) => set({ tentVias: event.target.checked })} />Cover vias with mask (tented)</label>
       {pcb.mask && <button className="btn sm" type="button" style={{ gridColumn: '1/-1', justifySelf: 'start' }} onClick={() => set(null)}>Back to KiCad defaults</button>}
     </fieldset>
-  </details>;
+  </details></div>;
 }

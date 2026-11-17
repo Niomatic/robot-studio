@@ -22,3 +22,14 @@ export function fitBoardCamera(bounds: Bounds, view: Pcb3DView, verticalFov: num
   const near = Math.max(0.0001, (distance - front) * 0.1), far = Math.max(1, (distance - back) * 1.1);
   return { position: target.clone().addScaledVector(direction, distance), target, near, far };
 }
+
+/**
+ * Near and far planes for a camera this far from the middle of what it shows, everything within `radius`: all of it
+ * between the planes however far it is zoomed, the near plane as far out as it can be for the depth buffer's sake.
+ * The floor under the board reaches some 2.5 times as far as the board itself.
+ */
+export function clipPlanes(distance: number, radius: number): { near: number; far: number } {
+  const reach = Math.max(1, radius) * 3, far = Math.max(1, distance + reach);
+  const near = Math.max(0.01, distance - reach > 0 ? (distance - reach) * 0.9 : Math.min(distance * 0.05, 1));
+  return { near: Math.min(near, far / 10), far };
+}

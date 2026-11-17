@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { Command } from '@core/commands';
 import { normalizePcbGraphic, type PcbGraphic, type PcbMaskSettings } from '@core/pcbGraphics';
 import type { PcbViewSettings } from '@core/pcbView';
+import { pcbConfiguration, type PcbMaskColor } from '@core/pcbConfiguration';
 import type { Project, Vec2 } from '@core/types';
 import { dispatch } from '@/state/store';
 import { CLICKS_TO_FINISH, draftGraphic, nextGraphicId } from './graphicsModel';
@@ -84,6 +85,8 @@ export function useBoardGraphics(project: Project, boardId: string, view: PcbVie
     remove: () => { if (selected && !selected.locked) void run({ type: 'pcb.graphic.remove', ...scope, ids: [selected.id] }).then((done) => { if (done) changeView({ selectedGraphic: null }); }); },
     toggleLock: () => { if (selected) void run({ type: 'pcb.graphic.lock', ...scope, id: selected.id, locked: !selected.locked }); },
     setMask: (mask: Partial<PcbMaskSettings> | null) => void run({ type: 'pcb.mask.set', ...scope, mask }),
+    /** The mask's colour is the board's stack-up setting (Board setup shows it too); guarded by the colour it had. */
+    setMaskColor: (color: PcbMaskColor) => { const current = pcbConfiguration(pcb).stackup.solderMaskColor; if (color !== current) void run({ type: 'pcb.configure', ...scope, configuration: { stackup: { solderMaskColor: color } }, expected: { stackup: { solderMaskColor: current } } }); },
   };
 }
 export type BoardGraphicsController = ReturnType<typeof useBoardGraphics>;

@@ -16,7 +16,11 @@
 .pcb-graphic-swatch .pcb-graphic-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 2px; }
 .pcb-graphics-id { margin-right: auto; align-self: center; color: var(--text-3); font: 10px var(--mono); }
 .pcb-graphics-panel .pcb-zone-list { max-height: 24vh; }
-.pcb-mask-settings { margin-top: auto; }
+.pcb-mask-settings { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.pcb-mask-colors { display: flex; flex-wrap: wrap; gap: 7px; }
+.pcb-mask-colors button { width: 22px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.pcb-mask-colors button.on { box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 4px var(--accent); }
+.pcb-mask-colors button:disabled { opacity: .5; cursor: default; }
 .pcb-graphics [data-graphic] { outline: none; }
 .pcb-layer-strip .pcb-strip-gap { width: 1px; margin: 7px 4px; background: var(--line); }
 @media (max-width: 1100px) {

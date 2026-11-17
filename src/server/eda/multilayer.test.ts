@@ -39,7 +39,7 @@ describe('the pinned EDA engines on real multilayer board data', () => {
     expect(files['drill_npth.drl']).toContain('3.2');
     const text = await configureNativeBoard(await localEda.kicadPcb(circuit), p.pcb);
     expect(text).toContain('(stackup');
-    expect(text).toContain('(color "blue")');
+    expect(text).toContain('(color "Blue")');
     expect(text).toContain('np_thru_hole');
     expect((text.match(/\(type "copper"\)/g) ?? [])).toHaveLength(copperLayers);
     if (copperLayers > 2) expect(text).toMatch(/\(segment[\s\S]*?\(layer "?In1.Cu"?\)/);
