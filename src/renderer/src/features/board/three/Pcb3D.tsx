@@ -16,10 +16,12 @@ import { BoardCamera, type Pcb3DView } from './BoardCamera';
 import { BoardContents } from './BoardContents';
 import { BoardStudio } from './BoardStudio';
 import { boardSceneBounds, projectBoardScene } from './board3d';
+import type { CalloutProps } from './BoardComponents';
+import { componentCallout } from './calloutModel';
 import { boardStudio } from './studioRig';
 
 export type { Pcb3DView } from './BoardCamera';
-export interface Pcb3DProps {
+export interface Pcb3DProps extends Omit<CalloutProps, 'callout' | 'rise'> {
   project: Project; boardId: string; lookup: ModuleLookup;
   selection?: string[]; onSelect?(id: string): void;
   view?: Pcb3DView; viewRevision?: number; xray?: boolean;
@@ -41,12 +43,14 @@ function BoardBackground({ color }: { color: string }) {
 }
 
 /** Mount only in 3D mode: idle boards render on demand and never run robot simulation. */
-export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers, hiddenGraphicLayers, realistic = false }: Pcb3DProps) {
+export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers, hiddenGraphicLayers, realistic = false, onOpen, onCode, onDetails }: Pcb3DProps) {
   const theme = useApp((state) => state.theme);
   const pcb = boardLayout(project, boardId), units = pcbUnits(pcb), { units: _units, ...physical } = pcb;
   const inputKey = JSON.stringify({ id: project.id, boardId, pcb: physical, parts: partsForBoard(project, boardId).map((part) => ({ id: part.id, name: part.name, module: lookup(part.moduleId) })) });
   const scene = useMemo(() => projectBoardScene(project, lookup, boardId), [inputKey]);
   const layers = visibleLayers ?? scene.layers.map((layer) => layer.id);
+  // One component selected is called out (brief 169); several, or none, are not.
+  const callout = selection.length === 1 ? componentCallout(project, lookup, boardId, selection[0]) : null;
   const bounds = useMemo(() => boardSceneBounds(scene), [scene]), floor = useMemo(() => boardStudio(bounds).floor, [bounds]);
   const catalog = scene.components.filter((item) => item.kind === 'catalog').length, proxies = scene.components.filter((item) => item.kind === 'connection').length, modeled = scene.components.filter((item) => item.kind === 'models').length;
   const limited = new Set(scene.components.flatMap((item) => item.models.filter((model) => pcbModelAsset(model.assetId).accuracy !== 'vendor').map((model) => model.assetId))).size;
@@ -56,7 +60,7 @@ export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view
       {realistic ? <RealisticStudio theme={theme} bounds={bounds} floor={floor} /> : <BoardStudio board={scene} theme={theme} />}
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={2} maxDistance={100000} mouseButtons={VIEW_MOUSE} />
       <BoardCamera scene={scene} cameraKey={`${project.id}:${boardId}`} view={view} viewRevision={viewRevision} />
-      <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} hiddenGraphicLayers={hiddenGraphicLayers} realistic={realistic} />
+      <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} hiddenGraphicLayers={hiddenGraphicLayers} realistic={realistic} callout={callout} onOpen={onOpen} onCode={onCode} onDetails={onDetails} />
       {realistic && <ViewRender realistic ao={BOARD_AO} />}
     </Canvas>
     <details style={{ position: 'absolute', bottom: 12, left: 14, right: 14, width: 'fit-content', maxWidth: 'calc(100% - 28px)', font: '11px var(--font)', color: 'var(--text-3)', background: 'var(--bg-1)', borderRadius: 5, padding: '4px 7px' }}>

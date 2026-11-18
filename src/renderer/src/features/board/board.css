@@ -98,6 +98,10 @@
 .pcb-layer-strip { display: flex; align-items: stretch; align-self: stretch; gap: 4px; margin-right: auto; }
 .pcb-layer-strip button { display: flex; align-items: center; gap: 6px; font: 10px var(--font); color: var(--text-3); background: none; border: 0; border-top: 2px solid transparent; padding: 4px 8px; cursor: pointer; }
 .pcb-layer-strip button.active { color: var(--text); border-top-color: var(--accent); background: var(--accent-soft); }
+/* All (brief 169): no layer picked out — the last choice of the strip and of the layer list. */
+.pcb-layer-strip .pcb-strip-all svg { color: var(--accent); }
+.pcb-layer-all { margin: 6px 0 8px; border-top: 1px solid var(--line); border-radius: 0 0 5px 5px; padding-top: 7px; }
+.pcb-layer-all .pcb-layer-all-icon { color: var(--accent); flex: none; }
 .pcb-layer-strip i { width: 7px; height: 7px; border-radius: 2px; }
 .pcb-statusbar > button { font: inherit; color: var(--text-2); border: 0; background: none; cursor: pointer; }
 .pcb-workspace .board-outline { fill: var(--pcb-substrate); stroke: var(--pcb-outline); stroke-width: .22; }
