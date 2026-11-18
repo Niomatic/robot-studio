@@ -10,7 +10,7 @@ vi.mock('./PcbModal', () => ({ PcbModal: ({ children, expanded, title }: { child
 
 it('keeps the expanded shell, all six navigation actions and the Apply/Cancel footer on every page', () => {
   const project = electricalFixture();
-  const pages: BoardSetupTab[] = ['board', 'stackup', 'rules', 'netClasses', 'holes', 'engineering'];
+  const pages: BoardSetupTab[] = ['board', 'stackup', 'rules', 'netClasses', 'scopedRules', 'holes', 'engineering'];
   for (const tab of pages) {
     const markup = renderToStaticMarkup(<BoardSetupDialog project={project} boardId="PCB1" initialTab={tab} close={() => {}} />);
     expect(markup).toContain('data-expanded="true"');
@@ -27,7 +27,7 @@ it('uses one board unit selector and converts stack, hole and engineering length
   project.pcb.engineering = { temperatureRise: 20, ambient: 40, minCopper: .03, minPlating: .025, widthTolerance: .1, drillTolerance: .05, currents: [], notes: [], sources: [] };
   for (const units of ['mm', 'mil', 'in'] as const) {
     project.pcb.units = units;
-    for (const tab of ['board', 'stackup', 'rules', 'netClasses', 'holes', 'engineering'] as const) {
+    for (const tab of ['board', 'stackup', 'rules', 'netClasses', 'scopedRules', 'holes', 'engineering'] as const) {
       const markup = renderToStaticMarkup(<BoardSetupDialog project={project} boardId="PCB1" initialTab={tab} close={() => {}} />);
       expect(markup.match(/aria-label="Board units"/g)).toHaveLength(1);
       if (units !== 'mm') expect(markup).not.toContain('· mm');

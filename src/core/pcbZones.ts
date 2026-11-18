@@ -6,6 +6,7 @@ import { normalizePcbStitchings } from './pcbStitching';
 import { normalizePcbTeardrops } from './pcbTeardrops';
 import { normalizePcbGraphics, normalizePcbMask } from './pcbGraphics';
 import { normalizePcbPadOverrides } from './pcbPadOverrides';
+import { normalizePcbScopedRules } from './pcbScopedRules';
 import type { ModuleLookup, Pcb, Project } from './types';
 
 export { normalizePcbPolygon } from './pcbZoneGeometry';
@@ -147,6 +148,7 @@ export function normalizePcbZones(pcb: Pcb, netIds?: readonly string[]): void {
   if (pcb.graphics !== undefined) pcb.graphics = normalizePcbGraphics(pcb.graphics, pcb);
   if (pcb.mask !== undefined) pcb.mask = normalizePcbMask(pcb.mask);
   if (pcb.padOverrides !== undefined) { const pads = normalizePcbPadOverrides(pcb.padOverrides); if (pads) pcb.padOverrides = pads; else delete pcb.padOverrides; }
+  if (pcb.scopedRules !== undefined) { const rules = normalizePcbScopedRules(pcb.scopedRules, pcb, netIds); if (rules) pcb.scopedRules = rules; else delete pcb.scopedRules; }
 }
 
 function scopedBoard(project: Project, boardId?: string) {
@@ -168,8 +170,9 @@ export function pcbZoneFillSource(project: Project, lookup: ModuleLookup, boardI
   const nets = local.nets.map((net) => [net.id, net.name, net.nodes.map((node) => [node.partId, node.pinId]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))]).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   // A via's stitching mark is no copper; teardrop settings are, and join only boards that have them.
   const vias = pcb.vias.map(({ stitch: _mark, ...via }) => via);
-  // A board's own outline clips its pours (brief 159); it joins only boards that have one, so the others keep their fill.
-  const source = JSON.stringify(canonical([selected.id, pcb.width, pcb.height, pcbPhysicalConfiguration(pcb), placements, nets, pcb.traces, vias, pcb.zones ?? [], pcb.keepouts ?? [], ...(pcb.teardrops ? [pcb.teardrops] : []), ...(pcb.outline ? [{ outline: pcb.outline }] : [])]));
+  // A board's own outline clips its pours, and scoped rules set their clearances (brief 159); they join only boards that have
+  // them, so the others keep their fill.
+  const source = JSON.stringify(canonical([selected.id, pcb.width, pcb.height, pcbPhysicalConfiguration(pcb), placements, nets, pcb.traces, vias, pcb.zones ?? [], pcb.keepouts ?? [], ...(pcb.teardrops ? [pcb.teardrops] : []), ...(pcb.outline ? [{ outline: pcb.outline }] : []), ...(pcb.scopedRules ? [{ scopedRules: pcb.scopedRules }] : [])]));
   if (source.length > MAX_SOURCE) throw new Error('This board exceeds the bounded zone-fill source size.');
   return source;
 }

@@ -21,6 +21,7 @@ import { isTuning, pnsModes, resolvePnsMode, resolveTuning, tuningSchema } from 
 import { fillNativeZones, needsNativeFill } from '../zones/provider';
 import { pcbRegionsRebuildAutomatically } from '@core/pcbZones';
 import { pnsDragSchema, resolvePnsDrag, type PnsDragInput } from './drag';
+import { hasNativeRules } from '@core/pcbScopedRules';
 
 const at = z.tuple([z.number().finite(), z.number().finite()]);
 const width = z.number().min(.1).max(10);
@@ -284,7 +285,7 @@ export class PnsRoutingService {
   private warm(session: Session): void {
     if (this.options.nativeDrc) return;
     const { project, lookup } = session.snapshot;
-    if (needsNativeFill(project.pcb) || project.pcb.netClasses?.classes.length) warmNativeBaseline(project, lookup, this.eda, { toolsDir: this.options.toolsDir, refill: pcbRegionsRebuildAutomatically(project.pcb) });
+    if (needsNativeFill(project.pcb) || hasNativeRules(project.pcb)) warmNativeBaseline(project, lookup, this.eda, { toolsDir: this.options.toolsDir, refill: pcbRegionsRebuildAutomatically(project.pcb) });
   }
   private cursorFromHead(session: Session): void { const end = session.candidate.heads?.at(-1)?.points.at(-1); if (end) session.atNm = pointToNm(end); }
   private get(id: string): Session { this.prune(); const session = this.sessions.get(id); if (!session) throw new Error('The native routing session has ended. Start a new route.'); return session; }

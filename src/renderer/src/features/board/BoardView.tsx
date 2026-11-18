@@ -61,6 +61,7 @@ import { BoardGraphicsArtwork } from './graphics/BoardGraphicsArtwork';
 import { BoardGraphicsPanel } from './graphics/BoardGraphicsPanel';
 import { BoardGraphicsDrawingBar } from './graphics/BoardGraphicsDrawingBar';
 import { GRAPHIC_LAYER_SHORT, graphicLayerColor } from './graphics/graphicsModel';
+import { BoardRuleAreas } from './BoardRuleAreas';
 
 const NO_GRAPHICS: PcbGraphic[] = [];
 const Pcb3D = lazy(() => import('./three/Pcb3D').then((module) => ({ default: module.Pcb3D })));
@@ -360,6 +361,7 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
             <BoardSheet project={drawing} lookup={lookup} pads={pads} rats={rats} view={view} selection={selection} copper={copper} draft={routing.preview} routing={tool !== 'select'} changedCopper={copperEdit.active ? copperEdit.changedCopper : routing.changedCopper} zoneFill={zoneFill} zoneStale={zoneView.status === 'stale'} hoveredRegion={hoverRegion} regionEditing={!!zones.draft || graphics.drawing || !!measuring} onRegion={onRegion} cursor={null} routeProblems={copperEdit.active ? copperEdit.problems : routing.problems} marks={marks} scale={sheet.view.k} onFootprint={onFootprint} onPad={onPad} editing={editing} onCopperPress={onCopperPress} onCopper={onCopper} />
             <BoardGraphicsArtwork graphics={drawing.pcb.graphics ?? NO_GRAPHICS} hidden={view.hiddenGraphicLayers} selected={view.selectedGraphic} scale={sheet.view.k} units={pcbUnits(pcb)} interactive={tool === 'select' && !graphics.drawing && !zones.draft && !routing.draft && !copperEdit.active} preview={graphics.preview(cursor)} drag={graphics.drag} onPress={onGraphic} />
             <BoardZonesDraft zones={zones} cursor={cursor} scale={sheet.view.k} toBoard={(event) => at(event)} />
+            <BoardRuleAreas rules={drawing.pcb.scopedRules} scale={sheet.view.k} />
             {measuring && <BoardMeasure from={measuring.from} to={measuring.to ?? (measuring.from && cursor ? measurePoint(project, pads, config.holes, cursor, 6 / sheet.view.k) : null)} scale={sheet.view.k} units={pcbUnits(pcb)} />}
             {drcShown.length > 0 && tool === 'select' && !copperEdit.active && <BoardViolations project={project} pads={pads} violations={drcShown} selected={violation} scale={sheet.view.k} pick={onViolation} />}
           </g>

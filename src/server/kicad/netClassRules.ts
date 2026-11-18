@@ -4,8 +4,8 @@ import type { Pcb, Project } from '@core/types';
 
 interface NativeClass { name: string; clearance?: number; track_width?: number; via_drill?: number; via_diameter?: number; priority?: number; [key: string]: unknown }
 export interface NativeNetSettings { classes: NativeClass[]; netclass_assignments?: Record<string, string[]>; netclass_patterns?: { pattern: string; netclass: string }[] }
-const expressionString = (value: string) => `'${value.replace(/'/g, "\\'")}'`;
-function netCondition(net: Project['nets'][number], nets: Project['nets']): string {
+export const expressionString = (value: string) => `'${value.replace(/'/g, "\\'")}'`;
+export function netCondition(net: Project['nets'][number], nets: Project['nets']): string {
   if (net.name.endsWith('\\') || nets.some((other) => other.id !== net.id && other.name.toLocaleUpperCase('en-US') === net.name.toLocaleUpperCase('en-US'))) throw new Error(`KiCad cannot express an unambiguous literal rule for net ${net.id}. Rename that net.`);
   return `${expressionString(net.name)} == A.NetName`;
 }

@@ -15,6 +15,7 @@ import type { PcbTeardrops } from './pcbTeardrops';
 import type { PcbStitching } from './pcbStitching';
 import type { PcbGraphic, PcbMaskSettings } from './pcbGraphics';
 import type { PcbPadOverrides } from './pcbPadOverrides';
+import type { PcbScopedRule } from './pcbScopedRules';
 import type { SchematicSymbol } from './symbols';
 import type { ElectricalRole, SchematicList, SchematicSection } from './electricalRole';
 import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicAppearance';
@@ -648,6 +649,8 @@ export interface Pcb {
   outline?: PcbOutline;
   /** Pads with their own solder mask and paste (brief 159), by part and pad number; absent = the board's. */
   padOverrides?: PcbPadOverrides;
+  /** Rules with a scope — nets, two net classes, layers, an area — that tighten the board's own (brief 159); absent = none. */
+  scopedRules?: PcbScopedRule[];
 }
 
 export interface FirmwareFile {

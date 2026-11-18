@@ -16,6 +16,7 @@ import { pcbRegionsRebuildAutomatically } from '@core/pcbZones';
 import { nativeRouteDrc } from '../pns/nativeDrc';
 import { disconnectedPadGroups } from '../pns/commit';
 import { Jobs } from '../jobs/Jobs';
+import { hasNativeRules } from '@core/pcbScopedRules';
 
 const point = z.tuple([z.number(), z.number()]);
 export const pcbPathInput = {
@@ -144,7 +145,7 @@ export class RoutePathService {
       progress(.7, 'KiCad design-rule check');
       problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda, { filledAfter: filled, signal }));
     }
-    else if (!problems.length && (project.pcb.netClasses?.classes.length || keepoutsRestrictCopper(project.pcb))) { progress(.5, 'KiCad design-rule check'); problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda, { signal, refill: false })); }
+    else if (!problems.length && (hasNativeRules(project.pcb) || keepoutsRestrictCopper(project.pcb))) { progress(.5, 'KiCad design-rule check'); problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda, { signal, refill: false })); }
     signal.throwIfAborted();
     const stale = source.projectId !== this.store.project.id || source.revision !== this.store.rev || source.catalogHash !== catalogIdentity(this.store)
       || key !== JSON.stringify(boardCircuit(projectForBoard(this.store.project, boardId), this.store.lookup));

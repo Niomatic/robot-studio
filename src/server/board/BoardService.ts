@@ -25,6 +25,7 @@ import { fillNativeZones, keepoutsRestrictCopper, needsNativeFill } from '../zon
 import { attachPcbZoneFill, pcbRegionsRebuildAutomatically, type PcbZoneFill } from '@core/pcbZones';
 import { applyCommand } from '@core/commands';
 import { nativeRouteDrc } from '../pns/nativeDrc';
+import { hasNativeRules } from '@core/pcbScopedRules';
 
 const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'robot';
 
@@ -69,7 +70,7 @@ export class BoardService {
     const command = { type: 'pcb.route.set' as const, projectId: source.id, boardId: selected.id, traces: routed.traces, vias: [...routed.vias, ...stitched], zoneFill: undefined as PcbZoneFill | undefined };
     // The route is filled around only when the board rebuilds its regions after every change (brief 158).
     const regions = needsNativeFill(project.pcb) && pcbRegionsRebuildAutomatically(project.pcb);
-    if (regions || project.pcb.netClasses?.classes.length || keepoutsRestrictCopper(project.pcb)) {
+    if (regions || hasNativeRules(project.pcb) || keepoutsRestrictCopper(project.pcb)) {
       const proposed = projectForBoard(applyCommand(source, command, lookup).project, selected.id);
       const filled = regions ? await fillNativeZones(proposed, lookup, this.eda, { toolsDir: join(dirname(this.exportsDir), 'tools') }) : undefined;
       if (filled) attachPcbZoneFill(proposed, lookup, filled.fill, filled.fill.source, selected.id);

@@ -5,13 +5,14 @@ import type { EdaApi } from '../eda/Eda';
 import { nativeBoardDrc } from '../kicad/boardDrc';
 import { addedNativeFindings } from '../pns/nativeDrc';
 import { needsNativeFill } from '../zones/provider';
+import { hasNativeRules } from '@core/pcbScopedRules';
 
 /** Local connectivity checks remain; scoped native rules decide paired copper clearances. */
 export async function checkBoardCopper(project: Project, lookup: ModuleLookup, eda: EdaApi, toolsDir?: string, refill = true): Promise<DrcFinding[]> {
   const circuit = boardCircuit(project, lookup);
   const { rules, routing } = pcbConfiguration(project.pcb);
   const regions = needsNativeFill(project.pcb);
-  if (!routing?.pairs.length && !regions && !project.pcb.netClasses?.classes.length) return eda.check(circuit, project.pcb);
+  if (!routing?.pairs.length && !regions && !hasNativeRules(project.pcb)) return eda.check(circuit, project.pcb);
   const clearance = Math.min(rules.clearance, ...(project.pcb.netClasses?.classes ?? []).map((rule) => rule.clearance), ...(routing?.pairs ?? []).flatMap((pair) => [pair.gap, pair.viaGap]));
   // tscircuit has one copper threshold; native DRC enforces every saved pair and foreign net.
   const localCircuit = circuit.map((item) => item.type === 'pcb_board' ? { ...item, min_trace_to_pad_edge_clearance: clearance, min_pad_edge_to_pad_edge_clearance: clearance } : item);

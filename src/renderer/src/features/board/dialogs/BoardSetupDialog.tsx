@@ -1,4 +1,4 @@
-import { Check, CircleDot, FlaskConical, Layers, Network, Ruler, SlidersHorizontal } from 'lucide-react';
+import { Check, CircleDot, FlaskConical, Layers, Network, Ruler, ScanSearch, SlidersHorizontal } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { boardById, boardLayout, projectForBoard } from '@core/boards';
 import { pcbPads } from '@core/pcb';
@@ -14,17 +14,19 @@ import { MountingHoles } from './MountingHoles';
 import { EngineeringSettings } from './EngineeringSettings';
 import { BoardDimensions } from './BoardDimensions';
 import { NetClassSettings } from './NetClassSettings';
+import { ScopedRulesSettings } from './ScopedRulesSettings';
 import { validatePcbNetClassReferences } from '@core/pcbNetClasses';
 import { PCB_UNITS } from '@core/pcbUnits';
 import './boardSetup.css';
 
-export type BoardSetupTab = 'board' | 'stackup' | 'rules' | 'netClasses' | 'holes' | 'engineering';
+export type BoardSetupTab = 'board' | 'stackup' | 'rules' | 'netClasses' | 'scopedRules' | 'holes' | 'engineering';
 interface Props { project: Project; boardId: string; initialTab?: BoardSetupTab; close(): void }
 const pages = [
   { key: 'board', label: 'Board', detail: 'Outline & dimensions', title: 'Board dimensions', description: 'One rectangular outline for layout, 3D and manufacturing.', Icon: Ruler },
   { key: 'stackup', label: 'Layer stack', detail: 'Copper & dielectric', title: 'Layer stack', description: 'See the copper layers and dielectric thickness in your board.', Icon: Layers },
   { key: 'rules', label: 'Design rules', detail: 'Widths & clearances', title: 'Design rules', description: 'Board defaults for nets without an assigned net class.', Icon: SlidersHorizontal },
   { key: 'netClasses', label: 'Net classes', detail: 'Rules for actual nets', title: 'Net classes', description: 'Assign named width and clearance rules to actual nets on this board.', Icon: Network },
+  { key: 'scopedRules', label: 'Scoped rules', detail: 'Nets, classes, layers, areas', title: 'Scoped rules', description: 'Rules that ask more of some nets, two net classes, some layers or an area — saved one by one.', Icon: ScanSearch },
   { key: 'holes', label: 'Mounting holes', detail: 'Mechanical interfaces', title: 'Mounting holes', description: 'Non-plated round holes measured from the board’s top-left origin.', Icon: CircleDot },
   { key: 'engineering', label: 'Engineering', detail: 'Declared limits', title: 'Engineering limits', description: 'Explicit assumptions and current budgets for this physical board.', Icon: FlaskConical },
 ] as const;
@@ -69,6 +71,7 @@ export function BoardSetupDialog({ project, boardId, initialTab = 'board', close
         {tab === 'stackup' && <StackupSettings draft={draft} change={(stackup) => setDraft({ ...draft, stackup })} />}
         {tab === 'rules' && <RulesSettings rules={draft.rules} units={draft.units} stackup={draft.stackup} change={(patch) => setDraft({ ...draft, rules: { ...draft.rules, ...patch } })} />}
         {tab === 'netClasses' && current && preview && <NetClassSettings current={current} draft={preview} units={draft.units} lookup={lookup} rules={preview.pcb.rules} value={preview.pcb.netClasses ?? null} change={(netClasses) => setDraft({ ...draft, netClasses })} />}
+        {tab === 'scopedRules' && current && <ScopedRulesSettings project={project} board={current} boardId={boardId} units={draft.units} />}
         {tab === 'holes' && <div className="pcb-setup-card pcb-setup-table-scroll"><MountingHoles units={draft.units} holes={draft.holes} width={draft.width} height={draft.height} change={(holes) => setDraft({ ...draft, holes })} /></div>}
         {tab === 'engineering' && <div className="pcb-setup-card"><EngineeringSettings units={draft.units} profile={draft.engineering} nets={project.nets.filter((net) => carrierNets.has(net.id))} change={(engineering) => setDraft({ ...draft, engineering })} /></div>}
       </fieldset></div></div>

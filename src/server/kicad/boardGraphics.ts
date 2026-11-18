@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { dimensionGeometry, graphicSide, pcbMask, type PcbGraphic } from '@core/pcbGraphics';
 import type { Pcb, Vec2 } from '@core/types';
+import { nativeRuleAreas } from './scopedRules';
 
 const LAYERS = { 'top-silk': 'F.SilkS', 'bottom-silk': 'B.SilkS', 'top-mask': 'F.Mask', 'bottom-mask': 'B.Mask', drawing: 'Dwgs.User' } as const;
 /** KiCad's dimension units: inches 0, mils 1, millimetres 2. */
@@ -64,11 +65,12 @@ export function withNativeArtwork(text: string, pcb: Pcb, origin: { x: number; y
     const settings = [`(pad_to_mask_clearance ${number(mask.expansion)})`, `(solder_mask_min_width ${number(mask.minWeb)})`, `(tenting (front ${yes}) (back ${yes}))`].map((row) => '\n\t\t' + row).join('');
     text = text.slice(0, setup) + '(setup' + settings + body + text.slice(end);
   }
-  const graphics = (pcb.graphics ?? []).flatMap((graphic) => nativeGraphic(graphic, origin, pcb.units));
+  // Area rules' areas (brief 159) go in with the graphics: KiCad's rules find them by name.
+  const graphics = [...(pcb.graphics ?? []).flatMap((graphic) => nativeGraphic(graphic, origin, pcb.units)), ...nativeRuleAreas(pcb, origin)];
   if (!graphics.length) return text;
   const close = text.lastIndexOf(')');
   return text.slice(0, close).replace(/\s*$/, '\n') + graphics.map((row) => `\t${row}\n`).join('') + text.slice(close);
 }
 
 /** Whether a board's silkscreen and mask need KiCad to be plotted: the local Gerber writer has no openings or board text. */
-export const needsNativeArtwork = (pcb: Pcb): boolean => !!(pcb.graphics?.length || pcb.mask || pcb.outline || pcb.padOverrides);
+export const needsNativeArtwork = (pcb: Pcb): boolean => !!(pcb.graphics?.length || pcb.mask || pcb.outline || pcb.padOverrides || pcb.scopedRules?.some((rule) => rule.scope.kind === 'area' && !rule.disabled));

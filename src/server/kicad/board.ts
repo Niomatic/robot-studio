@@ -4,6 +4,7 @@ import type { Pcb, Project } from '@core/types';
 import { loadEda, type EdaModules } from '../eda/sidecar';
 import { nativePairDrcRules } from '../pns/rules';
 import { configureNativeNetClasses, nativeNetClassRules, type NativeNetSettings } from './netClassRules';
+import { nativeScopedRules } from './scopedRules';
 
 interface NativeLayer { type?: string; thickness?: number; color?: string; material?: string; epsilonR?: number; lossTangent?: number }
 type BoardEda = EdaModules & {
@@ -76,7 +77,7 @@ export async function nativeProject(circuit: CircuitElement[], pcb: Pcb, nets: P
 /** Via targets and sourced component-hole dimensions have different native constraints. */
 export function nativeDrcRules(pcb: Pcb, nets: Project['nets'] = [], circuit: CircuitElement[] = []): string {
   const { rules } = pcbConfiguration(pcb);
-  return `(version 1)\n(rule "Configured through-via drill" (condition "A.Type == 'Via'") (constraint hole_size (min ${rules.viaDrill}mm)))\n` + nativeNetClassRules(pcb, nets, circuit) + nativePairDrcRules({ pcb, nets });
+  return `(version 1)\n(rule "Configured through-via drill" (condition "A.Type == 'Via'") (constraint hole_size (min ${rules.viaDrill}mm)))\n` + nativeNetClassRules(pcb, nets, circuit) + nativePairDrcRules({ pcb, nets }) + nativeScopedRules(pcb, nets);
 }
 
 /**

@@ -61,6 +61,7 @@
   --pcb-top-mask: #d864ff;
   --pcb-bottom-mask: #32d8e6;
   --pcb-drawing: #c9d1dc;
+  --pcb-rule-area: #f0a640;
   --pcb-2d-pad: #d7b962;
   --pcb-2d-drill: #0d1118;
   --pcb-2d-airwire: #9ca9bd;
@@ -192,6 +193,7 @@
   --pcb-bottom-mask: #32d8e6;
   /* The fabrication drawing reaches past the board onto the light canvas: a grey read on both. */
   --pcb-drawing: #6f7b8f;
+  --pcb-rule-area: #c77a12;
   --pcb-2d-pad: #e0bc60;
   --pcb-2d-drill: #10151d;
   --pcb-2d-airwire: #a4aec0;

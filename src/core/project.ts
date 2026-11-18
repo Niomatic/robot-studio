@@ -359,6 +359,7 @@ export function normalizeProject(raw: any): Project {
       ...(raw.pcb?.graphics !== undefined ? { graphics: structuredClone(raw.pcb.graphics) } : {}),
       ...(raw.pcb?.mask !== undefined ? { mask: structuredClone(raw.pcb.mask) } : {}),
       ...(raw.pcb?.padOverrides !== undefined ? { padOverrides: structuredClone(raw.pcb.padOverrides) } : {}),
+      ...(raw.pcb?.scopedRules !== undefined ? { scopedRules: structuredClone(raw.pcb.scopedRules) } : {}),
     },
     firmware: Array.isArray(raw.firmware) ? raw.firmware : [],
     ...(raw.projection === 'first' || raw.projection === 'third' ? { projection: raw.projection } : {}),

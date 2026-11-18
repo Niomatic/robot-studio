@@ -1,0 +1,12 @@
+/* Scoped rules (brief 159): the list and the picked rule, beside Board setup's net classes. */
+.pcb-scoped-intro { margin: 0 0 18px; }
+.pcb-setup-class-list button.off b { color: var(--text-3); text-decoration: line-through; }
+.pcb-scoped-what { margin: -12px 0 18px; color: var(--text-2); font-size: 12px; }
+.pcb-scoped-layers { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 16px; }
+.pcb-scoped-nets { display: grid; gap: 8px; margin-bottom: 16px; }
+.pcb-scoped-netlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; max-height: 168px; overflow: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-2); }
+.pcb-scoped-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.pcb-scoped-actions .pcb-form-error { flex-basis: 100%; margin: 0; }
+.pcb-scoped-actions .pcb-setup-checkbox { margin-right: auto; }
+.pcb-scoped-limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.pcb-scoped-limit { display: grid; gap: 8px; align-content: start; }

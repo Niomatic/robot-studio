@@ -2,6 +2,7 @@ import type { Issue, ModuleLookup, Project } from '@core/types';
 import { boardLayout, projectBoards } from '@core/boards';
 import type { BoardService } from '../board/BoardService';
 import { boardInputs, type Analyzer } from './Analyzer';
+import { hasNativeRules } from '@core/pcbScopedRules';
 
 /** The most findings listed one by one; a board with more has one cause, not forty. */
 const LISTED = 8;
@@ -19,7 +20,7 @@ export class BoardAnalyzer implements Analyzer {
   constructor(private board: BoardService) {}
 
   async analyze(project: Project, lookup: ModuleLookup): Promise<Issue[]> {
-    const boards = projectBoards(project).filter((board) => { const pcb = boardLayout(project, board.id); return pcb.traces.length || pcb.vias.length || pcb.zones?.length || pcb.keepouts?.length || pcb.teardrops || pcb.netClasses?.classes.length && Object.keys(pcb.placements).length; });
+    const boards = projectBoards(project).filter((board) => { const pcb = boardLayout(project, board.id); return pcb.traces.length || pcb.vias.length || pcb.zones?.length || pcb.keepouts?.length || pcb.teardrops || hasNativeRules(pcb) && Object.keys(pcb.placements).length; });
     return (await Promise.all(boards.map(async (board): Promise<Issue[]> => {
       let findings;
       try { findings = await this.board.check(project, lookup, board.id); }
