@@ -7,6 +7,7 @@ import { normalizeSchematicOverview } from './schematicOverview';
 import { normalizeSchematicWires } from './schematicWires';
 import { normalizeTitleBlock } from './schematicFrame';
 import { normalizeErcSettings } from './schematicErcSettings';
+import { normalizeSymbolEdits, withSymbolEdit } from './schematicSymbolEdits';
 import { ELECTRICAL_ROLES, isElectricalRole } from './electricalRole';
 import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
@@ -63,7 +64,10 @@ export function createProject(name = 'Untitled robot'): Project {
  */
 export function makeLookup(project: Project, library: ModuleLookup): ModuleLookup {
   const local = new Map(project.customModules.map((m) => [m.id, m]));
-  return (id) => local.get(id) ?? library(id) ?? libraryModule(id);
+  const found = (id: string) => local.get(id) ?? library(id) ?? libraryModule(id);
+  // A box symbol drawn the project's way (brief 166, S3c): the same module, its pins on the sides chosen.
+  const edits = project.symbolEdits;
+  return edits ? (id) => { const def = found(id); return def && withSymbolEdit(def, edits[id]); } : found;
 }
 
 // ───────────────────────────── Module validation ─────────────────────────────
@@ -157,7 +161,7 @@ function normalizePins(list: any): PinDef[] {
     if (Array.isArray(p.functions) && p.functions.length) out.functions = p.functions.map(String);
     if (p.gpio !== undefined) out.gpio = String(p.gpio);
     for (const k of ['voltage', 'vmin', 'vmax'] as const) if (p[k] !== undefined) out[k] = num(p[k], `pins[${i}].${k}`);
-    if (p.side === 'left' || p.side === 'right') out.side = p.side;
+    if (p.side === 'left' || p.side === 'right' || p.side === 'top' || p.side === 'bottom') out.side = p.side;
     if (Array.isArray(p.pos) && p.pos.length === 2 && p.pos.every((n: any) => Number.isFinite(n))) out.pos = [p.pos[0], p.pos[1]];
     return out;
   });
@@ -340,6 +344,7 @@ export function normalizeProject(raw: any): Project {
     ...(raw.schematicLabels !== undefined ? { schematicLabels: structuredClone(raw.schematicLabels) } : {}),
     ...(normalizeTitleBlock(raw.titleBlock) ? { titleBlock: normalizeTitleBlock(raw.titleBlock) } : {}),
     ...(normalizeErcSettings(raw.ercSettings) ? { ercSettings: normalizeErcSettings(raw.ercSettings) } : {}),
+    ...(normalizeSymbolEdits(raw.symbolEdits) ? { symbolEdits: normalizeSymbolEdits(raw.symbolEdits) } : {}),
     pcb: {
       width: raw.pcb?.width ?? base.pcb.width,
       height: raw.pcb?.height ?? base.pcb.height,

@@ -78,37 +78,54 @@ function layoutOf(def: ModuleDef, picture = false): SymbolLayout {
   const header = SCH.header + (picture ? PICTURE_BAND : 0);
   const left: PinDef[] = [];
   const right: PinDef[] = [];
-  for (const p of def.pins ?? []) {
+  const top: PinDef[] = [];
+  const bottom: PinDef[] = [];
+  // In the order the project's symbol edit gives (brief 166, S3c), else the module's own.
+  const order = def.schematicPinOrder;
+  const rank = (pin: PinDef) => { const at = order ? order.indexOf(pin.id) : -1; return at < 0 ? Infinity : at; };
+  const pinsInOrder = order ? [...def.pins ?? []].map((pin, i) => ({ pin, i })).sort((a, b) => rank(a.pin) - rank(b.pin) || a.i - b.i).map(({ pin }) => pin) : def.pins ?? [];
+  for (const p of pinsInOrder) {
     if (p.side === 'left') left.push(p);
     else if (p.side === 'right') right.push(p);
+    else if (p.side === 'top') top.push(p);
+    else if (p.side === 'bottom') bottom.push(p);
     else (left.length <= right.length ? left : right).push(p);
   }
-  // A one-sided symbol reads badly when it is very tall: balance it.
-  if (!right.length && left.length > 6) right.push(...left.splice(Math.ceil(left.length / 2)));
+  // A one-sided symbol reads badly when it is very tall: balance it — unless its sides were chosen.
+  if (!order && !right.length && left.length > 6) right.push(...left.splice(Math.ceil(left.length / 2)));
 
   // The box holds the longest name on each side, each pin counted on the side it is drawn on: a pin with no
   // side counted on both doubled the box (the owner's screenshot, 2026-11-15). Laid out with all the module's
-  // pins, so a symbol does not change width with the pins shown.
+  // pins, so a symbol does not change width with the pins shown. Pins on top and at the bottom stand a grid step
+  // apart with their names written down the box, which makes room for the longest of them.
   const longest = (side: PinDef[]) => side.reduce((m, p) => Math.max(m, p.name.length), 0);
-  const raw = Math.max(picture ? PICTURED_MIN_WIDTH : SCH.minWidth, (longest(left) + longest(right)) * SCH.charWidth + 44);
+  const across = Math.max(top.length, bottom.length);
+  const raw = Math.max(picture ? PICTURED_MIN_WIDTH : SCH.minWidth, (longest(left) + longest(right)) * SCH.charWidth + 44, across ? (across + 1) * SCH.pitch + 2 * SCH.grid : 0);
   const width = Math.ceil(raw / SCH.grid) * SCH.grid;
+  const room = (side: PinDef[]) => side.length ? Math.ceil((longest(side) * SCH.charWidth + 14) / SCH.grid) * SCH.grid : 0;
+  const topRoom = room(top), bottomRoom = room(bottom);
   const rows = Math.max(left.length, right.length, 1);
-  const height = Math.ceil((header + rows * SCH.pitch + SCH.bottom) / SCH.grid) * SCH.grid;
+  const height = Math.ceil((header + topRoom + rows * SCH.pitch + SCH.bottom + bottomRoom) / SCH.grid) * SCH.grid;
 
   // A programmed unit links to its code from just above the top right of its box, on its designator's line:
   // inside, it took the room of a narrow box's title.
-  const code = def.programmable ? { x0: width - CODE_LINK.width, y0: -8 - CODE_LINK.height, x1: width, y1: -8 } : undefined;
+  const code = def.programmable ? { x0: width - CODE_LINK.width, y0: -8 - CODE_LINK.height - (top.length ? SCH.stub : 0), x1: width, y1: -8 - (top.length ? SCH.stub : 0) } : undefined;
   const pins: SymbolPin[] = [];
-  left.forEach((pin, i) => pins.push({ pin, side: 'left', x: -SCH.stub, y: header + i * SCH.pitch + SCH.pitch / 2 }));
-  right.forEach((pin, i) => pins.push({ pin, side: 'right', x: width + SCH.stub, y: header + i * SCH.pitch + SCH.pitch / 2 }));
+  left.forEach((pin, i) => pins.push({ pin, side: 'left', x: -SCH.stub, y: header + topRoom + i * SCH.pitch + SCH.pitch / 2 }));
+  right.forEach((pin, i) => pins.push({ pin, side: 'right', x: width + SCH.stub, y: header + topRoom + i * SCH.pitch + SCH.pitch / 2 }));
+  const startX = (count: number) => Math.round((width - (count - 1) * SCH.pitch) / 2 / SCH.grid) * SCH.grid;
+  top.forEach((pin, i) => pins.push({ pin, side: 'top', x: startX(top.length) + i * SCH.pitch, y: -SCH.stub }));
+  bottom.forEach((pin, i) => pins.push({ pin, side: 'bottom', x: startX(bottom.length) + i * SCH.pitch, y: height + SCH.stub }));
   const primitives: SymbolPrimitive[] = [
     { type: 'rect', x: 0, y: 0, width, height, strokeWidth: 1.6, fill: 'background' },
-    ...pins.map(({ x, y, side }): SymbolPrimitive => ({ type: 'line', x1: side === 'left' ? 0 : width, y1: y, x2: x, y2: y, strokeWidth: 1.6 })),
+    ...pins.map(({ x, y, side }): SymbolPrimitive => side === 'top' || side === 'bottom'
+      ? { type: 'line', x1: x, y1: side === 'top' ? 0 : height, x2: x, y2: y, strokeWidth: 1.6 }
+      : { type: 'line', x1: side === 'left' ? 0 : width, y1: y, x2: x, y2: y, strokeWidth: 1.6 }),
   ];
   return { width, height, pins, byId: Object.fromEntries(pins.map((p) => [p.pin.id, p])), primitives,
     body: { x0: 0, y0: 0, x1: width, y1: height },
-    // Its name and what it is sit under a plain box; a box with a picture carries them in its header.
-    bounds: { x0: -SCH.stub - 12, y0: -32, x1: width + SCH.stub + 12, y1: height + (picture ? 24 : 110) },
+    // Its name and what it is sit under a plain box (below its bottom pins); a box with a picture carries them in its header.
+    bounds: { x0: -SCH.stub - 12, y0: -32 - (top.length ? SCH.stub : 0), x1: width + SCH.stub + 12, y1: height + (picture ? 24 : 110) + (bottom.length ? SCH.stub + 8 : 0) },
     ...(code ? { code } : {}),
     ...(picture ? { picture: { x0: 8, y0: 8, x1: 8 + AVATAR, y1: 8 + AVATAR }, title: { x0: 18 + AVATAR, y0: 8, x1: width - 8, y1: 8 + AVATAR } } : {}),
   };
@@ -163,13 +180,13 @@ function uprightLayout(def: ModuleDef, only: Set<string> | undefined, picture: b
   if (def.schematicSymbol) {
     const kind = def.schematicSymbol.kind;
     const connector = kind.startsWith('connector');
-    // Only a two-terminal symbol turns: a connector's row of pins and a module's box keep their writing upright.
-    const quarter = connector ? 0 : turn;
+    // A two-terminal symbol turns, and a connector (brief 166, S3c): its column of pins lies as a row. A module's box keeps upright.
+    const quarter = turn;
     const upright = turnedGraphic(kind, 0), graphic = turnedGraphic(kind, quarter);
     const pins = graphic.pins.map(({ pinId, ...at }) => ({ ...at, pin: def.pins!.find((pin) => pin.id === pinId)! }));
     const byId = Object.fromEntries(pins.map((pin) => [pin.pin.id, pin]));
     if (connector) {
-      return { width: graphic.width, height: graphic.height, pins, byId, primitives: graphic.primitives, body: { x0: 30, y0: 30, x1: 50, y1: graphic.height - 30 },
+      return { width: graphic.width, height: graphic.height, pins, byId, primitives: graphic.primitives, body: turnedBox({ x0: 30, y0: 30, x1: 50, y1: upright.height - 30 }, upright.width, upright.height, quarter),
         bounds: { x0: -24, y0: -24, x1: graphic.width + 40, y1: graphic.height + 60 } };
     }
     const body = turnedBox(kind === 'resistor' ? { x0: 32, y0: 10, x1: 48, y1: 50 } : kind === 'inductor' ? { x0: 36, y0: 10, x1: 48, y1: 50 } : { x0: 22, y0: 22, x1: 58, y1: 38 }, upright.width, upright.height, quarter);
@@ -238,7 +255,7 @@ export function schematicTitle(part: PartInstance, def: ModuleDef): { title: str
 export const symbolTurn = (part: Pick<PartInstance, 'schematic'>): SymbolTurn => normalizeTurn(part.schematic?.rotation);
 
 /** Whether a module's symbol can be turned: a two-terminal standard symbol (resistor, capacitor, inductor). */
-export const canTurn = (def: ModuleDef | undefined): boolean => !!def?.schematicSymbol && !def.schematicSymbol.kind.startsWith('connector');
+export const canTurn = (def: ModuleDef | undefined): boolean => !!def?.schematicSymbol;
 
 /** Whether a part's symbol is flipped left for right on its sheet. */
 export const symbolMirror = (part: Pick<PartInstance, 'schematic'>): boolean => part.schematic?.mirror === true;

@@ -13,8 +13,8 @@ label at that pin. Part ids are reference designators that never change (AGENTS.
 (renumbering) is not built. What follows keeps both.
 
 Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** built for brief 166 (S2 on the owner's "Start S2" the same day) · **S3** the step
-the owner started the same day ("Start S3"), built in batches — **S3a** and **S3b** built, **S3c**, **S3d** still to come: the symbol editor with pins on all four sides of a box, turned connectors, KiCad's symbol libraries and several units of a
-chip; opening a `.kicad_sch`.
+the owner started the same day ("Start S3"), built in batches — **S3a**, **S3b** and **S3c** built (the symbol editor, turned connectors), **S3d** still to come: KiCad's
+symbol libraries and several units of a chip; opening a `.kicad_sch`.
 
 ## 1. Placing
 
@@ -53,7 +53,9 @@ chip; opening a `.kicad_sch`.
 | **Align and distribute** several symbols | S1 | left, right, top, bottom, centres in a column or a row, spread across or down — one Undo step; `align_schematic_symbols` |
 | Delete what is selected | ✓ | Del; **S1** also in the menus |
 | **Change a standard part's value or package in place** | S1 | "Change value…" in the menu: the same picker, the part keeps its id, its place on the sheet, on the PCB and in 3D, and its connections — `swap_part_module` |
-| Edit a symbol's pins, draw a new symbol; a box with pins on all four sides; a connector turned | ✗ S3c | a module's pins are its definition (`define_module` for agents); a box is not turned, its writing would stand on end — pins on four sides do what turning it would |
+| A box's pins on all four sides, in an order chosen | S3c | Edit symbol… on a box symbol's right-click: each pin on the left, right, top or bottom, moved up and down, the box drawn as it will be; kept per module in the project, so every symbol of it follows and the module stays the catalogue's. Top and bottom pins stand a grid step apart, their names down the box. KiCad gets them where the sheet has them; `set_schematic_symbol` |
+| A connector turned | S3c | a pin header turns in quarter turns like a resistor (R), its column of pins lying as a row |
+| Draw a new symbol from nothing | ✗ | a module's pins are its definition (`define_module` for agents); the editor arranges what a module has |
 | Undo / redo | ✓ | |
 
 ## 4. Documentation on the sheet
@@ -110,7 +112,7 @@ chip; opening a `.kicad_sch`.
   check; Select all; Fit; 100 %; the pins shown.
 - **A pin** — Connect from here (a wire with corners), Connect to GND / the board's supplies, Connect to a net…,
   Disconnect from *net*, Mark as not connected — then its unit's items.
-- **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, Repeat as channels…, **Change value…** (a standard part);
+- **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, Repeat as channels…, Edit symbol… (a box), **Change value…** (a standard part);
   Picture and title, Manage; **Align** (several selected); **Delete**; Show on the PCB, in 3D.
 - **A wire or label** — Details; Select and edit its wires; Route automatically; Draw as labels / wires; Net class ▸;
   Differential pair ▸; Length target…;
@@ -134,4 +136,5 @@ Every S1 feature is a command with its MCP tool: `part.add` takes `schematic` (w
 S3a added `set_schematic_erc_settings` / `get_schematic_erc_settings` and `repeat_schematic_parts`; directives are
 `set_pcb_configuration` routing, and `get_schematic_sheet` gives each net's. S3b added `set_schematic_bus` /
 `remove_schematic_buses` and `diagonal` on drawn runs; a page's buses are in its sheet, and its drawing says which nets are
-drawn on a bus, with their entries.
+drawn on a bus, with their entries. S3c added `set_schematic_symbol`; a header turns through `update_part`'s
+`schematic.rotation`.

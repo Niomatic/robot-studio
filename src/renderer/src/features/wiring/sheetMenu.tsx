@@ -39,6 +39,9 @@ export interface SheetActions {
   duplicate(partId: string): void;
   /** Repeats the symbols as channels (brief 166, S3): asks how many. */
   repeat(partId: string): void;
+  /** A box symbol's pins on their sides (brief 166, S3c): whether the part's symbol is a box, and its editor. */
+  symbolEditable(partId: string): boolean;
+  editSymbol(partId: string): void;
   /** Takes the part out of the robot — the selection when it is in it. */
   remove(partId: string): void;
   /** Changes a standard part's value or package in place; `revaluable` says which parts are standard. */
@@ -237,6 +240,7 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
         { label: `Copy${many}`, hint: 'Ctrl+C', icon: <Copy size={ICON} />, run: () => act.copy(part.id) },
         { label: `Duplicate${many}`, hint: 'Ctrl+D', icon: <CopyPlus size={ICON} />, run: () => act.duplicate(part.id) },
         { label: `Repeat as channels…`, detail: 'Copies with their own nets, the supplies shared', icon: <Rows3 size={ICON} />, run: () => act.repeat(part.id) },
+        ...(act.symbolEditable(part.id) ? [{ label: 'Edit symbol…', detail: 'Its pins on the four sides of its box', icon: <PenLine size={ICON} />, run: () => act.editSymbol(part.id) }] : []),
         'separator' as const,
       ] : []),
       { label: 'Picture and title…', icon: <Image size={ICON} />, run: () => act.customize({ kind: 'part', id: part.id }) },

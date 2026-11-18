@@ -114,6 +114,7 @@ export function packProject({ project, library, generator }: PackInput): Package
   // Keys of the multi-board schematic: the boards of the robot and how its drawings look.
   keys('electrical/schematic/appearance.json', 'data', 'Schematic appearance', ['schematicAppearance']);
   keys('electrical/schematic/title.json', 'data', 'Title block', ['titleBlock'], 'What every page\'s title block says');
+  keys('electrical/schematic/symbols.json', 'data', 'Symbol edits', ['symbolEdits'], 'On which side of its box each pin of a module stands, in order');
   keys('electrical/schematic/erc.json', 'data', 'Rule check settings', ['ercSettings'], 'Which rules of KiCad\'s electrical check are errors, warnings or ignored, and which pin kinds may share a net');
   keys('electrical/schematic/overview.json', 'data', 'System overview layout', ['schematicOverview']);
   keys('electrical/boards.json', 'data', 'Boards', ['boards']);

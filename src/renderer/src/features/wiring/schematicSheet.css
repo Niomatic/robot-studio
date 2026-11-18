@@ -243,3 +243,17 @@
 .schematic-bus-net input { width: auto !important; margin: 0; }
 .schematic-bus-net.off { color: var(--text-3); cursor: default; }
 .schematic-bus-net small { overflow: hidden; color: var(--text-3); font: 10px var(--font); text-overflow: ellipsis; white-space: nowrap; }
+/* The symbol editor (brief 166, S3c): the pins by side on the left, the box as it will be on the right. */
+.schematic-symbol-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; height: min(520px, calc(100vh - 240px)); }
+.schematic-symbol-pins { overflow-y: auto; padding-right: 4px; }
+.schematic-symbol-pins h4 { margin: 10px 0 4px; color: var(--text-3); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.schematic-symbol-pin { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 5px; }
+.schematic-symbol-pin:hover { background: var(--bg-2); }
+.schematic-symbol-pin b { font: 500 11.5px var(--mono); }
+.schematic-symbol-pin small { color: var(--text-3); font: 10px var(--mono); }
+.schematic-symbol-pin-tools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.schematic-symbol-pin-tools select { width: auto !important; height: 24px !important; padding: 0 6px !important; font-size: 11px !important; }
+.schematic-symbol-preview { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-0); }
+.schematic-symbol-preview .body { fill: var(--sch-body, var(--bg-1)); stroke: var(--sch-wire); stroke-width: 1.6; }
+.schematic-symbol-preview line { stroke: var(--sch-wire); stroke-width: 1.6; }
+.schematic-symbol-preview text { fill: var(--text-2); font: 12px 'Times New Roman', Georgia, serif; }

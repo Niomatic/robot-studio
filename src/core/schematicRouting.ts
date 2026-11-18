@@ -85,7 +85,10 @@ function routePair(a: WireEnd, b: WireEnd, obstacles: WireBox[], foreign: WireSe
     if (segments.some((segment) => obstacles.some((box) => enters(segment, box)) || touchesForeign(segment, foreign))) continue;
     best = { cost, segments, points };
   }
-  return best ? { segments: best.segments, points: simplifyPath(best.points) } : null;
+  // The segments of the run as it is drawn: a run that went past its turn and came back leaves no stub (brief 166, S3c).
+  if (!best) return null;
+  const points = simplifyPath(best.points);
+  return { segments: segmentsOf(points), points };
 }
 
 /** Merge common trunks before counting branch directions; duplicate strokes are not branches. */

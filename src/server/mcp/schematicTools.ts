@@ -131,6 +131,11 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     write: true,
     input: { boardId: z.string(), sheetId: z.string(), ids: z.array(z.string()).min(1) },
   }, (args) => run({ type: 'schematic.shape.remove', ...args }));
+  tool('set_schematic_symbol', {
+    description: `How a module's box symbol is drawn in this project, as the window's symbol editor sets it (brief 166): every pin of the module once, each on the left, right, top or bottom of the box, each side read in the order given (left and right from the top down, top and bottom from the left). Pins on top and at the bottom stand a grid step apart with their names down the box — use them for supplies (top) and ground (bottom) as a datasheet draws them. Every symbol of that module follows; the module, its pins and its connections do not change. pins: null draws it the module's own way again. One Undo step. Standard parts (resistors, capacitors…) and devices keep their own symbols.`,
+    write: true,
+    input: { module: z.string().describe('Module id'), pins: z.array(z.object({ pin: z.string(), side: z.enum(['left', 'right', 'top', 'bottom']) })).nullable() },
+  }, ({ module, pins }) => run({ type: 'schematic.symbol.set', moduleId: module, pins: pins?.map((item) => ({ id: item.pin, side: item.side })) ?? null }));
   tool('set_schematic_bus', {
     description: `Draw a bus on a board's page, or change one (id), as KiCad's and Altium's buses (brief 166): several nets drawn as one thick line, each member reaching it from its pins through a 45° bus entry with its name there — the pins of a member are no longer wired to each other on that page, the bus carries them. name is what the bus is called (a letter first, then letters, digits, _ . + -); nets are its members by name or id, each with a pin on the page, not a supply, on one bus of a page at most, named without spaces or braces; points is its line through its corners (sheet units, grid ${SCH.grid}, +y down), each segment horizontal or vertical — draw it beside the pins it gathers, e.g. a vertical line right of a column of pins. Drawing only: nothing is connected or disconnected. The KiCad export writes the bus, its entries and a group bus label NAME{A B C}. One Undo step.`,
     write: true,

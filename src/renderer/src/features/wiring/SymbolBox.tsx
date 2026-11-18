@@ -1,3 +1,4 @@
+import { PICTURE_BAND, SCH } from '@core/schematic';
 import { CodeXml } from 'lucide-react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { standardPictureUrl } from '@core/library/standard';
@@ -57,11 +58,15 @@ function labelLines(text: string, columns: number): string[] {
   return lines;
 }
 
-function pinText(side: SymbolSide, x: number, y: number, width: number, height: number) {
+/**
+ * Where a pin's name and id go. On a box's top and bottom (brief 166, S3c) the name runs down the box, read upward as
+ * KiCad writes it: from under the header for a top pin, up from the bottom edge for a bottom one.
+ */
+function pinText(side: SymbolSide, x: number, y: number, width: number, height: number, header = 20) {
   if (side === 'left') return { nameX: 8, nameY: y + 5, idX: -7, idY: y - 6, anchor: 'start' as const, idAnchor: 'end' as const, edgeX: 0, edgeY: y };
   if (side === 'right') return { nameX: width - 8, nameY: y + 5, idX: width + 7, idY: y - 6, anchor: 'end' as const, idAnchor: 'start' as const, edgeX: width, edgeY: y };
-  if (side === 'top') return { nameX: x, nameY: 20, idX: x + 7, idY: -7, anchor: 'middle' as const, idAnchor: 'start' as const, edgeX: x, edgeY: 0 };
-  return { nameX: x, nameY: height - 8, idX: x + 7, idY: height + 18, anchor: 'middle' as const, idAnchor: 'start' as const, edgeX: x, edgeY: height };
+  if (side === 'top') return { nameX: x + 4, nameY: header + 4, idX: x + 5, idY: -7, anchor: 'end' as const, idAnchor: 'start' as const, edgeX: x, edgeY: 0, upright: true };
+  return { nameX: x + 4, nameY: height - 6, idX: x + 5, idY: height + 16, anchor: 'start' as const, idAnchor: 'start' as const, edgeX: x, edgeY: height, upright: true };
 }
 
 /** Conventional engineering symbols; pin IDs and anchors come directly from the shared library. */
@@ -106,6 +111,8 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
   const thumb = standard && standardPictureUrl(def.id);
   // Pins left unconnected on purpose carry a no-connect flag: an × where a wire would attach.
   const flagged = new Set(part.schematic?.noConnect ?? []);
+  // A box with pins on top or at the bottom keeps its designator above them and its name under them (brief 166, S3c).
+  const hasTop = layout.pins.some((pin) => pin.side === 'top'), under = height + 21 + (layout.pins.some((pin) => pin.side === 'bottom') ? SCH.stub + 8 : 0);
   return (
     <g className={`sym ${standard ? 'schematic-standard' : device ? `schematic-device schematic-${device}` : 'schematic-module'} ${selected ? 'selected' : ''} ${flash ? 'agent' : ''}`} transform={`translate(${sym.x},${sym.y})`} data-part-id={part.id}>
       <title>{`${part.id} · ${part.name} · ${def.name}${standard ? ` · ${standard.value}` : ''}${hidden ? ` · ${hidden} free pins hidden` : ''}`}</title>
@@ -128,30 +135,32 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
         </>}
       </> : <>
         <rect className="sym-body" width={width} height={height} pointerEvents="none" />
-        <text className="sym-ref" x={0} y={-12} pointerEvents="none">{part.id}</text>
+        <text className="sym-ref" x={0} y={-12 - (hasTop ? SCH.stub : 0)} pointerEvents="none">{part.id}</text>
         {layout.code && sym.code && onCode && <CodeLink sym={sym} open={onCode} />}
         {sym.picture && layout.picture && layout.title ? <UnitHeader sym={sym} onGrab={onGrab} onPeek={onPeek} /> : <>
-          <text className="sym-name" pointerEvents="none">{names.map((line, i) => <tspan key={i} x={0} y={height + 21 + i * 18}>{line}</tspan>)}</text>
-          <text className="schematic-symbol-role" pointerEvents="none">{roles.map((line, i) => <tspan key={i} x={0} y={height + 21 + names.length * 18 + i * 17}>{line}</tspan>)}</text>
+          <text className="sym-name" pointerEvents="none">{names.map((line, i) => <tspan key={i} x={0} y={under + i * 18}>{line}</tspan>)}</text>
+          <text className="schematic-symbol-role" pointerEvents="none">{roles.map((line, i) => <tspan key={i} x={0} y={under + names.length * 18 + i * 17}>{line}</tspan>)}</text>
         </>}
       </>}
       <rect className="schematic-symbol-selection" x={body.x0 - 5} y={body.y0 - 5} width={body.x1 - body.x0 + 10} height={body.y1 - body.y0 + 10} />
       {layout.pins.map(({ pin, x, y, side }) => {
         const key = `${part.id}.${pin.id}`;
         const active = from?.partId === part.id && from.pinId === pin.id;
-        const at = pinText(side, x, y, width, height);
+        const at = pinText(side, x, y, width, height, sym.picture && layout.title ? SCH.header + PICTURE_BAND : SCH.header);
         return (
           <g key={pin.id} className="pin" data-pin-id={pin.id} opacity={lit && !lit.has(key) ? 0.35 : 1}>
             {!standard && !device && <>
               <line className="pin-line" x1={at.edgeX} y1={at.edgeY} x2={x} y2={y} />
-              <text className="pin-label" x={at.nameX} y={at.nameY} textAnchor={at.anchor} pointerEvents="none">{pin.name}</text>
+              <text className="pin-label" x={at.nameX} y={at.nameY} textAnchor={at.anchor} transform={at.upright ? `rotate(-90 ${at.nameX} ${at.nameY})` : undefined} pointerEvents="none">{pin.name}</text>
               <text className="schematic-pin-id" x={at.idX} y={at.idY} textAnchor={at.idAnchor} pointerEvents="none">{pin.id}</text>
             </>}
             {device && <>
               <text className="schematic-pin-id" x={side === 'left' ? x + 25 : side === 'right' ? x - 25 : x + 8} y={side === 'bottom' ? y - 9 : side === 'top' ? y + 17 : y + 5} textAnchor={side === 'right' ? 'end' : 'start'} pointerEvents="none">{side === 'left' || side === 'right' ? pin.name : pin.id}</text>
               {pin.name !== pin.id && <text className="schematic-pin-id" x={side === 'left' ? x + 5 : side === 'right' ? x - 5 : 80} y={side === 'top' ? 20 : side === 'bottom' ? height - 10 : y - 6} textAnchor={side === 'right' ? 'end' : 'start'} pointerEvents="none">{side === 'left' || side === 'right' ? pin.id : pin.name}</text>}
             </>}
-            {connector && <text className="schematic-pin-id" x={layout.mirrored ? width - 17 : 17} y={y - 6} textAnchor="middle" pointerEvents="none">{pin.id}</text>}
+            {connector && (side === 'left' || side === 'right'
+              ? <text className="schematic-pin-id" x={side === 'left' ? 17 : width - 17} y={y - 6} textAnchor="middle" pointerEvents="none">{pin.id}</text>
+              : <text className="schematic-pin-id" x={x + 6} y={side === 'top' ? 19 : height - 11} textAnchor="start" pointerEvents="none">{pin.id}</text>)}
             <circle
               className="pin-hit"
               cx={x}

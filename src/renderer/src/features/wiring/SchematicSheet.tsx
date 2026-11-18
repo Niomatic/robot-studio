@@ -27,6 +27,7 @@ import { BusPreview, SheetBuses } from '@/features/wiring/SheetBuses';
 import type { SchematicBus } from '@core/schematicBuses';
 import { directiveTag, directiveText, netDirectives, pairOf, pairPartners, withoutPair, withPair } from '@core/schematicDirectives';
 import { pcbConfiguration } from '@core/pcbConfiguration';
+import { isBoxSymbol } from '@core/schematicSymbolEdits';
 import { frameGeometry } from '@core/schematicFrame';
 import { shapeBox, type ShapeKind, type SheetShape } from '@core/schematicShapes';
 import { boardLayout, projectBoards } from '@core/boards';
@@ -423,6 +424,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       copy: (id) => edit.copy(id),
       duplicate: (id) => edit.duplicate(id),
       repeat: (id) => editable && open({ kind: 'repeat', ids: edit.chosen(id) }),
+      symbolEditable: (id) => { const part = project.parts.find((item) => item.id === id); return !!part && isBoxSymbol(lookup(part.moduleId)); },
+      editSymbol: (id) => { const part = project.parts.find((item) => item.id === id); if (part) open({ kind: 'symbol', moduleId: part.moduleId }); },
       paste: edit.canPaste() ? edit.paste : undefined,
       selectAll: edit.selectAll,
       connectFrom: (pin) => { setFrom(pin); setCursor(null); setBends([]); },

@@ -32,6 +32,7 @@ import type { RobotView } from './robotView';
 import type { PcbFootprint } from './pcbFootprint';
 import type { SchematicErcSettings } from './schematicErcSettings';
 import type { SchematicBus } from './schematicBuses';
+import type { SymbolEdits } from './schematicSymbolEdits';
 export type { PcbCopperLayer } from './pcbConfiguration';
 
 export type Vec2 = [number, number];
@@ -169,8 +170,8 @@ export interface PinDef {
   /** Accepted supply range (power_in pins). */
   vmin?: number;
   vmax?: number;
-  /** Preferred side on the schematic symbol. */
-  side?: 'left' | 'right';
+  /** Preferred side on the schematic symbol: left or right; top or bottom as a symbol edit puts it (brief 166, S3c). */
+  side?: 'left' | 'right' | 'top' | 'bottom';
   /** Pad position in the module footprint, mm, origin at module centre, +Y up. */
   pos?: Vec2;
 }
@@ -227,6 +228,8 @@ export interface ModuleDef {
   mass_g?: number;
   geometry: Geometry;
   pins?: PinDef[];
+  /** The order a box symbol lays its pins out in, by pin id, each side read from its start (brief 166, S3c); the pins' own order when absent. */
+  schematicPinOrder?: string[];
   /** Compact standard symbol shared by the catalog, sheet and native handoff. */
   schematicSymbol?: SchematicSymbol;
   /** Electrical inventory role, separate from mechanical groups and PCB membership. */
@@ -725,6 +728,8 @@ export interface Project {
   titleBlock?: SchematicTitleBlock;
   /** How strict KiCad's electrical rule check is (brief 166, S3): what differs from KiCad's defaults; none when absent. */
   ercSettings?: SchematicErcSettings;
+  /** How box symbols are drawn in this project (brief 166, S3c): each module's pins on their sides, in order. */
+  symbolEdits?: SymbolEdits;
   firmware: FirmwareFile[];
   /** The projection method of this project's drawings; first angle when absent. */
   projection?: Projection;
