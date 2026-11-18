@@ -1,4 +1,5 @@
 import { ArrowUpRight, CircleDot, MoveHorizontal, Crosshair, CircleDashed, Focus, Layers2, LockKeyhole, PanelRight, PenTool, RefreshCw, Ruler, RotateCw, Scan, Scissors, Shield, SlidersHorizontal, Spline, SquareDashed, Trash2, Type, UnlockKeyhole } from 'lucide-react';
+import { PCB_ALIGN_NAMES, PCB_ALIGNS, type PcbAlign } from '@core/pcbAlign';
 import type { MenuItem } from '@/ui/ContextMenu';
 
 /** What the menu is about: the selected component, else the selected copper, else the board itself. */
@@ -17,6 +18,8 @@ export interface BoardMenuState {
   hole?: { id: string; diameter: string } | null;
   /** Nothing is under the pointer: the menu adds there. */
   empty?: boolean;
+  /** Several placed components are selected, the one under the pointer among them (brief 159). */
+  group?: string[];
   /** What the board can take: vias on a board of two or more layers, a pour where a net has a pin. */
   can?: { via: boolean; pour: boolean };
 }
@@ -37,6 +40,8 @@ export interface BoardMenuActions {
   /** A region's own actions (brief 159). */
   region?: { properties(): void; editOutline(): void; addCutout(): void; lock(): void; rebuild(): void; remove(): void };
   hole?: { edit(): void; remove(): void };
+  /** Aligns or distributes the selected components, as one step. */
+  align?(how: PcbAlign): void;
   /** What the empty board adds where the pointer was. */
   add?: { pour(): void; keepout(): void; via(): void; hole(): void; testPoint(): void; text(): void; opening(): void; dimension(): void; route(): void; measure(): void };
 }
@@ -93,6 +98,14 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
       { label: 'Delete', hint: 'Del', icon: <Trash2 size={ICON} />, run: act.hole.remove },
     ] };
   }
+  if (state.group && state.group.length > 1 && act.align) {
+    const align = act.align, count = state.group.length;
+    return { title: `${count} components`, items: [
+      ...PCB_ALIGNS.slice(0, 6).map((how): MenuItem => ({ label: PCB_ALIGN_NAMES[how], icon: <AlignIcon how={how} />, run: () => align(how) })),
+      'separator',
+      ...PCB_ALIGNS.slice(6).map((how): MenuItem => ({ label: PCB_ALIGN_NAMES[how], disabled: count < 3, icon: <AlignIcon how={how} />, run: () => align(how) })),
+    ] };
+  }
   if (state.part) {
     return { title: `${state.part.id} · ${state.part.name}`, items: [
       properties,
@@ -120,4 +133,14 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
     'separator',
     { label: 'Fit the board', hint: 'F', icon: <Scan size={ICON} />, run: act.fit },
   ] };
+}
+
+/** A small picture of each alignment: boxes against the line they meet, or spaced along one. */
+function AlignIcon({ how }: { how: PcbAlign }) {
+  const rects: Record<PcbAlign, [number, number, number, number][]> = {
+    left: [[2, 3, 7, 3], [2, 8, 10, 3]], right: [[5, 3, 7, 3], [2, 8, 10, 3]], top: [[3, 2, 3, 7], [8, 2, 3, 10]], bottom: [[3, 5, 3, 7], [8, 2, 3, 10]],
+    centerX: [[4, 3, 6, 3], [2, 8, 10, 3]], centerY: [[3, 4, 3, 6], [8, 2, 3, 10]], distributeX: [[1, 4, 2, 6], [6, 4, 2, 6], [11, 4, 2, 6]], distributeY: [[4, 1, 6, 2], [4, 6, 6, 2], [4, 11, 6, 2]],
+  };
+  const line = { left: 'M1.5 1v12', right: 'M12.5 1v12', top: 'M1 1.5h12', bottom: 'M1 12.5h12', centerX: 'M7 1v12', centerY: 'M1 7h12', distributeX: '', distributeY: '' }[how];
+  return <svg width={ICON} height={ICON} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.1}>{line && <path d={line} />}{rects[how].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} rx={.6} />)}</svg>;
 }

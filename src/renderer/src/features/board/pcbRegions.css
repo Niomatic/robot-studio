@@ -38,3 +38,6 @@
 .pcb-measure-text { fill: var(--text); font: 600 12px var(--mono); }
 .pcb-measure-text.small { fill: var(--text-2); font: 10.5px var(--mono); }
 .pcb-net-highlight.pcb-measure-hint { top: auto; bottom: 12px; left: 50%; transform: translateX(-50%); }
+/* The box that selects components (brief 159): left to right takes what is wholly inside, right to left what it touches. */
+.pcb-select-box { fill: var(--accent-soft); stroke: var(--accent); }
+.pcb-select-box.touching { fill: color-mix(in srgb, var(--ok) 12%, transparent); stroke: var(--ok); }

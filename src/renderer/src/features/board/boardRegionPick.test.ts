@@ -47,3 +47,20 @@ it('adds what a board has and a schematic need not, from the right-click of the 
   expect(region.title).toBe('Copper pour · GND plane');
   expect(region.items.filter((item) => item !== 'separator').map((item) => (item as { label: string }).label)).toEqual(['Properties', 'Edit outline', 'Add cutout', 'Rebuild regions', 'Lock', 'Delete']);
 });
+
+it('selects the components a box takes: wholly inside left to right, touched right to left (brief 159)', async () => {
+  const { partsInBox } = await import('./boardBoxSelect');
+  const { applyCommand } = await import('@core/commands');
+  const { makeLookup } = await import('@core/project');
+  const def = { id: 'test.block', name: 'Block', domain: 'electronic', category: 'connector', specs: {}, geometry: { primitives: [] }, pins: [{ id: '1', name: '1', kind: 'passive', pos: [0, 0] }], footprint: { width: 4, height: 2, pads: [{ number: '1', pinId: '1', at: [0, 0], size: [1, 1], drill: 0, shape: 'rect' }], courtyard: [[-2, -1], [2, -1], [2, 1], [-2, 1]] } } as never;
+  let project = createProject('Box');
+  const lookup = makeLookup(project, () => def);
+  for (const x of [10, 30]) {
+    project = applyCommand(project, { type: 'part.add', moduleId: 'test.block' } as never, lookup).project;
+    project = applyCommand(project, { type: 'pcb.place', partId: project.parts.at(-1)!.id, x, y: 10 } as never, lookup).project;
+  }
+  const [a, b] = project.parts.map((part) => part.id);
+  expect(partsInBox(project, lookup, [5, 5], [20, 15])).toEqual([a]);
+  expect(partsInBox(project, lookup, [5, 5], [29, 15])).toEqual([a]);
+  expect(partsInBox(project, lookup, [29, 15], [5, 5])).toEqual([a, b]);
+});

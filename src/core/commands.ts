@@ -14,6 +14,7 @@ import { applyPcbCommand, type PcbCommand } from './commands/pcb';
 import { applyPcbConfigurationCommand, type PcbConfigurationCommand } from './commands/pcbConfiguration';
 import { applyPcbZoneCommand, type PcbZoneCommand } from './commands/pcbZones';
 import { addTestPoint, type PcbTestPointCommand } from './commands/pcbTestPoint';
+import { arrangePcb, type PcbArrangeCommand } from './commands/pcbArrange';
 import { applyPcbFinishingCommand, type PcbFinishingCommand } from './commands/pcbFinishing';
 import { applyPcbCopperCommand, type PcbCopperCommand } from './commands/pcbCopper';
 import { applyPcbGraphicCommand, type PcbGraphicCommand } from './commands/pcbGraphics';
@@ -42,7 +43,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
 
 export type CommandType = Command['type'];
 
@@ -60,6 +61,7 @@ export interface CommandOutcome {
 export function applyCommand(project: Project, cmd: Command, library: ModuleLookup): CommandOutcome {
   // A test point is three commands as one Undo step (brief 159): each runs as it always does.
   if (cmd.type === 'pcb.testpoint.add') return addTestPoint(project, cmd, library, applyCommand);
+  if (cmd.type === 'pcb.place.many' || cmd.type === 'pcb.align') return arrangePcb(project, cmd, library, applyCommand);
   const p: Project = structuredClone(project);
   const lookup = makeLookup(p, library);
   let result: Record<string, unknown>;
