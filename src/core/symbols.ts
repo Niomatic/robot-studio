@@ -1,7 +1,7 @@
 import type { PinDef } from './types';
 
 export type SymbolSide = 'left' | 'right' | 'top' | 'bottom';
-export type SchematicSymbolKind = 'resistor' | 'capacitor' | 'capacitor-polarized' | 'inductor' | 'connector-2' | 'connector-3';
+export type SchematicSymbolKind = 'resistor' | 'capacitor' | 'capacitor-polarized' | 'inductor' | 'connector-2' | 'connector-3' | 'test-point';
 /** capacitor-polarized binds terminal 1 to + and terminal 2 to −, independent of array order. */
 export interface SchematicSymbol { kind: SchematicSymbolKind; value: string }
 
@@ -70,6 +70,12 @@ const graphics: Record<SchematicSymbolKind, SymbolGraphicData> = {
   inductor: { width: 80, height: 60, pins: terminals, source: device('L'), primitives: [line(40, 0, 40, 10), ...bumps, line(40, 50, 40, 60)] },
   'connector-2': connector(2),
   'connector-3': connector(3),
+  // KiCad's Connector:TestPoint: a ring on a short lead, its one pin below (brief 159).
+  'test-point': {
+    width: 40, height: 40, pins: [{ pinId: '1', x: 20, y: 40, side: 'bottom' }],
+    source: source('Connector:TestPoint', 'Connector', '1596718c70ff14cc217a9297dcb48bad23bdffcca0881600e9e66be16953bf59'),
+    primitives: [line(20, 40, 20, 20), { type: 'circle', cx: 20, cy: 14, radius: 6, strokeWidth: 1.6, fill: 'none' }],
+  },
 };
 
 export const symbolGraphic = (kind: SchematicSymbolKind): SymbolGraphicData => graphics[kind];

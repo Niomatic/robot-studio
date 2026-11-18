@@ -72,7 +72,7 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | Silkscreen and mask graphics | KiCad graphics | **Done** | Brief 155. |
 | Dimensions, fabrication notes, drill table, mechanical layers | KiCad dimensions, User layers | Missing → P2 | Dimension objects and notes on fabrication layers; the drill table KiCad plots. |
 | Fabrication and assembly drawings (Draftsman) | kicad-cli `pcb export pdf`, `export drill --generate-map` | **Partial (P2)** | Brief 157: the drill map (outline, a symbol per hole size and their table) and drill report, assembly drawings of each side (fab layers, courtyards, silkscreen; the bottom mirrored) and every copper layer as PDF are in the fabrication package. Not there: a fabrication drawing with dimensions, notes and the stack, as Draftsman draws it. |
-| Test points and their report | footprints + IPC-D-356 | Missing → P2 | Test-point parts; the IPC-D-356 netlist from KiCad. |
+| Test points and their report | footprints + IPC-D-356 | **Done (P2)** | Brief 159: two KiCad test-point lands, added on a net in one step, in the IPC-D-356 netlist. |
 
 ### 1.6 Outputs
 
@@ -126,7 +126,8 @@ default) with all of a pour's properties on a double-click. What a buildable boa
 2. **Per-pad mask and paste** — a stencil for a fine-pitch part needs its paste reduced.
 3. **Dimensions and fabrication notes** — a drawing the house reads, not only infers.
 4. **Scoped rules** — a different clearance under a connector, at high voltage, in a region.
-5. **Test points** — the netlist is there; parts to probe are not.
+5. ~~Test points~~ — **built with brief 159**: a Ø1.5 mm pad and a Ø1.0 mm plated hole (KiCad's footprints), added on a net
+   at a point in one step, never on the buy list, in the IPC-D-356 netlist.
 6. **Multi-select, align** — for a person editing by hand. (Measure was built with brief 159; so were picking a region by its
    area and adding a pour, keepout, via, mounting hole, text or mask opening from the board's right-click.)
 

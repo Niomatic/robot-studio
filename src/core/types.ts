@@ -229,6 +229,8 @@ export interface ModuleDef {
   footprint?: PcbFootprint;
   programmable?: Programmable;
   refPrefix?: string;
+  /** A land of the board itself — a test pad — made with the board, so never on the list of what to buy (brief 159). */
+  boardLand?: true;
   /** Where the definition came from. */
   source?: 'builtin' | 'library' | 'project';
   /** Present when the module was generated from a parametric template. */

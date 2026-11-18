@@ -142,6 +142,8 @@ export function buildBom(project: Project, lookup: ModuleLookup, assemblyId: str
   for (const part of project.parts) {
     if (!isInside(project, part, assemblyId)) continue;
     const def = lookup(part.moduleId);
+    // A test pad is copper of the board: made with it, not bought (brief 159).
+    if (def?.boardLand) continue;
     const line = lines.get(part.moduleId);
     if (line) {
       line.quantity++;

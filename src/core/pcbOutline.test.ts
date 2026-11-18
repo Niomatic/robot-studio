@@ -52,3 +52,22 @@ describe('the shape of a board (brief 159)', () => {
     expect(circuit.filter((item) => item.type === 'pcb_cutout').map((item) => item.shape)).toEqual(['polygon', 'circle']);
   });
 });
+
+it('adds a test point on a net where it is wanted, as one step, made with the board and never bought (brief 159)', async () => {
+  const { BUILTIN_CATALOG } = await import('./catalog');
+  const { buildBom } = await import('./checks');
+  const { TEST_POINT_SMD, TEST_POINT_THT } = await import('./catalog/testPoints');
+  const catalog = new Map(BUILTIN_CATALOG.map((module) => [module.id, module]));
+  const project = createProject('Test points'), lookup = makeLookup(project, (id) => catalog.get(id));
+  let p = applyCommand(project, { type: 'part.add', moduleId: TEST_POINT_SMD }, lookup).project;
+  p = applyCommand(p, { type: 'part.add', moduleId: TEST_POINT_SMD }, lookup).project;
+  p = applyCommand(p, { type: 'net.connect', name: 'GND', pins: p.parts.map((part) => ({ partId: part.id, pinId: '1' })) }, lookup).project;
+  p = applyCommand(p, { type: 'pcb.place', partId: p.parts[0].id, x: 10, y: 10 }, lookup).project;
+  const added = applyCommand(p, { type: 'pcb.testpoint.add', net: 'GND', at: [30, 20], kind: 'tht', side: 'bottom' }, lookup);
+  const id = String(added.result.partId), part = added.project.parts.find((item) => item.id === id)!;
+  expect(part.moduleId).toBe(TEST_POINT_THT);
+  expect(added.project.nets.find((net) => net.name === 'GND')!.nodes).toContainEqual({ partId: id, pinId: '1' });
+  expect(added.project.pcb.placements[id]).toMatchObject({ x: 30, y: 20, side: 'bottom' });
+  expect(buildBom(added.project, makeLookup(added.project, (moduleId) => catalog.get(moduleId)))).toEqual([]);
+  expect(() => applyCommand(p, { type: 'pcb.testpoint.add', net: 'NOPE', at: [1, 1] }, lookup)).toThrow(/No net NOPE/);
+});

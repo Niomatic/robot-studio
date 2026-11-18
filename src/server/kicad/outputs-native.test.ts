@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
+import { applyCommand } from '@core/commands';
 import { ProjectStore } from '../store';
 import { localEda } from '../eda/Eda';
 import { KicadService } from './KicadService';
@@ -24,6 +25,8 @@ it('native KiCad writes what a board house still asked for: ODB++, IPC-2581, IPC
   if (!cli.available || !cli.supported) { context.skip(); return; }
   const folder = mkdtempSync(join(tmpdir(), 'robot-pcb-outputs-')), store = new ProjectStore(join(folder, 'data'));
   store.project = electricalFixture();
+  // A test point on the signal (brief 159): the bare-board test reaches it through the IPC-D-356 netlist.
+  store.project = applyCommand(store.project, { type: 'pcb.testpoint.add', net: 'SIGNAL', at: [30, 30] }, store.lookup).project;
   const service = new KicadService(store, localEda, join(folder, 'exports'));
   try {
     const job = service.startFabrication();
@@ -36,6 +39,7 @@ it('native KiCad writes what a board house still asked for: ODB++, IPC-2581, IPC
     const at = (name: string) => readFileSync(join(done.folder, name));
     expect(at('ipc2581/robot.xml').toString('utf8')).toMatch(/<IPC-2581[^>]*revision="C"/);
     expect(at('netlist/robot.d356').toString('ascii')).toMatch(/^P\s+JOB/m);
+    expect(at('netlist/robot.d356').toString('ascii')).toMatch(/TP\d/);
     expect(at('odb/robot-odb.zip').subarray(0, 2).toString('ascii')).toBe('PK');
     for (const name of ['assembly/assembly-top.pdf', 'review/copper-layers.pdf']) expect(at(name).subarray(0, 5).toString('ascii')).toBe('%PDF-');
     expect(JSON.parse(at('stats.json').toString('utf8'))).toBeTypeOf('object');

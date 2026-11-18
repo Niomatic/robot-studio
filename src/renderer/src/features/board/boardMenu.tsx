@@ -1,4 +1,4 @@
-import { ArrowUpRight, CircleDot, CircleDashed, Focus, Layers2, LockKeyhole, PanelRight, PenTool, RefreshCw, Ruler, RotateCw, Scan, Scissors, Shield, SlidersHorizontal, Spline, SquareDashed, Trash2, Type, UnlockKeyhole } from 'lucide-react';
+import { ArrowUpRight, CircleDot, Crosshair, CircleDashed, Focus, Layers2, LockKeyhole, PanelRight, PenTool, RefreshCw, Ruler, RotateCw, Scan, Scissors, Shield, SlidersHorizontal, Spline, SquareDashed, Trash2, Type, UnlockKeyhole } from 'lucide-react';
 import type { MenuItem } from '@/ui/ContextMenu';
 
 /** What the menu is about: the selected component, else the selected copper, else the board itself. */
@@ -38,7 +38,7 @@ export interface BoardMenuActions {
   region?: { properties(): void; editOutline(): void; addCutout(): void; lock(): void; rebuild(): void; remove(): void };
   hole?: { edit(): void; remove(): void };
   /** What the empty board adds where the pointer was. */
-  add?: { pour(): void; keepout(): void; via(): void; hole(): void; text(): void; opening(): void; route(): void; measure(): void };
+  add?: { pour(): void; keepout(): void; via(): void; hole(): void; testPoint(): void; text(): void; opening(): void; route(): void; measure(): void };
 }
 
 const ICON = 14;
@@ -65,6 +65,7 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
       { label: 'Add keepout here', icon: <Shield size={ICON} />, run: add.keepout },
       { label: 'Add via here…', disabled: !state.can?.via, icon: <CircleDot size={ICON} />, run: add.via },
       { label: 'Add mounting hole here…', icon: <CircleDashed size={ICON} />, run: add.hole },
+      { label: 'Add test point here…', disabled: !state.can?.pour, icon: <Crosshair size={ICON} />, run: add.testPoint },
       { label: 'Add text here', icon: <Type size={ICON} />, run: add.text },
       { label: 'Add mask opening here', icon: <SquareDashed size={ICON} />, run: add.opening },
       { label: 'Route from here', hint: 'X', icon: <Spline size={ICON} />, run: add.route },

@@ -55,6 +55,37 @@ export function AddViaDialog({ project, boardId, lookup, at, netId, close }: Via
   </PcbModal>;
 }
 
+interface TestPointProps { project: Project; boardId: string; at: Vec2; netId?: string | null; close(): void }
+
+/** A test point where the right-click was (brief 159): a land of the board's copper on a net, for a probe — added, wired and placed as one Undo step. */
+export function AddTestPointDialog({ project, boardId, at, netId, close }: TestPointProps) {
+  const local = useMemo(() => projectForBoard(project, boardId), [project, boardId]), units = pcbUnits(boardLayout(project, boardId));
+  const nets = local.nets.filter((net) => net.nodes.some((node) => local.pcb.placements[node.partId]));
+  const [net, setNet] = useState(nets.find((item) => item.id === netId)?.id ?? nets[0]?.id ?? '');
+  const [kind, setKind] = useState<'smd' | 'tht'>('smd'), [side, setSide] = useState<'top' | 'bottom'>('top');
+  const [x, setX] = useState(at[0]), [y, setY] = useState(at[1]), [busy, setBusy] = useState(false);
+  const save = async () => {
+    if (busy || !net) return;
+    setBusy(true);
+    const result = await dispatch({ type: 'pcb.testpoint.add', projectId: project.id, boardId, net, at: [x, y], kind, side } as never);
+    setBusy(false);
+    if (result) close();
+  };
+  return <PcbModal narrow title="Add a test point" description="A land of the board's own copper on a net, for a probe or a pogo pin: nothing to buy, made with the board. It is in the IPC-D-356 netlist a bare board is tested by." close={close}>
+    <form onSubmit={(event) => { event.preventDefault(); void save(); }}><div className="pcb-dialog-body">
+      {!nets.length ? <p className="pcb-form-error" role="alert">No net has a placed pin on this board yet: place its parts first.</p> : <>
+        <label className="pcb-field"><span>Net</span><select data-autofocus value={net} onChange={(event) => setNet(event.target.value)}>{nets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <div className="pcb-field"><span>Kind</span><div className="pcb-hole-screws" role="radiogroup" aria-label="Test point kind">{([['smd', 'Pad Ø1.5 mm'], ['tht', 'Plated hole Ø1.0 mm']] as const).map(([value, label]) => <button type="button" key={value} role="radio" aria-checked={kind === value} className={kind === value ? 'on' : ''} onClick={() => setKind(value)}>{label}</button>)}</div></div>
+        <div className="pcb-fields">
+          <label className="pcb-field"><span>X · {units}</span><BoardLengthInput units={units} min={0} max={local.pcb.width} value={x} change={setX} /></label>
+          <label className="pcb-field"><span>Y · {units}</span><BoardLengthInput units={units} min={0} max={local.pcb.height} value={y} change={setY} /></label>
+        </div>
+        <label className="pcb-field"><span>Side</span><select value={side} onChange={(event) => setSide(event.target.value as 'top' | 'bottom')}><option value="top">Top</option><option value="bottom">Bottom</option></select></label>
+      </>}
+    </div><footer><button type="button" className="btn" onClick={close}>Cancel</button><button className="btn primary" disabled={busy || !net}>{busy ? 'Adding…' : 'Add test point'}</button></footer></form>
+  </PcbModal>;
+}
+
 interface HoleProps { project: Project; boardId: string; at: Vec2; /** An existing hole to change (move, resize); absent adds one. */ hole?: PcbMountingHole; close(): void }
 
 export function MountingHoleDialog({ project, boardId, at, hole, close }: HoleProps) {
