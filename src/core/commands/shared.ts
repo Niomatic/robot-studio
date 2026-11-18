@@ -115,6 +115,11 @@ export function removeParts(p: Project, ids: string[]): void {
   for (const n of p.nets) n.nodes = n.nodes.filter((nd) => !gone.has(nd.partId));
   p.mates = p.mates.filter((m) => !gone.has(m.a.partId) && !gone.has(m.b.partId));
   p.firmware = p.firmware.filter((f) => !gone.has(f.partId));
-  for (const board of projectBoards(p)) for (const id of gone) delete boardLayout(p, board.id).placements[id];
+  for (const board of projectBoards(p)) for (const id of gone) {
+    const pcb = boardLayout(p, board.id);
+    delete pcb.placements[id];
+    // Its pads' own mask and paste go with it (brief 159).
+    if (pcb.padOverrides?.[id]) { delete pcb.padOverrides[id]; if (!Object.keys(pcb.padOverrides).length) delete pcb.padOverrides; }
+  }
   pruneNets(p);
 }

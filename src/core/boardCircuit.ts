@@ -179,8 +179,8 @@ export function boardCircuit(project: Project, lookup: ModuleLookup, boardId?: s
         const land = pad.shape === 'circle' ? { shape: 'circle', radius: pad.size[0] / 2 }
           : { shape: pad.shape === 'oval' ? (square ? 'pill' : 'rotated_pill') : square ? 'rect' : 'rotated_rect', width: pad.size[quarter ? 1 : 0], height: pad.size[quarter ? 0 : 1], ...(square ? {} : { ccw_rotation: pad.rotation }), ...(pad.shape === 'oval' ? { radius: Math.min(...pad.size) / 2 } : pad.corner ? { rect_border_radius: pad.corner * Math.min(...pad.size) } : {}) };
         out.push({ type: 'pcb_smtpad', pcb_smtpad_id: `ph_${ci}_${i}`, pcb_component_id: `pc${ci}`, pcb_port_id: `pp_${ci}_${i}`, ...land, ...where, layer: pad.side, port_hints: [`pin${physicalNumber}`], subcircuit_id: sub });
-        // The stencil opens over every land; in circuit-json the paste is an element of its own.
-        out.push({ type: 'pcb_solder_paste', pcb_solder_paste_id: `paste_${ci}_${i}`, pcb_component_id: `pc${ci}`, pcb_smtpad_id: `ph_${ci}_${i}`, ...land, ...where, layer: pad.side, subcircuit_id: sub });
+        // The stencil opens over every land that takes paste; in circuit-json the paste is an element of its own.
+        if (pad.paste !== false) out.push({ type: 'pcb_solder_paste', pcb_solder_paste_id: `paste_${ci}_${i}`, pcb_component_id: `pc${ci}`, pcb_smtpad_id: `ph_${ci}_${i}`, ...land, ...where, layer: pad.side, subcircuit_id: sub });
         return;
       }
       const shape = pad.shape === 'rect'

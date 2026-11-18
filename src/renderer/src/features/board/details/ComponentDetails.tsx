@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { ArrowUpRight, Cable, CircleAlert, Footprints, Lock, Scan, Trash2, Unlock } from 'lucide-react';
 import { projectForBoard } from '@core/boards';
 import { padPosition, type PcbPad, type RatsLine } from '@core/pcb';
 import { resolvedFootprint } from '@core/pcbFootprint';
+import { padOverrideWords } from '@core/pcbPadOverrides';
 import { formatPcbLength, pcbUnits } from '@core/pcbUnits';
 import type { ModuleDef, ModuleLookup, PartInstance, Project } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
@@ -11,6 +13,7 @@ import { placementEditConflict } from '../boardEditSource';
 import { BoardFootprintDetails } from '../BoardFootprintDetails';
 import type { PcbDetailsTab } from './boardDetailsModel';
 import { FootprintArt, PlacementArt } from './pcbArt';
+import { PadMaskPaste, padOwn } from './PadMaskPaste';
 import { PlacementFields } from './PlacementFields';
 
 interface Props {
@@ -24,6 +27,8 @@ export function ComponentDetails({ project, boardId, lookup, part, def, tab, pad
   const footprint = resolvedFootprint(def), mine = pads.filter((pad) => pad.partId === part.id);
   const open = new Set(rats.flatMap((rat) => [rat.fromPad, rat.toPad]).filter((key) => key.startsWith(part.id + '.')));
   const wired = mine.filter((pad) => pad.netId).length;
+  const [padPick, setPadPick] = useState<string | null>(null);
+  const bare = new Set(footprint.pads.filter((pad) => pad.paste === false).map((pad) => pad.number));
   if (!placement) return <Block title="Not placed"><p className="dt-lead">{part.id} is assigned to this board and waits to be placed. Choose Place in Components.</p></Block>;
   const outline = footprint.courtyard.map((point) => padPosition(placement, point));
   if (tab === 'placement') {
@@ -37,8 +42,9 @@ export function ComponentDetails({ project, boardId, lookup, part, def, tab, pad
     <Block title="Pads" right={`${wired} of ${mine.length} wired${open.size ? ` · ${open.size} open` : ''}`}>
       <div className="dt-pinstrip">{mine.map((pad) => <i key={pad.key} className={(pad.net ? 'on' : '') + (open.has(pad.key) ? ' open' : '')} style={pad.net ? { background: netColor(pad.net) } : undefined} title={`Pad ${pad.number} · ${pad.pinId} — ${pad.net ?? 'not wired'}${open.has(pad.key) ? ' · not connected yet' : ''}`} />)}</div>
     </Block>
-    <div className="pcbd-pads" role="list">{mine.map((pad) => <div key={pad.key} className="pcbd-pad" role="listitem">
-      <span className="no">{pad.number}</span><span className="pin">{pad.pinId}</span>
+    <PadMaskPaste project={project} boardId={boardId} partId={part.id} pads={mine} bare={bare} pick={mine.some((pad) => pad.number === padPick) ? padPick : null} setPick={setPadPick} units={units} />
+    <div className="pcbd-pads" role="list">{mine.map((pad) => <div key={pad.key} className={'pcbd-pad' + (padPick === pad.number ? ' picked' : '')} role="listitem">
+      <button className="no" title={`Pad ${pad.number}: its own mask and paste`} onClick={() => setPadPick(padPick === pad.number ? null : pad.number)}>{pad.number}</button><span className="pin">{pad.pinId}{Object.keys(padOwn(pad, bare)).length > 0 && <em className="pcbd-own" title="This pad has its own mask or paste">{padOverrideWords(padOwn(pad, bare))}</em>}</span>
       {pad.net ? <button className="pcbd-net" title={`Highlight ${pad.net} on the board`} onClick={() => highlightNet(pad.netId!)}><i style={{ background: netColor(pad.net) }} />{pad.net}</button> : <span className="pcbd-free">not wired</span>}
       {open.has(pad.key) && <span className="pcbd-open" title="Not connected by copper yet">open</span>}
     </div>)}</div>

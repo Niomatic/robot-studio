@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Command } from '@core/commands';
 import { boardById, boardLayout } from '@core/boards';
 import { describePcbGraphic, PCB_GRAPHIC_LAYERS, pcbGraphicBox, pcbMask, SILK_MIN_LINE, SILK_MIN_TEXT } from '@core/pcbGraphics';
+import { PAD_MASK_RANGE, PAD_PASTE_RANGE } from '@core/pcbPadOverrides';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 const point = z.tuple([z.number(), z.number()]);
@@ -36,7 +37,7 @@ export function registerPcbGraphicTools(tool: ToolRegistrar, ctx: McpContext, ru
     input: { boardId: z.string().optional() },
   }, (args) => {
     const boardId = boardById(ctx.store.project, args.boardId).id, pcb = boardLayout(ctx.store.project, boardId);
-    return { boardId, layers: PCB_GRAPHIC_LAYERS, mask: pcbMask(pcb), maskIsDefault: !pcb.mask, graphics: (pcb.graphics ?? []).map((item) => ({ ...item, what: describePcbGraphic(item), box: pcbGraphicBox(item) })) };
+    return { boardId, layers: PCB_GRAPHIC_LAYERS, mask: pcbMask(pcb), maskIsDefault: !pcb.mask, padsWithTheirOwn: pcb.padOverrides ?? {}, graphics: (pcb.graphics ?? []).map((item) => ({ ...item, what: describePcbGraphic(item), box: pcbGraphicBox(item) })) };
   });
   tool('set_pcb_graphic', {
     description: `Put a graphic on a board's silkscreen or solder mask, or replace the one of that id — as Altium's overlay and solder layers. On top-silk / bottom-silk it is printed: a marking, a label by a connector ("+", "BATT", "GND"), the board's name and revision, an outline, a polarity mark. On top-mask / bottom-mask it is an opening in the mask: the copper under it is left bare — a test or probe pad on a ground pour, a strip of a high-current track to be thickened with solder, a contact area. A text on a mask layer is bare copper lettering. Everything must lie on the board. Keep silkscreen off pads and openings (KiCad's DRC reports "silkscreen clipped by solder mask"), text ${SILK_MIN_TEXT} mm high or more and strokes ${SILK_MIN_LINE} mm or wider (the checks report finer print). An opening that bares copper of two nets side by side is a solder bridge risk (KiCad's DRC reports it). Pass expected (the graphic as read, or null for a new one) to refuse a stale edit. Locked graphics cannot change. One Undo step; the copper fill is not affected.`,
@@ -58,4 +59,9 @@ export function registerPcbGraphicTools(tool: ToolRegistrar, ctx: McpContext, ru
     description: 'Set how a board\'s solder mask meets its pads and vias: the opening\'s expansion round every pad, the narrowest web kept, and whether vias are covered (tented). Fields left out keep their values; mask: null puts KiCad\'s defaults back (0 mm, 0 mm, vias covered). Written into the native board and its Gerbers. One Undo step.',
     write: true, input: { ...scope, mask: mask.nullable() },
   }, (args) => run({ type: 'pcb.mask.set', ...args } as Command));
+  const margin = (range: readonly [number, number], what: string) => z.union([z.number().min(range[0]).max(range[1]), z.literal(false)]).nullable().optional().describe(what);
+  tool('set_pcb_pad_mask', {
+    description: 'Give pads of one placed part their own solder mask and paste, as Altium’s pad properties and KiCad’s local margins (brief 159): mask — the opening’s expansion past the pad in mm (negative shrinks it), or false to cover the pad with mask (a tented pad, nothing to solder or probe there); paste — the stencil aperture’s margin in mm (negative shrinks it, as for a large thermal pad), or false for no paste (a test pad, a pad soldered by hand, a fiducial). null gives a field back to the board’s settings. pads names pad numbers; left out, every pad of the part (paste then only on its surface-mount lands). One Undo step; copper and the fill are not touched. Written into the native KiCad footprint and plotted by KiCad. get_pcb_graphics lists the pads that have their own.',
+    write: true, input: { ...scope, partId: z.string(), pads: z.array(z.string()).min(1).optional(), mask: margin(PAD_MASK_RANGE, `Mask expansion in mm, ${PAD_MASK_RANGE[0]} to ${PAD_MASK_RANGE[1]}; false = covered; null = the board's.`), paste: margin(PAD_PASTE_RANGE, `Paste margin in mm, ${PAD_PASTE_RANGE[0]} to ${PAD_PASTE_RANGE[1]}; false = none; null = the land's full paste.`) },
+  }, (args) => run({ type: 'pcb.pad.set', ...args } as Command));
 }

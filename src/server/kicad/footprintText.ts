@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { isSmdPad, type ResolvedPcbFootprint } from '@core/pcbFootprint';
+import type { PcbPadOverride } from '@core/pcbPadOverrides';
 import type { Vec2 } from '@core/types';
 import { nativeModelTransform } from './modelTransform';
 
@@ -25,8 +26,11 @@ function referencePosition(f: ResolvedPcbFootprint, reference: string): Vec2 {
   return chosen;
 }
 
-/** Canonical top-side footprint and its native flipped/rotated instance use the same data. */
-export function footprintText(f: ResolvedPcbFootprint, name: string, models: string[], instance?: FootprintInstance, properties: Record<string, string> = {}): string {
+/**
+ * Canonical top-side footprint and its native flipped/rotated instance use the same data. A pad's own mask and paste
+ * (brief 159) are written into both, so the library copy stays the instance's and its name changes with them.
+ */
+export function footprintText(f: ResolvedPcbFootprint, name: string, models: string[], instance?: FootprintInstance, properties: Record<string, string> = {}, own: Record<string, PcbPadOverride> = {}): string {
   const bottom = instance?.bottom ?? false;
   const angle = instance ? instance.rotation + (bottom ? 180 : 0) : 0;
   const side = bottom ? 'B' : 'F';
@@ -50,8 +54,12 @@ export function footprintText(f: ResolvedPcbFootprint, name: string, models: str
   for (const pad of f.pads) {
     const net = instance?.nets.get(pad.number);
     // A surface-mount land is copper, mask opening and paste on the component's side; a rounded rectangle keeps its ratio.
-    const smd = isSmdPad(pad), round = pad.shape === 'rect' && !!pad.corner;
-    rows.push(`(pad ${quote(pad.number)} ${smd ? 'smd' : 'thru_hole'} ${round ? 'roundrect' : pad.shape} (at ${xy(pad.at)} ${number(angle)}) (size ${number(pad.size[0])} ${number(pad.size[1])})${smd ? '' : ` (drill ${number(pad.drill)})`} (layers ${smd ? `"${side}.Cu" "${side}.Mask" "${side}.Paste"` : '"*.Cu" "*.Mask"'})${round ? ` (roundrect_rratio ${number(pad.corner!)})` : ''}${net ? ` (net ${net.id} ${quote(net.name)})` : ''}${instance ? ` (uuid ${uuid(`${reference}:pad:${pad.number}`)})` : ''})`);
+    // A pad covered by mask has no mask layer, one without paste no paste layer; their own margins are KiCad's local ones.
+    const smd = isSmdPad(pad), round = pad.shape === 'rect' && !!pad.corner, mine = own[pad.number] ?? {};
+    const mask = mine.mask, paste = pad.paste === false ? false : mine.paste;
+    const layers = smd ? [`"${side}.Cu"`, ...(mask === false ? [] : [`"${side}.Mask"`]), ...(paste === false ? [] : [`"${side}.Paste"`])] : ['"*.Cu"', ...(mask === false ? [] : ['"*.Mask"'])];
+    const margins = `${typeof mask === 'number' ? ` (solder_mask_margin ${number(mask)})` : ''}${smd && typeof paste === 'number' ? ` (solder_paste_margin ${number(paste)})` : ''}`;
+    rows.push(`(pad ${quote(pad.number)} ${smd ? 'smd' : 'thru_hole'} ${round ? 'roundrect' : pad.shape} (at ${xy(pad.at)} ${number(angle)}) (size ${number(pad.size[0])} ${number(pad.size[1])})${smd ? '' : ` (drill ${number(pad.drill)})`} (layers ${layers.join(' ')})${round ? ` (roundrect_rratio ${number(pad.corner!)})` : ''}${margins}${net ? ` (net ${net.id} ${quote(net.name)})` : ''}${instance ? ` (uuid ${uuid(`${reference}:pad:${pad.number}`)})` : ''})`);
   }
   for (const hole of f.holes) rows.push(`(pad "" np_thru_hole circle (at ${xy(hole.at)} ${number(angle)}) (size ${number(hole.diameter)} ${number(hole.diameter)}) (drill ${number(hole.diameter)}) (layers "*.Cu" "*.Mask")${instance ? ` (uuid ${uuid(`${reference}:hole:${hole.id}`)})` : ''})`);
   f.models.forEach((model, index) => {
@@ -62,8 +70,8 @@ export function footprintText(f: ResolvedPcbFootprint, name: string, models: str
   return rows.join('\n  ') + '\n)\n';
 }
 
-export function footprintName(f: ResolvedPcbFootprint, models: string[], properties: Record<string, string> = {}): string {
-  const identity = footprintText(f, 'template', models, undefined, properties);
+export function footprintName(f: ResolvedPcbFootprint, models: string[], properties: Record<string, string> = {}, own: Record<string, PcbPadOverride> = {}): string {
+  const identity = footprintText(f, 'template', models, undefined, properties, own);
   const hash = createHash('sha256').update(identity).digest('hex').slice(0, 12);
   return `${f.name ?? 'CarrierInterface'}_${hash}`;
 }

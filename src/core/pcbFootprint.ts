@@ -2,7 +2,7 @@ import { footprintSize } from './geometry';
 import type { ModuleDef, PinDef, Vec2, Vec3 } from './types';
 
 /** `drill` 0 is a surface-mount land, on the side its part is placed on; `corner` rounds a rectangular pad (the radius as a share of its shorter side, 0–0.5). */
-export interface PcbFootprintPad { number: string; pinId: string; at: Vec2; size: Vec2; drill: number; shape: 'circle' | 'rect' | 'oval'; corner?: number }
+export interface PcbFootprintPad { number: string; pinId: string; at: Vec2; size: Vec2; drill: number; shape: 'circle' | 'rect' | 'oval'; corner?: number; /** A land the footprint gives no paste (a test pad). */ paste?: false }
 export const isSmdPad = (pad: { drill: number }): boolean => pad.drill === 0;
 export interface PcbFootprintHole { id: string; at: Vec2; diameter: number }
 export interface PcbFootprintModel { assetId: string; offset: Vec3; rotation: Vec3 }
@@ -65,7 +65,7 @@ export function normalizePcbFootprint(raw: unknown, pins?: PinDef[]): PcbFootpri
   list(pads, 2048, 'pads');
   const numbers = new Set<string>(), bound = new Set<string>();
   for (const pad of pads) {
-    record(pad, ['number', 'pinId', 'at', 'size', 'drill', 'shape', 'corner'], 'pad');
+    record(pad, ['number', 'pinId', 'at', 'size', 'drill', 'shape', 'corner', 'paste'], 'pad');
     if (typeof pad.number !== 'string' || !safeId.test(pad.number) || numbers.has(pad.number)) fail('physical pad numbers must be safe and unique.');
     text(pad.pinId, 'logical pin', 128);
     if (pinIds && !pinIds.has(pad.pinId)) fail('pad ' + pad.number + ' refers to an unknown logical pin.');
@@ -76,6 +76,7 @@ export function normalizePcbFootprint(raw: unknown, pins?: PinDef[]): PcbFootpri
     if (pad.drill >= Math.min(...pad.size)) fail('pad copper must surround its drill.');
     if (pad.corner !== undefined) { finite(pad.corner, 0, .5, 'pad corner'); if (pad.shape !== 'rect') fail('only a rectangular pad has rounded corners.'); }
     if (pad.shape === 'circle' && pad.size[0] !== pad.size[1]) fail('a circular pad needs equal width and height.');
+    if (pad.paste !== undefined && (pad.paste !== false || pad.drill !== 0)) fail('only a surface-mount land can be given no paste (paste: false).');
     numbers.add(pad.number); bound.add(pad.pinId);
   }
   const offboardPins = f.offboardPins ?? []; list(offboardPins, 2048, 'off-board pins');

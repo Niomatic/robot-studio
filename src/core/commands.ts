@@ -17,6 +17,7 @@ import { addTestPoint, type PcbTestPointCommand } from './commands/pcbTestPoint'
 import { applyPcbFinishingCommand, type PcbFinishingCommand } from './commands/pcbFinishing';
 import { applyPcbCopperCommand, type PcbCopperCommand } from './commands/pcbCopper';
 import { applyPcbGraphicCommand, type PcbGraphicCommand } from './commands/pcbGraphics';
+import { applyPcbPadCommand, type PcbPadCommand } from './commands/pcbPads';
 import { applyProjectCommand, type ProjectCommand } from './commands/project';
 import { applySchematicSheetCommand, type SchematicSheetCommand } from './commands/schematicSheets';
 import { applySchematicAppearanceCommand, type SchematicAppearanceCommand } from './commands/schematicAppearance';
@@ -40,7 +41,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
 
 export type CommandType = Command['type'];
 
@@ -87,6 +88,9 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'pcb.graphic.lock':
     case 'pcb.mask.set':
       result = applyPcbGraphicCommand(p, cmd);
+      break;
+    case 'pcb.pad.set':
+      result = applyPcbPadCommand(p, cmd, lookup);
       break;
     case 'pcb.configure':
       result = applyPcbConfigurationCommand(p, cmd);

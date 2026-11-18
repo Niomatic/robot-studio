@@ -5,6 +5,7 @@ import { normalizePcbPolygon, type PcbPolygon } from './pcbZoneGeometry';
 import { normalizePcbStitchings } from './pcbStitching';
 import { normalizePcbTeardrops } from './pcbTeardrops';
 import { normalizePcbGraphics, normalizePcbMask } from './pcbGraphics';
+import { normalizePcbPadOverrides } from './pcbPadOverrides';
 import type { ModuleLookup, Pcb, Project } from './types';
 
 export { normalizePcbPolygon } from './pcbZoneGeometry';
@@ -145,6 +146,7 @@ export function normalizePcbZones(pcb: Pcb, netIds?: readonly string[]): void {
   normalizePcbStitchings(pcb, netIds);
   if (pcb.graphics !== undefined) pcb.graphics = normalizePcbGraphics(pcb.graphics, pcb);
   if (pcb.mask !== undefined) pcb.mask = normalizePcbMask(pcb.mask);
+  if (pcb.padOverrides !== undefined) { const pads = normalizePcbPadOverrides(pcb.padOverrides); if (pads) pcb.padOverrides = pads; else delete pcb.padOverrides; }
 }
 
 function scopedBoard(project: Project, boardId?: string) {

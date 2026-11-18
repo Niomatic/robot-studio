@@ -51,8 +51,9 @@ export async function nativeFootprintBundle(text: string, project: Project, look
       warnings.push(...(asset.notes ?? []).map((note) => `${reference}/${model.assetId}: ${note}`));
       return '${KIPRJMOD}/' + path;
     });
-    const name = footprintName(f, models, properties), path = `RobotStudio.pretty/${name}.kicad_mod`;
-    const library = footprintText(f, name, models, undefined, properties);
+    const own = project.pcb.padOverrides?.[reference] ?? {};
+    const name = footprintName(f, models, properties, own), path = `RobotStudio.pretty/${name}.kicad_mod`;
+    const library = footprintText(f, name, models, undefined, properties, own);
     files[path] = library;
     footprintNames[reference] = name;
     const physicalNets = new Map<string, { id: number; name: string }>();
@@ -68,7 +69,7 @@ export async function nativeFootprintBundle(text: string, project: Project, look
       }
       physicalNets.set(pad.number, net);
     }
-    footprints.push(eda.parseKicadMod(footprintText(f, name, models, { reference, value, x, y, rotation, bottom, nets: physicalNets }, properties)));
+    footprints.push(eda.parseKicadMod(footprintText(f, name, models, { reference, value, x, y, rotation, bottom, nets: physicalNets }, properties, own)));
     manifest.push({ reference, footprint: `RobotStudio:${name}`, file: path, sha256: createHash('sha256').update(library).digest('hex'), provenance: f.provenance, verified: f.verified, pads: f.pads, holes: f.holes, models: f.models, offboardPins: f.offboardPins, assembly: f.assembly });
     if (f.pads.length) assembly.push([
       `${reference} — ${value}`,

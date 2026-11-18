@@ -25,6 +25,7 @@ import {
   type PinDef,
   type PinKind,
   type PortKind,
+  type Pcb,
   type Primitive,
   type Project,
   type Shape,
@@ -357,6 +358,7 @@ export function normalizeProject(raw: any): Project {
       ...(raw.pcb?.stitching !== undefined ? { stitching: structuredClone(raw.pcb.stitching) } : {}),
       ...(raw.pcb?.graphics !== undefined ? { graphics: structuredClone(raw.pcb.graphics) } : {}),
       ...(raw.pcb?.mask !== undefined ? { mask: structuredClone(raw.pcb.mask) } : {}),
+      ...(raw.pcb?.padOverrides !== undefined ? { padOverrides: structuredClone(raw.pcb.padOverrides) } : {}),
     },
     firmware: Array.isArray(raw.firmware) ? raw.firmware : [],
     ...(raw.projection === 'first' || raw.projection === 'third' ? { projection: raw.projection } : {}),
@@ -399,6 +401,10 @@ export function normalizeProject(raw: any): Project {
   }
   p.firmware = p.firmware.filter((f) => ids.has(f.partId));
   for (const k of Object.keys(p.pcb.placements)) if (!ids.has(k)) delete p.pcb.placements[k];
+  for (const pcb of [p.pcb, ...(Array.isArray(raw.boards) ? raw.boards.map((board: { pcb?: Pcb }) => board?.pcb) : [])]) {
+    // A part that is gone takes its pads' own mask and paste with it.
+    if (pcb?.padOverrides && typeof pcb.padOverrides === 'object') for (const k of Object.keys(pcb.padOverrides)) if (!ids.has(k)) delete pcb.padOverrides[k];
+  }
   const netIds = new Set(p.nets.map((n) => n.id));
   p.pcb.traces = p.pcb.traces.filter((t) => netIds.has(t.netId));
   normalizeBoards(p, raw.boards);

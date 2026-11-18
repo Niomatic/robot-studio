@@ -53,6 +53,10 @@ export interface PcbPad {
   corner?: number;
   /** Counter-clockwise orientation, matching the board placement convention. */
   rotation: number;
+  /** Its own mask (brief 159): the opening's expansion in mm, or false — covered; absent = the board's settings. */
+  mask?: number | false;
+  /** Its paste: false = none (its footprint's or its own), a margin in mm; absent = the whole land. */
+  paste?: number | false;
   netId?: string;
   net?: string;
 }
@@ -73,8 +77,9 @@ export function pcbPads(project: Project, lookup: ModuleLookup, boardId?: string
     footprint.pads.forEach((pad) => {
       const pin = def.pins!.find((pin) => pin.id === pad.pinId)!;
       const [x, y] = padPosition(pl, pad.at);
-      const net = netOf.get(`${part.id}.${pin.id}`);
-      pads.push({ key: `${part.id}.${generic ? pin.id : pad.number}`, number: pad.number, partId: part.id, pinId: pin.id, name: pin.name, side: pl.side, x, y, size: generic ? [rules.padDiameter, rules.padDiameter] : [...pad.size], drill: generic ? rules.padDrill : pad.drill, shape: pad.shape, ...(pad.corner !== undefined ? { corner: pad.corner } : {}), rotation: pl.rotation, ...(net ? { netId: net.id, net: net.name } : {}) });
+      const net = netOf.get(`${part.id}.${pin.id}`), own = project.pcb.padOverrides?.[part.id]?.[pad.number];
+      const paste = pad.paste === false ? false : own?.paste;
+      pads.push({ key: `${part.id}.${generic ? pin.id : pad.number}`, number: pad.number, partId: part.id, pinId: pin.id, name: pin.name, side: pl.side, x, y, size: generic ? [rules.padDiameter, rules.padDiameter] : [...pad.size], drill: generic ? rules.padDrill : pad.drill, shape: pad.shape, ...(pad.corner !== undefined ? { corner: pad.corner } : {}), rotation: pl.rotation, ...(own?.mask !== undefined ? { mask: own.mask } : {}), ...(paste !== undefined && pad.drill === 0 ? { paste } : {}), ...(net ? { netId: net.id, net: net.name } : {}) });
     });
   }
   return pads;

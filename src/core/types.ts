@@ -14,6 +14,7 @@ import type { PcbKeepout, PcbZone, PcbZoneFill } from './pcbZones';
 import type { PcbTeardrops } from './pcbTeardrops';
 import type { PcbStitching } from './pcbStitching';
 import type { PcbGraphic, PcbMaskSettings } from './pcbGraphics';
+import type { PcbPadOverrides } from './pcbPadOverrides';
 import type { SchematicSymbol } from './symbols';
 import type { ElectricalRole, SchematicList, SchematicSection } from './electricalRole';
 import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicAppearance';
@@ -645,6 +646,8 @@ export interface Pcb {
   mask?: PcbMaskSettings;
   /** The board's shape (brief 159): rounded corners, an outline of its own, cutouts; absent = its rectangle. */
   outline?: PcbOutline;
+  /** Pads with their own solder mask and paste (brief 159), by part and pad number; absent = the board's. */
+  padOverrides?: PcbPadOverrides;
 }
 
 export interface FirmwareFile {

@@ -61,4 +61,4 @@ export function withNativeArtwork(text: string, pcb: Pcb, origin: { x: number; y
 }
 
 /** Whether a board's silkscreen and mask need KiCad to be plotted: the local Gerber writer has no openings or board text. */
-export const needsNativeArtwork = (pcb: Pcb): boolean => !!(pcb.graphics?.length || pcb.mask || pcb.outline);
+export const needsNativeArtwork = (pcb: Pcb): boolean => !!(pcb.graphics?.length || pcb.mask || pcb.outline || pcb.padOverrides);

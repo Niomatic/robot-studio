@@ -15,11 +15,11 @@ export const TEST_POINTS: ModuleDef[] = [
   builtin({
     id: TEST_POINT_SMD, name: 'Test pad · Ø1.5 mm',
     domain: 'electronic', category: 'connector', subcategory: 'Test point', refPrefix: 'TP', boardLand: true,
-    description: 'A round surface-mount land of the board\'s own copper, Ø1.5 mm with its mask opened, for a probe or a pogo pin. Nothing to buy: it is made with the board. KiCad\'s TestPoint_Pad_D1.5mm.',
+    description: 'A round surface-mount land of the board\'s own copper, Ø1.5 mm with its mask opened and no paste, for a probe or a pogo pin. Nothing to buy: it is made with the board. KiCad\'s TestPoint_Pad_D1.5mm.',
     tags: ['test point', 'test pad', 'probe', 'smd', 'tp'],
     specs: { pad_diameter_mm: 1.5, mounting: 'surface' },
     pins: [{ id: '1', name: 'TP', kind: 'passive', side: 'left', pos: [0, 0] }],
-    footprint: { width: 2.5, height: 2.5, name: 'TestPoint_Pad_D1_5mm', pads: [{ number: '1', pinId: '1', at: [0, 0], size: [1.5, 1.5], drill: 0, shape: 'circle' }], courtyard: ring(1.25), provenance: kicad('TestPoint_Pad_D1.5mm', '501dd0ac7ff91f9b1b6f7906a9ac2404c862f91dcfc9bbc9533f769f1a36b984') },
+    footprint: { width: 2.5, height: 2.5, name: 'TestPoint_Pad_D1_5mm', pads: [{ number: '1', pinId: '1', at: [0, 0], size: [1.5, 1.5], drill: 0, shape: 'circle', paste: false }], courtyard: ring(1.25), provenance: kicad('TestPoint_Pad_D1.5mm', '501dd0ac7ff91f9b1b6f7906a9ac2404c862f91dcfc9bbc9533f769f1a36b984') },
     geometry: { primitives: [cyl(.75, .04, [0, 0, .02], COLOR.gold, 'metal')] },
     schematicSymbol: { kind: 'test-point', value: 'Test pad Ø1.5' },
   }),
