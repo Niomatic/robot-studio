@@ -22,6 +22,7 @@ import { localKernel } from '../kernel/Kernel';
 import { SolidService } from '../solids/SolidService';
 import { ProjectStore } from '../store';
 import { SampleService } from './SampleService';
+import { fabricationDrawing, isGeneratedDrawing } from '@core/pcbDrawing';
 
 /**
  * The sample the app opens is a package in `samples/` — data, not code. It is written from
@@ -93,7 +94,10 @@ describe('the shipped hexapod', () => {
   });
   it('is marked for its builder, and bares only ground where its mask is open (brief 155)', () => {
     const { project, lookup } = store;
-    expect(project.pcb.graphics).toEqual(h1PcbMarkings(project, lookup).map((graphic) => normalizePcbGraphic(graphic, project.pcb)));
+    expect(project.pcb.graphics!.filter((graphic) => !isGeneratedDrawing(graphic.id))).toEqual(h1PcbMarkings(project, lookup).map((graphic) => normalizePcbGraphic(graphic, project.pcb)));
+    // Its fabrication drawing: the outline dimensioned and the notes of the routed, stitched board (brief 159).
+    expect(project.pcb.graphics!.filter((graphic) => isGeneratedDrawing(graphic.id))).toEqual(fabricationDrawing(project, lookup));
+    expect(project.pcb.graphics!.find((graphic) => graphic.id === 'DIM_BOARD_W')).toMatchObject({ kind: 'dimension', from: [0, 0], to: [project.pcb.width, 0] });
     expect(project.pcb.graphics!.filter((graphic) => graphic.kind === 'text').map((graphic) => graphic.kind === 'text' && graphic.text)).toEqual(expect.arrayContaining(['HEXAPOD H1 · CONTROLLER CARRIER', 'BATT 2S', '+', '-', 'GND']));
     const opening = project.pcb.graphics!.find((graphic) => graphic.layer === 'bottom-mask')!, [x0, y0, x1, y1] = pcbGraphicBox(opening);
     const ground = project.nets.find((net) => net.name === 'GND')!.id, fill = project.pcb.zoneFill!.zones.find((zone) => zone.layer === 'bottom' && zone.netId === ground)!;

@@ -31,7 +31,7 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | Altium capability | Core | Status | Gap and plan |
 | --- | --- | --- | --- |
 | Place, rotate, flip, lock | ours + KiCad | **Done** | Placement locks (brief 112/125). |
-| Align, distribute, grid snap of several parts | ours | Missing → P2 | Multi-select on the canvas; align / distribute as one guarded command; MCP parity. |
+| Align, distribute, grid snap of several parts | ours | **Done (P2)** | Brief 159: Shift/Ctrl+click and a Shift-drawn box select components; a selection is dragged together; align edges or centres and distribute across or down by courtyards, each one guarded step; `move_pcb_components`, `align_pcb_components`. |
 | Rooms, component classes, placement regions | KiCad rule areas | Missing → P3 | Typed rooms as rule areas with membership; placement inside checked. |
 | Multichannel reuse (repeat layout) | KiCad 9+ multichannel tool | Missing → P3 | Topology-matched copy of a placed and routed channel to its sister channels. |
 | Cross-probing with the schematic | ours | **Partial** | "Show on the PCB" (brief 150); P2: selecting on the PCB selects on the schematic too. |
@@ -60,17 +60,17 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | --- | --- | --- | --- |
 | Global clearance, widths, via sizes | KiCad | **Done** | |
 | Net classes | KiCad | **Done** | Brief 127. |
-| Scoped / query rules (per net, class, area, layer; priority) | KiCad custom rules (`.kicad_dru`, condition expressions) | Missing → P2 | Typed rule scopes compiled to KiCad's expression language, checked by `kicad-cli`; a rule list in Board setup; MCP parity. |
+| Scoped / query rules (per net, class, area, layer; priority) | KiCad custom rules (`.kicad_dru`, condition expressions) | **Done (P2)** | Brief 159: nets, two net classes, layers and areas (named KiCad rule areas); clearance and track width; they only tighten; written after the net classes' rules so they win; enforced by KiCad's check, filler and the gate of every routed edit. Via, hole and length rules in a scope are next. |
 | High-speed rules: parallel length, stub length, max vias, daisy chain | KiCad custom rules (partly) | Missing → P3 | Only what KiCad's DRC evaluates. |
 | Online / batch DRC with marks | KiCad DRC | **Done (P2)** | Brief 157: KiCad's check run when asked (regions rebuilt first, as KiCad does), kept per board; a Rule check panel by rule, errors first; every violating track, via and pad marked on the board in Altium's green, a mark where the items come closest, an unconnected pair joined by a broken line; the board's own checks listed while the result is out of date; MCP `run_pcb_drc`, `get_pcb_drc`. |
-| Solder mask / paste expansion per pad | KiCad pad overrides | Partial → P2 | Board-wide mask settings (brief 155); per-pad and paste overrides next. |
+| Solder mask / paste expansion per pad | KiCad pad overrides | **Done (P2)** | Brief 159: a pad's own mask expansion or covered, its paste margin or none, by part and pad number; written as KiCad's local margins and layers; test pads have no paste. Paste ratio and window-pane stencils are next. |
 
 ### 1.5 Silkscreen, mechanical and documentation
 
 | Altium capability | Core | Status | Gap and plan |
 | --- | --- | --- | --- |
 | Silkscreen and mask graphics | KiCad graphics | **Done** | Brief 155. |
-| Dimensions, fabrication notes, drill table, mechanical layers | KiCad dimensions, User layers | Missing → P2 | Dimension objects and notes on fabrication layers; the drill table KiCad plots. |
+| Dimensions, fabrication notes, drill table, mechanical layers | KiCad dimensions, User layers | **Partial (P2)** | Brief 159: a drawing layer (Dwgs.User) with aligned dimensions and notes; the outline dimensioned and the board's notes written in one step; plotted to fabrication/drawing.pdf. Angular, radial and ordinate dimensions and a drill table on the drawing are next. |
 | Fabrication and assembly drawings (Draftsman) | kicad-cli `pcb export pdf`, `export drill --generate-map` | **Partial (P2)** | Brief 157: the drill map (outline, a symbol per hole size and their table) and drill report, assembly drawings of each side (fab layers, courtyards, silkscreen; the bottom mirrored) and every copper layer as PDF are in the fabrication package. Not there: a fabrication drawing with dimensions, notes and the stack, as Draftsman draws it. |
 | Test points and their report | footprints + IPC-D-356 | **Done (P2)** | Brief 159: two KiCad test-point lands, added on a net in one step, in the IPC-D-356 netlist. |
 
@@ -91,7 +91,7 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | Altium capability | Status | Gap and plan |
 | --- | --- | --- |
 | Panels: projects, nets, components, layers, properties | **Done (P1)** | P1: the navigator's three tabs become grouped trees — nets by use (supplies, ground, by net class), components by kind and side, layers by copper / mask / silkscreen — drawn as a hierarchy with timeline lines, each group with its count, folding open and closed. |
-| Selection filter, find similar, multi-select | Missing → P2 | One selection model for parts, copper and graphics; MCP parity. |
+| Selection filter, find similar, multi-select | **Partial (P2)** | Brief 159: several components selected (Shift/Ctrl+click, a Shift-drawn box), dragged and aligned together; copper and graphics in one selection, a selection filter and find similar are next. |
 | Measure tool | **Done (P2)** | Brief 159: point to point in the board's units, caught on pad, via and hole centres; edge to edge is next. |
 | Undo of every edit, agent parity | **Done** | Every edit is a guarded command (principle 2). |
 
@@ -123,12 +123,12 @@ default) with all of a pour's properties on a double-click. What a buildable boa
 1. ~~Arbitrary outline, cutouts and milled slots~~ — **built with brief 159**: rounded corners, an outline of its own (agents),
    slots and round windows (people too), through KiCad's Edge.Cuts, the pours, its DRC, 2D and 3D. An editor for the
    outline's points by hand is next.
-2. **Per-pad mask and paste** — a stencil for a fine-pitch part needs its paste reduced.
-3. **Dimensions and fabrication notes** — a drawing the house reads, not only infers.
-4. **Scoped rules** — a different clearance under a connector, at high voltage, in a region.
+2. ~~Per-pad mask and paste~~ — **built with brief 159**: a pad's own expansion or covered, its paste margin or none.
+3. ~~Dimensions and fabrication notes~~ — **built with brief 159**: a drawing layer, dimensions, the board's notes in one step, fabrication/drawing.pdf.
+4. ~~Scoped rules~~ — **built with brief 159**: nets, two net classes, layers and areas, tightening, as KiCad custom rules.
 5. ~~Test points~~ — **built with brief 159**: a Ø1.5 mm pad and a Ø1.0 mm plated hole (KiCad's footprints), added on a net
    at a point in one step, never on the buy list, in the IPC-D-356 netlist.
-6. **Multi-select, align** — for a person editing by hand. (Measure was built with brief 159; so were picking a region by its
+6. ~~Multi-select, align~~ — **built with brief 159**: Shift/Ctrl+click and a box select components, dragged, aligned and distributed together. (Measure was built with brief 159; so were picking a region by its
    area and adding a pour, keepout, via, mounting hole, text or mask opening from the board's right-click.)
 
 **P3 — dense and fast boards.** Blind / buried / micro vias; 12–32 copper layers through our own native writer;

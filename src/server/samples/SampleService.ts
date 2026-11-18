@@ -72,6 +72,8 @@ export class SampleService {
     const zoneLookup = makeLookup(project, this.store.libraryLookup);
     const fill = h1ReferenceZoneFill(project, zoneLookup) ?? (await fillNativeZones(project, zoneLookup, this.eda)).fill;
     run({ type: 'pcb.zoneFill.set', fill, expectedSource: fill.source });
+    // Its fabrication drawing (brief 159), once its copper is in place: the notes count its holes and its finest track.
+    run({ type: 'pcb.drawing.generate' });
     clearSchematicEdits(project);
     return project;
   }
