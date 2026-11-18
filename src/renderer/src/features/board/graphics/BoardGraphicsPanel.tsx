@@ -65,7 +65,7 @@ function GraphicForm({ graphic, units, disabled, edit }: { graphic: PcbGraphic; 
   return <fieldset className="pcb-zone-fields" disabled={disabled} style={{ border: 0, padding: 0, margin: 0 }}>
     <label className="pcb-zone-field full"><span>Layer</span><select aria-label="Graphic layer" value={graphic.layer} disabled={graphic.kind === 'dimension'} onChange={(event) => edit({ ...graphic, layer: event.target.value as PcbGraphicLayer })}>{PCB_GRAPHIC_LAYERS.map((item) => <option key={item} value={item}>{pcbGraphicLayerName(item)}</option>)}</select></label>
     {graphic.kind === 'dimension' && <>
-      <p className="pcb-zone-note full" style={{ gridColumn: '1/-1' }}>Measures <b>{dimensionLabel(dimensionGeometry(graphic).length, units)}</b>; KiCad writes the same value on the drawing.</p>
+      <p className="pcb-zone-note full" style={{ gridColumn: '1/-1' }}>{`Measures ${dimensionLabel(dimensionGeometry(graphic).length, units)}; KiCad writes the same value on the drawing.`}</p>
       {length('Offset', graphic.offset, (offset) => edit({ ...graphic, offset }), -80, 80)}
       {length('Text height', graphic.height, (height) => edit({ ...graphic, height }), .5, 10)}
     </>}

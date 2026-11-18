@@ -59,7 +59,7 @@ function PadForm({ start, lands, mixedLands, units, apply }: FormProps) {
       {seg('Solder paste', paste, setPaste, [['full', 'Whole land', 'The stencil opens over the whole land'], ['margin', 'Own margin', 'The stencil aperture grows or shrinks by a margin (negative for a large thermal pad)'], ['none', 'None', 'No paste: a test pad, a pad soldered by hand, a fiducial']])}
     </div>}
     {lands && paste === 'margin' && <label className="pcb-field"><span>Paste margin · {units}</span><BoardLengthInput units={units} min={PAD_PASTE_RANGE[0]} max={PAD_PASTE_RANGE[1]} step={.01} value={pasteBy} change={setPasteBy} /></label>}
-    <p className="pcb-note">{padOverrideWords(start)}. KiCad writes it into the footprint and plots it; the copper is not touched.</p>
+    <p className="pcb-note">{((words) => words[0].toUpperCase() + words.slice(1))(padOverrideWords(start))}. KiCad writes it into the footprint and plots it; the copper is not touched.</p>
     <div className="pcbd-actions"><button className="btn primary" disabled={!changed || !valid || busy} onClick={async () => { setBusy(true); await apply(value); setBusy(false); }}>{busy ? 'Applying…' : 'Apply'}</button></div>
   </>;
 }
