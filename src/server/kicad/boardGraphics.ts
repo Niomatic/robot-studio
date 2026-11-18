@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { dimensionGeometry, graphicSide, pcbMask, type PcbGraphic } from '@core/pcbGraphics';
+import { dimensionGeometry, dimensionLabel, graphicSide, pcbMask, type PcbGraphic } from '@core/pcbGraphics';
 import type { Pcb, Vec2 } from '@core/types';
 import { nativeRuleAreas } from './scopedRules';
 
@@ -31,8 +31,10 @@ export function nativeGraphic(graphic: PcbGraphic, origin: { x: number; y: numbe
     case 'polygon': return [`(gr_poly (pts ${graphic.points.map((point) => `(xy ${xy(point)})`).join(' ')}) ${tail(` (fill ${graphic.filled ? 'yes' : 'no'})`)})`];
     case 'dimension': {
       // KiCad's height is the offset with the opposite sign: negative stands left of start → end, as the board is seen.
-      const { text } = dimensionGeometry(graphic), precision = units === 'mm' ? 2 : units === 'in' ? 3 : 0;
-      return [`(dimension (type aligned) ${layer} (uuid ${quote(graphicUuid(graphic.id))}) (pts (xy ${xy(graphic.from)}) (xy ${xy(graphic.to)})) (height ${number(-graphic.offset)}) (format (prefix "") (suffix "") (units ${DIMENSION_UNITS[units]}) (units_format 1) (precision ${precision}) (suppress_zeroes yes)) (style (thickness ${number(graphic.width)}) (arrow_length 1.27) (text_position_mode 0) (arrow_direction outward) (extension_height 0.58642) (extension_offset 0.5) (keep_text_aligned yes)) (gr_text "" (at ${xy(text)} 0) ${layer} (uuid ${quote(graphicUuid(`${graphic.id}:text`))}) (effects (font (size ${number(graphic.height)} ${number(graphic.height)}) (thickness ${number(graphic.width)})))))`];
+      // No suppress_zeroes: the parser our native paths read boards with does not know it (and KiCad 10 refuses the older
+      // suppress_zeros). The precision is the decimals the value needs, so KiCad writes what the window does.
+      const { text, length } = dimensionGeometry(graphic), label = dimensionLabel(length, units).split(' ')[0], precision = label.includes('.') ? label.split('.')[1].length : 0;
+      return [`(dimension (type aligned) ${layer} (uuid ${quote(graphicUuid(graphic.id))}) (pts (xy ${xy(graphic.from)}) (xy ${xy(graphic.to)})) (height ${number(-graphic.offset)}) (format (prefix "") (suffix "") (units ${DIMENSION_UNITS[units]}) (units_format 1) (precision ${precision})) (style (thickness ${number(graphic.width)}) (arrow_length 1.27) (text_position_mode 0) (arrow_direction outward) (extension_height 0.58642) (extension_offset 0.5) (keep_text_aligned yes)) (gr_text "" (at ${xy(text)} 0) ${layer} (uuid ${quote(graphicUuid(`${graphic.id}:text`))}) (effects (font (size ${number(graphic.height)} ${number(graphic.height)}) (thickness ${number(graphic.width)})))))`];
     }
     case 'text': return [`(gr_text ${quote(graphic.text)} (at ${xy(graphic.at)} ${number(graphic.rotation)}) ${layer} (uuid ${quote(graphicUuid(graphic.id))}) (effects (font (size ${number(graphic.height)} ${number(graphic.height)}) (thickness ${number(graphic.width)}))${graphicSide(graphic.layer) === 'bottom' ? ' (justify mirror)' : graphic.justify === 'left' ? ' (justify left)' : ''}))`];
   }

@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 import { boardCircuit } from '@core/boardCircuit';
 import { applyCommand } from '@core/commands';
 import { localEda } from '../eda/Eda';
+import { loadEda } from '../eda/sidecar';
 import { resolvePcbModel } from '../pcbModels';
 import { configureNativeBoard } from './board';
 import { electricalFixture, fixtureLookup } from './fixture';
@@ -22,6 +23,8 @@ it('native KiCad reads the fabrication drawing: its dimensions measure the board
   const bundle = await nativeFootprintBundle(await configureNativeBoard(await localEda.kicadPcb(boardCircuit(project, lookup)), project.pcb), project, lookup, resolvePcbModel);
   writeFootprintBundle(folder, bundle.files);
   writeFileSync(board, bundle.text);
+  // The board with its dimensions must still be read by the parser our native paths use (kicadts), not only by KiCad.
+  expect(((await loadEda()) as unknown as { KicadPcb: { parse(text: string): unknown[] } }).KicadPcb.parse(bundle.text)).toHaveLength(1);
   const script = join(folder, 'dimensions.py');
   writeFileSync(script, 'import pcbnew, sys\nfor item in pcbnew.LoadBoard(sys.argv[1]).GetDrawings():\n    if item.GetClass().startswith("PCB_DIM"): print(item.GetText())\n');
   const read = await runKicad(python, ['-I', script, board], { timeoutMs: 60_000 });

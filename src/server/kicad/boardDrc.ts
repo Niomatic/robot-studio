@@ -11,7 +11,7 @@ import { nativeFootprintBundle, writeFootprintBundle } from './footprintBundle';
 import { locateKicad } from './locator';
 import { processFailure, runKicad } from './process';
 import { parseReport, type KicadFinding } from './report';
-import { checkNativeRegions, fillNativeZones, keepoutsRestrictCopper, needsNativeFill } from '../zones/provider';
+import { checkNativeRegions, fillNativeZones, keepoutsRestrictCopper, needsNativeFill, UNFILLED_ARTEFACTS } from '../zones/provider';
 
 /** `refill: false` checks the board as it stands, its regions not filled again (brief 158). */
 export interface NativeBoardDrcOptions { toolsDir?: string; signal?: AbortSignal; refill?: boolean }
@@ -48,6 +48,6 @@ export async function nativeBoardDrc(project: Project, lookup: ModuleLookup, eda
     if (result.code === 5 && !report.findings.length) throw new Error('Native board checking reported violations without rule findings.');
     // Without its pours KiCad cannot tell what they join: connections are the board's own connectivity's to judge then (brief 158).
     const unfilled = needsNativeFill(project.pcb) && options.refill === false;
-    return { findings: unfilled ? report.findings.filter((finding) => finding.code !== 'kicad.drc.unconnected_items') : report.findings, origin };
+    return { findings: unfilled ? report.findings.filter((finding) => !UNFILLED_ARTEFACTS.has(finding.code)) : report.findings, origin };
   } finally { await rm(folder, { recursive: true, force: true }); }
 }

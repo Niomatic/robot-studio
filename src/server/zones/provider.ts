@@ -38,6 +38,12 @@ export async function locateZoneEngine(options: NativeZoneOptions = {}): Promise
   return { ...cli, path: executable, engine: 'kicad', python, supported: true };
 }
 
+/**
+ * What KiCad says of connections on a board whose regions are not filled (brief 158): a pad, a via or a track joined only
+ * through a pour looks unconnected or dangling. The board's own connectivity, which counts the last fill, judges those.
+ */
+export const UNFILLED_ARTEFACTS = new Set(['kicad.drc.unconnected_items', 'kicad.drc.via_dangling', 'kicad.drc.track_dangling']);
+
 /** Whether this board's copper has to go through KiCad's filler: pours, keepouts or teardrops. */
 export const needsNativeFill = (pcb: Project['pcb']): boolean => !!(pcb.zones?.length || pcb.keepouts?.length || pcb.teardrops);
 
@@ -56,7 +62,7 @@ export const keepoutsRestrictCopper = (pcb: Project['pcb']): boolean => !!pcb.ke
  */
 export async function checkNativeRegions(project: Project, lookup: ModuleLookup, eda: EdaApi, options: NativeZoneOptions = {}): Promise<{ findings: KicadFinding[]; origin: Vec2 }> {
   const { checked } = await runNative(project, lookup, eda, options, undefined, true);
-  return { findings: checked!.findings.filter((finding) => finding.code !== 'kicad.drc.unconnected_items'), origin: checked!.origin };
+  return { findings: checked!.findings.filter((finding) => !UNFILLED_ARTEFACTS.has(finding.code)), origin: checked!.origin };
 }
 
 /**

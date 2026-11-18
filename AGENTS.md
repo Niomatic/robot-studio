@@ -3789,6 +3789,9 @@ Evidence: `docs/verification/2026-11-15-pcb-netclasses.md`.
 
 ### Things that bit us (read before you repeat them)
 
+- **Our native paths read KiCad boards with kicadts, which knows fewer tokens than KiCad.** A dimension written as KiCad 10
+  writes it (`suppress_zeroes`) stopped every path that parses the board with kicadts; kicadts's spelling (`suppress_zeros`)
+  KiCad 10 refuses. Whatever is written into a native board is read back by both in a test.
 - **`kicad-cli pcb export pdf --mode-single` ignores `--common-layers`.** The board outline given there was simply not
   plotted — the fabrication drawing and brief 158's assembly drawings came out without their board. On one page, the
   outline is one of `--layers`; `--common-layers` works with `--mode-multipage` only. Look at what KiCad plotted (rasterise
