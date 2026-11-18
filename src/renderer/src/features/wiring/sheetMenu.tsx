@@ -1,4 +1,4 @@
-import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Layers, Maximize, Minus, MoveRight, PanelRight, PenLine, Square, Pencil, Plus, RefreshCw, RotateCw, Rows3, Ruler, Scan, Search, Settings2, ShieldCheck, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap, Equal } from 'lucide-react';
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Layers, Maximize, Minus, MoveRight, PanelRight, PenLine, Square, Pencil, Plus, RefreshCw, RotateCw, Rows3, Rows4, Ruler, Scan, Search, Settings2, ShieldCheck, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap, Equal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PCB_ALIGN_NAMES, type PcbAlign } from '@core/pcbAlign';
 import type { ShapeKind } from '@core/schematicShapes';
@@ -97,6 +97,12 @@ export interface SheetActions {
   removeShape(id: string): void;
   /** Opens the page's frame and title block. */
   frame(): void;
+  /** Buses (brief 166, S3b): one drawn from the point right-clicked; a bus's members and name, its line drawn again, removed. */
+  drawBus(): void;
+  busOf(id: string): { name: string; nets: string[] } | undefined;
+  editBus(id: string): void;
+  redrawBus(id: string): void;
+  removeBus(id: string): void;
   fit(): void;
   actualSize(): void;
   togglePins(): void;
@@ -170,6 +176,8 @@ function addItems(act: SheetActions): MenuItem[] {
       { label: 'A line', detail: 'Click where it ends', icon: <Minus size={ICON} />, run: () => act.drawShape('line') },
       { label: 'An arrow', detail: 'Click where it points', icon: <MoveRight size={ICON} />, run: () => act.drawShape('arrow') },
       { label: 'A rectangle', detail: 'Click its other corner', icon: <Square size={ICON} />, run: () => act.drawShape('rect') },
+      'separator',
+      { label: 'A bus', detail: 'Click its corners, Enter, then choose its nets', icon: <Rows4 size={ICON} />, run: act.drawBus },
     ]),
   ];
 }
@@ -180,6 +188,15 @@ function addItems(act: SheetActions): MenuItem[] {
  * dock are — adding at the point above all (brief 166).
  */
 export function sheetMenu(project: Project, target: Element, act: SheetActions): { title: string; items: MenuItem[] } {
+  // A bus (brief 166, S3b): its members and name, its line drawn again, taken away.
+  const busId = target.closest('[data-bus-id]')?.getAttribute('data-bus-id');
+  const bus = busId && act.editable ? act.busOf(busId) : undefined;
+  if (busId && bus) return { title: `Bus ${bus.name} · ${bus.nets.length} nets`, items: [
+    { label: 'Members and name…', icon: <Rows4 size={ICON} />, run: () => act.editBus(busId) },
+    { label: 'Draw its line again', detail: 'From here: click its corners, Enter', icon: <PenLine size={ICON} />, run: () => act.redrawBus(busId) },
+    'separator',
+    { label: 'Delete the bus', detail: 'Its nets are drawn as wires again; nothing is disconnected', icon: <Trash2 size={ICON} />, run: () => act.removeBus(busId) },
+  ] };
   const shapeId = target.closest('[data-shape-id]')?.getAttribute('data-shape-id');
   const shape = shapeId && act.editable ? act.shapeOf(shapeId) : undefined;
   if (shapeId && shape) {

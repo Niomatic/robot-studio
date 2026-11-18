@@ -1,3 +1,4 @@
+import { pruneBuses } from './schematicBuses';
 import { applyAssemblyCommand, type AssemblyCommand } from './commands/assemblies';
 import { applyBoardCommand, type BoardCommand } from './commands/boards';
 import { applyControlCommand, type ControlCommand } from './commands/controls';
@@ -163,6 +164,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'schematic.frame.set':
     case 'schematic.shape.set':
     case 'schematic.shape.remove':
+    case 'schematic.bus.set':
+    case 'schematic.bus.remove':
       result = applySchematicPageCommand(p, cmd, lookup);
       break;
     case 'schematic.erc.settings':
@@ -271,6 +274,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   pruneRoutes(p);
   // A drawn run goes when its net or one of its pins leaves.
   pruneSchematicWires(p);
+  // A bus loses the members whose nets are gone, and goes with the last (brief 166, S3b).
+  pruneBuses(p);
   if (['net.connect', 'board.assign', 'board.remove'].includes(cmd.type)) { prunePcbRoutingReferences(p); prunePcbZoneReferences(p); }
   const now = new Date().toISOString();
   stampSchematicEdits(project, p, makeLookup(project, library), makeLookup(p, library), now);

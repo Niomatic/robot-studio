@@ -16,9 +16,10 @@ export function registerNetTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
       input: {
         pins: z.array(z.string()).min(1).describe('"PART.PIN" references'), net: z.string().optional().describe('Existing net to extend'), netName: z.string().optional(),
         via: z.array(z.tuple([z.number(), z.number()])).max(64).optional().describe('With exactly two pins: the corners [x, y] (sheet units) the run between them is drawn through, in order, as draw_schematic_wires stores it. Omit to let the sheet route it.'),
+        diagonal: z.boolean().optional().describe('With via: the run\'s corners are 45° bends instead of square ones.'),
       },
     },
-    (a) => run({ type: 'net.connect', pins: a.pins.map(pinRef), net: a.net, name: a.netName, ...(a.via ? { via: a.via } : {}) }),
+    (a) => run({ type: 'net.connect', pins: a.pins.map(pinRef), net: a.net, name: a.netName, ...(a.via ? { via: a.via, ...(a.diagonal ? { diagonal: true } : {}) } : {}) }),
   );
 
   tool('disconnect_pins', { description: 'Take pins off their nets. A net left with fewer than two pins disappears.', write: true, input: { pins: z.array(z.string()).min(1) } }, (a) =>

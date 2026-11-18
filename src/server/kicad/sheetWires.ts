@@ -6,6 +6,7 @@ import { projectForSchematicScope } from '@core/schematicScope';
 import { boardSheets } from '@core/schematicSheets';
 import type { SymbolSide } from '@core/symbols';
 import type { ModuleLookup, PartInstance, PinRef, Project } from '@core/types';
+import { entrySide, type BusEntry } from '@core/schematicBuses';
 
 /** A net that a board page draws with wires, as KiCad holds it. */
 export interface PageWires {
@@ -17,6 +18,9 @@ export interface PageWires {
   name?: { at: WirePoint; side: SymbolSide };
   /** Pins that keep their label too: runs drawn by hand that the router could not complete. */
   labelled: PinRef[];
+  /** A bus member (brief 166, S3b): its entries on its bus, and a label of its name at each, which joins its pieces in KiCad. */
+  entries?: BusEntry[];
+  names?: { at: WirePoint; side: SymbolSide }[];
 }
 
 const EPS = 1e-6;
@@ -155,8 +159,10 @@ export function pageWires(project: Project, lookup: ModuleLookup, at: (part: Par
     const symbols = sheetSymbols(projectForSchematicScope(placed, lookup, { kind: 'board', boardId: board.id, sheetId: sheet.id }), lookup, true, null);
     if (!symbols.length) continue;
     const page = pageFor(pageOf(symbols[0].part.id)), where = `${board.id}/${sheet.id}`;
-    for (const view of sheetNets(placed, lookup, symbols)) {
+    for (const view of sheetNets(placed, lookup, symbols, sheet.buses)) {
       if (!view.segments.length) continue;
+      // A bus member with pins on other pages keeps a label at each pin: the bus only gathers what is on its page.
+      if (view.bus && view.offSheet.length) { warnings.push(`${view.net.name} is on a bus of ${where} but has pins on other pages; it is exported with labels and no bus entry.`); continue; }
       const segments = split(view);
       const own = new Set(view.net.nodes.map(pinKey));
       const foreignPin = page.pins.find((pin) => !own.has(pin.pin) && segments.some((segment) => onSegment(pin.at, segment)));
@@ -174,6 +180,11 @@ export function pageWires(project: Project, lookup: ModuleLookup, at: (part: Par
   const taken = new Map([...pages.values()].map((page): [Page, Box[]] => [page, page.pins.filter((pin) => netOf.has(pin.pin) && !bare.has(pin.pin)).map((pin) => labelBox(pin.at, opposite[pin.side], netOf.get(pin.pin)!))]));
   const nets = new Map<string, PageWires>();
   for (const { view, page, where, segments } of accepted) {
+    // A bus member is named at each of its entries, its label's body away from the bus: its pieces are one net by that name.
+    if (view.bus) {
+      nets.set(view.net.id, { segments, junctions: junctionsOf(segments, view), labelled: [], entries: view.bus.entries, names: view.bus.entries.map((entry) => ({ at: entry.at, side: opposite[entrySide(entry)] })) });
+      continue;
+    }
     const name = view.labelEnds.length ? undefined : nameOf(view, segments, page, taken.get(page)!);
     if (!view.labelEnds.length && !name) {
       warnings.push(`${view.net.name} is drawn with wires on ${where}, but no point of them is free for the label that names it in KiCad; it is exported with labels.`);

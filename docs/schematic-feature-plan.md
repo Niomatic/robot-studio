@@ -13,8 +13,7 @@ label at that pin. Part ids are reference designators that never change (AGENTS.
 (renumbering) is not built. What follows keeps both.
 
 Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** built for brief 166 (S2 on the owner's "Start S2" the same day) · **S3** the step
-the owner started the same day ("Start S3"), built in batches — **S3a** built, **S3b** … **S3d** still to come: buses and 45° wires;
-the symbol editor with pins on all four sides of a box, turned connectors, KiCad's symbol libraries and several units of a
+the owner started the same day ("Start S3"), built in batches — **S3a** and **S3b** built, **S3c**, **S3d** still to come: the symbol editor with pins on all four sides of a box, turned connectors, KiCad's symbol libraries and several units of a
 chip; opening a `.kicad_sch`.
 
 ## 1. Placing
@@ -40,8 +39,8 @@ chip; opening a `.kicad_sch`.
 | No-connect flags, a net drawn with labels by choice | ✓ | brief 150 |
 | A segment dragged across itself | ✓ | brief 114 |
 | A bend dragged by itself, a wire broken in two | S2 | a selected net's bends are handles; Shift+drag on a segment breaks it into a bend there. Next to a pin the pin holds the bend's height |
-| 45° wires | ✗ S3b | the sheet's wires are orthogonal |
-| Buses (D[0..7]) and bus entries | ✗ S3b | a drawing of several nets as one line; the model needs a bus as a named group of nets |
+| 45° wires | S3b | while a wire is drawn, Shift+Space switches square and 45° corners: straight, then the slant; into the last pin the slant comes first. A run keeps its 45° when its bends are dragged; a slanted segment has no drag handle. `diagonal` on `draw_schematic_wires` and `connect_pins` |
+| Buses and bus entries | S3b | a bus is a page's named group of nets drawn as one line (Draw from here ▸ A bus, its corners clicked, Enter, then its nets chosen): each member reaches it from its pins through a 45° entry with its name, routed round the symbols, each at a place of its own; its pins are not wired to each other on that page. Members, name and line from its right-click. KiCad gets the bus, its entries, a label of the net's name at each entry and a group bus label NAME{A B}; its ERC is clean and its netlist the same. `set_schematic_bus` |
 | Net classes on the sheet | S2 | a wire's right-click has Net class ▸, the page's board's classes with the net's own marked; the same record as Board setup (brief 127) |
 | Directives on the sheet (a differential pair, a net's length) | S3a | a wire's right-click: Differential pair ▸ (the other half of its name first, then a net joining the same parts), Length target…; a tag on the wire says them ("USB + · 50 ±1 mm"). They are the board's routing rules (`Pcb.routing`), the PCB's router and checks read them; `get_schematic_sheet` gives each net's |
 | A connection between boards | ✓ | the System overview; a net's off-page pins are labels with ↗ |
@@ -107,7 +106,7 @@ chip; opening a `.kicad_sch`.
 ## 9. The right-click menus (brief 123), as they are after S1
 
 - **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, Module, Note, Draw from
-  here ▸ (a line, an arrow, a rectangle); Paste here; New page of this board; Frame and title block…; Find…; Electrical rule
+  here ▸ (a line, an arrow, a rectangle, a bus); Paste here; New page of this board; Frame and title block…; Find…; Electrical rule
   check; Select all; Fit; 100 %; the pins shown.
 - **A pin** — Connect from here (a wire with corners), Connect to GND / the board's supplies, Connect to a net…,
   Disconnect from *net*, Mark as not connected — then its unit's items.
@@ -117,6 +116,7 @@ chip; opening a `.kicad_sch`.
   Differential pair ▸; Length target…;
   **Rename…**; **Delete connection**.
 - **A line, an arrow or a rectangle** — Draw it dashed / solid, Turn it into an arrow / take its head away, Delete.
+- **A bus** — Members and name…, Draw its line again, Delete the bus.
 - **A note** — Edit, Frame on / off, Delete.
 - **The navigator** — a group's head: Add …, Show the list, Picture; a board: Open, Add a page, Add a component,
   Manage, Picture, Export, Remove; a page: Open, Add a component, Rename, Move up / down, Delete; a device: Show, Details,
@@ -132,4 +132,6 @@ Every S1 feature is a command with its MCP tool: `part.add` takes `schematic` (w
 `get_schematic_sheet` gives a page's notes. S2 added `run_schematic_erc` / `get_schematic_erc`, `set_schematic_frame`,
 `set_schematic_shape` / `remove_schematic_shapes` and `move_schematic_sheet`; a page's frame and shapes are in its sheet.
 S3a added `set_schematic_erc_settings` / `get_schematic_erc_settings` and `repeat_schematic_parts`; directives are
-`set_pcb_configuration` routing, and `get_schematic_sheet` gives each net's.
+`set_pcb_configuration` routing, and `get_schematic_sheet` gives each net's. S3b added `set_schematic_bus` /
+`remove_schematic_buses` and `diagonal` on drawn runs; a page's buses are in its sheet, and its drawing says which nets are
+drawn on a bus, with their entries.

@@ -18,7 +18,7 @@ function setup(editable = true) {
     selectAll: vi.fn(), connectFrom: vi.fn(), supplies: [{ id: 'G', name: 'GND', ground: true }, { id: 'V', name: '3V3', ground: false }], connectTo: vi.fn(), connectToNet: vi.fn(), netOfPin: () => undefined, disconnect: vi.fn(),
     noConnect: vi.fn(), flagged: () => false, labels: vi.fn(), selectNet: vi.fn(), routeAutomatically: vi.fn(), renameNet: vi.fn(), removeNet: vi.fn(),
     addHere: vi.fn(), noteHere: vi.fn(), editNote: vi.fn(), frameNote: vi.fn(), noteFramed: () => false, removeNote: vi.fn(),
-    add: vi.fn(), newPage: vi.fn(), find: vi.fn(), erc: vi.fn(), netClassesOf: () => null, setNetClass: vi.fn(), directivesOf: () => null, pairWith: vi.fn(), unpair: vi.fn(), lengthTarget: vi.fn(), drawShape: vi.fn(), shapeOf: () => ({ kind: 'line' as const, dashed: false }), setShape: vi.fn(), removeShape: vi.fn(), frame: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn(),
+    add: vi.fn(), newPage: vi.fn(), find: vi.fn(), erc: vi.fn(), netClassesOf: () => null, setNetClass: vi.fn(), directivesOf: () => null, pairWith: vi.fn(), unpair: vi.fn(), lengthTarget: vi.fn(), drawShape: vi.fn(), shapeOf: () => ({ kind: 'line' as const, dashed: false }), setShape: vi.fn(), removeShape: vi.fn(), frame: vi.fn(), drawBus: vi.fn(), busOf: () => undefined, editBus: vi.fn(), redrawBus: vi.fn(), removeBus: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn(),
   };
   return { project, act };
 }

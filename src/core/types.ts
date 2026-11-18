@@ -31,6 +31,7 @@ import type { PcbViewSettings } from './pcbView';
 import type { RobotView } from './robotView';
 import type { PcbFootprint } from './pcbFootprint';
 import type { SchematicErcSettings } from './schematicErcSettings';
+import type { SchematicBus } from './schematicBuses';
 export type { PcbCopperLayer } from './pcbConfiguration';
 
 export type Vec2 = [number, number];
@@ -677,6 +678,8 @@ export interface SchematicSheet {
   shapes?: SheetShape[];
   /** The page's drawing frame with the title block (brief 166); none when absent. */
   frame?: SchematicFrame;
+  /** Buses drawn on the page (brief 166, S3b): nets drawn as one line; drawing only. */
+  buses?: SchematicBus[];
 }
 
 /** The first board uses Project.pcb; later boards own their layout here. */

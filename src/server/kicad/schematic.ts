@@ -9,6 +9,8 @@ import { loadEda, type EdaModules } from '../eda/sidecar';
 import { intentionalUnused, nativePinFlags, sourcePinPolicy } from './pinPolicy';
 import { kicadPicture } from './sheetPictures';
 import { pageWires } from './sheetWires';
+import { busItems, withRaw } from './sheetBuses';
+import type { BusEntry } from '@core/schematicBuses';
 import { pageItems } from './sheetNotes';
 import { symbolLibrary } from './symbolLibrary';
 import { symbolProvenance } from './symbolProvenance';
@@ -51,7 +53,7 @@ export function schematicCircuit(project: Project, lookup: ModuleLookup, options
  * a part's picture keeps its band (generateSchematic puts the picture in it). Everything else is
  * joined by a global label at each pin. A derived sheet arranged afresh (the carrier's) has no drawing to carry.
  */
-function nativeCircuit(project: Project, lookup: ModuleLookup, options: CircuitOptions): { circuit: CircuitElement[]; warnings: string[] } {
+function nativeCircuit(project: Project, lookup: ModuleLookup, options: CircuitOptions): { circuit: CircuitElement[]; warnings: string[]; entries: Map<string, BusEntry[]> } {
   const drawing = options.drawing ?? true;
   const arranged = arrangeSchematic(project, lookup);
   const out: CircuitElement[] = [{ type: 'source_group', source_group_id: 'root', is_subcircuit: true, subcircuit_id: 'root' }];
@@ -128,8 +130,14 @@ function nativeCircuit(project: Project, lookup: ModuleLookup, options: CircuitO
       const at = point(drawn.name.at.x, drawn.name.at.y);
       out.push({ type: 'schematic_net_label', ...sheet, schematic_net_label_id: `name_${index}`, source_net_id: sourceNet, text: net.name, center: at, anchor_position: at, anchor_side: drawn.name.side });
     }
+    for (const [i, name] of (drawn.names ?? []).entries()) {
+      const at = point(name.at.x, name.at.y);
+      out.push({ type: 'schematic_net_label', ...sheet, schematic_net_label_id: `entry_${index}_${i}`, source_net_id: sourceNet, text: net.name, center: at, anchor_position: at, anchor_side: name.side });
+    }
   });
-  return { circuit: out, warnings: wires.warnings };
+  // Bus members drawn as wires to their entries: the entries the page writes beside its bus (brief 166, S3b).
+  const entries = new Map([...wires.nets].flatMap(([id, drawn]) => (drawn.entries ? [[id, drawn.entries] as const] : [])));
+  return { circuit: out, warnings: wires.warnings, entries };
 }
 
 interface ExportedSymbol {
@@ -176,8 +184,9 @@ export function validateSchematicFilename(filename: string): void {
  * holds its parts, placed from one of its symbols, and every page's title block: the robot and the page, the board and the
  * page's number, the revision, company and who drew it, the date the page was last edited.
  */
-function writePages(eda: SchematicEda, project: Project, lookup: ModuleLookup, outputs: ExportedSchematic[]): { written: number; left: number } {
+function writePages(eda: SchematicEda, project: Project, lookup: ModuleLookup, outputs: ExportedSchematic[], busEntries: Map<string, BusEntry[]>): { written: number; left: number; raw: Map<ExportedSchematic, string[]> } {
   let written = 0;
+  const raw = new Map<ExportedSchematic, string[]>();
   const pages = new Set<string>();
   const parse = (text: string) => eda.KicadSch.parse(text) as Parameters<typeof pageItems>[0] extends (text: string) => infer R ? R : never;
   for (const output of outputs) {
@@ -206,11 +215,13 @@ function writePages(eda: SchematicEda, project: Project, lookup: ModuleLookup, o
     output.polylines = [...(output.polylines ?? []), ...items.polylines];
     if (items.titleBlock) output.titleBlock = items.titleBlock;
     written += items.texts.length;
+    const buses = busItems(project, sheet.buses ?? [], busEntries, key, toKicad);
+    if (buses.length) raw.set(output, buses);
   }
   // Only the boards this export holds parts of: exporting one board leaves the others' notes out on purpose.
   const all = projectBoards(project).filter((board) => project.parts.some((part) => boardOfPart(project, part.id) === board.id))
     .reduce((count, board) => count + boardSheets(project, board.id).reduce((n, sheet) => n + (sheet.notes?.length ?? 0), 0), 0);
-  return { written, left: all - written };
+  return { written, left: all - written, raw };
 }
 
 function separateHierarchy(output: ExportedSchematic, project: Project, lookup: ModuleLookup): void {
@@ -269,7 +280,7 @@ export async function generateSchematic(project: Project, lookup: ModuleLookup, 
   const rootFilename = options.rootFilename ?? 'robot.kicad_sch';
   validateSchematicFilename(rootFilename);
   const drawing = options.drawing ?? true;
-  const { circuit, warnings: drawingWarnings } = nativeCircuit(project, lookup, options);
+  const { circuit, warnings: drawingWarnings, entries: busEntries } = nativeCircuit(project, lookup, options);
   const expected = circuit.filter((element) => element.type === 'schematic_component').length;
   if (!expected) throw new Error('There are no electrical parts to export as a schematic.');
   const eda = await loadEda() as SchematicEda;
@@ -357,10 +368,11 @@ export async function generateSchematic(project: Project, lookup: ModuleLookup, 
     const image = drawing ? pictureImage(eda, project, lookup, part, symbol) : null;
     if (image) { output.images = [...(output.images ?? []), image]; pictured++; }
   }
-  const notes = drawing ? writePages(eda, project, lookup, outputs.map(({ output }) => output)) : { written: 0, left: 0 };
+  const notes = drawing ? writePages(eda, project, lookup, outputs.map(({ output }) => output), busEntries) : { written: 0, left: 0, raw: new Map<ExportedSchematic, string[]>() };
   for (const { output } of outputs) separateHierarchy(output, project, lookup);
   const libraryFiles = symbolLibrary(outputs.map(({ output }) => output), eda.SymbolLibId);
-  const files = Object.fromEntries(outputs.map(({ filename, output }) => [filename, output.getString()]));
+  // What the pinned EDA core has no object for — a bus, its entries — goes into the page as KiCad writes it (brief 166, S3b).
+  const files = Object.fromEntries(outputs.map(({ filename, output }) => [filename, withRaw(output.getString(), notes.raw.get(output))]));
   if (Object.values(files).some((text) => !text.startsWith('(kicad_sch'))) throw new Error('The EDA core returned an invalid KiCad schematic; nothing was exported.');
   return { text: files[rootFilename], ...(hierarchy ? { files } : {}), libraryFiles, ...(project.ercSettings ? { erc: project.ercSettings } : {}), pinPolicy: sourcePinPolicy(project, lookup, options.markUnused), uuidParts, uuidPins, warnings: [
     'Symbols represent the catalog modules and their external pins; circuitry inside purchased modules is not expanded.',

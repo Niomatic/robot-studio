@@ -1,3 +1,4 @@
+import { normalizeBuses } from './schematicBuses';
 import { boardById, boardOfPart, partsForBoard, projectBoards, projectForBoard } from './boards';
 import type { Board, PartInstance, Project, SchematicSheet } from './types';
 import { normalizeNotes } from './schematicNotes';
@@ -10,9 +11,9 @@ export const isEditTime = (value: unknown): value is string => typeof value === 
 const firstSheet = (): SchematicSheet => ({ id: DEFAULT_SCHEMATIC_SHEET_ID, name: 'Main schematic' });
 const withNotes = (notes: SchematicSheet['notes']) => (notes ? { notes } : {});
 /** A page's shapes and frame, checked: present only when it has them. */
-function drawn(sheet: SchematicSheet, where: string): Pick<SchematicSheet, 'shapes' | 'frame'> {
-  const shapes = normalizeShapes(sheet.shapes, where), frame = normalizeFrame(sheet.frame, where);
-  return { ...(shapes ? { shapes } : {}), ...(frame ? { frame } : {}) };
+function drawn(sheet: SchematicSheet, where: string): Pick<SchematicSheet, 'shapes' | 'frame' | 'buses'> {
+  const shapes = normalizeShapes(sheet.shapes, where), frame = normalizeFrame(sheet.frame, where), buses = normalizeBuses(sheet.buses, where);
+  return { ...(shapes ? { shapes } : {}), ...(frame ? { frame } : {}), ...(buses ? { buses } : {}) };
 }
 
 /** A legacy physical board has one implicit drawing, without duplicating its PCB or nets. */

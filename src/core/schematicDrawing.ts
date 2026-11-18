@@ -1,3 +1,4 @@
+import { busEntryFor, busOf, entrySide, type BusEntry, type SchematicBus } from './schematicBuses';
 import { AUTO_NET } from './commands/shared';
 import { isStandardId } from './library/standard';
 import { schematicPicture, schematicTitle, symbolLayout, symbolMirror, symbolTurn, type SymbolLayout } from './schematic';
@@ -37,7 +38,7 @@ export interface End {
 }
 
 /** One run of a net as drawn: from a pin to a pin, through its points (the pins first and last). */
-export interface SheetLink { from: End; to: End; points: WirePoint[] }
+export interface SheetLink { from: End; to: End; points: WirePoint[]; /** Drawn with 45° corners (brief 166, S3b). */ diagonal?: boolean }
 
 export interface SheetNet {
   net: Net;
@@ -58,6 +59,8 @@ export interface SheetNet {
   junctions: WirePoint[];
   /** Where this net's horizontal wires hop over another net's. */
   hops: WirePoint[];
+  /** Drawn on a bus of this page (brief 166, S3b): its entries on the bus, where its wires end and its name is written. */
+  bus?: { id: string; entries: BusEntry[] };
   /** What a label at a pin says. */
   labelText: string;
   /** A supply or ground net. */
@@ -163,7 +166,7 @@ function drawnLinks(project: Project, net: Net, ends: End[]): WireLink<End>[] {
   const byKey = new Map(ends.map((end) => [pinKey(end.ref), end]));
   return (project.schematicWires?.[net.id] ?? []).flatMap((wire) => {
     const [a, b] = [byKey.get(pinKey(wire.from)), byKey.get(pinKey(wire.to))];
-    return a && b ? [{ a, b, points: wirePath(a, wire.via, b) }] : [];
+    return a && b ? [{ a, b, points: wirePath(a, wire.via, b, wire.diagonal), ...(wire.diagonal ? { diagonal: true } : {}) }] : [];
   });
 }
 
@@ -197,8 +200,27 @@ function crossings(views: SheetNet[]): void {
   });
 }
 
+/**
+ * A net drawn on a bus (brief 166, S3b): from each of its pins a wire to its entry on the bus, the 45° entry, its name there.
+ * The bus is the connection on the page: its pins are not routed to each other.
+ */
+function busMember(net: Net, ends: End[], offSheet: PinRef[], bus: SchematicBus, obstacles: Box[], foreign: WireSegment[], taken: Set<string>): SheetNet {
+  // Each pin its own place on the bus, routed round the symbols as any wire is; straight when no way round is found.
+  const entries = ends.map((end) => busEntryFor(bus.points, end, taken));
+  const runs = ends.map((end, i) => {
+    const at: End = { ...entries[i].at, side: entrySide(entries[i]), ref: end.ref };
+    return routeConnections([end, at], obstacles, [], foreign)?.links[0]?.points ?? wirePath(end, [], at);
+  });
+  const geometry = wireGeometry(runs.flatMap((points) => segmentsOf(points)), ends);
+  return {
+    net, ends, labelled: false, labelEnds: [], supply: false, powerKind: null, powerGlyphs: [], offSheet,
+    segments: geometry.segments, paths: [], links: [], drawn: false, junctions: geometry.junctions, hops: [],
+    labelText: `${net.name}${offSheet.length ? ' ↗' : ''}`, bus: { id: bus.id, entries },
+  };
+}
+
 /** Electrical identities stay global; only their local drawing is routed here. */
-export function sheetNets(project: Project, lookup: ModuleLookup, symbols: Sym[]): SheetNet[] {
+export function sheetNets(project: Project, lookup: ModuleLookup, symbols: Sym[], buses: SchematicBus[] = []): SheetNet[] {
   const bodies: Box[] = symbols.map((s) => ({ x0: s.x + s.layout.body.x0, y0: s.y + s.layout.body.y0, x1: s.x + s.layout.body.x1, y1: s.y + s.layout.body.y1 }));
   const allPins = symbols.flatMap((s) => symbolLayout(s.def, undefined, !!s.picture, symbolTurn(s.part), symbolMirror(s.part)).pins.map((pin): End => ({ x: s.x + pin.x, y: s.y + pin.y, side: pin.side, ref: { partId: s.part.id, pinId: pin.pin.id } })));
   const symbolById = new Map(symbols.map((sym) => [sym.part.id, sym]));
@@ -218,15 +240,23 @@ export function sheetNets(project: Project, lookup: ModuleLookup, symbols: Sym[]
   const reserved: Box[] = symbols.flatMap(annotations);
   const nameBoxes = new Map<Net, Box>();
   const foreign: WireSegment[] = [];
+  // The places on each bus its entries already take: two members never share an entry.
+  const busTaken = new Map<string, Set<string>>();
   const views: SheetNet[] = project.nets.flatMap((net) => {
     const ends = net.nodes.map((ref) => endOf(symbols, ref)).filter((e): e is End => e !== null);
     if (!ends.length) return [];
     const local = new Set(ends.map((end) => pinKey(end.ref)));
     const offSheet = net.nodes.filter((ref) => !local.has(pinKey(ref)));
     const powerKind = netPowerKind(project, lookup, net);
+    const bus = powerKind ? undefined : busOf(buses, net.id);
     const own = new Set(net.nodes.map(pinKey));
     const pinObstacles = leads.filter(({ pin }) => !own.has(pinKey(pin.ref))).map(({ box }) => box);
     const obstacles = [...bodies, ...reserved, ...pinObstacles];
+    if (bus) {
+      const member = busMember(net, ends, offSheet, bus, obstacles, foreign, busTaken.get(bus.id) ?? busTaken.set(bus.id, new Set()).get(bus.id)!);
+      foreign.push(...member.segments);
+      return [member];
+    }
     // Supplies, nets that leave the sheet and nets somebody chose to label are drawn with labels; the rest as wires, by hand where somebody drew them.
     const byChoice = !powerKind && !offSheet.length && drawnAsLabels(project, net.id);
     const wired = !powerKind && !offSheet.length && !byChoice;
@@ -260,7 +290,7 @@ export function sheetNets(project: Project, lookup: ModuleLookup, symbols: Sym[]
       offSheet,
       segments: geometry?.segments ?? [],
       paths: [],
-      links: geometry?.links.map((link) => ({ from: link.a, to: link.b, points: link.points })) ?? [],
+      links: geometry?.links.map((link) => ({ from: link.a, to: link.b, points: link.points, ...((link as { diagonal?: boolean }).diagonal ? { diagonal: true } : {}) })) ?? [],
       drawn: drawn.length > 0,
       junctions: geometry?.junctions ?? [],
       hops: [],

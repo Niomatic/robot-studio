@@ -227,3 +227,19 @@
 .schematic-workspace .sheet-directive path { stroke: var(--sch-wire); stroke-width: 1.4; fill: none; }
 .schematic-workspace .sheet-directive text { fill: var(--sch-wire); font: 500 10px var(--mono); }
 .schematic-workspace .sheet-directive.strong rect { stroke-width: 1.8; }
+/* Buses (brief 166, S3b): a thick line in the wire's colour, its name at its start, each member's 45° entry with its name. */
+.schematic-workspace .sheet-bus-line { fill: none; stroke: var(--sch-wire); stroke-width: 5; stroke-linecap: square; stroke-linejoin: miter; }
+.schematic-workspace .sheet-bus-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: context-menu; }
+.schematic-workspace .sheet-bus-name { fill: var(--sch-wire); font: italic 15px 'Times New Roman', Georgia, serif; pointer-events: none; }
+.schematic-workspace .sheet-bus-entry line { stroke: currentColor; stroke-width: 1.8; }
+.schematic-workspace .sheet-bus-entry text { fill: currentColor; font: 12px 'Times New Roman', Georgia, serif; }
+.schematic-workspace .sheet-bus-entry.strong line { stroke-width: 2.5; }
+.schematic-workspace .sheet-bus-preview { fill: none; stroke: var(--accent); stroke-width: 5; stroke-dasharray: 10 6; opacity: .8; pointer-events: none; }
+.schematic-bus-search { display: flex; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-2); color: var(--text-3); }
+.schematic-bus-search input { flex: 1; border: 0 !important; background: transparent !important; padding-left: 0 !important; }
+.schematic-bus-nets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; max-height: 240px; margin-top: 8px; overflow-y: auto; }
+.schematic-bus-net { display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 5px; font: 11.5px var(--mono); cursor: pointer; }
+.schematic-bus-net:hover { background: var(--bg-2); }
+.schematic-bus-net input { width: auto !important; margin: 0; }
+.schematic-bus-net.off { color: var(--text-3); cursor: default; }
+.schematic-bus-net small { overflow: hidden; color: var(--text-3); font: 10px var(--font); text-overflow: ellipsis; white-space: nowrap; }

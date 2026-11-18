@@ -21,7 +21,8 @@ const xy = (p: { x: number; y: number }): [number, number] => [p.x, p.y];
 /** The page as the window draws it: where every symbol and pin is, and how each net is drawn — what an agent needs to draw wires itself. */
 function drawingOf(project: Project, lookup: ModuleLookup, boardId: string, sheetId: string) {
   const symbols = sheetSymbols(projectForSchematicScope(project, lookup, { kind: 'board', boardId, sheetId }), lookup, true, null);
-  const nets = sheetNets(project, lookup, symbols);
+  const page = schematicSheetById(project, boardId, sheetId);
+  const nets = sheetNets(project, lookup, symbols, page.buses);
   const netOf = new Map(project.nets.flatMap((net) => net.nodes.map((node): [string, string] => [pinKey(node), net.name])));
   return {
     grid: SCH.grid,
@@ -31,12 +32,14 @@ function drawingOf(project: Project, lookup: ModuleLookup, boardId: string, shee
       pins: layout.pins.map((pin) => ({ pin: `${part.id}.${pin.pin.id}`, at: [x + pin.x, y + pin.y], side: pin.side, ...(netOf.has(`${part.id}.${pin.pin.id}`) ? { net: netOf.get(`${part.id}.${pin.pin.id}`) } : {}) })),
     })),
     nets: nets.map((view) => ({
-      netId: view.net.id, net: view.net.name, drawnAs: view.labelled ? 'labels' : 'wires', ...(view.byChoice ? { labelsByChoice: true } : {}), byHand: view.drawn,
+      netId: view.net.id, net: view.net.name, drawnAs: view.bus ? 'bus' : view.labelled ? 'labels' : 'wires', ...(view.byChoice ? { labelsByChoice: true } : {}), byHand: view.drawn,
       ...(view.links.length ? { wires: view.links.map((link) => ({ from: pinKey(link.from.ref), to: pinKey(link.to.ref), points: link.points.map(xy) })) } : {}),
       ...(view.labelEnds.length ? { labels: view.labelEnds.map((end) => pinKey(end.ref)) } : {}),
       ...(view.junctions.length ? { junctions: view.junctions.map(xy) } : {}),
       ...(view.hops.length ? { hops: view.hops.map(xy) } : {}),
+      ...(view.bus ? { bus: view.bus.id, entries: view.bus.entries.map((entry) => ({ wireEnd: xy(entry.at), onBus: xy(entry.on) })), busWires: view.segments.map(([a, b]) => [xy(a), xy(b)]) } : {}),
     })),
+    buses: (page.buses ?? []).map((bus) => ({ id: bus.id, name: bus.name, nets: bus.nets.map((id) => project.nets.find((net) => net.id === id)?.name ?? id), points: bus.points })),
     // What the page shows that it is not: a pin resting on a wire or a pin it is not connected to, a flagged pin on a net.
     findings: sheetFindings(symbols, nets).map((finding) => ({ code: finding.code, pin: pinKey(finding.pin), at: [finding.x, finding.y], message: finding.message })),
   };
@@ -46,6 +49,7 @@ const wireSchema = z.object({
   from: z.string().describe('"PART.PIN" where the run starts'),
   to: z.string().describe('"PART.PIN" where it ends'),
   via: z.array(z.tuple([z.number(), z.number()])).max(MAX_SCHEMATIC_BENDS).optional().describe('Bend points [x, y] in sheet units, in order'),
+  diagonal: z.boolean().optional().describe('45° corners: between two points that share no axis the run goes straight, then slants at 45° (the last leg, into its pin, slants first). Square corners when absent.'),
 }).strict();
 
 /** Several drawings of one physical PCB, sharing the original parts and global nets. */
@@ -71,7 +75,7 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     description: `Draw one net's wires on its schematic sheet by hand, as a person drags them in the window: runs from a pin to a pin of that net, through bend points (sheet units; the grid is ${SCH.grid}, +y down; read pin anchors from get_schematic_sheet's drawing). Two points that share no axis are joined with a corner, so a run stays orthogonal and follows a symbol that is moved later. Runs that leave pins of the net apart are completed automatically. This draws, never connects: both ends must already be pins of the net (connect_pins first). Supply/ground nets and nets with pins on other sheets are drawn as labels; wires given for them are kept but not shown. wires: null returns the net to automatic routing; tidy_schematic does too for the nets of the symbols it moves. One undo step. Draw wires so a reader can follow them: short, few bends, no runs through symbols, crossings at right angles (they are drawn with a hop).`,
     write: true,
     input: { net: z.string().describe('Net name or id'), wires: z.array(wireSchema).max(MAX_SCHEMATIC_WIRES).nullable() },
-  }, ({ net, wires }) => run({ type: 'schematic.wires.set', net, wires: wires?.map((wire) => ({ from: pinRef(wire.from), to: pinRef(wire.to), via: wire.via ?? [] })) ?? null }));
+  }, ({ net, wires }) => run({ type: 'schematic.wires.set', net, wires: wires?.map((wire) => ({ from: pinRef(wire.from), to: pinRef(wire.to), via: wire.via ?? [], ...(wire.diagonal ? { diagonal: true as const } : {}) })) ?? null }));
   tool('draw_schematic_net_as_labels', {
     description: 'Draw one net with a label (its name) at each of its pins instead of wires — as a person chooses "Draw as labels" in the window — or as wires again (labels: false). Use it for a long run that would cross the page, or a bus of signals a reader follows by name; wires drawn by hand are kept for when it is wires again. Supplies, grounds and nets with pins on other pages are always labels. Drawing only: what is connected does not change. One undo step.',
     write: true,
@@ -127,6 +131,16 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     write: true,
     input: { boardId: z.string(), sheetId: z.string(), ids: z.array(z.string()).min(1) },
   }, (args) => run({ type: 'schematic.shape.remove', ...args }));
+  tool('set_schematic_bus', {
+    description: `Draw a bus on a board's page, or change one (id), as KiCad's and Altium's buses (brief 166): several nets drawn as one thick line, each member reaching it from its pins through a 45° bus entry with its name there — the pins of a member are no longer wired to each other on that page, the bus carries them. name is what the bus is called (a letter first, then letters, digits, _ . + -); nets are its members by name or id, each with a pin on the page, not a supply, on one bus of a page at most, named without spaces or braces; points is its line through its corners (sheet units, grid ${SCH.grid}, +y down), each segment horizontal or vertical — draw it beside the pins it gathers, e.g. a vertical line right of a column of pins. Drawing only: nothing is connected or disconnected. The KiCad export writes the bus, its entries and a group bus label NAME{A B C}. One Undo step.`,
+    write: true,
+    input: { boardId: z.string(), sheetId: z.string(), id: z.string().optional(), name: z.string().optional(), nets: z.array(z.string()).min(1).max(64).optional(), points: z.array(z.tuple([z.number(), z.number()])).min(2).max(64).optional() },
+  }, (args) => run({ type: 'schematic.bus.set', ...args }));
+  tool('remove_schematic_buses', {
+    description: 'Remove buses from a board\'s page by id: their members are drawn as wires (or labels) again. Nothing is disconnected. One Undo step.',
+    write: true,
+    input: { boardId: z.string(), sheetId: z.string(), ids: z.array(z.string()).min(1) },
+  }, (args) => run({ type: 'schematic.bus.remove', ...args }));
   tool('move_schematic_sheet', {
     description: 'Put a board\'s page at another place in its order (to counted from 0: 1 is second). The first page stays first. One Undo step.',
     write: true,

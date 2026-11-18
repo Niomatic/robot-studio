@@ -57,6 +57,6 @@ export function breakSegment(points: WirePoint[], index: number, at: WirePoint):
 export function wiresOf(links: SheetLink[], replaced?: { index: number; points: WirePoint[] }): SchematicWire[] {
   return links.map((link, i) => {
     const points = i === replaced?.index ? replaced.points : link.points;
-    return { from: link.from.ref, to: link.to.ref, via: points.slice(1, -1).map((p): [number, number] => [p.x, p.y]) };
+    return { from: link.from.ref, to: link.to.ref, via: points.slice(1, -1).map((p): [number, number] => [p.x, p.y]), ...(link.diagonal ? { diagonal: true as const } : {}) };
   });
 }

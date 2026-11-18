@@ -44,6 +44,32 @@ describe('wires drawn by hand on a schematic sheet', () => {
     expect(wirePath({ x: 0, y: 20, side: 'right' }, [[40, 0], [40, 80]], { x: 100, y: 80, side: 'left' })).toEqual([{ x: 0, y: 20 }, { x: 40, y: 20 }, { x: 40, y: 80 }, { x: 100, y: 80 }]);
   });
 
+  it('draws 45° corners: straight first, then the slant; a pin to a pin as straight, slant, straight (brief 166, S3b)', () => {
+    expect(wirePath({ x: 0, y: 0, side: 'right' }, [], { x: 200, y: 100, side: 'left' }, true)).toEqual([{ x: 0, y: 0 }, { x: 60, y: 0 }, { x: 160, y: 100 }, { x: 200, y: 100 }]);
+    expect(wirePath({ x: 0, y: 0, side: 'right' }, [[100, 60]], { x: 200, y: 60, side: 'left' }, true)).toEqual([{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 100, y: 60 }, { x: 200, y: 60 }]);
+    // Into the last pin the slant comes first, so the run arrives straight.
+    expect(wirePath({ x: 0, y: 0, side: 'right' }, [[40, 0]], { x: 200, y: 60, side: 'left' }, true)).toEqual([{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 100, y: 60 }, { x: 200, y: 60 }]);
+    // Exactly 45°: one slant.
+    expect(wirePath({ x: 0, y: 0, side: 'right' }, [], { x: 80, y: 80, side: 'left' }, true)).toEqual([{ x: 0, y: 0 }, { x: 80, y: 80 }]);
+  });
+
+  it('stores a 45° run, keeps its slant whole, and takes a third pin in (brief 166, S3b)', () => {
+    const t = sheet();
+    // U1.RA (280, 140) to U2.LB (580, 160), drawn through (400, 140) with 45° corners.
+    const { netId } = t.run({ type: 'net.connect', name: 'SLANT', pins: [pin('U1.RA'), pin('U2.LB')], via: [[400, 140]], diagonal: true }) as { netId: string };
+    expect(t.project.schematicWires![netId][0]).toMatchObject({ diagonal: true, via: [[400, 140]] });
+    const view = drawn(t.project).nets[0];
+    expect(view.links[0]).toMatchObject({ diagonal: true });
+    expect(view.links[0].points.map((p) => [p.x, p.y])).toEqual([[280, 140], [400, 140], [420, 160], [580, 160]]);
+    // The slanted segment is one segment, not flattened into a horizontal one.
+    expect(view.segments.some(([a, b]) => a.x === 400 && a.y === 140 && b.x === 420 && b.y === 160 || b.x === 400 && b.y === 140 && a.x === 420 && a.y === 160)).toBe(true);
+    // A third pin joined: the sheet routes it to the drawn run.
+    t.run({ type: 'net.connect', pins: [pin('U1.RA'), pin('U3.LA')], net: netId });
+    expect(t.project.nets.find((net) => net.id === netId)!.nodes).toHaveLength(3);
+    expect(drawn(t.project).nets[0].links.length).toBeGreaterThanOrEqual(2);
+    expect(() => t.run({ type: 'schematic.wires.set', net: netId, wires: [{ from: pin('U1.RA'), to: pin('U2.LB'), via: [], diagonal: 'yes' }] } as unknown as Command)).toThrow(/diagonal is true/);
+  });
+
   it('is stored by net, drawn as given, and goes back to routing on null', () => {
     const t = sheet();
     const { netId } = t.run({ type: 'net.connect', name: 'TX', pins: [pin('U1.RA'), pin('U2.LA')] }) as { netId: string };

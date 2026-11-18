@@ -23,6 +23,8 @@ import { SheetNotes, useNoteDrag } from '@/features/wiring/SheetNotes';
 import { SheetShapes, ShapePreview } from '@/features/wiring/SheetShapes';
 import { SheetFrame } from '@/features/wiring/SheetFrame';
 import { SheetDirectives } from '@/features/wiring/SheetDirectives';
+import { BusPreview, SheetBuses } from '@/features/wiring/SheetBuses';
+import type { SchematicBus } from '@core/schematicBuses';
 import { directiveTag, directiveText, netDirectives, pairOf, pairPartners, withoutPair, withPair } from '@core/schematicDirectives';
 import { pcbConfiguration } from '@core/pcbConfiguration';
 import { frameGeometry } from '@core/schematicFrame';
@@ -48,6 +50,13 @@ const NO_ERC: readonly ErcViolation[] = [];
 const NO_SHAPES: readonly SheetShape[] = [];
 
 /** A board-local drawing; wire identities and remote endpoints stay global. */
+const NO_BUSES: SchematicBus[] = [];
+/** The point square to `from` nearest `to`, on the grid: a bus runs across or down. */
+const squareTo = (from: Vec2, to: Vec2): Vec2 => {
+  const x = Math.round(to[0] / SCH.grid) * SCH.grid, y = Math.round(to[1] / SCH.grid) * SCH.grid;
+  return Math.abs(x - from[0]) >= Math.abs(y - from[1]) ? [x, from[1]] : [from[0], y];
+};
+
 export function SchematicSheet({ scope, boardId, name, connections, place, customize, manage, open }: { scope?: SchematicScope; boardId?: string; name: string; connections: boolean; place(): void; customize(target: SchematicAppearanceTarget): void; manage(target: SchematicManageTarget): void; open(dialog: SchematicDialog): void }) {
   const project = useApp((s) => s.project)!;
   const target: SchematicScope = scope ?? (boardId === 'unassigned' ? { kind: 'modules' } : { kind: 'board', boardId: boardById(project, boardId).id, sheetId: boardSheets(project, boardId)[0].id });
@@ -80,10 +89,14 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const [from, setFrom] = useState<PinRef | null>(null);
   // The corners of a wire being drawn from `from`, where the empty sheet was clicked (brief 166).
   const [bends, setBends] = useState<Vec2[]>([]);
+  // A wire drawn with 45° corners (brief 166, S3b): Shift+Space switches while drawing, as in Altium; kept for the next wire.
+  const [slant, setSlant] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   // A line, an arrow or a rectangle picked, and one being drawn from its first point (brief 166, S2).
   const [shape, setShape] = useState<string | null>(null);
   const [shaping, setShaping] = useState<{ kind: ShapeKind; from: Vec2 } | null>(null);
+  // A bus being drawn (brief 166, S3b): its corners so far, and the bus whose line it is when it is drawn again.
+  const [busing, setBusing] = useState<{ points: Vec2[]; id?: string } | null>(null);
   const [cursor, setCursor] = useState<Vec2 | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
@@ -99,7 +112,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const grabbed = useRef<string | null>(null);
   const local = useMemo(() => projectForSchematicScope(project, lookup, target), [project, lookup, targetKey]);
   const page = target.kind === 'board' ? boardSheets(project, target.boardId).find((item) => item.id === target.sheetId) : undefined;
-  const notes = page?.notes ?? NO_NOTES, shapes = page?.shapes ?? NO_SHAPES;
+  const notes = page?.notes ?? NO_NOTES, shapes = page?.shapes ?? NO_SHAPES, buses = page?.buses ?? NO_BUSES;
   const symbols = useMemo(() => sheetSymbols(local, lookup, allPins, drag.moved), [local, lookup, allPins, drag.moved]);
   const movedIds = drag.moved ? Object.keys(drag.moved) : [];
   const movedKey = movedIds.join(',');
@@ -115,7 +128,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     }
     return wires === project.schematicWires ? project : { ...project, schematicWires: wires };
   }, [project, wireDrag.preview, movedKey, offset.dx, offset.dy]);
-  const routed = useMemo(() => netViews(drawing, lookup, symbols), [drawing, lookup, symbols]);
+  const routed = useMemo(() => netViews(drawing, lookup, symbols, buses), [drawing, lookup, symbols, buses]);
   // While symbols are dragged the wires of the other nets stay where the person sees them: a pin can come to
   // rest on one (brief 136), and they do not dodge the symbols on their way. Only the moved symbols' own nets follow.
   const resting = useRef<NetView[]>([]);
@@ -156,7 +169,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     return () => window.clearTimeout(timer);
   }, [agentTouched]);
   useEffect(() => {
-    const cancel = () => { setFrom(null); setCursor(null); setBends([]); setNote(null); setShape(null); setShaping(null); drag.cancel(); wireDrag.cancel(); boxSelect.cancel(); noteDrag.cancel(); shapeDrag.cancel(); };
+    const cancel = () => { setFrom(null); setCursor(null); setBends([]); setNote(null); setShape(null); setShaping(null); setBusing(null); drag.cancel(); wireDrag.cancel(); boxSelect.cancel(); noteDrag.cancel(); shapeDrag.cancel(); };
     window.addEventListener('rs:escape', cancel);
     return () => window.removeEventListener('rs:escape', cancel);
   }, []);
@@ -170,11 +183,29 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   // Backspace takes back the last corner of a wire being drawn; Delete removes the note that is picked. Both before the
   // window's own Delete, which would remove the selected parts.
   useEffect(() => {
+    if (!busing) return;
+    const key = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      if (e.key === 'Backspace') { setBusing((now) => now && now.points.length > 1 ? { ...now, points: now.points.slice(0, -1) } : now); e.preventDefault(); e.stopPropagation(); }
+      else if (e.key === 'Enter' && target.kind === 'board') {
+        e.preventDefault(); e.stopPropagation();
+        if (busing.points.length < 2) return;
+        if (busing.id) void dispatch({ type: 'schematic.bus.set', boardId: target.boardId, sheetId: target.sheetId, id: busing.id, points: busing.points });
+        else open({ kind: 'bus', boardId: target.boardId, sheetId: target.sheetId, points: busing.points });
+        setBusing(null); setCursor(null);
+      }
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, [busing, targetKey]);
+  useEffect(() => {
     if (!from && !note && !shape) return;
     const key = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
       if (from && e.key === 'Backspace') { setBends((list) => list.slice(0, -1)); e.preventDefault(); e.stopPropagation(); }
+      else if (from && e.code === 'Space' && e.shiftKey) { setSlant((on) => !on); e.preventDefault(); e.stopPropagation(); }
       else if (!from && (note || shape) && target.kind === 'board' && (e.key === 'Delete' || e.key === 'Backspace')) {
         if (note) void dispatch({ type: 'schematic.note.remove', boardId: target.boardId, sheetId: target.sheetId, ids: [note] });
         else void dispatch({ type: 'schematic.shape.remove', boardId: target.boardId, sheetId: target.sheetId, ids: [shape!] });
@@ -273,7 +304,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   };
   const onMove = (e: ReactPointerEvent) => {
     pointer.current = sheet.toSheet(e.clientX, e.clientY);
-    if (from || shaping) setCursor(pointer.current);
+    if (from || shaping || busing) setCursor(pointer.current);
     if (!noteDrag.move(e) && !shapeDrag.move(e) && !wireDrag.move(e) && !drag.move(e) && !boxSelect.move(e)) sheet.movePan(e);
   };
   const onUp = (e: ReactPointerEvent) => {
@@ -312,6 +343,12 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       skipMenu.current = ended === 'pan';
       return;
     }
+    // A bus being drawn takes a corner where the sheet is clicked, square to the one before (brief 166, S3b).
+    if (box && 'click' in box && busing) {
+      const at = sheet.toSheet(e.clientX, e.clientY);
+      if (at) { const next = squareTo(busing.points.at(-1)!, at); if (next[0] !== busing.points.at(-1)![0] || next[1] !== busing.points.at(-1)![1]) setBusing({ ...busing, points: [...busing.points, next] }); }
+      return;
+    }
     // A shape being drawn ends where the sheet is clicked next (brief 166, S2).
     if (box && 'click' in box && shaping && target.kind === 'board') {
       const [x, y] = sheet.toSheet(e.clientX, e.clientY), to: Vec2 = [Math.round(x / SCH.grid) * SCH.grid, Math.round(y / SCH.grid) * SCH.grid];
@@ -342,7 +379,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     if (!from) { setFrom(ref); setCursor(null); setBends([]); return; }
     const start = from, corners = bends;
     setFrom(null); setCursor(null); setBends([]);
-    if (pinKey(start) !== pinKey(ref)) await dispatch({ type: 'net.connect', pins: [start, ref], ...(corners.length ? { via: corners } : {}) });
+    // A 45° wire is drawn as clicked even with no corner: straight out, the slant, straight in.
+    if (pinKey(start) !== pinKey(ref)) await dispatch({ type: 'net.connect', pins: [start, ref], ...(corners.length || slant ? { via: corners } : {}), ...(slant ? { diagonal: true } : {}) });
   };
   // A wire or a net's label clicked while a connection is drawn from a pin joins that pin to the net (brief 136).
   const onNet = (id: string) => {
@@ -415,6 +453,11 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       setShape: (id, patch) => page && target.kind === 'board' && void dispatch({ type: 'schematic.shape.set', boardId: target.boardId, sheetId: target.sheetId, id, ...patch }),
       removeShape: (id) => page && target.kind === 'board' && void dispatch({ type: 'schematic.shape.remove', boardId: target.boardId, sheetId: target.sheetId, ids: [id] }),
       frame: () => page && target.kind === 'board' && open({ kind: 'frame', boardId: target.boardId, sheetId: target.sheetId }),
+      drawBus: () => { if (here) { setBusing({ points: [[Math.round(here[0] / SCH.grid) * SCH.grid, Math.round(here[1] / SCH.grid) * SCH.grid]] }); setCursor(here); } },
+      busOf: (id) => buses.find((bus) => bus.id === id),
+      editBus: (id) => target.kind === 'board' && open({ kind: 'bus', boardId: target.boardId, sheetId: target.sheetId, id }),
+      redrawBus: (id) => { if (here) { setBusing({ id, points: [[Math.round(here[0] / SCH.grid) * SCH.grid, Math.round(here[1] / SCH.grid) * SCH.grid]] }); setCursor(here); } },
+      removeBus: (id) => target.kind === 'board' && void dispatch({ type: 'schematic.bus.remove', boardId: target.boardId, sheetId: target.sheetId, ids: [id] }),
       netClassesOf: (netId) => {
         if (target.kind !== 'board') return null;
         const record = boardLayout(project, target.boardId).netClasses;
@@ -464,17 +507,19 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       <g transform={sheet.transform}>
         <rect x={-20000} y={-20000} width={40000} height={40000} fill="url(#schematic-grid)" onPointerDown={onBackground} />
         {page?.frame && target.kind === 'board' && <SheetFrame frame={page.frame} title={`${project.name} — ${page.name}`} board={projectBoards(project).find((board) => board.id === target.boardId)?.name ?? target.boardId} page={`${boardSheets(project, target.boardId).findIndex((item) => item.id === page.id) + 1} of ${boardSheets(project, target.boardId).length}`} edited={page.editedAt} block={project.titleBlock} />}
+        {buses.length > 0 && <SheetBuses buses={buses} nets={nets} strong={strong} />}
         {nets.map((view) => <NetLines key={view.net.id} view={view} strong={strong === view.net.id} faded={!!strong && strong !== view.net.id} onPick={() => onNet(view.net.id)} onHover={(over) => setHovered(over ? view.net.id : null)} />)}
         {directives.size > 0 && <SheetDirectives nets={nets} symbols={symbols} directives={directives} strong={strong} />}
         {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => onGrab(e, sym.part.id)} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} onCode={sym.code ? () => openCode({ partId: sym.part.id, path: sym.code!.path, line: 1 }) : undefined} />)}
         {touches.map((touch) => <circle key={pinKey(touch.pin)} className="pin-touch" cx={touch.x} cy={touch.y} r={9}><title>{`${pinKey(touch.pin)} joins ${touch.label}`}</title></circle>)}
         <SheetNotes notes={notes} selected={note} moving={noteDrag.moving} onGrab={(e, item) => { if (e.button !== 0 || !editable) return; e.stopPropagation(); setNote(item.id); select([]); selectNet(null); noteDrag.begin(e, item.id); }} />
+        {busing && <BusPreview points={cursor ? [...busing.points, squareTo(busing.points.at(-1)!, cursor)] : busing.points} />}
         <SheetShapes shapes={shapes} selected={shape} moving={shapeDrag.moving} onGrab={(e, item) => { if (e.button !== 0 || !editable || shaping) return; e.stopPropagation(); setShape(item.id); setNote(null); select([]); selectNet(null); shapeDrag.begin(e, item.id); }} />
         {shaping && cursor && <ShapePreview kind={shaping.kind} from={shaping.from} to={[Math.round(cursor[0] / SCH.grid) * SCH.grid, Math.round(cursor[1] / SCH.grid) * SCH.grid]} />}
         <SheetMarks marks={marks} current={markAt} />
         {peeked && !drag.moved && <AvatarPeek sym={peeked} scale={sheet.view.k} />}
         {editing && <WireEditor view={editing} onGrab={(e, link, segment) => wireDrag.begin(e, editing, link, segment)} onBend={(e, link, bend) => wireDrag.beginBend(e, editing, link, bend)} onBreak={(e, link, segment) => { const [x, y] = sheet.toSheet(e.clientX, e.clientY); wireDrag.beginBreak(e, editing, link, segment, { x, y }); }} />}
-        {fromEnd && (cursor || bends.length > 0) && <path className="rubber" d={`M${wirePath(fromEnd, cursor ? bends : bends.slice(0, -1), cursor ? { x: cursor[0], y: cursor[1], side: 'left' } : { x: bends.at(-1)![0], y: bends.at(-1)![1], side: 'left' }).map((p) => `${p.x},${p.y}`).join('L')}`} fill="none" />}
+        {fromEnd && (cursor || bends.length > 0) && <path className="rubber" d={`M${wirePath(fromEnd, cursor ? bends : bends.slice(0, -1), cursor ? { x: Math.round(cursor[0] / SCH.grid) * SCH.grid, y: Math.round(cursor[1] / SCH.grid) * SCH.grid, side: 'left' } : { x: bends.at(-1)![0], y: bends.at(-1)![1], side: 'left' }, slant).map((p) => `${p.x},${p.y}`).join('L')}`} fill="none" />}
         {bends.map(([x, y], i) => <circle key={i} className="rubber-corner" cx={x} cy={y} r={3.5} />)}
         {box && <rect className={`schematic-select-box ${box.crossing ? 'crossing' : ''}`} x={Math.min(box.x0, box.x1)} y={Math.min(box.y0, box.y1)} width={Math.abs(box.x1 - box.x0)} height={Math.abs(box.y1 - box.y0)} strokeWidth={1.2 / sheet.view.k} />}
       </g>
@@ -483,7 +528,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     {connections && <NetList views={nets} selected={selectedNet} onPick={selectNet} onHover={setHovered} />}
     <div className="schematic-sheet-title"><strong>{name}</strong><span>{target.kind === 'board' ? `${target.boardId} / ${target.sheetId}` : 'Predefined device connections'} · {symbols.length} components{target.kind === 'modules' ? ' · Read-only pinouts' : ''}</span></div>
     <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}{(selection.length > 0 || !!selectedNet) && <button className={`btn sm ${details ? 'active' : ''}`} title="Details of what is selected (D) — also by a double-click, or from its right-click menu" onClick={() => setDetails(!details)}><PanelRight size={14} />Details</button>}<button className="btn sm" title="KiCad's electrical rule check of every page: pins left open, inputs nothing drives, outputs in conflict" onClick={() => window.dispatchEvent(new CustomEvent('rs:schematic-erc'))}><ShieldCheck size={14} />Check</button>{marks.length > 0 && <button className="btn sm schematic-marks-button" title={`What is wrong on this sheet — ${marks.flatMap((mark) => mark.messages).slice(0, 4).join(' · ')}${marks.length > 4 ? ' …' : ''}. Click to go to the next one.`} onClick={nextMark}><TriangleAlert size={14} />{marks.length === 1 ? '1 problem' : `${marks.length} problems`}</button>}<button className="btn sm" disabled={!symbols.length && !notes.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div></div>
-    <div className={`schematic-sheet-hint ${from || shaping || touches.length ? 'connecting' : ''}`}>{touches.length ? `Let go to connect ${touches.map((touch) => `${pinKey(touch.pin)} to ${touch.label}`).join(', ')}` : shaping ? `Drawing ${shaping.kind === 'rect' ? 'a rectangle' : shaping.kind === 'arrow' ? 'an arrow' : 'a line'} · click where it ${shaping.kind === 'rect' ? 'has its other corner' : 'ends'} · Esc cancels` : from ? `Connect ${pinKey(from)} · click the sheet for a corner${bends.length ? ` (${bends.length}, Backspace takes one back)` : ''} · then a pin or a wire · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire or a bend to move it · Shift+drag breaks a wire · Esc deselects` : editable ? 'Right-click to add here · click two pins to connect · R turns, X mirrors · Ctrl+F finds' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
+    <div className={`schematic-sheet-hint ${from || shaping || busing || touches.length ? 'connecting' : ''}`}>{touches.length ? `Let go to connect ${touches.map((touch) => `${pinKey(touch.pin)} to ${touch.label}`).join(', ')}` : busing ? `Drawing a bus · click for each corner${busing.points.length > 1 ? ` (${busing.points.length - 1} stretch${busing.points.length > 2 ? 'es' : ''}, Backspace takes one back)` : ''} · Enter ends it · Esc cancels` : shaping ? `Drawing ${shaping.kind === 'rect' ? 'a rectangle' : shaping.kind === 'arrow' ? 'an arrow' : 'a line'} · click where it ${shaping.kind === 'rect' ? 'has its other corner' : 'ends'} · Esc cancels` : from ? `Connect ${pinKey(from)} · click the sheet for a corner${bends.length ? ` (${bends.length}, Backspace takes one back)` : ''} · ${slant ? '45° corners' : 'square corners'}, Shift+Space switches · then a pin or a wire · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire or a bend to move it · Shift+drag breaks a wire · Esc deselects` : editable ? 'Right-click to add here · click two pins to connect · R turns, X mirrors · Ctrl+F finds' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
     {menu && <ContextMenu {...menu} close={() => setMenu(null)} />}
   </>;
 }

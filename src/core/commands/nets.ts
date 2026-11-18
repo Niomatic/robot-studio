@@ -1,3 +1,4 @@
+import { mergeBusMembers } from '../schematicBuses';
 import { arrangeSchematic } from '../schematic';
 import { boardLayout, projectBoards, projectForBoard } from '../boards';
 import { projectForSchematicSheet } from '../schematicSheets';
@@ -11,7 +12,7 @@ import { AUTO_NET, defOf, findNet, nextAutoNetName, nextSeqId, partOf, pruneNets
 /** Commands on the wiring: nets that join pins, and where the symbols sit on the sheet. */
 export type NetCommand =
   /** `via` draws the run between two pins through these corners, as the person clicked them (brief 166). */
-  | { type: 'net.connect'; pins: PinRef[]; name?: string; net?: string; via?: Vec2[] }
+  | { type: 'net.connect'; pins: PinRef[]; name?: string; net?: string; via?: Vec2[]; /** The run's corners are 45° bends (brief 166, S3b). */ diagonal?: boolean }
   | { type: 'net.disconnect'; pins: PinRef[] }
   | { type: 'net.remove'; net: string }
   | { type: 'net.rename'; net: string; name: string }
@@ -86,6 +87,7 @@ function connect(p: Project, cmd: Extract<NetCommand, { type: 'net.connect' }>, 
       for (const zone of pcb.zones ?? []) if (zone.netId === other.id) zone.netId = net.id;
     }
     mergeSchematicWires(p, net.id, other.id);
+    mergeBusMembers(p, net.id, other.id);
     p.nets = p.nets.filter((n) => n !== other);
   }
   for (const r of refs) if (!net.nodes.some((x) => samePin(x, r))) net.nodes.push(r);
@@ -93,16 +95,16 @@ function connect(p: Project, cmd: Extract<NetCommand, { type: 'net.connect' }>, 
   for (const r of refs) clearNoConnect(p, r);
   if (cmd.name) net.name = uniqueNetName(p, cmd.name, net.id);
   else if (!net.name || AUTO_NET.test(net.name)) net.name = suggestNetName(p, lookup, net);
-  if (cmd.via !== undefined) drawRun(p, net, refs, cmd.via);
+  if (cmd.via !== undefined) drawRun(p, net, refs, cmd.via, cmd.diagonal === true);
   return { net: net.name, netId: net.id, pins: net.nodes.map((nd) => `${nd.partId}.${nd.pinId}`), ...(cmd.via !== undefined ? { drawn: true } : {}) };
 }
 
 /** The run between two pins just connected, drawn through the corners given — in place of any earlier run between them. */
-function drawRun(p: Project, net: Net, refs: PinRef[], via: Vec2[]): void {
+function drawRun(p: Project, net: Net, refs: PinRef[], via: Vec2[], diagonal: boolean): void {
   if (refs.length !== 2) throw new Error('via draws the run between exactly two pins: give two pins.');
   const [from, to] = refs;
   const others = (p.schematicWires?.[net.id] ?? []).filter((wire) => !(samePin(wire.from, from) && samePin(wire.to, to) || samePin(wire.from, to) && samePin(wire.to, from)));
-  p.schematicWires = { ...p.schematicWires, [net.id]: validateSchematicWires(net, [...others, { from, to, via }]) };
+  p.schematicWires = { ...p.schematicWires, [net.id]: validateSchematicWires(net, [...others, { from, to, via, ...(diagonal ? { diagonal: true } : {}) }]) };
 }
 
 function disconnect(p: Project, cmd: Extract<NetCommand, { type: 'net.disconnect' }>, lookup: ModuleLookup): Result {

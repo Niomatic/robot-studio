@@ -13,7 +13,10 @@ const EPS = 1e-6;
 const same = (a: WirePoint, b: WirePoint) => Math.abs(a.x - b.x) < EPS && Math.abs(a.y - b.y) < EPS;
 const distance = (a: WirePoint, b: WirePoint) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 const between = (value: number, a: number, b: number) => value >= Math.min(a, b) - EPS && value <= Math.max(a, b) + EPS;
-const contains = ([a, b]: WireSegment, p: WirePoint) => between(p.x, a.x, b.x) && between(p.y, a.y, b.y) && (Math.abs(a.x - b.x) < EPS ? Math.abs(p.x - a.x) < EPS : Math.abs(p.y - a.y) < EPS);
+/** Whether p lies on the segment: on its line (orthogonal or 45°, brief 166 S3b) and between its ends. */
+const contains = ([a, b]: WireSegment, p: WirePoint) => between(p.x, a.x, b.x) && between(p.y, a.y, b.y) && Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) < EPS * Math.max(1, Math.abs(b.x - a.x) + Math.abs(b.y - a.y));
+/** A segment that is neither horizontal nor vertical: a 45° run drawn by hand. */
+export const diagonal = ([a, b]: WireSegment) => Math.abs(a.x - b.x) >= EPS && Math.abs(a.y - b.y) >= EPS;
 export const outward = (side: SymbolSide): WirePoint => ({ left: { x: -1, y: 0 }, right: { x: 1, y: 0 }, top: { x: 0, y: -1 }, bottom: { x: 0, y: 1 } })[side];
 
 function enters([a, b]: WireSegment, box: WireBox): boolean {
@@ -26,7 +29,7 @@ export function segmentsOf(points: WirePoint[]): WireSegment[] {
   return points.slice(1).flatMap((point, i) => same(points[i], point) ? [] : [[points[i], point] as WireSegment]);
 }
 
-const inLine = (a: WirePoint, b: WirePoint, c: WirePoint) => (Math.abs(a.x - b.x) < EPS && Math.abs(b.x - c.x) < EPS) || (Math.abs(a.y - b.y) < EPS && Math.abs(b.y - c.y) < EPS);
+const inLine = (a: WirePoint, b: WirePoint, c: WirePoint) => Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) < EPS;
 
 /** No repeated points, no point in the middle of a straight run (a run that doubles back on itself folds away). */
 export function simplifyPath(points: WirePoint[]): WirePoint[] {
@@ -88,8 +91,11 @@ function routePair(a: WireEnd, b: WireEnd, obstacles: WireBox[], foreign: WireSe
 /** Merge common trunks before counting branch directions; duplicate strokes are not branches. */
 export function wireGeometry(input: WireSegment[], ends: WireEnd[]): WireGeometry {
   const lines = new Map<string, { vertical: boolean; fixed: number; intervals: [number, number][] }>();
+  // A 45° run is kept as it is: only straight runs share trunks.
+  const slanted: WireSegment[] = [];
   for (const [a, b] of input) {
     if (same(a, b)) continue;
+    if (diagonal([a, b])) { slanted.push([a, b]); continue; }
     const vertical = Math.abs(a.x - b.x) < EPS;
     const fixed = vertical ? a.x : a.y;
     const key = `${vertical}:${fixed}`;
@@ -108,6 +114,7 @@ export function wireGeometry(input: WireSegment[], ends: WireEnd[]): WireGeometr
     }
     for (const [a, b] of merged) segments.push(vertical ? [{ x: fixed, y: a }, { x: fixed, y: b }] : [{ x: a, y: fixed }, { x: b, y: fixed }]);
   }
+  segments.push(...slanted);
   const points = new Map<string, WirePoint>();
   const add = (p: WirePoint) => points.set(`${p.x}:${p.y}`, p);
   segments.forEach((segment) => segment.forEach(add));
@@ -119,13 +126,10 @@ export function wireGeometry(input: WireSegment[], ends: WireEnd[]): WireGeometr
   }
   const junctions = [...points.values()].filter((p) => {
     const directions = new Set<string>();
-    for (const [a, b] of segments) if (contains([a, b], p)) {
-      if (a.x < p.x - EPS || b.x < p.x - EPS) directions.add('left');
-      if (a.x > p.x + EPS || b.x > p.x + EPS) directions.add('right');
-      if (a.y < p.y - EPS || b.y < p.y - EPS) directions.add('top');
-      if (a.y > p.y + EPS || b.y > p.y + EPS) directions.add('bottom');
-    }
-    for (const end of ends) if (same(end, p)) directions.add(({ left: 'right', right: 'left', top: 'bottom', bottom: 'top' })[end.side]);
+    // Each way a wire leaves p, in eight directions: a 45° run is a way of its own.
+    const way = (q: WirePoint) => `${Math.sign(Math.round(q.x - p.x))}:${Math.sign(Math.round(q.y - p.y))}`;
+    for (const [a, b] of segments) if (contains([a, b], p)) for (const q of [a, b]) if (!same(q, p)) directions.add(way(q));
+    for (const end of ends) if (same(end, p)) directions.add(({ left: '1:0', right: '-1:0', top: '0:1', bottom: '0:-1' })[end.side]);
     return directions.size >= 3;
   });
   return { segments, junctions };

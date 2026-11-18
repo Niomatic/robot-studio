@@ -21,6 +21,8 @@ export function WireEditor({ view, onGrab, onBend, onBreak }: { view: NetView; o
   return <g className="wire-editor" data-net-id={view.net.id} style={{ color: view.color }}>
     {view.links.map((link, l) => link.points.slice(1).map((b, s) => {
       const a = link.points[s];
+      // A 45° segment is not dragged across itself (brief 166, S3b): its bends are, and the slant is drawn again between them.
+      if (a.x !== b.x && a.y !== b.y) return null;
       const horizontal = a.y === b.y;
       const [p, q] = shortened(a, b, s === 0, s === link.points.length - 2);
       const [mx, my] = [(a.x + b.x) / 2, (a.y + b.y) / 2];

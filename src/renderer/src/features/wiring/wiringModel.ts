@@ -1,6 +1,7 @@
 import { partsForBoard, projectBoards } from '@core/boards';
 import { sheetNets, type End, type SheetNet, type Sym } from '@core/schematicDrawing';
 import type { ModuleLookup, Net, Project } from '@core/types';
+import type { SchematicBus } from '@core/schematicBuses';
 import { AUTO_NET } from '@/ui/netColor';
 
 /** What the wiring sheet draws: the core's drawing of the sheet (core/schematicDrawing.ts), with the colours of the theme. */
@@ -25,8 +26,8 @@ export function currentConnectionEndpoint(project: Project, lookup: ModuleLookup
 }
 
 /** Electrical identities stay global; only their local drawing is routed here. */
-export function netViews(project: Project, lookup: ModuleLookup, symbols: Sym[]): NetView[] {
-  return sheetNets(project, lookup, symbols).map((view) => ({ ...view, color: view.supply ? 'var(--sch-power)' : 'var(--sch-wire)', label: () => view.labelText }));
+export function netViews(project: Project, lookup: ModuleLookup, symbols: Sym[], buses?: SchematicBus[]): NetView[] {
+  return sheetNets(project, lookup, symbols, buses).map((view) => ({ ...view, color: view.supply ? 'var(--sch-power)' : 'var(--sch-wire)', label: () => view.labelText }));
 }
 
 /** How a net is called in a list: its name, or "A → B" for a two-pin net nobody named. */

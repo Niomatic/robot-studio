@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useApp, useLookup } from '@/state/store';
 import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
 import { projectForSchematicScope } from '@core/schematicScope';
+import { boardSheets } from '@core/schematicSheets';
 import { netViews, sheetExtent, sheetSymbols } from '@/features/wiring/wiringModel';
 
 /** The sheet itself in miniature: its real symbols where they sit and its wires as routed — no picture is made up. */
@@ -12,7 +13,9 @@ export function SheetThumbnail({ boardId, sheetId }: { boardId: string; sheetId:
     const local = projectForSchematicScope(project, lookup, { kind: 'board', boardId, sheetId });
     const symbols = sheetSymbols(local, lookup, false, null);
     const box = sheetExtent(symbols);
-    return box && { symbols, box, wires: netViews(project, lookup, symbols) };
+    // A page's buses draw their members as the page does (brief 166, S3b).
+    const buses = boardSheets(project, boardId).find((sheet) => sheet.id === sheetId)?.buses;
+    return box && { symbols, box, wires: netViews(project, lookup, symbols, buses) };
   }, [project, lookup, boardId, sheetId]);
   if (!drawing) return <span className="sheet-thumbnail empty" aria-hidden="true"><svg viewBox="0 0 120 78"><path d="M44 27h32M44 39h32M44 51h20" /></svg></span>;
   const { box, symbols, wires } = drawing;

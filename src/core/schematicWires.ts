@@ -8,7 +8,13 @@ import type { Net, PinRef, Project, Vec2 } from './types';
  * connected is the net's pins; a net nobody drew is routed automatically. Kept apart from the
  * netlist in `Project.schematicWires`, by net id. (Not the robot's physical wires: those are parts.)
  */
-export interface SchematicWire { from: PinRef; to: PinRef; via: Vec2[] }
+export interface SchematicWire {
+  from: PinRef;
+  to: PinRef;
+  via: Vec2[];
+  /** Its corners are 45° bends, as KiCad's and Altium's 45° mode draws them (brief 166, S3b); square corners when absent. */
+  diagonal?: true;
+}
 
 export const MAX_SCHEMATIC_WIRES = 256;
 export const MAX_SCHEMATIC_BENDS = 64;
@@ -30,7 +36,8 @@ export function validateSchematicWires(net: Net, value: unknown): SchematicWire[
   if (!Array.isArray(value)) throw new Error('Schematic wires must be a list of { from, to, via }.');
   if (value.length > MAX_SCHEMATIC_WIRES) throw new Error(`A net is drawn with at most ${MAX_SCHEMATIC_WIRES} wires.`);
   return value.map((wire) => {
-    if (!record(wire) || Object.keys(wire).some((k) => !['from', 'to', 'via'].includes(k))) throw new Error('A schematic wire accepts only from, to and via.');
+    if (!record(wire) || Object.keys(wire).some((k) => !['from', 'to', 'via', 'diagonal'].includes(k))) throw new Error('A schematic wire accepts only from, to, via and diagonal.');
+    if (wire.diagonal !== undefined && typeof wire.diagonal !== 'boolean') throw new Error('diagonal is true (45° corners) or false.');
     const from = pinOf(wire.from, net, 'start'), to = pinOf(wire.to, net, 'end');
     if (key(from) === key(to)) throw new Error(`A schematic wire must join two different pins (${key(from)} twice).`);
     const via = wire.via ?? [];
@@ -38,7 +45,7 @@ export function validateSchematicWires(net: Net, value: unknown): SchematicWire[
     return { from, to, via: via.map((point): Vec2 => {
       if (!Array.isArray(point) || point.length !== 2 || !point.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= LIMIT)) throw new Error(`A bend point must be [x, y] with finite numbers within ±${LIMIT}.`);
       return [round(point[0]), round(point[1])];
-    }) };
+    }), ...(wire.diagonal === true ? { diagonal: true as const } : {}) };
   });
 }
 
@@ -106,8 +113,9 @@ const horizontal = (side: SymbolSide) => side === 'left' || side === 'right';
  * axis get a corner — leaving a pin along the pin's own direction, horizontal first elsewhere —
  * which is also how a run follows a symbol that was moved after it was drawn.
  */
-export function wirePath(from: WirePoint & { side: SymbolSide }, via: Vec2[], to: WirePoint & { side: SymbolSide }): WirePoint[] {
+export function wirePath(from: WirePoint & { side: SymbolSide }, via: Vec2[], to: WirePoint & { side: SymbolSide }, diagonal = false): WirePoint[] {
   const points: WirePoint[] = [{ x: from.x, y: from.y }, ...via.map(([x, y]) => ({ x, y })), { x: to.x, y: to.y }];
+  if (diagonal) return diagonalPath(points);
   const out: WirePoint[] = [points[0]];
   for (let i = 1; i < points.length; i++) {
     const [p, q] = [points[i - 1], points[i]];
@@ -122,5 +130,39 @@ export function wirePath(from: WirePoint & { side: SymbolSide }, via: Vec2[], to
     }
     out.push(q);
   }
+  return simplifyPath(out);
+}
+
+const snapGrid = (v: number) => Math.round(v / 20) * 20;
+
+/**
+ * A run through its points with 45° corners (brief 166, S3b): between two points that share no axis it goes straight, then
+ * slants the rest of the way at 45° (the last leg, into its pin, slants first and arrives straight), as KiCad's and Altium's
+ * 45° mode draws. A pin to a pin with nothing between: straight out, the slant, straight in.
+ */
+function diagonalPath(points: WirePoint[]): WirePoint[] {
+  const out: WirePoint[] = [points[0]];
+  // The straight part runs along the axis the run is longer in (the slant takes up the other): first, or last into a pin.
+  const leg = (p: WirePoint, q: WirePoint, straightFirst: boolean) => {
+    const dx = q.x - p.x, dy = q.y - p.y, m = Math.min(Math.abs(dx), Math.abs(dy));
+    if (!dx || !dy || Math.abs(dx) === Math.abs(dy)) return [q];
+    const sx = Math.sign(dx), sy = Math.sign(dy), alongX = Math.abs(dx) > Math.abs(dy);
+    const corner = straightFirst
+      ? (alongX ? { x: q.x - sx * m, y: p.y } : { x: p.x, y: q.y - sy * m })
+      : (alongX ? { x: p.x + sx * m, y: q.y } : { x: q.x, y: p.y + sy * m });
+    return [corner, q];
+  };
+  const n = points.length;
+  if (n === 2) {
+    // Straight out of the first pin, the slant in the middle, straight into the other.
+    const [p, q] = points, dx = q.x - p.x, dy = q.y - p.y, m = Math.min(Math.abs(dx), Math.abs(dy));
+    if (dx && dy && Math.abs(dx) !== Math.abs(dy)) {
+      if (Math.abs(dx) > Math.abs(dy)) { const run = snapGrid((Math.abs(dx) - m) / 2) * Math.sign(dx); out.push({ x: p.x + run, y: p.y }, { x: p.x + run + Math.sign(dx) * m, y: q.y }); }
+      else { const run = snapGrid((Math.abs(dy) - m) / 2) * Math.sign(dy); out.push({ x: p.x, y: p.y + run }, { x: q.x, y: p.y + run + Math.sign(dy) * m }); }
+    }
+    out.push(q);
+    return simplifyPath(out);
+  }
+  for (let i = 1; i < n; i++) out.push(...leg(points[i - 1], points[i], i < n - 1));
   return simplifyPath(out);
 }
