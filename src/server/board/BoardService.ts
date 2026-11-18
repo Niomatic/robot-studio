@@ -21,8 +21,8 @@ import type { Jobs } from '../jobs/Jobs';
 import { checkBoardCopper } from './checkBoardCopper';
 import { nativeRegionGerbers } from './nativeRegionOutputs';
 import { needsNativeArtwork } from '../kicad/boardGraphics';
-import { fillNativeZones, needsNativeFill } from '../zones/provider';
-import { attachPcbZoneFill, type PcbZoneFill } from '@core/pcbZones';
+import { fillNativeZones, keepoutsRestrictCopper, needsNativeFill } from '../zones/provider';
+import { attachPcbZoneFill, pcbRegionsRebuildAutomatically, type PcbZoneFill } from '@core/pcbZones';
 import { applyCommand } from '@core/commands';
 import { nativeRouteDrc } from '../pns/nativeDrc';
 
@@ -67,12 +67,13 @@ export class BoardService {
     // Stitching vias stay where they are: the router kept clear of them, and they keep their mark.
     const stitched = project.pcb.vias.filter((via) => via.stitch !== undefined).map(({ netId, at, drill, diameter, stitch }) => ({ net: project.nets.find((net) => net.id === netId)!.name, at, drill, diameter, stitch }));
     const command = { type: 'pcb.route.set' as const, projectId: source.id, boardId: selected.id, traces: routed.traces, vias: [...routed.vias, ...stitched], zoneFill: undefined as PcbZoneFill | undefined };
-    const regions = needsNativeFill(project.pcb);
-    if (regions || project.pcb.netClasses?.classes.length) {
+    // The route is filled around only when the board rebuilds its regions after every change (brief 158).
+    const regions = needsNativeFill(project.pcb) && pcbRegionsRebuildAutomatically(project.pcb);
+    if (regions || project.pcb.netClasses?.classes.length || keepoutsRestrictCopper(project.pcb)) {
       const proposed = projectForBoard(applyCommand(source, command, lookup).project, selected.id);
       const filled = regions ? await fillNativeZones(proposed, lookup, this.eda, { toolsDir: join(dirname(this.exportsDir), 'tools') }) : undefined;
       if (filled) attachPcbZoneFill(proposed, lookup, filled.fill, filled.fill.source, selected.id);
-      const problems = await nativeRouteDrc(project, proposed, lookup, this.eda, { toolsDir: join(dirname(this.exportsDir), 'tools'), filledAfter: filled });
+      const problems = await nativeRouteDrc(project, proposed, lookup, this.eda, { toolsDir: join(dirname(this.exportsDir), 'tools'), filledAfter: filled, refill: regions });
       const unrouted = ratsnest(proposed, lookup).map((line) => ({ net: line.net, from: line.fromPad, to: line.toPad }));
       assertSource();
       if (problems.length || unrouted.length) return { source: { projectId: source.id, revision: rev, boardId: selected.id }, stale: false, nets: job.nets.length, traces: routed.traces.length, vias: routed.vias.length, ms: routed.ms, unrouted, problems: [{ kind: 'route_rejected', message: 'The native route failed its region/connectivity checks; existing copper was preserved.' }, ...problems], ok: false };
@@ -95,8 +96,10 @@ export class BoardService {
     const project = projectForBoard(source, boardId);
     if (!Object.keys(project.pcb.placements).length && !project.pcb.holes?.length && !project.pcb.zones?.length && !project.pcb.keepouts?.length) return [];
     const circuit = boardCircuit(project, lookup);
-    const key = JSON.stringify([circuit, project.pcb.routing, project.pcb.netClasses, project.pcb.zones, project.pcb.keepouts]);
-    if (this.checked?.key !== key) this.checked = { key, findings: await checkBoardCopper(project, lookup, this.eda, join(dirname(this.exportsDir), 'tools')) };
+    // The live check fills the regions only when the board rebuilds them after every change (brief 158).
+    const refill = pcbRegionsRebuildAutomatically(project.pcb);
+    const key = JSON.stringify([circuit, project.pcb.routing, project.pcb.netClasses, project.pcb.zones, project.pcb.keepouts, project.pcb.teardrops ?? null, project.pcb.graphics ?? [], project.pcb.mask ?? null, refill]);
+    if (this.checked?.key !== key) this.checked = { key, findings: await checkBoardCopper(project, lookup, this.eda, join(dirname(this.exportsDir), 'tools'), refill) };
     return this.checked.findings;
   }
 

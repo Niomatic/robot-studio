@@ -147,11 +147,15 @@ it('validates fill provenance, complete identities and exact source before accep
   expect(project.pcb.zoneFill).toEqual(before);
 });
 
-it('joins pads only through fresh same-net filled polygons and keeps complete cutouts electrically empty', () => {
+it('joins pads through same-net filled polygons — the last fill until it is rebuilt — and keeps complete cutouts electrically empty', () => {
   const project = fixture(), polygon = project.pcb.zones![0].polygon;
   expect(ratsnest(project, lookup(project))).toHaveLength(1);
   cacheGeometry(project); expect(ratsnest(project, lookup(project))).toEqual([]);
-  project.pcb.placements.J2.x = 41; expect(ratsnest(project, lookup(project))).toHaveLength(1);
+  // Out of date, a region keeps its last fill as copper until it is rebuilt, as in Altium and KiCad (brief 158).
+  project.pcb.placements.J2.x = 41;
+  expect(pcbZoneFillStatus(project, lookup(project))).toBe('stale'); expect(ratsnest(project, lookup(project))).toEqual([]);
+  // A region taken away has no copper at all, its last fill included.
+  const zones = project.pcb.zones; project.pcb.zones = []; expect(ratsnest(project, lookup(project))).toHaveLength(1); project.pcb.zones = zones;
   project.pcb.placements.J2.x = 40;
   cacheGeometry(project, [normalizePcbPolygon({ ...polygon, holes: [rectangle(38, 18, 4, 4)] })]);
   expect(connectedPcbPads(project, lookup(project))[0].groups).toEqual([['J1.1'], ['J2.1']]);
@@ -198,4 +202,24 @@ it('uses one physical source for secondary-board full and scoped views without m
   expect(currentPcbZoneFill(project, lookup(project), 'PCB1')).toBeNull();
   const reopened = normalizeProject(JSON.parse(JSON.stringify(project)));
   expect(currentPcbZoneFill(reopened, lookup(reopened), 'PCB2')).not.toBeNull();
+});
+
+it('rebuilds regions when asked by default, or after every change, and gives a pour its whole properties (brief 158)', () => {
+  const project = fixture(), zone = project.pcb.zones![0];
+  expect(project.pcb.regionRebuild).toBeUndefined();
+  const auto = applyCommand(project, { type: 'pcb.regions.rebuild', mode: 'auto' }, lookup(project)).project;
+  expect(auto.pcb.regionRebuild).toBe('auto');
+  expect(normalizeProject(JSON.parse(JSON.stringify(auto))).pcb.regionRebuild).toBe('auto');
+  expect(applyCommand(auto, { type: 'pcb.regions.rebuild', mode: 'manual' }, lookup(auto)).project.pcb.regionRebuild).toBeUndefined();
+  expect(() => applyCommand(project, { type: 'pcb.regions.rebuild', mode: 'sometimes' as never }, lookup(project))).toThrow(/manual|auto/);
+  // A saved pour keeps its identity: nothing new is added to it.
+  expect(normalizePcbZone(zone, project.pcb)).toEqual(zone);
+  for (const connection of ['thermal', 'solid', 'thermal-tht', 'none'] as const) expect(normalizePcbZone({ ...zone, connection }, project.pcb).connection).toBe(connection);
+  expect(normalizePcbZone({ ...zone, smoothing: 'fillet', smoothingRadius: 1.5 }, project.pcb)).toMatchObject({ smoothing: 'fillet', smoothingRadius: 1.5 });
+  expect(normalizePcbZone({ ...zone, smoothing: 'chamfer' }, project.pcb).smoothingRadius).toBe(.5);
+  expect(() => normalizePcbZone({ ...zone, connection: 'direct' }, project.pcb)).toThrow(/pad connection/);
+  expect(() => normalizePcbZone({ ...zone, smoothingRadius: 1 }, project.pcb)).toThrow(/needs a corner smoothing/);
+  const ten = { ...project.pcb, stackup: { copperLayers: 10, thickness: 1.6 } };
+  const layers = ['top', 'inner1', 'inner2', 'inner3', 'inner4', 'inner5', 'inner6', 'inner7', 'inner8', 'bottom'];
+  expect(normalizePcbKeepout({ id: 'K10', layers, polygon: zone.polygon }, ten).layers).toHaveLength(10);
 });

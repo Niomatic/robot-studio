@@ -11,16 +11,19 @@ import { nativeFootprintBundle, writeFootprintBundle } from './footprintBundle';
 import { locateKicad } from './locator';
 import { processFailure, runKicad } from './process';
 import { parseReport, type KicadFinding } from './report';
-import { fillNativeZones, needsNativeFill } from '../zones/provider';
+import { checkNativeRegions, fillNativeZones, keepoutsRestrictCopper, needsNativeFill } from '../zones/provider';
 
-export interface NativeBoardDrcOptions { toolsDir?: string; signal?: AbortSignal }
+/** `refill: false` checks the board as it stands, its regions not filled again (brief 158). */
+export interface NativeBoardDrcOptions { toolsDir?: string; signal?: AbortSignal; refill?: boolean }
 
 /** Check the canonical copper and saved rules in private files, without baseline exclusions. */
 export async function nativeBoardDrc(project: Project, lookup: ModuleLookup, eda: EdaApi, options: NativeBoardDrcOptions = {}): Promise<{ findings: KicadFinding[]; origin: Vec2 }> {
-  if (needsNativeFill(project.pcb)) {
+  if (needsNativeFill(project.pcb) && options.refill !== false) {
     const filled = await fillNativeZones(project, lookup, eda, options);
     return { findings: filled.findings, origin: filled.origin };
   }
+  // Unfilled, a region matters to an edit only where it keeps copper out; the rest is checked without KiCad's Python.
+  if (needsNativeFill(project.pcb) && keepoutsRestrictCopper(project.pcb)) return checkNativeRegions(project, lookup, eda, options);
   const cli = await locateKicad(options.toolsDir, options.signal);
   if (!cli.path || cli.version !== '10.0.8') throw new Error('Native PCB validation requires the pinned KiCad 10.0.8 CLI.');
   const folder = await mkdtemp(join(tmpdir(), 'robot-board-drc-'));
@@ -43,6 +46,8 @@ export async function nativeBoardDrc(project: Project, lookup: ModuleLookup, eda
     const report = parseReport(await readFile(join(folder, 'drc.json'), 'utf8'), 'drc', project);
     if (report.version !== '10.0.8') throw new Error('The native board check returned an unverified KiCad version.');
     if (result.code === 5 && !report.findings.length) throw new Error('Native board checking reported violations without rule findings.');
-    return { findings: report.findings, origin };
+    // Without its pours KiCad cannot tell what they join: connections are the board's own connectivity's to judge then (brief 158).
+    const unfilled = needsNativeFill(project.pcb) && options.refill === false;
+    return { findings: unfilled ? report.findings.filter((finding) => finding.code !== 'kicad.drc.unconnected_items') : report.findings, origin };
   } finally { await rm(folder, { recursive: true, force: true }); }
 }

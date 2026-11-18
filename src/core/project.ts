@@ -351,6 +351,7 @@ export function normalizeProject(raw: any): Project {
       ...(raw.pcb?.zones !== undefined ? { zones: structuredClone(raw.pcb.zones) } : {}),
       ...(raw.pcb?.keepouts !== undefined ? { keepouts: structuredClone(raw.pcb.keepouts) } : {}),
       ...(raw.pcb?.zoneFill !== undefined ? { zoneFill: structuredClone(raw.pcb.zoneFill) } : {}),
+      ...(raw.pcb?.regionRebuild === 'auto' ? { regionRebuild: 'auto' as const } : {}),
       ...(raw.pcb?.teardrops !== undefined ? { teardrops: structuredClone(raw.pcb.teardrops) } : {}),
       ...(raw.pcb?.stitching !== undefined ? { stitching: structuredClone(raw.pcb.stitching) } : {}),
       ...(raw.pcb?.graphics !== undefined ? { graphics: structuredClone(raw.pcb.graphics) } : {}),

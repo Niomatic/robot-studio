@@ -89,7 +89,7 @@ export function useBoardZones(project: Project, boardId: string, view: PcbViewSe
     if (filling || saving || draft || !(pcb.zones?.length || pcb.teardrops) || !validScope()) return;
     setFilling(true); setError('');
     const result = await request<{ stale: boolean; fill?: PcbZoneFill }>('pcb.zones.fill', { projectId: project.id, boardId });
-    if (mounted.current) { setFilling(false); if (result?.stale) setError('The board changed while zones were filling. Refill the current board.'); }
+    if (mounted.current) { setFilling(false); if (result?.stale) setError('The board changed while the regions were being rebuilt. Rebuild them again.'); }
   };
   return { selected, draft, saving, filling, error, edit, polygon, corner, back, finish, cancel, remove, fill, toggleLock, movePoint,
     editBoundary: () => { const next = beginEdit('vertices'); if (next) { changeView({ mode: '2d' }); setDraft(next); } },

@@ -50,6 +50,8 @@
   --copper-bottom: #4b83e6;
   --pad-idle: #c9a227;
   --pcb-canvas: #111a25;
+  /* What a rule-check violation marks on copper (brief 158): Altium's green, apart from every layer's colour. */
+  --pcb-violation: #3dff7a;
   --pcb-2d-board: #20242cf2;
   --pcb-2d-edge: #b9c1cf;
   --pcb-2d-courtyard: #b9b99d;
@@ -178,6 +180,7 @@
   --net-signal: #1d8fd1;
   --copper-top: #d6453d;
   --pcb-canvas: #e9eef4;
+  --pcb-violation: #00a344;
   --pcb-2d-board: #292e38f5;
   --pcb-2d-edge: #717e93;
   --pcb-2d-courtyard: #c8c6ab;

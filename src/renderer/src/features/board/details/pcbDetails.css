@@ -91,3 +91,30 @@
 .pcbd .pcb-copper-form { margin: 0; }
 .pcbd .pcb-fields { gap: 12px; }
 .pcbd .pcb-field { font-size: 11px; }
+
+/* A region's properties (brief 158) */
+.pcbr .pcbr-name { width: 100%; padding: 2px 4px; margin-left: -4px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text); font: 600 14px var(--font); }
+.pcbr .pcbr-name:hover, .pcbr .pcbr-name:focus { border-color: var(--line-strong); background: var(--bg-1); }
+.pcbr-region { aspect-ratio: 16 / 9; }
+.pcbr .dt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pcbr-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pcbr-fields label { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--text-3); font-size: 11px; }
+.pcbr-fields select, .pcbr-fields input { width: 100%; height: 30px; padding: 4px 7px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--bg-1); color: var(--text); font: 12px var(--font); }
+.pcbr-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pcbr-choice { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-1); color: var(--text-2); font: 12px var(--font); text-align: left; cursor: pointer; }
+.pcbr-choice svg { flex: none; color: var(--copper-top); }
+.pcbr-choice.on { border-color: transparent; background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }
+.pcbr-choice:disabled { opacity: .55; cursor: default; }
+.pcbr-segment { display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: var(--bg-3); margin-bottom: 10px; }
+.pcbr-segment button { flex: 1; height: 28px; border: 0; border-radius: 5px; background: transparent; color: var(--text-2); font: 12px var(--font); cursor: pointer; }
+.pcbr-segment button.on { background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }
+.pcbr-segment button:disabled { opacity: .55; cursor: default; }
+.pcbr-layers { display: flex; flex-wrap: wrap; gap: 6px; }
+.pcbr-layers button { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-1); color: var(--text-3); font: 11.5px var(--font); cursor: pointer; }
+.pcbr-layers button i { width: 8px; height: 8px; border-radius: 50%; opacity: .45; }
+.pcbr-layers button.on { border-color: transparent; background: var(--switch-on-bg); color: var(--text); box-shadow: var(--switch-on-shadow); }
+.pcbr-layers button.on i { opacity: 1; }
+.pcbr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pcbr-footer { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--bg-1); }
+.pcbr-footer .pcbr-actions .btn:first-of-type { margin-left: auto; }
+.pcbr-pending { color: var(--warn); font-size: 11.5px; }

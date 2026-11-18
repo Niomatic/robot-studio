@@ -2,12 +2,14 @@ import { padPosition, pcbPads } from '@core/pcb';
 import { resolvedFootprint } from '@core/pcbFootprint';
 import type { ModuleLookup, Project, Vec2 } from '@core/types';
 
-export type BoardFocus = { kind: 'part' | 'net' | 'copper' | 'region'; id: string };
+export type BoardFocus = { kind: 'part' | 'net' | 'copper' | 'region'; id: string } | { kind: 'box'; id: string; box: [number, number, number, number] };
 
 /** Physical board coordinates only; logical terminals without a carrier pad have no location. */
 export function boardFocusBounds(project: Project, lookup: ModuleLookup, target: BoardFocus) {
   const points: Vec2[] = [];
   const add = ([x, y]: Vec2, radius = 0) => { points.push([x - radius, y - radius], [x + radius, y + radius]); };
+  // A place on the board: a violation of the rule check and what it names (brief 158).
+  if (target.kind === 'box') return { x0: target.box[0] - 3, y0: target.box[1] - 3, x1: target.box[2] + 3, y1: target.box[3] + 3 };
   if (target.kind === 'region') for (const point of [...(project.pcb.zones ?? []), ...(project.pcb.keepouts ?? [])].find((region) => region.id === target.id)?.polygon.outer ?? []) add(point);
   if (target.kind === 'part') {
     const part = project.parts.find((part) => part.id === target.id), at = project.pcb.placements[target.id];

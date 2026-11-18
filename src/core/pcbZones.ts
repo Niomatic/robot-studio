@@ -9,11 +9,19 @@ import type { ModuleLookup, Pcb, Project } from './types';
 
 export { normalizePcbPolygon } from './pcbZoneGeometry';
 export type { PcbPolygon } from './pcbZoneGeometry';
+/**
+ * How a region meets the pads of its net, as KiCad's ZONE_CONNECTION: thermal reliefs, solid, reliefs on through-hole
+ * pads only (surface-mount lands solid), or no connection at all.
+ */
+export const PCB_ZONE_CONNECTIONS = ['thermal', 'solid', 'thermal-tht', 'none'] as const;
+export type PcbZoneConnection = typeof PCB_ZONE_CONNECTIONS[number];
 export interface PcbZone {
   id: string; name: string; netId: string; layer: PcbCopperLayer; polygon: PcbPolygon;
   priority: number; clearance: number; minThickness: number;
-  connection: 'thermal' | 'solid'; thermalGap: number; thermalSpokeWidth: number;
+  connection: PcbZoneConnection; thermalGap: number; thermalSpokeWidth: number;
   islandRemoval: 'always' | 'never' | 'area'; minIslandArea: number;
+  /** The outline's corners chamfered or rounded by KiCad before it fills (brief 158); absent = sharp. */
+  smoothing?: 'chamfer' | 'fillet'; smoothingRadius?: number;
   locked?: boolean;
 }
 export interface PcbKeepout {
@@ -60,23 +68,26 @@ function list(value: unknown, limit: number, label: string): unknown[] {
 
 /** Defaults are explicit canonical settings; an omitted clearance follows the current board rule. */
 export function normalizePcbZone(value: unknown, pcb?: Pcb): PcbZone {
-  object(value, ['id', 'name', 'netId', 'layer', 'polygon', ...Object.keys(PCB_ZONE_DEFAULTS), 'locked'], 'PCB copper zone');
+  object(value, ['id', 'name', 'netId', 'layer', 'polygon', ...Object.keys(PCB_ZONE_DEFAULTS), 'smoothing', 'smoothingRadius', 'locked'], 'PCB copper zone');
   const input: Record<string, unknown> = { ...PCB_ZONE_DEFAULTS, ...(pcb ? { clearance: pcbConfiguration(pcb).rules.clearance } : {}), ...value };
   const id = identity(input.id), priority = number(input.priority, 0, 1000, 'Zone priority');
   if (!Number.isInteger(priority)) throw new Error('Zone priority must be an integer.');
-  if (input.connection !== 'thermal' && input.connection !== 'solid') throw new Error('Zone pad connection must be thermal or solid.');
+  if (!PCB_ZONE_CONNECTIONS.includes(input.connection as PcbZoneConnection)) throw new Error('Zone pad connection must be thermal, solid, thermal-tht (reliefs on through-hole pads only) or none.');
+  if (input.smoothing !== undefined && input.smoothing !== 'chamfer' && input.smoothing !== 'fillet') throw new Error('Zone corner smoothing must be chamfer or fillet.');
+  if (input.smoothing === undefined && input.smoothingRadius !== undefined) throw new Error('A smoothing radius needs a corner smoothing.');
   if (!['always', 'never', 'area'].includes(String(input.islandRemoval))) throw new Error('Zone island removal must be always, never or area.');
   return {
     id, name: text(input.name ?? id, 'Zone name', 120).trim(), netId: text(input.netId, 'Zone net'), layer: copperLayer(input.layer, pcb), polygon: normalizePcbPolygon(input.polygon, pcb), priority,
     clearance: number(input.clearance, .1, 10, 'Zone clearance'), minThickness: number(input.minThickness, .1, 10, 'Zone minimum thickness'),
-    connection: input.connection, thermalGap: number(input.thermalGap, .1, 10, 'Thermal gap'), thermalSpokeWidth: number(input.thermalSpokeWidth, .1, 10, 'Thermal spoke width'),
-    islandRemoval: input.islandRemoval as PcbZone['islandRemoval'], minIslandArea: number(input.minIslandArea, 0, 1000000, 'Minimum island area'), ...lock(input.locked),
+    connection: input.connection as PcbZoneConnection, thermalGap: number(input.thermalGap, .1, 10, 'Thermal gap'), thermalSpokeWidth: number(input.thermalSpokeWidth, .1, 10, 'Thermal spoke width'),
+    islandRemoval: input.islandRemoval as PcbZone['islandRemoval'], minIslandArea: number(input.minIslandArea, 0, 1000000, 'Minimum island area'),
+    ...(input.smoothing ? { smoothing: input.smoothing as 'chamfer' | 'fillet', smoothingRadius: number(input.smoothingRadius ?? .5, .05, 50, 'Corner smoothing radius') } : {}), ...lock(input.locked),
   };
 }
 
 export function normalizePcbKeepout(value: unknown, pcb?: Pcb): PcbKeepout {
   object(value, ['id', 'name', 'layers', 'polygon', 'tracks', 'vias', 'pads', 'pours', 'locked'], 'PCB keepout');
-  const id = identity(value.id), layers = list(value.layers, 6, 'Keepout layers').map((layer) => copperLayer(layer, pcb));
+  const id = identity(value.id), layers = list(value.layers, PCB_COPPER_LAYERS.length, 'Keepout layers').map((layer) => copperLayer(layer, pcb));
   if (!layers.length || new Set(layers).size !== layers.length) throw new Error('Keepout layers must be nonempty and unique.');
   const flags = { tracks: true, vias: true, pads: true, pours: true };
   for (const key of Object.keys(flags) as (keyof typeof flags)[]) if (value[key] !== undefined) {
@@ -164,6 +175,28 @@ export function pcbZoneFillStatus(project: Project, lookup: ModuleLookup, boardI
   const pcb = scopedBoard(project, boardId).project.pcb;
   if (!pcb.zoneFill) return 'unfilled';
   return pcb.zoneFill.source === pcbZoneFillSource(project, lookup, boardId) ? 'current' : 'stale';
+}
+
+/** Whether KiCad fills this board's regions again after every change (brief 158); by default only when asked. */
+export const pcbRegionsRebuildAutomatically = (pcb: Pcb): boolean => pcb.regionRebuild === 'auto';
+
+/**
+ * The copper the regions are on the board now (brief 158): the current fill, or — while it is out of date — the last
+ * one, as Altium and KiCad keep a pour's copper until it is rebuilt. Only what still belongs is kept: a region taken
+ * away or given another net or layer has no copper until the next fill, and neither has a new one.
+ */
+export function pouredPcbZoneFill(project: Project, lookup: ModuleLookup, boardId?: string): PcbZoneFill | null {
+  const current = currentPcbZoneFill(project, lookup, boardId);
+  if (current) return current;
+  const local = scopedBoard(project, boardId).project, pcb = local.pcb, fill = pcb.zoneFill;
+  if (!fill) return null;
+  const zones = new Map((pcb.zones ?? []).map((zone) => [zone.id, zone]));
+  const nets = new Set(local.nets.map((net) => net.id)), layers = new Set(pcbConfiguration(pcb).copperLayers);
+  return {
+    ...fill,
+    zones: fill.zones.filter((entry) => zones.get(entry.zoneId)?.netId === entry.netId && zones.get(entry.zoneId)?.layer === entry.layer && layers.has(entry.layer)),
+    ...(fill.teardrops ? { teardrops: pcb.teardrops ? fill.teardrops.filter((entry) => nets.has(entry.netId) && layers.has(entry.layer)) : [] } : {}),
+  };
 }
 
 export function currentPcbZoneFill(project: Project, lookup: ModuleLookup, boardId?: string): PcbZoneFill | null {

@@ -67,6 +67,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'pcb.keepout.remove':
     case 'pcb.keepout.lock':
     case 'pcb.zoneFill.set':
+    case 'pcb.regions.rebuild':
       result = applyPcbZoneCommand(p, cmd, lookup);
       break;
     case 'pcb.teardrops.set':

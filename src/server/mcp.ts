@@ -58,6 +58,8 @@ import { registerPcbZoneTools } from './mcp/pcbZoneTools';
 import { registerPcbFinishingTools } from './mcp/pcbFinishingTools';
 import { registerPcbGraphicTools } from './mcp/pcbGraphicTools';
 import type { ZoneFillService } from './zones/ZoneFillService';
+import type { DrcService } from './board/DrcService';
+import { registerDrcTools } from './mcp/drcTools';
 import { registerPnsTools } from './mcp/pnsTools';
 import type { PnsRoutingService } from './pns/PnsRoutingService';
 import { registerPhysicsTools } from './mcp/physicsTools';
@@ -92,6 +94,8 @@ export interface McpContext {
   board: BoardService;
   nativeRouter?: PnsRoutingService;
   zones?: ZoneFillService;
+  /** KiCad's design-rule check of a board, kept per board (brief 158). */
+  drc?: DrcService;
   build: BuildService;
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
@@ -213,6 +217,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPcbTools(tool, ctx, run);
   registerPcbZoneTools(tool, ctx, run);
   registerPcbFinishingTools(tool, ctx, run);
+  if (ctx.drc) registerDrcTools(tool, ctx.drc);
   registerPcbGraphicTools(tool, ctx, run);
   if (ctx.nativeRouter) registerPnsTools(tool, ctx.nativeRouter);
   if (ctx.kicad) registerKicadTools(tool, ctx.kicad);

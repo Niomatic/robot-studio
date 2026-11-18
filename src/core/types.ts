@@ -627,6 +627,11 @@ export interface Pcb {
   zones?: PcbZone[];
   keepouts?: PcbKeepout[];
   zoneFill?: PcbZoneFill;
+  /**
+   * When KiCad fills the regions again (brief 158): absent, only when the person or an agent asks — as Altium does —
+   * and the last fill stays the board's copper, out of date, until then; 'auto' after every change.
+   */
+  regionRebuild?: 'auto';
   /** Teardrops KiCad makes at track-to-pad and track-to-via joints during the native fill; absent = none. */
   teardrops?: PcbTeardrops;
   /** Fields of free vias that tie a net's pours on several layers together. */

@@ -9,7 +9,7 @@ import { dispatch, request, useApp } from '@/state/store';
 export type FinishSelection = { kind: 'teardrops' } | { kind: 'stitching'; id: string | null };
 
 /** Teardrops and stitching: commands for settings, KiCad's native job for vias and copper. Failures are toasts. */
-export function useBoardFinishing(project: Project, boardId: string, refill: () => Promise<void>) {
+export function useBoardFinishing(project: Project, boardId: string) {
   const [busy, setBusy] = useState<'teardrops' | 'stitching' | null>(null), [note, setNote] = useState('');
   const mounted = useRef(true), running = useRef(false);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
@@ -22,9 +22,9 @@ export function useBoardFinishing(project: Project, boardId: string, refill: () 
     running.current = true; setBusy(kind); setNote('');
     try { await work(); } finally { running.current = false; if (mounted.current) setBusy(null); }
   };
-  /** A teardrop change only takes effect in KiCad's fill: refill at once. */
+  /** A teardrop change takes effect in KiCad's fill: the regions are rebuilt when asked, or by themselves on an auto board (brief 158). */
   const teardrops = (value: Partial<PcbTeardrops> | null) => run('teardrops', async () => {
-    if (await dispatch({ type: 'pcb.teardrops.set', projectId: project.id, boardId, teardrops: value })) await refill();
+    await dispatch({ type: 'pcb.teardrops.set', projectId: project.id, boardId, teardrops: value });
   });
   const stitch = (value: PcbStitching) => run('stitching', async () => {
     const result = await request<{ stale: boolean; stitched?: { vias: number; rejected: number } }>('pcb.zones.stitch', { projectId: project.id, boardId, stitching: value });
@@ -33,7 +33,7 @@ export function useBoardFinishing(project: Project, boardId: string, refill: () 
     else if (result.stitched) setNote(`KiCad kept ${result.stitched.vias} via${result.stitched.vias === 1 ? '' : 's'}${result.stitched.rejected ? ` and removed ${result.stitched.rejected} its DRC rejected` : ''}.`);
   });
   const removeStitching = (id: string) => run('stitching', async () => {
-    if (await dispatch({ type: 'pcb.stitching.remove', projectId: project.id, boardId, id })) await refill();
+    await dispatch({ type: 'pcb.stitching.remove', projectId: project.id, boardId, id });
   });
   return { busy, note, teardrops, stitch, removeStitching };
 }

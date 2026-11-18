@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { boardById, projectForBoard } from '@core/boards';
+import { boardById, boardLayout, projectBoards, projectForBoard } from '@core/boards';
 import { applyCommand } from '@core/commands';
 import { stitchingJob, type PcbStitching } from '@core/pcbStitching';
-import { pcbZoneFillSource, type PcbZoneFill } from '@core/pcbZones';
+import { pcbRegionsRebuildAutomatically, pcbZoneFillSource, type PcbZoneFill } from '@core/pcbZones';
 import type { EdaApi } from '../eda/Eda';
 import type { KicadFinding } from '../kicad/report';
 import { catalogIdentity, designSnapshot, type DesignSnapshot } from '../kicad/snapshot';
@@ -12,7 +12,8 @@ import { Jobs } from '../jobs/Jobs';
 
 /** With `stitching`, the job places that stitching's vias on KiCad's fill and fills again (its earlier vias go). */
 export interface ZoneFillArgs { projectId?: string; boardId?: string; stitching?: Partial<PcbStitching> & Pick<PcbStitching, 'id' | 'netId'> }
-export interface ZoneFillResult { source: string; stale: boolean; fill: PcbZoneFill | null; findings: KicadFinding[]; result?: Record<string, unknown>; stitched?: { vias: number; rejected: number } }
+/** `origin` is where KiCad's coordinates of `findings` start on the board (its outline's top left corner). */
+export interface ZoneFillResult { source: string; stale: boolean; fill: PcbZoneFill | null; findings: KicadFinding[]; origin?: [number, number]; result?: Record<string, unknown>; stitched?: { vias: number; rejected: number } }
 export interface ZoneFillJob {
   id: string; status: 'running' | 'completed' | 'failed' | 'cancelled';
   source: DesignSnapshot['source']; startedAt: string; finishedAt?: string;
@@ -29,7 +30,11 @@ export class ZoneFillService {
   private closed = false;
   private changed = () => {
     for (const job of this.jobs.values()) if (job.info.status === 'running' && !job.committing && this.isStale(job, true)) job.controller.abort();
+    this.scheduleRebuild();
   };
+  /** The source each board was last rebuilt for by itself: a fill that failed is not tried again until the board changes. */
+  private rebuilt = new Map<string, string>();
+  private rebuildTimer: ReturnType<typeof setTimeout> | undefined;
 
   private background: Jobs;
 
@@ -84,8 +89,33 @@ export class ZoneFillService {
     return this.job(id);
   }
 
+  /**
+   * A board set to rebuild its regions after every change (brief 158) gets a fill once its edits pause: debounced, one
+   * board at a time — the next is taken when this one's fill is stored.
+   */
+  private scheduleRebuild(): void {
+    if (this.closed) return;
+    clearTimeout(this.rebuildTimer);
+    this.rebuildTimer = setTimeout(() => this.rebuildStale(), 400);
+  }
+
+  private rebuildStale(): void {
+    if (this.closed || [...this.jobs.values()].some((job) => job.info.status === 'running')) return;
+    const project = this.store.project;
+    for (const board of projectBoards(project)) {
+      const pcb = boardLayout(project, board.id);
+      if (!pcbRegionsRebuildAutomatically(pcb) || !(pcb.zones?.length || pcb.teardrops)) continue;
+      let source: string;
+      try { source = pcbZoneFillSource(project, this.store.lookup, board.id); } catch { continue; }
+      if (pcb.zoneFill?.source === source || this.rebuilt.get(board.id) === source) continue;
+      this.rebuilt.set(board.id, source);
+      try { this.start({ projectId: project.id, boardId: board.id }, 'zones'); } catch { /* a fill being stored: the next change asks again */ }
+      return;
+    }
+  }
+
   close(): void {
-    this.closed = true; this.store.off('project', this.changed); this.store.off('catalog', this.changed);
+    this.closed = true; clearTimeout(this.rebuildTimer); this.store.off('project', this.changed); this.store.off('catalog', this.changed);
     for (const job of this.jobs.values()) if (job.info.status === 'running') job.controller.abort();
   }
 
@@ -99,7 +129,7 @@ export class ZoneFillService {
     if (job.stitch) return this.runStitch(job, job.stitch, origin);
     const native = await fillNativeZones(job.snapshot.project, job.snapshot.lookup, this.eda, { ...this.options, signal: job.controller.signal });
     if (job.controller.signal.aborted) return { source: job.physicalSource, stale: this.isStale(job, true), fill: null, findings: [] };
-    const result: ZoneFillResult = { source: job.physicalSource, stale: this.isStale(job, true), fill: native.fill, findings: native.findings };
+    const result: ZoneFillResult = { source: job.physicalSource, stale: this.isStale(job, true), fill: native.fill, findings: native.findings, origin: native.origin };
     if (result.stale) return result;
     job.committing = true;
     try {

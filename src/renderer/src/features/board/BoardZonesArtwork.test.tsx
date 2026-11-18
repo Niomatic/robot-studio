@@ -20,16 +20,17 @@ function fixture() {
   return { project, lookup };
 }
 
-it('renders supplied current contours with real holes, and removes solid copper after a physical source change', () => {
+it('renders supplied current contours with real holes, and marks the last fill out of date after a physical source change', () => {
   const { project, lookup } = fixture(), before = JSON.stringify(project);
-  const render = () => renderToStaticMarkup(<svg><BoardZonesArtwork project={project} view={DEFAULT_PCB_VIEW} fill={boardZoneFillDisplay(project, lookup, 'PCB1').fill} scale={10} /></svg>);
+  const render = () => { const display = boardZoneFillDisplay(project, lookup, 'PCB1'); return renderToStaticMarkup(<svg><BoardZonesArtwork project={project} view={DEFAULT_PCB_VIEW} fill={display.fill} stale={display.status === 'stale'} scale={10} /></svg>); };
   const current = render();
   expect(current).toContain('data-zone-fill="ZONE1"'); expect(current).toContain('fill-rule="evenodd"');
   expect(current).toContain('M15,15L15,25L25,25L25,15Z'); expect(current).not.toContain('Needs refill');
   expect(JSON.stringify(project)).toBe(before);
   project.pcb.traces.push({ id: 'TR1', netId: 'GND', layer: 'bottom', width: .25, points: [[2, 2], [5, 2]] });
   const stale = render();
-  expect(stale).not.toContain('data-zone-fill='); expect(stale).toContain('Needs refill'); expect(stale).toContain('pcb-zone-boundary stale');
+  // The regions are rebuilt when asked (brief 158): their last fill stays, hatched as out of date.
+  expect(stale).toContain('data-zone-fill="ZONE1"'); expect(stale).toContain('data-zone-stale="ZONE1"'); expect(stale).toContain('data-zone-state="stale"'); expect(stale).toContain('pcb-zone-stale-hatch');
   const hidden = renderToStaticMarkup(<svg><BoardZonesArtwork project={project} view={{ ...DEFAULT_PCB_VIEW, hiddenLayers: ['top'] }} fill={null} scale={10} /></svg>);
   expect(hidden).not.toContain('data-zone="ZONE1"');
 });

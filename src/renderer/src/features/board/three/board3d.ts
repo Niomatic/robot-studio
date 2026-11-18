@@ -85,7 +85,8 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
     ...(zoneDisplay.fill?.teardrops ?? []).map((entry) => ({ id: `teardrops:${entry.layer}:${entry.netId}`, layer: entry.layer, polygons: entry.polygons.map(polygon) })),
   ];
   const regionOutlines = [
-    ...(zoneDisplay.fill ? [] : (pcb.zones ?? []).map((zone) => ({ id: zone.id, layer: zone.layer, kind: 'zone' as const, polygon: polygon(zone.polygon) }))),
+    // A region with no fill yet is shown by its outline; one out of date by its last fill (brief 158).
+    ...(pcb.zones ?? []).filter((zone) => !zoneDisplay.fill?.zones.some((entry) => entry.zoneId === zone.id)).map((zone) => ({ id: zone.id, layer: zone.layer, kind: 'zone' as const, polygon: polygon(zone.polygon) })),
     ...(pcb.keepouts ?? []).flatMap((keepout) => keepout.layers.map((layer) => ({ id: keepout.id, layer, kind: 'keepout' as const, polygon: polygon(keepout.polygon) }))),
   ];
   // Each copper layer at its own depth in the stack (brief 156); a single-sided board's layer on its side, the substrate beside it.
@@ -132,7 +133,8 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
     return placement && def ? (resolvedFootprint(def).silk ?? []).map((outline) => ({ side: placement.side, outline: outline.map((at) => point(padPosition(placement, at))) })) : [];
   });
   const warnings = ['Generic FR4 stack: equal dielectric spacing; confirm the stack with the fabricator.'];
-  if (pcb.zones?.length && !zoneDisplay.fill) warnings.push('Copper zones need a native refill. Their boundaries are shown without stale solid copper.');
+  if (pcb.zones?.length && zoneDisplay.status === 'stale') warnings.push('The copper regions are out of date: their last fill is shown. Rebuild them for the current copper.');
+  if (pcb.zones?.length && zoneDisplay.status === 'unfilled') warnings.push('The copper regions are not built yet: their outlines are shown.');
   if (zoneDisplay.error) warnings.push(zoneDisplay.error);
   const catalog = components.filter((item) => item.kind === 'catalog').length, proxies = components.filter((item) => item.kind === 'connection').length;
   const modeled = components.filter((item) => item.kind === 'models').length;

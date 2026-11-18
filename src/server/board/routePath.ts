@@ -11,7 +11,8 @@ import { copperIdentity } from '@core/commands/pcbCopper';
 import type { Command } from '@core/commands';
 import type { ProjectStore } from '../store';
 import { attachPcbZoneFill, type PcbZoneFill } from '@core/pcbZones';
-import { fillNativeZones, needsNativeFill } from '../zones/provider';
+import { fillNativeZones, keepoutsRestrictCopper, needsNativeFill } from '../zones/provider';
+import { pcbRegionsRebuildAutomatically } from '@core/pcbZones';
 import { nativeRouteDrc } from '../pns/nativeDrc';
 import { disconnectedPadGroups } from '../pns/commit';
 import { Jobs } from '../jobs/Jobs';
@@ -131,7 +132,10 @@ export class RoutePathService {
     const after = await this.eda.checkGeometry(boardCircuit(proposed, lookup), proposed.pcb);
     signal.throwIfAborted();
     problems.push(...addedRouteFindings(before, after));
-    if (!problems.length && needsNativeFill(project.pcb)) {
+    // Regions are filled here only when the board rebuilds them after every change (brief 158); else the edit is checked
+    // against the board as it stands, and its regions wait for the person to rebuild them.
+    const rebuild = needsNativeFill(project.pcb) && pcbRegionsRebuildAutomatically(project.pcb);
+    if (!problems.length && rebuild) {
       progress(.35, 'KiCad fills the copper pours');
       const filled = await fillNativeZones(proposed, lookup, this.eda, { signal });
       attachPcbZoneFill(proposed, lookup, filled.fill, filled.fill.source, boardId);
@@ -140,7 +144,7 @@ export class RoutePathService {
       progress(.7, 'KiCad design-rule check');
       problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda, { filledAfter: filled, signal }));
     }
-    else if (!problems.length && project.pcb.netClasses?.classes.length) { progress(.5, 'KiCad design-rule check'); problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda, { signal })); }
+    else if (!problems.length && (project.pcb.netClasses?.classes.length || keepoutsRestrictCopper(project.pcb))) { progress(.5, 'KiCad design-rule check'); problems.push(...await nativeRouteDrc(project, proposed, lookup, this.eda, { signal, refill: false })); }
     signal.throwIfAborted();
     const stale = source.projectId !== this.store.project.id || source.revision !== this.store.rev || source.catalogHash !== catalogIdentity(this.store)
       || key !== JSON.stringify(boardCircuit(projectForBoard(this.store.project, boardId), this.store.lookup));

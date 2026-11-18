@@ -27,6 +27,7 @@ it('extrudes supplied native zone holes on their actual layer and replaces stale
   } finally { geometry.dispose(); material.dispose(); }
   project.pcb.zones[0].clearance += .1;
   const stale = projectBoardScene(project, lookup, 'PCB1'), staleGeometry = buildBoardGeometry(stale);
-  try { expect(stale.zones).toEqual([]); expect(stale.regionOutlines).toHaveLength(1); expect(stale.zoneFillStatus).toBe('stale'); expect(staleGeometry.copper.size).toBe(0); }
+  // Out of date, the last fill is shown (brief 158); a region with none is shown by its outline.
+  try { expect(stale.zones).toHaveLength(1); expect(stale.regionOutlines).toHaveLength(0); expect(stale.zoneFillStatus).toBe('stale'); expect(staleGeometry.copper.size).toBe(1); expect(stale.warnings.join(' ')).toMatch(/out of date/); }
   finally { staleGeometry.dispose(); }
 });

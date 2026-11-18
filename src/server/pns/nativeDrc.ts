@@ -29,9 +29,10 @@ type BoardDrc = Awaited<ReturnType<typeof nativeBoardDrc>>;
 const baselines = new Map<string, Promise<BoardDrc>>();
 const KEPT = 4;
 
-function sourceKey(project: Project, lookup: ModuleLookup): string | null {
+function sourceKey(project: Project, lookup: ModuleLookup, refill: boolean): string | null {
   // The silkscreen and the mask are no copper, but KiCad's DRC judges them (brief 155): a baseline is of them too.
-  try { return createHash('sha1').update(pcbZoneFillSource(project, lookup)).update(JSON.stringify([project.pcb.graphics ?? [], project.pcb.mask ?? null])).digest('hex'); } catch { return null; }
+  // A check with the regions filled and one without them are different answers (brief 158).
+  try { return createHash('sha1').update(pcbZoneFillSource(project, lookup)).update(JSON.stringify([project.pcb.graphics ?? [], project.pcb.mask ?? null, refill])).digest('hex'); } catch { return null; }
 }
 
 /**
@@ -40,11 +41,11 @@ function sourceKey(project: Project, lookup: ModuleLookup): string | null {
  * only as long as its own signal lets it.
  */
 export function nativeBaselineDrc(project: Project, lookup: ModuleLookup, eda: EdaApi, options: NativeBoardDrcOptions = {}): Promise<BoardDrc> {
-  const key = sourceKey(project, lookup);
+  const key = sourceKey(project, lookup, options.refill !== false);
   if (!key) return nativeBoardDrc(project, lookup, eda, options);
   let known = baselines.get(key);
   if (!known) {
-    known = nativeBoardDrc(project, lookup, eda, { toolsDir: options.toolsDir });
+    known = nativeBoardDrc(project, lookup, eda, { toolsDir: options.toolsDir, refill: options.refill });
     baselines.set(key, known);
     known.catch(() => { if (baselines.get(key) === known) baselines.delete(key); });
     while (baselines.size > KEPT) baselines.delete(baselines.keys().next().value!);
@@ -56,7 +57,7 @@ export function nativeBaselineDrc(project: Project, lookup: ModuleLookup, eda: E
 }
 
 /** Starts the baseline while the person is still dragging: by the time they let go, KiCad has checked the board before. */
-export function warmNativeBaseline(project: Project, lookup: ModuleLookup, eda: EdaApi, options: { toolsDir?: string } = {}): void {
+export function warmNativeBaseline(project: Project, lookup: ModuleLookup, eda: EdaApi, options: { toolsDir?: string; refill?: boolean } = {}): void {
   void nativeBaselineDrc(project, lookup, eda, options).catch(() => undefined);
 }
 

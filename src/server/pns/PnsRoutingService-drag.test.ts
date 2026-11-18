@@ -109,6 +109,7 @@ it('blocks a real rule-area collision, then commits corrected Slide and fresh na
   const store = copperDragFixture(), pcb = store.project.pcb;
   pcb.zones = [normalizePcbZone({ id: 'ZA', netId: 'A', layer: 'top', polygon: { outer: [[1, 1], [29, 1], [29, 19], [1, 19]], holes: [] }, connection: 'solid', islandRemoval: 'never' }, pcb)];
   pcb.keepouts = [normalizePcbKeepout({ id: 'K1', layers: ['top'], polygon: { outer: [[13, 14], [17, 14], [17, 17], [13, 17]], holes: [] } }, pcb)];
+  pcb.regionRebuild = 'auto';
   const filled = await fillNativeZones(store.project, store.lookup, localEda);
   attachPcbZoneFill(store.project, store.lookup, filled.fill, filled.fill.source);
   const service = new PnsRoutingService(store, localEda);

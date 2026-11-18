@@ -12,12 +12,19 @@ export type PcbZoneCommand = (
   | { type: 'pcb.keepout.remove'; id: string; expected?: PcbKeepout }
   | { type: 'pcb.keepout.lock'; id: string; locked: boolean; expected?: PcbKeepout }
   | { type: 'pcb.zoneFill.set'; fill: PcbZoneFill; expectedSource: string }
+  /** When KiCad fills the regions again (brief 158): only when asked ('manual', the default) or after every change. */
+  | { type: 'pcb.regions.rebuild'; mode: 'manual' | 'auto' }
 ) & { projectId?: string; boardId?: string };
 
 /** Physical board regions use the same guarded canonical commands as footprints and copper. */
 export function applyPcbZoneCommand(project: Project, command: PcbZoneCommand, lookup: ModuleLookup): Record<string, unknown> {
   if (command.projectId !== undefined && command.projectId !== project.id) throw new Error('The project changed before the PCB region edit. Refresh the board.');
   const boardId = boardById(project, command.boardId).id, pcb = boardLayout(project, boardId);
+  if (command.type === 'pcb.regions.rebuild') {
+    if (command.mode !== 'manual' && command.mode !== 'auto') throw new Error('Regions are rebuilt manual (when asked) or auto (after every change).');
+    if (command.mode === 'auto') pcb.regionRebuild = 'auto'; else delete pcb.regionRebuild;
+    return { boardId, rebuild: command.mode };
+  }
   if (command.type === 'pcb.zoneFill.set') {
     attachPcbZoneFill(project, lookup, command.fill, command.expectedSource, boardId);
     return { boardId, zones: pcb.zoneFill!.zones.length, polygons: pcb.zoneFill!.zones.reduce((sum, zone) => sum + zone.polygons.length, 0) };

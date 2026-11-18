@@ -44,7 +44,8 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | Differential pairs, length and skew tuning | KiCad PNS | **Done** | Brief 111. |
 | Drag / slide existing copper | KiCad PNS | **Done** | Briefs 130, 152. |
 | Autorouter | Freerouting | **Done** | Brief 105. |
-| Polygon pours, priorities, thermals, islands | KiCad filler | **Done** | Brief 117. |
+| Polygon pours, priorities, thermals, islands | KiCad filler | **Done** | Brief 117. Brief 157: pad connection thermal / solid / relief on through-hole pads only / none, chamfered or rounded corners; every property set on a double-click on the pour. Hatched pours are not built (a hatch is thousands of holes, past the polygon model's 256). |
+| Repour on demand ("polygons need repouring") | KiCad filler | **Done (P2)** | Brief 157: by default an edit of copper does not refill the regions; their last fill stays the board's copper, hatched as out of date, and "Rebuild regions" (B) fills them — or "Auto rebuild" after every change. |
 | Keepouts | KiCad rule areas | **Done** | Brief 117. |
 | Teardrops, via stitching | KiCad | **Done** | Brief 151. |
 | Via shielding (fence along a net) | ours on KiCad's fill | Missing → P2 | Same machinery as stitching, along a net instead of over a pour. |
@@ -61,7 +62,7 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | Net classes | KiCad | **Done** | Brief 127. |
 | Scoped / query rules (per net, class, area, layer; priority) | KiCad custom rules (`.kicad_dru`, condition expressions) | Missing → P2 | Typed rule scopes compiled to KiCad's expression language, checked by `kicad-cli`; a rule list in Board setup; MCP parity. |
 | High-speed rules: parallel length, stub length, max vias, daisy chain | KiCad custom rules (partly) | Missing → P3 | Only what KiCad's DRC evaluates. |
-| Online / batch DRC with marks | KiCad DRC | **Done** | |
+| Online / batch DRC with marks | KiCad DRC | **Done (P2)** | Brief 157: KiCad's check run when asked (regions rebuilt first, as KiCad does), kept per board; a Rule check panel by rule, errors first; every violating track, via and pad marked on the board in Altium's green, a mark where the items come closest, an unconnected pair joined by a broken line; the board's own checks listed while the result is out of date; MCP `run_pcb_drc`, `get_pcb_drc`. |
 | Solder mask / paste expansion per pad | KiCad pad overrides | Partial → P2 | Board-wide mask settings (brief 155); per-pad and paste overrides next. |
 
 ### 1.5 Silkscreen, mechanical and documentation
@@ -70,7 +71,7 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | --- | --- | --- | --- |
 | Silkscreen and mask graphics | KiCad graphics | **Done** | Brief 155. |
 | Dimensions, fabrication notes, drill table, mechanical layers | KiCad dimensions, User layers | Missing → P2 | Dimension objects and notes on fabrication layers; the drill table KiCad plots. |
-| Fabrication and assembly drawings (Draftsman) | kicad-cli `pcb export pdf` | Missing → P2 | Layer sets plotted to PDF: fabrication drawing, assembly top/bottom. |
+| Fabrication and assembly drawings (Draftsman) | kicad-cli `pcb export pdf`, `export drill --generate-map` | **Partial (P2)** | Brief 157: the drill map (outline, a symbol per hole size and their table) and drill report, assembly drawings of each side (fab layers, courtyards, silkscreen; the bottom mirrored) and every copper layer as PDF are in the fabrication package. Not there: a fabrication drawing with dimensions, notes and the stack, as Draftsman draws it. |
 | Test points and their report | footprints + IPC-D-356 | Missing → P2 | Test-point parts; the IPC-D-356 netlist from KiCad. |
 
 ### 1.6 Outputs
@@ -78,9 +79,10 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | Altium capability | Core | Status | Gap and plan |
 | --- | --- | --- | --- |
 | Gerber, Excellon, pick-and-place, BOM, STEP, GLB | kicad-cli | **Done** | |
-| ODB++ | `kicad-cli pcb export odb` | Missing → P2 | In the fabrication package. |
-| IPC-2581 | `kicad-cli pcb export ipc2581` | Missing → P2 | In the fabrication package. |
-| IPC-D-356 netlist | `kicad-cli pcb export ipcd356` | Missing → P2 | For a fabricator's electrical test. |
+| ODB++ | `kicad-cli pcb export odb` | **Done (P2)** | Brief 157: `odb/robot-odb.zip` in the fabrication package. |
+| IPC-2581 | `kicad-cli pcb export ipc2581` | **Done (P2)** | Brief 157: `ipc2581/robot.xml`, revision C, mm. |
+| IPC-D-356 netlist | `kicad-cli pcb export ipcd356` | **Done (P2)** | Brief 157: `netlist/robot.d356`, for the bare-board electrical test. |
+| Board statistics for a quote | `kicad-cli pcb export stats` | **Done (P2)** | Brief 157: `stats.json` — size, layers, holes, pads, components. |
 | Panelization | KiKit (MIT, Python on pcbnew) | Missing → P3 | Evaluate KiKit from its primary source first (section 2b of AGENTS.md). |
 | Variants, DNP | KiCad 9+ variants | Missing → P3 | Fitted / not fitted per variant, carried to BOM and positions. |
 
@@ -113,6 +115,18 @@ pair) is allowed while drafting; the board takes only even counts, and Apply say
 **P2 — what a fabricator and a checker ask for next.** ODB++, IPC-2581 and IPC-D-356 in the fabrication package;
 fabrication and assembly PDFs; scoped rules compiled to KiCad's custom rules; arbitrary outlines and cutouts;
 dimensions and notes; multi-select, align / distribute, measure; via shielding; per-pad mask and paste.
+
+**P2, what brief 158 built (2026-11-18)** — the audit asked "what does a board still need to be made from these files, and to
+work?". Built: ODB++, IPC-2581, IPC-D-356, the drill map and report, assembly and copper-layer PDFs and board statistics in
+the fabrication package; KiCad's rule check as a panel and as marks on the board; regions rebuilt on demand (Altium's
+default) with all of a pour's properties on a double-click. What a buildable board still waits for, in order:
+1. **Arbitrary outline, cutouts and milled slots** — a board that is not a rectangle cannot be drawn yet; most robot boards
+   are (mounting ears, cut corners, a hole for a cable).
+2. **Per-pad mask and paste** — a stencil for a fine-pitch part needs its paste reduced.
+3. **Dimensions and fabrication notes** — a drawing the house reads, not only infers.
+4. **Scoped rules** — a different clearance under a connector, at high voltage, in a region.
+5. **Test points** — the netlist is there; parts to probe are not.
+6. **Multi-select, align, measure** — for a person editing by hand.
 
 **P3 — dense and fast boards.** Blind / buried / micro vias; 12–32 copper layers through our own native writer;
 impedance profiles; arcs; rooms and multichannel reuse; fanout; net ties; variants; panelization.

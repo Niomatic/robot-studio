@@ -43,7 +43,20 @@ export const needsNativeFill = (pcb: Project['pcb']): boolean => !!(pcb.zones?.l
 
 /** Actual KiCad zone filling (with its teardrops) and DRC run against the same private physical source snapshot. */
 export async function fillNativeZones(project: Project, lookup: ModuleLookup, eda: EdaApi, options: NativeZoneOptions = {}): Promise<NativeZoneResult> {
-  return (await runNative(project, lookup, eda, options)).result;
+  return (await runNative(project, lookup, eda, options)).result!;
+}
+
+/** Whether a keepout keeps tracks, vias or pads out: only such a region changes what an edit of copper may do. */
+export const keepoutsRestrictCopper = (pcb: Project['pcb']): boolean => !!pcb.keepouts?.some((keepout) => keepout.tracks || keepout.vias || keepout.pads);
+
+/**
+ * KiCad's DRC of the board with its regions and keepouts in place but not filled (brief 158): how an edit is checked
+ * while the regions are rebuilt only when asked. KiCad sees no pour copper then, so what it says about connections
+ * is left to the board's own connectivity, which counts the regions' last fill.
+ */
+export async function checkNativeRegions(project: Project, lookup: ModuleLookup, eda: EdaApi, options: NativeZoneOptions = {}): Promise<{ findings: KicadFinding[]; origin: Vec2 }> {
+  const { checked } = await runNative(project, lookup, eda, options, undefined, true);
+  return { findings: checked!.findings.filter((finding) => finding.code !== 'kicad.drc.unconnected_items'), origin: checked!.origin };
 }
 
 /**
@@ -52,10 +65,10 @@ export async function fillNativeZones(project: Project, lookup: ModuleLookup, ed
  */
 export async function stitchNativeVias(project: Project, lookup: ModuleLookup, eda: EdaApi, job: NativeStitchJob, options: NativeZoneOptions = {}): Promise<NativeStitchResult> {
   const { result, vias, rejected } = await runNative(project, lookup, eda, options, job);
-  return { ...result, vias: vias!, rejected: rejected! };
+  return { ...result!, vias: vias!, rejected: rejected! };
 }
 
-async function runNative(project: Project, lookup: ModuleLookup, eda: EdaApi, options: NativeZoneOptions, stitch?: NativeStitchJob): Promise<{ result: NativeZoneResult; vias?: Vec2[]; rejected?: number }> {
+async function runNative(project: Project, lookup: ModuleLookup, eda: EdaApi, options: NativeZoneOptions, stitch?: NativeStitchJob, check = false): Promise<{ result?: NativeZoneResult; vias?: Vec2[]; rejected?: number; checked?: { findings: KicadFinding[]; origin: Vec2 } }> {
   const source = pcbZoneFillSource(project, lookup), pcb = project.pcb;
   const zones = (pcb.zones ?? []).map((zone) => normalizePcbZone(zone, pcb));
   const keepouts = (pcb.keepouts ?? []).map((keepout) => normalizePcbKeepout(keepout, pcb));
@@ -98,6 +111,14 @@ async function runNative(project: Project, lookup: ModuleLookup, eda: EdaApi, op
       ...(stitch ? [writeFile(join(folder, 'stitch.json'), JSON.stringify({ net: stitch.netName, layers: stitch.layers, clearance: stitch.clearance, ...stitch.stitching }))] : []),
     ]);
     await bridge('prepare');
+    if (check) {
+      const ran = await invoke(engine.path!, ['pcb', 'drc', '--format', 'json', '--units', 'mm', '--severity-all', '--exit-code-violations', '--output', join(folder, 'drc.json'), join(folder, 'robot.kicad_pcb')], true);
+      const report = parseReport(await readBounded('drc.json', 16 * 1024 * 1024), 'drc', project);
+      if (report.version !== '10.0.8' || ran.code === 5 && !report.findings.length) throw new Error('The native region check returned an unverifiable DRC report.');
+      const origin = (JSON.parse(await readBounded('zones-map.json')) as { origin: number[] }).origin.map((value) => value / 1e6) as Vec2;
+      if (origin.length !== 2 || !origin.every(Number.isFinite)) throw new Error('The native region check lost its board datum.');
+      return { checked: { findings: report.findings, origin } };
+    }
     let findings = await refill(), vias: Vec2[] | undefined, rejected = 0;
     // KiCad leaves out a teardrop where pad and track share a pour of their net, judged on the pour's fill: the
     // private board's first fill has none yet, so it is filled again, as the board KiCad's window holds is.

@@ -1,0 +1,47 @@
+/* The rule check (brief 158): its panel, and its marks on the board. */
+.pcb-drc-panel .pcb-drc-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px 12px 0; }
+.pcb-drc-count { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 6px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg-1); color: var(--text-3); text-align: left; cursor: pointer; }
+.pcb-drc-count b { font: 600 16px var(--font); color: var(--text); font-variant-numeric: tabular-nums; }
+.pcb-drc-count span { grid-column: 1 / -1; font-size: 10px; }
+.pcb-drc-count.err svg { color: var(--err); }
+.pcb-drc-count.warn svg { color: var(--warn); }
+.pcb-drc-count.on { border-color: transparent; background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); }
+.pcb-drc-count:not(.on) { opacity: .62; }
+.pcb-drc-run { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.pcb-drc-when { min-width: 0; overflow: hidden; color: var(--text-3); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.pcb-drc-stale { display: flex; align-items: flex-start; gap: 6px; margin: 0 12px 6px; padding: 7px 9px; border-radius: 6px; background: var(--warn-soft); color: var(--text-2); font-size: 10.5px; line-height: 1.45; }
+.pcb-drc-stale svg { flex: none; margin-top: 1px; color: var(--warn); }
+.pcb-drc-list { padding-top: 2px; }
+.pcb-drc-row { display: flex; align-items: flex-start; gap: 7px; width: 100%; min-width: 0; padding: 5px 7px; border: 0; border-radius: 5px; background: transparent; color: var(--text-2); font: 10.5px var(--font); text-align: left; cursor: pointer; }
+.pcb-drc-row:hover { background: var(--bg-3); }
+.pcb-drc-row.on { background: var(--accent-soft); color: var(--text); }
+.pcb-drc-row > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pcb-drc-row b { overflow: hidden; color: var(--text); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.pcb-drc-row small { overflow: hidden; color: var(--text-3); font: 9.5px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.pcb-drc-dot { flex: none; width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; }
+.pcb-drc-dot.err { background: var(--err); }
+.pcb-drc-dot.warn { background: var(--warn); }
+.pcb-drc-more { color: var(--text-3); font-size: 10px; padding: 4px 7px; }
+.pcb-drc-clean { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 12px; color: var(--text-3); font-size: 11px; text-align: center; }
+.pcb-drc-clean svg { color: var(--ok); }
+.pcb-drc-clean b { color: var(--text); font-size: 12px; }
+.pcb-drc-footer { padding: 8px 12px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 9.5px; line-height: 1.4; }
+
+/* the marks on the board */
+.pcb-drc-mark { cursor: pointer; }
+.pcb-drc-mark:hover > circle:not(.pcb-drc-pulse) { filter: brightness(1.15); }
+.pcb-drc-pulse { transform-box: fill-box; transform-origin: center; animation: pcb-drc-pulse 1.4s ease-out infinite; }
+@keyframes pcb-drc-pulse { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .pcb-drc-pulse { animation: none; } }
+.pcb-drc-label-box { fill: var(--float); stroke: var(--line-strong); }
+.pcb-drc-label { fill: var(--text); font: 600 11px var(--font); }
+.pcb-drc-label.measure { fill: var(--text-2); font: 10px var(--mono); }
+
+/* the count in the status bar */
+.pcb-drc-chip { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg-1); color: var(--text-2); font: 10px var(--font); cursor: pointer; }
+.pcb-drc-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+.pcb-drc-chip.ok i { background: var(--ok); }
+.pcb-drc-chip.err i { background: var(--err); }
+.pcb-drc-chip.warn i { background: var(--warn); }
+.pcb-drc-chip.stale { border-style: dashed; }
+.pcb-drc-chip[aria-pressed="true"] { border-color: transparent; background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }

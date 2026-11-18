@@ -9,6 +9,7 @@ import type { BuildStepId } from '@core/build';
 import type { Command } from '@core/commands';
 import { ARCHIVE_EXTENSION } from '@core/package';
 import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type ServerInfo, type ServerPush } from '@core/protocol';
+import type { PcbDrcResult } from '@core/pcbDrc';
 import { WORKSPACES, type UiState, type Workspace } from '@core/types';
 import { parseView, type CodeTarget, type WindowView } from '@core/windows';
 import { ApprovalBroker } from './Approvals';
@@ -19,6 +20,7 @@ import { BoardService } from './board/BoardService';
 import { PnsRoutingService } from './pns/PnsRoutingService';
 import { PnsUiSessions } from './pns/PnsUiSessions';
 import { ZoneFillService, type ZoneFillArgs } from './zones/ZoneFillService';
+import { DrcService } from './board/DrcService';
 import { nativeStepSchema } from './mcp/pnsTools';
 import { exportDownloadFile } from './board/exportDownload';
 import { BuildService } from './build/BuildService';
@@ -160,6 +162,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const board = new BoardService(store, eda, solids.exportsDir, jobs);
   const nativeRouter = new PnsRoutingService(store, eda, { jobs });
   const zones = new ZoneFillService(store, eda, { jobs });
+  const drc = new DrcService(store, eda, jobs, zones);
   const kicad = new KicadService(store, eda, solids.exportsDir);
   const clearance = new ClearanceService(store, kernel, solids);
   const drawings = new DrawingService(store, kernel, solids);
@@ -187,7 +190,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, drc, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -292,6 +295,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   store.on('activity', (entry) => broadcast({ type: 'activity', entry }));
   store.on('view', (action: 'fit') => broadcast({ type: 'view', action }));
   diagnostics.on('change', () => broadcast({ type: 'diagnostics', state: diagnostics.state }));
+  drc.on('result', (boardId: string, result: PcbDrcResult | null) => broadcast({ type: 'drc', boardId, result }));
   // Progress comes many times a second; the windows hear of it at most every 100 ms, and at once when the list empties.
   let jobsTimer: NodeJS.Timeout | null = null;
   const sendJobs = () => { jobsTimer = null; broadcast({ type: 'jobs', jobs: jobs.list }); };
@@ -360,6 +364,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'pcb.native.status': () => nativeRouter.status(),
     'pcb.zones.status': () => zones.status(),
     'pcb.zones.fill': (input: { projectId?: string; boardId?: string }) => zones.fill(input, 'ui'),
+    'pcb.drc.run': (input: { projectId?: string; boardId?: string }) => drc.run(input, 'ui'),
     'pcb.zones.stitch': (input: Required<Pick<ZoneFillArgs, 'stitching'>> & ZoneFillArgs) => { if (!input?.stitching) throw new Error('Stitching needs its settings.'); return zones.fill(input, 'ui'); },
     'pcb.zones.start': (input: { projectId?: string; boardId?: string }) => zones.start(input, 'ui'),
     'pcb.zones.job': (input: { id: string }) => zones.job(input.id),
@@ -515,7 +520,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
   /** Everything a window needs to draw the studio. Sent when a socket connects, and again whenever the window asks. */
   const greet = (ws: WebSocket) =>
-    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, jobs: jobs.list, ...store.state });
+    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, jobs: jobs.list, drc: drc.all, ...store.state });
 
   wss.on('connection', (ws: WebSocket, upgrade: IncomingMessage) => {
     const nativeSessions = new PnsUiSessions((id) => { nativeRouter.cancel(id); });
@@ -558,6 +563,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
         drive.stop();
         nativeRouter.close();
         zones.close();
+        drc.close();
         kicad.close();
         language.close();
         serial.close();

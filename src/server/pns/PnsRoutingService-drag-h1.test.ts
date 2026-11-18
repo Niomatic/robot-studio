@@ -22,6 +22,8 @@ for (const kind of ['slide', 'drag'] as const) it(`checks actual H1 ${kind === '
   if (!(await locatePns()).available) { context.skip(); return; }
   const store = new ProjectStore(mkdtempSync(join(tmpdir(), 'robot-h1-drag-')));
   store.openCopy(resolve('samples/hexapod'), 'test');
+  // The refill these check is the one a board that rebuilds its regions after every change gets (brief 158).
+  store.project.pcb.regionRebuild = 'auto';
   const service = new PnsRoutingService(store, localEda);
   try {
     const before = structuredClone(store.project), rev = store.rev;
@@ -50,6 +52,8 @@ it('checks sequential H1 VI1 Drag and its long control-run Slide before producin
   if (!(await locatePns()).available) { context.skip(); return; }
   const store = new ProjectStore(mkdtempSync(join(tmpdir(), 'robot-h1-drag-combined-')));
   store.openCopy(resolve('samples/hexapod'), 'test');
+  // The refill these check is the one a board that rebuilds its regions after every change gets (brief 158).
+  store.project.pcb.regionRebuild = 'auto';
   const service = new PnsRoutingService(store, localEda);
   try {
     const before = structuredClone(store.project), via = before.pcb.vias.find(item => item.id === 'VI1')!, originalSourceId = `${h1ControlRun(before).id}:0`;

@@ -111,6 +111,8 @@ describe('KiCad service jobs', () => {
       else if (args[2] === 'bom') writeFileSync(output, 'Refs,Value\nU1,header\n');
       else if (args[2] === 'pos') writeFileSync(output, 'Ref,PosX,PosY,Rot,Side\nU1,20,20,0,top\n');
       else if (args[2] === 'pdf') writeFileSync(output, '%PDF-1.7\n');
+      // What a board house takes besides Gerbers (brief 158).
+      else if (['odb', 'ipc2581', 'ipcd356', 'stats'].includes(args[2])) writeFileSync(output, args[2]);
       return { code: 0, stdout: '', stderr: '', timedOut: false, cancelled: false };
     });
     const t = service();
@@ -122,7 +124,8 @@ describe('KiCad service jobs', () => {
     expect(readFileSync(schematic, 'utf8')).not.toContain('(property "Reference" "U99"');
     expect((done.result as { schematicPdf: string }).schematicPdf).toMatch(/system-schematic[\\/]robot\.pdf$/);
     expect(runKicad).toHaveBeenCalledWith('kicad-cli', ['sch', 'export', 'pdf', '--draw-hop-over', '--output', expect.stringMatching(/robot\.pdf$/), expect.stringMatching(/robot\.kicad_sch$/)], expect.anything());
-    expect(runKicad).toHaveBeenCalledTimes(8);
+    for (const format of ['odb', 'ipc2581', 'ipcd356', 'stats']) expect(runKicad).toHaveBeenCalledWith('kicad-cli', expect.arrayContaining(['pcb', 'export', format]), expect.anything());
+    expect(runKicad).toHaveBeenCalledTimes(15);
   }, 30_000);
 
   it('cancels running work and permits a subsequent job', async () => {

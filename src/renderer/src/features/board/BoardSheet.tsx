@@ -36,6 +36,8 @@ interface BoardSheetProps {
   routing?: boolean;
   changedCopper?: Set<string>;
   zoneFill?: PcbZoneFill | null;
+  /** The regions are out of date: `zoneFill` is their last fill (brief 158). */
+  zoneStale?: boolean;
   regionEditing?: boolean;
   onRegion?(kind: 'zone' | 'keepout', id: string): void;
   onFootprint(e: ReactPointerEvent, partId: string): void;
@@ -51,7 +53,7 @@ interface BoardSheetProps {
 /** Memoized: the PCB view re-renders as the pointer moves over it, the sheet only when what it draws changes (brief 154). */
 export const BoardSheet = memo(BoardSheetDrawing);
 
-function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, copper, draft, marks, routeProblems = NO_FINDINGS, routing = false, changedCopper = NOTHING_CHANGED as Set<string>, zoneFill = null, regionEditing = false, scale, onFootprint, onPad, onCopper, onRegion, editing, onCopperPress }: BoardSheetProps) {
+function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, copper, draft, marks, routeProblems = NO_FINDINGS, routing = false, changedCopper = NOTHING_CHANGED as Set<string>, zoneFill = null, zoneStale = false, regionEditing = false, scale, onFootprint, onPad, onCopper, onRegion, editing, onCopperPress }: BoardSheetProps) {
   const { pcb } = project, { rules, stackup, copperLayers, holes } = pcbConfiguration(pcb);
   const units = pcbUnits(pcb);
   const k = Number.isFinite(scale) && scale > 0 ? scale : 1;
@@ -74,7 +76,7 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
   return <g className={'pcb-eda-drawing' + (regionEditing ? ' pcb-region-editing' : '')}>
     <rect className="board-outline" x={0} y={0} width={pcb.width} height={pcb.height} data-board-layers={stackup.copperLayers} />
     <text x={0} y={-1.6} fill="var(--pcb-label)" fontSize={11 / k} fontFamily="var(--mono)" pointerEvents="none">{formatPcbValue(pcb.width, units)} × {formatPcbLength(pcb.height, units)} · {stackup.copperLayers} layers · {formatPcbLength(stackup.thickness, units)}</text>
-    <BoardZonesArtwork project={project} view={view} fill={zoneFill} scale={k} interactive={!routing && !regionEditing} select={onRegion} />
+    <BoardZonesArtwork project={project} view={view} fill={zoneFill} stale={zoneStale} scale={k} interactive={!routing && !regionEditing} select={onRegion} />
 
     {layers.map((layer) => <Fragment key={layer}><BoardTeardrops fill={zoneFill} layer={layer} opacity={(netId) => dim(netId) * (focusedNet || layer === view.activeLayer ? 1 : .72)} />{pcb.traces.filter((trace) => trace.layer === layer).map((trace) => <g key={trace.id}><polyline className={['trace', layer, copper === trace.id ? 'selected' : ''].join(' ')} data-copper-layer={layer} data-displaced={changedCopper.has(trace.id) || undefined} data-net-id={trace.netId} points={line(trace.points)} strokeWidth={trace.width} style={{ fill: 'none', stroke: copper === trace.id ? selectedColor : boardLayerColor(layer), opacity: copper === trace.id ? 1 : dim(trace.netId, trace.id) * (focusedNet || layer === view.activeLayer ? 1 : .72) }} onPointerDown={hold} onClick={(event) => copperClick(event, trace.id)}>
       <title>{[trace.id, netName(trace.netId), boardLayerName(layer), formatPcbLength(trace.width, units)].join(' · ')}</title>

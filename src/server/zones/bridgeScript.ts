@@ -72,7 +72,10 @@ if sys.argv[1] == 'prepare':
         zone.SetLayer(layers[entry['layer']]); zone.SetNetCode(ids[entry['netId']])
         zone.SetZoneName(entry['name']); zone.SetAssignedPriority(entry['priority'])
         zone.SetLocalClearance(round(entry['clearance']*1e6)); zone.SetMinThickness(round(entry['minThickness']*1e6))
-        zone.SetPadConnection(k.ZONE_CONNECTION_THERMAL if entry['connection']=='thermal' else k.ZONE_CONNECTION_FULL)
+        zone.SetPadConnection({'thermal':k.ZONE_CONNECTION_THERMAL,'solid':k.ZONE_CONNECTION_FULL,'thermal-tht':k.ZONE_CONNECTION_THT_THERMAL,'none':k.ZONE_CONNECTION_NONE}[entry['connection']])
+        if entry.get('smoothing'):
+            zone.SetCornerSmoothingType(k.ZONE_SETTINGS.CORNER_SMOOTHING_CHAMFER if entry['smoothing']=='chamfer' else k.ZONE_SETTINGS.CORNER_SMOOTHING_FILLET)
+            zone.SetCornerRadius(round(entry['smoothingRadius']*1e6))
         zone.SetThermalReliefGap(round(entry['thermalGap']*1e6)); zone.SetThermalReliefSpokeWidth(round(entry['thermalSpokeWidth']*1e6))
         zone.SetIslandRemovalMode({'always':k.ISLAND_REMOVAL_MODE_ALWAYS,'never':k.ISLAND_REMOVAL_MODE_NEVER,'area':k.ISLAND_REMOVAL_MODE_AREA}[entry['islandRemoval']])
         zone.SetMinIslandArea(round(entry['minIslandArea']*1e12)); zone.SetLocked(entry.get('locked',False))

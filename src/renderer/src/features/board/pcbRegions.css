@@ -1,0 +1,28 @@
+/* The regions' state at the top of the board (brief 158). */
+/* The canvas tools and the regions bar share the top row of the board; the bar wraps under the tools when narrow. */
+.pcb-canvas-top { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; pointer-events: none; }
+.pcb-canvas-top > * { pointer-events: auto; }
+.pcb-canvas-top > .pcb-canvas-tools { position: static; min-width: 0; max-width: 100%; }
+.pcb-regions-bar { flex: none; display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 6px 4px 10px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--float); color: var(--text-2); box-shadow: var(--shadow); font-size: 10px; white-space: nowrap; }
+.pcb-regions-bar b { color: var(--text); font-weight: 600; }
+.pcb-regions-state { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pcb-regions-state > span { overflow: hidden; text-overflow: ellipsis; }
+.pcb-regions-bar.current .pcb-regions-state svg { color: var(--ok); }
+.pcb-regions-bar.stale { border-color: color-mix(in srgb, var(--warn) 55%, var(--line-strong)); }
+.pcb-regions-bar.stale .pcb-regions-state svg { color: var(--warn); }
+.pcb-regions-bar.unfilled .pcb-regions-state svg { color: var(--text-3); }
+.pcb-regions-bar.running .pcb-regions-state svg { color: var(--accent); }
+.pcb-regions-bar .btn.sm { height: 24px; padding: 3px 8px; gap: 5px; font-size: 10px; }
+.pcb-regions-bar kbd { margin-left: 2px; padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, currentColor 18%, transparent); font: 9px var(--mono); }
+.pcb-regions-gap { width: 1px; height: 16px; flex: none; background: var(--line-strong); }
+.pcb-regions-auto { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 4px; border: 0; border-radius: 3px; background: none; color: var(--text-2); font: 10px var(--font); cursor: pointer; }
+.pcb-regions-auto:hover { background: var(--bg-3); }
+.pcb-regions-auto:disabled { opacity: .55; cursor: default; }
+.pcb-regions-auto > .pcb-switch { pointer-events: none; }
+.pcb-regions-progress { position: relative; width: 90px; height: 4px; flex: none; overflow: hidden; border-radius: 2px; background: var(--bg-3); }
+.pcb-regions-progress > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--accent); transition: width .3s; }
+.pcb-regions-progress.unknown > span { width: 35%; animation: pcb-regions-slide 1.1s ease-in-out infinite; }
+@keyframes pcb-regions-slide { from { left: -35%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .pcb-regions-progress.unknown > span { animation: none; left: 30%; } }
+/* A region's last fill, kept while it is out of date: lighter, and crossed by a fine hatch. */
+.pcb-zone-artwork [data-zone-state="stale"] path[data-zone-fill] { fill-opacity: .13; }

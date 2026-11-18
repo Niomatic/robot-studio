@@ -19,6 +19,7 @@ import { pnsSnapshot } from './snapshot';
 import { validateCandidate } from './validate';
 import { isTuning, pnsModes, resolvePnsMode, resolveTuning, tuningSchema } from './modes';
 import { fillNativeZones, needsNativeFill } from '../zones/provider';
+import { pcbRegionsRebuildAutomatically } from '@core/pcbZones';
 import { pnsDragSchema, resolvePnsDrag, type PnsDragInput } from './drag';
 
 const at = z.tuple([z.number().finite(), z.number().finite()]);
@@ -199,8 +200,10 @@ export class PnsRoutingService {
         const paired = session.active.mode === 'differential';
         const intent = !paired && session.startPad && session.endPad ? { fromPad: session.startPad, toPad: session.endPad } : undefined;
         let prepared = preparePnsCommit(session.snapshot, session.candidate, session.input, session.netId, intent, session.active);
-        if (needsNativeFill(prepared.board.pcb)) job.progress(.15, 'KiCad fills the copper pours');
-        const filled = needsNativeFill(prepared.board.pcb) ? await fillNativeZones(prepared.board, session.snapshot.lookup, this.eda, { toolsDir: this.options.toolsDir, signal: session.controller.signal }) : undefined;
+        // The regions are filled around the path only when the board rebuilds them after every change (brief 158).
+        const rebuild = needsNativeFill(prepared.board.pcb) && pcbRegionsRebuildAutomatically(prepared.board.pcb);
+        if (rebuild) job.progress(.15, 'KiCad fills the copper pours');
+        const filled = rebuild ? await fillNativeZones(prepared.board, session.snapshot.lookup, this.eda, { toolsDir: this.options.toolsDir, signal: session.controller.signal }) : undefined;
         this.guard(session);
         if (filled) prepared = preparePnsCommit(session.snapshot, session.candidate, session.input, session.netId, intent, session.active, filled.fill);
         session.candidate = prepared.candidate;
@@ -219,7 +222,7 @@ export class PnsRoutingService {
         }
         this.guard(session);
         if (!problems.length) job.progress(.7, 'KiCad design-rule check');
-        if (!problems.length) problems.push(...await (this.options.nativeDrc ?? nativeRouteDrc)(session.snapshot.project, prepared.board, session.snapshot.lookup, this.eda, { toolsDir: this.options.toolsDir, signal: session.controller.signal, filledAfter: filled }));
+        if (!problems.length) problems.push(...await (this.options.nativeDrc ?? nativeRouteDrc)(session.snapshot.project, prepared.board, session.snapshot.lookup, this.eda, { toolsDir: this.options.toolsDir, signal: session.controller.signal, filledAfter: filled, refill: rebuild }));
         this.guard(session);
         if (problems.length) return this.rejectFinish(session, problems);
         job.progress(.95, 'Storing');
@@ -281,7 +284,7 @@ export class PnsRoutingService {
   private warm(session: Session): void {
     if (this.options.nativeDrc) return;
     const { project, lookup } = session.snapshot;
-    if (needsNativeFill(project.pcb) || project.pcb.netClasses?.classes.length) warmNativeBaseline(project, lookup, this.eda, { toolsDir: this.options.toolsDir });
+    if (needsNativeFill(project.pcb) || project.pcb.netClasses?.classes.length) warmNativeBaseline(project, lookup, this.eda, { toolsDir: this.options.toolsDir, refill: pcbRegionsRebuildAutomatically(project.pcb) });
   }
   private cursorFromHead(session: Session): void { const end = session.candidate.heads?.at(-1)?.points.at(-1); if (end) session.atNm = pointToNm(end); }
   private get(id: string): Session { this.prune(); const session = this.sessions.get(id); if (!session) throw new Error('The native routing session has ended. Start a new route.'); return session; }

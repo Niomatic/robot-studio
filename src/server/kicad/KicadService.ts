@@ -7,7 +7,7 @@ import { boardById } from '@core/boards';
 import { pcbConfiguration } from '@core/pcbConfiguration';
 import { pcbEngineeringReport } from '@core/pcbEngineering';
 import { schematicExportFormats, schematicExportName, type SchematicExportFormat } from '@core/schematicExport';
-import type { PinRef, Project } from '@core/types';
+import type { Pcb, PinRef, Project } from '@core/types';
 import type { EdaApi } from '../eda/Eda';
 import type { ProjectStore } from '../store';
 import { locateKicad, type KicadStatus } from './locator';
@@ -152,6 +152,25 @@ export class KicadService {
     for (const job of this.jobs.values()) if (job.info.status === 'running') job.controller.abort();
   }
 
+  /**
+   * What KiCad writes of a board beside its Gerbers and drills (brief 158): ODB++ and IPC-2581 — the formats a board
+   * house or an assembler takes in their place —, the IPC-D-356 netlist a bare board is tested by, assembly drawings of
+   * each side, every copper layer as a PDF to review, and the board's statistics. Paths are the package's own.
+   */
+  private async manufacturingOutputs(folder: string, board: string, pcb: Pcb, invoke: (args: string[]) => Promise<unknown>): Promise<string[]> {
+    const written: string[] = [], at = (path: string) => { const full = join(folder, path); mkdirSync(dirname(full), { recursive: true }); written.push(path); return full; };
+    await invoke(['pcb', 'export', 'odb', '--units', 'mm', '--output', at('odb/robot-odb.zip'), board]);
+    await invoke(['pcb', 'export', 'ipc2581', '--units', 'mm', '--version', 'C', '--output', at('ipc2581/robot.xml'), board]);
+    await invoke(['pcb', 'export', 'ipcd356', '--output', at('netlist/robot.d356'), board]);
+    const { stack } = pcbConfiguration(pcb).stackup, copper = nativePlotLayers(pcb).filter((layer) => layer.endsWith('.Cu'));
+    const side = (front: boolean) => [front ? 'F.Fab' : 'B.Fab', front ? 'F.Courtyard' : 'B.Courtyard', ...(stack.silkscreen[front ? 'top' : 'bottom'] ? [front ? 'F.SilkS' : 'B.SilkS'] : [])].join(',');
+    for (const front of [true, false]) await invoke(['pcb', 'export', 'pdf', '--mode-single', '--include-border-title', '--sketch-pads-on-fab-layers', '--layers', side(front), '--common-layers', 'Edge.Cuts', ...(front ? [] : ['--mirror']), '--output', at(`assembly/assembly-${front ? 'top' : 'bottom'}.pdf`), board]);
+    await invoke(['pcb', 'export', 'pdf', '--mode-multipage', '--include-border-title', '--layers', copper.join(','), '--common-layers', 'Edge.Cuts', '--output', at('review/copper-layers.pdf'), board]);
+    await invoke(['pcb', 'export', 'stats', '--format', 'json', '--units', 'mm', '--output', at('stats.json'), board]);
+    for (const path of written) if (!existsSync(join(folder, path)) || !statSync(join(folder, path)).size) throw new Error(`KiCad returned success without ${path}.`);
+    return written;
+  }
+
   private isStale(source: DesignSnapshot['source']): boolean {
     return source.projectId !== this.store.project.id || source.revision !== this.store.rev || source.catalogHash !== catalogIdentity(this.store);
   }
@@ -286,13 +305,18 @@ export class KicadService {
     const drillDir = join(job.folder, 'drill');
     mkdirSync(gerberDir); mkdirSync(drillDir);
     await invoke(['pcb', 'export', 'gerbers', '--layers', nativePlotLayers(snapshot.project.pcb).join(','), '--no-protel-ext', '--output', gerberDir, board]);
-    await invoke(['pcb', 'export', 'drill', '--format', 'excellon', '--excellon-units', 'mm', '--excellon-separate-th', '--output', drillDir, board]);
+    // With the drill files, KiCad's drill map (the board's outline with a symbol per hole size and the table of them)
+    // and its drill report: what a board house checks the drilling against (brief 158).
+    await invoke(['pcb', 'export', 'drill', '--format', 'excellon', '--excellon-units', 'mm', '--excellon-separate-th', '--generate-map', '--map-format', 'pdf', '--generate-report', '--report-path', join(drillDir, 'drill-report.txt'), '--output', drillDir, board]);
+    // The formats a board house and an assembler take in place of Gerbers, and the netlist it tests bare boards by.
+    const outputs = await this.manufacturingOutputs(job.folder, board, snapshot.project.pcb, invoke);
     const bom = join(job.folder, 'bom.csv');
     await invoke(['sch', 'export', 'bom', '--output', bom, schematic]);
     const positions = join(job.folder, 'positions.csv');
     await invoke(['pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '--output', positions, board]);
     const gerbers = readdirSync(gerberDir).filter((file) => file.endsWith('.gbr'));
     const drills = readdirSync(drillDir).filter((file) => file.endsWith('.drl'));
+    const drillExtras = readdirSync(drillDir).filter((file) => /\.(pdf|txt)$/.test(file));
     if (!gerbers.length || !drills.length || !statSync(bom).size || !statSync(positions).size) throw new Error('KiCad returned success without the expected Gerber, drill, BOM or placement files.');
     const open = ratsnest(snapshot.project, snapshot.lookup).length;
     const engineering = snapshot.project.pcb.engineering ? pcbEngineeringReport(snapshot.project, snapshot.lookup, snapshot.project.pcb.engineering) : undefined;
@@ -305,7 +329,7 @@ export class KicadService {
       'readiness.json': JSON.stringify(readiness, null, 2),
       'engineering.json': JSON.stringify(engineering ?? { available: false, reason: 'No PCB engineering profile is configured. Define source current budgets, material minima, tolerances and operating conditions.' }, null, 2),
       'pin-policy.json': JSON.stringify({ carrier: generated.pinPolicy, system: systemSchematic.pinPolicy }, null, 2),
-      'README.txt': `Robot Studio native KiCad fabrication package\n\nGerbers: gerbers/\nPlated and nonplated drills: drill/\nCarrier-contact BOM and placements: bom.csv and positions.csv (not a complete purchased assembly BOM)\nPurchased manufacturer/MPNs, mating headers/sockets, seating/support, external fuse/star-harness instructions: assembly.txt\nOpen standalone project: robot.kicad_pro\nCarrier mating-contact schematic: robot.kicad_sch and every child .kicad_sch\nWhole-system source schematic with off-board ports: system-schematic/ (all pages included; robot.pdf prints them)\nLocal libraries: fp-lib-table, sym-lib-table, RobotStudio.pretty/, RobotStudio.kicad_sym\nComponent STEP models:3dmodels/; provenance, physical/logical pad map and accuracy: assets.json\nRedistributed asset licences: asset-notices.txt and symbol-notices.txt\nStack: stackup.json\nSnapshot and checks: source.json, readiness.json, drc.json, erc.json, source-erc.json, pin-policy.json\nActual copper/current screening and fabrication material/tolerance contract: engineering.json\n\nFabrication process readiness does not mean hardware validation. The fabricator must confirm the engineering profile's minimum finished copper/plating and width/drill tolerances; these are explicit assumptions, not vendor qualification. Hardware validation remains false until physical tests are completed.\n\n${warnings.join('\n')}\n`,
+      'README.txt': `Robot Studio native KiCad fabrication package\n\nGerbers: gerbers/\nPlated and nonplated drills: drill/ (with the drill map, a PDF, and the drill report)\nThe same board for houses that take it instead of Gerbers: odb/robot-odb.zip (ODB++) and ipc2581/robot.xml (IPC-2581 rev C)\nBare-board electrical test netlist: netlist/robot.d356 (IPC-D-356)\nAssembly drawings: assembly/assembly-top.pdf and assembly/assembly-bottom.pdf (seen from below); every copper layer for review: review/copper-layers.pdf\nBoard statistics for a quote (size, layers, holes, pads, components): stats.json\nCarrier-contact BOM and placements: bom.csv and positions.csv (not a complete purchased assembly BOM)\nPurchased manufacturer/MPNs, mating headers/sockets, seating/support, external fuse/star-harness instructions: assembly.txt\nOpen standalone project: robot.kicad_pro\nCarrier mating-contact schematic: robot.kicad_sch and every child .kicad_sch\nWhole-system source schematic with off-board ports: system-schematic/ (all pages included; robot.pdf prints them)\nLocal libraries: fp-lib-table, sym-lib-table, RobotStudio.pretty/, RobotStudio.kicad_sym\nComponent STEP models:3dmodels/; provenance, physical/logical pad map and accuracy: assets.json\nRedistributed asset licences: asset-notices.txt and symbol-notices.txt\nStack: stackup.json\nSnapshot and checks: source.json, readiness.json, drc.json, erc.json, source-erc.json, pin-policy.json\nActual copper/current screening and fabrication material/tolerance contract: engineering.json\n\nFabrication process readiness does not mean hardware validation. The fabricator must confirm the engineering profile's minimum finished copper/plating and width/drill tolerances; these are explicit assumptions, not vendor qualification. Hardware validation remains false until physical tests are completed.\n\n${warnings.join('\n')}\n`,
     };
     for (const [name, text] of Object.entries(metadata)) writeFileSync(join(job.folder, name), text, 'utf8');
     const files: Record<string, string | Buffer> = { ...metadata, ...bundle.files, ...carrierFiles(generated) };
@@ -319,6 +343,11 @@ export class KicadService {
         files[`${directory}/${name}`] = readFileSync(join(job.folder, directory, name), 'utf8');
       }
     }
+    for (const name of drillExtras) {
+      if (!/^[A-Za-z0-9_.-]+$/.test(name)) throw new Error('KiCad produced an unsafe fabrication filename.');
+      files[`drill/${name}`] = readFileSync(join(drillDir, name));
+    }
+    for (const path of outputs) files[path] = readFileSync(join(job.folder, path));
     signal.throwIfAborted();
     const zip = join(job.folder, 'fabrication.zip');
     writeFileSync(zip, zipFiles(files), { flag: 'wx' });

@@ -2,7 +2,7 @@ import { DEG2RAD, round } from './math';
 import { projectForBoard } from './boards';
 import { DEFAULT_PCB_RULES, pcbConfiguration } from './pcbConfiguration';
 import { resolvedFootprint } from './pcbFootprint';
-import { currentPcbZoneFill } from './pcbZones';
+import { pouredPcbZoneFill } from './pcbZones';
 import { pcbPolygonEdgesNear, pcbPolygonTouchesStroke, pcbPolygonsTouch, pointInPcbPolygon } from './pcbZoneGeometry';
 import type { ModuleLookup, Net, PcbPlacement, PcbSide, Project, Vec2 } from './types';
 
@@ -123,7 +123,8 @@ export function padTouches(pad: Pick<PcbPad, 'x' | 'y' | 'size' | 'shape' | 'rot
 
 function netCopperConnectivity(project: Project, lookup: ModuleLookup) {
   const pads = pcbPads(project, lookup);
-  const filled = currentPcbZoneFill(project, lookup)?.zones.flatMap((zone) => zone.polygons.map((polygon) => ({ ...zone, polygon }))) ?? [];
+  // The regions' copper is their last fill until it is rebuilt (brief 158), as in Altium and KiCad.
+  const filled = pouredPcbZoneFill(project, lookup)?.zones.flatMap((zone) => zone.polygons.map((polygon) => ({ ...zone, polygon }))) ?? [];
   return project.nets.map((net) => {
     const mine = pads.filter((p) => p.netId === net.id);
     const traces = project.pcb.traces.filter((t) => t.netId === net.id);
