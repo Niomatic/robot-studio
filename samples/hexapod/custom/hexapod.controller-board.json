@@ -5,7 +5,7 @@
   "category": "custom",
   "specs": {
     "material": "FR-4",
-    "volume_cm3": 25.26
+    "volume_cm3": 25.22
   },
   "geometry": {
     "primitives": [
@@ -168,9 +168,14 @@
   "solid": {
     "features": [
       {
-        "op": "box",
-        "size": [160, 100, 1.6],
-        "center": [0, 0, 0.8]
+        "op": "extrude",
+        "sketch": {
+          "type": "rect",
+          "width": 160,
+          "height": 100,
+          "radius": 5
+        },
+        "height": 1.6
       },
       {
         "op": "hole",
@@ -1106,15 +1111,15 @@
     ],
     "color": "#14532d",
     "derived": {
-      "hash": "e52908a0f23398d95a63b81d",
+      "hash": "cd71c38a290fd80327e25f89",
       "bounds": {
         "min": [-80, -50, 0],
         "max": [80, 50, 1.6]
       },
-      "volume_mm3": 25258.57,
+      "volume_mm3": 25224.24,
       "centerOfMass": [-0.023, -0.051, 0.8],
-      "inertia": [21154629.5, 54006077.4, 75149929.9, 64753.2, 0, 0],
-      "triangles": 27676
+      "inertia": [21072543.1, 53792380.4, 74854161.2, 64753.3, 0, 0],
+      "triangles": 27884
     }
   }
 }

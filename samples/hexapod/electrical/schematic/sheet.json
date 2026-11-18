@@ -225,6 +225,38 @@
       "schematicAppearance": {
         "image": "electrical/schematic/pictures/part-ANT1.webp"
       }
+    },
+    "TP1": {
+      "schematic": {
+        "x": 80,
+        "y": 440
+      },
+      "boardId": "PCB1",
+      "schematicSheetId": "SCH3"
+    },
+    "TP2": {
+      "schematic": {
+        "x": 80,
+        "y": 560
+      },
+      "boardId": "PCB1",
+      "schematicSheetId": "SCH3"
+    },
+    "TP3": {
+      "schematic": {
+        "x": 80,
+        "y": 680
+      },
+      "boardId": "PCB1",
+      "schematicSheetId": "SCH3"
+    },
+    "TP4": {
+      "schematic": {
+        "x": 80,
+        "y": 800
+      },
+      "boardId": "PCB1",
+      "schematicSheetId": "SCH3"
     }
   }
 }

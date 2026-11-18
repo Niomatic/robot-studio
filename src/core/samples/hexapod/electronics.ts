@@ -4,6 +4,7 @@ import type { Assembler, Run } from './assembler';
 import { BOARD, BOARD_POSTS, COVER, LEGS, M3, ON_BOARD, TOP, type BoardSite } from './dims';
 import { PCB_MODULES } from '../../catalog/pcbModules';
 import { at } from './kit';
+import { buildH1TestPoints } from './pcbTestPoints';
 import type { Body, Leg } from './mechanics';
 
 /**
@@ -29,6 +30,8 @@ export interface Electronics {
   drivers: Record<'L' | 'R', string>;
   ubecs: Record<'L' | 'R', string>;
   buck: string;
+  /** The test pads of the carrier (brief 160), on its supply rails. */
+  testPoints: string[];
 }
 
 /** Driver channel of a joint: three per leg, in the order of LEGS on each side. */
@@ -85,6 +88,7 @@ export function buildElectronics(asm: Assembler, run: Run, body: Body, legs: Leg
 
   // ── the carrier board: what is soldered or socketed on it, where
   run({ type: 'pcb.board', width: BOARD.width, height: BOARD.height });
+  run({ type: 'pcb.outline.set', outline: { corner: BOARD.corner } });
   run({ type: 'pcb.configure', boardId: 'PCB1', configuration: {
     units: 'mm',
     stackup: { copperLayers: 2, thickness: BOARD.thickness, copperThickness: .07, solderMaskColor: 'green' },
@@ -95,5 +99,6 @@ export function buildElectronics(asm: Assembler, run: Run, body: Body, legs: Leg
     const { at: xy, turn } = ON_BOARD[site];
     run({ type: 'pcb.place', partId: id[site], x: xy[0] + BOARD.width / 2, y: BOARD.height / 2 - xy[1], rotation: turn });
   }
-  return { esp32, pi, imu, input, pullup, antenna, drivers: { L: driverLeft, R: driverRight }, ubecs: { L: ubecLeft, R: ubecRight }, buck };
+  const testPoints = buildH1TestPoints(asm, run, body.electronics);
+  return { esp32, pi, imu, input, pullup, antenna, drivers: { L: driverLeft, R: driverRight }, ubecs: { L: ubecLeft, R: ubecRight }, buck, testPoints };
 }

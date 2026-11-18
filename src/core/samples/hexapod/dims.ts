@@ -94,7 +94,12 @@ export const BODY_OUTLINE: [number, number][] = [
 /** Standoffs between the plates, and the four that carry the controller board above the top plate. */
 export const FRAME_POSTS: [number, number][] = [[40, 31], [40, -31], [-40, 31], [-40, -31], [76, 17], [76, -17], [-76, 17], [-76, -17]];
 export const BOARD_POSTS: [number, number][] = [[60, 22], [60, -22], [-60, 22], [-60, -22]];
-export const BOARD = { width: 160, height: 100, thickness: 1.6, lift: 30 } as const;
+/**
+ * The controller board. Its corners are rounded (brief 160): the battery lead rises past its front corner and the servo
+ * leads pass its sides, and a rounded edge has nothing to chafe them on — the board house routes the outline with a round
+ * cutter anyway.
+ */
+export const BOARD = { width: 160, height: 100, thickness: 1.6, lift: 30, corner: 5 } as const;
 
 /** Camera mast: where it stands on the top plate, and the height of the camera centre above the plate. */
 export const MAST = { x: 82, cameraZ: 24 } as const;

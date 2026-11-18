@@ -21,7 +21,7 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | --- | --- | --- | --- |
 | Layer Stack Manager: any copper count, per-layer thickness, materials, dielectric constants | KiCad stackup (2–32 even copper layers) | **Done (P1)** | Was 2/4/6 with equal gaps and one mask colour. P1: an explicit stack — 1, 2, 4, 6, 8 or 10 copper layers (circuit-json carries inner1–inner8), each with its weight, use (signal / plane / mixed) and display colour; every dielectric with its material, core or prepreg, thickness, εr and loss tangent; mask and silkscreen per side with their colours; total thickness worked out. 12–32 layers need our own native writer for the deeper copper (P3). |
 | Single-sided boards | KiCad (a 2-layer board with one side empty) | **Done (P1)** | One copper layer on the top or the bottom; vias refused; routers kept off the other side by a full-board keepout; only that copper and mask plotted. |
-| Board outline: arbitrary shape, arcs, cutouts, slots | Edge.Cuts | **Done (P2)** | Brief 159: rounded corners, an outline of its own inside the board's box, slots, round windows and outline cutouts — through circuit-json to KiCad's Edge.Cuts, the fill, DRC, plots, 2D and 3D. Arcs are written as short lines; no point editor by hand yet. |
+| Board outline: arbitrary shape, arcs, cutouts, slots | Edge.Cuts | **Done (P2)** | Brief 159: rounded corners, an outline of its own inside the board's box, slots, round windows and outline cutouts — through circuit-json to KiCad's Edge.Cuts, the fill, DRC, plots, 2D and 3D. Brief 161: the outline is a layer of its own (Edge.Cuts), edited on the board — corners dragged, added from a side, each rounded by its own radius, a new outline or cutout drawn corner by corner, the contents keeping their place. Arcs are written as short lines; a curve of a person's own is many corners. |
 | Blind, buried and micro vias; back-drill | KiCad via types | Missing → P3 | Typed via spans, native PNS adapter, drill pairs in the outputs, an HDI fixture. |
 | Controlled impedance profiles | KiCad calculator (no field solver in the CLI) | Missing → P3 | Needs the P1 stack (εr, thickness); a closed-form microstrip / stripline calculator with its formula named, and width targets per net class. Never presented as a field solver. |
 | Rigid-flex | — | Missing → P4 | KiCad has no rigid-flex model; not promised. |
@@ -122,7 +122,7 @@ the fabrication package; KiCad's rule check as a panel and as marks on the board
 default) with all of a pour's properties on a double-click. What a buildable board still waits for, in order:
 1. ~~Arbitrary outline, cutouts and milled slots~~ — **built with brief 159**: rounded corners, an outline of its own (agents),
    slots and round windows (people too), through KiCad's Edge.Cuts, the pours, its DRC, 2D and 3D. An editor for the
-   outline's points by hand is next.
+   outline's points by hand is next — built with brief 161: the outline's layer and its editor.
 2. ~~Per-pad mask and paste~~ — **built with brief 159**: a pad's own expansion or covered, its paste margin or none.
 3. ~~Dimensions and fabrication notes~~ — **built with brief 159**: a drawing layer, dimensions, the board's notes in one step, fabrication/drawing.pdf.
 4. ~~Scoped rules~~ — **built with brief 159**: nets, two net classes, layers and areas, tightening, as KiCad custom rules.

@@ -23,6 +23,10 @@
         {
           "partId": "PS1",
           "pinId": "IN+"
+        },
+        {
+          "partId": "TP1",
+          "pinId": "1"
         }
       ]
     },
@@ -133,6 +137,10 @@
         {
           "partId": "U2",
           "pinId": "5V"
+        },
+        {
+          "partId": "TP3",
+          "pinId": "1"
         }
       ]
     },
@@ -158,6 +166,10 @@
         },
         {
           "partId": "R1",
+          "pinId": "1"
+        },
+        {
+          "partId": "TP4",
           "pinId": "1"
         }
       ]
@@ -289,6 +301,10 @@
         {
           "partId": "M18",
           "pinId": "GND"
+        },
+        {
+          "partId": "TP2",
+          "pinId": "1"
         }
       ]
     },

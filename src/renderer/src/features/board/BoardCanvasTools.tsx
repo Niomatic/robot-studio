@@ -1,4 +1,4 @@
-import { Focus, Layers2, MousePointer2, PanelRight, RotateCw, Route, Ruler, Scan, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
+import { Focus, Layers2, MousePointer2, PanelRight, RotateCw, Route, Ruler, Scan, Sparkles, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { PcbViewSettings } from '@core/pcbView';
 
@@ -8,12 +8,14 @@ interface Props {
   positionLock: ReactNode;
   setTool(tool: 'select' | 'route' | 'drag' | 'slide'): void; rotate(): void; remove(): void; zoom(factor: number): void; fit(): void; focus(): void;
   singleLayer(): void; preset(view: PcbViewSettings['view']): void; exportModel(): void;
+  /** The 3D board's two displays (brief 160): review, or realistic. Two choices are one button that switches (brief 135). */
+  realistic?(): void;
   /** Properties of what is selected — or of the board — are asked for here (brief 129): a click on the canvas opens nothing. */
   properties(): void; propertiesOpen: boolean;
   /** The measure tool (brief 159): on while measuring. */
   measuring?: boolean; measure?(): void;
 }
-export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, positionLock, editing = [], setTool, rotate, remove, zoom, fit, focus, singleLayer, preset, exportModel, properties, propertiesOpen, measuring = false, measure }: Props) {
+export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, positionLock, editing = [], setTool, rotate, remove, zoom, fit, focus, singleLayer, preset, exportModel, realistic, properties, propertiesOpen, measuring = false, measure }: Props) {
   return <div className="pcb-canvas-tools" role="toolbar" aria-label="PCB canvas tools">{view.mode === '2d' ? <>
     <button className={'btn sm ' + (tool === 'select' ? 'on' : '')} title="Select & arrange (V)" aria-pressed={tool === 'select'} disabled={locked} onClick={() => setTool('select')}><MousePointer2 size={14} />Select</button>
     <button className={'btn sm ' + (tool === 'route' ? 'on' : '')} title="Route copper (X)" aria-pressed={tool === 'route'} disabled={locked} onClick={() => setTool('route')}><Route size={14} />Route</button>
@@ -28,5 +30,5 @@ export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, 
     <button className="icon-btn" title="Focus selected component, copper or net" aria-label="Focus PCB selection" disabled={locked || !selected && !view.focusedNetId} onClick={focus}><Focus size={15} /></button>
     <button className="btn sm" title="Fit board and copper (F)" aria-label="Fit board" disabled={locked} onClick={fit}><Scan size={15} />Fit</button><span />
     <button className={'btn sm ' + (view.singleLayer ? 'on' : '')} title="Only show active copper layer (Shift+S)" aria-pressed={view.singleLayer} disabled={locked || draft} onClick={singleLayer}><Layers2 size={14} />Single layer</button>
-  </> : <>{(['isometric', 'top', 'bottom'] as const).map((item) => <button aria-pressed={view.view === item} className={'btn sm ' + (view.view === item ? 'on' : '')} key={item} onClick={() => preset(item)}>{item === 'isometric' ? 'Isometric' : item === 'top' ? 'Top' : 'Bottom'}</button>)}<span /><button className="btn sm" onClick={exportModel}>Export 3D</button></>}</div>;
+  </> : <>{(['isometric', 'top', 'bottom'] as const).map((item) => <button aria-pressed={view.view === item} className={'btn sm ' + (view.view === item ? 'on' : '')} key={item} onClick={() => preset(item)}>{item === 'isometric' ? 'Isometric' : item === 'top' ? 'Top' : 'Bottom'}</button>)}<span />{realistic && <button className={'btn sm ' + (view.realistic ? 'on' : '')} aria-pressed={view.realistic} title={view.realistic ? 'Realistic: studio light, soft shadows and reflections, a lacquered mask — close to a rendered picture. Click for the review view, with its labels and region outlines.' : 'Review: even light, identification labels and region outlines. Click for realistic — studio light, soft shadows and reflections, close to a rendered picture (heavier to draw).'} onClick={realistic}><Sparkles size={14} />Realistic</button>}<span /><button className="btn sm" onClick={exportModel}>Export 3D</button></>}</div>;
 }

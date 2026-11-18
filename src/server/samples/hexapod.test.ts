@@ -34,6 +34,8 @@ import { JointSweepAnalyzer } from '../diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from '../diagnostics/MotionSweep';
 import { PhysicsAnalyzer } from '../diagnostics/PhysicsAnalyzer';
 import { ruleAnalyzer } from '../diagnostics/RuleAnalyzer';
+import { H1_TEST_POINTS } from '@core/samples/hexapod/pcbTestPoints';
+import { TEST_POINT_SMD } from '@core/catalog/testPoints';
 import { localEda } from '../eda/Eda';
 import { localKernel } from '../kernel/Kernel';
 import { findInterpreters } from '../python/interpreters';
@@ -148,7 +150,8 @@ describe('sample: Hexapod H1', () => {
       seen.add(`${signal.partId}.${signal.pinId}`);
     }
     expect(seen.size).toBe(18);
-    expect(Object.keys(project.pcb.placements)).toHaveLength(8);
+    // Eight modules and four test pads (brief 160).
+    expect(Object.keys(project.pcb.placements)).toHaveLength(8 + H1_TEST_POINTS.length);
     const pullup = project.parts.find((part) => part.moduleId === 'passive.vishay.mrs25-1k')!;
     expect(pins('+3V3')).toContain(`${pullup.id}.1`); expect(pins('SERVO_EN')).toContain(`${pullup.id}.2`);
     expect(pins('SERVO_EN')).toHaveLength(4);
@@ -156,11 +159,13 @@ describe('sample: Hexapod H1', () => {
   });
 
   it('uses exact sourced module interfaces, physical common-rail pads and the real chassis mounting pattern', () => {
-    const expected = [ESP32, PI, 'driver.adafruit.pca9685-815-revc', 'driver.adafruit.pca9685-815-revc', 'sensor.adafruit.mpu6050-3886', 'power.pololu.d24v50f5-2851', 'connector.phoenix.mkds-1715721', 'passive.vishay.mrs25-1k'];
+    const expected = [ESP32, PI, 'driver.adafruit.pca9685-815-revc', 'driver.adafruit.pca9685-815-revc', 'sensor.adafruit.mpu6050-3886', 'power.pololu.d24v50f5-2851', 'connector.phoenix.mkds-1715721', 'passive.vishay.mrs25-1k', ...H1_TEST_POINTS.map(() => TEST_POINT_SMD)];
     const mounted = Object.keys(project.pcb.placements).map((id) => project.parts.find((part) => part.id === id)!);
     expect(mounted.map((part) => part.moduleId).sort()).toEqual(expected.sort());
     for (const part of mounted) expect(resolvedFootprint(lookup(part.moduleId)!).verified, part.id).toBe(true);
-    expect(pcbPads(project, lookup)).toHaveLength(111);
+    expect(pcbPads(project, lookup)).toHaveLength(111 + H1_TEST_POINTS.length);
+    // Each test pad lies on its rail's copper: on a track of it, or in the ground pour.
+    for (const point of H1_TEST_POINTS) expect(project.nets.find((net) => net.name === point.net)!.nodes.some((node) => mounted.some((part) => part.id === node.partId && part.moduleId === TEST_POINT_SMD && project.pcb.placements[part.id].x === point.at[0] && project.pcb.placements[part.id].y === point.at[1])), point.net).toBe(true);
     const config = pcbConfiguration(project.pcb);
     expect(config.stackup).toMatchObject({ copperLayers: 2, thickness: 1.6, copperThickness: .07 });
     expect(config.holes.map((hole) => hole.at).sort()).toEqual([[20, 28], [20, 72], [140, 28], [140, 72]].sort());
@@ -181,7 +186,7 @@ describe('sample: Hexapod H1', () => {
     expect(engineering.ok).toBe(true); expect(engineering.hardwareValidated).toBe(false);
     expect(engineering.summary.traces).toBe(project.pcb.traces.length);
     expect(engineering.summary.vias).toBe(project.pcb.vias.length);
-    expect(engineering.summary.pads).toBe(111);
+    expect(engineering.summary.pads).toBe(111 + H1_TEST_POINTS.length);
     expect(engineering.notes.join(' ')).toContain('never outside 4.75–5.25 V');
     expect(engineering.physicalTestsRequired.length).toBeGreaterThan(0);
   });
@@ -302,7 +307,7 @@ describe('sample: Hexapod H1', () => {
       'F_Cu.gbr', 'F_Mask.gbr', 'F_Paste.gbr', 'F_SilkScreen.gbr', 'drill-L1-L2.drl', 'drill_npth.drl',
     ].sort());
     const drill = Object.entries(files).filter(([name]) => name.endsWith('.drl')).map(([, contents]) => contents).join('\n');
-    expect((drill.match(/^X-?[\d.]+Y-?[\d.]+$/gm) ?? []).length).toBe(pcbPads(project, lookup).length + project.pcb.vias.length + circuit.filter((item) => item.type === 'pcb_hole').length);
+    expect((drill.match(/^X-?[\d.]+Y-?[\d.]+$/gm) ?? []).length).toBe(pcbPads(project, lookup).filter((pad) => pad.drill > 0).length + project.pcb.vias.length + circuit.filter((item) => item.type === 'pcb_hole').length);
     if (process.env.HEXAPOD_REPORT) for (const [name, text] of Object.entries(files)) writeFileSync(`${process.env.HEXAPOD_REPORT}.${name}`, text);
   }, 300_000);
 

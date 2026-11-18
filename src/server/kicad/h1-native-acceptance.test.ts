@@ -65,7 +65,8 @@ it('fresh exact H1 passes real native manufacturing/source/ERC/model and relocat
     writeFileSync(join(folder, 'h1-source.rsproj'), JSON.stringify(store.project));
     const local = projectForBoard(store.project, 'PCB1');
     results.counts = { parts: store.project.parts.length, nets: store.project.nets.length, placed: Object.keys(local.pcb.placements).length, pads: pcbPads(local, store.lookup).length, traces: local.pcb.traces.length, vias: local.pcb.vias.length }; save();
-    expect(Object.keys(local.pcb.placements)).toHaveLength(8);
+    // Eight modules and four test pads (brief 160).
+    expect(Object.keys(local.pcb.placements)).toHaveLength(12);
     expect(local.pcb.engineering).toBeDefined();
     console.info('H1 source built; checking fabrication.');
     const fabricated = await finish(service.startFabrication('PCB1'));
@@ -78,7 +79,10 @@ it('fresh exact H1 passes real native manufacturing/source/ERC/model and relocat
     const stepBytes = readFileSync((step.result as { path: string }).path);
     expect(stepBytes.toString('utf8')).toContain('MANIFOLD_SOLID_BREP');
     const glbBytes = readFileSync((glb.result as { path: string }).path), gltf = JSON.parse(glbBytes.toString('utf8', 20, 20 + glbBytes.readUInt32LE(12)));
-    for (const id of Object.keys(local.pcb.placements)) expect(gltf.nodes.some((node: { name?: string }) => node.name === id), `Native model missing ${id}`).toBe(true);
+    // A test pad is the board's own copper (brief 159): it has no body for the model to carry.
+    const bodies = Object.keys(local.pcb.placements).filter((id) => !store.lookup(store.project.parts.find((part) => part.id === id)!.moduleId)?.boardLand);
+    expect(bodies).toHaveLength(8);
+    for (const id of bodies) expect(gltf.nodes.some((node: { name?: string }) => node.name === id), `Native model missing ${id}`).toBe(true);
     const relocated = join(folder, 'relocated package with spaces');
     const entries = extract(readFileSync(result.zip), relocated);
     for (const file of ['fp-lib-table', 'sym-lib-table', 'RobotStudio.kicad_sym', 'assembly.txt', 'symbol-notices.txt', 'asset-notices.txt', 'engineering.json', 'pin-policy.json', 'system-schematic/robot.kicad_sch']) expect(entries).toContain(file);

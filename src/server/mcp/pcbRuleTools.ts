@@ -41,3 +41,26 @@ export function registerPcbRuleTools(tool: ToolRegistrar, ctx: McpContext, run: 
     write: true, input: { ...scope, ids: z.array(z.string()).min(1) },
   }, (args) => run({ type: 'pcb.rule.remove', ...args } as Command));
 }
+
+const cutout = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('rect'), at: point.describe('Centre'), size: point.describe('Width and height, mm'), radius: z.number().min(0).optional().describe('Corner radius, mm') }).strict(),
+  z.object({ kind: z.literal('circle'), at: point, diameter: z.number().min(.3) }).strict(),
+  z.object({ kind: z.literal('polygon'), points: z.array(point).min(3).max(256) }).strict(),
+]);
+
+/** The board's outline (brief 161): the cut a board house routes, KiCad's Edge.Cuts — as a person draws it in its layer. */
+export function registerPcbOutlineTools(tool: ToolRegistrar, run: (command: Command) => Record<string, unknown>): void {
+  tool('set_pcb_outline', {
+    description: 'Set a board\'s outline — the cut a board house routes (KiCad Edge.Cuts) — as one Undo step. Either a rectangle of the board\'s size with its corners rounded alike ({ corner } with optional cutouts), or an outline of its own: { points } in order (3–1024), each corner rounded by its own radius ({ radii }: one per point, 0 sharp; neighbouring corners must fit the side between them), with cutouts (slots, round windows, polygons) inside it. Points may be anywhere: the board\'s box becomes the box of the points, and when that box does not start at the board\'s origin everything on the board — parts, copper, regions, holes, silkscreen, cutouts, rule areas — moves with the outline, so nothing moves on it (the answer gives the shift). A shape that leaves a mounting hole or a graphic off the board is refused. outline null: the plain rectangle again. expected: the outline as read (get_pcb_configuration), null when it had none. The regions go out of date: fill_pcb_zones after.',
+    write: true,
+    input: {
+      projectId: z.string().optional(), boardId: z.string().optional(),
+      outline: z.union([
+        z.object({ points: z.array(point).min(3).max(1024).describe('Corners in order, board mm (origin top-left, +Y down)'), radii: z.array(z.number().min(0)).optional(), cutouts: z.array(cutout).max(64).optional() }).strict(),
+        z.object({ corner: z.number().min(0).optional().describe('Radius every corner of the rectangle is rounded to, mm'), cutouts: z.array(cutout).max(64).optional() }).strict(),
+        z.null(),
+      ]),
+      expected: z.unknown().optional(),
+    },
+  }, (args) => run({ type: 'pcb.outline.set', ...args } as Command));
+}

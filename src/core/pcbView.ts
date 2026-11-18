@@ -7,8 +7,16 @@ import { PCB_GRAPHIC_KINDS, PCB_GRAPHIC_LAYERS, type PcbGraphicKind, type PcbGra
 
 export const PCB_ROUTE_OPERATIONS = ['single', 'differential', 'tune-length', 'tune-pair', 'tune-skew'] as const;
 
+/** Any layer of the board: copper, silkscreen, mask, the fabrication drawing, or its outline (KiCad's Edge.Cuts, brief 161). */
+export type PcbLayerKey = PcbCopperLayer | PcbGraphicLayer | 'outline';
+
 export interface PcbViewSettings {
   mode: '2d' | '3d';
+  /**
+   * The one layer selected (brief 162), as Altium has one current layer: what the layer list and the status strip mark,
+   * and whose own settings the layer panel shows. A copper layer is also the one routed on; another is the one drawn on.
+   */
+  currentLayer: PcbLayerKey;
   activeLayer: PcbCopperLayer;
   hiddenLayers: PcbCopperLayer[];
   showRatsnest: boolean;
@@ -20,6 +28,8 @@ export interface PcbViewSettings {
   singleLayer: boolean;
   focusedNetId: string | null;
   xray: boolean;
+  /** The 3D board drawn as a rendered picture (brief 160): studio light, soft shadows, a lacquered mask, no review artwork. */
+  realistic: boolean;
   view: 'isometric' | 'top' | 'bottom';
   routeMode: PcbRouteMode;
   routeWidth: number | null;
@@ -45,7 +55,7 @@ export interface PcbViewSettings {
   graphicsPanel: boolean;
   selectedGraphic: string | null;
 }
-export const DEFAULT_PCB_VIEW: PcbViewSettings = { mode: '2d', activeLayer: 'top', hiddenLayers: [], showRatsnest: true, showReferences: true, showComponents: true, showCopper: true, showHoles: true, showPadLabels: false, singleLayer: false, focusedNetId: null, xray: false, view: 'isometric', routeMode: '45', routeWidth: null, routeGrid: .25, routeViaLayer: 'bottom', routeAlternate: false, routeBehavior: 'shove', routeOperation: 'single', routePairId: null, routeTarget: null, routeTolerance: .1, routeSpacing: .6, routeMinAmplitude: .5, routeMaxAmplitude: 10, routingPanel: null, zoneTool: null, zonesPanel: false, selectedRegion: null, hiddenGraphicLayers: [], graphicLayer: 'top-silk', graphicTool: null, graphicsPanel: false, selectedGraphic: null };
+export const DEFAULT_PCB_VIEW: PcbViewSettings = { mode: '2d', currentLayer: 'top', activeLayer: 'top', hiddenLayers: [], showRatsnest: true, showReferences: true, showComponents: true, showCopper: true, showHoles: true, showPadLabels: false, singleLayer: false, focusedNetId: null, xray: false, realistic: false, view: 'isometric', routeMode: '45', routeWidth: null, routeGrid: .25, routeViaLayer: 'bottom', routeAlternate: false, routeBehavior: 'shove', routeOperation: 'single', routePairId: null, routeTarget: null, routeTolerance: .1, routeSpacing: .6, routeMinAmplitude: .5, routeMaxAmplitude: 10, routingPanel: null, zoneTool: null, zonesPanel: false, selectedRegion: null, hiddenGraphicLayers: [], graphicLayer: 'top-silk', graphicTool: null, graphicsPanel: false, selectedGraphic: null };
 
 /** A board switch clips only drawing preferences; it never changes the board itself. */
 export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>, patch?: Partial<PcbViewSettings>, boardId?: string): PcbViewSettings {
@@ -58,8 +68,9 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
     if (patch.mode !== undefined && patch.mode !== '2d' && patch.mode !== '3d') throw new Error('PCB view mode must be 2d or 3d.');
     if (patch.view !== undefined && !['isometric', 'top', 'bottom'].includes(patch.view)) throw new Error('Unsupported PCB camera preset.');
     if (patch.activeLayer !== undefined && !layers.includes(patch.activeLayer)) throw new Error(`PCB layer ${patch.activeLayer} is not enabled on this board.`);
+    if (patch.currentLayer !== undefined && !(layers as string[]).includes(patch.currentLayer) && !(PCB_GRAPHIC_LAYERS as readonly string[]).includes(patch.currentLayer) && patch.currentLayer !== 'outline') throw new Error(`The current layer must be a copper layer of this board (${layers.join(', ')}), ${PCB_GRAPHIC_LAYERS.join(', ')} or outline.`);
     if (patch.hiddenLayers !== undefined && (!Array.isArray(patch.hiddenLayers) || patch.hiddenLayers.length > 6 || patch.hiddenLayers.some((layer) => !PCB_COPPER_LAYERS.includes(layer)))) throw new Error('Hidden PCB layers must name supported copper layers.');
-    for (const key of ['showRatsnest', 'showReferences', 'showComponents', 'showCopper', 'showHoles', 'showPadLabels', 'singleLayer', 'xray', 'routeAlternate', 'zonesPanel', 'graphicsPanel'] as const) if (patch[key] !== undefined && typeof patch[key] !== 'boolean') throw new Error(`PCB ${key} must be a boolean.`);
+    for (const key of ['showRatsnest', 'showReferences', 'showComponents', 'showCopper', 'showHoles', 'showPadLabels', 'singleLayer', 'xray', 'realistic', 'routeAlternate', 'zonesPanel', 'graphicsPanel'] as const) if (patch[key] !== undefined && typeof patch[key] !== 'boolean') throw new Error(`PCB ${key} must be a boolean.`);
     if (patch.zoneTool !== undefined && patch.zoneTool !== null && !['pour', 'keepout'].includes(patch.zoneTool)) throw new Error('PCB zone tool must be pour, keepout or null.');
     if (patch.hiddenGraphicLayers !== undefined && (!Array.isArray(patch.hiddenGraphicLayers) || patch.hiddenGraphicLayers.length > PCB_GRAPHIC_LAYERS.length || patch.hiddenGraphicLayers.some((layer) => !PCB_GRAPHIC_LAYERS.includes(layer)))) throw new Error(`Hidden silkscreen, mask and drawing layers must be ${PCB_GRAPHIC_LAYERS.join(', ')}.`);
     if (patch.graphicLayer !== undefined && !PCB_GRAPHIC_LAYERS.includes(patch.graphicLayer)) throw new Error(`The layer drawn on must be ${PCB_GRAPHIC_LAYERS.join(', ')}.`);
@@ -81,6 +92,12 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
   }
   const view = { ...DEFAULT_PCB_VIEW, ...input, ...patch };
   view.activeLayer = layers.includes(view.activeLayer) ? view.activeLayer : 'top';
+  // Choosing the layer routed on, or drawn on, makes it the current one, unless the same change names another.
+  if (patch?.currentLayer === undefined && patch?.activeLayer !== undefined) view.currentLayer = view.activeLayer;
+  else if (patch?.currentLayer === undefined && patch?.graphicLayer !== undefined) view.currentLayer = patch.graphicLayer;
+  if (patch?.currentLayer !== undefined && (layers as string[]).includes(patch.currentLayer)) view.activeLayer = patch.currentLayer as PcbCopperLayer;
+  if (patch?.currentLayer !== undefined && (PCB_GRAPHIC_LAYERS as readonly string[]).includes(patch.currentLayer)) view.graphicLayer = patch.currentLayer as PcbGraphicLayer;
+  if (!(layers as string[]).includes(view.currentLayer) && !(PCB_GRAPHIC_LAYERS as readonly string[]).includes(view.currentLayer) && view.currentLayer !== 'outline') view.currentLayer = view.activeLayer;
   if (!layers.includes(view.routeViaLayer) || view.routeViaLayer === view.activeLayer) view.routeViaLayer = layers.find((layer) => layer !== view.activeLayer) ?? view.activeLayer;
   view.hiddenLayers = [...new Set(view.hiddenLayers)].filter((layer) => layers.includes(layer));
   view.focusedNetId = typeof view.focusedNetId === 'string' && nets.has(view.focusedNetId) ? view.focusedNetId : null;

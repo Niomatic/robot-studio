@@ -368,7 +368,8 @@ function controllerBoard(): PartInput {
     color: COLORS.board,
     group: 'electronics',
     mass_g: Math.round(width * height * thickness * 1.85e-3),
-    features: [block([-width / 2, width / 2], [-height / 2, height / 2], [0, thickness]), ...h1CarrierDrills().map((hole) => drill(hole.diameter, [...hole.at, thickness + 1], [0, 0, -1], thickness + 2))],
+    // Its corners rounded as the PCB's outline is (brief 160).
+    features: [{ op: 'extrude', sketch: { type: 'rect', width, height, radius: BOARD.corner }, height: thickness }, ...h1CarrierDrills().map((hole) => drill(hole.diameter, [...hole.at, thickness + 1], [0, 0, -1], thickness + 2))],
     ports: [
       ...BOARD_POSTS.flatMap((p, i) => [facePort(`post_${i + 1}`, [p[0], p[1], 0], [0, 0, -1]), screwSeat(`screw_${i + 1}`, [p[0], p[1], thickness], [0, 0, 1])]),
       // What stands on the board over each of its holes: the standoffs of the top cover.

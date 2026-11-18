@@ -2,6 +2,7 @@ import type { Command } from '../../commands';
 import { pcbPads } from '../../pcb';
 import type { PcbGraphic } from '../../pcbGraphics';
 import type { ModuleLookup, Project } from '../../types';
+import { h1TestPointLabels } from './pcbTestPoints';
 
 /**
  * What H1's carrier carries on its silkscreen and where its mask is open (brief 155). Each is there for its builder:
@@ -26,6 +27,8 @@ export function h1PcbMarkings(project: Project, lookup: ModuleLookup): PcbGraphi
     // 4 × 6 mm of the bottom ground pour, nothing else under it: the clip's teeth bite bare copper.
     { id: 'GND_PROBE', layer: 'bottom-mask', kind: 'rect', from: [4, 38], to: [8, 44], filled: true, width: 0 },
     { id: 'GND_PROBE_LABEL', layer: 'bottom-silk', kind: 'text', at: [6, 46.2], text: 'GND', height: 1.2, rotation: 0, width: .18 },
+    // What each test pad probes (brief 160).
+    ...h1TestPointLabels(),
   ];
 }
 

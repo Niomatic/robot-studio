@@ -20,6 +20,7 @@ import { applyPcbCopperCommand, type PcbCopperCommand } from './commands/pcbCopp
 import { applyPcbGraphicCommand, type PcbGraphicCommand } from './commands/pcbGraphics';
 import { applyPcbPadCommand, type PcbPadCommand } from './commands/pcbPads';
 import { applyPcbRuleCommand, type PcbRuleCommand } from './commands/pcbRules';
+import { applyPcbOutlineCommand, type PcbOutlineCommand } from './commands/pcbOutline';
 import { applyProjectCommand, type ProjectCommand } from './commands/project';
 import { applySchematicSheetCommand, type SchematicSheetCommand } from './commands/schematicSheets';
 import { applySchematicAppearanceCommand, type SchematicAppearanceCommand } from './commands/schematicAppearance';
@@ -43,7 +44,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
 
 export type CommandType = Command['type'];
 
@@ -99,6 +100,9 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'pcb.rule.set':
     case 'pcb.rule.remove':
       result = applyPcbRuleCommand(p, cmd);
+      break;
+    case 'pcb.outline.set':
+      result = applyPcbOutlineCommand(p, cmd);
       break;
     case 'pcb.configure':
       result = applyPcbConfigurationCommand(p, cmd);

@@ -16,13 +16,15 @@ board = k.LoadBoard(str(folder / 'robot.kicad_pcb'))
 phase('loaded physical board')
 if board is None:
     raise RuntimeError('The native board could not be loaded')
-edges = [d for d in board.GetDrawings() if d.GetLayer() == k.Edge_Cuts]
-if len(edges) != 4 or any(d.GetShape() != k.SHAPE_T_SEGMENT for d in edges):
-    raise RuntimeError('The canonical rectangular board outline is missing')
+# The board's datum is the top left of its outline's box: a rectangle, or a shape of its own whose corners and round
+# cutouts KiCad holds as lines and circles (brief 159, 161). Its lines reach every side of the box; a cutout lies inside.
+edges = [d for d in board.GetDrawings() if d.GetLayer() == k.Edge_Cuts and d.GetShape() == k.SHAPE_T_SEGMENT]
+if len(edges) < 3:
+    raise RuntimeError('The board outline is missing')
 points = [p for d in edges for p in [d.GetStart(), d.GetEnd()]]
 origin = [min(p.x for p in points), min(p.y for p in points)]
 size = [max(p.x for p in points)-origin[0], max(p.y for p in points)-origin[1]]
-if size != request['sizeNm']:
+if any(abs(a-b) > 2000 for a, b in zip(size, request['sizeNm'])):
     raise RuntimeError('The native board dimensions changed')
 layers = {'top':k.F_Cu, 'bottom':k.B_Cu, **{'inner'+str(i):getattr(k,'In'+str(i)+'_Cu') for i in range(1,9)}}
 

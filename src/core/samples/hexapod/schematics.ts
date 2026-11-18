@@ -19,7 +19,7 @@ export function buildSchematics(run: Run, parts: Electronics, look: Look): void 
   const power = String(run({ type: 'schematic.sheet.create', boardId, name: 'Power input' }).sheetId);
   run({ type: 'schematic.sheet.assign', boardId, sheetId: 'SCH1', partIds: [parts.esp32, parts.pi, parts.imu] });
   run({ type: 'schematic.sheet.assign', boardId, sheetId: drivers, partIds: [parts.drivers.L, parts.drivers.R, parts.pullup] });
-  run({ type: 'schematic.sheet.assign', boardId, sheetId: power, partIds: [parts.buck, parts.input] });
+  run({ type: 'schematic.sheet.assign', boardId, sheetId: power, partIds: [parts.buck, parts.input, ...parts.testPoints] });
 
   // A picture for the board and for every unit, so a reader of a sheet knows each at a glance.
   run({ type: 'schematic.appearance.set', target: { kind: 'board', id: boardId }, appearance: { imageDataUrl: CARRIER_PICTURE } });

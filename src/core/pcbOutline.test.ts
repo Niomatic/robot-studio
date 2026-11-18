@@ -71,3 +71,63 @@ it('adds a test point on a net where it is wanted, as one step, made with the bo
   expect(buildBom(added.project, makeLookup(added.project, (moduleId) => catalog.get(moduleId)))).toEqual([]);
   expect(() => applyCommand(p, { type: 'pcb.testpoint.add', net: 'NOPE', at: [1, 1] }, lookup)).toThrow(/No net NOPE/);
 });
+
+describe('the outline as a layer of its own (brief 161)', () => {
+  const ears: [number, number][] = [[0, 0], [60, 0], [60, 30], [40, 40], [20, 40], [0, 30]];
+  const set = (project: Project, outline: unknown) => applyCommand(project, { type: 'pcb.outline.set', outline } as never, makeLookup(project, () => def));
+
+  it('rounds each corner of an outline of its own by its own radius, and refuses radii its sides cannot hold', () => {
+    const outline = normalizePcbOutline({ points: ears, radii: [2, 2, 5, 0, 0, 5] }, 60, 40);
+    expect(outline.radii).toEqual([2, 2, 5, 0, 0, 5]);
+    const ring = boardShape({ width: 60, height: 40, outline }).outer;
+    expect(ring.length).toBeGreaterThan(ears.length + 20);
+    // A rounded corner is cut off: its point is no longer on the board, the sharp one beside it is.
+    expect(onBoard({ width: 60, height: 40, outline }, [.3, .3])).toBe(false);
+    expect(onBoard({ width: 60, height: 40, outline }, [21, 39.7])).toBe(true);
+    // Every point of an arc lies at its radius from one centre: the corner at [60, 0] is centred on [58, 2].
+    const arc = ring.filter(([x, y]) => x > 57.9 && y < 2.1 && Math.hypot(x - 58, y - 2) < 2.1);
+    expect(arc.length).toBeGreaterThan(5);
+    for (const [x, y] of arc) expect(Math.hypot(x - 58, y - 2)).toBeCloseTo(2, 3);
+    expect(() => normalizePcbOutline({ points: ears, radii: [2, 2] }, 60, 40)).toThrow(/one per corner/);
+    expect(() => normalizePcbOutline({ points: ears, radii: [0, 30, 30, 0, 0, 0] }, 60, 40)).toThrow(/Corners 2 and 3/);
+    expect(() => normalizePcbOutline({ corner: 2, radii: [1, 1, 1, 1] }, 60, 40)).toThrow(/outline of its own/);
+  });
+
+  it('takes an outline drawn anywhere: the board takes its box, and everything on it moves with it', () => {
+    let project = board();
+    project = applyCommand(project, { type: 'part.add', moduleId: 'test.pad' } as never, makeLookup(project, () => def)).project;
+    const partId = project.parts[0].id;
+    project = applyCommand(project, { type: 'pcb.place', partId, x: 20, y: 15 } as never, makeLookup(project, () => def)).project;
+    project = configure(project, { holes: [{ id: 'H1', at: [10, 10], diameter: 3.2 }], outline: { cutouts: [{ kind: 'circle', at: [45, 20], diameter: 4 }] } });
+    project = applyCommand(project, { type: 'pcb.graphic.set', graphic: { id: 'T', layer: 'top-silk', kind: 'text', at: [30, 30], text: 'H1' } } as never, makeLookup(project, () => def)).project;
+    // Drawn 5 mm further left and 4 mm higher than the board's box, and 10 mm wider.
+    const drawn = set(project, { points: [[-5, -4], [70, -4], [70, 40], [-5, 40]], radii: [3, 3, 3, 3], cutouts: [{ kind: 'circle', at: [45, 20], diameter: 4 }] });
+    const pcb = drawn.project.pcb;
+    expect(drawn.result).toMatchObject({ width: 75, height: 44, shift: [5, 4] });
+    expect([pcb.width, pcb.height]).toEqual([75, 44]);
+    expect(pcb.outline?.points?.[0]).toEqual([0, 0]);
+    expect(pcb.placements[partId]).toMatchObject({ x: 25, y: 19 });
+    expect(pcb.holes?.[0].at).toEqual([15, 14]);
+    expect(pcb.outline?.cutouts?.[0]).toMatchObject({ at: [50, 24] });
+    expect(pcb.graphics?.[0]).toMatchObject({ at: [35, 34] });
+    // A rectangle with its corners rounded alike keeps its box; null makes it plain again.
+    expect(set(project, { corner: 4 }).project.pcb.outline).toEqual({ corner: 4 });
+    expect(set(project, null).project.pcb.outline).toBeUndefined();
+    // A shape that leaves a mounting hole off the board is refused whole.
+    expect(() => set(project, { points: [[20, 0], [60, 0], [60, 40], [20, 40]] })).toThrow(/cannot take this outline: Mounting hole H1/);
+    expect(() => set(project, { points: [[0, 0], [60, 0], [60, 40], [0, 40]] , extra: 1 })).toThrow(/unsupported fields/);
+    expect(normalizeProject(JSON.parse(JSON.stringify(drawn.project))).pcb.outline).toEqual(pcb.outline);
+  });
+
+  it('makes the box of the cut as routed: a rounded corner at the edge draws that side in', () => {
+    // A diamond whose top and bottom tips are rounded: its routed cut does not reach the tips.
+    const drawn = set(board(), { points: [[30, 0], [60, 20], [30, 40], [0, 20]], radii: [6, 0, 6, 0] });
+    const pcb = drawn.project.pcb, ring = boardShape(pcb).outer, ys = ring.map(([, y]) => y);
+    expect(pcb.height).toBeLessThan(40);
+    expect(Math.min(...ys)).toBeCloseTo(0, 3);
+    expect(Math.max(...ys)).toBeCloseTo(pcb.height, 3);
+    // Its tips now lie outside the box: they are where the sides would meet, not where the board is.
+    expect(pcb.outline!.points![0][1]).toBeLessThan(0);
+    expect(normalizeProject(JSON.parse(JSON.stringify(drawn.project))).pcb.outline).toEqual(pcb.outline);
+  });
+});

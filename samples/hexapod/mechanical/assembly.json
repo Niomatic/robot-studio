@@ -3547,6 +3547,38 @@
       "rotation": [0, 0, 90]
     },
     {
+      "id": "TP1",
+      "moduleId": "testpoint.pad-d1.5",
+      "name": "Test point · VBAT",
+      "assemblyId": "A2",
+      "position": [-49.66, 24.17, 175.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "TP2",
+      "moduleId": "testpoint.pad-d1.5",
+      "name": "Test point · GND",
+      "assemblyId": "A2",
+      "position": [-50, 19, 175.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "TP3",
+      "moduleId": "testpoint.pad-d1.5",
+      "name": "Test point · +5V",
+      "assemblyId": "A2",
+      "position": [50.5, 18.62, 175.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "TP4",
+      "moduleId": "testpoint.pad-d1.5",
+      "name": "Test point · +3V3",
+      "assemblyId": "A2",
+      "position": [-47.34, -39.68, 175.6],
+      "rotation": [0, 0, 0]
+    },
+    {
       "id": "W1",
       "moduleId": "wire.single.26awg",
       "name": "L1 coxa PWM signal (power split externally)",

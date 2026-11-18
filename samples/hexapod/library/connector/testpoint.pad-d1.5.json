@@ -1,0 +1,90 @@
+{
+  "id": "testpoint.pad-d1.5",
+  "name": "Test pad · Ø1.5 mm",
+  "domain": "electronic",
+  "category": "connector",
+  "subcategory": "Test point",
+  "refPrefix": "TP",
+  "boardLand": true,
+  "description": "A round surface-mount land of the board's own copper, Ø1.5 mm with its mask opened and no paste, for a probe or a pogo pin. Nothing to buy: it is made with the board. KiCad's TestPoint_Pad_D1.5mm.",
+  "tags": ["test point", "test pad", "probe", "smd", "tp"],
+  "specs": {
+    "pad_diameter_mm": 1.5,
+    "mounting": "surface"
+  },
+  "pins": [
+    {
+      "id": "1",
+      "name": "TP",
+      "kind": "passive",
+      "side": "left",
+      "pos": [0, 0]
+    }
+  ],
+  "footprint": {
+    "width": 2.5,
+    "height": 2.5,
+    "name": "TestPoint_Pad_D1_5mm",
+    "pads": [
+      {
+        "number": "1",
+        "pinId": "1",
+        "at": [0, 0],
+        "size": [1.5, 1.5],
+        "drill": 0,
+        "shape": "circle",
+        "paste": false
+      }
+    ],
+    "courtyard": [
+      [1.25, 0],
+      [1.2074, 0.3235],
+      [1.0825, 0.625],
+      [0.8839, 0.8839],
+      [0.625, 1.0825],
+      [0.3235, 1.2074],
+      [0, 1.25],
+      [-0.3235, 1.2074],
+      [-0.625, 1.0825],
+      [-0.8839, 0.8839],
+      [-1.0825, 0.625],
+      [-1.2074, 0.3235],
+      [-1.25, 0],
+      [-1.2074, -0.3235],
+      [-1.0825, -0.625],
+      [-0.8839, -0.8839],
+      [-0.625, -1.0825],
+      [-0.3235, -1.2074],
+      [0, -1.25],
+      [0.3235, -1.2074],
+      [0.625, -1.0825],
+      [0.8839, -0.8839],
+      [1.0825, -0.625],
+      [1.2074, -0.3235]
+    ],
+    "provenance": {
+      "manufacturer": "KiCad Library Team",
+      "mpn": "TestPoint:TestPoint_Pad_D1.5mm",
+      "revision": "KiCad footprint library 10.0.8 (sha256 501dd0ac7ff91f9b…); CC-BY-SA-4.0 WITH KiCad-libraries-exception",
+      "url": "https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod"
+    }
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.75,
+          "height": 0.04
+        },
+        "position": [0, 0, 0.02],
+        "color": "#d8b23f",
+        "material": "metal"
+      }
+    ]
+  },
+  "schematicSymbol": {
+    "kind": "test-point",
+    "value": "Test pad Ø1.5"
+  }
+}

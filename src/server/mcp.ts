@@ -57,7 +57,7 @@ import { registerPcbTools } from './mcp/pcbTools';
 import { registerPcbZoneTools } from './mcp/pcbZoneTools';
 import { registerPcbFinishingTools } from './mcp/pcbFinishingTools';
 import { registerPcbGraphicTools } from './mcp/pcbGraphicTools';
-import { registerPcbRuleTools } from './mcp/pcbRuleTools';
+import { registerPcbOutlineTools, registerPcbRuleTools } from './mcp/pcbRuleTools';
 import type { ZoneFillService } from './zones/ZoneFillService';
 import type { DrcService } from './board/DrcService';
 import { registerDrcTools } from './mcp/drcTools';
@@ -221,6 +221,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   if (ctx.drc) registerDrcTools(tool, ctx.drc);
   registerPcbGraphicTools(tool, ctx, run);
   registerPcbRuleTools(tool, ctx, run);
+  registerPcbOutlineTools(tool, run);
   if (ctx.nativeRouter) registerPnsTools(tool, ctx.nativeRouter);
   if (ctx.kicad) registerKicadTools(tool, ctx.kicad);
   registerAnalysisTools(tool, ctx);

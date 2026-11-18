@@ -17,6 +17,27 @@ function fixture() {
 }
 
 describe('PCB drawing preferences', () => {
+  it('keeps one current layer, followed by the layer routed on or drawn on unless the change names another (brief 162)', () => {
+    const project = fixture();
+    let view = pcbViewState(project);
+    expect(view.currentLayer).toBe('top');
+    view = pcbViewState(project, view, { activeLayer: 'inner1' });
+    expect([view.currentLayer, view.activeLayer]).toEqual(['inner1', 'inner1']);
+    view = pcbViewState(project, view, { graphicLayer: 'bottom-mask' });
+    expect([view.currentLayer, view.activeLayer]).toEqual(['bottom-mask', 'inner1']);
+    view = pcbViewState(project, view, { currentLayer: 'outline' });
+    expect(view.currentLayer).toBe('outline');
+    view = pcbViewState(project, view, { currentLayer: 'bottom' });
+    expect([view.currentLayer, view.activeLayer]).toEqual(['bottom', 'bottom']);
+    view = pcbViewState(project, view, { currentLayer: 'top-silk' });
+    expect([view.currentLayer, view.graphicLayer, view.activeLayer]).toEqual(['top-silk', 'top-silk', 'bottom']);
+    expect(() => pcbViewState(project, view, { currentLayer: 'inner7' as never })).toThrow(/current layer/);
+    expect(pcbViewState(project, view, { realistic: true }).realistic).toBe(true);
+    expect(() => pcbViewState(project, view, { realistic: 'yes' as never })).toThrow(/realistic must be a boolean/);
+    // A copper layer the board no longer has gives way to the layer routed on.
+    expect(pcbViewState(project, { ...view, currentLayer: 'inner6' }).currentLayer).toBe('bottom');
+  });
+
   it('shares optional region tools and clears selection on a board switch or removal', () => {
     const project = fixture(), polygon = { outer: [[1, 1], [4, 1], [4, 4], [1, 4]] as [number, number][], holes: [] };
     project.pcb.keepouts = [{ id: 'K1', name: 'Mount', layers: ['top'], polygon, tracks: true, vias: true, pads: false, pours: true }];

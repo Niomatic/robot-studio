@@ -15,7 +15,7 @@
       "holds": "project",
       "kind": "assembly",
       "title": "Assembly",
-      "summary": "476 parts in 27 sub-assemblies"
+      "summary": "480 parts in 27 sub-assemblies"
     },
     {
       "path": "mechanical/mates.json",
@@ -163,7 +163,7 @@
       "holds": "parts",
       "kind": "schematic",
       "title": "Schematic sheet",
-      "summary": "30 symbols"
+      "summary": "34 symbols"
     },
     {
       "path": "electrical/schematic/wires.json",
@@ -183,7 +183,7 @@
       "holds": "project",
       "kind": "pcb",
       "title": "Board",
-      "summary": "160 × 100 mm · 8 footprints · 129 tracks"
+      "summary": "160 × 100 mm · 12 footprints · 129 tracks"
     },
     {
       "path": "code/U1/main.ino",
@@ -472,6 +472,15 @@
       "title": "Taoglas FXP73.07.0100A Wi-Fi antenna",
       "summary": "Communication",
       "id": "comms.antenna.taoglas-fxp73-ufl",
+      "scope": "library"
+    },
+    {
+      "path": "library/connector/testpoint.pad-d1.5.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Test pad · Ø1.5 mm",
+      "summary": "Connectors",
+      "id": "testpoint.pad-d1.5",
       "scope": "library"
     },
     {

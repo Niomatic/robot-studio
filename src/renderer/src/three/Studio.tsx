@@ -14,9 +14,10 @@ import { STUDIO } from '@/three/theme';
  * reflections, one key light that throws the shadows, and a floor that shows them.
  * `bounds` is what stands in it: the light and its shadow are fitted to that. `slide` is how
  * far the ground has moved under a driven robot, which is kept in the middle: the floor then
- * shows tiles that slide with it, or a robot walking forward would seem to tread in place.
+ * shows tiles that slide with it, or a robot walking forward would seem to tread in place. `floor` is the height of the
+ * floor: a robot stands on z = 0, a circuit board (brief 160) lies on whatever is lowest under it.
  */
-export function RealisticStudio({ theme, bounds, slide }: { theme: Theme; bounds: Bounds | null; slide?: [number, number] }) {
+export function RealisticStudio({ theme, bounds, slide, floor = 0 }: { theme: Theme; bounds: Bounds | null; slide?: [number, number]; floor?: number }) {
   const c = STUDIO[theme];
   const target = useMemo(() => new THREE.Object3D(), []);
   const { centre, reach } = useMemo(() => {
@@ -46,11 +47,11 @@ export function RealisticStudio({ theme, bounds, slide }: { theme: Theme; bounds
       <directionalLight position={[centre[0] - reach * 2, centre[1] + reach * 1.5, centre[2] + reach]} intensity={0.35} />
       <Softboxes theme={theme} background="#20242c" resolution={512} intensity={1.3} />
       {/* The floor: lit where the robot stands, and fading into the backdrop all round. */}
-      <mesh position={[centre[0], centre[1], -0.05]} receiveShadow>
+      <mesh position={[centre[0], centre[1], floor - 0.05]} receiveShadow>
         <circleGeometry args={[reach * 6, 64]} />
         <meshStandardMaterial color={c.floor} roughness={0.92} metalness={0} transparent alphaMap={FADE} depthWrite={false} />
       </mesh>
-      {slide && <FloorTiles centre={centre} radius={reach * 6} slide={slide} />}
+      {slide && <FloorTiles centre={[centre[0], centre[1], floor]} radius={reach * 6} slide={slide} />}
     </>
   );
 }
@@ -82,7 +83,7 @@ function FloorTiles({ centre, radius, slide }: { centre: [number, number, number
     invalidate();
   }, [seams, radius, slide, invalidate]);
   return (
-    <mesh position={[centre[0], centre[1], -0.04]} receiveShadow>
+    <mesh position={[centre[0], centre[1], centre[2] - 0.04]} receiveShadow>
       <circleGeometry args={[radius, 64]} />
       <meshStandardMaterial map={seams} roughness={0.92} metalness={0} transparent alphaMap={FADE} depthWrite={false} />
     </mesh>
@@ -126,12 +127,17 @@ class SolidAO extends GTAOPass {
   }
 }
 
+/** How far a surface looks, in millimetres, for what shades it: a robot's gaps are wider than a board's. */
+export interface Occlusion { radius: number; thickness: number; scale: number; denoise: number }
+/** The gap between two plates, a screw head on its seat. */
+const ROBOT_AO: Occlusion = { radius: 16, thickness: 1.6, scale: 1.25, denoise: 6 };
+
 /**
  * Draws the view. Plainly, or — realistic — through a pass that darkens where surfaces
  * meet and lie close (ambient occlusion), which is most of what makes a picture look
  * rendered. The view's gizmo draws after it (its renderPriority is 2).
  */
-export function ViewRender({ realistic }: { realistic: boolean }) {
+export function ViewRender({ realistic, ao = ROBOT_AO }: { realistic: boolean; ao?: Occlusion }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
@@ -143,14 +149,13 @@ export function ViewRender({ realistic }: { realistic: boolean }) {
     // Smoothed edges, as the plain view has them.
     const made = new EffectComposer(gl, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     made.addPass(new RenderPass(scene, camera));
-    const ao = new SolidAO(scene, camera);
-    // Millimetres: how far a surface looks for what shades it — the gap between two plates, a screw head on its seat.
-    ao.updateGtaoMaterial({ radius: 16, distanceExponent: 1.3, thickness: 1.6, scale: 1.25, samples: 16 });
-    ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-    made.addPass(ao);
+    const pass = new SolidAO(scene, camera);
+    pass.updateGtaoMaterial({ radius: ao.radius, distanceExponent: 1.3, thickness: ao.thickness, scale: ao.scale, samples: 16 });
+    pass.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: ao.denoise, rings: 2, samples: 16 });
+    made.addPass(pass);
     made.addPass(new OutputPass());
     return made;
-  }, [realistic, gl, scene, camera]);
+  }, [realistic, gl, scene, camera, ao]);
 
   useEffect(() => {
     composer?.setPixelRatio(dpr);
