@@ -8,7 +8,7 @@ import type { Project, Vec2 } from '@core/types';
 
 export interface MeasurePoint { at: Vec2; on?: string }
 
-/** The point a click measures from: the centre of the nearest pad, via or hole within reach, else the point itself. */
+/** The point a click measures from: the centre of the nearest pad, via or hole within reach, a corner of the board, else the point itself. */
 export function measurePoint(project: Project, pads: PcbPad[], holes: { id: string; at: Vec2; diameter: number }[], at: Vec2, reach: number): MeasurePoint {
   let best: MeasurePoint = { at }, least = reach;
   const consider = (centre: Vec2, size: number, name: string) => {
@@ -18,6 +18,8 @@ export function measurePoint(project: Project, pads: PcbPad[], holes: { id: stri
   for (const pad of pads) consider([pad.x, pad.y], Math.max(...pad.size), `${pad.partId}.${pad.number}`);
   for (const via of project.pcb.vias) consider(via.at, via.diameter, via.id);
   for (const hole of holes) consider(hole.at, hole.diameter, hole.id);
+  const { width, height } = project.pcb;
+  for (const corner of [[0, 0], [width, 0], [width, height], [0, height]] as Vec2[]) consider(corner, 0, 'board corner');
   return best;
 }
 

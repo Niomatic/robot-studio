@@ -87,7 +87,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'pcb.graphic.move':
     case 'pcb.graphic.lock':
     case 'pcb.mask.set':
-      result = applyPcbGraphicCommand(p, cmd);
+    case 'pcb.drawing.generate':
+      result = applyPcbGraphicCommand(p, cmd, lookup);
       break;
     case 'pcb.pad.set':
       result = applyPcbPadCommand(p, cmd, lookup);

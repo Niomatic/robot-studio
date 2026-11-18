@@ -1,6 +1,7 @@
-import { boardById, boardLayout } from '../boards';
+import { boardById, boardLayout, projectForBoard } from '../boards';
+import { fabricationDrawing, isGeneratedDrawing } from '../pcbDrawing';
 import { MAX_PCB_GRAPHICS, movePcbGraphic, normalizePcbGraphic, normalizePcbMask, pcbMask, type PcbGraphic, type PcbMaskSettings } from '../pcbGraphics';
-import type { Project, Vec2 } from '../types';
+import type { ModuleLookup, Project, Vec2 } from '../types';
 
 export type PcbGraphicCommand = (
   /** Adds the graphic, or replaces the one of its id; `expected` null = it must be new. */
@@ -10,10 +11,12 @@ export type PcbGraphicCommand = (
   | { type: 'pcb.graphic.lock'; id: string; locked: boolean }
   /** Settings left out keep theirs; null puts KiCad's defaults back. */
   | { type: 'pcb.mask.set'; mask: Partial<PcbMaskSettings> | null }
+  /** The board's outline dimensioned and its notes written on the fabrication drawing, from what the board says (brief 159). */
+  | { type: 'pcb.drawing.generate' }
 ) & { projectId?: string; boardId?: string };
 
 /** The silkscreen and the mask's openings (brief 155): guarded like copper, one Undo step each. */
-export function applyPcbGraphicCommand(project: Project, command: PcbGraphicCommand): Record<string, unknown> {
+export function applyPcbGraphicCommand(project: Project, command: PcbGraphicCommand, lookup: ModuleLookup = () => undefined): Record<string, unknown> {
   if (command.projectId !== undefined && command.projectId !== project.id) throw new Error('The project changed before the board graphic edit. Refresh the board.');
   const boardId = boardById(project, command.boardId).id, pcb = boardLayout(project, boardId), graphics = pcb.graphics ?? [];
   const find = (id: string) => {
@@ -61,6 +64,14 @@ export function applyPcbGraphicCommand(project: Project, command: PcbGraphicComm
         return next;
       }));
       return { boardId, id: command.id, locked: command.locked };
+    }
+    case 'pcb.drawing.generate': {
+      // What it made before is made again; a person's own dimensions and notes, and generated ones they locked, stay.
+      const kept = graphics.filter((graphic) => !isGeneratedDrawing(graphic.id) || graphic.locked), taken = new Set(kept.map((graphic) => graphic.id));
+      const made = fabricationDrawing(projectForBoard(project, boardId), lookup).filter((graphic) => !taken.has(graphic.id));
+      if (kept.length + made.length > MAX_PCB_GRAPHICS) throw new Error(`A board holds at most ${MAX_PCB_GRAPHICS} graphics.`);
+      store([...kept, ...made]);
+      return { boardId, made: made.map((graphic) => graphic.id) };
     }
     case 'pcb.mask.set': {
       if (command.mask === null) delete pcb.mask;

@@ -40,9 +40,9 @@ it('measures between the centres of what it catches', () => {
 
 it('adds what a board has and a schematic need not, from the right-click of the empty board', () => {
   const noop = () => undefined, act = { properties: noop, focus: noop, rotate: noop, remove: noop, schematic: noop, robot: noop, fit: noop, setup: noop };
-  const add = { pour: noop, keepout: noop, via: noop, hole: noop, testPoint: noop, text: noop, opening: noop, route: noop, measure: noop };
+  const add = { pour: noop, keepout: noop, via: noop, hole: noop, testPoint: noop, text: noop, opening: noop, dimension: noop, route: noop, measure: noop };
   const empty = boardMenu({ board: 'PCB1', part: null, copper: null, open: false, empty: true, can: { via: true, pour: true } }, { ...act, add });
-  expect(empty.items.filter((item) => item !== 'separator').map((item) => (item as { label: string }).label)).toEqual(expect.arrayContaining(['Add copper pour here', 'Add keepout here', 'Add via here…', 'Add mounting hole here…', 'Add test point here…', 'Add text here', 'Measure from here']));
+  expect(empty.items.filter((item) => item !== 'separator').map((item) => (item as { label: string }).label)).toEqual(expect.arrayContaining(['Add copper pour here', 'Add keepout here', 'Add via here…', 'Add mounting hole here…', 'Add test point here…', 'Add text here', 'Add dimension from here', 'Measure from here']));
   const region = boardMenu({ board: 'PCB1', part: null, copper: null, open: false, region: { kind: 'zone', id: 'Z', name: 'GND plane', locked: false, stale: true } }, { ...act, region: { properties: noop, editOutline: noop, addCutout: noop, lock: noop, rebuild: noop, remove: noop } });
   expect(region.title).toBe('Copper pour · GND plane');
   expect(region.items.filter((item) => item !== 'separator').map((item) => (item as { label: string }).label)).toEqual(['Properties', 'Edit outline', 'Add cutout', 'Rebuild regions', 'Lock', 'Delete']);

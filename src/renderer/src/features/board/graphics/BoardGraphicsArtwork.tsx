@@ -1,14 +1,27 @@
 import { memo, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
-import { describePcbGraphic, graphicSide, isMaskLayer, movePcbGraphic, pcbGraphicBox, pcbGraphicLayerName, textCorners, type PcbGraphic, type PcbGraphicLayer } from '@core/pcbGraphics';
+import { describePcbGraphic, dimensionGeometry, dimensionLabel, graphicSide, isMaskLayer, movePcbGraphic, pcbGraphicBox, pcbGraphicLayerName, textCorners, type PcbGraphic, type PcbGraphicLayer } from '@core/pcbGraphics';
+import type { PcbUnits } from '@core/pcbUnits';
 import type { Vec2 } from '@core/types';
 import { graphicLayerColor } from './graphicsModel';
 
 const line = (points: Vec2[]) => points.map((point) => point.join(',')).join(' ');
-/** Bottom first, so the top side is drawn over it; on each side the mask under the print. */
-const ORDER: PcbGraphicLayer[] = ['bottom-mask', 'bottom-silk', 'top-mask', 'top-silk'];
+/** Bottom first, so the top side is drawn over it; on each side the mask under the print; the fabrication drawing over all. */
+const ORDER: PcbGraphicLayer[] = ['bottom-mask', 'bottom-silk', 'top-mask', 'top-silk', 'drawing'];
+
+/** A dimension as KiCad draws it: extension lines, the dimension line with an arrow at each end, its value over it. */
+function dimension(graphic: Extract<PcbGraphic, { kind: 'dimension' }>, color: string, units: PcbUnits, extra: { pointerEvents?: 'none' }): ReactNode {
+  const { a, b, extensions, text, angle, length } = dimensionGeometry(graphic), arrow = Math.min(1.27, length / 3);
+  const u: Vec2 = [(b[0] - a[0]) / length, (b[1] - a[1]) / length], head = (tip: Vec2, sign: number) => [-.35, .35].map((spread) => [tip, [tip[0] + sign * arrow * u[0] - spread * u[1] * arrow, tip[1] + sign * arrow * u[1] + spread * u[0] * arrow]] as [Vec2, Vec2]);
+  const lines = [[a, b] as [Vec2, Vec2], ...extensions, ...head(a, 1), ...head(b, -1)];
+  return <g {...extra}>
+    {lines.map(([p, q], i) => <line key={i} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={color} strokeWidth={graphic.width} strokeLinecap="round" />)}
+    <text transform={`translate(${text[0]},${text[1]}) rotate(${-angle})`} fontSize={graphic.height / .7} fontFamily="var(--font)" fontWeight={500} textAnchor="middle" dominantBaseline="central" fill={color}>{dimensionLabel(length, units)}</text>
+  </g>;
+}
 
 /** A graphic as SVG: printed ink on a silkscreen layer, a see-through region with a dashed edge where the mask is open. */
-function shape(graphic: PcbGraphic, color: string, extra: { pointerEvents?: 'none' } = {}): ReactNode {
+function shape(graphic: PcbGraphic, color: string, extra: { pointerEvents?: 'none' } = {}, units: PcbUnits = 'mm'): ReactNode {
+  if (graphic.kind === 'dimension') return dimension(graphic, color, units, extra);
   const mask = isMaskLayer(graphic.layer);
   const paint = (filled: boolean) => ({ fill: filled ? color : 'none', fillOpacity: mask ? .32 : 1, stroke: color, strokeWidth: mask && filled ? .06 : graphic.width, strokeDasharray: mask && filled ? '.35 .25' : undefined, ...extra });
   switch (graphic.kind) {
@@ -29,6 +42,7 @@ function hit(graphic: PcbGraphic, k: number): ReactNode {
   const wide = Math.max(graphic.width, 6 / k);
   switch (graphic.kind) {
     case 'text': return <polygon points={line(textCorners(graphic))} fill="transparent" />;
+    case 'dimension': { const box = pcbGraphicBox(graphic); return <rect x={box[0]} y={box[1]} width={box[2] - box[0]} height={box[3] - box[1]} fill="transparent" />; }
     case 'line': return <polyline points={line(graphic.points)} fill="none" stroke="transparent" strokeWidth={wide} pointerEvents="stroke" />;
     default: {
       const area = graphic.filled && !isMaskLayer(graphic.layer);
@@ -39,7 +53,7 @@ function hit(graphic: PcbGraphic, k: number): ReactNode {
 }
 
 interface Props {
-  graphics: PcbGraphic[]; hidden: PcbGraphicLayer[]; selected: string | null; scale: number;
+  graphics: PcbGraphic[]; hidden: PcbGraphicLayer[]; selected: string | null; scale: number; units: PcbUnits;
   /** Select can pick and drag them; while drawing or routing they only show. */
   interactive: boolean;
   /** The graphic being drawn, and a drag under way. */
@@ -48,7 +62,7 @@ interface Props {
 }
 
 /** The board's silkscreen and mask openings over its copper (brief 155); memoized like the sheet under it (brief 154). */
-export const BoardGraphicsArtwork = memo(function BoardGraphicsArtwork({ graphics, hidden, selected, scale, interactive, preview, drag, onPress }: Props) {
+export const BoardGraphicsArtwork = memo(function BoardGraphicsArtwork({ graphics, hidden, selected, scale, units, interactive, preview, drag, onPress }: Props) {
   const k = Number.isFinite(scale) && scale > 0 ? scale : 1;
   return <g className="pcb-graphics" data-graphic-count={graphics.length}>
     {ORDER.filter((layer) => !hidden.includes(layer)).map((layer) => <g key={layer} data-graphic-layer={layer} opacity={graphicSide(layer) === 'bottom' ? .72 : 1}>
@@ -56,12 +70,12 @@ export const BoardGraphicsArtwork = memo(function BoardGraphicsArtwork({ graphic
         const graphic = drag?.id === stored.id ? movePcbGraphic(stored, drag.delta) : stored, active = selected === graphic.id;
         return <g key={graphic.id} data-graphic={graphic.id} style={interactive ? { cursor: graphic.locked ? 'pointer' : 'move' } : undefined} pointerEvents={interactive ? undefined : 'none'} onPointerDown={interactive ? (event) => { event.stopPropagation(); onPress(event, graphic.id); } : undefined}>
           <title>{[describePcbGraphic(graphic), pcbGraphicLayerName(graphic.layer), graphic.id, graphic.locked ? 'locked' : ''].filter(Boolean).join(' · ')}</title>
-          {shape(graphic, graphicLayerColor(layer), { pointerEvents: 'none' })}
+          {shape(graphic, graphicLayerColor(layer), { pointerEvents: 'none' }, units)}
           {interactive && hit(graphic, k)}
           {active && ((box) => <rect className="pcb-graphic-selected" x={box[0] - 2 / k} y={box[1] - 2 / k} width={box[2] - box[0] + 4 / k} height={box[3] - box[1] + 4 / k} fill="none" stroke="var(--accent)" strokeWidth={1.4 / k} strokeDasharray={`${4 / k} ${3 / k}`} pointerEvents="none" />)(pcbGraphicBox(graphic))}
         </g>;
       })}
     </g>)}
-    {preview && <g className="pcb-graphic-preview" opacity={.85} pointerEvents="none">{shape(preview, graphicLayerColor(preview.layer))}</g>}
+    {preview && <g className="pcb-graphic-preview" opacity={.85} pointerEvents="none">{shape(preview, graphicLayerColor(preview.layer), {}, units)}</g>}
   </g>;
 });

@@ -8,19 +8,20 @@ import type { McpContext, ToolRegistrar } from '../mcp';
 const point = z.tuple([z.number(), z.number()]);
 const graphic = z.object({
   id: z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/).describe('Stable ID, e.g. "SILK_TITLE" or "MASK_GND_PAD". Setting a graphic of an existing ID replaces it.'),
-  layer: z.enum(PCB_GRAPHIC_LAYERS).describe('top-silk / bottom-silk: printed ink (the marking). top-mask / bottom-mask: an opening in the solder mask — the copper under it is left bare.'),
-  kind: z.enum(['line', 'rect', 'circle', 'polygon', 'text']),
+  layer: z.enum(PCB_GRAPHIC_LAYERS).describe('drawing: the fabrication drawing (KiCad Dwgs.User) — dimensions and notes for the maker, plotted to fabrication/drawing.pdf, never made on the board; it may reach 80 mm past the board. top-silk / bottom-silk: printed ink (the marking). top-mask / bottom-mask: an opening in the solder mask — the copper under it is left bare.'),
+  kind: z.enum(['line', 'rect', 'circle', 'polygon', 'text', 'dimension']).describe('dimension: on the drawing layer only — measures from → to.'),
   width: z.number().min(0).max(10).optional().describe(`Stroke in mm: a line's width, an outline's, a text's stroke. Default ${SILK_MIN_LINE} for strokes, 0 for a filled shape, 15 % of the height for text.`),
   locked: z.boolean().optional(),
   points: z.array(point).min(2).max(512).optional().describe('line: an open polyline (2+ points); polygon: a closed simple outline (3+ points). Board mm, origin top-left, +Y down.'),
-  from: point.optional().describe('rect: one corner.'),
-  to: point.optional().describe('rect: the opposite corner.'),
+  from: point.optional().describe('rect: one corner. dimension: the first point measured.'),
+  to: point.optional().describe('rect: the opposite corner. dimension: the second point measured.'),
+  offset: z.number().optional().describe('dimension: where its line stands, mm to the left of from → to as the board is seen (above a left-to-right one, left of a bottom-to-top one); negative is the other side. Default 5.'),
   center: point.optional().describe('circle: its centre.'),
   radius: z.number().optional().describe('circle: radius in mm.'),
   filled: z.boolean().optional().describe('rect, circle, polygon: filled (default on a mask layer: an opening of that area) or an outline (default on silkscreen).'),
   at: point.optional().describe('text: the centre of the text.'),
   text: z.string().max(120).optional().describe('text: what is printed (Latin, Greek, Cyrillic, digits, signs: what KiCad\'s font draws). Mirrored automatically on a bottom layer.'),
-  height: z.number().optional().describe(`text: capital-letter height in mm (default 1; ${SILK_MIN_TEXT} mm and more prints legibly).`),
+  height: z.number().optional().describe(`text, dimension: capital-letter height in mm (default 1; ${SILK_MIN_TEXT} mm and more prints legibly).`),
   rotation: z.number().optional().describe('text: degrees counter-clockwise.'),
 }).strict();
 const mask = z.object({
@@ -60,6 +61,10 @@ export function registerPcbGraphicTools(tool: ToolRegistrar, ctx: McpContext, ru
     write: true, input: { ...scope, mask: mask.nullable() },
   }, (args) => run({ type: 'pcb.mask.set', ...args } as Command));
   const margin = (range: readonly [number, number], what: string) => z.union([z.number().min(range[0]).max(range[1]), z.literal(false)]).nullable().optional().describe(what);
+  tool('draw_pcb_fabrication', {
+    description: 'Write the board’s fabrication drawing (brief 159): its outline’s width and height dimensioned, and numbered notes of what the board says — size and shape, copper layers and thickness, dielectric, copper weights, mask and silkscreen per side, finest track and clearances, plated and non-plated holes. Nothing the board does not hold (finish, tolerances) is assumed: add such notes as text on the drawing layer. Made again on each call (ids DIM_BOARD_W, DIM_BOARD_H, FAB_NOTES, FAB_NOTE_n); a locked one and every graphic of your own stay. One Undo step. The fabrication package plots it with the outline to fabrication/drawing.pdf.',
+    write: true, input: { ...scope },
+  }, (args) => run({ type: 'pcb.drawing.generate', ...args } as Command));
   tool('set_pcb_pad_mask', {
     description: 'Give pads of one placed part their own solder mask and paste, as Altium’s pad properties and KiCad’s local margins (brief 159): mask — the opening’s expansion past the pad in mm (negative shrinks it), or false to cover the pad with mask (a tented pad, nothing to solder or probe there); paste — the stencil aperture’s margin in mm (negative shrinks it, as for a large thermal pad), or false for no paste (a test pad, a pad soldered by hand, a fiducial). null gives a field back to the board’s settings. pads names pad numbers; left out, every pad of the part (paste then only on its surface-mount lands). One Undo step; copper and the fill are not touched. Written into the native KiCad footprint and plotted by KiCad. get_pcb_graphics lists the pads that have their own.',
     write: true, input: { ...scope, partId: z.string(), pads: z.array(z.string()).min(1).optional(), mask: margin(PAD_MASK_RANGE, `Mask expansion in mm, ${PAD_MASK_RANGE[0]} to ${PAD_MASK_RANGE[1]}; false = covered; null = the board's.`), paste: margin(PAD_PASTE_RANGE, `Paste margin in mm, ${PAD_PASTE_RANGE[0]} to ${PAD_PASTE_RANGE[1]}; false = none; null = the land's full paste.`) },

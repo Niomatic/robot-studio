@@ -163,5 +163,6 @@ function sceneGraphic(graphic: PcbGraphic, point: (at: Vec2) => Vec2): PcbGraphi
     case 'rect': return { ...graphic, from: point(graphic.from), to: point(graphic.to) };
     case 'circle': return { ...graphic, center: point(graphic.center) };
     case 'text': return { ...graphic, at: point(graphic.at) };
+    case 'dimension': return { ...graphic, from: point(graphic.from), to: point(graphic.to) };
   }
 }

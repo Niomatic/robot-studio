@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
-import { graphicSide, pcbMask, type PcbGraphic } from '@core/pcbGraphics';
+import { dimensionGeometry, graphicSide, pcbMask, type PcbGraphic } from '@core/pcbGraphics';
 import type { Pcb, Vec2 } from '@core/types';
 
-const LAYERS = { 'top-silk': 'F.SilkS', 'bottom-silk': 'B.SilkS', 'top-mask': 'F.Mask', 'bottom-mask': 'B.Mask' } as const;
+const LAYERS = { 'top-silk': 'F.SilkS', 'bottom-silk': 'B.SilkS', 'top-mask': 'F.Mask', 'bottom-mask': 'B.Mask', drawing: 'Dwgs.User' } as const;
+/** KiCad's dimension units: inches 0, mils 1, millimetres 2. */
+const DIMENSION_UNITS = { in: 0, mil: 1, mm: 2 } as const;
 const number = (value: number) => String(+value.toFixed(6));
 const quote = (text: string) => `"${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 /** The same id gives the same KiCad item, so a finding of KiCad's DRC names the graphic it is about. */
@@ -11,8 +13,11 @@ export const graphicUuid = (id: string): string => {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${(8 + parseInt(h[16], 16) % 4).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 };
 
-/** One graphic as KiCad 10 saves it (checked against a board pcbnew wrote: gr_line, gr_rect, gr_circle, gr_poly, gr_text). */
-export function nativeGraphic(graphic: PcbGraphic, origin: { x: number; y: number }): string[] {
+/**
+ * One graphic as KiCad 10 saves it (checked against a board pcbnew wrote: gr_line, gr_rect, gr_circle, gr_poly, gr_text,
+ * dimension). KiCad works a dimension's value and where it is written out again when it loads the board.
+ */
+export function nativeGraphic(graphic: PcbGraphic, origin: { x: number; y: number }, units: 'mm' | 'mil' | 'in' = 'mm'): string[] {
   const xy = ([x, y]: Vec2) => `${number(origin.x + x)} ${number(origin.y + y)}`;
   const layer = `(layer ${quote(LAYERS[graphic.layer])})`;
   const stroke = `(stroke (width ${number(graphic.width)}) (type default))`;
@@ -23,6 +28,11 @@ export function nativeGraphic(graphic: PcbGraphic, origin: { x: number; y: numbe
     case 'rect': return [`(gr_rect (start ${xy(graphic.from)}) (end ${xy(graphic.to)}) ${tail(` (fill ${graphic.filled ? 'yes' : 'no'})`)})`];
     case 'circle': return [`(gr_circle (center ${xy(graphic.center)}) (end ${xy([graphic.center[0] + graphic.radius, graphic.center[1]])}) ${tail(` (fill ${graphic.filled ? 'yes' : 'no'})`)})`];
     case 'polygon': return [`(gr_poly (pts ${graphic.points.map((point) => `(xy ${xy(point)})`).join(' ')}) ${tail(` (fill ${graphic.filled ? 'yes' : 'no'})`)})`];
+    case 'dimension': {
+      // KiCad's height is the offset with the opposite sign: negative stands left of start → end, as the board is seen.
+      const { text } = dimensionGeometry(graphic), precision = units === 'mm' ? 2 : units === 'in' ? 3 : 0;
+      return [`(dimension (type aligned) ${layer} (uuid ${quote(graphicUuid(graphic.id))}) (pts (xy ${xy(graphic.from)}) (xy ${xy(graphic.to)})) (height ${number(-graphic.offset)}) (format (prefix "") (suffix "") (units ${DIMENSION_UNITS[units]}) (units_format 1) (precision ${precision}) (suppress_zeroes yes)) (style (thickness ${number(graphic.width)}) (arrow_length 1.27) (text_position_mode 0) (arrow_direction outward) (extension_height 0.58642) (extension_offset 0.5) (keep_text_aligned yes)) (gr_text "" (at ${xy(text)} 0) ${layer} (uuid ${quote(graphicUuid(`${graphic.id}:text`))}) (effects (font (size ${number(graphic.height)} ${number(graphic.height)}) (thickness ${number(graphic.width)})))))`];
+    }
     case 'text': return [`(gr_text ${quote(graphic.text)} (at ${xy(graphic.at)} ${number(graphic.rotation)}) ${layer} (uuid ${quote(graphicUuid(graphic.id))}) (effects (font (size ${number(graphic.height)} ${number(graphic.height)}) (thickness ${number(graphic.width)}))${graphicSide(graphic.layer) === 'bottom' ? ' (justify mirror)' : ''}))`];
   }
 }
@@ -54,7 +64,7 @@ export function withNativeArtwork(text: string, pcb: Pcb, origin: { x: number; y
     const settings = [`(pad_to_mask_clearance ${number(mask.expansion)})`, `(solder_mask_min_width ${number(mask.minWeb)})`, `(tenting (front ${yes}) (back ${yes}))`].map((row) => '\n\t\t' + row).join('');
     text = text.slice(0, setup) + '(setup' + settings + body + text.slice(end);
   }
-  const graphics = (pcb.graphics ?? []).flatMap((graphic) => nativeGraphic(graphic, origin));
+  const graphics = (pcb.graphics ?? []).flatMap((graphic) => nativeGraphic(graphic, origin, pcb.units));
   if (!graphics.length) return text;
   const close = text.lastIndexOf(')');
   return text.slice(0, close).replace(/\s*$/, '\n') + graphics.map((row) => `\t${row}\n`).join('') + text.slice(close);

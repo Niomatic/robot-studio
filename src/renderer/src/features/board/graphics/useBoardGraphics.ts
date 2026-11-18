@@ -87,6 +87,8 @@ export function useBoardGraphics(project: Project, boardId: string, view: PcbVie
     remove: () => { if (selected && !selected.locked) void run({ type: 'pcb.graphic.remove', ...scope, ids: [selected.id] }).then((done) => { if (done) changeView({ selectedGraphic: null }); }); },
     toggleLock: () => { if (selected) void run({ type: 'pcb.graphic.lock', ...scope, id: selected.id, locked: !selected.locked }); },
     setMask: (mask: Partial<PcbMaskSettings> | null) => void run({ type: 'pcb.mask.set', ...scope, mask }),
+    /** The fabrication drawing's generated dimensions and notes, made again from the board (brief 159). */
+    drawBoard: () => void run({ type: 'pcb.drawing.generate', ...scope }).then((done) => { if (done) changeView({ hiddenGraphicLayers: view.hiddenGraphicLayers.filter((item) => item !== 'drawing') }); }),
     /** The mask's colour is the board's stack-up setting (Board setup shows it too); guarded by the colour it had. */
     setMaskColor: (color: PcbMaskColor) => { const current = pcbConfiguration(pcb).stackup.solderMaskColor; if (color !== current) void run({ type: 'pcb.configure', ...scope, configuration: { stackup: { solderMaskColor: color } }, expected: { stackup: { solderMaskColor: current } } }); },
   };
