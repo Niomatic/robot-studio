@@ -15,7 +15,7 @@ import type { LibraryError, ProjectState } from '@core/protocol';
 import type { ActivityEntry, ModuleDef, ModuleLookup, Project, UiState } from '@core/types';
 import { zip } from './package/archive';
 import { PackageFolder } from './package/PackageFolder';
-import { locateProject, newFolder, stamp } from './package/locate';
+import { locateProject, newFolder, projectFile, stamp } from './package/locate';
 
 const HISTORY_LIMIT = 200;
 const ACTIVITY_LIMIT = 300;
@@ -82,7 +82,10 @@ export class ProjectStore extends EventEmitter {
     if (state.theme === 'light') this.ui = { ...this.ui, theme: 'light' };
     this.ui.robotView = robotView(DEFAULT_ROBOT_VIEW, state.robotView);
     // The project that was open last; else the one an unnamed project is kept in (a single file, before packages).
-    const candidate = [state.lastFile, join(this.projectsDir, 'untitled-robot', MANIFEST_NAME), join(this.projectsDir, 'autosave.rsproj')].find((p): p is string => !!p && existsSync(p));
+    // A manifest remembered by one of its names is found by the other, should its folder have renamed it since (format 2026-11-18).
+    const candidate = [state.lastFile, join(this.projectsDir, 'untitled-robot', MANIFEST_NAME), join(this.projectsDir, 'autosave.rsproj')]
+      .map((p) => p && projectFile(p))
+      .find((p): p is string => !!p && existsSync(p));
     let opened: ReturnType<ProjectStore['load']> | null = null;
     try {
       if (candidate) opened = this.load(candidate);
@@ -99,7 +102,7 @@ export class ProjectStore extends EventEmitter {
     // A project that could not be read: the folder its stand-in is saved in is not remembered until something is saved there.
     this.recoveryPending = !opened && !!candidate;
     if (opened?.converted) {
-      // A project from before packages: its folder is written now, and is the one remembered.
+      // A project from before packages, or a package whose manifest has its old name: its folder is written now, and is the one remembered.
       this.dirty = true;
       this.flush();
       this.writeState();
@@ -280,7 +283,7 @@ export class ProjectStore extends EventEmitter {
         console.error(`[robot-studio] a library part of ${at.dir} was left out:`, (e as Error).message);
       }
     }
-    return { folder, project: normalizeProject(read.project), carried, converted: false };
+    return { folder, project: normalizeProject(read.project), carried, converted: folder.oldManifest };
   }
 
   private readState(): { lastFile?: string; theme?: string; robotView?: unknown } {
@@ -386,7 +389,7 @@ export class ProjectStore extends EventEmitter {
     return isTextFile(path) && existsSync(file) && statSync(file).size <= MAX_TEXT_BYTES ? readFileSync(file, 'utf8') : null;
   }
 
-  /** Writes the whole project as one .zip archive: the package, with its assets. */
+  /** Writes the whole project as one file (a .robotstudio file, a plain zip inside): the package, with its assets. */
   exportArchive(path: string): { path: string; bytes: number; files: number; missing: string[] } {
     this.flush();
     const { manifest, texts, binaries } = this.pack();
@@ -437,7 +440,7 @@ export class ProjectStore extends EventEmitter {
     return this.filePath;
   }
 
-  /** Opens a project: its manifest, its folder, an exported archive, or a file from before packages. */
+  /** Opens a project: its manifest (project.rsproj), its folder, an exported .robotstudio file, or a file from before packages. */
   openFile(path: string, origin: string): string {
     const opened = this.load(path);
     this.replaceProject(opened.project, opened.folder, opened.carried, origin);

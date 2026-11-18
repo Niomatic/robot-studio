@@ -7,7 +7,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { WebSocket, WebSocketServer } from 'ws';
 import type { BuildStepId } from '@core/build';
 import type { Command } from '@core/commands';
-import { ARCHIVE_SUFFIX } from '@core/package';
+import { ARCHIVE_EXTENSION } from '@core/package';
 import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type ServerInfo, type ServerPush } from '@core/protocol';
 import { WORKSPACES, type UiState, type Workspace } from '@core/types';
 import { parseView, type CodeTarget, type WindowView } from '@core/windows';
@@ -460,7 +460,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     },
     'project.export': async () => {
       if (!hooks.pickSaveFile) throw new Error('Exporting needs the desktop app.');
-      const path = await hooks.pickSaveFile(`${store.project.name.replace(/[^\w\- ]+/g, '').trim() || 'robot'}${ARCHIVE_SUFFIX}`, 'archive');
+      const path = await hooks.pickSaveFile(`${store.project.name.replace(/[^\w\- ]+/g, '').trim() || 'robot'}${ARCHIVE_EXTENSION}`, 'archive');
       return path ? store.exportArchive(path) : { cancelled: true };
     },
     'project.reveal': () => {

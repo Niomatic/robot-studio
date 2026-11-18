@@ -1,6 +1,6 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ProjectStore } from '../store';
 import { RecentProjects } from './RecentProjects';
@@ -69,5 +69,24 @@ describe('RecentProjects', () => {
     expect(store.filePath).toBe(a);
     recent.forget(a);
     expect(recent.thumbnails.read(a)).toBeNull();
+  });
+
+  it('follows a project remembered by its old project file, picture and all (format 2026-11-18)', () => {
+    const dir = dataDir();
+    const store = new ProjectStore(dir);
+    const recent = new RecentProjects(store, dir);
+    const arm = store.newProject('Arm', 'ui');
+    store.newProject('Rover', 'ui');
+    const old = join(dirname(arm), 'project.robotstudio');
+    renameSync(arm, old);
+    recent.thumbnails.save(old, PIXEL);
+    writeFileSync(join(dir, 'recent.json'), JSON.stringify({ projects: [{ path: old, openedAt: '2026-11-17T10:00:00.000Z' }, { path: arm, openedAt: '2026-11-16T10:00:00.000Z' }] }));
+
+    const again = new RecentProjects(store, dir);
+    expect(again.list().filter((p) => p.summary?.name === 'Arm')).toEqual([expect.objectContaining({ path: arm, state: 'ok', thumbnail: PIXEL })]);
+    again.open(arm, 'ui');
+    expect(store.filePath).toBe(arm);
+    expect(existsSync(arm)).toBe(true);
+    expect(existsSync(old)).toBe(false);
   });
 });

@@ -141,7 +141,7 @@ describe('the project package', () => {
     expect(checkPath('code/U1/lib/gait.h')).toBe('code/U1/lib/gait.h');
     const manifest = { ...pack(sample()).manifest, files: [{ path: '../../outside.json', holds: 'project', kind: 'data', title: 'x' }] };
     expect(() => readManifest(JSON.stringify(manifest))).toThrow(/not a path inside/);
-    expect(MANIFEST_NAME).toBe('project.robotstudio');
+    expect(MANIFEST_NAME).toBe('project.rsproj');
   });
 
   it('gives two things that would be one file on some disk a file each', () => {

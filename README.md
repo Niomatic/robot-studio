@@ -69,9 +69,10 @@ debugged against; `npm run samples` writes it out as the project package the app
 
 A project is a folder with a standard layout — `mechanical/`, `electrical/schematic/`,
 `electrical/pcb/`, `code/`, `controls/`, `custom/` (parts designed for the robot),
-`library/` (a copy of every standard part it uses), `assets/` — and one manifest,
-`project.robotstudio`, that names every file. *Open…* takes that file; *Export…* writes
-the whole folder as one plain zip. The **Project** place shows the folder with a preview
+`library/` (a copy of every standard part it uses), `assets/` — and one manifest, the
+project's file `project.rsproj`, that names every file. *Export project…* writes the whole
+folder as one `<name>.robotstudio` file (a zip inside); *Open project…* takes a folder's
+`project.rsproj` or such a `.robotstudio` file, which it unpacks into a folder of its own. The **Project** place shows the folder with a preview
 of each file. The standard is [docs/project-format.md](docs/project-format.md).
 
 ![Hexapod H1](docs/hexapod-h1.jpg)

@@ -78,18 +78,18 @@ export function ProjectMenu() {
               <Bug size={14} /> Open sample · {sample.name}
             </button>
           ))}
-          <button disabled={!desktop} onClick={run(() => request('project.open'))} title="A project.robotstudio file, or an exported archive">
-            <FolderOpen size={14} /> Open…
+          <button disabled={!desktop} onClick={run(() => request('project.open'))} title="A project folder's project.rsproj, or an exported .robotstudio file (unpacked into the projects folder)">
+            <FolderOpen size={14} /> Open project…
           </button>
           <button
             disabled={!desktop}
-            title="The whole project as one .zip file"
+            title="The whole project as one .robotstudio file, to send or keep: Open project… opens it again"
             onClick={run(async () => {
               const r = await request<{ path?: string }>('project.export');
               if (r?.path) toast('info', `Exported to ${r.path}`);
             })}
           >
-            <PackageOpen size={14} /> Export…
+            <PackageOpen size={14} /> Export project…
           </button>
           <button onClick={run(() => setWorkspace('project'))} title="Every file of the project, in its standard folders">
             <FolderTree size={14} /> Project files

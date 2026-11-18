@@ -22,9 +22,9 @@ describe('startup recovery protects rejected project files', () => {
       store = new ProjectStore(root);
       expect(store.fresh).toBe(false);
       expect(store.filePath).not.toBe(original);
-      // The stand-in is a package of its own: projects/recovered-<stamp>/project.robotstudio.
+      // The stand-in is a package of its own: projects/recovered-<stamp>/project.rsproj.
       expect(dirname(dirname(store.filePath))).toBe(projects);
-      expect(store.filePath).toMatch(/recovered-[^\\/]+[\\/]project\.robotstudio$/);
+      expect(store.filePath).toMatch(/recovered-[^\\/]+[\\/]project\.rsproj$/);
       const recovery = store.filePath;
       expect(existsSync(recovery)).toBe(false);
       if (remembered) expect(JSON.parse(readFileSync(join(root, 'state.json'), 'utf8')).lastFile).toBe(original);

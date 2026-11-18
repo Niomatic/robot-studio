@@ -77,7 +77,7 @@ export function StartActions() {
         icon={<FolderOpen size={19} />}
         tone="amber"
         title="Open project…"
-        text={desktop ? 'A project.robotstudio file or an exported archive from this computer — one made here, or one someone sent you.' : 'Opening files needs the desktop app; this window runs in a browser.'}
+        text={desktop ? "A project folder's project.rsproj, or an exported .robotstudio file — one made here, or one someone sent you." : 'Opening files needs the desktop app; this window runs in a browser.'}
         busy={busy === 'open'}
         disabled={!!busy || !desktop}
         onClick={() => void run('open', async () => !!(await request<{ path?: string }>('project.open'))?.path)}

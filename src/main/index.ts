@@ -92,9 +92,13 @@ async function main(): Promise<void> {
   }
 
   const FILTERS: Record<FileKind, Electron.FileFilter[]> = {
-    // The manifest of a project folder, an exported archive, or a project from before packages.
-    project: [{ name: 'Robot Studio project', extensions: ['robotstudio', 'zip', 'rsproj'] }],
-    archive: [{ name: 'Robot Studio project archive', extensions: ['zip'] }],
+    // A project folder's project.rsproj or an exported .robotstudio file — told apart by what they hold; also a project from before packages (.rsproj).
+    // An export from before 2026-11-18 (.robotstudio.zip) is a choice of its own, out of the way.
+    project: [
+      { name: 'Robot Studio project', extensions: ['rsproj', 'robotstudio'] },
+      { name: 'Older Robot Studio export', extensions: ['zip'] },
+    ],
+    archive: [{ name: 'Robot Studio project', extensions: ['robotstudio'] }],
     step: [{ name: 'STEP model', extensions: ['step', 'stp'] }],
     stl: [{ name: 'STL mesh', extensions: ['stl'] }],
     pdf: [{ name: 'PDF drawing', extensions: ['pdf'] }],

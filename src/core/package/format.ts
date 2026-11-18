@@ -4,10 +4,14 @@
  */
 
 export const PACKAGE_FORMAT = 'robot-studio-package/1';
-/** The manifest: a folder is a project when it has this file at its root. */
-export const MANIFEST_NAME = 'project.robotstudio';
-/** What an exported project is called: a plain zip, told apart by its name. */
-export const ARCHIVE_SUFFIX = '.robotstudio.zip';
+/** The manifest — the project's file: a folder is a project when it has this file at its root. */
+export const MANIFEST_NAME = 'project.rsproj';
+/** The manifest's name in packages written before 2026-11-18: such a folder still opens, and its manifest takes the new name when it is next saved. */
+export const OLD_MANIFEST_NAME = 'project.robotstudio';
+/** An exported project: the whole package as one file, a plain zip inside. Readers tell it from a manifest by its content. */
+export const ARCHIVE_EXTENSION = '.robotstudio';
+/** What an exported project was called before 2026-11-18; such an archive still opens. */
+export const OLD_ARCHIVE_SUFFIX = '.robotstudio.zip';
 
 /** How a reader takes a file in. */
 export type Holds = 'project' | 'parts' | 'motion' | 'module' | 'code' | 'asset' | 'image' | 'file';

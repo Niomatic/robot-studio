@@ -31,6 +31,16 @@ export class Thumbnails {
     return null;
   }
 
+  /** Gives a project's picture to the same project under another path (its manifest renamed). A picture already kept there stays. */
+  move(from: string, to: string): void {
+    try {
+      if (TYPES.some((type) => existsSync(this.file(to, type)))) return this.remove(from);
+      for (const type of TYPES) if (existsSync(this.file(from, type))) renameSync(this.file(from, type), this.file(to, type));
+    } catch {
+      /* a picture is not worth more than that: the project is listed without it */
+    }
+  }
+
   remove(projectPath: string): void {
     for (const type of TYPES) rmSync(this.file(projectPath, type), { force: true });
   }

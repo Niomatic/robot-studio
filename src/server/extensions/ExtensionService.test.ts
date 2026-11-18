@@ -170,7 +170,7 @@ describe('extensions on disk', () => {
   }, 30_000);
 
   it('travels with the project: in the exported archive, and back out of it', () => {
-    const archive = join(dataDir, 'tool-bot.robotstudio.zip');
+    const archive = join(dataDir, 'tool-bot.robotstudio');
     const out = store.exportArchive(archive);
     expect(out.missing).toEqual(['extensions/bench/wait.js']); // deleted from disk above
     const inside = unzip(readFileSync(archive));
@@ -204,7 +204,7 @@ describe('extensions on disk', () => {
 
   it('asks again for a project that comes back as an archive: the yes was for the folder it was given in', () => {
     // The archive of the earlier test holds "bench", which was allowed to run where it was.
-    store.openFile(join(dataDir, 'tool-bot.robotstudio.zip'), 'test');
+    store.openFile(join(dataDir, 'tool-bot.robotstudio'), 'test');
     expect(store.project.extensions!.map((e) => e.id)).toContain('bench');
     expect(extensions.state().items.bench).toMatchObject({ trusted: false });
   });

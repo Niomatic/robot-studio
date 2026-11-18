@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { MANIFEST_NAME, checkPath, readManifest, toJson, unpackProject, type Manifest, type Package, type Unpacked } from '@core/package';
+import { MANIFEST_NAME, OLD_MANIFEST_NAME, checkPath, readManifest, toJson, unpackProject, type Manifest, type Package, type Unpacked } from '@core/package';
 
 const ASSETS = 'assets/models';
 
@@ -17,12 +17,23 @@ export class PackageFolder {
 
   constructor(readonly dir: string) {}
 
+  /** Where the manifest goes: the project's file, by which the project is named. */
   get manifestPath(): string {
     return join(this.dir, MANIFEST_NAME);
   }
 
+  /** The name of the manifest the folder has now: its own, or the one packages had before; null when it has none. */
+  private get manifestName(): string | null {
+    return [MANIFEST_NAME, OLD_MANIFEST_NAME].find((name) => existsSync(join(this.dir, name))) ?? null;
+  }
+
   get exists(): boolean {
-    return existsSync(this.manifestPath);
+    return this.manifestName !== null;
+  }
+
+  /** The folder's manifest has the name packages had before: the next save gives it the new one. */
+  get oldManifest(): boolean {
+    return this.manifestName === OLD_MANIFEST_NAME;
   }
 
   private text(path: string): string {
@@ -43,16 +54,19 @@ export class PackageFolder {
 
   /** The manifest alone: enough to say what a package is without loading it. */
   manifest(): Manifest {
-    if (!this.exists) throw new Error(`There is no ${MANIFEST_NAME} in ${this.dir}: not a Robot Studio project.`);
-    return readManifest(readFileSync(this.manifestPath, 'utf8'));
+    const name = this.manifestName;
+    if (!name) throw new Error(`There is no ${MANIFEST_NAME} in ${this.dir}: not a Robot Studio project.`);
+    return readManifest(readFileSync(join(this.dir, name), 'utf8'));
   }
 
   /** The project this folder holds, still to be validated; `missing` names the assets that are listed but not there. */
   read(): Unpacked & { missing: string[] } {
     this.onDisk.clear();
     this.bytesOnDisk.clear();
-    if (!this.exists) throw new Error(`There is no ${MANIFEST_NAME} in ${this.dir}: not a Robot Studio project.`);
-    const unpacked = unpackProject(readManifest(this.text(MANIFEST_NAME)), (path) => this.text(path), (path) => this.bytes(path));
+    const name = this.manifestName;
+    if (!name) throw new Error(`There is no ${MANIFEST_NAME} in ${this.dir}: not a Robot Studio project.`);
+    // A manifest read under its old name is a file this folder no longer needs: once the new one is written, write() takes it away.
+    const unpacked = unpackProject(readManifest(this.text(name)), (path) => this.text(path), (path) => this.bytes(path));
     return { ...unpacked, missing: unpacked.assets.filter((path) => !existsSync(join(this.dir, path))) };
   }
 

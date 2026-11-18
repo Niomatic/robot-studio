@@ -57,10 +57,10 @@ export function ProjectView() {
           <FileTree root={root} selected={file.path} onSelect={setPicked} />
         </div>
         <div className="mech-actions">
-          <button className="btn" disabled={!desktop} title="Open a project: its project.robotstudio file, or an exported archive" onClick={() => void request('project.open')}>
+          <button className="btn" disabled={!desktop} title="Open a project: a project folder's project.rsproj, or an exported .robotstudio file" onClick={() => void request('project.open')}>
             <FolderOpen size={14} /> Open…
           </button>
-          <button className="btn" disabled={!desktop} title="The whole project as one .zip file" onClick={() => void exportProject()}>
+          <button className="btn" disabled={!desktop} title="The whole project as one .robotstudio file, to send or keep" onClick={() => void exportProject()}>
             <PackageOpen size={14} /> Export…
           </button>
           <button className="btn ghost" disabled={!desktop} title="Show the project folder" onClick={() => void request('project.reveal')}>

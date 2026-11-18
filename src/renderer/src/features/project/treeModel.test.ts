@@ -5,12 +5,12 @@ const file = (path: string, bytes: number): PackageFile => ({ path, holds: 'proj
 
 describe('the files of a project as a tree', () => {
   const root = fileTree(
-    [file('project.robotstudio', 10), file('mechanical/assembly.json', 100), file('mechanical/motions/MO1.json', 20), file('code/U1/main.ino', 5), file('code/U1/lib/gait.h', 1), file('library/motor/servo.json', 7)],
+    [file('project.rsproj', 10), file('mechanical/assembly.json', 100), file('mechanical/motions/MO1.json', 20), file('code/U1/main.ino', 5), file('code/U1/lib/gait.h', 1), file('library/motor/servo.json', 7)],
     (path) => (path === 'code/U1' ? 'U1 · Brain' : undefined),
   );
 
   it('keeps the order of the manifest and nests the folders', () => {
-    expect(root.files.map((f) => f.path)).toEqual(['project.robotstudio']);
+    expect(root.files.map((f) => f.path)).toEqual(['project.rsproj']);
     expect(root.folders.map((f) => f.path)).toEqual(['mechanical', 'code', 'library']);
     expect(root.folders[0].folders.map((f) => f.path)).toEqual(['mechanical/motions']);
     expect(root.folders[1].folders[0].folders[0].files[0].path).toBe('code/U1/lib/gait.h');

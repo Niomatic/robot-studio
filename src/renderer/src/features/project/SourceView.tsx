@@ -14,7 +14,7 @@ import { useFileText } from './useProjectFiles';
 const NO_DIAGNOSTICS: never[] = [];
 const languageOf = (path: string): EditorLanguage => {
   const language = codeLanguage(path);
-  return language !== 'text' ? language : /\.(json|robotstudio)$/i.test(path) ? 'json' : 'plaintext';
+  return language !== 'text' ? language : /\.(json|rsproj)$/i.test(path) ? 'json' : 'plaintext';
 };
 
 /** A controller's source file in VS Code's editor: edited here as in Code, saved as it is typed. */

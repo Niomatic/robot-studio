@@ -1,10 +1,12 @@
 # The Robot Studio project package — format 1
 
-A Robot Studio project is a **folder** with a standard layout and one manifest file,
-`project.robotstudio`, that names every file in it. Exported, it is that folder as one
-plain `.zip`; opened, it is the manifest that is picked. Nothing about a robot lives
-outside its folder: its parts, its wiring, its boards, its code, the standard parts it is
-built from and the models it imports all travel together.
+A Robot Studio project is a **folder** with a standard layout and one manifest file — the
+project's file, `project.rsproj` — that names every file in it. Exported, it is that folder
+as **one `.robotstudio` file** (a plain zip inside). *Open project* takes either: the
+`project.rsproj` of a folder, or a `.robotstudio` file, which is unpacked into a folder of
+its own and opened from there. Nothing about a robot lives outside its folder: its parts,
+its wiring, its boards, its code, the standard parts it is built from and the models it
+imports all travel together.
 
 The code that reads and writes it is `src/core/package` (pure: project ⇄ files) and
 `src/server/package` (the folder on disk, the archive). This document is the standard;
@@ -14,7 +16,7 @@ when the two disagree, fix the code or change this document in the same change.
 
 ```
 <project folder>/
-  project.robotstudio            the manifest — what this is, and where everything is
+  project.rsproj                 the manifest — what this is, and where everything is
   mechanical/
     assembly.json                sub-assemblies and every part: its kind, name, place, pose, group
     mates.json                   mates, and the joints among them
@@ -103,8 +105,10 @@ change them, never by hand.
 
 ## 2. The manifest
 
-`project.robotstudio` is JSON (UTF-8). Its name is fixed: a folder is a Robot Studio
-project when it has this file at its root.
+`project.rsproj` is JSON (UTF-8). Its name is fixed: a folder is a Robot Studio
+project when it has this file at its root. A reader tells it from an exported project and
+from a single-file project of before (section 5) by what the file holds — a manifest is JSON
+with a `format` of `robot-studio-package/…` — never by its name alone.
 
 ```json
 {
@@ -175,7 +179,8 @@ table still opens.
 ## 4. Rules
 
 **A reader**
-1. reads `project.robotstudio`, and refuses a `format` that is not `robot-studio-package/1`;
+1. reads `project.rsproj` (or, in a folder written before 2026-11-18, `project.robotstudio`),
+   and refuses a `format` that is not `robot-studio-package/1`;
 2. takes the files in the order of `files`, as section 3 says;
 3. refuses a `path` that leaves the folder (`..`, a drive, a leading `/`, a backslash);
 4. fails, naming the file, when a listed text file is missing — it never opens half a
@@ -260,10 +265,14 @@ asked about again.
 **Assets.** A STEP feature names its file (`{ "op": "step", "asset": "<name>.step" }`);
 the file is `assets/models/<name>.step`, named by the hash of its content.
 
-**The archive.** An exported project is the folder as a `.zip` — the manifest at the top
-of the archive, deflate, UTF-8 names — named `<project>.robotstudio.zip`. Nothing else:
-any zip tool makes or opens one. A reader also accepts an archive whose only top entry is
-the project folder (what "Send to → Compressed folder" makes).
+**The exported file.** An exported project is the folder as one file named
+`<project>.robotstudio`: a plain zip inside — the manifest at the top, deflate, UTF-8 names.
+Nothing else: renamed to `.zip`, any zip tool opens one, and a zip any tool made of a project
+folder opens as one. A reader knows it by its first bytes (a zip begins `PK`), not by its
+extension, and also accepts one whose only top entry is the project folder (what "Send to →
+Compressed folder" makes). Opened, it is unpacked into a new folder of Robot Studio's
+projects folder, named after the file, and the project is that folder from then on; the
+`.robotstudio` file is left as it is.
 
 **Not in the package:** anything derived (display meshes, build output, exported
 fabrication files), anything about the window (selection, theme, undo history), and
@@ -271,7 +280,14 @@ anything about one computer (which Python it runs with, which extensions it may 
 
 ## 5. Older projects
 
-A `.rsproj` file (one JSON document, before this standard) still opens: it is converted
+A single-file project (one JSON document, before this standard, also named `.rsproj`)
+still opens — it is told from a manifest by having no package `format`: it is converted
 into a package folder beside it, with the same name, and the old file is left as it is.
 The STEP files it referred to in Robot Studio's own data folder are copied into the
 package the first time it is saved.
+
+Until 2026-11-18 the manifest was `project.robotstudio` and an export
+`<project>.robotstudio.zip`. Both still open: a folder whose manifest has the old name is
+read as it is, and the first save writes `project.rsproj` and then removes the old file (the
+list of recent projects and the project opened last follow it). An export of then is
+unpacked like one of now.

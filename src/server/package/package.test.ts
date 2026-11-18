@@ -1,9 +1,9 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { BUILTIN_CATALOG } from '@core/catalog';
-import { MANIFEST_NAME, type Manifest } from '@core/package';
+import { ARCHIVE_EXTENSION, MANIFEST_NAME, OLD_MANIFEST_NAME, type Manifest } from '@core/package';
 import { createProject } from '@core/project';
 import { ProjectStore } from '../store';
 import { unzip, zip } from './archive';
@@ -127,7 +127,7 @@ describe('a project on disk', () => {
     expect(store.listing().files.find((file) => file.path === path)).toMatchObject({ holds: 'image', kind: 'picture', id: 'part:U1', bytes: Buffer.from(PNG, 'base64').length });
     expect(new ProjectStore(store.dataDir).project).toEqual(store.project);
     // An archive carries it, too.
-    const archive = join(dataDir(), 'Rover.robotstudio.zip');
+    const archive = join(dataDir(), 'Rover.robotstudio');
     store.exportArchive(archive);
     expect(Object.keys(unzip(readFileSync(archive)))).toContain(path);
     store.dispatch({ type: 'schematic.appearance.set', target: { kind: 'part', id: 'U1' }, appearance: null }, 'test');
@@ -135,9 +135,9 @@ describe('a project on disk', () => {
     expect(existsSync(join(dir, 'electrical/schematic/pictures'))).toBe(false);
   });
 
-  it('travels as one archive, with everything in it', () => {
+  it('travels as one .robotstudio file, with everything in it', () => {
     const from = robot();
-    const archive = join(dataDir(), 'Rover.robotstudio.zip');
+    const archive = join(dataDir(), `Rover${ARCHIVE_EXTENSION}`);
     const out = from.exportArchive(archive);
     expect(out.missing).toEqual([]);
     expect(Object.keys(unzip(readFileSync(archive)))[0]).toBe(MANIFEST_NAME);
@@ -146,6 +146,7 @@ describe('a project on disk', () => {
     to.openFile(archive, 'test');
     expect(to.project).toEqual(from.project);
     expect(to.folderPath).toBe(join(to.projectsDir, 'rover'));
+    expect(to.filePath).toBe(join(to.projectsDir, 'rover', 'project.rsproj'));
     expect(Buffer.from(to.asset(STEP)!).toString()).toBe('ISO-10303-21;');
     // Opened by its folder or by its manifest, it is the same project.
     const third = new ProjectStore(dataDir());
@@ -153,12 +154,60 @@ describe('a project on disk', () => {
     expect(third.filePath).toBe(to.filePath);
   });
 
+  it('tells an export from a project file by what it holds, not by its name', () => {
+    const from = robot();
+    // An export of a robot called "project" is project.robotstudio — the old manifest's name.
+    const archive = join(dataDir(), 'project.robotstudio');
+    from.exportArchive(archive);
+    const to = new ProjectStore(dataDir());
+    to.openFile(archive, 'test');
+    expect(to.project).toEqual(from.project);
+    expect(to.folderPath).toBe(join(to.projectsDir, 'project'));
+    // A project file under a name of its own is refused with what to do; a folder's file opens whatever it is called.
+    const renamed = join(dataDir(), 'rover.rsproj');
+    writeFileSync(renamed, readFileSync(from.filePath));
+    expect(() => to.openFile(renamed, 'test')).toThrow(/has to be called project\.rsproj/);
+    const text = join(dataDir(), 'notes.robotstudio');
+    writeFileSync(text, 'hello');
+    expect(() => to.openFile(text, 'test')).toThrow(/not a Robot Studio project/);
+  });
+
+  it('opens a package written before 2026-11-18 and gives its project file the new name, remembered and listed', () => {
+    const dir = dataDir();
+    const old = robot(dir);
+    const folder = old.folderPath;
+    renameSync(old.filePath, join(folder, OLD_MANIFEST_NAME));
+    writeFileSync(join(dir, 'state.json'), JSON.stringify({ lastFile: join(folder, OLD_MANIFEST_NAME) }));
+
+    const store = new ProjectStore(dir);
+    expect(store.project).toEqual(old.project);
+    expect(existsSync(join(folder, MANIFEST_NAME))).toBe(true);
+    expect(existsSync(join(folder, OLD_MANIFEST_NAME))).toBe(false);
+    expect(JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')).lastFile).toBe(join(folder, MANIFEST_NAME));
+    expect(files(folder)).toEqual([...store.listing().files.map((f) => f.path)].sort());
+
+    // Remembered by the old name after the folder was renamed elsewhere, it still opens.
+    writeFileSync(join(dir, 'state.json'), JSON.stringify({ lastFile: join(folder, OLD_MANIFEST_NAME) }));
+    expect(new ProjectStore(dir).folderPath).toBe(folder);
+
+    // An export from before: a .robotstudio.zip with project.robotstudio inside — here in a folder of its own, as Explorer zips one.
+    const now = unzip(readFileSync(store.exportArchive(join(dataDir(), `now${ARCHIVE_EXTENSION}`)).path));
+    const archive = join(dataDir(), 'Rover.robotstudio.zip');
+    writeFileSync(archive, zip(Object.fromEntries(Object.entries(now).map(([name, bytes]) => [`Rover/${name === MANIFEST_NAME ? OLD_MANIFEST_NAME : name}`, bytes]))));
+    const other = new ProjectStore(dataDir());
+    other.openFile(archive, 'test');
+    expect(other.project).toEqual(old.project);
+    expect(other.folderPath).toBe(join(other.projectsDir, 'rover'));
+    expect(existsSync(other.filePath)).toBe(true);
+    expect(existsSync(join(other.folderPath, OLD_MANIFEST_NAME))).toBe(false);
+  });
+
   it('brings the standard parts this app does not have', () => {
     const from = new ProjectStore(dataDir());
     from.defineLibraryModule({ id: 'mine.bracket', name: 'My bracket', category: 'structure', geometry: { primitives: [{ shape: { type: 'box', size: [5, 5, 5] } }] } });
     from.newProject('Carrier', 'test');
     from.dispatch({ type: 'part.add', moduleId: 'mine.bracket' }, 'test');
-    const archive = join(dataDir(), 'carrier.robotstudio.zip');
+    const archive = join(dataDir(), 'carrier.robotstudio');
     from.exportArchive(archive);
 
     const dir = dataDir();

@@ -1,11 +1,12 @@
 import { existsSync, readFileSync, renameSync, statSync, writeFileSync, type Stats } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { MANIFEST_NAME } from '@core/package';
+import { MANIFEST_NAME, OLD_MANIFEST_NAME, isManifest } from '@core/package';
 import { makeLookup, normalizeModule, normalizeProject } from '@core/project';
 import { summarizeProject, type ProjectSummary } from '@core/projectSummary';
 import type { RecentProject } from '@core/protocol';
 import type { ModuleDef, Project } from '@core/types';
 import { PackageFolder } from '../package/PackageFolder';
+import { projectFile } from '../package/locate';
 import type { ProjectStore } from '../store';
 import { pathKey } from './pathKey';
 import { Thumbnails } from './Thumbnails';
@@ -27,8 +28,9 @@ const statOf = (path: string): Stats | null => {
 
 /** What a project's file holds, read without opening it: a package by its manifest, or a single file from before packages. */
 function readProject(path: string, library: (id: string) => ModuleDef | undefined): { project: Project; lookup: (id: string) => ModuleDef | undefined } {
-  if (basename(path) !== MANIFEST_NAME) {
-    const project = normalizeProject(JSON.parse(readFileSync(path, 'utf8')));
+  const raw: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  if (!isManifest(raw)) {
+    const project = normalizeProject(raw);
     return { project, lookup: makeLookup(project, library) };
   }
   const read = new PackageFolder(dirname(path)).read();
@@ -72,8 +74,10 @@ export class RecentProjects {
     const current = pathKey(this.store.filePath);
     return this.entries.map(({ path, openedAt }) => {
       const isCurrent = pathKey(path) === current;
-      const stat = statOf(path);
-      const summary = isCurrent ? summarizeProject(this.store.project, this.store.lookup) : stat ? this.summaryOf(path, stat) : null;
+      // A package not opened since its manifest was renamed still has it under the old name.
+      const file = projectFile(path);
+      const stat = statOf(file);
+      const summary = isCurrent ? summarizeProject(this.store.project, this.store.lookup) : stat ? this.summaryOf(file, stat) : null;
       return {
         path,
         openedAt,
@@ -91,8 +95,9 @@ export class RecentProjects {
     const entry = this.entries.find((e) => pathKey(e.path) === pathKey(path));
     if (!entry) throw new Error('That project is not in the list of recent projects.');
     if (pathKey(entry.path) !== pathKey(this.store.filePath)) {
-      if (!existsSync(entry.path)) throw new Error(`The file is no longer there: ${entry.path}`);
-      this.store.openFile(entry.path, origin);
+      const file = projectFile(entry.path);
+      if (!existsSync(file)) throw new Error(`The file is no longer there: ${entry.path}`);
+      this.store.openFile(file, origin);
     }
     return { file: this.store.filePath, name: this.store.project.name };
   }
@@ -140,7 +145,23 @@ export class RecentProjects {
     try {
       const raw = JSON.parse(readFileSync(this.file, 'utf8'));
       const list: unknown[] = Array.isArray(raw?.projects) ? raw.projects : [];
-      return list.filter((e): e is Entry => typeof (e as Entry)?.path === 'string' && typeof (e as Entry)?.openedAt === 'string').slice(0, LIMIT);
+      const entries = list.filter((e): e is Entry => typeof (e as Entry)?.path === 'string' && typeof (e as Entry)?.openedAt === 'string');
+      // A package is remembered by its manifest's own name (format 2026-11-18); its picture moves with it.
+      const seen = new Set<string>();
+      return entries
+        .map((e) => {
+          if (basename(e.path) !== OLD_MANIFEST_NAME) return e;
+          const path = join(dirname(e.path), MANIFEST_NAME);
+          this.thumbnails.move(e.path, path);
+          return { ...e, path };
+        })
+        .filter((e) => {
+          const key = pathKey(e.path);
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        })
+        .slice(0, LIMIT);
     } catch {
       return [];
     }

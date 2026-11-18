@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { z } from 'zod';
-import { ARCHIVE_SUFFIX, FOLDERS, MANIFEST_NAME } from '@core/package';
+import { ARCHIVE_EXTENSION, FOLDERS, MANIFEST_NAME } from '@core/package';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 const MAX_CHARS = 60_000;
@@ -34,14 +34,14 @@ export function registerPackageTools(tool: ToolRegistrar, ctx: McpContext): void
 
   tool(
     'export_project',
-    { description: `Export the whole project as one file: its package as a plain zip (<name>${ARCHIVE_SUFFIX}) in Robot Studio's exports folder. It holds everything — open_project on another machine gives the same robot.` },
-    () => store.exportArchive(join(ctx.solids.exportsDir, `${slug(store.project.name)}${ARCHIVE_SUFFIX}`)),
+    { description: `Export the whole project as one file, <name>${ARCHIVE_EXTENSION} (its package as a plain zip inside), in Robot Studio's exports folder. It holds everything — open_project on another machine gives the same robot.` },
+    () => store.exportArchive(join(ctx.solids.exportsDir, `${slug(store.project.name)}${ARCHIVE_EXTENSION}`)),
   );
 
   tool(
     'open_project',
     {
-      description: `Open a project from disk: the path of its ${MANIFEST_NAME}, of its folder, of an exported ${ARCHIVE_SUFFIX} archive (it is unpacked into the projects folder), or of an older .rsproj file (it is converted beside itself). The current project stays saved on disk.`,
+      description: `Open a project from disk: the path of a project folder's ${MANIFEST_NAME}, of the folder itself, or of an exported ${ARCHIVE_EXTENSION} file (it is unpacked into the projects folder) — told apart by what the file holds. Older files open too: a project.robotstudio manifest, a .robotstudio.zip export, a single-file project from before packages (converted beside itself). The current project stays saved on disk.`,
       write: true,
       input: { path: z.string() },
     },

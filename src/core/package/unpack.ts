@@ -13,6 +13,9 @@ export interface Unpacked {
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/** Whether parsed JSON is a package's manifest (of any version), and not a project from before packages. */
+export const isManifest = (raw: unknown): boolean => isObject(raw) && typeof raw.format === 'string' && raw.format.startsWith('robot-studio-package/');
+
 /** The manifest as parsed JSON, checked to be one this reader knows. Every path in it is inside the folder. */
 export function readManifest(text: string): Manifest {
   let raw: unknown;
@@ -21,7 +24,7 @@ export function readManifest(text: string): Manifest {
   } catch {
     throw new Error(`${MANIFEST_NAME} is not valid JSON.`);
   }
-  if (!isObject(raw) || typeof raw.format !== 'string' || !raw.format.startsWith('robot-studio-package/')) throw new Error(`Not a Robot Studio project (${MANIFEST_NAME} has no "format").`);
+  if (!isObject(raw) || !isManifest(raw)) throw new Error(`Not a Robot Studio project (${MANIFEST_NAME} has no "format").`);
   if (raw.format !== PACKAGE_FORMAT) throw new Error(`This project is in format "${raw.format}"; this Robot Studio reads "${PACKAGE_FORMAT}". Open it with a newer Robot Studio.`);
   if (!isObject(raw.project) || !Array.isArray(raw.files)) throw new Error(`${MANIFEST_NAME} is incomplete: "project" and "files" are required.`);
   for (const entry of raw.files) {
