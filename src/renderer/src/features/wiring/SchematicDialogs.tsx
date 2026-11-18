@@ -8,6 +8,7 @@ import { SchematicNoteDialog } from '@/features/wiring/SchematicNoteDialog';
 import { SchematicNetDialog } from '@/features/wiring/SchematicNetDialog';
 import { SchematicRenameDialog } from '@/features/wiring/SchematicRenameDialog';
 import { SchematicValueDialog } from '@/features/wiring/SchematicValueDialog';
+import { SchematicFrameDialog } from '@/features/wiring/SchematicFrameDialog';
 import type { SchematicAppearanceTarget } from '@core/schematicAppearance';
 import type { PinRef, Vec2 } from '@core/types';
 import type { ComponentSource } from '@/features/library/ComponentTabs';
@@ -26,7 +27,8 @@ export type SchematicDialog =
   | { kind: 'note'; boardId: string; sheetId: string; id?: string; at?: Vec2 }
   | { kind: 'net'; pin: PinRef }
   | { kind: 'rename-net'; netId: string }
-  | { kind: 'value'; partId: string };
+  | { kind: 'value'; partId: string }
+  | { kind: 'frame'; boardId: string; sheetId: string };
 
 export function SchematicDialogs({ dialog, change, close }: { dialog: SchematicDialog | null; change(dialog: SchematicDialog): void; close(): void }) {
   if (!dialog) return null;
@@ -38,6 +40,7 @@ export function SchematicDialogs({ dialog, change, close }: { dialog: SchematicD
   if (dialog.kind === 'note') return <SchematicNoteDialog key={`${dialog.boardId}/${dialog.sheetId}/${dialog.id ?? 'new'}`} boardId={dialog.boardId} sheetId={dialog.sheetId} id={dialog.id} at={dialog.at} close={close} />;
   if (dialog.kind === 'net') return <SchematicNetDialog pin={dialog.pin} close={close} />;
   if (dialog.kind === 'rename-net') return <SchematicRenameDialog netId={dialog.netId} close={close} />;
+  if (dialog.kind === 'frame') return <SchematicFrameDialog key={`${dialog.boardId}/${dialog.sheetId}`} boardId={dialog.boardId} sheetId={dialog.sheetId} close={close} />;
   if (dialog.kind === 'value') return <SchematicValueDialog key={dialog.partId} partId={dialog.partId} close={close} />;
   return <SchematicOrganizeDialog close={close} />;
 }

@@ -1,4 +1,4 @@
-import { Box, Cable, FileOutput, FilePlus2, FolderOpen, Image, List, PanelRight, Pencil, Plus, Search, Settings2, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Box, Cable, FileOutput, FilePlus2, FolderOpen, Image, List, PanelRight, Pencil, Plus, Search, Settings2, Trash2, X } from 'lucide-react';
 import { projectBoards } from '@core/boards';
 import { boardSheets } from '@core/schematicSheets';
 import type { Project } from '@core/types';
@@ -29,6 +29,8 @@ export interface NavActions {
   showIn3D(partId: string): void;
   removeBoard(boardId: string): void;
   removeSheet(boardId: string, sheetId: string): void;
+  /** Puts a page at another place in its board's order (counted from 0; the first page stays first). */
+  moveSheet(boardId: string, sheetId: string, to: number): void;
   removePart(partId: string): void;
   connect(): void;
   find(): void;
@@ -84,7 +86,7 @@ export function navigatorMenu(project: Project, nav: string, act: NavActions): {
     const board = boards.find((item) => item.id === boardId), sheets = board ? boardSheets(project, board.id) : [];
     const sheet = sheets.find((item) => item.id === sheetId);
     if (!board || !sheet) return null;
-    const first = sheet.id === sheets[0].id;
+    const first = sheet.id === sheets[0].id, index = sheets.indexOf(sheet);
     return { title: `${board.name} / ${sheet.name}`, items: [
       { label: 'Open', icon: <FolderOpen size={ICON} />, run: () => act.openSheet(board.id, sheet.id) },
       'separator',
@@ -93,6 +95,8 @@ export function navigatorMenu(project: Project, nav: string, act: NavActions): {
       { label: 'New page of this board…', icon: <FilePlus2 size={ICON} />, run: () => act.add('sheet', { boardId: board.id }) },
       'separator',
       { label: 'Rename…', icon: <Pencil size={ICON} />, run: () => act.manage({ kind: 'sheet', boardId: board.id, sheetId: sheet.id }) },
+      { label: 'Move up', icon: <ArrowUp size={ICON} />, disabled: index <= 1, run: () => act.moveSheet(board.id, sheet.id, index - 1) },
+      { label: 'Move down', icon: <ArrowDown size={ICON} />, disabled: first || index === sheets.length - 1, run: () => act.moveSheet(board.id, sheet.id, index + 1) },
       { label: 'Delete the page', detail: first ? 'A board keeps its first page' : `Its parts go to ${sheets[0].name}; nothing is taken out of the robot`, disabled: first, icon: <Trash2 size={ICON} />, run: () => act.removeSheet(board.id, sheet.id) },
       ...tab,
     ] };

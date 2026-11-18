@@ -8,6 +8,8 @@ import { projectForSchematicScope } from '@core/schematicScope';
 import { boardSheets, partsForSchematicSheet, schematicSheetById, schematicSheetOfPart } from '@core/schematicSheets';
 import { MAX_SCHEMATIC_BENDS, MAX_SCHEMATIC_WIRES } from '@core/schematicWires';
 import { MAX_NOTE_TEXT } from '@core/schematicNotes';
+import { PAPER_NAMES, type Paper } from '@core/schematicFrame';
+import { SHAPE_KINDS } from '@core/schematicShapes';
 import { PCB_ALIGNS } from '@core/pcbAlign';
 import type { ModuleLookup, Project } from '@core/types';
 import type { McpContext, ToolRegistrar } from '../mcp';
@@ -94,6 +96,31 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     write: true,
     input: { boardId: z.string(), sheetId: z.string(), id: z.string().optional().describe('The note to change; omit to write a new one'), x: z.number().optional(), y: z.number().optional(), text: z.string().max(MAX_NOTE_TEXT).optional(), frame: z.boolean().optional() },
   }, (args) => run({ type: 'schematic.note.set', ...args }));
+  tool('set_schematic_frame', {
+    description: `Give a board's page a drawing frame with its title block, as a printed schematic has: a paper (${PAPER_NAMES.join(', ')}, landscape unless portrait), its border with zones (1, 2, 3 … across, A, B, C … down) and at its bottom right the block that says the robot, the board and the page, the page's number, its revision, its date and who drew it. Without x and y the frame is placed round what the page draws, and without a paper the smallest that holds it is taken; remove: true takes the frame away. company, revision and drawnBy are the title block's for every page (an empty string clears one). In the KiCad export every page's title block says the same. One Undo step.`,
+    write: true,
+    input: { boardId: z.string(), sheetId: z.string(), paper: z.enum(PAPER_NAMES as [string, ...string[]]).optional(), portrait: z.boolean().optional(), x: z.number().optional(), y: z.number().optional(), remove: z.boolean().optional(), company: z.string().max(80).optional(), revision: z.string().max(80).optional(), drawnBy: z.string().max(80).optional() },
+  }, ({ boardId, sheetId, paper, portrait, x, y, remove, company, revision, drawnBy }) => {
+    const said = company !== undefined || revision !== undefined || drawnBy !== undefined;
+    const block = { ...store.project.titleBlock, ...(company !== undefined ? { company } : {}), ...(revision !== undefined ? { revision } : {}), ...(drawnBy !== undefined ? { drawnBy } : {}) };
+    const framed = remove || paper !== undefined || portrait !== undefined || x !== undefined || y !== undefined;
+    return run({ type: 'schematic.frame.set', boardId, sheetId, ...(framed ? { frame: remove ? null : { ...(paper ? { paper: paper as Paper } : {}), ...(portrait !== undefined ? { portrait } : {}), ...(x !== undefined ? { x } : {}), ...(y !== undefined ? { y } : {}) } } : {}), ...(said ? { titleBlock: block } : {}) });
+  });
+  tool('set_schematic_shape', {
+    description: `Draw a line, an arrow or a rectangle on a board's page — round a block of the circuit, or pointing at what a note explains — or change one (give its id). Drawing only: it connects nothing. from and to are its two points in sheet units (grid ${SCH.grid}, +y down): a line's or an arrow's ends (the head at to), a rectangle's corners; dashed draws it dashed. get_schematic_sheet lists a page's shapes (sheet.shapes); exported into the KiCad schematic. One Undo step.`,
+    write: true,
+    input: { boardId: z.string(), sheetId: z.string(), id: z.string().optional(), kind: z.enum(SHAPE_KINDS).optional(), from: z.tuple([z.number(), z.number()]).optional(), to: z.tuple([z.number(), z.number()]).optional(), dashed: z.boolean().optional() },
+  }, (args) => run({ type: 'schematic.shape.set', ...args }));
+  tool('remove_schematic_shapes', {
+    description: 'Remove lines, arrows or rectangles from a board\'s page by id. One Undo step.',
+    write: true,
+    input: { boardId: z.string(), sheetId: z.string(), ids: z.array(z.string()).min(1) },
+  }, (args) => run({ type: 'schematic.shape.remove', ...args }));
+  tool('move_schematic_sheet', {
+    description: 'Put a board\'s page at another place in its order (to counted from 0: 1 is second). The first page stays first. One Undo step.',
+    write: true,
+    input: { boardId: z.string(), sheetId: z.string(), to: z.number().int().min(1) },
+  }, ({ boardId, sheetId, to }) => run({ type: 'schematic.sheet.move', boardId, id: sheetId, to }));
   tool('remove_schematic_note', {
     description: 'Remove notes from a board\'s schematic page by id. One Undo step.',
     write: true,

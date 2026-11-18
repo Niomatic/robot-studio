@@ -6,6 +6,7 @@ import { dispatch, useApp } from '@/state/store';
 import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
 import { navigatorMenu, type NavActions } from '@/features/wiring/navigatorMenu';
 import { SchematicFind } from '@/features/wiring/SchematicFind';
+import { SchematicErcPanel } from '@/features/wiring/SchematicErcPanel';
 import { DetailsPanel } from '@/features/details/DetailsPanel';
 import { SchematicDialogs, type SchematicAddOptions, type SchematicDialog } from '@/features/wiring/SchematicDialogs';
 import { SchematicListPage } from '@/features/wiring/SchematicListPage';
@@ -35,6 +36,8 @@ export function WiringView() {
   const [dialog, setDialog] = useState<SchematicDialog | null>(null);
   const [connections, setConnections] = useState(false);
   const [finding, setFinding] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const details = useApp((s) => s.details);
   const [menu, setMenu] = useState<{ x: number; y: number; title: string; items: MenuItem[] } | null>(null);
   const toast = useApp((s) => s.toast);
   const setDetails = useApp((s) => s.setDetails);
@@ -80,6 +83,7 @@ export function WiringView() {
       });
     },
     removePart: (id) => void dispatch({ type: 'part.remove', ids: [id] }),
+    moveSheet: (id, sheet, to) => void dispatch({ type: 'schematic.sheet.move', boardId: id, id: sheet, to }),
     connect: () => setDialog({ kind: 'connect' }),
     find: () => setFinding(true),
   };
@@ -94,9 +98,13 @@ export function WiringView() {
   };
   useEffect(() => {
     const find = () => setFinding(true);
+    // KiCad's rule check opens over the right of the sheet, where Details lies: one of the two at a time.
+    const check = () => { setDetails(false); setChecking(true); };
     window.addEventListener('rs:schematic-find', find);
-    return () => window.removeEventListener('rs:schematic-find', find);
+    window.addEventListener('rs:schematic-erc', check);
+    return () => { window.removeEventListener('rs:schematic-find', find); window.removeEventListener('rs:schematic-erc', check); };
   }, []);
+  useEffect(() => { if (details) setChecking(false); }, [details]);
   useEffect(() => {
     const cancel = () => { setDialog(null); setConnections(false); };
     window.addEventListener('rs:escape', cancel);
@@ -109,7 +117,7 @@ export function WiringView() {
   return <div className="view schematic-workspace">
     <div className="schematic-command-bar">
       <div className="schematic-breadcrumb"><button onClick={() => { select([]); navigate({ section: 'overview' }); }} title="Show the electrical system"><Layers size={15} /><span>System overview</span></button>{crumbs.map((crumb, i) => <span key={i} className="schematic-crumb"><ChevronRight size={13} />{crumb.open ? <button onClick={crumb.open} title={`Show everything in ${crumb.label}`}>{crumb.label}</button> : <strong>{crumb.label}</strong>}</span>)}</div>
-      <div className="schematic-command-actions">{section === 'modules' && <span className="schematic-context-readonly"><LockKeyhole size={12} />Predefined pinouts</span>}{!listing && <button className={`btn sm ${connections ? 'active' : ''}`} onClick={() => setConnections(!connections)}><List size={14} />Connections</button>}<button className="btn sm" onClick={() => setDialog({ kind: 'connect' })}><Cable size={14} />Connect</button>{document && <button className="btn sm" title={manageTarget ? 'Manage this item' : 'Select a device to manage'} disabled={!manageTarget} onClick={() => manageTarget && manage(manageTarget)}><MoreHorizontal size={14} />Manage</button>}<button className="btn sm primary" onClick={() => add()}><Plus size={14} />Add</button><SchematicMoreMenu exportSchematic={() => setDialog({ kind: 'export', boardId: document?.section === 'boards' ? document.boardId : listing?.kind === 'sheets' ? listing.boardId : undefined })} /></div>
+      <div className="schematic-command-actions">{section === 'modules' && <span className="schematic-context-readonly"><LockKeyhole size={12} />Predefined pinouts</span>}{!listing && <button className={`btn sm ${connections ? 'active' : ''}`} onClick={() => setConnections(!connections)}><List size={14} />Connections</button>}<button className="btn sm" onClick={() => setDialog({ kind: 'connect' })}><Cable size={14} />Connect</button>{document && <button className="btn sm" title={manageTarget ? 'Manage this item' : 'Select a device to manage'} disabled={!manageTarget} onClick={() => manageTarget && manage(manageTarget)}><MoreHorizontal size={14} />Manage</button>}<button className="btn sm primary" onClick={() => add()}><Plus size={14} />Add</button><SchematicMoreMenu check={() => window.dispatchEvent(new CustomEvent('rs:schematic-erc'))} exportSchematic={() => setDialog({ kind: 'export', boardId: document?.section === 'boards' ? document.boardId : listing?.kind === 'sheets' ? listing.boardId : undefined })} /></div>
     </div>
     <div className="schematic-stage" onContextMenu={stageMenu}>
       <SheetNavigator key={`tree:${project.id}`} add={add} manage={manage} organize={() => setDialog({ kind: 'organize' })} />
@@ -122,6 +130,7 @@ export function WiringView() {
     <DetailsPanel />
     <SchematicDialogs key={`dialogs:${project.id}`} dialog={dialog} change={setDialog} close={() => setDialog(null)} />
     {finding && <SchematicFind close={() => setFinding(false)} />}
+    {checking && <SchematicErcPanel close={() => setChecking(false)} />}
     {menu && <ContextMenu {...menu} close={() => setMenu(null)} />}
   </div>;
 }

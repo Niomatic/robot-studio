@@ -1,12 +1,19 @@
 import { boardById, boardOfPart, partsForBoard, projectBoards, projectForBoard } from './boards';
 import type { Board, PartInstance, Project, SchematicSheet } from './types';
 import { normalizeNotes } from './schematicNotes';
+import { normalizeShapes } from './schematicShapes';
+import { normalizeFrame } from './schematicFrame';
 
 export const DEFAULT_SCHEMATIC_SHEET_ID = 'SCH1';
 /** An edit time as commands write it (core/schematicEdits.ts): an ISO time in UTC. */
 export const isEditTime = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value) && !Number.isNaN(Date.parse(value));
 const firstSheet = (): SchematicSheet => ({ id: DEFAULT_SCHEMATIC_SHEET_ID, name: 'Main schematic' });
 const withNotes = (notes: SchematicSheet['notes']) => (notes ? { notes } : {});
+/** A page's shapes and frame, checked: present only when it has them. */
+function drawn(sheet: SchematicSheet, where: string): Pick<SchematicSheet, 'shapes' | 'frame'> {
+  const shapes = normalizeShapes(sheet.shapes, where), frame = normalizeFrame(sheet.frame, where);
+  return { ...(shapes ? { shapes } : {}), ...(frame ? { frame } : {}) };
+}
 
 /** A legacy physical board has one implicit drawing, without duplicating its PCB or nets. */
 export function boardSheets(project: Project, boardId?: string): SchematicSheet[] {
@@ -62,7 +69,7 @@ export function normalizeSchematicSheets(project: Project): void {
       if (ids.has(sheet.id)) throw new Error(`Schematic sheet ${sheet.id} is repeated on ${board.id}.`);
       ids.add(sheet.id);
       if (sheet.description !== undefined && typeof sheet.description !== 'string') throw new Error(`Description of ${board.id}/${sheet.id} must be text.`);
-      return { id: sheet.id, name: sheet.name.trim(), ...(sheet.description !== undefined ? { description: sheet.description } : {}), ...(isEditTime(sheet.editedAt) ? { editedAt: sheet.editedAt } : {}), ...withNotes(normalizeNotes(sheet.notes, `${board.id}/${sheet.id}`)) };
+      return { id: sheet.id, name: sheet.name.trim(), ...(sheet.description !== undefined ? { description: sheet.description } : {}), ...(isEditTime(sheet.editedAt) ? { editedAt: sheet.editedAt } : {}), ...withNotes(normalizeNotes(sheet.notes, `${board.id}/${sheet.id}`)), ...drawn(sheet, `${board.id}/${sheet.id}`) };
     });
     if (sheets.length) board.sheets = [sheets.find((sheet) => sheet.id === DEFAULT_SCHEMATIC_SHEET_ID) ?? firstSheet(), ...sheets.filter((sheet) => sheet.id !== DEFAULT_SCHEMATIC_SHEET_ID)];
     else delete board.sheets;

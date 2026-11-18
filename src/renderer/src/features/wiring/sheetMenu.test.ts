@@ -18,7 +18,7 @@ function setup(editable = true) {
     selectAll: vi.fn(), connectFrom: vi.fn(), supplies: [{ id: 'G', name: 'GND', ground: true }, { id: 'V', name: '3V3', ground: false }], connectTo: vi.fn(), connectToNet: vi.fn(), netOfPin: () => undefined, disconnect: vi.fn(),
     noConnect: vi.fn(), flagged: () => false, labels: vi.fn(), selectNet: vi.fn(), routeAutomatically: vi.fn(), renameNet: vi.fn(), removeNet: vi.fn(),
     addHere: vi.fn(), noteHere: vi.fn(), editNote: vi.fn(), frameNote: vi.fn(), noteFramed: () => false, removeNote: vi.fn(),
-    add: vi.fn(), newPage: vi.fn(), find: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn(),
+    add: vi.fn(), newPage: vi.fn(), find: vi.fn(), erc: vi.fn(), netClassesOf: () => null, setNetClass: vi.fn(), drawShape: vi.fn(), shapeOf: () => ({ kind: 'line' as const, dashed: false }), setShape: vi.fn(), removeShape: vi.fn(), frame: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn(),
   };
   return { project, act };
 }
@@ -69,11 +69,15 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
   it('offers the empty sheet what can be added there first, then paste, a new page, find and the view (brief 166)', () => {
     const { project, act } = setup();
     expect(labels(sheetMenu(project, on({}), act).items)).toEqual([
-      'Add a resistor here…', 'Add a capacitor here…', 'Add an inductor here…', 'Add a component from the catalogue…', 'Add a module here…', 'Write a note here…', '—',
-      'New page of this board…', 'Find…', 'Select all', '—', 'Fit view', 'Actual size', 'Show all pins',
+      'Add a resistor here…', 'Add a capacitor here…', 'Add an inductor here…', 'Add a component from the catalogue…', 'Add a module here…', 'Write a note here…', 'Draw from here', '—',
+      'New page of this board…', 'Frame and title block…', 'Find…', 'Electrical rule check', 'Select all', '—', 'Fit view', 'Actual size', 'Show all pins',
     ]);
     const menu = sheetMenu(project, on({}), { ...act, paste: vi.fn() });
-    expect(labels(menu.items).slice(7, 9)).toEqual(['Paste here', '—']);
+    expect(labels(menu.items).slice(8, 10)).toEqual(['Paste here', '—']);
+    pick(pick(menu.items, 'Draw from here').items!, 'An arrow').run();
+    expect(act.drawShape).toHaveBeenCalledWith('arrow');
+    pick(menu.items, 'Frame and title block…').run();
+    expect(act.frame).toHaveBeenCalled();
     pick(menu.items, 'Add a capacitor here…').run();
     expect(act.addHere).toHaveBeenCalledWith('capacitor');
     pick(menu.items, 'Add a module here…').run();
@@ -83,7 +87,7 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     pick(menu.items, 'Find…').run();
     expect(act.find).toHaveBeenCalled();
     // A device view has no pages: it adds a device.
-    expect(labels(sheetMenu(project, on({}), setup(false).act).items)).toEqual(['Add a device…', '—', 'Find…', 'Select all', '—', 'Fit view', 'Actual size', 'Show all pins']);
+    expect(labels(sheetMenu(project, on({}), setup(false).act).items)).toEqual(['Add a device…', '—', 'Find…', 'Electrical rule check', 'Select all', '—', 'Fit view', 'Actual size', 'Show all pins']);
   });
 
   it('offers to turn a symbol that can be turned, on a sheet that can be edited (brief 138)', () => {
@@ -155,6 +159,33 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     expect(act.frameNote).toHaveBeenCalledWith('T1', false);
     pick(menu.items, 'Delete').run();
     expect(act.removeNote).toHaveBeenCalledWith('T1');
+  });
+
+  it('offers a line its dash, its arrowhead and its deletion (brief 166)', () => {
+    const { project, act } = setup();
+    const menu = sheetMenu(project, on({ 'data-shape-id': 'G1' }), act);
+    expect(menu.title).toBe('Line G1');
+    expect(labels(menu.items)).toEqual(['Draw it dashed', 'Turn it into an arrow', '—', 'Delete']);
+    pick(menu.items, 'Turn it into an arrow').run();
+    expect(act.setShape).toHaveBeenCalledWith('G1', { kind: 'arrow' });
+    pick(menu.items, 'Delete').run();
+    expect(act.removeShape).toHaveBeenCalledWith('G1');
+    expect(labels(sheetMenu(project, on({ 'data-shape-id': 'G2' }), { ...act, shapeOf: () => ({ kind: 'rect', dashed: true }) }).items)).toEqual(['Draw it solid', '—', 'Delete']);
+  });
+
+  it('puts a net in one of its board\'s net classes, or none (brief 166)', () => {
+    const { project, act } = setup();
+    expect(labels(sheetMenu(project, on({ 'data-net-id': 'N1' }), act).items)).not.toContain('Net class');
+    const classes = { ...act, netClassesOf: () => ({ classes: [{ id: 'power', name: 'Power', detail: '' }, { id: 'signal', name: 'Signal', detail: '' }], current: 'power' }) };
+    const item = pick(sheetMenu(project, on({ 'data-net-id': 'N1' }), classes).items, 'Net class');
+    expect(item.detail).toBe('Power');
+    expect(item.items!.map((entry) => entry === 'separator' ? '—' : `${entry.label}${entry.on ? ' ✓' : ''}`)).toEqual(['Power ✓', 'Signal', '—', 'The board\'s own rules']);
+    pick(item.items!, 'Signal').run();
+    expect(act.setNetClass).toHaveBeenCalledWith('N1', 'signal');
+    pick(item.items!, 'The board\'s own rules').run();
+    expect(act.setNetClass).toHaveBeenCalledWith('N1', null);
+    const none = pick(sheetMenu(project, on({ 'data-net-id': 'N1' }), { ...act, netClassesOf: () => ({ classes: [], current: null }) }).items, 'Net class');
+    expect(none.disabled).toBe(true);
   });
 
   it('draws a net with labels, or as wires again', () => {

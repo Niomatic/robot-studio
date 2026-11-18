@@ -22,4 +22,16 @@ describe('what is wrong on a sheet, where', () => {
       ['part:U2', 400, 0, 'error', ['No ground', 'Missing']],
     ]);
   });
+
+  it('marks a violation of KiCad\'s rule check at each of its pins on this sheet, else at its parts; never an excluded one', () => {
+    const withPins = { ...sym('U1', 0), layout: { body: { x0: 0, y0: 0, x1: 100, y1: 80 }, byId: { VCC: { x: -20, y: 40 } } } } as unknown as Sym;
+    const marks = sheetMarks([withPins, sym('U2', 300)], [], [], [], [
+      { id: '1', rule: 'pin_not_connected', severity: 'error', message: 'Pin not connected', excluded: false, parts: ['U1'], nets: [], pins: [{ partId: 'U1', pinId: 'VCC' }] },
+      { id: '2', rule: 'duplicate_reference', severity: 'warning', message: 'Repeated', excluded: false, parts: ['U2'], nets: [], pins: [] },
+      { id: '3', rule: 'pin_not_connected', severity: 'error', message: 'Excluded', excluded: true, parts: ['U2'], nets: [], pins: [] },
+    ]);
+    expect(marks.map((mark) => [mark.key, mark.x, mark.y, mark.severity])).toEqual([['pin:U1.VCC', -20, 40, 'error'], ['part:U2', 400, 0, 'warning']]);
+    expect(marks[0].messages[0]).toBe('KiCad · Pin not connected: Pin not connected');
+  });
 });
+

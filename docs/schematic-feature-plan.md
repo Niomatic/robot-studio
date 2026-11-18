@@ -12,7 +12,7 @@ sheet: a pin is **connected to a supply net or to a net by its name**, and the s
 label at that pin. Part ids are reference designators that never change (AGENTS.md section 7), so annotation
 (renumbering) is not built. What follows keeps both.
 
-Legend: **✓** built · **◐** partly · **✗** missing · **S1** built for brief 166 · **S2**, **S3** the next steps, in order.
+Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** built for brief 166 (S2 on the owner's "Start S2" the same day) · **S3** the next step.
 
 ## 1. Placing
 
@@ -36,9 +36,11 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1** built for b
 | Rename a connection, delete it | S1 | in the wire's menu (it was only in the Details panel / Del) |
 | No-connect flags, a net drawn with labels by choice | ✓ | brief 150 |
 | A segment dragged across itself | ✓ | brief 114 |
-| A bend dragged by itself, a wire broken in two, 45° wires | ✗ S2 | |
+| A bend dragged by itself, a wire broken in two | S2 | a selected net's bends are handles; Shift+drag on a segment breaks it into a bend there. Next to a pin the pin holds the bend's height |
+| 45° wires | ✗ S3 | the sheet's wires are orthogonal |
 | Buses (D[0..7]) and bus entries | ✗ S3 | a drawing of several nets as one line; the model needs a bus as a named group of nets |
-| Net classes and directives on the sheet | ✗ S2 | the PCB has net classes (brief 127); the sheet shows none |
+| Net classes on the sheet | S2 | a wire's right-click has Net class ▸, the page's board's classes with the net's own marked; the same record as Board setup (brief 127) |
+| Directives on the sheet (a differential pair, a net's length) | ✗ S3 | |
 | A connection between boards | ✓ | the System overview; a net's off-page pins are labels with ↗ |
 
 ## 3. Editing
@@ -57,8 +59,8 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1** built for b
 | What | State | Notes |
 | --- | --- | --- |
 | **Notes** — text placed on the sheet, with or without a frame | S1 | added from the right-click, dragged, edited by a double-click, deleted; written into the KiCad schematic as text; `set_schematic_note` |
-| Lines, rectangles, arrows | ✗ S2 | |
-| A sheet frame and title block (title, revision, date, page n of m) | ✗ S2 | KiCad's own title block is filled from the project on export |
+| Lines, rectangles, arrows | S2 | from the right-click (Draw from here ▸), two clicks; dashed or solid, dragged, deleted; into KiCad as polylines and rectangles; `set_schematic_shape` |
+| A sheet frame and title block (title, revision, date, page n of m) | S2 | a page's frame of a paper size (A4 … A0, landscape or upright) placed round what it draws, with zones and a title block — the robot and the page, the board and page n of m, revision, company, who drew it, the date; every KiCad page's title block says the same; `set_schematic_frame` |
 | Pictures of units | ✓ | briefs 114, 121 |
 
 ## 5. Structure
@@ -69,7 +71,7 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1** built for b
 | Add a board or a page | ✓ | the Add dialog; **S1** also from the menus of the navigator and the tabs |
 | **Delete a page, remove a board** | S1 | from their menus: the parts stay (a page's parts go to the board's first page; a removed board's parts are left on no board), one Undo step — the window had no way to do it |
 | Rename a board or a page | ✓ | Manage…; **S1** from the menus |
-| Reorder pages | ✗ S2 | |
+| Reorder pages | S2 | Move up / Move down on a page's right-click (the first page stays first); `move_schematic_sheet` |
 | Reuse a drawn block (a design block, a channel repeated six times) | ✗ S3 | |
 
 ## 6. Navigation
@@ -86,7 +88,7 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1** built for b
 | What | State | Notes |
 | --- | --- | --- |
 | What the sheet shows that it is not; the electrical rules of parts and nets, marked on the sheet | ✓ | brief 150 |
-| **KiCad's ERC in the window**, marked on the sheet | ✗ S2 | run headless today, as a release gate of the fabrication package |
+| **KiCad's ERC in the window**, marked on the sheet | S2 | Check in the dock, ⋮ and the right-click: KiCad checks every page together, its violations are listed by rule and marked at their pins on their pages; `run_schematic_erc` |
 | An ERC matrix of pin kinds the person can set | ✗ S3 | |
 
 ## 8. Output and exchange
@@ -100,17 +102,20 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1** built for b
 
 ## 9. The right-click menus (brief 123), as they are after S1
 
-- **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, Module, Note; Paste
-  here; New page of this board; Select all; Find…; Fit; 100 %; the pins shown.
+- **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, Module, Note, Draw from
+  here ▸ (a line, an arrow, a rectangle); Paste here; New page of this board; Frame and title block…; Find…; Electrical rule
+  check; Select all; Fit; 100 %; the pins shown.
 - **A pin** — Connect from here (a wire with corners), Connect to GND / the board's supplies, Connect to a net…,
   Disconnect from *net*, Mark as not connected — then its unit's items.
 - **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, **Change value…** (a standard part);
   Picture and title, Manage; **Align** (several selected); **Delete**; Show on the PCB, in 3D.
-- **A wire or label** — Details; Select and edit its wires; Route automatically; Draw as labels / wires;
+- **A wire or label** — Details; Select and edit its wires; Route automatically; Draw as labels / wires; Net class ▸;
   **Rename…**; **Delete connection**.
+- **A line, an arrow or a rectangle** — Draw it dashed / solid, Turn it into an arrow / take its head away, Delete.
 - **A note** — Edit, Frame on / off, Delete.
-- **The navigator** — a group's head: Add …, Show the list; a board: Open, Add a page, Add a component, Manage,
-  Picture, Export, Remove; a page: Open, Add a component, Rename, Delete; a device: Show, Details, Manage, Show in 3D.
+- **The navigator** — a group's head: Add …, Show the list, Picture; a board: Open, Add a page, Add a component,
+  Manage, Picture, Export, Remove; a page: Open, Add a component, Rename, Move up / down, Delete; a device: Show, Details,
+  Manage, Show in 3D.
 - **A page tab** — Close, Close the others, Rename, Delete the page, New page.
 - **The System overview** — Add a board, an actuator, a battery, a module; Connect…
 
@@ -119,4 +124,5 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1** built for b
 Every S1 feature is a command with its MCP tool: `part.add` takes `schematic` (where the symbol goes),
 `net.connect` takes `via` (the corners of the run it draws), `schematic.note.*` (`set_schematic_note`,
 `remove_schematic_note`), `schematic.align` (`align_schematic_symbols`), `part.swap` (`swap_part_module`).
-`get_schematic_sheet` gives a page's notes.
+`get_schematic_sheet` gives a page's notes. S2 added `run_schematic_erc` / `get_schematic_erc`, `set_schematic_frame`,
+`set_schematic_shape` / `remove_schematic_shapes` and `move_schematic_sheet`; a page's frame and shapes are in its sheet.

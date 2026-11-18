@@ -1,10 +1,11 @@
-import { Minus, PanelRight, Plus, Rows3, Scan, Spline, TriangleAlert } from 'lucide-react';
+import { Minus, PanelRight, Plus, Rows3, Scan, ShieldCheck, Spline, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { boardById, boardOfPart } from '@core/boards';
 import { boardSheets } from '@core/schematicSheets';
 import { SCH, canMirror, canTurn } from '@core/schematic';
 import { isStandardId } from '@core/library/standard';
 import { netPowerKind } from '@core/schematicDrawing';
+import { ercSourceKey, type ErcViolation } from '@core/schematicErc';
 import { wirePath } from '@core/schematicWires';
 import { groupTouches, sheetFindings } from '@core/schematicConnect';
 import type { PinRef, Vec2 } from '@core/types';
@@ -19,6 +20,11 @@ import { WireEditor } from '@/features/wiring/WireEditor';
 import { AvatarPeek } from '@/features/wiring/AvatarPeek';
 import { sheetMenu } from '@/features/wiring/sheetMenu';
 import { SheetNotes, useNoteDrag } from '@/features/wiring/SheetNotes';
+import { SheetShapes, ShapePreview } from '@/features/wiring/SheetShapes';
+import { SheetFrame } from '@/features/wiring/SheetFrame';
+import { frameGeometry } from '@core/schematicFrame';
+import { shapeBox, type ShapeKind, type SheetShape } from '@core/schematicShapes';
+import { boardLayout, projectBoards } from '@core/boards';
 import { noteBox, type SchematicNote } from '@core/schematicNotes';
 import type { SchematicDialog } from '@/features/wiring/SchematicDialogs';
 import { boxTakes, useBoxSelect } from '@/features/wiring/useBoxSelect';
@@ -35,6 +41,8 @@ import '@/features/wiring/sheetView.css';
 const places = new Map<string, { x: number; y: number; k: number; fitted: boolean }>();
 /** A page without notes: one value, so that what depends on the notes is not worked out again. */
 const NO_NOTES: readonly SchematicNote[] = [];
+const NO_ERC: readonly ErcViolation[] = [];
+const NO_SHAPES: readonly SheetShape[] = [];
 
 /** A board-local drawing; wire identities and remote endpoints stay global. */
 export function SchematicSheet({ scope, boardId, name, connections, place, customize, manage, open }: { scope?: SchematicScope; boardId?: string; name: string; connections: boolean; place(): void; customize(target: SchematicAppearanceTarget): void; manage(target: SchematicManageTarget): void; open(dialog: SchematicDialog): void }) {
@@ -63,12 +71,16 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const wireDrag = useWireDrag(sheet.view.k);
   const boxSelect = useBoxSelect(sheet.toSheet);
   const noteDrag = useNoteDrag(sheet.toSheet);
+  const shapeDrag = useNoteDrag(sheet.toSheet);
   // Every pin is shown until the person asks for the connected ones only (the owner, 2026-11-15).
   const [allPins, setAllPins] = useState(true);
   const [from, setFrom] = useState<PinRef | null>(null);
   // The corners of a wire being drawn from `from`, where the empty sheet was clicked (brief 166).
   const [bends, setBends] = useState<Vec2[]>([]);
   const [note, setNote] = useState<string | null>(null);
+  // A line, an arrow or a rectangle picked, and one being drawn from its first point (brief 166, S2).
+  const [shape, setShape] = useState<string | null>(null);
+  const [shaping, setShaping] = useState<{ kind: ShapeKind; from: Vec2 } | null>(null);
   const [cursor, setCursor] = useState<Vec2 | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
@@ -83,7 +95,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const skipMenu = useRef(false);
   const grabbed = useRef<string | null>(null);
   const local = useMemo(() => projectForSchematicScope(project, lookup, target), [project, lookup, targetKey]);
-  const notes = (target.kind === 'board' ? boardSheets(project, target.boardId).find((page) => page.id === target.sheetId)?.notes : undefined) ?? NO_NOTES;
+  const page = target.kind === 'board' ? boardSheets(project, target.boardId).find((item) => item.id === target.sheetId) : undefined;
+  const notes = page?.notes ?? NO_NOTES, shapes = page?.shapes ?? NO_SHAPES;
   const symbols = useMemo(() => sheetSymbols(local, lookup, allPins, drag.moved), [local, lookup, allPins, drag.moved]);
   const movedIds = drag.moved ? Object.keys(drag.moved) : [];
   const movedKey = movedIds.join(',');
@@ -115,7 +128,10 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     return moved.length ? groupTouches(moved, symbols, resting.current) : [];
   }, [symbols, movedKey]);
   // What the sheet shows that it is not, and what the checks say of its parts: marked where it is (not while dragging).
-  const marks = useMemo(() => movedIds.length ? [] : sheetMarks(symbols, nets, editable ? sheetFindings(symbols, nets) : [], issues), [symbols, nets, issues, movedKey, editable]);
+  // KiCad's rule check marks the sheet while it is of the schematic as it stands (brief 166).
+  const ercResult = useApp((s) => s.erc);
+  const erc = useMemo(() => ercResult && ercResult.projectId === project.id && ercResult.key === ercSourceKey(project, lookup) ? ercResult.violations : NO_ERC, [ercResult, project, lookup]);
+  const marks = useMemo(() => movedIds.length ? [] : sheetMarks(symbols, nets, editable ? sheetFindings(symbols, nets) : [], issues, erc), [symbols, nets, issues, movedKey, editable, erc]);
   const editing = editable && !from ? nets.find((view) => view.net.id === selectedNet && view.links.length) : undefined;
   const wired = useMemo(() => wiredPins(project), [project]);
   const strong = hovered ?? selectedNet;
@@ -134,7 +150,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     return () => window.clearTimeout(timer);
   }, [agentTouched]);
   useEffect(() => {
-    const cancel = () => { setFrom(null); setCursor(null); setBends([]); setNote(null); drag.cancel(); wireDrag.cancel(); boxSelect.cancel(); noteDrag.cancel(); };
+    const cancel = () => { setFrom(null); setCursor(null); setBends([]); setNote(null); setShape(null); setShaping(null); drag.cancel(); wireDrag.cancel(); boxSelect.cancel(); noteDrag.cancel(); shapeDrag.cancel(); };
     window.addEventListener('rs:escape', cancel);
     return () => window.removeEventListener('rs:escape', cancel);
   }, []);
@@ -143,23 +159,25 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   }, [symbols, from]);
   useEffect(() => { if (note && !notes.some((item) => item.id === note)) setNote(null); }, [notes, note]);
   // A part or a connection picked takes the place of a picked note: Delete then acts on what is picked now.
-  useEffect(() => { if (selection.length || selectedNet) setNote(null); }, [selectionKey, selectedNet]);
+  useEffect(() => { if (selection.length || selectedNet) { setNote(null); setShape(null); } }, [selectionKey, selectedNet]);
+  useEffect(() => { if (shape && !shapes.some((item) => item.id === shape)) setShape(null); }, [shapes, shape]);
   // Backspace takes back the last corner of a wire being drawn; Delete removes the note that is picked. Both before the
   // window's own Delete, which would remove the selected parts.
   useEffect(() => {
-    if (!from && !note) return;
+    if (!from && !note && !shape) return;
     const key = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
       if (from && e.key === 'Backspace') { setBends((list) => list.slice(0, -1)); e.preventDefault(); e.stopPropagation(); }
-      else if (!from && note && target.kind === 'board' && (e.key === 'Delete' || e.key === 'Backspace')) {
-        void dispatch({ type: 'schematic.note.remove', boardId: target.boardId, sheetId: target.sheetId, ids: [note] });
-        setNote(null); e.preventDefault(); e.stopPropagation();
+      else if (!from && (note || shape) && target.kind === 'board' && (e.key === 'Delete' || e.key === 'Backspace')) {
+        if (note) void dispatch({ type: 'schematic.note.remove', boardId: target.boardId, sheetId: target.sheetId, ids: [note] });
+        else void dispatch({ type: 'schematic.shape.remove', boardId: target.boardId, sheetId: target.sheetId, ids: [shape!] });
+        setNote(null); setShape(null); e.preventDefault(); e.stopPropagation();
       }
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
-  }, [from, note, targetKey]);
+  }, [from, note, shape, targetKey]);
 
   const viewport = () => {
     const bounds = sheet.ref.current?.getBoundingClientRect();
@@ -170,11 +188,11 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   };
   const frame = useCallback((mode: 'read' | 'fit') => {
     // The page's notes are part of what fits.
-    const boxes = [sheetExtent(symbols), ...notes.map(noteBox)].filter((box): box is NonNullable<typeof box> => !!box);
+    const boxes = [sheetExtent(symbols), ...notes.map(noteBox), ...shapes.map(shapeBox), ...(page?.frame ? [frameGeometry(page.frame).outer] : [])].filter((box): box is NonNullable<typeof box> => !!box);
     const box = boxes.length ? { x0: Math.min(...boxes.map((b) => b.x0)), y0: Math.min(...boxes.map((b) => b.y0)), x1: Math.max(...boxes.map((b) => b.x1)), y1: Math.max(...boxes.map((b) => b.y1)) } : null;
     const visible = viewport();
     if (box && visible) sheet.setView(frameSchematic(box, visible, mode));
-  }, [symbols, notes, sheet]);
+  }, [symbols, notes, shapes, page?.frame, sheet]);
   useEffect(() => {
     if (remembered.fitted || !symbols.length) return;
     remembered.fitted = true; frame('read');
@@ -249,8 +267,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   };
   const onMove = (e: ReactPointerEvent) => {
     pointer.current = sheet.toSheet(e.clientX, e.clientY);
-    if (from) setCursor(pointer.current);
-    if (!noteDrag.move(e) && !wireDrag.move(e) && !drag.move(e) && !boxSelect.move(e)) sheet.movePan(e);
+    if (from || shaping) setCursor(pointer.current);
+    if (!noteDrag.move(e) && !shapeDrag.move(e) && !wireDrag.move(e) && !drag.move(e) && !boxSelect.move(e)) sheet.movePan(e);
   };
   const onUp = (e: ReactPointerEvent) => {
     const moved = noteDrag.end();
@@ -258,6 +276,12 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       // A note let go where it was taken is picked; one dragged is stored where it was let go.
       const was = notes.find((item) => item.id === moved.id);
       if ((moved.dx || moved.dy) && was && target.kind === 'board') void dispatch({ type: 'schematic.note.set', boardId: target.boardId, sheetId: target.sheetId, id: moved.id, x: was.x + moved.dx, y: was.y + moved.dy });
+      return;
+    }
+    const shifted = shapeDrag.end();
+    if (shifted) {
+      const was = shapes.find((item) => item.id === shifted.id);
+      if ((shifted.dx || shifted.dy) && was && target.kind === 'board') void dispatch({ type: 'schematic.shape.set', boardId: target.boardId, sheetId: target.sheetId, id: shifted.id, from: [was.from[0] + shifted.dx, was.from[1] + shifted.dy], to: [was.to[0] + shifted.dx, was.to[1] + shifted.dy] });
       return;
     }
     if (wireDrag.end()) return;
@@ -282,9 +306,16 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       skipMenu.current = ended === 'pan';
       return;
     }
+    // A shape being drawn ends where the sheet is clicked next (brief 166, S2).
+    if (box && 'click' in box && shaping && target.kind === 'board') {
+      const [x, y] = sheet.toSheet(e.clientX, e.clientY), to: Vec2 = [Math.round(x / SCH.grid) * SCH.grid, Math.round(y / SCH.grid) * SCH.grid];
+      if (to[0] !== shaping.from[0] || to[1] !== shaping.from[1]) void dispatch<{ id: string }>({ type: 'schematic.shape.set', boardId: target.boardId, sheetId: target.sheetId, kind: shaping.kind, from: shaping.from, to }).then((result) => result && setShape(result.id));
+      setShaping(null); setCursor(null);
+      return;
+    }
     // While a wire is drawn from a pin, a click on the empty sheet fixes a corner of it (brief 166).
     if (box && 'click' in box && from) { const at = sheet.toSheet(e.clientX, e.clientY); if (at) setBends((list) => [...list, [Math.round(at[0] / SCH.grid) * SCH.grid, Math.round(at[1] / SCH.grid) * SCH.grid]]); return; }
-    if (box && 'click' in box && !box.additive) { select([]); selectNet(null); setFrom(null); setNote(null); }
+    if (box && 'click' in box && !box.additive) { select([]); selectNet(null); setFrom(null); setNote(null); setShape(null); }
   };
   // Details are asked for (brief 129): from the dock, the right-click menu, D — or a double-click on a unit or a wire.
   const showDetails = (target: { part: string } | { net: string }, tab?: Parameters<typeof setDetails>[1]) => {
@@ -371,6 +402,25 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       removeNote: (id) => page && void dispatch({ type: 'schematic.note.remove', boardId: page.boardId, sheetId: page.sheetId, ids: [id] }),
       newPage: () => page && open({ kind: 'add', initialKind: 'sheet', boardId: page.boardId }),
       find: () => window.dispatchEvent(new CustomEvent('rs:schematic-find')),
+      erc: () => window.dispatchEvent(new CustomEvent('rs:schematic-erc')),
+      drawShape: (kind) => { if (here) { setShaping({ kind, from: [Math.round(here[0] / SCH.grid) * SCH.grid, Math.round(here[1] / SCH.grid) * SCH.grid] }); setCursor(here); } },
+      shapeOf: (id) => { const found = shapes.find((item) => item.id === id); return found && { kind: found.kind, dashed: !!found.dashed }; },
+      setShape: (id, patch) => page && target.kind === 'board' && void dispatch({ type: 'schematic.shape.set', boardId: target.boardId, sheetId: target.sheetId, id, ...patch }),
+      removeShape: (id) => page && target.kind === 'board' && void dispatch({ type: 'schematic.shape.remove', boardId: target.boardId, sheetId: target.sheetId, ids: [id] }),
+      frame: () => page && target.kind === 'board' && open({ kind: 'frame', boardId: target.boardId, sheetId: target.sheetId }),
+      netClassesOf: (netId) => {
+        if (target.kind !== 'board') return null;
+        const record = boardLayout(project, target.boardId).netClasses;
+        const classes = (record?.classes ?? []).map((item) => ({ id: item.id, name: item.name, detail: `Tracks ${item.trackWidth} mm (${item.minWidth}–${item.maxWidth}) · clearance ${item.clearance} mm` }));
+        return { classes, current: record?.assignments.find((item) => item.netId === netId)?.classId ?? null };
+      },
+      setNetClass: (netId, classId) => {
+        if (target.kind !== 'board') return;
+        const record = boardLayout(project, target.boardId).netClasses;
+        if (!record) return;
+        const next = { classes: record.classes, assignments: [...record.assignments.filter((item) => item.netId !== netId), ...(classId ? [{ netId, classId }] : [])] };
+        void dispatch({ type: 'pcb.configure', projectId: project.id, boardId: target.boardId, configuration: { netClasses: next }, expected: { netClasses: record } });
+      },
       labels: edit.labels,
       selectNet,
       routeAutomatically: (net) => void dispatch({ type: 'schematic.wires.set', net, wires: null }),
@@ -386,13 +436,16 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       <defs><pattern id="schematic-grid-minor" width={SCH.grid} height={SCH.grid} patternUnits="userSpaceOnUse"><path d={`M${SCH.grid},0H0V${SCH.grid}`} fill="none" stroke="var(--sch-grid)" strokeWidth={0.6} /></pattern><pattern id="schematic-grid" width={SCH.grid * 5} height={SCH.grid * 5} patternUnits="userSpaceOnUse"><rect width={SCH.grid * 5} height={SCH.grid * 5} fill="url(#schematic-grid-minor)" /><path d={`M${SCH.grid * 5},0H0V${SCH.grid * 5}`} fill="none" stroke="var(--sch-grid-major)" strokeWidth={0.65} /></pattern></defs>
       <g transform={sheet.transform}>
         <rect x={-20000} y={-20000} width={40000} height={40000} fill="url(#schematic-grid)" onPointerDown={onBackground} />
+        {page?.frame && target.kind === 'board' && <SheetFrame frame={page.frame} title={`${project.name} — ${page.name}`} board={projectBoards(project).find((board) => board.id === target.boardId)?.name ?? target.boardId} page={`${boardSheets(project, target.boardId).findIndex((item) => item.id === page.id) + 1} of ${boardSheets(project, target.boardId).length}`} edited={page.editedAt} block={project.titleBlock} />}
         {nets.map((view) => <NetLines key={view.net.id} view={view} strong={strong === view.net.id} faded={!!strong && strong !== view.net.id} onPick={() => onNet(view.net.id)} onHover={(over) => setHovered(over ? view.net.id : null)} />)}
         {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => onGrab(e, sym.part.id)} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} onCode={sym.code ? () => openCode({ partId: sym.part.id, path: sym.code!.path, line: 1 }) : undefined} />)}
         {touches.map((touch) => <circle key={pinKey(touch.pin)} className="pin-touch" cx={touch.x} cy={touch.y} r={9}><title>{`${pinKey(touch.pin)} joins ${touch.label}`}</title></circle>)}
         <SheetNotes notes={notes} selected={note} moving={noteDrag.moving} onGrab={(e, item) => { if (e.button !== 0 || !editable) return; e.stopPropagation(); setNote(item.id); select([]); selectNet(null); noteDrag.begin(e, item.id); }} />
+        <SheetShapes shapes={shapes} selected={shape} moving={shapeDrag.moving} onGrab={(e, item) => { if (e.button !== 0 || !editable || shaping) return; e.stopPropagation(); setShape(item.id); setNote(null); select([]); selectNet(null); shapeDrag.begin(e, item.id); }} />
+        {shaping && cursor && <ShapePreview kind={shaping.kind} from={shaping.from} to={[Math.round(cursor[0] / SCH.grid) * SCH.grid, Math.round(cursor[1] / SCH.grid) * SCH.grid]} />}
         <SheetMarks marks={marks} current={markAt} />
         {peeked && !drag.moved && <AvatarPeek sym={peeked} scale={sheet.view.k} />}
-        {editing && <WireEditor view={editing} onGrab={(e, link, segment) => wireDrag.begin(e, editing, link, segment)} />}
+        {editing && <WireEditor view={editing} onGrab={(e, link, segment) => wireDrag.begin(e, editing, link, segment)} onBend={(e, link, bend) => wireDrag.beginBend(e, editing, link, bend)} onBreak={(e, link, segment) => { const [x, y] = sheet.toSheet(e.clientX, e.clientY); wireDrag.beginBreak(e, editing, link, segment, { x, y }); }} />}
         {fromEnd && (cursor || bends.length > 0) && <path className="rubber" d={`M${wirePath(fromEnd, cursor ? bends : bends.slice(0, -1), cursor ? { x: cursor[0], y: cursor[1], side: 'left' } : { x: bends.at(-1)![0], y: bends.at(-1)![1], side: 'left' }).map((p) => `${p.x},${p.y}`).join('L')}`} fill="none" />}
         {bends.map(([x, y], i) => <circle key={i} className="rubber-corner" cx={x} cy={y} r={3.5} />)}
         {box && <rect className={`schematic-select-box ${box.crossing ? 'crossing' : ''}`} x={Math.min(box.x0, box.x1)} y={Math.min(box.y0, box.y1)} width={Math.abs(box.x1 - box.x0)} height={Math.abs(box.y1 - box.y0)} strokeWidth={1.2 / sheet.view.k} />}
@@ -401,8 +454,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     {!symbols.length && <div className="schematic-empty"><Rows3 size={30} /><h2>{editable ? 'This sheet is ready for its first component' : `No ${target.kind} in this group yet`}</h2><p>{editable ? 'Add a component to this page, or organise existing parts between sheets.' : 'Add a real device from the library. Its connections use the same robot project.'}</p><button className="btn primary" onClick={place}><Plus size={14} />Add to electronics</button></div>}
     {connections && <NetList views={nets} selected={selectedNet} onPick={selectNet} onHover={setHovered} />}
     <div className="schematic-sheet-title"><strong>{name}</strong><span>{target.kind === 'board' ? `${target.boardId} / ${target.sheetId}` : 'Predefined device connections'} · {symbols.length} components{target.kind === 'modules' ? ' · Read-only pinouts' : ''}</span></div>
-    <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}{(selection.length > 0 || !!selectedNet) && <button className={`btn sm ${details ? 'active' : ''}`} title="Details of what is selected (D) — also by a double-click, or from its right-click menu" onClick={() => setDetails(!details)}><PanelRight size={14} />Details</button>}{marks.length > 0 && <button className="btn sm schematic-marks-button" title={`What is wrong on this sheet — ${marks.flatMap((mark) => mark.messages).slice(0, 4).join(' · ')}${marks.length > 4 ? ' …' : ''}. Click to go to the next one.`} onClick={nextMark}><TriangleAlert size={14} />{marks.length === 1 ? '1 problem' : `${marks.length} problems`}</button>}<button className="btn sm" disabled={!symbols.length && !notes.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div></div>
-    <div className={`schematic-sheet-hint ${from || touches.length ? 'connecting' : ''}`}>{touches.length ? `Let go to connect ${touches.map((touch) => `${pinKey(touch.pin)} to ${touch.label}`).join(', ')}` : from ? `Connect ${pinKey(from)} · click the sheet for a corner${bends.length ? ` (${bends.length}, Backspace takes one back)` : ''} · then a pin or a wire · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire to move it · Esc deselects` : editable ? 'Right-click to add here · click two pins to connect · R turns, X mirrors · Ctrl+F finds' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
+    <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}{(selection.length > 0 || !!selectedNet) && <button className={`btn sm ${details ? 'active' : ''}`} title="Details of what is selected (D) — also by a double-click, or from its right-click menu" onClick={() => setDetails(!details)}><PanelRight size={14} />Details</button>}<button className="btn sm" title="KiCad's electrical rule check of every page: pins left open, inputs nothing drives, outputs in conflict" onClick={() => window.dispatchEvent(new CustomEvent('rs:schematic-erc'))}><ShieldCheck size={14} />Check</button>{marks.length > 0 && <button className="btn sm schematic-marks-button" title={`What is wrong on this sheet — ${marks.flatMap((mark) => mark.messages).slice(0, 4).join(' · ')}${marks.length > 4 ? ' …' : ''}. Click to go to the next one.`} onClick={nextMark}><TriangleAlert size={14} />{marks.length === 1 ? '1 problem' : `${marks.length} problems`}</button>}<button className="btn sm" disabled={!symbols.length && !notes.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div></div>
+    <div className={`schematic-sheet-hint ${from || shaping || touches.length ? 'connecting' : ''}`}>{touches.length ? `Let go to connect ${touches.map((touch) => `${pinKey(touch.pin)} to ${touch.label}`).join(', ')}` : shaping ? `Drawing ${shaping.kind === 'rect' ? 'a rectangle' : shaping.kind === 'arrow' ? 'an arrow' : 'a line'} · click where it ${shaping.kind === 'rect' ? 'has its other corner' : 'ends'} · Esc cancels` : from ? `Connect ${pinKey(from)} · click the sheet for a corner${bends.length ? ` (${bends.length}, Backspace takes one back)` : ''} · then a pin or a wire · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire or a bend to move it · Shift+drag breaks a wire · Esc deselects` : editable ? 'Right-click to add here · click two pins to connect · R turns, X mirrors · Ctrl+F finds' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
     {menu && <ContextMenu {...menu} close={() => setMenu(null)} />}
   </>;
 }

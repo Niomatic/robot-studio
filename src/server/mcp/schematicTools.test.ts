@@ -29,7 +29,7 @@ describe('schematic sheet MCP tools', () => {
   it('creates and reads real page membership with original remote net references', () => {
     const t = fixture();
     try {
-      expect(t.writes).toEqual(['draw_schematic_wires', 'draw_schematic_net_as_labels', 'move_schematic_symbols', 'copy_schematic_parts', 'mark_no_connect', 'align_schematic_symbols', 'set_schematic_note', 'remove_schematic_note', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
+      expect(t.writes).toEqual(['draw_schematic_wires', 'draw_schematic_net_as_labels', 'move_schematic_symbols', 'copy_schematic_parts', 'mark_no_connect', 'align_schematic_symbols', 'set_schematic_note', 'set_schematic_frame', 'set_schematic_shape', 'remove_schematic_shapes', 'move_schematic_sheet', 'remove_schematic_note', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
       const sheet = t.call('create_schematic_sheet', { boardId: 'PCB1', name: 'Power supply' });
       t.call('assign_to_schematic_sheet', { boardId: 'PCB1', sheetId: sheet.id, partIds: [t.parts[1]] });
       expect(t.call('list_schematic_sheets').sheets.map((page: { id: string; parts: string[] }) => ({ id: page.id, parts: page.parts }))).toEqual([{ id: 'SCH1', parts: [t.parts[0]] }, { id: sheet.id, parts: [t.parts[1]] }]);
@@ -109,6 +109,26 @@ describe('schematic sheet MCP tools', () => {
       t.call('align_schematic_symbols', { partIds: t.parts, how: 'top' });
       const [a, b] = t.parts.map((id) => t.store.project.parts.find((part) => part.id === id)!.schematic!.y);
       expect(a).toBe(b);
+    } finally { t.store.flush(); }
+  });
+
+  it('frames a page with its title block, draws shapes on it and moves pages (brief 166)', () => {
+    const t = fixture();
+    try {
+      const framed = t.call('set_schematic_frame', { boardId: 'PCB1', sheetId: 'SCH1', company: 'Robot lab', revision: 'A' });
+      expect(framed.frame).toBeNull();
+      expect(t.store.project.titleBlock).toEqual({ company: 'Robot lab', revision: 'A' });
+      t.call('set_schematic_frame', { boardId: 'PCB1', sheetId: 'SCH1', paper: 'A3', revision: 'B' });
+      const read = t.call('get_schematic_sheet', { boardId: 'PCB1', sheetId: 'SCH1' }).sheet;
+      expect(read.frame.paper).toBe('A3');
+      expect(t.store.project.titleBlock).toEqual({ company: 'Robot lab', revision: 'B' });
+      t.call('set_schematic_frame', { boardId: 'PCB1', sheetId: 'SCH1', remove: true });
+      expect(t.call('get_schematic_sheet', { boardId: 'PCB1', sheetId: 'SCH1' }).sheet.frame).toBeUndefined();
+      expect(t.call('set_schematic_shape', { boardId: 'PCB1', sheetId: 'SCH1', kind: 'arrow', from: [0, 0], to: [100, 0] }).id).toBe('G1');
+      t.call('remove_schematic_shapes', { boardId: 'PCB1', sheetId: 'SCH1', ids: ['G1'] });
+      for (const name of ['B', 'C']) t.call('create_schematic_sheet', { boardId: 'PCB1', name });
+      t.call('move_schematic_sheet', { boardId: 'PCB1', sheetId: 'SCH3', to: 1 });
+      expect(t.call('list_schematic_sheets', { boardId: 'PCB1' }).sheets.map((sheet: { name: string }) => sheet.name)).toEqual(['Main schematic', 'C', 'B']);
     } finally { t.store.flush(); }
   });
 });

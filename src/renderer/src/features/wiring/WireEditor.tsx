@@ -14,9 +14,10 @@ function shortened(a: WirePoint, b: WirePoint, fromPin: boolean, toPin: boolean)
 
 /**
  * The selected net's wires in edit state (brief 114): every segment can be grabbed and dragged across
- * itself; a handle marks its middle and a square each bend, as an EDA editor shows them.
+ * itself; a handle marks its middle and a square each bend, as an EDA editor shows them. A bend is dragged anywhere, and
+ * Shift+drag on a segment breaks it into a bend where it is taken (brief 166, S2).
  */
-export function WireEditor({ view, onGrab }: { view: NetView; onGrab(e: ReactPointerEvent, link: number, segment: number): void }) {
+export function WireEditor({ view, onGrab, onBend, onBreak }: { view: NetView; onGrab(e: ReactPointerEvent, link: number, segment: number): void; onBend(e: ReactPointerEvent, link: number, bend: number): void; onBreak(e: ReactPointerEvent, link: number, segment: number): void }) {
   return <g className="wire-editor" data-net-id={view.net.id} style={{ color: view.color }}>
     {view.links.map((link, l) => link.points.slice(1).map((b, s) => {
       const a = link.points[s];
@@ -24,12 +25,12 @@ export function WireEditor({ view, onGrab }: { view: NetView; onGrab(e: ReactPoi
       const [p, q] = shortened(a, b, s === 0, s === link.points.length - 2);
       const [mx, my] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
       return <g key={`${l}:${s}`}>
-        <line className={`wire-edit-hit ${horizontal ? 'moves-y' : 'moves-x'}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} onPointerDown={(e) => onGrab(e, l, s)}>
-          <title>{`Drag to move this wire of ${view.net.name} ${horizontal ? 'up or down' : 'left or right'}`}</title>
+        <line className={`wire-edit-hit ${horizontal ? 'moves-y' : 'moves-x'}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} onPointerDown={(e) => (e.shiftKey ? onBreak(e, l, s) : onGrab(e, l, s))}>
+          <title>{`Drag to move this wire of ${view.net.name} ${horizontal ? 'up or down' : 'left or right'} · Shift+drag breaks it there into a bend`}</title>
         </line>
         <rect className="wire-edit-handle" x={mx - 3.5} y={my - 3.5} width={7} height={7} pointerEvents="none" />
       </g>;
     }))}
-    {view.links.flatMap((link, l) => link.points.slice(1, -1).map((p, i) => <rect key={`v${l}:${i}`} className="wire-edit-vertex" x={p.x - 2.5} y={p.y - 2.5} width={5} height={5} pointerEvents="none" />))}
+    {view.links.flatMap((link, l) => link.points.slice(1, -1).map((p, i) => <g key={`v${l}:${i}`}><rect className="wire-edit-vertex-hit" x={p.x - 7} y={p.y - 7} width={14} height={14} onPointerDown={(e) => onBend(e, l, i + 1)}><title>Drag this bend anywhere: the wires either side follow</title></rect><rect className="wire-edit-vertex" x={p.x - 2.5} y={p.y - 2.5} width={5} height={5} pointerEvents="none" /></g>))}
   </g>;
 }

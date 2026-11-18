@@ -197,3 +197,28 @@
 .schematic-dialog .schematic-net-row svg.ground { color: var(--text-2); }
 .schematic-dialog .schematic-net-row svg.rail { color: var(--sch-power); }
 .schematic-dialog .schematic-catalog-item.schematic-net-row > svg { width: 16px; height: 16px; flex: none; }
+
+/* A bend of a selected net, taken by itself (brief 166, S2). */
+.schematic-workspace .wire-edit-vertex-hit { fill: transparent; cursor: move; pointer-events: all; }
+.schematic-workspace .wire-edit-vertex-hit:hover { fill: var(--accent-soft); }
+
+/* A page's frame and its title block: the sheet's own ink, thin; they take no clicks. */
+.schematic-workspace .sheet-frame { pointer-events: none; }
+.schematic-workspace .sheet-frame-paper { fill: none; stroke: var(--sch-muted); stroke-width: 1; opacity: .7; }
+.schematic-workspace .sheet-frame-border, .schematic-workspace .sheet-frame path { fill: none; stroke: var(--sch-ink); stroke-width: 1.4; opacity: .55; }
+.schematic-workspace .sheet-frame-zone { fill: var(--sch-muted); font: 24px var(--mono); text-anchor: middle; }
+.schematic-workspace .sheet-title rect { fill: color-mix(in srgb, var(--sch-paper) 85%, var(--sch-body)); stroke: var(--sch-ink); stroke-width: 1.6; opacity: .95; }
+.schematic-workspace .sheet-title path { stroke: var(--sch-ink); stroke-width: 1; opacity: .55; }
+.schematic-workspace .sheet-title-label { fill: var(--sch-muted); font: 13px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.schematic-workspace .sheet-title-value { fill: var(--sch-ink); font-family: var(--mono); }
+.schematic-workspace .sheet-title-value.big { font-weight: 600; }
+
+/* Lines, arrows and rectangles of a page: thin in the sheet's ink, a wide invisible stroke to take the pointer. */
+.schematic-workspace .sheet-shape { cursor: move; }
+.schematic-workspace .sheet-shape-line { fill: none; stroke: var(--sch-ink); stroke-width: 1.6; stroke-linejoin: round; pointer-events: none; }
+.schematic-workspace .sheet-shape.dashed .sheet-shape-line { stroke-dasharray: 8 6; }
+.schematic-workspace .sheet-shape-hit { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke; }
+.schematic-workspace .sheet-shape:hover .sheet-shape-hit { stroke: color-mix(in srgb, var(--accent) 14%, transparent); }
+.schematic-workspace .sheet-shape.selected .sheet-shape-line { stroke: var(--accent); stroke-width: 2.2; }
+.schematic-workspace .sheet-shape-preview { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; pointer-events: none; }
+.schematic-dialog .schematic-frame-heading { margin: 20px 0 2px; font-size: 12px; font-weight: 600; color: var(--text-2); }

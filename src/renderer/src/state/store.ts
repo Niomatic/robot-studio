@@ -9,6 +9,7 @@ import { DEFAULT_ROBOT_VIEW, robotView, type RobotView } from '@core/robotView';
 import type { DiagnosticsState } from '@core/diagnostics';
 import type { BackgroundJob } from '@core/jobs';
 import type { PcbDrcResult } from '@core/pcbDrc';
+import type { SchematicErcResult } from '@core/schematicErc';
 import type { DriveFrame } from '@core/drive';
 import { setAddedLibraries } from '@core/library/packages';
 import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
@@ -54,6 +55,8 @@ interface AppState {
   jobs: BackgroundJob[];
   /** Each board's last design-rule check, as the server keeps it (brief 158). */
   drc: Record<string, PcbDrcResult>;
+  /** KiCad's electrical rule check of the schematic, as the server keeps it (brief 166). */
+  erc: SchematicErcResult | null;
 
   workspace: Workspace;
   /** The places and source files that are in a window of their own (brief 115); the server keeps the list. */
@@ -181,6 +184,7 @@ export const useApp = create<AppState>((set, get) => ({
   diagnostics: null,
   jobs: [],
   drc: {},
+  erc: null,
 
   // A window of its own shows one place for as long as it lives; a file's window is a piece of the Code place.
   workspace: client.view ? ('place' in client.view ? client.view.place : 'code') : 'assembly',
@@ -444,6 +448,7 @@ client.onPush((msg) => {
         // A server from before brief 154 says nothing of its jobs.
         jobs: msg.jobs ?? [],
         drc: Object.fromEntries((msg.drc ?? []).map((result) => [result.boardId, result])),
+        erc: msg.erc ?? null,
         theme: msg.ui.theme,
         pcbView: pcbViewState(msg.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined),
         groupView: msg.ui.groups ?? {},
@@ -556,6 +561,9 @@ client.onPush((msg) => {
       break;
     case 'jobs':
       useApp.setState({ jobs: msg.jobs });
+      break;
+    case 'erc':
+      useApp.setState({ erc: msg.result });
       break;
     case 'drc': {
       const drc = { ...useApp.getState().drc };

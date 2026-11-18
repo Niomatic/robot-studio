@@ -1,9 +1,9 @@
-import { EllipsisVertical, FolderOutput } from 'lucide-react';
+import { EllipsisVertical, FolderOutput, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import '@/features/wiring/schematicExport.css';
 
-/** The place's less frequent actions, behind "⋯" at the end of its bar (brief 120): what a sheet is exported as. */
-export function SchematicMoreMenu({ exportSchematic }: { exportSchematic(): void }) {
+/** The place's less frequent actions, behind "⋯" at the end of its bar (brief 120): what a sheet is exported as, KiCad's rule check (brief 166). */
+export function SchematicMoreMenu({ exportSchematic, check }: { exportSchematic(): void; check(): void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -19,6 +19,9 @@ export function SchematicMoreMenu({ exportSchematic }: { exportSchematic(): void
     {open && <div className="schematic-more-menu" role="menu">
       <button role="menuitem" autoFocus onClick={() => { setOpen(false); exportSchematic(); }}>
         <FolderOutput size={16} /><span><strong>Export…</strong><small>KiCad schematic, PDF, SVG, netlist or a parts list, into a folder you choose</small></span>
+      </button>
+      <button role="menuitem" onClick={() => { setOpen(false); check(); }}>
+        <ShieldCheck size={16} /><span><strong>Electrical rule check</strong><small>KiCad checks every page: pins left open, inputs nothing drives, outputs in conflict</small></span>
       </button>
     </div>}
   </div>;

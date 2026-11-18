@@ -5,6 +5,7 @@ import { normalizeSchematicSheets } from './schematicSheets';
 import { normalizeSchematicAppearance } from './schematicAppearance';
 import { normalizeSchematicOverview } from './schematicOverview';
 import { normalizeSchematicWires } from './schematicWires';
+import { normalizeTitleBlock } from './schematicFrame';
 import { ELECTRICAL_ROLES, isElectricalRole } from './electricalRole';
 import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
@@ -336,6 +337,7 @@ export function normalizeProject(raw: any): Project {
     ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),
     ...(raw.schematicWires !== undefined ? { schematicWires: structuredClone(raw.schematicWires) } : {}),
     ...(raw.schematicLabels !== undefined ? { schematicLabels: structuredClone(raw.schematicLabels) } : {}),
+    ...(normalizeTitleBlock(raw.titleBlock) ? { titleBlock: normalizeTitleBlock(raw.titleBlock) } : {}),
     pcb: {
       width: raw.pcb?.width ?? base.pcb.width,
       height: raw.pcb?.height ?? base.pcb.height,

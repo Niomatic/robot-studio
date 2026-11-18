@@ -30,7 +30,7 @@ function faces(project: Project, lookup: ModuleLookup): Map<string, Face> {
   return out;
 }
 
-const pageFace = (sheet: SchematicSheet) => JSON.stringify([sheet.name, sheet.description ?? null, sheet.notes ?? null]);
+const pageFace = (sheet: SchematicSheet) => JSON.stringify([sheet.name, sheet.description ?? null, sheet.notes ?? null, sheet.shapes ?? null, sheet.frame ?? null]);
 
 /** Stamps `now` on the parts and sheets of `after` whose drawing is not what it was in `before`. */
 export function stampSchematicEdits(before: Project, after: Project, lookupBefore: ModuleLookup, lookupAfter: ModuleLookup, now: string): void {

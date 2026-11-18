@@ -113,6 +113,7 @@ export function packProject({ project, library, generator }: PackInput): Package
   keys('electrical/schematic/wires.json', 'data', 'Drawn wires', ['schematicWires', 'schematicLabels'], count(Object.keys(project.schematicWires ?? {}).length, 'net') + ' drawn by hand' + (project.schematicLabels?.length ? `, ${count(project.schematicLabels.length, 'net')} as labels` : ''));
   // Keys of the multi-board schematic: the boards of the robot and how its drawings look.
   keys('electrical/schematic/appearance.json', 'data', 'Schematic appearance', ['schematicAppearance']);
+  keys('electrical/schematic/title.json', 'data', 'Title block', ['titleBlock'], 'What every page\'s title block says');
   keys('electrical/schematic/overview.json', 'data', 'System overview layout', ['schematicOverview']);
   keys('electrical/boards.json', 'data', 'Boards', ['boards']);
   const pcb = project.pcb;

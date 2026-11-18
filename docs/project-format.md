@@ -98,10 +98,12 @@ two names that differ only in case the second is numbered (`Main-2.ino`). The ma
 always says what the file really holds, so a reader never works it out from the name.
 
 The multi-board schematic's keys have files of their own when a project has them:
-`electrical/boards.json`, `electrical/schematic/appearance.json` and
-`electrical/schematic/overview.json`. A board's pages carry the time each was last
+`electrical/boards.json`, `electrical/schematic/appearance.json`,
+`electrical/schematic/overview.json` and `electrical/schematic/title.json` (what every page's title block says: company,
+revision, who drew it). A board's pages carry the time each was last
 edited (`editedAt`), and a part its `schematicEditedAt`: both are written by the commands that
-change them, never by hand.
+change them, never by hand. A page also carries what is drawn on it beside the circuit (brief 166): its `notes`, its
+`shapes` (lines, arrows, rectangles) and its `frame` (paper size and place); they are in `electrical/boards.json` with the page.
 
 ## 2. The manifest
 

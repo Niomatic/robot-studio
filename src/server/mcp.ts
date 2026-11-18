@@ -60,7 +60,9 @@ import { registerPcbGraphicTools } from './mcp/pcbGraphicTools';
 import { registerPcbOutlineTools, registerPcbRuleTools } from './mcp/pcbRuleTools';
 import type { ZoneFillService } from './zones/ZoneFillService';
 import type { DrcService } from './board/DrcService';
+import type { ErcService } from './kicad/ErcService';
 import { registerDrcTools } from './mcp/drcTools';
+import { registerErcTools } from './mcp/ercTools';
 import { registerPnsTools } from './mcp/pnsTools';
 import type { PnsRoutingService } from './pns/PnsRoutingService';
 import { registerPhysicsTools } from './mcp/physicsTools';
@@ -97,6 +99,8 @@ export interface McpContext {
   zones?: ZoneFillService;
   /** KiCad's design-rule check of a board, kept per board (brief 158). */
   drc?: DrcService;
+  /** KiCad's electrical rule check of the schematic, kept (brief 166). */
+  erc?: ErcService;
   build: BuildService;
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
@@ -219,6 +223,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPcbZoneTools(tool, ctx, run);
   registerPcbFinishingTools(tool, ctx, run);
   if (ctx.drc) registerDrcTools(tool, ctx.drc);
+  if (ctx.erc) registerErcTools(tool, ctx.erc);
   registerPcbGraphicTools(tool, ctx, run);
   registerPcbRuleTools(tool, ctx, run);
   registerPcbOutlineTools(tool, run);

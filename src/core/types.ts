@@ -22,6 +22,8 @@ import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicA
 import type { SchematicOverviewLayout } from './schematicOverview';
 import type { SchematicWire } from './schematicWires';
 import type { SchematicNote } from './schematicNotes';
+import type { SchematicFrame, SchematicTitleBlock } from './schematicFrame';
+import type { SheetShape } from './schematicShapes';
 import type { PcbCopperLayer, PcbStackup, PcbRuleOverrides, PcbMountingHole } from './pcbConfiguration';
 import type { PcbOutline } from './pcbOutline';
 import type { PcbUnits } from './pcbUnits';
@@ -670,6 +672,10 @@ export interface SchematicSheet {
   editedAt?: string;
   /** Text written on the page beside the circuit (brief 166); drawing only. */
   notes?: SchematicNote[];
+  /** Lines, arrows and rectangles drawn on the page (brief 166); drawing only. */
+  shapes?: SheetShape[];
+  /** The page's drawing frame with the title block (brief 166); none when absent. */
+  frame?: SchematicFrame;
 }
 
 /** The first board uses Project.pcb; later boards own their layout here. */
@@ -711,6 +717,8 @@ export interface Project {
   schematicWires?: Record<string, SchematicWire[]>;
   /** Nets drawn with a label at each pin where they could have been wires, by net id; drawing only (core/schematicWires.ts). */
   schematicLabels?: string[];
+  /** What every page's title block says besides the robot, its board and page (brief 166). */
+  titleBlock?: SchematicTitleBlock;
   firmware: FirmwareFile[];
   /** The projection method of this project's drawings; first angle when absent. */
   projection?: Projection;

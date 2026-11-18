@@ -1,6 +1,7 @@
-import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Maximize, PanelRight, Pencil, Plus, RefreshCw, RotateCw, Rows3, Scan, Search, Settings2, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap } from 'lucide-react';
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Layers, Maximize, Minus, MoveRight, PanelRight, PenLine, Square, Pencil, Plus, RefreshCw, RotateCw, Rows3, Scan, Search, Settings2, ShieldCheck, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PCB_ALIGN_NAMES, type PcbAlign } from '@core/pcbAlign';
+import type { ShapeKind } from '@core/schematicShapes';
 import type { SchematicAppearanceTarget } from '@core/schematicAppearance';
 import type { PinRef, Project } from '@core/types';
 import type { DetailsTab } from '@/state/store';
@@ -64,6 +65,9 @@ export interface SheetActions {
   routeAutomatically(netId: string): void;
   renameNet(netId: string): void;
   removeNet(netId: string): void;
+  /** The net classes of the page's board, the one a net is in (brief 166, S2); null on a page of no board. */
+  netClassesOf(netId: string): { classes: { id: string; name: string; detail: string }[]; current: string | null } | null;
+  setNetClass(netId: string, classId: string | null): void;
   /** Adds where the sheet was right-clicked: a part of a family, a catalogue part, a module, a note. */
   addHere(what: AddHere): void;
   noteHere(): void;
@@ -76,6 +80,16 @@ export interface SheetActions {
   add(): void;
   newPage(): void;
   find(): void;
+  /** Opens KiCad's electrical rule check. */
+  erc(): void;
+  /** Starts drawing a line, an arrow or a rectangle from the point right-clicked (brief 166, S2). */
+  drawShape(kind: ShapeKind): void;
+  /** A shape's own items: what it is, dashed or not, turned into another kind, removed. */
+  shapeOf(id: string): { kind: ShapeKind; dashed: boolean } | undefined;
+  setShape(id: string, patch: { kind?: ShapeKind; dashed?: boolean }): void;
+  removeShape(id: string): void;
+  /** Opens the page's frame and title block. */
+  frame(): void;
   fit(): void;
   actualSize(): void;
   togglePins(): void;
@@ -104,6 +118,17 @@ function pinItems(pin: PinRef, act: SheetActions): MenuItem[] {
   return [...items, 'separator'];
 }
 
+/** The net classes a net can be put in, as one submenu: its board's classes, the one it is in marked; or why there are none. */
+function netClassItems(netId: string, act: SheetActions): MenuItem[] {
+  const classes = act.netClassesOf(netId);
+  if (!classes) return [];
+  const items: MenuItem[] = classes.classes.length
+    ? [...classes.classes.map((item): MenuItem => ({ label: item.name, detail: item.detail, on: classes.current === item.id, run: () => act.setNetClass(netId, item.id) })), 'separator', { label: 'The board\'s own rules', detail: 'In no net class', on: classes.current === null, run: () => act.setNetClass(netId, null) }]
+    : [{ label: 'This board has no net classes yet', detail: 'Make them in the PCB place, Board setup → Net classes', disabled: true, run: () => {} }];
+  const current = classes.classes.find((item) => item.id === classes.current);
+  return [submenu('Net class', <Layers size={ICON} />, items, current ? current.name : classes.classes.length ? 'The board\'s own rules' : 'This board has none yet: PCB → Board setup')];
+}
+
 /** The Align submenu of a selection of symbols. */
 function alignItems(act: SheetActions): MenuItem[] {
   const one = (how: PcbAlign, min = 2): MenuItem => ({ label: PCB_ALIGN_NAMES[how], icon: ALIGN_ICONS[how], disabled: act.selected < min, run: () => act.align(how) });
@@ -120,6 +145,11 @@ function addItems(act: SheetActions): MenuItem[] {
     family('catalogue', 'Add a component from the catalogue…', 'component'),
     family('module', 'Add a module here…', 'module'),
     { label: 'Write a note here…', icon: <StickyNote size={ICON} />, run: act.noteHere },
+    submenu('Draw from here', <PenLine size={ICON} />, [
+      { label: 'A line', detail: 'Click where it ends', icon: <Minus size={ICON} />, run: () => act.drawShape('line') },
+      { label: 'An arrow', detail: 'Click where it points', icon: <MoveRight size={ICON} />, run: () => act.drawShape('arrow') },
+      { label: 'A rectangle', detail: 'Click its other corner', icon: <Square size={ICON} />, run: () => act.drawShape('rect') },
+    ]),
   ];
 }
 
@@ -129,6 +159,17 @@ function addItems(act: SheetActions): MenuItem[] {
  * dock are — adding at the point above all (brief 166).
  */
 export function sheetMenu(project: Project, target: Element, act: SheetActions): { title: string; items: MenuItem[] } {
+  const shapeId = target.closest('[data-shape-id]')?.getAttribute('data-shape-id');
+  const shape = shapeId && act.editable ? act.shapeOf(shapeId) : undefined;
+  if (shapeId && shape) {
+    const other: ShapeKind = shape.kind === 'arrow' ? 'line' : 'arrow';
+    return { title: `${shape.kind === 'rect' ? 'Rectangle' : shape.kind === 'arrow' ? 'Arrow' : 'Line'} ${shapeId}`, items: [
+      { label: shape.dashed ? 'Draw it solid' : 'Draw it dashed', icon: <Spline size={ICON} />, run: () => act.setShape(shapeId, { dashed: !shape.dashed }) },
+      ...(shape.kind !== 'rect' ? [{ label: other === 'arrow' ? 'Turn it into an arrow' : 'Take its arrowhead away', icon: <MoveRight size={ICON} />, run: () => act.setShape(shapeId, { kind: other }) }] : []),
+      'separator',
+      { label: 'Delete', hint: 'Del', icon: <Trash2 size={ICON} />, run: () => act.removeShape(shapeId) },
+    ] };
+  }
   const noteId = target.closest('[data-note-id]')?.getAttribute('data-note-id');
   if (noteId && act.editable) {
     const framed = act.noteFramed(noteId);
@@ -179,6 +220,7 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
         { label: 'Route automatically', hint: drawn ? undefined : 'already', disabled: !drawn, icon: <Spline size={ICON} />, run: () => act.routeAutomatically(net.id) },
         { label: labelled ? 'Draw as wires' : 'Draw as labels', detail: labelled ? 'Wires between its pins again' : 'Its name at each pin, no wire across the page', icon: <Tags size={ICON} />, run: () => act.labels(net.id, !labelled) },
         'separator' as const,
+        ...netClassItems(net.id, act),
         { label: 'Rename…', icon: <Pencil size={ICON} />, run: () => act.renameNet(net.id) },
         { label: 'Delete connection', hint: 'Del', detail: `Its ${net.nodes.length} pins are left unconnected`, icon: <Trash2 size={ICON} />, run: () => act.removeNet(net.id) },
       ] : []),
@@ -187,8 +229,9 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
   return { title: 'This sheet', items: [
     ...(act.editable ? [...addItems(act), 'separator' as const] : [{ label: 'Add a device…', icon: <Plus size={ICON} />, run: act.add }, 'separator' as const]),
     ...(act.paste ? [{ label: 'Paste here', hint: 'Ctrl+V', icon: <ClipboardPaste size={ICON} />, run: act.paste }, 'separator' as const] : []),
-    ...(act.editable ? [{ label: 'New page of this board…', icon: <FilePlus2 size={ICON} />, run: act.newPage }] : []),
+    ...(act.editable ? [{ label: 'New page of this board…', icon: <FilePlus2 size={ICON} />, run: act.newPage }, { label: 'Frame and title block…', icon: <Frame size={ICON} />, run: act.frame }] : []),
     { label: 'Find…', hint: 'Ctrl+F', icon: <Search size={ICON} />, run: act.find },
+    { label: 'Electrical rule check', detail: 'KiCad checks every page', icon: <ShieldCheck size={ICON} />, run: act.erc },
     { label: 'Select all', hint: 'Ctrl+A', icon: <SquareDashedMousePointer size={ICON} />, run: act.selectAll },
     'separator',
     { label: 'Fit view', icon: <Scan size={ICON} />, run: act.fit },

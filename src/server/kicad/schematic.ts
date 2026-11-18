@@ -9,7 +9,7 @@ import { loadEda, type EdaModules } from '../eda/sidecar';
 import { intentionalUnused, nativePinFlags, sourcePinPolicy } from './pinPolicy';
 import { kicadPicture } from './sheetPictures';
 import { pageWires } from './sheetWires';
-import { noteItems } from './sheetNotes';
+import { pageItems } from './sheetNotes';
 import { symbolLibrary } from './symbolLibrary';
 import { symbolProvenance } from './symbolProvenance';
 
@@ -158,6 +158,8 @@ interface ExportedSchematic {
   images?: unknown[];
   texts?: unknown[];
   rectangles?: unknown[];
+  polylines?: unknown[];
+  titleBlock?: unknown;
   getString(): string;
 }
 type KicadImage = new (params: { position: [number, number]; scale: number; uuid: string; data: string[] }) => unknown;
@@ -169,26 +171,40 @@ export function validateSchematicFilename(filename: string): void {
   if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*\.kicad_sch$/i.test(filename) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])\./i.test(filename)) throw new Error(`Unsafe KiCad schematic filename: ${filename}.`);
 }
 
-/** Each page's notes (brief 166) as KiCad text on the page that holds its parts, placed from one of its symbols. */
-function writeNotes(eda: SchematicEda, project: Project, lookup: ModuleLookup, outputs: ExportedSchematic[]): { written: number; left: number } {
+/**
+ * What each page draws beside the circuit (brief 166) — its notes, its lines, arrows and rectangles — on the KiCad page that
+ * holds its parts, placed from one of its symbols, and every page's title block: the robot and the page, the board and the
+ * page's number, the revision, company and who drew it, the date the page was last edited.
+ */
+function writePages(eda: SchematicEda, project: Project, lookup: ModuleLookup, outputs: ExportedSchematic[]): { written: number; left: number } {
   let written = 0;
   const pages = new Set<string>();
+  const parse = (text: string) => eda.KicadSch.parse(text) as Parameters<typeof pageItems>[0] extends (text: string) => infer R ? R : never;
   for (const output of outputs) {
     const anchor = (output.symbols ?? []).flatMap((symbol) => {
       const part = project.parts.find((item) => item.id === symbol.properties?.find((property) => property.key === 'Reference')?.value);
       const page = part?.schematic && symbol.at ? schematicSheetOfPart(project, part.id) : null;
       return page ? [{ part: part!, at: symbol.at!, page, layout: partSymbolLayout(project, lookup, part!)! }] : [];
     })[0];
-    if (!anchor) continue;
+    if (!anchor) {
+      // A page with no parts of its own — the root of a hierarchy — still says what it is.
+      const items = pageItems(parse, { title: { title: project.name, block: project.titleBlock } }, 'root', () => [0, 0]);
+      if (items.titleBlock) output.titleBlock = items.titleBlock;
+      continue;
+    }
     const key = `${anchor.page.boardId}/${anchor.page.sheetId}`;
     if (pages.has(key)) continue;
     pages.add(key);
-    const notes = boardSheets(project, anchor.page.boardId).find((sheet) => sheet.id === anchor.page.sheetId)?.notes ?? [];
+    const board = projectBoards(project).find((item) => item.id === anchor.page.boardId)!, sheets = boardSheets(project, board.id);
+    const index = sheets.findIndex((sheet) => sheet.id === anchor.page.sheetId), sheet = sheets[index];
     const { x, y } = anchor.part.schematic!;
     const toKicad = (px: number, py: number): [number, number] => [anchor.at.x + (px - x - anchor.layout.width / 2) * MM, anchor.at.y + (py - y - anchor.layout.height / 2) * MM];
-    const items = noteItems((text) => eda.KicadSch.parse(text) as { texts?: unknown[]; rectangles?: unknown[] }[], notes, key, toKicad);
+    const title = { title: `${project.name} — ${sheet.name}`, page: `${board.name}, page ${index + 1} of ${sheets.length}`, ...(sheet.editedAt ? { date: sheet.editedAt.slice(0, 10) } : {}), block: project.titleBlock };
+    const items = pageItems(parse, { notes: sheet.notes, shapes: sheet.shapes, title }, key, toKicad);
     output.texts = [...(output.texts ?? []), ...items.texts];
     output.rectangles = [...(output.rectangles ?? []), ...items.rectangles];
+    output.polylines = [...(output.polylines ?? []), ...items.polylines];
+    if (items.titleBlock) output.titleBlock = items.titleBlock;
     written += items.texts.length;
   }
   // Only the boards this export holds parts of: exporting one board leaves the others' notes out on purpose.
@@ -341,7 +357,7 @@ export async function generateSchematic(project: Project, lookup: ModuleLookup, 
     const image = drawing ? pictureImage(eda, project, lookup, part, symbol) : null;
     if (image) { output.images = [...(output.images ?? []), image]; pictured++; }
   }
-  const notes = drawing ? writeNotes(eda, project, lookup, outputs.map(({ output }) => output)) : { written: 0, left: 0 };
+  const notes = drawing ? writePages(eda, project, lookup, outputs.map(({ output }) => output)) : { written: 0, left: 0 };
   for (const { output } of outputs) separateHierarchy(output, project, lookup);
   const libraryFiles = symbolLibrary(outputs.map(({ output }) => output), eda.SymbolLibId);
   const files = Object.fromEntries(outputs.map(({ filename, output }) => [filename, output.getString()]));

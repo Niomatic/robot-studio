@@ -7,7 +7,9 @@ export type SchematicSheetCommand =
   | { type: 'schematic.sheet.create'; boardId: string; name: string; description?: string }
   | { type: 'schematic.sheet.update'; boardId: string; id: string; patch: { name?: string; description?: string } }
   | { type: 'schematic.sheet.remove'; boardId: string; id: string }
-  | { type: 'schematic.sheet.assign'; boardId: string; sheetId: string; partIds: string[] };
+  | { type: 'schematic.sheet.assign'; boardId: string; sheetId: string; partIds: string[] }
+  /** Puts a page at another place in its board's order (brief 166); the first page stays first. */
+  | { type: 'schematic.sheet.move'; boardId: string; id: string; to: number };
 
 function nameOf(value: string): string {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > 120) throw new Error('Schematic sheet name must contain 1 to 120 characters.');
@@ -33,6 +35,15 @@ export function applySchematicSheetCommand(project: Project, command: SchematicS
   }
   const sheet = schematicSheetById(project, command.boardId, command.id);
   const board = editableBoardSheets(project, command.boardId);
+  if (command.type === 'schematic.sheet.move') {
+    const from = board.sheets.findIndex((item) => item.id === sheet.id);
+    if (from === 0) throw new Error('The first page of a board stays first: it holds what has no page of its own.');
+    if (!Number.isInteger(command.to)) throw new Error('to is the place the page goes to, counted from 0: 1 is second.');
+    const to = Math.max(1, Math.min(board.sheets.length - 1, command.to));
+    const [moved] = board.sheets.splice(from, 1);
+    board.sheets.splice(to, 0, moved);
+    return { boardId: board.id, sheetId: sheet.id, order: board.sheets.map((item) => item.id) };
+  }
   if (command.type === 'schematic.sheet.remove') {
     if (sheet.id === board.sheets[0].id) throw new Error('The first schematic sheet cannot be removed.');
     const parts = partsForSchematicSheet(project, board.id, sheet.id);
