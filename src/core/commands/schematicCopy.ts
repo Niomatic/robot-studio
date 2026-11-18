@@ -22,6 +22,16 @@ export type SchematicCopyCommand = {
   sheetId?: string;
   /** Where the top-left of the copied symbols lands (sheet units); beside the originals, where nothing is touched, when absent. */
   at?: { x: number; y: number };
+} | {
+  /**
+   * A piece of circuit repeated as channels (brief 166, S3), as Altium's multi-channel design: `count` more copies of the
+   * symbols, each `step` (sheet units) on from the one before — across by default, the selection's width and a gap apart —
+   * every copy with its own nets (NAME_2, NAME_3 …), supplies shared. One step.
+   */
+  type: 'schematic.repeat';
+  ids: string[];
+  count: number;
+  step?: { dx: number; dy: number };
 };
 
 type Result = Record<string, unknown>;
@@ -60,7 +70,32 @@ function besideOriginals(p: Project, lookup: ModuleLookup, sources: PartInstance
   return { dx: width, dy: 0 };
 }
 
+/** The most copies one repeat makes: a channel a servo, eighteen for a hexapod, room to spare. */
+export const MAX_REPEAT = 31;
+
 export function applySchematicCopyCommand(p: Project, cmd: SchematicCopyCommand, lookup: ModuleLookup): Result {
+  return cmd.type === 'schematic.repeat' ? repeat(p, cmd, lookup) : copy(p, cmd, lookup, 1);
+}
+
+function repeat(p: Project, cmd: Extract<SchematicCopyCommand, { type: 'schematic.repeat' }>, lookup: ModuleLookup): Result {
+  if (!Number.isInteger(cmd.count) || cmd.count < 1 || cmd.count > MAX_REPEAT) throw new Error(`count is how many copies to add: 1 to ${MAX_REPEAT}.`);
+  if (!Array.isArray(cmd.ids) || !cmd.ids.length) throw new Error('Name the symbols to repeat.');
+  const sources = cmd.ids.map((id) => partOf(p, id));
+  for (const part of sources) part.schematic ??= { x: 60, y: 40 };
+  const left = Math.min(...sources.map((part) => part.schematic!.x)), top = Math.min(...sources.map((part) => part.schematic!.y));
+  let step = cmd.step;
+  if (step && (!Number.isFinite(step.dx) || !Number.isFinite(step.dy) || (!step.dx && !step.dy) || Math.abs(step.dx) > 1e4 || Math.abs(step.dy) > 1e4)) throw new Error('step is how far each copy is from the one before: dx, dy in sheet units, not both 0, within ±10000.');
+  if (!step) {
+    const boxes = sources.map((part) => { const layout = partSymbolLayout(p, lookup, part); return layout ? [part.schematic!.x + layout.bounds.x0, part.schematic!.x + layout.bounds.x1] : [part.schematic!.x, part.schematic!.x]; });
+    step = { dx: snap(Math.max(...boxes.map((box) => box[1])) - Math.min(...boxes.map((box) => box[0])) + 80), dy: 0 };
+  }
+  const channels: Result[] = [];
+  for (let n = 1; n <= cmd.count; n++) channels.push(copy(p, { type: 'schematic.copy', ids: cmd.ids, at: { x: left + step.dx * n, y: top + step.dy * n } }, lookup, n));
+  return { channels: channels.map((channel) => ({ ids: channel.ids, nets: channel.nets })), ids: channels.flatMap((channel) => channel.ids as string[]), step: [step.dx, step.dy] };
+}
+
+/** One copy of the symbols; the nth of a repeat stands n times as far from the originals in 3D. */
+function copy(p: Project, cmd: Extract<SchematicCopyCommand, { type: 'schematic.copy' }>, lookup: ModuleLookup, nth: number): Result {
   if (!Array.isArray(cmd.ids) || !cmd.ids.length) throw new Error('Name the symbols to copy.');
   if (new Set(cmd.ids).size !== cmd.ids.length) throw new Error('A part is named twice.');
   const sources = cmd.ids.map((id) => partOf(p, id));
@@ -84,7 +119,7 @@ export function applySchematicCopyCommand(p: Project, cmd: SchematicCopyCommand,
   const shift = world ? world.max[0] - world.min[0] + 10 : 0;
   const copies = new Map<string, PartInstance>();
   for (const src of sources) {
-    const copy = copyOf(p, lookup, src, defOf(lookup, src.moduleId), shift, onto, { x: src.schematic!.x + dx, y: src.schematic!.y + dy });
+    const copy = copyOf(p, lookup, src, defOf(lookup, src.moduleId), shift * nth, onto, { x: src.schematic!.x + dx, y: src.schematic!.y + dy });
     // A copy looks like its original on the sheet: its flags, its picture and its title.
     if (src.schematic!.noConnect?.length) copy.schematic!.noConnect = [...src.schematic!.noConnect];
     if (src.schematicAppearance) copy.schematicAppearance = structuredClone(src.schematicAppearance);

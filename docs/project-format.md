@@ -99,8 +99,9 @@ always says what the file really holds, so a reader never works it out from the 
 
 The multi-board schematic's keys have files of their own when a project has them:
 `electrical/boards.json`, `electrical/schematic/appearance.json`,
-`electrical/schematic/overview.json` and `electrical/schematic/title.json` (what every page's title block says: company,
-revision, who drew it). A board's pages carry the time each was last
+`electrical/schematic/overview.json`, `electrical/schematic/title.json` (what every page's title block says: company,
+revision, who drew it) and `electrical/schematic/erc.json` (how strict KiCad's electrical rule check is: the rules set to
+another severity than KiCad's, and the pin conflicts map when it differs from KiCad's). A board's pages carry the time each was last
 edited (`editedAt`), and a part its `schematicEditedAt`: both are written by the commands that
 change them, never by hand. A page also carries what is drawn on it beside the circuit (brief 166): its `notes`, its
 `shapes` (lines, arrows, rectangles) and its `frame` (paper size and place); they are in `electrical/boards.json` with the page.

@@ -223,7 +223,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPcbZoneTools(tool, ctx, run);
   registerPcbFinishingTools(tool, ctx, run);
   if (ctx.drc) registerDrcTools(tool, ctx.drc);
-  if (ctx.erc) registerErcTools(tool, ctx.erc);
+  if (ctx.erc) registerErcTools(tool, ctx.erc, store, run);
   registerPcbGraphicTools(tool, ctx, run);
   registerPcbRuleTools(tool, ctx, run);
   registerPcbOutlineTools(tool, run);

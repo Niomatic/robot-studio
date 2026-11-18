@@ -46,9 +46,9 @@ export interface KicadJob {
 }
 
 /** Publish the complete hierarchy in one same-filesystem directory rename, as `folder/name`. */
-export function writeSchematicFiles(folder: string, generated: Pick<GeneratedSchematic, 'text' | 'files' | 'libraryFiles'>, name = 'schematic'): string {
+export function writeSchematicFiles(folder: string, generated: Pick<GeneratedSchematic, 'text' | 'files' | 'libraryFiles' | 'erc'>, name = 'schematic'): string {
   const files = generated.files ?? { 'robot.kicad_sch': generated.text };
-  const entries = Object.entries({ ...files, ...generated.libraryFiles, 'robot.kicad_pro': schematicProject() });
+  const entries = Object.entries({ ...files, ...generated.libraryFiles, 'robot.kicad_pro': schematicProject(generated.erc) });
   if (!entries.length || files['robot.kicad_sch'] !== generated.text) throw new Error('The schematic hierarchy is missing its root.');
   const names = new Set<string>();
   for (const [name, content] of entries) {

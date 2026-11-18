@@ -49,6 +49,29 @@ export const ERC_RULES: Record<string, { label: string; what: string }> = {
   lib_symbol_issues: { label: 'Symbol library', what: 'A symbol whose library is missing or differs.' },
   lib_symbol_mismatch: { label: 'Symbol changed', what: 'A symbol differs from its library.' },
   conflicting_netclasses: { label: 'Net classes conflict', what: 'One net given two net classes.' },
+  undefined_netclass: { label: 'Net class unknown', what: 'A net class named that the project does not define.' },
+  missing_input_pin: { label: 'Input pin missing', what: 'A part whose input pins are not on the sheet.' },
+  missing_bidi_pin: { label: 'Bidirectional pin missing', what: 'A part whose bidirectional pins are not on the sheet.' },
+  label_multiple_wires: { label: 'Label on several wires', what: 'One label that touches more than one wire.' },
+  same_local_global_label: { label: 'Local and global alike', what: 'A local label with the name of a global one.' },
+  similar_power: { label: 'Similar supplies', what: 'Two supply names that differ only in their case.' },
+  similar_label_and_power: { label: 'Label like a supply', what: 'A label with the name of a supply, in another case.' },
+  hier_label_mismatch: { label: 'Sheet pins differ', what: 'A sheet\'s pins and its page\'s labels do not match.' },
+  duplicate_sheet_names: { label: 'Repeated page names', what: 'Two pages of one level with one name.' },
+  bus_definition_conflict: { label: 'Bus defined twice', what: 'A bus alias defined in two ways.' },
+  bus_entry_needed: { label: 'Bus entry needed', what: 'A wire that meets a bus without an entry.' },
+  bus_to_bus_conflict: { label: 'Buses in conflict', what: 'Two buses joined that share no member.' },
+  bus_to_net_conflict: { label: 'Bus on a net', what: 'A bus joined to a wire that is not one of its members.' },
+  net_not_bus_member: { label: 'Not a bus member', what: 'A net that meets a bus and is not among its members.' },
+  unannotated: { label: 'No designator', what: 'A symbol without a reference designator.' },
+  extra_units: { label: 'Extra units', what: 'A symbol with more units than its part has.' },
+  missing_unit: { label: 'Unit missing', what: 'A part some of whose units are not placed.' },
+  different_unit_footprint: { label: 'Units differ in footprint', what: 'Units of one part that name different footprints.' },
+  different_unit_net: { label: 'Units differ in a net', what: 'Units of one part whose shared pin is on different nets.' },
+  unit_value_mismatch: { label: 'Units differ in value', what: 'Units of one part with different values.' },
+  footprint_filter: { label: 'Footprint filter', what: 'A footprint the symbol\'s filters do not allow.' },
+  simulation_model_issue: { label: 'Simulation model', what: 'A symbol whose simulation model is wrong.' },
+  unresolved_variable: { label: 'Unresolved text', what: 'A text variable that has no value.' },
 };
 
 export const ercRule = (rule: string) => ERC_RULES[rule] ?? { label: rule.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()), what: '' };
@@ -58,7 +81,7 @@ const fnv = (text: string) => { let hash = 0x811c9dc5; for (let i = 0; i < text.
 /** What a check is of: the electrical parts, how they stand on their pages, the nets, and how the nets are drawn. */
 export function ercSourceKey(project: Project, lookup: ModuleLookup): string {
   const parts = project.parts.filter((part) => lookup(part.moduleId)?.pins?.length).map((part) => [part.id, part.moduleId, part.boardId ?? null, part.schematicSheetId ?? null, part.schematic ?? null]);
-  const source = JSON.stringify([parts, project.nets, project.schematicWires ?? null, project.schematicLabels ?? null, (project.boards ?? []).map((board) => [board.id, (board.sheets ?? []).map((sheet) => sheet.id)])]);
+  const source = JSON.stringify([parts, project.nets, project.schematicWires ?? null, project.schematicLabels ?? null, project.ercSettings ?? null, (project.boards ?? []).map((board) => [board.id, (board.sheets ?? []).map((sheet) => sheet.id)])]);
   return `${source.length.toString(16)}-${fnv(source)}`;
 }
 

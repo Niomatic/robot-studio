@@ -166,7 +166,7 @@ type KicadImage = new (params: { position: [number, number]; scale: number; uuid
 type SchematicEda = EdaModules & { CircuitJsonToKicadSchConverter: new (circuit: CircuitElement[]) => SchematicConverter; KicadSch: { parse(text: string): ExportedSchematic[] }; TextEffectsJustify: new (options: { horizontal: 'left' }) => unknown; SymbolLibId: new (value: string) => unknown; Image?: KicadImage };
 const uuidOf = (uuid: ExportedSymbol['uuid']): string | undefined => typeof uuid === 'string' ? uuid : uuid?.value;
 
-export interface GeneratedSchematic { text: string; files?: Record<string, string>; libraryFiles?: Record<string, string>; pinPolicy?: ReturnType<typeof sourcePinPolicy>; uuidParts: Record<string, string>; uuidPins: Record<string, PinRef>; warnings: string[] }
+export interface GeneratedSchematic { text: string; files?: Record<string, string>; libraryFiles?: Record<string, string>; erc?: Project['ercSettings']; pinPolicy?: ReturnType<typeof sourcePinPolicy>; uuidParts: Record<string, string>; uuidPins: Record<string, PinRef>; warnings: string[] }
 export function validateSchematicFilename(filename: string): void {
   if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*\.kicad_sch$/i.test(filename) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])\./i.test(filename)) throw new Error(`Unsafe KiCad schematic filename: ${filename}.`);
 }
@@ -362,7 +362,7 @@ export async function generateSchematic(project: Project, lookup: ModuleLookup, 
   const libraryFiles = symbolLibrary(outputs.map(({ output }) => output), eda.SymbolLibId);
   const files = Object.fromEntries(outputs.map(({ filename, output }) => [filename, output.getString()]));
   if (Object.values(files).some((text) => !text.startsWith('(kicad_sch'))) throw new Error('The EDA core returned an invalid KiCad schematic; nothing was exported.');
-  return { text: files[rootFilename], ...(hierarchy ? { files } : {}), libraryFiles, pinPolicy: sourcePinPolicy(project, lookup, options.markUnused), uuidParts, uuidPins, warnings: [
+  return { text: files[rootFilename], ...(hierarchy ? { files } : {}), libraryFiles, ...(project.ercSettings ? { erc: project.ercSettings } : {}), pinPolicy: sourcePinPolicy(project, lookup, options.markUnused), uuidParts, uuidPins, warnings: [
     'Symbols represent the catalog modules and their external pins; circuitry inside purchased modules is not expanded.',
     ...(options.markUnused ? ['Unused carrier mating contacts have intentional no-connect markers.'] : ['Unused signal/passive/power-output pins have intentional NC markers; required power and ground remain subject to ERC.']),
     ...(drawing ? ['Nets drawn with wires on their board page are KiCad wires named by one global label; supplies, nets that leave a page and nets the sheet labels keep a global label at every pin.'] : []),

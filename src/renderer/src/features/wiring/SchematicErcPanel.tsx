@@ -1,10 +1,11 @@
-import { AlertTriangle, CircleCheck, Play, RefreshCw, X } from 'lucide-react';
+import { AlertTriangle, CircleCheck, Play, RefreshCw, Settings2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ercGroups, ercRule, ercSourceKey, type ErcViolation } from '@core/schematicErc';
 import { schematicSheetOfPart } from '@core/schematicSheets';
 import { electricalRole } from '@core/electricalRole';
 import { request, useApp, useLookup } from '@/state/store';
 import { NavTreeGroup, NavTreeItem } from '@/features/board/navigator/NavTree';
+import { SchematicErcSettings } from '@/features/wiring/SchematicErcSettings';
 import '@/features/wiring/schematicErc.css';
 
 const ago = (time: number) => { const s = Math.round((Date.now() - time) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
@@ -23,6 +24,8 @@ export function SchematicErcPanel({ close }: { close(): void }) {
   const select = useApp((s) => s.select);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [picked, setPicked] = useState<string | null>(null);
+  const [settings, setSettings] = useState(false);
+  const tuned = !!project.ercSettings;
   const current = result && result.projectId === project.id ? result : null;
   const stale = useMemo(() => !!current && current.key !== ercSourceKey(project, lookup), [current, project, lookup]);
   const shown = (current?.violations ?? []).filter((violation) => !violation.excluded);
@@ -41,7 +44,8 @@ export function SchematicErcPanel({ close }: { close(): void }) {
     window.setTimeout(() => window.dispatchEvent(new CustomEvent('rs:schematic-focus', { detail: part.id })), 60);
   };
   return <aside className="schematic-erc-panel" aria-label="Electrical rule check">
-    <header><div><h3>Electrical rule check</h3><small>KiCad checks every page of every board together</small></div><button className="icon-btn" aria-label="Close the rule check" onClick={close}><X size={15} /></button></header>
+    <header><div><h3>Electrical rule check</h3><small>KiCad checks every page of every board together</small></div><span className="schematic-erc-head-tools"><button className={'icon-btn' + (tuned ? ' on' : '')} title={tuned ? 'Rule check settings — this robot has its own' : 'Rule check settings'} aria-label="Rule check settings" onClick={() => setSettings(true)}><Settings2 size={15} /></button><button className="icon-btn" aria-label="Close the rule check" onClick={close}><X size={15} /></button></span></header>
+    {settings && <SchematicErcSettings close={() => setSettings(false)} />}
     <div className="schematic-erc-run">
       <button className="btn sm primary" disabled={!!running} onClick={run}>{running ? <RefreshCw size={12} className="spin" /> : <Play size={12} />}{running ? 'Checking…' : current ? 'Run again' : 'Run the check'}</button>
       <span>{running ? running.detail ?? 'KiCad checks the schematic' : current ? `Checked ${ago(current.ranAt)} · ${(current.ms / 1000).toFixed(1)} s · KiCad ${current.version}` : 'Not run yet'}</span>

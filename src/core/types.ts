@@ -30,6 +30,7 @@ import type { PcbUnits } from './pcbUnits';
 import type { PcbViewSettings } from './pcbView';
 import type { RobotView } from './robotView';
 import type { PcbFootprint } from './pcbFootprint';
+import type { SchematicErcSettings } from './schematicErcSettings';
 export type { PcbCopperLayer } from './pcbConfiguration';
 
 export type Vec2 = [number, number];
@@ -719,6 +720,8 @@ export interface Project {
   schematicLabels?: string[];
   /** What every page's title block says besides the robot, its board and page (brief 166). */
   titleBlock?: SchematicTitleBlock;
+  /** How strict KiCad's electrical rule check is (brief 166, S3): what differs from KiCad's defaults; none when absent. */
+  ercSettings?: SchematicErcSettings;
   firmware: FirmwareFile[];
   /** The projection method of this project's drawings; first angle when absent. */
   projection?: Projection;

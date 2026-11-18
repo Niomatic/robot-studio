@@ -9,6 +9,8 @@ import { SchematicNetDialog } from '@/features/wiring/SchematicNetDialog';
 import { SchematicRenameDialog } from '@/features/wiring/SchematicRenameDialog';
 import { SchematicValueDialog } from '@/features/wiring/SchematicValueDialog';
 import { SchematicFrameDialog } from '@/features/wiring/SchematicFrameDialog';
+import { SchematicLengthDialog } from '@/features/wiring/SchematicLengthDialog';
+import { SchematicRepeatDialog } from '@/features/wiring/SchematicRepeatDialog';
 import type { SchematicAppearanceTarget } from '@core/schematicAppearance';
 import type { PinRef, Vec2 } from '@core/types';
 import type { ComponentSource } from '@/features/library/ComponentTabs';
@@ -28,7 +30,9 @@ export type SchematicDialog =
   | { kind: 'net'; pin: PinRef }
   | { kind: 'rename-net'; netId: string }
   | { kind: 'value'; partId: string }
-  | { kind: 'frame'; boardId: string; sheetId: string };
+  | { kind: 'frame'; boardId: string; sheetId: string }
+  | { kind: 'length'; boardId: string; netId: string }
+  | { kind: 'repeat'; ids: string[] };
 
 export function SchematicDialogs({ dialog, change, close }: { dialog: SchematicDialog | null; change(dialog: SchematicDialog): void; close(): void }) {
   if (!dialog) return null;
@@ -41,6 +45,8 @@ export function SchematicDialogs({ dialog, change, close }: { dialog: SchematicD
   if (dialog.kind === 'net') return <SchematicNetDialog pin={dialog.pin} close={close} />;
   if (dialog.kind === 'rename-net') return <SchematicRenameDialog netId={dialog.netId} close={close} />;
   if (dialog.kind === 'frame') return <SchematicFrameDialog key={`${dialog.boardId}/${dialog.sheetId}`} boardId={dialog.boardId} sheetId={dialog.sheetId} close={close} />;
+  if (dialog.kind === 'length') return <SchematicLengthDialog key={`${dialog.boardId}/${dialog.netId}`} boardId={dialog.boardId} netId={dialog.netId} close={close} />;
+  if (dialog.kind === 'repeat') return <SchematicRepeatDialog key={dialog.ids.join()} ids={dialog.ids} close={close} />;
   if (dialog.kind === 'value') return <SchematicValueDialog key={dialog.partId} partId={dialog.partId} close={close} />;
   return <SchematicOrganizeDialog close={close} />;
 }

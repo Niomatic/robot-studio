@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { boardById } from '@core/boards';
+import { boardById, boardLayout } from '@core/boards';
+import { netDirectives } from '@core/schematicDirectives';
 import type { Command } from '@core/commands';
 import { SCH } from '@core/schematic';
 import { sheetFindings } from '@core/schematicConnect';
@@ -54,12 +55,17 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     const board = boardById(store.project, boardId);
     return { boardId: board.id, sheets: boardSheets(store.project, board.id).map((sheet, index) => ({ ...sheet, primary: index === 0, parts: partsForSchematicSheet(store.project, board.id, sheet.id).map((part) => part.id) })) };
   });
-  tool('get_schematic_sheet', { description: 'Read one drawing page with its real parts and global net references, including the physical board and drawing page of remote endpoints. Omitting sheetId reads the first sheet. The PCB is shared by all sheets of its board. "drawing" is the page as the window draws it, in sheet units (grid 20, +y down): every symbol with its box and each pin\'s anchor and side (a unit with a picture with its title; a programmed unit with "code", the file its link on the sheet opens — set_ui_state code opens it for the person); every net drawn as wires (each run pin to pin with its points, hand-drawn or routed), junction dots, hops where it crosses another net, or as labels. Use it to draw wires with draw_schematic_wires.', input: { boardId: z.string(), sheetId: z.string().optional() } }, ({ boardId, sheetId }) => {
+  tool('get_schematic_sheet', { description: 'Read one drawing page with its real parts and global net references, including the physical board and drawing page of remote endpoints. A net with directives says them: its differential pair (its name, its half p or n, the other half) and its length target in mm — set them with set_pcb_configuration routing (pairs, lengthTargets, pairTargets), as the window does from a wire\'s right-click. Omitting sheetId reads the first sheet. The PCB is shared by all sheets of its board. "drawing" is the page as the window draws it, in sheet units (grid 20, +y down): every symbol with its box and each pin\'s anchor and side (a unit with a picture with its title; a programmed unit with "code", the file its link on the sheet opens — set_ui_state code opens it for the person); every net drawn as wires (each run pin to pin with its points, hand-drawn or routed), junction dots, hops where it crosses another net, or as labels. Use it to draw wires with draw_schematic_wires.', input: { boardId: z.string(), sheetId: z.string().optional() } }, ({ boardId, sheetId }) => {
     const project = store.project;
     const sheet = schematicSheetById(project, boardId, sheetId);
     const parts = partsForSchematicSheet(project, boardId, sheet.id);
     const ids = new Set(parts.map((part) => part.id));
-    return { boardId, sheet, parts: parts.map((part) => ({ ...part, module: store.lookup(part.moduleId) })), nets: project.nets.filter((net) => net.nodes.some((node) => ids.has(node.partId))).map((net) => ({ ...net, endpoints: net.nodes.map((node) => ({ ...node, location: schematicSheetOfPart(project, node.partId) })) })), drawing: drawingOf(project, store.lookup, boardId, sheet.id) };
+    const routing = boardLayout(project, boardId).routing;
+    return { boardId, sheet, parts: parts.map((part) => ({ ...part, module: store.lookup(part.moduleId) })), nets: project.nets.filter((net) => net.nodes.some((node) => ids.has(node.partId))).map((net) => {
+      // A net's directives (brief 166, S3): its differential pair and length, the board's routing rules the sheet writes on it.
+      const directives = netDirectives(routing, net.id);
+      return { ...net, endpoints: net.nodes.map((node) => ({ ...node, location: schematicSheetOfPart(project, node.partId) })), ...(directives ? { directives } : {}) };
+    }), drawing: drawingOf(project, store.lookup, boardId, sheet.id) };
   });
   tool('draw_schematic_wires', {
     description: `Draw one net's wires on its schematic sheet by hand, as a person drags them in the window: runs from a pin to a pin of that net, through bend points (sheet units; the grid is ${SCH.grid}, +y down; read pin anchors from get_schematic_sheet's drawing). Two points that share no axis are joined with a corner, so a run stays orthogonal and follows a symbol that is moved later. Runs that leave pins of the net apart are completed automatically. This draws, never connects: both ends must already be pins of the net (connect_pins first). Supply/ground nets and nets with pins on other sheets are drawn as labels; wires given for them are kept but not shown. wires: null returns the net to automatic routing; tidy_schematic does too for the nets of the symbols it moves. One undo step. Draw wires so a reader can follow them: short, few bends, no runs through symbols, crossings at right angles (they are drawn with a hop).`,
@@ -81,6 +87,11 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     write: true,
     input: { partIds: z.array(z.string()).min(1).max(200), boardId: z.string().optional(), sheetId: z.string().optional(), at: z.object({ x: z.number(), y: z.number() }).optional() },
   }, ({ partIds, ...rest }) => run({ type: 'schematic.copy', ids: partIds, ...rest }));
+  tool('repeat_schematic_parts', {
+    description: 'Repeat symbols of the schematic as channels, as Altium\'s multi-channel design and the window\'s Repeat as channels… do: count more copies, each step (sheet units) on from the one before — across by default, the selection\'s width and a gap apart; step { dx: 0, dy: 400 } lays them down. Every copy has its own nets (a named net NAME_2, NAME_3 …) with their hand-drawn wires; supplies and ground are shared; a connection to a part that is not repeated is left out. Copies stand further on in 3D too. One undo step. Use it for the eighteen servo channels of a hexapod, the lanes of a driver, the sensors of an array.',
+    write: true,
+    input: { partIds: z.array(z.string()).min(1).max(200), count: z.number().int().min(1).max(31), step: z.object({ dx: z.number(), dy: z.number() }).optional() },
+  }, ({ partIds, ...rest }) => run({ type: 'schematic.repeat', ids: partIds, ...rest }));
   tool('mark_no_connect', {
     description: 'Flag pins as left unconnected on purpose (a no-connect flag, as KiCad\'s and Altium\'s), or take the flags away (on: false). A flagged pin is drawn with an ×, the checks stop asking for a flagged supply or ground pin, and the KiCad export writes it as a no-connect, so its ERC accepts it. A connected pin cannot be flagged; connecting a flagged pin takes its flag away. One undo step.',
     write: true,

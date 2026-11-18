@@ -83,6 +83,8 @@ export function useSheetEditing(edit: Editing) {
       void dispatch<{ ids: string[] }>({ type: 'schematic.copy', ids }).then((result) => result && select(result.ids));
     },
     selectAll() { select(edit.symbols.map((sym) => sym.part.id)); },
+    /** The symbols an action asked of one of them acts on: the selection when it holds it, else that one. */
+    chosen,
     noConnect(pin: PinRef, on: boolean) { void dispatch({ type: 'schematic.noConnect', pins: [pin], on }); },
     labels(net: string, labels: boolean) { void dispatch({ type: 'schematic.labels', net, labels }); },
     canPaste: () => !!copiedSymbols(edit.project.id, (id) => edit.project.parts.some((part) => part.id === id))?.length,

@@ -1,4 +1,4 @@
-import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Layers, Maximize, Minus, MoveRight, PanelRight, PenLine, Square, Pencil, Plus, RefreshCw, RotateCw, Rows3, Scan, Search, Settings2, ShieldCheck, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap } from 'lucide-react';
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Layers, Maximize, Minus, MoveRight, PanelRight, PenLine, Square, Pencil, Plus, RefreshCw, RotateCw, Rows3, Ruler, Scan, Search, Settings2, ShieldCheck, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap, Equal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PCB_ALIGN_NAMES, type PcbAlign } from '@core/pcbAlign';
 import type { ShapeKind } from '@core/schematicShapes';
@@ -37,6 +37,8 @@ export interface SheetActions {
   mirrorable(partId: string): boolean;
   copy(partId: string): void;
   duplicate(partId: string): void;
+  /** Repeats the symbols as channels (brief 166, S3): asks how many. */
+  repeat(partId: string): void;
   /** Takes the part out of the robot — the selection when it is in it. */
   remove(partId: string): void;
   /** Changes a standard part's value or package in place; `revaluable` says which parts are standard. */
@@ -68,6 +70,11 @@ export interface SheetActions {
   /** The net classes of the page's board, the one a net is in (brief 166, S2); null on a page of no board. */
   netClassesOf(netId: string): { classes: { id: string; name: string; detail: string }[]; current: string | null } | null;
   setNetClass(netId: string, classId: string | null): void;
+  /** A net's directives on the page's board (brief 166, S3): its pair, the nets it can be paired with, its length; null on a page of no board. */
+  directivesOf(netId: string): { pair: { name: string; sign: 'p' | 'n'; partner: string } | null; partners: { id: string; name: string; pairName: string }[]; length: string | null } | null;
+  pairWith(netId: string, partnerId: string): void;
+  unpair(netId: string): void;
+  lengthTarget(netId: string): void;
   /** Adds where the sheet was right-clicked: a part of a family, a catalogue part, a module, a note. */
   addHere(what: AddHere): void;
   noteHere(): void;
@@ -127,6 +134,20 @@ function netClassItems(netId: string, act: SheetActions): MenuItem[] {
     : [{ label: 'This board has no net classes yet', detail: 'Make them in the PCB place, Board setup → Net classes', disabled: true, run: () => {} }];
   const current = classes.classes.find((item) => item.id === classes.current);
   return [submenu('Net class', <Layers size={ICON} />, items, current ? current.name : classes.classes.length ? 'The board\'s own rules' : 'This board has none yet: PCB → Board setup')];
+}
+
+/** A net's directives (brief 166, S3): its differential pair as a submenu — its other half, or the nets it can be paired with — and its length target. */
+function directiveItems(netId: string, act: SheetActions): MenuItem[] {
+  const now = act.directivesOf(netId);
+  if (!now) return [];
+  const items: MenuItem[] = now.pair
+    ? [{ label: `Pair ${now.pair.name}`, detail: `Its ${now.pair.sign === 'p' ? 'positive' : 'negative'} half, with ${now.pair.partner}`, disabled: true, run: () => {} }, 'separator', { label: 'Take it out of the pair', detail: 'Both halves are single nets again; the pair\'s length and skew go', icon: <Unplug size={ICON} />, run: () => act.unpair(netId) }]
+    : now.partners.length ? now.partners.slice(0, 10).map((item): MenuItem => ({ label: `With ${item.name}`, detail: `Pair ${item.pairName}`, run: () => act.pairWith(netId, item.id) }))
+      : [{ label: 'No other net on this board to pair with', disabled: true, run: () => {} }];
+  return [
+    submenu('Differential pair', <Equal size={ICON} />, items, now.pair ? `${now.pair.name} ${now.pair.sign === 'p' ? '+' : '−'}` : 'Routed side by side with another net'),
+    { label: 'Length target…', detail: now.length ?? 'How long it is routed on the board', icon: <Ruler size={ICON} />, run: () => act.lengthTarget(netId) },
+  ];
 }
 
 /** The Align submenu of a selection of symbols. */
@@ -198,6 +219,7 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
         ...(act.selected > 1 ? [submenu(`Align${many}`, <AlignStartVertical size={ICON} />, alignItems(act))] : []),
         { label: `Copy${many}`, hint: 'Ctrl+C', icon: <Copy size={ICON} />, run: () => act.copy(part.id) },
         { label: `Duplicate${many}`, hint: 'Ctrl+D', icon: <CopyPlus size={ICON} />, run: () => act.duplicate(part.id) },
+        { label: `Repeat as channels…`, detail: 'Copies with their own nets, the supplies shared', icon: <Rows3 size={ICON} />, run: () => act.repeat(part.id) },
         'separator' as const,
       ] : []),
       { label: 'Picture and title…', icon: <Image size={ICON} />, run: () => act.customize({ kind: 'part', id: part.id }) },
@@ -221,6 +243,7 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
         { label: labelled ? 'Draw as wires' : 'Draw as labels', detail: labelled ? 'Wires between its pins again' : 'Its name at each pin, no wire across the page', icon: <Tags size={ICON} />, run: () => act.labels(net.id, !labelled) },
         'separator' as const,
         ...netClassItems(net.id, act),
+        ...directiveItems(net.id, act),
         { label: 'Rename…', icon: <Pencil size={ICON} />, run: () => act.renameNet(net.id) },
         { label: 'Delete connection', hint: 'Del', detail: `Its ${net.nodes.length} pins are left unconnected`, icon: <Trash2 size={ICON} />, run: () => act.removeNet(net.id) },
       ] : []),

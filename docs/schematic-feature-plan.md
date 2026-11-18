@@ -12,7 +12,10 @@ sheet: a pin is **connected to a supply net or to a net by its name**, and the s
 label at that pin. Part ids are reference designators that never change (AGENTS.md section 7), so annotation
 (renumbering) is not built. What follows keeps both.
 
-Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** built for brief 166 (S2 on the owner's "Start S2" the same day) · **S3** the next step.
+Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** built for brief 166 (S2 on the owner's "Start S2" the same day) · **S3** the step
+the owner started the same day ("Start S3"), built in batches — **S3a** built, **S3b** … **S3d** still to come: buses and 45° wires;
+the symbol editor with pins on all four sides of a box, turned connectors, KiCad's symbol libraries and several units of a
+chip; opening a `.kicad_sch`.
 
 ## 1. Placing
 
@@ -24,7 +27,7 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** bui
 | Copy, paste at the pointer, duplicate, with the connections among the copies | ✓ | brief 150 |
 | Power ports (GND, +3V3 …) | S1 | as the pin's "Connect to GND / +3V3 …" (see the model above): the power symbol is drawn at the pin |
 | Net labels | S1 | as the pin's "Connect to a net…": a dialog of the nets, searched, grouped as supplies and signals |
-| Several units of one chip (an op-amp's A / B), a part's alternate symbol | ✗ S3 | a module has one symbol |
+| Several units of one chip (an op-amp's A / B), a part's alternate symbol | ✗ S3c | a module has one symbol |
 
 ## 2. Connecting
 
@@ -37,10 +40,10 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** bui
 | No-connect flags, a net drawn with labels by choice | ✓ | brief 150 |
 | A segment dragged across itself | ✓ | brief 114 |
 | A bend dragged by itself, a wire broken in two | S2 | a selected net's bends are handles; Shift+drag on a segment breaks it into a bend there. Next to a pin the pin holds the bend's height |
-| 45° wires | ✗ S3 | the sheet's wires are orthogonal |
-| Buses (D[0..7]) and bus entries | ✗ S3 | a drawing of several nets as one line; the model needs a bus as a named group of nets |
+| 45° wires | ✗ S3b | the sheet's wires are orthogonal |
+| Buses (D[0..7]) and bus entries | ✗ S3b | a drawing of several nets as one line; the model needs a bus as a named group of nets |
 | Net classes on the sheet | S2 | a wire's right-click has Net class ▸, the page's board's classes with the net's own marked; the same record as Board setup (brief 127) |
-| Directives on the sheet (a differential pair, a net's length) | ✗ S3 | |
+| Directives on the sheet (a differential pair, a net's length) | S3a | a wire's right-click: Differential pair ▸ (the other half of its name first, then a net joining the same parts), Length target…; a tag on the wire says them ("USB + · 50 ±1 mm"). They are the board's routing rules (`Pcb.routing`), the PCB's router and checks read them; `get_schematic_sheet` gives each net's |
 | A connection between boards | ✓ | the System overview; a net's off-page pins are labels with ↗ |
 
 ## 3. Editing
@@ -51,7 +54,7 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** bui
 | **Align and distribute** several symbols | S1 | left, right, top, bottom, centres in a column or a row, spread across or down — one Undo step; `align_schematic_symbols` |
 | Delete what is selected | ✓ | Del; **S1** also in the menus |
 | **Change a standard part's value or package in place** | S1 | "Change value…" in the menu: the same picker, the part keeps its id, its place on the sheet, on the PCB and in 3D, and its connections — `swap_part_module` |
-| Edit a symbol's pins, draw a new symbol | ✗ S3 | a module's pins are its definition (`define_module` for agents) |
+| Edit a symbol's pins, draw a new symbol; a box with pins on all four sides; a connector turned | ✗ S3c | a module's pins are its definition (`define_module` for agents); a box is not turned, its writing would stand on end — pins on four sides do what turning it would |
 | Undo / redo | ✓ | |
 
 ## 4. Documentation on the sheet
@@ -72,7 +75,8 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** bui
 | **Delete a page, remove a board** | S1 | from their menus: the parts stay (a page's parts go to the board's first page; a removed board's parts are left on no board), one Undo step — the window had no way to do it |
 | Rename a board or a page | ✓ | Manage…; **S1** from the menus |
 | Reorder pages | S2 | Move up / Move down on a page's right-click (the first page stays first); `move_schematic_sheet` |
-| Reuse a drawn block (a design block, a channel repeated six times) | ✗ S3 | |
+| A channel repeated N times (multi-channel) | S3a | Repeat as channels… on a selection: N more copies across or down, each with its own nets (PWM_2, PWM_3 …), the supplies shared; `repeat_schematic_parts` |
+| A design block kept and placed again in another project | ✗ | the project has no library of blocks yet |
 
 ## 6. Navigation
 
@@ -89,7 +93,7 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** bui
 | --- | --- | --- |
 | What the sheet shows that it is not; the electrical rules of parts and nets, marked on the sheet | ✓ | brief 150 |
 | **KiCad's ERC in the window**, marked on the sheet | S2 | Check in the dock, ⋮ and the right-click: KiCad checks every page together, its violations are listed by rule and marked at their pins on their pages; `run_schematic_erc` |
-| An ERC matrix of pin kinds the person can set | ✗ S3 | |
+| An ERC matrix of pin kinds the person can set, each rule's severity | S3a | the rule check panel's settings: each of KiCad's 43 rules an error, a warning or ignored, and its pin conflicts map, kept with the project (`electrical/schematic/erc.json`) and written into the KiCad project the check runs on; `set_schematic_erc_settings` |
 
 ## 8. Output and exchange
 
@@ -97,8 +101,8 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** bui
 | --- | --- | --- |
 | KiCad schematic, PDF, SVG, netlist, parts list | ✓ | brief 120 |
 | Notes in the KiCad schematic | S1 | |
-| Open a `.kicad_sch` a person brings | ✗ S3 | the IMP0 reader exists (`spikes/kicad-import`) |
-| KiCad's symbol libraries | ✗ S3 | |
+| Open a `.kicad_sch` a person brings | ✗ S3d | the IMP0 reader exists (`spikes/kicad-import`) |
+| KiCad's symbol libraries | ✗ S3c | |
 
 ## 9. The right-click menus (brief 123), as they are after S1
 
@@ -107,9 +111,10 @@ Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** bui
   check; Select all; Fit; 100 %; the pins shown.
 - **A pin** — Connect from here (a wire with corners), Connect to GND / the board's supplies, Connect to a net…,
   Disconnect from *net*, Mark as not connected — then its unit's items.
-- **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, **Change value…** (a standard part);
+- **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, Repeat as channels…, **Change value…** (a standard part);
   Picture and title, Manage; **Align** (several selected); **Delete**; Show on the PCB, in 3D.
 - **A wire or label** — Details; Select and edit its wires; Route automatically; Draw as labels / wires; Net class ▸;
+  Differential pair ▸; Length target…;
   **Rename…**; **Delete connection**.
 - **A line, an arrow or a rectangle** — Draw it dashed / solid, Turn it into an arrow / take its head away, Delete.
 - **A note** — Edit, Frame on / off, Delete.
@@ -126,3 +131,5 @@ Every S1 feature is a command with its MCP tool: `part.add` takes `schematic` (w
 `remove_schematic_note`), `schematic.align` (`align_schematic_symbols`), `part.swap` (`swap_part_module`).
 `get_schematic_sheet` gives a page's notes. S2 added `run_schematic_erc` / `get_schematic_erc`, `set_schematic_frame`,
 `set_schematic_shape` / `remove_schematic_shapes` and `move_schematic_sheet`; a page's frame and shapes are in its sheet.
+S3a added `set_schematic_erc_settings` / `get_schematic_erc_settings` and `repeat_schematic_parts`; directives are
+`set_pcb_configuration` routing, and `get_schematic_sheet` gives each net's.

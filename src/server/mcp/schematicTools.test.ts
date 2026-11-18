@@ -29,7 +29,7 @@ describe('schematic sheet MCP tools', () => {
   it('creates and reads real page membership with original remote net references', () => {
     const t = fixture();
     try {
-      expect(t.writes).toEqual(['draw_schematic_wires', 'draw_schematic_net_as_labels', 'move_schematic_symbols', 'copy_schematic_parts', 'mark_no_connect', 'align_schematic_symbols', 'set_schematic_note', 'set_schematic_frame', 'set_schematic_shape', 'remove_schematic_shapes', 'move_schematic_sheet', 'remove_schematic_note', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
+      expect(t.writes).toEqual(['draw_schematic_wires', 'draw_schematic_net_as_labels', 'move_schematic_symbols', 'copy_schematic_parts', 'repeat_schematic_parts', 'mark_no_connect', 'align_schematic_symbols', 'set_schematic_note', 'set_schematic_frame', 'set_schematic_shape', 'remove_schematic_shapes', 'move_schematic_sheet', 'remove_schematic_note', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
       const sheet = t.call('create_schematic_sheet', { boardId: 'PCB1', name: 'Power supply' });
       t.call('assign_to_schematic_sheet', { boardId: 'PCB1', sheetId: sheet.id, partIds: [t.parts[1]] });
       expect(t.call('list_schematic_sheets').sheets.map((page: { id: string; parts: string[] }) => ({ id: page.id, parts: page.parts }))).toEqual([{ id: 'SCH1', parts: [t.parts[0]] }, { id: sheet.id, parts: [t.parts[1]] }]);
@@ -89,6 +89,9 @@ describe('schematic sheet MCP tools', () => {
       expect(copied.ids).toHaveLength(2);
       const link = t.store.project.nets.find((net) => net.nodes.some((node) => node.partId === copied.ids[0]))!;
       expect(link.name).toBe('SHEET_LINK_2');
+      const repeated = t.call('repeat_schematic_parts', { partIds: t.parts, count: 2, step: { dx: 0, dy: 600 } });
+      expect(repeated.channels).toHaveLength(2);
+      expect(repeated.channels.map((channel: { ids: string[] }) => t.store.project.nets.find((net) => net.nodes.some((node) => node.partId === channel.ids[0]))!.name)).toEqual(['SHEET_LINK_3', 'SHEET_LINK_4']);
       t.call('mark_no_connect', { pins: [`${r1}.2`] });
       expect(sheet().symbols.find((sym: { part: string }) => sym.part === r1).noConnect).toEqual([`${r1}.2`]);
       expect(() => t.call('mark_no_connect', { pins: [`${r1}.1`] })).toThrow(/disconnect it/);

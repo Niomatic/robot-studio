@@ -14,11 +14,11 @@ function setup(editable = true) {
   const project: Project = { ...createProject('Menu'), parts: [{ id: 'U1', moduleId: 'm', name: 'Gait controller', position: [0, 0, 0], rotation: [0, 0, 0], schematicAppearance: { title: 'ESP32 controller' } }], nets: [{ id: 'N1', name: 'TX', nodes: [] }] };
   const act: SheetActions = {
     editable, allPins: false, selected: 1, details: vi.fn(), customize: vi.fn(), manage: vi.fn(), showIn3D: vi.fn(), showOnPcb: vi.fn(), onBoard: () => false, openCode: vi.fn(), programmable: (id: string) => id === 'U1',
-    turn: vi.fn(), turnable: () => false, mirror: vi.fn(), mirrorable: () => false, copy: vi.fn(), duplicate: vi.fn(), remove: vi.fn(), revalue: vi.fn(), revaluable: () => false, align: vi.fn(),
+    turn: vi.fn(), turnable: () => false, mirror: vi.fn(), mirrorable: () => false, copy: vi.fn(), duplicate: vi.fn(), repeat: vi.fn(), remove: vi.fn(), revalue: vi.fn(), revaluable: () => false, align: vi.fn(),
     selectAll: vi.fn(), connectFrom: vi.fn(), supplies: [{ id: 'G', name: 'GND', ground: true }, { id: 'V', name: '3V3', ground: false }], connectTo: vi.fn(), connectToNet: vi.fn(), netOfPin: () => undefined, disconnect: vi.fn(),
     noConnect: vi.fn(), flagged: () => false, labels: vi.fn(), selectNet: vi.fn(), routeAutomatically: vi.fn(), renameNet: vi.fn(), removeNet: vi.fn(),
     addHere: vi.fn(), noteHere: vi.fn(), editNote: vi.fn(), frameNote: vi.fn(), noteFramed: () => false, removeNote: vi.fn(),
-    add: vi.fn(), newPage: vi.fn(), find: vi.fn(), erc: vi.fn(), netClassesOf: () => null, setNetClass: vi.fn(), drawShape: vi.fn(), shapeOf: () => ({ kind: 'line' as const, dashed: false }), setShape: vi.fn(), removeShape: vi.fn(), frame: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn(),
+    add: vi.fn(), newPage: vi.fn(), find: vi.fn(), erc: vi.fn(), netClassesOf: () => null, setNetClass: vi.fn(), directivesOf: () => null, pairWith: vi.fn(), unpair: vi.fn(), lengthTarget: vi.fn(), drawShape: vi.fn(), shapeOf: () => ({ kind: 'line' as const, dashed: false }), setShape: vi.fn(), removeShape: vi.fn(), frame: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn(),
   };
   return { project, act };
 }
@@ -30,7 +30,7 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     const { project, act } = setup();
     const menu = sheetMenu(project, on({ 'data-part-id': 'U1' }), act);
     expect(menu.title).toBe('U1 · ESP32 controller');
-    expect(labels(menu.items)).toEqual(['Details', 'Wiring', '—', 'Open its code', '—', 'Copy', 'Duplicate', '—', 'Picture and title…', 'Manage…', '—', 'Show in 3D', '—', 'Delete']);
+    expect(labels(menu.items)).toEqual(['Details', 'Wiring', '—', 'Open its code', '—', 'Copy', 'Duplicate', 'Repeat as channels…', '—', 'Picture and title…', 'Manage…', '—', 'Show in 3D', '—', 'Delete']);
     pick(menu.items, 'Details').run();
     expect(act.details).toHaveBeenCalledWith({ part: 'U1' }, 'overview');
     pick(menu.items, 'Wiring').run();
@@ -186,6 +186,25 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     expect(act.setNetClass).toHaveBeenCalledWith('N1', null);
     const none = pick(sheetMenu(project, on({ 'data-net-id': 'N1' }), { ...act, netClassesOf: () => ({ classes: [], current: null }) }).items, 'Net class');
     expect(none.disabled).toBe(true);
+  });
+
+  it('pairs a net with the other half of its name, takes it out of its pair, and sets its length (brief 166, S3)', () => {
+    const { project, act } = setup();
+    expect(labels(sheetMenu(project, on({ 'data-net-id': 'N1' }), act).items)).not.toContain('Differential pair');
+    const single = { ...act, directivesOf: () => ({ pair: null, partners: [{ id: 'N2', name: 'RX', pairName: 'TX/RX' }], length: null }) };
+    const menu = sheetMenu(project, on({ 'data-net-id': 'N1' }), single).items;
+    const pair = pick(menu, 'Differential pair');
+    expect(labels(pair.items!)).toEqual(['With RX']);
+    pick(pair.items!, 'With RX').run();
+    expect(act.pairWith).toHaveBeenCalledWith('N1', 'N2');
+    pick(menu, 'Length target…').run();
+    expect(act.lengthTarget).toHaveBeenCalledWith('N1');
+    const paired = { ...act, directivesOf: () => ({ pair: { name: 'USB', sign: 'p' as const, partner: 'USB_DN' }, partners: [], length: '50 ±1 mm' }) };
+    const items = sheetMenu(project, on({ 'data-net-id': 'N1' }), paired).items;
+    expect(pick(items, 'Differential pair').detail).toBe('USB +');
+    expect(pick(items, 'Length target…').detail).toBe('50 ±1 mm');
+    pick(pick(items, 'Differential pair').items!, 'Take it out of the pair').run();
+    expect(act.unpair).toHaveBeenCalledWith('N1');
   });
 
   it('draws a net with labels, or as wires again', () => {

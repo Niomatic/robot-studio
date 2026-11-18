@@ -22,6 +22,9 @@ import { sheetMenu } from '@/features/wiring/sheetMenu';
 import { SheetNotes, useNoteDrag } from '@/features/wiring/SheetNotes';
 import { SheetShapes, ShapePreview } from '@/features/wiring/SheetShapes';
 import { SheetFrame } from '@/features/wiring/SheetFrame';
+import { SheetDirectives } from '@/features/wiring/SheetDirectives';
+import { directiveTag, directiveText, netDirectives, pairOf, pairPartners, withoutPair, withPair } from '@core/schematicDirectives';
+import { pcbConfiguration } from '@core/pcbConfiguration';
 import { frameGeometry } from '@core/schematicFrame';
 import { shapeBox, type ShapeKind, type SheetShape } from '@core/schematicShapes';
 import { boardLayout, projectBoards } from '@core/boards';
@@ -135,6 +138,9 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const editing = editable && !from ? nets.find((view) => view.net.id === selectedNet && view.links.length) : undefined;
   const wired = useMemo(() => wiredPins(project), [project]);
   const strong = hovered ?? selectedNet;
+  // The board's routing rules the sheet writes on its wires (brief 166, S3): a pair's half, a length.
+  const routing = target.kind === 'board' ? boardLayout(project, target.boardId).routing : undefined;
+  const directives = useMemo(() => new Map(nets.flatMap((view) => { const found = netDirectives(routing, view.net.id); return found ? [[view.net.id, directiveTag(found)] as const] : []; })), [nets, routing]);
   const lit = useMemo(() => {
     const net = strong && project.nets.find((n) => n.id === strong);
     return net ? new Set(net.nodes.map(pinKey)) : null;
@@ -378,6 +384,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       mirrorable: (id) => canMirror(symbolOf(id)?.def),
       copy: (id) => edit.copy(id),
       duplicate: (id) => edit.duplicate(id),
+      repeat: (id) => editable && open({ kind: 'repeat', ids: edit.chosen(id) }),
       paste: edit.canPaste() ? edit.paste : undefined,
       selectAll: edit.selectAll,
       connectFrom: (pin) => { setFrom(pin); setCursor(null); setBends([]); },
@@ -414,6 +421,26 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
         const classes = (record?.classes ?? []).map((item) => ({ id: item.id, name: item.name, detail: `Tracks ${item.trackWidth} mm (${item.minWidth}–${item.maxWidth}) · clearance ${item.clearance} mm` }));
         return { classes, current: record?.assignments.find((item) => item.netId === netId)?.classId ?? null };
       },
+      directivesOf: (netId) => {
+        if (target.kind !== 'board') return null;
+        const pair = pairOf(routing, netId), name = (id: string) => project.nets.find((item) => item.id === id)?.name ?? id;
+        const self = project.nets.find((item) => item.id === netId);
+        const partners = self && !pair ? pairPartners(project.nets, netId, routing, (item) => !!netPowerKind(project, lookup, item)).map((item) => ({ id: item.id, name: item.name, pairName: withPair(undefined, self, item, { width: 1, gap: 1, viaGap: 1 }).pair.name })) : [];
+        const found = netDirectives(routing, netId), length = found?.length ? directiveText({ length: found.length })[0] : null;
+        return { pair: pair ? { name: pair.name, sign: pair.positiveNetId === netId ? 'p' : 'n', partner: name(pair.positiveNetId === netId ? pair.negativeNetId : pair.positiveNetId) } : null, partners, length };
+      },
+      pairWith: (netId, partnerId) => {
+        if (target.kind !== 'board') return;
+        const a = project.nets.find((item) => item.id === netId), b = project.nets.find((item) => item.id === partnerId);
+        if (!a || !b) return;
+        // As the PCB's own pair editor: the net class's track width where it has one, the board's clearance as the gaps.
+        const pcb = boardLayout(project, target.boardId), rules = pcbConfiguration(pcb).rules;
+        const classId = pcb.netClasses?.assignments.find((item) => item.netId === netId)?.classId, cls = pcb.netClasses?.classes.find((item) => item.id === classId);
+        const next = withPair(routing, a, b, { width: cls?.trackWidth ?? rules.signalWidth, gap: rules.clearance, viaGap: rules.clearance }).routing;
+        void dispatch({ type: 'pcb.configure', projectId: project.id, boardId: target.boardId, configuration: { routing: next }, expected: { routing: routing ?? null } });
+      },
+      unpair: (netId) => target.kind === 'board' && void dispatch({ type: 'pcb.configure', projectId: project.id, boardId: target.boardId, configuration: { routing: withoutPair(routing, netId) }, expected: { routing: routing ?? null } }),
+      lengthTarget: (netId) => target.kind === 'board' && open({ kind: 'length', boardId: target.boardId, netId }),
       setNetClass: (netId, classId) => {
         if (target.kind !== 'board') return;
         const record = boardLayout(project, target.boardId).netClasses;
@@ -438,6 +465,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
         <rect x={-20000} y={-20000} width={40000} height={40000} fill="url(#schematic-grid)" onPointerDown={onBackground} />
         {page?.frame && target.kind === 'board' && <SheetFrame frame={page.frame} title={`${project.name} — ${page.name}`} board={projectBoards(project).find((board) => board.id === target.boardId)?.name ?? target.boardId} page={`${boardSheets(project, target.boardId).findIndex((item) => item.id === page.id) + 1} of ${boardSheets(project, target.boardId).length}`} edited={page.editedAt} block={project.titleBlock} />}
         {nets.map((view) => <NetLines key={view.net.id} view={view} strong={strong === view.net.id} faded={!!strong && strong !== view.net.id} onPick={() => onNet(view.net.id)} onHover={(over) => setHovered(over ? view.net.id : null)} />)}
+        {directives.size > 0 && <SheetDirectives nets={nets} symbols={symbols} directives={directives} strong={strong} />}
         {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => onGrab(e, sym.part.id)} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} onCode={sym.code ? () => openCode({ partId: sym.part.id, path: sym.code!.path, line: 1 }) : undefined} />)}
         {touches.map((touch) => <circle key={pinKey(touch.pin)} className="pin-touch" cx={touch.x} cy={touch.y} r={9}><title>{`${pinKey(touch.pin)} joins ${touch.label}`}</title></circle>)}
         <SheetNotes notes={notes} selected={note} moving={noteDrag.moving} onGrab={(e, item) => { if (e.button !== 0 || !editable) return; e.stopPropagation(); setNote(item.id); select([]); selectNet(null); noteDrag.begin(e, item.id); }} />

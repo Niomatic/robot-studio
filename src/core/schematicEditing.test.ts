@@ -211,6 +211,32 @@ describe('copying symbols on the sheet', () => {
     expect(s.part((onto.ids as string[])[0]).schematicSheetId).toBe(second);
     expect(() => s.run({ type: 'schematic.copy', ids: [u1], sheetId: second })).toThrow(/with its board/);
   });
+
+  it('repeats a piece of circuit as channels, each with its own nets, a supply shared, one Undo step (brief 166, S3)', () => {
+    const s = sheet();
+    const [u1, r1] = [s.add(BOX.id, 100, 100), s.add(RESISTOR, 400, 100)];
+    s.run({ type: 'net.connect', pins: [{ partId: u1, pinId: 'RA' }, { partId: r1, pinId: '1' }], name: 'PWM' });
+    s.run({ type: 'net.connect', pins: [{ partId: u1, pinId: 'GND' }, { partId: r1, pinId: '2' }] });
+    const before = s.project;
+    const result = s.run({ type: 'schematic.repeat', ids: [u1, r1], count: 3, step: { dx: 0, dy: 400 } });
+    const channels = result.channels as { ids: string[] }[];
+    expect(channels).toHaveLength(3);
+    expect(channels.map((channel) => s.part(channel.ids[0]).schematic)).toEqual([{ x: 100, y: 500 }, { x: 100, y: 900 }, { x: 100, y: 1300 }]);
+    const netOf = (partId: string, pinId: string) => s.project.nets.find((net) => net.nodes.some((node) => node.partId === partId && node.pinId === pinId))!;
+    expect(channels.map((channel) => netOf(channel.ids[0], 'RA').name)).toEqual(['PWM_2', 'PWM_3', 'PWM_4']);
+    // Ground is one net for every channel.
+    expect(new Set([u1, ...channels.map((channel) => channel.ids[0])].map((id) => netOf(id, 'GND').id)).size).toBe(1);
+    // In 3D each channel stands further on than the one before.
+    const x = channels.map((channel) => s.part(channel.ids[0]).position[0]);
+    expect(x[0] < x[1] && x[1] < x[2]).toBe(true);
+    // Without a step they go across, as far apart as the piece is wide and a gap.
+    const across = applyCommand(before, { type: 'schematic.repeat', ids: [u1, r1], count: 1 }, lookup).project;
+    const copy = across.parts.at(-2)!;
+    expect(copy.schematic!.y).toBe(100);
+    expect(copy.schematic!.x).toBeGreaterThan(400);
+    expect(() => s.run({ type: 'schematic.repeat', ids: [u1], count: 0 })).toThrow(/1 to 31/);
+    expect(() => s.run({ type: 'schematic.repeat', ids: [u1], count: 2, step: { dx: 0, dy: 0 } })).toThrow(/not both 0/);
+  });
 });
 
 describe('what a sheet shows that it is not', () => {

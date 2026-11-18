@@ -222,3 +222,8 @@
 .schematic-workspace .sheet-shape.selected .sheet-shape-line { stroke: var(--accent); stroke-width: 2.2; }
 .schematic-workspace .sheet-shape-preview { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 4; pointer-events: none; }
 .schematic-dialog .schematic-frame-heading { margin: 20px 0 2px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+/* A net's directives on its wire (brief 166, S3): its differential pair and its length, a quiet tag in the wire's colour. */
+.schematic-workspace .sheet-directive rect { fill: var(--bg-1); stroke: var(--sch-wire); stroke-width: 1; }
+.schematic-workspace .sheet-directive path { stroke: var(--sch-wire); stroke-width: 1.4; fill: none; }
+.schematic-workspace .sheet-directive text { fill: var(--sch-wire); font: 500 10px var(--mono); }
+.schematic-workspace .sheet-directive.strong rect { stroke-width: 1.8; }
