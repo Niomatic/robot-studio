@@ -3789,6 +3789,10 @@ Evidence: `docs/verification/2026-11-15-pcb-netclasses.md`.
 
 ### Things that bit us (read before you repeat them)
 
+- **`kicad-cli pcb export pdf --mode-single` ignores `--common-layers`.** The board outline given there was simply not
+  plotted — the fabrication drawing and brief 158's assembly drawings came out without their board. On one page, the
+  outline is one of `--layers`; `--common-layers` works with `--mode-multipage` only. Look at what KiCad plotted (rasterise
+  it, `magick -density 110 file.pdf`), not only that the file is there.
 - **One custom rule KiCad cannot read drops them all, silently.** A `.kicad_dru` with one rule whose expression KiCad's CLI
   does not know made `kicad-cli pcb drc` apply none of the file — the net classes' widths included — and report nothing
   wrong. So every rule written for KiCad is built from checked pieces only (names on one line, literal net names, known

@@ -34,7 +34,7 @@ export function nativeGraphic(graphic: PcbGraphic, origin: { x: number; y: numbe
       const { text } = dimensionGeometry(graphic), precision = units === 'mm' ? 2 : units === 'in' ? 3 : 0;
       return [`(dimension (type aligned) ${layer} (uuid ${quote(graphicUuid(graphic.id))}) (pts (xy ${xy(graphic.from)}) (xy ${xy(graphic.to)})) (height ${number(-graphic.offset)}) (format (prefix "") (suffix "") (units ${DIMENSION_UNITS[units]}) (units_format 1) (precision ${precision}) (suppress_zeroes yes)) (style (thickness ${number(graphic.width)}) (arrow_length 1.27) (text_position_mode 0) (arrow_direction outward) (extension_height 0.58642) (extension_offset 0.5) (keep_text_aligned yes)) (gr_text "" (at ${xy(text)} 0) ${layer} (uuid ${quote(graphicUuid(`${graphic.id}:text`))}) (effects (font (size ${number(graphic.height)} ${number(graphic.height)}) (thickness ${number(graphic.width)})))))`];
     }
-    case 'text': return [`(gr_text ${quote(graphic.text)} (at ${xy(graphic.at)} ${number(graphic.rotation)}) ${layer} (uuid ${quote(graphicUuid(graphic.id))}) (effects (font (size ${number(graphic.height)} ${number(graphic.height)}) (thickness ${number(graphic.width)}))${graphicSide(graphic.layer) === 'bottom' ? ' (justify mirror)' : ''}))`];
+    case 'text': return [`(gr_text ${quote(graphic.text)} (at ${xy(graphic.at)} ${number(graphic.rotation)}) ${layer} (uuid ${quote(graphicUuid(graphic.id))}) (effects (font (size ${number(graphic.height)} ${number(graphic.height)}) (thickness ${number(graphic.width)}))${graphicSide(graphic.layer) === 'bottom' ? ' (justify mirror)' : graphic.justify === 'left' ? ' (justify left)' : ''}))`];
   }
 }
 

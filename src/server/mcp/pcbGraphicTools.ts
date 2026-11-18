@@ -23,6 +23,7 @@ const graphic = z.object({
   text: z.string().max(120).optional().describe('text: what is printed (Latin, Greek, Cyrillic, digits, signs: what KiCad\'s font draws). Mirrored automatically on a bottom layer.'),
   height: z.number().optional().describe(`text, dimension: capital-letter height in mm (default 1; ${SILK_MIN_TEXT} mm and more prints legibly).`),
   rotation: z.number().optional().describe('text: degrees counter-clockwise.'),
+  justify: z.enum(['left', 'center']).optional().describe('text: "left" puts the start of the text at `at` — notes that line up, top side and drawing only; centred by default.'),
 }).strict();
 const mask = z.object({
   expansion: z.number().min(0).max(1).optional().describe('How far the mask opening stands off every pad, mm (KiCad\'s pad_to_mask_clearance; default 0 — a board house adds its own).'),

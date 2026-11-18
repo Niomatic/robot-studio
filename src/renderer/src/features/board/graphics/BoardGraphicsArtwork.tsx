@@ -33,7 +33,7 @@ function shape(graphic: PcbGraphic, color: string, extra: { pointerEvents?: 'non
       // KiCad's height is a capital letter's; this font's capitals are some 0.7 of its size. Bottom text reads mirrored, as it is printed;
       // it is drawn as long as KiCad's stroke font writes it, so what lines up on the board lines up here.
       const mirror = graphicSide(graphic.layer) === 'bottom' ? ' scale(-1,1)' : '';
-      return <text transform={`translate(${graphic.at[0]},${graphic.at[1]}) rotate(${-graphic.rotation})${mirror}`} fontSize={graphic.height / .7} textLength={textLength(graphic)} lengthAdjust="spacingAndGlyphs" fontFamily="var(--font)" fontWeight={graphic.width / graphic.height > .18 ? 700 : 500} textAnchor="middle" dominantBaseline="central" fill={color} fillOpacity={mask ? .55 : 1} {...extra}>{graphic.text}</text>;
+      return <text transform={`translate(${graphic.at[0]},${graphic.at[1]}) rotate(${-graphic.rotation})${mirror}`} fontSize={graphic.height / .7} textLength={textLength(graphic)} lengthAdjust="spacingAndGlyphs" fontFamily="var(--font)" fontWeight={graphic.width / graphic.height > .18 ? 700 : 500} textAnchor={graphic.justify === 'left' ? 'start' : 'middle'} dominantBaseline="central" fill={color} fillOpacity={mask ? .55 : 1} {...extra}>{graphic.text}</text>;
     }
   }
 }

@@ -28,7 +28,7 @@ it('native KiCad reads the fabrication drawing: its dimensions measure the board
   expect(read.code, read.stderr).toBe(0);
   expect(read.stdout.trim().split(/\r?\n/).sort()).toEqual([`${project.pcb.height} mm`, `${project.pcb.width} mm`].sort());
   const pdf = join(folder, 'drawing.pdf');
-  const plot = await runKicad(cli.path!, ['pcb', 'export', 'pdf', '--mode-single', '--layers', 'Dwgs.User', '--common-layers', 'Edge.Cuts', '--output', pdf, board], { timeoutMs: 60_000 });
+  const plot = await runKicad(cli.path!, ['pcb', 'export', 'pdf', '--mode-single', '--black-and-white', '--layers', 'Dwgs.User,Edge.Cuts', '--output', pdf, board], { timeoutMs: 60_000 });
   expect(plot.code, plot.stderr).toBe(0);
   expect(statSync(pdf).size).toBeGreaterThan(1000);
 }, 120_000);

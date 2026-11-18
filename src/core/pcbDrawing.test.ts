@@ -31,6 +31,10 @@ it('a dimension lives on the fabrication drawing, measures its two points and st
   expect(normalizePcbGraphic({ id: 'N', layer: 'drawing', kind: 'text', at: [30, 55], text: 'NOTE' }, pcb)).toMatchObject({ at: [30, 55] });
   expect(() => normalizePcbGraphic({ id: 'N', layer: 'top-silk', kind: 'text', at: [30, 55], text: 'NOTE' }, pcb)).toThrow(/on the board/);
   expect(() => normalizePcbGraphic({ id: 'F', layer: 'drawing', kind: 'text', at: [30, 200], text: 'FAR' }, pcb)).toThrow(/within 80 mm/);
+  // Left-justified text starts at its point (notes that line up); on the bottom KiCad would turn it round, so it is refused there.
+  const note = normalizePcbGraphic({ id: 'L', layer: 'drawing', kind: 'text', at: [0, 50], text: 'NOTE', justify: 'left' }, pcb);
+  expect(pcbGraphicBox(note)[0]).toBeGreaterThanOrEqual(-.2);
+  expect(() => normalizePcbGraphic({ id: 'B', layer: 'bottom-silk', kind: 'text', at: [10, 10], text: 'X', justify: 'left' }, pcb)).toThrow(/bottom/);
   // Nothing on the drawing is made, so no print minima are asked of it.
   expect(pcbGraphicIssues({ ...pcb, graphics: [normalizePcbGraphic({ id: 'T', layer: 'drawing', kind: 'text', at: [5, 50], text: 'small', height: .5 }, pcb)] }, 'PCB1', 'Board')).toEqual([]);
 });

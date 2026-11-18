@@ -1,7 +1,7 @@
 import { pcbPads } from './pcb';
 import { pcbConfiguration } from './pcbConfiguration';
 import { resolvedFootprint } from './pcbFootprint';
-import { normalizePcbGraphic, textLength, type PcbGraphic } from './pcbGraphics';
+import { normalizePcbGraphic, type PcbGraphic } from './pcbGraphics';
 import type { ModuleLookup, Project } from './types';
 
 /**
@@ -44,13 +44,14 @@ export function fabricationNotes(project: Project, lookup: ModuleLookup): string
 /** The generated part of the drawing: two dimensions round the outline, and the notes under the board. */
 export function fabricationDrawing(project: Project, lookup: ModuleLookup): PcbGraphic[] {
   const pcb = project.pcb, height = 1.2, step = 2.4, top = pcb.height + 8;
-  const at = (line: string, size: number, y: number) => [+(textLength({ text: line, height: size }) / 2).toFixed(3), +y.toFixed(3)] as [number, number];
+  const at = (y: number) => [0, +y.toFixed(3)] as [number, number];
   const notes = fabricationNotes(project, lookup);
   const raw: unknown[] = [
     { id: 'DIM_BOARD_W', layer: 'drawing', kind: 'dimension', from: [0, 0], to: [pcb.width, 0], offset: 6, height: 1.5 },
     { id: 'DIM_BOARD_H', layer: 'drawing', kind: 'dimension', from: [0, pcb.height], to: [0, 0], offset: 6, height: 1.5 },
-    { id: 'FAB_NOTES', layer: 'drawing', kind: 'text', at: at('FABRICATION NOTES', 1.6, top), text: 'FABRICATION NOTES', height: 1.6 },
-    ...notes.map((line, i) => ({ id: `FAB_NOTE_${i + 1}`, layer: 'drawing', kind: 'text', at: at(line, height, top + 3 + i * step), text: line, height })),
+    // Left-justified, so the notes start on one line however KiCad's font measures them.
+    { id: 'FAB_NOTES', layer: 'drawing', kind: 'text', at: at(top), text: 'FABRICATION NOTES', height: 1.6, justify: 'left' },
+    ...notes.map((line, i) => ({ id: `FAB_NOTE_${i + 1}`, layer: 'drawing', kind: 'text', at: at(top + 3 + i * step), text: line, height, justify: 'left' })),
   ];
   return raw.map((graphic) => normalizePcbGraphic(graphic, pcb));
 }

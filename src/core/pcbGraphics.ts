@@ -24,7 +24,7 @@ export type PcbGraphic = GraphicBase & (
   | { kind: 'circle'; center: Vec2; radius: number; filled: boolean }
   | { kind: 'polygon'; points: Vec2[]; filled: boolean }
   /** `height` is the height of a capital letter, mm; text on a bottom layer is written mirrored, to read from below. */
-  | { kind: 'text'; at: Vec2; text: string; height: number; rotation: number }
+  | { kind: 'text'; at: Vec2; text: string; height: number; rotation: number; /** 'left': `at` is where the text starts (notes that line up); absent, its centre. */ justify?: 'left' }
   /**
    * A dimension on the fabrication drawing (brief 159): the distance from `from` to `to`, drawn `offset` mm to the left of
    * that direction as the board is seen (above a left-to-right one), its value written with `height` mm text.
@@ -74,7 +74,7 @@ function points(value: unknown, min: number, label: string, pcb?: Area): Vec2[] 
 
 /** One graphic, checked as a command or a saved board takes it; omitted fields take their usual values. */
 export function normalizePcbGraphic(value: unknown, pcb?: Pick<Pcb, 'width' | 'height'>): PcbGraphic {
-  const shapeKeys = { line: ['points'], rect: ['from', 'to', 'filled'], circle: ['center', 'radius', 'filled'], polygon: ['points', 'filled'], text: ['at', 'text', 'height', 'rotation'], dimension: ['from', 'to', 'offset', 'height'] } as const;
+  const shapeKeys = { line: ['points'], rect: ['from', 'to', 'filled'], circle: ['center', 'radius', 'filled'], polygon: ['points', 'filled'], text: ['at', 'text', 'height', 'rotation', 'justify'], dimension: ['from', 'to', 'offset', 'height'] } as const;
   const kind = (value as { kind?: unknown } | null)?.kind;
   if (!PCB_GRAPHIC_KINDS.includes(kind as PcbGraphicKind)) fail(`A board graphic's kind must be one of ${PCB_GRAPHIC_KINDS.join(', ')}.`);
   object(value, ['id', 'layer', 'kind', 'width', 'locked', ...shapeKeys[kind as PcbGraphicKind]], 'Board graphic');
@@ -109,7 +109,11 @@ export function normalizePcbGraphic(value: unknown, pcb?: Pick<Pcb, 'width' | 'h
       if (!PRINTABLE.test(value.text)) fail('Board text may hold Latin, Greek and Cyrillic letters, digits, signs and Ω ° ± µ ≤ ≥ arrows: what KiCad\'s font prints.');
       const height = number(value.height ?? 1, .3, 50, 'Text height (mm)');
       const rotation = ((number(value.rotation ?? 0, -360, 360, 'Text rotation (degrees)') % 360) + 360) % 360;
-      return { ...base, kind: 'text', at: point(value.at, 'Text position', pcb), text: value.text, height, rotation, width: number(value.width ?? Math.max(.1, +(height * .15).toFixed(3)), .05, height / 3, `Text stroke (mm, at most a third of its ${height} mm height)`) };
+      if (value.justify !== undefined && value.justify !== 'left' && value.justify !== 'center') fail('Text is justified left or centre.');
+      // Mirrored, KiCad turns justification round too: left-justified text is for the top side and the drawing.
+      if (value.justify === 'left' && graphicSide(base.layer) === 'bottom') fail('Left-justified text is for the top side and the drawing; on the bottom it is centred.');
+      const justify = value.justify === 'left' ? { justify: 'left' as const } : {};
+      return { ...base, kind: 'text', at: point(value.at, 'Text position', pcb), text: value.text, height, rotation, ...justify, width: number(value.width ?? Math.max(.1, +(height * .15).toFixed(3)), .05, height / 3, `Text stroke (mm, at most a third of its ${height} mm height)`) };
     }
     case 'dimension': {
       const from = point(value.from, 'Dimension start', pcb), to = point(value.to, 'Dimension end', pcb);
@@ -145,8 +149,8 @@ export const textLength = (graphic: { text: string; height: number }): number =>
 
 /** The corners of a text's box, turned with it, about its centre (KiCad centres text on its position). */
 export function textCorners(graphic: Extract<PcbGraphic, { kind: 'text' }>): Vec2[] {
-  const w = textLength(graphic) / 2, h = graphic.height * .7, a = -graphic.rotation * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-  return ([[-w, -h], [w, -h], [w, h], [-w, h]] as Vec2[]).map(([x, y]) => [graphic.at[0] + x * c - y * s, graphic.at[1] + x * s + y * c]);
+  const w = textLength(graphic) / 2, h = graphic.height * .7, a = -graphic.rotation * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), from = graphic.justify === 'left' ? 0 : -w, to = from + 2 * w;
+  return ([[from, -h], [to, -h], [to, h], [from, h]] as Vec2[]).map(([x, y]) => [graphic.at[0] + x * c - y * s, graphic.at[1] + x * s + y * c]);
 }
 
 type Dimension = Extract<PcbGraphic, { kind: 'dimension' }>;

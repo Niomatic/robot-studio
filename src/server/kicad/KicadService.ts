@@ -165,10 +165,10 @@ export class KicadService {
     await invoke(['pcb', 'export', 'ipcd356', '--output', at('netlist/robot.d356'), board]);
     const { stack } = pcbConfiguration(pcb).stackup, copper = nativePlotLayers(pcb).filter((layer) => layer.endsWith('.Cu'));
     const side = (front: boolean) => [front ? 'F.Fab' : 'B.Fab', front ? 'F.Courtyard' : 'B.Courtyard', ...(stack.silkscreen[front ? 'top' : 'bottom'] ? [front ? 'F.SilkS' : 'B.SilkS'] : [])].join(',');
-    for (const front of [true, false]) await invoke(['pcb', 'export', 'pdf', '--mode-single', '--include-border-title', '--sketch-pads-on-fab-layers', '--layers', side(front), '--common-layers', 'Edge.Cuts', ...(front ? [] : ['--mirror']), '--output', at(`assembly/assembly-${front ? 'top' : 'bottom'}.pdf`), board]);
+    for (const front of [true, false]) await invoke(['pcb', 'export', 'pdf', '--mode-single', '--include-border-title', '--sketch-pads-on-fab-layers', '--layers', `${side(front)},Edge.Cuts`, ...(front ? [] : ['--mirror']), '--output', at(`assembly/assembly-${front ? 'top' : 'bottom'}.pdf`), board]);
     await invoke(['pcb', 'export', 'pdf', '--mode-multipage', '--include-border-title', '--layers', copper.join(','), '--common-layers', 'Edge.Cuts', '--output', at('review/copper-layers.pdf'), board]);
     // The fabrication drawing (brief 159): its dimensions and notes with the board's outline, when the board has one.
-    if (pcb.graphics?.some((graphic) => isDrawingLayer(graphic.layer))) await invoke(['pcb', 'export', 'pdf', '--mode-single', '--include-border-title', '--layers', 'Dwgs.User', '--common-layers', 'Edge.Cuts', '--output', at('fabrication/drawing.pdf'), board]);
+    if (pcb.graphics?.some((graphic) => isDrawingLayer(graphic.layer))) await invoke(['pcb', 'export', 'pdf', '--mode-single', '--include-border-title', '--black-and-white', '--layers', 'Dwgs.User,Edge.Cuts', '--output', at('fabrication/drawing.pdf'), board]);
     await invoke(['pcb', 'export', 'stats', '--format', 'json', '--units', 'mm', '--output', at('stats.json'), board]);
     for (const path of written) if (!existsSync(join(folder, path)) || !statSync(join(folder, path)).size) throw new Error(`KiCad returned success without ${path}.`);
     return written;
