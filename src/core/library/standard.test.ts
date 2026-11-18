@@ -147,3 +147,19 @@ describe('the standard library of board components (brief 134)', () => {
     expect(() => applyCommand(createProject(), { type: 'part.add', moduleId: 'std.l.0805.11u' }, () => undefined)).toThrow();
   });
 });
+
+describe('the standard parts\' marking (brief 168)', () => {
+  it('prints on the silkscreen what KiCad\'s library prints: an outline for every package but KiCad\'s own bare 0402 inductor, and polarity on every polarised one', () => {
+    for (const family of FAMILIES) for (const technology of family.technologies) for (const pkg of technology.packages) {
+      const { name, footprint } = libraryFootprint(pkg.footprint);
+      // KiCad leaves L_0402_1005Metric without silkscreen: its lines would stand on the pads.
+      if (name === 'L_0402_1005Metric') { expect(footprint.silk).toEqual([]); continue; }
+      expect(footprint.silk.length, name).toBeGreaterThan(0);
+      // A polarised part says which pin is +: its marking is not the same seen from the other end, as a plain outline is.
+      if (technology.polarized) {
+        const key = ([x, y]: number[]) => `${Math.round(x * 100)},${Math.round(y * 100)}`, points = new Set(footprint.silk.flat().map(key));
+        expect(footprint.silk.flat().some(([x, y]) => !points.has(key([-x, y]))), name).toBe(true);
+      }
+    }
+  });
+});

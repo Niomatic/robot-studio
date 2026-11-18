@@ -5,7 +5,7 @@ import { electricalRole } from '@core/electricalRole';
 import { footprintSize, geometryBounds, unionBounds } from '@core/geometry';
 import { DEG2RAD, poseMatrix } from '@core/math';
 import { PCB_MODEL_ASSETS, pcbModelAsset } from '@core/pcbModelAssets';
-import { resolvedFootprint, type PcbFootprintModel } from '@core/pcbFootprint';
+import { resolvedFootprint, uprightMark, type PcbFootprintModel, type PcbSilkMark } from '@core/pcbFootprint';
 import { pcbConfiguration, type PcbCopperLayer } from '@core/pcbConfiguration';
 import { padPosition, pcbPads } from '@core/pcb';
 import type { PcbPolygon } from '@core/pcbZones';
@@ -39,6 +39,8 @@ export interface Board3DScene {
   /** The silkscreen and mask openings (brief 155) and the footprints' own silkscreen, in scene coordinates. */
   graphics?: PcbGraphic[];
   footprintSilk?: { side: 'top' | 'bottom'; outline: Vec2[] }[];
+  /** The footprints' silkscreen marks (brief 168) in scene coordinates; a text's angle as a graphic's of its side. */
+  footprintMarks?: { side: 'top' | 'bottom'; mark: SceneSilkMark }[];
   /** Vias under the mask: the ink prints over them. */
   tentVias?: boolean;
   warnings: string[]; missingModules: string[];
@@ -131,6 +133,10 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
   }
   // A graphic's coordinates go into the scene as points do; a text's angle stays counter-clockwise seen from above.
   const graphics = (pcb.graphics ?? []).map((graphic) => sceneGraphic(graphic, point));
+  const footprintMarks = local.parts.flatMap((part) => {
+    const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
+    return placement && def ? (resolvedFootprint(def).silkMarks ?? []).map((mark) => ({ side: placement.side, mark: sceneMark(mark, placement, point) })) : [];
+  });
   const footprintSilk = local.parts.flatMap((part) => {
     const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
     return placement && def ? (resolvedFootprint(def).silk ?? []).map((outline) => ({ side: placement.side, outline: outline.map((at) => point(padPosition(placement, at))) })) : [];
@@ -153,7 +159,26 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
   if (invalidHoles) warnings.push(`${invalidHoles} overlapping or edge-crossing bores are not cut in this preview; inspect the design rules.`);
   const fallbackPins = components.reduce((count, item) => count + (item.def.footprint?.pads === undefined ? item.def.pins?.filter((pin) => !pin.pos).length ?? 0 : 0), 0);
   if (fallbackPins) warnings.push(`${fallbackPins} pins use the model's generic 2.54 mm fallback row.`);
-  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, masks: { top: stack.masks.top?.color ?? null, bottom: stack.masks.bottom?.color ?? null }, silkscreen: stack.silkscreen, layers, dielectric, pads, vias, holes, components, missingModules, warnings, zones, regionOutlines, zoneFillStatus: zoneDisplay.status, ...(pcb.outline ? { outline: (({ outer, holes }) => ({ outer: outer.map(point), holes: holes.map((ring) => ring.map(point)) }))(boardShape(pcb)) } : {}), graphics, footprintSilk, tentVias: pcbMask(pcb).tentVias, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
+  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, masks: { top: stack.masks.top?.color ?? null, bottom: stack.masks.bottom?.color ?? null }, silkscreen: stack.silkscreen, layers, dielectric, pads, vias, holes, components, missingModules, warnings, zones, regionOutlines, zoneFillStatus: zoneDisplay.status, ...(pcb.outline ? { outline: (({ outer, holes }) => ({ outer: outer.map(point), holes: holes.map((ring) => ring.map(point)) }))(boardShape(pcb)) } : {}), graphics, footprintSilk, footprintMarks, tentVias: pcbMask(pcb).tentVias, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
+}
+
+export type SceneSilkMark = { kind: 'text'; text: string; at: Vec2; size: number; rotation: number; align: 'left' | 'center' | 'right' } | { kind: 'fill'; points: Vec2[] } | { kind: 'dot'; at: Vec2; radius: number };
+
+/**
+ * A footprint's mark in scene coordinates. A text's angle is the direction it reads in, seen from above, as a graphic of its side
+ * keeps it: on the bottom 180° less, its text reading from below.
+ */
+function sceneMark(raw: PcbSilkMark, placement: PcbPlacement, point: (at: Vec2) => Vec2): SceneSilkMark {
+  const mark = uprightMark(raw, placement), place = (at: Vec2) => point(padPosition(placement, at));
+  switch (mark.kind) {
+    case 'fill': return { kind: 'fill', points: mark.points.map(place) };
+    case 'dot': return { kind: 'dot', at: place(mark.at), radius: mark.radius };
+    case 'text': {
+      const a = (mark.rotation ?? 0) * Math.PI / 180, from = padPosition(placement, mark.at), to = padPosition(placement, [mark.at[0] + Math.cos(a), mark.at[1] + Math.sin(a)]);
+      const above = Math.atan2(from[1] - to[1], to[0] - from[0]) * 180 / Math.PI;
+      return { kind: 'text', text: mark.text, at: place(mark.at), size: mark.size, rotation: placement.side === 'bottom' ? above - 180 : above, align: mark.align ?? 'center' };
+    }
+  }
 }
 
 /** A board graphic with its points in scene coordinates. */

@@ -1,11 +1,11 @@
-import { ArrowUpRight, CircleDot, MoveHorizontal, Crosshair, CircleDashed, Focus, Layers2, LockKeyhole, PanelRight, PenTool, RefreshCw, Ruler, RotateCw, Scan, Scissors, Shield, SlidersHorizontal, Spline, SquareDashed, Trash2, Type, UnlockKeyhole } from 'lucide-react';
+import { ArrowUpRight, CircleDot, FlipVertical2, MoveHorizontal, Crosshair, CircleDashed, Focus, Layers2, LockKeyhole, PanelRight, PenTool, RefreshCw, Ruler, RotateCw, Scan, Scissors, Shield, SlidersHorizontal, Spline, SquareDashed, Trash2, Type, UnlockKeyhole } from 'lucide-react';
 import { PCB_ALIGN_NAMES, PCB_ALIGNS, type PcbAlign } from '@core/pcbAlign';
 import type { MenuItem } from '@/ui/ContextMenu';
 
 /** What the menu is about: the selected component, else the selected copper, else the board itself. */
 export interface BoardMenuState {
   board: string;
-  part: { id: string; name: string; placed: boolean } | null;
+  part: { id: string; name: string; placed: boolean; side?: 'top' | 'bottom' } | null;
   /** Id of the selected track or via. */
   copper: string | null;
   /** Properties are showing. */
@@ -29,6 +29,8 @@ export interface BoardMenuActions {
   properties(): void;
   focus(): void;
   rotate(): void;
+  /** The component — or the components selected — to the other side of the board (brief 168). */
+  flip(): void;
   remove(): void;
   schematic(): void;
   robot(): void;
@@ -104,6 +106,8 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
       ...PCB_ALIGNS.slice(0, 6).map((how): MenuItem => ({ label: PCB_ALIGN_NAMES[how], icon: <AlignIcon how={how} />, run: () => align(how) })),
       'separator',
       ...PCB_ALIGNS.slice(6).map((how): MenuItem => ({ label: PCB_ALIGN_NAMES[how], disabled: count < 3, icon: <AlignIcon how={how} />, run: () => align(how) })),
+      'separator',
+      { label: 'Flip to the other side', hint: 'L', icon: <FlipVertical2 size={ICON} />, run: act.flip },
     ] };
   }
   if (state.part) {
@@ -111,6 +115,7 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
       properties,
       { label: 'Focus', disabled: !state.part.placed, icon: <Focus size={ICON} />, run: act.focus },
       { label: 'Rotate 90°', hint: 'R', disabled: !state.part.placed, icon: <RotateCw size={ICON} />, run: act.rotate },
+      { label: state.part.side === 'bottom' ? 'Flip to the top side' : 'Flip to the bottom side', hint: 'L', disabled: !state.part.placed, icon: <FlipVertical2 size={ICON} />, run: act.flip },
       'separator',
       { label: 'Show on the schematic', icon: <ArrowUpRight size={ICON} />, run: act.schematic },
       { label: 'Show on the robot', icon: <ArrowUpRight size={ICON} />, run: act.robot },

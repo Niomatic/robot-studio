@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { CanvasTexture, DoubleSide, SRGBColorSpace } from 'three';
 import type { PcbGraphic, PcbGraphicLayer } from '@core/pcbGraphics';
 import type { Vec2 } from '@core/types';
-import type { Board3DScene } from './board3d';
+import type { Board3DScene, SceneSilkMark } from './board3d';
 import { boardPadOutline } from './boardGeometry';
 
 /** Display finishes: bare copper as a silver finish, the bare laminate under an opening, the ink. Not a claimed process. */
@@ -21,7 +21,8 @@ function paint(scene: Board3DScene, side: 'top' | 'bottom', hidden: PcbGraphicLa
   const printed = scene.silkscreen[side] && !hidden.includes(`${side}-silk`);
   const silk = printed ? graphics.filter((graphic) => graphic.layer === `${side}-silk`) : [];
   const outlines = printed ? (scene.footprintSilk ?? []).filter((item) => item.side === side).map((item) => item.outline) : [];
-  if (!openings.length && !silk.length && !outlines.length) return null;
+  const marks = printed ? (scene.footprintMarks ?? []).filter((item) => item.side === side).map((item) => item.mark) : [];
+  if (!openings.length && !silk.length && !outlines.length && !marks.length) return null;
   // As fine as the review overlay's texture; the canvases that only stencil are let go once used.
   const scale = Math.min(20, 2048 / Math.max(scene.width, scene.height));
   const make = () => { const canvas = document.createElement('canvas'); canvas.width = Math.max(32, Math.round(scene.width * scale)); canvas.height = Math.max(32, Math.round(scene.height * scale)); const context = canvas.getContext('2d'); if (!context) throw new Error('The 3D board artwork needs a 2D canvas.'); return { canvas, context }; };
@@ -45,6 +46,18 @@ function paint(scene: Board3DScene, side: 'top' | 'bottom', hidden: PcbGraphicLa
       }
     }
   };
+  // A footprint's marks (brief 168): its texts as long as KiCad writes them, aligned as KiCad aligns them.
+  const mark = (context: Painter, item: SceneSilkMark, color: string) => {
+    context.fillStyle = color;
+    if (item.kind === 'fill') { path(context, item.points, true); context.fill(); return; }
+    const [x, y] = at(item.at);
+    if (item.kind === 'dot') { context.beginPath(); context.arc(x, y, item.radius * scale, 0, Math.PI * 2); context.fill(); return; }
+    context.save(); context.translate(x, y); context.rotate((side === 'bottom' ? 1 : -1) * item.rotation * Math.PI / 180);
+    context.font = `500 ${item.size / .7 * scale}px "Segoe UI", sans-serif`; context.textBaseline = 'middle'; context.textAlign = item.align;
+    const width = context.measureText(item.text).width, length = item.text.length * item.size * .85 * scale;
+    if (width > 0) context.scale(length / width, 1);
+    context.fillText(item.text, 0, 0); context.restore();
+  };
   // Where the mask is open, as a stencil.
   const open = make();
   for (const graphic of openings) draw(open.context, graphic, '#fff');
@@ -67,6 +80,7 @@ function paint(scene: Board3DScene, side: 'top' | 'bottom', hidden: PcbGraphicLa
     for (const graphic of silk) draw(target, graphic, tone);
     target.strokeStyle = tone; target.lineWidth = Math.max(1, .12 * scale); target.lineCap = 'round';
     for (const outline of outlines) { path(target, outline, false); target.stroke(); }
+    for (const item of marks) mark(target, item, tone);
     target.globalCompositeOperation = 'destination-out';
     for (const pad of bare) { path(target, boardPadOutline(pad), true); target.fill(); }
     for (const hole of scene.holes) { const [x, y] = at([hole.x, hole.y]); target.beginPath(); target.arc(x, y, hole.diameter / 2 * scale, 0, Math.PI * 2); target.fill(); }

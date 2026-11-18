@@ -67,3 +67,5 @@
 @media (max-width: 1100px) {
   .pcb-workarea:has(> .pcb-zones-panel) > .pcb-navigator { display: none; }
 }
+/* A region's net written in its copper (brief 168): faint and spaced, so it reads as a label of the area, not as copper. */
+.pcb-workspace .pcb-zone-net { font-family: var(--font); font-weight: 650; letter-spacing: .14em; text-anchor: middle; dominant-baseline: central; fill-opacity: .5; pointer-events: none; }

@@ -1,4 +1,5 @@
 import { memo, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { placementTransform, SilkMarks } from './SilkMarks';
 import { footprintSize } from '@core/geometry';
 import { pcbConfiguration } from '@core/pcbConfiguration';
 import { pcbNetRules } from '@core/pcbNetRules';
@@ -105,6 +106,7 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
             <title>{[part.id, part.name, def.name, placement.side + ' footprint, ' + placement.rotation + '°'].join(' · ')}</title>
           </polygon>
           {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && (footprint.silk ?? []).map((outline, i) => <polyline key={i} className={'fp-silk' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' ' + fade : '')} pointerEvents="none" points={line(outline.map((point) => padPosition(placement, point)))} />)}
+          {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && !!footprint.silkMarks?.length && <g transform={placementTransform(placement)}><SilkMarks marks={footprint.silkMarks} placement={placement} className={'fp-marks' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' ' + fade : '')} /></g>}
         </g>}
         {view.showReferences && <text className={'fp-ref' + (single ? ' ' + fade : '')} x={placement.x} y={placement.y - halfHeight - 7 / k} style={{ fontSize: 11 / k, fill: selected ? selectedColor : 'var(--pcb-2d-silk)' }} pointerEvents="none">{part.id}<title>{[part.id, part.name, def.name].join(' · ')}</title></text>}
       </g>;

@@ -1551,7 +1551,7 @@
       {
         "id": "SGND.21",
         "netId": "N6",
-        "at": [70, 13.66],
+        "at": [80, 13.66],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1559,7 +1559,7 @@
       {
         "id": "SGND.22",
         "netId": "N6",
-        "at": [80, 13.66],
+        "at": [90, 13.66],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1567,7 +1567,7 @@
       {
         "id": "SGND.23",
         "netId": "N6",
-        "at": [90, 13.66],
+        "at": [110, 13.66],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1575,7 +1575,7 @@
       {
         "id": "SGND.24",
         "netId": "N6",
-        "at": [110, 13.66],
+        "at": [120, 13.66],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1583,7 +1583,7 @@
       {
         "id": "SGND.25",
         "netId": "N6",
-        "at": [120, 13.66],
+        "at": [140, 13.66],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1591,7 +1591,7 @@
       {
         "id": "SGND.26",
         "netId": "N6",
-        "at": [130, 13.66],
+        "at": [150, 13.66],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1599,7 +1599,7 @@
       {
         "id": "SGND.27",
         "netId": "N6",
-        "at": [140, 13.66],
+        "at": [5, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1607,7 +1607,7 @@
       {
         "id": "SGND.28",
         "netId": "N6",
-        "at": [150, 13.66],
+        "at": [25, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1615,7 +1615,7 @@
       {
         "id": "SGND.29",
         "netId": "N6",
-        "at": [5, 22.321],
+        "at": [35, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1623,7 +1623,7 @@
       {
         "id": "SGND.30",
         "netId": "N6",
-        "at": [15, 22.321],
+        "at": [45, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1631,7 +1631,7 @@
       {
         "id": "SGND.31",
         "netId": "N6",
-        "at": [25, 22.321],
+        "at": [65, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1639,7 +1639,7 @@
       {
         "id": "SGND.32",
         "netId": "N6",
-        "at": [35, 22.321],
+        "at": [85, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1647,7 +1647,7 @@
       {
         "id": "SGND.33",
         "netId": "N6",
-        "at": [45, 22.321],
+        "at": [95, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1655,7 +1655,7 @@
       {
         "id": "SGND.34",
         "netId": "N6",
-        "at": [65, 22.321],
+        "at": [105, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1663,7 +1663,7 @@
       {
         "id": "SGND.35",
         "netId": "N6",
-        "at": [85, 22.321],
+        "at": [115, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1671,7 +1671,7 @@
       {
         "id": "SGND.36",
         "netId": "N6",
-        "at": [95, 22.321],
+        "at": [145, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1679,7 +1679,7 @@
       {
         "id": "SGND.37",
         "netId": "N6",
-        "at": [105, 22.321],
+        "at": [155, 22.321],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1687,7 +1687,7 @@
       {
         "id": "SGND.38",
         "netId": "N6",
-        "at": [115, 22.321],
+        "at": [40, 30.981],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1695,7 +1695,7 @@
       {
         "id": "SGND.39",
         "netId": "N6",
-        "at": [145, 22.321],
+        "at": [50, 30.981],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1703,7 +1703,7 @@
       {
         "id": "SGND.40",
         "netId": "N6",
-        "at": [155, 22.321],
+        "at": [60, 30.981],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1711,7 +1711,7 @@
       {
         "id": "SGND.41",
         "netId": "N6",
-        "at": [40, 30.981],
+        "at": [70, 30.981],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1719,7 +1719,7 @@
       {
         "id": "SGND.42",
         "netId": "N6",
-        "at": [50, 30.981],
+        "at": [90, 30.981],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1727,7 +1727,7 @@
       {
         "id": "SGND.43",
         "netId": "N6",
-        "at": [60, 30.981],
+        "at": [150, 30.981],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1735,7 +1735,7 @@
       {
         "id": "SGND.44",
         "netId": "N6",
-        "at": [70, 30.981],
+        "at": [5, 39.641],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1743,7 +1743,7 @@
       {
         "id": "SGND.45",
         "netId": "N6",
-        "at": [90, 30.981],
+        "at": [75, 39.641],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1751,7 +1751,7 @@
       {
         "id": "SGND.46",
         "netId": "N6",
-        "at": [150, 30.981],
+        "at": [155, 39.641],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1759,7 +1759,7 @@
       {
         "id": "SGND.47",
         "netId": "N6",
-        "at": [5, 39.641],
+        "at": [10, 48.301],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1767,7 +1767,7 @@
       {
         "id": "SGND.48",
         "netId": "N6",
-        "at": [25, 39.641],
+        "at": [30, 48.301],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1775,7 +1775,7 @@
       {
         "id": "SGND.49",
         "netId": "N6",
-        "at": [75, 39.641],
+        "at": [40, 48.301],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1783,7 +1783,7 @@
       {
         "id": "SGND.50",
         "netId": "N6",
-        "at": [155, 39.641],
+        "at": [50, 48.301],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1791,7 +1791,7 @@
       {
         "id": "SGND.51",
         "netId": "N6",
-        "at": [10, 48.301],
+        "at": [100, 48.301],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1799,7 +1799,7 @@
       {
         "id": "SGND.52",
         "netId": "N6",
-        "at": [30, 48.301],
+        "at": [140, 48.301],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1807,7 +1807,7 @@
       {
         "id": "SGND.53",
         "netId": "N6",
-        "at": [40, 48.301],
+        "at": [150, 48.301],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1815,7 +1815,7 @@
       {
         "id": "SGND.54",
         "netId": "N6",
-        "at": [50, 48.301],
+        "at": [5, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1823,7 +1823,7 @@
       {
         "id": "SGND.55",
         "netId": "N6",
-        "at": [70, 48.301],
+        "at": [35, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1831,7 +1831,7 @@
       {
         "id": "SGND.56",
         "netId": "N6",
-        "at": [100, 48.301],
+        "at": [45, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1839,7 +1839,7 @@
       {
         "id": "SGND.57",
         "netId": "N6",
-        "at": [110, 48.301],
+        "at": [85, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1847,7 +1847,7 @@
       {
         "id": "SGND.58",
         "netId": "N6",
-        "at": [120, 48.301],
+        "at": [95, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1855,7 +1855,7 @@
       {
         "id": "SGND.59",
         "netId": "N6",
-        "at": [130, 48.301],
+        "at": [105, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1863,7 +1863,7 @@
       {
         "id": "SGND.60",
         "netId": "N6",
-        "at": [140, 48.301],
+        "at": [115, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1871,7 +1871,7 @@
       {
         "id": "SGND.61",
         "netId": "N6",
-        "at": [150, 48.301],
+        "at": [125, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1879,7 +1879,7 @@
       {
         "id": "SGND.62",
         "netId": "N6",
-        "at": [5, 56.962],
+        "at": [135, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1887,7 +1887,7 @@
       {
         "id": "SGND.63",
         "netId": "N6",
-        "at": [35, 56.962],
+        "at": [145, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1895,7 +1895,7 @@
       {
         "id": "SGND.64",
         "netId": "N6",
-        "at": [45, 56.962],
+        "at": [155, 56.962],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1903,7 +1903,7 @@
       {
         "id": "SGND.65",
         "netId": "N6",
-        "at": [85, 56.962],
+        "at": [20, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1911,7 +1911,7 @@
       {
         "id": "SGND.66",
         "netId": "N6",
-        "at": [95, 56.962],
+        "at": [30, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1919,7 +1919,7 @@
       {
         "id": "SGND.67",
         "netId": "N6",
-        "at": [105, 56.962],
+        "at": [40, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1927,7 +1927,7 @@
       {
         "id": "SGND.68",
         "netId": "N6",
-        "at": [115, 56.962],
+        "at": [50, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1935,7 +1935,7 @@
       {
         "id": "SGND.69",
         "netId": "N6",
-        "at": [125, 56.962],
+        "at": [60, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1943,7 +1943,7 @@
       {
         "id": "SGND.70",
         "netId": "N6",
-        "at": [135, 56.962],
+        "at": [80, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1951,7 +1951,7 @@
       {
         "id": "SGND.71",
         "netId": "N6",
-        "at": [145, 56.962],
+        "at": [90, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1959,7 +1959,7 @@
       {
         "id": "SGND.72",
         "netId": "N6",
-        "at": [155, 56.962],
+        "at": [100, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1967,7 +1967,7 @@
       {
         "id": "SGND.73",
         "netId": "N6",
-        "at": [20, 65.622],
+        "at": [110, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1975,7 +1975,7 @@
       {
         "id": "SGND.74",
         "netId": "N6",
-        "at": [30, 65.622],
+        "at": [120, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1983,7 +1983,7 @@
       {
         "id": "SGND.75",
         "netId": "N6",
-        "at": [40, 65.622],
+        "at": [130, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1991,7 +1991,7 @@
       {
         "id": "SGND.76",
         "netId": "N6",
-        "at": [50, 65.622],
+        "at": [140, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -1999,7 +1999,7 @@
       {
         "id": "SGND.77",
         "netId": "N6",
-        "at": [60, 65.622],
+        "at": [150, 65.622],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2007,7 +2007,7 @@
       {
         "id": "SGND.78",
         "netId": "N6",
-        "at": [80, 65.622],
+        "at": [5, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2015,7 +2015,7 @@
       {
         "id": "SGND.79",
         "netId": "N6",
-        "at": [90, 65.622],
+        "at": [15, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2023,7 +2023,7 @@
       {
         "id": "SGND.80",
         "netId": "N6",
-        "at": [100, 65.622],
+        "at": [25, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2031,7 +2031,7 @@
       {
         "id": "SGND.81",
         "netId": "N6",
-        "at": [110, 65.622],
+        "at": [65, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2039,7 +2039,7 @@
       {
         "id": "SGND.82",
         "netId": "N6",
-        "at": [120, 65.622],
+        "at": [75, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2047,7 +2047,7 @@
       {
         "id": "SGND.83",
         "netId": "N6",
-        "at": [130, 65.622],
+        "at": [85, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2055,7 +2055,7 @@
       {
         "id": "SGND.84",
         "netId": "N6",
-        "at": [140, 65.622],
+        "at": [95, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2063,7 +2063,7 @@
       {
         "id": "SGND.85",
         "netId": "N6",
-        "at": [150, 65.622],
+        "at": [105, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2071,7 +2071,7 @@
       {
         "id": "SGND.86",
         "netId": "N6",
-        "at": [5, 74.282],
+        "at": [115, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2079,7 +2079,7 @@
       {
         "id": "SGND.87",
         "netId": "N6",
-        "at": [15, 74.282],
+        "at": [125, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2087,7 +2087,7 @@
       {
         "id": "SGND.88",
         "netId": "N6",
-        "at": [25, 74.282],
+        "at": [135, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2095,7 +2095,7 @@
       {
         "id": "SGND.89",
         "netId": "N6",
-        "at": [65, 74.282],
+        "at": [145, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2103,7 +2103,7 @@
       {
         "id": "SGND.90",
         "netId": "N6",
-        "at": [75, 74.282],
+        "at": [155, 74.282],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2111,7 +2111,7 @@
       {
         "id": "SGND.91",
         "netId": "N6",
-        "at": [85, 74.282],
+        "at": [10, 82.942],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2119,7 +2119,7 @@
       {
         "id": "SGND.92",
         "netId": "N6",
-        "at": [95, 74.282],
+        "at": [90, 82.942],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2127,7 +2127,7 @@
       {
         "id": "SGND.93",
         "netId": "N6",
-        "at": [105, 74.282],
+        "at": [100, 82.942],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2135,7 +2135,7 @@
       {
         "id": "SGND.94",
         "netId": "N6",
-        "at": [115, 74.282],
+        "at": [150, 82.942],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2143,7 +2143,7 @@
       {
         "id": "SGND.95",
         "netId": "N6",
-        "at": [125, 74.282],
+        "at": [5, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2151,7 +2151,7 @@
       {
         "id": "SGND.96",
         "netId": "N6",
-        "at": [135, 74.282],
+        "at": [15, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2159,7 +2159,7 @@
       {
         "id": "SGND.97",
         "netId": "N6",
-        "at": [145, 74.282],
+        "at": [25, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2167,7 +2167,7 @@
       {
         "id": "SGND.98",
         "netId": "N6",
-        "at": [155, 74.282],
+        "at": [55, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2175,7 +2175,7 @@
       {
         "id": "SGND.99",
         "netId": "N6",
-        "at": [10, 82.942],
+        "at": [65, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2183,7 +2183,7 @@
       {
         "id": "SGND.100",
         "netId": "N6",
-        "at": [60, 82.942],
+        "at": [75, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2191,7 +2191,7 @@
       {
         "id": "SGND.101",
         "netId": "N6",
-        "at": [70, 82.942],
+        "at": [85, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2199,7 +2199,7 @@
       {
         "id": "SGND.102",
         "netId": "N6",
-        "at": [80, 82.942],
+        "at": [95, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2207,7 +2207,7 @@
       {
         "id": "SGND.103",
         "netId": "N6",
-        "at": [90, 82.942],
+        "at": [105, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2215,7 +2215,7 @@
       {
         "id": "SGND.104",
         "netId": "N6",
-        "at": [100, 82.942],
+        "at": [115, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2223,7 +2223,7 @@
       {
         "id": "SGND.105",
         "netId": "N6",
-        "at": [110, 82.942],
+        "at": [125, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2231,7 +2231,7 @@
       {
         "id": "SGND.106",
         "netId": "N6",
-        "at": [120, 82.942],
+        "at": [135, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
@@ -2239,141 +2239,13 @@
       {
         "id": "SGND.107",
         "netId": "N6",
-        "at": [130, 82.942],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.108",
-        "netId": "N6",
-        "at": [140, 82.942],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.109",
-        "netId": "N6",
-        "at": [150, 82.942],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.110",
-        "netId": "N6",
-        "at": [5, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.111",
-        "netId": "N6",
-        "at": [15, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.112",
-        "netId": "N6",
-        "at": [25, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.113",
-        "netId": "N6",
-        "at": [45, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.114",
-        "netId": "N6",
-        "at": [55, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.115",
-        "netId": "N6",
-        "at": [65, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.116",
-        "netId": "N6",
-        "at": [75, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.117",
-        "netId": "N6",
-        "at": [85, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.118",
-        "netId": "N6",
-        "at": [95, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.119",
-        "netId": "N6",
-        "at": [105, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.120",
-        "netId": "N6",
-        "at": [115, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.121",
-        "netId": "N6",
-        "at": [125, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.122",
-        "netId": "N6",
-        "at": [135, 91.603],
-        "drill": 1.2,
-        "diameter": 1.9,
-        "stitch": "SGND"
-      },
-      {
-        "id": "SGND.123",
-        "netId": "N6",
         "at": [145, 91.603],
         "drill": 1.2,
         "diameter": 1.9,
         "stitch": "SGND"
       },
       {
-        "id": "SGND.124",
+        "id": "SGND.108",
         "netId": "N6",
         "at": [155, 91.603],
         "drill": 1.2,
@@ -2852,7 +2724,7 @@
         "layer": "drawing",
         "kind": "text",
         "at": [0, 123],
-        "text": "6. 236 plated holes, smallest 0.8 mm; 22 non-plated, smallest 2.18 mm.",
+        "text": "6. 220 plated holes, smallest 0.8 mm; 22 non-plated, smallest 2.18 mm.",
         "height": 1.2,
         "rotation": 0,
         "justify": "left",
@@ -3021,7 +2893,7 @@
       }
     ],
     "zoneFill": {
-      "source": "[\"PCB1\",160,100,{\"copperLayers\":[\"top\",\"bottom\"],\"engineering\":{\"ambient\":40,\"currents\":[{\"current\":3.5,\"netId\":\"N4\"},{\"current\":3.6,\"netId\":\"N6\"},{\"current\":3.5,\"netId\":\"N1\"},{\"current\":0.05,\"netId\":\"N5\"}],\"drillTolerance\":0.1,\"minCopper\":0.06,\"minPlating\":0.02,\"notes\":[\"Ground and controller 3V3 pours use solid pad connections: the existing dense header routing leaves incomplete isolated thermal spokes at two contacts. Original 1 mm supply/return tracks remain. Account for plane thermal mass when soldering the carrier headers; assembly and load measurements remain required.\",\"H1 carrier only: 3.5 A logic design budget (Pi 2.5 A plus ESP/peripherals 1 A), 3.6 A common-return budget, 50 mA on 3V3. Servo power/return current stays in the external UBEC/star harness; only PWM signals connect to driver headers. Driver V+ remains unconnected.\",\"Order 2 oz nominal 70 µm copper with finished minimum 60 µm; minimum PTH plating 20 µm. Obtain fabricator confirmation of 20% maximum width loss and ±0.10 mm finished-hole tolerance.\",\"Prototype operating condition: 40 °C ambient and 20 °C copper-rise target (60 °C copper). This does not prove Pi/component temperatures from an uncoupled copper estimate; verify all component temperature ratings in the assembled enclosure.\",\"External 4 A fast fuse on the 2S VBAT logic branch; undervoltage cutoff at or above 6.8 V. Verify fuse/wire coordination. The Samtec 5.7 A/contact family figure is a conditional two-positions-powered test rating.\",\"Pololu D24V50F5 fixed 5 V accuracy is ±4%, with no trim. Measure at the Pi 5V/GND and ESP VIN/GND headers over 6.8–8.4 V input, Pi 0–2.5 A and ESP/peripherals 0–1 A including startup. Chosen acceptance margin: 4.85–5.15 V steady; never outside 4.75–5.25 V including ripple/transients. Reject failing units/assemblies.\",\"Voltage and temperature acceptance require physical measurements; native DRC/export readiness and hardware validation are separate. Remove the ESP32 completely before USB programming; reinstall only with USB disconnected and carrier power off.\"],\"sources\":[\"https://docs.kicad.org/10.0/en/pcb_calculator/pcb_calculator.html\",\"https://raw.githubusercontent.com/KiCad/kicad-source-mirror/10.0/pcb_calculator/tracks_width_versus_current_formula.md\",\"https://raw.githubusercontent.com/KiCad/kicad-source-mirror/10.0/pcb_calculator/calculator_panels/panel_via_size.cpp\",\"https://www.pololu.com/product/2851\",\"https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#power-supply\",\"https://pip-assets.raspberrypi.com/categories/584-raspberry-pi-zero-2-w/documents/RP-008359-DS-1-raspberry-pi-zero-2-w-product-brief.pdf\",\"https://suddendocs.samtec.com/catalog_english/ssw_th.pdf\",\"https://suddendocs.samtec.com/catalog_english/tsw_th.pdf\",\"https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts\"],\"temperatureRise\":20,\"widthTolerance\":0.2},\"holes\":[{\"at\":[140,28],\"diameter\":3.2,\"id\":\"CHASSIS1\"},{\"at\":[140,72],\"diameter\":3.2,\"id\":\"CHASSIS2\"},{\"at\":[20,28],\"diameter\":3.2,\"id\":\"CHASSIS3\"},{\"at\":[20,72],\"diameter\":3.2,\"id\":\"CHASSIS4\"}],\"netClasses\":{\"assignments\":[{\"classId\":\"POWER\",\"netId\":\"N1\"},{\"classId\":\"POWER\",\"netId\":\"N4\"},{\"classId\":\"POWER\",\"netId\":\"N5\"},{\"classId\":\"POWER\",\"netId\":\"N6\"},{\"classId\":\"CONTROL\",\"netId\":\"N7\"},{\"classId\":\"CONTROL\",\"netId\":\"N8\"},{\"classId\":\"CONTROL\",\"netId\":\"N9\"},{\"classId\":\"CONTROL\",\"netId\":\"N10\"},{\"classId\":\"CONTROL\",\"netId\":\"N11\"},{\"classId\":\"CONTROL\",\"netId\":\"N12\"},{\"classId\":\"CONTROL\",\"netId\":\"N13\"},{\"classId\":\"CONTROL\",\"netId\":\"N14\"},{\"classId\":\"CONTROL\",\"netId\":\"N15\"},{\"classId\":\"CONTROL\",\"netId\":\"N16\"},{\"classId\":\"CONTROL\",\"netId\":\"N17\"},{\"classId\":\"CONTROL\",\"netId\":\"N18\"},{\"classId\":\"CONTROL\",\"netId\":\"N19\"},{\"classId\":\"CONTROL\",\"netId\":\"N20\"},{\"classId\":\"CONTROL\",\"netId\":\"N21\"},{\"classId\":\"CONTROL\",\"netId\":\"N22\"},{\"classId\":\"CONTROL\",\"netId\":\"N23\"},{\"classId\":\"CONTROL\",\"netId\":\"N24\"},{\"classId\":\"CONTROL\",\"netId\":\"N25\"},{\"classId\":\"CONTROL\",\"netId\":\"N26\"},{\"classId\":\"CONTROL\",\"netId\":\"N27\"},{\"classId\":\"CONTROL\",\"netId\":\"N28\"},{\"classId\":\"CONTROL\",\"netId\":\"N29\"},{\"classId\":\"CONTROL\",\"netId\":\"N30\"},{\"classId\":\"CONTROL\",\"netId\":\"N31\"}],\"classes\":[{\"clearance\":0.25,\"id\":\"POWER\",\"maxWidth\":2,\"minWidth\":1,\"name\":\"Logic power\",\"trackWidth\":1},{\"clearance\":0.25,\"id\":\"CONTROL\",\"maxWidth\":0.5,\"minWidth\":0.2,\"name\":\"Control and data\",\"trackWidth\":0.25}]},\"routing\":null,\"rules\":{\"clearance\":0.25,\"edgeClearance\":0.5,\"padDiameter\":1.7,\"padDrill\":1,\"powerWidth\":1,\"signalWidth\":0.25,\"thickness\":1.6,\"viaDiameter\":1.9,\"viaDrill\":1.2},\"stackup\":{\"copperLayers\":2,\"copperThickness\":0.07,\"solderMaskColor\":\"green\",\"thickness\":1.6}},[[\"DRV1\",{\"locked\":true,\"rotation\":180,\"side\":\"top\",\"x\":70,\"y\":14},{\"assembly\":[\"Carrier: Samtec SSW-106-01-G-S. Fit HTSW-106-07-G-S on JP3 underneath the module; servo headers stay on top.\",\"Support all four mounting holes with M2 fasteners and 12 mm insulating supports. Module PCB underside is 12 mm above carrier.\",\"Connect ONLY the PWM signal contact of each numbered servo header. Servo +6V and GND go directly to the external UBEC/star harness; neither servo power nor load-return current passes through this module or its JP3 socket.\",\"Leave V+ and the module power terminal unconnected. Do not install ordinary three-wire servo plugs on the module: use the specified split signal/power harness.\",\"OE is active low: HIGH disables every output. R7 is 10 kΩ from OE to GND. Two drivers need the carrier 1 kΩ OE pull-up to 3V3. Firmware enables only after setting safe PWM values.\",\"Bridge A0 on the right-leg driver for 0x41; leave the left driver at 0x40.\",\"Source CAD: Adafruit Industries, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD.\"],\"courtyard\":[[-31.615,-13.2],[31.615,-13.2],[31.615,13.2],[-31.615,13.2]],\"height\":25.4,\"holes\":[{\"at\":[-27.94,-9.525],\"diameter\":2.5,\"id\":\"mount1\"},{\"at\":[27.94,-9.525],\"diameter\":2.5,\"id\":\"mount2\"},{\"at\":[27.94,9.525],\"diameter\":2.5,\"id\":\"mount3\"},{\"at\":[-27.94,9.525],\"diameter\":2.5,\"id\":\"mount4\"}],\"models\":[{\"assetId\":\"adafruit-815-revc\",\"offset\":[-29.21,-6.223,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-106-01-g-s\",\"offset\":[-29.21,-6.223,0],\"rotation\":[0,0,180]},{\"assetId\":\"samtec-htsw-106-07-g-s\",\"offset\":[-29.21,-6.223,12],\"rotation\":[0,180,180]}],\"name\":\"Adafruit_815_RevC_JP3_Carrier\",\"offboardPins\":[\"PWM0\",\"PWM1\",\"PWM2\",\"PWM3\",\"PWM4\",\"PWM5\",\"PWM6\",\"PWM7\",\"PWM8\",\"PWM9\",\"PWM10\",\"PWM11\",\"PWM12\",\"PWM13\",\"PWM14\",\"PWM15\"],\"pads\":[{\"at\":[-29.21,-6.223],\"drill\":1.02,\"number\":\"JP3.1\",\"pinId\":\"V+\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-29.21,-3.683],\"drill\":1.02,\"number\":\"JP3.2\",\"pinId\":\"VCC\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,-1.143],\"drill\":1.02,\"number\":\"JP3.3\",\"pinId\":\"SDA\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,1.397],\"drill\":1.02,\"number\":\"JP3.4\",\"pinId\":\"SCL\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,3.937],\"drill\":1.02,\"number\":\"JP3.5\",\"pinId\":\"OE\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,6.477],\"drill\":1.02,\"number\":\"JP3.6\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Adafruit\",\"mpn\":\"815\",\"revision\":\"rev C; EAGLE blob 4ca74e63242841a0d8bea589bc05ac07daf3caf4\",\"url\":\"https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/blob/master/Adafruit%20PCA9685%20rev%20C.brd\"},\"verified\":true,\"warnings\":[],\"width\":62.23}],[\"DRV2\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":70,\"y\":86},{\"assembly\":[\"Carrier: Samtec SSW-106-01-G-S. Fit HTSW-106-07-G-S on JP3 underneath the module; servo headers stay on top.\",\"Support all four mounting holes with M2 fasteners and 12 mm insulating supports. Module PCB underside is 12 mm above carrier.\",\"Connect ONLY the PWM signal contact of each numbered servo header. Servo +6V and GND go directly to the external UBEC/star harness; neither servo power nor load-return current passes through this module or its JP3 socket.\",\"Leave V+ and the module power terminal unconnected. Do not install ordinary three-wire servo plugs on the module: use the specified split signal/power harness.\",\"OE is active low: HIGH disables every output. R7 is 10 kΩ from OE to GND. Two drivers need the carrier 1 kΩ OE pull-up to 3V3. Firmware enables only after setting safe PWM values.\",\"Bridge A0 on the right-leg driver for 0x41; leave the left driver at 0x40.\",\"Source CAD: Adafruit Industries, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD.\"],\"courtyard\":[[-31.615,-13.2],[31.615,-13.2],[31.615,13.2],[-31.615,13.2]],\"height\":25.4,\"holes\":[{\"at\":[-27.94,-9.525],\"diameter\":2.5,\"id\":\"mount1\"},{\"at\":[27.94,-9.525],\"diameter\":2.5,\"id\":\"mount2\"},{\"at\":[27.94,9.525],\"diameter\":2.5,\"id\":\"mount3\"},{\"at\":[-27.94,9.525],\"diameter\":2.5,\"id\":\"mount4\"}],\"models\":[{\"assetId\":\"adafruit-815-revc\",\"offset\":[-29.21,-6.223,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-106-01-g-s\",\"offset\":[-29.21,-6.223,0],\"rotation\":[0,0,180]},{\"assetId\":\"samtec-htsw-106-07-g-s\",\"offset\":[-29.21,-6.223,12],\"rotation\":[0,180,180]}],\"name\":\"Adafruit_815_RevC_JP3_Carrier\",\"offboardPins\":[\"PWM0\",\"PWM1\",\"PWM2\",\"PWM3\",\"PWM4\",\"PWM5\",\"PWM6\",\"PWM7\",\"PWM8\",\"PWM9\",\"PWM10\",\"PWM11\",\"PWM12\",\"PWM13\",\"PWM14\",\"PWM15\"],\"pads\":[{\"at\":[-29.21,-6.223],\"drill\":1.02,\"number\":\"JP3.1\",\"pinId\":\"V+\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-29.21,-3.683],\"drill\":1.02,\"number\":\"JP3.2\",\"pinId\":\"VCC\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,-1.143],\"drill\":1.02,\"number\":\"JP3.3\",\"pinId\":\"SDA\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,1.397],\"drill\":1.02,\"number\":\"JP3.4\",\"pinId\":\"SCL\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,3.937],\"drill\":1.02,\"number\":\"JP3.5\",\"pinId\":\"OE\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,6.477],\"drill\":1.02,\"number\":\"JP3.6\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Adafruit\",\"mpn\":\"815\",\"revision\":\"rev C; EAGLE blob 4ca74e63242841a0d8bea589bc05ac07daf3caf4\",\"url\":\"https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/blob/master/Adafruit%20PCA9685%20rev%20C.brd\"},\"verified\":true,\"warnings\":[],\"width\":62.23}],[\"J1\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":14,\"y\":16},{\"assembly\":[\"Pin 1: positive 2S logic branch after an external 4 A fast fuse and undervoltage cutoff at or above 6.8 V. Pin 2: battery negative/common ground. Logic design load is 3.5 A; servo power bypasses the carrier.\",\"Use 7 mm wire stripping and 0.5–0.6 N·m screw torque. Keep the front wire entry and screwdriver approach clear. The courtyard includes the library model wire-entry flange.\",\"Use 1715721 at 5.08 mm pitch. Phoenix 1751248 is a different 3.5 mm product and does not fit.\"],\"courtyard\":[[-6.32,-5.1],[5.58,-5.1],[5.58,5.7],[-6.32,5.7]],\"height\":9.8,\"holes\":[],\"models\":[{\"assetId\":\"kicad-phoenix-mkds-2-p508\",\"offset\":[-2.54,0,0],\"rotation\":[0,0,0]}],\"name\":\"Phoenix_MKDS_1715721_P508\",\"offboardPins\":[],\"pads\":[{\"at\":[-2.54,0],\"drill\":1.3,\"number\":\"1\",\"pinId\":\"VBAT\",\"shape\":\"rect\",\"size\":[2.6,2.6]},{\"at\":[2.54,0],\"drill\":1.3,\"number\":\"2\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[2.6,2.6]}],\"provenance\":{\"manufacturer\":\"Phoenix Contact\",\"mpn\":\"1715721\",\"revision\":\"MKDS 1,5/2-5,08; 2026 catalog\",\"url\":\"https://www.phoenixcontact.com/en-pc/products/pcb-terminal-block-mkds-15-2-508-1715721\"},\"verified\":true,\"warnings\":[],\"width\":10.16}],[\"PS1\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":132,\"y\":14},{\"assembly\":[\"Fit HTSW-105-07-G-S underneath, mating with carrier SSW-105-01-G-S. Use M2×12 mm insulating supports at both Ø2.18 mm holes.\",\"Top-view row: EN/GND/VIN/GND/VOUT. Both GND pads are internally connected.\",\"Leave EN open. Its pull-up follows reverse-protected VIN; it is not a 3.3V logic input.\",\"Use an external 4A fast branch fuse and battery undervoltage cutoff at or above 6.8V. The 3.5A logic design load includes Pi 2.5A plus ESP/peripherals 1A. Servo power bypasses this carrier.\",\"Fixed 5V accuracy is ±4% and there is no trim control. Acceptance requires measurement at both controller supply headers over 6.8–8.4V input and the complete load/startup envelope. Target 4.85–5.15V steady and never outside 4.75–5.25V including ripple/transients; reject a unit or assembly that fails.\",\"The 5A output rating and Samtec 5.7A-per-contact catalogue rating are conditional thermal/test figures. Verify temperature and voltage in the actual enclosure before use.\",\"The bundled module model is a dimensioned envelope; vendor STEP is not redistributed without a licence.\"],\"courtyard\":[[-9.39,-10.66],[9.39,-10.66],[9.39,10.66],[-9.39,10.66]],\"height\":20.32,\"holes\":[{\"at\":[-6.731,-8.001],\"diameter\":2.18,\"id\":\"mount1\"},{\"at\":[6.731,8.001],\"diameter\":2.18,\"id\":\"mount2\"}],\"models\":[{\"assetId\":\"pololu-d24v50f5-2851\",\"offset\":[0,0,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-105-01-g-s\",\"offset\":[-3.175,-8.89,0],\"rotation\":[0,0,90]},{\"assetId\":\"samtec-htsw-105-07-g-s\",\"offset\":[-3.175,-8.89,12],\"rotation\":[180,0,90]}],\"name\":\"Pololu_D24V50F5_2851_Carrier\",\"offboardPins\":[],\"pads\":[{\"at\":[-3.175,-8.89],\"drill\":1.02,\"number\":\"1\",\"pinId\":\"EN\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-0.635,-8.89],\"drill\":1.02,\"number\":\"2\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.905,-8.89],\"drill\":1.02,\"number\":\"3\",\"pinId\":\"IN+\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[4.445,-8.89],\"drill\":1.02,\"number\":\"4\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.985,-8.89],\"drill\":1.02,\"number\":\"5\",\"pinId\":\"OUT+\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Pololu\",\"mpn\":\"D24V50F5 / 2851\",\"revision\":\"reg15d; dimension drawing 2018-01-02\",\"url\":\"https://www.pololu.com/file/0J1436/d24v50f5-step-down-voltage-regulator-dimensions.pdf\"},\"verified\":true,\"warnings\":[],\"width\":17.78}],[\"R1\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":25,\"y\":84},{\"assembly\":[\"Fit between 3V3 and SERVO_EN/OE. Two Adafruit 10 kΩ pull-downs equal 5 kΩ, giving nominal OE = 0.833×VCC while the MCU resets.\",\"PCA9685 OE HIGH requires 0.7×VDD. The 1 kΩ pull-up retains margin with 1% pull-up and 5% module pull-down variation. LOW drive sinks about 3.3 mA.\",\"Form leads to 10.16 mm without pulling the body seals. This is a pull-up, not a series servo-signal resistor.\"],\"courtyard\":[[-6.4,-2.25],[6.4,-2.25],[6.4,2.25],[-6.4,2.25]],\"height\":3.5,\"holes\":[],\"models\":[{\"assetId\":\"kicad-resistor-din0207-p1016\",\"offset\":[-5.08,0,0],\"rotation\":[0,0,0]}],\"name\":\"Vishay_MRS25_1K_P1016\",\"offboardPins\":[],\"pads\":[{\"at\":[-5.08,0],\"drill\":0.8,\"number\":\"1\",\"pinId\":\"1\",\"shape\":\"rect\",\"size\":[1.6,1.6]},{\"at\":[5.08,0],\"drill\":0.8,\"number\":\"2\",\"pinId\":\"2\",\"shape\":\"circle\",\"size\":[1.6,1.6]}],\"provenance\":{\"manufacturer\":\"Vishay\",\"mpn\":\"MRS25000C1001FCT00\",\"revision\":\"Datasheet 28724; formed 10.16 mm pitch\",\"url\":\"https://www.vishay.com/docs/28724/mrs16m25.pdf\"},\"verified\":true,\"warnings\":[],\"width\":11.8}],[\"S2\",{\"locked\":true,\"rotation\":90,\"side\":\"top\",\"x\":72.5,\"y\":50},{\"assembly\":[\"Carrier: 2× SSW-106-01-G-S, 12.70 mm row spacing. Fit 2× HTSW-106-07-G-S underneath the module.\",\"Use 12 mm insulating round supports of at most 4 mm outside diameter with M2 through-bolts. Larger hex supports/washers can touch the adjacent socket housing. No M3 screws in Ø2.5 mm holes.\",\"VIN receives carrier 3V3; leave 3Vo unconnected. It is a regulator output, not a supply input.\",\"Leave auxiliary/clock/sync pins unused unless needed; preserve the factory 0x68 address configuration.\",\"Source CAD: Adafruit Industries/Bryan Siepert, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD.\"],\"courtyard\":[[-13.2,-9.39],[13.2,-9.39],[13.2,9.39],[-13.2,9.39]],\"height\":17.78,\"holes\":[{\"at\":[-10.16,-6.35],\"diameter\":2.5,\"id\":\"mount1\"},{\"at\":[10.16,-6.35],\"diameter\":2.5,\"id\":\"mount2\"},{\"at\":[10.16,6.35],\"diameter\":2.5,\"id\":\"mount3\"},{\"at\":[-10.16,6.35],\"diameter\":2.5,\"id\":\"mount4\"}],\"models\":[{\"assetId\":\"adafruit-mpu6050-3886\",\"offset\":[0,0,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-106-01-g-s\",\"offset\":[-6.35,-6.35,0],\"rotation\":[0,0,90]},{\"assetId\":\"samtec-htsw-106-07-g-s\",\"offset\":[-6.35,-6.35,12],\"rotation\":[180,0,90]},{\"assetId\":\"samtec-ssw-106-01-g-s\",\"offset\":[-6.35,6.35,0],\"rotation\":[0,0,90]},{\"assetId\":\"samtec-htsw-106-07-g-s\",\"offset\":[-6.35,6.35,12],\"rotation\":[180,0,90]}],\"name\":\"Adafruit_3886_DualRow_Carrier\",\"offboardPins\":[],\"pads\":[{\"at\":[-6.35,-6.35],\"drill\":1.02,\"number\":\"JP3.1\",\"pinId\":\"VCC\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-3.8099999999999996,-6.35],\"drill\":1.02,\"number\":\"JP3.2\",\"pinId\":\"3VO\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-1.2699999999999996,-6.35],\"drill\":1.02,\"number\":\"JP3.3\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.2700000000000005,-6.35],\"drill\":1.02,\"number\":\"JP3.4\",\"pinId\":\"SCL\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[3.8100000000000005,-6.35],\"drill\":1.02,\"number\":\"JP3.5\",\"pinId\":\"SDA\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.35,-6.35],\"drill\":1.02,\"number\":\"JP3.6\",\"pinId\":\"INT\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-6.35,6.35],\"drill\":1.02,\"number\":\"JP2.1\",\"pinId\":\"AD0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-3.8099999999999996,6.35],\"drill\":1.02,\"number\":\"JP2.2\",\"pinId\":\"FSYNC\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-1.2699999999999996,6.35],\"drill\":1.02,\"number\":\"JP2.3\",\"pinId\":\"SCL_EXT\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.2700000000000005,6.35],\"drill\":1.02,\"number\":\"JP2.4\",\"pinId\":\"SDA_EXT\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[3.8100000000000005,6.35],\"drill\":1.02,\"number\":\"JP2.5\",\"pinId\":\"CLKIN\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.35,6.35],\"drill\":1.02,\"number\":\"JP2.6\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Adafruit\",\"mpn\":\"3886\",\"revision\":\"EAGLE blob d5ed5e629f8704068be3e8f00dcbc087844df193\",\"url\":\"https://github.com/adafruit/Adafruit-MPU6050-PCB/blob/master/Adafruit%20MPU6050.brd\"},\"verified\":true,\"warnings\":[],\"width\":25.4}],[\"TP1\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":30.34,\"y\":25.83},{\"assembly\":[],\"courtyard\":[[1.25,0],[1.2074,0.3235],[1.0825,0.625],[0.8839,0.8839],[0.625,1.0825],[0.3235,1.2074],[0,1.25],[-0.3235,1.2074],[-0.625,1.0825],[-0.8839,0.8839],[-1.0825,0.625],[-1.2074,0.3235],[-1.25,0],[-1.2074,-0.3235],[-1.0825,-0.625],[-0.8839,-0.8839],[-0.625,-1.0825],[-0.3235,-1.2074],[0,-1.25],[0.3235,-1.2074],[0.625,-1.0825],[0.8839,-0.8839],[1.0825,-0.625],[1.2074,-0.3235]],\"height\":2.5,\"holes\":[],\"models\":[],\"name\":\"TestPoint_Pad_D1_5mm\",\"offboardPins\":[],\"pads\":[{\"at\":[0,0],\"drill\":0,\"number\":\"1\",\"paste\":false,\"pinId\":\"1\",\"shape\":\"circle\",\"size\":[1.5,1.5]}],\"provenance\":{\"manufacturer\":\"KiCad Library Team\",\"mpn\":\"TestPoint:TestPoint_Pad_D1.5mm\",\"revision\":\"KiCad footprint library 10.0.8 (sha256 501dd0ac7ff91f9b…); CC-BY-SA-4.0 WITH KiCad-libraries-exception\",\"url\":\"https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod\"},\"verified\":true,\"warnings\":[],\"width\":2.5}],[\"TP2\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":30,\"y\":31},{\"assembly\":[],\"courtyard\":[[1.25,0],[1.2074,0.3235],[1.0825,0.625],[0.8839,0.8839],[0.625,1.0825],[0.3235,1.2074],[0,1.25],[-0.3235,1.2074],[-0.625,1.0825],[-0.8839,0.8839],[-1.0825,0.625],[-1.2074,0.3235],[-1.25,0],[-1.2074,-0.3235],[-1.0825,-0.625],[-0.8839,-0.8839],[-0.625,-1.0825],[-0.3235,-1.2074],[0,-1.25],[0.3235,-1.2074],[0.625,-1.0825],[0.8839,-0.8839],[1.0825,-0.625],[1.2074,-0.3235]],\"height\":2.5,\"holes\":[],\"models\":[],\"name\":\"TestPoint_Pad_D1_5mm\",\"offboardPins\":[],\"pads\":[{\"at\":[0,0],\"drill\":0,\"number\":\"1\",\"paste\":false,\"pinId\":\"1\",\"shape\":\"circle\",\"size\":[1.5,1.5]}],\"provenance\":{\"manufacturer\":\"KiCad Library Team\",\"mpn\":\"TestPoint:TestPoint_Pad_D1.5mm\",\"revision\":\"KiCad footprint library 10.0.8 (sha256 501dd0ac7ff91f9b…); CC-BY-SA-4.0 WITH KiCad-libraries-exception\",\"url\":\"https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod\"},\"verified\":true,\"warnings\":[],\"width\":2.5}],[\"TP3\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":130.5,\"y\":31.38},{\"assembly\":[],\"courtyard\":[[1.25,0],[1.2074,0.3235],[1.0825,0.625],[0.8839,0.8839],[0.625,1.0825],[0.3235,1.2074],[0,1.25],[-0.3235,1.2074],[-0.625,1.0825],[-0.8839,0.8839],[-1.0825,0.625],[-1.2074,0.3235],[-1.25,0],[-1.2074,-0.3235],[-1.0825,-0.625],[-0.8839,-0.8839],[-0.625,-1.0825],[-0.3235,-1.2074],[0,-1.25],[0.3235,-1.2074],[0.625,-1.0825],[0.8839,-0.8839],[1.0825,-0.625],[1.2074,-0.3235]],\"height\":2.5,\"holes\":[],\"models\":[],\"name\":\"TestPoint_Pad_D1_5mm\",\"offboardPins\":[],\"pads\":[{\"at\":[0,0],\"drill\":0,\"number\":\"1\",\"paste\":false,\"pinId\":\"1\",\"shape\":\"circle\",\"size\":[1.5,1.5]}],\"provenance\":{\"manufacturer\":\"KiCad Library Team\",\"mpn\":\"TestPoint:TestPoint_Pad_D1.5mm\",\"revision\":\"KiCad footprint library 10.0.8 (sha256 501dd0ac7ff91f9b…); CC-BY-SA-4.0 WITH KiCad-libraries-exception\",\"url\":\"https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod\"},\"verified\":true,\"warnings\":[],\"width\":2.5}],[\"TP4\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":32.66,\"y\":89.68},{\"assembly\":[],\"courtyard\":[[1.25,0],[1.2074,0.3235],[1.0825,0.625],[0.8839,0.8839],[0.625,1.0825],[0.3235,1.2074],[0,1.25],[-0.3235,1.2074],[-0.625,1.0825],[-0.8839,0.8839],[-1.0825,0.625],[-1.2074,0.3235],[-1.25,0],[-1.2074,-0.3235],[-1.0825,-0.625],[-0.8839,-0.8839],[-0.625,-1.0825],[-0.3235,-1.2074],[0,-1.25],[0.3235,-1.2074],[0.625,-1.0825],[0.8839,-0.8839],[1.0825,-0.625],[1.2074,-0.3235]],\"height\":2.5,\"holes\":[],\"models\":[],\"name\":\"TestPoint_Pad_D1_5mm\",\"offboardPins\":[],\"pads\":[{\"at\":[0,0],\"drill\":0,\"number\":\"1\",\"paste\":false,\"pinId\":\"1\",\"shape\":\"circle\",\"size\":[1.5,1.5]}],\"provenance\":{\"manufacturer\":\"KiCad Library Team\",\"mpn\":\"TestPoint:TestPoint_Pad_D1.5mm\",\"revision\":\"KiCad footprint library 10.0.8 (sha256 501dd0ac7ff91f9b…); CC-BY-SA-4.0 WITH KiCad-libraries-exception\",\"url\":\"https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod\"},\"verified\":true,\"warnings\":[],\"width\":2.5}],[\"U1\",{\"locked\":true,\"rotation\":270,\"side\":\"top\",\"x\":35,\"y\":50},{\"assembly\":[\"Carrier: 2× Samtec SSW-119-01-G-S, rows 25.40 mm apart. Confirm factory posts engage 3.68–6.35 mm; do not force a mismatched spacer.\",\"Nominal assembly gap: 12 mm from carrier top to module PCB underside. Factory header geometry is not supplied as detailed CAD; check engagement during assembly.\",\"Required antenna: Taoglas FXP73.07.0100A, 100 mm cable, I-PEX MHF I/U.FL. Attach away from conductors and verify end-product RF performance.\",\"USB programming: remove the controller completely from the carrier first. No simultaneous USB and carrier supply.\"],\"courtyard\":[[-14.47,-24.63],[14.47,-24.63],[14.47,24.63],[-14.47,24.63]],\"height\":48.26,\"holes\":[],\"models\":[{\"assetId\":\"espressif-esp32-devkitc-32ue\",\"offset\":[0,0,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-119-01-g-s\",\"offset\":[-12.7,22.86,0],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-119-01-g-s\",\"offset\":[12.7,22.86,0],\"rotation\":[0,0,0]}],\"name\":\"Espressif_DevKitC_32UE_Carrier\",\"offboardPins\":[\"ANT\"],\"pads\":[{\"at\":[-12.7,22.86],\"drill\":1.02,\"number\":\"1\",\"pinId\":\"3V3\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-12.7,20.32],\"drill\":1.02,\"number\":\"2\",\"pinId\":\"EN\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,17.78],\"drill\":1.02,\"number\":\"3\",\"pinId\":\"VP\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,15.24],\"drill\":1.02,\"number\":\"4\",\"pinId\":\"VN\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,12.7],\"drill\":1.02,\"number\":\"5\",\"pinId\":\"D34\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,10.16],\"drill\":1.02,\"number\":\"6\",\"pinId\":\"D35\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,7.62],\"drill\":1.02,\"number\":\"7\",\"pinId\":\"D32\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,5.08],\"drill\":1.02,\"number\":\"8\",\"pinId\":\"D33\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,2.54],\"drill\":1.02,\"number\":\"9\",\"pinId\":\"D25\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,0],\"drill\":1.02,\"number\":\"10\",\"pinId\":\"D26\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-2.54],\"drill\":1.02,\"number\":\"11\",\"pinId\":\"D27\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-5.08],\"drill\":1.02,\"number\":\"12\",\"pinId\":\"D14\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-7.62],\"drill\":1.02,\"number\":\"13\",\"pinId\":\"D12\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-10.16],\"drill\":1.02,\"number\":\"14\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-12.7],\"drill\":1.02,\"number\":\"15\",\"pinId\":\"D13\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-15.24],\"drill\":1.02,\"number\":\"16\",\"pinId\":\"SD2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-17.78],\"drill\":1.02,\"number\":\"17\",\"pinId\":\"SD3\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-20.32],\"drill\":1.02,\"number\":\"18\",\"pinId\":\"CMD\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-22.86],\"drill\":1.02,\"number\":\"19\",\"pinId\":\"VIN\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,22.86],\"drill\":1.02,\"number\":\"38\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,20.32],\"drill\":1.02,\"number\":\"37\",\"pinId\":\"D23\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,17.78],\"drill\":1.02,\"number\":\"36\",\"pinId\":\"D22\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,15.24],\"drill\":1.02,\"number\":\"35\",\"pinId\":\"TX0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,12.7],\"drill\":1.02,\"number\":\"34\",\"pinId\":\"RX0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,10.16],\"drill\":1.02,\"number\":\"33\",\"pinId\":\"D21\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,7.62],\"drill\":1.02,\"number\":\"32\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,5.08],\"drill\":1.02,\"number\":\"31\",\"pinId\":\"D19\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,2.54],\"drill\":1.02,\"number\":\"30\",\"pinId\":\"D18\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,0],\"drill\":1.02,\"number\":\"29\",\"pinId\":\"D5\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-2.54],\"drill\":1.02,\"number\":\"28\",\"pinId\":\"TX2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-5.08],\"drill\":1.02,\"number\":\"27\",\"pinId\":\"RX2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-7.62],\"drill\":1.02,\"number\":\"26\",\"pinId\":\"D4\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-10.16],\"drill\":1.02,\"number\":\"25\",\"pinId\":\"D0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-12.7],\"drill\":1.02,\"number\":\"24\",\"pinId\":\"D2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-15.24],\"drill\":1.02,\"number\":\"23\",\"pinId\":\"D15\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-17.78],\"drill\":1.02,\"number\":\"22\",\"pinId\":\"SD1\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-20.32],\"drill\":1.02,\"number\":\"21\",\"pinId\":\"SD0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-22.86],\"drill\":1.02,\"number\":\"20\",\"pinId\":\"CLK\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Espressif\",\"mpn\":\"ESP32-DevKitC-32UE\",\"revision\":\"DevKitC V4 / nominal header pitch\",\"url\":\"https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html\"},\"verified\":true,\"warnings\":[],\"width\":27.94}],[\"U2\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":117,\"y\":50},{\"assembly\":[\"Buy the unpopulated GPIO version. Fit Samtec HTSW-120-07-G-D underneath and SSW-120-01-G-D on the carrier; check physical pin 1 before soldering.\",\"Use M2.5×12 mm insulating supports at all four mounting holes; module PCB underside is 12 mm above carrier.\",\"Use both physical 5V pins 2 and 4. Every GND pad maps to common ground. Never tie Pi 3V3 to the ESP32 regulator output.\",\"Keep microSD, HDMI, USB and CSI accessible. Camera Module 3 needs the Pi Zero 22-way cable.\",\"The mechanical model is a dimensioned envelope; component height and connector access need final assembly inspection.\"],\"courtyard\":[[-33,-15.5],[33,-15.5],[33,15.5],[-33,15.5]],\"height\":30,\"holes\":[{\"at\":[-29,-11.5],\"diameter\":2.75,\"id\":\"mount1\"},{\"at\":[29,-11.5],\"diameter\":2.75,\"id\":\"mount2\"},{\"at\":[29,11.5],\"diameter\":2.75,\"id\":\"mount3\"},{\"at\":[-29,11.5],\"diameter\":2.75,\"id\":\"mount4\"}],\"models\":[{\"assetId\":\"raspberry-pi-zero-2w\",\"offset\":[0,0,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-120-01-g-d\",\"offset\":[-24.13,10.23,0],\"rotation\":[0,0,90]},{\"assetId\":\"samtec-htsw-120-07-g-d\",\"offset\":[-24.13,12.77,12],\"rotation\":[180,0,90]}],\"name\":\"RaspberryPi_Zero2W_Underside_Carrier\",\"offboardPins\":[],\"pads\":[{\"at\":[-24.13,10.23],\"drill\":1.02,\"number\":\"1\",\"pinId\":\"3V3\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-24.13,12.77],\"drill\":1.02,\"number\":\"2\",\"pinId\":\"5V\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-21.59,10.23],\"drill\":1.02,\"number\":\"3\",\"pinId\":\"GPIO2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-21.59,12.77],\"drill\":1.02,\"number\":\"4\",\"pinId\":\"5V\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-19.05,10.23],\"drill\":1.02,\"number\":\"5\",\"pinId\":\"GPIO3\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-19.05,12.77],\"drill\":1.02,\"number\":\"6\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-16.51,10.23],\"drill\":1.02,\"number\":\"7\",\"pinId\":\"GPIO4\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-16.51,12.77],\"drill\":1.02,\"number\":\"8\",\"pinId\":\"GPIO14\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-13.97,10.23],\"drill\":1.02,\"number\":\"9\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-13.97,12.77],\"drill\":1.02,\"number\":\"10\",\"pinId\":\"GPIO15\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-11.43,10.23],\"drill\":1.02,\"number\":\"11\",\"pinId\":\"GPIO17\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-11.43,12.77],\"drill\":1.02,\"number\":\"12\",\"pinId\":\"GPIO18\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-8.89,10.23],\"drill\":1.02,\"number\":\"13\",\"pinId\":\"GPIO27\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-8.89,12.77],\"drill\":1.02,\"number\":\"14\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-6.35,10.23],\"drill\":1.02,\"number\":\"15\",\"pinId\":\"GPIO22\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-6.35,12.77],\"drill\":1.02,\"number\":\"16\",\"pinId\":\"GPIO23\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-3.81,10.23],\"drill\":1.02,\"number\":\"17\",\"pinId\":\"3V3\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-3.81,12.77],\"drill\":1.02,\"number\":\"18\",\"pinId\":\"GPIO24\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-1.27,10.23],\"drill\":1.02,\"number\":\"19\",\"pinId\":\"GPIO10\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-1.27,12.77],\"drill\":1.02,\"number\":\"20\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.27,10.23],\"drill\":1.02,\"number\":\"21\",\"pinId\":\"GPIO9\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.27,12.77],\"drill\":1.02,\"number\":\"22\",\"pinId\":\"GPIO25\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[3.81,10.23],\"drill\":1.02,\"number\":\"23\",\"pinId\":\"GPIO11\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[3.81,12.77],\"drill\":1.02,\"number\":\"24\",\"pinId\":\"GPIO8\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.35,10.23],\"drill\":1.02,\"number\":\"25\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.35,12.77],\"drill\":1.02,\"number\":\"26\",\"pinId\":\"GPIO7\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[8.89,10.23],\"drill\":1.02,\"number\":\"27\",\"pinId\":\"ID_SD\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[8.89,12.77],\"drill\":1.02,\"number\":\"28\",\"pinId\":\"ID_SC\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[11.43,10.23],\"drill\":1.02,\"number\":\"29\",\"pinId\":\"GPIO5\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[11.43,12.77],\"drill\":1.02,\"number\":\"30\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[13.97,10.23],\"drill\":1.02,\"number\":\"31\",\"pinId\":\"GPIO6\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[13.97,12.77],\"drill\":1.02,\"number\":\"32\",\"pinId\":\"GPIO12\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[16.51,10.23],\"drill\":1.02,\"number\":\"33\",\"pinId\":\"GPIO13\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[16.51,12.77],\"drill\":1.02,\"number\":\"34\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[19.05,10.23],\"drill\":1.02,\"number\":\"35\",\"pinId\":\"GPIO19\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[19.05,12.77],\"drill\":1.02,\"number\":\"36\",\"pinId\":\"GPIO16\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[21.59,10.23],\"drill\":1.02,\"number\":\"37\",\"pinId\":\"GPIO26\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[21.59,12.77],\"drill\":1.02,\"number\":\"38\",\"pinId\":\"GPIO20\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[24.13,10.23],\"drill\":1.02,\"number\":\"39\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[24.13,12.77],\"drill\":1.02,\"number\":\"40\",\"pinId\":\"GPIO21\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Raspberry Pi\",\"mpn\":\"Raspberry Pi Zero 2 W\",\"revision\":\"RP-008358-DS; standard 40-pin GPIO\",\"url\":\"https://pip.raspberrypi.com/documents/RP-008358-DS\"},\"verified\":true,\"warnings\":[],\"width\":65}]],[[\"N1\",\"VBAT\",[[\"J1\",\"VBAT\"],[\"PS1\",\"IN+\"],[\"TP1\",\"1\"]]],[\"N10\",\"IMU_INT\",[[\"S2\",\"INT\"],[\"U1\",\"D34\"]]],[\"N11\",\"ESP_TO_PI\",[[\"U1\",\"TX2\"],[\"U2\",\"GPIO15\"]]],[\"N12\",\"PI_TO_ESP\",[[\"U1\",\"RX2\"],[\"U2\",\"GPIO14\"]]],[\"N13\",\"WIFI_RF\",[[\"U1\",\"ANT\"]]],[\"N14\",\"L1_COXA\",[[\"DRV1\",\"PWM0\"]]],[\"N15\",\"L1_FEMUR\",[[\"DRV1\",\"PWM1\"]]],[\"N16\",\"L1_TIBIA\",[[\"DRV1\",\"PWM2\"]]],[\"N17\",\"L2_COXA\",[[\"DRV1\",\"PWM3\"]]],[\"N18\",\"L2_FEMUR\",[[\"DRV1\",\"PWM4\"]]],[\"N19\",\"L2_TIBIA\",[[\"DRV1\",\"PWM5\"]]],[\"N20\",\"L3_COXA\",[[\"DRV1\",\"PWM6\"]]],[\"N21\",\"L3_FEMUR\",[[\"DRV1\",\"PWM7\"]]],[\"N22\",\"L3_TIBIA\",[[\"DRV1\",\"PWM8\"]]],[\"N23\",\"R1_COXA\",[[\"DRV2\",\"PWM0\"]]],[\"N24\",\"R1_FEMUR\",[[\"DRV2\",\"PWM1\"]]],[\"N25\",\"R1_TIBIA\",[[\"DRV2\",\"PWM2\"]]],[\"N26\",\"R2_COXA\",[[\"DRV2\",\"PWM3\"]]],[\"N27\",\"R2_FEMUR\",[[\"DRV2\",\"PWM4\"]]],[\"N28\",\"R2_TIBIA\",[[\"DRV2\",\"PWM5\"]]],[\"N29\",\"R3_COXA\",[[\"DRV2\",\"PWM6\"]]],[\"N30\",\"R3_FEMUR\",[[\"DRV2\",\"PWM7\"]]],[\"N31\",\"R3_TIBIA\",[[\"DRV2\",\"PWM8\"]]],[\"N4\",\"+5V\",[[\"PS1\",\"OUT+\"],[\"TP3\",\"1\"],[\"U1\",\"VIN\"],[\"U2\",\"5V\"]]],[\"N5\",\"+3V3\",[[\"DRV1\",\"VCC\"],[\"DRV2\",\"VCC\"],[\"R1\",\"1\"],[\"S2\",\"VCC\"],[\"TP4\",\"1\"],[\"U1\",\"3V3\"]]],[\"N6\",\"GND\",[[\"DRV1\",\"GND\"],[\"DRV2\",\"GND\"],[\"J1\",\"GND\"],[\"PS1\",\"GND\"],[\"S2\",\"GND\"],[\"TP2\",\"1\"],[\"U1\",\"GND\"],[\"U2\",\"GND\"]]],[\"N7\",\"I2C_SDA\",[[\"DRV1\",\"SDA\"],[\"DRV2\",\"SDA\"],[\"S2\",\"SDA\"],[\"U1\",\"D21\"]]],[\"N8\",\"I2C_SCL\",[[\"DRV1\",\"SCL\"],[\"DRV2\",\"SCL\"],[\"S2\",\"SCL\"],[\"U1\",\"D22\"]]],[\"N9\",\"SERVO_EN\",[[\"DRV1\",\"OE\"],[\"DRV2\",\"OE\"],[\"R1\",\"2\"],[\"U1\",\"D25\"]]]],[{\"id\":\"TR1\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[74.123,56.35],[66.635,63.839]],\"width\":1},{\"id\":\"TR2\",\"layer\":\"top\",\"netId\":\"N7\",\"points\":[[67.209,57.831],[78.85,46.19]],\"width\":0.25},{\"id\":\"TR3\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[58.342,61.377],[54.103,61.377]],\"width\":0.25},{\"id\":\"TR4\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[52.78,72.613],[52.78,62.7]],\"width\":0.25},{\"id\":\"TR5\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[45.16,82.773],[45.16,62.7]],\"width\":0.25},{\"id\":\"TR6\",\"layer\":\"bottom\",\"netId\":\"N8\",\"points\":[[99.21,15.397],[84.584,30.023]],\"width\":0.25},{\"id\":\"TR7\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[68.45,59.13],[68.45,60.565]],\"width\":0.25},{\"id\":\"TR8\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[66.635,63.839],[59.512,56.716]],\"width\":1},{\"id\":\"TR9\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[78.85,56.35],[74.123,56.35]],\"width\":1},{\"id\":\"TR10\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[38.853,84],[40.79,82.063]],\"width\":0.25},{\"id\":\"TR11\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[57.86,37.3],[59.512,37.3]],\"width\":1},{\"id\":\"TR12\",\"layer\":\"bottom\",\"netId\":\"N8\",\"points\":[[84.584,42.996],[78.85,48.73]],\"width\":0.25},{\"id\":\"TR13\",\"layer\":\"top\",\"netId\":\"N7\",\"points\":[[45.16,62.7],[50.029,57.831]],\"width\":0.25},{\"id\":\"TR14\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[68.45,60.565],[66.961,62.054]],\"width\":0.25},{\"id\":\"TR15\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[10.861,66.051],[10.861,62.166]],\"width\":0.25},{\"id\":\"TR16\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[26.203,48.637],[37.54,37.3]],\"width\":0.25},{\"id\":\"TR17\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[81.248,30.819],[81.248,43.792]],\"width\":0.25},{\"id\":\"TR18\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[86.495,10.317],[59.512,37.3]],\"width\":1},{\"id\":\"TR19\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[66.635,63.839],[40.79,89.683]],\"width\":1},{\"id\":\"TR20\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[78.85,48.73],[68.45,59.13]],\"width\":0.25},{\"id\":\"TR21\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[30.08,84],[38.853,84]],\"width\":0.25},{\"id\":\"TR22\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[30.08,84],[28.81,84]],\"width\":0.25},{\"id\":\"TR23\",\"layer\":\"top\",\"netId\":\"N5\",\"points\":[[21.472,84],[27.155,89.683]],\"width\":1},{\"id\":\"TR24\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[81.248,43.792],[78.85,46.19]],\"width\":0.25},{\"id\":\"TR25\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[66.961,62.054],[59.019,62.054]],\"width\":0.25},{\"id\":\"TR26\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[59.512,56.716],[59.512,37.3]],\"width\":1},{\"id\":\"TR27\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[28.81,84],[10.861,66.051]],\"width\":0.25},{\"id\":\"TR28\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[10.861,62.166],[24.39,48.637]],\"width\":0.25},{\"id\":\"TR29\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[40.79,84.603],[52.78,72.613]],\"width\":0.25},{\"id\":\"TR30\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[40.79,87.143],[45.16,82.773]],\"width\":0.25},{\"id\":\"TR31\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[141.13,39.77],[142.783,38.117]],\"width\":1},{\"id\":\"TR32\",\"layer\":\"top\",\"netId\":\"N5\",\"points\":[[27.155,89.683],[40.79,89.683]],\"width\":1},{\"id\":\"TR33\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[54.103,61.377],[52.78,62.7]],\"width\":0.25},{\"id\":\"TR34\",\"layer\":\"top\",\"netId\":\"N7\",\"points\":[[50.029,57.831],[67.209,57.831]],\"width\":0.25},{\"id\":\"TR35\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[39.774,65.342],[41.732,63.384]],\"width\":1},{\"id\":\"TR36\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[59.019,62.054],[58.342,61.377]],\"width\":0.25},{\"id\":\"TR37\",\"layer\":\"bottom\",\"netId\":\"N8\",\"points\":[[84.584,30.023],[84.584,42.996]],\"width\":0.25},{\"id\":\"TR38\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[99.21,10.317],[86.495,10.317]],\"width\":1},{\"id\":\"TR39\",\"layer\":\"top\",\"netId\":\"N5\",\"points\":[[19.92,84],[21.472,84]],\"width\":1},{\"id\":\"TR40\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[24.39,48.637],[26.203,48.637]],\"width\":0.25},{\"id\":\"TR41\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[99.21,12.857],[81.248,30.819]],\"width\":0.25},{\"id\":\"TR42\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[13.815,35.625],[91.265,35.625]],\"width\":1},{\"id\":\"TR43\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[121.671,41.449],[103.03,41.449]],\"width\":1},{\"id\":\"TR44\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[130.575,35.085],[128.43,37.23]],\"width\":1},{\"id\":\"TR45\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[128.43,37.23],[126.776,35.576]],\"width\":1},{\"id\":\"TR46\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[73.77,51.27],[78.85,51.27]],\"width\":1},{\"id\":\"TR47\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[99.604,35.576],[97.95,37.23]],\"width\":1},{\"id\":\"TR48\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[103.03,41.449],[88.671,41.449]],\"width\":1},{\"id\":\"TR49\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[78.85,51.27],[70.048,60.072]],\"width\":1},{\"id\":\"TR50\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[41.321,97.464],[42.839,97.464]],\"width\":0.25},{\"id\":\"TR51\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[39.774,78.507],[39.774,65.342]],\"width\":1},{\"id\":\"TR52\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[67.396,62.958],[58.118,62.958]],\"width\":1},{\"id\":\"TR53\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[66.15,43.65],[73.77,51.27]],\"width\":1},{\"id\":\"TR54\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[103.03,39.77],[103.03,41.449]],\"width\":1},{\"id\":\"TR55\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[41.732,63.384],[41.732,62.7]],\"width\":1},{\"id\":\"TR56\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[125.029,41.449],[139.451,41.449]],\"width\":1},{\"id\":\"TR57\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[56.198,61.038],[57.86,62.7]],\"width\":1},{\"id\":\"TR58\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[141.797,35.554],[135.186,35.554]],\"width\":1},{\"id\":\"TR59\",\"layer\":\"top\",\"netId\":\"N10\",\"points\":[[77.555,42.355],[52.755,42.355]],\"width\":0.25},{\"id\":\"TR60\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[108.11,35.576],[99.604,35.576]],\"width\":1},{\"id\":\"TR61\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[88.671,41.449],[78.85,51.27]],\"width\":1},{\"id\":\"TR62\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[40.79,79.523],[39.774,78.507]],\"width\":1},{\"id\":\"TR63\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[42.62,62.7],[44.282,61.038]],\"width\":1},{\"id\":\"TR64\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[24.84,24.3],[24.84,37.3]],\"width\":1},{\"id\":\"TR65\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[142.783,36.541],[141.797,35.554]],\"width\":1},{\"id\":\"TR66\",\"layer\":\"top\",\"netId\":\"N10\",\"points\":[[52.755,42.355],[47.7,37.3]],\"width\":0.25},{\"id\":\"TR67\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[79.815,57.729],[91.591,45.953]],\"width\":0.25},{\"id\":\"TR68\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[108.11,35.576],[108.11,37.23]],\"width\":1},{\"id\":\"TR69\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[133.017,21.238],[131.365,22.89]],\"width\":1},{\"id\":\"TR70\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[131.365,22.89],[131.365,35.085]],\"width\":1},{\"id\":\"TR71\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[44.282,61.038],[56.198,61.038]],\"width\":1},{\"id\":\"TR72\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[115.73,35.576],[115.73,37.23]],\"width\":1},{\"id\":\"TR73\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[123.35,39.77],[121.671,41.449]],\"width\":1},{\"id\":\"TR74\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[131.365,23.276],[131.365,22.89]],\"width\":1},{\"id\":\"TR75\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[41.732,54.192],[24.84,37.3]],\"width\":1},{\"id\":\"TR76\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[70.048,60.306],[67.396,62.958]],\"width\":1},{\"id\":\"TR77\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[138.985,22.89],[128.733,33.142]],\"width\":1},{\"id\":\"TR78\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[70.048,60.072],[70.048,60.306]],\"width\":1},{\"id\":\"TR79\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[41.732,62.7],[42.62,62.7]],\"width\":1},{\"id\":\"TR80\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[103.285,24.552],[130.089,24.552]],\"width\":1},{\"id\":\"TR81\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[139.451,41.449],[141.13,39.77]],\"width\":1},{\"id\":\"TR82\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[130.089,24.552],[131.365,23.276]],\"width\":1},{\"id\":\"TR83\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[16.54,16],[24.84,24.3]],\"width\":1},{\"id\":\"TR84\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[131.365,35.085],[133.51,37.23]],\"width\":1},{\"id\":\"TR85\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[142.783,38.117],[142.783,36.541]],\"width\":1},{\"id\":\"TR86\",\"layer\":\"top\",\"netId\":\"N10\",\"points\":[[78.85,43.65],[77.555,42.355]],\"width\":0.25},{\"id\":\"TR87\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[131.365,35.085],[130.575,35.085]],\"width\":1},{\"id\":\"TR88\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[134.793,21.238],[133.017,21.238]],\"width\":1},{\"id\":\"TR89\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[115.73,35.576],[108.11,35.576]],\"width\":1},{\"id\":\"TR90\",\"layer\":\"top\",\"netId\":\"N1\",\"points\":[[11.46,16],[13.512,16]],\"width\":1},{\"id\":\"TR91\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[136.445,22.89],[134.793,21.238]],\"width\":1},{\"id\":\"TR92\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[126.776,35.576],[115.73,35.576]],\"width\":1},{\"id\":\"TR93\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[135.186,35.554],[133.51,37.23]],\"width\":1},{\"id\":\"TR94\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[58.118,62.958],[57.86,62.7]],\"width\":1},{\"id\":\"TR95\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[41.732,62.7],[41.732,54.192]],\"width\":1},{\"id\":\"TR96\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[123.35,39.77],[125.029,41.449]],\"width\":1},{\"id\":\"TR97\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[99.21,20.477],[103.285,24.552]],\"width\":1},{\"id\":\"TR98\",\"layer\":\"top\",\"netId\":\"N1\",\"points\":[[13.512,16],[23.34,25.829]],\"width\":1},{\"id\":\"TR99\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[29.92,62.7],[36.715,69.495]],\"width\":0.25},{\"id\":\"TR100\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[14.668,15.457],[27.539,2.586]],\"width\":0.25},{\"id\":\"TR101\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[36.715,69.495],[36.715,92.858]],\"width\":0.25},{\"id\":\"TR102\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[32.46,62.7],[10.816,41.056]],\"width\":0.25},{\"id\":\"TR103\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[98.756,2.586],[103.03,6.86]],\"width\":0.25},{\"id\":\"TR104\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[42.839,97.464],[59.822,80.481]],\"width\":0.25},{\"id\":\"TR105\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[10.816,41.056],[10.816,20.593]],\"width\":0.25},{\"id\":\"TR106\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[128.733,33.142],[99.499,33.142]],\"width\":1},{\"id\":\"TR107\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[59.822,80.481],[59.822,76.462]],\"width\":0.25},{\"id\":\"TR108\",\"layer\":\"top\",\"netId\":\"N1\",\"points\":[[130.966,25.829],[133.905,22.89]],\"width\":1},{\"id\":\"TR109\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[103.03,6.86],[103.03,37.23]],\"width\":0.25},{\"id\":\"TR110\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[91.591,36.699],[92.387,35.903]],\"width\":0.25},{\"id\":\"TR111\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[12.14,37.3],[13.815,35.625]],\"width\":1},{\"id\":\"TR112\",\"layer\":\"bottom\",\"netId\":\"N9\",\"points\":[[37.54,37.3],[53.75,21.09]],\"width\":0.25},{\"id\":\"TR113\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[95.41,37.23],[92.87,37.23]],\"width\":1},{\"id\":\"TR114\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[59.822,76.462],[78.555,57.729]],\"width\":0.25},{\"id\":\"TR115\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[99.163,35.903],[100.49,37.23]],\"width\":0.25},{\"id\":\"TR116\",\"layer\":\"bottom\",\"netId\":\"N9\",\"points\":[[53.75,21.09],[53.75,20.59]],\"width\":0.25},{\"id\":\"TR117\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[78.555,57.729],[79.815,57.729]],\"width\":0.25},{\"id\":\"TR118\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[10.816,20.593],[14.668,16.741]],\"width\":0.25},{\"id\":\"TR119\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[99.499,33.142],[95.41,37.23]],\"width\":1},{\"id\":\"TR120\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[36.715,92.858],[41.321,97.464]],\"width\":0.25},{\"id\":\"TR121\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[91.591,45.953],[91.591,36.699]],\"width\":0.25},{\"id\":\"TR122\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[91.265,35.625],[92.87,37.23]],\"width\":1},{\"id\":\"TR123\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[92.387,35.903],[99.163,35.903]],\"width\":0.25},{\"id\":\"TR124\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[27.539,2.586],[98.756,2.586]],\"width\":0.25},{\"id\":\"TR125\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[14.668,16.741],[14.668,15.457]],\"width\":0.25},{\"id\":\"TR126\",\"layer\":\"top\",\"netId\":\"N1\",\"points\":[[23.34,25.829],[130.966,25.829]],\"width\":1},{\"id\":\"TR127\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[97.057,20.09],[54.25,20.09]],\"width\":0.25},{\"id\":\"TR128\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[99.21,17.937],[97.057,20.09]],\"width\":0.25},{\"id\":\"TR129\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[54.25,20.09],[53.75,20.59]],\"width\":0.25}],[{\"at\":[53.75,20.59],\"diameter\":1.9,\"drill\":1.2,\"id\":\"VI1\",\"netId\":\"N9\"},{\"at\":[5,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.1\",\"netId\":\"N6\"},{\"at\":[15,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.2\",\"netId\":\"N6\"},{\"at\":[35,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.3\",\"netId\":\"N6\"},{\"at\":[45,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.4\",\"netId\":\"N6\"},{\"at\":[55,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.5\",\"netId\":\"N6\"},{\"at\":[65,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.6\",\"netId\":\"N6\"},{\"at\":[75,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.7\",\"netId\":\"N6\"},{\"at\":[85,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.8\",\"netId\":\"N6\"},{\"at\":[95,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.9\",\"netId\":\"N6\"},{\"at\":[105,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.10\",\"netId\":\"N6\"},{\"at\":[115,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.11\",\"netId\":\"N6\"},{\"at\":[125,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.12\",\"netId\":\"N6\"},{\"at\":[135,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.13\",\"netId\":\"N6\"},{\"at\":[145,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.14\",\"netId\":\"N6\"},{\"at\":[155,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.15\",\"netId\":\"N6\"},{\"at\":[20,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.16\",\"netId\":\"N6\"},{\"at\":[30,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.17\",\"netId\":\"N6\"},{\"at\":[40,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.18\",\"netId\":\"N6\"},{\"at\":[50,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.19\",\"netId\":\"N6\"},{\"at\":[60,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.20\",\"netId\":\"N6\"},{\"at\":[70,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.21\",\"netId\":\"N6\"},{\"at\":[80,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.22\",\"netId\":\"N6\"},{\"at\":[90,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.23\",\"netId\":\"N6\"},{\"at\":[110,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.24\",\"netId\":\"N6\"},{\"at\":[120,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.25\",\"netId\":\"N6\"},{\"at\":[130,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.26\",\"netId\":\"N6\"},{\"at\":[140,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.27\",\"netId\":\"N6\"},{\"at\":[150,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.28\",\"netId\":\"N6\"},{\"at\":[5,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.29\",\"netId\":\"N6\"},{\"at\":[15,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.30\",\"netId\":\"N6\"},{\"at\":[25,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.31\",\"netId\":\"N6\"},{\"at\":[35,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.32\",\"netId\":\"N6\"},{\"at\":[45,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.33\",\"netId\":\"N6\"},{\"at\":[65,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.34\",\"netId\":\"N6\"},{\"at\":[85,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.35\",\"netId\":\"N6\"},{\"at\":[95,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.36\",\"netId\":\"N6\"},{\"at\":[105,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.37\",\"netId\":\"N6\"},{\"at\":[115,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.38\",\"netId\":\"N6\"},{\"at\":[145,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.39\",\"netId\":\"N6\"},{\"at\":[155,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.40\",\"netId\":\"N6\"},{\"at\":[40,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.41\",\"netId\":\"N6\"},{\"at\":[50,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.42\",\"netId\":\"N6\"},{\"at\":[60,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.43\",\"netId\":\"N6\"},{\"at\":[70,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.44\",\"netId\":\"N6\"},{\"at\":[90,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.45\",\"netId\":\"N6\"},{\"at\":[150,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.46\",\"netId\":\"N6\"},{\"at\":[5,39.641],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.47\",\"netId\":\"N6\"},{\"at\":[25,39.641],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.48\",\"netId\":\"N6\"},{\"at\":[75,39.641],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.49\",\"netId\":\"N6\"},{\"at\":[155,39.641],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.50\",\"netId\":\"N6\"},{\"at\":[10,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.51\",\"netId\":\"N6\"},{\"at\":[30,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.52\",\"netId\":\"N6\"},{\"at\":[40,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.53\",\"netId\":\"N6\"},{\"at\":[50,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.54\",\"netId\":\"N6\"},{\"at\":[70,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.55\",\"netId\":\"N6\"},{\"at\":[100,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.56\",\"netId\":\"N6\"},{\"at\":[110,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.57\",\"netId\":\"N6\"},{\"at\":[120,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.58\",\"netId\":\"N6\"},{\"at\":[130,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.59\",\"netId\":\"N6\"},{\"at\":[140,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.60\",\"netId\":\"N6\"},{\"at\":[150,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.61\",\"netId\":\"N6\"},{\"at\":[5,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.62\",\"netId\":\"N6\"},{\"at\":[35,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.63\",\"netId\":\"N6\"},{\"at\":[45,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.64\",\"netId\":\"N6\"},{\"at\":[85,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.65\",\"netId\":\"N6\"},{\"at\":[95,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.66\",\"netId\":\"N6\"},{\"at\":[105,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.67\",\"netId\":\"N6\"},{\"at\":[115,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.68\",\"netId\":\"N6\"},{\"at\":[125,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.69\",\"netId\":\"N6\"},{\"at\":[135,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.70\",\"netId\":\"N6\"},{\"at\":[145,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.71\",\"netId\":\"N6\"},{\"at\":[155,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.72\",\"netId\":\"N6\"},{\"at\":[20,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.73\",\"netId\":\"N6\"},{\"at\":[30,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.74\",\"netId\":\"N6\"},{\"at\":[40,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.75\",\"netId\":\"N6\"},{\"at\":[50,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.76\",\"netId\":\"N6\"},{\"at\":[60,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.77\",\"netId\":\"N6\"},{\"at\":[80,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.78\",\"netId\":\"N6\"},{\"at\":[90,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.79\",\"netId\":\"N6\"},{\"at\":[100,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.80\",\"netId\":\"N6\"},{\"at\":[110,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.81\",\"netId\":\"N6\"},{\"at\":[120,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.82\",\"netId\":\"N6\"},{\"at\":[130,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.83\",\"netId\":\"N6\"},{\"at\":[140,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.84\",\"netId\":\"N6\"},{\"at\":[150,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.85\",\"netId\":\"N6\"},{\"at\":[5,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.86\",\"netId\":\"N6\"},{\"at\":[15,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.87\",\"netId\":\"N6\"},{\"at\":[25,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.88\",\"netId\":\"N6\"},{\"at\":[65,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.89\",\"netId\":\"N6\"},{\"at\":[75,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.90\",\"netId\":\"N6\"},{\"at\":[85,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.91\",\"netId\":\"N6\"},{\"at\":[95,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.92\",\"netId\":\"N6\"},{\"at\":[105,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.93\",\"netId\":\"N6\"},{\"at\":[115,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.94\",\"netId\":\"N6\"},{\"at\":[125,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.95\",\"netId\":\"N6\"},{\"at\":[135,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.96\",\"netId\":\"N6\"},{\"at\":[145,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.97\",\"netId\":\"N6\"},{\"at\":[155,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.98\",\"netId\":\"N6\"},{\"at\":[10,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.99\",\"netId\":\"N6\"},{\"at\":[60,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.100\",\"netId\":\"N6\"},{\"at\":[70,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.101\",\"netId\":\"N6\"},{\"at\":[80,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.102\",\"netId\":\"N6\"},{\"at\":[90,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.103\",\"netId\":\"N6\"},{\"at\":[100,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.104\",\"netId\":\"N6\"},{\"at\":[110,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.105\",\"netId\":\"N6\"},{\"at\":[120,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.106\",\"netId\":\"N6\"},{\"at\":[130,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.107\",\"netId\":\"N6\"},{\"at\":[140,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.108\",\"netId\":\"N6\"},{\"at\":[150,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.109\",\"netId\":\"N6\"},{\"at\":[5,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.110\",\"netId\":\"N6\"},{\"at\":[15,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.111\",\"netId\":\"N6\"},{\"at\":[25,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.112\",\"netId\":\"N6\"},{\"at\":[45,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.113\",\"netId\":\"N6\"},{\"at\":[55,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.114\",\"netId\":\"N6\"},{\"at\":[65,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.115\",\"netId\":\"N6\"},{\"at\":[75,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.116\",\"netId\":\"N6\"},{\"at\":[85,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.117\",\"netId\":\"N6\"},{\"at\":[95,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.118\",\"netId\":\"N6\"},{\"at\":[105,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.119\",\"netId\":\"N6\"},{\"at\":[115,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.120\",\"netId\":\"N6\"},{\"at\":[125,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.121\",\"netId\":\"N6\"},{\"at\":[135,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.122\",\"netId\":\"N6\"},{\"at\":[145,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.123\",\"netId\":\"N6\"},{\"at\":[155,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.124\",\"netId\":\"N6\"}],[{\"clearance\":0.25,\"connection\":\"solid\",\"id\":\"ZGND\",\"islandRemoval\":\"always\",\"layer\":\"bottom\",\"minIslandArea\":1,\"minThickness\":0.25,\"name\":\"Ground plane\",\"netId\":\"N6\",\"polygon\":{\"holes\":[],\"outer\":[[1,1],[159,1],[159,99],[1,99]]},\"priority\":0,\"thermalGap\":0.3,\"thermalSpokeWidth\":0.4},{\"clearance\":0.25,\"connection\":\"solid\",\"id\":\"Z3V3\",\"islandRemoval\":\"always\",\"layer\":\"top\",\"minIslandArea\":1,\"minThickness\":0.25,\"name\":\"Controller 3V3 copper\",\"netId\":\"N5\",\"polygon\":{\"holes\":[],\"outer\":[[53.86,32.3],[66.86,32.3],[66.86,42.3],[53.86,42.3]]},\"priority\":1,\"thermalGap\":0.3,\"thermalSpokeWidth\":0.4},{\"clearance\":0.25,\"connection\":\"solid\",\"id\":\"ZGNDT\",\"islandRemoval\":\"always\",\"layer\":\"top\",\"minIslandArea\":1,\"minThickness\":0.25,\"name\":\"Top ground pour\",\"netId\":\"N6\",\"polygon\":{\"holes\":[],\"outer\":[[1,1],[159,1],[159,99],[1,99]]},\"priority\":0,\"thermalGap\":0.3,\"thermalSpokeWidth\":0.4}],[{\"id\":\"KO_CHASSIS1\",\"layers\":[\"top\",\"bottom\"],\"name\":\"CHASSIS1 mounting clearance\",\"pads\":false,\"polygon\":{\"holes\":[],\"outer\":[[143.6,28],[143.325966,29.37766],[142.545584,30.545584],[141.37766,31.325966],[140,31.6],[138.62234,31.325966],[137.454416,30.545584],[136.674034,29.37766],[136.4,28],[136.674034,26.62234],[137.454416,25.454416],[138.62234,24.674034],[140,24.4],[141.37766,24.674034],[142.545584,25.454416],[143.325966,26.62234]]},\"pours\":true,\"tracks\":false,\"vias\":false},{\"id\":\"KO_CHASSIS2\",\"layers\":[\"top\",\"bottom\"],\"name\":\"CHASSIS2 mounting clearance\",\"pads\":false,\"polygon\":{\"holes\":[],\"outer\":[[143.6,72],[143.325966,73.37766],[142.545584,74.545584],[141.37766,75.325966],[140,75.6],[138.62234,75.325966],[137.454416,74.545584],[136.674034,73.37766],[136.4,72],[136.674034,70.62234],[137.454416,69.454416],[138.62234,68.674034],[140,68.4],[141.37766,68.674034],[142.545584,69.454416],[143.325966,70.62234]]},\"pours\":true,\"tracks\":false,\"vias\":false},{\"id\":\"KO_CHASSIS3\",\"layers\":[\"top\",\"bottom\"],\"name\":\"CHASSIS3 mounting clearance\",\"pads\":false,\"polygon\":{\"holes\":[],\"outer\":[[23.6,28],[23.325966,29.37766],[22.545584,30.545584],[21.37766,31.325966],[20,31.6],[18.62234,31.325966],[17.454416,30.545584],[16.674034,29.37766],[16.4,28],[16.674034,26.62234],[17.454416,25.454416],[18.62234,24.674034],[20,24.4],[21.37766,24.674034],[22.545584,25.454416],[23.325966,26.62234]]},\"pours\":true,\"tracks\":false,\"vias\":false},{\"id\":\"KO_CHASSIS4\",\"layers\":[\"top\",\"bottom\"],\"name\":\"CHASSIS4 mounting clearance\",\"pads\":false,\"polygon\":{\"holes\":[],\"outer\":[[23.6,72],[23.325966,73.37766],[22.545584,74.545584],[21.37766,75.325966],[20,75.6],[18.62234,75.325966],[17.454416,74.545584],[16.674034,73.37766],[16.4,72],[16.674034,70.62234],[17.454416,69.454416],[18.62234,68.674034],[20,68.4],[21.37766,68.674034],[22.545584,69.454416],[23.325966,70.62234]]},\"pours\":true,\"tracks\":false,\"vias\":false}],{\"curved\":true,\"lengthRatio\":0.5,\"maxLength\":1,\"maxWidth\":2,\"pads\":true,\"vias\":true,\"widthRatio\":1},{\"outline\":{\"corner\":5}}]",
+      "source": "[\"PCB1\",160,100,{\"copperLayers\":[\"top\",\"bottom\"],\"engineering\":{\"ambient\":40,\"currents\":[{\"current\":3.5,\"netId\":\"N4\"},{\"current\":3.6,\"netId\":\"N6\"},{\"current\":3.5,\"netId\":\"N1\"},{\"current\":0.05,\"netId\":\"N5\"}],\"drillTolerance\":0.1,\"minCopper\":0.06,\"minPlating\":0.02,\"notes\":[\"Ground and controller 3V3 pours use solid pad connections: the existing dense header routing leaves incomplete isolated thermal spokes at two contacts. Original 1 mm supply/return tracks remain. Account for plane thermal mass when soldering the carrier headers; assembly and load measurements remain required.\",\"H1 carrier only: 3.5 A logic design budget (Pi 2.5 A plus ESP/peripherals 1 A), 3.6 A common-return budget, 50 mA on 3V3. Servo power/return current stays in the external UBEC/star harness; only PWM signals connect to driver headers. Driver V+ remains unconnected.\",\"Order 2 oz nominal 70 µm copper with finished minimum 60 µm; minimum PTH plating 20 µm. Obtain fabricator confirmation of 20% maximum width loss and ±0.10 mm finished-hole tolerance.\",\"Prototype operating condition: 40 °C ambient and 20 °C copper-rise target (60 °C copper). This does not prove Pi/component temperatures from an uncoupled copper estimate; verify all component temperature ratings in the assembled enclosure.\",\"External 4 A fast fuse on the 2S VBAT logic branch; undervoltage cutoff at or above 6.8 V. Verify fuse/wire coordination. The Samtec 5.7 A/contact family figure is a conditional two-positions-powered test rating.\",\"Pololu D24V50F5 fixed 5 V accuracy is ±4%, with no trim. Measure at the Pi 5V/GND and ESP VIN/GND headers over 6.8–8.4 V input, Pi 0–2.5 A and ESP/peripherals 0–1 A including startup. Chosen acceptance margin: 4.85–5.15 V steady; never outside 4.75–5.25 V including ripple/transients. Reject failing units/assemblies.\",\"Voltage and temperature acceptance require physical measurements; native DRC/export readiness and hardware validation are separate. Remove the ESP32 completely before USB programming; reinstall only with USB disconnected and carrier power off.\"],\"sources\":[\"https://docs.kicad.org/10.0/en/pcb_calculator/pcb_calculator.html\",\"https://raw.githubusercontent.com/KiCad/kicad-source-mirror/10.0/pcb_calculator/tracks_width_versus_current_formula.md\",\"https://raw.githubusercontent.com/KiCad/kicad-source-mirror/10.0/pcb_calculator/calculator_panels/panel_via_size.cpp\",\"https://www.pololu.com/product/2851\",\"https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#power-supply\",\"https://pip-assets.raspberrypi.com/categories/584-raspberry-pi-zero-2-w/documents/RP-008359-DS-1-raspberry-pi-zero-2-w-product-brief.pdf\",\"https://suddendocs.samtec.com/catalog_english/ssw_th.pdf\",\"https://suddendocs.samtec.com/catalog_english/tsw_th.pdf\",\"https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts\"],\"temperatureRise\":20,\"widthTolerance\":0.2},\"holes\":[{\"at\":[140,28],\"diameter\":3.2,\"id\":\"CHASSIS1\"},{\"at\":[140,72],\"diameter\":3.2,\"id\":\"CHASSIS2\"},{\"at\":[20,28],\"diameter\":3.2,\"id\":\"CHASSIS3\"},{\"at\":[20,72],\"diameter\":3.2,\"id\":\"CHASSIS4\"}],\"netClasses\":{\"assignments\":[{\"classId\":\"POWER\",\"netId\":\"N1\"},{\"classId\":\"POWER\",\"netId\":\"N4\"},{\"classId\":\"POWER\",\"netId\":\"N5\"},{\"classId\":\"POWER\",\"netId\":\"N6\"},{\"classId\":\"CONTROL\",\"netId\":\"N7\"},{\"classId\":\"CONTROL\",\"netId\":\"N8\"},{\"classId\":\"CONTROL\",\"netId\":\"N9\"},{\"classId\":\"CONTROL\",\"netId\":\"N10\"},{\"classId\":\"CONTROL\",\"netId\":\"N11\"},{\"classId\":\"CONTROL\",\"netId\":\"N12\"},{\"classId\":\"CONTROL\",\"netId\":\"N13\"},{\"classId\":\"CONTROL\",\"netId\":\"N14\"},{\"classId\":\"CONTROL\",\"netId\":\"N15\"},{\"classId\":\"CONTROL\",\"netId\":\"N16\"},{\"classId\":\"CONTROL\",\"netId\":\"N17\"},{\"classId\":\"CONTROL\",\"netId\":\"N18\"},{\"classId\":\"CONTROL\",\"netId\":\"N19\"},{\"classId\":\"CONTROL\",\"netId\":\"N20\"},{\"classId\":\"CONTROL\",\"netId\":\"N21\"},{\"classId\":\"CONTROL\",\"netId\":\"N22\"},{\"classId\":\"CONTROL\",\"netId\":\"N23\"},{\"classId\":\"CONTROL\",\"netId\":\"N24\"},{\"classId\":\"CONTROL\",\"netId\":\"N25\"},{\"classId\":\"CONTROL\",\"netId\":\"N26\"},{\"classId\":\"CONTROL\",\"netId\":\"N27\"},{\"classId\":\"CONTROL\",\"netId\":\"N28\"},{\"classId\":\"CONTROL\",\"netId\":\"N29\"},{\"classId\":\"CONTROL\",\"netId\":\"N30\"},{\"classId\":\"CONTROL\",\"netId\":\"N31\"}],\"classes\":[{\"clearance\":0.25,\"id\":\"POWER\",\"maxWidth\":2,\"minWidth\":1,\"name\":\"Logic power\",\"trackWidth\":1},{\"clearance\":0.25,\"id\":\"CONTROL\",\"maxWidth\":0.5,\"minWidth\":0.2,\"name\":\"Control and data\",\"trackWidth\":0.25}]},\"routing\":null,\"rules\":{\"clearance\":0.25,\"edgeClearance\":0.5,\"padDiameter\":1.7,\"padDrill\":1,\"powerWidth\":1,\"signalWidth\":0.25,\"thickness\":1.6,\"viaDiameter\":1.9,\"viaDrill\":1.2},\"stackup\":{\"copperLayers\":2,\"copperThickness\":0.07,\"solderMaskColor\":\"green\",\"thickness\":1.6}},[[\"DRV1\",{\"locked\":true,\"rotation\":180,\"side\":\"top\",\"x\":70,\"y\":14},{\"assembly\":[\"Carrier: Samtec SSW-106-01-G-S. Fit HTSW-106-07-G-S on JP3 underneath the module; servo headers stay on top.\",\"Support all four mounting holes with M2 fasteners and 12 mm insulating supports. Module PCB underside is 12 mm above carrier.\",\"Connect ONLY the PWM signal contact of each numbered servo header. Servo +6V and GND go directly to the external UBEC/star harness; neither servo power nor load-return current passes through this module or its JP3 socket.\",\"Leave V+ and the module power terminal unconnected. Do not install ordinary three-wire servo plugs on the module: use the specified split signal/power harness.\",\"OE is active low: HIGH disables every output. R7 is 10 kΩ from OE to GND. Two drivers need the carrier 1 kΩ OE pull-up to 3V3. Firmware enables only after setting safe PWM values.\",\"Bridge A0 on the right-leg driver for 0x41; leave the left driver at 0x40.\",\"Source CAD: Adafruit Industries, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD.\"],\"courtyard\":[[-31.615,-13.2],[31.615,-13.2],[31.615,13.2],[-31.615,13.2]],\"height\":25.4,\"holes\":[{\"at\":[-27.94,-9.525],\"diameter\":2.5,\"id\":\"mount1\"},{\"at\":[27.94,-9.525],\"diameter\":2.5,\"id\":\"mount2\"},{\"at\":[27.94,9.525],\"diameter\":2.5,\"id\":\"mount3\"},{\"at\":[-27.94,9.525],\"diameter\":2.5,\"id\":\"mount4\"}],\"models\":[{\"assetId\":\"adafruit-815-revc\",\"offset\":[-29.21,-6.223,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-106-01-g-s\",\"offset\":[-29.21,-6.223,0],\"rotation\":[0,0,180]},{\"assetId\":\"samtec-htsw-106-07-g-s\",\"offset\":[-29.21,-6.223,12],\"rotation\":[0,180,180]}],\"name\":\"Adafruit_815_RevC_JP3_Carrier\",\"offboardPins\":[\"PWM0\",\"PWM1\",\"PWM2\",\"PWM3\",\"PWM4\",\"PWM5\",\"PWM6\",\"PWM7\",\"PWM8\",\"PWM9\",\"PWM10\",\"PWM11\",\"PWM12\",\"PWM13\",\"PWM14\",\"PWM15\"],\"pads\":[{\"at\":[-29.21,-6.223],\"drill\":1.02,\"number\":\"JP3.1\",\"pinId\":\"V+\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-29.21,-3.683],\"drill\":1.02,\"number\":\"JP3.2\",\"pinId\":\"VCC\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,-1.143],\"drill\":1.02,\"number\":\"JP3.3\",\"pinId\":\"SDA\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,1.397],\"drill\":1.02,\"number\":\"JP3.4\",\"pinId\":\"SCL\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,3.937],\"drill\":1.02,\"number\":\"JP3.5\",\"pinId\":\"OE\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,6.477],\"drill\":1.02,\"number\":\"JP3.6\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Adafruit\",\"mpn\":\"815\",\"revision\":\"rev C; EAGLE blob 4ca74e63242841a0d8bea589bc05ac07daf3caf4\",\"url\":\"https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/blob/master/Adafruit%20PCA9685%20rev%20C.brd\"},\"silk\":[[[27.94,-12.7],[28.76175,-12.591814],[29.5275,-12.274631],[30.185064,-11.770064],[30.689631,-11.1125],[31.006814,-10.34675],[31.115,-9.525],[31.115,9.525],[31.006814,10.34675],[30.689631,11.1125],[30.185064,11.770064],[29.5275,12.274631],[28.76175,12.591814],[27.94,12.7],[-27.94,12.7],[-28.76175,12.591814],[-29.5275,12.274631],[-30.185064,11.770064],[-30.689631,11.1125],[-31.006814,10.34675],[-31.115,9.525],[-31.115,-9.525],[-31.006814,-10.34675],[-30.689631,-11.1125],[-30.185064,-11.770064],[-29.5275,-12.274631],[-28.76175,-12.591814],[-27.94,-12.7],[27.94,-12.7]],[[-30.48,-7.493],[-27.94,-7.493],[-27.94,7.747],[-30.48,7.747],[-30.48,-7.493]]],\"silkMarks\":[{\"kind\":\"fill\",\"points\":[[-27.6,-6.223],[-26.8,-6.663],[-26.8,-5.783]]},{\"align\":\"left\",\"at\":[-26.3,-6.223],\"kind\":\"text\",\"size\":0.8,\"text\":\"V+\"},{\"align\":\"left\",\"at\":[-26.3,-3.683],\"kind\":\"text\",\"size\":0.8,\"text\":\"VCC\"},{\"align\":\"left\",\"at\":[-26.3,-1.143],\"kind\":\"text\",\"size\":0.8,\"text\":\"SDA\"},{\"align\":\"left\",\"at\":[-26.3,1.397],\"kind\":\"text\",\"size\":0.8,\"text\":\"SCL\"},{\"align\":\"left\",\"at\":[-26.3,3.937],\"kind\":\"text\",\"size\":0.8,\"text\":\"OE\"},{\"align\":\"left\",\"at\":[-26.3,6.477],\"kind\":\"text\",\"size\":0.8,\"text\":\"GND\"},{\"at\":[2,3],\"kind\":\"text\",\"size\":1.2,\"text\":\"PCA9685 SERVO DRIVER\"}],\"verified\":true,\"warnings\":[],\"width\":62.23}],[\"DRV2\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":70,\"y\":86},{\"assembly\":[\"Carrier: Samtec SSW-106-01-G-S. Fit HTSW-106-07-G-S on JP3 underneath the module; servo headers stay on top.\",\"Support all four mounting holes with M2 fasteners and 12 mm insulating supports. Module PCB underside is 12 mm above carrier.\",\"Connect ONLY the PWM signal contact of each numbered servo header. Servo +6V and GND go directly to the external UBEC/star harness; neither servo power nor load-return current passes through this module or its JP3 socket.\",\"Leave V+ and the module power terminal unconnected. Do not install ordinary three-wire servo plugs on the module: use the specified split signal/power harness.\",\"OE is active low: HIGH disables every output. R7 is 10 kΩ from OE to GND. Two drivers need the carrier 1 kΩ OE pull-up to 3V3. Firmware enables only after setting safe PWM values.\",\"Bridge A0 on the right-leg driver for 0x41; leave the left driver at 0x40.\",\"Source CAD: Adafruit Industries, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD.\"],\"courtyard\":[[-31.615,-13.2],[31.615,-13.2],[31.615,13.2],[-31.615,13.2]],\"height\":25.4,\"holes\":[{\"at\":[-27.94,-9.525],\"diameter\":2.5,\"id\":\"mount1\"},{\"at\":[27.94,-9.525],\"diameter\":2.5,\"id\":\"mount2\"},{\"at\":[27.94,9.525],\"diameter\":2.5,\"id\":\"mount3\"},{\"at\":[-27.94,9.525],\"diameter\":2.5,\"id\":\"mount4\"}],\"models\":[{\"assetId\":\"adafruit-815-revc\",\"offset\":[-29.21,-6.223,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-106-01-g-s\",\"offset\":[-29.21,-6.223,0],\"rotation\":[0,0,180]},{\"assetId\":\"samtec-htsw-106-07-g-s\",\"offset\":[-29.21,-6.223,12],\"rotation\":[0,180,180]}],\"name\":\"Adafruit_815_RevC_JP3_Carrier\",\"offboardPins\":[\"PWM0\",\"PWM1\",\"PWM2\",\"PWM3\",\"PWM4\",\"PWM5\",\"PWM6\",\"PWM7\",\"PWM8\",\"PWM9\",\"PWM10\",\"PWM11\",\"PWM12\",\"PWM13\",\"PWM14\",\"PWM15\"],\"pads\":[{\"at\":[-29.21,-6.223],\"drill\":1.02,\"number\":\"JP3.1\",\"pinId\":\"V+\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-29.21,-3.683],\"drill\":1.02,\"number\":\"JP3.2\",\"pinId\":\"VCC\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,-1.143],\"drill\":1.02,\"number\":\"JP3.3\",\"pinId\":\"SDA\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,1.397],\"drill\":1.02,\"number\":\"JP3.4\",\"pinId\":\"SCL\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,3.937],\"drill\":1.02,\"number\":\"JP3.5\",\"pinId\":\"OE\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-29.21,6.477],\"drill\":1.02,\"number\":\"JP3.6\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Adafruit\",\"mpn\":\"815\",\"revision\":\"rev C; EAGLE blob 4ca74e63242841a0d8bea589bc05ac07daf3caf4\",\"url\":\"https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/blob/master/Adafruit%20PCA9685%20rev%20C.brd\"},\"silk\":[[[27.94,-12.7],[28.76175,-12.591814],[29.5275,-12.274631],[30.185064,-11.770064],[30.689631,-11.1125],[31.006814,-10.34675],[31.115,-9.525],[31.115,9.525],[31.006814,10.34675],[30.689631,11.1125],[30.185064,11.770064],[29.5275,12.274631],[28.76175,12.591814],[27.94,12.7],[-27.94,12.7],[-28.76175,12.591814],[-29.5275,12.274631],[-30.185064,11.770064],[-30.689631,11.1125],[-31.006814,10.34675],[-31.115,9.525],[-31.115,-9.525],[-31.006814,-10.34675],[-30.689631,-11.1125],[-30.185064,-11.770064],[-29.5275,-12.274631],[-28.76175,-12.591814],[-27.94,-12.7],[27.94,-12.7]],[[-30.48,-7.493],[-27.94,-7.493],[-27.94,7.747],[-30.48,7.747],[-30.48,-7.493]]],\"silkMarks\":[{\"kind\":\"fill\",\"points\":[[-27.6,-6.223],[-26.8,-6.663],[-26.8,-5.783]]},{\"align\":\"left\",\"at\":[-26.3,-6.223],\"kind\":\"text\",\"size\":0.8,\"text\":\"V+\"},{\"align\":\"left\",\"at\":[-26.3,-3.683],\"kind\":\"text\",\"size\":0.8,\"text\":\"VCC\"},{\"align\":\"left\",\"at\":[-26.3,-1.143],\"kind\":\"text\",\"size\":0.8,\"text\":\"SDA\"},{\"align\":\"left\",\"at\":[-26.3,1.397],\"kind\":\"text\",\"size\":0.8,\"text\":\"SCL\"},{\"align\":\"left\",\"at\":[-26.3,3.937],\"kind\":\"text\",\"size\":0.8,\"text\":\"OE\"},{\"align\":\"left\",\"at\":[-26.3,6.477],\"kind\":\"text\",\"size\":0.8,\"text\":\"GND\"},{\"at\":[2,3],\"kind\":\"text\",\"size\":1.2,\"text\":\"PCA9685 SERVO DRIVER\"}],\"verified\":true,\"warnings\":[],\"width\":62.23}],[\"J1\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":14,\"y\":16},{\"assembly\":[\"Pin 1: positive 2S logic branch after an external 4 A fast fuse and undervoltage cutoff at or above 6.8 V. Pin 2: battery negative/common ground. Logic design load is 3.5 A; servo power bypasses the carrier.\",\"Use 7 mm wire stripping and 0.5–0.6 N·m screw torque. Keep the front wire entry and screwdriver approach clear. The courtyard includes the library model wire-entry flange.\",\"Use 1715721 at 5.08 mm pitch. Phoenix 1751248 is a different 3.5 mm product and does not fit.\"],\"courtyard\":[[-6.32,-5.1],[5.58,-5.1],[5.58,5.7],[-6.32,5.7]],\"height\":9.8,\"holes\":[],\"models\":[{\"assetId\":\"kicad-phoenix-mkds-2-p508\",\"offset\":[-2.54,0,0],\"rotation\":[0,0,0]}],\"name\":\"Phoenix_MKDS_1715721_P508\",\"offboardPins\":[],\"pads\":[{\"at\":[-2.54,0],\"drill\":1.3,\"number\":\"1\",\"pinId\":\"VBAT\",\"shape\":\"rect\",\"size\":[2.6,2.6]},{\"at\":[2.54,0],\"drill\":1.3,\"number\":\"2\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[2.6,2.6]}],\"provenance\":{\"manufacturer\":\"Phoenix Contact\",\"mpn\":\"1715721\",\"revision\":\"MKDS 1,5/2-5,08; 2026 catalog\",\"url\":\"https://www.phoenixcontact.com/en-pc/products/pcb-terminal-block-mkds-15-2-508-1715721\"},\"silk\":[[[-2.84,-4.72],[-5.2,-4.72],[-5.2,5.32],[5.2,5.32],[5.2,-4.72],[-2.24,-4.72]],[[-5.2,2.3],[5.2,2.3]],[[-5.2,-2.6],[5.2,-2.6]],[[-5.2,-4.1],[5.2,-4.1]]],\"silkMarks\":[{\"kind\":\"fill\",\"points\":[[-2.54,-4.72],[-2.1,-5.33],[-2.98,-5.33]]}],\"verified\":true,\"warnings\":[],\"width\":10.16}],[\"PS1\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":132,\"y\":14},{\"assembly\":[\"Fit HTSW-105-07-G-S underneath, mating with carrier SSW-105-01-G-S. Use M2×12 mm insulating supports at both Ø2.18 mm holes.\",\"Top-view row: EN/GND/VIN/GND/VOUT. Both GND pads are internally connected.\",\"Leave EN open. Its pull-up follows reverse-protected VIN; it is not a 3.3V logic input.\",\"Use an external 4A fast branch fuse and battery undervoltage cutoff at or above 6.8V. The 3.5A logic design load includes Pi 2.5A plus ESP/peripherals 1A. Servo power bypasses this carrier.\",\"Fixed 5V accuracy is ±4% and there is no trim control. Acceptance requires measurement at both controller supply headers over 6.8–8.4V input and the complete load/startup envelope. Target 4.85–5.15V steady and never outside 4.75–5.25V including ripple/transients; reject a unit or assembly that fails.\",\"The 5A output rating and Samtec 5.7A-per-contact catalogue rating are conditional thermal/test figures. Verify temperature and voltage in the actual enclosure before use.\",\"The bundled module model is a dimensioned envelope; vendor STEP is not redistributed without a licence.\"],\"courtyard\":[[-9.39,-10.66],[9.39,-10.66],[9.39,10.66],[-9.39,10.66]],\"height\":20.32,\"holes\":[{\"at\":[-6.731,-8.001],\"diameter\":2.18,\"id\":\"mount1\"},{\"at\":[6.731,8.001],\"diameter\":2.18,\"id\":\"mount2\"}],\"models\":[{\"assetId\":\"pololu-d24v50f5-2851\",\"offset\":[0,0,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-105-01-g-s\",\"offset\":[-3.175,-8.89,0],\"rotation\":[0,0,90]},{\"assetId\":\"samtec-htsw-105-07-g-s\",\"offset\":[-3.175,-8.89,12],\"rotation\":[180,0,90]}],\"name\":\"Pololu_D24V50F5_2851_Carrier\",\"offboardPins\":[],\"pads\":[{\"at\":[-3.175,-8.89],\"drill\":1.02,\"number\":\"1\",\"pinId\":\"EN\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-0.635,-8.89],\"drill\":1.02,\"number\":\"2\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.905,-8.89],\"drill\":1.02,\"number\":\"3\",\"pinId\":\"IN+\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[4.445,-8.89],\"drill\":1.02,\"number\":\"4\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.985,-8.89],\"drill\":1.02,\"number\":\"5\",\"pinId\":\"OUT+\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Pololu\",\"mpn\":\"D24V50F5 / 2851\",\"revision\":\"reg15d; dimension drawing 2018-01-02\",\"url\":\"https://www.pololu.com/file/0J1436/d24v50f5-step-down-voltage-regulator-dimensions.pdf\"},\"silk\":[[[-8.89,-10.16],[8.89,-10.16],[8.89,10.16],[-8.89,10.16],[-8.89,-10.16]]],\"silkMarks\":[{\"align\":\"left\",\"at\":[-3.175,-7.64],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"EN\"},{\"align\":\"left\",\"at\":[-0.635,-7.64],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"GND\"},{\"align\":\"left\",\"at\":[1.905,-7.64],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"VIN\"},{\"align\":\"left\",\"at\":[4.445,-7.64],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"GND\"},{\"align\":\"left\",\"at\":[6.985,-7.64],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"VOUT\"},{\"kind\":\"fill\",\"points\":[[-4.4,-8.89],[-5.1,-8.505],[-5.1,-9.275]]},{\"at\":[0,4.2],\"kind\":\"text\",\"size\":1,\"text\":\"5V REGULATOR\"},{\"at\":[0,5.9],\"kind\":\"text\",\"size\":0.8,\"text\":\"POLOLU D24V50F5\"}],\"verified\":true,\"warnings\":[],\"width\":17.78}],[\"R1\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":25,\"y\":84},{\"assembly\":[\"Fit between 3V3 and SERVO_EN/OE. Two Adafruit 10 kΩ pull-downs equal 5 kΩ, giving nominal OE = 0.833×VCC while the MCU resets.\",\"PCA9685 OE HIGH requires 0.7×VDD. The 1 kΩ pull-up retains margin with 1% pull-up and 5% module pull-down variation. LOW drive sinks about 3.3 mA.\",\"Form leads to 10.16 mm without pulling the body seals. This is a pull-up, not a series servo-signal resistor.\"],\"courtyard\":[[-6.4,-2.25],[6.4,-2.25],[6.4,2.25],[-6.4,2.25]],\"height\":3.5,\"holes\":[],\"models\":[{\"assetId\":\"kicad-resistor-din0207-p1016\",\"offset\":[-5.08,0,0],\"rotation\":[0,0,0]}],\"name\":\"Vishay_MRS25_1K_P1016\",\"offboardPins\":[],\"pads\":[{\"at\":[-5.08,0],\"drill\":0.8,\"number\":\"1\",\"pinId\":\"1\",\"shape\":\"rect\",\"size\":[1.6,1.6]},{\"at\":[5.08,0],\"drill\":0.8,\"number\":\"2\",\"pinId\":\"2\",\"shape\":\"circle\",\"size\":[1.6,1.6]}],\"provenance\":{\"manufacturer\":\"Vishay\",\"mpn\":\"MRS25000C1001FCT00\",\"revision\":\"Datasheet 28724; formed 10.16 mm pitch\",\"url\":\"https://www.vishay.com/docs/28724/mrs16m25.pdf\"},\"silk\":[[[-4.04,0],[-3.27,0]],[[4.04,0],[3.27,0]],[[-3.27,1.37],[3.27,1.37],[3.27,-1.37],[-3.27,-1.37],[-3.27,1.37]]],\"verified\":true,\"warnings\":[],\"width\":11.8}],[\"S2\",{\"locked\":true,\"rotation\":90,\"side\":\"top\",\"x\":72.5,\"y\":50},{\"assembly\":[\"Carrier: 2× SSW-106-01-G-S, 12.70 mm row spacing. Fit 2× HTSW-106-07-G-S underneath the module.\",\"Use 12 mm insulating round supports of at most 4 mm outside diameter with M2 through-bolts. Larger hex supports/washers can touch the adjacent socket housing. No M3 screws in Ø2.5 mm holes.\",\"VIN receives carrier 3V3; leave 3Vo unconnected. It is a regulator output, not a supply input.\",\"Leave auxiliary/clock/sync pins unused unless needed; preserve the factory 0x68 address configuration.\",\"Source CAD: Adafruit Industries/Bryan Siepert, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD.\"],\"courtyard\":[[-13.2,-9.39],[13.2,-9.39],[13.2,9.39],[-13.2,9.39]],\"height\":17.78,\"holes\":[{\"at\":[-10.16,-6.35],\"diameter\":2.5,\"id\":\"mount1\"},{\"at\":[10.16,-6.35],\"diameter\":2.5,\"id\":\"mount2\"},{\"at\":[10.16,6.35],\"diameter\":2.5,\"id\":\"mount3\"},{\"at\":[-10.16,6.35],\"diameter\":2.5,\"id\":\"mount4\"}],\"models\":[{\"assetId\":\"adafruit-mpu6050-3886\",\"offset\":[0,0,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-106-01-g-s\",\"offset\":[-6.35,-6.35,0],\"rotation\":[0,0,90]},{\"assetId\":\"samtec-htsw-106-07-g-s\",\"offset\":[-6.35,-6.35,12],\"rotation\":[180,0,90]},{\"assetId\":\"samtec-ssw-106-01-g-s\",\"offset\":[-6.35,6.35,0],\"rotation\":[0,0,90]},{\"assetId\":\"samtec-htsw-106-07-g-s\",\"offset\":[-6.35,6.35,12],\"rotation\":[180,0,90]}],\"name\":\"Adafruit_3886_DualRow_Carrier\",\"offboardPins\":[],\"pads\":[{\"at\":[-6.35,-6.35],\"drill\":1.02,\"number\":\"JP3.1\",\"pinId\":\"VCC\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-3.8099999999999996,-6.35],\"drill\":1.02,\"number\":\"JP3.2\",\"pinId\":\"3VO\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-1.2699999999999996,-6.35],\"drill\":1.02,\"number\":\"JP3.3\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.2700000000000005,-6.35],\"drill\":1.02,\"number\":\"JP3.4\",\"pinId\":\"SCL\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[3.8100000000000005,-6.35],\"drill\":1.02,\"number\":\"JP3.5\",\"pinId\":\"SDA\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.35,-6.35],\"drill\":1.02,\"number\":\"JP3.6\",\"pinId\":\"INT\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-6.35,6.35],\"drill\":1.02,\"number\":\"JP2.1\",\"pinId\":\"AD0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-3.8099999999999996,6.35],\"drill\":1.02,\"number\":\"JP2.2\",\"pinId\":\"FSYNC\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-1.2699999999999996,6.35],\"drill\":1.02,\"number\":\"JP2.3\",\"pinId\":\"SCL_EXT\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.2700000000000005,6.35],\"drill\":1.02,\"number\":\"JP2.4\",\"pinId\":\"SDA_EXT\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[3.8100000000000005,6.35],\"drill\":1.02,\"number\":\"JP2.5\",\"pinId\":\"CLKIN\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.35,6.35],\"drill\":1.02,\"number\":\"JP2.6\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Adafruit\",\"mpn\":\"3886\",\"revision\":\"EAGLE blob d5ed5e629f8704068be3e8f00dcbc087844df193\",\"url\":\"https://github.com/adafruit/Adafruit-MPU6050-PCB/blob/master/Adafruit%20MPU6050.brd\"},\"silk\":[[[10.16,-8.89],[10.8174,-8.803452],[11.43,-8.549705],[11.956051,-8.146051],[12.359705,-7.62],[12.613452,-7.0074],[12.7,-6.35],[12.7,6.35],[12.613452,7.0074],[12.359705,7.62],[11.956051,8.146051],[11.43,8.549705],[10.8174,8.803452],[10.16,8.89],[-10.16,8.89],[-10.8174,8.803452],[-11.43,8.549705],[-11.956051,8.146051],[-12.359705,7.62],[-12.613452,7.0074],[-12.7,6.35],[-12.7,-6.35],[-12.613452,-7.0074],[-12.359705,-7.62],[-11.956051,-8.146051],[-11.43,-8.549705],[-10.8174,-8.803452],[-10.16,-8.89],[10.16,-8.89]],[[-7.62,-7.62],[7.62,-7.62],[7.62,-5.08],[-7.62,-5.08],[-7.62,-7.62]],[[-7.62,5.08],[7.62,5.08],[7.62,7.62],[-7.62,7.62],[-7.62,5.08]]],\"silkMarks\":[{\"align\":\"left\",\"at\":[-6.35,-4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"VIN\"},{\"align\":\"left\",\"at\":[-3.8099999999999996,-4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"3Vo\"},{\"align\":\"left\",\"at\":[-1.2699999999999996,-4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"GND\"},{\"align\":\"left\",\"at\":[1.2700000000000005,-4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"SCL\"},{\"align\":\"left\",\"at\":[3.8100000000000005,-4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"SDA\"},{\"align\":\"left\",\"at\":[6.35,-4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"INT\"},{\"align\":\"right\",\"at\":[-6.35,4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"AD0\"},{\"align\":\"right\",\"at\":[-3.8099999999999996,4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"FSYNC\"},{\"align\":\"right\",\"at\":[-1.2699999999999996,4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"XCL\"},{\"align\":\"right\",\"at\":[1.2700000000000005,4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"XDA\"},{\"align\":\"right\",\"at\":[3.8100000000000005,4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"CLKIN\"},{\"align\":\"right\",\"at\":[6.35,4.73],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"GND\"},{\"kind\":\"fill\",\"points\":[[-6.35,-7.95],[-6.68,-8.55],[-6.02,-8.55]]},{\"at\":[-11,0],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"MPU-6050\"}],\"verified\":true,\"warnings\":[],\"width\":25.4}],[\"TP1\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":30.34,\"y\":25.83},{\"assembly\":[],\"courtyard\":[[1.25,0],[1.2074,0.3235],[1.0825,0.625],[0.8839,0.8839],[0.625,1.0825],[0.3235,1.2074],[0,1.25],[-0.3235,1.2074],[-0.625,1.0825],[-0.8839,0.8839],[-1.0825,0.625],[-1.2074,0.3235],[-1.25,0],[-1.2074,-0.3235],[-1.0825,-0.625],[-0.8839,-0.8839],[-0.625,-1.0825],[-0.3235,-1.2074],[0,-1.25],[0.3235,-1.2074],[0.625,-1.0825],[0.8839,-0.8839],[1.0825,-0.625],[1.2074,-0.3235]],\"height\":2.5,\"holes\":[],\"models\":[],\"name\":\"TestPoint_Pad_D1_5mm\",\"offboardPins\":[],\"pads\":[{\"at\":[0,0],\"drill\":0,\"number\":\"1\",\"paste\":false,\"pinId\":\"1\",\"shape\":\"circle\",\"size\":[1.5,1.5]}],\"provenance\":{\"manufacturer\":\"KiCad Library Team\",\"mpn\":\"TestPoint:TestPoint_Pad_D1.5mm\",\"revision\":\"KiCad footprint library 10.0.8 (sha256 501dd0ac7ff91f9b…); CC-BY-SA-4.0 WITH KiCad-libraries-exception\",\"url\":\"https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod\"},\"silk\":[[[0.95,0],[0.9176,0.2459],[0.8227,0.475],[0.6718,0.6718],[0.475,0.8227],[0.2459,0.9176],[0,0.95],[-0.2459,0.9176],[-0.475,0.8227],[-0.6718,0.6718],[-0.8227,0.475],[-0.9176,0.2459],[-0.95,0],[-0.9176,-0.2459],[-0.8227,-0.475],[-0.6718,-0.6718],[-0.475,-0.8227],[-0.2459,-0.9176],[0,-0.95],[0.2459,-0.9176],[0.475,-0.8227],[0.6718,-0.6718],[0.8227,-0.475],[0.9176,-0.2459],[0.95,0]]],\"verified\":true,\"warnings\":[],\"width\":2.5}],[\"TP2\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":30,\"y\":31},{\"assembly\":[],\"courtyard\":[[1.25,0],[1.2074,0.3235],[1.0825,0.625],[0.8839,0.8839],[0.625,1.0825],[0.3235,1.2074],[0,1.25],[-0.3235,1.2074],[-0.625,1.0825],[-0.8839,0.8839],[-1.0825,0.625],[-1.2074,0.3235],[-1.25,0],[-1.2074,-0.3235],[-1.0825,-0.625],[-0.8839,-0.8839],[-0.625,-1.0825],[-0.3235,-1.2074],[0,-1.25],[0.3235,-1.2074],[0.625,-1.0825],[0.8839,-0.8839],[1.0825,-0.625],[1.2074,-0.3235]],\"height\":2.5,\"holes\":[],\"models\":[],\"name\":\"TestPoint_Pad_D1_5mm\",\"offboardPins\":[],\"pads\":[{\"at\":[0,0],\"drill\":0,\"number\":\"1\",\"paste\":false,\"pinId\":\"1\",\"shape\":\"circle\",\"size\":[1.5,1.5]}],\"provenance\":{\"manufacturer\":\"KiCad Library Team\",\"mpn\":\"TestPoint:TestPoint_Pad_D1.5mm\",\"revision\":\"KiCad footprint library 10.0.8 (sha256 501dd0ac7ff91f9b…); CC-BY-SA-4.0 WITH KiCad-libraries-exception\",\"url\":\"https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod\"},\"silk\":[[[0.95,0],[0.9176,0.2459],[0.8227,0.475],[0.6718,0.6718],[0.475,0.8227],[0.2459,0.9176],[0,0.95],[-0.2459,0.9176],[-0.475,0.8227],[-0.6718,0.6718],[-0.8227,0.475],[-0.9176,0.2459],[-0.95,0],[-0.9176,-0.2459],[-0.8227,-0.475],[-0.6718,-0.6718],[-0.475,-0.8227],[-0.2459,-0.9176],[0,-0.95],[0.2459,-0.9176],[0.475,-0.8227],[0.6718,-0.6718],[0.8227,-0.475],[0.9176,-0.2459],[0.95,0]]],\"verified\":true,\"warnings\":[],\"width\":2.5}],[\"TP3\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":130.5,\"y\":31.38},{\"assembly\":[],\"courtyard\":[[1.25,0],[1.2074,0.3235],[1.0825,0.625],[0.8839,0.8839],[0.625,1.0825],[0.3235,1.2074],[0,1.25],[-0.3235,1.2074],[-0.625,1.0825],[-0.8839,0.8839],[-1.0825,0.625],[-1.2074,0.3235],[-1.25,0],[-1.2074,-0.3235],[-1.0825,-0.625],[-0.8839,-0.8839],[-0.625,-1.0825],[-0.3235,-1.2074],[0,-1.25],[0.3235,-1.2074],[0.625,-1.0825],[0.8839,-0.8839],[1.0825,-0.625],[1.2074,-0.3235]],\"height\":2.5,\"holes\":[],\"models\":[],\"name\":\"TestPoint_Pad_D1_5mm\",\"offboardPins\":[],\"pads\":[{\"at\":[0,0],\"drill\":0,\"number\":\"1\",\"paste\":false,\"pinId\":\"1\",\"shape\":\"circle\",\"size\":[1.5,1.5]}],\"provenance\":{\"manufacturer\":\"KiCad Library Team\",\"mpn\":\"TestPoint:TestPoint_Pad_D1.5mm\",\"revision\":\"KiCad footprint library 10.0.8 (sha256 501dd0ac7ff91f9b…); CC-BY-SA-4.0 WITH KiCad-libraries-exception\",\"url\":\"https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod\"},\"silk\":[[[0.95,0],[0.9176,0.2459],[0.8227,0.475],[0.6718,0.6718],[0.475,0.8227],[0.2459,0.9176],[0,0.95],[-0.2459,0.9176],[-0.475,0.8227],[-0.6718,0.6718],[-0.8227,0.475],[-0.9176,0.2459],[-0.95,0],[-0.9176,-0.2459],[-0.8227,-0.475],[-0.6718,-0.6718],[-0.475,-0.8227],[-0.2459,-0.9176],[0,-0.95],[0.2459,-0.9176],[0.475,-0.8227],[0.6718,-0.6718],[0.8227,-0.475],[0.9176,-0.2459],[0.95,0]]],\"verified\":true,\"warnings\":[],\"width\":2.5}],[\"TP4\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":32.66,\"y\":89.68},{\"assembly\":[],\"courtyard\":[[1.25,0],[1.2074,0.3235],[1.0825,0.625],[0.8839,0.8839],[0.625,1.0825],[0.3235,1.2074],[0,1.25],[-0.3235,1.2074],[-0.625,1.0825],[-0.8839,0.8839],[-1.0825,0.625],[-1.2074,0.3235],[-1.25,0],[-1.2074,-0.3235],[-1.0825,-0.625],[-0.8839,-0.8839],[-0.625,-1.0825],[-0.3235,-1.2074],[0,-1.25],[0.3235,-1.2074],[0.625,-1.0825],[0.8839,-0.8839],[1.0825,-0.625],[1.2074,-0.3235]],\"height\":2.5,\"holes\":[],\"models\":[],\"name\":\"TestPoint_Pad_D1_5mm\",\"offboardPins\":[],\"pads\":[{\"at\":[0,0],\"drill\":0,\"number\":\"1\",\"paste\":false,\"pinId\":\"1\",\"shape\":\"circle\",\"size\":[1.5,1.5]}],\"provenance\":{\"manufacturer\":\"KiCad Library Team\",\"mpn\":\"TestPoint:TestPoint_Pad_D1.5mm\",\"revision\":\"KiCad footprint library 10.0.8 (sha256 501dd0ac7ff91f9b…); CC-BY-SA-4.0 WITH KiCad-libraries-exception\",\"url\":\"https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/TestPoint_Pad_D1.5mm.kicad_mod\"},\"silk\":[[[0.95,0],[0.9176,0.2459],[0.8227,0.475],[0.6718,0.6718],[0.475,0.8227],[0.2459,0.9176],[0,0.95],[-0.2459,0.9176],[-0.475,0.8227],[-0.6718,0.6718],[-0.8227,0.475],[-0.9176,0.2459],[-0.95,0],[-0.9176,-0.2459],[-0.8227,-0.475],[-0.6718,-0.6718],[-0.475,-0.8227],[-0.2459,-0.9176],[0,-0.95],[0.2459,-0.9176],[0.475,-0.8227],[0.6718,-0.6718],[0.8227,-0.475],[0.9176,-0.2459],[0.95,0]]],\"verified\":true,\"warnings\":[],\"width\":2.5}],[\"U1\",{\"locked\":true,\"rotation\":270,\"side\":\"top\",\"x\":35,\"y\":50},{\"assembly\":[\"Carrier: 2× Samtec SSW-119-01-G-S, rows 25.40 mm apart. Confirm factory posts engage 3.68–6.35 mm; do not force a mismatched spacer.\",\"Nominal assembly gap: 12 mm from carrier top to module PCB underside. Factory header geometry is not supplied as detailed CAD; check engagement during assembly.\",\"Required antenna: Taoglas FXP73.07.0100A, 100 mm cable, I-PEX MHF I/U.FL. Attach away from conductors and verify end-product RF performance.\",\"USB programming: remove the controller completely from the carrier first. No simultaneous USB and carrier supply.\"],\"courtyard\":[[-14.47,-24.63],[14.47,-24.63],[14.47,24.63],[-14.47,24.63]],\"height\":48.26,\"holes\":[],\"models\":[{\"assetId\":\"espressif-esp32-devkitc-32ue\",\"offset\":[0,0,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-119-01-g-s\",\"offset\":[-12.7,22.86,0],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-119-01-g-s\",\"offset\":[12.7,22.86,0],\"rotation\":[0,0,0]}],\"name\":\"Espressif_DevKitC_32UE_Carrier\",\"offboardPins\":[\"ANT\"],\"pads\":[{\"at\":[-12.7,22.86],\"drill\":1.02,\"number\":\"1\",\"pinId\":\"3V3\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-12.7,20.32],\"drill\":1.02,\"number\":\"2\",\"pinId\":\"EN\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,17.78],\"drill\":1.02,\"number\":\"3\",\"pinId\":\"VP\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,15.24],\"drill\":1.02,\"number\":\"4\",\"pinId\":\"VN\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,12.7],\"drill\":1.02,\"number\":\"5\",\"pinId\":\"D34\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,10.16],\"drill\":1.02,\"number\":\"6\",\"pinId\":\"D35\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,7.62],\"drill\":1.02,\"number\":\"7\",\"pinId\":\"D32\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,5.08],\"drill\":1.02,\"number\":\"8\",\"pinId\":\"D33\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,2.54],\"drill\":1.02,\"number\":\"9\",\"pinId\":\"D25\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,0],\"drill\":1.02,\"number\":\"10\",\"pinId\":\"D26\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-2.54],\"drill\":1.02,\"number\":\"11\",\"pinId\":\"D27\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-5.08],\"drill\":1.02,\"number\":\"12\",\"pinId\":\"D14\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-7.62],\"drill\":1.02,\"number\":\"13\",\"pinId\":\"D12\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-10.16],\"drill\":1.02,\"number\":\"14\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-12.7],\"drill\":1.02,\"number\":\"15\",\"pinId\":\"D13\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-15.24],\"drill\":1.02,\"number\":\"16\",\"pinId\":\"SD2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-17.78],\"drill\":1.02,\"number\":\"17\",\"pinId\":\"SD3\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-20.32],\"drill\":1.02,\"number\":\"18\",\"pinId\":\"CMD\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-12.7,-22.86],\"drill\":1.02,\"number\":\"19\",\"pinId\":\"VIN\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,22.86],\"drill\":1.02,\"number\":\"38\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,20.32],\"drill\":1.02,\"number\":\"37\",\"pinId\":\"D23\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,17.78],\"drill\":1.02,\"number\":\"36\",\"pinId\":\"D22\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,15.24],\"drill\":1.02,\"number\":\"35\",\"pinId\":\"TX0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,12.7],\"drill\":1.02,\"number\":\"34\",\"pinId\":\"RX0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,10.16],\"drill\":1.02,\"number\":\"33\",\"pinId\":\"D21\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,7.62],\"drill\":1.02,\"number\":\"32\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,5.08],\"drill\":1.02,\"number\":\"31\",\"pinId\":\"D19\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,2.54],\"drill\":1.02,\"number\":\"30\",\"pinId\":\"D18\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,0],\"drill\":1.02,\"number\":\"29\",\"pinId\":\"D5\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-2.54],\"drill\":1.02,\"number\":\"28\",\"pinId\":\"TX2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-5.08],\"drill\":1.02,\"number\":\"27\",\"pinId\":\"RX2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-7.62],\"drill\":1.02,\"number\":\"26\",\"pinId\":\"D4\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-10.16],\"drill\":1.02,\"number\":\"25\",\"pinId\":\"D0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-12.7],\"drill\":1.02,\"number\":\"24\",\"pinId\":\"D2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-15.24],\"drill\":1.02,\"number\":\"23\",\"pinId\":\"D15\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-17.78],\"drill\":1.02,\"number\":\"22\",\"pinId\":\"SD1\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-20.32],\"drill\":1.02,\"number\":\"21\",\"pinId\":\"SD0\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[12.7,-22.86],\"drill\":1.02,\"number\":\"20\",\"pinId\":\"CLK\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Espressif\",\"mpn\":\"ESP32-DevKitC-32UE\",\"revision\":\"DevKitC V4 / nominal header pitch\",\"url\":\"https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html\"},\"silk\":[[[-13.97,-24.13],[13.97,-24.13],[13.97,24.13],[-13.97,24.13],[-13.97,-24.13]]],\"silkMarks\":[{\"align\":\"left\",\"at\":[-11.33,22.86],\"kind\":\"text\",\"size\":0.8,\"text\":\"3V3\"},{\"align\":\"left\",\"at\":[-11.33,20.32],\"kind\":\"text\",\"size\":0.8,\"text\":\"EN\"},{\"align\":\"left\",\"at\":[-11.33,17.78],\"kind\":\"text\",\"size\":0.8,\"text\":\"VP\"},{\"align\":\"left\",\"at\":[-11.33,15.24],\"kind\":\"text\",\"size\":0.8,\"text\":\"VN\"},{\"align\":\"left\",\"at\":[-11.33,12.7],\"kind\":\"text\",\"size\":0.8,\"text\":\"34\"},{\"align\":\"left\",\"at\":[-11.33,10.16],\"kind\":\"text\",\"size\":0.8,\"text\":\"35\"},{\"align\":\"left\",\"at\":[-11.33,7.62],\"kind\":\"text\",\"size\":0.8,\"text\":\"32\"},{\"align\":\"left\",\"at\":[-11.33,5.08],\"kind\":\"text\",\"size\":0.8,\"text\":\"33\"},{\"align\":\"left\",\"at\":[-11.33,2.54],\"kind\":\"text\",\"size\":0.8,\"text\":\"25\"},{\"align\":\"left\",\"at\":[-11.33,0],\"kind\":\"text\",\"size\":0.8,\"text\":\"26\"},{\"align\":\"left\",\"at\":[-11.33,-2.54],\"kind\":\"text\",\"size\":0.8,\"text\":\"27\"},{\"align\":\"left\",\"at\":[-11.33,-5.08],\"kind\":\"text\",\"size\":0.8,\"text\":\"14\"},{\"align\":\"left\",\"at\":[-11.33,-7.62],\"kind\":\"text\",\"size\":0.8,\"text\":\"12\"},{\"align\":\"left\",\"at\":[-11.33,-10.16],\"kind\":\"text\",\"size\":0.8,\"text\":\"GND\"},{\"align\":\"left\",\"at\":[-11.33,-12.7],\"kind\":\"text\",\"size\":0.8,\"text\":\"13\"},{\"align\":\"left\",\"at\":[-11.33,-15.24],\"kind\":\"text\",\"size\":0.8,\"text\":\"D2\"},{\"align\":\"left\",\"at\":[-11.33,-17.78],\"kind\":\"text\",\"size\":0.8,\"text\":\"D3\"},{\"align\":\"left\",\"at\":[-11.33,-20.32],\"kind\":\"text\",\"size\":0.8,\"text\":\"CMD\"},{\"align\":\"left\",\"at\":[-11.33,-22.86],\"kind\":\"text\",\"size\":0.8,\"text\":\"5V\"},{\"align\":\"right\",\"at\":[11.33,22.86],\"kind\":\"text\",\"size\":0.8,\"text\":\"GND\"},{\"align\":\"right\",\"at\":[11.33,20.32],\"kind\":\"text\",\"size\":0.8,\"text\":\"23\"},{\"align\":\"right\",\"at\":[11.33,17.78],\"kind\":\"text\",\"size\":0.8,\"text\":\"22\"},{\"align\":\"right\",\"at\":[11.33,15.24],\"kind\":\"text\",\"size\":0.8,\"text\":\"TX\"},{\"align\":\"right\",\"at\":[11.33,12.7],\"kind\":\"text\",\"size\":0.8,\"text\":\"RX\"},{\"align\":\"right\",\"at\":[11.33,10.16],\"kind\":\"text\",\"size\":0.8,\"text\":\"21\"},{\"align\":\"right\",\"at\":[11.33,7.62],\"kind\":\"text\",\"size\":0.8,\"text\":\"GND\"},{\"align\":\"right\",\"at\":[11.33,5.08],\"kind\":\"text\",\"size\":0.8,\"text\":\"19\"},{\"align\":\"right\",\"at\":[11.33,2.54],\"kind\":\"text\",\"size\":0.8,\"text\":\"18\"},{\"align\":\"right\",\"at\":[11.33,0],\"kind\":\"text\",\"size\":0.8,\"text\":\"5\"},{\"align\":\"right\",\"at\":[11.33,-2.54],\"kind\":\"text\",\"size\":0.8,\"text\":\"17\"},{\"align\":\"right\",\"at\":[11.33,-5.08],\"kind\":\"text\",\"size\":0.8,\"text\":\"16\"},{\"align\":\"right\",\"at\":[11.33,-7.62],\"kind\":\"text\",\"size\":0.8,\"text\":\"4\"},{\"align\":\"right\",\"at\":[11.33,-10.16],\"kind\":\"text\",\"size\":0.8,\"text\":\"0\"},{\"align\":\"right\",\"at\":[11.33,-12.7],\"kind\":\"text\",\"size\":0.8,\"text\":\"2\"},{\"align\":\"right\",\"at\":[11.33,-15.24],\"kind\":\"text\",\"size\":0.8,\"text\":\"15\"},{\"align\":\"right\",\"at\":[11.33,-17.78],\"kind\":\"text\",\"size\":0.8,\"text\":\"D1\"},{\"align\":\"right\",\"at\":[11.33,-20.32],\"kind\":\"text\",\"size\":0.8,\"text\":\"D0\"},{\"align\":\"right\",\"at\":[11.33,-22.86],\"kind\":\"text\",\"size\":0.8,\"text\":\"CLK\"},{\"kind\":\"fill\",\"points\":[[-14.35,22.86],[-15.15,23.3],[-15.15,22.42]]},{\"at\":[0,19],\"kind\":\"text\",\"size\":1,\"text\":\"ESP32-DevKitC-32UE\"},{\"at\":[0,22.4],\"kind\":\"text\",\"size\":0.8,\"text\":\"ANT\"},{\"at\":[0,-22.4],\"kind\":\"text\",\"size\":0.8,\"text\":\"USB\"}],\"verified\":true,\"warnings\":[],\"width\":27.94}],[\"U2\",{\"locked\":true,\"rotation\":0,\"side\":\"top\",\"x\":117,\"y\":50},{\"assembly\":[\"Buy the unpopulated GPIO version. Fit Samtec HTSW-120-07-G-D underneath and SSW-120-01-G-D on the carrier; check physical pin 1 before soldering.\",\"Use M2.5×12 mm insulating supports at all four mounting holes; module PCB underside is 12 mm above carrier.\",\"Use both physical 5V pins 2 and 4. Every GND pad maps to common ground. Never tie Pi 3V3 to the ESP32 regulator output.\",\"Keep microSD, HDMI, USB and CSI accessible. Camera Module 3 needs the Pi Zero 22-way cable.\",\"The mechanical model is a dimensioned envelope; component height and connector access need final assembly inspection.\"],\"courtyard\":[[-33,-15.5],[33,-15.5],[33,15.5],[-33,15.5]],\"height\":30,\"holes\":[{\"at\":[-29,-11.5],\"diameter\":2.75,\"id\":\"mount1\"},{\"at\":[29,-11.5],\"diameter\":2.75,\"id\":\"mount2\"},{\"at\":[29,11.5],\"diameter\":2.75,\"id\":\"mount3\"},{\"at\":[-29,11.5],\"diameter\":2.75,\"id\":\"mount4\"}],\"models\":[{\"assetId\":\"raspberry-pi-zero-2w\",\"offset\":[0,0,12],\"rotation\":[0,0,0]},{\"assetId\":\"samtec-ssw-120-01-g-d\",\"offset\":[-24.13,10.23,0],\"rotation\":[0,0,90]},{\"assetId\":\"samtec-htsw-120-07-g-d\",\"offset\":[-24.13,12.77,12],\"rotation\":[180,0,90]}],\"name\":\"RaspberryPi_Zero2W_Underside_Carrier\",\"offboardPins\":[],\"pads\":[{\"at\":[-24.13,10.23],\"drill\":1.02,\"number\":\"1\",\"pinId\":\"3V3\",\"shape\":\"rect\",\"size\":[1.8,1.8]},{\"at\":[-24.13,12.77],\"drill\":1.02,\"number\":\"2\",\"pinId\":\"5V\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-21.59,10.23],\"drill\":1.02,\"number\":\"3\",\"pinId\":\"GPIO2\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-21.59,12.77],\"drill\":1.02,\"number\":\"4\",\"pinId\":\"5V\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-19.05,10.23],\"drill\":1.02,\"number\":\"5\",\"pinId\":\"GPIO3\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-19.05,12.77],\"drill\":1.02,\"number\":\"6\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-16.51,10.23],\"drill\":1.02,\"number\":\"7\",\"pinId\":\"GPIO4\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-16.51,12.77],\"drill\":1.02,\"number\":\"8\",\"pinId\":\"GPIO14\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-13.97,10.23],\"drill\":1.02,\"number\":\"9\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-13.97,12.77],\"drill\":1.02,\"number\":\"10\",\"pinId\":\"GPIO15\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-11.43,10.23],\"drill\":1.02,\"number\":\"11\",\"pinId\":\"GPIO17\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-11.43,12.77],\"drill\":1.02,\"number\":\"12\",\"pinId\":\"GPIO18\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-8.89,10.23],\"drill\":1.02,\"number\":\"13\",\"pinId\":\"GPIO27\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-8.89,12.77],\"drill\":1.02,\"number\":\"14\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-6.35,10.23],\"drill\":1.02,\"number\":\"15\",\"pinId\":\"GPIO22\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-6.35,12.77],\"drill\":1.02,\"number\":\"16\",\"pinId\":\"GPIO23\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-3.81,10.23],\"drill\":1.02,\"number\":\"17\",\"pinId\":\"3V3\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-3.81,12.77],\"drill\":1.02,\"number\":\"18\",\"pinId\":\"GPIO24\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-1.27,10.23],\"drill\":1.02,\"number\":\"19\",\"pinId\":\"GPIO10\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[-1.27,12.77],\"drill\":1.02,\"number\":\"20\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.27,10.23],\"drill\":1.02,\"number\":\"21\",\"pinId\":\"GPIO9\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[1.27,12.77],\"drill\":1.02,\"number\":\"22\",\"pinId\":\"GPIO25\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[3.81,10.23],\"drill\":1.02,\"number\":\"23\",\"pinId\":\"GPIO11\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[3.81,12.77],\"drill\":1.02,\"number\":\"24\",\"pinId\":\"GPIO8\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.35,10.23],\"drill\":1.02,\"number\":\"25\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[6.35,12.77],\"drill\":1.02,\"number\":\"26\",\"pinId\":\"GPIO7\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[8.89,10.23],\"drill\":1.02,\"number\":\"27\",\"pinId\":\"ID_SD\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[8.89,12.77],\"drill\":1.02,\"number\":\"28\",\"pinId\":\"ID_SC\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[11.43,10.23],\"drill\":1.02,\"number\":\"29\",\"pinId\":\"GPIO5\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[11.43,12.77],\"drill\":1.02,\"number\":\"30\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[13.97,10.23],\"drill\":1.02,\"number\":\"31\",\"pinId\":\"GPIO6\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[13.97,12.77],\"drill\":1.02,\"number\":\"32\",\"pinId\":\"GPIO12\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[16.51,10.23],\"drill\":1.02,\"number\":\"33\",\"pinId\":\"GPIO13\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[16.51,12.77],\"drill\":1.02,\"number\":\"34\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[19.05,10.23],\"drill\":1.02,\"number\":\"35\",\"pinId\":\"GPIO19\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[19.05,12.77],\"drill\":1.02,\"number\":\"36\",\"pinId\":\"GPIO16\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[21.59,10.23],\"drill\":1.02,\"number\":\"37\",\"pinId\":\"GPIO26\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[21.59,12.77],\"drill\":1.02,\"number\":\"38\",\"pinId\":\"GPIO20\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[24.13,10.23],\"drill\":1.02,\"number\":\"39\",\"pinId\":\"GND\",\"shape\":\"circle\",\"size\":[1.8,1.8]},{\"at\":[24.13,12.77],\"drill\":1.02,\"number\":\"40\",\"pinId\":\"GPIO21\",\"shape\":\"circle\",\"size\":[1.8,1.8]}],\"provenance\":{\"manufacturer\":\"Raspberry Pi\",\"mpn\":\"Raspberry Pi Zero 2 W\",\"revision\":\"RP-008358-DS; standard 40-pin GPIO\",\"url\":\"https://pip.raspberrypi.com/documents/RP-008358-DS\"},\"silk\":[[[29.5,-15],[30.276457,-14.897777],[31,-14.598076],[31.62132,-14.12132],[32.098076,-13.5],[32.397777,-12.776457],[32.5,-12],[32.5,12],[32.397777,12.776457],[32.098076,13.5],[31.62132,14.12132],[31,14.598076],[30.276457,14.897777],[29.5,15],[-29.5,15],[-30.276457,14.897777],[-31,14.598076],[-31.62132,14.12132],[-32.098076,13.5],[-32.397777,12.776457],[-32.5,12],[-32.5,-12],[-32.397777,-12.776457],[-32.098076,-13.5],[-31.62132,-14.12132],[-31,-14.598076],[-30.276457,-14.897777],[-29.5,-15],[29.5,-15]],[[-25.4,8.96],[25.4,8.96],[25.4,14.04],[-25.4,14.04],[-25.4,8.96]]],\"silkMarks\":[{\"align\":\"right\",\"at\":[-25.85,10.23],\"kind\":\"text\",\"size\":0.8,\"text\":\"1\"},{\"align\":\"right\",\"at\":[-25.85,12.77],\"kind\":\"text\",\"size\":0.8,\"text\":\"2\"},{\"align\":\"left\",\"at\":[25.85,10.23],\"kind\":\"text\",\"size\":0.8,\"text\":\"39\"},{\"align\":\"left\",\"at\":[25.85,12.77],\"kind\":\"text\",\"size\":0.8,\"text\":\"40\"},{\"kind\":\"fill\",\"points\":[[-24.13,8.6],[-24.57,7.8],[-23.69,7.8]]},{\"at\":[0,2.5],\"kind\":\"text\",\"size\":1.5,\"text\":\"RASPBERRY PI ZERO 2 W\"},{\"at\":[-31,0],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"SD\"},{\"at\":[31,0],\"kind\":\"text\",\"rotation\":90,\"size\":0.8,\"text\":\"CAM\"},{\"at\":[-20.1,-13.2],\"kind\":\"text\",\"size\":0.8,\"text\":\"HDMI\"},{\"at\":[8.9,-13.2],\"kind\":\"text\",\"size\":0.8,\"text\":\"USB\"},{\"at\":[21.5,-13.2],\"kind\":\"text\",\"size\":0.8,\"text\":\"PWR\"}],\"verified\":true,\"warnings\":[],\"width\":65}]],[[\"N1\",\"VBAT\",[[\"J1\",\"VBAT\"],[\"PS1\",\"IN+\"],[\"TP1\",\"1\"]]],[\"N10\",\"IMU_INT\",[[\"S2\",\"INT\"],[\"U1\",\"D34\"]]],[\"N11\",\"ESP_TO_PI\",[[\"U1\",\"TX2\"],[\"U2\",\"GPIO15\"]]],[\"N12\",\"PI_TO_ESP\",[[\"U1\",\"RX2\"],[\"U2\",\"GPIO14\"]]],[\"N13\",\"WIFI_RF\",[[\"U1\",\"ANT\"]]],[\"N14\",\"L1_COXA\",[[\"DRV1\",\"PWM0\"]]],[\"N15\",\"L1_FEMUR\",[[\"DRV1\",\"PWM1\"]]],[\"N16\",\"L1_TIBIA\",[[\"DRV1\",\"PWM2\"]]],[\"N17\",\"L2_COXA\",[[\"DRV1\",\"PWM3\"]]],[\"N18\",\"L2_FEMUR\",[[\"DRV1\",\"PWM4\"]]],[\"N19\",\"L2_TIBIA\",[[\"DRV1\",\"PWM5\"]]],[\"N20\",\"L3_COXA\",[[\"DRV1\",\"PWM6\"]]],[\"N21\",\"L3_FEMUR\",[[\"DRV1\",\"PWM7\"]]],[\"N22\",\"L3_TIBIA\",[[\"DRV1\",\"PWM8\"]]],[\"N23\",\"R1_COXA\",[[\"DRV2\",\"PWM0\"]]],[\"N24\",\"R1_FEMUR\",[[\"DRV2\",\"PWM1\"]]],[\"N25\",\"R1_TIBIA\",[[\"DRV2\",\"PWM2\"]]],[\"N26\",\"R2_COXA\",[[\"DRV2\",\"PWM3\"]]],[\"N27\",\"R2_FEMUR\",[[\"DRV2\",\"PWM4\"]]],[\"N28\",\"R2_TIBIA\",[[\"DRV2\",\"PWM5\"]]],[\"N29\",\"R3_COXA\",[[\"DRV2\",\"PWM6\"]]],[\"N30\",\"R3_FEMUR\",[[\"DRV2\",\"PWM7\"]]],[\"N31\",\"R3_TIBIA\",[[\"DRV2\",\"PWM8\"]]],[\"N4\",\"+5V\",[[\"PS1\",\"OUT+\"],[\"TP3\",\"1\"],[\"U1\",\"VIN\"],[\"U2\",\"5V\"]]],[\"N5\",\"+3V3\",[[\"DRV1\",\"VCC\"],[\"DRV2\",\"VCC\"],[\"R1\",\"1\"],[\"S2\",\"VCC\"],[\"TP4\",\"1\"],[\"U1\",\"3V3\"]]],[\"N6\",\"GND\",[[\"DRV1\",\"GND\"],[\"DRV2\",\"GND\"],[\"J1\",\"GND\"],[\"PS1\",\"GND\"],[\"S2\",\"GND\"],[\"TP2\",\"1\"],[\"U1\",\"GND\"],[\"U2\",\"GND\"]]],[\"N7\",\"I2C_SDA\",[[\"DRV1\",\"SDA\"],[\"DRV2\",\"SDA\"],[\"S2\",\"SDA\"],[\"U1\",\"D21\"]]],[\"N8\",\"I2C_SCL\",[[\"DRV1\",\"SCL\"],[\"DRV2\",\"SCL\"],[\"S2\",\"SCL\"],[\"U1\",\"D22\"]]],[\"N9\",\"SERVO_EN\",[[\"DRV1\",\"OE\"],[\"DRV2\",\"OE\"],[\"R1\",\"2\"],[\"U1\",\"D25\"]]]],[{\"id\":\"TR1\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[74.123,56.35],[66.635,63.839]],\"width\":1},{\"id\":\"TR2\",\"layer\":\"top\",\"netId\":\"N7\",\"points\":[[67.209,57.831],[78.85,46.19]],\"width\":0.25},{\"id\":\"TR3\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[58.342,61.377],[54.103,61.377]],\"width\":0.25},{\"id\":\"TR4\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[52.78,72.613],[52.78,62.7]],\"width\":0.25},{\"id\":\"TR5\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[45.16,82.773],[45.16,62.7]],\"width\":0.25},{\"id\":\"TR6\",\"layer\":\"bottom\",\"netId\":\"N8\",\"points\":[[99.21,15.397],[84.584,30.023]],\"width\":0.25},{\"id\":\"TR7\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[68.45,59.13],[68.45,60.565]],\"width\":0.25},{\"id\":\"TR8\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[66.635,63.839],[59.512,56.716]],\"width\":1},{\"id\":\"TR9\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[78.85,56.35],[74.123,56.35]],\"width\":1},{\"id\":\"TR10\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[38.853,84],[40.79,82.063]],\"width\":0.25},{\"id\":\"TR11\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[57.86,37.3],[59.512,37.3]],\"width\":1},{\"id\":\"TR12\",\"layer\":\"bottom\",\"netId\":\"N8\",\"points\":[[84.584,42.996],[78.85,48.73]],\"width\":0.25},{\"id\":\"TR13\",\"layer\":\"top\",\"netId\":\"N7\",\"points\":[[45.16,62.7],[50.029,57.831]],\"width\":0.25},{\"id\":\"TR14\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[68.45,60.565],[66.961,62.054]],\"width\":0.25},{\"id\":\"TR15\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[10.861,66.051],[10.861,62.166]],\"width\":0.25},{\"id\":\"TR16\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[26.203,48.637],[37.54,37.3]],\"width\":0.25},{\"id\":\"TR17\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[81.248,30.819],[81.248,43.792]],\"width\":0.25},{\"id\":\"TR18\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[86.495,10.317],[59.512,37.3]],\"width\":1},{\"id\":\"TR19\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[66.635,63.839],[40.79,89.683]],\"width\":1},{\"id\":\"TR20\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[78.85,48.73],[68.45,59.13]],\"width\":0.25},{\"id\":\"TR21\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[30.08,84],[38.853,84]],\"width\":0.25},{\"id\":\"TR22\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[30.08,84],[28.81,84]],\"width\":0.25},{\"id\":\"TR23\",\"layer\":\"top\",\"netId\":\"N5\",\"points\":[[21.472,84],[27.155,89.683]],\"width\":1},{\"id\":\"TR24\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[81.248,43.792],[78.85,46.19]],\"width\":0.25},{\"id\":\"TR25\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[66.961,62.054],[59.019,62.054]],\"width\":0.25},{\"id\":\"TR26\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[59.512,56.716],[59.512,37.3]],\"width\":1},{\"id\":\"TR27\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[28.81,84],[10.861,66.051]],\"width\":0.25},{\"id\":\"TR28\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[10.861,62.166],[24.39,48.637]],\"width\":0.25},{\"id\":\"TR29\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[40.79,84.603],[52.78,72.613]],\"width\":0.25},{\"id\":\"TR30\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[40.79,87.143],[45.16,82.773]],\"width\":0.25},{\"id\":\"TR31\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[141.13,39.77],[142.783,38.117]],\"width\":1},{\"id\":\"TR32\",\"layer\":\"top\",\"netId\":\"N5\",\"points\":[[27.155,89.683],[40.79,89.683]],\"width\":1},{\"id\":\"TR33\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[54.103,61.377],[52.78,62.7]],\"width\":0.25},{\"id\":\"TR34\",\"layer\":\"top\",\"netId\":\"N7\",\"points\":[[50.029,57.831],[67.209,57.831]],\"width\":0.25},{\"id\":\"TR35\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[39.774,65.342],[41.732,63.384]],\"width\":1},{\"id\":\"TR36\",\"layer\":\"top\",\"netId\":\"N8\",\"points\":[[59.019,62.054],[58.342,61.377]],\"width\":0.25},{\"id\":\"TR37\",\"layer\":\"bottom\",\"netId\":\"N8\",\"points\":[[84.584,30.023],[84.584,42.996]],\"width\":0.25},{\"id\":\"TR38\",\"layer\":\"bottom\",\"netId\":\"N5\",\"points\":[[99.21,10.317],[86.495,10.317]],\"width\":1},{\"id\":\"TR39\",\"layer\":\"top\",\"netId\":\"N5\",\"points\":[[19.92,84],[21.472,84]],\"width\":1},{\"id\":\"TR40\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[24.39,48.637],[26.203,48.637]],\"width\":0.25},{\"id\":\"TR41\",\"layer\":\"bottom\",\"netId\":\"N7\",\"points\":[[99.21,12.857],[81.248,30.819]],\"width\":0.25},{\"id\":\"TR42\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[13.815,35.625],[91.265,35.625]],\"width\":1},{\"id\":\"TR43\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[121.671,41.449],[103.03,41.449]],\"width\":1},{\"id\":\"TR44\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[130.575,35.085],[128.43,37.23]],\"width\":1},{\"id\":\"TR45\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[128.43,37.23],[126.776,35.576]],\"width\":1},{\"id\":\"TR46\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[73.77,51.27],[78.85,51.27]],\"width\":1},{\"id\":\"TR47\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[99.604,35.576],[97.95,37.23]],\"width\":1},{\"id\":\"TR48\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[103.03,41.449],[88.671,41.449]],\"width\":1},{\"id\":\"TR49\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[78.85,51.27],[70.048,60.072]],\"width\":1},{\"id\":\"TR50\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[41.321,97.464],[42.839,97.464]],\"width\":0.25},{\"id\":\"TR51\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[39.774,78.507],[39.774,65.342]],\"width\":1},{\"id\":\"TR52\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[67.396,62.958],[58.118,62.958]],\"width\":1},{\"id\":\"TR53\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[66.15,43.65],[73.77,51.27]],\"width\":1},{\"id\":\"TR54\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[103.03,39.77],[103.03,41.449]],\"width\":1},{\"id\":\"TR55\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[41.732,63.384],[41.732,62.7]],\"width\":1},{\"id\":\"TR56\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[125.029,41.449],[139.451,41.449]],\"width\":1},{\"id\":\"TR57\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[56.198,61.038],[57.86,62.7]],\"width\":1},{\"id\":\"TR58\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[141.797,35.554],[135.186,35.554]],\"width\":1},{\"id\":\"TR59\",\"layer\":\"top\",\"netId\":\"N10\",\"points\":[[77.555,42.355],[52.755,42.355]],\"width\":0.25},{\"id\":\"TR60\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[108.11,35.576],[99.604,35.576]],\"width\":1},{\"id\":\"TR61\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[88.671,41.449],[78.85,51.27]],\"width\":1},{\"id\":\"TR62\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[40.79,79.523],[39.774,78.507]],\"width\":1},{\"id\":\"TR63\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[42.62,62.7],[44.282,61.038]],\"width\":1},{\"id\":\"TR64\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[24.84,24.3],[24.84,37.3]],\"width\":1},{\"id\":\"TR65\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[142.783,36.541],[141.797,35.554]],\"width\":1},{\"id\":\"TR66\",\"layer\":\"top\",\"netId\":\"N10\",\"points\":[[52.755,42.355],[47.7,37.3]],\"width\":0.25},{\"id\":\"TR67\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[79.815,57.729],[91.591,45.953]],\"width\":0.25},{\"id\":\"TR68\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[108.11,35.576],[108.11,37.23]],\"width\":1},{\"id\":\"TR69\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[133.017,21.238],[131.365,22.89]],\"width\":1},{\"id\":\"TR70\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[131.365,22.89],[131.365,35.085]],\"width\":1},{\"id\":\"TR71\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[44.282,61.038],[56.198,61.038]],\"width\":1},{\"id\":\"TR72\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[115.73,35.576],[115.73,37.23]],\"width\":1},{\"id\":\"TR73\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[123.35,39.77],[121.671,41.449]],\"width\":1},{\"id\":\"TR74\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[131.365,23.276],[131.365,22.89]],\"width\":1},{\"id\":\"TR75\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[41.732,54.192],[24.84,37.3]],\"width\":1},{\"id\":\"TR76\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[70.048,60.306],[67.396,62.958]],\"width\":1},{\"id\":\"TR77\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[138.985,22.89],[128.733,33.142]],\"width\":1},{\"id\":\"TR78\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[70.048,60.072],[70.048,60.306]],\"width\":1},{\"id\":\"TR79\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[41.732,62.7],[42.62,62.7]],\"width\":1},{\"id\":\"TR80\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[103.285,24.552],[130.089,24.552]],\"width\":1},{\"id\":\"TR81\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[139.451,41.449],[141.13,39.77]],\"width\":1},{\"id\":\"TR82\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[130.089,24.552],[131.365,23.276]],\"width\":1},{\"id\":\"TR83\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[16.54,16],[24.84,24.3]],\"width\":1},{\"id\":\"TR84\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[131.365,35.085],[133.51,37.23]],\"width\":1},{\"id\":\"TR85\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[142.783,38.117],[142.783,36.541]],\"width\":1},{\"id\":\"TR86\",\"layer\":\"top\",\"netId\":\"N10\",\"points\":[[78.85,43.65],[77.555,42.355]],\"width\":0.25},{\"id\":\"TR87\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[131.365,35.085],[130.575,35.085]],\"width\":1},{\"id\":\"TR88\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[134.793,21.238],[133.017,21.238]],\"width\":1},{\"id\":\"TR89\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[115.73,35.576],[108.11,35.576]],\"width\":1},{\"id\":\"TR90\",\"layer\":\"top\",\"netId\":\"N1\",\"points\":[[11.46,16],[13.512,16]],\"width\":1},{\"id\":\"TR91\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[136.445,22.89],[134.793,21.238]],\"width\":1},{\"id\":\"TR92\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[126.776,35.576],[115.73,35.576]],\"width\":1},{\"id\":\"TR93\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[135.186,35.554],[133.51,37.23]],\"width\":1},{\"id\":\"TR94\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[58.118,62.958],[57.86,62.7]],\"width\":1},{\"id\":\"TR95\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[41.732,62.7],[41.732,54.192]],\"width\":1},{\"id\":\"TR96\",\"layer\":\"bottom\",\"netId\":\"N6\",\"points\":[[123.35,39.77],[125.029,41.449]],\"width\":1},{\"id\":\"TR97\",\"layer\":\"top\",\"netId\":\"N6\",\"points\":[[99.21,20.477],[103.285,24.552]],\"width\":1},{\"id\":\"TR98\",\"layer\":\"top\",\"netId\":\"N1\",\"points\":[[13.512,16],[23.34,25.829]],\"width\":1},{\"id\":\"TR99\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[29.92,62.7],[36.715,69.495]],\"width\":0.25},{\"id\":\"TR100\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[14.668,15.457],[27.539,2.586]],\"width\":0.25},{\"id\":\"TR101\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[36.715,69.495],[36.715,92.858]],\"width\":0.25},{\"id\":\"TR102\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[32.46,62.7],[10.816,41.056]],\"width\":0.25},{\"id\":\"TR103\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[98.756,2.586],[103.03,6.86]],\"width\":0.25},{\"id\":\"TR104\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[42.839,97.464],[59.822,80.481]],\"width\":0.25},{\"id\":\"TR105\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[10.816,41.056],[10.816,20.593]],\"width\":0.25},{\"id\":\"TR106\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[128.733,33.142],[99.499,33.142]],\"width\":1},{\"id\":\"TR107\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[59.822,80.481],[59.822,76.462]],\"width\":0.25},{\"id\":\"TR108\",\"layer\":\"top\",\"netId\":\"N1\",\"points\":[[130.966,25.829],[133.905,22.89]],\"width\":1},{\"id\":\"TR109\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[103.03,6.86],[103.03,37.23]],\"width\":0.25},{\"id\":\"TR110\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[91.591,36.699],[92.387,35.903]],\"width\":0.25},{\"id\":\"TR111\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[12.14,37.3],[13.815,35.625]],\"width\":1},{\"id\":\"TR112\",\"layer\":\"bottom\",\"netId\":\"N9\",\"points\":[[37.54,37.3],[53.75,21.09]],\"width\":0.25},{\"id\":\"TR113\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[95.41,37.23],[92.87,37.23]],\"width\":1},{\"id\":\"TR114\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[59.822,76.462],[78.555,57.729]],\"width\":0.25},{\"id\":\"TR115\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[99.163,35.903],[100.49,37.23]],\"width\":0.25},{\"id\":\"TR116\",\"layer\":\"bottom\",\"netId\":\"N9\",\"points\":[[53.75,21.09],[53.75,20.59]],\"width\":0.25},{\"id\":\"TR117\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[78.555,57.729],[79.815,57.729]],\"width\":0.25},{\"id\":\"TR118\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[10.816,20.593],[14.668,16.741]],\"width\":0.25},{\"id\":\"TR119\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[99.499,33.142],[95.41,37.23]],\"width\":1},{\"id\":\"TR120\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[36.715,92.858],[41.321,97.464]],\"width\":0.25},{\"id\":\"TR121\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[91.591,45.953],[91.591,36.699]],\"width\":0.25},{\"id\":\"TR122\",\"layer\":\"top\",\"netId\":\"N4\",\"points\":[[91.265,35.625],[92.87,37.23]],\"width\":1},{\"id\":\"TR123\",\"layer\":\"bottom\",\"netId\":\"N12\",\"points\":[[92.387,35.903],[99.163,35.903]],\"width\":0.25},{\"id\":\"TR124\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[27.539,2.586],[98.756,2.586]],\"width\":0.25},{\"id\":\"TR125\",\"layer\":\"bottom\",\"netId\":\"N11\",\"points\":[[14.668,16.741],[14.668,15.457]],\"width\":0.25},{\"id\":\"TR126\",\"layer\":\"top\",\"netId\":\"N1\",\"points\":[[23.34,25.829],[130.966,25.829]],\"width\":1},{\"id\":\"TR127\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[97.057,20.09],[54.25,20.09]],\"width\":0.25},{\"id\":\"TR128\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[99.21,17.937],[97.057,20.09]],\"width\":0.25},{\"id\":\"TR129\",\"layer\":\"top\",\"netId\":\"N9\",\"points\":[[54.25,20.09],[53.75,20.59]],\"width\":0.25}],[{\"at\":[53.75,20.59],\"diameter\":1.9,\"drill\":1.2,\"id\":\"VI1\",\"netId\":\"N9\"},{\"at\":[5,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.1\",\"netId\":\"N6\"},{\"at\":[15,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.2\",\"netId\":\"N6\"},{\"at\":[35,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.3\",\"netId\":\"N6\"},{\"at\":[45,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.4\",\"netId\":\"N6\"},{\"at\":[55,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.5\",\"netId\":\"N6\"},{\"at\":[65,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.6\",\"netId\":\"N6\"},{\"at\":[75,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.7\",\"netId\":\"N6\"},{\"at\":[85,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.8\",\"netId\":\"N6\"},{\"at\":[95,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.9\",\"netId\":\"N6\"},{\"at\":[105,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.10\",\"netId\":\"N6\"},{\"at\":[115,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.11\",\"netId\":\"N6\"},{\"at\":[125,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.12\",\"netId\":\"N6\"},{\"at\":[135,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.13\",\"netId\":\"N6\"},{\"at\":[145,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.14\",\"netId\":\"N6\"},{\"at\":[155,5],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.15\",\"netId\":\"N6\"},{\"at\":[20,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.16\",\"netId\":\"N6\"},{\"at\":[30,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.17\",\"netId\":\"N6\"},{\"at\":[40,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.18\",\"netId\":\"N6\"},{\"at\":[50,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.19\",\"netId\":\"N6\"},{\"at\":[60,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.20\",\"netId\":\"N6\"},{\"at\":[80,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.21\",\"netId\":\"N6\"},{\"at\":[90,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.22\",\"netId\":\"N6\"},{\"at\":[110,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.23\",\"netId\":\"N6\"},{\"at\":[120,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.24\",\"netId\":\"N6\"},{\"at\":[140,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.25\",\"netId\":\"N6\"},{\"at\":[150,13.66],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.26\",\"netId\":\"N6\"},{\"at\":[5,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.27\",\"netId\":\"N6\"},{\"at\":[25,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.28\",\"netId\":\"N6\"},{\"at\":[35,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.29\",\"netId\":\"N6\"},{\"at\":[45,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.30\",\"netId\":\"N6\"},{\"at\":[65,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.31\",\"netId\":\"N6\"},{\"at\":[85,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.32\",\"netId\":\"N6\"},{\"at\":[95,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.33\",\"netId\":\"N6\"},{\"at\":[105,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.34\",\"netId\":\"N6\"},{\"at\":[115,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.35\",\"netId\":\"N6\"},{\"at\":[145,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.36\",\"netId\":\"N6\"},{\"at\":[155,22.321],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.37\",\"netId\":\"N6\"},{\"at\":[40,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.38\",\"netId\":\"N6\"},{\"at\":[50,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.39\",\"netId\":\"N6\"},{\"at\":[60,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.40\",\"netId\":\"N6\"},{\"at\":[70,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.41\",\"netId\":\"N6\"},{\"at\":[90,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.42\",\"netId\":\"N6\"},{\"at\":[150,30.981],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.43\",\"netId\":\"N6\"},{\"at\":[5,39.641],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.44\",\"netId\":\"N6\"},{\"at\":[75,39.641],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.45\",\"netId\":\"N6\"},{\"at\":[155,39.641],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.46\",\"netId\":\"N6\"},{\"at\":[10,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.47\",\"netId\":\"N6\"},{\"at\":[30,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.48\",\"netId\":\"N6\"},{\"at\":[40,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.49\",\"netId\":\"N6\"},{\"at\":[50,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.50\",\"netId\":\"N6\"},{\"at\":[100,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.51\",\"netId\":\"N6\"},{\"at\":[140,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.52\",\"netId\":\"N6\"},{\"at\":[150,48.301],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.53\",\"netId\":\"N6\"},{\"at\":[5,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.54\",\"netId\":\"N6\"},{\"at\":[35,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.55\",\"netId\":\"N6\"},{\"at\":[45,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.56\",\"netId\":\"N6\"},{\"at\":[85,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.57\",\"netId\":\"N6\"},{\"at\":[95,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.58\",\"netId\":\"N6\"},{\"at\":[105,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.59\",\"netId\":\"N6\"},{\"at\":[115,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.60\",\"netId\":\"N6\"},{\"at\":[125,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.61\",\"netId\":\"N6\"},{\"at\":[135,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.62\",\"netId\":\"N6\"},{\"at\":[145,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.63\",\"netId\":\"N6\"},{\"at\":[155,56.962],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.64\",\"netId\":\"N6\"},{\"at\":[20,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.65\",\"netId\":\"N6\"},{\"at\":[30,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.66\",\"netId\":\"N6\"},{\"at\":[40,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.67\",\"netId\":\"N6\"},{\"at\":[50,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.68\",\"netId\":\"N6\"},{\"at\":[60,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.69\",\"netId\":\"N6\"},{\"at\":[80,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.70\",\"netId\":\"N6\"},{\"at\":[90,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.71\",\"netId\":\"N6\"},{\"at\":[100,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.72\",\"netId\":\"N6\"},{\"at\":[110,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.73\",\"netId\":\"N6\"},{\"at\":[120,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.74\",\"netId\":\"N6\"},{\"at\":[130,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.75\",\"netId\":\"N6\"},{\"at\":[140,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.76\",\"netId\":\"N6\"},{\"at\":[150,65.622],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.77\",\"netId\":\"N6\"},{\"at\":[5,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.78\",\"netId\":\"N6\"},{\"at\":[15,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.79\",\"netId\":\"N6\"},{\"at\":[25,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.80\",\"netId\":\"N6\"},{\"at\":[65,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.81\",\"netId\":\"N6\"},{\"at\":[75,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.82\",\"netId\":\"N6\"},{\"at\":[85,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.83\",\"netId\":\"N6\"},{\"at\":[95,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.84\",\"netId\":\"N6\"},{\"at\":[105,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.85\",\"netId\":\"N6\"},{\"at\":[115,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.86\",\"netId\":\"N6\"},{\"at\":[125,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.87\",\"netId\":\"N6\"},{\"at\":[135,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.88\",\"netId\":\"N6\"},{\"at\":[145,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.89\",\"netId\":\"N6\"},{\"at\":[155,74.282],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.90\",\"netId\":\"N6\"},{\"at\":[10,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.91\",\"netId\":\"N6\"},{\"at\":[90,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.92\",\"netId\":\"N6\"},{\"at\":[100,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.93\",\"netId\":\"N6\"},{\"at\":[150,82.942],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.94\",\"netId\":\"N6\"},{\"at\":[5,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.95\",\"netId\":\"N6\"},{\"at\":[15,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.96\",\"netId\":\"N6\"},{\"at\":[25,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.97\",\"netId\":\"N6\"},{\"at\":[55,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.98\",\"netId\":\"N6\"},{\"at\":[65,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.99\",\"netId\":\"N6\"},{\"at\":[75,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.100\",\"netId\":\"N6\"},{\"at\":[85,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.101\",\"netId\":\"N6\"},{\"at\":[95,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.102\",\"netId\":\"N6\"},{\"at\":[105,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.103\",\"netId\":\"N6\"},{\"at\":[115,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.104\",\"netId\":\"N6\"},{\"at\":[125,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.105\",\"netId\":\"N6\"},{\"at\":[135,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.106\",\"netId\":\"N6\"},{\"at\":[145,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.107\",\"netId\":\"N6\"},{\"at\":[155,91.603],\"diameter\":1.9,\"drill\":1.2,\"id\":\"SGND.108\",\"netId\":\"N6\"}],[{\"clearance\":0.25,\"connection\":\"solid\",\"id\":\"ZGND\",\"islandRemoval\":\"always\",\"layer\":\"bottom\",\"minIslandArea\":1,\"minThickness\":0.25,\"name\":\"Ground plane\",\"netId\":\"N6\",\"polygon\":{\"holes\":[],\"outer\":[[1,1],[159,1],[159,99],[1,99]]},\"priority\":0,\"thermalGap\":0.3,\"thermalSpokeWidth\":0.4},{\"clearance\":0.25,\"connection\":\"solid\",\"id\":\"Z3V3\",\"islandRemoval\":\"always\",\"layer\":\"top\",\"minIslandArea\":1,\"minThickness\":0.25,\"name\":\"Controller 3V3 copper\",\"netId\":\"N5\",\"polygon\":{\"holes\":[],\"outer\":[[53.86,32.3],[66.86,32.3],[66.86,42.3],[53.86,42.3]]},\"priority\":1,\"thermalGap\":0.3,\"thermalSpokeWidth\":0.4},{\"clearance\":0.25,\"connection\":\"solid\",\"id\":\"ZGNDT\",\"islandRemoval\":\"always\",\"layer\":\"top\",\"minIslandArea\":1,\"minThickness\":0.25,\"name\":\"Top ground pour\",\"netId\":\"N6\",\"polygon\":{\"holes\":[],\"outer\":[[1,1],[159,1],[159,99],[1,99]]},\"priority\":0,\"thermalGap\":0.3,\"thermalSpokeWidth\":0.4}],[{\"id\":\"KO_CHASSIS1\",\"layers\":[\"top\",\"bottom\"],\"name\":\"CHASSIS1 mounting clearance\",\"pads\":false,\"polygon\":{\"holes\":[],\"outer\":[[143.6,28],[143.325966,29.37766],[142.545584,30.545584],[141.37766,31.325966],[140,31.6],[138.62234,31.325966],[137.454416,30.545584],[136.674034,29.37766],[136.4,28],[136.674034,26.62234],[137.454416,25.454416],[138.62234,24.674034],[140,24.4],[141.37766,24.674034],[142.545584,25.454416],[143.325966,26.62234]]},\"pours\":true,\"tracks\":false,\"vias\":false},{\"id\":\"KO_CHASSIS2\",\"layers\":[\"top\",\"bottom\"],\"name\":\"CHASSIS2 mounting clearance\",\"pads\":false,\"polygon\":{\"holes\":[],\"outer\":[[143.6,72],[143.325966,73.37766],[142.545584,74.545584],[141.37766,75.325966],[140,75.6],[138.62234,75.325966],[137.454416,74.545584],[136.674034,73.37766],[136.4,72],[136.674034,70.62234],[137.454416,69.454416],[138.62234,68.674034],[140,68.4],[141.37766,68.674034],[142.545584,69.454416],[143.325966,70.62234]]},\"pours\":true,\"tracks\":false,\"vias\":false},{\"id\":\"KO_CHASSIS3\",\"layers\":[\"top\",\"bottom\"],\"name\":\"CHASSIS3 mounting clearance\",\"pads\":false,\"polygon\":{\"holes\":[],\"outer\":[[23.6,28],[23.325966,29.37766],[22.545584,30.545584],[21.37766,31.325966],[20,31.6],[18.62234,31.325966],[17.454416,30.545584],[16.674034,29.37766],[16.4,28],[16.674034,26.62234],[17.454416,25.454416],[18.62234,24.674034],[20,24.4],[21.37766,24.674034],[22.545584,25.454416],[23.325966,26.62234]]},\"pours\":true,\"tracks\":false,\"vias\":false},{\"id\":\"KO_CHASSIS4\",\"layers\":[\"top\",\"bottom\"],\"name\":\"CHASSIS4 mounting clearance\",\"pads\":false,\"polygon\":{\"holes\":[],\"outer\":[[23.6,72],[23.325966,73.37766],[22.545584,74.545584],[21.37766,75.325966],[20,75.6],[18.62234,75.325966],[17.454416,74.545584],[16.674034,73.37766],[16.4,72],[16.674034,70.62234],[17.454416,69.454416],[18.62234,68.674034],[20,68.4],[21.37766,68.674034],[22.545584,69.454416],[23.325966,70.62234]]},\"pours\":true,\"tracks\":false,\"vias\":false}],{\"curved\":true,\"lengthRatio\":0.5,\"maxLength\":1,\"maxWidth\":2,\"pads\":true,\"vias\":true,\"widthRatio\":1},{\"outline\":{\"corner\":5}}]",
       "engine": "kicad",
       "version": "10.0.8",
       "zones": [

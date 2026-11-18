@@ -143,13 +143,22 @@ elif sys.argv[1] in ('stitch', 'unstitch'):
         drill = round(job['drill']*5e5)
         obstacles = [(p.GetPosition(), p.GetBoundingRadius()+radius+keep, (max(p.GetDrillSize().x,p.GetDrillSize().y)//2+drill+h2h) if p.HasHole() else 0) for fp in board.GetFootprints() for p in fp.Pads()]
         obstacles += [(t.GetPosition(), t.GetWidth(k.F_Cu)//2+radius+keep, t.GetDrillValue()//2+drill+h2h) for t in board.GetTracks() if t.Type() == k.PCB_VIA_T]
+        # Nor under printed text (brief 168): the board's own and its components', on either side — a via under it makes it illegible.
+        printed = []
+        silk = (k.F_SilkS, k.B_SilkS)
+        texts = [d for d in board.Drawings() if d.Type() == k.PCB_TEXT_T and d.GetLayer() in silk]
+        for fp in board.GetFootprints():
+            texts += [d for d in fp.GraphicalItems() if d.Type() == k.PCB_TEXT_T and d.GetLayer() in silk]
+            texts += [f for f in (fp.Reference(),) if f.IsVisible() and f.GetLayer() in silk]
+        for text in texts:
+            box = text.GetBoundingBox(); box.Inflate(radius+200000); printed.append(box)
         pitch, step = round(job['pitch']*1e6), round(job['pitch']*1e6*(3**.5/2 if job['pattern'] == 'staggered' else 1))
         placed, row, y = [], 0, origin[1]+pitch//2
         while y < origin[1]+request['sizeNm'][1]:
             x = origin[0]+pitch//2+(pitch//2 if job['pattern'] == 'staggered' and row % 2 else 0)
             while x < origin[0]+request['sizeNm'][0]:
                 at = k.VECTOR2I(origin[0]+round((x-origin[0])/1000)*1000, origin[1]+round((y-origin[1])/1000)*1000)
-                if region.Contains(at) and all((at.x-p.x)**2+(at.y-p.y)**2 >= max(a,b)**2 for p,a,b in obstacles):
+                if region.Contains(at) and all((at.x-p.x)**2+(at.y-p.y)**2 >= max(a,b)**2 for p,a,b in obstacles) and not any(box.Contains(at) for box in printed):
                     via = k.PCB_VIA(board); via.SetPosition(at); via.SetViaType(k.VIATYPE_THROUGH); via.SetLayerPair(k.F_Cu, k.B_Cu)
                     via.SetWidth(round(job['diameter']*1e6)); via.SetDrill(round(job['drill']*1e6)); via.SetNetCode(code); via.SetIsFree(True)
                     board.Add(via); placed.append(via)

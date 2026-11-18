@@ -39,7 +39,7 @@ it('measures between the centres of what it catches', () => {
 });
 
 it('adds what a board has and a schematic need not, from the right-click of the empty board', () => {
-  const noop = () => undefined, act = { properties: noop, focus: noop, rotate: noop, remove: noop, schematic: noop, robot: noop, fit: noop, setup: noop };
+  const noop = () => undefined, act = { properties: noop, focus: noop, rotate: noop, flip: noop, remove: noop, schematic: noop, robot: noop, fit: noop, setup: noop };
   const add = { pour: noop, keepout: noop, via: noop, hole: noop, testPoint: noop, text: noop, opening: noop, dimension: noop, route: noop, measure: noop };
   const empty = boardMenu({ board: 'PCB1', part: null, copper: null, open: false, empty: true, can: { via: true, pour: true } }, { ...act, add });
   expect(empty.items.filter((item) => item !== 'separator').map((item) => (item as { label: string }).label)).toEqual(expect.arrayContaining(['Add copper pour here', 'Add keepout here', 'Add via here…', 'Add mounting hole here…', 'Add test point here…', 'Add text here', 'Add dimension from here', 'Measure from here']));

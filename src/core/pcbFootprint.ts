@@ -1,4 +1,5 @@
 import { footprintSize } from './geometry';
+import { PRINTABLE } from './pcbGraphics';
 import type { ModuleDef, PinDef, Vec2, Vec3 } from './types';
 
 /** `drill` 0 is a surface-mount land, on the side its part is placed on; `corner` rounds a rectangular pad (the radius as a share of its shorter side, 0–0.5). */
@@ -12,14 +13,56 @@ export interface PcbFootprint {
   pads?: PcbFootprintPad[];
   holes?: PcbFootprintHole[];
   courtyard?: Vec2[];
-  /** Silkscreen of the component side as open or closed outlines: what shows where the part sits and which way round. */
+  /** Silkscreen of the component side as open or closed outlines (0.12 mm, KiCad's library width): where the part sits. */
   silk?: Vec2[][];
+  /** The rest of its silkscreen (brief 168): pin names, polarity, a pin-1 triangle or dot, what the part is. */
+  silkMarks?: PcbSilkMark[];
   models?: PcbFootprintModel[];
   provenance?: { manufacturer: string; mpn: string; revision: string; url: string };
   /** Purchased-module terminals exposed for wiring, with no solder pad on its carrier. */
   offboardPins?: string[];
   assembly?: string[];
 }
+/**
+ * What a footprint prints on its silkscreen beside its outlines (brief 168): a text (a pin's name, + and -, what the part is, which
+ * way a connector faces), a filled shape (a pin-1 triangle, a polarity bar) or a dot. In the footprint's frame (+Y up, seen from
+ * the top); a part on the bottom is mirrored with it, and its texts read from below. A text's size is KiCad's: a capital's height.
+ */
+export type PcbSilkMark =
+  | { kind: 'text'; text: string; at: Vec2; size: number; rotation?: number; align?: 'left' | 'center' | 'right' }
+  | { kind: 'fill'; points: Vec2[] }
+  | { kind: 'dot'; at: Vec2; radius: number };
+export const SILK_MARK_KINDS = ['text', 'fill', 'dot'] as const;
+/** The smallest text a board house prints legibly, and KiCad's own minimum (its DRC checks it). */
+export const SILK_TEXT_MIN = .8;
+/** How long a text runs in KiCad's stroke font, roughly; as the board graphics measure it. */
+export const silkTextLength = (mark: { text: string; size: number }): number => mark.text.length * mark.size * .85;
+/** The stroke KiCad draws a footprint's text with: 15 % of its height, as its library does. */
+export const silkTextStroke = (size: number): number => Math.max(.1, Math.round(size * .15 * 1000) / 1000);
+
+/**
+ * A mark as it is printed on a placed part. KiCad keeps a footprint's text upright — its angle on the board within (-90°, 90°]
+ * (its angle is the board's: the part's turn plus the text's, on the bottom the part's less the text's, mirrored) — and a text
+ * that would read upside down is turned half round about its anchor. Turned here first, its alignment swapped, it covers the same
+ * place and reads the same in KiCad, the window and the 3D board.
+ */
+export function uprightMark<M extends PcbSilkMark>(mark: M, placement: { rotation: number; side: 'top' | 'bottom' }): M {
+  if (mark.kind !== 'text') return mark;
+  const r = mark.rotation ?? 0, board = (((placement.side === 'bottom' ? placement.rotation - r : placement.rotation + r) % 360) + 360) % 360;
+  if (board <= 90 || board > 270) return mark;
+  return { ...mark, rotation: r + 180, align: mark.align === 'left' ? 'right' : mark.align === 'right' ? 'left' : mark.align };
+}
+
+/** The box a mark covers in the footprint's frame (+Y up): what a reference keeps clear of. */
+export function silkMarkBox(mark: PcbSilkMark): [number, number, number, number] {
+  if (mark.kind === 'dot') return [mark.at[0] - mark.radius, mark.at[1] - mark.radius, mark.at[0] + mark.radius, mark.at[1] + mark.radius];
+  if (mark.kind === 'fill') { const xs = mark.points.map((p) => p[0]), ys = mark.points.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+  const length = silkTextLength(mark), from = mark.align === 'left' ? 0 : mark.align === 'right' ? -length : -length / 2, half = mark.size * .6;
+  const a = (mark.rotation ?? 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const corners = [[from, -half], [from + length, -half], [from + length, half], [from, half]].map(([u, v]) => [mark.at[0] + u * c - v * s, mark.at[1] + u * s + v * c]);
+  return [Math.min(...corners.map((p) => p[0])), Math.min(...corners.map((p) => p[1])), Math.max(...corners.map((p) => p[0])), Math.max(...corners.map((p) => p[1]))];
+}
+
 export interface ResolvedPcbFootprint extends PcbFootprint {
   pads: PcbFootprintPad[]; holes: PcbFootprintHole[]; courtyard: Vec2[]; models: PcbFootprintModel[]; offboardPins: string[]; assembly: string[];
   /** Explicit, sourced geometry passed validation; this is not fabrication or RF certification. */
@@ -48,7 +91,7 @@ function record(value: unknown, keys: string[], label: string): void {
 
 /** Resolve one carrier interface; logical pins on the purchased module need not all touch its carrier. */
 export function normalizePcbFootprint(raw: unknown, pins?: PinDef[]): PcbFootprint {
-  record(raw, ['width', 'height', 'name', 'pads', 'holes', 'courtyard', 'silk', 'models', 'provenance', 'offboardPins', 'assembly'], 'definition');
+  record(raw, ['width', 'height', 'name', 'pads', 'holes', 'courtyard', 'silk', 'silkMarks', 'models', 'provenance', 'offboardPins', 'assembly'], 'definition');
   const f = raw as PcbFootprint;
   finite(f.width, .1, 10000, 'width'); finite(f.height, .1, 10000, 'height');
   const pinIds = pins && new Set(pins.map((pin) => pin.id));
@@ -99,6 +142,23 @@ export function normalizePcbFootprint(raw: unknown, pins?: PinDef[]): PcbFootpri
   }
   const silk = f.silk ?? []; list(silk, 512, 'silkscreen');
   for (const line of silk) { list(line, 256, 'silkscreen outline'); if (line.length < 2) fail('a silkscreen outline needs at least two points.'); line.forEach((at) => point(at, 2, 'silkscreen')); }
+  const marks = f.silkMarks ?? []; list(marks, 256, 'silkscreen marks');
+  for (const mark of marks) {
+    if (!mark || typeof mark !== 'object' || !SILK_MARK_KINDS.includes((mark as PcbSilkMark).kind)) fail('a silkscreen mark is a text, a fill or a dot.');
+    if (mark.kind === 'text') {
+      record(mark, ['kind', 'text', 'at', 'size', 'rotation', 'align'], 'silkscreen text');
+      text(mark.text, 'silkscreen text', 40);
+      if (!PRINTABLE.test(mark.text)) fail('silkscreen text may hold Latin, Greek and Cyrillic letters, digits, signs and Ω ° ± µ ≤ ≥ arrows: what KiCad\'s font prints.');
+      point(mark.at, 2, 'silkscreen text'); finite(mark.size, SILK_TEXT_MIN, 5, 'silkscreen text size (0.8 mm or more: KiCad\'s and a board house\'s minimum)');
+      if (mark.rotation !== undefined) finite(mark.rotation, -360, 360, 'silkscreen text rotation');
+      if (mark.align !== undefined && !['left', 'center', 'right'].includes(mark.align)) fail('silkscreen text aligns left, center or right.');
+    } else if (mark.kind === 'fill') {
+      record(mark, ['kind', 'points'], 'silkscreen fill'); list(mark.points, 64, 'silkscreen fill');
+      if (mark.points.length < 3) fail('a silkscreen fill needs at least three points.'); mark.points.forEach((at) => point(at, 2, 'silkscreen fill'));
+    } else {
+      record(mark, ['kind', 'at', 'radius'], 'silkscreen dot'); point(mark.at, 2, 'silkscreen dot'); finite(mark.radius, .1, 3, 'silkscreen dot radius');
+    }
+  }
   const models = f.models ?? []; list(models, 16, 'models');
   for (const model of models) { record(model, ['assetId', 'offset', 'rotation'], 'model'); if (typeof model.assetId !== 'string' || !safeId.test(model.assetId)) fail('model needs a safe asset ID.'); point(model.offset, 3, 'model offset'); point(model.rotation, 3, 'model rotation'); }
   const assembly = f.assembly ?? []; list(assembly, 64, 'assembly notes'); assembly.forEach((note) => text(note, 'assembly note', 1024));

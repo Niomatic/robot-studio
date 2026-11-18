@@ -57,7 +57,7 @@ export function ComponentDetails({ project, boardId, lookup, part, def, tab, pad
   };
   return <>
     <figure className="pcbd-figure">
-      <FootprintArt pads={mine} outline={outline} silk={(footprint.silk ?? []).map((line) => line.map((point) => padPosition(placement, point)))} holes={footprint.holes.map((hole) => ({ at: padPosition(placement, hole.at), diameter: hole.diameter }))} />
+      <FootprintArt pads={mine} outline={outline} silk={(footprint.silk ?? []).map((line) => line.map((point) => padPosition(placement, point)))} marks={footprint.silkMarks} placement={placement} holes={footprint.holes.map((hole) => ({ at: padPosition(placement, hole.at), diameter: hole.diameter }))} />
       <figcaption>{formatPcbLength(footprint.width, units)} × {formatPcbLength(footprint.height, units)} · {placement.side === 'top' ? 'top side' : 'bottom side, mirrored'} · {placement.rotation}°</figcaption>
     </figure>
     <div className="dt-stats">

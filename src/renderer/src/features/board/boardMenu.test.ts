@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { MenuItem } from '@/ui/ContextMenu';
 import { boardMenu, type BoardMenuActions, type BoardMenuState } from './boardMenu';
 
-const actions = (): BoardMenuActions => ({ properties: vi.fn(), focus: vi.fn(), rotate: vi.fn(), remove: vi.fn(), schematic: vi.fn(), robot: vi.fn(), fit: vi.fn(), setup: vi.fn() });
+const actions = (): BoardMenuActions => ({ properties: vi.fn(), focus: vi.fn(), rotate: vi.fn(), flip: vi.fn(), remove: vi.fn(), schematic: vi.fn(), robot: vi.fn(), fit: vi.fn(), setup: vi.fn() });
 const state = (extra: Partial<BoardMenuState> = {}): BoardMenuState => ({ board: 'Controller carrier', part: null, copper: null, open: false, ...extra });
 const labels = (items: MenuItem[]) => items.map((item) => (item === 'separator' ? '—' : item.label));
 const pick = (items: MenuItem[], label: string) => items.find((item) => item !== 'separator' && item.label === label) as Exclude<MenuItem, 'separator'>;
@@ -12,7 +12,11 @@ describe('the right-click menu of the PCB canvas (briefs 123, 129)', () => {
     const act = actions();
     const menu = boardMenu(state({ part: { id: 'U1', name: 'Gait controller', placed: true } }), act);
     expect(menu.title).toBe('U1 · Gait controller');
-    expect(labels(menu.items)).toEqual(['Properties', 'Focus', 'Rotate 90°', '—', 'Show on the schematic', 'Show on the robot', '—', 'Take off the board']);
+    expect(labels(menu.items)).toEqual(['Properties', 'Focus', 'Rotate 90°', 'Flip to the bottom side', '—', 'Show on the schematic', 'Show on the robot', '—', 'Take off the board']);
+    pick(menu.items, 'Flip to the bottom side').run();
+    expect(act.flip).toHaveBeenCalled();
+    // A part on the bottom offers the way back (brief 168).
+    expect(labels(boardMenu(state({ part: { id: 'U1', name: 'Gait controller', placed: true, side: 'bottom' } }), act).items)).toContain('Flip to the top side');
     pick(menu.items, 'Properties').run();
     expect(act.properties).toHaveBeenCalled();
     pick(menu.items, 'Show on the robot').run();
@@ -21,7 +25,7 @@ describe('the right-click menu of the PCB canvas (briefs 123, 129)', () => {
 
   it('cannot turn, frame or take off a component that is not on the board yet', () => {
     const menu = boardMenu(state({ part: { id: 'U2', name: 'Vision computer', placed: false } }), actions());
-    expect(['Focus', 'Rotate 90°', 'Take off the board'].map((label) => pick(menu.items, label).disabled)).toEqual([true, true, true]);
+    expect(['Focus', 'Rotate 90°', 'Flip to the bottom side', 'Take off the board'].map((label) => pick(menu.items, label).disabled)).toEqual([true, true, true, true]);
     expect(pick(menu.items, 'Properties').disabled).toBeFalsy();
   });
 

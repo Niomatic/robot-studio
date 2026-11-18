@@ -49,7 +49,7 @@ export const DRAWING_MARGIN = 80;
 export const graphicSide = (layer: PcbGraphicLayer): 'top' | 'bottom' => layer.startsWith('bottom') ? 'bottom' : 'top';
 export const pcbGraphicLayerName = (layer: PcbGraphicLayer): string => ({ 'top-silk': 'Top silkscreen', 'bottom-silk': 'Bottom silkscreen', 'top-mask': 'Top solder mask', 'bottom-mask': 'Bottom solder mask', drawing: 'Fabrication drawing' })[layer];
 /** Which characters KiCad's stroke font draws: Latin, Greek, Cyrillic and a few signs an engineer marks a board with. */
-const PRINTABLE = /^[\x20-\x7E -ɏͰ-ϿЀ-ӿΩ←-↓≤≥]+$/;
+export const PRINTABLE = /^[\x20-\x7E -ɏͰ-ϿЀ-ӿΩ←-↓≤≥]+$/;
 
 function fail(message: string): never { throw new Error(message); }
 function object(value: unknown, keys: readonly string[], label: string): asserts value is Record<string, unknown> {

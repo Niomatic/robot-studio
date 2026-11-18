@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import type { PcbPolygon } from '@core/pcbZones';
 import type { Vec2 } from '@core/types';
 import { pcbConfiguration } from '@core/pcbConfiguration';
+import { poleOf } from '@core/pcbZoneLabels';
 import type { PcbViewSettings } from '@core/pcbView';
 import type { PcbZoneFill } from '@core/pcbZones';
 import type { Project } from '@core/types';
@@ -29,6 +30,7 @@ export function BoardZonesArtwork({ project, view, fill, stale = false, hovered 
       const filled = fill?.zones.find((entry) => entry.zoneId === zone.id);
       return <g key={zone.id} className={muted(single, zone.layer) ? fade : undefined} data-zone={zone.id} data-zone-state={filled ? stale ? 'stale' : 'current' : 'unfilled'} style={{ color: selected ? 'var(--accent)' : boardLayerColor(zone.layer), opacity: view.focusedNetId && view.focusedNetId !== zone.netId && !selected ? .15 : zone.layer === view.activeLayer ? 1 : .65 }}>
         {filled?.polygons.map((polygon, i) => <path key={i} data-zone-fill={zone.id} d={polygonPath(polygon)} fill="currentColor" fillOpacity={.22} fillRule="evenodd" pointerEvents="none" />)}
+        {filled && zone.layer === view.activeLayer && <ZoneNetName polygons={filled.polygons} name={project.nets.find((net) => net.id === zone.netId)?.name} scale={scale} />}
         {stale && filled?.polygons.map((polygon, i) => <path key={'h' + i} data-zone-stale={zone.id} d={polygonPath(polygon)} fill="url(#pcb-zone-stale-hatch)" fillRule="evenodd" pointerEvents="none" />)}
         <path className={'pcb-zone-boundary ' + (filled ? 'filled' : 'stale') + (selected ? ' selected' : '')} d={polygonPath(zone.polygon)} fill="none" stroke="currentColor" strokeWidth={(selected ? 1.7 : 1) / scale} strokeDasharray={filled ? undefined : `${5 / scale} ${3 / scale}`} pointerEvents="none" />
         {interactive && <path d={polygonPath(zone.polygon)} fill="none" stroke="transparent" strokeWidth={8 / scale} pointerEvents="stroke" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => click(event, 'zone', zone.id)}><title>{zone.name + ' · ' + boardLayerName(zone.layer) + (filled ? stale ? ' · out of date: rebuild the regions' : ' · native fill current' : ' · not built yet') + ' · double-click for its properties'}</title></path>}
@@ -45,6 +47,24 @@ export function BoardZonesArtwork({ project, view, fill, stale = false, hovered 
       </g>;
     })}
   </g>;
+}
+
+/** Each island's emptiest point, worked out once per fill: its polygons are kept as they are until the regions are rebuilt. */
+const poles = new WeakMap<PcbPolygon, ReturnType<typeof poleOf>>();
+const pole = (polygon: PcbPolygon) => { if (!poles.has(polygon)) poles.set(polygon, poleOf(polygon)); return poles.get(polygon)!; };
+
+/**
+ * The net a region carries, written quietly in its copper (brief 168): faint, in the layer's colour, once in each island at
+ * the point farthest from its edges — never over the pads and tracks it clears —, and only where the name fits at this zoom.
+ * Drawn for the layer being worked on, so a pour on each side does not write its name twice.
+ */
+function ZoneNetName({ polygons, name, scale }: { polygons: PcbPolygon[]; name?: string; scale: number }) {
+  if (!name) return null;
+  const size = 11 / scale, half = name.length * .42 * size + 6 / scale;
+  return <>{polygons.map((polygon, i) => {
+    const place = pole(polygon);
+    return place && place.radius >= half && place.radius >= size ? <text key={i} className="pcb-zone-net" data-zone-net={name} x={place.at[0]} y={place.at[1]} fontSize={size} fill="currentColor">{name}</text> : null;
+  })}</>;
 }
 
 /**

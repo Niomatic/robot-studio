@@ -1,8 +1,10 @@
 import type { PcbPad } from '@core/pcb';
-import type { PcbTrace, Vec2 } from '@core/types';
+import type { PcbPlacement, PcbTrace, Vec2 } from '@core/types';
 import { formatPcbLength, formatPcbValue, type PcbUnits } from '@core/pcbUnits';
 import { netColor } from '@/ui/netColor';
 import { boardLayerColor } from '../layerPresentation';
+import type { PcbSilkMark } from '@core/pcbFootprint';
+import { placementTransform, SilkMarks } from '../SilkMarks';
 import { boxOf, fitBox } from './boardDetailsModel';
 
 /** The pictures of the PCB's Details panel (brief 153), drawn in pixels at the panel's own size so their writing reads 1 : 1. */
@@ -27,11 +29,12 @@ export function PadShape({ pad, fit, wiredColor = true }: { pad: PcbPad; fit: Fi
 const padBox = (pads: PcbPad[]): Vec2[] => pads.flatMap((pad) => { const r = Math.max(...pad.size) / 2; return [[pad.x - r, pad.y - r], [pad.x + r, pad.y + r]] as Vec2[]; });
 
 /** A component's footprint as it lies on the board: its body, silkscreen, holes and every pad in the colour of its net. */
-export function FootprintArt({ pads, outline, silk, holes, height = 188 }: { pads: PcbPad[]; outline: Vec2[]; silk: Vec2[][]; holes: { at: Vec2; diameter: number }[]; height?: number }) {
+export function FootprintArt({ pads, outline, silk, marks = [], placement, holes, height = 188 }: { pads: PcbPad[]; outline: Vec2[]; silk: Vec2[][]; marks?: PcbSilkMark[]; placement?: PcbPlacement; holes: { at: Vec2; diameter: number }[]; height?: number }) {
   const fit = fitBox(boxOf([...outline, ...padBox(pads)]), W, height, 18);
   return <svg className="pcbd-art" viewBox={`0 0 ${W} ${height}`} role="img" aria-label="Footprint as placed on the board" data-pcbd-art="footprint">
     <polygon className="pcbd-body" points={points(fit, outline)} />
     {silk.map((line, i) => <polyline key={i} className="pcbd-silk" points={points(fit, line)} />)}
+    {marks.length > 0 && placement && <g transform={`translate(${fit.tx},${fit.ty}) scale(${fit.s}) ${placementTransform(placement)}`}><SilkMarks marks={marks} placement={placement} className="pcbd-marks" /></g>}
     {holes.map((hole, i) => { const [x, y] = at(fit, hole.at); return <circle key={i} cx={x} cy={y} r={hole.diameter / 2 * fit.s} className="pcbd-hole" />; })}
     {pads.map((pad) => <PadShape key={pad.key} pad={pad} fit={fit} />)}
   </svg>;

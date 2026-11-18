@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { isSmdPad, type ResolvedPcbFootprint } from '@core/pcbFootprint';
+import { isSmdPad, silkMarkBox, silkTextStroke, uprightMark, type PcbSilkMark, type ResolvedPcbFootprint } from '@core/pcbFootprint';
 import type { PcbPadOverride } from '@core/pcbPadOverrides';
 import type { Vec2 } from '@core/types';
 import { nativeModelTransform } from './modelTransform';
@@ -18,7 +18,8 @@ export interface FootprintInstance {
 
 function referencePosition(f: ResolvedPcbFootprint, reference: string): Vec2 {
   const halfWidth = reference.length * .4 + .25, halfHeight = .75;
-  const obstacles = [...f.pads.map((pad) => ({ at: pad.at, w: pad.size[0] / 2 + .25, h: pad.size[1] / 2 + .25 })), ...f.holes.map((hole) => ({ at: hole.at, w: hole.diameter / 2 + .25, h: hole.diameter / 2 + .25 }))];
+  const marks = (f.silkMarks ?? []).map(silkMarkBox).map(([x0, y0, x1, y1]) => ({ at: [(x0 + x1) / 2, (y0 + y1) / 2] as Vec2, w: (x1 - x0) / 2 + .2, h: (y1 - y0) / 2 + .2 }));
+  const obstacles = [...f.pads.map((pad) => ({ at: pad.at, w: pad.size[0] / 2 + .25, h: pad.size[1] / 2 + .25 })), ...f.holes.map((hole) => ({ at: hole.at, w: hole.diameter / 2 + .25, h: hole.diameter / 2 + .25 })), ...marks];
   const candidates: Vec2[] = [[0, 0], [0, f.height / 2 + 2], [0, -f.height / 2 - 2], [f.width / 2 + halfWidth + 1, 0], [-f.width / 2 - halfWidth - 1, 0]];
   const clear = (point: Vec2) => obstacles.every((obstacle) => Math.abs(point[0] - obstacle.at[0]) > halfWidth + obstacle.w || Math.abs(point[1] - obstacle.at[1]) > halfHeight + obstacle.h);
   const chosen = candidates.find(clear);
@@ -48,6 +49,8 @@ export function footprintText(f: ResolvedPcbFootprint, name: string, models: str
     ...Object.entries(properties).map(([key, value]) => `(property ${quote(key)} ${quote(value)} (at 0 0) (layer "${side}.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))`),
     f.pads.length ? (f.pads.every(isSmdPad) ? '(attr smd)' : '(attr through_hole)') : '(attr board_only exclude_from_pos_files exclude_from_bom)',
     ...(f.silk ?? []).flatMap((outline) => outline.slice(1).map((point, i) => line(outline[i], point, 'SilkS', .12))),
+    ...(f.silkMarks ?? []).map((mark) => instance ? uprightMark(mark, { rotation: instance.rotation, side: bottom ? 'bottom' : 'top' }) : mark)
+      .map((mark) => silkMark(mark, xy, side, bottom ? (instance?.rotation ?? 0) - (mark.kind === 'text' ? mark.rotation ?? 0 : 0) : angle + (mark.kind === 'text' ? mark.rotation ?? 0 : 0), bottom)),
     ...f.courtyard.map((point, i) => line(point, f.courtyard[(i + 1) % f.courtyard.length], 'CrtYd', .05)),
     ...[[-f.width / 2, -f.height / 2], [f.width / 2, -f.height / 2], [f.width / 2, f.height / 2], [-f.width / 2, f.height / 2]].map((point, i, points) => line(point as Vec2, points[(i + 1) % points.length] as Vec2, 'Fab', .1)),
   ];
@@ -68,6 +71,22 @@ export function footprintText(f: ResolvedPcbFootprint, name: string, models: str
     rows.push(`(model ${quote(models[index])} (offset (xyz ${vector(native.offset)})) (scale (xyz 1 1 1)) (rotate (xyz ${vector(native.rotation)})))`);
   });
   return rows.join('\n  ') + '\n)\n';
+}
+
+/**
+ * One silkscreen mark as KiCad 10 saves it in a footprint (brief 168). A text's angle is KiCad's absolute one: on the bottom
+ * the part is mirrored, so its texts turn the other way and read from below (KiCad's mirrored text), as a bottom graphic does.
+ */
+function silkMark(mark: PcbSilkMark, xy: (p: Vec2) => string, side: 'F' | 'B', textAngle: number, bottom: boolean): string {
+  const layer = `(layer "${side}.SilkS")`;
+  switch (mark.kind) {
+    case 'text': {
+      const justify = [mark.align === 'left' ? 'left' : mark.align === 'right' ? 'right' : '', bottom ? 'mirror' : ''].filter(Boolean).join(' ');
+      return `(fp_text user ${quote(mark.text)} (at ${xy(mark.at)} ${number(textAngle)}) ${layer} (effects (font (size ${number(mark.size)} ${number(mark.size)}) (thickness ${number(silkTextStroke(mark.size))}))${justify ? ` (justify ${justify})` : ''}))`;
+    }
+    case 'fill': return `(fp_poly (pts ${mark.points.map((point) => `(xy ${xy(point)})`).join(' ')}) (stroke (width 0) (type solid)) (fill yes) ${layer})`;
+    case 'dot': return `(fp_circle (center ${xy(mark.at)}) (end ${xy([mark.at[0] + mark.radius, mark.at[1]])}) (stroke (width 0) (type solid)) (fill yes) ${layer})`;
+  }
 }
 
 export function footprintName(f: ResolvedPcbFootprint, models: string[], properties: Record<string, string> = {}, own: Record<string, PcbPadOverride> = {}): string {

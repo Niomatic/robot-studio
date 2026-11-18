@@ -52,5 +52,6 @@
 .footprint-preview-board { fill: var(--pcb-2d-board); }
 .footprint-preview-courtyard { fill: none; stroke: var(--pcb-2d-courtyard); stroke-width: 1px; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
 .footprint-preview-silk { fill: none; stroke: var(--pcb-2d-silk); stroke-width: .12; stroke-linecap: round; stroke-linejoin: round; }
+.footprint-preview-marks { fill: var(--pcb-2d-silk); font-family: var(--font); font-weight: 500; }
 .footprint-preview-pad { fill: var(--pcb-2d-pad); }
 .footprint-preview-drill { fill: var(--pcb-2d-drill); }

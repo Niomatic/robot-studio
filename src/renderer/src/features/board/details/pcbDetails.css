@@ -12,6 +12,7 @@
 .pcbd-art .pcbd-board { fill: var(--pcb-2d-board); stroke: var(--pcb-2d-edge); stroke-width: 1.2; }
 .pcbd-art .pcbd-body { fill: var(--pcb-body); stroke: var(--pcb-courtyard); stroke-width: 1.2; }
 .pcbd-art .pcbd-silk { fill: none; stroke: var(--pcb-2d-silk); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.pcbd-art .pcbd-marks { fill: var(--pcb-2d-silk); font-family: var(--font); font-weight: 500; }
 .pcbd-art .pcbd-hole { fill: var(--pcb-canvas); stroke: var(--text-3); stroke-width: 1; }
 .pcbd-art .pcbd-drill { fill: var(--pcb-canvas); }
 .pcbd-art .pcbd-via { fill: var(--via); }

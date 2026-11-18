@@ -1,4 +1,5 @@
 import { isSmdPad, resolvedFootprint } from '@core/pcbFootprint';
+import { SilkMarks } from '@/features/board/SilkMarks';
 import type { ModuleDef } from '@core/types';
 
 /** A part's footprint as the board will carry it, to scale: lands, drills, silkscreen and courtyard, seen from the component side. */
@@ -15,6 +16,7 @@ export function FootprintPreview({ def }: { def: ModuleDef }) {
       <rect className="footprint-preview-board" x={x0 - margin} y={-y1 - margin} width={x1 - x0 + 2 * margin} height={y1 - y0 + 2 * margin} />
       <polygon className="footprint-preview-courtyard" points={line(footprint.courtyard)} />
       {(footprint.silk ?? []).map((outline, i) => <polyline key={i} className="footprint-preview-silk" points={line(outline)} />)}
+      {!!footprint.silkMarks?.length && <g transform="scale(1,-1)"><SilkMarks marks={footprint.silkMarks} className="footprint-preview-marks" /></g>}
       {footprint.pads.map((pad) => <g key={pad.number} transform={`translate(${pad.at[0]},${-pad.at[1]})`}>
         {pad.shape === 'circle'
           ? <circle className="footprint-preview-pad" r={pad.size[0] / 2} />

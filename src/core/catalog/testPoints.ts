@@ -6,6 +6,8 @@ import { COLOR, builtin, cyl } from './helpers';
  * bare board can be tested (IPC-D-356 lists them) and a built one measured. The lands are KiCad's own footprints.
  */
 const kicad = (name: string, sha256: string) => ({ manufacturer: 'KiCad Library Team', mpn: `TestPoint:${name}`, revision: `KiCad footprint library 10.0.8 (sha256 ${sha256.slice(0, 16)}…); CC-BY-SA-4.0 WITH KiCad-libraries-exception`, url: `https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/TestPoint.pretty/${name}.kicad_mod` });
+/** KiCad draws a silkscreen circle; a closed ring of 24 sides here. */
+const closed = (points: Vec2[]): Vec2[] => [...points, points[0]];
 const ring = (radius: number): Vec2[] => Array.from({ length: 24 }, (_, i) => [+(radius * Math.cos(i * Math.PI / 12)).toFixed(4), +(radius * Math.sin(i * Math.PI / 12)).toFixed(4)]);
 
 export const TEST_POINT_SMD = 'testpoint.pad-d1.5';
@@ -19,7 +21,7 @@ export const TEST_POINTS: ModuleDef[] = [
     tags: ['test point', 'test pad', 'probe', 'smd', 'tp'],
     specs: { pad_diameter_mm: 1.5, mounting: 'surface' },
     pins: [{ id: '1', name: 'TP', kind: 'passive', side: 'left', pos: [0, 0] }],
-    footprint: { width: 2.5, height: 2.5, name: 'TestPoint_Pad_D1_5mm', pads: [{ number: '1', pinId: '1', at: [0, 0], size: [1.5, 1.5], drill: 0, shape: 'circle', paste: false }], courtyard: ring(1.25), provenance: kicad('TestPoint_Pad_D1.5mm', '501dd0ac7ff91f9b1b6f7906a9ac2404c862f91dcfc9bbc9533f769f1a36b984') },
+    footprint: { width: 2.5, height: 2.5, name: 'TestPoint_Pad_D1_5mm', pads: [{ number: '1', pinId: '1', at: [0, 0], size: [1.5, 1.5], drill: 0, shape: 'circle', paste: false }], courtyard: ring(1.25), silk: [closed(ring(.95))], provenance: kicad('TestPoint_Pad_D1.5mm', '501dd0ac7ff91f9b1b6f7906a9ac2404c862f91dcfc9bbc9533f769f1a36b984') },
     geometry: { primitives: [cyl(.75, .04, [0, 0, .02], COLOR.gold, 'metal')] },
     schematicSymbol: { kind: 'test-point', value: 'Test pad Ø1.5' },
   }),
@@ -30,7 +32,7 @@ export const TEST_POINTS: ModuleDef[] = [
     tags: ['test point', 'probe', 'through-hole', 'tp'],
     specs: { pad_diameter_mm: 2, drill_mm: 1, mounting: 'through-hole' },
     pins: [{ id: '1', name: 'TP', kind: 'passive', side: 'left', pos: [0, 0] }],
-    footprint: { width: 3, height: 3, name: 'TestPoint_THTPad_D2_0mm_Drill1_0mm', pads: [{ number: '1', pinId: '1', at: [0, 0], size: [2, 2], drill: 1, shape: 'circle' }], courtyard: ring(1.5), provenance: kicad('TestPoint_THTPad_D2.0mm_Drill1.0mm', 'f8383676add1f861160ed7eda486d1a583ecce463dd082c911c03bd1f0ff6aba') },
+    footprint: { width: 3, height: 3, name: 'TestPoint_THTPad_D2_0mm_Drill1_0mm', pads: [{ number: '1', pinId: '1', at: [0, 0], size: [2, 2], drill: 1, shape: 'circle' }], courtyard: ring(1.5), silk: [closed(ring(1.2))], provenance: kicad('TestPoint_THTPad_D2.0mm_Drill1.0mm', 'f8383676add1f861160ed7eda486d1a583ecce463dd082c911c03bd1f0ff6aba') },
     geometry: { primitives: [cyl(1, .04, [0, 0, .02], COLOR.gold, 'metal')] },
     schematicSymbol: { kind: 'test-point', value: 'Test point Ø1.0' },
   }),

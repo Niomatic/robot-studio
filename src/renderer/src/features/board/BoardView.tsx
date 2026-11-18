@@ -234,6 +234,17 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
     if (!before || !partId || locked || before.locked) return;
     void dispatch({ type: 'pcb.place', projectId: source.id, boardId, partId, ...before, rotation: before.rotation + 90, expected: before });
   };
+  // A component to the other side of the board where it stands (brief 168): its pads, courtyard and silkscreen mirrored with it.
+  // Several selected go together, as one step; a locked one refuses it by name.
+  const flip = () => {
+    if (locked || routing.draft || zones.draft || copperEdit.active) return;
+    const ids = (selection.length > 1 ? selection : partId ? [partId] : []).filter((id) => pcb.placements[id]);
+    if (!ids.length) return;
+    const stuck = ids.filter((id) => pcb.placements[id].locked);
+    if (stuck.length) return useApp.getState().toast('info', `${stuck.join(', ')} ${stuck.length > 1 ? 'are' : 'is'} locked in place. Unlock ${stuck.length > 1 ? 'them' : 'it'} to flip.`);
+    const placements = ids.map((id) => { const before = pcb.placements[id]; return { partId: id, x: before.x, y: before.y, rotation: before.rotation, side: before.side === 'bottom' ? 'top' as const : 'bottom' as const }; });
+    void dispatch({ type: 'pcb.place.many', projectId: source.id, boardId, placements, expected: Object.fromEntries(ids.map((id) => [id, pcb.placements[id]])) });
+  };
   const remove = () => {
     if (locked || routing.draft || copperEdit.active) return;
     if (zones.draft || graphics.drawing || outline.drawing) return;
@@ -270,6 +281,7 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
       else if (event.key === ' ' && tool === 'route') { event.preventDefault(); event.stopImmediatePropagation(); routing.flip(); }
       else if (event.key === 'Enter' && routing.draft) { event.preventDefault(); event.stopImmediatePropagation(); void routing.finish(cursor ?? undefined); }
       else if (event.key.toLowerCase() === 'r') { event.preventDefault(); rotate(); }
+      else if (event.key.toLowerCase() === 'l' && !routing.draft) { event.preventDefault(); flip(); }
       else if (event.key.toLowerCase() === 'x') { event.preventDefault(); chooseTool('route'); }
       else if (event.key.toLowerCase() === 'v') { event.preventDefault(); if (routing.draft) routing.via(cursor ?? undefined); else setTool('select'); }
     };
@@ -428,7 +440,7 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
           </g>
         </svg> : <Suspense fallback={<div className="pcb-loading" role="status">Preparing 3D board…</div>}><Pcb3D project={source} boardId={boardId} lookup={lookup} selection={selection} onSelect={pickPart} view={view.view} viewRevision={viewRevision} xray={view.xray} showBodies={view.showComponents} showCopper={view.showCopper} showHoles={view.showHoles} showReferences={view.showReferences} visibleLayers={config.copperLayers.filter((layer) => !view.hiddenLayers.includes(layer))} hiddenGraphicLayers={view.hiddenGraphicLayers} realistic={view.realistic} /></Suspense>}
         <div className="pcb-canvas-top">
-          <BoardCanvasTools measuring={!!measuring} measure={() => { if (measuring) setMeasuring(null); else { cancel(); setTool('select'); setMeasuring({ from: null, to: null }); } }} positionLock={<BoardPlacementLock project={source} boardId={boardId} disabled={locked || !!routing.draft || !!zones.draft || copperEdit.active} />} editing={routing.nativeStatus.editing} view={view} tool={tool} locked={locked} draft={!!routing.draft || !!zones.draft || copperEdit.active} placed={!!partId && !!pcb.placements[partId] && !pcb.placements[partId].locked} selected={!!partId || !!copper || !!view.selectedRegion || !!graphics.selected} setTool={chooseTool} rotate={rotate} remove={remove} zoom={zoom} fit={fit} focus={focusSelection} properties={toggleProperties} propertiesOpen={context} singleLayer={() => changeView({ singleLayer: !view.singleLayer })} preset={preset} realistic={() => changeView({ realistic: !view.realistic })} exportModel={() => showDialog({ kind: 'manufacture', tab: 'model' })} />
+          <BoardCanvasTools measuring={!!measuring} measure={() => { if (measuring) setMeasuring(null); else { cancel(); setTool('select'); setMeasuring({ from: null, to: null }); } }} positionLock={<BoardPlacementLock project={source} boardId={boardId} disabled={locked || !!routing.draft || !!zones.draft || copperEdit.active} />} editing={routing.nativeStatus.editing} view={view} tool={tool} locked={locked} draft={!!routing.draft || !!zones.draft || copperEdit.active} placed={!!partId && !!pcb.placements[partId] && !pcb.placements[partId].locked} selected={!!partId || !!copper || !!view.selectedRegion || !!graphics.selected} setTool={chooseTool} rotate={rotate} flip={flip} side={partId ? pcb.placements[partId]?.side : undefined} remove={remove} zoom={zoom} fit={fit} focus={focusSelection} properties={toggleProperties} propertiesOpen={context} singleLayer={() => changeView({ singleLayer: !view.singleLayer })} preset={preset} realistic={() => changeView({ realistic: !view.realistic })} exportModel={() => showDialog({ kind: 'manufacture', tab: 'model' })} />
           {view.mode === '2d' && !!(pcb.zones?.length || pcb.teardrops) && !zones.draft && !graphics.drawing && !copperEdit.active && !routing.draft && <BoardRegionsBar projectId={source.id} boardId={boardId} status={zoneState.status} auto={pcb.regionRebuild === 'auto'} filling={zones.filling} disabled={locked} rebuild={() => void zones.fill()} />}
         </div>
         {view.mode === '2d' && <BoardZonesDrawingBar zones={zones} />}
@@ -454,10 +466,10 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
       'separator',
       { label: 'Delete corner', hint: 'Del', disabled: outline.draft.points.length <= 3, run: () => outline.removeCorner(outlineMenu.corner) },
     ]} />}
-    {menu && <ContextMenu x={menu.x} y={menu.y} close={() => setMenu(null)} {...boardMenu({ board: boardById(source, boardId).name, group: selection.filter((id) => pcb.placements[id]), part: partId ? { id: partId, name: project.parts.find((part) => part.id === partId)?.name ?? partId, placed: !!pcb.placements[partId] } : null, copper, open: context, graphic: graphics.selected ? { id: graphics.selected.id, what: describePcbGraphic(graphics.selected), locked: !!graphics.selected.locked } : null,
+    {menu && <ContextMenu x={menu.x} y={menu.y} close={() => setMenu(null)} {...boardMenu({ board: boardById(source, boardId).name, group: selection.filter((id) => pcb.placements[id]), part: partId ? { id: partId, name: project.parts.find((part) => part.id === partId)?.name ?? partId, placed: !!pcb.placements[partId], side: pcb.placements[partId]?.side } : null, copper, open: context, graphic: graphics.selected ? { id: graphics.selected.id, what: describePcbGraphic(graphics.selected), locked: !!graphics.selected.locked } : null,
       region: zones.selected && !partId && !copper && !graphics.selected ? { kind: zones.selected.kind, id: zones.selected.value.id, name: zones.selected.value.name, locked: !!zones.selected.value.locked, stale: zoneState.status !== 'current' } : null,
       hole: menuHole && !partId && !copper ? { id: menuHole.id, diameter: formatPcbLength(menuHole.diameter, pcbUnits(pcb)) } : null,
-      empty: !partId && !copper && !graphics.selected && !zones.selected && !menuHole, can: { via: config.copperLayers.length > 1 && project.nets.length > 0, pour: project.nets.length > 0 } }, { editGraphic: () => showGraphics(true), lockGraphic: graphics.toggleLock, removeGraphic: graphics.remove, properties: toggleProperties, focus: focusSelection, rotate, remove, schematic, robot: () => { cancel(); useApp.getState().setWorkspace('assembly'); }, fit, setup: () => showDialog({ kind: 'setup', tab: 'board' }),
+      empty: !partId && !copper && !graphics.selected && !zones.selected && !menuHole, can: { via: config.copperLayers.length > 1 && project.nets.length > 0, pour: project.nets.length > 0 } }, { editGraphic: () => showGraphics(true), lockGraphic: graphics.toggleLock, removeGraphic: graphics.remove, properties: toggleProperties, focus: focusSelection, rotate, flip, remove, schematic, robot: () => { cancel(); useApp.getState().setWorkspace('assembly'); }, fit, setup: () => showDialog({ kind: 'setup', tab: 'board' }),
       region: { properties: () => { changeView({ zonesPanel: false }); setRegionPanel(true); }, editOutline: zones.editBoundary, addCutout: zones.addCutout, lock: () => void zones.toggleLock(), rebuild: () => void zones.fill(), remove: () => void zones.remove() },
       hole: menuHole ? { edit: () => setAdding({ kind: 'hole', at: menuHole.at, hole: menuHole }), remove: () => removeHole(menuHole) } : undefined,
       align: (how) => void dispatch({ type: 'pcb.align', projectId: project.id, boardId, ids: selection.filter((id) => pcb.placements[id]), how } as never),
