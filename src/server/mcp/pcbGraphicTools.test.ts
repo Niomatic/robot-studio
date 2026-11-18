@@ -17,7 +17,7 @@ it('lets an agent mark a board and take its mask away, each change one guarded U
   registerPcbGraphicTools(tool, { store } as unknown as McpContext, (command: Command) => store.dispatch(command, 'test'));
   const call = (name: string, args: unknown = {}) => { const tool = tools.get(name)!; return tool.call(tool.parse(args)); };
   const scope = { boardId: 'PCB1', projectId: store.project.id };
-  expect([...tools].filter(([, item]) => item.write).map(([name]) => name).sort()).toEqual(['lock_pcb_graphic', 'move_pcb_graphics', 'remove_pcb_graphics', 'set_pcb_graphic', 'set_pcb_mask']);
+  expect([...tools].filter(([, item]) => item.write).map(([name]) => name).sort()).toEqual(['lock_pcb_graphic', 'move_pcb_graphics', 'remove_pcb_graphics', 'set_pcb_graphic', 'set_pcb_mask', 'set_pcb_pad_mask']);
   call('set_pcb_graphic', { ...scope, graphic: { id: 'TITLE', layer: 'top-silk', kind: 'text', at: [20, 10], text: 'Carrier rev A', height: 1.2 }, expected: null });
   call('set_pcb_graphic', { ...scope, graphic: { id: 'PROBE', layer: 'bottom-mask', kind: 'rect', from: [5, 5], to: [9, 11] } });
   const read = call('get_pcb_graphics');
