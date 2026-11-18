@@ -12,3 +12,7 @@
 .menu.context-menu button .menu-text small { color: var(--text-2); font-size: 11.5px; line-height: 1.4; }
 .menu.context-menu button.on { background: var(--accent-soft); }
 .menu.context-menu button.on b, .menu.context-menu button.on > svg { color: var(--accent); }
+/* An item that opens a submenu beside it (brief 166), and the layer that holds a menu and its submenus. */
+.menu.context-menu button.has-submenu .menu-chevron { flex: none; margin-left: auto; color: var(--text-3); }
+.menu.context-menu button.has-submenu span + .menu-chevron { margin-left: 6px; }
+.menu.context-menu button.has-submenu.open { background: var(--bg-4); }

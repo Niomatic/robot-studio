@@ -7,6 +7,8 @@ import { pinKey, sheetNets, sheetSymbols } from '@core/schematicDrawing';
 import { projectForSchematicScope } from '@core/schematicScope';
 import { boardSheets, partsForSchematicSheet, schematicSheetById, schematicSheetOfPart } from '@core/schematicSheets';
 import { MAX_SCHEMATIC_BENDS, MAX_SCHEMATIC_WIRES } from '@core/schematicWires';
+import { MAX_NOTE_TEXT } from '@core/schematicNotes';
+import { PCB_ALIGNS } from '@core/pcbAlign';
 import type { ModuleLookup, Project } from '@core/types';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { pinRef } from './refs';
@@ -82,6 +84,21 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     write: true,
     input: { pins: z.array(z.string()).min(1).describe('"PART.PIN" each'), on: z.boolean().default(true) },
   }, ({ pins, on }) => run({ type: 'schematic.noConnect', pins: pins.map(pinRef), on: on !== false }));
+  tool('align_schematic_symbols', {
+    description: `Align or distribute symbols of one sheet by their boxes, as the window's Align menu does: left, right, top or bottom edges; centres in a column (centerX) or a row (centerY) — two symbols or more; distributeX / distributeY spaces three or more evenly by their centres, the outermost staying. Snapped to the grid (${SCH.grid}); wires drawn by hand between two symbols that move alike move with them. One Undo step. Pins that come to rest on a pin or a wire are not connected by it: get_schematic_sheet's findings say where.`,
+    write: true,
+    input: { partIds: z.array(z.string()).min(2), how: z.enum(PCB_ALIGNS) },
+  }, ({ partIds, how }) => run({ type: 'schematic.align', ids: partIds, how }));
+  tool('set_schematic_note', {
+    description: `Write a note on a board's schematic page — what a block does, "place C1 close to U1", a test instruction — or change one (give its id). Drawing only: a note connects nothing. x, y are its top-left corner in sheet units (grid ${SCH.grid}, +y down); text may hold line breaks (at most ${MAX_NOTE_TEXT} characters); frame draws a box round it. get_schematic_sheet lists a page's notes (sheet.notes). Exported into the KiCad schematic as text. One Undo step.`,
+    write: true,
+    input: { boardId: z.string(), sheetId: z.string(), id: z.string().optional().describe('The note to change; omit to write a new one'), x: z.number().optional(), y: z.number().optional(), text: z.string().max(MAX_NOTE_TEXT).optional(), frame: z.boolean().optional() },
+  }, (args) => run({ type: 'schematic.note.set', ...args }));
+  tool('remove_schematic_note', {
+    description: 'Remove notes from a board\'s schematic page by id. One Undo step.',
+    write: true,
+    input: { boardId: z.string(), sheetId: z.string(), ids: z.array(z.string()).min(1) },
+  }, (args) => run({ type: 'schematic.note.remove', ...args }));
   tool('create_schematic_sheet', { description: 'Add a named drawing sheet to an existing control board. It owns drawing membership only; the physical PCB, copper, nets and 3D assembly stay shared.', write: true, input: { boardId: z.string(), name: z.string().min(1).max(120), description: z.string().optional() } }, (args) => run({ type: 'schematic.sheet.create', ...args }));
   tool('update_schematic_sheet', { description: 'Rename a schematic sheet or edit its description while keeping its stable ID and electrical connections.', write: true, input: { boardId: z.string(), sheetId: z.string(), name: z.string().optional(), description: z.string().optional() } }, ({ boardId, sheetId, ...patch }) => run({ type: 'schematic.sheet.update', boardId, id: sheetId, patch }));
   tool('remove_schematic_sheet', { description: 'Remove an additional drawing sheet and return its parts to the first sheet. It keeps their positions, PCB copper, nets and 3D geometry. The first sheet cannot be removed. One undo restores the change.', write: true, input: { boardId: z.string(), sheetId: z.string() } }, ({ boardId, sheetId }) => run({ type: 'schematic.sheet.remove', boardId, id: sheetId }));

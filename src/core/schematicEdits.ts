@@ -1,7 +1,7 @@
 import { projectBoards } from './boards';
 import { electricalRole } from './electricalRole';
 import { boardSheets, editableBoardSheets, schematicSheetOfPart } from './schematicSheets';
-import type { ModuleLookup, Net, Project } from './types';
+import type { ModuleLookup, Net, Project, SchematicSheet } from './types';
 
 /**
  * When a schematic sheet, or the electrical side of a part, last changed. Nothing is stamped by
@@ -30,7 +30,7 @@ function faces(project: Project, lookup: ModuleLookup): Map<string, Face> {
   return out;
 }
 
-const pageFace = (name: string, description?: string) => JSON.stringify([name, description ?? null]);
+const pageFace = (sheet: SchematicSheet) => JSON.stringify([sheet.name, sheet.description ?? null, sheet.notes ?? null]);
 
 /** Stamps `now` on the parts and sheets of `after` whose drawing is not what it was in `before`. */
 export function stampSchematicEdits(before: Project, after: Project, lookupBefore: ModuleLookup, lookupAfter: ModuleLookup, now: string): void {
@@ -46,10 +46,10 @@ export function stampSchematicEdits(before: Project, after: Project, lookupBefor
     if (previous?.sheet) touched.add(previous.sheet);
   }
   for (const [id, previous] of was) if (!is.has(id) && previous.sheet) touched.add(previous.sheet);
-  const pages = new Map<string, string>(projectBoards(before).flatMap((board) => boardSheets(before, board.id).map((sheet): [string, string] => [`${board.id}/${sheet.id}`, pageFace(sheet.name, sheet.description)])));
+  const pages = new Map<string, string>(projectBoards(before).flatMap((board) => boardSheets(before, board.id).map((sheet): [string, string] => [`${board.id}/${sheet.id}`, pageFace(sheet)])));
   for (const board of projectBoards(after)) for (const sheet of boardSheets(after, board.id)) {
     const key = `${board.id}/${sheet.id}`;
-    if (!touched.has(key) && pages.get(key) === pageFace(sheet.name, sheet.description)) continue;
+    if (!touched.has(key) && pages.get(key) === pageFace(sheet)) continue;
     editableBoardSheets(after, board.id).sheets.find((item) => item.id === sheet.id)!.editedAt = now;
   }
 }

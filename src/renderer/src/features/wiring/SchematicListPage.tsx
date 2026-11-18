@@ -54,7 +54,8 @@ export function SchematicListPage({ target, add, manage }: ListPageProps) {
 
 function Row({ row, open }: { row: ListRow; open(): void }) {
   const edited = editedLabel(row.editedAt);
-  return <button className="schematic-list-row" onClick={open} title={`Open ${row.title}`}>
+  const nav = row.open.partId ? `part:${row.open.partId}:${row.open.section}` : row.open.sheetId ? `sheet:${row.open.boardId}/${row.open.sheetId}` : row.open.boardId ? `board:${row.open.boardId}` : undefined;
+  return <button className="schematic-list-row" data-nav={nav} onClick={open} title={`Open ${row.title}`}>
     <Picture picture={row.picture} />
     <span className="schematic-list-main">
       <span className="schematic-list-title"><strong>{row.title}</strong><code>{row.tag}</code></span>

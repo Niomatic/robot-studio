@@ -1,0 +1,122 @@
+# The Schematic place: what a schematic needs, from basic to advanced
+
+Made for brief 166 on 2026-11-18, at the owner's request: check the whole Schematic place, find what it needs so that
+a schematic from the very basic to the very advanced can be designed in it, add what is missing, and see that the
+right-click menus carry what matters — Add above all. The measure is what a professional editor has (Altium
+Designer, KiCad 10's Eeschema), read against this repository's code on the day; the earlier audits are
+`docs/schematic-core-audit.md` (brief 114) and the "Schematic: editing" row of AGENTS.md (brief 150).
+
+How the model shapes the answers. A net is the connectivity — pins joined — and the sheet is drawn from it: a wire
+is how a net is drawn, never a thing of its own. So a power port or a net label is not an object placed on the
+sheet: a pin is **connected to a supply net or to a net by its name**, and the sheet draws the power symbol or the
+label at that pin. Part ids are reference designators that never change (AGENTS.md section 7), so annotation
+(renumbering) is not built. What follows keeps both.
+
+Legend: **✓** built · **◐** partly · **✗** missing · **S1** built for brief 166 · **S2**, **S3** the next steps, in order.
+
+## 1. Placing
+
+| What | State | Notes |
+| --- | --- | --- |
+| A standard resistor, capacitor, inductor (value, package, rating) | ✓ | brief 134, the Add dialog |
+| A catalogue component, a module mounted on a board, an actuator, a battery | ✓ | the Add dialog's kinds |
+| **Placed where the person points** | S1 | right-click "Add … here": the part goes to that point, or the nearest place there where none of its pins touches anything (brief 136) |
+| Copy, paste at the pointer, duplicate, with the connections among the copies | ✓ | brief 150 |
+| Power ports (GND, +3V3 …) | S1 | as the pin's "Connect to GND / +3V3 …" (see the model above): the power symbol is drawn at the pin |
+| Net labels | S1 | as the pin's "Connect to a net…": a dialog of the nets, searched, grouped as supplies and signals |
+| Several units of one chip (an op-amp's A / B), a part's alternate symbol | ✗ S3 | a module has one symbol |
+
+## 2. Connecting
+
+| What | State | Notes |
+| --- | --- | --- |
+| Pin to pin, pin onto a wire or a label, by touch when a symbol is let go | ✓ | briefs 114, 136 |
+| **A wire with its corners where the person clicks** | S1 | while a connection is drawn from a pin, a click on the empty sheet fixes a corner; Backspace takes the last back; the run is stored as drawn |
+| Disconnect one pin from its net | S1 | in the pin's menu (it was only in the Details panel) |
+| Rename a connection, delete it | S1 | in the wire's menu (it was only in the Details panel / Del) |
+| No-connect flags, a net drawn with labels by choice | ✓ | brief 150 |
+| A segment dragged across itself | ✓ | brief 114 |
+| A bend dragged by itself, a wire broken in two, 45° wires | ✗ S2 | |
+| Buses (D[0..7]) and bus entries | ✗ S3 | a drawing of several nets as one line; the model needs a bus as a named group of nets |
+| Net classes and directives on the sheet | ✗ S2 | the PCB has net classes (brief 127); the sheet shows none |
+| A connection between boards | ✓ | the System overview; a net's off-page pins are labels with ↗ |
+
+## 3. Editing
+
+| What | State | Notes |
+| --- | --- | --- |
+| Move, box select, several moved together, turn, mirror | ✓ | briefs 136, 138, 150 |
+| **Align and distribute** several symbols | S1 | left, right, top, bottom, centres in a column or a row, spread across or down — one Undo step; `align_schematic_symbols` |
+| Delete what is selected | ✓ | Del; **S1** also in the menus |
+| **Change a standard part's value or package in place** | S1 | "Change value…" in the menu: the same picker, the part keeps its id, its place on the sheet, on the PCB and in 3D, and its connections — `swap_part_module` |
+| Edit a symbol's pins, draw a new symbol | ✗ S3 | a module's pins are its definition (`define_module` for agents) |
+| Undo / redo | ✓ | |
+
+## 4. Documentation on the sheet
+
+| What | State | Notes |
+| --- | --- | --- |
+| **Notes** — text placed on the sheet, with or without a frame | S1 | added from the right-click, dragged, edited by a double-click, deleted; written into the KiCad schematic as text; `set_schematic_note` |
+| Lines, rectangles, arrows | ✗ S2 | |
+| A sheet frame and title block (title, revision, date, page n of m) | ✗ S2 | KiCad's own title block is filled from the project on export |
+| Pictures of units | ✓ | briefs 114, 121 |
+
+## 5. Structure
+
+| What | State | Notes |
+| --- | --- | --- |
+| Boards and their pages, devices, modules, the System overview, list pages | ✓ | briefs 49–68, 106 |
+| Add a board or a page | ✓ | the Add dialog; **S1** also from the menus of the navigator and the tabs |
+| **Delete a page, remove a board** | S1 | from their menus: the parts stay (a page's parts go to the board's first page; a removed board's parts are left on no board), one Undo step — the window had no way to do it |
+| Rename a board or a page | ✓ | Manage…; **S1** from the menus |
+| Reorder pages | ✗ S2 | |
+| Reuse a drawn block (a design block, a channel repeated six times) | ✗ S3 | |
+
+## 6. Navigation
+
+| What | State | Notes |
+| --- | --- | --- |
+| **Find** a part or a net anywhere, and go there | S1 | Ctrl+F: designators, names, values and nets of every board and device; Enter opens its page and frames it |
+| Show on the PCB, in 3D; open a unit's code | ✓ | briefs 124, 150 |
+| Highlight a net, go from problem to problem | ✓ | |
+| Zoom, pan, fit | ✓ | brief 122 |
+
+## 7. Checks
+
+| What | State | Notes |
+| --- | --- | --- |
+| What the sheet shows that it is not; the electrical rules of parts and nets, marked on the sheet | ✓ | brief 150 |
+| **KiCad's ERC in the window**, marked on the sheet | ✗ S2 | run headless today, as a release gate of the fabrication package |
+| An ERC matrix of pin kinds the person can set | ✗ S3 | |
+
+## 8. Output and exchange
+
+| What | State | Notes |
+| --- | --- | --- |
+| KiCad schematic, PDF, SVG, netlist, parts list | ✓ | brief 120 |
+| Notes in the KiCad schematic | S1 | |
+| Open a `.kicad_sch` a person brings | ✗ S3 | the IMP0 reader exists (`spikes/kicad-import`) |
+| KiCad's symbol libraries | ✗ S3 | |
+
+## 9. The right-click menus (brief 123), as they are after S1
+
+- **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, Module, Note; Paste
+  here; New page of this board; Select all; Find…; Fit; 100 %; the pins shown.
+- **A pin** — Connect from here (a wire with corners), Connect to GND / the board's supplies, Connect to a net…,
+  Disconnect from *net*, Mark as not connected — then its unit's items.
+- **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, **Change value…** (a standard part);
+  Picture and title, Manage; **Align** (several selected); **Delete**; Show on the PCB, in 3D.
+- **A wire or label** — Details; Select and edit its wires; Route automatically; Draw as labels / wires;
+  **Rename…**; **Delete connection**.
+- **A note** — Edit, Frame on / off, Delete.
+- **The navigator** — a group's head: Add …, Show the list; a board: Open, Add a page, Add a component, Manage,
+  Picture, Export, Remove; a page: Open, Add a component, Rename, Delete; a device: Show, Details, Manage, Show in 3D.
+- **A page tab** — Close, Close the others, Rename, Delete the page, New page.
+- **The System overview** — Add a board, an actuator, a battery, a module; Connect…
+
+## 10. Agents
+
+Every S1 feature is a command with its MCP tool: `part.add` takes `schematic` (where the symbol goes),
+`net.connect` takes `via` (the corners of the run it draws), `schematic.note.*` (`set_schematic_note`,
+`remove_schematic_note`), `schematic.align` (`align_schematic_symbols`), `part.swap` (`swap_part_module`).
+`get_schematic_sheet` gives a page's notes.

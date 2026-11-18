@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { boardById, boardOfPart } from '@core/boards';
 import { boardSheets } from '@core/schematicSheets';
 import { SCH, canMirror, canTurn } from '@core/schematic';
+import { isStandardId } from '@core/library/standard';
+import { netPowerKind } from '@core/schematicDrawing';
+import { wirePath } from '@core/schematicWires';
 import { groupTouches, sheetFindings } from '@core/schematicConnect';
 import type { PinRef, Vec2 } from '@core/types';
 import { dispatch, useApp, useIssues, useLookup } from '@/state/store';
@@ -15,6 +18,9 @@ import { useWireDrag } from '@/features/wiring/useWireDrag';
 import { WireEditor } from '@/features/wiring/WireEditor';
 import { AvatarPeek } from '@/features/wiring/AvatarPeek';
 import { sheetMenu } from '@/features/wiring/sheetMenu';
+import { SheetNotes, useNoteDrag } from '@/features/wiring/SheetNotes';
+import { noteBox, type SchematicNote } from '@core/schematicNotes';
+import type { SchematicDialog } from '@/features/wiring/SchematicDialogs';
 import { boxTakes, useBoxSelect } from '@/features/wiring/useBoxSelect';
 import { useSheetEditing } from '@/features/wiring/useSheetEditing';
 import { SheetMarks, sheetMarks } from '@/features/wiring/SheetMarks';
@@ -27,9 +33,11 @@ import { projectForSchematicScope, scopeKey, type SchematicScope } from '@core/s
 import '@/features/wiring/sheetView.css';
 
 const places = new Map<string, { x: number; y: number; k: number; fitted: boolean }>();
+/** A page without notes: one value, so that what depends on the notes is not worked out again. */
+const NO_NOTES: readonly SchematicNote[] = [];
 
 /** A board-local drawing; wire identities and remote endpoints stay global. */
-export function SchematicSheet({ scope, boardId, name, connections, place, customize, manage }: { scope?: SchematicScope; boardId?: string; name: string; connections: boolean; place(): void; customize(target: SchematicAppearanceTarget): void; manage(target: SchematicManageTarget): void }) {
+export function SchematicSheet({ scope, boardId, name, connections, place, customize, manage, open }: { scope?: SchematicScope; boardId?: string; name: string; connections: boolean; place(): void; customize(target: SchematicAppearanceTarget): void; manage(target: SchematicManageTarget): void; open(dialog: SchematicDialog): void }) {
   const project = useApp((s) => s.project)!;
   const target: SchematicScope = scope ?? (boardId === 'unassigned' ? { kind: 'modules' } : { kind: 'board', boardId: boardById(project, boardId).id, sheetId: boardSheets(project, boardId)[0].id });
   const targetKey = scopeKey(target);
@@ -54,9 +62,13 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const drag = useSymbolDrag(sheet.view.k);
   const wireDrag = useWireDrag(sheet.view.k);
   const boxSelect = useBoxSelect(sheet.toSheet);
+  const noteDrag = useNoteDrag(sheet.toSheet);
   // Every pin is shown until the person asks for the connected ones only (the owner, 2026-11-15).
   const [allPins, setAllPins] = useState(true);
   const [from, setFrom] = useState<PinRef | null>(null);
+  // The corners of a wire being drawn from `from`, where the empty sheet was clicked (brief 166).
+  const [bends, setBends] = useState<Vec2[]>([]);
+  const [note, setNote] = useState<string | null>(null);
   const [cursor, setCursor] = useState<Vec2 | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
@@ -71,6 +83,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const skipMenu = useRef(false);
   const grabbed = useRef<string | null>(null);
   const local = useMemo(() => projectForSchematicScope(project, lookup, target), [project, lookup, targetKey]);
+  const notes = (target.kind === 'board' ? boardSheets(project, target.boardId).find((page) => page.id === target.sheetId)?.notes : undefined) ?? NO_NOTES;
   const symbols = useMemo(() => sheetSymbols(local, lookup, allPins, drag.moved), [local, lookup, allPins, drag.moved]);
   const movedIds = drag.moved ? Object.keys(drag.moved) : [];
   const movedKey = movedIds.join(',');
@@ -121,13 +134,32 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     return () => window.clearTimeout(timer);
   }, [agentTouched]);
   useEffect(() => {
-    const cancel = () => { setFrom(null); setCursor(null); drag.cancel(); wireDrag.cancel(); boxSelect.cancel(); };
+    const cancel = () => { setFrom(null); setCursor(null); setBends([]); setNote(null); drag.cancel(); wireDrag.cancel(); boxSelect.cancel(); noteDrag.cancel(); };
     window.addEventListener('rs:escape', cancel);
     return () => window.removeEventListener('rs:escape', cancel);
   }, []);
   useEffect(() => {
-    if (from && !endOf(symbols, from)) { setFrom(null); setCursor(null); }
+    if (from && !endOf(symbols, from)) { setFrom(null); setCursor(null); setBends([]); }
   }, [symbols, from]);
+  useEffect(() => { if (note && !notes.some((item) => item.id === note)) setNote(null); }, [notes, note]);
+  // A part or a connection picked takes the place of a picked note: Delete then acts on what is picked now.
+  useEffect(() => { if (selection.length || selectedNet) setNote(null); }, [selectionKey, selectedNet]);
+  // Backspace takes back the last corner of a wire being drawn; Delete removes the note that is picked. Both before the
+  // window's own Delete, which would remove the selected parts.
+  useEffect(() => {
+    if (!from && !note) return;
+    const key = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      if (from && e.key === 'Backspace') { setBends((list) => list.slice(0, -1)); e.preventDefault(); e.stopPropagation(); }
+      else if (!from && note && target.kind === 'board' && (e.key === 'Delete' || e.key === 'Backspace')) {
+        void dispatch({ type: 'schematic.note.remove', boardId: target.boardId, sheetId: target.sheetId, ids: [note] });
+        setNote(null); e.preventDefault(); e.stopPropagation();
+      }
+    };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, [from, note, targetKey]);
 
   const viewport = () => {
     const bounds = sheet.ref.current?.getBoundingClientRect();
@@ -137,9 +169,12 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     return { width: bounds.width, height: bounds.height, left: nav ? nav.right - bounds.left + 24 : 24, right: 24 };
   };
   const frame = useCallback((mode: 'read' | 'fit') => {
-    const box = sheetExtent(symbols), visible = viewport();
+    // The page's notes are part of what fits.
+    const boxes = [sheetExtent(symbols), ...notes.map(noteBox)].filter((box): box is NonNullable<typeof box> => !!box);
+    const box = boxes.length ? { x0: Math.min(...boxes.map((b) => b.x0)), y0: Math.min(...boxes.map((b) => b.y0)), x1: Math.max(...boxes.map((b) => b.x1)), y1: Math.max(...boxes.map((b) => b.y1)) } : null;
+    const visible = viewport();
     if (box && visible) sheet.setView(frameSchematic(box, visible, mode));
-  }, [symbols, sheet]);
+  }, [symbols, notes, sheet]);
   useEffect(() => {
     if (remembered.fitted || !symbols.length) return;
     remembered.fitted = true; frame('read');
@@ -147,7 +182,12 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const focus = (ids: string[]) => {
     const chosen = symbols.filter((sym) => ids.includes(sym.part.id));
     const box = sheetExtent(chosen), visible = viewport();
-    if (box && visible) sheet.setView(frameSchematic(box, visible, 'focus', sheet.view.k));
+    if (!box || !visible) return;
+    // What is in view already stays where the person sees it: a part added where they right-clicked, say.
+    const { x, y, k } = sheet.view;
+    const tight = { x0: Math.min(...chosen.map((sym) => sym.x + sym.layout.bounds.x0)), y0: Math.min(...chosen.map((sym) => sym.y + sym.layout.bounds.y0)), x1: Math.max(...chosen.map((sym) => sym.x + sym.layout.bounds.x1)), y1: Math.max(...chosen.map((sym) => sym.y + sym.layout.bounds.y1)) };
+    const inView = tight.x0 * k + x >= visible.left && tight.x1 * k + x <= visible.width - visible.right && tight.y0 * k + y >= 0 && tight.y1 * k + y <= visible.height;
+    if (!inView) sheet.setView(frameSchematic(box, visible, 'focus', k));
   };
   useEffect(() => {
     // Project broadcasts recreate the array; only changed IDs should locate a part — and only a part picked
@@ -210,9 +250,16 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const onMove = (e: ReactPointerEvent) => {
     pointer.current = sheet.toSheet(e.clientX, e.clientY);
     if (from) setCursor(pointer.current);
-    if (!wireDrag.move(e) && !drag.move(e) && !boxSelect.move(e)) sheet.movePan(e);
+    if (!noteDrag.move(e) && !wireDrag.move(e) && !drag.move(e) && !boxSelect.move(e)) sheet.movePan(e);
   };
-  const onUp = () => {
+  const onUp = (e: ReactPointerEvent) => {
+    const moved = noteDrag.end();
+    if (moved) {
+      // A note let go where it was taken is picked; one dragged is stored where it was let go.
+      const was = notes.find((item) => item.id === moved.id);
+      if ((moved.dx || moved.dy) && was && target.kind === 'board') void dispatch({ type: 'schematic.note.set', boardId: target.boardId, sheetId: target.sheetId, id: moved.id, x: was.x + moved.dx, y: was.y + moved.dy });
+      return;
+    }
     if (wireDrag.end()) return;
     const still = !drag.offset.dx && !drag.offset.dy, several = drag.ids.length > 1;
     if (drag.end(touches.map((touch) => [touch.pin, touch.to]))) {
@@ -235,7 +282,9 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       skipMenu.current = ended === 'pan';
       return;
     }
-    if (box && 'click' in box && !box.additive) { select([]); selectNet(null); setFrom(null); }
+    // While a wire is drawn from a pin, a click on the empty sheet fixes a corner of it (brief 166).
+    if (box && 'click' in box && from) { const at = sheet.toSheet(e.clientX, e.clientY); if (at) setBends((list) => [...list, [Math.round(at[0] / SCH.grid) * SCH.grid, Math.round(at[1] / SCH.grid) * SCH.grid]]); return; }
+    if (box && 'click' in box && !box.additive) { select([]); selectNet(null); setFrom(null); setNote(null); }
   };
   // Details are asked for (brief 129): from the dock, the right-click menu, D — or a double-click on a unit or a wire.
   const showDetails = (target: { part: string } | { net: string }, tab?: Parameters<typeof setDetails>[1]) => {
@@ -246,21 +295,23 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     const hit = e.target as Element;
     // A pin is clicked to connect it: two clicks on one are not a question about its part.
     if (hit.closest('.pin')) return;
+    const noteId = hit.closest('[data-note-id]')?.getAttribute('data-note-id');
+    if (noteId && target.kind === 'board') { open({ kind: 'note', boardId: target.boardId, sheetId: target.sheetId, id: noteId }); return; }
     const part = hit.closest('[data-part-id]')?.getAttribute('data-part-id');
     const net = hit.closest('[data-net-id]')?.getAttribute('data-net-id');
     if (part) showDetails({ part }); else if (net) showDetails({ net });
   };
   const onPin = async (ref: PinRef) => {
-    if (!from) { setFrom(ref); setCursor(null); return; }
-    const start = from;
-    setFrom(null); setCursor(null);
-    if (pinKey(start) !== pinKey(ref)) await dispatch({ type: 'net.connect', pins: [start, ref] });
+    if (!from) { setFrom(ref); setCursor(null); setBends([]); return; }
+    const start = from, corners = bends;
+    setFrom(null); setCursor(null); setBends([]);
+    if (pinKey(start) !== pinKey(ref)) await dispatch({ type: 'net.connect', pins: [start, ref], ...(corners.length ? { via: corners } : {}) });
   };
   // A wire or a net's label clicked while a connection is drawn from a pin joins that pin to the net (brief 136).
   const onNet = (id: string) => {
     if (!from) { selectNet(id); return; }
     const start = from;
-    setFrom(null); setCursor(null);
+    setFrom(null); setCursor(null); setBends([]);
     void dispatch({ type: 'net.connect', pins: [start], net: id });
   };
   const fromEnd = from ? endOf(symbols, from) : null;
@@ -270,8 +321,17 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const openMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     if (skipMenu.current) { skipMenu.current = false; return; }
-    setFrom(null); setCursor(null);
+    setFrom(null); setCursor(null); setBends([]);
+    // Once the person points at the page, its view is theirs: a first part added here must not re-frame it.
+    remembered.fitted = true;
     pointer.current = sheet.toSheet(e.clientX, e.clientY);
+    const here = pointer.current, page = target.kind === 'board' ? target : null;
+    const onSheet = () => useApp.getState().selection.filter((id) => !!symbolOf(id));
+    const chosenFor = (id: string) => { const ids = onSheet(); return ids.includes(id) ? ids : [id]; };
+    const pinNet = (pin: PinRef) => project.nets.find((net) => net.nodes.some((node) => pinKey(node) === pinKey(pin)));
+    const supplies = project.nets.flatMap((net) => { const kind = netPowerKind(project, lookup, net); return kind ? [{ id: net.id, name: net.name, ground: kind === 'ground' }] : []; })
+      .sort((a, b) => Number(b.ground) - Number(a.ground) || a.name.localeCompare(b.name, undefined, { numeric: true })).slice(0, 8);
+    const noteOf = (id: string) => notes.find((item) => item.id === id);
     setMenu({ x: e.clientX, y: e.clientY, ...sheetMenu(project, e.target as Element, {
       editable, allPins, customize, manage,
       selected: useApp.getState().selection.filter((id) => !!symbolOf(id)).length,
@@ -289,10 +349,28 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       duplicate: (id) => edit.duplicate(id),
       paste: edit.canPaste() ? edit.paste : undefined,
       selectAll: edit.selectAll,
-      connectFrom: (pin) => { setFrom(pin); setCursor(null); },
+      connectFrom: (pin) => { setFrom(pin); setCursor(null); setBends([]); },
       noConnect: edit.noConnect,
       flagged: (pin) => !!project.parts.find((part) => part.id === pin.partId)?.schematic?.noConnect?.includes(pin.pinId),
-      wiredPin: (pin) => wired.has(pinKey(pin)),
+      supplies,
+      connectTo: (pin, net) => void dispatch({ type: 'net.connect', pins: [pin], net }),
+      connectToNet: (pin) => open({ kind: 'net', pin }),
+      netOfPin: (pin) => { const net = pinNet(pin); return net && { id: net.id, name: net.name }; },
+      disconnect: (pin) => void dispatch({ type: 'net.disconnect', pins: [pin] }),
+      remove: (id) => void dispatch({ type: 'part.remove', ids: chosenFor(id) }),
+      revalue: (id) => open({ kind: 'value', partId: id }),
+      revaluable: (id) => isStandardId(symbolOf(id)?.part.moduleId ?? ''),
+      align: (how) => void dispatch({ type: 'schematic.align', ids: onSheet(), how }),
+      renameNet: (net) => open({ kind: 'rename-net', netId: net }),
+      removeNet: (net) => void dispatch({ type: 'net.remove', net }),
+      addHere: (what) => page && open({ kind: 'add', initialKind: what === 'module' ? 'module' : 'component', boardId: page.boardId, sheetId: page.sheetId, ...(here ? { at: here } : {}), ...(what === 'module' ? {} : { source: what }) }),
+      noteHere: () => page && open({ kind: 'note', boardId: page.boardId, sheetId: page.sheetId, at: here ? [Math.round(here[0] / SCH.grid) * SCH.grid, Math.round(here[1] / SCH.grid) * SCH.grid] : [0, 0] }),
+      editNote: (id) => page && open({ kind: 'note', boardId: page.boardId, sheetId: page.sheetId, id }),
+      frameNote: (id, on) => page && void dispatch({ type: 'schematic.note.set', boardId: page.boardId, sheetId: page.sheetId, id, frame: on }),
+      noteFramed: (id) => !!noteOf(id)?.frame,
+      removeNote: (id) => page && void dispatch({ type: 'schematic.note.remove', boardId: page.boardId, sheetId: page.sheetId, ids: [id] }),
+      newPage: () => page && open({ kind: 'add', initialKind: 'sheet', boardId: page.boardId }),
+      find: () => window.dispatchEvent(new CustomEvent('rs:schematic-find')),
       labels: edit.labels,
       selectNet,
       routeAutomatically: (net) => void dispatch({ type: 'schematic.wires.set', net, wires: null }),
@@ -311,18 +389,20 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
         {nets.map((view) => <NetLines key={view.net.id} view={view} strong={strong === view.net.id} faded={!!strong && strong !== view.net.id} onPick={() => onNet(view.net.id)} onHover={(over) => setHovered(over ? view.net.id : null)} />)}
         {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => onGrab(e, sym.part.id)} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} onCode={sym.code ? () => openCode({ partId: sym.part.id, path: sym.code!.path, line: 1 }) : undefined} />)}
         {touches.map((touch) => <circle key={pinKey(touch.pin)} className="pin-touch" cx={touch.x} cy={touch.y} r={9}><title>{`${pinKey(touch.pin)} joins ${touch.label}`}</title></circle>)}
+        <SheetNotes notes={notes} selected={note} moving={noteDrag.moving} onGrab={(e, item) => { if (e.button !== 0 || !editable) return; e.stopPropagation(); setNote(item.id); select([]); selectNet(null); noteDrag.begin(e, item.id); }} />
         <SheetMarks marks={marks} current={markAt} />
         {peeked && !drag.moved && <AvatarPeek sym={peeked} scale={sheet.view.k} />}
         {editing && <WireEditor view={editing} onGrab={(e, link, segment) => wireDrag.begin(e, editing, link, segment)} />}
-        {fromEnd && cursor && <path className="rubber" d={`M${fromEnd.x},${fromEnd.y}H${(fromEnd.x + cursor[0]) / 2}V${cursor[1]}H${cursor[0]}`} fill="none" />}
+        {fromEnd && (cursor || bends.length > 0) && <path className="rubber" d={`M${wirePath(fromEnd, cursor ? bends : bends.slice(0, -1), cursor ? { x: cursor[0], y: cursor[1], side: 'left' } : { x: bends.at(-1)![0], y: bends.at(-1)![1], side: 'left' }).map((p) => `${p.x},${p.y}`).join('L')}`} fill="none" />}
+        {bends.map(([x, y], i) => <circle key={i} className="rubber-corner" cx={x} cy={y} r={3.5} />)}
         {box && <rect className={`schematic-select-box ${box.crossing ? 'crossing' : ''}`} x={Math.min(box.x0, box.x1)} y={Math.min(box.y0, box.y1)} width={Math.abs(box.x1 - box.x0)} height={Math.abs(box.y1 - box.y0)} strokeWidth={1.2 / sheet.view.k} />}
       </g>
     </svg>
     {!symbols.length && <div className="schematic-empty"><Rows3 size={30} /><h2>{editable ? 'This sheet is ready for its first component' : `No ${target.kind} in this group yet`}</h2><p>{editable ? 'Add a component to this page, or organise existing parts between sheets.' : 'Add a real device from the library. Its connections use the same robot project.'}</p><button className="btn primary" onClick={place}><Plus size={14} />Add to electronics</button></div>}
     {connections && <NetList views={nets} selected={selectedNet} onPick={selectNet} onHover={setHovered} />}
     <div className="schematic-sheet-title"><strong>{name}</strong><span>{target.kind === 'board' ? `${target.boardId} / ${target.sheetId}` : 'Predefined device connections'} · {symbols.length} components{target.kind === 'modules' ? ' · Read-only pinouts' : ''}</span></div>
-    <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}{(selection.length > 0 || !!selectedNet) && <button className={`btn sm ${details ? 'active' : ''}`} title="Details of what is selected (D) — also by a double-click, or from its right-click menu" onClick={() => setDetails(!details)}><PanelRight size={14} />Details</button>}{marks.length > 0 && <button className="btn sm schematic-marks-button" title={`What is wrong on this sheet — ${marks.flatMap((mark) => mark.messages).slice(0, 4).join(' · ')}${marks.length > 4 ? ' …' : ''}. Click to go to the next one.`} onClick={nextMark}><TriangleAlert size={14} />{marks.length === 1 ? '1 problem' : `${marks.length} problems`}</button>}<button className="btn sm" disabled={!symbols.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div></div>
-    <div className={`schematic-sheet-hint ${from || touches.length ? 'connecting' : ''}`}>{touches.length ? `Let go to connect ${touches.map((touch) => `${pinKey(touch.pin)} to ${touch.label}`).join(', ')}` : from ? `Connect ${pinKey(from)} · click another pin or a wire · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire to move it · Esc deselects` : editable ? 'Drag on the sheet to select · R turns, X mirrors · Ctrl+C / Ctrl+V copy · click two pins to connect' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
+    <div className="schematic-sheet-dock"><button className={`btn sm ${allPins ? 'active' : ''}`} title="Show free pins for new connections" onClick={() => setAllPins(!allPins)}><Rows3 size={14} />{allPins ? 'All pins' : 'Connected pins'}</button>{editing?.drawn && <button className="btn sm" title={`Route ${editing.net.name} automatically again, as if nobody had drawn it`} onClick={() => void dispatch({ type: 'schematic.wires.set', net: editing.net.id, wires: null })}><Spline size={14} />Route automatically</button>}{(selection.length > 0 || !!selectedNet) && <button className={`btn sm ${details ? 'active' : ''}`} title="Details of what is selected (D) — also by a double-click, or from its right-click menu" onClick={() => setDetails(!details)}><PanelRight size={14} />Details</button>}{marks.length > 0 && <button className="btn sm schematic-marks-button" title={`What is wrong on this sheet — ${marks.flatMap((mark) => mark.messages).slice(0, 4).join(' · ')}${marks.length > 4 ? ' …' : ''}. Click to go to the next one.`} onClick={nextMark}><TriangleAlert size={14} />{marks.length === 1 ? '1 problem' : `${marks.length} problems`}</button>}<button className="btn sm" disabled={!symbols.length && !notes.length} onClick={() => frame('fit')}><Scan size={14} />Fit view</button><div className="schematic-zoom"><button className="icon-btn" title="Zoom out" onClick={() => zoom(sheet.view.k / 1.25)}><Minus size={13} /></button><button title="Actual size (100%)" onClick={() => zoom(1)}>{Math.round(sheet.view.k * 100)}%</button><button className="icon-btn" title="Zoom in" onClick={() => zoom(sheet.view.k * 1.25)}><Plus size={13} /></button></div></div>
+    <div className={`schematic-sheet-hint ${from || touches.length ? 'connecting' : ''}`}>{touches.length ? `Let go to connect ${touches.map((touch) => `${pinKey(touch.pin)} to ${touch.label}`).join(', ')}` : from ? `Connect ${pinKey(from)} · click the sheet for a corner${bends.length ? ` (${bends.length}, Backspace takes one back)` : ''} · then a pin or a wire · Esc cancels` : editing ? `${editing.net.name}${editing.drawn ? ' · drawn by hand' : ''} · drag a wire to move it · Esc deselects` : editable ? 'Right-click to add here · click two pins to connect · R turns, X mirrors · Ctrl+F finds' : 'Predefined device symbols · click two external pins to connect · scroll to zoom'}</div>
     {menu && <ContextMenu {...menu} close={() => setMenu(null)} />}
   </>;
 }

@@ -20,9 +20,10 @@ export function registerAddPartTool(tool: ToolRegistrar, run: (cmd: Command) => 
         assemblyId: z.string().optional().describe('Sub-assembly the part belongs to (see create_assembly); omit for the robot\'s top level'),
         boardId: z.string().optional().describe('Independent electrical board membership (see list_boards)'),
         schematicSheetId: z.string().optional().describe('Drawing sheet within boardId; requires an explicit boardId'),
+        schematic: z.object({ x: z.number(), y: z.number() }).strict().optional().describe('Where its symbol stands on its sheet (sheet units, grid 20, the origin of the symbol): there, or the nearest place around it where it covers no symbol and none of its pins touches a pin or a wire. Omit for the next free place.'),
       },
     },
-    (a) => run({ type: 'part.add', moduleId: a.moduleId, name: a.name, position: a.position, rotation: a.rotation, assemblyId: a.assemblyId, boardId: a.boardId, schematicSheetId: a.schematicSheetId }),
+    (a) => run({ type: 'part.add', moduleId: a.moduleId, name: a.name, position: a.position, rotation: a.rotation, assemblyId: a.assemblyId, boardId: a.boardId, schematicSheetId: a.schematicSheetId, ...(a.schematic ? { schematic: a.schematic } : {}) }),
   );
 }
 
@@ -89,6 +90,16 @@ export function registerPartTools(tool: ToolRegistrar, ctx: McpContext, run: (cm
       input: { partId: z.string(), name: z.string().optional(), position: vec3.optional(), rotation: vec3.optional(), schematic: z.object({ x: z.number(), y: z.number(), rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).optional().describe('Turns a two-terminal symbol (resistor, capacitor, inductor) clockwise: 90 lays it flat with pin 1 on the right, 270 with pin 1 on the left, 180 puts pin 1 at the bottom. Kept when omitted'), mirror: z.boolean().optional().describe('Flips the symbol left for right after its turn: the left pins of a box go right, the pins of a connector face right, a flat two-terminal symbol swaps its ends; its writing stays readable. A motor or battery drawing cannot be mirrored. Kept when omitted') }).optional().describe('Where its symbol stands on its sheet, on the grid of 20'), moveAttached: z.boolean().optional() },
     },
     (a) => run({ type: 'part.update', id: a.partId, patch: { name: a.name, position: a.position, rotation: a.rotation, schematic: a.schematic }, moveAttached: a.moveAttached }),
+  );
+
+  tool(
+    'swap_part_module',
+    {
+      description: 'Give a part another module while it stays where it is, as "Change value…" does in the schematic: a standard resistor of another value or package (standard_component gives the id), a servo of another make. The part keeps its id, its connections, its place on the sheet, the board and in 3D; refused when a pin on a net or a mounting point in use does not exist in the new module, when the kinds differ, or for a programmed board. One Undo step.',
+      write: true,
+      input: { partId: z.string(), moduleId: z.string() },
+    },
+    (a) => run({ type: 'part.swap', id: a.partId, moduleId: a.moduleId }),
   );
 
   tool(

@@ -1,51 +1,81 @@
+import { ChevronRight } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import '@/ui/contextMenu.css';
 
-/** `detail` is a line under the label that says what the item does; `on` marks the one of a set of choices that is in effect. */
-export type MenuItem = { label: string; icon?: ReactNode; hint?: string; detail?: string; on?: boolean; disabled?: boolean; run(): void } | 'separator';
-
 /**
- * The menu a right-click opens (brief 123): the actions of what is under the pointer that need not be at hand
- * in a toolbar. One look with the app's other menus; it stays inside the window, takes the arrow keys, Enter and
- * Escape, and closes on a click elsewhere, a scroll or when the window loses focus.
+ * `detail` is a line under the label that says what the item does; `on` marks the one of a set of choices that is in effect;
+ * `items` makes it a submenu that opens beside it (its `run` is then not used — `submenu` makes one).
  */
-export function ContextMenu({ x, y, title, items, close }: { x: number; y: number; title?: string; items: MenuItem[]; close(): void }) {
+export type MenuItem = { label: string; icon?: ReactNode; hint?: string; detail?: string; on?: boolean; disabled?: boolean; items?: MenuItem[]; run(): void } | 'separator';
+
+/** An item that opens a submenu of `items` beside it; it cannot be chosen while none of them can. */
+export const submenu = (label: string, icon: ReactNode, items: MenuItem[], detail?: string): MenuItem => ({ label, icon, items, ...(detail ? { detail } : {}), disabled: !items.some((item) => item !== 'separator' && !item.disabled), run: () => {} });
+
+const KEEP = 4;
+type Item = Exclude<MenuItem, 'separator'>;
+
+/** One list of items: the menu itself, or a submenu beside its item (`beside`). Its keys stay its own. */
+function MenuList({ items, title, at: pointer, beside, close, back }: { items: MenuItem[]; title?: string; at?: { x: number; y: number }; beside?: DOMRect; close(): void; back?(): void }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState({ x, y });
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const [open, setOpen] = useState<{ index: number; rect: DOMRect; button: HTMLElement } | null>(null);
   useLayoutEffect(() => {
     const box = ref.current?.getBoundingClientRect();
     if (!box) return;
-    setAt({ x: Math.max(4, Math.min(x, innerWidth - box.width - 4)), y: Math.max(4, Math.min(y, innerHeight - box.height - 4)) });
-    ref.current!.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
-  }, [x, y]);
-  useEffect(() => {
-    const away = (e: Event) => { if (!ref.current?.contains(e.target as Node)) close(); };
-    const shut = () => close();
-    window.addEventListener('pointerdown', away, true);
-    window.addEventListener('wheel', shut, true);
-    window.addEventListener('blur', shut);
-    return () => { window.removeEventListener('pointerdown', away, true); window.removeEventListener('wheel', shut, true); window.removeEventListener('blur', shut); };
-  }, [close]);
+    if (beside) {
+      // A submenu stands beside its item, on the left when there is no room on the right.
+      const right = beside.right - 2, left = beside.left - box.width + 2;
+      setAt({ x: right + box.width + KEEP <= innerWidth ? right : Math.max(KEEP, left), y: Math.max(KEEP, Math.min(beside.top - 6, innerHeight - box.height - KEEP)) });
+    } else setAt({ x: Math.max(KEEP, Math.min(pointer!.x, innerWidth - box.width - KEEP)), y: Math.max(KEEP, Math.min(pointer!.y, innerHeight - box.height - KEEP)) });
+    ref.current!.querySelector<HTMLButtonElement>(':scope > button:not(:disabled)')?.focus();
+  }, [pointer?.x, pointer?.y, beside]);
+  const own = () => [...(ref.current?.querySelectorAll<HTMLButtonElement>(':scope > button') ?? [])];
+  const show = (index: number, button: HTMLElement) => setOpen((now) => now?.index === index ? now : { index, rect: button.getBoundingClientRect(), button });
   const keys = (e: React.KeyboardEvent) => {
-    const buttons = [...(ref.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
-    const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const all = own(), enabled = all.filter((button) => !button.disabled), i = enabled.indexOf(document.activeElement as HTMLButtonElement);
+    const index = all.indexOf(document.activeElement as HTMLButtonElement);
+    const item = index >= 0 ? items.filter((entry) => entry !== 'separator')[index] as Item : undefined;
     if (e.key === 'Escape') close();
-    else if (e.key === 'ArrowDown') buttons[(i + 1) % buttons.length]?.focus();
-    else if (e.key === 'ArrowUp') buttons[(i - 1 + buttons.length) % buttons.length]?.focus();
+    else if (e.key === 'ArrowDown') enabled[(i + 1) % enabled.length]?.focus();
+    else if (e.key === 'ArrowUp') enabled[(i - 1 + enabled.length) % enabled.length]?.focus();
+    else if (e.key === 'ArrowRight' && item?.items) show(items.indexOf(item), document.activeElement as HTMLElement);
+    else if (e.key === 'ArrowLeft' && back) back();
     else return;
     e.preventDefault();
     e.stopPropagation();
   };
-  return createPortal(
-    <div ref={ref} className="menu context-menu" role="menu" aria-label={title} style={{ left: at.x, top: at.y }} onKeyDown={keys} onContextMenu={(e) => e.preventDefault()}>
+  const sub = open && (items[open.index] as Item).items;
+  return <>
+    <div ref={ref} className="menu context-menu" role="menu" aria-label={title} style={{ left: at?.x ?? -9999, top: at?.y ?? -9999 }} onKeyDown={keys} onContextMenu={(e) => e.preventDefault()}>
       {title && <div className="context-menu-title">{title}</div>}
       {items.map((item, i) => item === 'separator' ? <hr key={i} /> : (
-        <button key={i} role={item.on === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={item.on} className={item.on ? 'on' : undefined} disabled={item.disabled} onClick={() => { close(); item.run(); }}>
-          {item.icon}{item.detail ? <span className="menu-text"><b>{item.label}</b><small>{item.detail}</small></span> : item.label}{item.hint && <span>{item.hint}</span>}
+        <button key={i} role={item.on === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={item.on} aria-haspopup={item.items ? 'menu' : undefined} aria-expanded={item.items ? open?.index === i : undefined}
+          className={[item.on ? 'on' : '', item.items ? 'has-submenu' : '', open?.index === i ? 'open' : ''].filter(Boolean).join(' ') || undefined} disabled={item.disabled}
+          onPointerEnter={(e) => { if (item.items && !item.disabled) show(i, e.currentTarget); else setOpen(null); }}
+          onClick={(e) => { if (item.items) { show(i, e.currentTarget); return; } close(); item.run(); }}>
+          {item.icon}{item.detail ? <span className="menu-text"><b>{item.label}</b><small>{item.detail}</small></span> : item.label}{item.hint && <span>{item.hint}</span>}{item.items && <ChevronRight className="menu-chevron" size={13} />}
         </button>
       ))}
-    </div>,
-    document.body,
-  );
+    </div>
+    {sub && <MenuList key={open.index} items={sub} beside={open.rect} close={close} back={() => { const button = open.button; setOpen(null); button.focus(); }} />}
+  </>;
+}
+
+/**
+ * The menu a right-click opens (brief 123): the actions of what is under the pointer that need not be at hand
+ * in a toolbar. One look with the app's other menus; it stays inside the window, takes the arrow keys, Enter and
+ * Escape, and closes on a click elsewhere, a scroll elsewhere or when the window loses focus. An item may open a submenu beside it.
+ */
+export function ContextMenu({ x, y, title, items, close }: { x: number; y: number; title?: string; items: MenuItem[]; close(): void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const away = (e: Event) => { if (!ref.current?.contains(e.target as Node)) close(); };
+    const blur = () => close();
+    window.addEventListener('pointerdown', away, true);
+    window.addEventListener('wheel', away, true);
+    window.addEventListener('blur', blur);
+    return () => { window.removeEventListener('pointerdown', away, true); window.removeEventListener('wheel', away, true); window.removeEventListener('blur', blur); };
+  }, [close]);
+  return createPortal(<div ref={ref} className="context-menu-layer"><MenuList items={items} title={title} at={{ x, y }} close={close} /></div>, document.body);
 }

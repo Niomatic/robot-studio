@@ -4,7 +4,7 @@ import type { Project } from '@core/types';
 import type { MenuItem } from '@/ui/ContextMenu';
 import { sheetMenu, type SheetActions } from './sheetMenu';
 
-/** What was right-clicked: an element inside a unit, a net, or neither. */
+/** What was right-clicked: an element inside a unit, a net, a note, or none of them. */
 const on = (attrs: Record<string, string>) => ({ closest: (selector: string) => {
   const name = /\[(.+)\]/.exec(selector)![1];
   return name in attrs ? { getAttribute: () => attrs[name] } : null;
@@ -14,8 +14,11 @@ function setup(editable = true) {
   const project: Project = { ...createProject('Menu'), parts: [{ id: 'U1', moduleId: 'm', name: 'Gait controller', position: [0, 0, 0], rotation: [0, 0, 0], schematicAppearance: { title: 'ESP32 controller' } }], nets: [{ id: 'N1', name: 'TX', nodes: [] }] };
   const act: SheetActions = {
     editable, allPins: false, selected: 1, details: vi.fn(), customize: vi.fn(), manage: vi.fn(), showIn3D: vi.fn(), showOnPcb: vi.fn(), onBoard: () => false, openCode: vi.fn(), programmable: (id: string) => id === 'U1',
-    turn: vi.fn(), turnable: () => false, mirror: vi.fn(), mirrorable: () => false, copy: vi.fn(), duplicate: vi.fn(), selectAll: vi.fn(), connectFrom: vi.fn(), noConnect: vi.fn(), flagged: () => false, wiredPin: () => false,
-    labels: vi.fn(), selectNet: vi.fn(), routeAutomatically: vi.fn(), add: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn(),
+    turn: vi.fn(), turnable: () => false, mirror: vi.fn(), mirrorable: () => false, copy: vi.fn(), duplicate: vi.fn(), remove: vi.fn(), revalue: vi.fn(), revaluable: () => false, align: vi.fn(),
+    selectAll: vi.fn(), connectFrom: vi.fn(), supplies: [{ id: 'G', name: 'GND', ground: true }, { id: 'V', name: '3V3', ground: false }], connectTo: vi.fn(), connectToNet: vi.fn(), netOfPin: () => undefined, disconnect: vi.fn(),
+    noConnect: vi.fn(), flagged: () => false, labels: vi.fn(), selectNet: vi.fn(), routeAutomatically: vi.fn(), renameNet: vi.fn(), removeNet: vi.fn(),
+    addHere: vi.fn(), noteHere: vi.fn(), editNote: vi.fn(), frameNote: vi.fn(), noteFramed: () => false, removeNote: vi.fn(),
+    add: vi.fn(), newPage: vi.fn(), find: vi.fn(), fit: vi.fn(), actualSize: vi.fn(), togglePins: vi.fn(),
   };
   return { project, act };
 }
@@ -23,11 +26,11 @@ const labels = (items: MenuItem[]) => items.map((item) => item === 'separator' ?
 const pick = (items: MenuItem[], label: string) => (items.find((item) => item !== 'separator' && item.label === label) as Exclude<MenuItem, 'separator'>);
 
 describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
-  it('offers a unit its details, its code when it is programmed, its picture and title, managing it, and the 3D view', () => {
+  it('offers a unit its details, its code when it is programmed, its picture and title, managing it, the 3D view and deleting it', () => {
     const { project, act } = setup();
     const menu = sheetMenu(project, on({ 'data-part-id': 'U1' }), act);
     expect(menu.title).toBe('U1 · ESP32 controller');
-    expect(labels(menu.items)).toEqual(['Details', 'Wiring', '—', 'Open its code', '—', 'Copy', 'Duplicate', '—', 'Picture and title…', 'Manage…', '—', 'Show in 3D']);
+    expect(labels(menu.items)).toEqual(['Details', 'Wiring', '—', 'Open its code', '—', 'Copy', 'Duplicate', '—', 'Picture and title…', 'Manage…', '—', 'Show in 3D', '—', 'Delete']);
     pick(menu.items, 'Details').run();
     expect(act.details).toHaveBeenCalledWith({ part: 'U1' }, 'overview');
     pick(menu.items, 'Wiring').run();
@@ -38,11 +41,15 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     expect(act.customize).toHaveBeenCalledWith({ kind: 'part', id: 'U1' });
     pick(menu.items, 'Show in 3D').run();
     expect(act.showIn3D).toHaveBeenCalledWith('U1');
-    // A device view is read-only: nothing to manage there.
-    expect(labels(sheetMenu(project, on({ 'data-part-id': 'U1' }), setup(false).act).items)).not.toContain('Manage…');
+    pick(menu.items, 'Delete').run();
+    expect(act.remove).toHaveBeenCalledWith('U1');
+    // A device view is read-only: nothing to manage or delete there.
+    const readOnly = labels(sheetMenu(project, on({ 'data-part-id': 'U1' }), setup(false).act).items);
+    expect(readOnly).not.toContain('Manage…');
+    expect(readOnly).not.toContain('Delete');
   });
 
-  it('offers a net its details and its wires, and automatic routing only when it was drawn by hand', () => {
+  it('offers a net its details and its wires, automatic routing only when it was drawn by hand, renaming and deleting it', () => {
     const { project, act } = setup();
     pick(sheetMenu(project, on({ 'data-net-id': 'N1' }), act).items, 'Details').run();
     expect(act.details).toHaveBeenCalledWith({ net: 'N1' });
@@ -52,14 +59,33 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     expect(menu.title).toBe('TX');
     pick(menu.items, 'Route automatically').run();
     expect(act.routeAutomatically).toHaveBeenCalledWith('N1');
+    pick(menu.items, 'Rename…').run();
+    expect(act.renameNet).toHaveBeenCalledWith('N1');
+    pick(menu.items, 'Delete connection').run();
+    expect(act.removeNet).toHaveBeenCalledWith('N1');
+    expect(labels(sheetMenu(project, on({ 'data-net-id': 'N1' }), setup(false).act).items)).not.toContain('Delete connection');
   });
 
-  it('offers the sheet what need not be in the dock', () => {
+  it('offers the empty sheet what can be added there first, then paste, a new page, find and the view (brief 166)', () => {
     const { project, act } = setup();
-    expect(labels(sheetMenu(project, on({}), act).items)).toEqual(['Add a component…', '—', 'Select all', 'Fit view', 'Actual size', 'Show all pins']);
-    expect(labels(sheetMenu(project, on({}), { ...act, paste: vi.fn() }).items)).toEqual(['Add a component…', 'Paste here', '—', 'Select all', 'Fit view', 'Actual size', 'Show all pins']);
-    expect(labels(sheetMenu(project, on({}), setup(false).act).items)).toEqual(['Select all', 'Fit view', 'Actual size', 'Show all pins']);
+    expect(labels(sheetMenu(project, on({}), act).items)).toEqual([
+      'Add a resistor here…', 'Add a capacitor here…', 'Add an inductor here…', 'Add a component from the catalogue…', 'Add a module here…', 'Write a note here…', '—',
+      'New page of this board…', 'Find…', 'Select all', '—', 'Fit view', 'Actual size', 'Show all pins',
+    ]);
+    const menu = sheetMenu(project, on({}), { ...act, paste: vi.fn() });
+    expect(labels(menu.items).slice(7, 9)).toEqual(['Paste here', '—']);
+    pick(menu.items, 'Add a capacitor here…').run();
+    expect(act.addHere).toHaveBeenCalledWith('capacitor');
+    pick(menu.items, 'Add a module here…').run();
+    expect(act.addHere).toHaveBeenCalledWith('module');
+    pick(menu.items, 'Write a note here…').run();
+    expect(act.noteHere).toHaveBeenCalled();
+    pick(menu.items, 'Find…').run();
+    expect(act.find).toHaveBeenCalled();
+    // A device view has no pages: it adds a device.
+    expect(labels(sheetMenu(project, on({}), setup(false).act).items)).toEqual(['Add a device…', '—', 'Find…', 'Select all', '—', 'Fit view', 'Actual size', 'Show all pins']);
   });
+
   it('offers to turn a symbol that can be turned, on a sheet that can be edited (brief 138)', () => {
     const { project, act } = setup();
     expect(labels(sheetMenu(project, on({ 'data-part-id': 'U1' }), act).items)).not.toContain('Turn a quarter');
@@ -71,25 +97,64 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     expect(labels(sheetMenu(project, on({ 'data-part-id': 'U1' }), { ...turnable, editable: false }).items)).not.toContain('Turn a quarter');
   });
 
-  it('offers a pin to start a connection and to be flagged not connected, unless it is wired', () => {
+  it('offers a free pin a connection, the supplies and a net by name, and a no-connect flag; a wired pin its disconnection (brief 166)', () => {
     const { project, act } = setup();
     const menu = sheetMenu(project, on({ 'data-part-id': 'U1', 'data-pin-id': 'IO4' }), act);
     expect(menu.title).toBe('U1.IO4');
-    expect(labels(menu.items).slice(0, 3)).toEqual(['Connect from U1.IO4', 'Mark as not connected', '—']);
+    expect(labels(menu.items).slice(0, 4)).toEqual(['Connect from U1.IO4', 'Connect to', 'Mark as not connected', '—']);
+    const to = pick(menu.items, 'Connect to');
+    expect(labels(to.items!)).toEqual(['GND', '3V3', '—', 'A net by its name…']);
+    pick(to.items!, 'GND').run();
+    expect(act.connectTo).toHaveBeenCalledWith({ partId: 'U1', pinId: 'IO4' }, 'G');
+    pick(to.items!, 'A net by its name…').run();
+    expect(act.connectToNet).toHaveBeenCalledWith({ partId: 'U1', pinId: 'IO4' });
     pick(menu.items, 'Mark as not connected').run();
     expect(act.noConnect).toHaveBeenCalledWith({ partId: 'U1', pinId: 'IO4' }, true);
     expect(labels(sheetMenu(project, on({ 'data-part-id': 'U1', 'data-pin-id': 'IO4' }), { ...act, flagged: () => true }).items)).toContain('Remove the no-connect flag');
-    expect(labels(sheetMenu(project, on({ 'data-part-id': 'U1', 'data-pin-id': 'IO4' }), { ...act, wiredPin: () => true }).items).slice(0, 2)).toEqual(['Connect from U1.IO4', '—']);
+    const wired = sheetMenu(project, on({ 'data-part-id': 'U1', 'data-pin-id': 'IO4' }), { ...act, netOfPin: () => ({ id: 'N1', name: 'TX' }) });
+    expect(labels(wired.items).slice(0, 3)).toEqual(['Connect from U1.IO4', 'Disconnect from TX', '—']);
+    pick(wired.items, 'Disconnect from TX').run();
+    expect(act.disconnect).toHaveBeenCalledWith({ partId: 'U1', pinId: 'IO4' });
+    // Read-only: a connection can start from it (to an external pin), nothing more.
+    expect(labels(sheetMenu(project, on({ 'data-part-id': 'U1', 'data-pin-id': 'IO4' }), setup(false).act).items).slice(0, 2)).toEqual(['Connect from U1.IO4', '—']);
   });
 
-  it('mirrors, copies and cross-probes a unit, and names how many symbols an action takes', () => {
+  it('mirrors, copies, aligns and cross-probes a unit, and names how many symbols an action takes', () => {
     const { project, act } = setup();
     const menu = sheetMenu(project, on({ 'data-part-id': 'U1' }), { ...act, mirrorable: () => true, onBoard: () => true, selected: 3 });
-    expect(labels(menu.items)).toEqual(expect.arrayContaining(['Mirror 3 symbols', 'Copy 3 symbols', 'Duplicate 3 symbols', 'Show on the PCB']));
+    expect(labels(menu.items)).toEqual(expect.arrayContaining(['Mirror 3 symbols', 'Align 3 symbols', 'Copy 3 symbols', 'Duplicate 3 symbols', 'Show on the PCB', 'Delete 3 symbols']));
     pick(menu.items, 'Mirror 3 symbols').run();
     expect(act.mirror).toHaveBeenCalledWith('U1');
     pick(menu.items, 'Show on the PCB').run();
     expect(act.showOnPcb).toHaveBeenCalledWith('U1');
+    const align = pick(menu.items, 'Align 3 symbols').items!;
+    pick(align, 'Distribute across').run();
+    expect(act.align).toHaveBeenCalledWith('distributeX');
+    // Two symbols align, but take three to be distributed.
+    const two = pick(sheetMenu(project, on({ 'data-part-id': 'U1' }), { ...act, selected: 2 }).items, 'Align 2 symbols').items!;
+    expect(pick(two, 'Align left edges').disabled).toBe(false);
+    expect(pick(two, 'Distribute down').disabled).toBe(true);
+    expect(labels(sheetMenu(project, on({ 'data-part-id': 'U1' }), act).items).some((label) => label.startsWith('Align'))).toBe(false);
+  });
+
+  it('changes a standard part\'s value in place (brief 166)', () => {
+    const { project, act } = setup();
+    const menu = sheetMenu(project, on({ 'data-part-id': 'U1' }), { ...act, revaluable: () => true });
+    pick(menu.items, 'Change value…').run();
+    expect(act.revalue).toHaveBeenCalledWith('U1');
+  });
+
+  it('offers a note its edit, its frame and its deletion (brief 166)', () => {
+    const { project, act } = setup();
+    const menu = sheetMenu(project, on({ 'data-note-id': 'T1' }), act);
+    expect(menu.title).toBe('Note T1');
+    expect(labels(menu.items)).toEqual(['Edit…', 'Draw a frame round it', '—', 'Delete']);
+    pick(menu.items, 'Draw a frame round it').run();
+    expect(act.frameNote).toHaveBeenCalledWith('T1', true);
+    pick(sheetMenu(project, on({ 'data-note-id': 'T1' }), { ...act, noteFramed: () => true }).items, 'Take the frame away').run();
+    expect(act.frameNote).toHaveBeenCalledWith('T1', false);
+    pick(menu.items, 'Delete').run();
+    expect(act.removeNote).toHaveBeenCalledWith('T1');
   });
 
   it('draws a net with labels, or as wires again', () => {

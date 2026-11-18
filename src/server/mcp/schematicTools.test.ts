@@ -29,7 +29,7 @@ describe('schematic sheet MCP tools', () => {
   it('creates and reads real page membership with original remote net references', () => {
     const t = fixture();
     try {
-      expect(t.writes).toEqual(['draw_schematic_wires', 'draw_schematic_net_as_labels', 'move_schematic_symbols', 'copy_schematic_parts', 'mark_no_connect', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
+      expect(t.writes).toEqual(['draw_schematic_wires', 'draw_schematic_net_as_labels', 'move_schematic_symbols', 'copy_schematic_parts', 'mark_no_connect', 'align_schematic_symbols', 'set_schematic_note', 'remove_schematic_note', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
       const sheet = t.call('create_schematic_sheet', { boardId: 'PCB1', name: 'Power supply' });
       t.call('assign_to_schematic_sheet', { boardId: 'PCB1', sheetId: sheet.id, partIds: [t.parts[1]] });
       expect(t.call('list_schematic_sheets').sheets.map((page: { id: string; parts: string[] }) => ({ id: page.id, parts: page.parts }))).toEqual([{ id: 'SCH1', parts: [t.parts[0]] }, { id: sheet.id, parts: [t.parts[1]] }]);
@@ -94,6 +94,21 @@ describe('schematic sheet MCP tools', () => {
       expect(() => t.call('mark_no_connect', { pins: [`${r1}.1`] })).toThrow(/disconnect it/);
       expect(sheet().findings).toEqual([]);
       expect(r2).toBeTruthy();
+    } finally { t.store.flush(); }
+  });
+
+  it('writes, changes and removes notes on a page, and aligns symbols (brief 166)', () => {
+    const t = fixture();
+    try {
+      const written = t.call('set_schematic_note', { boardId: 'PCB1', sheetId: 'SCH1', x: 40, y: 20, text: 'Pull-ups for the I2C bus', frame: true });
+      expect(written.id).toBe('T1');
+      t.call('set_schematic_note', { boardId: 'PCB1', sheetId: 'SCH1', id: 'T1', text: 'Pull-ups: 4k7 each' });
+      expect(t.call('get_schematic_sheet', { boardId: 'PCB1', sheetId: 'SCH1' }).sheet.notes).toEqual([{ id: 'T1', x: 40, y: 20, text: 'Pull-ups: 4k7 each', frame: true }]);
+      t.call('remove_schematic_note', { boardId: 'PCB1', sheetId: 'SCH1', ids: ['T1'] });
+      expect(t.call('get_schematic_sheet', { boardId: 'PCB1', sheetId: 'SCH1' }).sheet.notes).toBeUndefined();
+      t.call('align_schematic_symbols', { partIds: t.parts, how: 'top' });
+      const [a, b] = t.parts.map((id) => t.store.project.parts.find((part) => part.id === id)!.schematic!.y);
+      expect(a).toBe(b);
     } finally { t.store.flush(); }
   });
 });

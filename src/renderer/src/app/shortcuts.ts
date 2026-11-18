@@ -8,7 +8,7 @@ import { WORKSPACE_LIST } from './workspaces';
 const typing = (el: EventTarget | null): boolean => el instanceof HTMLElement && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable || !!el.closest('.monaco-editor'));
 
 /** Ctrl+ keys and plain keys of a schematic sheet, as the events its sheet listens for. */
-const SHEET_MOD_KEYS: Record<string, string> = { c: 'rs:schematic-copy', v: 'rs:schematic-paste', d: 'rs:schematic-duplicate', a: 'rs:schematic-select-all' };
+const SHEET_MOD_KEYS: Record<string, string> = { c: 'rs:schematic-copy', v: 'rs:schematic-paste', d: 'rs:schematic-duplicate', a: 'rs:schematic-select-all', f: 'rs:schematic-find' };
 const SHEET_KEYS: Record<string, string> = { x: 'rs:schematic-mirror' };
 const own = (keys: Record<string, string>, key: string): string | undefined => (Object.hasOwn(keys, key) ? keys[key] : undefined);
 

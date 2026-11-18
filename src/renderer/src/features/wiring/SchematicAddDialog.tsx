@@ -5,7 +5,7 @@ import { projectBoards } from '@core/boards';
 import { searchModules } from '@core/catalog';
 import { electricalRole } from '@core/electricalRole';
 import { standardModule } from '@core/library/standard';
-import { symbolLayout } from '@core/schematic';
+import { symbolLayout, symbolOriginAt } from '@core/schematic';
 import { boardSheets } from '@core/schematicSheets';
 import { dispatch, useApp } from '@/state/store';
 import { ComponentTabs, type ComponentSource } from '@/features/library/ComponentTabs';
@@ -14,9 +14,10 @@ import { SchematicIcon } from '@/features/wiring/SchematicIcons';
 import { SchematicModal } from '@/features/wiring/SchematicModal';
 import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
 import { SCHEMATIC_ADD_KINDS, type SchematicAddKind } from '@/features/wiring/schematicUi';
+import type { SchematicAddOptions } from '@/features/wiring/SchematicDialogs';
 
-/** One explicit creation dialog; all six kinds use existing shared commands. */
-export function SchematicAddDialog({ close, initialKind = 'board' }: { close(): void; initialKind?: SchematicAddKind }) {
+/** One explicit creation dialog; all six kinds use existing shared commands. `options` come from a right-click: a board and page, the point, a family (brief 166). */
+export function SchematicAddDialog({ close, initialKind = 'board', options = {} }: { close(): void; initialKind?: SchematicAddKind; options?: SchematicAddOptions }) {
   const project = useApp((s) => s.project)!;
   const catalog = useApp((s) => s.catalog);
   const selectedBoard = useApp((s) => s.boardId);
@@ -27,13 +28,13 @@ export function SchematicAddDialog({ close, initialKind = 'board' }: { close(): 
   const select = useApp((s) => s.select);
   const [kind, setKind] = useState(initialKind);
   const [name, setName] = useState('');
-  const [target, setTarget] = useState(section === 'boards' ? selectedBoard ?? '' : '');
-  const [sheetId, setSheetId] = useState(section === 'boards' ? selectedSheet ?? '' : '');
+  const [target, setTarget] = useState(options.boardId ?? (section === 'boards' ? selectedBoard ?? '' : ''));
+  const [sheetId, setSheetId] = useState(options.sheetId ?? (section === 'boards' ? selectedSheet ?? '' : ''));
   const [assemblyId, setAssemblyId] = useState(currentAssembly ?? '');
   const [query, setQuery] = useState('');
   const [moduleId, setModuleId] = useState('');
   // A board component is a standard resistor, capacitor or inductor first (brief 134); the catalogue holds the rest.
-  const [source, setSource] = useState<ComponentSource>('resistor');
+  const [source, setSource] = useState<ComponentSource>(options.source ?? 'resistor');
   const [busy, setBusy] = useState(false);
   const boards = projectBoards(project);
   const boardId = boards.some((board) => board.id === target) ? target : kind === 'module' ? '' : boards[0].id;
@@ -50,6 +51,8 @@ export function SchematicAddDialog({ close, initialKind = 'board' }: { close(): 
   }, [catalog, project.customModules, query, kind]);
   const fromLibrary = kind === 'component' && source !== 'catalogue';
   const chosen = fromLibrary ? standardModule(moduleId) : modules.find((def) => def.id === moduleId);
+  // The point right-clicked holds while the part still goes onto that page.
+  const here = options.at && boardId === options.boardId && currentSheet === options.sheetId ? options.at : undefined;
   const valid = !busy && !invalidPlacement && (isPart ? !!chosen && (kind !== 'component' || !!boardId && !!currentSheet) : !!name.trim() && (kind !== 'sheet' || !!boardId));
 
   const create = async () => {
@@ -63,7 +66,7 @@ export function SchematicAddDialog({ close, initialKind = 'board' }: { close(): 
       if (result) { select([]); navigate({ section: 'boards', boardId, sheetId: result.sheetId, assemblyId: null }); close(); }
     } else if (chosen) {
       const mounted = (kind === 'component' || kind === 'module') && boardId;
-      const result = await dispatch<{ id: string }>({ type: 'part.add', moduleId: chosen.id, ...(name.trim() ? { name: name.trim() } : {}), ...(mounted ? { boardId, schematicSheetId: currentSheet } : {}), ...(kind === 'actuator' && assemblyId ? { assemblyId } : {}) });
+      const result = await dispatch<{ id: string }>({ type: 'part.add', moduleId: chosen.id, ...(name.trim() ? { name: name.trim() } : {}), ...(mounted ? { boardId, schematicSheetId: currentSheet, ...(here ? { schematic: symbolOriginAt(chosen, { x: here[0], y: here[1] }) } : {}) } : {}), ...(kind === 'actuator' && assemblyId ? { assemblyId } : {}) });
       if (result) {
         navigate(mounted ? { section: 'boards', boardId, sheetId: currentSheet, assemblyId: null } : { section: kind === 'actuator' ? 'actuators' : kind === 'battery' ? 'batteries' : 'modules', assemblyId: kind === 'actuator' ? assemblyId || null : null });
         select([result.id]); close();
@@ -90,7 +93,7 @@ export function SchematicAddDialog({ close, initialKind = 'board' }: { close(): 
           </div>}
           {kind === 'actuator' && <><label htmlFor="schematic-add-assembly">Assembly</label><select id="schematic-add-assembly" value={assemblyId} onChange={(event) => setAssemblyId(event.target.value)}><option value="">Robot</option>{project.assemblies.map((assembly) => <option key={assembly.id} value={assembly.id}>{assemblyPath(project, assembly.id).map((item) => item.name).join(' / ')}</option>)}</select></>}
           </div>
-          <div className="dialog-callout"><SchematicIcon kind={kind} size={15} /><span>{kind === 'board' ? 'The board starts with one sheet. Add more pages under the same board.' : fromLibrary ? 'A standard part: any maker’s part of this size, value and rating fits. Its symbol, picture and footprint come from the library.' : kind === 'sheet' || kind === 'component' ? 'Board sheets share the project’s electrical nets and the same physical PCB.' : kind === 'module' ? 'The library defines the internal pinout. Mount the module and wire its external pins.' : 'This adds one real device. It does not create an editable collection of schematic sheets.'}</span></div>
+          <div className="dialog-callout"><SchematicIcon kind={kind} size={15} /><span>{here && (kind === 'component' || kind === 'module') ? 'It goes where you right-clicked on the sheet, or as near as it can without covering a symbol or touching a pin. ' : ''}{kind === 'board' ? 'The board starts with one sheet. Add more pages under the same board.' : fromLibrary ? 'A standard part: any maker’s part of this size, value and rating fits. Its symbol, picture and footprint come from the library.' : kind === 'sheet' || kind === 'component' ? 'Board sheets share the project’s electrical nets and the same physical PCB.' : kind === 'module' ? 'The library defines the internal pinout. Mount the module and wire its external pins.' : 'This adds one real device. It does not create an editable collection of schematic sheets.'}</span></div>
         </section>
       </div>
       <footer><button type="button" className="btn" onClick={close}>Cancel</button><button className="btn primary" disabled={!valid}>{busy ? 'Adding…' : `Add ${title.name.toLowerCase()}`}</button></footer>

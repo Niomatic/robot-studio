@@ -286,6 +286,39 @@ export function nextSchematicSlot(project: Project, lookup: ModuleLookup, def: M
   return freeSlot(occupied, def, COLUMN_X, symbolLayout(def), accept);
 }
 
+/** Where a symbol of this module stands so that its body is centred on `point`, on the grid (brief 166: added where the person pointed). */
+export function symbolOriginAt(def: ModuleDef, point: { x: number; y: number }): { x: number; y: number } {
+  const { body } = symbolLayout(def);
+  const snap = (v: number) => Math.round(v / SCH.grid) * SCH.grid;
+  return { x: snap(point.x - (body.x0 + body.x1) / 2), y: snap(point.y - (body.y0 + body.y1) / 2) };
+}
+
+/**
+ * The free place nearest `at` for a new symbol of this module: `at` itself when its box covers no other symbol and
+ * `accept` takes it, else the nearest such place on the grid within 40 steps; null when there is none.
+ */
+export function schematicSlotNear(project: Project, lookup: ModuleLookup, def: ModuleDef, at: { x: number; y: number }, accept?: (at: { x: number; y: number }) => boolean): { x: number; y: number } | null {
+  const occupied = project.parts
+    .filter((p) => p.schematic)
+    .map((p) => boxAt(p.schematic!, partSymbolLayout(project, lookup, p) ?? { bounds: { x0: -SCH.stub, y0: -32, x1: SCH.minWidth + SCH.stub, y1: 210 } }));
+  const me = symbolLayout(def);
+  const free = (p: { x: number; y: number }) => {
+    const r = placedBounds(p, me.bounds);
+    return !occupied.some((o) => r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0) && (!accept || accept(p));
+  };
+  const x = Math.round(at.x / SCH.grid) * SCH.grid, y = Math.round(at.y / SCH.grid) * SCH.grid;
+  for (let ring = 0; ring <= 40; ring++) {
+    const steps: [number, number][] = [];
+    for (let dx = -ring; dx <= ring; dx++) for (let dy = -ring; dy <= ring; dy++) if (Math.max(Math.abs(dx), Math.abs(dy)) === ring) steps.push([dx, dy]);
+    steps.sort((a, b) => a[0] ** 2 + a[1] ** 2 - (b[0] ** 2 + b[1] ** 2));
+    for (const [dx, dy] of steps) {
+      const place = { x: x + dx * SCH.grid, y: y + dy * SCH.grid };
+      if (free(place)) return place;
+    }
+  }
+  return null;
+}
+
 /** A fresh place for every symbol, in the columns a new sheet would have: what "Tidy up" stores. */
 export function arrangeSchematic(project: Project, lookup: ModuleLookup): Record<string, { x: number; y: number }> {
   const occupied: Box[] = [];

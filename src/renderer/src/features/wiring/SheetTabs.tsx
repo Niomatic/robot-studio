@@ -1,5 +1,7 @@
 import { Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
+import { navigatorMenu, type NavActions } from '@/features/wiring/navigatorMenu';
 import { projectBoards } from '@core/boards';
 import { boardSheets } from '@core/schematicSheets';
 import { useApp } from '@/state/store';
@@ -7,7 +9,8 @@ import { SchematicIcon } from '@/features/wiring/SchematicIcons';
 import type { SchematicDocument } from '@/features/wiring/schematicUi';
 
 /** Open documents are local view state; device groups never acquire editable sheets. */
-export function SheetTabs({ current, addSheet }: { current: SchematicDocument | null; addSheet(): void }) {
+export function SheetTabs({ current, addSheet, menu }: { current: SchematicDocument | null; addSheet(): void; menu: NavActions }) {
+  const [context, setContext] = useState<{ x: number; y: number; title: string; items: MenuItem[] } | null>(null);
   const project = useApp((s) => s.project)!;
   const navigate = useApp((s) => s.setSchematicView);
   const select = useApp((s) => s.select);
@@ -41,6 +44,13 @@ export function SheetTabs({ current, addSheet }: { current: SchematicDocument | 
     }
     setOpened(remaining);
   };
+  // A tab's right-click: what its page or group can do, and closing tabs (brief 166).
+  const tabMenu = (event: React.MouseEvent, item: SchematicDocument) => {
+    event.preventDefault();
+    const nav = item.section === 'boards' ? `sheet:${item.boardId}/${item.sheetId}` : `group:${item.section}`;
+    const found = navigatorMenu(project, nav, { ...menu, closeTab: () => close(item), ...(tabs.length > 1 ? { closeOthers: () => { setOpened(tabs.filter((tab) => tab.key === item.key)); if (current?.key !== item.key) open(item); } } : {}) });
+    if (found) setContext({ x: event.clientX, y: event.clientY, ...found });
+  };
   if (!tabs.length && !current) return null;
-  return <div className="schematic-sheet-tabs" role="tablist" aria-label="Open electrical documents">{tabs.map((item) => <div className={`schematic-sheet-tab ${current?.key === item.key ? 'active' : ''}`} key={item.key}><button role="tab" aria-selected={current?.key === item.key} title={`${item.parent} / ${item.name}`} onClick={() => open(item)}><SchematicIcon kind={item.section === 'boards' ? 'sheet' : item.section} size={13} /><span>{item.section === 'boards' ? `${item.parent} / ${item.name}` : item.assemblyId ? `${item.parent} / ${item.name}` : item.name}</span></button><button className="tab-close" title={`Close ${item.name}`} aria-label={`Close ${item.name}`} onClick={() => close(item)}><X size={11} /></button></div>)}{current?.section === 'boards' && <button className="tab-add" title="Add a schematic sheet to this board" onClick={addSheet}><Plus size={14} /></button>}</div>;
+  return <div className="schematic-sheet-tabs" role="tablist" aria-label="Open electrical documents">{tabs.map((item) => <div className={`schematic-sheet-tab ${current?.key === item.key ? 'active' : ''}`} key={item.key} onContextMenu={(event) => tabMenu(event, item)}><button role="tab" aria-selected={current?.key === item.key} title={`${item.parent} / ${item.name}`} onClick={() => open(item)}><SchematicIcon kind={item.section === 'boards' ? 'sheet' : item.section} size={13} /><span>{item.section === 'boards' ? `${item.parent} / ${item.name}` : item.assemblyId ? `${item.parent} / ${item.name}` : item.name}</span></button><button className="tab-close" title={`Close ${item.name}`} aria-label={`Close ${item.name}`} onClick={() => close(item)}><X size={11} /></button></div>)}{current?.section === 'boards' && <button className="tab-add" title="Add a schematic sheet to this board" onClick={addSheet}><Plus size={14} /></button>}{context && <ContextMenu {...context} close={() => setContext(null)} />}</div>;
 }

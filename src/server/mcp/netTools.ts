@@ -13,9 +13,12 @@ export function registerNetTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd
       description:
         'Wire pins together into one net. Pins already on other nets pull those nets in. Pass net to add pins to an existing net (then one pin is enough), netName to name the result. Example: pins=["U1.D3","DRV1.STEP"].',
       write: true,
-      input: { pins: z.array(z.string()).min(1).describe('"PART.PIN" references'), net: z.string().optional().describe('Existing net to extend'), netName: z.string().optional() },
+      input: {
+        pins: z.array(z.string()).min(1).describe('"PART.PIN" references'), net: z.string().optional().describe('Existing net to extend'), netName: z.string().optional(),
+        via: z.array(z.tuple([z.number(), z.number()])).max(64).optional().describe('With exactly two pins: the corners [x, y] (sheet units) the run between them is drawn through, in order, as draw_schematic_wires stores it. Omit to let the sheet route it.'),
+      },
     },
-    (a) => run({ type: 'net.connect', pins: a.pins.map(pinRef), net: a.net, name: a.netName }),
+    (a) => run({ type: 'net.connect', pins: a.pins.map(pinRef), net: a.net, name: a.netName, ...(a.via ? { via: a.via } : {}) }),
   );
 
   tool('disconnect_pins', { description: 'Take pins off their nets. A net left with fewer than two pins disappears.', write: true, input: { pins: z.array(z.string()).min(1) } }, (a) =>

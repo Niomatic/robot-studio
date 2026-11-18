@@ -4,7 +4,7 @@ import { boundsOverlap, geometryBounds, partWorldBounds, unionBounds } from '../
 import { isFiniteVec3, poseMatrix, round, roundVec } from '../math';
 import { defaultFirmware } from '../pinmap';
 import { checkedRoute } from '../routes';
-import { canMirror, canTurn, nextSchematicSlot } from '../schematic';
+import { canMirror, canTurn, nextSchematicSlot, schematicSlotNear } from '../schematic';
 import { SYMBOL_TURNS, type SymbolTurn } from '../symbols';
 import { touchesNothing } from '../schematicConnect';
 import { projectForSchematicSheet, schematicSheetById, schematicSheetOfPart } from '../schematicSheets';
@@ -16,7 +16,8 @@ import { attachedParts, defOf, movePart, nextPartId, partOf, removeParts } from 
 /** Commands on single parts: place, change, delete, copy. */
 export type PartCommand =
   /** `route` makes the part a wire that runs through those places (core/routes.ts): it then has no position and no sub-assembly of its own, and may be given its `length` (mm). */
-  | { type: 'part.add'; moduleId: string; name?: string; position?: Vec3; rotation?: Vec3; assemblyId?: string; boardId?: string; schematicSheetId?: string; route?: RoutePoint[]; length?: number }
+  /** `schematic` is where its symbol stands on its sheet (brief 166): there, or the nearest place there where it covers and touches nothing. */
+  | { type: 'part.add'; moduleId: string; name?: string; position?: Vec3; rotation?: Vec3; assemblyId?: string; boardId?: string; schematicSheetId?: string; schematic?: { x: number; y: number }; route?: RoutePoint[]; length?: number }
   | {
       type: 'part.update';
       id: string;
@@ -93,6 +94,12 @@ function symbolPlace(sheet: Project, lookup: ModuleLookup, part: PartInstance, d
   return nextSchematicSlot(sheet, lookup, def, touchesNothing(sheet, lookup, part, def));
 }
 
+/** Where a new symbol goes when somebody pointed at a place: there, or the nearest free place around it, else the next free place. */
+function symbolPlaceNear(sheet: Project, lookup: ModuleLookup, part: PartInstance, def: ModuleDef, at: { x: number; y: number }): { x: number; y: number } {
+  if (!at || !Number.isFinite(at.x) || !Number.isFinite(at.y) || Math.abs(at.x) > 1e5 || Math.abs(at.y) > 1e5) throw new Error('schematic is { x, y }: finite sheet coordinates within ±100000.');
+  return schematicSlotNear(sheet, lookup, def, at, touchesNothing(sheet, lookup, part, def)) ?? symbolPlace(sheet, lookup, part, def);
+}
+
 function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup: ModuleLookup): Result {
   const def = defOf(lookup, cmd.moduleId);
   if (cmd.boardId !== undefined) {
@@ -122,7 +129,11 @@ function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup
     ...(route ? { route } : {}),
     ...(route && cmd.length !== undefined ? { length: checkedLength(cmd.length) } : {}),
   };
-  if (def.pins?.length) part.schematic = symbolPlace(cmd.boardId === undefined ? p : projectForSchematicSheet(p, cmd.boardId, cmd.schematicSheetId), lookup, part, def);
+  if (cmd.schematic !== undefined && !def.pins?.length) throw new Error(`${def.name} has no electrical pins, so no symbol on a schematic sheet.`);
+  if (def.pins?.length) {
+    const sheet = cmd.boardId === undefined ? p : projectForSchematicSheet(p, cmd.boardId, cmd.schematicSheetId);
+    part.schematic = cmd.schematic !== undefined ? symbolPlaceNear(sheet, lookup, part, def, cmd.schematic) : symbolPlace(sheet, lookup, part, def);
+  }
   p.parts.push(part);
   if (def.programmable) {
     const file = defaultFirmware(part, def);

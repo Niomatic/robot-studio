@@ -30,6 +30,9 @@ import { stampSchematicEdits } from './schematicEdits';
 import { attachedParts } from './commands/shared';
 import { applyWireCommand, type WireCommand } from './commands/wires';
 import { applySchematicCopyCommand, type SchematicCopyCommand } from './commands/schematicCopy';
+import { applySchematicNoteCommand, type SchematicNoteCommand } from './commands/schematicNotes';
+import { applySchematicAlignCommand, type SchematicAlignCommand } from './commands/schematicAlign';
+import { swapPartModule, type PartSwapCommand } from './commands/partSwap';
 import { pruneControls } from './controls';
 import { pruneExtensions } from './extensions';
 import { pruneMotions } from './motion';
@@ -44,7 +47,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand;
 
 export type CommandType = Command['type'];
 
@@ -148,6 +151,16 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       break;
     case 'schematic.copy':
       result = applySchematicCopyCommand(p, cmd, lookup);
+      break;
+    case 'schematic.note.set':
+    case 'schematic.note.remove':
+      result = applySchematicNoteCommand(p, cmd);
+      break;
+    case 'schematic.align':
+      result = applySchematicAlignCommand(p, cmd, lookup);
+      break;
+    case 'part.swap':
+      result = swapPartModule(p, cmd, lookup);
       break;
 
     case 'mate.create':

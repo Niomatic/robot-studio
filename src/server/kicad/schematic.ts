@@ -9,6 +9,7 @@ import { loadEda, type EdaModules } from '../eda/sidecar';
 import { intentionalUnused, nativePinFlags, sourcePinPolicy } from './pinPolicy';
 import { kicadPicture } from './sheetPictures';
 import { pageWires } from './sheetWires';
+import { noteItems } from './sheetNotes';
 import { symbolLibrary } from './symbolLibrary';
 import { symbolProvenance } from './symbolProvenance';
 
@@ -155,6 +156,8 @@ interface ExportedSchematic {
   sheets?: { position?: { x: number; y: number }; size?: { width: number; height: number }; properties?: { at?: { x: number; y: number }; value: string }[] }[];
   paper?: { size?: string; isPortrait?: boolean };
   images?: unknown[];
+  texts?: unknown[];
+  rectangles?: unknown[];
   getString(): string;
 }
 type KicadImage = new (params: { position: [number, number]; scale: number; uuid: string; data: string[] }) => unknown;
@@ -164,6 +167,34 @@ const uuidOf = (uuid: ExportedSymbol['uuid']): string | undefined => typeof uuid
 export interface GeneratedSchematic { text: string; files?: Record<string, string>; libraryFiles?: Record<string, string>; pinPolicy?: ReturnType<typeof sourcePinPolicy>; uuidParts: Record<string, string>; uuidPins: Record<string, PinRef>; warnings: string[] }
 export function validateSchematicFilename(filename: string): void {
   if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*\.kicad_sch$/i.test(filename) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])\./i.test(filename)) throw new Error(`Unsafe KiCad schematic filename: ${filename}.`);
+}
+
+/** Each page's notes (brief 166) as KiCad text on the page that holds its parts, placed from one of its symbols. */
+function writeNotes(eda: SchematicEda, project: Project, lookup: ModuleLookup, outputs: ExportedSchematic[]): { written: number; left: number } {
+  let written = 0;
+  const pages = new Set<string>();
+  for (const output of outputs) {
+    const anchor = (output.symbols ?? []).flatMap((symbol) => {
+      const part = project.parts.find((item) => item.id === symbol.properties?.find((property) => property.key === 'Reference')?.value);
+      const page = part?.schematic && symbol.at ? schematicSheetOfPart(project, part.id) : null;
+      return page ? [{ part: part!, at: symbol.at!, page, layout: partSymbolLayout(project, lookup, part!)! }] : [];
+    })[0];
+    if (!anchor) continue;
+    const key = `${anchor.page.boardId}/${anchor.page.sheetId}`;
+    if (pages.has(key)) continue;
+    pages.add(key);
+    const notes = boardSheets(project, anchor.page.boardId).find((sheet) => sheet.id === anchor.page.sheetId)?.notes ?? [];
+    const { x, y } = anchor.part.schematic!;
+    const toKicad = (px: number, py: number): [number, number] => [anchor.at.x + (px - x - anchor.layout.width / 2) * MM, anchor.at.y + (py - y - anchor.layout.height / 2) * MM];
+    const items = noteItems((text) => eda.KicadSch.parse(text) as { texts?: unknown[]; rectangles?: unknown[] }[], notes, key, toKicad);
+    output.texts = [...(output.texts ?? []), ...items.texts];
+    output.rectangles = [...(output.rectangles ?? []), ...items.rectangles];
+    written += items.texts.length;
+  }
+  // Only the boards this export holds parts of: exporting one board leaves the others' notes out on purpose.
+  const all = projectBoards(project).filter((board) => project.parts.some((part) => boardOfPart(project, part.id) === board.id))
+    .reduce((count, board) => count + boardSheets(project, board.id).reduce((n, sheet) => n + (sheet.notes?.length ?? 0), 0), 0);
+  return { written, left: all - written };
 }
 
 function separateHierarchy(output: ExportedSchematic, project: Project, lookup: ModuleLookup): void {
@@ -310,6 +341,7 @@ export async function generateSchematic(project: Project, lookup: ModuleLookup, 
     const image = drawing ? pictureImage(eda, project, lookup, part, symbol) : null;
     if (image) { output.images = [...(output.images ?? []), image]; pictured++; }
   }
+  const notes = drawing ? writeNotes(eda, project, lookup, outputs.map(({ output }) => output)) : { written: 0, left: 0 };
   for (const { output } of outputs) separateHierarchy(output, project, lookup);
   const libraryFiles = symbolLibrary(outputs.map(({ output }) => output), eda.SymbolLibId);
   const files = Object.fromEntries(outputs.map(({ filename, output }) => [filename, output.getString()]));
@@ -319,6 +351,7 @@ export async function generateSchematic(project: Project, lookup: ModuleLookup, 
     ...(options.markUnused ? ['Unused carrier mating contacts have intentional no-connect markers.'] : ['Unused signal/passive/power-output pins have intentional NC markers; required power and ground remain subject to ERC.']),
     ...(drawing ? ['Nets drawn with wires on their board page are KiCad wires named by one global label; supplies, nets that leave a page and nets the sheet labels keep a global label at every pin.'] : []),
     ...(pictured ? [`${pictured} part picture(s) are sheet images in their symbol's band: KiCad 10 cannot hold an image inside a symbol, so a symbol moved in KiCad leaves its picture behind.`] : []),
+    ...(notes.left ? [`${notes.left} note(s) are on pages with no part, which KiCad gets no page for: they were not exported.`] : []),
     ...drawingWarnings,
   ] };
 }

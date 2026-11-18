@@ -27,6 +27,22 @@ describe('KiCad schematic adapter', () => {
     expect(JSON.stringify(project)).toBe(before);
   }, 30_000);
 
+  it('writes the notes of a page as KiCad text, framed where the sheet frames them (brief 166)', async () => {
+    let project = electricalFixture();
+    const run = (cmd: Parameters<typeof applyCommand>[1]) => { project = applyCommand(project, cmd, fixtureLookup(project)).project; };
+    const left = project.parts[0];
+    run({ type: 'schematic.note.set', boardId: 'PCB1', sheetId: 'SCH1', x: left.schematic!.x, y: left.schematic!.y - 60, text: 'Signal "A" goes\nto the header', frame: true });
+    run({ type: 'schematic.note.set', boardId: 'PCB1', sheetId: 'SCH1', x: 0, y: 0, text: 'Plain' });
+    const generated = await generateSchematic(project, fixtureLookup(project));
+    expect(generated.text).toContain(String.raw`(text "Signal \"A\" goes\nto the header"`);
+    expect(generated.text).toContain('(text "Plain"');
+    // One frame on the page itself (the symbols draw rectangles of their own, deeper in the file).
+    expect(generated.text.match(/\n {2}\(rectangle/g)).toHaveLength(1);
+    expect(generated.warnings.join(' ')).not.toMatch(/note/);
+    // A carrier's sheet is arranged afresh: it has no notes.
+    expect((await generateSchematic(project, fixtureLookup(project), { drawing: false })).text).not.toContain('(text "Plain"');
+  }, 30_000);
+
   it('joins every pin by its label on a sheet with no drawing of its own (the carrier\'s)', async () => {
     const project = electricalFixture();
     const generated = await generateSchematic(project, fixtureLookup(project), { drawing: false });

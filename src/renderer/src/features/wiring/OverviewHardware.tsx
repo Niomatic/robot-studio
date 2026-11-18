@@ -19,7 +19,7 @@ export function OverviewHardware({ node, appearance, detail, moving, open, begin
   const geometry = overviewGeometry({ ...node, detail: node.detail ?? detail });
   const { size, nameLines, detailLines, nameY, detailY, emptyY, eyebrowY } = geometry;
   const target: SchematicAppearanceTarget = node.kind === 'board' ? { kind: 'board', id: node.boardId! } : { kind: 'group', id: node.kind };
-  return <g className={`system-hardware ${moving ? 'is-dragging' : ''}`} transform={`translate(${node.x},${node.y})`}>
+  return <g className={`system-hardware ${moving ? 'is-dragging' : ''}`} data-nav={node.kind === 'board' ? `board:${node.boardId}` : `group:${node.kind}`} transform={`translate(${node.x},${node.y})`}>
     <g role="button" tabIndex={0} aria-label={`Open ${node.name}; drag to arrange`} onPointerDown={(event) => begin?.(node, event)} onClick={(event) => { if (!allowOpen || allowOpen(event)) open(); }} onKeyDown={(event) => { if (!moving && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); open(); } }}>
       <title>{`${node.name} · ${node.detail ?? detail ?? ''}`}</title>
       <rect x={-size / 2} y={-size / 2} width={size} height={size} fill="transparent" pointerEvents="all" />

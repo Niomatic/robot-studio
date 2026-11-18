@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { FAMILIES, type FamilyId, type StdFamily, type StdTechnology } from '@core/library/electrical';
-import { standardModule, standardPart, standardPictureUrl, type StandardSpec } from '@core/library/standard';
+import { parseStandardId, standardModule, standardPart, standardPictureUrl, type StandardSpec } from '@core/library/standard';
 import { formatValue, nearestStandard, parseValue, type SeriesName } from '@core/library/values';
 import { symbolLayout } from '@core/schematic';
 import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
@@ -30,6 +30,14 @@ function startOf(family: StdFamily, technology: StdTechnology): Choice {
   return { family: family.family, technology: technology.id, package: usualPackage(technology), value: typical(family, technology), voltage: usualVoltage(dielectric?.voltages ?? technology.voltages, technology.polarized), dielectric: dielectric?.id };
 }
 
+/** The choice a standard part's id names, so that the picker opens on the part as it is ("Change value…", brief 166). */
+function choiceOfId(id: string | undefined, family: FamilyId): Choice | undefined {
+  const part = id ? parseStandardId(id) : null;
+  if (!part || part.spec.family !== family) return undefined;
+  const value = formatValue(part.spec.value, part.family.quantity.unit).replace(' ', '').replace(/[ΩFH]$/, '');
+  return { family, technology: part.technology.id, package: part.spec.package, value, tolerance: part.spec.tolerance, voltage: part.spec.voltage, dielectric: part.spec.dielectric };
+}
+
 /** The part a choice names, or why it names none — and, for a value that is not standard, the ones beside it. */
 function resolve(choice: Choice, technology: StdTechnology, unit: string) {
   const value = parseValue(choice.value);
@@ -54,9 +62,9 @@ function resolve(choice: Choice, technology: StdTechnology, unit: string) {
  * chosen in a family is kept while another family is looked at. `onChange` gets the module id, or null while the
  * choice names no part.
  */
-export function StandardPartPicker({ family: familyId, onChange }: { family: FamilyId; onChange(moduleId: string | null): void }) {
+export function StandardPartPicker({ family: familyId, initial, onChange }: { family: FamilyId; initial?: string; onChange(moduleId: string | null): void }) {
   const family = FAMILIES.find((item) => item.family === familyId)!;
-  const [choices, setChoices] = useState<Partial<Record<FamilyId, Choice>>>({});
+  const [choices, setChoices] = useState<Partial<Record<FamilyId, Choice>>>(() => { const start = choiceOfId(initial, familyId); return start ? { [familyId]: start } : {}; });
   const choice = choices[familyId] ?? startOf(family, family.technologies[0]);
   const technology = family.technologies.find((item) => item.id === choice.technology)!;
   const dielectric = technology.dielectrics?.find((item) => item.id === choice.dielectric);

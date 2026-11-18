@@ -21,6 +21,7 @@ import type { ElectricalRole, SchematicList, SchematicSection } from './electric
 import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicAppearance';
 import type { SchematicOverviewLayout } from './schematicOverview';
 import type { SchematicWire } from './schematicWires';
+import type { SchematicNote } from './schematicNotes';
 import type { PcbCopperLayer, PcbStackup, PcbRuleOverrides, PcbMountingHole } from './pcbConfiguration';
 import type { PcbOutline } from './pcbOutline';
 import type { PcbUnits } from './pcbUnits';
@@ -667,6 +668,8 @@ export interface SchematicSheet {
   description?: string;
   /** When what this page draws last changed (ISO time), stamped by the command that changed it; absent = none recorded. */
   editedAt?: string;
+  /** Text written on the page beside the circuit (brief 166); drawing only. */
+  notes?: SchematicNote[];
 }
 
 /** The first board uses Project.pcb; later boards own their layout here. */
