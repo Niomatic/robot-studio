@@ -12,7 +12,7 @@ export type RegionRef = { kind: 'zone' | 'keepout'; id: string };
  */
 export function regionsAt(project: Project, view: PcbViewSettings, at: Vec2): RegionRef[] {
   const enabled = pcbConfiguration(project.pcb).copperLayers;
-  const shown = enabled.filter((layer) => !view.hiddenLayers.includes(layer) && (!view.singleLayer || layer === view.activeLayer));
+  const shown = enabled.filter((layer) => !view.hiddenLayers.includes(layer) && (!view.singleLayer || layer === view.currentLayer));
   const zones = view.showCopper ? (project.pcb.zones ?? []).filter((zone) => shown.includes(zone.layer) && pointInPcbPolygon(at, zone.polygon)) : [];
   const keepouts = (project.pcb.keepouts ?? []).filter((keepout) => keepout.layers.some((layer) => shown.includes(layer)) && pointInPcbPolygon(at, keepout.polygon));
   const byPriority = (a: { priority: number }, b: { priority: number }) => b.priority - a.priority;

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, LockKeyhole, Scissors, Trash2, UnlockKeyhole, X } from 'lucide-react';
+import { Eye, EyeOff, Layers2, LockKeyhole, Scissors, Trash2, UnlockKeyhole, X } from 'lucide-react';
 import type { PcbCopperLayer } from '@core/pcbConfiguration';
 import { isDrawingLayer, isMaskLayer, PCB_GRAPHIC_LAYERS, pcbGraphicLayerName, type PcbGraphicLayer } from '@core/pcbGraphics';
 import type { PcbLayerKey, PcbViewSettings } from '@core/pcbView';
@@ -13,6 +13,7 @@ import type { BoardOutlineController } from '../outline/useBoardOutline';
 import { describeOutline } from '../outline/outlineModel';
 import { CopperLayerBody } from './CopperLayerBody';
 import { InkSettings, MaskSideSettings } from './SideSettings';
+import { layerHidden, toggleLayer } from './layerView';
 import '../pcbZones.css';
 import './layerPanel.css';
 
@@ -42,12 +43,7 @@ export function layerTitle(layer: PcbLayerKey): { name: string; color: string } 
 export function BoardLayerPanel({ project, boardId, lookup, view, graphics, outline, changeView, close, pickRegion, startPour, stackup }: Props) {
   const pcb = project.pcb, layer = view.currentLayer, units = pcbUnits(pcb), { name, color } = layerTitle(layer);
   const side = layer.startsWith('bottom') ? 'bottom' : 'top';
-  const hidden = layer === 'outline' ? null : isGraphic(layer) ? view.hiddenGraphicLayers.includes(layer) : view.hiddenLayers.includes(layer);
-  const flip = () => {
-    if (layer === 'outline') return;
-    if (isGraphic(layer)) changeView({ hiddenGraphicLayers: hidden ? view.hiddenGraphicLayers.filter((item) => item !== layer) : [...view.hiddenGraphicLayers, layer] });
-    else changeView({ hiddenLayers: hidden ? view.hiddenLayers.filter((item) => item !== layer) : [...view.hiddenLayers, layer as PcbCopperLayer] });
-  };
+  const hidden = layerHidden(view, layer), flip = () => changeView(toggleLayer(view, layer));
   const kind = layer === 'outline' ? 'Edge.Cuts · the cut the board house routes' : isGraphic(layer) ? isDrawingLayer(layer) ? 'Dwgs.User · for the maker, never made' : isMaskLayer(layer) ? `${side === 'top' ? 'F' : 'B'}.Mask · an opening bares copper` : `${side === 'top' ? 'F' : 'B'}.SilkS · printed ink` : 'Copper';
   const selected = isGraphic(layer) && graphics.selected?.layer === layer ? graphics.selected : null;
   const error = layer === 'outline' ? outline.error : isGraphic(layer) ? graphics.error : '';
@@ -55,7 +51,8 @@ export function BoardLayerPanel({ project, boardId, lookup, view, graphics, outl
     <header className="pcb-layer-panel-head">
       <i className={'pcb-layer-panel-swatch' + (isGraphic(layer) ? ' pcb-graphic-dot' : '')} style={{ background: color }}>{layer === 'outline' && <Scissors size={11} />}</i>
       <div><h3>{name}</h3><small>{layer === 'outline' ? describeOutline(pcb) : kind}</small></div>
-      {hidden !== null && <button className="icon-btn" title={(hidden ? 'Show ' : 'Hide ') + name.toLowerCase()} aria-label={(hidden ? 'Show ' : 'Hide ') + name} onClick={flip}>{hidden ? <EyeOff size={14} /> : <Eye size={14} />}</button>}
+      <button className={'icon-btn' + (view.singleLayer ? ' on' : '')} aria-pressed={view.singleLayer} title={`Only this layer: the ${name.toLowerCase()} as it is, every other one grey (Shift+S)`} aria-label="Only this layer" onClick={() => changeView({ singleLayer: !view.singleLayer })}><Layers2 size={14} /></button>
+      <button className="icon-btn" title={(hidden ? 'Show ' : 'Hide ') + name.toLowerCase()} aria-label={(hidden ? 'Show ' : 'Hide ') + name} onClick={flip}>{hidden ? <EyeOff size={14} /> : <Eye size={14} />}</button>
       <button className="icon-btn" aria-label={`Close ${name} panel`} onClick={close}><X size={15} /></button>
     </header>
     {layer === 'outline' ? <OutlineLayerBody pcb={pcb} outline={outline} />

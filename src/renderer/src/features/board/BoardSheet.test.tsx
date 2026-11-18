@@ -27,21 +27,27 @@ it('previews manual through-vias and copper clearance using the assigned net cla
   expect(markup).toContain('stroke-width="1.05"');
 });
 
-it('isolates only the active copper layer, dims foreign nets and reveals pad identity at readable zoom', () => {
+it('shows the current copper layer as it is and the others grey (brief 163), dims foreign nets and reveals pad identity at readable zoom', () => {
   const project = createProject('Display');
   project.pcb.traces = [{ id: 'T1', netId: 'N1', layer: 'top', width: .25, points: [[1, 1], [5, 5]] }, { id: 'T2', netId: 'N2', layer: 'top', width: .25, points: [[8, 1], [8, 5]] }, { id: 'T3', netId: 'N1', layer: 'bottom', width: .25, points: [[1, 1], [5, 5]] }];
   const props = { project, lookup: () => undefined, pads: [{ key: 'J1.1', number: '1', partId: 'J1', pinId: 'VCC', name: 'Supply', side: 'top' as const, x: 1, y: 1, size: [1.7, 1.7] as [number, number], drill: 1, shape: 'circle' as const, rotation: 90, netId: 'N1', net: 'VCC' }], rats: [], selection: [], copper: null, draft: null, cursor: null, marks: [], onFootprint() {}, onPad() {}, onCopper() {} };
   const view = { ...DEFAULT_PCB_VIEW, focusedNetId: 'N1', singleLayer: true, showPadLabels: true };
   const markup = renderToStaticMarkup(<svg><BoardSheet {...props} view={view} scale={15} /></svg>);
-  expect(markup).toContain('data-copper-layer="top"');
-  expect(markup).not.toContain('data-copper-layer="bottom"');
+  expect(markup).toContain('<g data-layer-group="top">');
+  expect(markup).toContain('<g class="pcb-muted" data-layer-group="bottom">');
+  // A mask shown alone: every copper layer grey, the plated pad too.
+  const mask = renderToStaticMarkup(<svg><BoardSheet {...props} view={{ ...view, currentLayer: 'top-mask' }} scale={15} /></svg>);
+  expect(mask).toContain('<g class="pcb-muted" data-layer-group="top">');
+  expect(mask).toContain('<g class="pcb-muted" data-pad="J1.1"');
   expect(markup).toContain('opacity:0.12');
   expect(markup).toContain('class="pcb-pad-label"');
   expect(markup).toContain('1 · VCC');
   const overview = renderToStaticMarkup(<svg><BoardSheet {...props} view={view} scale={4} /></svg>);
   expect(overview).not.toContain('class="pcb-pad-label"');
   const hidden = renderToStaticMarkup(<svg><BoardSheet {...props} view={{ ...view, hiddenLayers: ['top'] }} scale={15} /></svg>);
-  expect(hidden).not.toContain('data-copper-layer=');
+  // Its eye hides the current layer itself; the others stay grey.
+  expect(hidden).not.toContain('data-copper-layer="top"');
+  expect(hidden).toContain('<g class="pcb-muted" data-layer-group="bottom">');
 });
 
 it('uses layer copper and common plated-pad colors while retaining physical shapes, drills and pad identities', () => {

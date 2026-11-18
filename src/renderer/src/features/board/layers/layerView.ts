@@ -1,0 +1,42 @@
+import { PCB_COPPER_LAYERS, type PcbCopperLayer } from '@core/pcbConfiguration';
+import { PCB_GRAPHIC_LAYERS, type PcbGraphicLayer } from '@core/pcbGraphics';
+import type { PcbLayerKey, PcbViewSettings } from '@core/pcbView';
+import type { PcbSide } from '@core/types';
+
+/**
+ * How each layer is shown (brief 163), pure. Single layer mode draws the current layer as it is and every other one grey
+ * and out of reach — a mask over the copper it opens, a silkscreen over the pads it labels —, and each layer has an eye.
+ */
+export const isCopperLayer = (layer: PcbLayerKey): layer is PcbCopperLayer => (PCB_COPPER_LAYERS as readonly string[]).includes(layer);
+export const isGraphicLayer = (layer: PcbLayerKey): layer is PcbGraphicLayer => (PCB_GRAPHIC_LAYERS as readonly string[]).includes(layer);
+
+/** The layer drawn alone, or null when every layer is drawn as it is. */
+export const singleLayerOf = (view: Pick<PcbViewSettings, 'singleLayer' | 'currentLayer'>): PcbLayerKey | null => view.singleLayer ? view.currentLayer : null;
+
+/** Whether something on `layer` is greyed: single layer mode is on, and it is another layer. */
+export const muted = (single: PcbLayerKey | null, layer: PcbLayerKey): boolean => single !== null && single !== layer;
+
+/** A pad is on the copper of its side, or of every layer when plated through. */
+export const padMuted = (single: PcbLayerKey | null, pad: { drill: number; side: PcbSide }): boolean => single !== null && !(isCopperLayer(single) && (pad.drill > 0 || pad.side === single));
+
+/** A via is copper on every layer. */
+export const viaMuted = (single: PcbLayerKey | null): boolean => single !== null && !isCopperLayer(single);
+
+/** The mask layer whose openings are drawn — a mask layer shown alone. */
+export const maskShown = (single: PcbLayerKey | null): 'top' | 'bottom' | null => single === 'top-mask' ? 'top' : single === 'bottom-mask' ? 'bottom' : null;
+
+export function layerHidden(view: Pick<PcbViewSettings, 'hiddenLayers' | 'hiddenGraphicLayers' | 'outlineHidden'>, layer: PcbLayerKey): boolean {
+  if (layer === 'outline') return view.outlineHidden;
+  return isGraphicLayer(layer) ? view.hiddenGraphicLayers.includes(layer) : view.hiddenLayers.includes(layer);
+}
+
+/** The view change that shows a hidden layer or hides a shown one. */
+export function toggleLayer(view: Pick<PcbViewSettings, 'hiddenLayers' | 'hiddenGraphicLayers' | 'outlineHidden'>, layer: PcbLayerKey): Partial<PcbViewSettings> {
+  const hidden = layerHidden(view, layer);
+  if (layer === 'outline') return { outlineHidden: !hidden };
+  if (isGraphicLayer(layer)) return { hiddenGraphicLayers: hidden ? view.hiddenGraphicLayers.filter((item) => item !== layer) : [...view.hiddenGraphicLayers, layer] };
+  return { hiddenLayers: hidden ? view.hiddenLayers.filter((item) => item !== layer) : [...view.hiddenLayers, layer] };
+}
+
+/** Every layer shown again — the default (brief 163). */
+export const showAllLayers = (): Partial<PcbViewSettings> => ({ hiddenLayers: [], hiddenGraphicLayers: [], outlineHidden: false });
