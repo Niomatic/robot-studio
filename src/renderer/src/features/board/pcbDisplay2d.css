@@ -19,6 +19,8 @@
 .pcb-workspace .pcb-eda-drawing .rats { stroke-dasharray: none; }
 /* Single layer mode (brief 163): every layer but the current one grey and out of reach. */
 .pcb-workspace .pcb-muted { filter: grayscale(1); opacity: .28; pointer-events: none; }
+/* The current layer stands out (brief 167): every other one faded toward grey, still picked. */
+.pcb-workspace .pcb-faded { filter: grayscale(.85); opacity: .42; }
 .pcb-workspace .pcb-eda-drawing .board-outline.edge-current { stroke: var(--pcb-edge-cuts); stroke-width: 2px; }
 .pcb-workspace .pcb-eda-drawing .board-outline.edge-hidden { stroke: none; }
 /* The drill layer (brief 164): the drill map, a mounting hole picked or moved. */

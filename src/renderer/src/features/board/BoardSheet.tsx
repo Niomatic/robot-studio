@@ -17,7 +17,7 @@ import { BoardZonesArtwork } from './BoardZonesArtwork';
 import { BoardTeardrops } from './BoardTeardrops';
 import { slideCursor, trackCorners, type CopperHandle } from './copperHandles';
 import { NO_FINDINGS, NOTHING_CHANGED } from '@/ui/stable';
-import { holeMuted, muted, padMuted, singleLayerOf, viaMuted } from './layers/layerView';
+import { focusLayerOf, holeMuted, muted, otherClass, padMuted, viaMuted } from './layers/layerView';
 import { WarningSign } from './drc/WarningSign';
 
 const line = (points: Vec2[]) => points.map((point) => point.join(',')).join(' ');
@@ -66,7 +66,8 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
   const units = pcbUnits(pcb);
   const k = Number.isFinite(scale) && scale > 0 ? scale : 1;
   // Single layer mode (brief 163): every shown layer is drawn; all but the current one grey and out of reach.
-  const single = singleLayerOf(view), grey = (on: boolean) => on ? 'pcb-muted' : undefined;
+  // The current layer as it is, every other one faded (brief 167) or, in single layer mode, grey and out of reach (brief 163).
+  const single = focusLayerOf(view), fade = otherClass(view), grey = (on: boolean) => on ? fade : undefined;
   const visible = copperLayers.filter((layer) => view.showCopper && !view.hiddenLayers.includes(layer));
   const layers = [...visible.filter((layer) => layer !== view.activeLayer).reverse(), ...visible.filter((layer) => layer === view.activeLayer)];
   const netName = (id: string) => project.nets.find((net) => net.id === id)?.name ?? id;
@@ -100,12 +101,12 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
       const selected = selection.includes(part.id);
       return <g key={part.id} className={['fp', placement.side, selected ? 'selected' : ''].join(' ')} data-footprint={part.id} data-position-locked={placement.locked || undefined} opacity={focusedNet && !netParts.has(part.id) && !selected ? .25 : 1}>
         {view.showComponents && <g>
-          <polygon className={'fp-body' + (single ? ' pcb-muted' : '')} pointerEvents={routing ? 'none' : 'all'} points={line(footprint.courtyard.map((point) => padPosition(placement, point)))} onPointerDown={(event) => { event.stopPropagation(); onFootprint(event, part.id); }}>
+          <polygon className={'fp-body' + (single ? ' ' + fade : '')} pointerEvents={routing ? 'none' : 'all'} points={line(footprint.courtyard.map((point) => padPosition(placement, point)))} onPointerDown={(event) => { event.stopPropagation(); onFootprint(event, part.id); }}>
             <title>{[part.id, part.name, def.name, placement.side + ' footprint, ' + placement.rotation + '°'].join(' · ')}</title>
           </polygon>
-          {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && (footprint.silk ?? []).map((outline, i) => <polyline key={i} className={'fp-silk' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' pcb-muted' : '')} pointerEvents="none" points={line(outline.map((point) => padPosition(placement, point)))} />)}
+          {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && (footprint.silk ?? []).map((outline, i) => <polyline key={i} className={'fp-silk' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' ' + fade : '')} pointerEvents="none" points={line(outline.map((point) => padPosition(placement, point)))} />)}
         </g>}
-        {view.showReferences && <text className={'fp-ref' + (single ? ' pcb-muted' : '')} x={placement.x} y={placement.y - halfHeight - 7 / k} style={{ fontSize: 11 / k, fill: selected ? selectedColor : 'var(--pcb-2d-silk)' }} pointerEvents="none">{part.id}<title>{[part.id, part.name, def.name].join(' · ')}</title></text>}
+        {view.showReferences && <text className={'fp-ref' + (single ? ' ' + fade : '')} x={placement.x} y={placement.y - halfHeight - 7 / k} style={{ fontSize: 11 / k, fill: selected ? selectedColor : 'var(--pcb-2d-silk)' }} pointerEvents="none">{part.id}<title>{[part.id, part.name, def.name].join(' · ')}</title></text>}
       </g>;
     })}
 
@@ -123,18 +124,18 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
       const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
       return !def || !placement ? [] : resolvedFootprint(def).holes.map((hole) => {
         const at = padPosition(placement, hole.at);
-        return <circle key={part.id + '.' + hole.id} className={'pcb-hole' + (holeMuted(single) ? ' pcb-muted' : '')} cx={at[0]} cy={at[1]} r={hole.diameter / 2} fill="var(--bg-0)" stroke="var(--text-3)" strokeWidth={0.12} pointerEvents="none"><title>{part.id + '.' + hole.id + ' · module mounting bore Ø' + formatPcbLength(hole.diameter, units)}</title></circle>;
+        return <circle key={part.id + '.' + hole.id} className={'pcb-hole' + (holeMuted(single) ? ' ' + fade : '')} cx={at[0]} cy={at[1]} r={hole.diameter / 2} fill="var(--bg-0)" stroke="var(--text-3)" strokeWidth={0.12} pointerEvents="none"><title>{part.id + '.' + hole.id + ' · module mounting bore Ø' + formatPcbLength(hole.diameter, units)}</title></circle>;
       });
     })}
 
-    {pcb.vias.map((via) => <g key={via.id} data-via={via.id} data-net-id={via.netId} opacity={copper === via.id ? 1 : dim(via.netId, via.id)} className={['via', copper === via.id ? 'selected' : '', focusedNet === via.netId ? 'focused' : '', viaMuted(single) ? 'pcb-muted' : ''].join(' ')}>
+    {pcb.vias.map((via) => <g key={via.id} data-via={via.id} data-net-id={via.netId} opacity={copper === via.id ? 1 : dim(via.netId, via.id)} className={['via', copper === via.id ? 'selected' : '', focusedNet === via.netId ? 'focused' : '', viaMuted(single) ? fade : ''].join(' ')}>
       {visible.length > 0 && <circle className="via-ring" cx={via.at[0]} cy={via.at[1]} r={via.diameter / 2} style={drag ? { cursor: 'move' } : undefined} onPointerDown={(event) => press(event, via.id, 'via')} onClick={(event) => copperClick(event, via.id)}><title>{[via.id, netName(via.netId), 'through via, joins all ' + copperLayers.length + ' copper layers', 'drill Ø' + formatPcbLength(via.drill, units)].join(' · ')}</title></circle>}
       {view.showHoles && <circle className="pad-hole" cx={via.at[0]} cy={via.at[1]} r={via.drill / 2} pointerEvents="none" />}
     </g>)}
 
     {selectedTrace && trackCorners(project, selectedTrace, pads.filter((pad) => pad.netId === selectedTrace.netId).map((pad) => [pad.x, pad.y] as Vec2)).map((at) => { const size = Math.max(selectedTrace.width, 7 / k); return <rect key={at.join(',')} className="pcb-track-corner" data-track-corner={selectedTrace.id} x={at[0] - size / 2} y={at[1] - size / 2} width={size} height={size} strokeWidth={1.2 / k} onPointerDown={(event) => press(event, selectedTrace.id, 'corner', at)} onClick={(event) => copperClick(event, selectedTrace.id)}><title>Drag this corner</title></rect>; })}
 
-    {view.showHoles && holes.map((hole) => <g key={hole.id} className={'pcb-hole' + (holeMuted(single) ? ' pcb-muted' : '')} pointerEvents="none">
+    {view.showHoles && holes.map((hole) => <g key={hole.id} className={'pcb-hole' + (holeMuted(single) ? ' ' + fade : '')} pointerEvents="none">
       <circle cx={hole.at[0]} cy={hole.at[1]} r={hole.diameter / 2} fill="var(--bg-0)" stroke="var(--text-3)" strokeWidth={0.12}><title>{hole.id + ' · nonplated mounting hole Ø' + formatPcbLength(hole.diameter, units)}</title></circle>
       {view.showReferences && <text className="pcb-hole-label" x={hole.at[0] + hole.diameter / 2 + 0.7} y={hole.at[1]} fill="var(--pcb-label)" fontSize={9 / k} dominantBaseline="middle">{hole.id}</text>}
     </g>)}

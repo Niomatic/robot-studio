@@ -7,7 +7,7 @@ import type { PcbZoneFill } from '@core/pcbZones';
 import type { Project } from '@core/types';
 import { polygonPath } from './boardZoneDraft';
 import { boardLayerColor, boardLayerName } from './layerPresentation';
-import { muted, singleLayerOf } from './layers/layerView';
+import { focusLayerOf, muted, otherClass } from './layers/layerView';
 import './pcbZones.css';
 
 interface Props { project: Project; view: PcbViewSettings; fill: PcbZoneFill | null; stale?: boolean; hovered?: { kind: 'zone' | 'keepout'; id: string } | null; scale: number; interactive?: boolean; select?(kind: 'zone' | 'keepout', id: string): void }
@@ -19,7 +19,7 @@ interface Props { project: Project; view: PcbViewSettings; fill: PcbZoneFill | n
 export function BoardZonesArtwork({ project, view, fill, stale = false, hovered = null, scale, interactive = true, select }: Props) {
   const enabled = pcbConfiguration(project.pcb).copperLayers;
   // Single layer mode (brief 163): regions of other layers are drawn grey and cannot be picked.
-  const single = singleLayerOf(view), visible = enabled.filter((layer) => !view.hiddenLayers.includes(layer));
+  const single = focusLayerOf(view), fade = otherClass(view), visible = enabled.filter((layer) => !view.hiddenLayers.includes(layer));
   const click = (event: MouseEvent, kind: 'zone' | 'keepout', id: string) => { event.stopPropagation(); select?.(kind, id); };
   const hatch = 1.6 / Math.max(scale, .05) > 1.2 ? 1.6 / scale : 1.2;
   return <g className="pcb-zone-artwork">
@@ -27,7 +27,7 @@ export function BoardZonesArtwork({ project, view, fill, stale = false, hovered 
     {view.showCopper && (project.pcb.zones ?? []).filter((zone) => visible.includes(zone.layer)).map((zone) => {
       const selected = view.selectedRegion?.kind === 'zone' && view.selectedRegion.id === zone.id, hover = !selected && hovered?.kind === 'zone' && hovered.id === zone.id;
       const filled = fill?.zones.find((entry) => entry.zoneId === zone.id);
-      return <g key={zone.id} className={muted(single, zone.layer) ? 'pcb-muted' : undefined} data-zone={zone.id} data-zone-state={filled ? stale ? 'stale' : 'current' : 'unfilled'} style={{ color: selected ? 'var(--accent)' : boardLayerColor(zone.layer), opacity: view.focusedNetId && view.focusedNetId !== zone.netId && !selected ? .15 : zone.layer === view.activeLayer ? 1 : .65 }}>
+      return <g key={zone.id} className={muted(single, zone.layer) ? fade : undefined} data-zone={zone.id} data-zone-state={filled ? stale ? 'stale' : 'current' : 'unfilled'} style={{ color: selected ? 'var(--accent)' : boardLayerColor(zone.layer), opacity: view.focusedNetId && view.focusedNetId !== zone.netId && !selected ? .15 : zone.layer === view.activeLayer ? 1 : .65 }}>
         {filled?.polygons.map((polygon, i) => <path key={i} data-zone-fill={zone.id} d={polygonPath(polygon)} fill="currentColor" fillOpacity={.22} fillRule="evenodd" pointerEvents="none" />)}
         {stale && filled?.polygons.map((polygon, i) => <path key={'h' + i} data-zone-stale={zone.id} d={polygonPath(polygon)} fill="url(#pcb-zone-stale-hatch)" fillRule="evenodd" pointerEvents="none" />)}
         <path className={'pcb-zone-boundary ' + (filled ? 'filled' : 'stale') + (selected ? ' selected' : '')} d={polygonPath(zone.polygon)} fill="none" stroke="currentColor" strokeWidth={(selected ? 1.7 : 1) / scale} strokeDasharray={filled ? undefined : `${5 / scale} ${3 / scale}`} pointerEvents="none" />
@@ -38,7 +38,7 @@ export function BoardZonesArtwork({ project, view, fill, stale = false, hovered 
     })}
     {(project.pcb.keepouts ?? []).filter((region) => region.layers.some((layer) => visible.includes(layer))).map((region) => {
       const selected = view.selectedRegion?.kind === 'keepout' && view.selectedRegion.id === region.id, hover = !selected && hovered?.kind === 'keepout' && hovered.id === region.id;
-      return <g key={region.id} data-keepout={region.id} className={'pcb-keepout-artwork' + (selected ? ' selected' : '') + (single && !region.layers.includes(single as never) ? ' pcb-muted' : '')}>
+      return <g key={region.id} data-keepout={region.id} className={'pcb-keepout-artwork' + (selected ? ' selected' : '') + (single && !region.layers.includes(single as never) ? ' ' + fade : '')}>
         <path d={polygonPath(region.polygon)} fill="currentColor" fillOpacity={.055} fillRule="evenodd" stroke="currentColor" strokeWidth={(selected ? 1.7 : 1) / scale} strokeDasharray={`${5 / scale} ${3 / scale}`} pointerEvents="none" />
         {interactive && <path d={polygonPath(region.polygon)} fill="none" stroke="transparent" strokeWidth={8 / scale} pointerEvents="stroke" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => click(event, 'keepout', region.id)}><title>{region.name + ' · Keepout · double-click for its properties'}</title></path>}
         <RegionMark polygon={region.polygon} selected={selected} hover={hover} scale={scale} label={`${region.name} · Keepout`} />

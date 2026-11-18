@@ -60,7 +60,7 @@ import { useBoardGraphics } from './graphics/useBoardGraphics';
 import { BoardGraphicsArtwork } from './graphics/BoardGraphicsArtwork';
 import { BoardLayerPanel } from './layers/BoardLayerPanel';
 import { LayerMenu } from './layers/LayerMenu';
-import { maskShown, singleLayerOf } from './layers/layerView';
+import { focusLayerOf, maskShown, otherClass, singleLayerOf } from './layers/layerView';
 import { BoardMaskOpenings } from './graphics/BoardMaskOpenings';
 import { BoardHoles } from './holes/BoardHoles';
 import { BoardNetLabels } from './labels/BoardNetLabels';
@@ -137,7 +137,8 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
   const [outlineMenu, setOutlineMenu] = useState<{ corner: number; x: number; y: number } | null>(null);
   const [layerMenu, setLayerMenu] = useState<{ layer: PcbLayerKey; x: number; y: number } | null>(null);
   // Single layer mode (brief 163): the current layer as it is, the rest grey; a mask shown alone shows where it is open.
-  const single = singleLayerOf(view), maskSide = view.mode === '2d' ? maskShown(single) : null;
+  // The current layer stands out (brief 167): the others faded, or in single layer mode grey and out of reach.
+  const single = singleLayerOf(view), focusLayer = focusLayerOf(view), fade = otherClass(view), maskSide = view.mode === '2d' ? maskShown(focusLayer) : null;
   const routing = useBoardRouting(boardId, cursor, tool === 'route' && !view.zoneTool), drag = useFootprintDrag(project, sheet.view.k, boardId);
   const editGesture = tool === 'drag' || tool === 'slide' ? tool : null;
   const copperEdit = useNativeCopperDrag(boardId, cursor, editGesture);
@@ -415,11 +416,11 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
           <g transform={sheet.transform}>
             <BoardSheet project={drawing} lookup={lookup} pads={pads} rats={rats} view={view} selection={selection} copper={copper} draft={routing.preview} routing={tool !== 'select'} changedCopper={copperEdit.active ? copperEdit.changedCopper : routing.changedCopper} zoneFill={zoneFill} zoneStale={zoneView.status === 'stale'} hoveredRegion={hoverRegion} regionEditing={!!zones.draft || graphics.drawing || !!measuring} onRegion={onRegion} cursor={null} routeProblems={copperEdit.active ? copperEdit.problems : routing.problems} marks={marks} scale={sheet.view.k} onFootprint={onFootprint} onPad={onPad} editing={editing} onCopperPress={onCopperPress} onCopper={onCopper} />
             <BoardNetLabels project={drawing} pads={pads} view={view} scale={sheet.view.k} />
-            <BoardGraphicsArtwork graphics={drawing.pcb.graphics ?? NO_GRAPHICS} hidden={view.hiddenGraphicLayers} selected={view.selectedGraphic} scale={sheet.view.k} units={pcbUnits(pcb)} interactive={tool === 'select' && !graphics.drawing && !zones.draft && !routing.draft && !copperEdit.active} preview={graphics.preview(cursor)} drag={graphics.drag} onPress={onGraphic} single={single} />
+            <BoardGraphicsArtwork graphics={drawing.pcb.graphics ?? NO_GRAPHICS} hidden={view.hiddenGraphicLayers} selected={view.selectedGraphic} scale={sheet.view.k} units={pcbUnits(pcb)} interactive={tool === 'select' && !graphics.drawing && !zones.draft && !routing.draft && !copperEdit.active} preview={graphics.preview(cursor)} drag={graphics.drag} onPress={onGraphic} single={focusLayer} fade={fade} />
             <BoardZonesDraft zones={zones} cursor={cursor} scale={sheet.view.k} toBoard={(event) => at(event)} />
             <BoardHoles holes={holes} scale={sheet.view.k} toBoard={(event) => sheet.toSheet(event.clientX, event.clientY)} map={drillMap} interactive={tool === 'select' && !routing.draft && !zones.draft && !graphics.drawing && !copperEdit.active && !measuring && view.showHoles && !holeMuted(single) && !(view.graphicsPanel && view.currentLayer === 'outline')} pick={() => { setCopper(null); select([]); changeView({ selectedRegion: null, selectedGraphic: null, currentLayer: 'drill' }); }} />
             {maskSide && <BoardMaskOpenings pads={pads} vias={drawing.pcb.vias} mask={pcbMask(drawing.pcb)} side={maskSide} />}
-            <g className={single ? 'pcb-muted' : undefined}><BoardRuleAreas rules={drawing.pcb.scopedRules} scale={sheet.view.k} /></g>
+            <g className={focusLayer ? fade : undefined}><BoardRuleAreas rules={drawing.pcb.scopedRules} scale={sheet.view.k} /></g>
             {view.graphicsPanel && view.currentLayer === 'outline' && tool === 'select' && !routing.draft && !zones.draft && !copperEdit.active && <BoardOutlineHandles outline={outline} scale={sheet.view.k} toBoard={(event) => sheet.toSheet(event.clientX, event.clientY)} menu={(corner, x, y) => setOutlineMenu({ corner, x, y })} />}
             {box && <rect className={'pcb-select-box' + (box.to[0] < box.from[0] ? ' touching' : '')} x={Math.min(box.from[0], box.to[0])} y={Math.min(box.from[1], box.to[1])} width={Math.abs(box.to[0] - box.from[0])} height={Math.abs(box.to[1] - box.from[1])} strokeWidth={1 / sheet.view.k} strokeDasharray={box.to[0] < box.from[0] ? `${4 / sheet.view.k} ${3 / sheet.view.k}` : undefined} pointerEvents="none" />}
             {measuring && <BoardMeasure from={measuring.from} to={measuring.to ?? (measuring.from && cursor ? measurePoint(project, pads, config.holes, cursor, 6 / sheet.view.k) : null)} scale={sheet.view.k} units={pcbUnits(pcb)} />}

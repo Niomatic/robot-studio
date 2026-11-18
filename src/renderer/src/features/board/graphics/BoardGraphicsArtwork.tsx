@@ -61,15 +61,15 @@ interface Props {
   /** The graphic being drawn, and a drag under way. */
   preview: PcbGraphic | null; drag: { id: string; delta: Vec2 } | null;
   onPress(event: ReactPointerEvent, id: string): void;
-  /** Single layer mode (brief 163): the layer drawn as it is; the others grey and out of reach. */
-  single?: PcbLayerKey | null;
+  /** The layer the eye is drawn to (briefs 163, 167): drawn as it is; the others with `fade` (faded, or grey and out of reach). */
+  single?: PcbLayerKey | null; fade?: string;
 }
 
 /** The board's silkscreen and mask openings over its copper (brief 155); memoized like the sheet under it (brief 154). */
-export const BoardGraphicsArtwork = memo(function BoardGraphicsArtwork({ graphics, hidden, selected, scale, units, interactive, preview, drag, onPress, single = null }: Props) {
+export const BoardGraphicsArtwork = memo(function BoardGraphicsArtwork({ graphics, hidden, selected, scale, units, interactive, preview, drag, onPress, single = null, fade = 'pcb-muted' }: Props) {
   const k = Number.isFinite(scale) && scale > 0 ? scale : 1;
   return <g className="pcb-graphics" data-graphic-count={graphics.length}>
-    {ORDER.filter((layer) => !hidden.includes(layer)).map((layer) => <g key={layer} data-graphic-layer={layer} className={single && single !== layer ? 'pcb-muted' : undefined} opacity={graphicSide(layer) === 'bottom' && single !== layer ? .72 : 1}>
+    {ORDER.filter((layer) => !hidden.includes(layer)).map((layer) => <g key={layer} data-graphic-layer={layer} className={single && single !== layer ? fade : undefined} opacity={graphicSide(layer) === 'bottom' && single !== layer ? .72 : 1}>
       {graphics.filter((graphic) => graphic.layer === layer).map((stored) => {
         const graphic = drag?.id === stored.id ? movePcbGraphic(stored, drag.delta) : stored, active = selected === graphic.id;
         return <g key={graphic.id} data-graphic={graphic.id} style={interactive ? { cursor: graphic.locked ? 'pointer' : 'move' } : undefined} pointerEvents={interactive ? undefined : 'none'} onPointerDown={interactive ? (event) => { event.stopPropagation(); onPress(event, graphic.id); } : undefined}>

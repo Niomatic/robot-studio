@@ -3,7 +3,7 @@ import type { PcbPad } from '@core/pcb';
 import { pcbConfiguration } from '@core/pcbConfiguration';
 import type { PcbViewSettings } from '@core/pcbView';
 import type { Project } from '@core/types';
-import { muted, padMuted, singleLayerOf, viaMuted } from '../layers/layerView';
+import { focusLayerOf, muted, padMuted, singleLayerOf, viaMuted } from '../layers/layerView';
 import { fitText, padBox, READABLE_PX, segmentLabel } from './netLabelModel';
 
 interface Props { project: Project; pads: PcbPad[]; view: PcbViewSettings; scale: number }
@@ -14,10 +14,12 @@ interface Props { project: Project; pads: PcbPad[]; view: PcbViewSettings; scale
  * on copper, on a hole and on the board alike. What single layer mode greys, or a hidden layer hides, is not labelled.
  */
 export const BoardNetLabels = memo(function BoardNetLabels({ project, pads, view, scale }: Props) {
-  const k = Math.max(scale, .01), pcb = project.pcb, single = singleLayerOf(view);
+  // Out of single layer mode, the names on a layer that is not the current one are faded with it (brief 167).
+  const k = Math.max(scale, .01), pcb = project.pcb, single = singleLayerOf(view), focus = single ? null : focusLayerOf(view);
   const name = (id: string | undefined) => id ? project.nets.find((net) => net.id === id)?.name : undefined;
   const shown = pcbConfiguration(pcb).copperLayers.filter((layer) => view.showCopper && !view.hiddenLayers.includes(layer));
-  const dim = (netId?: string) => view.focusedNetId && netId !== view.focusedNetId ? .25 : 1;
+  const focused = (netId?: string) => view.focusedNetId && netId !== view.focusedNetId ? .25 : 1;
+  const faded = (other: boolean) => other ? .35 : 1;
   const rim = (size: number) => ({ strokeWidth: size * .2 });
   return <g className="pcb-net-labels" pointerEvents="none">
     {shown.length > 0 && pads.map((pad) => {
@@ -26,7 +28,7 @@ export const BoardNetLabels = memo(function BoardNetLabels({ project, pads, view
       const [w, h] = padBox(pad), text = net ?? number, size = fitText(text, w, h, number && net ? .3 : .42);
       if (size * k < READABLE_PX) return null;
       const small = number && net ? Math.min(size, h * .26) : 0;
-      return <g key={pad.key} opacity={dim(pad.netId)}>
+      return <g key={pad.key} opacity={focused(pad.netId) * faded(padMuted(focus, pad))}>
         <text x={pad.x} y={pad.y + (small ? small * .55 : 0)} fontSize={size} {...rim(size)}>{text}</text>
         {small > 0 && small * k >= READABLE_PX && <text x={pad.x} y={pad.y - size * .62} fontSize={small} {...rim(small)}>{number}</text>}
       </g>;
@@ -34,13 +36,13 @@ export const BoardNetLabels = memo(function BoardNetLabels({ project, pads, view
     {shown.length > 0 && !viaMuted(single) && pcb.vias.map((via) => {
       const net = name(via.netId); if (!net) return null;
       const size = fitText(net, via.diameter, via.diameter, .3);
-      return size * k < READABLE_PX ? null : <text key={via.id} x={via.at[0]} y={via.at[1]} fontSize={size} opacity={dim(via.netId)} {...rim(size)}>{net}</text>;
+      return size * k < READABLE_PX ? null : <text key={via.id} x={via.at[0]} y={via.at[1]} fontSize={size} opacity={focused(via.netId) * faded(viaMuted(focus))} {...rim(size)}>{net}</text>;
     })}
     {pcb.traces.filter((trace) => shown.includes(trace.layer) && !muted(single, trace.layer)).flatMap((trace) => {
       const net = name(trace.netId); if (!net) return [];
       return trace.points.slice(1).map((end, i) => {
         const label = segmentLabel(trace.points[i], end, trace.width, net, k);
-        return label && <text key={`${trace.id}:${i}`} transform={`translate(${label.at[0]},${label.at[1]}) rotate(${label.angle})`} fontSize={label.size} opacity={dim(trace.netId)} {...rim(label.size)}>{net}</text>;
+        return label && <text key={`${trace.id}:${i}`} transform={`translate(${label.at[0]},${label.at[1]}) rotate(${label.angle})`} fontSize={label.size} opacity={focused(trace.netId) * faded(muted(focus, trace.layer))} {...rim(label.size)}>{net}</text>;
       });
     })}
   </g>;

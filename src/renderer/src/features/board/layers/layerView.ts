@@ -13,6 +13,12 @@ export const isGraphicLayer = (layer: PcbLayerKey): layer is PcbGraphicLayer => 
 /** The layer drawn alone, or null when every layer is drawn as it is. */
 export const singleLayerOf = (view: Pick<PcbViewSettings, 'singleLayer' | 'currentLayer'>): PcbLayerKey | null => view.singleLayer ? view.currentLayer : null;
 
+type Focus = Pick<PcbViewSettings, 'singleLayer' | 'dimOthers' | 'currentLayer'>;
+/** The layer the eye is drawn to (brief 167): the current one, while the others are greyed — alone, or dimmed. */
+export const focusLayerOf = (view: Focus): PcbLayerKey | null => view.singleLayer || view.dimOthers ? view.currentLayer : null;
+/** How what is not on that layer is drawn: grey and out of reach (single layer), or faded toward grey and still picked. */
+export const otherClass = (view: Focus): string | undefined => view.singleLayer ? 'pcb-muted' : view.dimOthers ? 'pcb-faded' : undefined;
+
 /** Whether something on `layer` is greyed: single layer mode is on, and it is another layer. */
 export const muted = (single: PcbLayerKey | null, layer: PcbLayerKey): boolean => single !== null && single !== layer;
 
