@@ -45,3 +45,8 @@
 .pcb-drc-chip.warn i { background: var(--warn); }
 .pcb-drc-chip.stale { border-style: dashed; }
 .pcb-drc-chip[aria-pressed="true"] { border-color: transparent; background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }
+/* A rule broken, said where it is (brief 165): a triangle with "!", red for an error, amber for a warning. */
+.pcb-warning-sign > path:first-child { stroke: #fff; }
+.pcb-warning-sign.err > path:first-child { fill: var(--err); }
+.pcb-warning-sign.warn > path:first-child { fill: var(--warn); }
+.pcb-warning-sign .pcb-warning-bang { fill: none; stroke: #fff; }

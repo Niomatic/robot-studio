@@ -5,6 +5,7 @@ import type { PcbPad } from '@core/pcb';
 import { DEFAULT_PCB_VIEW } from '@core/pcbView';
 import type { ModuleDef } from '@core/types';
 import { BoardSheet } from './BoardSheet';
+import { BoardNetLabels } from './labels/BoardNetLabels';
 import type { BoardPathDraft } from './boardRouteDraft';
 
 it('keeps both explicitly paired nets visible during native routing', () => {
@@ -40,10 +41,13 @@ it('shows the current copper layer as it is and the others grey (brief 163), dim
   expect(mask).toContain('<g class="pcb-muted" data-layer-group="top">');
   expect(mask).toContain('<g class="pcb-muted" data-pad="J1.1"');
   expect(markup).toContain('opacity:0.12');
-  expect(markup).toContain('class="pcb-pad-label"');
-  expect(markup).toContain('1 · VCC');
+  // The net is written inside its pad once it can be read (brief 165), its number above it when pad numbers are asked for.
+  const labels = renderToStaticMarkup(<svg><BoardNetLabels project={project} pads={props.pads} view={view} scale={15} /></svg>);
+  expect(labels).toContain('>VCC</text>');
+  expect(labels).not.toContain('>1</text>');
+  expect(renderToStaticMarkup(<svg><BoardNetLabels project={project} pads={props.pads} view={view} scale={20} /></svg>)).toContain('>1</text>');
   const overview = renderToStaticMarkup(<svg><BoardSheet {...props} view={view} scale={4} /></svg>);
-  expect(overview).not.toContain('class="pcb-pad-label"');
+  expect(renderToStaticMarkup(<svg><BoardNetLabels project={project} pads={props.pads} view={view} scale={4} /></svg>)).not.toContain('VCC');
   const hidden = renderToStaticMarkup(<svg><BoardSheet {...props} view={{ ...view, hiddenLayers: ['top'] }} scale={15} /></svg>);
   // Its eye hides the current layer itself; the others stay grey.
   expect(hidden).not.toContain('data-copper-layer="top"');

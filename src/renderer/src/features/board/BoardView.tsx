@@ -63,6 +63,7 @@ import { LayerMenu } from './layers/LayerMenu';
 import { maskShown, singleLayerOf } from './layers/layerView';
 import { BoardMaskOpenings } from './graphics/BoardMaskOpenings';
 import { BoardHoles } from './holes/BoardHoles';
+import { BoardNetLabels } from './labels/BoardNetLabels';
 import { drillHoles } from './holes/drillModel';
 import { useBoardHoles } from './holes/useBoardHoles';
 import { holeMuted } from './layers/layerView';
@@ -413,6 +414,7 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
           <defs><pattern id="pcb-screen-grid" x={sheet.view.x} y={sheet.view.y} width={grid * sheet.view.k} height={grid * sheet.view.k} patternUnits="userSpaceOnUse"><circle cx={0} cy={0} r={.7} fill="var(--pcb-grid)" /></pattern></defs><rect width="100%" height="100%" fill="url(#pcb-screen-grid)" />
           <g transform={sheet.transform}>
             <BoardSheet project={drawing} lookup={lookup} pads={pads} rats={rats} view={view} selection={selection} copper={copper} draft={routing.preview} routing={tool !== 'select'} changedCopper={copperEdit.active ? copperEdit.changedCopper : routing.changedCopper} zoneFill={zoneFill} zoneStale={zoneView.status === 'stale'} hoveredRegion={hoverRegion} regionEditing={!!zones.draft || graphics.drawing || !!measuring} onRegion={onRegion} cursor={null} routeProblems={copperEdit.active ? copperEdit.problems : routing.problems} marks={marks} scale={sheet.view.k} onFootprint={onFootprint} onPad={onPad} editing={editing} onCopperPress={onCopperPress} onCopper={onCopper} />
+            <BoardNetLabels project={drawing} pads={pads} view={view} scale={sheet.view.k} />
             <BoardGraphicsArtwork graphics={drawing.pcb.graphics ?? NO_GRAPHICS} hidden={view.hiddenGraphicLayers} selected={view.selectedGraphic} scale={sheet.view.k} units={pcbUnits(pcb)} interactive={tool === 'select' && !graphics.drawing && !zones.draft && !routing.draft && !copperEdit.active} preview={graphics.preview(cursor)} drag={graphics.drag} onPress={onGraphic} single={single} />
             <BoardZonesDraft zones={zones} cursor={cursor} scale={sheet.view.k} toBoard={(event) => at(event)} />
             <BoardHoles holes={holes} scale={sheet.view.k} toBoard={(event) => sheet.toSheet(event.clientX, event.clientY)} map={drillMap} interactive={tool === 'select' && !routing.draft && !zones.draft && !graphics.drawing && !copperEdit.active && !measuring && view.showHoles && !holeMuted(single) && !(view.graphicsPanel && view.currentLayer === 'outline')} pick={() => { setCopper(null); select([]); changeView({ selectedRegion: null, selectedGraphic: null, currentLayer: 'drill' }); }} />

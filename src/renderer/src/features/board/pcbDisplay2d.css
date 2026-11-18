@@ -27,3 +27,5 @@
 .pcb-drill-map text { fill: var(--text); font-family: var(--mono); font-weight: 600; }
 .pcb-hole-picked { fill: none; stroke: var(--accent); }
 .pcb-hole-moving { fill: var(--bg-0); stroke: var(--accent); }
+/* Net names on the copper (brief 165): white with a dark rim, so they read on copper, holes and board alike. */
+.pcb-net-labels text { fill: #fff; stroke: rgba(8, 10, 14, .78); paint-order: stroke; stroke-linejoin: round; font-family: var(--mono); font-weight: 600; text-anchor: middle; dominant-baseline: central; }

@@ -18,6 +18,7 @@ import { BoardTeardrops } from './BoardTeardrops';
 import { slideCursor, trackCorners, type CopperHandle } from './copperHandles';
 import { NO_FINDINGS, NOTHING_CHANGED } from '@/ui/stable';
 import { holeMuted, muted, padMuted, singleLayerOf, viaMuted } from './layers/layerView';
+import { WarningSign } from './drc/WarningSign';
 
 const line = (points: Vec2[]) => points.map((point) => point.join(',')).join(' ');
 
@@ -111,13 +112,10 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
     {pads.map((pad) => {
       const title = <title>{pad.partId + '.' + pad.pinId + ' · pad ' + pad.number + (pad.net ? ' · ' + pad.net : ' · not wired') + (pad.drill > 0 ? ' · plated through hole Ø' + formatPcbLength(pad.drill, units) : ' · surface-mount land, ' + pad.side)}</title>;
       const props = { className: 'pad', style: { fill: 'var(--pcb-2d-pad)', ...(selection.includes(pad.partId) || focusedNet && pad.netId === focusedNet ? { stroke: selectedColor, strokeWidth: 0.18 } : {}) }, onPointerDown: hold, onClick: (event: ReactMouseEvent) => { event.stopPropagation(); onPad(pad); } };
-      const label = pad.number + (pad.net ? ' · ' + pad.net : '');
-      const angle = ((pad.rotation % 360) + 360) % 360;
       return <g key={pad.key} className={grey(padMuted(single, pad))} data-pad={pad.key} data-net-id={pad.netId} opacity={selection.includes(pad.partId) ? 1 : dim(pad.netId)} transform={'translate(' + pad.x + ',' + pad.y + ') rotate(' + -pad.rotation + ')'}>
         {(pad.drill > 0 ? visible.length > 0 : visible.includes(pad.side)) && (pad.shape === 'circle' ? <circle {...props} r={pad.size[0] / 2}>{title}</circle> : <rect {...props} x={-pad.size[0] / 2} y={-pad.size[1] / 2} width={pad.size[0]} height={pad.size[1]} rx={pad.shape === 'oval' ? Math.min(...pad.size) / 2 : (pad.corner ?? 0) * Math.min(...pad.size)}>{title}</rect>)}
         {view.showHoles && pad.drill > 0 && <circle className="pad-hole" r={pad.drill / 2} pointerEvents="none" />}
         {view.showReferences && visible.length > 0 && pad.number === '1' && k >= 4 && <circle className="pcb-first-pad" data-first-pad={pad.key} cx={-pad.size[0] / 2 - .55} cy={0} r={Math.min(.25, 2 / k)} pointerEvents="none"><title>{pad.partId + ' · physical pad 1'}</title></circle>}
-        {view.showPadLabels && visible.length > 0 && k >= 12 && <text className="pcb-pad-label" transform={angle > 90 && angle <= 270 ? 'rotate(180)' : undefined} x={Math.max(...pad.size) / 2 + .35} y={0} fontSize={Math.min(1, 9 / k)} dominantBaseline="central" pointerEvents="none">{label}<title>{label}</title></text>}
       </g>;
     })}
 
@@ -149,8 +147,9 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
       return at && <circle key={i} className="via-ring" cx={at[0]} cy={at[1]} r={(routeRules?.viaDiameter ?? rules.viaDiameter) / 2} opacity={0.65} pointerEvents="none" />;
     })}
 
-    {marks.filter((issue) => !issue.code.startsWith('kicad.') && issue.board?.length === 2 && issue.board.every(Number.isFinite)).map((issue, i) => <g key={issue.code + ':' + i} className="drc-mark" transform={'translate(' + issue.board![0] + ',' + issue.board![1] + ')'} pointerEvents="none">
-      <circle r={8 / k} /><circle r={2 / k} className="dot" /><title>{issue.message}</title>
+    {/* The board's own quick checks (brief 165): a warning sign where each is. */}
+    {marks.filter((issue) => !issue.code.startsWith('kicad.') && issue.board?.length === 2 && issue.board.every(Number.isFinite)).map((issue, i) => <g key={issue.code + ':' + i} className="drc-mark" pointerEvents="none">
+      <WarningSign at={issue.board as Vec2} scale={k} tone={issue.severity === 'error' ? 'err' : 'warn'}><title>{issue.message}</title></WarningSign>
     </g>)}
     {routeProblems.filter((problem) => problem.at?.length === 2 && problem.at.every(Number.isFinite)).map((problem, i) => <g key={'route:' + i} className="drc-mark" style={{ pointerEvents: 'none' }} data-route-violation={problem.kind} transform={'translate(' + problem.at![0] + ',' + problem.at![1] + ')'} pointerEvents="none"><circle r={9 / k} /><path d={'M ' + -4 / k + ' ' + -4 / k + ' L ' + 4 / k + ' ' + 4 / k + ' M ' + -4 / k + ' ' + 4 / k + ' L ' + 4 / k + ' ' + -4 / k} stroke="var(--err)" strokeWidth={1.5 / k} /><title>{problem.message}</title></g>)}
   </g>;
