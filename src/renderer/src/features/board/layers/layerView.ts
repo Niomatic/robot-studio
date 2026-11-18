@@ -25,18 +25,26 @@ export const viaMuted = (single: PcbLayerKey | null): boolean => single !== null
 /** The mask layer whose openings are drawn — a mask layer shown alone. */
 export const maskShown = (single: PcbLayerKey | null): 'top' | 'bottom' | null => single === 'top-mask' ? 'top' : single === 'bottom-mask' ? 'bottom' : null;
 
-export function layerHidden(view: Pick<PcbViewSettings, 'hiddenLayers' | 'hiddenGraphicLayers' | 'outlineHidden'>, layer: PcbLayerKey): boolean {
+type Shown = Pick<PcbViewSettings, 'hiddenLayers' | 'hiddenGraphicLayers' | 'outlineHidden' | 'showHoles'>;
+
+/** The drill layer (brief 164) is what the view has always called its holes. */
+export function layerHidden(view: Shown, layer: PcbLayerKey): boolean {
   if (layer === 'outline') return view.outlineHidden;
+  if (layer === 'drill') return !view.showHoles;
   return isGraphicLayer(layer) ? view.hiddenGraphicLayers.includes(layer) : view.hiddenLayers.includes(layer);
 }
 
 /** The view change that shows a hidden layer or hides a shown one. */
-export function toggleLayer(view: Pick<PcbViewSettings, 'hiddenLayers' | 'hiddenGraphicLayers' | 'outlineHidden'>, layer: PcbLayerKey): Partial<PcbViewSettings> {
+export function toggleLayer(view: Shown, layer: PcbLayerKey): Partial<PcbViewSettings> {
   const hidden = layerHidden(view, layer);
   if (layer === 'outline') return { outlineHidden: !hidden };
+  if (layer === 'drill') return { showHoles: hidden };
   if (isGraphicLayer(layer)) return { hiddenGraphicLayers: hidden ? view.hiddenGraphicLayers.filter((item) => item !== layer) : [...view.hiddenGraphicLayers, layer] };
   return { hiddenLayers: hidden ? view.hiddenLayers.filter((item) => item !== layer) : [...view.hiddenLayers, layer] };
 }
 
 /** Every layer shown again — the default (brief 163). */
-export const showAllLayers = (): Partial<PcbViewSettings> => ({ hiddenLayers: [], hiddenGraphicLayers: [], outlineHidden: false });
+export const showAllLayers = (): Partial<PcbViewSettings> => ({ hiddenLayers: [], hiddenGraphicLayers: [], outlineHidden: false, showHoles: true });
+
+/** A hole of the board — what the drill layer holds — is greyed when another layer is shown alone. */
+export const holeMuted = (single: PcbLayerKey | null): boolean => single !== null && single !== 'drill';

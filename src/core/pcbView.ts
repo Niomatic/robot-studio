@@ -7,8 +7,11 @@ import { PCB_GRAPHIC_KINDS, PCB_GRAPHIC_LAYERS, type PcbGraphicKind, type PcbGra
 
 export const PCB_ROUTE_OPERATIONS = ['single', 'differential', 'tune-length', 'tune-pair', 'tune-skew'] as const;
 
-/** Any layer of the board: copper, silkscreen, mask, the fabrication drawing, or its outline (KiCad's Edge.Cuts, brief 161). */
-export type PcbLayerKey = PcbCopperLayer | PcbGraphicLayer | 'outline';
+/**
+ * Any layer of the board: copper, silkscreen, mask, the fabrication drawing, or one of its two mechanical layers — its outline
+ * (KiCad's Edge.Cuts, brief 161) and what is drilled through it (brief 164).
+ */
+export type PcbLayerKey = PcbCopperLayer | PcbGraphicLayer | 'outline' | 'drill';
 
 export interface PcbViewSettings {
   mode: '2d' | '3d';
@@ -71,7 +74,7 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
     if (patch.mode !== undefined && patch.mode !== '2d' && patch.mode !== '3d') throw new Error('PCB view mode must be 2d or 3d.');
     if (patch.view !== undefined && !['isometric', 'top', 'bottom'].includes(patch.view)) throw new Error('Unsupported PCB camera preset.');
     if (patch.activeLayer !== undefined && !layers.includes(patch.activeLayer)) throw new Error(`PCB layer ${patch.activeLayer} is not enabled on this board.`);
-    if (patch.currentLayer !== undefined && !(layers as string[]).includes(patch.currentLayer) && !(PCB_GRAPHIC_LAYERS as readonly string[]).includes(patch.currentLayer) && patch.currentLayer !== 'outline') throw new Error(`The current layer must be a copper layer of this board (${layers.join(', ')}), ${PCB_GRAPHIC_LAYERS.join(', ')} or outline.`);
+    if (patch.currentLayer !== undefined && !(layers as string[]).includes(patch.currentLayer) && !(PCB_GRAPHIC_LAYERS as readonly string[]).includes(patch.currentLayer) && patch.currentLayer !== 'outline' && patch.currentLayer !== 'drill') throw new Error(`The current layer must be a copper layer of this board (${layers.join(', ')}), ${PCB_GRAPHIC_LAYERS.join(', ')}, outline or drill.`);
     if (patch.hiddenLayers !== undefined && (!Array.isArray(patch.hiddenLayers) || patch.hiddenLayers.length > 6 || patch.hiddenLayers.some((layer) => !PCB_COPPER_LAYERS.includes(layer)))) throw new Error('Hidden PCB layers must name supported copper layers.');
     for (const key of ['showRatsnest', 'showReferences', 'showComponents', 'showCopper', 'showHoles', 'showPadLabels', 'singleLayer', 'outlineHidden', 'xray', 'realistic', 'routeAlternate', 'zonesPanel', 'graphicsPanel'] as const) if (patch[key] !== undefined && typeof patch[key] !== 'boolean') throw new Error(`PCB ${key} must be a boolean.`);
     if (patch.zoneTool !== undefined && patch.zoneTool !== null && !['pour', 'keepout'].includes(patch.zoneTool)) throw new Error('PCB zone tool must be pour, keepout or null.');
@@ -100,7 +103,7 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
   else if (patch?.currentLayer === undefined && patch?.graphicLayer !== undefined) view.currentLayer = patch.graphicLayer;
   if (patch?.currentLayer !== undefined && (layers as string[]).includes(patch.currentLayer)) view.activeLayer = patch.currentLayer as PcbCopperLayer;
   if (patch?.currentLayer !== undefined && (PCB_GRAPHIC_LAYERS as readonly string[]).includes(patch.currentLayer)) view.graphicLayer = patch.currentLayer as PcbGraphicLayer;
-  if (!(layers as string[]).includes(view.currentLayer) && !(PCB_GRAPHIC_LAYERS as readonly string[]).includes(view.currentLayer) && view.currentLayer !== 'outline') view.currentLayer = view.activeLayer;
+  if (!(layers as string[]).includes(view.currentLayer) && !(PCB_GRAPHIC_LAYERS as readonly string[]).includes(view.currentLayer) && view.currentLayer !== 'outline' && view.currentLayer !== 'drill') view.currentLayer = view.activeLayer;
   if (!layers.includes(view.routeViaLayer) || view.routeViaLayer === view.activeLayer) view.routeViaLayer = layers.find((layer) => layer !== view.activeLayer) ?? view.activeLayer;
   view.hiddenLayers = [...new Set(view.hiddenLayers)].filter((layer) => layers.includes(layer));
   view.focusedNetId = typeof view.focusedNetId === 'string' && nets.has(view.focusedNetId) ? view.focusedNetId : null;

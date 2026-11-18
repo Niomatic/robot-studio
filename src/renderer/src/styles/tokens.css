@@ -64,6 +64,10 @@
   --pcb-rule-area: #f0a640;
   /* The board's outline, KiCad's Edge.Cuts (brief 161): its yellow. */
   --pcb-edge-cuts: #e3d54a;
+  /* The drill layer (brief 164): the layer, its plated holes, its holes that are not plated. */
+  --pcb-drill: #f39a4a;
+  --pcb-drill-plated: #e8b84a;
+  --pcb-drill-npth: #4cc9e0;
   --pcb-2d-pad: #d7b962;
   --pcb-2d-drill: #0d1118;
   --pcb-2d-airwire: #9ca9bd;
@@ -197,6 +201,9 @@
   --pcb-drawing: #6f7b8f;
   --pcb-rule-area: #c77a12;
   --pcb-edge-cuts: #a89400;
+  --pcb-drill: #c46a1c;
+  --pcb-drill-plated: #b07f10;
+  --pcb-drill-npth: #0f8fa8;
   --pcb-2d-pad: #e0bc60;
   --pcb-2d-drill: #10151d;
   --pcb-2d-airwire: #a4aec0;

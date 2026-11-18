@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { DEFAULT_PCB_VIEW } from '@core/pcbView';
-import { layerHidden, maskShown, muted, padMuted, showAllLayers, singleLayerOf, toggleLayer, viaMuted } from './layerView';
+import { holeMuted, layerHidden, maskShown, muted, padMuted, showAllLayers, singleLayerOf, toggleLayer, viaMuted } from './layerView';
 
 it('draws the current layer alone, the rest greyed, and gives each layer an eye (brief 163)', () => {
   expect(singleLayerOf(DEFAULT_PCB_VIEW)).toBeNull();
@@ -17,7 +17,10 @@ it('draws the current layer alone, the rest greyed, and gives each layer an eye 
   expect(padMuted(mask, { drill: 1, side: 'top' })).toBe(true);
   expect([viaMuted('bottom'), viaMuted('top-silk'), viaMuted(null)]).toEqual([false, true, false]);
   // Every layer starts shown; an eye hides and shows it, the outline too.
-  for (const layer of ['top', 'top-silk', 'outline'] as const) {
+  // The drill layer (brief 164) holds the holes: shown alone, they are not greyed; its eye is the view's holes.
+  expect([holeMuted('drill'), holeMuted('top'), holeMuted(null)]).toEqual([false, true, false]);
+  expect(toggleLayer(DEFAULT_PCB_VIEW, 'drill')).toEqual({ showHoles: false });
+  for (const layer of ['top', 'top-silk', 'outline', 'drill'] as const) {
     expect(layerHidden(DEFAULT_PCB_VIEW, layer)).toBe(false);
     const hidden = { ...DEFAULT_PCB_VIEW, ...toggleLayer(DEFAULT_PCB_VIEW, layer) };
     expect(layerHidden(hidden, layer)).toBe(true);

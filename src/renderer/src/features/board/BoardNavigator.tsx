@@ -6,6 +6,8 @@ import { pcbUnits, formatPcbLength, formatPcbValue } from '@core/pcbUnits';
 import type { PcbLayerKey, PcbViewSettings } from '@core/pcbView';
 import type { ModuleLookup, Project } from '@core/types';
 import { BoardLayers } from './BoardLayers';
+import { pcbPads } from '@core/pcb';
+import { drillHoles } from './holes/drillModel';
 import { BoardNets } from './BoardNets';
 import { PartsTray } from './PartsTray';
 import './pcbNavigator.css';
@@ -36,7 +38,7 @@ export function BoardNavigator({ project, local, boardId, lookup, view, selectio
       event.preventDefault(); setTab(next); event.currentTarget.querySelector<HTMLButtonElement>('#pcb-nav-tab-' + next)?.focus();
     }}>{tabs.map((item) => <button key={item} id={'pcb-nav-tab-' + item} role="tab" aria-controls={'pcb-nav-panel-' + item} aria-selected={tab === item} tabIndex={tab === item ? 0 : -1} className={tab === item ? 'active' : ''} onClick={() => setTab(item)}>{item === 'nets' ? 'Nets' : item === 'components' ? 'Components' : 'Layers'}</button>)}</div>
     <div id={'pcb-nav-panel-' + tab} role="tabpanel" aria-labelledby={'pcb-nav-tab-' + tab}>
-      {tab === 'nets' ? <BoardNets project={local} lookup={lookup} focusedNetId={focusedNetId === undefined ? view.focusedNetId : focusedNetId} pickNet={pickNet ?? ((id) => changeView({ focusedNetId: id }))} pickPart={pickPart} focusNet={focusNet} focusPart={focusPart} /> : tab === 'layers' ? <BoardLayers stack={stack} pcb={local.pcb} view={view} change={changeView} select={selectLayer} menu={layerMenu} /> : <PartsTray parts={local.parts} pcb={local.pcb} lookup={lookup} selection={selection} onPick={pickPart} onPlace={placePart} onSchematic={schematic} onFocus={focusPart} />}
+      {tab === 'nets' ? <BoardNets project={local} lookup={lookup} focusedNetId={focusedNetId === undefined ? view.focusedNetId : focusedNetId} pickNet={pickNet ?? ((id) => changeView({ focusedNetId: id }))} pickPart={pickPart} focusNet={focusNet} focusPart={focusPart} /> : tab === 'layers' ? <BoardLayers stack={stack} pcb={local.pcb} view={view} change={changeView} select={selectLayer} menu={layerMenu} drills={drillHoles(local, lookup, pcbPads(local, lookup), pcbConfiguration(local.pcb).holes).length} /> : <PartsTray parts={local.parts} pcb={local.pcb} lookup={lookup} selection={selection} onPick={pickPart} onPlace={placePart} onSchematic={schematic} onFocus={focusPart} />}
     </div>
   </div><div className="pcb-nav-footer"><button className="btn sm" onClick={setup}><Layers size={14} />Stackup & board setup</button></div></aside>;
 }

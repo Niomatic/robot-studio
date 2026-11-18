@@ -17,7 +17,7 @@ import { BoardZonesArtwork } from './BoardZonesArtwork';
 import { BoardTeardrops } from './BoardTeardrops';
 import { slideCursor, trackCorners, type CopperHandle } from './copperHandles';
 import { NO_FINDINGS, NOTHING_CHANGED } from '@/ui/stable';
-import { muted, padMuted, singleLayerOf, viaMuted } from './layers/layerView';
+import { holeMuted, muted, padMuted, singleLayerOf, viaMuted } from './layers/layerView';
 
 const line = (points: Vec2[]) => points.map((point) => point.join(',')).join(' ');
 
@@ -125,7 +125,7 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
       const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
       return !def || !placement ? [] : resolvedFootprint(def).holes.map((hole) => {
         const at = padPosition(placement, hole.at);
-        return <circle key={part.id + '.' + hole.id} className="pcb-hole" cx={at[0]} cy={at[1]} r={hole.diameter / 2} fill="var(--bg-0)" stroke="var(--text-3)" strokeWidth={0.12} pointerEvents="none"><title>{part.id + '.' + hole.id + ' · module mounting bore Ø' + formatPcbLength(hole.diameter, units)}</title></circle>;
+        return <circle key={part.id + '.' + hole.id} className={'pcb-hole' + (holeMuted(single) ? ' pcb-muted' : '')} cx={at[0]} cy={at[1]} r={hole.diameter / 2} fill="var(--bg-0)" stroke="var(--text-3)" strokeWidth={0.12} pointerEvents="none"><title>{part.id + '.' + hole.id + ' · module mounting bore Ø' + formatPcbLength(hole.diameter, units)}</title></circle>;
       });
     })}
 
@@ -136,7 +136,7 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
 
     {selectedTrace && trackCorners(project, selectedTrace, pads.filter((pad) => pad.netId === selectedTrace.netId).map((pad) => [pad.x, pad.y] as Vec2)).map((at) => { const size = Math.max(selectedTrace.width, 7 / k); return <rect key={at.join(',')} className="pcb-track-corner" data-track-corner={selectedTrace.id} x={at[0] - size / 2} y={at[1] - size / 2} width={size} height={size} strokeWidth={1.2 / k} onPointerDown={(event) => press(event, selectedTrace.id, 'corner', at)} onClick={(event) => copperClick(event, selectedTrace.id)}><title>Drag this corner</title></rect>; })}
 
-    {view.showHoles && holes.map((hole) => <g key={hole.id} className="pcb-hole" pointerEvents="none">
+    {view.showHoles && holes.map((hole) => <g key={hole.id} className={'pcb-hole' + (holeMuted(single) ? ' pcb-muted' : '')} pointerEvents="none">
       <circle cx={hole.at[0]} cy={hole.at[1]} r={hole.diameter / 2} fill="var(--bg-0)" stroke="var(--text-3)" strokeWidth={0.12}><title>{hole.id + ' · nonplated mounting hole Ø' + formatPcbLength(hole.diameter, units)}</title></circle>
       {view.showReferences && <text className="pcb-hole-label" x={hole.at[0] + hole.diameter / 2 + 0.7} y={hole.at[1]} fill="var(--pcb-label)" fontSize={9 / k} dominantBaseline="middle">{hole.id}</text>}
     </g>)}

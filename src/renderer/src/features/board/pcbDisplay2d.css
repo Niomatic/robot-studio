@@ -21,3 +21,9 @@
 .pcb-workspace .pcb-muted { filter: grayscale(1); opacity: .28; pointer-events: none; }
 .pcb-workspace .pcb-eda-drawing .board-outline.edge-current { stroke: var(--pcb-edge-cuts); stroke-width: 2px; }
 .pcb-workspace .pcb-eda-drawing .board-outline.edge-hidden { stroke: none; }
+/* The drill layer (brief 164): the drill map, a mounting hole picked or moved. */
+.pcb-drill-map .plated circle { fill: var(--pcb-drill-plated); fill-opacity: .85; stroke: var(--bg-0); }
+.pcb-drill-map .npth circle { fill: none; stroke: var(--pcb-drill-npth); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.pcb-drill-map text { fill: var(--text); font-family: var(--mono); font-weight: 600; }
+.pcb-hole-picked { fill: none; stroke: var(--accent); }
+.pcb-hole-moving { fill: var(--bg-0); stroke: var(--accent); }

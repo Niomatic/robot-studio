@@ -45,3 +45,13 @@
 .pcb-outline-cutout { fill: var(--bg-1); stroke: var(--pcb-edge-cuts); cursor: move; }
 .pcb-outline-cutout.on { fill: var(--pcb-edge-cuts); }
 .pcb-outline-radius { fill: var(--pcb-edge-cuts); font-family: var(--font); font-weight: 600; }
+/* The drill table (brief 164): a row per size and plating. */
+.pcb-drill-table { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; }
+.pcb-drill-table li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 9px; padding: 7px 9px; }
+.pcb-drill-table li + li { border-top: 1px solid var(--line); }
+.pcb-drill-table span b { display: block; font-size: 11px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.pcb-drill-table span small { display: block; margin-top: 2px; font-size: 9px; color: var(--text-3); }
+.pcb-drill-table em { font: 600 12px var(--font); font-style: normal; color: var(--text); font-variant-numeric: tabular-nums; }
+.pcb-drill-swatch { width: 12px; height: 12px; border-radius: 50%; }
+.pcb-drill-swatch.plated { background: var(--pcb-drill-plated); }
+.pcb-drill-swatch.npth { border: 2px solid var(--pcb-drill-npth); }

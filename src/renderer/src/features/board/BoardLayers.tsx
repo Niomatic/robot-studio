@@ -14,6 +14,8 @@ import './graphics/graphics.css';
 
 interface Props {
   stack: PcbStack; pcb: Pick<Pcb, 'width' | 'height' | 'outline'>; view: PcbViewSettings; change(patch: Partial<PcbViewSettings>): void;
+  /** How many holes and vias are drilled (brief 164). */
+  drills: number;
   /** Makes a layer the current one; `open` also shows its Properties. */
   select(layer: PcbLayerKey, open?: boolean): void;
   /** The layer's right-click menu, at the pointer. */
@@ -25,7 +27,7 @@ interface Props {
  * the outline (brief 161). One of them is the current layer (brief 162): a click makes it so — an open layer panel follows —,
  * a double-click opens its Properties, a right-click its menu; its eye shows or hides it, every layer shown by default (brief 163).
  */
-export function BoardLayers({ stack, pcb, view, change, select, menu }: Props) {
+export function BoardLayers({ stack, pcb, view, change, select, menu, drills }: Props) {
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const toggle = (key: string) => setClosed((current) => { const next = new Set(current); if (next.has(key)) next.delete(key); else next.add(key); return next; });
   const options = [{ key: 'showReferences', label: view.mode === '3d' ? 'Identification overlay' : 'Reference labels' }, ...(view.mode === '2d' ? [{ key: 'singleLayer', label: 'Single layer mode' }, { key: 'showPadLabels', label: 'Pad numbers & net names' }] : []), { key: 'showComponents', label: view.mode === '3d' ? 'Component bodies' : 'Component courtyards' }, { key: 'showCopper', label: 'Copper tracks & vias' }, { key: 'showHoles', label: 'Drill & mounting holes' }, ...(view.mode === '2d' ? [{ key: 'showRatsnest', label: 'Airwires' }] : [{ key: 'xray', label: 'X-ray inner copper' }])] as { key: keyof PcbViewSettings; label: string }[];
@@ -47,9 +49,10 @@ export function BoardLayers({ stack, pcb, view, change, select, menu }: Props) {
         return <NavTreeItem key={layer}><div className={'pcb-layer-row ' + (view.currentLayer === layer ? 'active' : '') + (made ? '' : ' absent')}><button className="pcb-layer-name" aria-pressed={view.currentLayer === layer} title={made ? `The ${name.toLowerCase()} — double-click for its properties` : `This board has no ${name.toLowerCase()} — its properties can give it one`} {...pick(layer)}><i className="pcb-layer-dot pcb-graphic-dot" style={{ background: graphicLayerColor(layer) }} /><span>{name}</span>{!made && <small>None</small>}</button>{eye(layer, name)}</div></NavTreeItem>;
       })}
     </NavTreeGroup>
-    {/* The board's outline (brief 161): the cut a board house routes, KiCad's Edge.Cuts. */}
-    <NavTreeGroup label="Board shape" detail="Edge.Cuts · what is routed out" tone="var(--pcb-edge-cuts)" count={1 + (pcb.outline?.cutouts?.length ?? 0)} open={!closed.has('shape')} toggle={() => toggle('shape')}>
+    {/* The mechanical layers: the board's outline (brief 161), the cut a board house routes, and what is drilled (brief 164). */}
+    <NavTreeGroup label="Mechanical" detail="Edge.Cuts · drills" tone="var(--pcb-edge-cuts)" count={2} open={!closed.has('shape')} toggle={() => toggle('shape')}>
       <NavTreeItem><div className={'pcb-layer-row ' + (view.currentLayer === 'outline' ? 'active' : '')}><button className="pcb-layer-name" aria-pressed={view.currentLayer === 'outline'} title="The board's outline and cutouts — double-click to edit them on the board" {...pick('outline')}><i className="pcb-layer-dot" style={{ background: 'var(--pcb-edge-cuts)' }} /><span>Board outline</span><small>{describeOutline(pcb).split(' · ')[0]}</small></button>{eye('outline', 'board outline')}</div></NavTreeItem>
+      <NavTreeItem><div className={'pcb-layer-row ' + (view.currentLayer === 'drill' ? 'active' : '')}><button className="pcb-layer-name" aria-pressed={view.currentLayer === 'drill'} title="Every hole and via drilled through the board — double-click for the drill table" {...pick('drill')}><i className="pcb-layer-dot" style={{ background: 'var(--pcb-drill)' }} /><span>Drills</span><small>{drills} holes</small></button>{eye('drill', 'drills')}</div></NavTreeItem>
     </NavTreeGroup>
     <NavTreeGroup label="View objects" detail={view.mode === '3d' ? '3D board' : '2D layout'} tone="var(--text-3)" count={options.filter(({ key }) => !!view[key]).length} open={!closed.has('view')} toggle={() => toggle('view')}>
       {options.map(({ key, label }) => <NavTreeItem key={key}><label className="pcb-visibility"><input type="checkbox" checked={!!view[key]} onChange={(event) => change({ [key]: event.target.checked })} />{label}</label></NavTreeItem>)}
