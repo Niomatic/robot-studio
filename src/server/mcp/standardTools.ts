@@ -16,7 +16,7 @@ function valueOf(raw: string | number): number {
 }
 
 /** MCP tools for the standard library of board components (brief 134): what there is, and the part for one choice. */
-export function registerStandardTools(tool: ToolRegistrar, run: (cmd: Command) => Record<string, unknown>): void {
+export function registerStandardTools(tool: ToolRegistrar, run: (cmd: Command) => Record<string, unknown>, mainBoard?: () => string): void {
   tool(
     'list_standard_components',
     {
@@ -67,7 +67,7 @@ export function registerStandardTools(tool: ToolRegistrar, run: (cmd: Command) =
         dielectric: z.string().optional().describe('Ceramic chip capacitors: x7r (default), x5r or c0g'),
         place: z.boolean().optional().describe('Also add one to the project'),
         name: z.string().optional().describe('With place: what the part is for, e.g. "OE pull-up"'),
-        boardId: z.string().optional().describe('With place: the board it is on (see list_boards)'),
+        boardId: z.string().optional().describe('With place: the board it is on (see list_boards); the main board when left out — a resistor, capacitor or inductor is always on a board'),
         schematicSheetId: z.string().optional().describe('With place: the drawing sheet within boardId'),
       },
     },
@@ -83,7 +83,8 @@ export function registerStandardTools(tool: ToolRegistrar, run: (cmd: Command) =
         footprint: { name: part.pkg.footprint, mounting: def.specs.mounting, pads: def.footprint!.pads, courtyard: def.footprint!.courtyard },
         about: def.description,
       };
-      if (a.place) out.part = run({ type: 'part.add', moduleId: def.id, name: a.name, boardId: a.boardId, schematicSheetId: a.schematicSheetId });
+      // A passive lives on a board (brief 170): left unassigned it would be on no board's schematic until it was placed.
+      if (a.place) out.part = run({ type: 'part.add', moduleId: def.id, name: a.name, boardId: a.boardId ?? mainBoard?.(), schematicSheetId: a.schematicSheetId });
       return out;
     },
   );

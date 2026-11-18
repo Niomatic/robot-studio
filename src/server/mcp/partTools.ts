@@ -10,7 +10,7 @@ export function registerAddPartTool(tool: ToolRegistrar, run: (cmd: Command) => 
   tool(
     'add_part',
     {
-      description: 'Place a catalog module in the assembly. Without a position the part is put on a free spot of the ground plane. Returns the new part id.',
+      description: 'Place a catalog module in the assembly. Without a position the part is put on a free spot of the ground plane. Returns the new part id. A part with electrical pins is on a board only with boardId (list_boards) — then it is drawn on that board\'s schematic (schematicSheetId: which page) and can be placed on its PCB; without it, it stays off-board (Modules, Actuators, Batteries) until place_on_pcb puts it on a board. Components of a circuit board — passives, chips, connectors — take boardId.',
       write: true,
       input: {
         moduleId: z.string(),

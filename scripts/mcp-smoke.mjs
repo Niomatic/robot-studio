@@ -74,8 +74,8 @@ if (demo) {
 
   const mount = await call('create_parametric_part', { template: 'nema17_mount', name: 'Motor mount', material: 'steel' });
   const P2 = mount.part.id;
+  // Mated, the mount is held where the plate's port puts it: a mate is a constraint (brief 32), it is not slid along afterwards.
   await call('mate_parts', { a: `${P1}.top`, b: `${P2}.base` });
-  await call('update_part', { partId: P2, position: [55, 0, 4] });
 
   const M1 = (await call('add_part', { moduleId: 'motor.stepper.nema17-40', name: 'X axis motor' })).id;
   const mated = await call('mate_parts', { a: `${P2}.motor_face`, b: `${M1}.face` });
@@ -89,9 +89,9 @@ if (demo) {
   const coaxial = Math.abs(bore.worldPosition[1] - shaft.worldPosition[1]) < 0.01 && Math.abs(bore.worldPosition[2] - shaft.worldPosition[2]) < 0.01;
   check(coaxial, 'pulley bore is coaxial with the motor shaft', `bore at ${JSON.stringify(bore.worldPosition)}`);
 
-  // Moving the mount must carry the motor and the pulley with it.
+  // Moving the plate must carry the mount, the motor and the pulley mated to it (a mated part itself is held).
   const before = (await call('get_part', { partId: T1 })).position;
-  await call('update_part', { partId: P2, position: [60, 0, 4] });
+  await call('update_part', { partId: P1, position: [5, 0, 0] });
   const after = (await call('get_part', { partId: T1 })).position;
   check(Math.abs(after[0] - before[0] - 5) < 0.01, 'mated parts follow their parent', `pulley x ${before[0]} → ${after[0]}`);
 

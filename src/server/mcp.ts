@@ -29,7 +29,9 @@ import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerBuildTools } from './mcp/buildTools';
 import { registerExtensionTools } from './mcp/extensionTools';
 import { registerWireTools } from './mcp/wireTools';
+import { boardById } from '@core/boards';
 import { registerCatalogTools } from './mcp/catalogTools';
+import { registerProjectLibraryTools } from './mcp/projectLibraryTools';
 import { registerStandardTools } from './mcp/standardTools';
 import { registerBearingTools } from './mcp/bearingTools';
 import { registerFastenerTools } from './mcp/fastenerTools';
@@ -41,6 +43,7 @@ import { registerSchematicTools } from './mcp/schematicTools';
 import { registerSchematicAppearanceTools } from './mcp/schematicAppearanceTools';
 import { registerSchematicOverviewTools } from './mcp/schematicOverviewTools';
 import { registerPcbConfigurationTools } from './mcp/pcbConfigurationTools';
+import { registerPcbHoleTools } from './mcp/pcbHoleTools';
 import { registerElectricalTools } from './mcp/electricalTools';
 import { registerFirmwareFileTools } from './mcp/firmwareFileTools';
 import { registerFirmwareTools } from './mcp/firmwareTools';
@@ -158,7 +161,8 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
     registry?.push({ name, description: opts.description.split('\n')[0], write });
     server.registerTool(
       name,
-      { description: opts.description, inputSchema: (opts.input ?? {}) as S, annotations: { readOnlyHint: !write, openWorldHint: false } },
+      // Strict (brief 170): an argument a tool does not take is refused by its name, not dropped — dropped, a call half did what was asked.
+      { description: opts.description, inputSchema: z.object(opts.input ?? {}).strict() as unknown as S, annotations: { readOnlyHint: !write, openWorldHint: false } },
       (async (args: Record<string, unknown>): Promise<ToolResult> => {
         const t0 = Date.now();
         const revBefore = store.rev;
@@ -189,7 +193,8 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerRecentTools(tool, ctx);
   registerJobTools(tool, ctx);
   registerCatalogTools(tool, ctx, run);
-  registerStandardTools(tool, run);
+  registerProjectLibraryTools(tool, ctx, run);
+  registerStandardTools(tool, run, () => boardById(ctx.store.project).id);
   registerBearingTools(tool, run);
   registerFastenerTools(tool, run);
   if (ctx.libraries) registerLibraryTools(tool, ctx.libraries, ctx.approvals);
@@ -199,6 +204,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerSchematicAppearanceTools(tool, ctx, run);
   registerSchematicOverviewTools(tool, ctx, run);
   registerPcbConfigurationTools(tool, ctx, run);
+  registerPcbHoleTools(tool, ctx, run);
   registerElectricalTools(tool, ctx);
   registerSolidTools(tool, ctx);
   if (ctx.clearance) registerClearanceTools(tool, ctx.clearance);

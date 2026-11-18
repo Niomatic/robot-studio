@@ -206,6 +206,21 @@ export class ProjectStore extends EventEmitter {
     return def;
   }
 
+  /**
+   * Takes a module out of the user library (brief 170): the file define_module wrote for it. A module written by hand among others
+   * in a file of the person's own is left to them, and said so.
+   */
+  removeLibraryModule(id: string): void {
+    if (!this.library.some((m) => m.id === id)) throw new Error(`"${id}" is not in the user library.`);
+    const file = join(this.libraryDir, `${id}.json`);
+    let raw: unknown;
+    try { raw = JSON.parse(readFileSync(file, 'utf8')); } catch { raw = null; }
+    if (!raw || typeof raw !== 'object' || (raw as { id?: unknown }).id !== id) throw new Error(`"${id}" is defined in a library file together with other modules; edit that file in ${this.libraryDir}.`);
+    rmSync(file);
+    this.loadLibrary();
+    this.emit('catalog');
+  }
+
   // ───────────── state ─────────────
 
   get state(): ProjectState {
