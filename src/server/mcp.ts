@@ -66,6 +66,8 @@ import type { DrcService } from './board/DrcService';
 import type { ErcService } from './kicad/ErcService';
 import { registerDrcTools } from './mcp/drcTools';
 import { registerErcTools } from './mcp/ercTools';
+import { registerKicadLibraryTools } from './mcp/kicadLibraryTools';
+import type { KicadLibraries } from './kicad/KicadLibraries';
 import { registerPnsTools } from './mcp/pnsTools';
 import type { PnsRoutingService } from './pns/PnsRoutingService';
 import { registerPhysicsTools } from './mcp/physicsTools';
@@ -104,6 +106,9 @@ export interface McpContext {
   drc?: DrcService;
   /** KiCad's electrical rule check of the schematic, kept (brief 166). */
   erc?: ErcService;
+  kicadLibraries?: KicadLibraries;
+  /** A KiCad schematic or project opened as a new project (brief 166, S3d). */
+  openKicad?: (path: string, origin: string) => Promise<Record<string, unknown>>;
   build: BuildService;
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
@@ -230,6 +235,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPcbFinishingTools(tool, ctx, run);
   if (ctx.drc) registerDrcTools(tool, ctx.drc);
   if (ctx.erc) registerErcTools(tool, ctx.erc, store, run);
+  if (ctx.kicadLibraries) registerKicadLibraryTools(tool, ctx.kicadLibraries, run);
   registerPcbGraphicTools(tool, ctx, run);
   registerPcbRuleTools(tool, ctx, run);
   registerPcbOutlineTools(tool, run);

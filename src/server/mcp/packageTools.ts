@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import { ARCHIVE_EXTENSION, FOLDERS, MANIFEST_NAME } from '@core/package';
+import { isKicadPath } from '../kicad/KicadSchematicImport';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 const MAX_CHARS = 60_000;
@@ -41,10 +42,10 @@ export function registerPackageTools(tool: ToolRegistrar, ctx: McpContext): void
   tool(
     'open_project',
     {
-      description: `Open a project from disk: the path of a project folder's ${MANIFEST_NAME}, of the folder itself, or of an exported ${ARCHIVE_EXTENSION} file (it is unpacked into the projects folder) — told apart by what the file holds. Older files open too: a project.robotstudio manifest, a .robotstudio.zip export, a single-file project from before packages (converted beside itself). The current project stays saved on disk.`,
+      description: `Open a project from disk: the path of a project folder's ${MANIFEST_NAME}, of the folder itself, or of an exported ${ARCHIVE_EXTENSION} file (it is unpacked into the projects folder) — told apart by what the file holds. Older files open too: a project.robotstudio manifest, a .robotstudio.zip export, a single-file project from before packages (converted beside itself). A KiCad schematic (.kicad_sch, its root sheet) or KiCad project (.kicad_pro) is read into a new project: each page of its hierarchy a page of one board, each component a part under its own reference with its symbol and footprint, each net a net — symbols where KiCad has them, the wires drawn again by the studio; what could not be taken over comes back as warnings. KiCad 9 or newer reads it; nothing of the KiCad project is written to. The current project stays saved on disk.`,
       write: true,
       input: { path: z.string() },
     },
-    (a) => ({ file: store.openFile(a.path, 'mcp'), name: store.project.name, parts: store.project.parts.length }),
+    async (a) => isKicadPath(a.path) && ctx.openKicad ? ctx.openKicad(a.path, 'mcp') : ({ file: store.openFile(a.path, 'mcp'), name: store.project.name, parts: store.project.parts.length }),
   );
 }

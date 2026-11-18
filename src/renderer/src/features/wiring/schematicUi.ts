@@ -8,7 +8,7 @@ export type SchematicAddKind = 'board' | 'sheet' | 'component' | 'actuator' | 'b
 export const SCHEMATIC_ADD_KINDS: { kind: SchematicAddKind; name: string; description: string }[] = [
   { kind: 'board', name: 'Control board', description: 'An independent PCB with its own schematic sheets.' },
   { kind: 'sheet', name: 'Sheet', description: 'A schematic page inside a control board.' },
-  { kind: 'component', name: 'Board component', description: 'A resistor, capacitor or connector on a board sheet.' },
+  { kind: 'component', name: 'Board component', description: 'A resistor, capacitor, connector or chip on a board sheet.' },
   { kind: 'actuator', name: 'Actuator', description: 'A motor or servo with one device workspace.' },
   { kind: 'battery', name: 'Battery', description: 'A power pack in its own dedicated group.' },
   { kind: 'module', name: 'Module', description: 'A bought assembly with a predefined external pinout.' },

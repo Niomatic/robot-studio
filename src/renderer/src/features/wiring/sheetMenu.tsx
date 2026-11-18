@@ -10,7 +10,7 @@ import { SchematicIcon } from '@/features/wiring/SchematicIcons';
 import type { SchematicManageTarget } from '@/features/wiring/schematicUi';
 
 /** What can be added where the sheet was right-clicked (brief 166). */
-export type AddHere = 'resistor' | 'capacitor' | 'inductor' | 'catalogue' | 'module';
+export type AddHere = 'resistor' | 'capacitor' | 'inductor' | 'catalogue' | 'kicad' | 'module';
 
 /** What a schematic sheet can do from its right-click menu; the sheet supplies each. */
 export interface SheetActions {
@@ -173,6 +173,7 @@ function addItems(act: SheetActions): MenuItem[] {
     family('capacitor', 'Add a capacitor here…', 'component'),
     family('inductor', 'Add an inductor here…', 'component'),
     family('catalogue', 'Add a component from the catalogue…', 'component'),
+    family('kicad', 'Add a part from KiCad’s libraries…', 'component'),
     family('module', 'Add a module here…', 'module'),
     { label: 'Write a note here…', icon: <StickyNote size={ICON} />, run: act.noteHere },
     submenu('Draw from here', <PenLine size={ICON} />, [

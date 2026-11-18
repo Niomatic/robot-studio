@@ -13,8 +13,8 @@ label at that pin. Part ids are reference designators that never change (AGENTS.
 (renumbering) is not built. What follows keeps both.
 
 Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** built for brief 166 (S2 on the owner's "Start S2" the same day) · **S3** the step
-the owner started the same day ("Start S3"), built in batches — **S3a**, **S3b** and **S3c** built (the symbol editor, turned connectors), **S3d** still to come: KiCad's
-symbol libraries and several units of a chip; opening a `.kicad_sch`.
+the owner started the same day ("Start S3"), built in batches — **S3a**, **S3b**, **S3c** (the symbol editor, turned connectors) and **S3d** (KiCad's
+symbol libraries, several units of a chip, opening a `.kicad_sch`) built.
 
 ## 1. Placing
 
@@ -26,7 +26,9 @@ symbol libraries and several units of a chip; opening a `.kicad_sch`.
 | Copy, paste at the pointer, duplicate, with the connections among the copies | ✓ | brief 150 |
 | Power ports (GND, +3V3 …) | S1 | as the pin's "Connect to GND / +3V3 …" (see the model above): the power symbol is drawn at the pin |
 | Net labels | S1 | as the pin's "Connect to a net…": a dialog of the nets, searched, grouped as supplies and signals |
-| Several units of one chip (an op-amp's A / B), a part's alternate symbol | ✗ S3c | a module has one symbol |
+| Several units of one chip (an op-amp's A / B) | S3d | one box of all its units, each pin saying its unit ("- A", "OUT B"); a unit of supplies alone (V+, V−) says none. Placing each unit apart is not built |
+| A part's alternate symbol (KiCad's De Morgan drawing) | ✗ | the normal drawing is read |
+| **A part of KiCad's libraries** | S3d | Add → Board component → From KiCad, and "Add a part from KiCad's libraries…" on the sheet's right-click: some 20,000 symbols searched by name, description and keywords; the footprint chosen among those KiCad gives it, likeliest first; the symbol drawn and the footprint to scale before it is added; it becomes a module of the project |
 
 ## 2. Connecting
 
@@ -102,12 +104,12 @@ symbol libraries and several units of a chip; opening a `.kicad_sch`.
 | --- | --- | --- |
 | KiCad schematic, PDF, SVG, netlist, parts list | ✓ | brief 120 |
 | Notes in the KiCad schematic | S1 | |
-| Open a `.kicad_sch` a person brings | ✗ S3d | the IMP0 reader exists (`spikes/kicad-import`) |
-| KiCad's symbol libraries | ✗ S3c | |
+| Open a `.kicad_sch` a person brings | S3d | Open project takes a `.kicad_sch` or `.kicad_pro`: kicad-cli's netlist says what is connected, the sheet files how each symbol is drawn and where; a new project of one board, a page per page of the hierarchy, parts under KiCad's references, every net kept (pin for pin, and back through the studio's export); the wires are drawn again |
+| KiCad's symbol libraries | S3d | read where KiCad installs them; footprints from KiCad's or the project's own `fp-lib-table` |
 
 ## 9. The right-click menus (brief 123), as they are after S1
 
-- **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, Module, Note, Draw from
+- **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, a part from KiCad's libraries, Module, Note, Draw from
   here ▸ (a line, an arrow, a rectangle, a bus); Paste here; New page of this board; Frame and title block…; Find…; Electrical rule
   check; Select all; Fit; 100 %; the pins shown.
 - **A pin** — Connect from here (a wire with corners), Connect to GND / the board's supplies, Connect to a net…,
@@ -137,4 +139,5 @@ S3a added `set_schematic_erc_settings` / `get_schematic_erc_settings` and `repea
 `set_pcb_configuration` routing, and `get_schematic_sheet` gives each net's. S3b added `set_schematic_bus` /
 `remove_schematic_buses` and `diagonal` on drawn runs; a page's buses are in its sheet, and its drawing says which nets are
 drawn on a bus, with their entries. S3c added `set_schematic_symbol`; a header turns through `update_part`'s
-`schematic.rotation`.
+`schematic.rotation`. S3d added `search_kicad_symbols`, `get_kicad_symbol` and `add_kicad_symbol`; `open_project` opens a
+`.kicad_sch` or `.kicad_pro`.

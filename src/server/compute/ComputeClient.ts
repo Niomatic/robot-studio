@@ -14,6 +14,10 @@ export class WorkerCompute implements ComputeApi {
   distanceField(mesh: { positions: Float32Array; indices: Uint32Array }, cell?: number) {
     return this.host.call('distanceField', [mesh, cell]) as ReturnType<ComputeApi['distanceField']>;
   }
+
+  kicadProject(input: Parameters<ComputeApi['kicadProject']>[0]) {
+    return this.host.call('kicadProject', [input]) as ReturnType<ComputeApi['kicadProject']>;
+  }
 }
 
 /** In a worker thread when the built worker sits next to the running bundle (the app); in the calling thread otherwise (the headless tests, a dev session started before the worker existed). */

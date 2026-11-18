@@ -22,6 +22,9 @@ import { PnsUiSessions } from './pns/PnsUiSessions';
 import { ZoneFillService, type ZoneFillArgs } from './zones/ZoneFillService';
 import { DrcService } from './board/DrcService';
 import { ErcService } from './kicad/ErcService';
+import { KicadLibraries } from './kicad/KicadLibraries';
+import { symbolOriginAt } from '@core/schematic';
+import { isKicadPath, openKicadSchematic } from './kicad/KicadSchematicImport';
 import type { SchematicErcResult } from '@core/schematicErc';
 import { nativeStepSchema } from './mcp/pnsTools';
 import { exportDownloadFile } from './board/exportDownload';
@@ -167,6 +170,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const drc = new DrcService(store, eda, jobs, zones);
   const kicad = new KicadService(store, eda, solids.exportsDir);
   const erc = new ErcService(store, jobs, join(dirname(solids.exportsDir), 'tools'));
+  const kicadLibraries = new KicadLibraries(jobs, join(dirname(solids.exportsDir), 'tools'));
+  // One worker thread for the pure computations too heavy for this one (brief 154).
+  const compute = createCompute();
+  const openKicad = (path: string, origin: string) => openKicadSchematic(path, { store, libraries: kicadLibraries, compute, jobs, toolsDir: join(dirname(solids.exportsDir), 'tools') }, origin);
   const clearance = new ClearanceService(store, kernel, solids);
   const drawings = new DrawingService(store, kernel, solids);
   const language = new LanguageService(store, opts.dataDir);
@@ -186,14 +193,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // The robot driven in the physics engine for the Controls place: runs only while a window asks for it.
   const drive = new DriveService(store, createDrive());
   // Wires against the solids they run past: which one runs into what, and moving one clear.
-  const wires = new WireService(store, solids, opts.dataDir, createCompute());
+  const wires = new WireService(store, solids, opts.dataDir, compute);
   const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), new ToleranceAnalyzer(drawings), physics, travel], jobs);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   // Which places and files are in a window of their own, and where a place is shown when it is asked for.
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, drc, erc, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, drc, erc, kicadLibraries, openKicad, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -370,6 +377,15 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'pcb.zones.fill': (input: { projectId?: string; boardId?: string }) => zones.fill(input, 'ui'),
     'pcb.drc.run': (input: { projectId?: string; boardId?: string }) => drc.run(input, 'ui'),
     'sch.erc.run': (input: { projectId?: string }) => erc.run(input),
+    // KiCad's own libraries (brief 166, S3d): searched, a symbol's details, a part of one added.
+    'kicad.symbols.search': (input: { query: string; limit?: number }) => kicadLibraries.search(String(input?.query ?? ''), input?.limit),
+    'kicad.symbols.details': (input: { library: string; name: string }) => kicadLibraries.details(input.library, input.name),
+    'kicad.symbols.preview': (input: { library: string; name: string; footprint?: string | null }) => kicadLibraries.module(input.library, input.name, input.footprint),
+    // `at` is the point right-clicked on the sheet: the symbol is centred there.
+    'kicad.symbols.add': async (input: { library: string; name: string; footprint?: string | null; partName?: string; boardId?: string; sheetId?: string; at?: { x: number; y: number } }) => {
+      const { module, warnings } = await kicadLibraries.module(input.library, input.name, input.footprint);
+      return { ...store.dispatch({ type: 'part.addModule', module, ...(input.partName ? { name: input.partName } : {}), ...(input.boardId ? { boardId: input.boardId } : {}), ...(input.sheetId ? { schematicSheetId: input.sheetId } : {}), ...(input.at ? { schematic: symbolOriginAt(module, input.at) } : {}) }, 'ui'), warnings };
+    },
     'pcb.zones.stitch': (input: Required<Pick<ZoneFillArgs, 'stitching'>> & ZoneFillArgs) => { if (!input?.stitching) throw new Error('Stitching needs its settings.'); return zones.fill(input, 'ui'); },
     'pcb.zones.start': (input: { projectId?: string; boardId?: string }) => zones.start(input, 'ui'),
     'pcb.zones.job': (input: { id: string }) => zones.job(input.id),
@@ -466,6 +482,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       if (!hooks.pickOpenFile) throw new Error('Opening files needs the desktop app.');
       const path = await hooks.pickOpenFile(store.projectsDir, 'project');
       if (!path) return { cancelled: true };
+      // A KiCad schematic is read into a new project of its own (brief 166, S3d).
+      if (isKicadPath(path)) return openKicad(path, 'ui');
       return { path: store.openFile(path, 'ui') };
     },
     'project.export': async () => {

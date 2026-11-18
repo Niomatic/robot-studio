@@ -39,7 +39,9 @@ export function schematicSheetOfPart(project: Project, partId: string): { boardI
 
 export function partsForSchematicSheet(project: Project, boardId: string, sheetId?: string): PartInstance[] {
   const sheet = schematicSheetById(project, boardId, sheetId);
-  return partsForBoard(project, boardId).filter((part) => schematicSheetOfPart(project, part.id)?.sheetId === sheet.id);
+  // As schematicSheetOfPart says it, for the board's parts at once: a page the part names, else the board's first.
+  const sheets = boardSheets(project, boardId), named = new Set(sheets.map((item) => item.id));
+  return partsForBoard(project, boardId).filter((part) => (part.schematicSheetId && named.has(part.schematicSheetId) ? part.schematicSheetId : sheets[0].id) === sheet.id);
 }
 
 /** Drawing-only projection. The board's complete PCB remains canonical and is never split by page. */

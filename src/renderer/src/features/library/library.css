@@ -55,3 +55,20 @@
 .footprint-preview-marks { fill: var(--pcb-2d-silk); font-family: var(--font); font-weight: 500; }
 .footprint-preview-pad { fill: var(--pcb-2d-pad); }
 .footprint-preview-drill { fill: var(--pcb-2d-drill); }
+
+/* A part of KiCad's own libraries (brief 166, S3d): a search, its results, the footprint and the part as it will be drawn. */
+.kicad-search { display: flex; align-items: center; gap: 8px; color: var(--text-3); }
+.kicad-search input { flex: 1; }
+.kicad-results { height: 196px; overflow: auto; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.kicad-result { position: relative; display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; padding: 6px 30px 6px 8px; border: 0; border-radius: 3px; background: none; color: var(--text-2); text-align: left; cursor: pointer; }
+.kicad-result:hover { background: var(--bg-3); }
+.kicad-result.active { background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); }
+.kicad-result b { display: block; overflow: hidden; font-size: 11.5px; font-weight: 600; color: var(--text); white-space: nowrap; text-overflow: ellipsis; }
+.kicad-result.active b { color: var(--accent); }
+.kicad-result small { display: block; margin-top: 2px; overflow: hidden; font-size: 10px; color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
+.kicad-result em { overflow: hidden; font-size: 11px; font-style: normal; line-height: 1.4; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.kicad-tick { position: absolute; top: 50%; right: 9px; margin-top: -7px; color: var(--accent); }
+.kicad-note { margin: 8px 6px; font-size: 11px; line-height: 1.5; color: var(--text-3); }
+small.kicad-note { margin: 0; }
+.kicad-preview-art { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kicad-preview-art .std-tile { height: 150px; }

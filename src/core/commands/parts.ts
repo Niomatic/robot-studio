@@ -95,7 +95,7 @@ function symbolPlace(sheet: Project, lookup: ModuleLookup, part: PartInstance, d
 }
 
 /** Where a new symbol goes when somebody pointed at a place: there, or the nearest free place around it, else the next free place. */
-function symbolPlaceNear(sheet: Project, lookup: ModuleLookup, part: PartInstance, def: ModuleDef, at: { x: number; y: number }): { x: number; y: number } {
+export function symbolPlaceNear(sheet: Project, lookup: ModuleLookup, part: PartInstance, def: ModuleDef, at: { x: number; y: number }): { x: number; y: number } {
   if (!at || !Number.isFinite(at.x) || !Number.isFinite(at.y) || Math.abs(at.x) > 1e5 || Math.abs(at.y) > 1e5) throw new Error('schematic is { x, y }: finite sheet coordinates within ±100000.');
   return schematicSlotNear(sheet, lookup, def, at, touchesNothing(sheet, lookup, part, def)) ?? symbolPlace(sheet, lookup, part, def);
 }

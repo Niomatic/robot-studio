@@ -69,11 +69,11 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
   it('offers the empty sheet what can be added there first, then paste, a new page, find and the view (brief 166)', () => {
     const { project, act } = setup();
     expect(labels(sheetMenu(project, on({}), act).items)).toEqual([
-      'Add a resistor here…', 'Add a capacitor here…', 'Add an inductor here…', 'Add a component from the catalogue…', 'Add a module here…', 'Write a note here…', 'Draw from here', '—',
+      'Add a resistor here…', 'Add a capacitor here…', 'Add an inductor here…', 'Add a component from the catalogue…', 'Add a part from KiCad’s libraries…', 'Add a module here…', 'Write a note here…', 'Draw from here', '—',
       'New page of this board…', 'Frame and title block…', 'Find…', 'Electrical rule check', 'Select all', '—', 'Fit view', 'Actual size', 'Show all pins',
     ]);
     const menu = sheetMenu(project, on({}), { ...act, paste: vi.fn() });
-    expect(labels(menu.items).slice(8, 10)).toEqual(['Paste here', '—']);
+    expect(labels(menu.items).slice(9, 11)).toEqual(['Paste here', '—']);
     pick(pick(menu.items, 'Draw from here').items!, 'An arrow').run();
     expect(act.drawShape).toHaveBeenCalledWith('arrow');
     pick(menu.items, 'Frame and title block…').run();

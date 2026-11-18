@@ -29,14 +29,19 @@ export function boardLayout(project: Project, id?: string): Pcb {
 
 export function boardOfPart(project: Project, partId: string): string | null {
   const part = project.parts.find((part) => part.id === partId);
-  if (!part) return null;
-  if (part.boardId && projectBoards(project).some((board) => board.id === part.boardId)) return part.boardId;
-  return projectBoards(project).find((board) => boardLayout(project, board.id).placements[partId])?.id ?? null;
+  return part ? boardOfInstance(project, part, projectBoards(project)) : null;
+}
+
+/** The board a part is on: the one it names when that board exists, else the one whose layout places it. */
+function boardOfInstance(project: Project, part: PartInstance, boards: Board[]): string | null {
+  if (part.boardId && boards.some((board) => board.id === part.boardId)) return part.boardId;
+  return boards.find((board) => boardLayout(project, board.id).placements[part.id])?.id ?? null;
 }
 
 export function partsForBoard(project: Project, boardId: string | null): PartInstance[] {
   if (boardId !== null) boardById(project, boardId);
-  return project.parts.filter((part) => boardOfPart(project, part.id) === boardId);
+  const boards = projectBoards(project);
+  return project.parts.filter((part) => boardOfInstance(project, part, boards) === boardId);
 }
 
 /** A derived view for existing sheet/EDA functions; never store this as a project. */

@@ -97,6 +97,8 @@ async function main(): Promise<void> {
     project: [
       { name: 'Robot Studio project', extensions: ['rsproj', 'robotstudio'] },
       { name: 'Older Robot Studio export', extensions: ['zip'] },
+      // A KiCad schematic, read into a new project (brief 166, S3d).
+      { name: 'KiCad schematic or project', extensions: ['kicad_sch', 'kicad_pro'] },
     ],
     archive: [{ name: 'Robot Studio project', extensions: ['robotstudio'] }],
     step: [{ name: 'STEP model', extensions: ['step', 'stp'] }],

@@ -231,6 +231,8 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
   if (raw.mass_g !== undefined) out.mass_g = num(raw.mass_g, 'mass_g', 0);
   if (pins?.length) out.pins = pins;
   if (raw.schematicSymbol !== undefined) out.schematicSymbol = normalizeSchematicSymbol(raw.schematicSymbol, pins ?? []);
+  // The order a box lays its pins out in (brief 166, S3c/S3d): pins of the module only.
+  if (Array.isArray(raw.schematicPinOrder) && pins?.length) out.schematicPinOrder = raw.schematicPinOrder.map(String).filter((id: string) => pins.some((pin) => pin.id === id));
   if (raw.electricalRole !== undefined) {
     if (!isElectricalRole(raw.electricalRole)) throw new Error(`electricalRole must be one of ${ELECTRICAL_ROLES.join(', ')}.`);
     if (!pins?.length) throw new Error('electricalRole requires declared electrical pins.');

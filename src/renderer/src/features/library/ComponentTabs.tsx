@@ -1,11 +1,11 @@
-import { Package } from 'lucide-react';
+import { Library, Package } from 'lucide-react';
 import { FAMILIES, type FamilyId, type StdFamily } from '@core/library/electrical';
 import { turnedGraphic } from '@core/symbols';
 import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
 import { Tabs } from '@/ui/Tabs';
 
-/** Where a board component comes from: a family of the standard library, or the catalogue (brief 140). */
-export type ComponentSource = FamilyId | 'catalogue';
+/** Where a board component comes from: a family of the standard library, the catalogue (brief 140), or KiCad's libraries (brief 166, S3d). */
+export type ComponentSource = FamilyId | 'catalogue' | 'kicad';
 
 /** A family's symbol laid flat, its strokes thickened to read at the size of an icon. */
 function FamilySymbol({ family }: { family: StdFamily }) {
@@ -27,6 +27,7 @@ export function ComponentTabs({ source, onPick }: { source: ComponentSource; onP
       tabs={[
         ...FAMILIES.map((family) => ({ id: family.family, label: family.plural, icon: <FamilySymbol family={family} />, title: `Standard ${family.plural.toLowerCase()} from the library: the kind, the package and the value` })),
         { id: 'catalogue', label: 'From the catalogue', icon: <Package size={15} />, title: 'Connectors and every other part of the catalogue', end: true },
+        { id: 'kicad', label: 'From KiCad', icon: <Library size={15} />, title: 'Any symbol of KiCad’s own libraries — chips, regulators, interfaces, sensors — with its footprint', end: true },
       ]}
     />
   );

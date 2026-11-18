@@ -12,3 +12,4 @@
 .tab:focus-visible { outline: 1px solid var(--accent); outline-offset: -3px; border-radius: 4px; }
 /* A tab of another kind than the rest stands apart at the end of the row. */
 .tab.end { margin-left: auto; }
+.tab.end + .tab.end { margin-left: 0; }
