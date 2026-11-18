@@ -1,5 +1,6 @@
 import { Box3, Matrix4, Vector3 } from 'three';
 import { boardById, projectForBoard } from '@core/boards';
+import { boardShape } from '@core/pcbOutline';
 import { electricalRole } from '@core/electricalRole';
 import { footprintSize, geometryBounds, unionBounds } from '@core/geometry';
 import { DEG2RAD, poseMatrix } from '@core/math';
@@ -33,6 +34,8 @@ export interface Board3DScene {
   zones?: { id: string; layer: PcbCopperLayer; polygons: PcbPolygon[] }[];
   regionOutlines?: { id: string; layer: PcbCopperLayer; kind: 'zone' | 'keepout'; polygon: PcbPolygon }[];
   zoneFillStatus?: 'unfilled' | 'stale' | 'current';
+  /** The board's own shape (brief 159), in the scene's frame; absent = its rectangle. */
+  outline?: { outer: Vec2[]; holes: Vec2[][] };
   /** The silkscreen and mask openings (brief 155) and the footprints' own silkscreen, in scene coordinates. */
   graphics?: PcbGraphic[];
   footprintSilk?: { side: 'top' | 'bottom'; outline: Vec2[] }[];
@@ -150,7 +153,7 @@ export function projectBoardScene(project: Project, lookup: ModuleLookup, boardI
   if (invalidHoles) warnings.push(`${invalidHoles} overlapping or edge-crossing bores are not cut in this preview; inspect the design rules.`);
   const fallbackPins = components.reduce((count, item) => count + (item.def.footprint?.pads === undefined ? item.def.pins?.filter((pin) => !pin.pos).length ?? 0 : 0), 0);
   if (fallbackPins) warnings.push(`${fallbackPins} pins use the model's generic 2.54 mm fallback row.`);
-  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, masks: { top: stack.masks.top?.color ?? null, bottom: stack.masks.bottom?.color ?? null }, silkscreen: stack.silkscreen, layers, dielectric, pads, vias, holes, components, missingModules, warnings, zones, regionOutlines, zoneFillStatus: zoneDisplay.status, graphics, footprintSilk, tentVias: pcbMask(pcb).tentVias, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
+  return { boardId, width, height, thickness, copperThickness, maskColor: config.stackup.solderMaskColor, masks: { top: stack.masks.top?.color ?? null, bottom: stack.masks.bottom?.color ?? null }, silkscreen: stack.silkscreen, layers, dielectric, pads, vias, holes, components, missingModules, warnings, zones, regionOutlines, zoneFillStatus: zoneDisplay.status, ...(pcb.outline ? { outline: (({ outer, holes }) => ({ outer: outer.map(point), holes: holes.map((ring) => ring.map(point)) }))(boardShape(pcb)) } : {}), graphics, footprintSilk, tentVias: pcbMask(pcb).tentVias, traces: pcb.traces.map((trace) => ({ ...trace, points: trace.points.map(point) })) };
 }
 
 /** A board graphic with its points in scene coordinates. */

@@ -5,6 +5,7 @@ import type { Project } from '../types';
 import { normalizePcbZones } from '../pcbZones';
 import { normalizePcbNetClasses, validatePcbNetClassReferences } from '../pcbNetClasses';
 import { explicitPcbStackup, mergePcbStackup, STACK_SPEC_KEYS } from '../pcbStack';
+import { normalizePcbOutline } from '../pcbOutline';
 
 export interface PcbConfigurationCommand {
   type: 'pcb.configure';
@@ -23,7 +24,7 @@ export function applyPcbConfigurationCommand(project: Project, command: PcbConfi
   if (command.expected !== undefined) {
     validatePcbConfigurationPatch(command.expected);
     // The stack is compared layer by layer as it is worked out, whether the board wrote its layers or not (brief 156).
-    const actual = { width: pcb.width, height: pcb.height, units: before.units, stackup: explicitPcbStackup(before.stackup), rules: before.rules, holes: before.holes, engineering: before.engineering, routing: before.routing, netClasses: before.netClasses ?? null };
+    const actual = { width: pcb.width, height: pcb.height, units: before.units, stackup: explicitPcbStackup(before.stackup), rules: before.rules, holes: before.holes, engineering: before.engineering, routing: before.routing, netClasses: before.netClasses ?? null, outline: pcb.outline ?? null };
     for (const key of Object.keys(command.expected) as (keyof PcbConfigurationPatch)[]) {
       if (patch[key] === undefined) throw new Error(`Expected PCB ${key} must also be edited.`);
       const expected = command.expected[key];
@@ -36,7 +37,8 @@ export function applyPcbConfigurationCommand(project: Project, command: PcbConfi
         const canonical = key === 'holes' ? pcbConfiguration({ ...pcb, holes: expected as typeof pcb.holes }).holes
           : key === 'engineering' && expected !== null ? pcbConfiguration({ ...pcb, engineering: expected as typeof pcb.engineering }).engineering
           : key === 'routing' && expected !== null ? normalizePcbRoutingRules(expected)
-          : key === 'netClasses' && expected !== null ? normalizePcbNetClasses(expected) : expected;
+          : key === 'netClasses' && expected !== null ? normalizePcbNetClasses(expected)
+          : key === 'outline' && expected !== null ? normalizePcbOutline(expected, pcb.width, pcb.height) : expected;
         if (JSON.stringify(actual[key]) !== JSON.stringify(canonical)) throw new Error(`PCB ${key} changed since it was read. Reopen board setup.`);
       }
     }
@@ -50,6 +52,13 @@ export function applyPcbConfigurationCommand(project: Project, command: PcbConfi
     candidate.routing = normalizePcbRoutingRules(patch.routing);
     validatePcbRoutingReferences(candidate.routing, projectForBoard(project, target.id).nets.map((net) => net.id));
   }
+  // The board's shape (brief 159) is checked against its box as it will be: an outline given with a new size, or the one it has.
+  if (patch.outline === null) delete candidate.outline;
+  else if (patch.outline !== undefined || candidate.outline && (patch.width !== undefined || patch.height !== undefined)) {
+    try { candidate.outline = normalizePcbOutline(patch.outline ?? candidate.outline, candidate.width, candidate.height); }
+    catch (cause) { throw patch.outline === undefined ? new Error(`The board's outline no longer fits its new size: ${cause instanceof Error ? cause.message : cause} Give the outline with the size.`) : cause; }
+    if (!Object.keys(candidate.outline).length) delete candidate.outline;
+  }
   if (patch.netClasses === null) delete candidate.netClasses;
   else if (patch.netClasses !== undefined) {
     candidate.netClasses = normalizePcbNetClasses(patch.netClasses);
@@ -61,5 +70,6 @@ export function applyPcbConfigurationCommand(project: Project, command: PcbConfi
   if (patch.engineering === null) delete pcb.engineering;
   if (patch.routing === null) delete pcb.routing;
   if (patch.netClasses === null) delete pcb.netClasses;
+  if (!candidate.outline) delete pcb.outline;
   return { boardId: target.id, width: pcb.width, height: pcb.height, ...resolved };
 }

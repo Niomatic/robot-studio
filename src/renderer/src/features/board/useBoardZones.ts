@@ -11,14 +11,17 @@ import { newBoardRegion, polygonRings, regionById, withRing, type BoardRegion, t
 export function useBoardZones(project: Project, boardId: string, view: PcbViewSettings, changeView: (patch: Partial<PcbViewSettings>) => void) {
   const [draft, setDraft] = useState<BoardRegionDraft | null>(null), [saving, setSaving] = useState(false), [filling, setFilling] = useState(false), [error, setError] = useState('');
   const dragging = useRef<{ ring: number; index: number; pointer: number } | null>(null), mounted = useRef(true), savingRef = useRef(false);
+  // A region added from the right-click starts at the point that was clicked (brief 159).
+  const first = useRef<Vec2 | null>(null);
   const selected = regionById(project, view.selectedRegion);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => {
     if (!view.zoneTool) { setDraft((current) => current?.expected === null ? null : current); return; }
     try {
       if (view.mode !== '2d') changeView({ mode: '2d' });
-      const region = newBoardRegion(project, view, view.zoneTool);
-      setDraft((current) => current?.expected === null && current.region.kind === region.kind ? current : { region, expected: null, mode: 'draw', ring: 0 }); setError('');
+      const region = newBoardRegion(project, view, view.zoneTool), corner = first.current; first.current = null;
+      if (corner) region.value.polygon = { ...region.value.polygon, outer: [corner] };
+      setDraft((current) => current?.expected === null && current.region.kind === region.kind && !corner ? current : { region, expected: null, mode: 'draw', ring: 0 }); setError('');
     } catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); changeView({ zoneTool: null }); }
   }, [view.zoneTool]);
   useEffect(() => {
@@ -92,6 +95,8 @@ export function useBoardZones(project: Project, boardId: string, view: PcbViewSe
     if (mounted.current) { setFilling(false); if (result?.stale) setError('The board changed while the regions were being rebuilt. Rebuild them again.'); }
   };
   return { selected, draft, saving, filling, error, edit, polygon, corner, back, finish, cancel, remove, fill, toggleLock, movePoint,
+    /** The first corner of the region about to be drawn: where the right-click was. */
+    firstCorner: (at: Vec2) => { first.current = at; },
     editBoundary: () => { const next = beginEdit('vertices'); if (next) { changeView({ mode: '2d' }); setDraft(next); } },
     addCutout: () => { const next = beginEdit('hole'); if (next) { changeView({ mode: '2d' }); setDraft(next); } },
     beginVertex: (event: PointerEvent, ring: number, index: number) => { if (!draft || saving || event.button !== 0) return; event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); dragging.current = { ring, index, pointer: event.pointerId }; },

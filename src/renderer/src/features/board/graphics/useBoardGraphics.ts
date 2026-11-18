@@ -18,7 +18,9 @@ export function useBoardGraphics(project: Project, boardId: string, view: PcbVie
   const [saving, setSaving] = useState(false), [error, setError] = useState(''), busy = useRef(false);
   const selected = pcb.graphics?.find((item) => item.id === view.selectedGraphic) ?? null;
   const scope = { projectId: project.id, boardId };
-  useEffect(() => { setPoints([]); if (tool) setError(''); }, [tool, layer]);
+  // A graphic added from the right-click starts at the point that was clicked (brief 159).
+  const first = useRef<Vec2 | null>(null);
+  useEffect(() => { const at = first.current; first.current = null; setPoints(at && tool ? [at] : []); if (tool) setError(''); }, [tool, layer]);
 
   const run = async (command: Command): Promise<boolean> => {
     if (busy.current) return false;
@@ -44,8 +46,8 @@ export function useBoardGraphics(project: Project, boardId: string, view: PcbVie
     /** What is being drawn, with the pointer: the preview on the board. */
     preview: (cursor: Vec2 | null) => tool ? draftGraphic(id, tool, layer, points, cursor, text) : null,
     /** Starts a tool on the layer chosen, or on another (`on`), as the Add menu asks. */
-    start: (kind: NonNullable<PcbViewSettings['graphicTool']>, on: PcbViewSettings['graphicLayer'] = layer) => {
-      setError('');
+    start: (kind: NonNullable<PcbViewSettings['graphicTool']>, on: PcbViewSettings['graphicLayer'] = layer, at?: Vec2) => {
+      setError(''); first.current = at ?? null;
       changeView({ mode: '2d', graphicTool: kind, graphicLayer: on, graphicsPanel: true, selectedGraphic: null, zonesPanel: false, zoneTool: null, routingPanel: null, selectedRegion: null, hiddenGraphicLayers: view.hiddenGraphicLayers.filter((item) => item !== on) });
     },
     cancel: () => { setPoints([]); setDrag(null); if (tool) changeView({ graphicTool: null }); },

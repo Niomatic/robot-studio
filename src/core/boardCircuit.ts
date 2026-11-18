@@ -1,5 +1,6 @@
 import { padPosition, pcbPads, type PcbPad } from './pcb';
 import { resolvedFootprint } from './pcbFootprint';
+import { boardShape, cutoutRing } from './pcbOutline';
 import { pcbConfiguration, type PcbConfiguration, type PcbCopperLayer, type PcbStackup } from './pcbConfiguration';
 import { STACK_SPEC_KEYS } from './pcbStack';
 import { projectForBoard } from './boards';
@@ -146,7 +147,12 @@ export function boardCircuit(project: Project, lookup: ModuleLookup, boardId?: s
       type: 'pcb_board', pcb_board_id: 'pcb_board_0', center: { x: 0, y: 0 }, width: pcb.width, height: pcb.height, thickness: stackup.thickness, num_layers: Math.max(2, stackup.copperLayers), material: 'fr4', solder_mask_color: stackup.solderMaskColor,
       min_trace_width: minimumWidth, min_trace_to_pad_edge_clearance: minimumClearance, min_pad_edge_to_pad_edge_clearance: minimumClearance, min_trace_to_hole_edge_clearance: R.clearance, min_board_edge_clearance: R.edgeClearance,
       min_via_hole_diameter: minimumViaDrill, min_via_pad_diameter: minimumViaDiameter,
+      // The board's own shape (brief 159): its outline, and each cutout as an element of its own.
+      ...(pcb.outline ? { outline: boardShape(pcb).outer.map(([x, y]) => at(x, y)) } : {}),
     },
+    ...(pcb.outline?.cutouts ?? []).map((cutout, index): CircuitElement => cutout.kind === 'circle'
+      ? { type: 'pcb_cutout', pcb_cutout_id: `pcb_cutout_${index}`, shape: 'circle', center: at(cutout.at[0], cutout.at[1]), radius: cutout.diameter / 2 }
+      : { type: 'pcb_cutout', pcb_cutout_id: `pcb_cutout_${index}`, shape: 'polygon', points: cutoutRing(cutout).map(([x, y]) => at(x, y)) }),
   ];
   const pads = pcbPads(project, lookup);
   const nets = boardNets(project, pads, 1);

@@ -76,8 +76,9 @@ export interface BoardDisplayGeometry {
 /** All allocated buffers belong to this view; catalog buffers are borrowed separately. */
 export function buildBoardGeometry(scene: Board3DScene, showHoles = true): BoardDisplayGeometry {
   const holes = showHoles ? scene.holes.filter((hole) => hole.cutout) : [];
-  const outline = shapeOf([[-scene.width / 2, -scene.height / 2], [scene.width / 2, -scene.height / 2], [scene.width / 2, scene.height / 2], [-scene.width / 2, scene.height / 2]]);
-  outline.holes.push(...holes.map(bore));
+  // The board's own shape and its cutouts (brief 159), else its rectangle.
+  const outline = shapeOf(scene.outline?.outer ?? [[-scene.width / 2, -scene.height / 2], [scene.width / 2, -scene.height / 2], [scene.width / 2, scene.height / 2], [-scene.width / 2, scene.height / 2]]);
+  outline.holes.push(...holes.map(bore), ...(scene.outline?.holes ?? []).map((ring) => new Path(ring.map(([x, y]) => new Vector2(x, y)))));
   const dielectric = scene.dielectric.map((gap, index) => {
     const slab = new ExtrudeGeometry(outline, { depth: gap.top - gap.bottom, bevelEnabled: false, steps: 1 }).translate(0, 0, gap.bottom);
     const normals = slab.getAttribute('normal');

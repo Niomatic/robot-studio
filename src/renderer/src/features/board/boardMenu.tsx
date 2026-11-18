@@ -1,4 +1,4 @@
-import { ArrowUpRight, Focus, LockKeyhole, PanelRight, PenTool, RotateCw, Scan, SlidersHorizontal, Trash2, UnlockKeyhole } from 'lucide-react';
+import { ArrowUpRight, CircleDot, CircleDashed, Focus, Layers2, LockKeyhole, PanelRight, PenTool, RefreshCw, Ruler, RotateCw, Scan, Scissors, Shield, SlidersHorizontal, Spline, SquareDashed, Trash2, Type, UnlockKeyhole } from 'lucide-react';
 import type { MenuItem } from '@/ui/ContextMenu';
 
 /** What the menu is about: the selected component, else the selected copper, else the board itself. */
@@ -11,6 +11,14 @@ export interface BoardMenuState {
   open: boolean;
   /** The selected silkscreen or mask graphic (brief 155). */
   graphic?: { id: string; what: string; locked: boolean } | null;
+  /** The region under the pointer, picked (brief 159). */
+  region?: { kind: 'zone' | 'keepout'; id: string; name: string; locked: boolean; stale: boolean } | null;
+  /** The board's own mounting hole under the pointer. */
+  hole?: { id: string; diameter: string } | null;
+  /** Nothing is under the pointer: the menu adds there. */
+  empty?: boolean;
+  /** What the board can take: vias on a board of two or more layers, a pour where a net has a pin. */
+  can?: { via: boolean; pour: boolean };
 }
 
 /** What the menu can do; the PCB place supplies each, acting on what is selected now. */
@@ -26,6 +34,11 @@ export interface BoardMenuActions {
   editGraphic?(): void;
   lockGraphic?(): void;
   removeGraphic?(): void;
+  /** A region's own actions (brief 159). */
+  region?: { properties(): void; editOutline(): void; addCutout(): void; lock(): void; rebuild(): void; remove(): void };
+  hole?: { edit(): void; remove(): void };
+  /** What the empty board adds where the pointer was. */
+  add?: { pour(): void; keepout(): void; via(): void; hole(): void; text(): void; opening(): void; route(): void; measure(): void };
 }
 
 const ICON = 14;
@@ -43,6 +56,39 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
       { label: state.graphic.locked ? 'Unlock' : 'Lock', icon: state.graphic.locked ? <UnlockKeyhole size={ICON} /> : <LockKeyhole size={ICON} />, run: () => act.lockGraphic?.() },
       'separator',
       { label: 'Delete', hint: 'Del', disabled: state.graphic.locked, icon: <Trash2 size={ICON} />, run: () => act.removeGraphic?.() },
+    ] };
+  }
+  // What the board adds where the pointer was (brief 159): on the empty board, and under a region's own items, since pours often cover the board.
+  const add = act.add;
+  const addItems: MenuItem[] = add ? [
+      { label: 'Add copper pour here', disabled: !state.can?.pour, icon: <Layers2 size={ICON} />, run: add.pour },
+      { label: 'Add keepout here', icon: <Shield size={ICON} />, run: add.keepout },
+      { label: 'Add via here…', disabled: !state.can?.via, icon: <CircleDot size={ICON} />, run: add.via },
+      { label: 'Add mounting hole here…', icon: <CircleDashed size={ICON} />, run: add.hole },
+      { label: 'Add text here', icon: <Type size={ICON} />, run: add.text },
+      { label: 'Add mask opening here', icon: <SquareDashed size={ICON} />, run: add.opening },
+      { label: 'Route from here', hint: 'X', icon: <Spline size={ICON} />, run: add.route },
+      { label: 'Measure from here', hint: 'M', icon: <Ruler size={ICON} />, run: add.measure },
+      'separator' as const
+  ] : [];
+  if (state.region && act.region) {
+    const region = act.region, locked = state.region.locked;
+    return { title: `${state.region.kind === 'zone' ? 'Copper pour' : 'Keepout'} · ${state.region.name}`, items: [
+      { label: 'Properties', hint: 'Double-click', icon: <PanelRight size={ICON} />, run: region.properties },
+      { label: 'Edit outline', disabled: locked, icon: <PenTool size={ICON} />, run: region.editOutline },
+      { label: 'Add cutout', disabled: locked, icon: <Scissors size={ICON} />, run: region.addCutout },
+      ...(state.region.kind === 'zone' ? [{ label: state.region.stale ? 'Rebuild regions' : 'Rebuild regions again', hint: 'B', icon: <RefreshCw size={ICON} />, run: region.rebuild }] : []),
+      'separator',
+      { label: locked ? 'Unlock' : 'Lock', icon: locked ? <UnlockKeyhole size={ICON} /> : <LockKeyhole size={ICON} />, run: region.lock },
+      { label: 'Delete', hint: 'Del', disabled: locked, icon: <Trash2 size={ICON} />, run: region.remove },
+      ...(addItems.length ? ['separator' as const, ...addItems.filter((item) => item !== 'separator')] : []),
+    ] };
+  }
+  if (state.hole && act.hole) {
+    return { title: `Mounting hole ${state.hole.id} · Ø ${state.hole.diameter}`, items: [
+      { label: 'Size and place…', icon: <CircleDashed size={ICON} />, run: act.hole.edit },
+      'separator',
+      { label: 'Delete', hint: 'Del', icon: <Trash2 size={ICON} />, run: act.hole.remove },
     ] };
   }
   if (state.part) {
@@ -66,6 +112,7 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
     ] };
   }
   return { title: state.board, items: [
+    ...(state.empty ? addItems : []),
     properties,
     { label: 'Board setup…', icon: <SlidersHorizontal size={ICON} />, run: act.setup },
     'separator',

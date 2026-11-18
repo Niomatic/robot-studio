@@ -20,6 +20,7 @@ import type { SchematicAppearance, SchematicAppearanceGroup } from './schematicA
 import type { SchematicOverviewLayout } from './schematicOverview';
 import type { SchematicWire } from './schematicWires';
 import type { PcbCopperLayer, PcbStackup, PcbRuleOverrides, PcbMountingHole } from './pcbConfiguration';
+import type { PcbOutline } from './pcbOutline';
 import type { PcbUnits } from './pcbUnits';
 import type { PcbViewSettings } from './pcbView';
 import type { RobotView } from './robotView';
@@ -640,6 +641,8 @@ export interface Pcb {
   graphics?: PcbGraphic[];
   /** How the mask meets pads and vias; absent = KiCad's defaults. */
   mask?: PcbMaskSettings;
+  /** The board's shape (brief 159): rounded corners, an outline of its own, cutouts; absent = its rectangle. */
+  outline?: PcbOutline;
 }
 
 export interface FirmwareFile {

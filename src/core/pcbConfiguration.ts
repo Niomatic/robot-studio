@@ -1,4 +1,5 @@
 import type { Pcb, Vec2 } from './types';
+import type { PcbOutline } from './pcbOutline';
 import { normalizePcbEngineering, type PcbEngineeringSpec } from './pcbEngineeringSpec';
 import { normalizePcbRoutingRules, type PcbRoutingRules } from './pcbRoutingRules';
 import { normalizePcbNetClasses, type PcbNetClasses } from './pcbNetClasses';
@@ -91,11 +92,11 @@ export function pcbPhysicalConfiguration(pcb: Pcb) {
 export const silkInkOn = (mask: PcbMaskColor): 'white' | 'black' => mask === 'white' ? 'black' : 'white';
 
 export type PcbConfiguration = ReturnType<typeof pcbConfiguration>;
-export interface PcbConfigurationPatch { width?: number; height?: number; units?: PcbUnits; stackup?: Partial<PcbStackup>; rules?: Partial<PcbRuleOverrides>; holes?: PcbMountingHole[]; engineering?: PcbEngineeringSpec | null; routing?: PcbRoutingRules | null; netClasses?: PcbNetClasses | null }
+export interface PcbConfigurationPatch { width?: number; height?: number; units?: PcbUnits; stackup?: Partial<PcbStackup>; rules?: Partial<PcbRuleOverrides>; holes?: PcbMountingHole[]; engineering?: PcbEngineeringSpec | null; routing?: PcbRoutingRules | null; netClasses?: PcbNetClasses | null; outline?: PcbOutline | null }
 
 /** Shared trust-boundary validation for commands and saved documents. */
 export function validatePcbConfigurationPatch(value: unknown): asserts value is PcbConfigurationPatch {
-  object(value, ['width', 'height', 'units', 'stackup', 'rules', 'holes', 'engineering', 'routing', 'netClasses'], 'PCB configuration patch');
+  object(value, ['width', 'height', 'units', 'stackup', 'rules', 'holes', 'engineering', 'routing', 'netClasses', 'outline'], 'PCB configuration patch');
   if ('units' in value) pcbUnits({ units: value.units as PcbUnits });
   if (!Object.keys(value).length) throw new Error('PCB configuration patch is empty.');
   if (value.stackup !== undefined) object(value.stackup, STACK_KEYS, 'PCB stackup patch');

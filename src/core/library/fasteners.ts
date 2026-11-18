@@ -333,6 +333,17 @@ function all(): Built {
 }
 
 /** Every fastener of the library, in the order of its tables. */
+/**
+ * The clearance holes of ISO 273 by metric thread, from the libraries' thread tables (the app's own first): what a board's
+ * mounting hole for a screw is drilled to (brief 159). Medium is the usual fit; fine and coarse where the table has them.
+ */
+export function clearanceHoles(): { thread: string; fine?: number; medium: number; coarse?: number }[] {
+  const threads = new Map<string, ThreadFacts>();
+  for (const pkg of libraryPackages()) for (const [key, facts] of Object.entries(pkg.fasteners?.threads ?? {})) if (!threads.has(key)) threads.set(key, facts);
+  return [...threads].filter(([, facts]) => facts.medium !== undefined).map(([thread, { fine, medium, coarse }]) => ({ thread, ...(fine ? { fine } : {}), medium: medium!, ...(coarse ? { coarse } : {}) }))
+    .sort((a, b) => parseFloat(a.thread.slice(1)) - parseFloat(b.thread.slice(1)));
+}
+
 export const fastenerParts = (): FastenerPart[] => all().parts;
 
 /** The families in effect, in the order of their files. */

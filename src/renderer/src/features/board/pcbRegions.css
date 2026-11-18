@@ -26,3 +26,15 @@
 @media (prefers-reduced-motion: reduce) { .pcb-regions-progress.unknown > span { animation: none; left: 30%; } }
 /* A region's last fill, kept while it is out of date: lighter, and crossed by a fine hatch. */
 .pcb-zone-artwork [data-zone-state="stale"] path[data-zone-fill] { fill-opacity: .13; }
+/* A region under the pointer or picked (brief 159) */
+.pcb-region-tag { fill: var(--accent); }
+.pcb-region-tag-text { fill: #fff; font: 600 11px var(--font); }
+/* The measure tool */
+.pcb-measure line, .pcb-measure path { stroke: var(--accent); }
+.pcb-measure .legs { stroke: var(--text-3); }
+.pcb-measure circle { fill: none; stroke: var(--accent); }
+.pcb-measure circle.caught { fill: var(--accent-soft); }
+.pcb-measure-box { fill: var(--float); stroke: var(--line-strong); }
+.pcb-measure-text { fill: var(--text); font: 600 12px var(--mono); }
+.pcb-measure-text.small { fill: var(--text-2); font: 10.5px var(--mono); }
+.pcb-net-highlight.pcb-measure-hint { top: auto; bottom: 12px; left: 50%; transform: translateX(-50%); }

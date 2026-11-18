@@ -21,7 +21,7 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | --- | --- | --- | --- |
 | Layer Stack Manager: any copper count, per-layer thickness, materials, dielectric constants | KiCad stackup (2–32 even copper layers) | **Done (P1)** | Was 2/4/6 with equal gaps and one mask colour. P1: an explicit stack — 1, 2, 4, 6, 8 or 10 copper layers (circuit-json carries inner1–inner8), each with its weight, use (signal / plane / mixed) and display colour; every dielectric with its material, core or prepreg, thickness, εr and loss tangent; mask and silkscreen per side with their colours; total thickness worked out. 12–32 layers need our own native writer for the deeper copper (P3). |
 | Single-sided boards | KiCad (a 2-layer board with one side empty) | **Done (P1)** | One copper layer on the top or the bottom; vias refused; routers kept off the other side by a full-board keepout; only that copper and mask plotted. |
-| Board outline: arbitrary shape, arcs, cutouts, slots | Edge.Cuts | Missing → P2 | Rectangle only. Typed outline (lines, arcs), internal cutouts and milled slots through fill, DRC, Gerbers, 3D and STEP. |
+| Board outline: arbitrary shape, arcs, cutouts, slots | Edge.Cuts | **Done (P2)** | Brief 159: rounded corners, an outline of its own inside the board's box, slots, round windows and outline cutouts — through circuit-json to KiCad's Edge.Cuts, the fill, DRC, plots, 2D and 3D. Arcs are written as short lines; no point editor by hand yet. |
 | Blind, buried and micro vias; back-drill | KiCad via types | Missing → P3 | Typed via spans, native PNS adapter, drill pairs in the outputs, an HDI fixture. |
 | Controlled impedance profiles | KiCad calculator (no field solver in the CLI) | Missing → P3 | Needs the P1 stack (εr, thickness); a closed-form microstrip / stripline calculator with its formula named, and width targets per net class. Never presented as a field solver. |
 | Rigid-flex | — | Missing → P4 | KiCad has no rigid-flex model; not promised. |
@@ -92,7 +92,7 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | --- | --- | --- |
 | Panels: projects, nets, components, layers, properties | **Done (P1)** | P1: the navigator's three tabs become grouped trees — nets by use (supplies, ground, by net class), components by kind and side, layers by copper / mask / silkscreen — drawn as a hierarchy with timeline lines, each group with its count, folding open and closed. |
 | Selection filter, find similar, multi-select | Missing → P2 | One selection model for parts, copper and graphics; MCP parity. |
-| Measure tool | Missing → P2 | Point to point and edge to edge, in the board's units. |
+| Measure tool | **Done (P2)** | Brief 159: point to point in the board's units, caught on pad, via and hole centres; edge to edge is next. |
 | Undo of every edit, agent parity | **Done** | Every edit is a guarded command (principle 2). |
 
 ## 2. Phases
@@ -120,13 +120,15 @@ dimensions and notes; multi-select, align / distribute, measure; via shielding; 
 work?". Built: ODB++, IPC-2581, IPC-D-356, the drill map and report, assembly and copper-layer PDFs and board statistics in
 the fabrication package; KiCad's rule check as a panel and as marks on the board; regions rebuilt on demand (Altium's
 default) with all of a pour's properties on a double-click. What a buildable board still waits for, in order:
-1. **Arbitrary outline, cutouts and milled slots** — a board that is not a rectangle cannot be drawn yet; most robot boards
-   are (mounting ears, cut corners, a hole for a cable).
+1. ~~Arbitrary outline, cutouts and milled slots~~ — **built with brief 159**: rounded corners, an outline of its own (agents),
+   slots and round windows (people too), through KiCad's Edge.Cuts, the pours, its DRC, 2D and 3D. An editor for the
+   outline's points by hand is next.
 2. **Per-pad mask and paste** — a stencil for a fine-pitch part needs its paste reduced.
 3. **Dimensions and fabrication notes** — a drawing the house reads, not only infers.
 4. **Scoped rules** — a different clearance under a connector, at high voltage, in a region.
 5. **Test points** — the netlist is there; parts to probe are not.
-6. **Multi-select, align, measure** — for a person editing by hand.
+6. **Multi-select, align** — for a person editing by hand. (Measure was built with brief 159; so were picking a region by its
+   area and adding a pour, keepout, via, mounting hole, text or mask opening from the board's right-click.)
 
 **P3 — dense and fast boards.** Blind / buried / micro vias; 12–32 copper layers through our own native writer;
 impedance profiles; arcs; rooms and multichannel reuse; fanout; net ties; variants; panelization.
