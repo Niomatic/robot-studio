@@ -2424,6 +2424,16 @@ development ("Release soon") and links to no repository. **At release, update th
 (`public/assets/og.jpg`). Its screenshots are this repository's `docs/readme/*.jpg`; when those are taken again, the site's copies
 can be made again from them (its README says how).
 
+Then, the same day, two messages: **the page redesigned as a product launch.** The copy is in the voice Apple or Tesla would
+use, with nothing a visitor cannot read (no part counts, no gait names). More animations of the hero's kind — robots of every
+kind (a motorcycle ridden, then standing up as a walking machine; an arm; a drone), vision, commands over Wi-Fi, 3D printing,
+laser cutting, milling, a technical drawing. A section shows one studio taking the place of separate tools (SolidWorks, AutoCAD
+and Altium Designer named, with a trademark notice in the footer), and the sections make it bold that **one AI designs every
+discipline together** — mechanics, schematics, boards, actuators, firmware, control software, manufacturing — with the files
+for CNC, 3D printers, milling and laser cutting. The page has a dark and a light theme, switched in the footer; **which one is
+the default is the owner's to say** (dark until then). Its release words are now "Coming soon" — in the nav, the hero, the
+closing section — and "Release soon" on the share image.
+
 Added by the owner on 2026-11-19 (on the Build place of brief 214, with a picture of its left panel — the steps with their circles
 under them; numbered 216: 215 was taken the same day on main by the website):
 
@@ -3776,6 +3786,24 @@ taken, when asked, as niomatic.com):
 > و اون سایت استاتیک رو بیلد میکنه و لود میکنه. میخوام سایتش رو طراحی کنی، بعد پروژهش رو توی ارگانیزیشن نیوماتیک هم بسازی پرایوت، بعد
 > کلاد فلر رو بهش وصل کنی، دامین رو تنظیم بکنی که neomatic.com، اون صفحه استاتیکی که خیلی دیزاین مدرن و حرفه‌ای و با انیمیشن و همه چی
 > داره برای معرفی این ربات استودیو رو لود کنه بیاره بالا.
+
+Then, on the first version of the site (2026-11-19, brief 215; two messages, dictated — "فام" is taken as an arm, "بولش میکرد" as
+"made it bold"):
+
+> ببین میخوام متن و ایناش حرفه‌ای و مناسب باشه، چیزایی مثلا چیزش نیست تریپود بی چیه، ولی این انیمیشنی که گذاشته خیلی عالیه، یعنی حتی
+> جاهای دیگه هم اگر لازم شد میتونی از این انیمیشن ها بذاری، مثلا نشون بده که یه چیزی فرمان میگیره، وای فای وصله، یا مثلا با پردازش
+> تصویر میکنه، یا مثلا یه ربات، مثلا میتونه خب یه ربات حرکت کننده باشه، میتونه یه فام باشه، میتونه یه موتورسیکلت رباتیک باشه، ترانسفورم
+> میکنه، آدم سوارش میشه، در اون سطح باشه، میتونی تصویر براش خلق بکنی دیگه. و چیزایی که داخلش میذاری چیزایی مثل فرض کن مثلا شرکت اپل
+> یا تسلا میخواست مثلا یه همچین محصولش رو معرفی کنه، چه شکلی میذاشت، چقدر بولش میکرد، اونطوری بذار. مثلا اینکه 460 تا پارت یه دونه
+> روتت کریر، این چیز جالبی نیست. اینا رو میخوام یه بازطراحی خیلی عالی و حرفه‌ای انجام بدی، پیاده‌اش بکنی. و در ضمن طراحی باید دیزاین
+> لایت مود و دارک مود داشته باشه. تو فوتر انتخاب میشه مود لایت مود، دارک مود، که ببینم حالا کدوم خوبه، میگم که اونو دیفالت بکن.
+
+> مثلا میتونی توی سکشنش نشون بدی که آقا مثلا جای آلتیوم دیزاین و مثلا چند تا نرم افزار طراحی پی سی بی شماتیک دیگه نیاز بهش نیست، این
+> اینتگریت کار میکنه. در مورد مثلا قسمت مکانیکال بگو آتوکد و سالید ورک و اینا دیگه نیاز نیست، این کامل کاور میکنه و حتی نرم افزارهای
+> دیگه که این دیگه نیاز بهشون نیست، با یه سویت کامل طراحی برد. و بعد اشاره بکنم به این نکته خیلی مهم، خیلی باید قشنگ بولد بشه توی
+> سکشن ها که آقا این AI بهش وصل میشه، همه کار رو میکنه، اینا با همدیگه صحبت میکنن، قسمت مکانیکال و کد و برنامه نویسی و طراحی شماتیک و
+> طراحی پی سی بی و اکچویترها و نرم افزار کنترلی و پروسس همه با هم ساخته میشه، همه کنار، حتی نقشه های ساخت داده میشه برای CNC، 3D
+> پرینتر، فرز، برش لیزر، همه اینا باید باشه، حالا با سکشن های مختلف و ویژوال کردن خیلی زیبا و حرفه‌ای.
 
 On the steps of the Build place (2026-11-19, brief 216; dictated — "مقل" is "مثل", like, "دایه ها" is "دایره‌ها", circles, "گرو" is
 "گروه", the group, "شاور" is taken as "هاور", hovered):
