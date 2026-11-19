@@ -26,6 +26,8 @@ export interface Pcb3DProps extends Omit<CalloutProps, 'callout' | 'rise'> {
   selection?: string[]; onSelect?(id: string): void;
   /** A click that lands on no component (brief 171): the selection, and its callout, are let go. */
   onMissed?(): void;
+  /** No callout (brief 172): while the Details panel is open, or after its × or Details put it away. */
+  hideCallout?: boolean;
   view?: Pcb3DView; viewRevision?: number; xray?: boolean;
   showBodies?: boolean; showCopper?: boolean; showHoles?: boolean; showReferences?: boolean; visibleLayers?: PcbCopperLayer[];
   /** The silkscreen and mask layers not shown (brief 155). */
@@ -45,24 +47,24 @@ function BoardBackground({ color }: { color: string }) {
 }
 
 /** Mount only in 3D mode: idle boards render on demand and never run robot simulation. */
-export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers, hiddenGraphicLayers, realistic = false, onMissed, onOpen, onCode, onDetails }: Pcb3DProps) {
+export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers, hiddenGraphicLayers, realistic = false, onMissed, hideCallout = false, onOpen, onCode, onDetails, onCloseCallout }: Pcb3DProps) {
   const theme = useApp((state) => state.theme);
   const pcb = boardLayout(project, boardId), units = pcbUnits(pcb), { units: _units, ...physical } = pcb;
   const inputKey = JSON.stringify({ id: project.id, boardId, pcb: physical, parts: partsForBoard(project, boardId).map((part) => ({ id: part.id, name: part.name, module: lookup(part.moduleId) })) });
   const scene = useMemo(() => projectBoardScene(project, lookup, boardId), [inputKey]);
   const layers = visibleLayers ?? scene.layers.map((layer) => layer.id);
   // One component selected is called out (brief 169); several, or none, are not.
-  const callout = selection.length === 1 ? componentCallout(project, lookup, boardId, selection[0]) : null;
+  const callout = selection.length === 1 && !hideCallout ? componentCallout(project, lookup, boardId, selection[0]) : null;
   const bounds = useMemo(() => boardSceneBounds(scene), [scene]), floor = useMemo(() => boardStudio(bounds).floor, [bounds]);
   const catalog = scene.components.filter((item) => item.kind === 'catalog').length, proxies = scene.components.filter((item) => item.kind === 'connection').length, modeled = scene.components.filter((item) => item.kind === 'models').length;
   const limited = new Set(scene.components.flatMap((item) => item.models.filter((model) => pcbModelAsset(model.assetId).accuracy !== 'vendor').map((model) => model.assetId))).size;
   return <div style={{ width: '100%', height: '100%', position: 'relative' }} data-pcb-3d={boardId}>
-    <Canvas aria-label="Interactive 3D PCB review" frameloop="demand" shadows={{ type: PCFSoftShadowMap }} gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1 }} dpr={[1, 1.75]} camera={{ position: [160, -200, 170], up: [0, 0, 1], fov: 38, near: 0.01, far: 10000 }} onPointerMissed={(event) => { if (event.button === 0) onMissed?.(); }}>
+    <Canvas aria-label="Interactive 3D PCB review" frameloop="demand" shadows={{ type: PCFSoftShadowMap }} gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1 }} dpr={[1, 1.75]} camera={{ position: [160, -200, 170], up: [0, 0, 1], fov: 38, near: 0.01, far: 10000 }} onPointerMissed={(event) => { if (event.button === 0 && event.target instanceof HTMLCanvasElement) onMissed?.(); }}>
       <BoardBackground color={realistic ? STUDIO[theme].background : PCB_STUDIO[theme].background} />
       {realistic ? <RealisticStudio theme={theme} bounds={bounds} floor={floor} /> : <BoardStudio board={scene} theme={theme} />}
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={2} maxDistance={100000} mouseButtons={VIEW_MOUSE} />
       <BoardCamera scene={scene} cameraKey={`${project.id}:${boardId}`} view={view} viewRevision={viewRevision} />
-      <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} hiddenGraphicLayers={hiddenGraphicLayers} realistic={realistic} callout={callout} onOpen={onOpen} onCode={onCode} onDetails={onDetails} />
+      <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} hiddenGraphicLayers={hiddenGraphicLayers} realistic={realistic} callout={callout} onOpen={onOpen} onCode={onCode} onDetails={onDetails} onCloseCallout={onCloseCallout} />
       {realistic && <ViewRender realistic ao={BOARD_AO} />}
     </Canvas>
     <details style={{ position: 'absolute', bottom: 12, left: 14, right: 14, width: 'fit-content', maxWidth: 'calc(100% - 28px)', font: '11px var(--font)', color: 'var(--text-3)', background: 'var(--bg-1)', borderRadius: 5, padding: '4px 7px' }}>

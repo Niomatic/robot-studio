@@ -2,7 +2,7 @@ import { Html } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import { Box3, BufferGeometry, Float32BufferAttribute, type Group } from 'three';
-import { Code2, Lock, PanelRight } from 'lucide-react';
+import { Code2, Lock, PanelRight, X } from 'lucide-react';
 import type { ComponentCallout as Callout } from './calloutModel';
 import './callout.css';
 
@@ -12,15 +12,17 @@ interface Props {
   rise: number;
   /** The component's own group, measured for where its top is once its models are in. */
   body: React.RefObject<Group | null>;
-  onCode?(partId: string, path: string): void; onDetails?(partId: string): void;
+  onCode?(partId: string, path: string): void; onDetails?(partId: string): void; onClose?(partId: string): void;
 }
+
+const stop = (event: { stopPropagation(): void }) => event.stopPropagation();
 
 /**
  * The selected component called out in 3D (brief 169): a thin line rises from its top — down from its underside on the bottom —,
  * a dot where it starts, and beside the line's end a card with its reference, its name, what it is, a few facts, and buttons to
  * its code and its details. The card is the page's, so its text is sharp at any zoom; the line is the scene's.
  */
-export function ComponentCallout({ callout, bottom, rise, body, onCode, onDetails }: Props) {
+export function ComponentCallout({ callout, bottom, rise, body, onCode, onDetails, onClose }: Props) {
   const [top, setTop] = useState(4);
   // drei's Html picks its container when it mounts; on a board opened with this part selected the canvas connects its events
   // after that, the card moves and is never drawn into its new place. Mounted again once they are connected, it is.
@@ -38,8 +40,10 @@ export function ComponentCallout({ callout, bottom, rise, body, onCode, onDetail
     <lineSegments geometry={line} renderOrder={10} raycast={() => null}><lineBasicMaterial color="#4c8dff" transparent opacity={.95} depthTest={false} /></lineSegments>
     <mesh position={[0, 0, start]} renderOrder={10} raycast={() => null}><sphereGeometry args={[.6, 16, 12]} /><meshBasicMaterial color="#4c8dff" depthTest={false} /></mesh>
     <Html key={connected ? 'connected' : 'mounting'} position={[0, 0, end]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-      <div className="pcb-callout" data-pcb-callout={callout.id} onPointerDown={(event) => event.stopPropagation()}>
-        <div className="pcb-callout-head"><code>{callout.id}</code><b title={callout.title}>{callout.title}</b>{callout.locked && <Lock size={11} aria-label="Position locked" />}</div>
+      {/* The card has a React root of its own inside the canvas's element: what reaches the card stops here, or the 3D view takes a
+          click on a button for a click on the board (brief 172) and lets the component go. */}
+      <div className="pcb-callout" data-pcb-callout={callout.id} onPointerDown={stop} onPointerUp={stop} onClick={stop} onDoubleClick={stop}>
+        <div className="pcb-callout-head"><code>{callout.id}</code><b title={callout.title}>{callout.title}</b>{callout.locked && <Lock size={11} aria-label="Position locked" />}{onClose && <button className="pcb-callout-close" title="Close" aria-label="Close the callout" onClick={() => onClose(callout.id)}><X size={12} /></button>}</div>
         <div className="pcb-callout-detail" title={callout.detail}>{callout.detail}</div>
         <div className="pcb-callout-facts">{callout.facts.map((fact) => <span key={fact}>{fact}</span>)}</div>
         <div className="pcb-callout-actions">
