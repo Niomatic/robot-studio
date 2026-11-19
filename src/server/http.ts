@@ -32,6 +32,7 @@ import type { SchematicErcResult } from '@core/schematicErc';
 import { nativeStepSchema } from './mcp/pnsTools';
 import { exportDownloadFile } from './board/exportDownload';
 import { BuildService } from './build/BuildService';
+import type { Shop } from '@core/shops';
 import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
 import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from './diagnostics/MotionSweep';
@@ -58,6 +59,7 @@ import { SolidService } from './solids/SolidService';
 import { ClearanceService } from './solids/ClearanceService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
 import { LibraryService } from './library/LibraryService';
+import { WorkshopService } from './workshop/WorkshopService';
 import { SerialMonitor, type LineEnding } from './serial/SerialMonitor';
 import { RunService } from './python/RunService';
 import { ProjectStore } from './store';
@@ -207,6 +209,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
   const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  // The machines of this computer's workshop, and a printer's calibrations (brief 174): not part of a project.
+  const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
+  mcpCtx.workshop = workshop;
+  workshop.on('change', () => broadcast({ type: 'workshop', workshop: workshop.state }));
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -478,6 +484,18 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       if (!p?.path?.startsWith(solids.exportsDir)) throw new Error('Not an export of Robot Studio.');
       hooks.revealPath(p.path);
       return { path: p.path };
+    },
+    // The workshop (brief 174): the window asks for it when it shows the Build place, and is told when it changes.
+    'workshop.get': () => workshop.state,
+    'workshop.setMachine': (p: Record<string, unknown>) => workshop.setMachine(p ?? {}),
+    'workshop.removeMachine': (p: { id: string }) => workshop.removeMachine(String(p?.id)),
+    'workshop.choose': (p: { shop: Shop; id: string | null }) => workshop.choose(p.shop, p.id ?? null),
+    'workshop.setCalibration': (p: { id: string; calibration: Record<string, unknown> }) => workshop.setCalibration(String(p?.id), p?.calibration ?? {}).machine,
+    'workshop.removeCalibration': (p: { id: string; material: string }) => workshop.removeCalibration(String(p?.id), String(p?.material)),
+    'workshop.gauge': async () => {
+      if (!hooks.pickSaveFile) return workshop.writeGauge();
+      const path = await hooks.pickSaveFile('calibration-gauge.stl', 'stl');
+      return path ? workshop.writeGauge(path) : { cancelled: true };
     },
     'build.state': () => build.state,
     'build.export': (p?: { steps?: BuildStepId[] }) => build.export(p?.steps),

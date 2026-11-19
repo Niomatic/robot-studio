@@ -1,5 +1,5 @@
 import { CircuitBoard, Cog, Crosshair, Disc3, Download, Drill, Hammer, Layers, TriangleAlert, Wrench, Zap, type LucideIcon } from 'lucide-react';
-import { benchTools, makeIssues, ownNote, refRanges, type BenchLine, type MakeFormat, type MakeGroup, type MakeItem } from '@core/build';
+import { benchTools, makeIssues, ownNote, refRanges, shopMachines, type BenchLine, type MakeFormat, type MakeGroup, type MakeItem, type PartFit, type ShopMachine } from '@core/build';
 import { MAKING_OP } from '@core/making';
 import { processGuide } from '@core/processGuides';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
@@ -7,6 +7,8 @@ import type { Issue } from '@core/types';
 import { request, useApp, useIssues } from '@/state/store';
 import { Block, ExportButton, SheetHead, Tag, type SheetProps } from './SheetHead';
 import { ShopRules } from './ShopRules';
+import { MachineBar } from './workshop/MachineBar';
+import { useWorkshop } from './workshop/useWorkshop';
 
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${Math.round(g)} g`);
 
@@ -16,6 +18,8 @@ const SHOP_ICON: Record<Shop, LucideIcon> = { '3d-print': Layers, 'laser-cut': Z
 export function MakeSheet({ plan, status, folder, show }: SheetProps) {
   const unsaid = makeIssues(useIssues());
   const shops = SHOPS.filter((s) => plan.make.some((g) => g.shop === s));
+  // Each shop's machine in this computer's workshop, and whether its parts fit it (brief 174).
+  const machines = shopMachines(plan.make, useWorkshop());
   return (
     <>
       <SheetHead step="make" icon={Layers} title="Make the custom parts" lead="What is made for this robot, by the machine it comes off: every part with its route, its files, and the work done at the bench afterwards." status={status}>
@@ -25,7 +29,7 @@ export function MakeSheet({ plan, status, folder, show }: SheetProps) {
         {!plan.make.length && <p className="bd-none">Every part of this robot is bought. A part made for it — in Parts, or by an agent — appears here with its files.</p>}
         {unsaid.length > 0 && <Unsaid issues={unsaid} />}
         {shops.map((shop) => (
-          <ShopSection key={shop} shop={shop} groups={plan.make.filter((g) => g.shop === shop)} toBoards={() => show('boards')} />
+          <ShopSection key={shop} shop={shop} groups={plan.make.filter((g) => g.shop === shop)} machine={machines.find((m) => m.shop === shop)} toBoards={() => show('boards')} />
         ))}
         {plan.bench.length > 0 && <Bench bench={plan.bench} />}
         {plan.make.length > 0 && (
@@ -73,7 +77,7 @@ function Unsaid({ issues }: { issues: Issue[] }) {
 }
 
 /** One shop: the machine, how much it has to make, its parts by material, and the rules they are designed by. */
-function ShopSection({ shop, groups, toBoards }: { shop: Shop; groups: MakeGroup[]; toBoards(): void }) {
+function ShopSection({ shop, groups, machine, toBoards }: { shop: Shop; groups: MakeGroup[]; machine?: ShopMachine; toBoards(): void }) {
   const Icon = SHOP_ICON[shop];
   const info = SHOP_INFO[shop];
   const pieces = groups.reduce((n, g) => n + g.pieces, 0);
@@ -95,6 +99,7 @@ function ShopSection({ shop, groups, toBoards }: { shop: Shop; groups: MakeGroup
           <b>{pieces}</b> {pieces === 1 ? 'piece' : 'pieces'} · {kinds} {kinds === 1 ? 'part' : 'parts'}
         </div>
       </header>
+      {machine && <MachineBar entry={machine} materials={groups.flatMap((g) => (g.material ? [g.material] : []))} />}
       {groups.map((g) => (
         <Block key={g.material ?? ''} id={`make-${g.shop}-${g.material ?? ''}`} title={g.material ?? 'Material not said'} sub={`${g.pieces} pieces${g.mass_g ? ` · ${grams(g.mass_g)} in all` : ''}`}>
           {g.recipe && (
@@ -121,13 +126,13 @@ function ShopSection({ shop, groups, toBoards }: { shop: Shop; groups: MakeGroup
             </thead>
             <tbody>
               {g.items.map((item) => (
-                <MakeRow key={item.moduleId} item={item} group={g} />
+                <MakeRow key={item.moduleId} item={item} group={g} fit={machine?.parts.find((p) => p.moduleId === item.moduleId)} />
               ))}
             </tbody>
           </table>
         </Block>
       ))}
-      {shop === '3d-print' && <p className="bd-shop-note">Slicing, printer profiles and their calibration are not in Robot Studio yet: the STL goes to your own slicer, set as each part's print step says.</p>}
+      {shop === '3d-print' && <p className="bd-shop-note">Slicing and sending a part to the printer are not in Robot Studio yet: the STL goes to your own slicer, set as each part's print step says — with what the printer's calibration says above.</p>}
       {shop === 'pcb' && (
         <p className="bd-shop-note">
           A board's substrate is made with its board: it is ordered in{' '}
@@ -142,7 +147,7 @@ function ShopSection({ shop, groups, toBoards }: { shop: Shop; groups: MakeGroup
   );
 }
 
-function MakeRow({ item, group }: { item: MakeItem; group: MakeGroup }) {
+function MakeRow({ item, group, fit }: { item: MakeItem; group: MakeGroup; fit?: PartFit }) {
   const desktop = useApp((s) => s.info?.desktop);
   const toast = useApp((s) => s.toast);
   const select = useApp((s) => s.select);
@@ -165,6 +170,11 @@ function MakeRow({ item, group }: { item: MakeItem; group: MakeGroup }) {
         {item.size_mm && <span className="bd-stock">{item.size_mm.join(' × ')} mm</span>}
         {item.stock && <span className="bd-stock">from {item.stock}</span>}
         <span className="bd-tags">
+          {fit && fit.fit.fits !== 'yes' && (
+            <Tag tone="warn" title={fit.fit.text}>
+              {fit.fit.fits === 'no' ? 'does not fit the machine' : 'fits only upright'}
+            </Tag>
+          )}
           {item.tolerance && <Tag title="General tolerance, ISO 2768-1">ISO 2768-{item.tolerance}</Tag>}
           {item.threads.map((t) => (
             <Tag key={t} tone="accent" title="A thread on one of its holes">

@@ -8,6 +8,7 @@ import { BuySheet } from './BuySheet';
 import { MakeSheet } from './MakeSheet';
 import { scrollToBlock, type BuildSheet } from './SheetHead';
 import { useBuildFolder, useBuildPlan } from './useBuild';
+import { WorkshopDialog } from './workshop/WorkshopDialog';
 import './build.css';
 
 const SHEETS: Record<BuildStepId, typeof BuySheet> = { buy: BuySheet, make: MakeSheet, boards: BoardsSheet, assemble: AssembleSheet, apps: AppsSheet };
@@ -36,6 +37,7 @@ export function BuildView() {
       <section className="float bd-sheet">
         <Sheet plan={plan} status={status[sheet]} folder={folder} show={show} />
       </section>
+      <WorkshopDialog />
     </div>
   );
 }

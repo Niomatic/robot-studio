@@ -1,4 +1,4 @@
-import { FolderOpen, FolderPen } from 'lucide-react';
+import { FolderOpen, FolderPen, Warehouse } from 'lucide-react';
 import { useState } from 'react';
 import { BUILD_STEPS, STEP_TITLE, makeGroupTitle, type BuildPlan, type BuildStepId, type StepStatus } from '@core/build';
 import { PLATFORM_INFO } from '@core/extensions';
@@ -7,6 +7,7 @@ import { useApp } from '@/state/store';
 import { FileTree } from './FileTree';
 import { ExportButton, type BuildSheet } from './SheetHead';
 import type { BuildFolder } from './useBuild';
+import { useWorkshop } from './workshop/useWorkshop';
 
 /** A place inside a step the list can jump to, and what is under it. */
 interface Sub {
@@ -111,8 +112,16 @@ function FolderFoot({ folder }: { folder: BuildFolder }) {
   const { state } = folder;
   const last = state?.last;
   const needsDesktop = desktop ? undefined : 'Needs the desktop window';
+  const machines = useWorkshop().machines;
+  const openWorkshop = useApp((s) => s.setWorkshopDialog);
   return (
     <div className="bd-side-foot">
+      <button className="wk-side" title="The machines you make parts on: printers, lasers, mills, lathes — and a printer's calibration" onClick={() => openWorkshop({})}>
+        <Warehouse size={14} />
+        <span>
+          <b>Workshop</b> · {machines.length ? `${machines.length} ${machines.length === 1 ? 'machine' : 'machines'}` : 'no machine yet'}
+        </span>
+      </button>
       <div className="section-title">Build folder</div>
       <div className="bd-folder">
         <span className="bd-path" title={state?.folder}>

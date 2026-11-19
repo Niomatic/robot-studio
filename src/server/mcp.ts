@@ -27,6 +27,7 @@ import { registerLanguageTools } from './mcp/languageTools';
 import { registerAnalysisTools } from './mcp/analysisTools';
 import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerBuildTools } from './mcp/buildTools';
+import { registerWorkshopTools } from './mcp/workshopTools';
 import { registerExtensionTools } from './mcp/extensionTools';
 import { registerWireTools } from './mcp/wireTools';
 import { boardById } from '@core/boards';
@@ -38,6 +39,7 @@ import { registerFastenerTools } from './mcp/fastenerTools';
 import { registerLibraryTools } from './mcp/libraryTools';
 import { registerLibraryBrowseTools } from './mcp/libraryBrowseTools';
 import type { LibraryService } from './library/LibraryService';
+import type { WorkshopService } from './workshop/WorkshopService';
 import { registerBoardTools } from './mcp/boardTools';
 import { registerSchematicTools } from './mcp/schematicTools';
 import { registerSchematicAppearanceTools } from './mcp/schematicAppearanceTools';
@@ -115,6 +117,8 @@ export interface McpContext {
   /** A KiCad schematic or project opened as a new project (brief 166, S3d). */
   openKicad?: (path: string, origin: string) => Promise<Record<string, unknown>>;
   build: BuildService;
+  /** The machines of this computer's workshop (brief 174); set once the server has made it. */
+  workshop?: WorkshopService;
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
   kicad?: KicadService;
@@ -250,6 +254,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   if (ctx.kicad) registerKicadTools(tool, ctx.kicad);
   registerAnalysisTools(tool, ctx);
   registerBuildTools(tool, ctx);
+  if (ctx.workshop) registerWorkshopTools(tool, ctx, ctx.workshop);
   if (ctx.extensions) registerExtensionTools(tool, ctx, ctx.extensions);
   registerWindowTools(tool, ctx);
 

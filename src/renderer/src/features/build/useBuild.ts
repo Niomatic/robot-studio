@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BUILD_STEPS, buildPlan, stepStatus, type BuildExport, type BuildState, type BuildStepId, type StepStatus } from '@core/build';
 import { request, useApp, useIssues, useLookup } from '@/state/store';
+import { useWorkshop } from './workshop/useWorkshop';
 
 /** The build plan of the robot as it is now, and where each step stands. Recomputed when the design changes. */
 export function useBuildPlan() {
@@ -8,8 +9,10 @@ export function useBuildPlan() {
   const firmware = useApp((s) => s.firmware);
   const issues = useIssues();
   const lookup = useLookup();
+  // This computer's machines: the made parts are held to the one each comes off.
+  const workshop = useWorkshop();
   const plan = useMemo(() => buildPlan(project, lookup), [project, lookup]);
-  const status = useMemo(() => Object.fromEntries(BUILD_STEPS.map((s) => [s, stepStatus(s, plan, issues, firmware)])) as Record<BuildStepId, StepStatus>, [plan, issues, firmware]);
+  const status = useMemo(() => Object.fromEntries(BUILD_STEPS.map((s) => [s, stepStatus(s, plan, issues, firmware, workshop)])) as Record<BuildStepId, StepStatus>, [plan, issues, firmware, workshop]);
   return { plan, status };
 }
 

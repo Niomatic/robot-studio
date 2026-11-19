@@ -1,7 +1,9 @@
 import type { FirmwareState } from '../protocol';
 import { SHOP_INFO, type Shop } from '../shops';
 import type { Issue } from '../types';
+import type { Workshop } from '../workshop';
 import type { BoardPhase, BoardPlan } from './boards';
+import { shopMachines, tooBig } from './machines';
 import { controllersOf, type BuildPlan, type BuildStepId } from './plan';
 import type { ProgramItem } from './program';
 
@@ -85,7 +87,8 @@ export function boardPhases(board: BoardPlan, issues: Issue[], firmware: Firmwar
   return { order, assemble, test, program: programStatus(board.controllers, firmware) };
 }
 
-export function stepStatus(step: BuildStepId, plan: BuildPlan, issues: Issue[], firmware: FirmwareState | null): StepStatus {
+/** `workshop` is this computer's machines: with it, the made parts are also held to the machine each comes off. */
+export function stepStatus(step: BuildStepId, plan: BuildPlan, issues: Issue[], firmware: FirmwareState | null, workshop?: Workshop): StepStatus {
   if (step === 'buy') {
     if (!plan.buy.length && !plan.wires.length) return { state: 'none', summary: 'Nothing to buy', verdict: 'No standard part is used yet.' };
     const pieces = plan.buy.reduce((n, l) => n + l.quantity, 0);
@@ -103,6 +106,8 @@ export function stepStatus(step: BuildStepId, plan: BuildPlan, issues: Issue[], 
     if (missing.length) return { state: 'todo', summary, verdict: `${list(missing.map((i) => i.name))} ${missing.length === 1 ? 'has' : 'have'} no exact geometry, so no file can be written for ${missing.length === 1 ? 'it' : 'them'}.` };
     const unsaid = makeIssues(issues);
     if (unsaid.length) return { state: 'todo', summary: `${summary} · ${plural(unsaid.length, 'thing')} unsaid`, verdict: `${plural(unsaid.length, 'thing')} about how these parts are made ${unsaid.length === 1 ? 'is' : 'are'} not said yet, or cannot be made as designed: a workshop would have to ask.` };
+    const large = workshop ? tooBig(shopMachines(plan.make, workshop)) : [];
+    if (large.length) return { state: 'todo', summary: `${summary} · ${large.length} too large`, verdict: `${list(large.map((l) => l.part))} ${large.length === 1 ? 'does' : 'do'} not fit ${list([...new Set(large.map((l) => l.machine))])}: make ${large.length === 1 ? 'it' : 'them'} in pieces, or on a larger machine.` };
     const printed = plan.make.filter((g) => g.shop === '3d-print' && g.material && g.mass_g > 0);
     const material = printed.length ? ` · about ${printed.map((g) => `${grams(g.mass_g)} of ${g.material}`).join(' and ')}` : '';
     return { state: 'ready', summary, verdict: `Every made part has its files and says how it is made${material}.` };

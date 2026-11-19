@@ -1,6 +1,7 @@
 export * from './assembly';
 export * from './boards';
 export * from './layout';
+export * from './machines';
 export * from './make';
 export * from './plan';
 export * from './program';

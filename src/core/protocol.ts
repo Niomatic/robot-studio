@@ -7,6 +7,7 @@ import type { LibraryPackage, PackageInfo } from './library/packages';
 import type { ProjectSummary } from './projectSummary';
 import type { ActivityEntry, ModuleDef, Project, UiState, Workspace } from './types';
 import type { CodeTarget, StudioWindow } from './windows';
+import type { Workshop } from './workshop';
 
 /** Wire protocol between the UI (WebSocket client) and the studio server. */
 
@@ -259,6 +260,8 @@ export type ServerPush =
   | { type: 'catalog'; catalog: ModuleDef[]; libraryErrors: LibraryError[] }
   /** The library packages changed: what is installed and offered, and the added packages themselves — a window makes their parts as the server does (brief 148). */
   | { type: 'libraries'; libraries: LibrariesState; data: LibraryPackage[] }
+  /** The machines of this computer's workshop changed (brief 174). */
+  | { type: 'workshop'; workshop: Workshop }
   | { type: 'activity'; entry: ActivityEntry }
   /** `from: 'window'` is what another window reported: windows share it all but the place each one shows. */
   | { type: 'ui'; ui: UiState; from?: 'window' }

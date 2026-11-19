@@ -1,11 +1,12 @@
 import { z } from 'zod';
-import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardPhases, bringUp, buildPlan, makeGroupTitle, makeIssues, plannedFiles, refRanges, stepStatus, unfitted, type BuildStepId, type KitLine } from '@core/build';
+import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardPhases, bringUp, buildPlan, makeGroupTitle, makeIssues, plannedFiles, refRanges, shopMachines, stepStatus, unfitted, type BuildStepId, type KitLine } from '@core/build';
 import { MAX_ASSEMBLY_STEPS } from '@core/commands/assemblySteps';
 import { extensionSummary } from '@core/commands/extensions';
 import { PLATFORM_INFO } from '@core/extensions';
 import { MAKING_OP } from '@core/making';
 import { GUIDED_SHOPS, processGuide } from '@core/processGuides';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
+import { EMPTY_WORKSHOP, calibrationText, compensation } from '@core/workshop';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 const step = z.enum(BUILD_STEPS as [BuildStepId, ...BuildStepId[]]);
@@ -27,7 +28,9 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
       const { project, lookup } = store;
       const plan = buildPlan(project, lookup);
       const issues = diagnostics.state.issues;
-      const status = (s: BuildStepId) => stepStatus(s, plan, issues, firmware.state);
+      // The machines of this computer's workshop: a made part has to fit the one it comes off.
+      const workshop = ctx.workshop?.state ?? EMPTY_WORKSHOP;
+      const status = (s: BuildStepId) => stepStatus(s, plan, issues, firmware.state, workshop);
       const controller = (p: (typeof plan.controllers)[number]) => ({ part: p.partId, board: p.board, route: p.route, how: `${ROUTE_LABEL[p.route]}: ${p.how}`, fqbn: p.fqbn, compiled: firmware.binaries(p.partId).length > 0, folder: p.folder });
       const loose = unfitted(project, lookup);
       return {
@@ -52,6 +55,15 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
           tools: benchTools(plan.bench),
           // What a workshop would have to ask: complete each with set_making / set_tolerances until none is left.
           unsaid: makeIssues(issues).map((i) => ({ code: i.code, message: i.message })),
+          // Each shop's machine in this workshop, the parts that do not fit it as they are usually made, and its calibration (get_workshop has the whole).
+          machines: shopMachines(plan.make, workshop).map((s) => ({
+            shop: s.shop,
+            machine: s.machine ? { id: s.machine.id, name: s.machine.name, size_mm: s.machine.size } : null,
+            ...(s.machine ? {} : { note: 'No machine is set up for this shop in the workshop (set_machine): nothing checks whether its parts fit.' }),
+            notFitting: s.parts.filter((p) => p.fit.fits !== 'yes').map((p) => ({ part: p.name, fits: p.fit.fits, why: p.fit.text })),
+            ...(s.unknownMaterials.length ? { materialsNotSetUp: s.unknownMaterials } : {}),
+            calibrations: s.calibrations.map((c) => ({ material: c.material, source: c.source, says: calibrationText(c), slicer: compensation(c) })),
+          })),
           guides: 'get_process_guide gives the design rules of each shop: read the one a part is made in before designing it.',
         },
         boards: {

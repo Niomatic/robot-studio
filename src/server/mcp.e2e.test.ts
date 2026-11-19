@@ -335,4 +335,34 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     await call('set_assembly_steps', { steps: null });
     expect((await call('get_build_plan')).assemble.steps).toEqual([]);
   });
+
+  it('lets an agent say what machines the person has, calibrate a printer and hand over the gauge (brief 174)', async () => {
+    const empty = await call('get_workshop');
+    expect(empty.machines).toEqual([]);
+    expect(empty.gauge).toMatchObject({ size_mm: [78, 30, 10], holes_mm: [2, 3, 4, 5, 6, 8, 10], pegs_mm: [4, 6, 8, 10] });
+    expect((await raw('set_machine', { name: 'Mini', kind: 'printer', size: [180, 180] })).content[0].text).toMatch(/\[Bed X, Bed Y, Height Z\]/);
+    const mini = await call('set_machine', { name: 'Prusa Mini', kind: 'printer', model: 'Original Prusa MINI+', size: [180, 180, 180], nozzle_mm: 0.4, materials: ['PETG'], note: "From the maker's specification." });
+    expect(mini).toMatchObject({ id: 'prusa-mini', is: '3D printer', size_mm: { 'Bed X': 180, 'Bed Y': 180, 'Height Z': 180 }, makes: ['3d-print'] });
+
+    // Its first calibration is the agent's own estimate; the person's measurement takes its place.
+    const guess = await call('set_machine_calibration', { machine: 'prusa-mini', material: 'PETG', source: 'estimated', holes: [{ nominal: 4, measured: 3.85 }, { nominal: 8, measured: 7.88 }], note: 'Typical of this printer with PETG.' });
+    expect(guess).toMatchObject({ says: 'holes come out 0.14 mm small (estimated)', slicer: { hole_mm: 0.14 } });
+    expect((await raw('set_machine_calibration', { machine: 'prusa-mini', material: 'PETG', source: 'measured', holes: [{ nominal: 4, measured: 1 }] })).content[0].text).toMatch(/too far off/);
+    await call('set_machine_calibration', { machine: 'Prusa Mini', material: 'PETG', source: 'measured', holes: [{ nominal: 4, measured: 3.8 }], outsides: [{ nominal: 10, measured: 10.05 }] });
+    const workshop = await call('get_workshop');
+    expect(workshop.machines[0].calibrations).toMatchObject([{ material: 'PETG', source: 'measured', slicer: { hole_mm: 0.2, outside_mm: -0.05 } }]);
+    expect(workshop.madeOn).toEqual({ '3d-print': 'prusa-mini' });
+
+    // The plan of the open robot is held to it: each shop's machine, and what does not fit.
+    const make = (await call('get_build_plan')).make;
+    for (const shop of make.machines) expect(shop.machine === null ? shop.note : shop.machine.id).toBeTruthy();
+    const gauge = await call('export_calibration_gauge');
+    expect(gauge).toMatchObject({ size_mm: [78, 30, 10], how: expect.any(Array) });
+    expect(readFileSync(gauge.path).readUInt32LE(80)).toBeGreaterThan(200);
+    expect((await raw('export_calibration_gauge', { folder: 'relative' })).isError).toBe(true);
+
+    expect(await call('remove_machine_calibration', { machine: 'prusa-mini', material: 'PETG' })).toMatchObject({ calibrations: [] });
+    expect(await call('remove_machine', { machine: 'prusa-mini' })).toEqual({ removed: 'prusa-mini', name: 'Prusa Mini' });
+    expect((await call('get_workshop')).machines).toEqual([]);
+  });
 });

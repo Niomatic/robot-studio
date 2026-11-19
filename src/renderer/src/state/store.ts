@@ -17,6 +17,7 @@ import { shared } from '@core/share';
 import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
 import { isEditor, placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
+import type { Workshop } from '@core/workshop';
 import { client } from '@/state/api';
 import { openPopup } from '@/state/popups';
 
@@ -111,6 +112,10 @@ interface AppState {
   /** Counts up when the library packages change: what was searched or made from them is stale. */
   libraryRev: number;
   librariesDialog: boolean;
+  /** The machines of this computer's workshop (brief 174); null until this window asked for them. */
+  workshop: Workshop | null;
+  /** The Workshop dialog: closed, or open — on one machine when it is named. */
+  workshopDialog: { machine?: string; tab?: 'calibration' } | null;
   drawer: DrawerTab | null;
   /** The Add dialog is open on this kind of thing; null = closed. */
   addDialog: AddKind | null;
@@ -161,6 +166,7 @@ interface AppState {
   dismissToast(id: number): void;
   setMcpDialog(open: boolean): void;
   setLibrariesDialog(open: boolean): void;
+  setWorkshopDialog(open: { machine?: string; tab?: 'calibration' } | null): void;
   setDrawer(tab: DrawerTab | null): void;
   setAddDialog(kind: AddKind | null): void;
   /** Opens the Add dialog on one library, to look through its parts. */
@@ -232,6 +238,8 @@ export const useApp = create<AppState>((set, get) => ({
   libraries: null,
   libraryRev: 0,
   librariesDialog: false,
+  workshop: null,
+  workshopDialog: null,
   drawer: null,
   addDialog: null,
   addLibrary: null,
@@ -393,6 +401,9 @@ export const useApp = create<AppState>((set, get) => ({
   setLibrariesDialog(open) {
     set({ librariesDialog: open });
   },
+  setWorkshopDialog(open) {
+    set({ workshopDialog: open });
+  },
   setDrawer(tab) {
     set({ drawer: tab });
   },
@@ -515,6 +526,9 @@ client.onPush((msg) => {
     case 'libraries':
       setAddedLibraries(msg.data);
       useApp.setState({ libraries: msg.libraries, libraryRev: s.libraryRev + 1 });
+      break;
+    case 'workshop':
+      useApp.setState({ workshop: msg.workshop });
       break;
     case 'activity':
       useApp.setState({ activity: [...s.activity.slice(-299), msg.entry] });
