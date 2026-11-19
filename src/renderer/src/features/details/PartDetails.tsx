@@ -32,7 +32,7 @@ const TAB: Record<DetailsTab, { label: string; icon: ReactNode; title: string }>
  * it in a window of its own (brief 175) —, the tabs that say something about it, and the tab that is open.
  * `pinned`: the panel of the window that edits this part by itself — it stays, and a made part has its shape there.
  */
-export function PartDetails({ part, def, pinned = false }: { part: PartInstance; def: ModuleDef; pinned?: boolean }) {
+export function PartDetails({ part, def, pinned = false, schematic = false }: { part: PartInstance; def: ModuleDef; pinned?: boolean; schematic?: boolean }) {
   const project = useApp((s) => s.project)!;
   const asked = useApp((s) => s.detailsTab);
   const setDetails = useApp((s) => s.setDetails);
@@ -54,10 +54,11 @@ export function PartDetails({ part, def, pinned = false }: { part: PartInstance;
           </>
         }
       />
-      <Hierarchy of={{ part: part.id }} pinned={pinned} />
+      {/* The robot's hierarchy is the solid design's: on a schematic sheet it is not shown (brief 182). */}
+      {!schematic && <Hierarchy of={{ part: part.id }} pinned={pinned} />}
       <DetailsTabs tabs={tabs.map((id) => ({ id, ...TAB[id] }))} tab={tab} onPick={go} />
       <DetailsBody of={`${part.id}/${tab}`}>
-        {tab === 'overview' && <PartOverview part={part} def={def} go={go} />}
+        {tab === 'overview' && <PartOverview part={part} def={def} go={go} schematic={schematic} />}
         {tab === 'design' && <PartDesign def={def} />}
         {tab === 'making' && <Making def={def} />}
         {tab === 'specs' && <SpecSheet def={def} />}

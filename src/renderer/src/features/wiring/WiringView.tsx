@@ -127,7 +127,7 @@ export function WiringView() {
       <SheetTabs key={`tabs:${project.id}`} current={document} addSheet={() => add('sheet')} menu={navActions} />
     </div>
     {/* What is selected, told when it is asked for (brief 129): over the right of the sheet, which stays where it is. */}
-    <DetailsPanel />
+    <DetailsPanel schematic />
     <SchematicDialogs key={`dialogs:${project.id}`} dialog={dialog} change={setDialog} close={() => setDialog(null)} />
     {finding && <SchematicFind close={() => setFinding(false)} />}
     {checking && <SchematicErcPanel close={() => setChecking(false)} />}

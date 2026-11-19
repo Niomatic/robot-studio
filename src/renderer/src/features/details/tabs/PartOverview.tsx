@@ -11,6 +11,7 @@ import { useApp, useIssues, useLookup, type DetailsTab } from '@/state/store';
 import { GroupIcon } from '@/ui/GroupIcon';
 import { Block, Meter, Stat } from '../blocks';
 import { BoardCard } from '../BoardCard';
+import { PcbCard } from '../PcbCard';
 import { massText, shareText, sizeOf } from '../detailsModel';
 import { Moves } from '../Moves';
 import { PartHero } from '../PartHero';
@@ -22,7 +23,7 @@ import { PinStrip, usePins } from './Wiring';
  * numbers a person asks for first, whether it is made or bought, how far it is wired — and,
  * where the robot is looked at in 3D, how it moves.
  */
-export function PartOverview({ part, def, go }: { part: PartInstance; def: ModuleDef; go(tab: DetailsTab): void }) {
+export function PartOverview({ part, def, go, schematic = false }: { part: PartInstance; def: ModuleDef; go(tab: DetailsTab): void; schematic?: boolean }) {
   const project = useApp((s) => s.project)!;
   const select = useApp((s) => s.select);
   // How a part moves belongs to the places that show the robot: on a schematic sheet a joint's slider would move nothing in sight.
@@ -81,6 +82,9 @@ export function PartOverview({ part, def, go }: { part: PartInstance; def: Modul
           />
         </div>
       )}
+
+      {/* On a schematic sheet the first thing a part can do is go to its PCB, or onto it (brief 182). */}
+      {schematic && <PcbCard part={part} def={def} />}
 
       {def.board && <BoardCard def={def} />}
 

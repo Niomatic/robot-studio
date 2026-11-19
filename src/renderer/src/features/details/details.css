@@ -138,6 +138,9 @@ button.dt-stat:hover { background: var(--bg-3); }
 .dt-source:hover, .dt-go:hover, .dt-program:hover { filter: brightness(1.08); }
 .dt-go { padding: 8px 9px; background: var(--bg-2); }
 .dt-go .ico { color: var(--text-2); }
+/* a part's way to its PCB from the schematic (brief 182), as the PCB's way to the schematic */
+.dt-go.dt-pcb { background: var(--accent-soft); }
+.dt-go.dt-pcb .ico, .dt-go.dt-pcb > svg { color: var(--accent); }
 .dt-go i.mono { font-size: 11px; }
 .dt-program { background: var(--bg-2); }
 .dt-program .card-state { flex: 1; min-width: 0; margin: 0; }
