@@ -2328,6 +2328,26 @@ model — dimensions, angles, notes and leaders, centre marks, lines and shapes,
 scale, views and hole mode, print and export — not a 2D CAD that draws a part from nothing: the part is designed in 3D, and its
 drawing follows it.
 
+Added by the owner on 2026-11-19 (the project's home on GitHub, and the company's page there; numbered 213: 212 was taken the same
+day on main by Build's exports):
+
+213. **Robot Studio lives in the Niomatic organisation, and Niomatic's GitHub homepage shows Robot Studio alone.**
+     - **The repository moves to the organisation.** It is `Niomatic/robot-studio` (https://github.com/Niomatic), private.
+     - **A good homepage for the company's GitHub page.** The only thing it promotes and shows is Robot Studio. While the project
+       is private the page says so — "Release soon" — and links to no repository.
+     - **When the owner says to make Robot Studio public, the Niomatic homepage is updated in the same step**: the link to the
+       repository, and what the page and its banner say of its state.
+
+How it was taken: the repository was transferred on 2026-11-19 (it stays private; `origin` of every checkout and worktree points at
+`https://github.com/Niomatic/robot-studio.git`, and GitHub redirects the old address). The homepage is the organisation's profile
+README: the public repository `Niomatic/.github`, file `profile/README.md`, with its pictures in `profile/assets/` — a banner in a dark
+and a light version (the page shows the one of the visitor's theme), Robot Studio's places as screenshots of the sample robot, what it
+does and the open-source engines it stands on. The banner says "Release soon" in the picture itself: its source and how to make it
+again are `banner/` of the same repository. At release: link the repository from the page and the banner's chip, take "Release soon"
+out of both, and look at https://github.com/Niomatic signed out. Not done, for the owner: the organisation's own description on
+GitHub still names its earlier product (an IoT applet maker) — changing it needs the organisation's settings, which this token
+cannot reach — and its six earlier public repositories are still listed under the page.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -3627,6 +3647,13 @@ On Build's exports, drawings and a drawing tool (2026-11-19, brief 212; dictated
 > بکنی. در ضمن میتونی ابزار دراوینگ برای هم دیدنش هم ادیتش با ابزارهای فول کامل رو هم اضافه کنی به نرم افزار اگر نداری. دراوینگ کت
 > دیگه، یعنی قشنگ استاندارد و اینا باشه، یعنی اون فایلای سه بعدی که طراحی میشه این دو بعدی های کت برای یه چیزش هم بسازه، هم برای
 > پرینت گرفتن هم و هر کار بود دیگه.
+
+On the project's home on GitHub and the company's page there (2026-11-19, brief 213):
+
+> در ضمن میخوام که ارگانیزیشن این پراجکت رو به نیوماتیک انتقال بدیم. https://github.com/Niomatic و بعدش یه هومپیج خوب برای صفحه
+> گیت هاب این کمپانی درست کنی. فقط دقت کن که تنها چیزی که قراره پروموت کنیم نشون بدیم همین پروژه ربات استدیو هست، ولی خب فعلا
+> پرایوته، یعنی روش می‌نویسی فعلا پرایوته تا یا مثلا میذاریش، ولی خب فعلا لینکش به یه پروژه پرایوت خواهد بود یا فعلا نداره، مثلا
+> میزنی ریلیز سون. حالا هر موقعی که گفتم پابلیکش بکنی این صفحه هوم پیج نیوماتیک اینک رو هم آپدیت می‌کنی توی گیت هاب.
 
 ---
 
