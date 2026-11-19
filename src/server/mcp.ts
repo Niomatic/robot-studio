@@ -67,6 +67,7 @@ import type { ErcService } from './kicad/ErcService';
 import { registerDrcTools } from './mcp/drcTools';
 import { registerErcTools } from './mcp/ercTools';
 import { registerKicadLibraryTools } from './mcp/kicadLibraryTools';
+import { registerComponentTools } from './mcp/componentTools';
 import type { KicadLibraries } from './kicad/KicadLibraries';
 import { registerPnsTools } from './mcp/pnsTools';
 import type { PnsRoutingService } from './pns/PnsRoutingService';
@@ -236,6 +237,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   if (ctx.drc) registerDrcTools(tool, ctx.drc, ctx);
   if (ctx.erc) registerErcTools(tool, ctx.erc, store, run);
   if (ctx.kicadLibraries) registerKicadLibraryTools(tool, ctx.kicadLibraries, run);
+  if (ctx.kicadLibraries) registerComponentTools(tool, ctx, ctx.kicadLibraries, run);
   registerPcbGraphicTools(tool, ctx, run);
   registerPcbRuleTools(tool, ctx, run);
   registerPcbOutlineTools(tool, run);

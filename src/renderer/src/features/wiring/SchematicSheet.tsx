@@ -28,6 +28,7 @@ import type { SchematicBus } from '@core/schematicBuses';
 import { directiveTag, directiveText, netDirectives, pairOf, pairPartners, withoutPair, withPair } from '@core/schematicDirectives';
 import { pcbConfiguration } from '@core/pcbConfiguration';
 import { isBoxSymbol } from '@core/schematicSymbolEdits';
+import { isComponent } from '@core/componentSpec';
 import { frameGeometry } from '@core/schematicFrame';
 import { shapeBox, type ShapeKind, type SheetShape } from '@core/schematicShapes';
 import { boardLayout, projectBoards } from '@core/boards';
@@ -426,6 +427,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       repeat: (id) => editable && open({ kind: 'repeat', ids: edit.chosen(id) }),
       symbolEditable: (id) => { const part = project.parts.find((item) => item.id === id); return !!part && isBoxSymbol(lookup(part.moduleId)); },
       editSymbol: (id) => { const part = project.parts.find((item) => item.id === id); if (part) open({ kind: 'symbol', moduleId: part.moduleId }); },
+      componentEditable: (id) => { const part = project.parts.find((item) => item.id === id); return !!part && project.customModules.some((def) => def.id === part.moduleId) && isComponent(lookup(part.moduleId)); },
+      editComponent: (id) => { const part = project.parts.find((item) => item.id === id); if (part) open({ kind: 'component', moduleId: part.moduleId }); },
       paste: edit.canPaste() ? edit.paste : undefined,
       selectAll: edit.selectAll,
       connectFrom: (pin) => { setFrom(pin); setCursor(null); setBends([]); },

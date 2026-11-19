@@ -1,4 +1,4 @@
-import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Layers, Maximize, Minus, MoveRight, PanelRight, PenLine, Square, Pencil, Plus, RefreshCw, RotateCw, Rows3, Rows4, Ruler, Scan, Search, Settings2, ShieldCheck, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap, Equal } from 'lucide-react';
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Layers, Maximize, Minus, MoveRight, PanelRight, PenLine, PencilRuler, Square, Pencil, Plus, RefreshCw, RotateCw, Rows3, Rows4, Ruler, Scan, Search, Settings2, ShieldCheck, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap, Equal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PCB_ALIGN_NAMES, type PcbAlign } from '@core/pcbAlign';
 import type { ShapeKind } from '@core/schematicShapes';
@@ -10,7 +10,7 @@ import { SchematicIcon } from '@/features/wiring/SchematicIcons';
 import type { SchematicManageTarget } from '@/features/wiring/schematicUi';
 
 /** What can be added where the sheet was right-clicked (brief 166). */
-export type AddHere = 'resistor' | 'capacitor' | 'inductor' | 'catalogue' | 'kicad' | 'module';
+export type AddHere = 'resistor' | 'capacitor' | 'inductor' | 'catalogue' | 'kicad' | 'new' | 'module';
 
 /** What a schematic sheet can do from its right-click menu; the sheet supplies each. */
 export interface SheetActions {
@@ -42,6 +42,9 @@ export interface SheetActions {
   /** A box symbol's pins on their sides (brief 166, S3c): whether the part's symbol is a box, and its editor. */
   symbolEditable(partId: string): boolean;
   editSymbol(partId: string): void;
+  /** A component of the project's own, changed whole (brief 166, S3e): its pins, kinds, sides and footprint. */
+  componentEditable(partId: string): boolean;
+  editComponent(partId: string): void;
   /** Takes the part out of the robot — the selection when it is in it. */
   remove(partId: string): void;
   /** Changes a standard part's value or package in place; `revaluable` says which parts are standard. */
@@ -174,6 +177,7 @@ function addItems(act: SheetActions): MenuItem[] {
     family('inductor', 'Add an inductor here…', 'component'),
     family('catalogue', 'Add a component from the catalogue…', 'component'),
     family('kicad', 'Add a part from KiCad’s libraries…', 'component'),
+    { label: 'Define a new component here…', detail: 'Its pins by number, a footprint of KiCad’s', icon: <PencilRuler size={ICON} />, run: () => act.addHere('new') },
     family('module', 'Add a module here…', 'module'),
     { label: 'Write a note here…', icon: <StickyNote size={ICON} />, run: act.noteHere },
     submenu('Draw from here', <PenLine size={ICON} />, [
@@ -241,7 +245,8 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
         { label: `Copy${many}`, hint: 'Ctrl+C', icon: <Copy size={ICON} />, run: () => act.copy(part.id) },
         { label: `Duplicate${many}`, hint: 'Ctrl+D', icon: <CopyPlus size={ICON} />, run: () => act.duplicate(part.id) },
         { label: `Repeat as channels…`, detail: 'Copies with their own nets, the supplies shared', icon: <Rows3 size={ICON} />, run: () => act.repeat(part.id) },
-        ...(act.symbolEditable(part.id) ? [{ label: 'Edit symbol…', detail: 'Its pins on the four sides of its box', icon: <PenLine size={ICON} />, run: () => act.editSymbol(part.id) }] : []),
+        ...(act.componentEditable(part.id) ? [{ label: 'Edit component…', detail: 'Its pins, their kinds and sides, its footprint', icon: <PencilRuler size={ICON} />, run: () => act.editComponent(part.id) }]
+          : act.symbolEditable(part.id) ? [{ label: 'Edit symbol…', detail: 'Its pins on the four sides of its box', icon: <PenLine size={ICON} />, run: () => act.editSymbol(part.id) }] : []),
         'separator' as const,
       ] : []),
       { label: 'Picture and title…', icon: <Image size={ICON} />, run: () => act.customize({ kind: 'part', id: part.id }) },

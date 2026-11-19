@@ -257,3 +257,5 @@
 .schematic-symbol-preview .body { fill: var(--sch-body, var(--bg-1)); stroke: var(--sch-wire); stroke-width: 1.6; }
 .schematic-symbol-preview line { stroke: var(--sch-wire); stroke-width: 1.6; }
 .schematic-symbol-preview text { fill: var(--text-2); font: 12px 'Times New Roman', Georgia, serif; }
+.schematic-component-body { height: min(620px, calc(100vh - 220px)); }
+.schematic-component-body .component-editor { margin-top: 0; }

@@ -106,6 +106,18 @@ export const kicadModuleId = (library: string, name: string, footprint?: string)
   `kicad.${library}.${name}${footprint ? `.${footprint.split(':').pop()}` : ''}`.toLowerCase().replace(/[^a-z0-9._-]/g, '-').slice(0, 80);
 
 /**
+ * A footprint's pads joined to the pins of their numbers (`byNumber`: a pad's number → the pin's id): a pad with no pin of its
+ * number (a mounting tab) is left out, a pin with no pad (one the package does not bring out) is said to have none.
+ */
+export function joinPads(footprint: PcbFootprint, byNumber: Map<string, string>, pinIds: string[]): PcbFootprint {
+  const joined = (footprint.pads ?? []).filter((pad) => byNumber.has(pad.pinId)).map((pad) => ({ ...pad, pinId: byNumber.get(pad.pinId)! }));
+  const padded = new Set(joined.map((pad) => pad.pinId));
+  const bare = pinIds.filter((id) => !padded.has(id));
+  const { offboardPins: _old, ...rest } = footprint;
+  return { ...rest, pads: joined, ...(bare.length ? { offboardPins: bare } : {}) };
+}
+
+/**
  * The symbol as a module of this project: every pin once (a pin KiCad repeats, stacked, is one), each on the side its drawing
  * gives it, in the order it reads there; a symbol of several units is one box whose pins say their unit (A, B …). A footprint,
  * when given, carries the pads; the 3D body is a plain block of the footprint's size.
@@ -128,15 +140,7 @@ export function kicadModule(symbol: KicadSymbol, footprint?: { name: string; foo
   // A schematic's own copy of a resistor or capacitor may live in its project's library: its name says what it is.
   const standard = symbol.library === 'Device' || options.standardByName ? STANDARD[symbol.name] : undefined;
   const width = footprint?.footprint.width ?? 5, height = footprint?.footprint.height ?? 5, tall = footprint?.mount === 'tht' ? 3 : 1.2;
-  // The footprint's pads joined to the pins of their numbers; a pad with no pin of its number (a mounting tab) is left out, a pin
-  // with no pad (one the package does not bring out) is said to have none.
-  const byNumber = new Map(kept.map((pin) => [pin.number, ids.get(pin)!]));
-  const fp = footprint && (() => {
-    const joined = footprint.footprint.pads!.filter((pad) => byNumber.has(pad.pinId)).map((pad) => ({ ...pad, pinId: byNumber.get(pad.pinId)! }));
-    const padded = new Set(joined.map((pad) => pad.pinId));
-    const bare = pins.map((pin) => pin.id).filter((id) => !padded.has(id));
-    return { ...footprint.footprint, pads: joined, ...(bare.length ? { offboardPins: bare } : {}) };
-  })();
+  const fp = footprint && joinPads(footprint.footprint, new Map(kept.map((pin) => [pin.number, ids.get(pin)!])), pins.map((pin) => pin.id));
   const words = [symbol.description, symbol.keywords && `Keywords: ${symbol.keywords}.`, symbol.datasheet && symbol.datasheet !== '~' ? `Datasheet: ${symbol.datasheet}` : ''].filter(Boolean).join(' ');
   return {
     id: kicadModuleId(symbol.library, symbol.name, footprint?.name),

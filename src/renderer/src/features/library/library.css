@@ -72,3 +72,30 @@
 small.kicad-note { margin: 0; }
 .kicad-preview-art { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .kicad-preview-art .std-tile { height: 150px; }
+
+/* A component defined from nothing (brief 166, S3e): the same steps and grid as the picker — a label, then its control,
+   16 px under the one before — its pins a table of fixed columns. */
+.component-editor { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.component-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.component-field > label, .component-head > label { display: block; margin: 0; font-size: 11px; color: var(--text-2); }
+.component-field input, .component-field select { height: 34px; padding-top: 0; padding-bottom: 0; }
+.component-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 150px; gap: 10px; }
+.component-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.component-head > span { display: flex; gap: 4px; }
+.component-head .btn svg { margin-right: 4px; }
+.component-paste { display: flex; flex-direction: column; gap: 8px; }
+.component-paste textarea { min-height: 96px; font-family: var(--mono); font-size: 11.5px; line-height: 1.5; resize: vertical; }
+.component-paste > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.component-paste .btn { flex: none; }
+.component-pins { max-height: 236px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.component-pin { display: grid; grid-template-columns: 64px minmax(0, 1fr) 110px 86px 76px; align-items: center; gap: 6px; padding: 3px 6px; }
+.component-pin + .component-pin { border-top: 1px solid var(--line); }
+.component-pin.head { position: sticky; top: 0; z-index: 1; padding-top: 6px; padding-bottom: 6px; background: var(--bg-2); font-size: 10.5px; color: var(--text-3); }
+.component-editor .component-pin input, .component-editor .component-pin select { width: 100%; min-width: 0; height: 26px; font-size: 12px; }
+.component-pin input:first-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.component-pin-tools { display: flex; justify-content: flex-end; gap: 2px; padding-left: 4px; }
+.component-footprint-choice { align-self: flex-start; }
+.component-footprints { height: 150px; }
+.component-footprint { grid-template-columns: minmax(0, 1fr); }
+.component-problems { margin: 0; padding-left: 28px; display: block; }
+.component-problems li { margin: 2px 0; }

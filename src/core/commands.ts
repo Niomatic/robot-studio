@@ -37,7 +37,7 @@ import { swapPartModule, type PartSwapCommand } from './commands/partSwap';
 import { applySchematicPageCommand, type SchematicPageCommand } from './commands/schematicPage';
 import { applySchematicErcCommand, type SchematicErcCommand } from './commands/schematicErc';
 import { applySchematicSymbolCommand, type SchematicSymbolCommand } from './commands/schematicSymbol';
-import { addPartOfModule, type ModulePartCommand } from './commands/kicadPart';
+import { addPartOfModule, defineComponent, type ComponentCommand, type ModulePartCommand } from './commands/kicadPart';
 import { pruneControls } from './controls';
 import { pruneExtensions } from './extensions';
 import { pruneMotions } from './motion';
@@ -52,7 +52,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SchematicSymbolCommand | ModulePartCommand;
+export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand;
 
 export type CommandType = Command['type'];
 
@@ -72,6 +72,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   if (cmd.type === 'pcb.testpoint.add') return addTestPoint(project, cmd, library, applyCommand);
   if (cmd.type === 'pcb.place.many' || cmd.type === 'pcb.align') return arrangePcb(project, cmd, library, applyCommand);
   if (cmd.type === 'part.addModule') return addPartOfModule(project, cmd, library, applyCommand);
+  if (cmd.type === 'component.define') return defineComponent(project, cmd, library, applyCommand);
   const p: Project = structuredClone(project);
   const lookup = makeLookup(p, library);
   let result: Record<string, unknown>;

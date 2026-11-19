@@ -25,6 +25,8 @@ import { ErcService } from './kicad/ErcService';
 import { KicadLibraries } from './kicad/KicadLibraries';
 import { symbolOriginAt } from '@core/schematic';
 import { isKicadPath, openKicadSchematic } from './kicad/KicadSchematicImport';
+import { componentFor, saveComponent, type ComponentPlace } from './kicad/components';
+import type { ComponentSpec } from '@core/componentSpec';
 import type { SchematicErcResult } from '@core/schematicErc';
 import { nativeStepSchema } from './mcp/pnsTools';
 import { exportDownloadFile } from './board/exportDownload';
@@ -386,6 +388,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       const { module, warnings } = await kicadLibraries.module(input.library, input.name, input.footprint);
       return { ...store.dispatch({ type: 'part.addModule', module, ...(input.partName ? { name: input.partName } : {}), ...(input.boardId ? { boardId: input.boardId } : {}), ...(input.sheetId ? { schematicSheetId: input.sheetId } : {}), ...(input.at ? { schematic: symbolOriginAt(module, input.at) } : {}) }, 'ui'), warnings };
     },
+    // A component defined from nothing (brief 166, S3e): KiCad's footprints searched, the module as it would be, saved.
+    'kicad.footprints.search': (input: { query: string; pins?: number; limit?: number }) => kicadLibraries.searchFootprints(String(input?.query ?? ''), input?.pins, input?.limit),
+    'component.preview': (input: { spec: ComponentSpec; moduleId?: string }) => componentFor(input.spec, input.moduleId, { store, libraries: kicadLibraries }),
+    'component.save': (input: { spec: ComponentSpec; moduleId?: string; place?: ComponentPlace }) => saveComponent(input.spec, { moduleId: input.moduleId, place: input.place }, { store, libraries: kicadLibraries, run: (command) => store.dispatch(command, 'ui') }),
     'pcb.zones.stitch': (input: Required<Pick<ZoneFillArgs, 'stitching'>> & ZoneFillArgs) => { if (!input?.stitching) throw new Error('Stitching needs its settings.'); return zones.fill(input, 'ui'); },
     'pcb.zones.start': (input: { projectId?: string; boardId?: string }) => zones.start(input, 'ui'),
     'pcb.zones.job': (input: { id: string }) => zones.job(input.id),

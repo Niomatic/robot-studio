@@ -13,8 +13,9 @@ label at that pin. Part ids are reference designators that never change (AGENTS.
 (renumbering) is not built. What follows keeps both.
 
 Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** built for brief 166 (S2 on the owner's "Start S2" the same day) · **S3** the step
-the owner started the same day ("Start S3"), built in batches — **S3a**, **S3b**, **S3c** (the symbol editor, turned connectors) and **S3d** (KiCad's
-symbol libraries, several units of a chip, opening a `.kicad_sch`) built.
+the owner started the same day ("Start S3"), built in batches — **S3a**, **S3b**, **S3c** (the symbol editor, turned connectors), **S3d** (KiCad's
+symbol libraries, several units of a chip, opening a `.kicad_sch`) and **S3e** (a component defined from nothing, on the
+owner's "continue" of 2026-11-19) built.
 
 ## 1. Placing
 
@@ -27,7 +28,7 @@ symbol libraries, several units of a chip, opening a `.kicad_sch`) built.
 | Power ports (GND, +3V3 …) | S1 | as the pin's "Connect to GND / +3V3 …" (see the model above): the power symbol is drawn at the pin |
 | Net labels | S1 | as the pin's "Connect to a net…": a dialog of the nets, searched, grouped as supplies and signals |
 | Several units of one chip (an op-amp's A / B) | S3d | one box of all its units, each pin saying its unit ("- A", "OUT B"); a unit of supplies alone (V+, V−) says none. Placing each unit apart is not built |
-| A part's alternate symbol (KiCad's De Morgan drawing) | ✗ | the normal drawing is read |
+| A part's alternate symbol (KiCad's De Morgan drawing) | — | does not apply: the studio draws a chip as a box of its pins, never KiCad's graphics, so a gate's alternate drawing has nothing to change here; its pins are the same |
 | **A part of KiCad's libraries** | S3d | Add → Board component → From KiCad, and "Add a part from KiCad's libraries…" on the sheet's right-click: some 20,000 symbols searched by name, description and keywords; the footprint chosen among those KiCad gives it, likeliest first; the symbol drawn and the footprint to scale before it is added; it becomes a module of the project |
 
 ## 2. Connecting
@@ -57,7 +58,8 @@ symbol libraries, several units of a chip, opening a `.kicad_sch`) built.
 | **Change a standard part's value or package in place** | S1 | "Change value…" in the menu: the same picker, the part keeps its id, its place on the sheet, on the PCB and in 3D, and its connections — `swap_part_module` |
 | A box's pins on all four sides, in an order chosen | S3c | Edit symbol… on a box symbol's right-click: each pin on the left, right, top or bottom, moved up and down, the box drawn as it will be; kept per module in the project, so every symbol of it follows and the module stays the catalogue's. Top and bottom pins stand a grid step apart, their names down the box. KiCad gets them where the sheet has them; `set_schematic_symbol` |
 | A connector turned | S3c | a pin header turns in quarter turns like a resistor (R), its column of pins lying as a row |
-| Draw a new symbol from nothing | ✗ | a module's pins are its definition (`define_module` for agents); the editor arranges what a module has |
+| **A component defined from nothing** | S3e | Add → Board component → New, and "Define a new component here…" on the sheet's right-click: its name, designator letters, kind and what it is; its pins by number with their names, kinds and sides — typed, or a datasheet's pin table pasted (headings skipped, kinds read or worked out from the names, sides as a DIP is drawn); a footprint of KiCad's searched by words, or none yet; the symbol and the footprint to scale shown first, and what does not fit said (a pin with no pad of its number, a pad with no pin). It becomes a module of the project, drawn as a box. "Edit component…" on its right-click changes it whole, every part of it following; a pin it no longer has is taken off its net, said before saving. `define_component`, `search_kicad_footprints` |
+| Draw a symbol's graphics (a gate, a transistor's shape) | ✗ | a component is a box of its pins; a standard part has the studio's own symbol |
 | Undo / redo | ✓ | |
 
 ## 4. Documentation on the sheet
@@ -109,12 +111,12 @@ symbol libraries, several units of a chip, opening a `.kicad_sch`) built.
 
 ## 9. The right-click menus (brief 123), as they are after S1
 
-- **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, a part from KiCad's libraries, Module, Note, Draw from
+- **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, a part from KiCad's libraries, a new component, Module, Note, Draw from
   here ▸ (a line, an arrow, a rectangle, a bus); Paste here; New page of this board; Frame and title block…; Find…; Electrical rule
   check; Select all; Fit; 100 %; the pins shown.
 - **A pin** — Connect from here (a wire with corners), Connect to GND / the board's supplies, Connect to a net…,
   Disconnect from *net*, Mark as not connected — then its unit's items.
-- **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, Repeat as channels…, Edit symbol… (a box), **Change value…** (a standard part);
+- **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, Repeat as channels…, Edit symbol… (a box), Edit component… (one of the project's own, in its place), **Change value…** (a standard part);
   Picture and title, Manage; **Align** (several selected); **Delete**; Show on the PCB, in 3D.
 - **A wire or label** — Details; Select and edit its wires; Route automatically; Draw as labels / wires; Net class ▸;
   Differential pair ▸; Length target…;
@@ -140,4 +142,5 @@ S3a added `set_schematic_erc_settings` / `get_schematic_erc_settings` and `repea
 `remove_schematic_buses` and `diagonal` on drawn runs; a page's buses are in its sheet, and its drawing says which nets are
 drawn on a bus, with their entries. S3c added `set_schematic_symbol`; a header turns through `update_part`'s
 `schematic.rotation`. S3d added `search_kicad_symbols`, `get_kicad_symbol` and `add_kicad_symbol`; `open_project` opens a
-`.kicad_sch` or `.kicad_pro`.
+`.kicad_sch` or `.kicad_pro`. S3e added `define_component` (also with `moduleId`, to change one) and
+`search_kicad_footprints`.

@@ -82,6 +82,23 @@ export class KicadLibraries {
     return { total: found.length, symbols: found.slice(0, limit) };
   }
 
+  /**
+   * The footprints of KiCad's libraries whose Library:Name holds every word asked for (brief 166, S3e): one named with as many
+   * pads as `pins` first, then the plainest — the shortest name.
+   */
+  async searchFootprints(query: string, pins?: number, limit = 80): Promise<{ total: number; footprints: string[] }> {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return { total: 0, footprints: [] };
+    const count = pins ? new RegExp(`[-_x]${pins}(?![0-9])`) : null, found: string[] = [];
+    for (const [library, names] of await this.allFootprints()) for (const name of names) {
+      const id = `${library}:${name}`, text = id.toLowerCase();
+      if (words.every((word) => text.includes(word))) found.push(id);
+    }
+    const rank = (id: string) => (count && count.test(id.slice(id.indexOf(':') + 1)) ? 0 : 1);
+    found.sort((a, b) => rank(a) - rank(b) || a.length - b.length || a.localeCompare(b));
+    return { total: found.length, footprints: found.slice(0, limit) };
+  }
+
   /** Every footprint of every library, by library: names only. */
   private allFootprints(): Promise<Map<string, string[]>> {
     this.footprints ??= (async () => {
