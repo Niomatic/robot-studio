@@ -27,8 +27,14 @@ export function PartCallout({ callout, local, rise, onDetails, onClose }: { call
     // Moved: the card is placed in this frame by its own hook, which may have run already — one more frame puts it there.
     if (Math.abs(at.position.x - x) + Math.abs(at.position.y - y) + Math.abs(at.position.z - z) > .01) { at.position.set(x, y, z); invalidate(); }
   });
-  const { revealOnSchematic, revealOnPcb, openCode } = useApp.getState();
-  const actions: CalloutAction[] = [
+  const { revealOnSchematic, revealOnPcb, openCode, openPcb, openSchematic } = useApp.getState();
+  const board = callout.board;
+  const actions: CalloutAction[] = board ? [
+    // A circuit board is designed in the PCB and the schematic: the card leads there (brief 189).
+    { label: 'PCB', icon: <CircuitBoard size={12} />, title: `Open ${board.id} in the PCB place, where it is designed`, strong: true, run: () => openPcb(board.id) },
+    { label: 'Schematic', icon: <Workflow size={12} />, title: board.pages > 1 ? `Its ${board.pages} schematic pages` : 'Its schematic', run: () => openSchematic(board.id) },
+    { label: 'Details', icon: <PanelRight size={12} />, title: 'Its details on the right', run: onDetails },
+  ] : [
     { label: 'Schematic', icon: <Workflow size={12} />, title: 'Its page on the schematic, with a ring round it', strong: true, run: () => revealOnSchematic(callout.id) },
     ...(callout.pcb ? [{ label: 'PCB', icon: <CircuitBoard size={12} />, title: 'Its footprint on the PCB, with a ring round it', run: () => revealOnPcb(callout.id) }] : []),
     ...(callout.code ? [{ label: 'Code', icon: <Code2 size={12} />, title: `Open its code: ${callout.code.path}${callout.code.files > 1 ? ` (${callout.code.files} files)` : ''}`, run: () => openCode({ partId: callout.id, path: callout.code!.path, line: 1 }) }] : []),

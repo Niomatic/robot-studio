@@ -18,3 +18,6 @@
 
 .tree-reset { height: 20px; padding: 0 7px; border: 0; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font: 500 11px var(--font); letter-spacing: 0; text-transform: none; cursor: pointer; }
 .tree-reset:hover { background: var(--accent); color: #fff; }
+
+/* A circuit board: one component with what it carries (brief 189), told by its sign. */
+.tree-item .board-icon { flex: none; color: var(--group-electronics); }

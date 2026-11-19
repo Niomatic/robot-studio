@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boardModuleId, boardPart, boardSpec, holePort, robotBoards, sitePort, staleBoards, storedBoardModule } from './boardModule';
+import { boardCarriers, boardModuleId, boardPart, boardSpec, holePort, robotBoards, sitePort, staleBoards, storedBoardModule } from './boardModule';
 import { applyCommand, type Command } from './commands';
 import { createProject, makeLookup } from './project';
 import type { ModuleDef, ModuleLookup, Project, Vec3 } from './types';
@@ -201,5 +201,18 @@ describe('a circuit board in the robot (brief 181)', () => {
     b.run({ type: 'board.remove', id: second });
     expect(b.project.parts.some((item) => item.id === part)).toBe(false);
     expect(b.project.customModules.some((def) => def.board)).toBe(false);
+  });
+
+  it('carries what is placed on its PCB, held or not, as one component with it — not what something else holds (brief 189)', () => {
+    const { b, module, chip, board } = bench();
+    // The module is held by its site, the chip only stands there: both are the board's.
+    expect([...boardCarriers(b.project)].sort()).toEqual([[chip, board], [module, board]].sort());
+    // Held by something else, the chip stands where that puts it: it is its own again.
+    const post = b.run({ type: 'part.add', moduleId: POST.id }).id as string;
+    b.project.mates.push({ id: 'X1', a: { partId: post, portId: 'bottom' }, b: { partId: chip, portId: 'seat' } } as never);
+    expect([...boardCarriers(b.project).keys()]).toEqual([module]);
+    // Out of the robot, a board carries nothing.
+    b.run({ type: 'part.remove', ids: [board] });
+    expect(boardCarriers(b.project).size).toBe(0);
   });
 });

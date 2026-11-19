@@ -1,4 +1,5 @@
 import { childAssemblies, partIdsInside } from '@core/assembly';
+import { boardCarriers } from '@core/boardModule';
 import { PART_GROUPS } from '@core/groups';
 import type { Assembly, PartGroup, PartInstance, Project } from '@core/types';
 
@@ -7,8 +8,8 @@ export type TreeRow =
   | { kind: 'group'; group: PartGroup; count: number; open: boolean }
   /** A sub-assembly as far as it holds parts of this group; `partCount` counts those only. */
   | { kind: 'assembly'; depth: number; key: string; assembly: Assembly; partCount: number; open: boolean }
-  /** `board`: it is a circuit board of the project as its PCB makes it; what is seated on it follows, one level in (brief 181). */
-  | { kind: 'part'; depth: number; part: PartInstance; mated: boolean; board?: true }
+  /** `board`: it is a circuit board of the project as its PCB makes it — one row, which stands for what it carries too (`carries`, brief 189). */
+  | { kind: 'part'; depth: number; part: PartInstance; mated: boolean; board?: true; carries?: string[] }
   /** All the screws, nuts and standoffs of one level, folded into one line. */
   | { kind: 'fasteners'; depth: number; key: string; ids: string[]; open: boolean };
 
@@ -46,12 +47,15 @@ export function treeRows(project: Project, open: ReadonlySet<string>, facts: Par
   const mated = new Set(project.mates.map((m) => m.b.partId));
   const parent = new Map(project.assemblies.map((a) => [a.id, a.parentId]));
   const filled = filledAssemblies(project, parent);
-  // What is seated on a circuit board is listed under that board (brief 181).
-  const boards = new Set(facts.isBoard ? project.parts.filter((part) => facts.isBoard!(part)).map((part) => part.id) : []);
-  const carrier = new Map(boards.size ? project.mates.filter((m) => boards.has(m.a.partId) && m.a.portId.startsWith('site_')).map((m) => [m.b.partId, m.a.partId]) : []);
   const inside = partIdsInside(project, root ?? null);
+  // A circuit board and what it carries are one component here (brief 189): what sits on a board is neither listed nor
+  // counted — it is the board's, and is changed in the PCB and the schematic. Where its board is not listed, it is.
+  const carrier = boardCarriers(project);
+  const carries = new Map<string, string[]>();
+  for (const [partId, boardId] of carrier) if (!inside || inside.has(boardId)) carries.set(boardId, [...(carries.get(boardId) ?? []), partId]);
+  const onBoard = (part: PartInstance) => { const on = carrier.get(part.id); return on !== undefined && carries.has(on); };
   const byGroup = new Map<PartGroup, PartInstance[]>(PART_GROUPS.map((g) => [g, []]));
-  for (const part of project.parts) if (!inside || inside.has(part.id)) byGroup.get(facts.groupOf(part))!.push(part);
+  for (const part of project.parts) if ((!inside || inside.has(part.id)) && !onBoard(part)) byGroup.get(facts.groupOf(part))!.push(part);
 
   const rows: TreeRow[] = [];
   for (const group of PART_GROUPS) {
@@ -80,12 +84,10 @@ export function treeRows(project: Project, open: ReadonlySet<string>, facts: Par
       }
       const here = parts.filter((p) => p.assemblyId === parentId);
       const fasteners = here.filter(facts.isFastener);
-      const plain = here.filter((p) => !facts.isFastener(p)), listed = new Set(plain.map((p) => p.id));
-      const onBoard = (part: PartInstance) => { const on = carrier.get(part.id); return on !== undefined && listed.has(on) ? on : undefined; };
-      for (const part of plain) {
-        if (onBoard(part)) continue;
-        rows.push({ kind: 'part', depth, part, mated: mated.has(part.id), ...(boards.has(part.id) ? { board: true as const } : {}) });
-        if (boards.has(part.id)) for (const child of plain) if (onBoard(child) === part.id) rows.push({ kind: 'part', depth: depth + 1, part: child, mated: true });
+      for (const part of here) {
+        if (facts.isFastener(part)) continue;
+        const board = facts.isBoard?.(part) ? { board: true as const, carries: carries.get(part.id) ?? [] } : {};
+        rows.push({ kind: 'part', depth, part, mated: mated.has(part.id), ...board });
       }
       if (fasteners.length) {
         const key = fastenerKey(group, parentId);
@@ -98,8 +100,13 @@ export function treeRows(project: Project, open: ReadonlySet<string>, facts: Par
   return rows;
 }
 
-/** What has to be open for a part to be visible: its group, its sub-assemblies there, and the fastener fold if it is one. */
+/**
+ * What has to be open for a part to be visible: its group, its sub-assemblies there, and the fastener fold if it is one.
+ * A part a circuit board carries is shown by its board's row (brief 189).
+ */
 export function pathToPart(project: Project, part: PartInstance, facts: PartFacts): string[] {
+  const on = boardCarriers(project).get(part.id), board = on && project.parts.find((p) => p.id === on);
+  if (board) part = board;
   const group = facts.groupOf(part);
   const keys = [groupKey(group)];
   if (facts.isFastener(part)) keys.push(fastenerKey(group, part.assemblyId));

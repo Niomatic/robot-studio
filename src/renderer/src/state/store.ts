@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import type { Command } from '@core/commands';
 import { makeLookup } from '@core/project';
 import { schematicNavigation } from '@core/schematicView';
-import { schematicSheetOfPart } from '@core/schematicSheets';
+import { boardSheets, schematicSheetOfPart } from '@core/schematicSheets';
 import { boardOfPart } from '@core/boards';
 import { partIdsInside } from '@core/assembly';
 import { groupOf } from '@core/groups';
@@ -160,6 +160,8 @@ interface AppState {
   setBoardId(id: string | null): void;
   /** Goes to the PCB place on one board: where a circuit board of the robot is edited (brief 181). */
   openPcb(boardId: string): void;
+  /** Goes to the Schematic place on one board: its page, or the list of its pages when it has several (brief 189). */
+  openSchematic(boardId: string): void;
   setSchematicView(view: { section: SchematicSection; boardId?: string | null; sheetId?: string | null; assemblyId?: string | null; list?: SchematicList | null }): void;
   setHome(open: boolean): void;
   /** Opens the Settings place on a page (its last page, else General, when none is named); null closes it. */
@@ -322,6 +324,13 @@ export const useApp = create<AppState>((set, get) => ({
   openPcb(boardId) {
     get().setBoardId(boardId);
     get().setWorkspace('pcb');
+  },
+  openSchematic(boardId) {
+    const project = get().project;
+    if (!project) return;
+    const pages = boardSheets(project, boardId).length;
+    get().setSchematicView({ section: 'boards', boardId, sheetId: null, assemblyId: null, list: pages > 1 ? 'board' : null });
+    get().setWorkspace('schematic');
   },
   setSchematicView(view) {
     const project = get().project;

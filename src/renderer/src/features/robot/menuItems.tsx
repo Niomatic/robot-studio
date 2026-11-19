@@ -1,4 +1,4 @@
-import { Bot, Box, Cable, CircuitBoard, Copy, Eye, EyeOff, Factory, Folder, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Scan, ScrollText, ScanFace, Trash2, Ungroup } from 'lucide-react';
+import { Bot, Box, Cable, CircuitBoard, Copy, Eye, EyeOff, Factory, Folder, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Scan, ScrollText, ScanFace, Trash2, Ungroup, Workflow } from 'lucide-react';
 import { hierarchyOf, type HierarchyLevel } from '@core/assembly';
 import type { ModuleLookup, Project } from '@core/types';
 import type { WindowView } from '@core/windows';
@@ -37,6 +37,8 @@ export interface RobotMenuActions {
   edit(view: WindowView): void;
   /** A circuit board is edited where it is designed: the PCB place, on that board. */
   editPcb(boardId: string): void;
+  /** Its schematic: the Schematic place, on that board (brief 189). */
+  openSchematic(boardId: string): void;
   /** Shows the whole robot, in the main window. */
   showRobot(): void;
   add(): void;
@@ -100,6 +102,24 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
     }
     const home = part.assemblyId ? project.assemblies.find((a) => a.id === part.assemblyId) : undefined;
     const hidden = part.visible === false;
+    const places = [
+      ...(home && state.focus !== home.id ? [{ label: `Open “${home.name}”`, icon: <LogIn size={ICON} />, run: () => act.openAssembly(home.id) }] : []),
+      ...(state.focus ? [{ label: 'Back to the whole robot', icon: <LogOut size={ICON} />, run: () => act.openAssembly(null) }] : []),
+      { label: hidden ? 'Show' : 'Hide', icon: hidden ? <Eye size={ICON} /> : <EyeOff size={ICON} />, run: () => act.setVisible(part.id, hidden) },
+    ];
+    // A circuit board is one component with what it carries (brief 189): it is opened where it is designed, never copied,
+    // and taken out of the robot whole — its PCB and its schematic stay.
+    const board = def.board?.id;
+    if (board) return { title: `${part.name} · ${part.id}`, items: [
+      ...hierarchyRows(project, { part: part.id }, state, act),
+      { label: 'Open in PCB', hint: 'double-click', icon: <CircuitBoard size={ICON} />, run: () => act.editPcb(board) },
+      { label: 'Open its schematic', icon: <Workflow size={ICON} />, run: () => act.openSchematic(board) },
+      { label: 'Details', hint: 'D', icon: <PanelRight size={ICON} />, run: () => act.details('overview') },
+      'separator',
+      ...places,
+      'separator',
+      { label: 'Take out of the robot', hint: 'Del', detail: 'Its PCB and schematic stay; Add → Circuit board puts it back', icon: <Trash2 size={ICON} />, run: () => act.removeParts([part.id]) },
+    ] };
     return { title: `${part.name} · ${part.id}`, items: [
       ...hierarchyRows(project, { part: part.id }, state, act),
       { label: 'Details', hint: 'D', icon: <PanelRight size={ICON} />, run: () => act.details('overview') },
@@ -108,9 +128,7 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
         : { label: 'Specifications', icon: <ScrollText size={ICON} />, run: () => act.details('specs') },
       ...(def.pins?.length ? [{ label: 'Wiring', icon: <Cable size={ICON} />, run: () => act.details('wiring') }] : []),
       'separator',
-      ...(home && state.focus !== home.id ? [{ label: `Open “${home.name}”`, icon: <LogIn size={ICON} />, run: () => act.openAssembly(home.id) }] : []),
-      ...(state.focus ? [{ label: 'Back to the whole robot', icon: <LogOut size={ICON} />, run: () => act.openAssembly(null) }] : []),
-      { label: hidden ? 'Show' : 'Hide', icon: hidden ? <Eye size={ICON} /> : <EyeOff size={ICON} />, run: () => act.setVisible(part.id, hidden) },
+      ...places,
       // A wire is laid, not copied: a second one is added between its own two places.
       ...(part.route ? [] : [{ label: 'Duplicate', hint: 'Ctrl+D', icon: <Copy size={ICON} />, run: () => act.duplicatePart(part.id) }]),
       'separator',

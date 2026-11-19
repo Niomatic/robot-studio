@@ -2,6 +2,7 @@ import { useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { isInside } from '@core/assembly';
+import { boardCarriers } from '@core/boardModule';
 import { groupOf } from '@core/groups';
 import { DEG2RAD } from '@core/math';
 import { dispatch, useApp, useLookup } from '@/state/store';
@@ -134,20 +135,22 @@ export function ViewKeys() {
         return id ? [{ id, drawn: shown(hit.object) }] : [];
       });
     };
-    // Only what a click would reach: a part of the sub-assembly that is open, in a group that is not see-through.
+    // Only what a click would reach: a part of the sub-assembly that is open, in a group that is not see-through. What sits on
+    // a circuit board reaches its board: the two are one component (brief 189).
     const reachable = (id: string) => {
       const s = useApp.getState();
-      const part = s.project?.parts.find((p) => p.id === id);
+      const board = s.project && boardCarriers(s.project).get(id);
+      const part = s.project?.parts.find((p) => p.id === (board ?? id));
       const def = part && live.current.lookup(part.moduleId);
       return part && def && isInside(s.project!, part, s.focusAssembly) && s.groupView[groupOf(part, def)] !== 'faded' ? part : undefined;
     };
     // SolidWorks' Tab hides the part under the pointer; Shift+Tab shows every hidden part there.
     const hide = () => {
       const hit = under().find((h) => h.drawn && reachable(h.id));
-      if (hit) void dispatch({ type: 'part.update', id: hit.id, patch: { visible: false } });
+      if (hit) void dispatch({ type: 'part.update', id: reachable(hit.id)!.id, patch: { visible: false } });
     };
     const show = () => {
-      for (const id of new Set(under().flatMap((h) => (!h.drawn && reachable(h.id)?.visible === false ? [h.id] : [])))) void dispatch({ type: 'part.update', id, patch: { visible: true } });
+      for (const id of new Set(under().flatMap((h) => { const part = h.drawn ? undefined : reachable(h.id); return part?.visible === false ? [part.id] : []; }))) void dispatch({ type: 'part.update', id, patch: { visible: true } });
     };
 
     const onView = (e: Event) => {

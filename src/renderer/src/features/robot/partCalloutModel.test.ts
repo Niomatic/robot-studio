@@ -35,3 +35,22 @@ it('calls out an electrical part in the robot with its group, its wiring, its bo
   expect(partCallout(project, lookup, 'P1')).toBeNull();
   expect(partCallout(project, lookup, 'nothing')).toBeNull();
 });
+
+it('calls out a circuit board in the robot as where it is designed: its size, layers and what it carries (brief 189)', async () => {
+  const { applyCommand } = await import('@core/commands');
+  const chip = { id: 'chip', name: 'Chip', domain: 'electronic', category: 'passive', specs: {}, geometry: { primitives: [{ shape: { type: 'box', size: [2, 1, 0.5] }, position: [0, 0, 0.25] }] }, pins: [{ id: '1', name: '1', kind: 'passive', pos: [-0.8, 0] }, { id: '2', name: '2', kind: 'passive', pos: [0.8, 0] }], footprint: { width: 2, height: 1, pads: [{ number: '1', pinId: '1', at: [-0.8, 0], size: [0.8, 0.9], drill: 0, shape: 'rect' }, { number: '2', pinId: '2', at: [0.8, 0], size: [0.8, 0.9], drill: 0, shape: 'rect' }] } } as unknown as ModuleDef;
+  const library = (id: string) => (id === chip.id ? chip : undefined);
+  let project = createProject('Callout');
+  const run = (cmd: Parameters<typeof applyCommand>[1]) => { const out = applyCommand(project, cmd, library); project = out.project; return out.result; };
+  run({ type: 'pcb.board', width: 60, height: 40 });
+  const part = run({ type: 'part.add', moduleId: chip.id, boardId: 'PCB1' }).id as string;
+  run({ type: 'pcb.place', partId: part, x: 20, y: 10, rotation: 0 });
+  const board = run({ type: 'board.place' }).partId as string;
+  const lookup = (id: string) => project.customModules.find((def) => def.id === id) ?? library(id);
+  const callout = partCallout(project, lookup, board)!;
+  expect(callout).toMatchObject({ id: board, pcb: 'PCB1', board: { id: 'PCB1', pages: 1 }, detail: 'Main board · PCB1 · made from its PCB' });
+  // Never measured by the kernel here: the board is not yet as its PCB is.
+  expect(callout.facts).toEqual(['60 × 40 mm', '2 layers', '1 part', 'Its PCB changed']);
+  // What it carries is called out as itself only when it is selected from elsewhere: it is still a part with pins.
+  expect(partCallout(project, lookup, part)?.board).toBeUndefined();
+});

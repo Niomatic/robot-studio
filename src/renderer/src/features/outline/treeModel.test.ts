@@ -84,3 +84,35 @@ describe('the outline: groups first', () => {
     expect(pathToAssembly(project, 'A3', facts)).toEqual([groupKey('structure')]);
   });
 });
+
+describe('a circuit board in the outline (brief 189)', () => {
+  /** A body holding a board P3 with two parts placed on its PCB, and a battery beside it. */
+  function withBoard(): Project {
+    const project = robot();
+    project.customModules = [{ id: 'board.pcb1', name: 'Main board (PCB)', domain: 'mechanical', category: 'custom', specs: {}, geometry: { primitives: [] }, board: { id: 'PCB1', source: 's' } } as Project['customModules'][number]];
+    project.parts.push({ ...part('P3', 'board.pcb1', 'A1'), group: 'electronics' }, part('U2', 'electronics.controller', 'A1'), part('S2', 'electronics.sensor', 'A1'), part('BT1', 'electronics.battery', 'A1'));
+    project.pcb.placements = { U2: { x: 10, y: 10, rotation: 0, side: 'top' }, S2: { x: 30, y: 10, rotation: 0, side: 'top' } };
+    return project;
+  }
+  const boards: PartFacts = { ...facts, isBoard: (p) => p.moduleId.startsWith('board.') };
+
+  it('is one row that stands for what it carries: they are neither listed nor counted', () => {
+    const open = new Set([groupKey('electronics'), assemblyKey('electronics', 'A1')]);
+    const rows = treeRows(withBoard(), open, boards);
+    expect(rows.filter((row) => row.kind !== 'group' || row.group === 'electronics').map(say)).toEqual(['electronics 3', '  [Body] 2', '    P3', '    BT1', '  [Gripper] 0', '  U1']);
+    expect(rows.find((row) => row.kind === 'part' && row.part.id === 'P3')).toMatchObject({ board: true, carries: ['U2', 'S2'] });
+  });
+
+  it('unfolds to its board for a part it carries', () => {
+    const project = withBoard();
+    expect(pathToPart(project, project.parts.find((p) => p.id === 'U2')!, boards)).toEqual(pathToPart(project, project.parts.find((p) => p.id === 'P3')!, boards));
+  });
+
+  it('lists what it carries in a window of a sub-assembly that does not hold the board', () => {
+    const project = withBoard();
+    project.assemblies.push({ id: 'A4', name: 'Bay', parentId: 'A1' });
+    for (const p of project.parts) if (p.id === 'U2') p.assemblyId = 'A4';
+    const rows = treeRows(project, new Set([groupKey('electronics')]), boards, 'A4');
+    expect(rows.map(say)).toContain('  U2');
+  });
+});

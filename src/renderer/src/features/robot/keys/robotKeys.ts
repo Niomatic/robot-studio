@@ -1,4 +1,5 @@
 import { isInside } from '@core/assembly';
+import { boardCarriers } from '@core/boardModule';
 import { groupOf } from '@core/groups';
 import { makeLookup } from '@core/project';
 import { dispatch, redo, undo, useApp } from '@/state/store';
@@ -36,8 +37,11 @@ function run(act: RobotAction): void {
   const s = useApp.getState();
   const project = s.project!;
   const at = menuPoint();
+  // What sits on a circuit board is the board's here (brief 189): it is not copied, deleted or picked by itself.
+  const carried = boardCarriers(project);
+  const own = s.selection.filter((id) => !carried.has(id));
   // A wire is laid, not copied: a second one is added between its own two places.
-  const copyable = s.selection.filter((id) => !project.parts.find((p) => p.id === id)?.route);
+  const copyable = own.filter((id) => !project.parts.find((p) => p.id === id)?.route);
   switch (act.do) {
     case 'undo':
       return void undo();
@@ -70,7 +74,8 @@ function run(act: RobotAction): void {
       else if (s.selection.length) s.toast('info', 'A wire is not copied: add another one between its two places.');
       return;
     case 'delete':
-      if (s.selection.length) return void dispatch({ type: 'part.remove', ids: s.selection });
+      if (own.length) return void dispatch({ type: 'part.remove', ids: own });
+      if (s.selection.length) return s.toast('info', 'It sits on a circuit board: it is taken off the board in the PCB or the schematic.');
       if (s.selectedAssembly) s.toast('info', 'A sub-assembly is dissolved or deleted with its parts from its right-click menu.');
       return;
     case 'selectAll': {
@@ -80,7 +85,7 @@ function run(act: RobotAction): void {
         project.parts
           .filter((p) => {
             const def = lookup(p.moduleId);
-            return def && p.visible !== false && isInside(project, p, s.focusAssembly) && s.groupView[groupOf(p, def)] !== 'hidden';
+            return def && !carried.has(p.id) && p.visible !== false && isInside(project, p, s.focusAssembly) && s.groupView[groupOf(p, def)] !== 'hidden';
           })
           .map((p) => p.id),
       );

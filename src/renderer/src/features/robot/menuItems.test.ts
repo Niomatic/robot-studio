@@ -9,6 +9,7 @@ const MODULES: Record<string, ModuleDef> = {
   cover: module('cover', { manufacturing: { process: '3d-print', material: 'PETG' } }),
   servo: module('servo', { category: 'motor', pins: [{ id: 'SIG', name: 'SIG', kind: 'input' }] as unknown as ModuleDef['pins'] }),
   wire: module('wire', { category: 'wire' }),
+  board: module('board', { board: { id: 'PCB1', source: 's' }, manufacturing: { process: 'pcb', material: 'FR-4' } }),
 };
 const part = (id: string, moduleId: string, extra = {}) => ({ id, moduleId, name: `${moduleId} ${id}`, position: [0, 0, 0] as [number, number, number], rotation: [0, 0, 0] as [number, number, number], ...extra });
 
@@ -16,9 +17,9 @@ function setup(state: Partial<RobotMenuState> = {}) {
   const project: Project = {
     ...createProject('Menu'),
     assemblies: [{ id: 'A1', name: 'Body' }, { id: 'A2', name: 'Spare' }],
-    parts: [part('P1', 'cover', { assemblyId: 'A1' }), part('M1', 'servo'), part('W1', 'wire', { route: [{ partId: 'M1' }, { partId: 'P1' }] }), part('P2', 'cover', { visible: false })],
+    parts: [part('P1', 'cover', { assemblyId: 'A1' }), part('M1', 'servo'), part('W1', 'wire', { route: [{ partId: 'M1' }, { partId: 'P1' }] }), part('P2', 'cover', { visible: false }), part('B1', 'board', { assemblyId: 'A1' })],
   };
-  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), edit: vi.fn(), editPcb: vi.fn(), showRobot: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn(), orient: vi.fn(), orientMenu: vi.fn(), keys: vi.fn() };
+  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), edit: vi.fn(), editPcb: vi.fn(), openSchematic: vi.fn(), showRobot: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn(), orient: vi.fn(), orientMenu: vi.fn(), keys: vi.fn() };
   const menu = (target: Parameters<typeof robotMenu>[2], more: Partial<RobotMenuState> = {}) => robotMenu(project, (id) => MODULES[id], target, { selection: [], focus: null, pickMode: false, canAdd: true, ...state, ...more }, act)!;
   return { act, menu };
 }
@@ -147,5 +148,17 @@ describe('the right-click menu of the Robot place (briefs 123, 129)', () => {
   it('has nothing to say about a part that is gone', () => {
     const { act } = setup();
     expect(robotMenu(createProject('Empty'), () => undefined, { part: 'X9' }, { selection: [], focus: null, pickMode: false, canAdd: true }, act)).toBeNull();
+  });
+
+  it('opens a circuit board where it is designed, never copies it, and takes it out of the robot whole (brief 189)', () => {
+    const { act, menu } = setup();
+    const m = menu({ part: 'B1' });
+    expect(labels(m.items)).toEqual(['Open in PCB', 'Open its schematic', 'Details', '—', 'Open “Body”', 'Hide', '—', 'Take out of the robot']);
+    pick(m.items, 'Open in PCB').run!();
+    pick(m.items, 'Open its schematic').run!();
+    pick(m.items, 'Take out of the robot').run!();
+    expect(act.editPcb).toHaveBeenCalledWith('PCB1');
+    expect(act.openSchematic).toHaveBeenCalledWith('PCB1');
+    expect(act.removeParts).toHaveBeenCalledWith(['B1']);
   });
 });

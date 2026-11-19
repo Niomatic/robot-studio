@@ -4,6 +4,7 @@ import { Canvas, type ThreeEvent } from '@react-three/fiber';
 import { Boxes } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { partIdsInside, partsIn, subtreeIds } from '@core/assembly';
+import { boardCarriers } from '@core/boardModule';
 import { geometryBounds, partWorldBounds, unionBounds } from '@core/geometry';
 import { groupOf } from '@core/groups';
 import { movingParts } from '@core/joints';
@@ -46,6 +47,7 @@ export type RobotScope = { assembly: string } | { part: string };
 
 const ORIGIN: Vec3 = [0, 0, 0];
 const NO_IDS: ReadonlySet<string> = new Set();
+const NO_CARRIERS: ReadonlyMap<string, string> = new Map();
 
 /**
  * The robot in 3D: select parts, move what the mates and joints allow, and drill into the hierarchy.
@@ -105,6 +107,15 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
     return inside ? project.parts.filter((p) => inside.has(p.id)) : project.parts;
   }, [project.parts, project.assemblies, scopeAssembly, scopePart]);
   const scopedIds = useMemo(() => (scope ? new Set(scoped.map((p) => p.id)) : null), [scope, scoped]);
+  const partById = useMemo(() => new Map(project.parts.map((p) => [p.id, p])), [project.parts]);
+  // A circuit board and what it carries are one component here (brief 189): selected, shown and hidden as one. A part by
+  // itself is only itself; in a view of one sub-assembly, only a board that view draws carries anything.
+  const carriers = useMemo<ReadonlyMap<string, string>>(() => {
+    if (scopePart) return NO_CARRIERS;
+    const all = boardCarriers(project);
+    return scopedIds ? new Map([...all].filter(([, board]) => scopedIds.has(board))) : all;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.parts, project.mates, project.customModules, project.pcb, project.boards, scopePart, scopedIds]);
 
   // The sub-assembly the view is opened on. In a view of one sub-assembly that is its own business: anything outside it means the sub-assembly itself.
   const focus = useMemo(() => {
@@ -143,8 +154,16 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
   useEffect(() => { if (details && primary) setCalloutClosed(primary); }, [details, primary]);
   const calloutOn = !bare && !scopePart && workspace === 'assembly' && !details && !motionShown && !simOn && selected.size === 1 && !!primary && calloutClosed !== primary && (!inFocus || inFocus.has(primary));
   const callout = useMemo(() => (calloutOn ? partCallout(project, lookup, primary!) : null), [calloutOn, project, lookup, primary]);
-  // Its own bounds, which the line stands on top of where the part is drawn now.
-  const calloutBox = useMemo(() => { const def = callout && lookup(project.parts.find((p) => p.id === callout.id)?.moduleId ?? ''); return def ? geometryBounds(def.geometry) : null; }, [callout?.id, project.parts, lookup]);
+  // Its own bounds, which the line stands on top of where the part is drawn now. A circuit board's line stands off its middle,
+  // toward a corner: the move gizmo's arms stand on the middle, its upward one blue like the line (brief 189).
+  const calloutBox = useMemo(() => {
+    const def = callout && lookup(project.parts.find((p) => p.id === callout.id)?.moduleId ?? '');
+    if (!def) return null;
+    const box = geometryBounds(def.geometry);
+    if (!def.board) return box;
+    const x = box.min[0] + (box.max[0] - box.min[0]) * 0.8, y = box.min[1] + (box.max[1] - box.min[1]) * 0.8;
+    return { min: [x, y, box.min[2]], max: [x, y, box.max[2]] } as typeof box;
+  }, [callout?.id, project.parts, lookup]);
 
   // What the camera frames: the sub-assembly being looked at, or everything this view draws.
   const bounds = useMemo(
@@ -202,12 +221,14 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
   const lookOf = useCallback(
     (part: PartInstance): PartLook => {
       if (inFocus && !inFocus.has(part.id)) return 'ghost';
-      if (selected.has(part.id) || inAssembly.has(part.id)) return scopePart ? 'normal' : 'selected';
-      const def = lookup(part.moduleId);
-      if (def && groupView[groupOf(part, def)] === 'faded') return 'faded';
+      const board = carriers.get(part.id);
+      if (selected.has(part.id) || inAssembly.has(part.id) || (board && selected.has(board))) return scopePart ? 'normal' : 'selected';
+      // What sits on a board is seen through with its board.
+      const shownAs = (board && partById.get(board)) || part, def = lookup(shownAs.moduleId);
+      if (def && groupView[groupOf(shownAs, def)] === 'faded') return 'faded';
       return flash.has(part.id) ? 'agent' : clashing.has(part.id) ? 'problem' : 'normal';
     },
-    [inFocus, selected, inAssembly, scopePart, lookup, groupView, flash, clashing],
+    [inFocus, selected, inAssembly, scopePart, lookup, groupView, flash, clashing, carriers, partById],
   );
 
   // Every solid part that is shown, sorted into batches of parts drawn alike and the few drawn by themselves: the
@@ -217,15 +238,20 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
     const shown = scoped.flatMap((part): Shown[] => {
       const def = lookup(part.moduleId);
       // A hidden group is not drawn at all (brief 48); the wires are drawn all at once, as one mesh (RobotWires).
-      return !def || part.route || groupView[groupOf(part, def)] === 'hidden' ? [] : [{ part, def, look: lookOf(part) }];
+      if (!def || part.route || groupView[groupOf(part, def)] === 'hidden') return [];
+      // What sits on a board is hidden with its board (brief 189).
+      const board = carriers.get(part.id), holder = board ? partById.get(board) : undefined, holderDef = holder && lookup(holder.moduleId);
+      if (holder && (holder.visible === false || (holderDef && groupView[groupOf(holder, holderDef)] === 'hidden'))) return [];
+      return [{ part, def, look: lookOf(part) }];
     });
     return batched(shown, ({ part, look }) => part.id === primary || part.id === scopePart || part.id === pickedPart || (pickMode && look !== 'ghost' && look !== 'faded'));
-  }, [scoped, lookup, groupView, lookOf, primary, scopePart, pickedPart, pickMode]);
+  }, [scoped, lookup, groupView, lookOf, primary, scopePart, pickedPart, pickMode, carriers, partById]);
   const solids = useMemo(
     () => (
       <>
         {plan.alone.map(({ part, def, look }) => (
-          <PartObject key={part.id} part={part} def={def} look={look} style={drawn(display, look, theme)} showPorts={part.id === primary || part.id === scopePart} />
+          // A board's mounting points are many and lie under what it carries: it is one component, and they are not drawn (brief 189).
+          <PartObject key={part.id} part={part} def={def} look={look} style={drawn(display, look, theme)} showPorts={(part.id === primary && !def.board) || part.id === scopePart} />
         ))}
         {plan.batches.map((batch) => (
           <PartBatch key={batch.key} def={batch.def} look={batch.look} style={drawn(display, batch.look, theme)} hidden={batch.hidden} parts={batch.parts} />

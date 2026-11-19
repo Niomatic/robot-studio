@@ -65,6 +65,26 @@ export function boardOfRobotPart(project: Project, part: Pick<PartInstance, 'mod
   return project.customModules.find((def) => def.id === part.moduleId)?.board?.id;
 }
 
+/**
+ * What the circuit boards of the robot carry: every part placed on a board's PCB that the board seats — not one
+ * something else holds —, mapped to the part that is that board (brief 181). In the Robot place a board and what it
+ * carries are one component (brief 189): it is picked, listed, shown and hidden as one, and what sits on it is
+ * changed in the PCB and the schematic.
+ */
+export function boardCarriers(project: Project): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!project.customModules.some((def) => def.board)) return out;
+  const ids = new Set(project.parts.map((part) => part.id));
+  for (const board of projectBoards(project)) {
+    const part = boardPart(project, board.id);
+    if (!part) continue;
+    for (const partId of Object.keys(boardLayout(project, board.id).placements)) {
+      if (partId !== part.id && ids.has(partId) && !carriedElsewhere(project, part.id, partId)) out.set(partId, part.id);
+    }
+  }
+  return out;
+}
+
 /** Board millimetres (top-left origin, +Y down) in the module's frame. */
 const inModule = (width: number, height: number, at: Vec2): Vec2 => [r3(at[0] - width / 2), r3(height / 2 - at[1])];
 

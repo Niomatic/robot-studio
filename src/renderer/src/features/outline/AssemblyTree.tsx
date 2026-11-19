@@ -90,7 +90,8 @@ export function AssemblyTree({ root }: { root?: string }) {
     <div className="panel" style={{ flex: 1 }} onDragOver={(e) => drop.act.allow(e, top)} onDragLeave={drop.act.leave} onDrop={(e) => drop.act.drop(e, top)}>
       <div className={`panel-head ${drop.isOver(top) ? 'drop-target' : ''}`}>
         {rootAssembly ? rootAssembly.name : 'Robot'}
-        <span className="count">{root ? count : project.parts.length} parts</span>
+        {/* What the rows hold: a circuit board counts once, with what it carries (brief 189). */}
+        <span className="count">{count} parts</span>
         {dimmed.length > 0 && (
           <button className="tree-reset" title="Show every group again" onClick={() => dimmed.forEach((g) => setGroupView(g, 'shown'))}>
             Show all
@@ -112,7 +113,8 @@ export function AssemblyTree({ root }: { root?: string }) {
           }
           const { part } = row;
           const unseen = part.visible === false || groupView[facts.groupOf(part)] === 'hidden' || (!!inFocus && !inFocus.has(part.id));
-          return <PartRow key={part.id} part={part} depth={row.depth} mated={row.mated} board={row.board} flashing={flash.includes(part.id)} unseen={unseen} drop={drop.act} rowRef={part.id === primary ? selectedRow : undefined} />;
+          const holdsPrimary = part.id === primary || !!row.carries?.includes(primary);
+          return <PartRow key={part.id} part={part} depth={row.depth} mated={row.mated} board={row.board} carries={row.carries} flashing={flash.includes(part.id)} unseen={unseen} drop={drop.act} rowRef={holdsPrimary ? selectedRow : undefined} />;
         })}
         {!project.parts.length && !project.assemblies.length && <div className="bottom-empty">Nothing here yet. “Add” below brings in the first part — or ask an agent to build the robot.</div>}
       </div>
