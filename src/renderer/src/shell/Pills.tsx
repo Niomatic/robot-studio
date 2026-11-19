@@ -1,20 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useApp, useIssues } from '@/state/store';
 
-/** Shown only while the window has lost the studio: everything else on screen may be stale. */
-export function ConnectionPill() {
-  const connected = useApp((s) => s.connected);
-  if (connected) return null;
-  return (
-    <span className="pill bad" title="The window lost its connection to the studio and is trying again">
-      <span className="dot" />
-      Reconnecting…
-    </span>
-  );
-}
-
-/** Is the robot all right? One word in the top bar; the list opens on a click. */
+/**
+ * Is the robot all right? One word in the top bar; the list opens on a click. While the window has lost the studio that
+ * answer is stale, and so is everything else on screen: it says so instead, in the same place, so the bar does not grow.
+ */
 export function HealthPill() {
+  const connected = useApp((s) => s.connected);
   const issues = useIssues();
   const pending = useApp((s) => s.diagnostics?.pending ?? true);
   const drawer = useApp((s) => s.drawer);
@@ -29,6 +21,13 @@ export function HealthPill() {
         : pending
           ? ['idle', 'Checking…']
           : ['ok', 'Ready'];
+  if (!connected)
+    return (
+      <span className="pill bad" title="The window lost its connection to the studio and is trying again">
+        <span className="dot" />
+        Reconnecting…
+      </span>
+    );
   return (
     <button className={`pill ${tone} ${drawer === 'problems' ? 'on' : ''}`} title="What the design checks found — click for the list" onClick={() => setDrawer(drawer === 'problems' ? null : 'problems')}>
       <span className="dot" />

@@ -1,11 +1,13 @@
 import { AppWindow, Bot, Moon, Redo2, Settings, Sun, Undo2 } from 'lucide-react';
+import { useRef } from 'react';
 import { heldPlaces } from '@core/windows';
 import { WORKSPACE_LIST, placeOf } from '@/app/workspaces';
 import { goHome } from '@/features/home/goHome';
 import { tearOff } from '@/features/windows/tearOff';
 import { scopeName } from '@core/history';
 import { redo, undo, useApp, useHistory } from '@/state/store';
-import { AgentPill, ConnectionPill, HealthPill } from './Pills';
+import { useBarRows } from './barRows';
+import { AgentPill, HealthPill } from './Pills';
 import { ProjectMenu } from './ProjectMenu';
 
 /** The bar across the top: which project, the places by name, is it healthy, is an agent here. */
@@ -22,8 +24,11 @@ export function TopBar() {
   // The places that are in a window of their own (brief 115): their tabs stay, and lead there.
   const windows = useApp((s) => s.windows);
   const out = heldPlaces(windows);
+  // One row when everything fits beside the places, two when it does not (brief 39).
+  const bar = useRef<HTMLElement>(null);
+  useBarRows(bar);
   return (
-    <header className="topbar">
+    <header className="topbar" ref={bar}>
       <div className="brand">
         {/* "Robot Studio" opens the Home page (brief 102); a second click goes back to where you were. */}
         <button className={`brand-home ${home ? 'active' : ''}`} title={home ? 'Back to the project' : 'Home — recent projects, new and open'} onClick={() => (home ? useApp.getState().setHome(false) : void goHome())}>
@@ -55,7 +60,6 @@ export function TopBar() {
         })}
       </nav>
       <div className="status">
-        <ConnectionPill />
         <HealthPill />
         <AgentPill />
         <span className="sep" />

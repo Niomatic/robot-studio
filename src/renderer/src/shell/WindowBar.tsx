@@ -5,7 +5,7 @@ import { workspaceInfo } from '@/app/workspaces';
 import '@/features/windows/windows.css';
 import { scopeName } from '@core/history';
 import { redo, request, undo, useApp, useHistory } from '@/state/store';
-import { AgentPill, ConnectionPill, HealthPill } from './Pills';
+import { AgentPill, HealthPill } from './Pills';
 
 /**
  * The bar of a window of its own (brief 115): what it shows and of which project, the
@@ -44,7 +44,6 @@ export function WindowBar({ view }: { view: WindowView }) {
         <span className="window-project">{project}</span>
       </div>
       <div className="status">
-        <ConnectionPill />
         <HealthPill />
         <AgentPill />
         <span className="sep" />

@@ -7,8 +7,9 @@
   --gap: 12px;
   --left-w: 272px;
 }
-/* Narrower than this the places get a row of their own: a name is never dropped (brief 39). */
-@media (max-width: 1399px) { :root { --topbar-h: 90px; } }
+/* When the brand, the places and the pills do not fit side by side, the places get a row of their own: a name is never
+   dropped and nothing runs into anything (brief 39). The top bar measures the room and sets the class (shell/barRows.ts). */
+:root.topbar-two-rows { --topbar-h: 90px; }
 
 .app { position: relative; height: 100%; overflow: hidden; }
 .stage { position: absolute; inset: var(--topbar-h) 0 0 0; background: var(--bg-0); }
@@ -17,7 +18,7 @@
 
 /* ───────────── the bar across the top ───────────── */
 .topbar {
-  position: absolute; inset: 0 0 auto 0; height: var(--topbar-h); z-index: 30; display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+  position: absolute; inset: 0 0 auto 0; height: var(--topbar-h); z-index: 30; display: grid; grid-template-columns: max-content 1fr max-content; align-items: center;
   padding: 0 10px; background: var(--bg-1); border-bottom: 1px solid var(--line); -webkit-app-region: drag;
 }
 .topbar .brand, .topbar .status { display: flex; align-items: center; gap: 4px; min-width: 0; }
@@ -54,12 +55,9 @@
 .ws-tab.active { color: var(--text); font-weight: 600; }
 .ws-tab.active svg { color: var(--accent); }
 .ws-tab.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
-@media (max-width: 1399px) {
-  .topbar { grid-template-columns: 1fr auto; grid-template-rows: 46px 44px; padding: 0; }
-  .topbar .brand { padding-left: 10px; }
-  .topbar .status { padding-right: 10px; }
-  .ws-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: center; height: 44px; border-top: 1px solid var(--line); }
-}
+/* On one row the brand and the pills are never squeezed, so nothing can lie over the places; on two the places have the second to themselves. */
+.topbar-two-rows .topbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 46px 44px; }
+.topbar-two-rows .ws-tabs { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; justify-content: safe center; height: 44px; margin: 0 -10px; border-top: 1px solid var(--line); }
 
 .pill {
   display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); cursor: pointer; white-space: nowrap;
