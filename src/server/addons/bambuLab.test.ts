@@ -1,23 +1,43 @@
 import { randomBytes } from 'node:crypto';
 import { createServer, type AddressInfo, type Server, type Socket } from 'node:net';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createServer as createTlsServer, type TLSSocket } from 'node:tls';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { addonManifest } from '@core/addons';
+import type { FoundPrinter } from '@core/discovery';
+import { normalizePrinterLink, setAddonLinks, type PrinterLink } from '@core/printerLink';
 import type { SliceResult } from '@core/slicing';
 import { Jobs } from '../jobs/Jobs';
 import { localKernel } from '../kernel/Kernel';
 import { unzip } from '../package/archive';
+import { PrinterService } from '../printer/PrinterService';
+import { STAND_IN_CERT, STAND_IN_KEY } from '../printer/standInCert';
 import { WorkshopService } from '../workshop/WorkshopService';
-import { PrinterService } from './PrinterService';
-import { STAND_IN_CERT, STAND_IN_KEY } from './standInCert';
-import { ftpStore, mqttPublish, plain } from './wire';
+import type { PrinterLinkDriver } from './host';
+
+/** What the tests use of the add-on's module, which is plain JavaScript loaded by its path — as the studio loads it. */
+type Open = (host: string, port: number, like?: Socket) => Socket;
+interface BambuLab {
+  ftpStore(job: { host: string; port: number; user: string; password: string; path: string; data: Uint8Array; signal?: AbortSignal; dataWaitMs?: number }, open?: Open): Promise<void>;
+  mqttPublish(job: { host: string; port: number; user: string; password: string; topic: string; payload: string; signal?: AbortSignal }, open?: Open): Promise<void>;
+  plain: Open;
+  found(notice: string): FoundPrinter | undefined;
+  trayOf(link: PrinterLink, material?: string): number | undefined;
+  createDriver(wiring?: { ftp?: number; mqtt?: number; open?: Open }): PrinterLinkDriver;
+}
+const ADDON = join(process.cwd(), 'addons', 'bambu-lab');
+const { ftpStore, mqttPublish, plain, found, trayOf, createDriver } = (await import(/* @vite-ignore */ pathToFileURL(join(ADDON, 'index.mjs')).href)) as BambuLab;
+const MANIFEST = addonManifest(JSON.parse(readFileSync(join(ADDON, 'addon.json'), 'utf8')));
 
 /**
- * The two wire clients against stand-ins on this computer that speak FTP and MQTT as the standards say: over
- * plain sockets, where the conversation is checked, and over TLS with a certificate of their own, where the
- * data connection has to resume the session of the sign-in, as a printer's FTP server insists. No real printer.
+ * The Bambu Lab add-on (addons/bambu-lab): its two wire clients against stand-ins on this computer that speak FTP
+ * and MQTT as the standards say — over plain sockets, where the conversation is checked, and over TLS with a
+ * certificate of their own, where the data connection has to resume the session of the sign-in, as a printer's
+ * FTP server insists —, the notice a printer sends of itself, and a sliced file handed over through the studio's
+ * own printer service with the add-on's driver. No real printer.
  */
 
 /** Makes a server of either kind: plain, or over TLS. */
@@ -219,18 +239,33 @@ describe('over TLS, as a printer speaks', () => {
   });
 });
 
+describe('a Bambu Lab printer found on the network', () => {
+  it('reads the notice it sends of itself: its name, its address and its serial number, which its link takes', () => {
+    const notice = ['NOTIFY * HTTP/1.1', 'HOST: 239.255.255.250:1900', 'Server: UPnP/1.0', 'Location: 192.168.1.60', 'NT: urn:bambulab-com:device:3dprinter:1', 'USN: 01S00C123456789', 'Cache-Control: max-age=1800', 'DevModel.bambu.com: C12', 'DevName.bambu.com: Workshop P1S', 'DevConnect.bambu.com: lan', 'DevBind.bambu.com: free', ''].join('\r\n');
+    expect(found(notice)).toEqual({ kind: 'bambu', name: 'Workshop P1S', address: '192.168.1.60', fields: { serial: '01S00C123456789' }, says: 'model=P1S, mode=lan' });
+    // The X1 Carbon names itself in words.
+    expect(found(notice.replace('DevModel.bambu.com: C12', 'DevModel.bambu.com: 3DPrinter-X1-Carbon').replace('DevConnect.bambu.com: lan', 'DevConnect.bambu.com: cloud'))).toMatchObject({ says: 'model=X1 Carbon, mode=cloud' });
+    // A model whose code is not known is said by its code; a notice of anything else is nobody's.
+    expect(found(notice.replace('DevModel.bambu.com: C12', 'DevModel.bambu.com: Z9').replace('DevName.bambu.com: Workshop P1S', 'DevName.bambu.com:'))).toMatchObject({ name: 'Z9', says: 'model=Z9, mode=lan' });
+    expect(found('NOTIFY * HTTP/1.1\r\nNT: upnp:rootdevice\r\nLocation: http://192.168.1.1:80/x.xml\r\nUSN: uuid:1\r\n')).toBeUndefined();
+    expect(found('NOTIFY * HTTP/1.1\r\nNT: urn:bambulab-com:device:3dprinter:1\r\n')).toBeUndefined();
+  });
+});
+
 describe('a sliced file handed to a Bambu Lab printer', () => {
   it('puts the G-code onto its card as it is; to start a print, wraps it as the plate of a project file and tells its broker — by its serial number', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'robot-studio-bambu-'));
+    // The kind of link the add-on declares is in effect, as it is once the add-on is installed.
+    setAddonLinks(MANIFEST.provides.printerLinks ?? []);
     try {
       const gcode = join(dir, 'foot.gcode');
       writeFileSync(gcode, 'G28\n');
-      const slice: SliceResult = { moduleId: 'hexapod.foot', machine: 'p1s', printer: 'P', print: 'Q', filament: 'F', path: gcode, at: 'now', key: 'k', options: [], warnings: [] };
+      const slice: SliceResult = { moduleId: 'hexapod.foot', machine: 'p1s', printer: 'P', print: 'Q', filament: 'F', path: gcode, at: 'now', key: 'k', options: [], warnings: [], material: 'PETG' };
       const workshop = new WorkshopService(dir, localKernel, join(dir, 'exports'));
       workshop.setMachine({ id: 'p1s', name: 'P1S', kind: 'printer', size: [256, 256, 256], link: { kind: 'bambu', address: '127.0.0.1' } });
-      const printers = new PrinterService(workshop, () => slice, new Jobs(), dir);
-      printers.bambu = { ftp: port(ftp), mqtt: port(mqtt), open: plain };
-      await expect(printers.send('hexapod.foot')).rejects.toThrow(/asks for an API key|access code/);
+      const driver = createDriver({ ftp: port(ftp), mqtt: port(mqtt), open: plain });
+      const printers = new PrinterService(workshop, () => slice, new Jobs(), dir, (kind) => (kind === 'bambu' ? driver : undefined));
+      await expect(printers.send('hexapod.foot')).rejects.toThrow(/asks for an access code, and none is kept for P1S/);
       printers.setKey('p1s', 'right');
       const before = { stored: stored.length, published: published.length };
       // Without a start the G-code goes as it is, to be started at the printer's screen: nothing is said to its broker.
@@ -240,11 +275,11 @@ describe('a sliced file handed to a Bambu Lab printer', () => {
       expect(files(before.stored)).toEqual([{ path: '/foot.gcode', data: 'G28\n' }]);
       // Without its serial number a print cannot be started.
       await expect(printers.send('hexapod.foot', { start: true })).rejects.toThrow(/its serial number is needed/);
-      workshop.setMachine({ id: 'p1s', link: { kind: 'bambu', address: '127.0.0.1', serial: '01P00A123456789' } });
+      workshop.setMachine({ id: 'p1s', link: { kind: 'bambu', address: '127.0.0.1', fields: { serial: '01P00A123456789' } } });
       const started = await printers.send('hexapod.foot', { start: true });
-      // It was told to print; whether it does, its broker does not say — and the person is told so.
+      // It was told to print; whether it does, its broker does not say — and the person is told so, and where the filament comes from.
       expect(started).toMatchObject({ file: 'foot.gcode.3mf', started: true });
-      expect(started.note).toMatch(/was told to print it.*Developer Mode/);
+      expect(started.note).toMatch(/was told to print it.*Developer Mode.*It is fed from the spool holder\./);
       // What went onto its card is a project file: the G-code as its first plate.
       const project = stored[stored.length - 1];
       expect(project.path).toBe('/foot.gcode.3mf');
@@ -253,12 +288,64 @@ describe('a sliced file handed to a Bambu Lab printer', () => {
       const sent = published.slice(before.published);
       expect(sent).toHaveLength(1);
       expect(sent[0]).toMatchObject({ user: 'bblp', topic: 'device/01P00A123456789/request' });
-      expect(JSON.parse(sent[0].payload).print).toMatchObject({ command: 'project_file', param: 'Metadata/plate_1.gcode', file: 'foot.gcode.3mf', url: 'ftp:///foot.gcode.3mf', subtask_name: 'foot', use_ams: false });
+      expect(JSON.parse(sent[0].payload).print).toMatchObject({ command: 'project_file', param: 'Metadata/plate_1.gcode', file: 'foot.gcode.3mf', url: 'ftp:///foot.gcode.3mf', subtask_name: 'foot', use_ams: false, ams_mapping: [0] });
       // A code the printer does not take is said as that.
       printers.setKey('p1s', 'wrong');
       await expect(printers.send('hexapod.foot')).rejects.toThrow(/P1S did not take the file at 127\.0\.0\.1: It did not accept the access code/);
     } finally {
+      setAddonLinks([]);
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('feeds the print from the slot of the AMS that holds the part\'s material, and says where the filament comes from', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'robot-studio-bambu-'));
+    setAddonLinks(MANIFEST.provides.printerLinks ?? []);
+    try {
+      const gcode = join(dir, 'foot.gcode');
+      writeFileSync(gcode, 'G28\n');
+      const slice: SliceResult = { moduleId: 'hexapod.foot', machine: 'p1s', printer: 'P', print: 'Q', filament: 'F', path: gcode, at: 'now', key: 'k', options: [], warnings: [], material: 'PETG', core: 'orcaslicer' };
+      const workshop = new WorkshopService(dir, localKernel, join(dir, 'exports'));
+      // Slot 1 holds PLA, slot 2 is empty, slot 3 holds PETG: entered as the person reads them off the AMS.
+      const link = workshop.setMachine({ id: 'p1s', name: 'P1S', kind: 'printer', size: [256, 256, 256], link: { kind: 'bambu', address: '127.0.0.1', fields: { serial: '01P00A123456789', ams: ['PLA', '', 'petg', ''] } } }).link!;
+      expect(link.fields).toEqual({ serial: '01P00A123456789', ams: ['PLA', '', 'petg'] });
+      expect(trayOf(link, 'PETG')).toBe(2);
+      expect(trayOf(link, 'TPU')).toBeUndefined();
+      const driver = createDriver({ ftp: port(ftp), mqtt: port(mqtt), open: plain });
+      const printers = new PrinterService(workshop, () => slice, new Jobs(), dir, (kind) => (kind === 'bambu' ? driver : undefined));
+      printers.setKey('p1s', 'right');
+      // What an agent's send is asked with: where the print takes its filament.
+      expect(printers.describe('hexapod.foot', { start: true })).toMatchObject({ label: 'Bambu Lab (LAN)', says: 'It is fed from slot 3 of its AMS (petg).' });
+      expect(printers.describe('hexapod.foot').says).toBeUndefined();
+      const before = published.length;
+      const started = await printers.send('hexapod.foot', { start: true });
+      expect(started.note).toMatch(/It is fed from slot 3 of its AMS \(petg\)\.$/);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      // The file's one filament is mapped to the third tray, counted from 0 as the printer counts.
+      expect(JSON.parse(published[before].payload).print).toMatchObject({ use_ams: true, ams_mapping: [2] });
+      // A material that is in no slot is printed from the spool holder, and the person is told why.
+      slice.material = 'TPU';
+      expect(printers.describe('hexapod.foot', { start: true }).says).toBe('It is fed from the spool holder: TPU is in no slot of its AMS as the slots are entered.');
+      // A generic profile's G-code does not ask the AMS for filament: said, not hidden.
+      slice.material = 'PLA';
+      slice.generic = true;
+      expect(printers.describe('hexapod.foot', { start: true }).says).toMatch(/fed from slot 1 of its AMS \(PLA\)\. This file was sliced with a generic profile, whose G-code does not ask the AMS/);
+    } finally {
+      setAddonLinks([]);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('holds its link to what its manifest declares: a bare host of the local network, a serial number, the slots of its AMS', () => {
+    setAddonLinks(MANIFEST.provides.printerLinks ?? []);
+    try {
+      expect(normalizePrinterLink({ kind: 'bambu', address: 'http://192.168.1.60:80/x', fields: { serial: ' 01S00C123456789 ' } })).toEqual({ kind: 'bambu', address: '192.168.1.60', fields: { serial: '01S00C123456789' } });
+      expect(() => normalizePrinterLink({ kind: 'bambu', address: '192.168.1.60', fields: { serial: 'no!' } })).toThrow(/link\.fields\.serial is not a serial number/);
+      expect(() => normalizePrinterLink({ kind: 'bambu', address: '192.168.1.60', fields: { ams: Array(17).fill('PLA') } })).toThrow(/link\.fields\.ams is a list of at most 16/);
+      expect(() => normalizePrinterLink({ kind: 'bambu', address: '192.168.1.60', fields: { cloud: 'yes' } })).toThrow(/link\.fields\.cloud is not something a Bambu Lab \(LAN\) link holds: it holds serial, ams/);
+      expect(() => normalizePrinterLink({ kind: 'bambu', address: 'printer.example.com' })).toThrow(/not an address of the local network/);
+    } finally {
+      setAddonLinks([]);
     }
   });
 });

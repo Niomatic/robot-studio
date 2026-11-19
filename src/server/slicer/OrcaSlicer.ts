@@ -143,8 +143,9 @@ export class OrcaSlicer implements SlicerProgram {
       job.onProgress?.(0.1, 'OrcaSlicer is slicing');
       // Windows gives the exit code without its sign.
       const code = (n: number | null) => (n !== null && n > 0x7fffffff ? n - 0x100000000 : n);
+      // The plate said to be on the printer is the one sliced for; not said, the profile's own and then the next the filament takes.
       const own = orcaBedType(this.file(setup.vendor), setup.printer);
-      const plates = [...new Set([...(own ? [own] : []), ...PLATES])];
+      const plates = job.plate ? [job.plate] : [...new Set([...(own ? [own] : []), ...PLATES])];
       let [plate, turning] = [plates[0], false];
       let r = await attempt(plate, turning);
       for (let i = 1; !job.signal?.aborted; ) {
@@ -161,7 +162,8 @@ export class OrcaSlicer implements SlicerProgram {
       const ended = code(r.code);
       if (r.timedOut || ended !== 0 || !existsSync(gcode)) {
         const why = said(r.stderr).join(' ') || REFUSED[ended ?? 0] || `it ended with ${ended} and wrote no file`;
-        throw new Error(r.timedOut ? 'OrcaSlicer did not finish within 45 minutes.' : OUTSIDE.includes(ended ?? 0) ? `It does not fit the print volume of "${setup.printer}" as it is turned onto the bed.` : `OrcaSlicer refused it: ${why}`);
+        const wrongPlate = ended === WRONG_PLATE && job.plate ? `"${job.filament}" is not printed on the ${job.plate}, which is the plate this printer is said to carry. Put another plate on the printer and say so in its Slicer settings (agents: set_machine plate), or choose a filament profile that takes this one.` : undefined;
+        throw new Error(r.timedOut ? 'OrcaSlicer did not finish within 45 minutes.' : OUTSIDE.includes(ended ?? 0) ? `It does not fit the print volume of "${setup.printer}" as it is turned onto the bed.` : wrongPlate ?? `OrcaSlicer refused it: ${why}`);
       }
       copyFileSync(gcode, job.out);
       return { warnings: said(r.stderr), plate };

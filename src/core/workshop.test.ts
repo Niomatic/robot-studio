@@ -18,6 +18,16 @@ describe('a machine of the workshop', () => {
     expect(() => normalizeMachine({ name: 'Mill', kind: 'mill', size: [300, 200, 80], calibrations: calibrated.calibrations })).toThrow(/Only a 3D printer is calibrated/);
   });
 
+  it('keeps the bed plate a printer is said to carry: one of the plates there are, and a printer\'s alone', () => {
+    const plated = normalizeMachine({ id: 'prusa-mk4', plate: 'High Temp Plate' }, printer());
+    expect(plated.plate).toBe('High Temp Plate');
+    // A change that does not name it keeps it; null takes it away.
+    expect(normalizeMachine({ id: 'prusa-mk4', name: 'The Prusa' }, plated).plate).toBe('High Temp Plate');
+    expect(normalizeMachine({ id: 'prusa-mk4', plate: null }, plated).plate).toBeUndefined();
+    expect(() => normalizeMachine({ id: 'prusa-mk4', plate: 'Glass' }, printer())).toThrow(/plate is the bed plate on a 3D printer: one of Textured PEI Plate/);
+    expect(() => normalizeMachine({ name: 'Laser', kind: 'laser', size: [600, 400, 8], plate: 'Cool Plate' })).toThrow(/plate is the bed plate on a 3D printer/);
+  });
+
   it('opens what is well-formed of a workshop file, and forgets a choice that names nothing', () => {
     const raw = { machines: [printer(), { name: 'broken' }, printer()], chosen: { '3d-print': 'prusa-mk4', 'laser-cut': 'prusa-mk4', 'cnc-mill': 'gone' } };
     const workshop = normalizeWorkshop(raw);

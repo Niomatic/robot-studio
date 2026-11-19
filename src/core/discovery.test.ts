@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bambuFound, foundPrinters, mdnsQuery } from './discovery';
+import { foundPrinters, mdnsQuery } from './discovery';
 
 /** Finding printers on the local network: the question asked, and answers read — built here byte by byte, as a printer's would be. */
 
@@ -66,16 +66,5 @@ describe('printers on the local network', () => {
       record(name('mk3.local'), 1, [192, 168, 1, 51]),
     );
     expect(foundPrinters([pi])).toEqual([{ kind: 'prusalink', name: 'PrusaLink at mk3', address: 'http://192.168.1.51:8080' }]);
-  });
-
-  it('reads the notice a Bambu Lab printer sends of itself: its name, its address and its serial number', () => {
-    const notice = ['NOTIFY * HTTP/1.1', 'HOST: 239.255.255.250:1900', 'Server: UPnP/1.0', 'Location: 192.168.1.60', 'NT: urn:bambulab-com:device:3dprinter:1', 'USN: 01S00C123456789', 'Cache-Control: max-age=1800', 'DevModel.bambu.com: C12', 'DevName.bambu.com: Workshop P1S', 'DevConnect.bambu.com: lan', 'DevBind.bambu.com: free', ''].join('\r\n');
-    expect(bambuFound(notice)).toEqual({ kind: 'bambu', name: 'Workshop P1S', address: '192.168.1.60', serial: '01S00C123456789', says: 'model=P1S, mode=lan' });
-    // The X1 Carbon names itself in words.
-    expect(bambuFound(notice.replace('DevModel.bambu.com: C12', 'DevModel.bambu.com: 3DPrinter-X1-Carbon').replace('DevConnect.bambu.com: lan', 'DevConnect.bambu.com: cloud'))).toMatchObject({ says: 'model=X1 Carbon, mode=cloud' });
-    // A model whose code is not known is said by its code; a notice of anything else is nobody's.
-    expect(bambuFound(notice.replace('DevModel.bambu.com: C12', 'DevModel.bambu.com: Z9').replace('DevName.bambu.com: Workshop P1S', 'DevName.bambu.com:'))).toMatchObject({ name: 'Z9', says: 'model=Z9, mode=lan' });
-    expect(bambuFound('NOTIFY * HTTP/1.1\r\nNT: upnp:rootdevice\r\nLocation: http://192.168.1.1:80/x.xml\r\nUSN: uuid:1\r\n')).toBeUndefined();
-    expect(bambuFound('NOTIFY * HTTP/1.1\r\nNT: urn:bambulab-com:device:3dprinter:1\r\n')).toBeUndefined();
   });
 });

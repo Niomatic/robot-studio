@@ -1,0 +1,55 @@
+{
+  "format": "robot-studio-addon",
+  "formatVersion": 1,
+  "id": "robotstudio.bambu-lab",
+  "name": "Bambu Lab printers",
+  "version": "1.0.0",
+  "description": "Reaches a Bambu Lab printer on the local network its maker's own way: finds it by the notice it sends of itself, puts a sliced file onto its card by FTP over TLS, starts the print through the printer's own broker, and feeds it from the slot of its AMS that holds the part's material. Written from what open programs for these printers do; tried against stand-ins, never against a printer.",
+  "publisher": "Robot Studio",
+  "license": "As Robot Studio",
+  "host": 1,
+  "main": "index.mjs",
+  "files": [
+    {
+      "path": "index.mjs",
+      "bytes": 19385,
+      "sha256": "a6c4ae13085b247d49c461ab58a32eab2752b666404bf3d6348b9b05cf3526be"
+    }
+  ],
+  "provides": {
+    "printerLinks": [
+      {
+        "kind": "bambu",
+        "label": "Bambu Lab (LAN)",
+        "what": "a Bambu Lab printer on the local network: the file is put onto its card by FTP, and its own broker is told to print it",
+        "reach": "host",
+        "example": "192.168.1.60",
+        "key": {
+          "label": "Access code",
+          "hint": "As the printer's screen shows it, under its network settings",
+          "required": true
+        },
+        "canStart": true,
+        "startNeeds": "LAN Only Mode with Developer Mode switched on at its screen (newer firmware ignores a start from the network without it), and its serial number",
+        "finds": "Bambu Lab printers announce themselves on the network",
+        "fields": [
+          {
+            "key": "serial",
+            "label": "Serial number",
+            "hint": "Needed to start a print: found with the printer on the network, or shown on its screen",
+            "pattern": "^[A-Za-z0-9]{8,24}$"
+          },
+          {
+            "key": "ams",
+            "label": "AMS",
+            "kind": "list",
+            "item": "Slot",
+            "max": 16,
+            "of": "material",
+            "hint": "The material in each slot, where the printer has an AMS. A print started from here is fed from the first slot that holds the part's material, else from the spool holder. A second unit's slots are 5 to 8."
+          }
+        ]
+      }
+    ]
+  }
+}

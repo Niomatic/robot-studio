@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { basename } from 'node:path';
 import { slicePlan } from '@core/build';
-import { PRINTER_LINK } from '@core/printerLink';
+import { printerLinkSpec, printerLinkSpecs } from '@core/printerLink';
 import { SLICER_CORES, SLICER_NAME, durationText, orcaCompensationText, xyCompensationText, type SliceResult, type SlicerCore } from '@core/slicing';
-import { machinesFor } from '@core/workshop';
+import { machinesFor, type Machine } from '@core/workshop';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { discoverPrinters } from '../printer/discover';
+import type { AddonService } from '../addons/AddonService';
 import type { PrinterService } from '../printer/PrinterService';
 import type { SlicerService } from '../slicer/SlicerService';
 import type { WorkshopService } from '../workshop/WorkshopService';
@@ -19,7 +20,14 @@ const CORE = z.enum(['prusaslicer', 'orcaslicer']);
  * MCP tools for slicing printed parts with PrusaSlicer or OrcaSlicer (brief 174): whether each slicer is there,
  * installing it, the profiles a printer of the workshop is sliced with, and slicing a part into G-code.
  */
-export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer: SlicerService, workshop: WorkshopService, printers?: PrinterService): void {
+export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer: SlicerService, workshop: WorkshopService, printers?: PrinterService, addons?: AddonService): void {
+  /** How a sliced file reaches a printer; whether the key it asks for is kept — never the key. A kind whose add-on is not installed says so. */
+  const linkView = (m: Machine) => {
+    const spec = printerLinkSpec(m.link!.kind);
+    if (!spec) return { ...m.link, addOnMissing: `Its link is of the kind "${m.link!.kind}", which comes with an add-on that is not installed on this computer: list_addons, install_addon.` };
+    return { ...m.link, is: spec.label, canStartPrints: spec.canStart, ...(spec.key ? { keyEntered: !!printers?.withKey.includes(m.id) } : {}) };
+  };
+
   const { store, approvals } = ctx;
 
   /** A slice as an agent reads it, and whether the part or the printer's setup changed since. */
@@ -39,7 +47,8 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
       gcode: r.path,
       options: r.options.join(' '),
       ...(r.warnings.length ? { warnings: r.warnings } : {}),
-      ...(r.plate ? { plate: r.plate, plateNote: 'OrcaSlicer heats the bed as the filament profile says for this plate: the one its printer profile names, else the first the filament is printed on. Tell the person which plate the file is for.' } : {}),
+      ...(r.plate ? { plate: r.plate, plateNote: workshop.state.machines.find((m) => m.id === r.machine)?.plate === r.plate ? 'The bed plate said to be on this printer (set_machine "plate"): the file is for that plate, and for no other.' : 'Nobody said which bed plate is on this printer, so the studio chose: the one its printer profile names, else the first the filament is printed on. OrcaSlicer heats the bed for it. Tell the person which plate the file is for; when they say which plate they print on, keep it with set_machine "plate".' } : {}),
+      ...(r.material ? { material: r.material } : {}),
       ...(r.generic ? { generic: true, note: 'Sliced with a generic profile from the machine\'s own numbers: its speeds and start G-code are PrusaSlicer\'s defaults, not its maker\'s.' } : {}),
       at: r.at,
       upToDate: now?.key === r.key,
@@ -74,10 +83,12 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
           ...(m.slicer ? { slicer: { core: m.slicer.core ?? 'prusaslicer', ...m.slicer } } : { slicedWith: 'a generic profile', note: 'It names no profiles of its maker, so it is sliced with a generic profile made from its own numbers (bed, height, nozzle, firmware) and PrusaSlicer\'s filament template for each material. Where a slicer has its maker\'s profiles (list_slicer_profiles with "query": the model\'s name — it looks in every installed slicer) set them with set_machine "slicer": they are tuned to it. A maker PrusaSlicer does not ship (Bambu Lab …) is in OrcaSlicer: install it with install_slicer core "orcaslicer" when it is missing. Do this yourself; do not ask the person what the printer is.' }),
           ...(m.slicer ? { materialsWithoutFilament: m.materials.filter((material) => !Object.keys(m.slicer!.filaments).some((k) => k.toLowerCase() === material.toLowerCase())) } : {}),
           // How a sliced file reaches it; whether the key its web interface asks for is kept — never the key.
-          ...(m.link ? { link: { ...m.link, is: PRINTER_LINK[m.link.kind].label, canStartPrints: PRINTER_LINK[m.link.kind].canStart, ...(PRINTER_LINK[m.link.kind].key !== 'none' ? { keyEntered: !!printers?.withKey.includes(m.id) } : {}) } } : { linkNote: 'Nothing says how files reach it yet: set_machine with "link", as the person tells you.' }),
+          ...(m.plate ? { plate: m.plate } : {}),
+          ...(m.link ? { link: linkView(m) } : { linkNote: 'Nothing says how files reach it yet: set_machine with "link", as the person tells you.' }),
         })),
         sliced: state.slices.map(view),
-        anyPrinter: 'Every 3D printer of the workshop can be sliced for: with its maker\'s profiles where PrusaSlicer ships them, else with a generic profile from the machine\'s own numbers — standard G-code in the dialect of its firmware (Marlin, Klipper, RepRapFirmware). A file reaches any printer through a folder (its SD card or USB stick); PrusaLink, OctoPrint and Moonraker are uploaded to directly.',
+        anyPrinter: 'Every 3D printer of the workshop can be sliced for: with its maker\'s profiles where PrusaSlicer ships them, else with a generic profile from the machine\'s own numbers — standard G-code in the dialect of its firmware (Marlin, Klipper, RepRapFirmware). A file reaches any printer through a folder (its SD card or USB stick); PrusaLink, OctoPrint and Moonraker are uploaded to directly; a printer reached its maker\'s own way gets its link from an add-on (list_addons).',
+        linkKinds: printerLinkSpecs().map((spec) => ({ kind: spec.kind, is: spec.label, what: spec.what, ...(spec.fields?.length ? { fields: spec.fields.map((f) => ({ key: f.key, is: f.label, ...(f.kind === 'list' ? { list: true } : {}), ...(f.hint ? { hint: f.hint } : {}) })) } : {}), ...(spec.key ? { asksFor: spec.key.label } : {}), canStartPrints: spec.canStart })),
         limits: 'PrusaSlicer moves every wall by one number (XY size compensation): a calibration that wants holes opened and outsides shrunk by different amounts is met half-way, and get_workshop says what stays off; OrcaSlicer has a number for each. One piece is sliced per file. send_to_printer hands a sliced file to its printer, after the person\'s yes.',
       };
     },
@@ -186,12 +197,14 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
     'find_printers',
     {
       description:
-        'Looks for 3D printers on the local network by itself, for about eight seconds: asks, by multicast DNS, who offers a printer\'s web interface — PrusaLink, OctoPrint and Klipper\'s Moonraker announce themselves so — and listens for the notices Bambu Lab printers send of themselves. It answers with each one found: the kind of link it is, the name it gives itself, the address it answers at and, for a Bambu Lab printer, its serial number, its model and whether it is in LAN or cloud mode. Use it instead of asking the person for an address: give a printer of the workshop its link with set_machine "link" { kind, address, serial } from what is found, matching by name or model where several answer. Nothing but the one question leaves this computer. A printer that does not announce itself (one on another network segment, one that is switched off, a PrusaLink that is turned off in the printer\'s settings) is not found: its link is then a folder, or the address the person reads off its screen.',
+        'Looks for 3D printers on the local network by itself, for about eight seconds: asks, by multicast DNS, who offers a printer\'s web interface — PrusaLink, OctoPrint and Klipper\'s Moonraker announce themselves so — and asks every installed add-on that finds its maker\'s printers its own way (the Bambu Lab add-on listens for the notices those printers send of themselves). It answers with each one found: the kind of link it is, the name it gives itself, the address it answers at, what it says of itself and the "fields" its link takes that were read off the network (a serial number). Use it instead of asking the person for an address: give a printer of the workshop its link with set_machine "link" { kind, address, fields } from what is found, matching by name or model where several answer. Nothing but the one question leaves this computer. A printer that does not announce itself (one on another network segment, one that is switched off, a PrusaLink that is turned off in the printer\'s settings) is not found: its link is then a folder, or the address the person reads off its screen. A printer that shows itself only its maker\'s own way is found once its add-on is installed: the answer names the add-ons that would look further (list_addons, install_addon).',
     },
     async () => {
-      const found = await discoverPrinters();
+      const found = await discoverPrinters(8000, addons?.finders() ?? []);
       const linked = new Set(workshop.state.machines.flatMap((m) => (m.link ? [m.link.address] : [])));
-      return { found: found.map((p) => ({ ...p, ...(linked.has(p.address) ? { linkedAlready: true } : {}) })), ...(found.length ? {} : { note: 'Nothing announced itself as a printer on this network. A folder (the printer\'s card or stick) works for every printer.' }) };
+      // The add-ons that are offered and not installed, and would find more: said, never installed by themselves.
+      const further = (addons?.state.offers ?? []).filter((offer) => offer.state === 'new' && offer.provides.printerLinks?.some((link) => link.finds)).map((offer) => ({ addon: offer.id, name: offer.name, source: offer.source }));
+      return { found: found.map((p) => ({ ...p, ...(linked.has(p.address) ? { linkedAlready: true } : {}) })), ...(found.length ? {} : { note: 'Nothing announced itself as a printer on this network. A folder (the printer\'s card or stick) works for every printer.' }), ...(further.length ? { notLookedFor: further, notLookedForNote: 'These add-ons are not installed; each finds its maker\'s printers its own way. Install one with install_addon when the person has such a printer — it waits for their yes.' } : {}) };
     },
   );
 
@@ -199,16 +212,16 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
     'send_to_printer',
     {
       description:
-        'Hands the sliced G-code of a part to its 3D printer, as the printer\'s link says (set_machine "link"): copied into a folder — an SD card or a USB stick — uploaded to the printer\'s own web interface on the local network (PrusaLink, OctoPrint, Klipper\'s Moonraker), or — a Bambu Lab printer — put onto its card by FTP: the G-code as it is, to be started at its screen, or with "start" as a project file (the G-code as the one plate of a 3MF) that its own broker is told to print. That printer does not say whether it obeyed, and with newer firmware it starts a print from the network only in LAN Only Mode with Developer Mode on, which the person switches at its screen: the answer then carries a "note" — pass it on. Its G-code comes from a generic profile (PrusaSlicer ships none for Bambu Lab), which no such printer has printed yet: say so. Only the slice of the part as it is now is sent: slice_part first. "start" true also tells the printer to print it at once — only when the person asked for that: the bed has to be clear and the right filament loaded, which you cannot see. It always waits for the person\'s approval in the window, which says what is sent where. A printer whose web interface asks for an API key, and a Bambu Lab printer\'s access code, needs the person to have entered it in Build → Workshop (get_slicer → printers → link.keyEntered); never ask for it yourself.',
+        'Hands the sliced G-code of a part to its 3D printer, as the printer\'s link says (set_machine "link"): copied into a folder — an SD card or a USB stick — uploaded to the printer\'s own web interface on the local network (PrusaLink, OctoPrint, Klipper\'s Moonraker), or handed to the driver an add-on brings for a printer that is reached its maker\'s own way (list_addons: a Bambu Lab printer gets the file onto its card by FTP and is started through its own broker, fed from the slot of its AMS that holds the part\'s material). The answer may carry a "note" — what the person has to know of it, such as a printer that was told to print and does not say whether it does: pass it on. Only the slice of the part as it is now is sent: slice_part first. "start" true also tells the printer to print it at once — only when the person asked for that: the bed has to be clear and the right filament loaded, which you cannot see. It always waits for the person\'s approval in the window, which says what is sent where. A printer that asks for a key (an API key, an access code) needs the person to have entered it in Build → Workshop (get_slicer → printers → link.keyEntered); never ask for it yourself. A link whose add-on is not installed on this computer is refused, saying so.',
       write: true,
       input: { moduleId: z.string().describe('A sliced 3D-printed part'), machine: z.string().optional().describe('A 3D printer of the workshop, by id or name'), start: z.boolean().optional().describe('Also start printing it; default false: the file is only put there') },
     },
     async (a) => {
       // Everything that would refuse it is said before the person is asked.
-      const { machine, link, slice } = printers.plan(a.moduleId, a.machine);
+      const { machine, link, slice, label, says } = printers.describe(a.moduleId, { machine: a.machine, start: a.start === true });
       const part = store.lookup(a.moduleId)?.name ?? a.moduleId;
-      const where = link.kind === 'folder' ? `copy it into ${link.address}` : `upload it to ${machine.name} at ${link.address} (${PRINTER_LINK[link.kind].label})`;
-      await approvals.require('print', a.start ? `Print ${part} on ${machine.name}` : `Send ${part} to ${machine.name}`, `An agent wants to take ${basename(slice.path)} — ${part}, sliced for "${slice.printer}"${slice.time_s ? `, ${durationText(slice.time_s)} of printing` : ''} — and ${where}${a.start ? ', and start printing it at once. Check that the bed is clear and the right filament is loaded.' : '. The print is not started.'}`);
+      const where = link.kind === 'folder' ? `copy it into ${link.address}` : `send it to ${machine.name} at ${link.address} (${label})`;
+      await approvals.require('print', a.start ? `Print ${part} on ${machine.name}` : `Send ${part} to ${machine.name}`, `An agent wants to take ${basename(slice.path)} — ${part}, sliced for "${slice.printer}"${slice.time_s ? `, ${durationText(slice.time_s)} of printing` : ''} — and ${where}${a.start ? ', and start printing it at once. Check that the bed is clear and the right filament is loaded.' : '. The print is not started.'}${says ? ` ${says}` : ''}`);
       return settleWithin(printers.send(a.moduleId, { machine: machine.id, start: a.start === true }), 'Sending the file', 'list_background_jobs');
     },
   );

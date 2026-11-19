@@ -228,6 +228,24 @@ describe.skipIf(!orca)('with OrcaSlicer', () => {
     await expect(slicer.slice('t.huge', { machine: 'desk-p1s' })).rejects.toThrow(/does not fit the print volume of "Bambu Lab P1S 0\.4 nozzle"/);
   }, 300_000);
 
+  it('slices for the bed plate said to be on the printer, and for no other', async () => {
+    const before = slicer.currentResult('t.bar', workshop.machine('desk-p1s'));
+    expect(before?.plate).toBe('Textured PEI Plate');
+    // PETG is not printed on the cool plate: said to be on the printer, the part is refused rather than sliced for another.
+    workshop.setMachine({ id: 'desk-p1s', plate: 'Cool Plate' });
+    // Another plate is another file: the slice there was is out of date.
+    expect(slicer.currentResult('t.bar', workshop.machine('desk-p1s'))).toBeUndefined();
+    await expect(slicer.slice('t.bar', { machine: 'desk-p1s' })).rejects.toThrow(/"Generic PETG" is not printed on the Cool Plate, which is the plate this printer is said to carry/);
+    workshop.setMachine({ id: 'desk-p1s', plate: 'High Temp Plate' });
+    const sliced = await slicer.slice('t.bar', { machine: 'desk-p1s' });
+    expect(sliced).toMatchObject({ plate: 'High Temp Plate', material: 'PETG' });
+    expect(readFileSync(sliced.path, 'utf8')).toContain('; curr_bed_type = High Temp Plate');
+    expect(slicePlan(store.lookup('t.bar')!, workshop.machine('desk-p1s'))).toMatchObject({ key: sliced.key, plate: 'High Temp Plate' });
+    // Not said any more, the studio chooses again.
+    workshop.setMachine({ id: 'desk-p1s', plate: null });
+    expect(slicePlan(store.lookup('t.bar')!, workshop.machine('desk-p1s'))).toMatchObject({ key: before!.key });
+  }, 300_000);
+
   it('slices for a printer of another maker, whose G-code says its time at the end', async () => {
     workshop.setMachine({ name: 'Orca Ender', kind: 'printer', size: [220, 220, 250], materials: ['PETG'], slicer: { core: 'orcaslicer', vendor: 'Creality', model: 'Creality Ender-3 V2', variant: '0.4', printer: 'Creality Ender-3 V2 0.4 nozzle', print: '0.20mm Standard @Creality Ender3V2', filaments: { PETG: 'Generic PETG @Creality' } } });
     const sliced = await slicer.slice('t.upright', { machine: 'orca-ender' });

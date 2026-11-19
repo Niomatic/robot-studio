@@ -1,7 +1,7 @@
 import { CircleCheck, FolderOpen, Loader, Play, Send, Slice, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { slicePlan, type MakeGroup, type MakeItem, type ShopMachine } from '@core/build';
-import { PRINTER_LINK, type SendResult } from '@core/printerLink';
+import { printerLinkSpec, type SendResult } from '@core/printerLink';
 import { SLICER_NAME, coreOf, durationText, filamentFor, type SliceResult } from '@core/slicing';
 import type { Machine } from '@core/workshop';
 import { request, useApp, useLookup } from '@/state/store';
@@ -188,7 +188,7 @@ export function SliceLine({ item, result, stale, machine }: { item: MakeItem; re
             {sending ? <Loader size={11} className="spin" style={{ marginRight: 3, verticalAlign: -1 }} /> : <Send size={11} style={{ marginRight: 3, verticalAlign: -1 }} />}
             {link.kind === 'folder' ? 'Copy to the printer\'s folder' : `Send to ${machine!.name}`}
           </button>
-          {PRINTER_LINK[link.kind].canStart && (
+          {printerLinkSpec(link.kind)?.canStart && (
             <button className="bd-link" disabled={sending} title={`Uploads it to ${machine!.name} and starts printing at once: the bed has to be clear and the right filament loaded`} onClick={() => void send(true)}>
               <Play size={11} style={{ marginRight: 3, verticalAlign: -1 }} />
               Send and print

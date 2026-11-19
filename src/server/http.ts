@@ -61,6 +61,7 @@ import { SampleService } from './samples/SampleService';
 import { SolidService } from './solids/SolidService';
 import { ClearanceService } from './solids/ClearanceService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
+import { AddonService } from './addons/AddonService';
 import { LibraryService } from './library/LibraryService';
 import { discoverPrinters } from './printer/discover';
 import { PrinterService } from './printer/PrinterService';
@@ -103,6 +104,8 @@ export interface ServerOptions {
   firstRunSample?: boolean;
   /** The folder of the sample packages; the `samples` folder beside the app when absent. */
   samplesDir?: string;
+  /** The folder of the add-ons that came beside the app, offered and not installed; the `addons` folder beside it when absent. */
+  addonsDir?: string;
 }
 
 export interface StudioServer {
@@ -237,7 +240,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // A printer added without profiles gets its maker's by itself, where the slicer is there and finds them (brief 185).
   workshop.on('change', () => void slicer.matchAll().catch(() => undefined));
   // A sliced file handed to its printer: a folder, or the printer's web interface on the local network.
-  const printers = new PrinterService(workshop, (moduleId, machine) => slicer.currentResult(moduleId, machine), jobs, opts.dataDir);
+  // Add-ons (brief 200): what one maker's machines need, installed on this computer when the person needs it.
+  const addons = new AddonService(opts.dataDir, jobs, opts.addonsDir);
+  mcpCtx.addons = addons;
+  const printers = new PrinterService(workshop, (moduleId, machine) => slicer.currentResult(moduleId, machine), jobs, opts.dataDir, (kind) => addons.linkDriver(kind));
   mcpCtx.printers = printers;
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
@@ -340,6 +346,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   store.on('project', (origin: string) => broadcast({ type: 'project', origin, ...store.state }));
   store.on('catalog', () => broadcast({ type: 'catalog', catalog: store.catalog, libraryErrors: store.libraryErrors }));
   libraries.on('change', () => broadcast({ type: 'libraries', libraries: libraries.state, data: libraries.data }));
+  // Started here, once there is somebody to tell: a service made above starts nothing by itself.
+  addons.on('change', () => broadcast({ type: 'addons', addons: addons.state }));
+  void addons.start().catch((e) => console.error('[robot-studio] the add-ons could not be started:', e));
   store.on('activity', (entry) => broadcast({ type: 'activity', entry }));
   store.on('view', (action: 'fit') => broadcast({ type: 'view', action }));
   diagnostics.on('change', () => broadcast({ type: 'diagnostics', state: diagnostics.state }));
@@ -550,7 +559,13 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'slicer.slice': (p: { moduleId: string; machine?: string }) => slicer.slice(String(p?.moduleId), p?.machine ? { machine: String(p.machine) } : {}),
     // Sending a sliced file to its printer. From the window it is the person's own doing; the key of a printer's web interface is entered only here.
     'printer.keys': () => printers.withKey,
-    'printer.find': () => discoverPrinters(),
+    'printer.find': () => discoverPrinters(8000, addons.finders()),
+    // Add-ons. Installing one from the window is the person's own doing: it is code that then runs on this computer.
+    'addons.state': async (p: { refresh?: boolean }) => (p?.refresh ? addons.refresh() : addons.state),
+    'addons.addSource': (p: { url: string }) => addons.addSource(String(p?.url ?? '')),
+    'addons.removeSource': (p: { url: string }) => addons.removeSource(String(p?.url)),
+    'addons.install': (p: { source: string; id: string }) => addons.install(String(p?.source), String(p?.id)),
+    'addons.remove': (p: { id: string }) => addons.remove(String(p?.id)),
     'printer.setKey': (p: { id: string; key: string | null }) => printers.setKey(String(p?.id), p?.key ?? null),
     'printer.send': (p: { moduleId: string; machine?: string; start?: boolean }) => printers.send(String(p?.moduleId), { ...(p?.machine ? { machine: String(p.machine) } : {}), start: p?.start === true }),
     'build.state': () => build.state,
@@ -633,7 +648,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
   /** Everything a window needs to draw the studio. Sent when a socket connects, and again whenever the window asks. */
   const greet = (ws: WebSocket) =>
-    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, jobs: jobs.list, drc: drc.all, erc: erc.current, settings: settings.values, ...store.state });
+    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, addons: addons.state, jobs: jobs.list, drc: drc.all, erc: erc.current, settings: settings.values, ...store.state });
 
   wss.on('connection', (ws: WebSocket, upgrade: IncomingMessage) => {
     const nativeSessions = new PnsUiSessions((id) => { nativeRouter.cancel(id); });

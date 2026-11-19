@@ -16,6 +16,8 @@ import type { BackgroundJob } from '@core/jobs';
 import type { PcbDrcResult } from '@core/pcbDrc';
 import type { SchematicErcResult } from '@core/schematicErc';
 import type { DriveFrame } from '@core/drive';
+import { NO_ADDONS, addonLinks, type AddonsState } from '@core/addons';
+import { setAddonLinks } from '@core/printerLink';
 import { setAddedLibraries } from '@core/library/packages';
 import type { SettingSection, SettingValues } from '@core/settings';
 import { shared } from '@core/share';
@@ -35,7 +37,7 @@ export type DetailsTab = 'overview' | 'design' | 'making' | 'specs' | 'wiring' |
 /** What the Add dialog is adding: a part from the catalogue, a sub-assembly, a part still to be designed, or a control. */
 export type AddKind = 'part' | 'assembly' | 'design' | 'board' | 'control';
 /** A page of the Settings place (brief 180): the places with settings, then what the studio connects to. */
-export type SettingsPage = SettingSection | 'workshop' | 'agents' | 'tools' | 'libraries';
+export type SettingsPage = SettingSection | 'workshop' | 'agents' | 'tools' | 'libraries' | 'addons';
 
 export interface Toast {
   id: number;
@@ -129,6 +131,8 @@ interface AppState {
   libraries: LibrariesState | null;
   /** Counts up when the library packages change: what was searched or made from them is stale. */
   libraryRev: number;
+  /** The add-ons of this computer and what is offered (brief 200); null until the server said. */
+  addons: AddonsState | null;
   librariesDialog: boolean;
   /** The machines of this computer's workshop (brief 174); null until this window asked for them. */
   workshop: Workshop | null;
@@ -282,6 +286,7 @@ export const useApp = create<AppState>((set, get) => ({
   mcpDialog: false,
   libraries: null,
   libraryRev: 0,
+  addons: null,
   librariesDialog: false,
   workshop: null,
   workshopDialog: null,
@@ -547,7 +552,10 @@ client.onPush((msg) => {
     case 'hello':
       // The packages a person added make their parts here as they do on the server; a server from before libraries says none.
       setAddedLibraries(msg.libraryData ?? []);
+      // The kinds of printer link the installed add-ons bring are in effect here as they are on the server.
+      setAddonLinks(addonLinks(msg.addons ?? NO_ADDONS));
       useApp.setState({
+        addons: msg.addons ?? null,
         libraries: msg.libraries ?? null,
         libraryRev: s.libraryRev + 1,
         info: msg.info,
@@ -615,6 +623,10 @@ client.onPush((msg) => {
     }
     case 'catalog':
       useApp.setState({ catalog: msg.catalog, libraryErrors: msg.libraryErrors });
+      break;
+    case 'addons':
+      setAddonLinks(addonLinks(msg.addons));
+      useApp.setState({ addons: msg.addons });
       break;
     case 'libraries':
       setAddedLibraries(msg.data);

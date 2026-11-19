@@ -5,3 +5,5 @@
 samples/** -text
 # Third-party files are kept byte for byte: their checksums are pinned (src/server/pcbModels).
 third_party/** -text
+# Add-ons are published as they stand: their manifests pin every file's SHA-256.
+addons/** -text

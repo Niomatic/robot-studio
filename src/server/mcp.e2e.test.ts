@@ -389,6 +389,24 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
       expect((await call('set_machine', { id: 'prusa-mini', slicer: setup })).slicerProfiles).toEqual(setup);
     }
 
+    // The bed plate on a printer is said in OrcaSlicer's words, and nothing else is taken.
+    expect((await call('set_machine', { id: 'prusa-mini', plate: 'High Temp Plate' })).plate).toBe('High Temp Plate');
+    expect((await raw('set_machine', { id: 'prusa-mini', plate: 'Glass' })).isError).toBe(true);
+    expect((await call('set_machine', { id: 'prusa-mini', plate: null })).plate).toMatch(/^not said/);
+
+    // Add-ons (brief 200): what is one maker's alone is offered, not installed — and asked for through the person.
+    const addons = await call('list_addons');
+    expect(addons.installed).toEqual([]);
+    expect(addons.offered).toMatchObject([{ id: 'robotstudio.bambu-lab', source: 'own', state: 'new', brings: ['Printer link: Bambu Lab (LAN)'] }]);
+    // Its kind of link is not in the app until then: refused, with where it comes from.
+    expect((await raw('set_machine', { id: 'prusa-mini', link: { kind: 'bambu', address: '192.168.1.60' } })).content[0].text).toMatch(/gets its link from an add-on/);
+    expect((await call('get_slicer')).linkKinds.map((k: { kind: string }) => k.kind)).toEqual(['folder', 'prusalink', 'octoprint', 'moonraker']);
+    // Installing it is the person's to allow: with no window open to ask in, it is refused. An address is never an agent's to give.
+    expect((await raw('install_addon', { source: 'own', id: 'robotstudio.bambu-lab' })).content[0].text).toMatch(/needs the user's approval/);
+    expect((await raw('install_addon', { source: 'https://example.org/index.json', id: 'x.y' })).content[0].text).toMatch(/not one of the sources of add-ons/);
+    expect((await raw('remove_addon', { id: 'robotstudio.bambu-lab' })).content[0].text).toMatch(/no installed add-on/);
+    expect((await call('list_addons')).installed).toEqual([]);
+
     expect(await call('remove_machine_calibration', { machine: 'prusa-mini', material: 'PETG' })).toMatchObject({ calibrations: [] });
     expect(await call('remove_machine', { machine: 'prusa-mini' })).toEqual({ removed: 'prusa-mini', name: 'Prusa Mini' });
     expect((await call('get_workshop')).machines).toEqual([]);

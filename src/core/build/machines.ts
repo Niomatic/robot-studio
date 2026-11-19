@@ -63,6 +63,8 @@ export interface SlicePlan {
   xy?: XyCompensation;
   /** OrcaSlicer: the number for holes and the one for outsides. */
   both?: TwoCompensation;
+  /** OrcaSlicer: the bed plate said to be on the printer, which the part is then sliced for and no other. */
+  plate?: string;
   /** What is laid over the profiles, in the slicer's own words: PrusaSlicer's command-line options, OrcaSlicer's "key=value" settings. */
   options: string[];
   /** Names the part as it is, its settings and the printer's setup: a slice made under another word is out of date. */
@@ -84,7 +86,9 @@ export function slicePlan(def: Pick<ModuleDef, 'solid' | 'manufacturing'>, machi
   const xy = off && !orca ? xyCompensation(off) : undefined;
   const both = off && orca ? orcaCompensation(off) : undefined;
   const options = orca ? orcaOptions(def.manufacturing?.print, both) : sliceOptions(def.manufacturing?.print, xy?.xy_mm);
-  const profiles = setup ? [...(orca ? ['orcaslicer'] : []), setup.printer, setup.print, filament ?? null] : ['generic', machine.size, machine.nozzle_mm ?? null, machine.firmware ?? null, machine.start_gcode ?? null, machine.end_gcode ?? null, material ?? null];
+  // The plate is OrcaSlicer's to know: PrusaSlicer has one bed temperature for a filament.
+  const plate = orca ? machine.plate : undefined;
+  const profiles = setup ? [...(orca ? ['orcaslicer', plate ?? null] : []), setup.printer, setup.print, filament ?? null] : ['generic', machine.size, machine.nozzle_mm ?? null, machine.firmware ?? null, machine.start_gcode ?? null, machine.end_gcode ?? null, material ?? null];
   const key = JSON.stringify([def.solid?.derived?.hash ?? def.solid?.features ?? null, def.manufacturing?.print?.down ?? '-z', options, ...profiles]);
-  return { ...(filament ? { filament } : {}), ...(xy ? { xy } : {}), ...(both ? { both } : {}), options, key, ...(setup ? {} : { generic: true }) };
+  return { ...(filament ? { filament } : {}), ...(xy ? { xy } : {}), ...(both ? { both } : {}), ...(plate ? { plate } : {}), options, key, ...(setup ? {} : { generic: true }) };
 }

@@ -1,12 +1,11 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { PRINTER_LINK, type PrinterLink, type SendResult } from '@core/printerLink';
+import { printerLinkSpec, type PrinterLink, type PrinterLinkSpec, type SendResult } from '@core/printerLink';
 import type { SliceResult } from '@core/slicing';
 import { machineFor, type Machine } from '@core/workshop';
+import type { LinkSlice, PrinterLinkDriver } from '../addons/host';
 import type { Jobs } from '../jobs/Jobs';
-import { zip } from '../package/archive';
 import type { WorkshopService } from '../workshop/WorkshopService';
-import { ftpStore, mqttPublish, overTls, type Open } from './wire';
 
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`;
 
@@ -17,39 +16,23 @@ async function refusal(res: Response): Promise<string> {
   return `HTTP ${res.status} ${res.statusText}${why}${text ? `: ${text}` : ''}`;
 }
 
-/** Where a Bambu Lab printer looks for the G-code of a project file: its first plate. */
-const BAMBU_PLATE = 'Metadata/plate_1.gcode';
+/** What a link's add-on is told of the file: what it was sliced as. */
+const sliceOf = (slice: SliceResult): LinkSlice => ({ ...(slice.material ? { material: slice.material } : {}), ...(slice.generic ? { generic: true } : {}), slicer: slice.generic ? 'prusaslicer' : (slice.core ?? 'prusaslicer'), ...(slice.plate ? { plate: slice.plate } : {}) });
 
 /**
- * What a Bambu Lab printer's broker is told so that it prints a project file on its card: the command as the open
- * programs that drive these printers send it (bambulabs_api, ha-bambulab; OpenBambuAPI's mqtt.md). The switches
- * are for the maker's own start G-code; another slicer's G-code reads none of them. No AMS: one spool, as loaded.
- */
-const bambuPrint = (file: string) => ({
-  print: {
-    sequence_id: '0', command: 'project_file', param: BAMBU_PLATE,
-    project_id: '0', profile_id: '0', task_id: '0', subtask_id: '0', subtask_name: file.replace(/(\.gcode)?\.3mf$/i, ''),
-    file, url: `ftp:///${file}`, md5: '',
-    timelapse: false, bed_type: 'auto', bed_leveling: true, flow_cali: false, vibration_cali: false, layer_inspect: false,
-    use_ams: false, ams_mapping: [0],
-  },
-});
-
-/**
- * Hands a sliced file to a printer (brief 174): copied into a folder (an SD card, a USB stick), uploaded to the
- * printer's own web interface on the local network — PrusaLink, OctoPrint or Klipper's Moonraker — or put onto a
- * Bambu Lab printer's card by FTP; each of them may be told to start printing it. The key such a printer asks for
- * is kept here, in the data folder, apart from the workshop: it is never sent to a window or an agent. Only a file
- * sliced for that printer, as the part is now, is sent.
+ * Hands a sliced file to a printer (brief 174): copied into a folder (an SD card, a USB stick), or uploaded to the
+ * printer's own web interface on the local network — PrusaLink, OctoPrint or Klipper's Moonraker; those are the
+ * app's own. A printer reached its maker's own way is handed to the driver its add-on brings (brief 200). Each
+ * may be told to start printing the file. The key such a printer asks for is kept here, in the data folder, apart
+ * from the workshop: it is never sent to a window or an agent. Only a file sliced for that printer, as the part
+ * is now, is sent.
  */
 export class PrinterService {
   private readonly file: string;
   private keys: Record<string, string> = {};
 
-  /** How a Bambu Lab printer is reached: its FTP and MQTT ports over TLS — other ports and plain sockets in the tests. */
-  bambu: { ftp: number; mqtt: number; open: Open } = { ftp: 990, mqtt: 8883, open: overTls };
-
-  constructor(private readonly workshop: WorkshopService, private readonly currentSlice: (moduleId: string, machine: Machine) => SliceResult | undefined, private readonly jobs: Jobs, dataDir: string) {
+  /** `driver` gives the driver of a kind of link an installed add-on brings. */
+  constructor(private readonly workshop: WorkshopService, private readonly currentSlice: (moduleId: string, machine: Machine) => SliceResult | undefined, private readonly jobs: Jobs, dataDir: string, private readonly driver: (kind: string) => PrinterLinkDriver | undefined = () => undefined) {
     this.file = join(dataDir, 'printer-keys.json');
     try {
       if (existsSync(this.file)) this.keys = JSON.parse(readFileSync(this.file, 'utf8'));
@@ -89,14 +72,43 @@ export class PrinterService {
     return { machine, link, slice };
   }
 
+  /** What a link's kind is — refused, with where it comes from, when its add-on is not installed here. */
+  private spec(machine: Machine, link: PrinterLink): PrinterLinkSpec {
+    const spec = printerLinkSpec(link.kind);
+    if (!spec) throw new Error(`Files reach ${machine.name} by "${link.kind}", which comes with an add-on that is not installed on this computer. The person installs it in Settings → Add-ons (agents: list_addons, install_addon).`);
+    return spec;
+  }
+
+  /** The key kept for a printer — refused, with where the person enters it, when its link asks for one and none is kept. */
+  private keyOf(machine: Machine, info: PrinterLinkSpec): string | undefined {
+    const key = this.keys[machine.id];
+    if (info.key?.required && !key) throw new Error(`${info.label} asks for ${/^[aeiou]/i.test(info.key.label) ? 'an' : 'a'} ${info.key.label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()).replace(/ \(.*$/, '')}, and none is kept for ${machine.name}. The person enters it in Build → Workshop → ${machine.name} (${info.key.hint.replace(/^As /, 'as ')}).`);
+    return key;
+  }
+
+  /** How a send would go, in words: where to, and what the link's own driver says of it. For the question an agent's send waits on. */
+  describe(moduleId: string, opts: { machine?: string; start?: boolean } = {}): { machine: Machine; link: PrinterLink; slice: SliceResult; label: string; says?: string } {
+    const plan = this.plan(moduleId, opts.machine);
+    const spec = this.spec(plan.machine, plan.link);
+    // What would refuse the send is said before the person is asked.
+    if (opts.start === true && !spec.canStart) throw new Error(`${spec.label} cannot start a print: the file is copied, and the print is started at the printer.`);
+    this.keyOf(plan.machine, spec);
+    let says: string | undefined;
+    try {
+      says = this.driver(plan.link.kind)?.says?.(plan.link, { start: opts.start === true, slice: sliceOf(plan.slice) }) || undefined;
+    } catch {
+      /* a driver that cannot say it says nothing */
+    }
+    return { ...plan, label: spec.label, ...(says ? { says: String(says).slice(0, 600) } : {}) };
+  }
+
   /** Sends the current slice of a part to its printer. `start` also tells the printer to print it. */
   async send(moduleId: string, opts: { machine?: string; start?: boolean } = {}): Promise<SendResult> {
     const { machine, link, slice } = this.plan(moduleId, opts.machine);
-    const info = PRINTER_LINK[link.kind];
+    const info = this.spec(machine, link);
     const start = opts.start === true;
     if (start && !info.canStart) throw new Error(`${info.label} cannot start a print: the file is copied, and the print is started at the printer.`);
-    const key = this.keys[machine.id];
-    if (info.key === 'required' && !key) throw new Error(`${info.label} asks for an API key, and none is kept for ${machine.name}. The person enters it in Build → Workshop → ${machine.name}: it is shown in the printer's own settings.`);
+    const key = this.keyOf(machine, info);
     const name = basename(slice.path);
     const size = statSync(slice.path).size;
 
@@ -112,22 +124,13 @@ export class PrinterService {
       const signal = AbortSignal.any([job.signal, AbortSignal.timeout(180_000)]);
       const headers: Record<string, string> = key ? { 'X-Api-Key': key } : {};
       const body = readFileSync(slice.path);
-      if (link.kind === 'bambu') {
-        // No web interface: the file goes onto its card by FTP over TLS, and its own broker is told to print it. It signs in
-        // as "bblp" with the access code its screen shows.
-        if (start && !link.serial) throw new Error(`To start a print on ${machine.name} its serial number is needed: its broker goes by it. Give it in Build → Workshop → ${machine.name} (agents: set_machine link.serial; find_printers reads it off the network).`);
-        // What its broker starts is a project file: the G-code as the one plate of a 3MF. Without a start the G-code goes
-        // as it is, and is started at the printer's screen.
-        const file = start ? `${name.replace(/\.gcode$/i, '')}.gcode.3mf` : name;
-        try {
-          await ftpStore({ host: link.address, port: this.bambu.ftp, user: 'bblp', password: key!, path: `/${file}`, data: start ? zip({ [BAMBU_PLATE]: body }) : body, signal }, this.bambu.open);
-          if (start) await mqttPublish({ host: link.address, port: this.bambu.mqtt, user: 'bblp', password: key!, topic: `device/${link.serial}/request`, payload: JSON.stringify(bambuPrint(file)), signal }, this.bambu.open);
-        } catch (error) {
-          job.check();
-          throw new Error(`${machine.name} did not take the file at ${link.address}: ${(error as Error).message}. Is it on, on this network, and is the access code the one its screen shows?`);
-        }
-        // Its broker does not say whether it obeyed: newer firmware drops the command unless Developer Mode is on.
-        return done(file, start ? `${machine.name} was told to print it, and does not answer whether it does. With newer firmware it obeys only in LAN Only Mode with Developer Mode switched on at its screen; otherwise the file is on its card, to be started there.` : undefined);
+      const driver = this.driver(link.kind);
+      if (driver) {
+        // A link of an add-on: its own driver hands the file over, and says what the person has to know of it.
+        const sent = await driver.send({ link, ...(key ? { key } : {}), printer: machine.name, name, data: body, start, slice: sliceOf(slice), signal });
+        job.check();
+        if (!sent || typeof sent.file !== 'string') throw new Error(`${info.label} did not say what became of the file.`);
+        return done(sent.file, typeof sent.note === 'string' ? sent.note.slice(0, 1000) : undefined);
       }
       let res: Response;
       try {

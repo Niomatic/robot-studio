@@ -1,0 +1,3 @@
+/* The Add-ons page of Settings (brief 200): it stands on the Libraries page's rows. */
+.lib-kind.addon { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.lib-kind.addon.bad { color: var(--err); background: color-mix(in srgb, var(--err) 12%, transparent); }

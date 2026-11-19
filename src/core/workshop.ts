@@ -1,7 +1,7 @@
 import { normalizePrinterLink, type PrinterLink } from './printerLink';
 import { PRINT_DOWN, onBed } from './printing';
 import type { Shop } from './shops';
-import { FIRMWARES, normalizeSlicerSetup, type Firmware, type SlicerSetup } from './slicing';
+import { BED_PLATES, FIRMWARES, normalizeSlicerSetup, type BedPlate, type Firmware, type SlicerSetup } from './slicing';
 import type { PrintDown } from './types';
 
 /**
@@ -66,6 +66,8 @@ export interface Machine {
   link?: PrinterLink;
   /** A printer's firmware: the dialect of G-code it is given when it is sliced for without its maker's profiles. Marlin when not said. */
   firmware?: Firmware;
+  /** The bed plate that is on a printer, where the person said: OrcaSlicer slices for it, and for no other. Not said, the studio takes the printer profile's own, else the first the filament is printed on. */
+  plate?: BedPlate;
   /** A printer's own start and end G-code, as its maker or its owner gives them, for the same case. */
   start_gcode?: string;
   end_gcode?: string;
@@ -117,7 +119,7 @@ export function normalizeCalibration(raw: any): Calibration {
 }
 
 /** A machine from untrusted input, validated as a whole. Its calibrations are kept from `existing` unless given. */
-export function normalizeMachine(raw: any, existing?: Machine): Machine {
+export function normalizeMachine(raw: any, existing?: Machine, stored = false): Machine {
   const kind = (raw?.kind ?? existing?.kind) as MachineKind;
   const info = MACHINE_INFO[kind];
   if (!info) throw new Error(`kind is one of ${MACHINE_KINDS.join(', ')}.`);
@@ -157,6 +159,11 @@ export function normalizeMachine(raw: any, existing?: Machine): Machine {
     if (kind !== 'printer') throw new Error('slicer belongs to a 3D printer: the profiles its parts are sliced with.');
     out.slicer = normalizeSlicerSetup(slicer);
   }
+  const plate = raw.plate === null ? undefined : (raw.plate ?? existing?.plate);
+  if (plate !== undefined) {
+    if (kind !== 'printer' || !BED_PLATES.includes(plate)) throw new Error(`plate is the bed plate on a 3D printer: one of ${BED_PLATES.join(', ')}.`);
+    out.plate = plate;
+  }
   const firmware = raw.firmware === null ? undefined : (raw.firmware ?? existing?.firmware);
   if (firmware !== undefined) {
     if (kind !== 'printer' || !(firmware in FIRMWARES)) throw new Error(`firmware is what a 3D printer runs: one of ${Object.keys(FIRMWARES).join(', ')}.`);
@@ -171,7 +178,8 @@ export function normalizeMachine(raw: any, existing?: Machine): Machine {
   const link = raw.link === null ? undefined : (raw.link ?? existing?.link);
   if (link !== undefined) {
     if (kind !== 'printer') throw new Error('link belongs to a 3D printer: how a sliced file reaches it.');
-    out.link = normalizePrinterLink(link);
+    // A link that is only carried over, or read from the workshop's own file, is kept though its add-on is not here.
+    out.link = normalizePrinterLink(link, stored || raw.link === undefined);
   }
   return out;
 }
@@ -181,7 +189,7 @@ export function normalizeWorkshop(raw: any): Workshop {
   const machines: Machine[] = [];
   for (const m of Array.isArray(raw?.machines) ? raw.machines.slice(0, MAX_MACHINES) : []) {
     try {
-      const machine = normalizeMachine(m);
+      const machine = normalizeMachine(m, undefined, true);
       if (!machines.some((x) => x.id === machine.id)) machines.push(machine);
     } catch {
       /* a machine that is not one is left out; the rest of the workshop opens */

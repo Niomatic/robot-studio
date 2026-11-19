@@ -113,6 +113,8 @@ async function main(): Promise<void> {
     port: Number(process.env.ROBOT_STUDIO_PORT) || undefined,
     firstRunSample: true,
     samplesDir: join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'samples'),
+    // The add-ons that came beside this copy of the app: offered in Settings → Add-ons, installed only when asked for.
+    addonsDir: join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'addons'),
     hooks: {
       captureScreenshot,
       pickOpenFile: async (startDir, kind) => {

@@ -3,6 +3,7 @@ import type { PcbDrcResult } from './pcbDrc';
 import type { SchematicErcResult } from './schematicErc';
 import type { DriveFrame } from './drive';
 import type { DiagnosticsState } from './diagnostics';
+import type { AddonsState } from './addons';
 import type { LibraryPackage, PackageInfo } from './library/packages';
 import type { ProjectSummary } from './projectSummary';
 import type { ActivityEntry, ModuleDef, Project, UiState, Workspace } from './types';
@@ -242,13 +243,13 @@ export interface FirmwareState {
 /** Something an agent asked for that the user has to allow in the window. */
 export interface ApprovalRequest {
   id: number;
-  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library' | 'print';
+  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library' | 'print' | 'addon';
   title: string;
   detail: string;
 }
 
 export type ServerPush =
-  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[]; jobs?: BackgroundJob[]; drc?: PcbDrcResult[]; erc?: SchematicErcResult | null; settings?: SettingValues } & ProjectState)
+  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[]; addons?: AddonsState; jobs?: BackgroundJob[]; drc?: PcbDrcResult[]; erc?: SchematicErcResult | null; settings?: SettingValues } & ProjectState)
   | ({ type: 'project'; origin: string } & ProjectState)
   | { type: 'firmware'; state: FirmwareState }
   | { type: 'diagnostics'; state: DiagnosticsState }
@@ -266,6 +267,7 @@ export type ServerPush =
   | { type: 'catalog'; catalog: ModuleDef[]; libraryErrors: LibraryError[] }
   /** The library packages changed: what is installed and offered, and the added packages themselves — a window makes their parts as the server does (brief 148). */
   | { type: 'libraries'; libraries: LibrariesState; data: LibraryPackage[] }
+  | { type: 'addons'; addons: AddonsState }
   /** The machines of this computer's workshop changed (brief 174). */
   | { type: 'workshop'; workshop: Workshop }
   /** The slicer changed: it was installed, or a part was sliced (brief 174). */

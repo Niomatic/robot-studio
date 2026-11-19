@@ -14,6 +14,24 @@ import type { PrintSettings } from './types';
 export type SlicerCore = 'prusaslicer' | 'orcaslicer';
 export const SLICER_CORES: SlicerCore[] = ['prusaslicer', 'orcaslicer'];
 export const SLICER_NAME: Record<SlicerCore, string> = { prusaslicer: 'PrusaSlicer', orcaslicer: 'OrcaSlicer' };
+/**
+ * The bed plates a printer may carry, in OrcaSlicer's own words for them. OrcaSlicer wants the plate named: a
+ * filament profile gives the bed a temperature for each (none where the filament is not printed on that plate),
+ * and on a Bambu Lab printer the plate also sets how far the nozzle comes down for the first layer. PrusaSlicer
+ * knows no plates: there the filament profile's one bed temperature holds.
+ */
+export const BED_PLATES = ['Textured PEI Plate', 'High Temp Plate', 'Cool Plate', 'Engineering Plate', 'Textured Cool Plate', 'Supertack Plate'] as const;
+export type BedPlate = (typeof BED_PLATES)[number];
+/** What each plate is, for the person who has to recognise the one on their printer. */
+export const BED_PLATE_IS: Record<BedPlate, string> = {
+  'Textured PEI Plate': 'gold or black, rough like fine sandpaper — the plate most printers come with',
+  'High Temp Plate': 'smooth PEI',
+  'Cool Plate': 'smooth, printed on cool: for PLA',
+  'Engineering Plate': 'smooth, for the engineering plastics: PETG, ABS, PA',
+  'Textured Cool Plate': 'rough, printed on cool',
+  'Supertack Plate': 'the cool plate that holds PLA without glue',
+};
+
 /** The slicer a setup names; one that names none is PrusaSlicer's, as every setup was before there were two. */
 export const coreOf = (setup: { core?: SlicerCore } | undefined): SlicerCore => setup?.core ?? 'prusaslicer';
 
@@ -341,8 +359,10 @@ export interface SliceResult extends SliceSummary {
   warnings: string[];
   /** The slicer that made it; absent for PrusaSlicer. */
   core?: SlicerCore;
-  /** OrcaSlicer: the bed plate the bed is heated for — the printer profile's own, else the first the filament is printed on. */
+  /** OrcaSlicer: the bed plate the file is for — the one said to be on the printer, else the printer profile's own, else the first the filament is printed on. */
   plate?: string;
+  /** The part's material as it was sliced: which spool, or which slot of an AMS, it is printed from. */
+  material?: string;
   /** Sliced with a generic profile made from the machine's own numbers: for a printer without profiles of its maker. */
   generic?: boolean;
 }

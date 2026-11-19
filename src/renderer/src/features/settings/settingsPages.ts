@@ -1,4 +1,4 @@
-import { Bot, Library, SlidersHorizontal, Warehouse, Wrench, type LucideIcon } from 'lucide-react';
+import { Bot, Library, Puzzle, SlidersHorizontal, Warehouse, Wrench, type LucideIcon } from 'lucide-react';
 import { SETTINGS, type SettingSection } from '@core/settings';
 import { workspaceInfo } from '@/app/workspaces';
 import type { SettingsPage } from '@/state/store';
@@ -16,8 +16,8 @@ const place = (id: Parameters<typeof workspaceInfo>[0]) => workspaceInfo(id).ico
 /**
  * The pages of the Settings place (brief 180). Above the line: General, then the places that have settings, in the order
  * of the top bar. Below it: what the studio connects to and works with — the machines of the workshop (printers, lasers,
- * mills, lathes, each with its own settings), agents, the programs on this computer, the libraries. Something new the
- * studio connects to or drives is a page here.
+ * mills, lathes, each with its own settings), agents, the programs on this computer, the libraries, the add-ons.
+ * Something new the studio connects to or drives is a page here.
  */
 export const PLACE_PAGES: PageInfo[] = [
   { id: 'general', title: 'General', icon: SlidersHorizontal, about: 'How the studio looks, what it opens on, how the mouse wheel zooms.' },
@@ -33,6 +33,7 @@ export const CONNECTED_PAGES: PageInfo[] = [
   { id: 'agents', title: 'Agents', icon: Bot, about: 'How an AI agent connects to the studio, and what it can do once it has.' },
   { id: 'tools', title: 'Programs', icon: Wrench, about: 'The programs the studio works with on this computer: KiCad, the board compiler, clangd, Python.' },
   { id: 'libraries', title: 'Libraries', icon: Library, about: 'The libraries of standard parts, and the addresses more come from.' },
+  { id: 'addons', title: 'Add-ons', icon: Puzzle, about: 'What is one maker’s alone or not for everybody — a printer reached its maker’s own way — installed when you need it, never by default.' },
 ];
 
 export const pageInfo = (id: SettingsPage): PageInfo => [...PLACE_PAGES, ...CONNECTED_PAGES].find((page) => page.id === id) ?? PLACE_PAGES[0];

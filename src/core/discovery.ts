@@ -1,31 +1,30 @@
-import type { PrinterLinkKind } from './printerLink';
-
 /**
  * Finding the printers of the local network by themselves (brief 185): the multicast DNS question that asks who
  * offers a printer's web interface, and what the answers say. Pure: bytes out, bytes in. Asking is the server's
- * (src/server/printer/discover.ts).
+ * (src/server/printer/discover.ts). A printer that shows itself its maker's own way is found by its add-on.
  */
 
 /**
  * The services a printer's web interface announces itself by, and the kind of link each is. PrusaLink's is what
  * Prusa's own firmware registers (Prusa-Firmware-Buddy, lib/WUI/mdns: "_prusalink" on TCP, port 80).
  */
-export const PRINTER_SERVICES: Record<string, PrinterLinkKind> = {
+export const PRINTER_SERVICES: Record<string, string> = {
   '_prusalink._tcp.local': 'prusalink',
   '_octoprint._tcp.local': 'octoprint',
   '_moonraker._tcp.local': 'moonraker',
 };
 
 export interface FoundPrinter {
-  kind: PrinterLinkKind;
+  /** The kind of link it is reached by. */
+  kind: string;
   /** As it names itself on the network. */
   name: string;
   /** Where it answers: what a printer's link takes. */
   address: string;
   /** What else it says of itself: a version, a model. */
   says?: string;
-  /** A Bambu Lab printer's serial number, which its link takes. */
-  serial?: string;
+  /** What else its link takes, read off the network: a serial number. */
+  fields?: Record<string, string | string[]>;
 }
 
 const PTR = 12, TXT = 16, A = 1, SRV = 33;
@@ -98,7 +97,7 @@ function records(msg: Uint8Array): Record_[] {
  * (its host and port) and the host says its address; what is missing in one answer may be in another.
  */
 export function foundPrinters(messages: Uint8Array[]): FoundPrinter[] {
-  const instances = new Map<string, PrinterLinkKind>();
+  const instances = new Map<string, string>();
   const served = new Map<string, { host: string; port: number }>();
   const addresses = new Map<string, string>();
   const said = new Map<string, string>();
@@ -125,35 +124,4 @@ export function foundPrinters(messages: Uint8Array[]): FoundPrinter[] {
   // PrusaLink on a Raspberry Pi also announces itself as OctoPrint, for older slicers: one printer, and PrusaLink is what it is.
   const prusa = new Set(out.filter((p) => p.kind === 'prusalink').map((p) => p.address));
   return out.filter((p) => p.kind !== 'octoprint' || !prusa.has(p.address)).sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/**
- * The models Bambu Lab printers name themselves by on the network (DevModel), as Bambu Studio's own printer files
- * list them (resources/printers). The first seven were seen in notices; the rest are from those files alone.
- */
-const BAMBU_MODELS: Record<string, string> = {
-  '3DPrinter-X1-Carbon': 'X1 Carbon', '3DPrinter-X1': 'X1', C13: 'X1E', C11: 'P1P', C12: 'P1S', N1: 'A1 mini', N2S: 'A1',
-  N7: 'P2S', O1D: 'H2D', O1E: 'H2D Pro', O1S: 'H2S', O1C: 'H2C', O1C2: 'H2C',
-};
-
-/**
- * A Bambu Lab printer as it announces itself on the local network: an SSDP notice with its serial number (USN,
- * bare), its address (Location, bare) and the name it was given. Undefined for a notice of anything else.
- */
-export function bambuFound(notice: string): FoundPrinter | undefined {
-  const said = new Map<string, string>();
-  for (const line of notice.split(/\r?\n/)) {
-    const at = line.indexOf(':');
-    if (at > 0) said.set(line.slice(0, at).trim().toLowerCase(), line.slice(at + 1).trim());
-  }
-  if (!/bambulab/i.test(`${said.get('nt') ?? ''} ${said.get('st') ?? ''}`)) return undefined;
-  const address = said.get('location')?.replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
-  const serial = said.get('usn');
-  if (!address || !serial) return undefined;
-  const code = said.get('devmodel.bambu.com');
-  const model = code ? (BAMBU_MODELS[code] ?? code) : undefined;
-  // "lan" or "cloud": only a printer in LAN mode can be told to print from here.
-  const mode = said.get('devconnect.bambu.com');
-  const says = [model ? `model=${model}` : '', mode ? `mode=${mode}` : ''].filter(Boolean).join(', ');
-  return { kind: 'bambu', name: said.get('devname.bambu.com') || model || 'Bambu Lab printer', address, serial, ...(says ? { says } : {}) };
 }

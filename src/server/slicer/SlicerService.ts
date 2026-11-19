@@ -294,8 +294,8 @@ export class SlicerService extends EventEmitter {
       const out = join(opts.folder ?? join(this.solids.exportsDir, 'gcode'), `${slug(def.name)}.gcode`);
       mkdirSync(dirname(out), { recursive: true });
       const generic = { name: machine.name, size: machine.size, nozzle_mm: machine.nozzle_mm, firmware: machine.firmware, start_gcode: machine.start_gcode, end_gcode: machine.end_gcode };
-      const { warnings, plate } = await slicer.slice({ setup: setup ?? generic, filament, stl: model, out, options: plan.options, signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
-      const result: SliceResult = { moduleId, machine: machine.id, printer: setup?.printer ?? `Generic profile of ${machine.name}`, print: setup?.print ?? 'PrusaSlicer\'s defaults', filament, path: out, at: new Date().toISOString(), key: plan.key, options: plan.options, warnings, ...(setup ? {} : { generic: true }), ...(core === 'orcaslicer' ? { core } : {}), ...(plate ? { plate } : {}), ...sliceSummary(ends(out)) };
+      const { warnings, plate } = await slicer.slice({ setup: setup ?? generic, filament, stl: model, out, options: plan.options, ...(plan.plate ? { plate: plan.plate } : {}), signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
+      const result: SliceResult = { moduleId, machine: machine.id, printer: setup?.printer ?? `Generic profile of ${machine.name}`, print: setup?.print ?? 'PrusaSlicer\'s defaults', filament, path: out, at: new Date().toISOString(), key: plan.key, options: plan.options, warnings, ...(setup ? {} : { generic: true }), ...(core === 'orcaslicer' ? { core } : {}), ...(plate ? { plate } : {}), ...(made.material ? { material: made.material } : {}), ...sliceSummary(ends(out)) };
       this.results.set(moduleId, result);
       this.emit('change');
       return result;

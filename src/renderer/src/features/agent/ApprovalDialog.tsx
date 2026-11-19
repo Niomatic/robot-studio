@@ -30,8 +30,8 @@ export function ApprovalDialog() {
           </p>
           {more > 0 && <p>{more} more request(s) are waiting behind this one.</p>}
           <div className="row" style={{ marginTop: 16 }}>
-            {pending.kind === 'print' ? (
-              // A file sent to a printer, or a print started, is asked for every time: nobody sees the bed from here.
+            {pending.kind === 'print' || pending.kind === 'addon' ? (
+              // A file sent to a printer, a print started, and an add-on — a program — installed are asked for every time.
               <span className="grow" />
             ) : (
               <label className="check grow">

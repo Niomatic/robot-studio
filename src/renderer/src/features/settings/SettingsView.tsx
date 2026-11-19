@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { SETTINGS } from '@core/settings';
 import { AgentConnection } from '@/features/agent/McpDialog';
 import { WorkshopBody } from '@/features/build/workshop/WorkshopDialog';
+import { AddonsBody } from '@/features/addons/AddonsBody';
 import { LibrariesBody } from '@/features/libraries/LibrariesDialog';
 import { useApp, type SettingsPage } from '@/state/store';
 import { AppearanceBlock, BuildFolderBlock, CodePreview, RobotViewBlock } from './blocks';
@@ -114,6 +115,7 @@ export function SettingsView() {
           {page === 'agents' && <section className="set-group connected"><AgentConnection /></section>}
           {page === 'tools' && <ToolsPage />}
           {page === 'libraries' && <section className="set-group connected"><LibrariesBody /></section>}
+          {page === 'addons' && <section className="set-group connected"><AddonsBody /></section>}
           <footer className="settings-foot">Changes take effect at once and are kept on this computer · Esc goes back</footer>
         </div>
       </main>

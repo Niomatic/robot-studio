@@ -1,6 +1,6 @@
 import { Download, Loader, Ruler, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { SLICER_CORES, SLICER_NAME, coreOf, matchModel, orcaCompensation, orcaCompensationText, xyCompensation, xyCompensationText, type SlicerCore, type SlicerPrinter, type SlicerSetup, type SlicerStatus, type SlicerVendor } from '@core/slicing';
+import { BED_PLATES, BED_PLATE_IS, SLICER_CORES, SLICER_NAME, coreOf, matchModel, orcaCompensation, orcaCompensationText, xyCompensation, xyCompensationText, type SlicerCore, type SlicerPrinter, type SlicerSetup, type SlicerStatus, type SlicerVendor } from '@core/slicing';
 import { compensation, type Machine } from '@core/workshop';
 import { request, useApp } from '@/state/store';
 import { LinkFields } from './LinkFields';
@@ -235,6 +235,22 @@ function ProfileForm({ machine, core, version, managed }: { machine: Machine; co
               </span>
             )}
           </div>
+          {core === 'orcaslicer' && (
+            <div className="wk-field">
+              <label>
+                Bed plate on this printer <i>the bed is heated, and the first layer set, for the plate a part is sliced for</i>
+              </label>
+              <select className="input" value={machine.plate ?? ''} title={machine.plate ? BED_PLATE_IS[machine.plate] : undefined} onChange={(e) => void request('workshop.setMachine', { id: machine.id, plate: e.target.value || null })} onKeyDown={stop}>
+                <option value="">Not said — the profile's own, else the first the filament is printed on</option>
+                {BED_PLATES.map((p) => (
+                  <option key={p} value={p}>
+                    {p} — {BED_PLATE_IS[p]}
+                  </option>
+                ))}
+              </select>
+              <span className="wk-slicer-hint">{machine.plate ? `Parts are sliced for the ${machine.plate} and no other: a filament that is not printed on it is refused, and says so.` : 'Each sliced part says which plate its file is for. Say the plate that is on the printer and every part is sliced for that one.'}</span>
+            </div>
+          )}
           <div className="wk-field">
             <label>
               Print profile <i>what every part starts from; its own layers, walls, infill and supports are laid over it</i>

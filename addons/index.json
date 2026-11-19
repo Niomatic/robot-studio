@@ -1,0 +1,24 @@
+{
+  "format": "robot-studio-addons",
+  "formatVersion": 1,
+  "name": "Robot Studio add-ons",
+  "addons": [
+    {
+      "id": "robotstudio.bambu-lab",
+      "name": "Bambu Lab printers",
+      "version": "1.0.0",
+      "description": "Reaches a Bambu Lab printer on the local network its maker's own way: finds it by the notice it sends of itself, puts a sliced file onto its card by FTP over TLS, starts the print through the printer's own broker, and feeds it from the slot of its AMS that holds the part's material. Written from what open programs for these printers do; tried against stand-ins, never against a printer.",
+      "manifest": "bambu-lab/addon.json",
+      "bytes": 19385,
+      "provides": {
+        "printerLinks": [
+          {
+            "kind": "bambu",
+            "label": "Bambu Lab (LAN)",
+            "finds": true
+          }
+        ]
+      }
+    }
+  ]
+}

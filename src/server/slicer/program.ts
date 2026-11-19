@@ -15,6 +15,8 @@ export interface SliceJob {
   out: string;
   /** What the part's own settings and the printer's calibration lay over the profiles, in the slicer's own words. */
   options: string[];
+  /** The bed plate said to be on the printer: a slicer that knows plates slices for it, and for no other. */
+  plate?: string;
   onProgress?: (share: number, text: string) => void;
   signal?: AbortSignal;
 }

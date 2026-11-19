@@ -30,6 +30,7 @@ import { registerLanguageTools } from './mcp/languageTools';
 import { registerAnalysisTools } from './mcp/analysisTools';
 import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerBuildTools } from './mcp/buildTools';
+import { registerAddonTools } from './mcp/addonTools';
 import { registerSlicerTools } from './mcp/slicerTools';
 import { registerWorkshopTools } from './mcp/workshopTools';
 import { registerExtensionTools } from './mcp/extensionTools';
@@ -44,6 +45,7 @@ import { registerLibraryTools } from './mcp/libraryTools';
 import { registerLibraryBrowseTools } from './mcp/libraryBrowseTools';
 import type { LibraryService } from './library/LibraryService';
 import type { PrinterService } from './printer/PrinterService';
+import type { AddonService } from './addons/AddonService';
 import type { SlicerService } from './slicer/SlicerService';
 import type { WorkshopService } from './workshop/WorkshopService';
 import { registerBoardTools } from './mcp/boardTools';
@@ -151,6 +153,8 @@ export interface McpContext {
   extensions?: ExtensionService;
   /** The library packages a person added, and their sources; absent in tests that build a context without them. */
   libraries?: LibraryService;
+  /** The add-ons of this computer (brief 200); set once the server has made it. */
+  addons?: AddonService;
   approvals: ApprovalBroker;
   /** The windows of the studio; absent in tests that build a context without them. */
   windows?: WindowService;
@@ -274,7 +278,8 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerAnalysisTools(tool, ctx);
   registerBuildTools(tool, ctx);
   if (ctx.workshop) registerWorkshopTools(tool, ctx, ctx.workshop);
-  if (ctx.workshop && ctx.slicer) registerSlicerTools(tool, ctx, ctx.slicer, ctx.workshop, ctx.printers);
+  if (ctx.workshop && ctx.slicer) registerSlicerTools(tool, ctx, ctx.slicer, ctx.workshop, ctx.printers, ctx.addons);
+  if (ctx.addons) registerAddonTools(tool, ctx.addons, ctx.approvals);
   if (ctx.extensions) registerExtensionTools(tool, ctx, ctx.extensions);
   registerWindowTools(tool, ctx);
 
