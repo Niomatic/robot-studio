@@ -2,23 +2,34 @@
 
 /* ───────────── the button: the same in every place ───────────── */
 .annotate-host { display: inline-flex; flex: none; align-items: center; }
-.annotate-btn {
-  display: inline-flex; align-items: center; gap: 7px; flex: none; height: 30px; padding: 0 10px 0 9px;
+/* One purple control (brief 210): AI Annotate, a line, then how many notes wait and the chevron that opens them. */
+.annotate-split {
+  display: inline-flex; align-items: stretch; flex: none; height: 30px;
   border: 1px solid var(--note-line); border-radius: 8px; background: var(--note-soft); color: var(--note);
+}
+.annotate-btn, .annotate-queue-btn {
+  display: inline-flex; align-items: center; border: 0; background: none; color: inherit;
   font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
 }
-.annotate-btn:hover { background: color-mix(in srgb, var(--note) 22%, transparent); }
+.annotate-btn { gap: 7px; padding: 0 9px 0 9px; border-radius: 7px 0 0 7px; }
+.annotate-queue-btn { gap: 4px; padding: 0 6px 0 6px; border-radius: 0 7px 7px 0; }
+.annotate-btn:hover, .annotate-queue-btn:hover, .annotate-queue-btn.open { background: color-mix(in srgb, var(--note) 18%, transparent); }
+.annotate-sep { flex: none; width: 1px; margin: 6px 0; background: var(--note-line); }
+.annotate-queue-btn svg { transition: transform .15s ease; }
+.annotate-queue-btn.open svg { transform: rotate(180deg); }
 /* On, it is a mode: solid, raised, unmistakable. */
-.annotate-btn.on { border-color: var(--note-solid); background: var(--note-solid); color: #fff; box-shadow: var(--switch-on-shadow), 0 0 0 3px var(--note-soft); }
+.annotate-split.on { border-color: var(--note-solid); background: var(--note-solid); color: #fff; box-shadow: var(--switch-on-shadow), 0 0 0 3px var(--note-soft); }
+.annotate-split.on .annotate-btn:hover, .annotate-split.on .annotate-queue-btn:hover, .annotate-split.on .annotate-queue-btn.open { background: rgb(255 255 255 / .16); }
+.annotate-split.on .annotate-sep { background: rgb(255 255 255 / .42); }
 .annotate-count {
   display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
   background: var(--note-solid); color: #fff; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
 }
-.annotate-btn.on .annotate-count { background: #fff; color: var(--note-solid); }
+.annotate-split.on .annotate-count { background: #fff; color: var(--note-solid); }
 /* "AI" says who reads the note (brief 209): a small tag of its own before the word. */
 .annotate-btn .lbl { display: inline-flex; align-items: center; gap: 5px; }
 .annotate-btn .lbl b { padding: 1px 4px; border-radius: 4px; background: var(--note-solid); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; line-height: 13px; }
-.annotate-btn.on .lbl b { background: #fff; color: var(--note-solid); }
+.annotate-split.on .lbl b { background: #fff; color: var(--note-solid); }
 
 /* What the button is for, when the pointer rests on it. */
 .note-explain { position: fixed; z-index: 170; width: 300px; padding: 12px 14px; border: 1px solid var(--note-line); border-radius: 11px; background: var(--bg-1); box-shadow: var(--shadow), 0 0 0 4px var(--note-soft); color: var(--text-2); font-size: 12px; line-height: 1.5; pointer-events: none; animation: note-in .14s ease-out; }
@@ -63,6 +74,7 @@ body:has(.annotate-host.floating) .bg-work.float { right: 150px; }
 }
 .note-tray-head { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 2px 0 8px; }
 .note-tray-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--note); font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.note-tray-empty { margin: 2px 8px 8px; color: var(--text-3); font-size: 11.5px; line-height: 1.45; }
 .note-tray-head kbd { padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--text-3); font: 10px var(--mono); }
 .note-tray .grow, .notes-dialog .grow, .note-card-head .grow { flex: 1; }
 .note-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; border-radius: 8px; }

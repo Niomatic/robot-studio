@@ -22,8 +22,8 @@ interface AnnotateState {
   mode: boolean;
   composer: Composer | null;
   dialog: boolean;
-  /** The queue folded down to the button's count. Kept for this computer. */
-  trayHidden: boolean;
+  /** The queue opened from the button's chevron (brief 210): closed until it is asked for. */
+  trayOpen: boolean;
   /** A note's target to show once its place is on screen; that place takes it. */
   pending: { place: Workspace; target: AnnotationTarget } | null;
   /** Where the queue stands on screen, as it last measured itself: a note edited from it opens beside it. */
@@ -37,18 +37,15 @@ interface AnnotateState {
   close(): void;
   setText(text: string, voice?: boolean): void;
   setDialog(open: boolean): void;
-  setTrayHidden(hidden: boolean): void;
+  setTrayOpen(open: boolean): void;
   setPending(pending: { place: Workspace; target: AnnotationTarget } | null): void;
 }
-
-const TRAY_KEY = 'rs-notes-tray-hidden';
-const readHidden = (): boolean => { try { return localStorage.getItem(TRAY_KEY) === '1'; } catch { return false; } };
 
 export const useAnnotate = create<AnnotateState>((set, get) => ({
   mode: false,
   composer: null,
   dialog: false,
-  trayHidden: readHidden(),
+  trayOpen: false,
   pending: null,
   trayBox: null,
   hosts: 0,
@@ -68,9 +65,6 @@ export const useAnnotate = create<AnnotateState>((set, get) => ({
     if (composer) set({ composer: { ...composer, text, ...(voice ? { voice: true } : {}) } });
   },
   setDialog(open) { set({ dialog: open }); },
-  setTrayHidden(hidden) {
-    set({ trayHidden: hidden });
-    try { localStorage.setItem(TRAY_KEY, hidden ? '1' : '0'); } catch { /* a convenience */ }
-  },
+  setTrayOpen(open) { set({ trayOpen: open }); },
   setPending(pending) { set({ pending }); },
 }));

@@ -1,4 +1,4 @@
-import { Minus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { Annotation } from '@core/annotations';
@@ -48,19 +48,34 @@ const when = (iso: string): string => {
 };
 
 /**
- * The queue beside the button (brief 204): small, in the corner the button is in. While the mode is on it says what a click
- * does; it shows the newest notes waiting for the agent — a click goes to what one is about and edits it there —, how many
- * more there are, and how many the agent has taken; "⋯" opens the full list. It folds away to the count on the button.
+ * The queue beside the button (briefs 204, 210): opened from the button's chevron, small, in the corner the button is in — closed
+ * until it is asked for, and closed again by the chevron, Escape or a click elsewhere. While the mode is on it says what a click
+ * does; it shows the newest notes waiting for the agent — a click goes to what one is about and edits it there —, how many more
+ * there are, and how many the agent has taken; "⋯" opens the full list.
  */
 export function AnnotationTray({ anchor }: { anchor: RefObject<HTMLElement | null> }) {
   const notes = useApp((s) => s.project?.annotations ?? NO_NOTES);
-  const mode = useAnnotate((s) => s.mode), hidden = useAnnotate((s) => s.trayHidden), composer = useAnnotate((s) => s.composer), dialog = useAnnotate((s) => s.dialog);
+  const mode = useAnnotate((s) => s.mode), visible = useAnnotate((s) => s.trayOpen), composer = useAnnotate((s) => s.composer), dialog = useAnnotate((s) => s.dialog);
   const queued = notes.filter((note) => note.status === 'queued');
   const working = notes.filter((note) => note.status === 'received' || note.status === 'working').length;
   const shown = queued.slice(-SHOWN).reverse();
-  // Folded away it shows again while annotating: its first line says what a click does.
-  const visible = mode || (!hidden && (queued.length > 0 || working > 0));
   const rect = useRect(anchor, visible);
+  // Closed as a menu closes: by a click anywhere but the notes' own (the button, a note being written, the list), and by Escape —
+  // which, while annotating, the mode's own key handler gives the queue first.
+  useEffect(() => {
+    if (!visible) return;
+    const close = () => useAnnotate.getState().setTrayOpen(false);
+    const onDown = (e: PointerEvent) => { if (!(e.target as Element | null)?.closest?.('.annotate-ui')) close(); };
+    const onKey = (e: KeyboardEvent) => {
+      const state = useAnnotate.getState();
+      if (e.key !== 'Escape' || e.defaultPrevented || state.mode || state.composer || state.dialog) return;
+      e.preventDefault();
+      close();
+    };
+    window.addEventListener('pointerdown', onDown, true);
+    window.addEventListener('keydown', onKey, true);
+    return () => { window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('keydown', onKey, true); };
+  }, [visible]);
   // Where the queue stands, for a note edited from it: it opens beside the queue wherever the queue went.
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -74,7 +89,9 @@ export function AnnotationTray({ anchor }: { anchor: RefObject<HTMLElement | nul
   // A note being written beside what it is about stands where the queue would: the queue steps aside meanwhile.
   // So does the whole list, which holds what the queue shows.
   if (!visible || !rect || dialog || (composer && composer.at !== 'tray')) return null;
-  const { setDialog, setTrayHidden, open } = useAnnotate.getState();
+  const { setDialog, setTrayOpen, open } = useAnnotate.getState();
+  // The whole list holds what the queue shows: the queue closes as it opens.
+  const everything = () => { setTrayOpen(false); setDialog(true); };
   const edit = (note: Annotation) => {
     revealNote(note);
     open({ id: note.id, place: note.place, target: note.target, text: note.text, at: 'tray' });
@@ -85,9 +102,9 @@ export function AnnotationTray({ anchor }: { anchor: RefObject<HTMLElement | nul
         <span className="note-tray-title">{mode ? 'Click what a note is about' : 'For your AI agent'}</span>
         {mode && <kbd>Esc</kbd>}
         <span className="grow" />
-        <button className="note-icon-btn" title={`Every note — ${notes.length} in all`} onClick={() => setDialog(true)}><MoreHorizontal size={14} /></button>
-        <button className="note-icon-btn" title="Fold the queue away (the count stays on the button)" onClick={() => setTrayHidden(true)}><Minus size={14} /></button>
+        <button className="note-icon-btn" title={`Every note — ${notes.length} in all`} onClick={everything}><MoreHorizontal size={14} /></button>
       </div>
+      {!shown.length && <p className="note-tray-empty">{mode ? 'Nothing waiting yet: click a part, a pin, a track or a line to write about it.' : 'Nothing waiting for the agent. Turn AI Annotate on and click what a note is about.'}</p>}
       {shown.map((note) => (
         <div key={note.id} className={`note-row ${composer?.id === note.id ? 'editing' : ''}`}>
           <button className="note-row-main" title={`${note.target.label} — click to show it and edit the note`} onClick={() => edit(note)}>
@@ -102,7 +119,7 @@ export function AnnotationTray({ anchor }: { anchor: RefObject<HTMLElement | nul
         </div>
       ))}
       {(queued.length > SHOWN || working > 0) && (
-        <button className="note-tray-more" onClick={() => setDialog(true)}>
+        <button className="note-tray-more" onClick={everything}>
           {queued.length > SHOWN && <span>+{queued.length - SHOWN} more waiting</span>}
           {working > 0 && <span className="with-agent">{working} with the agent</span>}
         </button>

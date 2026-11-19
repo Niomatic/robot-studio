@@ -65,13 +65,15 @@ export function AnnotateLayer() {
         useAnnotate.getState().open({ place, target, text: '', at: { x: e.clientX, y: e.clientY } });
       }, 60);
     };
-    // Escape ends the mode when no note is open (an open note takes its own Escape).
+    // Escape closes the open queue, then ends the mode — when no note is open (an open note takes its own Escape).
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || useAnnotate.getState().composer || useAnnotate.getState().dialog) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
       e.stopImmediatePropagation();
-      useAnnotate.getState().setMode(false);
+      const state = useAnnotate.getState();
+      if (state.trayOpen) state.setTrayOpen(false);
+      else state.setMode(false);
     };
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
