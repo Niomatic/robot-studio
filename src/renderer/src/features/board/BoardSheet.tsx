@@ -95,6 +95,15 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
     <text x={0} y={-1.6} fill="var(--pcb-label)" fontSize={11 / k} fontFamily="var(--mono)" pointerEvents="none">{formatPcbValue(pcb.width, units)} × {formatPcbLength(pcb.height, units)} · {stackup.copperLayers} layers · {formatPcbLength(stackup.thickness, units)}</text>
     <BoardZonesArtwork project={project} view={view} fill={zoneFill} stale={zoneStale} hovered={hoveredRegion} scale={k} interactive={!routing && !regionEditing} select={onRegion} />
 
+    {/* Where a component is picked: its courtyard, under the copper (brief 178) — a track or a via over a component takes the
+        pointer there, to be picked, slid or dragged; the rest of the component's area picks the component. */}
+    {view.showComponents && project.parts.map((part) => {
+      const placement = pcb.placements[part.id], def = placement && lookup(part.moduleId);
+      if (!placement || !def) return null;
+      return <polygon key={part.id} className={'fp-hit' + (single ? ' ' + fade : '')} pointerEvents={routing ? 'none' : 'all'} data-footprint={part.id} data-position-locked={placement.locked || undefined} points={line(resolvedFootprint(def).courtyard.map((point) => padPosition(placement, point)))} onPointerDown={(event) => { event.stopPropagation(); onFootprint(event, part.id); }}>
+        <title>{[part.id, part.name, def.name, placement.side + ' footprint, ' + placement.rotation + '°'].join(' · ')}</title>
+      </polygon>;
+    })}
     {layers.map((layer) => <g key={layer} className={grey(muted(single, layer))} data-layer-group={layer}><BoardTeardrops fill={zoneFill} layer={layer} opacity={(netId) => dim(netId) * (focusedNet || layer === view.activeLayer ? 1 : .72)} />{pcb.traces.filter((trace) => trace.layer === layer).map((trace) => <g key={trace.id}><polyline className={['trace', layer, copper === trace.id ? 'selected' : ''].join(' ')} data-copper-layer={layer} data-displaced={changedCopper.has(trace.id) || undefined} data-net-id={trace.netId} data-hover-net points={line(trace.points)} strokeWidth={trace.width} style={{ fill: 'none', stroke: copper === trace.id ? selectedColor : boardLayerColor(layer), opacity: copper === trace.id ? 1 : dim(trace.netId, trace.id) * (focusedNet || layer === view.activeLayer ? 1 : .72) }} onPointerDown={hold} onClick={(event) => copperClick(event, trace.id)}>
       <title>{[trace.id, netName(trace.netId), boardLayerName(layer), formatPcbLength(trace.width, units)].join(' · ')}</title>
     </polyline>{trace.points.slice(1).map((end, i) => { const start = trace.points[i]; return start[0] === end[0] && start[1] === end[1] ? null : <line key={i} data-track-hit={trace.id} data-track-edge={i} x1={start[0]} y1={start[1]} x2={end[0]} y2={end[1]} stroke="transparent" strokeLinecap="round" strokeWidth={Math.max(trace.width, 7 / k)} pointerEvents="stroke" style={slide ? { cursor: slideCursor(start, end) } : undefined} onPointerDown={(event) => press(event, trace.id, 'segment', [start, end])} onClick={(event) => copperClick(event, trace.id)}><title>{trace.id + ' · ' + netName(trace.netId) + (slide ? ' · drag to slide it' : '')}</title></line>; })}</g>)}</g>)}
@@ -107,9 +116,7 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
       const selected = selection.includes(part.id);
       return <g key={part.id} className={['fp', placement.side, selected ? 'selected' : ''].join(' ')} data-footprint={part.id} data-position-locked={placement.locked || undefined} opacity={focusedNet && !netParts.has(part.id) && !selected ? .25 : 1}>
         {view.showComponents && <g>
-          <polygon className={'fp-body' + (single ? ' ' + fade : '')} pointerEvents={routing ? 'none' : 'all'} points={line(footprint.courtyard.map((point) => padPosition(placement, point)))} onPointerDown={(event) => { event.stopPropagation(); onFootprint(event, part.id); }}>
-            <title>{[part.id, part.name, def.name, placement.side + ' footprint, ' + placement.rotation + '°'].join(' · ')}</title>
-          </polygon>
+          <polygon className={'fp-body' + (single ? ' ' + fade : '')} pointerEvents="none" points={line(footprint.courtyard.map((point) => padPosition(placement, point)))} />
           {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && (footprint.silk ?? []).map((outline, i) => <polyline key={i} className={'fp-silk' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' ' + fade : '')} pointerEvents="none" points={line(outline.map((point) => padPosition(placement, point)))} />)}
           {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && !!footprint.silkMarks?.length && <g transform={placementTransform(placement)}><SilkMarks marks={footprint.silkMarks} placement={placement} className={'fp-marks' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' ' + fade : '')} /></g>}
         </g>}

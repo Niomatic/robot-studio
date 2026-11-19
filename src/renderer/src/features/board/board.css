@@ -105,7 +105,9 @@
 .pcb-layer-strip i { width: 7px; height: 7px; border-radius: 2px; }
 .pcb-statusbar > button { font: inherit; color: var(--text-2); border: 0; background: none; cursor: pointer; }
 .pcb-workspace .board-outline { fill: var(--pcb-substrate); stroke: var(--pcb-outline); stroke-width: .22; }
-.pcb-workspace .fp-body { fill: var(--pcb-body); stroke: var(--pcb-courtyard); stroke-width: .16; cursor: move; }
+.pcb-workspace .fp-body { fill: var(--pcb-body); stroke: var(--pcb-courtyard); stroke-width: .16; }
+/* A component's area, under the copper, where it is picked (brief 178): invisible. */
+.pcb-workspace .fp-hit { fill: transparent; stroke: none; cursor: move; }
 .pcb-workspace .fp.selected .fp-body { stroke: var(--accent); stroke-width: .35; fill: var(--accent-soft); }
 .pcb-workspace .fp-ref { fill: var(--pcb-silkscreen); font-family: var(--mono); font-weight: 550; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .pcb-workspace .pcb-part-value { fill: var(--pcb-label); font-family: var(--font); text-anchor: middle; pointer-events: none; }

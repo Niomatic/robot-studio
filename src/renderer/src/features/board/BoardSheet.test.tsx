@@ -71,9 +71,12 @@ it('uses layer copper and common plated-pad colors while retaining physical shap
   const markup = renderToStaticMarkup(<svg><BoardSheet {...props} view={DEFAULT_PCB_VIEW} scale={15} /></svg>);
   expect(markup).toContain('class="pcb-eda-drawing"');
   // Off the current layer, a footprint's outline is faded toward grey but still picked (brief 167).
-  expect(markup).toContain('class="fp-body pcb-faded" pointer-events="all"');
+  expect(markup).toContain('class="fp-hit pcb-faded" pointer-events="all"');
+  // The component is picked under the copper: a track over it takes the pointer (brief 178); its drawn body takes none.
+  expect(markup.indexOf('class="fp-hit')).toBeLessThan(markup.indexOf('data-track-hit="T1"'));
+  expect(markup).toContain('class="fp-body pcb-faded" pointer-events="none"');
   const routing = renderToStaticMarkup(<svg><BoardSheet {...props} view={DEFAULT_PCB_VIEW} routing routeProblems={[{ kind: 'trace', message: 'Clearance failure', at: [12.34, 21.56] }]} scale={15} /></svg>);
-  expect(routing).toContain('class="fp-body pcb-faded" pointer-events="none"');
+  expect(routing).toContain('class="fp-hit pcb-faded" pointer-events="none"');
   expect(routing).toContain('class="pad"');
   expect(routing).toContain('data-track-hit="T1"');
   expect(routing).toContain('data-route-violation="trace" transform="translate(12.34,21.56)"');
