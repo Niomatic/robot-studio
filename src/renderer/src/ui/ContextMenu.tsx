@@ -18,7 +18,7 @@ const KEEP = 4;
 type Item = Exclude<MenuItem, 'separator'>;
 
 /** One list of items: the menu itself, or a submenu beside its item (`beside`). Its keys stay its own. */
-function MenuList({ items, title, at: pointer, beside, close, back }: { items: MenuItem[]; title?: string; at?: { x: number; y: number }; beside?: DOMRect; close(): void; back?(): void }) {
+function MenuList({ items, title, header, at: pointer, beside, close, back }: { items: MenuItem[]; title?: string; header?: ReactNode; at?: { x: number; y: number }; beside?: DOMRect; close(): void; back?(): void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const [open, setOpen] = useState<{ index: number; rect: DOMRect; button: HTMLElement } | null>(null);
@@ -51,6 +51,7 @@ function MenuList({ items, title, at: pointer, beside, close, back }: { items: M
   return <>
     <div ref={ref} className="menu context-menu" role="menu" aria-label={title} style={{ left: at?.x ?? -9999, top: at?.y ?? -9999 }} onKeyDown={keys} onContextMenu={(e) => e.preventDefault()}>
       {title && <div className="context-menu-title">{title}</div>}
+      {header && <div className="context-menu-header">{header}</div>}
       {items.map((item, i) => item === 'separator' ? <hr key={i} /> : (
         <button key={i} role={item.toggle !== undefined ? 'menuitemcheckbox' : item.on === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={item.toggle ?? item.on} aria-haspopup={item.items ? 'menu' : undefined} aria-expanded={item.items ? open?.index === i : undefined}
           className={[item.on ? 'on' : '', item.items ? 'has-submenu' : '', open?.index === i ? 'open' : '', item.indent === undefined ? '' : 'tree-row'].filter(Boolean).join(' ') || undefined} disabled={item.disabled}
@@ -69,8 +70,9 @@ function MenuList({ items, title, at: pointer, beside, close, back }: { items: M
  * The menu a right-click opens (brief 123): the actions of what is under the pointer that need not be at hand
  * in a toolbar. One look with the app's other menus; it stays inside the window, takes the arrow keys, Enter and
  * Escape, and closes on a click elsewhere, a scroll elsewhere or when the window loses focus. An item may open a submenu beside it.
+ * `header` is drawn above the items, under the title: something to use rather than choose, such as the view cube (brief 186).
  */
-export function ContextMenu({ x, y, title, items, close }: { x: number; y: number; title?: string; items: MenuItem[]; close(): void }) {
+export function ContextMenu({ x, y, title, header, items, close }: { x: number; y: number; title?: string; header?: ReactNode; items: MenuItem[]; close(): void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const away = (e: Event) => { if (!ref.current?.contains(e.target as Node)) close(); };
@@ -80,5 +82,5 @@ export function ContextMenu({ x, y, title, items, close }: { x: number; y: numbe
     window.addEventListener('blur', blur);
     return () => { window.removeEventListener('pointerdown', away, true); window.removeEventListener('wheel', away, true); window.removeEventListener('blur', blur); };
   }, [close]);
-  return createPortal(<div ref={ref} className="context-menu-layer"><MenuList items={items} title={title} at={{ x, y }} close={close} /></div>, document.body);
+  return createPortal(<div ref={ref} className="context-menu-layer"><MenuList items={items} title={title} header={header} at={{ x, y }} close={close} /></div>, document.body);
 }

@@ -3,6 +3,7 @@ import { boardCarriers } from '@core/boardModule';
 import { groupOf } from '@core/groups';
 import { makeLookup } from '@core/project';
 import { dispatch, redo, undo, useApp } from '@/state/store';
+import { openViewSelector } from '@/features/robot/cube/ViewSelector';
 import { openRobotMenu } from '@/features/robot/RobotMenu';
 import { chordOf, robotKey, type RobotAction } from './keymap';
 import { openKeys } from './KeysSheet';
@@ -108,6 +109,8 @@ function run(act: RobotAction): void {
       return void window.dispatchEvent(new CustomEvent('rs:fit'));
     case 'orientMenu':
       return openRobotMenu(at.x, at.y, { orient: true });
+    case 'selector':
+      return openViewSelector();
     case 'shortcutBar':
       return openRobotMenu(at.x, at.y, { view: true });
     case 'menu': {

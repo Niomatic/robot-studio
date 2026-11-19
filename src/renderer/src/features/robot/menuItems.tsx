@@ -1,4 +1,4 @@
-import { Bot, Box, Cable, CircuitBoard, Copy, Eye, EyeOff, Factory, Folder, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Scan, ScrollText, ScanFace, Trash2, Ungroup, Workflow } from 'lucide-react';
+import { Bot, Box, Cable, CircuitBoard, Copy, Eye, EyeOff, Factory, Folder, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Rotate3d, Scan, ScrollText, ScanFace, Trash2, Ungroup, Workflow } from 'lucide-react';
 import { hierarchyOf, type HierarchyLevel } from '@core/assembly';
 import type { ModuleLookup, Project } from '@core/types';
 import type { WindowView } from '@core/windows';
@@ -47,6 +47,8 @@ export interface RobotMenuActions {
   /** One of SolidWorks' standard views, or Normal To. */
   orient(view: StandardView | 'normal'): void;
   orientMenu(): void;
+  /** SolidWorks' View Selector: the view cube large around the model (brief 186). */
+  selector(): void;
   keys(): void;
 }
 
@@ -158,6 +160,7 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
       ...STANDARD_VIEWS.map((v): MenuItem => ({ label: v.label, hint: `Ctrl+${v.key}`, icon: <OrientIcon view={v.id} />, run: () => act.orient(v.id) })),
       { label: 'Normal to', hint: 'Ctrl+8', icon: <ScanFace size={ICON} />, detail: state.facePicked ? 'Straight at the face that is picked' : 'No face is picked: the nearest of the six square views', run: () => act.orient('normal') },
       'separator',
+      { label: 'View selector', hint: 'Ctrl+Space', icon: <Rotate3d size={ICON} />, run: act.selector },
       { label: 'Fit the view', hint: 'F', icon: <Scan size={ICON} />, run: act.fit },
     ] };
   }
@@ -165,6 +168,7 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
     ...(state.canAdd ? [{ label: 'Add…', hint: 'A', icon: <Plus size={ICON} />, run: act.add }, 'separator' as const] : []),
     { label: 'Fit the view', hint: 'F', icon: <Scan size={ICON} />, run: act.fit },
     { label: 'View orientation', hint: 'Space', icon: <OrientIcon view="isometric" />, run: act.orientMenu },
+    { label: 'View selector', hint: 'Ctrl+Space', icon: <Rotate3d size={ICON} />, run: act.selector },
     ...(state.canAdd ? [{ label: state.pickMode ? 'Stop picking faces' : 'Pick faces', hint: 'P', icon: <MousePointerClick size={ICON} />, run: act.pickFaces }] : []),
     ...(state.focus ? ['separator' as const, { label: 'Back to the whole robot', icon: <LogOut size={ICON} />, run: () => act.openAssembly(null) }] : []),
     'separator',

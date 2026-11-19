@@ -21,7 +21,7 @@ interface Pose {
 
 const HALF = Math.tan((FOV * DEG2RAD) / 2);
 /** How long the camera takes to get there (ms): a new view is followed with the eye, a step is quick. */
-const MS: Record<Exclude<ViewOp['kind'], 'hide' | 'show'>, number> = { view: 320, normal: 320, turn: 180, pan: 140, zoom: 140 };
+const MS: Record<Exclude<ViewOp['kind'], 'hide' | 'show'>, number> = { view: 320, look: 320, normal: 320, turn: 180, pan: 140, zoom: 140 };
 /** Nearer than this (mm) the view does not zoom. */
 const NEAREST = 5;
 
@@ -113,6 +113,8 @@ export function ViewKeys() {
       switch (op.kind) {
         case 'view':
           return { ...base, dir: viewDirection(op.view) };
+        case 'look':
+          return { ...base, dir: viewable(new THREE.Vector3(...op.from)) };
         case 'normal':
           return { ...base, dir: normalTo(base.dir) };
         case 'turn':
@@ -158,7 +160,7 @@ export function ViewKeys() {
       if (op.kind === 'hide') return hide();
       if (op.kind === 'show') return show();
       const from = now();
-      if (from) animate(from, goalOf(op, tween.current?.goal ?? from), MS[op.kind]);
+      if (from) animate(from, goalOf(op, tween.current?.goal ?? from), op.kind === 'turn' && op.instant ? 0 : MS[op.kind]);
     };
     window.addEventListener('rs:view', onView);
     return () => {

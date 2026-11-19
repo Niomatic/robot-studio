@@ -14,6 +14,9 @@ describe('the keys of the 3D view (brief 144)', () => {
     expect(robotKey('ctrl+7', 'assembly')).toEqual({ do: 'view', view: 'isometric' });
     expect(robotKey('ctrl+8', 'assembly')).toEqual({ do: 'normal' });
     expect(robotKey('space', 'assembly')).toEqual({ do: 'orientMenu' });
+    // SolidWorks' View Selector (brief 186), wherever the camera can be turned.
+    for (const place of ['assembly', 'motion', 'controls'] as const) expect(robotKey('ctrl+space', place)).toEqual({ do: 'selector' });
+    expect(chordOf(key(' ', 'Space', { ctrlKey: true }))).toBe('ctrl+space');
     expect(robotKey('f', 'assembly')).toEqual({ do: 'fit' });
     expect(robotKey('z', 'assembly')).toMatchObject({ do: 'zoom' });
     expect((robotKey('z', 'assembly') as { factor: number }).factor).toBeGreaterThan(1);

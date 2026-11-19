@@ -22,6 +22,8 @@ import { batched, type Shown } from '@/features/robot/batch/batches';
 import { PartBatch } from '@/features/robot/batch/PartBatch';
 import { Breadcrumb } from '@/features/robot/Breadcrumb';
 import { CameraRig, savedView } from '@/features/robot/CameraRig';
+import { CameraPoseSync } from '@/features/robot/cube/cameraPose';
+import { ViewSelector } from '@/features/robot/cube/ViewSelector';
 import { GroupMover } from '@/features/robot/GroupMover';
 import { JointMover } from '@/features/robot/JointMover';
 import { KeysSheet } from '@/features/robot/keys/KeysSheet';
@@ -326,6 +328,7 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={zoomSpeed} mouseButtons={VIEW_MOUSE} />
         <CameraRig bounds={aim ?? bounds} fitSignal={fitSignal} projection={projection} />
         <ViewKeys />
+        <CameraPoseSync />
         <ViewRender realistic={realistic} />
         <ViewOffset left={outline} right={right ?? 0} />
         <GizmoHelper alignment="bottom-left" renderPriority={2} margin={[outline ? OUTLINE + 56 : 68, 68]}>
@@ -333,6 +336,7 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
         </GizmoHelper>
       </Canvas>
 
+      <ViewSelector />
       {!bare && <Breadcrumb scope={scope} />}
 
       {!scope && project.parts.length === 0 && (

@@ -20,6 +20,7 @@ export type RobotAction =
   | { do: 'view'; view: StandardView }
   | { do: 'normal' }
   | { do: 'orientMenu' }
+  | { do: 'selector' }
   | { do: 'fit' }
   | { do: 'zoom'; factor: number }
   | { do: 'turn'; left: number; up: number }
@@ -60,6 +61,7 @@ const arrows = (mod: string, act: (dx: number, dy: number) => RobotAction): [str
 
 export const ROBOT_KEYS: KeyRow[] = [
   { label: 'View orientation', group: 'View', scope: 'look', sw: true, keys: [['space', { do: 'orientMenu' }]] },
+  { label: 'View selector: the cube around the model', group: 'View', scope: 'view', sw: true, keys: [['ctrl+space', { do: 'selector' }]] },
   ...STANDARD_VIEWS.map((v): KeyRow => ({ label: v.label, group: 'View', scope: 'view', sw: true, keys: [[`ctrl+${v.key}`, { do: 'view', view: v.id }]] })),
   { label: 'Normal to the picked face', group: 'View', scope: 'view', sw: true, keys: [['ctrl+8', { do: 'normal' }]] },
   { label: 'Zoom to fit', group: 'View', scope: 'view', sw: true, keys: [['f', { do: 'fit' }]] },

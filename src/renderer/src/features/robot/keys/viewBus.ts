@@ -1,10 +1,14 @@
 import type { StandardView } from './orient';
 
-/** What a key asks of the 3D view's camera, or of the part under the pointer. The view (ViewKeys) does it. */
+/**
+ * What a key or the view cube asks of the 3D view's camera, or of the part under the pointer. The view (ViewKeys) does it.
+ * `look` looks from a direction (the cube's regions, brief 186); an `instant` turn is the cube being dragged, frame by frame.
+ */
 export type ViewOp =
   | { kind: 'view'; view: StandardView }
   | { kind: 'normal' }
-  | { kind: 'turn'; left: number; up: number }
+  | { kind: 'look'; from: [number, number, number] }
+  | { kind: 'turn'; left: number; up: number; instant?: boolean }
   | { kind: 'pan'; right: number; up: number }
   | { kind: 'zoom'; factor: number }
   | { kind: 'hide' }
