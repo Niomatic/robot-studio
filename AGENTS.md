@@ -2430,8 +2430,8 @@ kind (a motorcycle ridden, then standing up as a walking machine; an arm; a dron
 laser cutting, milling, a technical drawing. A section shows one studio taking the place of separate tools (SolidWorks, AutoCAD
 and Altium Designer named, with a trademark notice in the footer), and the sections make it bold that **one AI designs every
 discipline together** — mechanics, schematics, boards, actuators, firmware, control software, manufacturing — with the files
-for CNC, 3D printers, milling and laser cutting. The page has a dark and a light theme, switched in the footer; **which one is
-the default is the owner's to say** (dark until then). Its release words are now "Coming soon" — in the nav, the hero, the
+for CNC, 3D printers, milling and laser cutting. The page has a light and a dark theme, switched in the footer; **light is the
+default** (the owner's choice, after seeing both). Its release words are now "Coming soon" — in the nav, the hero, the
 closing section — and "Release soon" on the share image.
 
 Added by the owner on 2026-11-19 (on the Build place of brief 214, with a picture of its left panel — the steps with their circles
