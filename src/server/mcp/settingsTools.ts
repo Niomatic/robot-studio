@@ -5,7 +5,7 @@ import type { McpContext, ToolRegistrar } from '../mcp';
 
 const value = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 
-/** The settings of the studio (brief 177): the person's own for every project, and what the open project sets for itself. */
+/** The settings of the studio (brief 180): the person's own for every project, and what the open project sets for itself. */
 export function registerSettingsTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
   const { store } = ctx;
   const state = () => {

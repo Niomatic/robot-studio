@@ -24,22 +24,7 @@ type Picked = { id: string } | { adding: MachineKind } | null;
 export function WorkshopDialog() {
   const open = useApp((s) => s.workshopDialog);
   const setOpen = useApp((s) => s.setWorkshopDialog);
-  const workshop = useWorkshop();
-  const [picked, setPicked] = useState<Picked>(null);
-  const [tab, setTab] = useState<'machine' | 'calibration'>('machine');
-
-  // Opened on a machine by name; else on the first there is.
-  useEffect(() => {
-    if (!open) return;
-    setPicked(open.machine ? { id: open.machine } : workshop.machines[0] ? { id: workshop.machines[0].id } : null);
-    setTab(open.tab ?? 'machine');
-    // Only when the dialog opens: what is picked afterwards is the person's.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
   if (!open) return null;
-  const machine = picked && 'id' in picked ? workshop.machines.find((m) => m.id === picked.id) : undefined;
-  const kind = machine?.kind ?? (picked && 'adding' in picked ? picked.adding : null);
 
   // At the top of the page: a dialog inside a floating panel is trapped in that panel's layer.
   return createPortal(
@@ -53,6 +38,36 @@ export function WorkshopDialog() {
             <X size={15} />
           </button>
         </div>
+        <WorkshopBody start={open} />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/**
+ * The machines and the one that is picked: the dialog's body, and the Workshop page of Settings (brief 180). `start`
+ * names the machine and tab to open on; without one, the first machine there is.
+ */
+export function WorkshopBody({ start }: { start?: { machine?: string; tab?: 'calibration' } }) {
+  const workshop = useWorkshop();
+  const [chosen, setPicked] = useState<Picked>(null);
+  const [tab, setTab] = useState<'machine' | 'calibration'>('machine');
+
+  // Opened on a machine by name; else on the first there is.
+  useEffect(() => {
+    setPicked(start?.machine ? { id: start.machine } : workshop.machines[0] ? { id: workshop.machines[0].id } : null);
+    setTab(start?.tab ?? 'machine');
+    // Only when it opens: what is picked afterwards is the person's.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [start]);
+
+  // Nothing picked yet while the machines are still on their way: the first one, once they are here.
+  const picked: Picked = chosen ?? (workshop.machines[0] ? { id: workshop.machines[0].id } : null);
+  const machine = picked && 'id' in picked ? workshop.machines.find((m) => m.id === picked.id) : undefined;
+  const kind = machine?.kind ?? (picked && 'adding' in picked ? picked.adding : null);
+
+  return (
         <div className="wk-body">
           <aside className="wk-list">
             {workshop.machines.map((m) => {
@@ -116,8 +131,5 @@ export function WorkshopDialog() {
             )}
           </section>
         </div>
-      </div>
-    </div>,
-    document.body,
   );
 }

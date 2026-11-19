@@ -2,11 +2,12 @@ import { Settings as Gear, X } from 'lucide-react';
 import { useState } from 'react';
 import { SETTINGS } from '@core/settings';
 import { AgentConnection } from '@/features/agent/McpDialog';
+import { WorkshopBody } from '@/features/build/workshop/WorkshopDialog';
 import { LibrariesBody } from '@/features/libraries/LibrariesDialog';
 import { useApp, type SettingsPage } from '@/state/store';
 import { AppearanceBlock, BuildFolderBlock, CodePreview, RobotViewBlock } from './blocks';
 import { SettingRow, type SettingsScope } from './SettingRow';
-import { CONNECTED_PAGES, PLACE_PAGES, PLANNED, isSection, pageGroups, pageHasProjectSettings, pageInfo, type PageInfo } from './settingsPages';
+import { CONNECTED_PAGES, PLACE_PAGES, isSection, pageGroups, pageHasProjectSettings, pageInfo, type PageInfo } from './settingsPages';
 import { ToolsPage } from './ToolsPage';
 import './settings.css';
 
@@ -55,7 +56,7 @@ function SectionPage({ page, scope, onScope }: { page: SettingsPage; scope: Sett
 }
 
 /**
- * The Settings place (brief 177), behind the gear beside the theme in the top bar. On the left, General and the places
+ * The Settings place (brief 180), behind the gear beside the theme in the top bar. On the left, General and the places
  * that have settings in the order of the top bar; under a line, what the studio connects to and works with. On the right,
  * the page: what each setting changes, a picture where one says it better, and where the value comes from. A page with
  * settings a project may set for itself offers them for all projects — the person's own — or for this project alone.
@@ -69,7 +70,6 @@ export function SettingsView() {
   const offersProject = pageHasProjectSettings(page);
   const shownScope = offersProject ? scope : 'person';
   const Icon = info.icon;
-  const Planned = PLANNED.icon;
 
   return (
     <div className="settings">
@@ -85,11 +85,6 @@ export function SettingsView() {
         <hr />
         <div className="settings-nav-caption">Tools and connections</div>
         {CONNECTED_PAGES.map((item) => <NavItem key={item.id} page={item} active={page === item.id} onOpen={() => openSettings(item.id)} />)}
-        <div className="settings-nav-item planned" title={PLANNED.about} aria-disabled>
-          <Planned size={16} />
-          <span className="settings-nav-name">{PLANNED.title}</span>
-          <span className="settings-nav-later">Later</span>
-        </div>
       </nav>
 
       <main className="settings-page">
@@ -115,6 +110,7 @@ export function SettingsView() {
           {shownScope === 'project' && <div className="settings-scope-note">Set here, a value is saved with {projectName} and holds for it alone, whoever opens it. Settings that are yours only are greyed.</div>}
 
           {isSection(page) && <SectionPage page={page} scope={shownScope} onScope={setScope} />}
+          {page === 'workshop' && <section className="set-group workshop-host"><WorkshopBody /></section>}
           {page === 'agents' && <section className="set-group connected"><AgentConnection /></section>}
           {page === 'tools' && <ToolsPage />}
           {page === 'libraries' && <section className="set-group connected"><LibrariesBody /></section>}

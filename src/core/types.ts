@@ -771,7 +771,7 @@ export interface Project {
   ercSettings?: SchematicErcSettings;
   /** How box symbols are drawn in this project (brief 166, S3c): each module's pins on their sides, in order. */
   symbolEdits?: SymbolEdits;
-  /** Settings this project sets for itself, over the person's own (brief 177): only those a project may set (core/settings.ts). */
+  /** Settings this project sets for itself, over the person's own (brief 180): only those a project may set (core/settings.ts). */
   preferences?: SettingValues;
   firmware: FirmwareFile[];
   /** The projection method of this project's drawings; first angle when absent. */

@@ -67,7 +67,7 @@ export function TopBar() {
         <button className="icon-btn" title={theme === 'dark' ? 'Light window' : 'Dark window'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </button>
-        {/* Settings (brief 177): the person's own for every project, and what the open project sets for itself. */}
+        {/* Settings (brief 180): the person's own for every project, and what the open project sets for itself. */}
         <button className={`icon-btn ${settingsOpen ? 'on' : ''}`} title={settingsOpen ? 'Close settings (Esc)' : 'Settings (Ctrl+,)'} aria-pressed={settingsOpen} onClick={() => openSettings(settingsOpen ? null : undefined)}>
           <Settings size={16} />
         </button>

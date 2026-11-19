@@ -254,7 +254,7 @@ export type ServerPush =
   /** A board's last design-rule check (brief 158); null when it no longer holds (another project). */
   | { type: 'drc'; boardId: string; result: PcbDrcResult | null }
   | { type: 'erc'; result: SchematicErcResult | null }
-  /** The person's own settings, for all projects (brief 177); a project's own are in the project. */
+  /** The person's own settings, for all projects (brief 180); a project's own are in the project. */
   | { type: 'settings'; settings: SettingValues }
   | { type: 'job-log'; jobId: number; text: string }
   | { type: 'approvals'; requests: ApprovalRequest[] }

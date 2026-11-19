@@ -30,7 +30,7 @@ function ToolCard({ icon, name, does, found, children }: { icon: ReactNode; name
 }
 
 /**
- * The programs Robot Studio works with on this computer (brief 177): KiCad, the router, the compiler of the boards, the
+ * The programs Robot Studio works with on this computer (brief 180): KiCad, the router, the compiler of the boards, the
  * code's language server, Python. Found by the studio where they are installed; nothing here is a setting to type.
  */
 export function ToolsPage() {

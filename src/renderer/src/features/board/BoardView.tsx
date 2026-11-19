@@ -7,6 +7,8 @@ import { pcbTraceAnchor, snapPcbPoint } from '@core/pcbRouteAnchor';
 import type { PcbLayerKey, PcbViewSettings } from '@core/pcbView';
 import type { PcbTrace, PcbVia, Project, Vec2 } from '@core/types';
 import { dispatch, request, useApp, useIssues, useLookup } from '@/state/store';
+import { useSetting } from '@/state/settings';
+import { NET_NAME_PX } from '@core/settings';
 import { useSheetView } from '@/ui/useSheetView';
 import { ContextMenu } from '@/ui/ContextMenu';
 import { boardMenu } from './boardMenu';
@@ -87,6 +89,8 @@ export function BoardView() {
 }
 
 function BoardEditor({ source, boardId }: { source: Project; boardId: string }) {
+  // From how many screen pixels net names are written on the copper: the person's setting (brief 180).
+  const netNames = useSetting('pcb.netNames');
   const lookup = useLookup(), allIssues = useIssues();
   const checksPending = useApp((state) => !state.diagnostics || state.diagnostics.rev !== state.revision || state.diagnostics.pending || state.diagnostics.motionPending);
   const view = useApp((state) => state.pcbView), changeView = useApp((state) => state.setPcbView);
@@ -450,7 +454,7 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
           <defs><pattern id="pcb-screen-grid" x={sheet.view.x} y={sheet.view.y} width={grid * sheet.view.k} height={grid * sheet.view.k} patternUnits="userSpaceOnUse"><circle cx={0} cy={0} r={.7} fill="var(--pcb-grid)" /></pattern></defs><rect width="100%" height="100%" fill="url(#pcb-screen-grid)" />
           <g transform={sheet.transform}>
             <BoardSheet project={drawing} lookup={lookup} pads={pads} rats={rats} view={view} selection={selection} copper={copper} draft={routing.preview} routing={tool !== 'select'} hoverNets={hoverNets} changedCopper={copperEdit.active ? copperEdit.changedCopper : routing.changedCopper} zoneFill={zoneFill} zoneStale={zoneView.status === 'stale'} hoveredRegion={hoverRegion} regionEditing={!!zones.draft || graphics.drawing || !!measuring} onRegion={onRegion} cursor={null} routeProblems={copperEdit.active ? copperEdit.problems : routing.problems} marks={marks} scale={sheet.view.k} onFootprint={onFootprint} onPad={onPad} editing={editing} onCopperPress={onCopperPress} onCopper={onCopper} />
-            <BoardNetLabels project={drawing} pads={pads} view={view} scale={sheet.view.k} />
+            <BoardNetLabels project={drawing} pads={pads} view={view} scale={sheet.view.k} readable={NET_NAME_PX[netNames]} />
             <BoardGraphicsArtwork graphics={drawing.pcb.graphics ?? NO_GRAPHICS} hidden={view.hiddenGraphicLayers} selected={view.selectedGraphic} scale={sheet.view.k} units={pcbUnits(pcb)} interactive={tool === 'select' && !graphics.drawing && !zones.draft && !routing.draft && !copperEdit.active} preview={graphics.preview(cursor)} drag={graphics.drag} onPress={onGraphic} single={focusLayer} fade={fade} />
             <BoardZonesDraft zones={zones} cursor={cursor} scale={sheet.view.k} toBoard={(event) => at(event)} />
             <BoardHoles holes={holes} scale={sheet.view.k} toBoard={(event) => sheet.toSheet(event.clientX, event.clientY)} map={drillMap} interactive={tool === 'select' && !routing.draft && !zones.draft && !graphics.drawing && !copperEdit.active && !measuring && view.showHoles && !holeMuted(single) && !(view.graphicsPanel && view.currentLayer === 'outline')} pick={() => { setCopper(null); select([]); changeView({ selectedRegion: null, selectedGraphic: null, currentLayer: 'drill' }); }} />

@@ -161,7 +161,7 @@ function listen(server: Server, port: number): Promise<number> {
 
 export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const store = new ProjectStore(opts.dataDir);
-  // The person's own settings, for every project (brief 177); a project's own are in the project.
+  // The person's own settings, for every project (brief 180); a project's own are in the project.
   const settings = new SettingsService(opts.dataDir);
   store.generator = `Robot Studio ${opts.version}`;
   const hooks = opts.hooks ?? {};
@@ -372,7 +372,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       const code = p.code && parseView(`file:${p.code.partId}:${p.code.path}`) ? { partId: p.code.partId, path: p.code.path, line: Number(p.code.line) || 1 } : undefined;
       windows.show(p.workspace, { origin: 'window', focus: true, code });
     },
-    // The person's settings (brief 177): set from the Settings place; a project's own go through dispatch (settings.project).
+    // The person's settings (brief 180): set from the Settings place; a project's own go through dispatch (settings.project).
     'settings.set': (p: { values: unknown }) => settings.set(p?.values),
     'settings.chooseFolder': async (p: { title?: string }) => {
       if (!hooks.pickFolder) throw new Error('Choosing a folder needs the desktop app. Type its full path instead.');

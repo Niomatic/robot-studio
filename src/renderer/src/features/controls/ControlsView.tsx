@@ -26,7 +26,7 @@ export function ControlsView() {
   const [device, setDevice] = useState<'keyboard' | 'gamepad'>('keyboard');
   const [open, setOpen] = useState<string | null>(null);
   // Physics is on by default (brief 78): the robot is driven as it would really move.
-  // On or off as the person's settings say (brief 177); on unless they chose otherwise (brief 78).
+  // On or off as the person's settings say (brief 180); on unless they chose otherwise (brief 78).
   const [physics, setPhysics] = useState(() => settingNow('robot.physics'));
   const setWorkspace = useApp((s) => s.setWorkspace);
   const toast = useApp((s) => s.toast);

@@ -23,7 +23,7 @@ function CodeBox({ text }: { text: string }) {
   );
 }
 
-/** How an agent connects to the built-in MCP server, and what it can do once connected: the dialog's body, and a page of Settings (brief 177). */
+/** How an agent connects to the built-in MCP server, and what it can do once connected: the dialog's body, and a page of Settings (brief 180). */
 export function AgentConnection() {
   const info = useApp((s) => s.info);
   if (!info) return null;

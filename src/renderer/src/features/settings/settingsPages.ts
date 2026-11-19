@@ -1,4 +1,4 @@
-import { Bot, Library, Printer, SlidersHorizontal, Wrench, type LucideIcon } from 'lucide-react';
+import { Bot, Library, SlidersHorizontal, Warehouse, Wrench, type LucideIcon } from 'lucide-react';
 import { SETTINGS, type SettingSection } from '@core/settings';
 import { workspaceInfo } from '@/app/workspaces';
 import type { SettingsPage } from '@/state/store';
@@ -14,9 +14,10 @@ export interface PageInfo {
 const place = (id: Parameters<typeof workspaceInfo>[0]) => workspaceInfo(id).icon;
 
 /**
- * The pages of the Settings place (brief 177). Above the line: General, then the places that have settings, in the order
- * of the top bar. Below it: what the studio connects to and works with — where 3D printers and the other machines it
- * will drive are set up once it drives them, each kind a page that lists the ones the person has.
+ * The pages of the Settings place (brief 180). Above the line: General, then the places that have settings, in the order
+ * of the top bar. Below it: what the studio connects to and works with — the machines of the workshop (printers, lasers,
+ * mills, lathes, each with its own settings), agents, the programs on this computer, the libraries. Something new the
+ * studio connects to or drives is a page here.
  */
 export const PLACE_PAGES: PageInfo[] = [
   { id: 'general', title: 'General', icon: SlidersHorizontal, about: 'How the studio looks, what it opens on, how the mouse wheel zooms.' },
@@ -28,13 +29,11 @@ export const PLACE_PAGES: PageInfo[] = [
 ];
 
 export const CONNECTED_PAGES: PageInfo[] = [
+  { id: 'workshop', title: 'Workshop', icon: Warehouse, about: 'The machines you make parts on — 3D printers, lasers, mills, lathes — each with its own settings, and a printer’s calibration.' },
   { id: 'agents', title: 'Agents', icon: Bot, about: 'How an AI agent connects to the studio, and what it can do once it has.' },
   { id: 'tools', title: 'Programs', icon: Wrench, about: 'The programs the studio works with on this computer: KiCad, the board compiler, clangd, Python.' },
   { id: 'libraries', title: 'Libraries', icon: Library, about: 'The libraries of standard parts, and the addresses more come from.' },
 ];
-
-/** Shown under the line as what comes there, never as a page: printing is not built yet (roadmap 21). */
-export const PLANNED = { title: '3D printers', icon: Printer, about: 'When printing is built, each printer you have is set up here — its bed, nozzle, materials and calibration — and a part is sent to it from Build.' };
 
 export const pageInfo = (id: SettingsPage): PageInfo => [...PLACE_PAGES, ...CONNECTED_PAGES].find((page) => page.id === id) ?? PLACE_PAGES[0];
 

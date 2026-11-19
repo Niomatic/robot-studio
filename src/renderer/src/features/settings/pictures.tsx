@@ -3,7 +3,7 @@ import { NET_NAME_PX } from '@core/settings';
 import type { Theme } from '@core/types';
 
 /**
- * Small drawings that say what a choice does before it is read (brief 177): a sheet with all its pins or the connected
+ * Small drawings that say what a choice does before it is read (brief 180): a sheet with all its pins or the connected
  * ones, a wire with square or slanted corners, a ruler in mm or mil. Drawn in the theme's own colours (settings.css:
  * .pic and its classes), except the picture of a theme, which shows that theme whatever the window is in.
  */

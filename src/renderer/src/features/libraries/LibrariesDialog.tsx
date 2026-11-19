@@ -105,7 +105,7 @@ export function LibrariesDialog() {
   );
 }
 
-/** The libraries in effect and the sources of more: the dialog's body, and a page of Settings (brief 177). Showing it reads the sources again. */
+/** The libraries in effect and the sources of more: the dialog's body, and a page of Settings (brief 180). Showing it reads the sources again. */
 export function LibrariesBody() {
   const libraries = useApp((s) => s.libraries);
   const toast = useApp((s) => s.toast);

@@ -37,7 +37,7 @@ export class BuildService {
     return { folder: this.folder(), chosen: this.parent !== null, last: this.last?.folder === this.folder() ? this.last : null };
   }
 
-  /** The folder the person's settings name for builds (brief 177); '' = the app's exports folder. */
+  /** The folder the person's settings name for builds (brief 180); '' = the app's exports folder. */
   defaultParent: () => string = () => '';
 
   folder(parent = this.parent ?? this.settledParent()): string {

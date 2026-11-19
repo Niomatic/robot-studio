@@ -29,8 +29,8 @@ export type DrawerTab = 'problems' | 'activity' | 'bom';
 export type DetailsTab = 'overview' | 'design' | 'making' | 'specs' | 'wiring' | 'program' | 'placement';
 /** What the Add dialog is adding: a part from the catalogue, a sub-assembly, a part still to be designed, or a control. */
 export type AddKind = 'part' | 'assembly' | 'design' | 'control';
-/** A page of the Settings place (brief 177): the places with settings, then what the studio connects to. */
-export type SettingsPage = SettingSection | 'agents' | 'tools' | 'libraries';
+/** A page of the Settings place (brief 180): the places with settings, then what the studio connects to. */
+export type SettingsPage = SettingSection | 'workshop' | 'agents' | 'tools' | 'libraries';
 
 export interface Toast {
   id: number;
@@ -76,9 +76,9 @@ interface AppState {
   schematicList: SchematicList | null;
   /** The Home page is shown in place of the place (brief 102); going to any place closes it. */
   home: boolean;
-  /** The Settings place is shown in place of the place, on this page (brief 177); null = closed. Going to any place closes it. */
+  /** The Settings place is shown in place of the place, on this page (brief 180); null = closed. Going to any place closes it. */
   settingsPage: SettingsPage | null;
-  /** The person's own settings, for every project, as the server keeps them (brief 177); a project's own are in the project. */
+  /** The person's own settings, for every project, as the server keeps them (brief 180); a project's own are in the project. */
   settings: SettingValues;
   /** Dark or light window. The server remembers it, so it survives a restart and an agent can set it. */
   theme: Theme;
@@ -502,7 +502,7 @@ client.onPush((msg) => {
         jobs: msg.jobs ?? [],
         drc: Object.fromEntries((msg.drc ?? []).map((result) => [result.boardId, result])),
         erc: msg.erc ?? null,
-        // A server from before brief 177 keeps no settings: every one follows its default.
+        // A server from before brief 180 keeps no settings: every one follows its default.
         settings: msg.settings ?? {},
         // The main window opens on Home when the person's settings say so — once, when the page loads, not when it reconnects.
         ...(!greeted && !client.view && msg.settings?.['general.start'] === 'home' ? { home: true } : {}),

@@ -96,7 +96,7 @@ export function packProject({ project, library, generator }: PackInput): Package
   const sheet = fields('electrical/schematic/sheet.json', 'schematic', 'Schematic sheet', ['schematic', 'boardId', 'schematicSheetId', 'schematicAppearance', 'schematicEditedAt'], 'symbol');
   const targets = fields('code/targets.json', 'targets', 'Build targets', ['build'], 'controller');
 
-  // What this project sets for itself over the person's settings (brief 177).
+  // What this project sets for itself over the person's settings (brief 180).
   keys('settings.json', 'data', 'Settings of this project', ['preferences'], `${count(Object.keys(project.preferences ?? {}).length, 'setting')} set for this project, over the person's own`);
 
   // ── mechanical ──

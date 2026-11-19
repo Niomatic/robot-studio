@@ -99,7 +99,7 @@ export type ToolRegistrar = <S extends z.ZodRawShape>(
 
 export interface McpContext {
   store: ProjectStore;
-  /** The person's own settings (brief 177); absent in tests that build a context without them — every setting then follows its default. */
+  /** The person's own settings (brief 180); absent in tests that build a context without them — every setting then follows its default. */
   settings?: SettingsService;
   solids: SolidService;
   samples: SampleService;

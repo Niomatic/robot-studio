@@ -10,7 +10,7 @@ export const VIEW_MOUSE = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.
 
 /**
  * The zoom speed of a 3D view's orbit controls, turned round when the person's settings say the wheel forward zooms out
- * (brief 177). three's OrbitControls takes a negative speed as that; a pinch on a touch screen turns round with it.
+ * (brief 180). three's OrbitControls takes a negative speed as that; a pinch on a touch screen turns round with it.
  */
 export function useZoomSpeed(base = 1): number {
   return useSetting('general.wheelZoom') === 'out' ? -base : base;

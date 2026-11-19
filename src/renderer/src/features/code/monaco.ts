@@ -124,7 +124,7 @@ export function editorOptions(): monaco.editor.IStandaloneEditorConstructionOpti
   };
 }
 
-/** What the person's settings say of the editor (brief 177): its font, wrapping, the minimap, parameter names in calls. */
+/** What the person's settings say of the editor (brief 180): its font, wrapping, the minimap, parameter names in calls. */
 function settingOptions(): monaco.editor.IEditorOptions {
   const size = settingNow('code.fontSize');
   return {

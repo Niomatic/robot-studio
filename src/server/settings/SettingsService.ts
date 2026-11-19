@@ -8,7 +8,7 @@ const FILE = 'settings.json';
 const FORMAT = 1;
 
 /**
- * The person's own settings, for every project (brief 177), kept in `settings.json` of the data folder. A project's own
+ * The person's own settings, for every project (brief 180), kept in `settings.json` of the data folder. A project's own
  * settings are part of the project (`Project.preferences`); this service holds what is under them.
  *
  * shortcut: one file on this computer. When people sign in, the settings of scope "user" go to their account and come

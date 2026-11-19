@@ -34,7 +34,7 @@ export function applyBoardCommand(project: Project, command: BoardCommand, looku
     if (![width, height].every((value) => Number.isFinite(value) && value >= 5 && value <= 1000)) throw new Error('Board width and height must be between 5 and 1000 mm.');
     if (!project.boards?.length) project.boards = projectBoards(project).map((board) => ({ ...board }));
     const id = nextSeqId(project.boards, 'PCB');
-    // A new board starts in the units and the way of rebuilding its regions the person chose (brief 177).
+    // A new board starts in the units and the way of rebuilding its regions the person chose (brief 180).
     if (command.units !== undefined && !PCB_UNITS.includes(command.units)) throw new Error('Board units are mm, mil or in.');
     if (command.regionRebuild !== undefined && command.regionRebuild !== 'auto') throw new Error('regionRebuild is "auto", or absent for when asked.');
     const pcb = { ...emptyBoardLayout(width, height), ...(command.units && command.units !== 'mm' ? { units: command.units } : {}), ...(command.regionRebuild ? { regionRebuild: command.regionRebuild } : {}) };

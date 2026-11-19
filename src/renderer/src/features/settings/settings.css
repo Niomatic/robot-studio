@@ -1,4 +1,4 @@
-/* The Settings place (brief 177): a list of pages on the left, the page on the right; every colour a token. */
+/* The Settings place (brief 180): a list of pages on the left, the page on the right; every colour a token. */
 .settings { position: absolute; inset: 0; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: var(--bg-0); }
 
 /* ───────── the pages on the left ───────── */
@@ -8,15 +8,13 @@
 .settings-title p { margin: 2px 0 0; font-size: 12px; color: var(--text-3); }
 .settings-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #fff; background: linear-gradient(135deg, var(--accent), #7c5cff); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent); }
 .settings-nav-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; }
-.settings-nav-item:hover:not(.planned) { background: var(--bg-3); color: var(--text); }
+.settings-nav-item:hover { background: var(--bg-3); color: var(--text); }
 .settings-nav-item.active { background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }
 .settings-nav-name { flex: 1; min-width: 0; }
 .settings-nav-count { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 650; line-height: 18px; text-align: center; }
 .settings-nav-own { width: 7px; height: 7px; border-radius: 50%; background: var(--group-cover); }
 .settings-nav hr { width: calc(100% - 16px); margin: 12px 8px; border: 0; border-top: 1px solid var(--line-strong); }
 .settings-nav-caption { padding: 0 10px 6px; font-size: 10.5px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
-.settings-nav-item.planned { cursor: default; color: var(--text-3); opacity: 0.75; }
-.settings-nav-later { padding: 0 6px; border: 1px dashed var(--line-strong); border-radius: 8px; font-size: 10.5px; line-height: 16px; }
 
 /* ───────── the page ───────── */
 .settings-page { overflow-y: auto; }
@@ -36,6 +34,8 @@
 .set-group h3 { margin: 0 0 6px; font-size: 11px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
 .set-group.connected { color: var(--text-2); font-size: 13px; }
 .set-group.connected h4 { margin: 18px 0 8px; color: var(--text); font-size: 13px; }
+/* The workshop's machines and the one picked (build/workshop), framed as the dialog frames them. */
+.workshop-host .wk-body { height: min(620px, calc(100vh - 230px)); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
 
 /* A setting: its words on the left, its control on the right — or above its choices, when they are pictures. */
 .set-row { display: flex; align-items: center; gap: 18px; padding: 16px 18px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }

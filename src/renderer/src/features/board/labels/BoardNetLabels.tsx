@@ -4,21 +4,18 @@ import { pcbConfiguration } from '@core/pcbConfiguration';
 import type { PcbViewSettings } from '@core/pcbView';
 import type { Project } from '@core/types';
 import { focusLayerOf, muted, padMuted, singleLayerOf, viaMuted } from '../layers/layerView';
-import { fitText, padBox, segmentLabel } from './netLabelModel';
-import { NET_NAME_PX } from '@core/settings';
-import { useSetting } from '@/state/settings';
+import { fitText, padBox, READABLE_PX, segmentLabel } from './netLabelModel';
 
-interface Props { project: Project; pads: PcbPad[]; view: PcbViewSettings; scale: number }
+/** `readable`: from how many screen pixels a name is written — the person's setting (brief 180), Infinity for never. */
+interface Props { project: Project; pads: PcbPad[]; view: PcbViewSettings; scale: number; readable?: number }
 
 /**
  * The net of each piece of copper written on it once the board is zoomed in far enough to read it (brief 165): inside a pad
  * — with its number above when pad numbers are asked for —, inside a via, along a track. White, with a dark rim, so it reads
  * on copper, on a hole and on the board alike. What single layer mode greys, or a hidden layer hides, is not labelled.
  */
-export const BoardNetLabels = memo(function BoardNetLabels({ project, pads, view, scale }: Props) {
+export const BoardNetLabels = memo(function BoardNetLabels({ project, pads, view, scale, readable = READABLE_PX }: Props) {
   // Out of single layer mode, the names on a layer that is not the current one are faded with it (brief 167).
-  // From how many screen pixels a name is written is the person's setting (brief 177): never, early, readable, large only.
-  const readable = NET_NAME_PX[useSetting('pcb.netNames')];
   const k = Math.max(scale, .01), pcb = project.pcb, single = singleLayerOf(view), focus = single ? null : focusLayerOf(view);
   const name = (id: string | undefined) => id ? project.nets.find((net) => net.id === id)?.name : undefined;
   const shown = pcbConfiguration(pcb).copperLayers.filter((layer) => view.showCopper && !view.hiddenLayers.includes(layer));

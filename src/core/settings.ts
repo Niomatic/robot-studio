@@ -1,5 +1,5 @@
 /**
- * The settings of the studio (brief 177): what a person sets once and every project then follows — how wide the snap
+ * The settings of the studio (brief 180): what a person sets once and every project then follows — how wide the snap
  * steps of the robot are, which pins a schematic opens with, the units of a new board, the editor's font — and what a
  * project may set for itself, over them. One table: the window, the server and agents all read it.
  *

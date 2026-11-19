@@ -17,6 +17,7 @@ when the two disagree, fix the code or change this document in the same change.
 ```
 <project folder>/
   project.rsproj                 the manifest — what this is, and where everything is
+  settings.json                  what this project sets for itself over the person's settings (snap steps, a new board's units …)
   mechanical/
     assembly.json                sub-assemblies and every part: its kind, name, place, pose, group
     mates.json                   mates, and the joints among them
@@ -106,6 +107,12 @@ another severity than KiCad's, and the pin conflicts map when it differs from Ki
 edited (`editedAt`), and a part its `schematicEditedAt`: both are written by the commands that
 change them, never by hand. A page also carries what is drawn on it beside the circuit (brief 166): its `notes`, its
 `shapes` (lines, arrows, rectangles) and its `frame` (paper size and place); they are in `electrical/boards.json` with the page.
+
+`settings.json` holds `preferences`: the settings this project sets for itself over the person's own (brief 180) — by key,
+only those a project may set (`project` in `core/settings.ts`: the robot's snap steps, the pins a sheet opens with, the
+corners of a drawn wire, a new board's units and how its regions are rebuilt). A key the reader does not know, or a value it
+cannot take, is left out and the setting follows the person's. The person's own settings are never in a project: they are
+`settings.json` of the app's data folder.
 
 ## 2. The manifest
 

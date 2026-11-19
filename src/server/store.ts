@@ -443,7 +443,7 @@ export class ProjectStore extends EventEmitter {
     this.emit('ui', this.ui, origin);
   }
 
-  /** Starts an empty project in a new folder; its board in the units and region rebuilding the settings choose (brief 177). The previous project stays on disk. */
+  /** Starts an empty project in a new folder; its board in the units and region rebuilding the settings choose (brief 180). The previous project stays on disk. */
   newProject(name: string | undefined, origin: string, settings?: Pick<Settings, 'pcb.units' | 'pcb.regions'>): string {
     const project = createProject(name?.trim() || 'Untitled robot');
     if (settings && settings['pcb.units'] !== 'mm') project.pcb.units = settings['pcb.units'];

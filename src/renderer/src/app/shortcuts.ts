@@ -29,7 +29,7 @@ export function useShortcuts(): void {
         else s.setAddDialog(null);
         return;
       }
-      // Settings (brief 177): Ctrl+, opens them from anywhere, as in JetBrains' IDEs and VS Code.
+      // Settings (brief 180): Ctrl+, opens them from anywhere, as in JetBrains' IDEs and VS Code.
       if ((e.ctrlKey || e.metaKey) && e.key === ',' && !client.view) {
         e.preventDefault();
         s.openSettings(s.settingsPage ? null : undefined);

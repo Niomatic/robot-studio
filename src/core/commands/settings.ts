@@ -1,7 +1,7 @@
 import { checkSettingsPatch, patchSettings } from '../settings';
 import type { Project } from '../types';
 
-/** What this project sets for itself over the person's settings (brief 177): one Undo step. */
+/** What this project sets for itself over the person's settings (brief 180): one Undo step. */
 export type SettingsCommand = {
   type: 'settings.project';
   /** Setting → value; null lets the project follow the person's setting again. Settings left out stay as they are. */
