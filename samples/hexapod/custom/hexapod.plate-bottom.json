@@ -199,10 +199,17 @@
         "note": "M3 clearance"
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 4,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
-        "op": "print",
-        "note": "0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print flat."
+        "op": "print"
       }
     ]
   },

@@ -7,6 +7,7 @@ import type { LibraryPackage, PackageInfo } from './library/packages';
 import type { ProjectSummary } from './projectSummary';
 import type { ActivityEntry, ModuleDef, Project, UiState, Workspace } from './types';
 import type { CodeTarget, StudioWindow } from './windows';
+import type { SlicerState } from './slicing';
 import type { Workshop } from './workshop';
 import type { SettingValues } from './settings';
 
@@ -239,7 +240,7 @@ export interface FirmwareState {
 /** Something an agent asked for that the user has to allow in the window. */
 export interface ApprovalRequest {
   id: number;
-  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library';
+  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library' | 'print';
   title: string;
   detail: string;
 }
@@ -265,6 +266,8 @@ export type ServerPush =
   | { type: 'libraries'; libraries: LibrariesState; data: LibraryPackage[] }
   /** The machines of this computer's workshop changed (brief 174). */
   | { type: 'workshop'; workshop: Workshop }
+  /** The slicer changed: it was installed, or a part was sliced (brief 174). */
+  | { type: 'slicer'; slicer: SlicerState }
   | { type: 'activity'; entry: ActivityEntry }
   /** `from: 'window'` is what another window reported: windows share it all but the place each one shows. */
   | { type: 'ui'; ui: UiState; from?: 'window' }

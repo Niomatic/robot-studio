@@ -47,6 +47,7 @@ export function moduleInput(part: PartInput): Record<string, unknown> {
       process: part.process,
       material: part.material,
       ...(part.steps ? { steps: part.steps } : {}),
+      ...(part.print ? { print: part.print } : {}),
       ...(part.note ? { note: part.note } : {}),
       ...(part.fill ? { fill: part.fill } : {}),
       ...(part.tolerance ? { tolerance: part.tolerance } : {}),

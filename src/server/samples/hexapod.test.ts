@@ -532,7 +532,10 @@ describe('sample: Hexapod H1', () => {
     expect((await holes(PART.femurFrame)).find((h) => h.diameter === 8)!.places).toHaveLength(2);
 
     // Every made part says how it is made, step by step (brief 137) — and the bearings of the femur are pressed into the seats its drawing tags.
-    for (const def of made) expect(def.manufacturing!.steps?.[0], def.name).toMatchObject({ op: 'print', note: expect.stringMatching(/Print|layers/) });
+    for (const def of made) expect(def.manufacturing!.steps?.[0], def.name).toMatchObject({ op: 'print' });
+    // … and every printed part says which of its faces lies on the bed, as a number a slicer takes (brief 174).
+    for (const def of made) expect(def.manufacturing!.print?.down, def.name).toMatch(/^[+-][xyz]$/);
+    expect(lookup(PART.bracket)!.manufacturing!.print).toEqual({ down: '+y', layer_mm: 0.2, walls: 4, infill: 0.4, pattern: 'gyroid', supports: 'everywhere' });
     const femur = (await drawings.drawing(PART.femurFrame)).data;
     expect(femur.route.map((r) => [r.step, r.op, r.holes])).toEqual([[1, 'print', []], [2, 'insert', [femur.holes.find((h) => h.diameter === 8)!.tag]]]);
     expect(femur.holes.find((h) => h.diameter === 8)).toMatchObject({ made_by: { step: 2, op: 'insert' }, callout: expect.stringContaining('· press in · press fit for F693ZZ') });

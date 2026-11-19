@@ -29,7 +29,7 @@ export const PLACE_PAGES: PageInfo[] = [
 ];
 
 export const CONNECTED_PAGES: PageInfo[] = [
-  { id: 'workshop', title: 'Workshop', icon: Warehouse, about: 'The machines you make parts on — 3D printers, lasers, mills, lathes — each with its own settings, and a printer’s calibration.' },
+  { id: 'workshop', title: 'Workshop', icon: Warehouse, about: 'The machines you make parts on — 3D printers, lasers, mills, lathes — each with its own settings; a printer’s calibration, its slicer profiles and how files reach it.' },
   { id: 'agents', title: 'Agents', icon: Bot, about: 'How an AI agent connects to the studio, and what it can do once it has.' },
   { id: 'tools', title: 'Programs', icon: Wrench, about: 'The programs the studio works with on this computer: KiCad, the board compiler, clangd, Python.' },
   { id: 'libraries', title: 'Libraries', icon: Library, about: 'The libraries of standard parts, and the addresses more come from.' },

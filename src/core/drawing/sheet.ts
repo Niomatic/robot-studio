@@ -1,4 +1,4 @@
-import { MAKING_OP, stockText } from '../making';
+import { MAKING_OP, stepNote, stockText } from '../making';
 import { PROCESS_LABEL, type Bounds, type MakingOp, type ModuleDef, type Projection, type Vec2, type Vec3 } from '../types';
 import { boresOf, describeTolerance, unmatched, type Bore } from './bores';
 import { arrow, centreCross, dimension, TEXT } from './dimension';
@@ -247,7 +247,7 @@ export function composeDrawing(input: DrawingInput): { sheet: Sheet; data: Drawi
     ...warnings,
   ];
   // How it is made: its route, each step with the tags of the holes it works on. With one, the notes share their room with it.
-  const route = (made?.steps ?? []).map((s, i) => ({ step: i + 1, op: s.op, label: MAKING_OP[s.op].label, ...(s.note ? { note: s.note } : {}), holes: groups.filter((g) => g.made_by?.step === i + 1).map((g) => g.tag) }));
+  const route = (made?.steps ?? []).map((s, i) => ({ step: i + 1, op: s.op, label: MAKING_OP[s.op].label, ...(stepNote(made!, i) ? { note: stepNote(made!, i) } : {}), holes: groups.filter((g) => g.made_by?.step === i + 1).map((g) => g.tag) }));
   const middle = (NOTES.x0 + NOTES.x1) / 2;
   if (route.length) marks.push(...noteMarks(notes, 'NOTES', NOTES.x0, middle - 3), ...noteMarks(route.map((r) => `${r.label}${r.holes.length ? ` ${r.holes.join(', ')}` : ''}${r.note ? ` — ${r.note}` : ''}`), 'HOW IT IS MADE', middle + 1, NOTES.x1));
   else marks.push(...noteMarks(notes));

@@ -1,0 +1,120 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { slicePlan } from '@core/build';
+import { Jobs } from '../jobs/Jobs';
+import { localKernel } from '../kernel/Kernel';
+import { SolidService } from '../solids/SolidService';
+import { ProjectStore } from '../store';
+import { WorkshopService } from '../workshop/WorkshopService';
+import { SlicerService } from './SlicerService';
+
+/**
+ * Slicing through the real PrusaSlicer, where one is given (ROBOT_STUDIO_PRUSASLICER names its console program):
+ * its profiles asked of it, a part sliced as it is turned onto the bed, what it refuses. Without one, what the
+ * service says while the slicer is not there.
+ */
+
+const exe = process.env.ROBOT_STUDIO_PRUSASLICER;
+const MK4S = { vendor: 'PrusaResearch', model: 'MK4S', variant: '0.4', printer: 'Original Prusa MK4S 0.4 nozzle', print: '0.20mm STRUCTURAL @MK4S 0.4', filaments: { PETG: 'Generic PETG @MK4S' } };
+
+let dataDir: string;
+let store: ProjectStore;
+let workshop: WorkshopService;
+let slicer: SlicerService;
+
+/** A printed bar 60 × 20 × 8 mm, its length along X. */
+const bar = (id: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  name: id.replace('t.', 'Test '),
+  category: 'custom',
+  description: 'A bar for the slicer test.',
+  manufacturing: { process: '3d-print', material: 'PETG', steps: [{ op: 'print' }], ...extra },
+  solid: { features: [{ op: 'box', size: [60, 20, 8] }] },
+});
+
+beforeAll(async () => {
+  dataDir = mkdtempSync(join(tmpdir(), 'robot-studio-slicer-'));
+  store = new ProjectStore(dataDir);
+  const solids = new SolidService(store, localKernel, dataDir);
+  workshop = new WorkshopService(dataDir, localKernel, solids.exportsDir);
+  slicer = new SlicerService(store, localKernel, solids, workshop, new Jobs(), dataDir);
+  for (const module of [bar('t.bar', { print: { down: '-z', layer_mm: 0.2, walls: 3, infill: 0.2 } }), bar('t.upright', { print: { down: '-x', layer_mm: 0.2 } }), { ...bar('t.huge', { print: { down: '-z' } }), solid: { features: [{ op: 'box', size: [400, 300, 5] }] } }])
+    await solids.defineModule(module, 'test');
+}, 120_000);
+afterAll(() => rmSync(dataDir, { recursive: true, force: true }));
+
+describe.skipIf(!!exe)('without PrusaSlicer on this computer', () => {
+  it('says so, with what installing it would fetch, and slices nothing', async () => {
+    const state = await slicer.current();
+    expect(state.status.available).toBe(false);
+    if (process.platform === 'win32' && process.arch === 'x64') expect(state.status.installable).toMatchObject({ version: '2.9.7', file: 'PrusaSlicer-2.9.7.zip', sizeBytes: 106602381 });
+    workshop.setMachine({ name: 'MK4S', kind: 'printer', size: [250, 210, 220], materials: ['PETG'], slicer: MK4S });
+    await expect(slicer.slice('t.bar')).rejects.toThrow(/PrusaSlicer is not on this computer/);
+    await expect(slicer.vendors()).rejects.toThrow(/install_slicer/);
+  });
+});
+
+describe.skipIf(!exe)('with PrusaSlicer', () => {
+  it('reads the printers PrusaSlicer has profiles for, and the profiles that go with one', async () => {
+    const state = await slicer.current();
+    expect(state.status).toMatchObject({ available: true, managed: false, version: expect.stringMatching(/^2\./) });
+    const vendors = await slicer.vendors();
+    expect(vendors.find((v) => v.id === 'PrusaResearch')?.models.find((m) => m.id === 'MK4S')).toMatchObject({ name: 'Original Prusa MK4S', variants: expect.arrayContaining(['0.4', '0.6']) });
+    // Resin printers are left out: nothing here slices for them.
+    expect(vendors.some((v) => v.id === 'PrusaResearchSLA')).toBe(false);
+    const profiles = await slicer.profiles({ vendor: 'PrusaResearch', model: 'MK4S', variant: '0.4', materials: ['PETG', 'TPU'] });
+    expect(profiles.printers).toEqual([{ name: MK4S.printer, bed_mm: [250, 210], height_mm: 220 }]);
+    expect(profiles.prints).toContain(MK4S.print);
+    expect(profiles.filaments).toContain('Generic PETG @MK4S');
+    expect(profiles.suggested).toEqual({ PETG: 'Generic PETG @MK4S', TPU: 'Generic FLEX @MK4S' });
+    await expect(slicer.printers({ vendor: 'PrusaResearch', model: 'MK99', variant: '0.4' })).rejects.toThrow(/no printer model "MK99"/);
+  }, 120_000);
+
+  it('keeps a printer\'s profiles only when every name is one PrusaSlicer has', async () => {
+    expect(await slicer.checked(MK4S)).toEqual(MK4S);
+    await expect(slicer.checked({ ...MK4S, print: '0.20mm QUALITY @MK4S 0.4' })).rejects.toThrow(/is not a print profile of "Original Prusa MK4S 0\.4 nozzle"\. Print profiles: .*STRUCTURAL/);
+    await expect(slicer.checked({ ...MK4S, filaments: { PETG: 'Generic PETG @MK3' } })).rejects.toThrow(/is not a filament profile.*For PETG: /);
+  }, 120_000);
+
+  it('slices a part as it lies on the bed, with its own settings and the printer\'s calibration', async () => {
+    await expect(slicer.slice('t.bar')).rejects.toThrow(/no 3D printer yet/);
+    workshop.setMachine({ name: 'MK4S', kind: 'printer', size: [250, 210, 220], materials: ['PETG'] });
+    await expect(slicer.slice('t.bar')).rejects.toThrow(/has no slicer profiles yet/);
+    workshop.setMachine({ id: 'mk4s', slicer: { ...MK4S, filaments: {} } });
+    await expect(slicer.slice('t.bar')).rejects.toThrow(/names no filament profile for PETG/);
+    workshop.setMachine({ id: 'mk4s', slicer: MK4S });
+    workshop.setCalibration('mk4s', { material: 'PETG', source: 'measured', holes: [{ nominal: 4, measured: 3.9 }], outsides: [{ nominal: 10, measured: 10.1 }] });
+
+    const flat = await slicer.slice('t.bar');
+    expect(flat).toMatchObject({ moduleId: 't.bar', machine: 'mk4s', printer: MK4S.printer, filament: 'Generic PETG @MK4S', options: ['--layer-height', '0.2', '--perimeters', '3', '--fill-density', '20%', '--xy-size-compensation', '-0.05'] });
+    expect(flat.time_s).toBeGreaterThan(60);
+    expect(flat.filament_g).toBeGreaterThan(1);
+    expect(flat.filament_mm).toBeGreaterThan(100);
+    const gcode = readFileSync(flat.path, 'utf8');
+    // The settings reached the slicer, and the file is plain G-code for that printer.
+    expect(gcode).toMatch(/^; perimeters = 3$/m);
+    expect(gcode).toMatch(/^; fill_density = 20%$/m);
+    expect(gcode).toMatch(/^; xy_size_compensation = -0\.05$/m);
+    expect(gcode).toMatch(/^; printer_model = MK4S$/m);
+    const top = (text: string) => Math.max(...[...text.matchAll(/^;Z:([0-9.]+)/gm)].map((m) => Number(m[1])));
+    expect(top(gcode)).toBeCloseTo(8, 1);
+    expect(slicer.state.slices).toHaveLength(1);
+
+    // Standing on its end, as it says: 60 mm high.
+    const upright = await slicer.slice('t.upright');
+    expect(top(readFileSync(upright.path, 'utf8'))).toBeCloseTo(60, 1);
+
+    // A slice names what it was made of: another setting, and it is out of date.
+    const machine = workshop.machine('mk4s');
+    expect(slicePlan(store.lookup('t.bar')!, machine)!.key).toBe(flat.key);
+    store.dispatch({ type: 'module.making', id: 't.bar', print: { walls: 4 } }, 'test');
+    expect(slicePlan(store.lookup('t.bar')!, machine)!.key).not.toBe(flat.key);
+
+    // What does not fit the printer is refused by the slicer, and nothing is written.
+    await expect(slicer.slice('t.huge')).rejects.toThrow(/does not fit the print volume of "Original Prusa MK4S 0\.4 nozzle"/);
+    expect(existsSync(join(dataDir, 'exports', 'gcode', 'test-huge.gcode'))).toBe(false);
+    await expect(slicer.slice('bearing.ball.608zz')).rejects.toThrow(/not a 3D-printed part/);
+  }, 300_000);
+});

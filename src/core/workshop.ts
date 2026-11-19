@@ -1,4 +1,8 @@
+import { normalizePrinterLink, type PrinterLink } from './printerLink';
+import { PRINT_DOWN, onBed } from './printing';
 import type { Shop } from './shops';
+import { normalizeSlicerSetup, type SlicerSetup } from './slicing';
+import type { PrintDown } from './types';
 
 /**
  * The person's workshop (brief 174): the machines made parts come off — a 3D printer, a laser, a mill, a lathe —
@@ -56,6 +60,10 @@ export interface Machine {
   materials: string[];
   note?: string;
   calibrations: Calibration[];
+  /** A printer's profiles in the slicer: what its parts are sliced with (core/slicing.ts). */
+  slicer?: SlicerSetup;
+  /** How a sliced file reaches a printer: a folder, or its address on the local network (core/printerLink.ts). */
+  link?: PrinterLink;
 }
 
 export interface Workshop {
@@ -139,6 +147,16 @@ export function normalizeMachine(raw: any, existing?: Machine): Machine {
     out.calibrations = raw.calibrations.map(normalizeCalibration);
   }
   if (out.calibrations.length && kind !== 'printer') throw new Error('Only a 3D printer is calibrated by a gauge: a laser has its kerf, a mill and a lathe cut to size.');
+  const slicer = raw.slicer === null ? undefined : (raw.slicer ?? existing?.slicer);
+  if (slicer !== undefined) {
+    if (kind !== 'printer') throw new Error('slicer belongs to a 3D printer: the profiles its parts are sliced with.');
+    out.slicer = normalizeSlicerSetup(slicer);
+  }
+  const link = raw.link === null ? undefined : (raw.link ?? existing?.link);
+  if (link !== undefined) {
+    if (kind !== 'printer') throw new Error('link belongs to a 3D printer: how a sliced file reaches it.');
+    out.link = normalizePrinterLink(link);
+  }
   return out;
 }
 
@@ -185,13 +203,20 @@ const dims = (size: number[]) => size.map(mm).join(' × ');
 /**
  * Whether a part of this box fits a machine. The box is turned only by quarter turns — a part laid across the
  * diagonal of a bed is not found — and nothing is known of clamps, skirts or a laser's margin: a part that only
- * just fits is still said to fit.
+ * just fits is still said to fit. A printed part that says which face lies on the bed (`down`, with `box` in the
+ * part's own frame) is held to that: it fits as it is printed, or it does not.
  */
-export function fitOf(box: readonly number[], machine: Machine): Fit {
+export function fitOf(box: readonly number[], machine: Machine, down?: PrintDown): Fit {
   const [a, b, c] = [...box].sort((x, y) => y - x); // longest first
   const [x, y, z] = machine.size;
   const on = (p: number, q: number) => (p <= x && q <= y) || (p <= y && q <= x);
   const part = `${dims([a, b, c])} mm`;
+  if (machine.kind === 'printer' && down) {
+    const [p, q, high] = onBed(box, down);
+    if (on(p, q) && high <= z) return { fits: 'yes' };
+    const other = (on(a, b) && c <= z) || (on(a, c) && b <= z) || (on(b, c) && a <= z);
+    return { fits: 'no', text: `printed ${PRINT_DOWN[down]} it takes ${dims([p, q])} mm of the bed and stands ${mm(high)} mm high: more than ${machine.name} holds (${dims(machine.size)} mm). ${other ? 'It fits another way round: print it on another face, if it can be.' : 'It fits no way round: make it in two pieces, or on a larger machine.'}` };
+  }
   if (machine.kind === 'lathe') {
     const [swing, length] = machine.size;
     if (a <= length && b <= swing) return { fits: 'yes' };

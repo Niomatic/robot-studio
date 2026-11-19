@@ -3,8 +3,9 @@ import type { Command } from '@core/commands';
 import { THREAD_HELP } from '@core/drawing/thread';
 import { FIT_HELP } from '@core/drawing/tolerance';
 import { MAKING_OP, MAKING_OPS } from '@core/making';
+import { PRINT_DOWNS, PRINT_PATTERNS } from '@core/printing';
 import { TEMPLATE_MATERIALS } from '@core/templates';
-import type { MakingOp } from '@core/types';
+import type { MakingOp, PrintDown, PrintPattern } from '@core/types';
 import type { ToolRegistrar } from '../mcp';
 import type { DrawingService } from '../solids/DrawingService';
 import { settleWithin } from './settle';
@@ -59,8 +60,9 @@ export function registerDrawingTools(tool: ToolRegistrar, drawings: DrawingServi
         `material: a real grade. Known, with their densities: ${TEMPLATE_MATERIALS.map((m) => m.name).join(', ')} — another name is kept as written, but its mass is then unknown. ` +
         `stock: what it is cut from — form "sheet" [thickness], "rod" [diameter], "tube" [outer diameter, wall], "bar" [width, height] or "block" [x, y, z], sizes in mm. A laser-cut part must be as thick as its sheet. A printed part has none. ` +
         `steps: its route, in the order it is done; the list replaces the one before. The first step gives the part its shape and follows from its process (3d-print → print · laser-cut → laser · cnc → mill, turn or saw). Each step is { op, note, on }: ${MAKING_OPS.map((op) => `"${op}" — ${MAKING_OP[op].what}`).join('; ')}. ` +
-        'note says what the step makes and what the maker has to know (for a print: layers, walls, infill, which face lies on the bed; for a finish: which). on names the holes or shafts the step works on, found by what they are (feature, diameter and, to mean one of several, a point on its axis — as in set_tolerances; get_drawing lists them); a hole no step names is made with the part\'s shape. ' +
+        'note says what the step makes and what the maker has to know (for a finish: which; for a print only what its numbers do not say). on names the holes or shafts the step works on, found by what they are (feature, diameter and, to mean one of several, a point on its axis — as in set_tolerances; get_drawing lists them); a hole no step names is made with the part\'s shape. ' +
         'What a hole has to be — a fit, limits, a thread — is said with set_tolerances; a thread needs a "thread" step here. process changes how it is made as a whole. A field left out stays as it is; null clears it. ' +
+        `print: a 3D-printed part's settings as numbers — what the slicer is told (slice_part) and what decides whether the part fits its printer: { down, layer_mm, walls, infill, pattern, supports, brim_mm }. down is the face that lies on the bed, as the direction of the part's own frame that points down: ${PRINT_DOWNS.map((d) => `"${d}"`).join(', ')} ("-z" is as modelled, "+z" upside down) — choose it for strength (layers run along what carries load), for the fewest overhangs, and so that it fits the bed; every printed part has to say it (make.print_face). layer_mm: layer height (0.2 is usual for a 0.4 mm nozzle). walls: perimeters (3–4 for a part that carries load). infill: 0–1 (0.2 light, 0.4 structural). pattern: ${PRINT_PATTERNS.join(', ')}. supports: "none", "bed" (only where an overhang is above the bed) or "everywhere" (also standing on the part) — say what the part really needs in that orientation. brim_mm: a brim for a small footprint. A setting left out is the printer profile's; settings are laid over the ones the part has, null clears one. ` +
         'Example, a plate cut from sheet with four tapped holes and a reamed bearing seat: {"moduleId":"custom.plate","material":"Aluminium 5052","stock":{"form":"sheet","size":[3]},"steps":[{"op":"laser","note":"outline and all holes"},{"op":"ream","on":[{"feature":"hole","diameter":8}]},{"op":"thread","on":[{"feature":"hole","diameter":3}]},{"op":"deburr"},{"op":"finish","note":"anodise black"}]}',
       write: true,
       input: {
@@ -71,9 +73,22 @@ export function registerDrawingTools(tool: ToolRegistrar, drawings: DrawingServi
         note: z.string().nullable().optional().describe('Anything else the maker needs to know that is no step'),
         stock: z.object({ form: z.enum(['sheet', 'rod', 'tube', 'bar', 'block']), size: z.array(z.number().positive()).min(1).max(3), note: z.string().optional() }).nullable().optional(),
         steps: z.array(z.object({ op: z.enum(MAKING_OPS as [MakingOp, ...MakingOp[]]), note: z.string().optional(), on: z.array(featureRef).max(50).optional() })).max(40).nullable().optional(),
+        print: z
+          .object({
+            down: z.enum(PRINT_DOWNS as [PrintDown, ...PrintDown[]]).nullable().optional(),
+            layer_mm: z.number().positive().max(1).nullable().optional(),
+            walls: z.number().int().min(1).max(20).nullable().optional(),
+            infill: z.number().min(0).max(1).nullable().optional(),
+            pattern: z.enum(PRINT_PATTERNS as [PrintPattern, ...PrintPattern[]]).nullable().optional(),
+            supports: z.enum(['none', 'bed', 'everywhere']).nullable().optional(),
+            brim_mm: z.number().min(0).max(30).nullable().optional(),
+          })
+          .strict()
+          .nullable()
+          .optional(),
       },
     },
-    (a) => run({ type: 'module.making', id: a.moduleId, process: a.process, material: a.material, fill: a.fill, note: a.note, stock: a.stock, steps: a.steps }),
+    (a) => run({ type: 'module.making', id: a.moduleId, process: a.process, material: a.material, fill: a.fill, note: a.note, stock: a.stock, steps: a.steps, print: a.print }),
   );
 
   tool(

@@ -12,6 +12,8 @@ export interface RunOptions {
   timeoutMs: number;
   /** Called with stdout and stderr text as it arrives. */
   onOutput?: (text: string) => void;
+  /** Aborting it ends the program. */
+  signal?: AbortSignal;
 }
 
 /** Runs a program without a shell, collecting its output. Never rejects. */
@@ -31,6 +33,9 @@ export function runProcess(file: string, args: string[], opts: RunOptions): Prom
       timedOut = true;
       child.kill();
     }, opts.timeoutMs);
+    const stop = () => child.kill();
+    if (opts.signal?.aborted) stop();
+    else opts.signal?.addEventListener('abort', stop, { once: true });
     child.stdout.on('data', (d: Buffer) => {
       const text = d.toString('utf8');
       stdout += text;

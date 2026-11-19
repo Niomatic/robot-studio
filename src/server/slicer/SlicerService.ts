@@ -1,0 +1,218 @@
+import { EventEmitter } from 'node:events';
+import { closeSync, existsSync, mkdirSync, openSync, readSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join } from 'node:path';
+import { slicePlan } from '@core/build';
+import { stlOnBed } from '@core/printing';
+import { normalizeSlicerSetup, sliceSummary, suggestFilament, type SliceResult, type SlicerChoices, type SlicerPrinter, type SlicerSetup, type SlicerState, type SlicerStatus, type SlicerVendor } from '@core/slicing';
+import { machineFor, type Machine } from '@core/workshop';
+import type { Jobs } from '../jobs/Jobs';
+import { isJobAbort } from '../jobs/Jobs';
+import type { KernelApi } from '../kernel/Kernel';
+import { slug, type SolidService } from '../solids/SolidService';
+import type { ProjectStore } from '../store';
+import type { WorkshopService } from '../workshop/WorkshopService';
+import { PrusaSlicer } from './PrusaSlicer';
+import { installSlicer } from './SlicerInstaller';
+import { locateSlicer } from './SlicerLocator';
+import { PRUSASLICER, slicerAssetForThisPlatform } from './releases';
+
+type Pick3 = Pick<SlicerSetup, 'vendor' | 'model' | 'variant'>;
+
+/** The last 64 kB of a file: where PrusaSlicer says what the job takes. */
+function tail(path: string, bytes = 65536): string {
+  const size = statSync(path).size;
+  const buffer = Buffer.alloc(Math.min(size, bytes));
+  const file = openSync(path, 'r');
+  try {
+    readSync(file, buffer, 0, buffer.length, size - buffer.length);
+  } finally {
+    closeSync(file);
+  }
+  return buffer.toString('utf8');
+}
+
+/**
+ * Slicing printed parts with PrusaSlicer (brief 174): whether the slicer is on this computer, installing the pinned
+ * release, which of its profiles a printer of the workshop is sliced with, and slicing a part — the solid from the
+ * CAD kernel, turned onto the bed as the part says, its own settings and the printer's calibration laid over the
+ * profiles. A slice runs as a background job; its result is kept until the app closes. Emits "change".
+ */
+export class SlicerService extends EventEmitter {
+  private readonly toolsDir: string;
+  private readonly workDir: string;
+  private slicer: PrusaSlicer | null = null;
+  private status: SlicerStatus = { available: false, installable: null, installing: false };
+  private readonly results = new Map<string, SliceResult>();
+  private readonly asked = new Map<string, Promise<unknown>>();
+  private located: Promise<void> | null = null;
+
+  constructor(private readonly store: ProjectStore, private readonly kernel: KernelApi, private readonly solids: SolidService, private readonly workshop: WorkshopService, private readonly jobs: Jobs, dataDir: string) {
+    super();
+    this.toolsDir = join(dataDir, 'tools');
+    this.workDir = join(dataDir, 'slicer');
+  }
+
+  get state(): SlicerState {
+    return { status: this.status, slices: [...this.results.values()] };
+  }
+
+  /** The state once the slicer has been looked for. */
+  current(): Promise<SlicerState> {
+    return (this.located ?? this.refresh().then(() => undefined)).then(() => this.state);
+  }
+
+  /** Looks for the slicer again. */
+  refresh(): Promise<SlicerState> {
+    this.located = (async () => {
+      const found = await locateSlicer(this.toolsDir);
+      const asset = slicerAssetForThisPlatform();
+      this.slicer = found ? new PrusaSlicer(found, this.workDir) : null;
+      this.asked.clear();
+      this.status = {
+        available: !!found,
+        ...(found ? { version: found.version, managed: found.managed, path: found.exe } : {}),
+        installable: asset ? { version: PRUSASLICER.version, file: asset.file, sizeBytes: asset.size, source: PRUSASLICER.source, licence: PRUSASLICER.licence } : null,
+        installing: this.status.installing,
+        ...(this.status.lastFailure ? { lastFailure: this.status.lastFailure } : {}),
+      };
+      this.emit('change');
+    })();
+    return this.located.then(() => this.state);
+  }
+
+  /** Downloads and unpacks the pinned PrusaSlicer release. Whoever calls it has the person's yes. */
+  async install(): Promise<SlicerState> {
+    await (this.located ?? this.refresh());
+    if (this.status.available) return this.state;
+    this.status = { ...this.status, installing: true, lastFailure: undefined };
+    this.emit('change');
+    try {
+      await this.jobs.run({ key: 'slicer.install', label: `Installing PrusaSlicer ${PRUSASLICER.version}`, place: 'build', cancellable: true, mode: 'queue' }, (job) => installSlicer(this.toolsDir, (share, detail) => job.progress(share, detail), job.signal));
+      this.status = { ...this.status, installing: false };
+    } catch (error) {
+      this.status = { ...this.status, installing: false, ...(isJobAbort(error) ? {} : { lastFailure: (error as Error).message }) };
+      this.emit('change');
+      throw error;
+    }
+    return this.refresh();
+  }
+
+  private async need(): Promise<PrusaSlicer> {
+    await (this.located ?? this.refresh());
+    if (!this.slicer) throw new Error(`PrusaSlicer is not on this computer. Install it in Build → Workshop (a printer's Slicer tab), or with install_slicer${this.status.installable ? `: ${this.status.installable.file}, ${(this.status.installable.sizeBytes / 1e6).toFixed(0)} MB from ${this.status.installable.source}` : ''}.`);
+    return this.slicer;
+  }
+
+  /** An answer of the slicer that does not change while it is the same slicer: asked once. */
+  private askOnce<T>(key: string, ask: () => Promise<T>): Promise<T> {
+    const known = this.asked.get(key) as Promise<T> | undefined;
+    if (known) return known;
+    const answer = ask();
+    this.asked.set(key, answer);
+    answer.catch(() => this.asked.delete(key));
+    return answer;
+  }
+
+  /** Every maker the slicer has printer profiles for, with their printer models and nozzle variants. */
+  async vendors(): Promise<SlicerVendor[]> {
+    return (await this.need()).vendors();
+  }
+
+  async printers(pick: Pick3): Promise<SlicerPrinter[]> {
+    const slicer = await this.need();
+    return this.askOnce(`printers:${pick.vendor}:${pick.model}:${pick.variant}`, () => slicer.printers(pick));
+  }
+
+  async choices(pick: Pick3 & { printer: string }): Promise<SlicerChoices> {
+    const slicer = await this.need();
+    return this.askOnce(`choices:${pick.vendor}:${pick.model}:${pick.variant}:${pick.printer}`, () => slicer.choices(pick));
+  }
+
+  /**
+   * What a person or an agent chooses from for one printer model: its printer profiles, the print profiles of the
+   * first (or the named) one, their filament profiles — and, as a suggestion, a filament profile for each material.
+   */
+  async profiles(pick: Pick3 & { printer?: string; materials?: string[] }): Promise<{ printers: SlicerPrinter[]; printer?: string; prints: string[]; filaments: string[]; suggested: Record<string, string> }> {
+    const printers = await this.printers(pick);
+    const printer = pick.printer ?? printers[0]?.name;
+    if (!printer) return { printers, prints: [], filaments: [], suggested: {} };
+    const choices = await this.choices({ ...pick, printer });
+    const filaments = [...new Set(choices.prints.flatMap((p) => p.filaments))];
+    const suggested: Record<string, string> = {};
+    for (const material of pick.materials ?? []) {
+      const guess = suggestFilament(material, filaments);
+      if (guess) suggested[material] = guess;
+    }
+    return { printers, printer, prints: choices.prints.map((p) => p.name), filaments, suggested };
+  }
+
+  /** A setup as it may be kept with a printer: every name in it is one this slicer has. */
+  async checked(raw: unknown): Promise<SlicerSetup> {
+    const setup = normalizeSlicerSetup(raw);
+    const printers = await this.printers(setup);
+    if (!printers.some((p) => p.name === setup.printer)) throw new Error(`"${setup.printer}" is not a printer profile of ${setup.model} ${setup.variant}. Printer profiles: ${printers.map((p) => p.name).join(', ') || 'none'}.`);
+    const { prints } = await this.choices(setup);
+    const print = prints.find((p) => p.name === setup.print);
+    if (!print) throw new Error(`"${setup.print}" is not a print profile of "${setup.printer}". Print profiles: ${prints.map((p) => p.name).join(', ') || 'none'}.`);
+    for (const [material, filament] of Object.entries(setup.filaments)) {
+      if (print.filaments.includes(filament)) continue;
+      const near = print.filaments.filter((f) => f.toLowerCase().includes(material.toLowerCase())).slice(0, 8);
+      throw new Error(`"${filament}" is not a filament profile that goes with "${setup.print}".${near.length ? ` For ${material}: ${near.join(', ')}.` : ''} list_slicer_profiles gives them all.`);
+    }
+    return setup;
+  }
+
+  /** The printer a part is sliced for: the one named, else the one the workshop prints on. */
+  private printer(ref?: string): Machine {
+    const machine = ref ? this.workshop.machine(ref) : machineFor(this.workshop.state, '3d-print');
+    if (!machine) throw new Error('This workshop has no 3D printer yet: add the person\'s printer in Build → Workshop (set_machine).');
+    if (machine.kind !== 'printer') throw new Error(`${machine.name} is not a 3D printer.`);
+    if (!machine.slicer) throw new Error(`${machine.name} has no slicer profiles yet. Choose them in Build → Workshop → ${machine.name} → Slicer (agents: list_slicer_profiles, then set_machine with "slicer").`);
+    return machine;
+  }
+
+  /**
+   * Slices one printed part for a printer of the workshop and writes its G-code: into `folder`, else into the
+   * app's exports folder. One piece of the part — the Make sheet says how many it takes.
+   */
+  async slice(moduleId: string, opts: { machine?: string; folder?: string } = {}): Promise<SliceResult> {
+    const def = this.store.lookup(moduleId);
+    if (!def) throw new Error(`Module "${moduleId}" does not exist.`);
+    const made = def.manufacturing;
+    if (made?.process !== '3d-print') throw new Error(`${def.name} is not a 3D-printed part: only a part whose process is "3d-print" is sliced.`);
+    if (!def.solid) throw new Error(`${def.name} is drawn from simple shapes, not from solid features: there is no exact geometry to slice.`);
+    if (opts.folder !== undefined && (!isAbsolute(opts.folder) || !existsSync(opts.folder) || !statSync(opts.folder).isDirectory())) throw new Error(`"${opts.folder}" is not an existing folder. Give the full path of a folder.`);
+    const machine = this.printer(opts.machine);
+    const setup = machine.slicer!;
+    const plan = slicePlan(def, machine)!;
+    if (!plan.filament) throw new Error(`${machine.name} names no filament profile for ${made.material ?? 'a part without a material'}. Choose one in Build → Workshop → ${machine.name} → Slicer (agents: set_machine slicer.filaments).`);
+    const slicer = await this.need();
+    const features = def.solid.features;
+    const filament = plan.filament;
+
+    return this.jobs.run({ key: `slice:${moduleId}`, label: `Slicing ${def.name}`, place: 'build', cancellable: true }, async (job) => {
+      job.progress(0.02, 'Making the solid');
+      const stl = await this.kernel.exportAs(features, this.solids.assetsFor(features), 'stl');
+      job.check();
+      const work = join(this.workDir, 'work', slug(moduleId));
+      mkdirSync(work, { recursive: true });
+      const model = join(work, 'part.stl');
+      // Turned as the part says it lies on the bed: the slicer is not asked to turn anything.
+      writeFileSync(model, stlOnBed(stl, made.print?.down));
+      const out = join(opts.folder ?? join(this.solids.exportsDir, 'gcode'), `${slug(def.name)}.gcode`);
+      mkdirSync(dirname(out), { recursive: true });
+      const { warnings } = await slicer.slice({ setup, filament, stl: model, out, options: plan.options, signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
+      const result: SliceResult = { moduleId, machine: machine.id, printer: setup.printer, print: setup.print, filament, path: out, at: new Date().toISOString(), key: plan.key, options: plan.options, warnings, ...sliceSummary(tail(out)) };
+      this.results.set(moduleId, result);
+      this.emit('change');
+      return result;
+    });
+  }
+
+  /** The slice of a part for a printer, when there is one of the part as it is now: what may be sent to that printer. */
+  currentResult(moduleId: string, machine: Machine): SliceResult | undefined {
+    const result = this.results.get(moduleId);
+    const def = this.store.lookup(moduleId);
+    return result && def && result.machine === machine.id && slicePlan(def, machine)?.key === result.key ? result : undefined;
+  }
+}

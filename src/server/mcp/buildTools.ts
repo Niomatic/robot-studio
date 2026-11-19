@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardPhases, bringUp, buildPlan, makeGroupTitle, makeIssues, plannedFiles, refRanges, shopMachines, stepStatus, unfitted, type BuildStepId, type KitLine } from '@core/build';
+import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardPhases, bringUp, buildPlan, makeGroupTitle, makeIssues, plannedFiles, refRanges, shopMachines, stepLine, stepStatus, unfitted, type BuildStepId, type KitLine } from '@core/build';
 import { MAX_ASSEMBLY_STEPS } from '@core/commands/assemblySteps';
 import { extensionSummary } from '@core/commands/extensions';
 import { PLATFORM_INFO } from '@core/extensions';
@@ -49,7 +49,7 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
             machine: SHOP_INFO[g.shop].machine,
             pieces: g.pieces,
             mass_g: g.mass_g,
-            parts: g.items.map((i) => ({ module: i.moduleId, name: i.name, quantity: i.quantity, size_mm: i.size_mm, stock: i.stock, tolerance: i.tolerance, threads: i.threads, fits: i.fits, route: i.steps.map((s) => [s.label, s.on, s.note].filter(Boolean).join(' — ')), files: i.formats.map((f) => `${i.file}.${f}`) })),
+            parts: g.items.map((i) => ({ module: i.moduleId, name: i.name, quantity: i.quantity, size_mm: i.size_mm, stock: i.stock, tolerance: i.tolerance, threads: i.threads, fits: i.fits, print: i.print, route: i.steps.map((s) => stepLine(s)), files: i.formats.map((f) => `${i.file}.${f}`) })),
           })),
           bench: plan.bench.map((b) => ({ work: MAKING_OP[b.op].label, part: b.part, quantity: b.quantity, what: b.what, tool: b.tool })),
           tools: benchTools(plan.bench),

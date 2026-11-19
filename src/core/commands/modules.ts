@@ -12,7 +12,7 @@ export type ModuleCommand =
   /** How exact a made part has to be. A field left out stays as it is; null clears it; `tolerances` replaces the whole list. */
   | { type: 'module.tolerances'; id: string; tolerance?: ToleranceClass | null; ra_um?: number | null; finish?: string | null; revision?: string | null; tolerances?: FeatureTolerance[] }
   /** How a made part is made (brief 137): its process, material, stock and route. A field left out stays as it is; null clears it; `steps` replaces the whole route. */
-  | { type: 'module.making'; id: string; process?: ManufacturingProcess; material?: string | null; fill?: number | null; note?: string | null; stock?: unknown; steps?: unknown };
+  | { type: 'module.making'; id: string; process?: ManufacturingProcess; material?: string | null; fill?: number | null; note?: string | null; stock?: unknown; steps?: unknown; print?: unknown };
 
 type Result = Record<string, unknown>;
 
@@ -51,9 +51,9 @@ const TOLERANCE_FIELDS = ['tolerance', 'ra_um', 'finish', 'revision', 'tolerance
 /** The tolerance fields of a part's manufacturing data, and nothing else of it. */
 const kept = (made: Manufacturing | undefined): Partial<Manufacturing> => Object.fromEntries(TOLERANCE_FIELDS.filter((k) => made?.[k] !== undefined).map((k) => [k, made![k]]));
 /** What it is cut from and how it is made, where it says so. */
-const routed = (made: Manufacturing): Partial<Manufacturing> => ({ ...(made.stock ? { stock: made.stock } : {}), ...(made.steps ? { steps: made.steps } : {}) });
+const routed = (made: Manufacturing): Partial<Manufacturing> => ({ ...(made.stock ? { stock: made.stock } : {}), ...(made.steps ? { steps: made.steps } : {}), ...(made.print ? { print: made.print } : {}) });
 
-const MAKING_FIELDS = ['process', 'material', 'fill', 'note', 'stock', 'steps'] as const;
+const MAKING_FIELDS = ['process', 'material', 'fill', 'note', 'stock', 'steps', 'print'] as const;
 
 function making(p: Project, cmd: Extract<ModuleCommand, { type: 'module.making' }>, library: ModuleLookup): Result {
   refuseBoard(p, cmd.id);
@@ -67,6 +67,10 @@ function making(p: Project, cmd: Extract<ModuleCommand, { type: 'module.making' 
     if (cmd[k] === null) delete next[k];
     else if (cmd[k] !== undefined) next[k] = cmd[k];
   }
+  // A part that is no longer printed has no print settings to keep.
+  if (cmd.process && cmd.process !== '3d-print' && cmd.print === undefined) delete next.print;
+  // Settings given one by one are laid over the ones it has: a field of them left out stays, null clears it.
+  if (cmd.print && typeof cmd.print === 'object' && def.manufacturing?.print) next.print = Object.fromEntries(Object.entries({ ...def.manufacturing.print, ...(cmd.print as object) }).filter(([, v]) => v !== null));
   // Validated as a whole: a route has to start as its process says.
   def.manufacturing = normalizeManufacturing(next);
   // Its mass follows from what it is made of and how full it is.

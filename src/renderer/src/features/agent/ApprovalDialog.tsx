@@ -30,10 +30,15 @@ export function ApprovalDialog() {
           </p>
           {more > 0 && <p>{more} more request(s) are waiting behind this one.</p>}
           <div className="row" style={{ marginTop: 16 }}>
-            <label className="check grow">
-              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              Allow {{ upload: 'uploads', install: 'installs', run: 'runs', deploy: 'deploys', files: 'copying files into the project', library: 'adding libraries' }[pending.kind]} without asking until Robot Studio restarts
-            </label>
+            {pending.kind === 'print' ? (
+              // A file sent to a printer, or a print started, is asked for every time: nobody sees the bed from here.
+              <span className="grow" />
+            ) : (
+              <label className="check grow">
+                <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+                Allow {{ upload: 'uploads', install: 'installs', run: 'runs', deploy: 'deploys', files: 'copying files into the project', library: 'adding libraries' }[pending.kind]} without asking until Robot Studio restarts
+              </label>
+            )}
             <button className="btn" onClick={() => answer(false)}>
               Deny
             </button>

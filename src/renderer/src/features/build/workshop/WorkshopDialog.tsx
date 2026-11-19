@@ -1,4 +1,4 @@
-import { Disc3, Drill, Layers, Plus, Ruler, Settings2, Warehouse, X, Zap, type LucideIcon } from 'lucide-react';
+import { Disc3, Drill, Layers, Plus, Ruler, Settings2, Slice, Warehouse, X, Zap, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MACHINE_INFO, MACHINE_KINDS, calibrationText, type Machine, type MachineKind } from '@core/workshop';
@@ -6,6 +6,7 @@ import { useApp } from '@/state/store';
 import { Tabs } from '@/ui/Tabs';
 import { CalibrationForm } from './CalibrationForm';
 import { MachineForm } from './MachineForm';
+import { SlicerForm } from './SlicerForm';
 import { useWorkshop } from './useWorkshop';
 import './workshop.css';
 
@@ -19,7 +20,7 @@ type Picked = { id: string } | { adding: MachineKind } | null;
 /**
  * The workshop (brief 174): the machines this person has — printers, lasers, mills, lathes — each with what it
  * can hold, and a printer's calibration by the gauge. It belongs to this computer and serves every project. The
- * machines on the left, the one that is picked on the right, in two tabs.
+ * machines on the left, the one that is picked on the right — a printer in three tabs: the machine, its calibration, its slicer.
  */
 export function WorkshopDialog() {
   const open = useApp((s) => s.workshopDialog);
@@ -49,10 +50,10 @@ export function WorkshopDialog() {
  * The machines and the one that is picked: the dialog's body, and the Workshop page of Settings (brief 180). `start`
  * names the machine and tab to open on; without one, the first machine there is.
  */
-export function WorkshopBody({ start }: { start?: { machine?: string; tab?: 'calibration' } }) {
+export function WorkshopBody({ start }: { start?: { machine?: string; tab?: 'calibration' | 'slicer' } }) {
   const workshop = useWorkshop();
   const [chosen, setPicked] = useState<Picked>(null);
-  const [tab, setTab] = useState<'machine' | 'calibration'>('machine');
+  const [tab, setTab] = useState<'machine' | 'calibration' | 'slicer'>('machine');
 
   // Opened on a machine by name; else on the first there is.
   useEffect(() => {
@@ -111,7 +112,7 @@ export function WorkshopBody({ start }: { start?: { machine?: string; tab?: 'cal
             ) : (
               <>
                 {machine && machine.kind === 'printer' && (
-                  <Tabs<'machine' | 'calibration'>
+                  <Tabs<'machine' | 'calibration' | 'slicer'>
                     className="wk-tabs"
                     label="This machine"
                     tab={tab}
@@ -119,11 +120,14 @@ export function WorkshopBody({ start }: { start?: { machine?: string; tab?: 'cal
                     tabs={[
                       { id: 'machine' as const, label: 'Machine', icon: <Settings2 size={14} /> },
                       { id: 'calibration' as const, label: 'Calibration', icon: <Ruler size={14} />, title: machine.calibrations.map((c) => `${c.material}: ${calibrationText(c)}`).join('\n') || 'Not calibrated yet' },
+                      { id: 'slicer' as const, label: 'Slicer', icon: <Slice size={14} />, title: machine.slicer ? `Sliced with "${machine.slicer.printer}"` : 'No slicer profiles yet' },
                     ]}
                   />
                 )}
                 {machine && tab === 'calibration' && machine.kind === 'printer' ? (
                   <CalibrationForm key={machine.id} machine={machine} />
+                ) : machine && tab === 'slicer' && machine.kind === 'printer' ? (
+                  <SlicerForm key={machine.id} machine={machine} />
                 ) : (
                   <MachineForm key={machine?.id ?? `new-${kind}`} kind={kind} machine={machine} onSaved={(id) => setPicked({ id })} onRemoved={() => setPicked(null)} />
                 )}

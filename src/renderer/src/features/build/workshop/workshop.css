@@ -81,6 +81,36 @@
 .wk-bar-line > span { flex: 1; min-width: 0; }
 .wk-bar-line.warn { color: var(--warn); }
 .wk-bar-line.bad { color: var(--err); }
+/* ── a printer's slicer ── */
+.wk-slicer-wait { margin: 0; padding: 16px 18px; color: var(--text-3); font-size: 12.5px; }
+.wk-form > .wk-slicer-wait { padding: 0; }
+.wk-slicer-is { margin: 0; color: var(--text-3); font-size: 12.5px; }
+.wk-slicer-install { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+.wk-slicer-install b { color: var(--text); font-size: 14px; }
+.wk-slicer-install p { margin: 0; color: var(--text-2); line-height: 1.55; }
+.wk-slicer-bad { display: flex; align-items: center; gap: 6px; color: var(--err) !important; }
+.wk-slicer-pick { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 0.7fr); gap: 10px; }
+.wk-slicer-hint { color: var(--text-3); font-size: 11.5px; line-height: 1.45; }
+.wk-slicer-hint.warn { color: var(--warn); }
+.wk-slicer-filament { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 10px; }
+.wk-slicer-filament > span { color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wk-slicer-filament .input.bad { border-color: var(--warn); }
+.wk-link { margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--line); }
+.wk-link-row { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.wk-link-key { color: var(--text-2); font-size: 12.5px; }
+.wk-link .wk-actions { margin-top: 0; }
+/* ── slicing, in the Make sheet ── */
+.wk-slice-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); color: var(--text-2); font-size: 12.5px; }
+.wk-slice-bar > svg { flex: none; color: var(--text-3); }
+.wk-slice-bar b { color: var(--text); font-weight: 650; }
+.wk-slice-bar .btn { margin-left: auto; }
+.wk-slice-bar.none { border-style: dashed; }
+.wk-slice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 5px; color: var(--text-2); font-size: 12px; }
+.wk-slice > svg { flex: none; align-self: center; color: var(--ok); }
+.wk-slice.stale > svg { color: var(--warn); }
+.wk-slice b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.wk-slice-warn { flex-basis: 100%; color: var(--warn); }
+.wk-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 1px; }
 .wk-side { display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: none; color: var(--text-2); font-size: 12.5px; text-align: left; cursor: pointer; }
 .wk-side:hover { border-color: var(--line-strong); color: var(--text); }
 .wk-side span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

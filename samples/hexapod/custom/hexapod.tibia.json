@@ -67,10 +67,18 @@
         "note": "M3 clearance"
       }
     ],
+    "print": {
+      "down": "-y",
+      "layer_mm": 0.2,
+      "walls": 4,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "everywhere"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print on its side (blade flat on the bed) for strength along the leg."
+        "note": "On its side, the blade flat on the bed, for strength along the leg. The wall behind the servo prints on supports."
       },
       {
         "op": "insert",

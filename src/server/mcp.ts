@@ -30,6 +30,7 @@ import { registerLanguageTools } from './mcp/languageTools';
 import { registerAnalysisTools } from './mcp/analysisTools';
 import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerBuildTools } from './mcp/buildTools';
+import { registerSlicerTools } from './mcp/slicerTools';
 import { registerWorkshopTools } from './mcp/workshopTools';
 import { registerExtensionTools } from './mcp/extensionTools';
 import { registerWireTools } from './mcp/wireTools';
@@ -42,6 +43,8 @@ import { registerFastenerTools } from './mcp/fastenerTools';
 import { registerLibraryTools } from './mcp/libraryTools';
 import { registerLibraryBrowseTools } from './mcp/libraryBrowseTools';
 import type { LibraryService } from './library/LibraryService';
+import type { PrinterService } from './printer/PrinterService';
+import type { SlicerService } from './slicer/SlicerService';
 import type { WorkshopService } from './workshop/WorkshopService';
 import { registerBoardTools } from './mcp/boardTools';
 import { registerSchematicTools } from './mcp/schematicTools';
@@ -126,6 +129,10 @@ export interface McpContext {
   build: BuildService;
   /** The machines of this computer's workshop (brief 174); set once the server has made it. */
   workshop?: WorkshopService;
+  /** PrusaSlicer, for the printed parts (brief 174). */
+  slicer?: SlicerService;
+  /** Hands a sliced file to a printer (brief 174). */
+  printers?: PrinterService;
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
   kicad?: KicadService;
@@ -263,6 +270,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerAnalysisTools(tool, ctx);
   registerBuildTools(tool, ctx);
   if (ctx.workshop) registerWorkshopTools(tool, ctx, ctx.workshop);
+  if (ctx.workshop && ctx.slicer) registerSlicerTools(tool, ctx, ctx.slicer, ctx.workshop, ctx.printers);
   if (ctx.extensions) registerExtensionTools(tool, ctx, ctx.extensions);
   registerWindowTools(tool, ctx);
 

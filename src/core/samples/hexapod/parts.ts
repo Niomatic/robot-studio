@@ -1,5 +1,5 @@
 import type { Feature } from '../../solid';
-import type { FeatureTolerance, MakingStep, MechPort, PartGroup, ToleranceClass, Vec2, Vec3 } from '../../types';
+import type { FeatureTolerance, MakingStep, MechPort, PartGroup, PrintDown, PrintSettings, PrintSupports, ToleranceClass, Vec2, Vec3 } from '../../types';
 import { ACROSS, BEARING, BOARD, BOARD_POSTS, BODY_OUTLINE, BRACKET, COLORS, COVER, COXA, FEMUR, FEMUR_POST, FRAME_POSTS, GAP, HORN, LEGS, LOBE, M3, MAST, ON_BOARD, PLATE, SERVO, TIBIA, TOP, type BoardSite, type LegSpec } from './dims';
 import { barXZ, block, drill, facePort, inset, nutPocket, roundY, roundZ, screwSeat } from './kit';
 
@@ -30,6 +30,8 @@ export interface PartInput {
   process: '3d-print' | 'pcb' | 'other';
   /** How it is made, step by step: its route (core/making.ts). The circuit board has none — a board house makes it from its fabrication files. */
   steps?: MakingStep[];
+  /** A printed part's settings as numbers: the face on the bed, layers, walls, infill, supports (core/printing.ts). */
+  print?: PrintSettings;
   /** What else the maker has to know, that is no step of its making. */
   note?: string;
   /** How exact it has to be: the general class of its drawing, and the features that carry a tolerance of their own. */
@@ -48,9 +50,11 @@ export interface PartInput {
   group?: PartGroup;
 }
 
-/** How every structural part is printed; each adds how it lies on the bed, and what is pressed into it afterwards. */
-const PRINT = '0.2 mm layers, 4 perimeters, 40 % gyroid infill.';
-const printed = (how: string, ...then: MakingStep[]): MakingStep[] => [{ op: 'print', note: `${PRINT} ${how}` }, ...then];
+/** How every structural part is printed; each adds which of its faces lies on the bed, and whether it needs supports. */
+const PRINT: PrintSettings = { layer_mm: 0.2, walls: 4, infill: 0.4, pattern: 'gyroid' };
+const onBed = (down: PrintDown, supports: PrintSupports = 'none'): PrintSettings => ({ down, ...PRINT, supports });
+/** A printed part's route: the print — with what its numbers do not say, when there is something — then what is pressed into it afterwards. */
+const printed = (why?: string, ...then: MakingStep[]): MakingStep[] => [{ op: 'print', ...(why ? { note: why } : {}) }, ...then];
 /** About what that recipe leaves of a small structural part — an estimate; weigh a print to refine it. */
 const PRINT_FILL = 0.6;
 const THROUGH = PLATE + 2;
@@ -100,7 +104,8 @@ function topPlate(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    steps: printed('Print flat, top face down.'),
+    print: onBed('+z'),
+    steps: printed('Its top face on the bed: the side the servos and the board sit on.'),
     ...PRINTED,
     tolerances: [M3_CLEAR],
     color: COLORS.frame,
@@ -134,7 +139,8 @@ function bottomPlate(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    steps: printed('Print flat.'),
+    print: onBed('-z'),
+    steps: printed(),
     ...PRINTED,
     tolerances: [M3_CLOSE, M3_CLEAR],
     color: COLORS.frame,
@@ -197,7 +203,9 @@ function coxaBracket(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    steps: printed('Print with the web on the bed.', { op: 'insert', note: 'An M3 nut into the pocket behind the femur pivot, before the servo is fitted.' }),
+    // On its side: the layers then run along the two arms that carry the leg. The wall behind the servo lies on the bed; the arms and the servo flange stand over it.
+    print: onBed('+y', 'everywhere'),
+    steps: printed('On its side, so that the layers run along the two arms. The arms and the servo flange print on supports.', { op: 'insert', note: 'An M3 nut into the pocket behind the femur pivot, before the servo is fitted.' }),
     ...PRINTED,
     tolerances: [BEARING_SEAT, M3_CLOSE, M3_CLEAR],
     color: COLORS.bracket,
@@ -247,7 +255,8 @@ function femurPlate(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    steps: printed('Print flat.'),
+    print: onBed('-y'),
+    steps: printed(),
     ...PRINTED,
     tolerances: [M3_CLOSE, M3_CLEAR],
     color: COLORS.accent,
@@ -276,7 +285,8 @@ function femurFrame(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    steps: printed('Print with the plate on the bed, post up.', { op: 'insert', on: [{ feature: 'hole', diameter: BEARING.od }], note: 'The two F693ZZ bearings, from the inside, flange first.' }),
+    print: onBed('+y'),
+    steps: printed('Its plate on the bed, the post up.', { op: 'insert', on: [{ feature: 'hole', diameter: BEARING.od }], note: 'The two F693ZZ bearings, from the inside, flange first.' }),
     ...PRINTED,
     tolerances: [BEARING_SEAT, M3_CLOSE],
     color: COLORS.accent,
@@ -311,7 +321,8 @@ function tibia(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    steps: printed('Print on its side (blade flat on the bed) for strength along the leg.', { op: 'insert', note: 'An M3 nut into the pocket behind the pivot, before the servo is fitted.' }),
+    print: onBed('-y', 'everywhere'),
+    steps: printed('On its side, the blade flat on the bed, for strength along the leg. The wall behind the servo prints on supports.', { op: 'insert', note: 'An M3 nut into the pocket behind the pivot, before the servo is fitted.' }),
     ...PRINTED,
     tolerances: [M3_CLOSE, M3_CLEAR],
     color: COLORS.bracket,
@@ -345,7 +356,9 @@ function foot(): PartInput {
     material: 'TPU',
     process: '3d-print',
     fill: 0.5,
-    steps: [{ op: 'print', note: 'TPU 95A: 3 perimeters, 20 % infill. Print with the socket up.' }],
+    // Its flat top on the bed: the ball then widens by less than 45° and its sole comes out round, without supports.
+    print: { down: '+z', walls: 3, infill: 0.2, supports: 'none' },
+    steps: [{ op: 'print', note: 'TPU 95A. Its flat top on the bed, the sole up.' }],
     ...PRINTED,
     tolerances: [{ feature: 'hole', diameter: 6, limits: [0, -0.2], note: 'push fit on the tibia peg' }],
     color: COLORS.foot,
@@ -366,7 +379,8 @@ function cameraMast(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    steps: printed("Print with the upright's back on the bed."),
+    print: onBed('-z'),
+    steps: printed('Its base on the bed, the upright standing. The four camera bosses stick out 3 mm: short enough to print without supports.'),
     ...PRINTED,
     // ISO 273 gives an M2 screw a close clearance hole of 2.2 mm.
     tolerances: [{ feature: 'hole', diameter: 2.2, fit: 'H12', note: 'M2 close clearance' }, M3_CLEAR],
@@ -417,7 +431,8 @@ function topCover(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: PRINT_FILL,
-    steps: printed('Print upside down, the roof on the bed: no supports.'),
+    print: onBed('+z'),
+    steps: printed('Upside down, its roof on the bed.'),
     ...PRINTED,
     tolerances: [M3_CLEAR],
     color: COLORS.cover,
@@ -449,7 +464,8 @@ function coverLine(): PartInput {
     material: 'PETG',
     process: '3d-print',
     fill: 1,
-    steps: [{ op: 'print', note: 'In the accent colour: 0.2 mm layers, four layers flat on the bed.' }],
+    print: { down: '-z', layer_mm: 0.2, infill: 1 },
+    steps: [{ op: 'print', note: 'In the accent colour: four layers, flat on the bed.' }],
     note: 'A drop of glue in the groove of the cover holds it.',
     ...PRINTED,
     color: COLORS.accent,

@@ -161,11 +161,16 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
 
     // The agent is told what the part does not say of its making yet, completes it, and the drawing then carries it (brief 137).
     const unsaid = async () => (await call('run_checks')).issues.filter((i: any) => i.code.startsWith('make.') && i.message.startsWith('Sensor bracket')).map((i: any) => i.code);
-    expect(await unsaid()).toEqual(['make.no_route']);
+    expect(await unsaid()).toEqual(['make.no_route', 'make.print_face']);
     const wrong = await raw('set_making', { moduleId: bracket.moduleId, steps: [{ op: 'laser' }] });
     expect(wrong.content[0].text).toMatch(/starts with the step that gives it its shape — "print"/);
     const set = await call('set_making', { moduleId: bracket.moduleId, steps: [{ op: 'print', note: '0.2 mm layers, flat on the bed' }, { op: 'drill', on: [{ feature: 'hole', diameter: 3.2 }], note: 'drilled out to size' }] });
     expect(set.manufacturing.steps).toHaveLength(2);
+    // Which face lies on the bed, and its numbers: what a slicer is told (brief 174). An argument that is no setting is refused by its name.
+    expect(await unsaid()).toEqual(['make.print_face']);
+    expect((await raw('set_making', { moduleId: bracket.moduleId, print: { face: '-z' } })).content[0].text).toMatch(/face/);
+    const printed = await call('set_making', { moduleId: bracket.moduleId, print: { down: '-z', layer_mm: 0.2, walls: 3, infill: 0.3, supports: 'none' } });
+    expect(printed.manufacturing.print).toEqual({ down: '-z', layer_mm: 0.2, walls: 3, infill: 0.3, supports: 'none' });
     expect(await unsaid()).toEqual([]);
     const drawing = await call('get_drawing', { moduleId: bracket.moduleId });
     expect(drawing.route.map((r: any) => [r.label, r.holes])).toEqual([['3D print', []], ['Drill', [drawing.holes[0].tag]]]);
@@ -361,8 +366,27 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(readFileSync(gauge.path).readUInt32LE(80)).toBeGreaterThan(200);
     expect((await raw('export_calibration_gauge', { folder: 'relative' })).isError).toBe(true);
 
+    // What the calibration comes to in PrusaSlicer, which has one number for holes and outsides; and the slicer itself.
+    expect(workshop.machines[0].calibrations[0].prusaslicer).toMatchObject({ xy_mm: -0.06, holesLeft_mm: 0.08, outsidesLeft_mm: 0.07 });
+    expect(workshop.machines[0].slicerProfiles).toBeNull();
+    const slicer = await call('get_slicer');
+    expect(slicer).toMatchObject({ slicer: 'PrusaSlicer', printers: [{ machine: 'prusa-mini', note: expect.stringContaining('list_slicer_profiles') }], sliced: [] });
+    if (!slicer.installed) {
+      expect((await raw('slice_part', { moduleId: 'hexapod.tibia' })).isError).toBe(true);
+      expect((await raw('list_slicer_profiles', {})).content[0].text).toMatch(/PrusaSlicer is not on this computer/);
+    } else {
+      // With the real slicer: its profiles are found by a printer's name, kept with the printer only when they exist, and a part is sliced.
+      expect((await call('list_slicer_profiles', { query: 'prusa mini' })).models.map((m: any) => m.model)).toContain('MINI');
+      const mini = await call('list_slicer_profiles', { vendor: 'PrusaResearch', model: 'MINI', variant: '0.4', filter: 'generic petg', materials: ['PETG'] });
+      expect(mini.printers[0]).toMatchObject({ bed_mm: [180, 180], height_mm: 180 });
+      const setup = { vendor: 'PrusaResearch', model: 'MINI', variant: '0.4', printer: mini.printer, print: mini.prints.find((p: string) => p.startsWith('0.20')), filaments: { PETG: mini.suggested.PETG } };
+      expect((await raw('set_machine', { id: 'prusa-mini', slicer: { ...setup, print: 'No such profile' } })).content[0].text).toMatch(/is not a print profile/);
+      expect((await call('set_machine', { id: 'prusa-mini', slicer: setup })).slicerProfiles).toEqual(setup);
+    }
+
     expect(await call('remove_machine_calibration', { machine: 'prusa-mini', material: 'PETG' })).toMatchObject({ calibrations: [] });
     expect(await call('remove_machine', { machine: 'prusa-mini' })).toEqual({ removed: 'prusa-mini', name: 'Prusa Mini' });
     expect((await call('get_workshop')).machines).toEqual([]);
-  });
+    // With a real slicer given, its profiles are asked of it: seconds, more on a busy machine.
+  }, 120_000);
 });

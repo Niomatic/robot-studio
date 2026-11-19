@@ -18,6 +18,7 @@ import { shared } from '@core/share';
 import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
 import { isEditor, placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
+import type { SlicerState } from '@core/slicing';
 import type { Workshop } from '@core/workshop';
 import { client } from '@/state/api';
 import { openPopup } from '@/state/popups';
@@ -122,7 +123,9 @@ interface AppState {
   /** The machines of this computer's workshop (brief 174); null until this window asked for them. */
   workshop: Workshop | null;
   /** The Workshop dialog: closed, or open — on one machine when it is named. */
-  workshopDialog: { machine?: string; tab?: 'calibration' } | null;
+  workshopDialog: { machine?: string; tab?: 'calibration' | 'slicer' } | null;
+  /** The slicer of this computer and the parts sliced since the app started (brief 174); null until this window asked. */
+  slicer: SlicerState | null;
   drawer: DrawerTab | null;
   /** The Add dialog is open on this kind of thing; null = closed. */
   addDialog: AddKind | null;
@@ -177,7 +180,7 @@ interface AppState {
   dismissToast(id: number): void;
   setMcpDialog(open: boolean): void;
   setLibrariesDialog(open: boolean): void;
-  setWorkshopDialog(open: { machine?: string; tab?: 'calibration' } | null): void;
+  setWorkshopDialog(open: { machine?: string; tab?: 'calibration' | 'slicer' } | null): void;
   setDrawer(tab: DrawerTab | null): void;
   setAddDialog(kind: AddKind | null): void;
   /** Opens the Add dialog on one library, to look through its parts. */
@@ -258,6 +261,7 @@ export const useApp = create<AppState>((set, get) => ({
   librariesDialog: false,
   workshop: null,
   workshopDialog: null,
+  slicer: null,
   drawer: null,
   addDialog: null,
   addLibrary: null,
@@ -561,6 +565,9 @@ client.onPush((msg) => {
       break;
     case 'workshop':
       useApp.setState({ workshop: msg.workshop });
+      break;
+    case 'slicer':
+      useApp.setState({ slicer: msg.slicer });
       break;
     case 'activity':
       useApp.setState({ activity: [...s.activity.slice(-299), msg.entry] });

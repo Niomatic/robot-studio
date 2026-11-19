@@ -1,6 +1,7 @@
 import { CircleCheck, Ruler, TriangleAlert } from 'lucide-react';
 import type { ShopMachine } from '@core/build';
 import { SHOP_INFO } from '@core/shops';
+import { xyCompensation, xyCompensationText } from '@core/slicing';
 import { calibrationText, compensation } from '@core/workshop';
 import { request, useApp } from '@/state/store';
 import { MACHINE_ICON, sizeLine } from './WorkshopDialog';
@@ -82,6 +83,17 @@ export function MachineBar({ entry, materials }: { entry: ShopMachine; materials
       )}
       {entry.calibrations.map((c) => {
         const { hole_mm, outside_mm } = compensation(c);
+        // A printer sliced here: what its calibration comes to in PrusaSlicer, which has one number for both.
+        if (machine.slicer) {
+          return (
+            <div key={c.material} className="wk-bar-line" title={c.note}>
+              <Ruler size={13} />
+              <span>
+                <b>{c.material}</b> {calibrationText(c)} — sliced with {xyCompensationText(xyCompensation(compensation(c)))}.
+              </span>
+            </div>
+          );
+        }
         return (
           <div key={c.material} className="wk-bar-line" title={c.note}>
             <Ruler size={13} />

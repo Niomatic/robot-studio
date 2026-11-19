@@ -1,7 +1,8 @@
 import { parseThread } from '../drawing/thread';
-import { MAKING_OP, describeRef, stepText, stockText } from '../making';
+import { MAKING_OP, describeRef, stockText } from '../making';
+import { PRINT_DOWN, printFacts } from '../printing';
 import { SHOPS, shopOf, type Shop } from '../shops';
-import type { BomLine, FeatureTolerance, MakingOp, MakingStep, ManufacturingProcess, ModuleDef, ToleranceClass } from '../types';
+import type { BomLine, FeatureTolerance, MakingOp, MakingStep, ManufacturingProcess, ModuleDef, PrintSettings, ToleranceClass } from '../types';
 
 /**
  * What is made (brief 174): the parts designed for the robot, by the shop each goes to and its material — every
@@ -17,6 +18,8 @@ export interface MakeStepLine {
   label: string;
   /** The holes or shafts it works on, in words: "hole Ø8, hole Ø3". */
   on?: string;
+  /** The step that prints the part: the face on the bed, then its numbers — "0.2 mm layers", "4 walls". */
+  facts?: string[];
   note?: string;
 }
 
@@ -27,13 +30,17 @@ export interface MakeItem {
   refs: string[];
   /** How it is made, a line for each step of its route, then what else its designer wrote for the maker. */
   note?: string;
+  /** What else its designer wrote for the maker, that is no step. */
+  said?: string;
   /** Its route, step by step; empty while the part does not say how it is made. */
   steps: MakeStepLine[];
   /** What it is cut from, in words. */
   stock?: string;
   mass_g?: number;
-  /** Its box, mm: what has to fit the machine. Known once the part has an exact solid. */
+  /** Its box, mm, in its own frame: what has to fit the machine. Known once the part has an exact solid. */
   size_mm?: [number, number, number];
+  /** A printed part's settings: which face lies on the bed, layers, walls, infill. */
+  print?: PrintSettings;
   /** Its general tolerance (ISO 2768-1). */
   tolerance?: ToleranceClass;
   /** Its threads ("M3") and the fits on its holes and shafts ("Ø8 H7"), each once. */
@@ -51,8 +58,10 @@ export interface MakeGroup {
   process: ManufacturingProcess;
   material?: string;
   items: MakeItem[];
-  /** The first sentence every part's note starts with — how all of them are printed — said once for the group. */
+  /** How all of its parts are printed, said once for the group: the print settings they share — or, where they give none as numbers, the first sentence every part's note starts with. */
   recipe?: string;
+  /** The print settings every part of the group shares, each as it is written: what a part's own line leaves out. */
+  shared?: string[];
   pieces: number;
   /** Material all its pieces take together, when the masses are known. */
   mass_g: number;
@@ -75,8 +84,14 @@ export interface BenchLine {
 /** "PETG, 0.2 mm layers, 40 % infill." — up to the first full stop that ends a sentence (not the one in "0.2"). */
 const firstSentence = (note?: string): string | undefined => note?.match(/^.*?\.(?=\s|$)/)?.[0];
 
-/** A made part's note without the recipe its group says once. */
-export const ownNote = (item: MakeItem, group: MakeGroup): string | undefined => (group.recipe && item.note?.startsWith(group.recipe) ? item.note.slice(group.recipe.length).trim() || undefined : item.note);
+/** A step as a line of text, without the settings its group has already said. */
+export const stepLine = (s: MakeStepLine, said: string[] = []): string => [`${s.label}${s.on ? ` ${s.on}` : ''}`, (s.facts ?? []).filter((f) => !said.includes(f)).join(' · '), s.note].filter(Boolean).join(' — ');
+
+/** A made part's note without what its group says once. */
+export function ownNote(item: MakeItem, group: MakeGroup): string | undefined {
+  if (group.shared) return [...item.steps.map((s) => stepLine(s, group.shared)), ...(item.said ? [item.said] : [])].join('\n') || undefined;
+  return group.recipe && item.note?.startsWith(group.recipe) ? item.note.slice(group.recipe.length).trim() || undefined : item.note;
+}
 
 export const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'robot';
 
@@ -123,7 +138,10 @@ function toolOf(step: MakingStep, tolerances: FeatureTolerance[]): string | unde
 function itemOf(line: BomLine, def: ModuleDef | undefined): MakeItem {
   const made = line.manufacturing!;
   const steps = made.steps ?? [];
-  const note = [...steps.map(stepText), ...(made.note ? [made.note] : [])].join('\n');
+  // A print's numbers are read with the step that prints it: what a workshop without the studio still needs on paper.
+  const facts = made.print ? [...(made.print.down ? [PRINT_DOWN[made.print.down]] : []), ...printFacts(made.print)] : [];
+  const lines: MakeStepLine[] = steps.map((s) => ({ op: s.op, label: MAKING_OP[s.op].label, ...(s.on ? { on: s.on.map(describeRef).join(', ') } : {}), ...(s.op === 'print' && facts.length ? { facts } : {}), ...(s.note ? { note: s.note } : {}) }));
+  const note = [...lines.map((s) => stepLine(s)), ...(made.note ? [made.note] : [])].join('\n');
   const bounds = def?.solid?.derived?.bounds;
   const tolerances = made.tolerances ?? [];
   return {
@@ -132,10 +150,12 @@ function itemOf(line: BomLine, def: ModuleDef | undefined): MakeItem {
     quantity: line.quantity,
     refs: line.refs,
     ...(note ? { note } : {}),
-    steps: steps.map((s) => ({ op: s.op, label: MAKING_OP[s.op].label, ...(s.on ? { on: s.on.map(describeRef).join(', ') } : {}), ...(s.note ? { note: s.note } : {}) })),
+    ...(made.note ? { said: made.note } : {}),
+    steps: lines,
     ...(made.stock ? { stock: stockText(made.stock) } : {}),
     ...(line.mass_g !== undefined ? { mass_g: line.mass_g } : {}),
     ...(bounds ? { size_mm: bounds.max.map((n, i) => round2(n - bounds.min[i])) as [number, number, number] } : {}),
+    ...(made.print ? { print: made.print } : {}),
     ...(made.tolerance ? { tolerance: made.tolerance } : {}),
     threads: once(tolerances.filter((t) => t.thread).map((t) => t.thread!)),
     fits: once(tolerances.filter((t) => t.fit).map((t) => `Ø${t.diameter} ${t.fit}`)),
@@ -170,8 +190,14 @@ export function makePlan(lines: BomLine[], lookup: (id: string) => ModuleDef | u
   for (const g of make) {
     g.items.sort((a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name));
     g.mass_g = Math.round(g.mass_g * 10) / 10;
+    // Parts that give their print settings as numbers share the ones that are the same for all; the face on the bed is each part's own.
+    const numbers = g.items.map((i) => (i.print ? printFacts(i.print) : []));
+    const shared = g.items.length > 1 ? numbers[0].filter((fact) => numbers.every((own) => own.includes(fact))) : [];
     const lead = firstSentence(g.items[0].note);
-    if (g.items.length > 1 && lead && g.items.every((i) => firstSentence(i.note) === lead)) g.recipe = lead;
+    if (shared.length) {
+      g.shared = shared;
+      g.recipe = shared.join(' · ');
+    } else if (g.items.length > 1 && lead && g.items.every((i) => firstSentence(i.note) === lead)) g.recipe = lead;
   }
   const ops = Object.keys(MAKING_OP) as MakingOp[];
   bench.sort((a, b) => ops.indexOf(a.op) - ops.indexOf(b.op) || a.part.localeCompare(b.part));

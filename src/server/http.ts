@@ -61,6 +61,8 @@ import { SolidService } from './solids/SolidService';
 import { ClearanceService } from './solids/ClearanceService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
 import { LibraryService } from './library/LibraryService';
+import { PrinterService } from './printer/PrinterService';
+import { SlicerService } from './slicer/SlicerService';
 import { WorkshopService } from './workshop/WorkshopService';
 import { SerialMonitor, type LineEnding } from './serial/SerialMonitor';
 import { RunService } from './python/RunService';
@@ -222,6 +224,13 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
   mcpCtx.workshop = workshop;
   workshop.on('change', () => broadcast({ type: 'workshop', workshop: workshop.state }));
+  // PrusaSlicer, for the printed parts: found or installed, then run as background jobs.
+  const slicer = new SlicerService(store, kernel, solids, workshop, jobs, opts.dataDir);
+  mcpCtx.slicer = slicer;
+  slicer.on('change', () => broadcast({ type: 'slicer', slicer: slicer.state }));
+  // A sliced file handed to its printer: a folder, or the printer's web interface on the local network.
+  const printers = new PrinterService(workshop, (moduleId, machine) => slicer.currentResult(moduleId, machine), jobs, opts.dataDir);
+  mcpCtx.printers = printers;
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -516,6 +525,18 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       const path = await hooks.pickSaveFile('calibration-gauge.stl', 'stl');
       return path ? workshop.writeGauge(path) : { cancelled: true };
     },
+    // The slicer (brief 174). Installing it from the window is the person's own doing: it needs no second yes.
+    'slicer.get': () => slicer.current(),
+    'slicer.install': () => slicer.install(),
+    'slicer.vendors': () => slicer.vendors(),
+    'slicer.profiles': (p: { vendor: string; model: string; variant: string; printer?: string; materials?: string[] }) => slicer.profiles({ vendor: String(p?.vendor), model: String(p?.model), variant: String(p?.variant), ...(p?.printer ? { printer: String(p.printer) } : {}), materials: Array.isArray(p?.materials) ? p.materials.map(String).slice(0, 24) : [] }),
+    // A printer's profiles are kept only when every name is one the slicer has.
+    'slicer.setup': async (p: { id: string; slicer: unknown }) => workshop.setMachine({ id: String(p?.id), slicer: p?.slicer === null ? null : await slicer.checked(p?.slicer) }),
+    'slicer.slice': (p: { moduleId: string; machine?: string }) => slicer.slice(String(p?.moduleId), p?.machine ? { machine: String(p.machine) } : {}),
+    // Sending a sliced file to its printer. From the window it is the person's own doing; the key of a printer's web interface is entered only here.
+    'printer.keys': () => printers.withKey,
+    'printer.setKey': (p: { id: string; key: string | null }) => printers.setKey(String(p?.id), p?.key ?? null),
+    'printer.send': (p: { moduleId: string; machine?: string; start?: boolean }) => printers.send(String(p?.moduleId), { ...(p?.machine ? { machine: String(p.machine) } : {}), start: p?.start === true }),
     'build.state': () => build.state,
     'build.export': (p?: { steps?: BuildStepId[] }) => build.export(p?.steps),
     'build.choose': async () => {

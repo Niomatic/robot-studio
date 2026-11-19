@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { buildPlan, shopMachines } from '@core/build';
 import { GAUGE, GAUGE_HOW, GAUGE_LENGTH } from '@core/gauge';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
+import { xyCompensation, xyCompensationText } from '@core/slicing';
 import { MACHINE_INFO, MACHINE_KINDS, calibrationText, compensation, machineFor, type Machine, type MachineKind } from '@core/workshop';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import type { WorkshopService } from '../workshop/WorkshopService';
@@ -25,7 +26,9 @@ const view = (m: Machine) => ({
   materials: m.materials,
   makes: MACHINE_INFO[m.kind].shops,
   ...(m.note ? { note: m.note } : {}),
-  calibrations: m.calibrations.map((c) => ({ ...c, says: calibrationText(c), slicer: compensation(c) })),
+  // What a calibration asks of a slicer with a number for holes and one for outsides, and what PrusaSlicer — which has one for both — is given.
+  calibrations: m.calibrations.map((c) => ({ ...c, says: calibrationText(c), slicer: compensation(c), prusaslicer: { ...xyCompensation(compensation(c)), says: xyCompensationText(xyCompensation(compensation(c))) } })),
+  ...(m.kind === 'printer' ? { slicerProfiles: m.slicer ?? null, link: m.link ?? null } : {}),
 });
 
 /**
@@ -77,9 +80,25 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
         kerf_mm: z.number().positive().nullable().optional(),
         materials: z.array(z.string()).optional(),
         note: z.string().nullable().optional(),
+        slicer: z
+          .object({ vendor: z.string(), model: z.string(), variant: z.string(), printer: z.string(), print: z.string(), filaments: z.record(z.string(), z.string()).optional() })
+          .strict()
+          .nullable()
+          .optional()
+          .describe('A 3D printer\'s profiles in PrusaSlicer, by the names list_slicer_profiles gives: what slice_part slices with. filaments names one filament profile for each material. null takes them away'),
+        link: z
+          .object({ kind: z.enum(['folder', 'prusalink', 'octoprint', 'moonraker']), address: z.string() })
+          .strict()
+          .nullable()
+          .optional()
+          .describe('How a sliced file reaches a 3D printer, as the person tells you: kind "folder" with the full path of a folder (an SD card, a USB stick), or "prusalink", "octoprint", "moonraker" (Klipper) with the printer\'s address on the local network (http://192.168.1.50) — never an address on the Internet. The API key PrusaLink and OctoPrint ask for is entered by the person in Build → Workshop: never ask for it, and never put it in the address. null takes the link away'),
       },
     },
-    (a) => view(workshop.setMachine({ ...a, ...(a.model === null ? { model: '' } : {}), ...(a.note === null ? { note: '' } : {}) })),
+    async (a) => {
+      // Profiles are kept only when every name is one the installed slicer has.
+      const slicerSetup = a.slicer === undefined || a.slicer === null ? a.slicer : ctx.slicer ? await ctx.slicer.checked(a.slicer) : a.slicer;
+      return view(workshop.setMachine({ ...a, ...(a.slicer !== undefined ? { slicer: slicerSetup } : {}), ...(a.model === null ? { model: '' } : {}), ...(a.note === null ? { note: '' } : {}) }));
+    },
   );
 
   tool('remove_machine', { description: 'Take a machine out of the workshop, by its id or name, with its calibrations. It cannot be undone: the workshop is not part of a project. Do it when the person asks.', write: true, input: { machine: z.string() } }, (a) => workshop.removeMachine(a.machine));

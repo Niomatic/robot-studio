@@ -71,7 +71,28 @@ describe('making: a made part of a project', () => {
     p = run(p, { type: 'module.making', id: plate.id, steps: [{ op: 'laser' }, { op: 'thread', on: [{ feature: 'hole', diameter: 3 }] }] });
     expect(codes(p)).toEqual([]);
     // No material at all.
-    expect(codes(run(createProject('t'), { type: 'module.define', module: { ...plate, parametric: undefined, manufacturing: { process: '3d-print' } } }, { type: 'part.add', moduleId: plate.id })).sort()).toEqual(['make.no_material', 'make.no_route']);
+    expect(codes(run(createProject('t'), { type: 'module.define', module: { ...plate, parametric: undefined, manufacturing: { process: '3d-print' } } }, { type: 'part.add', moduleId: plate.id })).sort()).toEqual(['make.no_material', 'make.no_route', 'make.print_face']);
+  });
+
+  it('says how a printed part is printed, as numbers', () => {
+    const printedPlate = { ...plate, parametric: undefined, manufacturing: { process: '3d-print', material: 'PETG', steps: [{ op: 'print' }] } };
+    let p = run(createProject('t'), { type: 'module.define', module: printedPlate }, { type: 'part.add', moduleId: plate.id });
+    // Which face lies on the bed is what no slicer profile can know.
+    expect(makingIssues(p, makeLookup(p, none))).toMatchObject([{ code: 'make.print_face', severity: 'warning', message: expect.stringContaining('print.down') }]);
+    p = run(p, { type: 'module.making', id: plate.id, print: { down: '+z', layer_mm: 0.2, walls: 4, infill: 0.4 } });
+    expect(codes(p)).toEqual([]);
+    // Settings given one by one are laid over the ones it has; null clears one, and null for all clears all.
+    p = run(p, { type: 'module.making', id: plate.id, print: { supports: 'bed', walls: null } });
+    expect(made(p).print).toEqual({ down: '+z', layer_mm: 0.2, infill: 0.4, supports: 'bed' });
+    // An edit of its shape keeps them while it is still printed …
+    p = run(p, { type: 'module.define', module: { ...printedPlate, description: 'Edited' } });
+    expect(made(p).print).toEqual({ down: '+z', layer_mm: 0.2, infill: 0.4, supports: 'bed' });
+    expect(() => run(p, { type: 'module.making', id: plate.id, print: { down: 'flat' } })).toThrow(/print\.down/);
+    // … and a part that is no longer printed has none.
+    p = run(p, { type: 'module.making', id: plate.id, process: 'cnc', steps: [{ op: 'mill' }] });
+    expect(made(p).print).toBeUndefined();
+    p = run(p, { type: 'module.making', id: plate.id, process: '3d-print', steps: [{ op: 'print' }], print: { down: '-z' } });
+    expect(made(run(p, { type: 'module.making', id: plate.id, print: null })).print).toBeUndefined();
   });
 
   it('is as thick as the sheet it is cut from', () => {

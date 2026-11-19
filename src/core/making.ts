@@ -1,5 +1,6 @@
 import { normalizeTolerances } from './drawing/tolerance';
 import { isFiniteVec3 } from './math';
+import { normalizePrint, printText } from './printing';
 import { PROCESS_LABEL, type FeatureRef, type Issue, type MakingOp, type MakingStep, type Manufacturing, type ManufacturingProcess, type ModuleLookup, type Project, type Stock, type StockForm } from './types';
 
 /**
@@ -11,7 +12,7 @@ import { PROCESS_LABEL, type FeatureRef, type Issue, type MakingOp, type MakingS
 
 /** Every kind of step, in the order a route usually has them, with what it is in a line. */
 export const MAKING_OP: Record<MakingOp, { label: string; what: string }> = {
-  print: { label: '3D print', what: 'built up layer by layer — say the layers, walls, infill and which face lies on the bed' },
+  print: { label: '3D print', what: 'built up layer by layer — its numbers (which face lies on the bed, layers, walls, infill, supports) go into "print", what else the maker has to know into the note' },
   laser: { label: 'Laser cut', what: 'cut out of a sheet (laser, water jet or router): the outline, and every hole no later step names' },
   mill: { label: 'Mill', what: 'cut on a milling machine: faces, pockets, slots, outlines' },
   turn: { label: 'Turn', what: 'cut on a lathe: round outsides, bores, faces' },
@@ -56,6 +57,13 @@ export const describeRef = (r: FeatureRef): string => `${r.feature} Ø${r.diamet
 /** A step as one line: "3D print — 0.2 mm layers, web on the bed", "Ream hole Ø8". */
 export const stepText = (step: MakingStep): string => `${MAKING_OP[step.op].label}${step.on ? ` ${step.on.map(describeRef).join(', ')}` : ''}${step.note ? ` — ${step.note}` : ''}`;
 
+/** What a step says to its maker: its own words — and, for the step that prints the part, the print's numbers before them. */
+export function stepNote(made: Manufacturing, i: number): string | undefined {
+  const step = made.steps?.[i];
+  const numbers = step?.op === 'print' && made.print ? printText(made.print) : '';
+  return [numbers, step?.note].filter(Boolean).join(' — ') || undefined;
+}
+
 // ───────────── validation ─────────────
 
 const text = (v: unknown, max: number): string | undefined => (v !== undefined && v !== null && String(v).trim() ? String(v).trim().slice(0, max) : undefined);
@@ -97,6 +105,11 @@ export function normalizeManufacturing(raw: any): Manufacturing {
     ...normalizeTolerances(raw),
   };
   if (raw.stock !== undefined && raw.stock !== null) out.stock = normalizeStock(raw.stock);
+  if (raw.print !== undefined && raw.print !== null) {
+    if (process !== '3d-print') throw new Error(`print holds the settings of a 3D print, and this part's process is ${PROCESS_LABEL[process]}.`);
+    const print = normalizePrint(raw.print);
+    if (Object.keys(print).length) out.print = print;
+  }
   if (raw.steps !== undefined && raw.steps !== null) {
     if (!Array.isArray(raw.steps) || raw.steps.length > 40) throw new Error('manufacturing.steps must be a list of at most 40 steps.');
     if (raw.steps.length && process === 'pcb') throw new Error('A circuit board is made by a board house from its fabrication files (the PCB place): it has no steps of its own.');
@@ -130,6 +143,7 @@ export function makingIssues(project: Project, lookup: ModuleLookup): Issue[] {
     const say = (severity: Issue['severity'], code: string, message: string) => issues.push({ severity, code, message: `${def.name}: ${message}`, parts });
     if (!made.material) say('warning', 'make.no_material', `it is made (${PROCESS_LABEL[made.process]}) but does not say of what. Name its material — a real grade, e.g. "Aluminium 6061", "PETG" — with ${TOOL}.`);
     if (!made.steps?.length) say('warning', 'make.no_route', `it does not say how it is made, step by step. Give its route with ${TOOL}: the step that gives it its shape (${(SHAPES[made.process] ?? ['print', 'laser', 'mill', 'turn']).join(' / ')}), then what is done to it after — drill, ream, thread, bend, insert, deburr, finish — each with the holes it works on.`);
+    if (made.process === '3d-print' && !made.print?.down) say('warning', 'make.print_face', `it is printed but does not say which face lies on the bed — what decides its strength, its supports and whether it fits the printer. Say it with ${TOOL}: print.down is the direction of the part's own frame that faces the bed ("-z" as modelled, "+z" upside down, "-x", "+x", "-y", "+y"), with its layer height, walls and infill beside it.`);
     if (FROM_STOCK.includes(made.process) && !made.stock) say('warning', 'make.no_stock', `it is cut from stock (${PROCESS_LABEL[made.process]}) but does not say which: a sheet of what thickness, a rod, a bar, a block. Give its stock with ${TOOL}.`);
 
     // A laser-cut part is its sheet: as thick as its thinnest side.

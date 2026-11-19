@@ -300,6 +300,33 @@ export interface Manufacturing {
   stock?: Stock;
   /** How it is made, step by step, in the order it is done (brief 137, core/making.ts). The first step gives it its shape. */
   steps?: MakingStep[];
+  /** A printed part's settings as numbers a slicer takes (brief 174, core/printing.ts). */
+  print?: PrintSettings;
+}
+
+/** A direction of the part's own frame: which way of it faces the bed while it is printed. */
+export type PrintDown = '-z' | '+z' | '-x' | '+x' | '-y' | '+y';
+export type PrintSupports = 'none' | 'bed' | 'everywhere';
+export type PrintPattern = 'gyroid' | 'grid' | 'cubic' | 'honeycomb' | 'rectilinear' | 'triangles' | 'lightning';
+
+/**
+ * How a printed part is printed, as what a slicer is told. Every field may be left out: the slicer's profile
+ * then decides — but `down`, which no profile can know.
+ */
+export interface PrintSettings {
+  /** The face that lies on the bed, as the direction of the part's own frame that points down: "-z" is as modelled. */
+  down?: PrintDown;
+  /** Layer height, mm. */
+  layer_mm?: number;
+  /** Walls (perimeters) round every layer. */
+  walls?: number;
+  /** Infill density, 0–1: 0.4 is 40 %. */
+  infill?: number;
+  pattern?: PrintPattern;
+  /** none · bed: only where an overhang is above the bed · everywhere: also on the part itself. */
+  supports?: PrintSupports;
+  /** A brim round the first layer, mm wide. */
+  brim_mm?: number;
 }
 
 /** The forms stock comes in, and what `size` then is, in mm: sheet [thickness] · rod [diameter] · tube [outer diameter, wall] · bar [width, height] · block [x, y, z]. */

@@ -41,10 +41,15 @@
     "tolerance": "c",
     "finish": "as printed",
     "revision": "A",
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "infill": 1
+    },
     "steps": [
       {
         "op": "print",
-        "note": "In the accent colour: 0.2 mm layers, four layers flat on the bed."
+        "note": "In the accent colour: four layers, flat on the bed."
       }
     ]
   },

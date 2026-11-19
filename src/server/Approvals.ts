@@ -53,7 +53,8 @@ export class ApprovalBroker extends EventEmitter {
     const p = this.pending.get(id);
     if (!p) return;
     this.pending.delete(id);
-    if (allow && remember) this.rememberedKinds.add(p.request.kind);
+    // What reaches a printer is asked for every time: a yes for one print is not a yes for the next.
+    if (allow && remember && p.request.kind !== 'print') this.rememberedKinds.add(p.request.kind);
     p.settle(allow);
     this.emit('change');
   }

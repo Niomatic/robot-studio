@@ -1,13 +1,16 @@
-import { CircuitBoard, Cog, Crosshair, Disc3, Download, Drill, Hammer, Layers, TriangleAlert, Wrench, Zap, type LucideIcon } from 'lucide-react';
+import { CircuitBoard, Cog, Crosshair, Disc3, Download, Drill, Hammer, Layers, Loader, Slice, TriangleAlert, Wrench, Zap, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
 import { benchTools, makeIssues, ownNote, refRanges, shopMachines, type BenchLine, type MakeFormat, type MakeGroup, type MakeItem, type PartFit, type ShopMachine } from '@core/build';
 import { MAKING_OP } from '@core/making';
 import { processGuide } from '@core/processGuides';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
 import type { Issue } from '@core/types';
+import type { Machine } from '@core/workshop';
 import { request, useApp, useIssues } from '@/state/store';
 import { Block, ExportButton, SheetHead, Tag, type SheetProps } from './SheetHead';
 import { ShopRules } from './ShopRules';
 import { MachineBar } from './workshop/MachineBar';
+import { SliceBar, SliceLine, sliceNow, useSliceOf } from './workshop/SliceBar';
 import { useWorkshop } from './workshop/useWorkshop';
 
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${Math.round(g)} g`);
@@ -100,6 +103,7 @@ function ShopSection({ shop, groups, machine, toBoards }: { shop: Shop; groups: 
         </div>
       </header>
       {machine && <MachineBar entry={machine} materials={groups.flatMap((g) => (g.material ? [g.material] : []))} />}
+      {machine && shop === '3d-print' && <SliceBar entry={machine} groups={groups} />}
       {groups.map((g) => (
         <Block key={g.material ?? ''} id={`make-${g.shop}-${g.material ?? ''}`} title={g.material ?? 'Material not said'} sub={`${g.pieces} pieces${g.mass_g ? ` · ${grams(g.mass_g)} in all` : ''}`}>
           {g.recipe && (
@@ -113,7 +117,7 @@ function ShopSection({ shop, groups, machine, toBoards }: { shop: Shop; groups: 
               <col style={{ width: '25%' }} />
               <col />
               <col style={{ width: 64 }} />
-              <col style={{ width: 226 }} />
+              <col style={{ width: shop === '3d-print' ? 292 : 226 }} />
             </colgroup>
             <thead>
               <tr>
@@ -126,13 +130,13 @@ function ShopSection({ shop, groups, machine, toBoards }: { shop: Shop; groups: 
             </thead>
             <tbody>
               {g.items.map((item) => (
-                <MakeRow key={item.moduleId} item={item} group={g} fit={machine?.parts.find((p) => p.moduleId === item.moduleId)} />
+                <MakeRow key={item.moduleId} item={item} group={g} fit={machine?.parts.find((p) => p.moduleId === item.moduleId)} printer={shop === '3d-print' ? machine?.machine : undefined} />
               ))}
             </tbody>
           </table>
         </Block>
       ))}
-      {shop === '3d-print' && <p className="bd-shop-note">Slicing and sending a part to the printer are not in Robot Studio yet: the STL goes to your own slicer, set as each part's print step says — with what the printer's calibration says above.</p>}
+      {shop === '3d-print' && <p className="bd-shop-note">A part is sliced one piece to a file, by PrusaSlicer with the printer's own profiles; the part's own settings and the printer's calibration are laid over them. A sliced part is sent to the printer where Workshop says how files reach it. The STL is there for any other slicer.</p>}
       {shop === 'pcb' && (
         <p className="bd-shop-note">
           A board's substrate is made with its board: it is ordered in{' '}
@@ -147,8 +151,17 @@ function ShopSection({ shop, groups, machine, toBoards }: { shop: Shop; groups: 
   );
 }
 
-function MakeRow({ item, group, fit }: { item: MakeItem; group: MakeGroup; fit?: PartFit }) {
+function MakeRow({ item, group, fit, printer }: { item: MakeItem; group: MakeGroup; fit?: PartFit; printer?: Machine }) {
   const desktop = useApp((s) => s.info?.desktop);
+  // A printed part and the slicer: whether it can be sliced for this printer, and the slice there is.
+  const sliced = useSliceOf(item, printer);
+  const [slicing, setSlicing] = useState(false);
+  const slice = async () => {
+    if (!printer) return;
+    setSlicing(true);
+    await sliceNow(item.moduleId, printer);
+    setSlicing(false);
+  };
   const toast = useApp((s) => s.toast);
   const select = useApp((s) => s.select);
   const setWorkspace = useApp((s) => s.setWorkspace);
@@ -194,18 +207,30 @@ function MakeRow({ item, group, fit }: { item: MakeItem; group: MakeGroup; fit?:
             // The group's recipe is the start of the first step as it is written out: what follows it is this part's own.
             const written = `${s.label} — ${s.note ?? ''}`;
             const note = i === 0 && lead && written.startsWith(lead) ? written.slice(lead.length).trim() : s.note;
+            // A print's numbers as tags: the face on the bed, then what its group does not already say.
+            const facts = (s.facts ?? []).filter((f) => !group.shared?.includes(f));
             return (
               <div key={i} className="bd-way-step">
                 <span className={`bd-op ${i === 0 ? 'shape' : ''}`} title={MAKING_OP[s.op].what}>
                   {s.label}
                 </span>
-                <span className="bd-way-what">{[s.on, note].filter(Boolean).join(' — ') || (i === 0 ? '' : '—')}</span>
+                <span className="bd-way-what">
+                  {facts.length > 0 && (
+                    <span className="wk-facts">
+                      {facts.map((f) => (
+                        <Tag key={f}>{f}</Tag>
+                      ))}
+                    </span>
+                  )}
+                  {[s.on, note].filter(Boolean).join(' — ') || (i === 0 || facts.length ? '' : '—')}
+                </span>
               </div>
             );
           })
         ) : (
           <span className="bd-way-none">{rest ?? 'Its route is not said yet'}</span>
         )}
+        {sliced.result && <SliceLine item={item} result={sliced.result} stale={sliced.stale} machine={printer} />}
       </td>
       <td className="num">{item.mass_g !== undefined ? `${item.mass_g} g` : '—'}</td>
       <td>
@@ -231,6 +256,12 @@ function MakeRow({ item, group, fit }: { item: MakeItem; group: MakeGroup; fit?:
             <span className="bd-nofile" title="Drawn from simple shapes, not as an exact solid">
               No exact solid
             </span>
+          )}
+          {printer && item.formats.includes('stl') && (
+            <button className="bd-file" disabled={!!sliced.why || slicing} title={sliced.why ?? `Slice it for ${printer.name} with PrusaSlicer: its print time, filament and G-code`} onClick={() => void slice()}>
+              {slicing ? <Loader size={11} className="spin" /> : <Slice size={11} />}
+              {sliced.result && !sliced.stale ? 'SLICED' : 'SLICE'}
+            </button>
           )}
         </div>
       </td>
