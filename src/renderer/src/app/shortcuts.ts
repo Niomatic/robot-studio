@@ -67,7 +67,8 @@ export function useShortcuts(): void {
       } else if (mod && key === 'z') {
         e.preventDefault();
         void (e.shiftKey ? redo() : undo());
-      } else if (mod && key === 'y' && s.workspace !== 'code') {
+      } else if (mod && key === 'y') {
+        // Redo in every place (brief 191); in the Code editor Monaco redoes the file itself.
         e.preventDefault();
         void redo();
       } else if (mod && key === 'd' && s.workspace !== 'code') {

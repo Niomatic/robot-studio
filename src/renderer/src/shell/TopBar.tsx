@@ -3,7 +3,8 @@ import { heldPlaces } from '@core/windows';
 import { WORKSPACE_LIST, placeOf } from '@/app/workspaces';
 import { goHome } from '@/features/home/goHome';
 import { tearOff } from '@/features/windows/tearOff';
-import { redo, undo, useApp } from '@/state/store';
+import { scopeName } from '@core/history';
+import { redo, undo, useApp, useHistory } from '@/state/store';
 import { AgentPill, ConnectionPill, HealthPill } from './Pills';
 import { ProjectMenu } from './ProjectMenu';
 
@@ -14,8 +15,8 @@ export function TopBar() {
   const settingsOpen = useApp((s) => s.settingsPage !== null);
   const openSettings = useApp((s) => s.openSettings);
   const setWorkspace = useApp((s) => s.setWorkspace);
-  const canUndo = useApp((s) => s.canUndo);
-  const canRedo = useApp((s) => s.canRedo);
+  // This place's own Undo and Redo (brief 191).
+  const { scope: historyPlace, canUndo, canRedo } = useHistory();
   const theme = useApp((s) => s.theme);
   const setTheme = useApp((s) => s.setTheme);
   // The places that are in a window of their own (brief 115): their tabs stay, and lead there.
@@ -58,10 +59,10 @@ export function TopBar() {
         <HealthPill />
         <AgentPill />
         <span className="sep" />
-        <button className="icon-btn" disabled={!canUndo} title="Undo (Ctrl+Z)" onClick={() => void undo()}>
+        <button className="icon-btn" disabled={!canUndo} title={`Undo in ${scopeName(historyPlace)} (Ctrl+Z)`} onClick={() => void undo()}>
           <Undo2 size={16} />
         </button>
-        <button className="icon-btn" disabled={!canRedo} title="Redo (Ctrl+Y)" onClick={() => void redo()}>
+        <button className="icon-btn" disabled={!canRedo} title={`Redo in ${scopeName(historyPlace)} (Ctrl+Y)`} onClick={() => void redo()}>
           <Redo2 size={16} />
         </button>
         <button className="icon-btn" title={theme === 'dark' ? 'Light window' : 'Dark window'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>

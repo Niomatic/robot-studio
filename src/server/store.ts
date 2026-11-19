@@ -14,12 +14,16 @@ import { libraryModule } from '@core/library';
 import { createProject, makeLookup, newId, normalizeModule, normalizeProject } from '@core/project';
 import type { LibraryError, ProjectState } from '@core/protocol';
 import { shared } from '@core/share';
+import { applyChanges, changesBetween, HistoryConflict, scopeName, scopeOfCommand, type HistoryScope } from '@core/history';
 import type { ActivityEntry, ModuleDef, ModuleLookup, Project, UiState } from '@core/types';
 import { zip } from './package/archive';
 import { PackageFolder } from './package/PackageFolder';
 import { locateProject, newFolder, projectFile, stamp } from './package/locate';
 
 const HISTORY_LIMIT = 200;
+
+/** A change in a place's history (brief 191): the project before and after it, and when it was made and taken back. */
+interface HistoryEntry { scope: HistoryScope; seq: number; before: Project; after: Project; undoneAt?: number }
 const ACTIVITY_LIMIT = 300;
 const SAVE_DELAY_MS = 350;
 /** Consecutive edits of the same firmware file within this window share one undo step. */
@@ -58,8 +62,10 @@ export class ProjectStore extends EventEmitter {
   readonly projectsDir: string;
   readonly libraryDir: string;
 
-  private undoStack: Project[] = [];
-  private redoStack: Project[] = [];
+  // A history for each place (brief 191): what was changed there, as the project before and after; taken back there alone.
+  private undoStacks = new Map<HistoryScope, HistoryEntry[]>();
+  private redoStacks = new Map<HistoryScope, HistoryEntry[]>();
+  private seq = 0;
   private coalesce: { key: string; at: number } | null = null;
   private saveTimer: NodeJS.Timeout | null = null;
   private dirty = false;
@@ -226,22 +232,30 @@ export class ProjectStore extends EventEmitter {
   // ───────────── state ─────────────
 
   get state(): ProjectState {
-    return { project: this.project, rev: this.rev, canUndo: this.undoStack.length > 0, canRedo: this.redoStack.length > 0, filePath: this.filePath };
+    const history: ProjectState['history'] = {};
+    for (const [scope, stack] of this.undoStacks) if (stack.length) history[scope] = { undo: stack.length, redo: 0 };
+    for (const [scope, stack] of this.redoStacks) if (stack.length) history[scope] = { undo: history[scope]?.undo ?? 0, redo: stack.length };
+    const counts = Object.values(history);
+    return { project: this.project, rev: this.rev, canUndo: counts.some((count) => count.undo > 0), canRedo: counts.some((count) => count.redo > 0), history, filePath: this.filePath };
   }
 
-  dispatch(cmd: Command, origin: string): Record<string, unknown> {
+  /**
+   * A change, kept in the history of the place it was made in (brief 191): the window says which; an agent's or a service's goes
+   * to the place that works on what it changes.
+   */
+  dispatch(cmd: Command, origin: string, scope: HistoryScope = scopeOfCommand(cmd)): Record<string, unknown> {
     const { project, result } = applyCommand(this.project, cmd, this.libraryLookup);
     // Typing in one file, or nudging the same joints, is one undo step.
-    const key = cmd.type === 'firmware.write' ? `${origin}:${cmd.partId}:${cmd.path}` : cmd.type === 'joint.move' ? `${origin}:joints:${Object.keys(cmd.values).sort().join(',')}` : null;
-    const now = Date.now();
-    const merge = key !== null && this.coalesce?.key === key && now - this.coalesce.at < COALESCE_MS;
-    if (!merge) {
-      this.undoStack.push(this.project);
-      if (this.undoStack.length > HISTORY_LIMIT) this.undoStack.shift();
-    }
+    const key = cmd.type === 'firmware.write' ? `${scope}:${origin}:${cmd.partId}:${cmd.path}` : cmd.type === 'joint.move' ? `${scope}:${origin}:joints:${Object.keys(cmd.values).sort().join(',')}` : null;
+    const now = Date.now(), stack = this.stackOf(this.undoStacks, scope), top = stack.at(-1);
+    const merge = key !== null && this.coalesce?.key === key && now - this.coalesce.at < COALESCE_MS && !!top;
+    // In the history before the windows are told of the change, so that their Undo counts it.
+    const entry: HistoryEntry = merge ? top! : { scope, seq: ++this.seq, before: this.project, after: this.project };
+    if (!merge) { stack.push(entry); if (stack.length > HISTORY_LIMIT) stack.shift(); }
     this.coalesce = key ? { key, at: now } : null;
-    this.redoStack = [];
+    this.redoStacks.set(scope, []);
     this.commit(project, origin);
+    entry.after = this.project;
     return result;
   }
 
@@ -256,22 +270,58 @@ export class ProjectStore extends EventEmitter {
     return result;
   }
 
-  undo(origin: string): boolean {
-    const prev = this.undoStack.pop();
-    if (!prev) return false;
-    this.redoStack.push(this.project);
+  /**
+   * Takes back the last change of a place (brief 191) — of any place when none is named, the latest. When other places changed the
+   * project since, only what that change touched goes back; when one of them changed the same thing again, it is refused, named.
+   */
+  undo(origin: string, scope?: HistoryScope): boolean {
+    const entry = this.latest(this.undoStacks, scope);
+    if (!entry) return false;
+    const was = this.project, next = was === entry.after ? entry.before : this.across(entry, true);
+    this.undoStacks.get(entry.scope)!.pop();
+    entry.undoneAt = ++this.seq;
+    this.stackOf(this.redoStacks, entry.scope).push(entry);
     this.coalesce = null;
-    this.commit(prev, origin);
+    this.commit(next, origin);
+    // The change as it now stands, on top of what other places did: the two ends differ by it alone.
+    entry.before = this.project; entry.after = was;
     return true;
   }
 
-  redo(origin: string): boolean {
-    const next = this.redoStack.pop();
-    if (!next) return false;
-    this.undoStack.push(this.project);
+  redo(origin: string, scope?: HistoryScope): boolean {
+    const entry = scope === undefined
+      ? [...this.redoStacks.values()].map((stack) => stack.at(-1)).filter((item): item is HistoryEntry => !!item).sort((a, b) => (b.undoneAt ?? 0) - (a.undoneAt ?? 0))[0]
+      : this.redoStacks.get(scope)?.at(-1);
+    if (!entry) return false;
+    const was = this.project, next = was === entry.before ? entry.after : this.across(entry, false);
+    this.redoStacks.get(entry.scope)!.pop();
+    this.stackOf(this.undoStacks, entry.scope).push(entry);
     this.coalesce = null;
     this.commit(next, origin);
+    entry.before = was; entry.after = this.project;
     return true;
+  }
+
+  /** A change taken back (or made again) on top of what other places did since; refused, with whose change is in the way. */
+  private across(entry: HistoryEntry, back: boolean): Project {
+    try {
+      return applyChanges(this.project, changesBetween(entry.before, entry.after), back);
+    } catch (error) {
+      if (!(error instanceof HistoryConflict)) throw error;
+      const later = [...this.undoStacks.values()].flat().filter((other) => other.scope !== entry.scope && other.seq > entry.seq).sort((a, b) => b.seq - a.seq)[0];
+      throw new Error(`${back ? 'Undo' : 'Redo'} in ${scopeName(entry.scope)}: what that change touched was changed again${later ? ` in ${scopeName(later.scope)}` : ''} since. ${later ? `Undo there first.` : 'It cannot be taken back alone.'}`);
+    }
+  }
+
+  private stackOf(stacks: Map<HistoryScope, HistoryEntry[]>, scope: HistoryScope): HistoryEntry[] {
+    let stack = stacks.get(scope);
+    if (!stack) stacks.set(scope, stack = []);
+    return stack;
+  }
+
+  private latest(stacks: Map<HistoryScope, HistoryEntry[]>, scope?: HistoryScope): HistoryEntry | undefined {
+    if (scope !== undefined) return stacks.get(scope)?.at(-1);
+    return [...stacks.values()].map((stack) => stack.at(-1)).filter((item): item is HistoryEntry => !!item).sort((a, b) => b.seq - a.seq)[0];
   }
 
   private commit(project: Project, origin: string): void {
@@ -440,8 +490,8 @@ export class ProjectStore extends EventEmitter {
     this.flush();
     this.folder = folder;
     this.filePath = folder.manifestPath;
-    this.undoStack = [];
-    this.redoStack = [];
+    this.undoStacks.clear();
+    this.redoStacks.clear();
     this.coalesce = null;
     this.ui = { ...this.ui, selection: [], playing: null, boardId: null, schematicSection: 'overview', schematicSheetId: null, schematicAssemblyId: null, schematicList: null };
     this.recoveryPending = false;

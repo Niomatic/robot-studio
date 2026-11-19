@@ -7,6 +7,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { WebSocket, WebSocketServer } from 'ws';
 import type { BuildStepId } from '@core/build';
 import type { Command } from '@core/commands';
+import { isHistoryScope } from '@core/history';
 import { ARCHIVE_EXTENSION } from '@core/package';
 import { DEFAULT_PORT, MCP_PATH, UI_SOCKET_PATH, type ClientRequest, type ServerInfo, type ServerPush } from '@core/protocol';
 import type { PcbDrcResult } from '@core/pcbDrc';
@@ -367,9 +368,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
   const currentProject = (projectId?: string) => { if (projectId !== undefined && projectId !== store.project.id) throw new Error('The project changed before the PCB operation started. Retry on the current board.'); };
   const methods: Record<string, (params: any, from: WindowClient & { ws: WebSocket }) => unknown | Promise<unknown>> = {
-    dispatch: (p: { cmd: Command }) => store.dispatch(p.cmd, 'ui'),
-    undo: () => store.undo('ui'),
-    redo: () => store.redo('ui'),
+    // Each place keeps its own Undo and Redo (brief 191): a window says where a change was made, and which place's history it steps.
+    dispatch: (p: { cmd: Command; scope?: unknown }) => store.dispatch(p.cmd, 'ui', isHistoryScope(p?.scope) ? p.scope : undefined),
+    undo: (p?: { scope?: unknown }) => store.undo('ui', isHistoryScope(p?.scope) ? p.scope : undefined),
+    redo: (p?: { scope?: unknown }) => store.redo('ui', isHistoryScope(p?.scope) ? p.scope : undefined),
     // Windows share what they show of the robot; the place is the main window's alone, so a window of its own never sets it.
     'ui.update': (p: Partial<UiState>, from) => {
       const ui = store.setUi(from.view ? { ...p, workspace: undefined } : p, 'ui');

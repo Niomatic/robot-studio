@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import type { Command } from '@core/commands';
 import { makeLookup } from '@core/project';
 import { schematicNavigation } from '@core/schematicView';
+import { placeScope, type HistoryScope } from '@core/history';
 import { boardSheets, schematicSheetOfPart } from '@core/schematicSheets';
 import { boardOfPart } from '@core/boards';
 import { partIdsInside } from '@core/assembly';
@@ -49,6 +50,8 @@ interface AppState {
   revision: number;
   canUndo: boolean;
   canRedo: boolean;
+  /** How many changes each place can undo and redo (brief 191). */
+  history: Record<string, { undo: number; redo: number }>;
   filePath: string;
   catalog: ModuleDef[];
   libraryErrors: LibraryError[];
@@ -224,6 +227,7 @@ export const useApp = create<AppState>((set, get) => ({
   revision: 0,
   canUndo: false,
   canRedo: false,
+  history: {},
   filePath: '',
   catalog: [],
   libraryErrors: [],
@@ -545,6 +549,7 @@ client.onPush((msg) => {
         revision: msg.rev,
         canUndo: msg.canUndo,
         canRedo: msg.canRedo,
+        history: msg.history ?? {},
         filePath: msg.filePath,
         projectOrigin: 'load',
         catalog: msg.catalog,
@@ -589,6 +594,7 @@ client.onPush((msg) => {
         revision: msg.rev,
         canUndo: msg.canUndo,
         canRedo: msg.canRedo,
+        history: msg.history ?? {},
         filePath: msg.filePath,
         projectOrigin: msg.origin,
         selection,
@@ -707,7 +713,7 @@ client.onPush((msg) => {
 /** Sends a command; shows the server's message as a toast when it is rejected. */
 export async function dispatch<T = Record<string, unknown>>(cmd: Command): Promise<T | null> {
   try {
-    return await client.call<T>('dispatch', { cmd });
+    return await client.call<T>('dispatch', { cmd, scope: historyScope() });
   } catch (e) {
     useApp.getState().toast('error', (e as Error).message);
     return null;
@@ -725,8 +731,26 @@ export async function request<T = unknown>(method: string, params?: unknown): Pr
 
 /** Asks the server to build the boards in the robot again from their PCBs, now (brief 181); it does so by itself once the PCB place is left. */
 export const syncBoards = (): Promise<unknown> => client.call('board.robot.sync').catch((e) => useApp.getState().toast('error', (e as Error).message));
-export const undo = () => request('undo');
-export const redo = () => request('redo');
+/**
+ * Whose Undo and Redo this window uses (brief 191): an editor's of its own, else the place it shows — a window of its own its place,
+ * the main window the place in front. Every change it sends is kept there.
+ */
+function historyScopeOf(workspace: Workspace): HistoryScope {
+  const view = client.view;
+  if (view && 'assembly' in view) return `edit:assembly:${view.assembly}`;
+  if (view && 'part' in view) return `edit:part:${view.part}`;
+  if (view && 'file' in view) return 'code';
+  return placeScope(view && 'place' in view ? view.place : workspace);
+}
+export const historyScope = (): HistoryScope => historyScopeOf(useApp.getState().workspace);
+export const undo = () => request('undo', { scope: historyScope() });
+export const redo = () => request('redo', { scope: historyScope() });
+/** Whether the place in front can undo and redo — the buttons of its bar. */
+export function useHistory(): { scope: HistoryScope; canUndo: boolean; canRedo: boolean } {
+  const scope = historyScopeOf(useApp((state) => state.workspace));
+  const counts = useApp((state) => state.history[scope]);
+  return { scope, canUndo: !!counts?.undo, canRedo: !!counts?.redo };
+}
 
 // ───────────── derived data ─────────────
 

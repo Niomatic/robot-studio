@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import { isEditor, type WindowView } from '@core/windows';
 import { workspaceInfo } from '@/app/workspaces';
 import '@/features/windows/windows.css';
-import { redo, request, undo, useApp } from '@/state/store';
+import { scopeName } from '@core/history';
+import { redo, request, undo, useApp, useHistory } from '@/state/store';
 import { AgentPill, ConnectionPill, HealthPill } from './Pills';
 
 /**
@@ -14,8 +15,8 @@ import { AgentPill, ConnectionPill, HealthPill } from './Pills';
  */
 export function WindowBar({ view }: { view: WindowView }) {
   const project = useApp((s) => s.project!.name);
-  const canUndo = useApp((s) => s.canUndo);
-  const canRedo = useApp((s) => s.canRedo);
+  // This place's own Undo and Redo (brief 191).
+  const { scope: historyPlace, canUndo, canRedo } = useHistory();
   // What is edited here, by its name in the project as it is now.
   const edited = useApp((s) => ('assembly' in view ? s.project!.assemblies.find((a) => a.id === view.assembly)?.name : 'part' in view ? s.project!.parts.find((p) => p.id === view.part)?.name : undefined));
   const place = 'place' in view ? workspaceInfo(view.place) : null;
@@ -47,10 +48,10 @@ export function WindowBar({ view }: { view: WindowView }) {
         <HealthPill />
         <AgentPill />
         <span className="sep" />
-        <button className="icon-btn" disabled={!canUndo} title="Undo (Ctrl+Z)" onClick={() => void undo()}>
+        <button className="icon-btn" disabled={!canUndo} title={`Undo in ${scopeName(historyPlace)} (Ctrl+Z)`} onClick={() => void undo()}>
           <Undo2 size={16} />
         </button>
-        <button className="icon-btn" disabled={!canRedo} title="Redo (Ctrl+Y)" onClick={() => void redo()}>
+        <button className="icon-btn" disabled={!canRedo} title={`Redo in ${scopeName(historyPlace)} (Ctrl+Y)`} onClick={() => void redo()}>
           <Redo2 size={16} />
         </button>
         <button className="icon-btn" title={place ? 'Back into the main window' : 'file' in view ? 'Back into the main window, in Code' : 'Close, and show it in the robot in the main window'} onClick={() => void request('window.dock')}>

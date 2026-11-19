@@ -55,7 +55,8 @@ export const KEYMAP: KeyBinding[] = [
   place('toggleBookmark', 'Toggle Bookmark', ['F11'], 'Code'),
 
   edit('editor.action.copyLinesDownAction', 'Duplicate Line', ['Ctrl+D'], 'Edit'),
-  edit('editor.action.deleteLines', 'Delete Line', ['Ctrl+Y'], 'Edit'),
+  // Ctrl+Y is Redo in every place of the studio (brief 191), the editor too; Delete Line takes VS Code's key.
+  edit('editor.action.deleteLines', 'Delete Line', ['Ctrl+Shift+K'], 'Edit'),
   edit('editor.action.joinLines', 'Join Lines', ['Ctrl+Shift+J'], 'Edit'),
   edit('editor.action.commentLine', 'Comment with Line Comment', ['Ctrl+/'], 'Edit'),
   edit('editor.action.blockComment', 'Comment with Block Comment', ['Ctrl+Shift+/'], 'Edit'),
@@ -95,7 +96,6 @@ export const KEYMAP: KeyBinding[] = [
 /** Monaco's own bindings that JetBrains gives to something else: taken off, so one key does one thing. */
 export const MONACO_REMOVED: { keys: string; command: string }[] = [
   { keys: 'Ctrl+D', command: 'editor.action.addSelectionToNextFindMatch' },
-  { keys: 'Ctrl+Y', command: 'redo' },
   { keys: 'F2', command: 'editor.action.rename' },
   { keys: 'F12', command: 'editor.action.revealDefinition' },
   { keys: 'Ctrl+F12', command: 'editor.action.goToImplementation' },

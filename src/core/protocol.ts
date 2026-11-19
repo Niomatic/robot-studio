@@ -49,6 +49,8 @@ export interface ProjectState {
   rev: number;
   canUndo: boolean;
   canRedo: boolean;
+  /** How many changes each place can undo and redo (brief 191); a place with none is left out. */
+  history: Record<string, { undo: number; redo: number }>;
   filePath: string;
 }
 
