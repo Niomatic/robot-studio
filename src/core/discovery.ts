@@ -6,8 +6,12 @@ import type { PrinterLinkKind } from './printerLink';
  * (src/server/printer/discover.ts).
  */
 
-/** The services a printer's web interface announces itself by, and the kind of link each is. */
+/**
+ * The services a printer's web interface announces itself by, and the kind of link each is. PrusaLink's is what
+ * Prusa's own firmware registers (Prusa-Firmware-Buddy, lib/WUI/mdns: "_prusalink" on TCP, port 80).
+ */
 export const PRINTER_SERVICES: Record<string, PrinterLinkKind> = {
+  '_prusalink._tcp.local': 'prusalink',
   '_octoprint._tcp.local': 'octoprint',
   '_moonraker._tcp.local': 'moonraker',
 };
@@ -20,6 +24,8 @@ export interface FoundPrinter {
   address: string;
   /** What else it says of itself: a version, a model. */
   says?: string;
+  /** A Bambu Lab printer's serial number, which its link takes. */
+  serial?: string;
 }
 
 const PTR = 12, TXT = 16, A = 1, SRV = 33;
@@ -116,5 +122,38 @@ export function foundPrinters(messages: Uint8Array[]): FoundPrinter[] {
     const says = said.get(instance.toLowerCase());
     out.push({ kind, name: instance.split('._')[0], address: `http://${host}${where.port === 80 ? '' : `:${where.port}`}`, ...(says ? { says } : {}) });
   }
-  return out.sort((a, b) => a.name.localeCompare(b.name));
+  // PrusaLink on a Raspberry Pi also announces itself as OctoPrint, for older slicers: one printer, and PrusaLink is what it is.
+  const prusa = new Set(out.filter((p) => p.kind === 'prusalink').map((p) => p.address));
+  return out.filter((p) => p.kind !== 'octoprint' || !prusa.has(p.address)).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * The models Bambu Lab printers name themselves by on the network (DevModel), as Bambu Studio's own printer files
+ * list them (resources/printers). The first seven were seen in notices; the rest are from those files alone.
+ */
+const BAMBU_MODELS: Record<string, string> = {
+  '3DPrinter-X1-Carbon': 'X1 Carbon', '3DPrinter-X1': 'X1', C13: 'X1E', C11: 'P1P', C12: 'P1S', N1: 'A1 mini', N2S: 'A1',
+  N7: 'P2S', O1D: 'H2D', O1E: 'H2D Pro', O1S: 'H2S', O1C: 'H2C', O1C2: 'H2C',
+};
+
+/**
+ * A Bambu Lab printer as it announces itself on the local network: an SSDP notice with its serial number (USN,
+ * bare), its address (Location, bare) and the name it was given. Undefined for a notice of anything else.
+ */
+export function bambuFound(notice: string): FoundPrinter | undefined {
+  const said = new Map<string, string>();
+  for (const line of notice.split(/\r?\n/)) {
+    const at = line.indexOf(':');
+    if (at > 0) said.set(line.slice(0, at).trim().toLowerCase(), line.slice(at + 1).trim());
+  }
+  if (!/bambulab/i.test(`${said.get('nt') ?? ''} ${said.get('st') ?? ''}`)) return undefined;
+  const address = said.get('location')?.replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
+  const serial = said.get('usn');
+  if (!address || !serial) return undefined;
+  const code = said.get('devmodel.bambu.com');
+  const model = code ? (BAMBU_MODELS[code] ?? code) : undefined;
+  // "lan" or "cloud": only a printer in LAN mode can be told to print from here.
+  const mode = said.get('devconnect.bambu.com');
+  const says = [model ? `model=${model}` : '', mode ? `mode=${mode}` : ''].filter(Boolean).join(', ');
+  return { kind: 'bambu', name: said.get('devname.bambu.com') || model || 'Bambu Lab printer', address, serial, ...(says ? { says } : {}) };
 }

@@ -15,6 +15,7 @@ export function LinkFields({ machine }: { machine: Machine }) {
   const [kind, setKind] = useState<PrinterLinkKind | ''>(machine.link?.kind ?? '');
   const [address, setAddress] = useState(machine.link?.address ?? '');
   const [key, setKey] = useState('');
+  const [serial, setSerial] = useState(machine.link?.serial ?? '');
   const [hasKey, setHasKey] = useState(false);
   // What the network answered when it was asked who is a printer: null until asked, 'asking' while it is.
   const [found, setFound] = useState<FoundPrinter[] | 'asking' | null>(null);
@@ -25,14 +26,15 @@ export function LinkFields({ machine }: { machine: Machine }) {
   useEffect(() => {
     setKind(machine.link?.kind ?? '');
     setAddress(machine.link?.address ?? '');
+    setSerial(machine.link?.serial ?? '');
     setKey('');
     void request<string[]>('printer.keys').then((ids) => setHasKey(!!ids?.includes(machine.id)));
   }, [machine]);
 
   const info = kind ? PRINTER_LINK[kind] : undefined;
-  const changed = kind !== (machine.link?.kind ?? '') || address.trim() !== (machine.link?.address ?? '') || key !== '';
+  const changed = kind !== (machine.link?.kind ?? '') || address.trim() !== (machine.link?.address ?? '') || serial.trim() !== (machine.link?.serial ?? '') || key !== '';
   const save = async () => {
-    const saved = await request<Machine>('workshop.setMachine', { id: machine.id, link: kind ? { kind, address } : null });
+    const saved = await request<Machine>('workshop.setMachine', { id: machine.id, link: kind ? { kind, address, ...(kind === 'bambu' && serial.trim() ? { serial: serial.trim() } : {}) } : null });
     if (!saved) return;
     if (key && info && info.key !== 'none') {
       const kept = await request<{ hasKey: boolean }>('printer.setKey', { id: machine.id, key });
@@ -64,13 +66,13 @@ export function LinkFields({ machine }: { machine: Machine }) {
         {info && <input className="input" value={address} placeholder={kind === 'folder' ? `The folder's full path: ${info.example}` : `Its address on your network: ${info.example}`} onChange={(e) => setAddress(e.target.value)} onKeyDown={stop} />}
       </div>
       <div className="wk-found">
-        <button className="btn sm" disabled={found === 'asking'} title="Asks the local network who offers a printer's web interface: OctoPrint and Klipper answer" onClick={() => void look()}>
+        <button className="btn sm" disabled={found === 'asking'} title="Asks the local network who is a printer, for a few seconds: PrusaLink, OctoPrint and Klipper answer, and Bambu Lab printers announce themselves" onClick={() => void look()}>
           <Radar size={13} /> {found === 'asking' ? 'Looking…' : 'Look for printers on this network'}
         </button>
         {Array.isArray(found) && !found.length && <span className="wk-slicer-hint">Nothing announced itself as a printer. A folder — its card or stick — works for every printer.</span>}
         {Array.isArray(found) &&
           found.map((p) => (
-            <button key={p.address} className="wk-found-item" title={`Use it: ${PRINTER_LINK[p.kind].label} at ${p.address}`} onClick={() => (setKind(p.kind), setAddress(p.address))}>
+            <button key={p.address} className="wk-found-item" title={`Use it: ${PRINTER_LINK[p.kind].label} at ${p.address}`} onClick={() => (setKind(p.kind), setAddress(p.address), setSerial(p.serial ?? ''))}>
               <b>{p.name}</b>
               <span>
                 {PRINTER_LINK[p.kind].label} · {p.address}
@@ -81,8 +83,8 @@ export function LinkFields({ machine }: { machine: Machine }) {
       </div>
       {info && info.key !== 'none' && (
         <div className="wk-link-row">
-          <span className="wk-link-key">API key{info.key === 'optional' ? ' (if it asks for one)' : ''}</span>
-          <input className="input" type="password" autoComplete="off" value={key} placeholder={hasKey ? 'A key is kept on this computer — type to replace it' : "As the printer's own settings show it"} onChange={(e) => setKey(e.target.value)} onKeyDown={stop} />
+          <span className="wk-link-key">{kind === 'bambu' ? 'Access code' : `API key${info.key === 'optional' ? ' (if it asks for one)' : ''}`}</span>
+          <input className="input" type="password" autoComplete="off" value={key} placeholder={hasKey ? 'One is kept on this computer — type to replace it' : kind === 'bambu' ? "As the printer's screen shows it, under its network settings" : "As the printer's own settings show it"} onChange={(e) => setKey(e.target.value)} onKeyDown={stop} />
           {hasKey && (
             <button className="btn sm ghost" title="Forget the key kept for this printer" onClick={() => void forget()}>
               Forget
@@ -90,7 +92,13 @@ export function LinkFields({ machine }: { machine: Machine }) {
           )}
         </div>
       )}
-      <span className="wk-slicer-hint">{info ? `${info.label}: ${info.what}.${info.canStart ? ' It can also be told to start the print.' : ''} A printer is reached on your own network only.` : 'With a link, a sliced part is sent from the Make sheet — by you, or by an agent after your yes.'}</span>
+      {kind === 'bambu' && (
+        <div className="wk-link-row">
+          <span className="wk-link-key">Serial number</span>
+          <input className="input" value={serial} placeholder="Needed to start a print: found with it on the network, or on its screen" onChange={(e) => setSerial(e.target.value)} onKeyDown={stop} />
+        </div>
+      )}
+      <span className="wk-slicer-hint">{info ? `${info.label}: ${info.what}.${info.canStart ? (info.startNeeds ? ` To start the print from here it needs ${info.startNeeds}; without, the print is started at the printer.` : ' It can also be told to start the print.') : ''} A printer is reached on your own network only.` : 'With a link, a sliced part is sent from the Make sheet — by you, or by an agent after your yes.'}</span>
       {changed && (
         <div className="wk-actions">
           <button className="btn primary" disabled={!!kind && !address.trim()} onClick={() => void save()}>

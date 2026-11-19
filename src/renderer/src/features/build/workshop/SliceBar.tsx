@@ -139,7 +139,7 @@ export function SliceLine({ item, result, stale, machine }: { item: MakeItem; re
     setSending(true);
     const done = await request<SendResult>('printer.send', { moduleId: item.moduleId, machine: machine.id, start });
     setSending(false);
-    if (done) toast('info', done.started ? `${machine.name} is printing ${done.file}.` : link?.kind === 'folder' ? `Copied to ${done.file}` : `${done.file} is on ${machine.name}.`);
+    if (done) toast('info', done.note ? `${done.file} is on ${machine.name}. ${done.note}` : done.started ? `${machine.name} is printing ${done.file}.` : link?.kind === 'folder' ? `Copied to ${done.file}` : `${done.file} is on ${machine.name}.`);
   };
   return (
     <div className={`wk-slice ${stale ? 'stale' : ''}`}>

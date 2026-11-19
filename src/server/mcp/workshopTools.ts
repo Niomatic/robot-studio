@@ -90,11 +90,11 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
           .optional()
           .describe('A 3D printer\'s profiles in PrusaSlicer, by the names list_slicer_profiles gives: what slice_part slices with. filaments names one filament profile for each material. null takes them away'),
         link: z
-          .object({ kind: z.enum(['folder', 'prusalink', 'octoprint', 'moonraker']), address: z.string() })
+          .object({ kind: z.enum(['folder', 'prusalink', 'octoprint', 'moonraker', 'bambu']), address: z.string(), serial: z.string().optional() })
           .strict()
           .nullable()
           .optional()
-          .describe('How a sliced file reaches a 3D printer, as the person tells you: kind "folder" with the full path of a folder (an SD card, a USB stick), or "prusalink", "octoprint", "moonraker" (Klipper) with the printer\'s address on the local network (http://192.168.1.50) — never an address on the Internet. The API key PrusaLink and OctoPrint ask for is entered by the person in Build → Workshop: never ask for it, and never put it in the address. null takes the link away'),
+          .describe('How a sliced file reaches a 3D printer, as the person tells you: kind "folder" with the full path of a folder (an SD card, a USB stick), or "prusalink", "octoprint", "moonraker" (Klipper) with the printer\'s address on the local network (http://192.168.1.50), or "bambu" (a Bambu Lab printer, reached on the local network by FTP and its own broker) with its address and its "serial" — find_printers gives both — never an address on the Internet. The API key PrusaLink and OctoPrint ask for, and a Bambu Lab printer\'s access code, is entered by the person in Build → Workshop: never ask for it, and never put it in the address. null takes the link away'),
       },
     },
     async (a) => {

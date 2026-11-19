@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foundPrinters, mdnsQuery } from './discovery';
+import { bambuFound, foundPrinters, mdnsQuery } from './discovery';
 
 /** Finding printers on the local network: the question asked, and answers read — built here byte by byte, as a printer's would be. */
 
@@ -11,8 +11,9 @@ const message = (...answers: number[][]): Uint8Array => Uint8Array.from([0, 0, 0
 describe('printers on the local network', () => {
   it('asks who offers a printer\'s web interface, for an answer to itself alone', () => {
     const query = mdnsQuery();
-    expect([...query.subarray(0, 12)]).toEqual([0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0]);
+    expect([...query.subarray(0, 12)]).toEqual([0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0]);
     const text = new TextDecoder().decode(query);
+    expect(text).toContain('_prusalink');
     expect(text).toContain('_octoprint');
     expect(text).toContain('_moonraker');
     // Each question asks for a pointer, with the bit that asks for a direct answer.
@@ -44,5 +45,37 @@ describe('printers on the local network', () => {
     // An instance nobody says where to find is no printer to link; a message cut short is read as far as it goes.
     expect(foundPrinters([first])).toEqual([]);
     expect(foundPrinters([second.subarray(0, 30), new Uint8Array(5)])).toEqual([]);
+  });
+
+  it('finds PrusaLink as Prusa\'s own firmware announces it, and counts a printer once that also answers as OctoPrint', () => {
+    // A printer's own firmware: the service, on port 80, under its host name, and nothing more said.
+    const own = '_prusalink._tcp.local';
+    const mk4 = message(
+      record(name(own), 12, name(`prusa-mk4.${own}`)),
+      record(name(`prusa-mk4.${own}`), 33, [0, 0, 0, 0, ...u16(80), ...name('prusa-mk4.local')]),
+      record(name('prusa-mk4.local'), 1, [192, 168, 1, 50]),
+    );
+    expect(foundPrinters([mk4])).toEqual([{ kind: 'prusalink', name: 'prusa-mk4', address: 'http://192.168.1.50' }]);
+    // PrusaLink on a Raspberry Pi answers under both names, at one address: it is one printer, with PrusaLink.
+    const legacy = '_octoprint._tcp.local';
+    const pi = message(
+      record(name(own), 12, name(`PrusaLink at mk3.${own}`)),
+      record(name(`PrusaLink at mk3.${own}`), 33, [0, 0, 0, 0, ...u16(8080), ...name('mk3.local')]),
+      record(name(legacy), 12, name(`PrusaLink at mk3.${legacy}`)),
+      record(name(`PrusaLink at mk3.${legacy}`), 33, [0, 0, 0, 0, ...u16(8080), ...name('mk3.local')]),
+      record(name('mk3.local'), 1, [192, 168, 1, 51]),
+    );
+    expect(foundPrinters([pi])).toEqual([{ kind: 'prusalink', name: 'PrusaLink at mk3', address: 'http://192.168.1.51:8080' }]);
+  });
+
+  it('reads the notice a Bambu Lab printer sends of itself: its name, its address and its serial number', () => {
+    const notice = ['NOTIFY * HTTP/1.1', 'HOST: 239.255.255.250:1900', 'Server: UPnP/1.0', 'Location: 192.168.1.60', 'NT: urn:bambulab-com:device:3dprinter:1', 'USN: 01S00C123456789', 'Cache-Control: max-age=1800', 'DevModel.bambu.com: C12', 'DevName.bambu.com: Workshop P1S', 'DevConnect.bambu.com: lan', 'DevBind.bambu.com: free', ''].join('\r\n');
+    expect(bambuFound(notice)).toEqual({ kind: 'bambu', name: 'Workshop P1S', address: '192.168.1.60', serial: '01S00C123456789', says: 'model=P1S, mode=lan' });
+    // The X1 Carbon names itself in words.
+    expect(bambuFound(notice.replace('DevModel.bambu.com: C12', 'DevModel.bambu.com: 3DPrinter-X1-Carbon').replace('DevConnect.bambu.com: lan', 'DevConnect.bambu.com: cloud'))).toMatchObject({ says: 'model=X1 Carbon, mode=cloud' });
+    // A model whose code is not known is said by its code; a notice of anything else is nobody's.
+    expect(bambuFound(notice.replace('DevModel.bambu.com: C12', 'DevModel.bambu.com: Z9').replace('DevName.bambu.com: Workshop P1S', 'DevName.bambu.com:'))).toMatchObject({ name: 'Z9', says: 'model=Z9, mode=lan' });
+    expect(bambuFound('NOTIFY * HTTP/1.1\r\nNT: upnp:rootdevice\r\nLocation: http://192.168.1.1:80/x.xml\r\nUSN: uuid:1\r\n')).toBeUndefined();
+    expect(bambuFound('NOTIFY * HTTP/1.1\r\nNT: urn:bambulab-com:device:3dprinter:1\r\n')).toBeUndefined();
   });
 });

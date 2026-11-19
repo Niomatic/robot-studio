@@ -4,7 +4,9 @@ import { PRINTER_LINK, type PrinterLink, type SendResult } from '@core/printerLi
 import type { SliceResult } from '@core/slicing';
 import { machineFor, type Machine } from '@core/workshop';
 import type { Jobs } from '../jobs/Jobs';
+import { zip } from '../package/archive';
 import type { WorkshopService } from '../workshop/WorkshopService';
+import { ftpStore, mqttPublish, overTls, type Open } from './wire';
 
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`;
 
@@ -15,15 +17,37 @@ async function refusal(res: Response): Promise<string> {
   return `HTTP ${res.status} ${res.statusText}${why}${text ? `: ${text}` : ''}`;
 }
 
+/** Where a Bambu Lab printer looks for the G-code of a project file: its first plate. */
+const BAMBU_PLATE = 'Metadata/plate_1.gcode';
+
 /**
- * Hands a sliced file to a printer (brief 174): copied into a folder (an SD card, a USB stick), or uploaded to the
- * printer's own web interface on the local network — PrusaLink, OctoPrint or Klipper's Moonraker — which may be told
- * to start printing it. The key such an interface asks for is kept here, in the data folder, apart from the
- * workshop: it is never sent to a window or an agent. Only a file sliced for that printer, as the part is now, is sent.
+ * What a Bambu Lab printer's broker is told so that it prints a project file on its card: the command as the open
+ * programs that drive these printers send it (bambulabs_api, ha-bambulab; OpenBambuAPI's mqtt.md). The switches
+ * are for the maker's own start G-code; another slicer's G-code reads none of them. No AMS: one spool, as loaded.
+ */
+const bambuPrint = (file: string) => ({
+  print: {
+    sequence_id: '0', command: 'project_file', param: BAMBU_PLATE,
+    project_id: '0', profile_id: '0', task_id: '0', subtask_id: '0', subtask_name: file.replace(/(\.gcode)?\.3mf$/i, ''),
+    file, url: `ftp:///${file}`, md5: '',
+    timelapse: false, bed_type: 'auto', bed_leveling: true, flow_cali: false, vibration_cali: false, layer_inspect: false,
+    use_ams: false, ams_mapping: [0],
+  },
+});
+
+/**
+ * Hands a sliced file to a printer (brief 174): copied into a folder (an SD card, a USB stick), uploaded to the
+ * printer's own web interface on the local network — PrusaLink, OctoPrint or Klipper's Moonraker — or put onto a
+ * Bambu Lab printer's card by FTP; each of them may be told to start printing it. The key such a printer asks for
+ * is kept here, in the data folder, apart from the workshop: it is never sent to a window or an agent. Only a file
+ * sliced for that printer, as the part is now, is sent.
  */
 export class PrinterService {
   private readonly file: string;
   private keys: Record<string, string> = {};
+
+  /** How a Bambu Lab printer is reached: its FTP and MQTT ports over TLS — other ports and plain sockets in the tests. */
+  bambu: { ftp: number; mqtt: number; open: Open } = { ftp: 990, mqtt: 8883, open: overTls };
 
   constructor(private readonly workshop: WorkshopService, private readonly currentSlice: (moduleId: string, machine: Machine) => SliceResult | undefined, private readonly jobs: Jobs, dataDir: string) {
     this.file = join(dataDir, 'printer-keys.json');
@@ -78,7 +102,7 @@ export class PrinterService {
 
     return this.jobs.run({ key: `printer.send:${machine.id}`, label: `Sending ${name} to ${machine.name}`, place: 'build', cancellable: true, mode: 'queue' }, async (job) => {
       job.progress(null, `${megabytes(size)}${start ? ', then printing' : ''}`);
-      const done = (file: string): SendResult => ({ moduleId, machine: machine.id, file, started: start, at: new Date().toISOString() });
+      const done = (file: string, note?: string): SendResult => ({ moduleId, machine: machine.id, file, started: start, at: new Date().toISOString(), ...(note ? { note } : {}) });
       if (link.kind === 'folder') {
         if (!existsSync(link.address) || !statSync(link.address).isDirectory()) throw new Error(`The folder ${link.address} is not there: put the card or the stick in, or name another folder in Workshop.`);
         const target = join(link.address, name);
@@ -88,6 +112,23 @@ export class PrinterService {
       const signal = AbortSignal.any([job.signal, AbortSignal.timeout(180_000)]);
       const headers: Record<string, string> = key ? { 'X-Api-Key': key } : {};
       const body = readFileSync(slice.path);
+      if (link.kind === 'bambu') {
+        // No web interface: the file goes onto its card by FTP over TLS, and its own broker is told to print it. It signs in
+        // as "bblp" with the access code its screen shows.
+        if (start && !link.serial) throw new Error(`To start a print on ${machine.name} its serial number is needed: its broker goes by it. Give it in Build → Workshop → ${machine.name} (agents: set_machine link.serial; find_printers reads it off the network).`);
+        // What its broker starts is a project file: the G-code as the one plate of a 3MF. Without a start the G-code goes
+        // as it is, and is started at the printer's screen.
+        const file = start ? `${name.replace(/\.gcode$/i, '')}.gcode.3mf` : name;
+        try {
+          await ftpStore({ host: link.address, port: this.bambu.ftp, user: 'bblp', password: key!, path: `/${file}`, data: start ? zip({ [BAMBU_PLATE]: body }) : body, signal }, this.bambu.open);
+          if (start) await mqttPublish({ host: link.address, port: this.bambu.mqtt, user: 'bblp', password: key!, topic: `device/${link.serial}/request`, payload: JSON.stringify(bambuPrint(file)), signal }, this.bambu.open);
+        } catch (error) {
+          job.check();
+          throw new Error(`${machine.name} did not take the file at ${link.address}: ${(error as Error).message}. Is it on, on this network, and is the access code the one its screen shows?`);
+        }
+        // Its broker does not say whether it obeyed: newer firmware drops the command unless Developer Mode is on.
+        return done(file, start ? `${machine.name} was told to print it, and does not answer whether it does. With newer firmware it obeys only in LAN Only Mode with Developer Mode switched on at its screen; otherwise the file is on its card, to be started there.` : undefined);
+      }
       let res: Response;
       try {
         if (link.kind === 'prusalink') {
