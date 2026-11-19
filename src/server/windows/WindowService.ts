@@ -66,7 +66,7 @@ export class WindowService extends EventEmitter {
   /** Takes a view out into a window of its own; one that is out already comes forward. */
   open(key: unknown, atCursor = false): StudioWindow {
     const view = parseView(key);
-    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic"), a source file ("file:U1:main.ino"), a sub-assembly ("assembly:A3"), a part ("part:U1") or a made part\'s drawing ("drawing:custom.arm").');
+    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic"), a source file ("file:U1:main.ino"), a sub-assembly ("assembly:A3"), a part ("part:U1"), a made part\'s drawing ("drawing:custom.arm") or a circuit board as it is made ("board:PCB1").');
     const id = viewKey(view);
     if (!this.list.some((w) => w.id === id)) {
       if ('place' in view && !fallbackPlace([...heldPlaces(this.list), view.place])) throw new Error('One place has to stay in the main window.');
@@ -83,6 +83,7 @@ export class WindowService extends EventEmitter {
         const def = this.store.project.customModules.find((m) => m.id === view.drawing);
         if (!def?.manufacturing || def.board || !def.solid) throw new Error(`"${view.drawing}" has no manufacturing drawing: only a part made here with an exact solid has one (a circuit board is made from its PCB).`);
       }
+      if ('board' in view && !(this.store.project.boards ?? []).some((b) => b.id === view.board)) throw new Error(`There is no board ${view.board} in this project.`);
       if (this.list.length >= MAX_WINDOWS) throw new Error(`${MAX_WINDOWS} windows are open already: close one first.`);
     }
     if (!this.shell.open) throw new Error('Opening a window needs the desktop app.');
@@ -134,8 +135,8 @@ export class WindowService extends EventEmitter {
       this.store.setUi({ workspace: view.place }, 'window');
       return this.focus(MAIN_WINDOW);
     }
-    // A drawing goes back to where its part is made.
-    if ('drawing' in view) return this.show('build', { origin: 'window', focus: true });
+    // A drawing, or a board as it is made, goes back to where it is made.
+    if ('drawing' in view || 'board' in view) return this.show('build', { origin: 'window', focus: true });
     // What was edited by itself is shown in the robot again: the sub-assembly opened, or the part selected.
     this.show('assembly', { origin: 'window', focus: true });
     this.store.setUi('assembly' in view ? { focus: view.assembly } : { selection: [view.part] }, 'window');

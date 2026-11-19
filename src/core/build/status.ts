@@ -52,8 +52,8 @@ function programStatus(items: ProgramItem[], firmware: FirmwareState | null): St
   return { state: 'todo', summary: `${summary} · ${left.length} not programmed`, verdict: `${list(left.map((i) => i.partId))} ${left.length === 1 ? 'is' : 'are'} not programmed yet: connect ${left.length === 1 ? 'it' : 'them'} and press Program.` };
 }
 
-/** One board through its four phases: ordered, assembled, tested, programmed. */
-export function boardPhases(board: BoardPlan, issues: Issue[], firmware: FirmwareState | null, first = true): Record<BoardPhase, StepStatus> {
+/** One board through its three phases: ordered, assembled, tested. */
+export function boardPhases(board: BoardPlan, issues: Issue[], first = true): Record<BoardPhase, StepStatus> {
   const b = board.facts;
   const empty: StepStatus = { state: 'none', summary: 'Nothing on the board', verdict: 'Nothing is placed on this board yet. Place its parts in PCB first.' };
   const order = ((): StepStatus => {
@@ -84,8 +84,11 @@ export function boardPhases(board: BoardPlan, issues: Issue[], firmware: Firmwar
     return { state: 'ready', summary, verdict: 'Every rail has a test point: the board can be checked with a multimeter before it goes into the robot.' };
   })();
 
-  return { order, assemble, test, program: programStatus(board.controllers, firmware) };
+  return { order, assemble, test };
 }
+
+/** The boards of the robot that have something placed on them: those that are made. */
+export const madeBoards = (plan: BuildPlan): BoardPlan[] => plan.boards.filter((b) => b.facts);
 
 /** `workshop` is this computer's machines: with it, the made parts are also held to the machine each comes off. */
 export function stepStatus(step: BuildStepId, plan: BuildPlan, issues: Issue[], firmware: FirmwareState | null, workshop?: Workshop): StepStatus {
@@ -98,33 +101,33 @@ export function stepStatus(step: BuildStepId, plan: BuildPlan, issues: Issue[], 
   }
 
   if (step === 'make') {
-    const items = plan.make.flatMap((g) => g.items);
-    if (!items.length) return { state: 'none', summary: 'Nothing to make', verdict: 'Every part of this robot is bought: there is nothing to make.' };
+    // A circuit board's substrate is in the parts list as a made part; it is told as its board.
+    const items = plan.make.flatMap((g) => g.items).filter((i) => !i.boardId);
+    const boards = madeBoards(plan);
+    if (!items.length && !boards.length) return { state: 'none', summary: 'Nothing to make', verdict: 'Every part of this robot is bought, and nothing is placed on a circuit board: there is nothing to make.' };
     const pieces = items.reduce((n, i) => n + i.quantity, 0);
-    const summary = `${plural(items.length, 'custom part')} · ${plural(pieces, 'piece')}`;
+    const summary = [items.length && `${plural(items.length, 'custom part')} · ${plural(pieces, 'piece')}`, boards.length && plural(boards.length, 'board')].filter(Boolean).join(' · ');
     const missing = items.filter((i) => !i.formats.length);
     if (missing.length) return { state: 'todo', summary, verdict: `${list(missing.map((i) => i.name))} ${missing.length === 1 ? 'has' : 'have'} no exact geometry, so no file can be written for ${missing.length === 1 ? 'it' : 'them'}.` };
     const unsaid = makeIssues(issues);
     if (unsaid.length) return { state: 'todo', summary: `${summary} · ${plural(unsaid.length, 'thing')} unsaid`, verdict: `${plural(unsaid.length, 'thing')} about how these parts are made ${unsaid.length === 1 ? 'is' : 'are'} not said yet, or cannot be made as designed: a workshop would have to ask.` };
     const large = workshop ? tooBig(shopMachines(plan.make, workshop)) : [];
     if (large.length) return { state: 'todo', summary: `${summary} · ${large.length} too large`, verdict: `${list(large.map((l) => l.part))} ${large.length === 1 ? 'does' : 'do'} not fit ${list([...new Set(large.map((l) => l.machine))])}: make ${large.length === 1 ? 'it' : 'them'} in pieces, or on a larger machine.` };
+    const orders = boards.map((b) => boardPhases(b, issues, b === plan.boards[0]).order);
+    const waiting = boards.filter((_, i) => orders[i].state === 'todo');
+    if (waiting.length) return { state: 'todo', summary: `${summary} · ${waiting.length === 1 ? 'board' : `${waiting.length} boards`} not ready`, verdict: boards.length === 1 ? orders[0].verdict : `${list(waiting.map((b) => b.name))} ${waiting.length === 1 ? 'is' : 'are'} not ready to order yet.` };
     const printed = plan.make.filter((g) => g.shop === '3d-print' && g.material && g.mass_g > 0);
     const material = printed.length ? ` · about ${printed.map((g) => `${grams(g.mass_g)} of ${g.material}`).join(' and ')}` : '';
-    return { state: 'ready', summary, verdict: `Every made part has its files and says how it is made${material}.` };
+    const parts = items.length ? `Every made part has its files and says how it is made${material}` : '';
+    const ready = boards.length ? `${boards.length === 1 ? 'the board is' : 'the boards are'} ready to order` : '';
+    const sentence = [parts, ready].filter(Boolean).join(', and ');
+    return { state: 'ready', summary, verdict: `${sentence[0].toUpperCase()}${sentence.slice(1)}.` };
   }
 
-  if (step === 'boards') {
-    const boards = plan.boards.filter((b) => b.facts);
+  if (step === 'program') {
     const all = controllersOf(plan);
-    if (!boards.length && !all.length) return { state: 'none', summary: 'No board yet', verdict: 'Nothing is placed on a circuit board and the robot has no controller yet.' };
-    const phases = boards.map((b) => boardPhases(b, issues, firmware, b === plan.boards[0]));
-    const loose = programStatus(plan.controllers, firmware);
-    const summary = [boards.length && plural(boards.length, 'board'), all.length && plural(all.length, 'controller')].filter(Boolean).join(' · ');
-    const waiting = boards.filter((_, i) => phases[i].order.state === 'todo');
-    if (waiting.length) return { state: 'todo', summary: `${summary} · not ready to order`, verdict: boards.length === 1 ? phases[0].order.verdict : `${list(waiting.map((b) => b.name))} ${waiting.length === 1 ? 'is' : 'are'} not ready to order yet.` };
-    const unprogrammed = [...phases.map((p) => p.program), loose].find((s) => s.state === 'todo');
-    if (unprogrammed) return { state: 'todo', summary: `${summary} · to program`, verdict: unprogrammed.verdict };
-    return { state: 'ready', summary, verdict: boards.length ? `${boards.length === 1 ? 'The board is' : 'The boards are'} ready to order${all.length ? ', and every controller is programmed or has its files' : ''}.` : loose.verdict };
+    if (!all.length) return { state: 'none', summary: 'No controller', verdict: 'The robot has no controller yet: nothing is programmed.' };
+    return programStatus(all, firmware);
   }
 
   if (step === 'assemble') {

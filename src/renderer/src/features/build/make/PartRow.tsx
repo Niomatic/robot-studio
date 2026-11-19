@@ -52,7 +52,7 @@ export function PartRow({ item, group, fit, machine, open, onToggle }: { item: M
         </span>
         <span className="mk-route">
           {group.shop === 'pcb' ? (
-            <span className="mk-op shape" title="Made with its board, from the fabrication files of step 3">
+            <span className="mk-op shape" title="Made by a board house from its board's fabrication files">
               <CircuitBoard size={12} />
               Board house
             </span>

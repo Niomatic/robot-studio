@@ -173,7 +173,7 @@ describe('windows of their own', () => {
 
     await expect(main.ask('window.open', { view: 'place:controls' })).rejects.toThrow(/Not something a window can show/);
     await expect(tool('open_window', { file: { partId: 'NOPE', path: 'main.ino' } })).rejects.toThrow(/no part NOPE/);
-    await expect(tool('open_window', {})).rejects.toThrow(/exactly one of place, file, assembly, part or drawing/);
+    await expect(tool('open_window', {})).rejects.toThrow(/exactly one of place, file, assembly, part, drawing or board/);
     await expect(tool('open_window', { place: 'pcb', part })).rejects.toThrow(/exactly one of/);
     await expect(tool('close_window', { id: 'place:pcb' })).rejects.toThrow(/No window/);
 

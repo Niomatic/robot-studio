@@ -2,24 +2,25 @@ import { useState } from 'react';
 import type { BuildStepId } from '@core/build';
 import { AppsSheet } from './AppsSheet';
 import { AssembleSheet } from './AssembleSheet';
-import { BoardsSheet } from './BoardsSheet';
 import { BuildPanel } from './BuildPanel';
 import { BuySheet } from './BuySheet';
 import { MakeSheet } from './MakeSheet';
+import { ProgramSheet } from './ProgramSheet';
 import { scrollToBlock, type BuildSheet } from './SheetHead';
 import { useBuildFolder, useBuildPlan } from './useBuild';
 import { WorkshopDialog } from './workshop/WorkshopDialog';
 import './build.css';
 
-const SHEETS: Record<BuildStepId, typeof BuySheet> = { buy: BuySheet, make: MakeSheet, boards: BoardsSheet, assemble: AssembleSheet, apps: AppsSheet };
+const SHEETS: Record<BuildStepId, typeof BuySheet> = { buy: BuySheet, make: MakeSheet, program: ProgramSheet, assemble: AssembleSheet, apps: AppsSheet };
 
 /** The sheet shown, kept while the person visits other places. */
 let lastSheet: BuildSheet = 'buy';
 
 /**
- * The Build place (briefs 94–98, 133, 174): everything it takes to build the robot, in the order it is
- * done — buy, make, the circuit boards, assemble, the apps that go with it — read from the design. On
- * the left the steps (or the build folder as files), on the right the sheet of one of them.
+ * The Build place (briefs 94–98, 133, 174, 214): everything it takes to build the robot, in the order it is
+ * done — buy; make the custom parts and the circuit boards; program the controllers; assemble; the apps that go
+ * with it — read from the design. On the left the steps (or the build folder as files), on the right the sheet
+ * of one of them.
  */
 export function BuildView() {
   const { plan, status } = useBuildPlan();

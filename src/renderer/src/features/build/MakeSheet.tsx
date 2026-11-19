@@ -1,10 +1,11 @@
 import { Clapperboard, ClipboardList, Layers } from 'lucide-react';
-import { makeIssues, shopMachines } from '@core/build';
+import { boardPhases, madeBoards, makeIssues, shopMachines } from '@core/build';
 import { SHOPS } from '@core/shops';
 import { coreOf, slicerName } from '@core/slicing';
 import type { Issue } from '@core/types';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { BenchSection } from './make/BenchSection';
+import { BoardsSection } from './make/BoardsSection';
 import { MakeNext } from './make/MakeNext';
 import { makeProgress, type MakeAction } from './make/makeProgress';
 import { ShopSection } from './make/ShopSection';
@@ -16,17 +17,23 @@ import { useWorkshop } from './workshop/useWorkshop';
 import { simulateFile } from '@/features/toolpath/openToolpath';
 
 /**
- * Step 2 (briefs 174, 203): what is made for this robot. At the top the one thing to do next and the path of the step;
- * then each shop with its machine, drawn, and its parts — a row each, opened on a click; then the work at the bench.
+ * Step 2 (briefs 174, 203, 214): what is made for this robot. At the top the one thing to do next and the path of the
+ * step; then each shop with its machine, drawn, and its parts — a row each, opened on a click; then the circuit boards,
+ * each opening in a window of its own; then the work at the bench.
  */
-export function MakeSheet({ plan, status, folder, show }: SheetProps) {
+export function MakeSheet({ plan, status, folder }: SheetProps) {
   const unsaid = makeIssues(useIssues());
+  const openWindow = useApp((s) => s.openWindow);
   const lookup = useLookup();
   const slicer = useSlicer();
   const busy = useSlicing();
   const openWorkshop = useApp((s) => s.setWorkshopDialog);
   const desktop = useApp((s) => s.info?.desktop);
-  const shops = SHOPS.filter((s) => plan.make.some((g) => g.shop === s));
+  // A board's substrate is told as its board, below the shops.
+  const shops = SHOPS.filter((s) => s !== 'pcb' && plan.make.some((g) => g.shop === s));
+  const boards = madeBoards(plan);
+  const issues = useIssues();
+  const waiting = boards.find((b) => boardPhases(b, issues, b === plan.boards[0]).order.state === 'todo');
   // Each shop's machine in this computer's workshop, and whether its parts fit it (brief 174).
   const machines = shopMachines(plan.make, useWorkshop());
 
@@ -38,7 +45,8 @@ export function MakeSheet({ plan, status, folder, show }: SheetProps) {
   const core = coreOf(printer?.slicer);
   const last = folder.state?.last;
   const checks = makeProgress({
-    parts: plan.make.reduce((n, g) => n + g.items.length, 0),
+    parts: plan.make.reduce((n, g) => n + g.items.filter((i) => !i.boardId).length, 0),
+    ...(boards.length ? { boards: { count: boards.length, ...(waiting ? { waiting: { id: waiting.id, name: waiting.name, why: boardPhases(waiting, issues, waiting === plan.boards[0]).order.verdict } } : {}) } } : {}),
     unsaid: unsaid.length,
     machines,
     ...(printed.length ? { printing: { parts: printed.length, sliced: counts?.current.length ?? 0, slicer: slicerName(core), slicerReady: !slicer.known || !!slicer.cores[core]?.available, ...(printer ? { printer: { id: printer.id, name: printer.name } } : {}) } } : {}),
@@ -48,6 +56,7 @@ export function MakeSheet({ plan, status, folder, show }: SheetProps) {
     if (a.kind === 'unsaid') scrollToBlock('make-unsaid');
     else if (a.kind === 'workshop') openWorkshop({ ...(a.adding ? { adding: a.adding } : {}), ...(a.machine ? { machine: a.machine } : {}), ...(a.tab ? { tab: a.tab } : {}) });
     else if (a.kind === 'slice' && printer && counts) void sliceParts(printer, counts.open);
+    else if (a.kind === 'board') openWindow({ board: a.board });
     else if (a.kind === 'export') void folder.write(['make']);
     else if (a.kind === 'reveal') folder.reveal();
   };
@@ -55,7 +64,7 @@ export function MakeSheet({ plan, status, folder, show }: SheetProps) {
 
   return (
     <>
-      <SheetHead step="make" icon={Layers} title="Make the custom parts" lead="Every part made for this robot, by the machine it comes off — with its files, and the work done at the bench afterwards." status={status}>
+      <SheetHead step="make" icon={Layers} title="Make the parts and the boards" lead="Every part made for this robot, by the machine it comes off, with its files and the work at the bench afterwards — and every circuit board: ordered, soldered, checked." status={status}>
         {desktop && (
           <button className="btn" title="Plays a G-code program of your own as its machine will run it: a 3D printer's, a mill's, a router's or a laser's" onClick={() => void simulateFile()}>
             <Clapperboard size={14} />
@@ -65,12 +74,13 @@ export function MakeSheet({ plan, status, folder, show }: SheetProps) {
         {plan.make.length > 0 && <ExportButton folder={folder} steps={['make']} label="Export make files" />}
       </SheetHead>
       <div className="bd-body">
-        {!plan.make.length && <p className="bd-none">Every part of this robot is bought. A part made for it — in Parts, or by an agent — appears here with its files.</p>}
-        {plan.make.length > 0 && <MakeNext checks={checks} act={act} busy={working} />}
+        {!plan.make.length && !boards.length && <p className="bd-none">Every part of this robot is bought, and nothing is placed on a circuit board. A part made for it — in Parts, or by an agent — and a board designed in PCB appear here with their files.</p>}
+        {(plan.make.length > 0 || boards.length > 0) && <MakeNext checks={checks} act={act} busy={working} />}
         {unsaid.length > 0 && <Unsaid issues={unsaid} />}
         {shops.map((shop) => (
-          <ShopSection key={shop} shop={shop} groups={plan.make.filter((g) => g.shop === shop)} machine={machines.find((m) => m.shop === shop)} toBoards={() => show('boards')} />
+          <ShopSection key={shop} shop={shop} groups={plan.make.filter((g) => g.shop === shop)} machine={machines.find((m) => m.shop === shop)} />
         ))}
+        <BoardsSection plan={plan} />
         {plan.bench.length > 0 && <BenchSection bench={plan.bench} />}
       </div>
     </>

@@ -30,7 +30,7 @@ export function PartSpec({ item, group, def, fit, machine, printer }: { item: Ma
           </p>
         )}
         {group.shop === 'pcb' ? (
-          <p className="mk-muted">Made by a board house together with its copper, from the fabrication files of step 3 · Circuit boards.</p>
+          <p className="mk-muted">Made by a board house together with its copper, from its board's fabrication files — Make → Circuit boards.</p>
         ) : item.steps.length ? (
           <ol className="mk-steps">
             {item.steps.map((s, i) => {

@@ -54,23 +54,24 @@ describe('the build folder', () => {
       '2-make/3d-print/bracket_x2.3mf',
       '2-make/3d-print/bracket_x2.step',
       '2-make/3d-print/bracket_x2-drawing.pdf',
-      '3-boards/pcb1-main-board/fabrication/build-bot-pcb1-gerbers.zip',
-      '3-boards/pcb1-main-board/fabrication/stackup.json',
-      '3-boards/pcb1-main-board/assembly/bom.csv',
-      '3-boards/pcb1-main-board/assembly/positions.csv',
-      '3-boards/pcb1-main-board/main-board.kicad_pcb',
+      '2-make/boards/pcb1-main-board/fabrication/build-bot-pcb1-gerbers.zip',
+      '2-make/boards/pcb1-main-board/fabrication/stackup.json',
+      '2-make/boards/pcb1-main-board/assembly/bom.csv',
+      '2-make/boards/pcb1-main-board/assembly/positions.csv',
+      '2-make/boards/pcb1-main-board/assembly/assembly-guide.html',
+      '2-make/boards/pcb1-main-board/main-board.kicad_pcb',
       '1-buy/shopping-list.pdf',
       '1-buy/shopping-list.csv',
       '4-assemble/assembly.txt',
       'README.txt',
     ])
       expect(paths).toContain(path);
-    expect(paths.some((p) => /^3-boards\/pcb1-[a-z-]+\/fabrication\/gerbers\//.test(p))).toBe(true);
+    expect(paths.some((p) => /^2-make\/boards\/pcb1-[a-z-]+\/fabrication\/gerbers\//.test(p))).toBe(true);
     // Each board has what is checked before it goes into the robot, beside what it is made and soldered from.
-    expect(paths.some((p) => /^3-boards\/pcb1-[a-z-]+\/test\/bring-up\.txt$/.test(p))).toBe(true);
-    expect(paths.some((p) => /^3-boards\/pcb1-[a-z-]+\/assembly\/positions\.csv$/.test(p))).toBe(true);
+    expect(paths.some((p) => /^2-make\/boards\/pcb1-[a-z-]+\/test\/bring-up\.txt$/.test(p))).toBe(true);
+    expect(paths.some((p) => /^2-make\/boards\/pcb1-[a-z-]+\/assembly\/positions\.csv$/.test(p))).toBe(true);
     const sketch = paths.find((p) => p.endsWith('/main/main.ino'))!;
-    expect(sketch).toMatch(/^3-boards\/(pcb1-[a-z-]+\/program|bought-boards)\/U\d+-arduino-nano\/main\/main\.ino$/);
+    expect(sketch).toMatch(/^3-program\/U\d+-arduino-nano\/main\/main\.ino$/);
     expect(readFileSync(join(folder, sketch.replace('main.ino', 'pins.h')), 'utf8')).toContain('9'); // the servo's pin, from the wiring
     expect(readFileSync(join(folder, '1-buy/shopping-list.pdf'), 'latin1').startsWith('%PDF-1.4')).toBe(true);
     expect(readFileSync(join(folder, '2-make/3d-print/bracket_x2.step'), 'utf8')).toContain('ISO-10303-21');
@@ -105,9 +106,9 @@ describe('the build folder', () => {
     const solids = new SolidService(store, localKernel, dataDir);
     const broken = { fabricationFiles: () => Promise.reject(new Error('The EDA core is not installed')) } as unknown as BoardService;
     const half = new BuildService(store, solids, broken, new FirmwareService(store, dataDir), join(dataDir, 'half'), new DrawingService(store, localKernel, solids));
-    await expect(half.export(['make', 'boards'])).rejects.toThrow(/EDA core/);
+    await expect(half.export(['make', 'program'])).rejects.toThrow(/EDA core/);
     const manifest = JSON.parse(readFileSync(join(half.state.folder, 'build.json'), 'utf8'));
     expect(manifest.files.map((f: { path: string }) => f.path)).toContain('2-make/3d-print/bracket_x1.stl');
-    expect((await half.export(['make'])).files.length).toBeGreaterThan(0);
+    expect((await half.export(['buy'])).files.length).toBeGreaterThan(0);
   }, 120_000);
 });

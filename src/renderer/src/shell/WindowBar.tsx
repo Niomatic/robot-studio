@@ -1,4 +1,4 @@
-import { Bot, Box, DraftingCompass, FileCode, Folder, PanelTopClose, Redo2, Undo2 } from 'lucide-react';
+import { Bot, Box, CircuitBoard, DraftingCompass, FileCode, Folder, PanelTopClose, Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { isEditor, type WindowView } from '@core/windows';
 import { workspaceInfo } from '@/app/workspaces';
@@ -18,11 +18,11 @@ export function WindowBar({ view }: { view: WindowView }) {
   // This place's own Undo and Redo (brief 191).
   const { scope: historyPlace, canUndo, canRedo } = useHistory();
   // What is edited here, by its name in the project as it is now.
-  const edited = useApp((s) => ('assembly' in view ? s.project!.assemblies.find((a) => a.id === view.assembly)?.name : 'part' in view ? s.project!.parts.find((p) => p.id === view.part)?.name : 'drawing' in view ? s.project!.customModules.find((m) => m.id === view.drawing)?.name : undefined));
+  const edited = useApp((s) => ('assembly' in view ? s.project!.assemblies.find((a) => a.id === view.assembly)?.name : 'part' in view ? s.project!.parts.find((p) => p.id === view.part)?.name : 'drawing' in view ? s.project!.customModules.find((m) => m.id === view.drawing)?.name : 'board' in view ? s.project!.boards?.find((b) => b.id === view.board)?.name : undefined));
   const place = 'place' in view ? workspaceInfo(view.place) : null;
-  const Icon = place?.icon ?? ('assembly' in view ? Folder : 'part' in view ? Box : 'drawing' in view ? DraftingCompass : FileCode);
-  const name = place ? place.label : 'file' in view ? view.file.path : (edited ?? ('assembly' in view ? 'Sub-assembly' : 'Part'));
-  const badge = 'file' in view ? view.file.partId : 'assembly' in view ? view.assembly : 'part' in view ? view.part : 'drawing' in view ? 'Drawing' : null;
+  const Icon = place?.icon ?? ('assembly' in view ? Folder : 'part' in view ? Box : 'drawing' in view ? DraftingCompass : 'board' in view ? CircuitBoard : FileCode);
+  const name = place ? place.label : 'file' in view ? view.file.path : (edited ?? ('assembly' in view ? 'Sub-assembly' : 'board' in view ? 'Circuit board' : 'Part'));
+  const badge = 'file' in view ? view.file.partId : 'assembly' in view ? view.assembly : 'part' in view ? view.part : 'drawing' in view ? 'Drawing' : 'board' in view ? 'Making' : null;
 
   // The taskbar and Alt+Tab tell the windows apart by this.
   useEffect(() => {

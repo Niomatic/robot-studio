@@ -1,4 +1,4 @@
-/* The Build place (briefs 94–98, 174): the five steps on the left, the sheet of one step on the right.
+/* The Build place (briefs 94–98, 174, 214): the five steps on the left, the sheet of one step on the right.
    Every class starts with bd- : short class names are global in this window. */
 
 .bd-place { position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 45%, var(--bg-2), var(--bg-0) 72%); }
@@ -29,13 +29,20 @@
 .bd-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
 .bd-step.ready .bd-dot { background: var(--ok); }
 .bd-step.todo .bd-dot { background: var(--warn); }
-.bd-subs { margin: 0 0 6px 38px; padding-left: 8px; border-left: 1px solid var(--line); }
-.bd-subs button { display: flex; gap: 8px; width: 100%; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text-2); font-size: 12.5px; text-align: left; cursor: pointer; }
-.bd-subs button:hover { background: var(--bg-3); color: var(--text); }
-/* A heading of the places under it: where a kind of app runs. */
-.bd-subs button.head { color: var(--text); font-weight: 600; }
-.bd-subs button.child { padding-left: 18px; }
-.bd-count { margin-left: auto; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.bd-steps .bd-step-wrap { padding-bottom: 4px; }
+/* What a step holds, at a glance (brief 214): a few of its things as pictures, overlapping, then three dots. */
+.bd-strip { display: flex; align-items: center; margin: -1px 0 8px 38px; padding-left: 10px; }
+.bd-orb { position: relative; flex: none; width: 38px; height: 38px; margin-left: -10px; padding: 0; display: grid; place-items: center; overflow: hidden; border: 2px solid var(--bg-1); border-radius: 50%; background: var(--bg-2); color: var(--text-3); cursor: pointer; transition: transform 0.12s, z-index 0s; }
+.bd-orb:hover { transform: translateY(-2px) scale(1.12); z-index: 20 !important; border-color: var(--accent); }
+.bd-orb .pt-thumb, .bd-orb .bd-scene, .bd-orb .bd-avatar { width: 100% !important; height: 100% !important; border-radius: 50% !important; box-shadow: none; }
+.bd-orb.more { background: var(--bg-3); color: var(--text-2); font-weight: 700; font-size: 15px; letter-spacing: 0.05em; line-height: 1; }
+.bd-orb.more span { margin-top: -5px; }
+.bd-step.on + .bd-strip .bd-orb { border-color: var(--bg-1); }
+/* Parts drawn where they stand: a sub-assembly, or a step with what was fitted before faded. */
+.bd-scene { flex: none; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--text) 11%, var(--bg-1)), color-mix(in srgb, var(--text) 3%, var(--bg-2)) 80%); }
+.bd-scene img { width: 100%; height: 100%; object-fit: contain; }
+.bd-scene.busy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--text) 7%, transparent) 50%, transparent 80%); background-size: 200% 100%; animation: pt-shimmer 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .bd-scene.busy::after { animation: none; } .bd-orb { transition: none; } }
 
 .bd-tree { font-size: 12.5px; }
 .bd-row { display: flex; align-items: center; gap: 6px; width: 100%; height: 24px; padding-right: 6px; border: 0; border-radius: 5px; background: none; color: var(--text-2); text-align: left; white-space: nowrap; cursor: pointer; }
@@ -173,8 +180,6 @@
 .bd-tag.ok { background: var(--ok-soft); color: var(--ok); }
 .bd-tag.warn { background: var(--warn-soft); color: var(--warn); }
 td > .bd-tag + .bd-tag { margin-left: 4px; }
-.bd-toolline { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 0 8px; color: var(--text-3); font-size: 12px; }
-.bd-toolline > span:first-of-type { margin-right: 2px; }
 
 /* a note that warns */
 .bd-note.warn { border-color: color-mix(in srgb, var(--warn) 35%, transparent); background: var(--warn-soft); }
@@ -195,8 +200,7 @@ td > .bd-tag + .bd-tag { margin-left: 4px; }
 .bd-rules-table { max-width: 560px; margin-top: 12px; }
 .bd-rules-table p, .bd-rules-src { margin: 6px 0 0; color: var(--text-3); font-size: 12px; }
 
-/* a board's four phases, on the app's tabs */
-.bd-phases { margin-top: 12px; }
+/* a board's three phases, on the app's tabs (its window), and its bring-up checklist */
 .bd-phase-n { flex: none; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); color: var(--text-3); font-size: 10px; font-weight: 700; }
 .bd-phase-n.ready { border-color: var(--ok); color: var(--ok); }
 .bd-phase-n.todo { border-color: var(--warn); color: var(--warn); }
@@ -207,29 +211,7 @@ td > .bd-tag + .bd-tag { margin-left: 4px; }
 .bd-checklist li:last-child { border-bottom: 0; }
 .bd-check-n { flex: none; width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; border: 1.5px solid var(--line-strong); color: var(--text-3); font-size: 11px; font-weight: 700; }
 
-/* the assembly: written steps as a line from first to last, then the kits */
-.bd-timeline { margin: 0; padding: 0; list-style: none; }
-.bd-tl-step { position: relative; display: flex; gap: 12px; padding-bottom: 14px; }
-.bd-tl-step:not(:last-child)::before { content: ''; position: absolute; left: 11.5px; top: 26px; bottom: 2px; width: 1.5px; background: var(--line); }
-.bd-tl-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; }
-.bd-tl-body { flex: 1; min-width: 0; }
-.bd-tl-head { display: flex; align-items: center; gap: 8px; min-height: 24px; }
-.bd-tl-head h4 { margin: 0; font-size: 13.5px; font-weight: 650; }
-.bd-tl-head .btn { margin-left: auto; }
-.bd-tl-body p { margin: 2px 0 8px; color: var(--text-2); line-height: 1.5; white-space: pre-line; }
-.bd-kit { display: flex; flex-wrap: wrap; gap: 5px; }
-.bd-kit-line { display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-2); color: var(--text); font-size: 12px; white-space: nowrap; }
-.bd-kit-line b { font-weight: 650; font-variant-numeric: tabular-nums; }
-.bd-kit-line i { padding: 0 4px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); font: 600 9.5px var(--mono); font-style: normal; text-transform: uppercase; }
-.bd-kit-line.fastener { background: none; color: var(--text-2); }
-.bd-kit-label { margin: 8px 0 4px; font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
-.bd-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 10px; }
-.bd-stage { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); scroll-margin-top: 12px; }
-.bd-stage header { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
-.bd-stage-n { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--bg-3); color: var(--text); font-size: 11.5px; font-weight: 700; }
-.bd-stage-text { flex: 1; min-width: 0; }
-.bd-stage-text h4 { margin: 0; font-size: 13.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bd-stage-text span { display: block; color: var(--text-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the assembly: the wires are laid last (the steps and the kits are assemble/assemble.css) */
 .bd-wires-last { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); color: var(--text-2); }
 .bd-wires-last svg { flex: none; color: var(--text-3); }
 .bd-wires-last b { color: var(--text); }
@@ -261,3 +243,5 @@ td > .bd-tag + .bd-tag { margin-left: 4px; }
 .bd-sect-count { flex: none; display: flex; flex-direction: column; align-items: flex-end; color: var(--text-3); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bd-sect-count b { color: var(--text); font-size: 18px; font-weight: 650; line-height: 1.1; }
 .bd-sect-count i { font-style: normal; }
+.bd-sect-link { display: inline-flex; align-items: center; gap: 7px; }
+.bd-sect-link .pt-thumb { border-radius: 5px; }

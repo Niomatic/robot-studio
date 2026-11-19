@@ -46,9 +46,9 @@ it('writes a board in each format it is made from, by KiCad, where it is asked t
     await files.write(undefined, 'kicad', out('board-kicad.zip'));
     const project = zipNames(readFileSync(out('board-kicad.zip')));
     for (const ext of ['.kicad_pcb', '.kicad_pro']) expect(project.some((n) => n.endsWith(ext)), `${ext} in ${project.join(', ')}`).toBe(true);
-    // Assembly: the parts list and where each part sits, with or without KiCad.
+    // Assembly: the parts list and where each part sits, with or without KiCad — and the guide of what goes where (brief 214).
     await files.write(undefined, 'assembly', out('board-assembly.zip'));
-    expect(zipNames(readFileSync(out('board-assembly.zip')))).toEqual(['bom.csv', 'positions.csv']);
+    expect(zipNames(readFileSync(out('board-assembly.zip')))).toEqual(['bom.csv', 'positions.csv', 'assembly-guide.html']);
     // Never a format a board is not made from.
     await expect(files.write(undefined, 'step' as never, out('board.step'))).rejects.toThrow(/not a board's format/);
   } finally { kicad.close(); }

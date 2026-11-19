@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardPhases, bringUp, buildPlan, makeGroupTitle, makeIssues, plannedFiles, refRanges, shopMachines, stepLine, stepStatus, unfitted, type BuildStepId, type KitLine } from '@core/build';
+import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardFiles, boardPhases, bringUp, buildPlan, makeGroupTitle, makeIssues, plannedFiles, refRanges, shopMachines, solderGroups, stepLine, stepStatus, unfitted, type BuildStepId, type KitLine } from '@core/build';
 import { MAX_ASSEMBLY_STEPS } from '@core/commands/assemblySteps';
 import { extensionSummary } from '@core/commands/extensions';
 import { PLATFORM_INFO } from '@core/extensions';
@@ -23,7 +23,7 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
     'get_build_plan',
     {
       description:
-        'What it takes to build the robot, in the order it is done — read from the design, the same as the Build place shows: (1) buy: the standard parts by standard group and the wire as a cut list; (2) make: the custom parts by shop (3D printing, laser cutting, CNC milling, CNC turning, sheet metal) and material — each with its size, its route step by step, its threads and fits and the files it is written as — the bench work done after the machines with the tools it takes, and what the parts still leave unsaid or ask of their shop that it cannot do; (3) boards: every circuit board through its four phases — order (is it ready for a board house), assemble (what is soldered on, how), test (its rails, its test points and the bring-up checklist) and program (each controller and how its program gets onto it) — and the controllers that sit on no board; (4) assemble: the steps written for it (set_assembly_steps) and the kit of every sub-assembly in the order they are built, and the parts no step fits yet; (5) apps: the apps and tools made for this robot, by where they run. Each step has a state (ready / todo / none) and a sentence. Also the build folder and the files export_build writes.',
+        'What it takes to build the robot, in the order it is done — read from the design, the same as the Build place shows: (1) buy: the standard parts by standard group and the wire as a cut list; (2) make: the custom parts by shop (3D printing, laser cutting, CNC milling, CNC turning, sheet metal) and material — each with its size, its route step by step, its threads and fits and the files it is written as — the bench work done after the machines with the tools it takes, what the parts still leave unsaid or ask of their shop that it cannot do, and every circuit board through its three phases — order (is it ready for a board house), assemble (what is soldered on, in the order it is soldered, and the page that shows what goes where) and test (its rails, its test points and the bring-up checklist); (3) program: every controller — on which board, or a bought board — and how its program gets onto it; (4) assemble: the steps written for it (set_assembly_steps) and the kit of every sub-assembly in the order they are built, and the parts no step fits yet; (5) apps: the apps and tools made for this robot, by where they run. Each step has a state (ready / todo / none) and a sentence. Also the build folder and the files export_build writes.',
     },
     () => {
       const { project, lookup } = store;
@@ -68,25 +68,28 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
             materialSettings: s.settings.map((m) => materialSettingText(s.machine!.kind, m)),
           })),
           guides: 'get_process_guide gives the design rules of each shop: read the one a part is made in before designing it.',
-        },
-        boards: {
-          ...status('boards'),
+          // The circuit boards are made here too (brief 214): ordered, soldered, checked before they go into the robot.
           boards: plan.boards.map((b, i) => {
-            const phases = boardPhases(b, issues, firmware.state, i === 0);
+            const phases = boardPhases(b, issues, i === 0);
             return {
               id: b.id,
               name: b.name,
-              folder: b.folder,
+              folder: b.facts ? boardFiles(plan, b).folder : undefined,
               ...(b.facts ? { facts: b.facts } : {}),
               phases: Object.fromEntries(BOARD_PHASES.map((p) => [p, phases[p]])),
-              soldered: b.parts.map((p) => ({ quantity: p.quantity, name: p.name, mount: p.mount, side: p.side, parts: refRanges(p.refs) })),
+              // In the order it is soldered: surface-mount, through-hole, then the modules on their headers.
+              soldered: solderGroups(b).flatMap((g) => g.lines.map((p) => ({ quantity: p.quantity, name: p.name, mount: p.mount, side: p.side, parts: refRanges(p.refs) }))),
+              ...(b.facts ? { assemblyGuide: boardFiles(plan, b).guide } : {}),
               rails: b.rails,
               testPoints: b.testPoints,
               bringUp: b.facts ? bringUp(b) : [],
-              controllers: b.controllers.map(controller),
+              controllers: b.controllers.map((c) => c.partId),
             };
           }),
-          boughtBoards: plan.controllers.map(controller),
+        },
+        program: {
+          ...status('program'),
+          controllers: [...plan.boards.flatMap((b) => b.controllers.map((c) => ({ ...controller(c), on: b.name }))), ...plan.controllers.map((c) => ({ ...controller(c), on: 'a bought board, on no board of the robot' }))],
         },
         assemble: {
           ...status('assemble'),
@@ -150,7 +153,7 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
     'export_build',
     {
       description:
-        'Writes the build folder: every file it takes to build the robot, one folder per step — 1-buy (the shopping list as PDF and CSV), 2-make (each made part in its shop\'s folder as STL / STEP / DXF and its drawing, named after the part and how many; bench-work.txt), 3-boards (per board: fabrication — Gerbers and drill file, zipped —, assembly — parts list and positions —, test — the bring-up checklist —, program — each controller\'s sources, pin map, compiled program when it was built from its current code, and a HOW-TO —, and the KiCad board), 4-assemble (assembly.txt: the written steps and the kit of every sub-assembly) and 5-apps (the files of the apps made for the robot). Give "steps" to write only some of them. Give "folder" (an existing folder, full path) to write the build into a new folder inside it; otherwise it goes where the window last chose, or into the app\'s exports folder. It never writes into a folder that holds files it did not write. The project is not changed.',
+        'Writes the build folder: every file it takes to build the robot, one folder per step — 1-buy (the shopping list as PDF and CSV), 2-make (each made part in its shop\'s folder in the formats of its process and its drawing, named after the part and how many; bench-work.txt; and boards/<board>/ for every circuit board: fabrication — Gerbers and drill file, zipped, ODB++, IPC-2581, the test netlist —, assembly — parts list, positions, and assembly-guide.html, a page that shows what goes where to solder it by hand —, test — the bring-up checklist —, and the KiCad board), 3-program (each controller\'s sources, pin map, compiled program when it was built from its current code, and a HOW-TO), 4-assemble (assembly.txt: the written steps and the kit of every sub-assembly) and 5-apps (the files of the apps made for the robot). Give "steps" to write only some of them. Give "folder" (an existing folder, full path) to write the build into a new folder inside it; otherwise it goes where the window last chose, or into the app\'s exports folder. It never writes into a folder that holds files it did not write. The project is not changed.',
       input: {
         steps: z.array(step).optional().describe('Which steps to write; all five when left out'),
         folder: z.string().optional().describe('An existing folder; the build folder is made inside it'),

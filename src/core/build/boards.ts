@@ -6,14 +6,17 @@ import { slug } from './make';
 import { programItems, type ProgramItem } from './program';
 
 /**
- * The circuit boards of the robot (brief 174), each through the four things that happen to it in order: it is
- * ordered from a board house, its parts are soldered on, it is tested before it goes into the robot, and its
- * controllers are programmed. Read from the design; nothing here is typed in.
+ * The circuit boards of the robot (briefs 174, 214), each through the three things that make it, in order: it is
+ * ordered from a board house, its parts are soldered on, and it is checked before it goes into the robot. They are made
+ * in the Make step, beside the custom parts; its controllers are programmed in the step after it. Read from the design;
+ * nothing here is typed in.
  */
 
-export type BoardPhase = 'order' | 'assemble' | 'test' | 'program';
-export const BOARD_PHASES: BoardPhase[] = ['order', 'assemble', 'test', 'program'];
-export const PHASE_LABEL: Record<BoardPhase, string> = { order: 'Order', assemble: 'Assemble', test: 'Test', program: 'Program' };
+export type BoardPhase = 'order' | 'assemble' | 'test';
+export const BOARD_PHASES: BoardPhase[] = ['order', 'assemble', 'test'];
+export const PHASE_LABEL: Record<BoardPhase, string> = { order: 'Order', assemble: 'Assemble', test: 'Test' };
+/** What each phase is, in a line. */
+export const PHASE_WHAT: Record<BoardPhase, string> = { order: 'The bare board, from a board house', assemble: 'Its parts soldered on, by hand or by an assembler', test: 'Checked with a multimeter before it goes into the robot' };
 
 export interface BoardFacts {
   width: number;

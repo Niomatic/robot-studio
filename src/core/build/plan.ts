@@ -10,14 +10,15 @@ import { makePlan, slug, type BenchLine, type MakeGroup } from './make';
 import type { ProgramItem } from './program';
 
 /**
- * Everything it takes to build the robot, in the order it is done (briefs 94, 174), read from the design: what is
- * bought, what is made, the circuit boards — ordered, assembled, tested, programmed —, how it all goes together,
- * and the apps that go with it. The window, the agents and the export all read this one plan.
+ * Everything it takes to build the robot, in the order it is done (briefs 94, 174, 214), read from the design: what is
+ * bought; what is made — the custom parts and the circuit boards, ordered, soldered and checked —; the controllers
+ * programmed; how it all goes together; and the apps that go with it. The window, the agents and the export all read
+ * this one plan.
  */
 
-export type BuildStepId = 'buy' | 'make' | 'boards' | 'assemble' | 'apps';
-export const BUILD_STEPS: BuildStepId[] = ['buy', 'make', 'boards', 'assemble', 'apps'];
-export const STEP_TITLE: Record<BuildStepId, string> = { buy: 'Buy', make: 'Make', boards: 'Circuit boards', assemble: 'Assemble', apps: 'Apps & tools' };
+export type BuildStepId = 'buy' | 'make' | 'program' | 'assemble' | 'apps';
+export const BUILD_STEPS: BuildStepId[] = ['buy', 'make', 'program', 'assemble', 'apps'];
+export const STEP_TITLE: Record<BuildStepId, string> = { buy: 'Buy', make: 'Make', program: 'Program', assemble: 'Assemble', apps: 'Apps & tools' };
 
 export interface BuyLine {
   moduleId: string;

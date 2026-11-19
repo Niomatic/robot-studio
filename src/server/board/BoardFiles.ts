@@ -1,6 +1,6 @@
 import { copyFileSync, writeFileSync } from 'node:fs';
 import { boardById } from '@core/boards';
-import type { MakeFormat } from '@core/build';
+import { boardGuideHtml, boardMap, boardPlans, type MakeFormat } from '@core/build';
 import type { BoardRelease, KicadService, ReleaseResult } from '../kicad/KicadService';
 import type { ProjectStore } from '../store';
 import type { BoardService } from './BoardService';
@@ -24,7 +24,11 @@ export class BoardFiles {
     const id = boardById(this.store.project, boardId).id;
     if (format === 'assembly') {
       const { tables, warnings } = await this.board.fabricationFiles(id);
-      writeFileSync(path, zipFiles({ 'bom.csv': tables['bom.csv'], 'positions.csv': tables['positions.csv'] }));
+      // Beside the tables an assembly house takes, the page a person solders it by hand from (brief 214).
+      const { project, lookup } = this.store;
+      const plan = boardPlans(project, lookup).boards.find((b) => b.id === id)!;
+      const guide = boardGuideHtml(project.name, plan, boardMap(project, lookup, id), new Date().toISOString().slice(0, 10));
+      writeFileSync(path, zipFiles({ 'bom.csv': tables['bom.csv'], 'positions.csv': tables['positions.csv'], 'assembly-guide.html': guide }));
       return { format, path, warnings };
     }
     const kicad = await this.kicad.status();

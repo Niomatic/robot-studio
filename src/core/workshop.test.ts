@@ -139,7 +139,7 @@ describe('the made parts against the workshop', () => {
   });
 
   it('keeps the make step amber while a part fits no machine of the workshop', () => {
-    const full = { ...plan, make: [group] } as BuildPlan;
+    const full = { ...plan, make: [group], boards: [] } as BuildPlan;
     expect(stepStatus('make', full, [], null).state).toBe('ready');
     expect(stepStatus('make', full, [], null, { machines: [printer()], chosen: {} })).toMatchObject({ state: 'todo', summary: expect.stringContaining('1 too large'), verdict: expect.stringContaining('beam does not fit Prusa MK4') });
     expect(stepStatus('make', full, [], null, { machines: [printer([420, 420, 480])], chosen: {} }).state).toBe('ready');

@@ -222,7 +222,7 @@ export function NetNamesPicture({ when }: { when: 'off' | 'early' | 'readable' |
 
 /** The folders a build writes, inside the folder of the setting. */
 export function BuildFolderPicture({ folder, robot }: { folder: string; robot: string }) {
-  const rows: [number, string, boolean][] = [[0, folder, false], [1, robot, true], [2, '1-buy', false], [2, '2-make', false], [2, '3-boards', false], [2, '4-assemble', false], [2, '5-apps', false]];
+  const rows: [number, string, boolean][] = [[0, folder, false], [1, robot, true], [2, '1-buy', false], [2, '2-make', false], [2, '3-program', false], [2, '4-assemble', false], [2, '5-apps', false]];
   return (
     <div className="folder-pic" aria-label="What the build writes">
       {rows.map(([depth, name, on], i) => (

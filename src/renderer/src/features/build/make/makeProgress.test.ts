@@ -33,6 +33,16 @@ describe('the path of the Make step', () => {
     expect([next.title, next.action, next.button]).toEqual(['Slice the 3 printed parts left', { kind: 'slice' }, 'Slice the rest']);
   });
 
+  it('opens a board that is not ready to order, before the printed parts are sliced (brief 214)', () => {
+    const base = { parts: 2, unsaid: 0, machines: [shop(printer)], printing: { parts: 2, sliced: 0, slicer: 'PrusaSlicer', slicerReady: true, printer } };
+    const waiting = makeProgress({ ...base, boards: { count: 1, waiting: { id: 'PCB1', name: 'Controller carrier', why: 'The board is not routed yet.' } } });
+    expect(waiting.map((c) => c.id)).toEqual(['described', 'machines', 'boards', 'sliced', 'files']);
+    expect(nextCheck(waiting)).toMatchObject({ id: 'boards', title: 'Controller carrier is not ready to order', action: { kind: 'board', board: 'PCB1' } });
+    expect(nextCheck(makeProgress({ ...base, boards: { count: 2 } })).id).toBe('sliced');
+    // A robot without a board has no such check.
+    expect(makeProgress(base).some((c) => c.id === 'boards')).toBe(false);
+  });
+
   it('leaves the files last, and leads to the folder once everything is done', () => {
     const checks = makeProgress({ parts: 2, unsaid: 0, machines: [shop(printer)], printing: { parts: 2, sliced: 2, slicer: 'PrusaSlicer', slicerReady: true, printer }, written: 'today' });
     expect(checks.every((c) => c.state === 'done')).toBe(true);

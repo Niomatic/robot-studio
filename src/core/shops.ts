@@ -18,7 +18,7 @@ export const SHOP_INFO: Record<Shop, { label: string; machine: string; what: str
   cnc: { label: 'CNC machining', machine: 'A milling machine or a lathe', what: 'Cut from stock; its route does not say yet whether it is milled or turned.' },
   'sheet-metal': { label: 'Sheet metal', machine: 'A laser or punch, then a press brake', what: 'Cut flat from sheet, then bent.' },
   other: { label: 'Other processes', machine: 'As its route says', what: 'Made some other way: its route says how.' },
-  pcb: { label: 'Circuit board substrate', machine: 'A board house', what: 'Made with its board, from the fabrication files of step 3.' },
+  pcb: { label: 'Circuit board substrate', machine: 'A board house', what: 'Made with its board by a board house, from its fabrication files.' },
 };
 
 /** The shop of a made part: its process, and for a machined part the step that gives it its shape. */

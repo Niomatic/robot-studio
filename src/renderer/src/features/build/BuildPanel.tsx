@@ -1,45 +1,13 @@
 import { FolderOpen, FolderPen, Warehouse } from 'lucide-react';
 import { useState } from 'react';
-import { BUILD_STEPS, STEP_TITLE, makeGroupTitle, type BuildPlan, type BuildStepId, type StepStatus } from '@core/build';
-import { PLATFORM_INFO } from '@core/extensions';
-import { GROUP_INFO } from '@core/groups';
+import { BUILD_STEPS, STEP_TITLE, type BuildPlan, type BuildStepId, type StepStatus } from '@core/build';
 import { useApp } from '@/state/store';
 import { FileTree } from './FileTree';
+import { PictureStrip } from './PictureStrip';
 import { ExportButton, type BuildSheet } from './SheetHead';
 import type { BuildFolder } from './useBuild';
 import { MachineArt } from './workshop/MachineArt';
 import { useWorkshop } from './workshop/useWorkshop';
-
-/** A place inside a step the list can jump to, and what is under it. */
-interface Sub {
-  id: string;
-  label: string;
-  count?: number;
-  /** A heading of the ones after it, not a place of its own. */
-  children?: Sub[];
-}
-
-/** The places inside a step: its groups, shops, boards, sub-assemblies, or its apps by where they run. */
-function subItems(step: BuildStepId, plan: BuildPlan): Sub[] {
-  if (step === 'buy') {
-    const groups = [...new Set(plan.buy.map((l) => l.group))];
-    return [
-      ...groups.map((g) => ({ id: `buy-${g}`, label: GROUP_INFO[g].label, count: plan.buy.filter((l) => l.group === g).reduce((n, l) => n + l.quantity, 0) })),
-      ...(plan.wires.length ? [{ id: 'buy-wires', label: 'Wires — cut list', count: plan.wires.reduce((n, w) => n + w.lengths_mm.length, 0) }] : []),
-    ];
-  }
-  if (step === 'make') {
-    return [...plan.make.map((g) => ({ id: `make-${g.shop}-${g.material ?? ''}`, label: makeGroupTitle(g.shop, g.material), count: g.pieces })), ...(plan.bench.length ? [{ id: 'make-bench', label: 'After the machines', count: plan.bench.length }] : [])];
-  }
-  if (step === 'boards') {
-    return [...plan.boards.filter((b) => b.facts || b.controllers.length).map((b) => ({ id: `board-${b.id}`, label: b.name, count: b.facts?.placed })), ...(plan.controllers.length ? [{ id: 'board-bought', label: 'Bought boards', count: plan.controllers.length }] : [])];
-  }
-  if (step === 'assemble') {
-    const { steps, stages } = plan.assembly;
-    return [...(steps.length ? [{ id: 'assemble-steps', label: 'The steps', count: steps.length }] : []), ...stages.map((s) => ({ id: `stage-${s.id}`, label: s.title, count: s.pieces * s.count }))];
-  }
-  return plan.apps.map((g) => ({ id: `apps-${g.platform}`, label: PLATFORM_INFO[g.platform].label, count: g.apps.length, children: g.apps.map((e) => ({ id: `tool-${e.id}`, label: e.title })) }));
-}
 
 interface PanelProps {
   plan: BuildPlan;
@@ -49,7 +17,10 @@ interface PanelProps {
   folder: BuildFolder;
 }
 
-/** The five steps of building the robot, each opening onto what is in it — or the build as the folder of files it writes; where that goes, and "Export all". */
+/**
+ * The five steps of building the robot, each with a few of its things as pictures under it (brief 214) — or the build as
+ * the folder of files it writes; where that goes, and "Export all".
+ */
 export function BuildPanel({ plan, status, sheet, onSheet, folder }: PanelProps) {
   const [view, setView] = useState<'steps' | 'files'>('steps');
   return (
@@ -79,23 +50,7 @@ export function BuildPanel({ plan, status, sheet, onSheet, folder }: PanelProps)
                   </span>
                   <span className="bd-dot" />
                 </button>
-                {s === sheet && (
-                  <div className="bd-subs">
-                    {subItems(s, plan).map((sub) => (
-                      <div key={sub.id}>
-                        <button className={sub.children ? 'head' : ''} onClick={() => onSheet(s, sub.id)}>
-                          <span>{sub.label}</span>
-                          {sub.count !== undefined && <span className="bd-count">{sub.count}</span>}
-                        </button>
-                        {sub.children?.map((child) => (
-                          <button key={child.id} className="child" onClick={() => onSheet(s, child.id)}>
-                            <span>{child.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <PictureStrip step={s} plan={plan} onPick={(block) => onSheet(s, block)} />
               </div>
             ))}
           </div>

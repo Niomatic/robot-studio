@@ -1,7 +1,7 @@
-import { Check, ClipboardList, FolderOpen, Loader, PackageCheck, Slice, Warehouse, type LucideIcon } from 'lucide-react';
+import { Check, CircuitBoard, ClipboardList, FolderOpen, Loader, PackageCheck, Slice, Warehouse, type LucideIcon } from 'lucide-react';
 import { nextCheck, type MakeAction, type MakeCheck } from './makeProgress';
 
-const ICON: Record<MakeCheck['id'], LucideIcon> = { described: ClipboardList, machines: Warehouse, sliced: Slice, files: PackageCheck };
+const ICON: Record<MakeCheck['id'], LucideIcon> = { described: ClipboardList, machines: Warehouse, boards: CircuitBoard, sliced: Slice, files: PackageCheck };
 
 /**
  * What to do next in the Make step (brief 203), at the top of the sheet: the one thing to do now with its button, and

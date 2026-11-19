@@ -39,10 +39,10 @@ export const MAKE_FORMATS: Record<MakeFormat, MakeFormatInfo> = {
   ipc2581: { name: 'IPC-2581', what: 'The open standard of the whole board: layers, stack, drills, nets and parts in one file', ext: '-ipc2581.xml', from: 'board' },
   netlist: { name: 'IPC-D-356 netlist', what: 'Every net and the pads it joins, for the bare-board electrical test a house runs', ext: '-netlist.d356', from: 'board' },
   kicad: { name: 'KiCad project', what: 'The board as a KiCad project — Altium Designer opens it with its Import Wizard (KiCad importer)', ext: '-kicad.zip', from: 'board' },
-  assembly: { name: 'Assembly files', what: 'The parts list (BOM) and where each part sits (pick and place), for whoever solders it', ext: '-assembly.zip', from: 'board' },
+  assembly: { name: 'Assembly files', what: 'The parts list (BOM) and where each part sits (pick and place) for an assembly house, and a page that shows what goes where, to solder it by hand', ext: '-assembly.zip', from: 'board' },
 };
 
-/** The formats of a circuit board: written from its design, with the board's step (3) of the build. */
+/** The formats of a circuit board: written from its design, with the board in the make step of the build. */
 export const BOARD_FORMATS: MakeFormat[] = ['gerber', 'odb', 'ipc2581', 'netlist', 'kicad', 'assembly'];
 
 /** One step of a part's route, ready to show: what kind of work, on what, and what the designer said of it. */

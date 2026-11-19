@@ -151,7 +151,7 @@ export function boardSpec(project: Project, lookup: ModuleLookup, boardId: strin
     specs: { material: 'FR-4', board: board.id, width_mm: width, height_mm: height, thickness_mm: thickness, copper_layers: config.stackup.copperLayers, components: sites.length, mounting_holes: config.holes.length },
     refPrefix: 'P',
     mass_g: Math.round(width * height * thickness * FR4_G_PER_MM3),
-    manufacturing: { process: 'pcb', material: 'FR-4', note: `Made by a board house from the fabrication files of board ${board.id} (Build → Circuit boards). This solid is the substrate with its drills, for fit in the robot; it is not the fabrication master.` },
+    manufacturing: { process: 'pcb', material: 'FR-4', note: `Made by a board house from the fabrication files of board ${board.id} (Build → Make → Circuit boards). This solid is the substrate with its drills, for fit in the robot; it is not the fabrication master.` },
     geometry: { primitives: [{ shape: { type: 'box', size: [width, height, thickness] }, position: [0, 0, r3(thickness / 2)], color }] },
     solid: { features, color },
     ...(ports.length ? { ports } : {}),

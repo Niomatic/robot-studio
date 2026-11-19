@@ -12,21 +12,20 @@ import type { ProgramItem } from './program';
  *     README.txt, build.json
  *     1-buy/shopping-list.pdf, shopping-list.csv
  *     2-make/<shop>/<part>_x<qty>.stl|3mf|step|dxf|svg, …-drawing.pdf|dxf, bench-work.txt
- *     3-boards/<board>/fabrication/<robot>-gerbers.zip, gerbers/…, ODB++, IPC-2581, IPC-D-356 (with KiCad)
- *                     /assembly/bom.csv, positions.csv
- *                     /test/bring-up.txt
- *                     /program/<id>-<board>/HOW-TO.txt, <sketch>/<sources + pins.h>, compiled/
- *                     /<board>.kicad_pcb
- *     3-boards/bought-boards/<id>-<board>/…   controllers that sit on no board of the robot
+ *     2-make/boards/<board>/fabrication/<robot>-<board>-gerbers.zip, gerbers/…, ODB++, IPC-2581, IPC-D-356 (with KiCad)
+ *                          /assembly/bom.csv, positions.csv, assembly-guide.html
+ *                          /test/bring-up.txt
+ *                          /<board>.kicad_pcb, <board>-kicad.zip
+ *     3-program/<id>-<board>/HOW-TO.txt, <sketch>/<sources + pins.h>, compiled/
  *     4-assemble/assembly.txt
  *     5-apps/<app>/…
  */
 
-export const STEP_FOLDER: Record<BuildStepId, string> = { buy: '1-buy', make: '2-make', boards: '3-boards', assemble: '4-assemble', apps: '5-apps' };
+export const STEP_FOLDER: Record<BuildStepId, string> = { buy: '1-buy', make: '2-make', program: '3-program', assemble: '4-assemble', apps: '5-apps' };
 export const MANIFEST = 'build.json';
 export const README = 'README.txt';
-/** Where the controllers go that sit on none of the robot's boards. */
-export const BOUGHT_BOARDS = 'bought-boards';
+/** Where the boards go inside the make step. */
+export const BOARDS_FOLDER = 'boards';
 
 export interface PlannedFile {
   /** Relative to the build folder, with forward slashes. A path ending in "/" is a folder whose files are known only once it is written. */
@@ -39,17 +38,15 @@ export interface PlannedFile {
 /** The build folder is named after the robot. */
 export const buildFolderName = (robot: string): string => `${slug(robot)}-build`;
 
-/** A controller's folder inside the boards step: under the board it sits on, or among the bought boards. */
-export const programFolder = (plan: BuildPlan, item: ProgramItem): string => {
-  const board = plan.boards.find((b) => b.controllers.includes(item));
-  return `${board ? `${board.folder}/program` : BOUGHT_BOARDS}/${item.folder}`;
-};
+/** A controller's folder inside the program step: its designator and its board ("U1-esp32-devkitc-32ue"). */
+export const programFolder = (item: ProgramItem): string => item.folder;
 
-/** The file names of one board's fabrication, as its folder holds them. */
+/** The file names of one board, as its folder inside the make step holds them ("boards/pcb1-controller-carrier/…"). */
 export const boardFiles = (plan: BuildPlan, board: BoardPlan) => {
-  const base = `${board.folder}/fabrication/${plan.slug}-${slug(board.id)}`;
+  const home = `${BOARDS_FOLDER}/${board.folder}`;
+  const base = `${home}/fabrication/${plan.slug}-${slug(board.id)}`;
   // ODB++, IPC-2581, the test netlist and the KiCad project are written by KiCad (brief 211): absent when it is not found.
-  return { zip: `${base}-gerbers.zip`, gerbers: `${board.folder}/fabrication/gerbers/`, odb: `${base}-odb.zip`, ipc2581: `${base}-ipc2581.xml`, netlist: `${base}-netlist.d356`, project: `${board.folder}/${slug(board.name)}-kicad.zip`, bom: `${board.folder}/assembly/bom.csv`, positions: `${board.folder}/assembly/positions.csv`, bringUp: `${board.folder}/test/bring-up.txt`, kicad: `${board.folder}/${slug(board.name)}.kicad_pcb` };
+  return { folder: home, zip: `${base}-gerbers.zip`, gerbers: `${home}/fabrication/gerbers/`, stackup: `${home}/fabrication/stackup.json`, odb: `${base}-odb.zip`, ipc2581: `${base}-ipc2581.xml`, netlist: `${base}-netlist.d356`, project: `${home}/${slug(board.name)}-kicad.zip`, bom: `${home}/assembly/bom.csv`, positions: `${home}/assembly/positions.csv`, guide: `${home}/assembly/assembly-guide.html`, bringUp: `${home}/test/bring-up.txt`, kicad: `${home}/${slug(board.name)}.kicad_pcb` };
 };
 
 export function plannedFiles(plan: BuildPlan): PlannedFile[] {
@@ -64,26 +61,28 @@ export function plannedFiles(plan: BuildPlan): PlannedFile[] {
     add('buy', 'shopping-list.csv', 'What to buy, every designator');
   }
   for (const group of plan.make) {
-    // A circuit board's files are its board's (step 3): Make names them, the boards step writes them.
+    // A circuit board's substrate is in the parts list; its files are its board's, written below with the board.
     for (const item of group.items) for (const format of item.boardId ? [] : item.formats) add('make', `${group.shop}/${item.file}${MAKE_FORMATS[format].ext}`, `${item.name}, ${item.quantity} ×`);
   }
   if (plan.bench.length) add('make', 'bench-work.txt', 'What is done to the parts after the machines, and the tools it takes');
   for (const board of plan.boards) {
     if (!board.facts) continue;
     const f = boardFiles(plan, board);
-    add('boards', f.zip, 'Gerber layers and drill file: upload this');
-    add('boards', f.gerbers, 'One Gerber file per layer, and the drill file');
-    add('boards', f.odb, 'The board as ODB++, for houses that take it (with KiCad)');
-    add('boards', f.ipc2581, 'The board as IPC-2581, the open standard (with KiCad)');
-    add('boards', f.netlist, 'The netlist a bare board is tested by, IPC-D-356 (with KiCad)');
-    add('boards', f.project, 'The board as a KiCad project — Altium Designer imports it (with KiCad)');
-    add('boards', f.bom, 'The parts on the board');
-    add('boards', f.positions, 'Where each part sits (pick and place)');
-    add('boards', f.bringUp, 'What to check before the board goes into the robot');
-    add('boards', f.kicad, 'The board for KiCad');
+    add('make', f.zip, 'Gerber layers and drill file: upload this');
+    add('make', f.gerbers, 'One Gerber file per layer, and the drill file');
+    add('make', f.stackup, 'The stack the board is ordered with');
+    add('make', f.odb, 'The board as ODB++, for houses that take it (with KiCad)');
+    add('make', f.ipc2581, 'The board as IPC-2581, the open standard (with KiCad)');
+    add('make', f.netlist, 'The netlist a bare board is tested by, IPC-D-356 (with KiCad)');
+    add('make', f.project, 'The board as a KiCad project — Altium Designer imports it (with KiCad)');
+    add('make', f.bom, 'The parts on the board');
+    add('make', f.positions, 'Where each part sits (pick and place)');
+    add('make', f.guide, 'What goes where, to solder it by hand: open it in a browser');
+    add('make', f.bringUp, 'What to check before the board goes into the robot');
+    add('make', f.kicad, 'The board for KiCad');
   }
   for (const item of controllersOf(plan)) {
-    const at = (path: string, what: string) => add('boards', `${programFolder(plan, item)}/${path}`, what);
+    const at = (path: string, what: string) => add('program', `${programFolder(item)}/${path}`, what);
     const src = item.sketch ? `${item.sketch}/` : '';
     for (const file of item.files) at(`${src}${file}`, `Source of ${item.partId}`);
     at(`${src}${item.pinMap}`, 'Pin map, made from the wiring');
@@ -125,5 +124,14 @@ export interface BuildState {
   last: BuildExport | null;
 }
 
-/** The steps of a build folder written before the five steps (brief 174), as they are called now: its files are cleaned up with these. */
-export const LEGACY_STEP: Record<string, BuildStepId> = { board: 'boards', program: 'boards' };
+/**
+ * The step a file of a build folder written before belongs to now, so that it is cleaned up when that step is written
+ * again: the boards were a step of their own (brief 174), and before that two ("board", "program") — a board's files
+ * are the make step's now (brief 214), a controller's the program step's.
+ */
+export function stepNow(file: Pick<WrittenFile, 'path' | 'step'>): BuildStepId | null {
+  const step = file.step as string | null;
+  if (step === 'boards') return /\/program\/|^3-boards\/bought-boards\//.test(file.path) ? 'program' : 'make';
+  if (step === 'board') return 'make';
+  return (step as BuildStepId | null) ?? null;
+}

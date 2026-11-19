@@ -31,16 +31,19 @@ export interface CodeTarget extends CodeFile {
  * What a window of its own shows: a place, one source file — or one piece of the robot being edited by itself
  * (brief 175): a sub-assembly with what is in it, or one part alone.
  */
-export type WindowView = { place: Place } | { file: CodeFile } | { assembly: string } | { part: string } | { drawing: string };
+export type WindowView = { place: Place } | { file: CodeFile } | { assembly: string } | { part: string } | { drawing: string } | { board: string };
 
 /** A made part's manufacturing drawing, seen and edited by itself (brief 211): it takes no place out of the main window. */
 export const isDrawing = (view: WindowView | null): view is { drawing: string } => !!view && 'drawing' in view;
+
+/** A circuit board as it is made, by itself (brief 214) — ordered, soldered by its guide, checked —: it takes no place out of the main window. */
+export const isBoardMaking = (view: WindowView | null): view is { board: string } => !!view && 'board' in view;
 
 /** A view that edits a piece of the robot: it belongs to the Robot place, and takes no place out of the main window. */
 export const isEditor = (view: WindowView | null): view is { assembly: string } | { part: string } => !!view && ('assembly' in view || 'part' in view);
 
 export interface StudioWindow {
-  /** The name of its view: "place:schematic", "file:U1:main.ino", "assembly:A3", "part:U1", "drawing:custom.arm". */
+  /** The name of its view: "place:schematic", "file:U1:main.ino", "assembly:A3", "part:U1", "drawing:custom.arm", "board:PCB1". */
   id: string;
   view: WindowView;
 }
@@ -60,6 +63,7 @@ export function viewKey(view: WindowView): string {
   if ('place' in view) return `place:${view.place}`;
   if ('file' in view) return `file:${view.file.partId}:${view.file.path}`;
   if ('drawing' in view) return `drawing:${view.drawing}`;
+  if ('board' in view) return `board:${view.board}`;
   return 'assembly' in view ? `assembly:${view.assembly}` : `part:${view.part}`;
 }
 
@@ -74,6 +78,7 @@ export function parseView(key: unknown): WindowView | null {
   if (key.startsWith('assembly:')) return PART_ID.test(key.slice(9)) ? { assembly: key.slice(9) } : null;
   if (key.startsWith('part:')) return PART_ID.test(key.slice(5)) ? { part: key.slice(5) } : null;
   if (key.startsWith('drawing:')) return MODULE_ID.test(key.slice(8)) ? { drawing: key.slice(8) } : null;
+  if (key.startsWith('board:')) return PART_ID.test(key.slice(6)) ? { board: key.slice(6) } : null;
   if (!key.startsWith('file:')) return null;
   const cut = key.indexOf(':', 5);
   const partId = key.slice(5, cut);

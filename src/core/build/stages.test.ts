@@ -7,7 +7,7 @@ import { processIssues } from '../processChecks';
 import { createProject, makeLookup } from '../project';
 import { shopOf } from '../shops';
 import type { ModuleLookup, Project } from '../types';
-import { assemblyText, benchText, benchTools, boardPhases, bringUp, buildPlan, plannedFiles, stepStatus, unfitted } from '.';
+import { assemblyText, benchText, benchTools, boardGuideHtml, boardMap, boardMapSvg, boardPhases, bringUp, buildPlan, mapSides, plannedFiles, stepNow, stepStatus, unfitted } from '.';
 
 const catalog: ModuleLookup = (id) => BUILTIN_CATALOG.find((m) => m.id === id);
 
@@ -116,7 +116,7 @@ describe('make: what a part asks of its shop that the shop cannot do', () => {
   });
 });
 
-describe('boards: ordered, assembled, tested, programmed', () => {
+describe('boards: made with the parts — ordered, assembled, tested — and their controllers programmed after', () => {
   const { project, lookup, ids } = build(
     { type: 'part.add', moduleId: 'controller.esp32-devkit-v1', boardId: 'PCB1' },
     { type: 'part.add', moduleId: 'power.pololu.d24v50f5-2851', boardId: 'PCB1' },
@@ -141,21 +141,52 @@ describe('boards: ordered, assembled, tested, programmed', () => {
 
   it('knows its rails, and says which has no test point', () => {
     expect(board.rails).toEqual([{ net: 'GND', kind: 'ground', at: [] }, { net: '+5V', kind: 'power', at: [] }]);
-    const phases = boardPhases(board, [], null);
+    const phases = boardPhases(board, []);
+    expect(Object.keys(phases)).toEqual(['order', 'assemble', 'test']);
     expect(phases.order).toMatchObject({ state: 'todo', verdict: expect.stringContaining('not routed') });
     expect(phases.assemble).toMatchObject({ state: 'ready', summary: '2 parts to solder' });
     expect(phases.test).toMatchObject({ state: 'todo', verdict: expect.stringContaining('+5V has no test point') });
-    expect(phases.program.state).toBe('todo');
+    // A board that is not ready to order keeps Make to do; its controllers are the program step's.
+    expect(stepStatus('make', plan, [], null)).toMatchObject({ state: 'todo', summary: '1 board · board not ready' });
+    expect(stepStatus('program', plan, [], null)).toMatchObject({ state: 'todo', summary: '2 controllers · 1 not programmed' });
     const steps = bringUp(board);
     expect(steps[1]).toMatch(/\+5V must not be joined to GND/);
     expect(steps.some((s) => /With the modules still off their headers/.test(s))).toBe(true);
     expect(steps[steps.length - 1]).toContain(`Program ${esp}`);
   });
 
-  it('lays each board out in its own folder: fabrication, assembly, test, program', () => {
+  it('lays each board out in its own folder of the make step, and every controller in the program step', () => {
     const paths = plannedFiles(plan).map((f) => f.path);
-    for (const end of ['fabrication/gerbers/', 'assembly/bom.csv', 'assembly/positions.csv', 'test/bring-up.txt', `program/${board.controllers[0].folder}/HOW-TO.txt`]) expect(paths, end).toContain(`3-boards/${board.folder}/${end}`);
-    expect(paths).toContain(`3-boards/bought-boards/${plan.controllers[0].folder}/HOW-TO.txt`);
+    for (const end of ['fabrication/gerbers/', 'assembly/bom.csv', 'assembly/positions.csv', 'assembly/assembly-guide.html', 'test/bring-up.txt']) expect(paths, end).toContain(`2-make/boards/${board.folder}/${end}`);
+    for (const c of [...board.controllers, ...plan.controllers]) expect(paths).toContain(`3-program/${c.folder}/HOW-TO.txt`);
+    expect(paths.some((path) => path.startsWith('3-boards'))).toBe(false);
+  });
+
+  it('draws the board as a map of what goes where, each side as it is looked at', () => {
+    const map = boardMap(p, makeLookup(p, catalog), board.id);
+    expect(map.parts.map((m) => [m.ref, m.side])).toEqual([[esp, 'top'], [reg, 'top']]);
+    expect(map.parts[0].pads.some((pad) => pad.first)).toBe(true);
+    expect(mapSides(map)).toEqual(['top']);
+    const svg = boardMapSvg(map, 'top');
+    expect(svg).toContain(`data-ref="${esp}"`);
+    expect(svg).toContain('class="bm-board"');
+    // The bottom is seen from below: the same part stands at the other end of the board.
+    const xOf = (side: 'top' | 'bottom') => Number(/<text class="bm-ref" x="([\d.]+)"/.exec(boardMapSvg({ ...map, parts: map.parts.map((m) => ({ ...m, side })) }, side))![1]);
+    expect(xOf('top') + xOf('bottom')).toBeCloseTo(map.width, 3);
+    const html = boardGuideHtml('Test Bot', board, map, '2026-11-19');
+    expect(html).toContain('<!doctype html>');
+    expect(html).toContain(`data-refs="${reg}"`);
+    expect(html).toContain('1. Module on headers');
+    expect(html).not.toMatch(/<script[^>]+src=|<link /);
+  });
+
+  it('cleans up a build folder written before: the boards step went into make and program', () => {
+    expect(stepNow({ step: 'boards' as never, path: '3-boards/pcb1-x/fabrication/a.zip' })).toBe('make');
+    expect(stepNow({ step: 'boards' as never, path: '3-boards/pcb1-x/program/U1-esp32/main.ino' })).toBe('program');
+    expect(stepNow({ step: 'boards' as never, path: '3-boards/bought-boards/U2-pi/HOW-TO.txt' })).toBe('program');
+    expect(stepNow({ step: 'board' as never, path: '3-board/a.zip' })).toBe('make');
+    expect(stepNow({ step: 'buy', path: '1-buy/shopping-list.csv' })).toBe('buy');
+    expect(stepNow({ step: null, path: 'README.txt' })).toBeNull();
   });
 });
 

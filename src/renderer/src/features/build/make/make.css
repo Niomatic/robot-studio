@@ -37,7 +37,6 @@
 
 /* ── a shop: its machine drawn, then its parts ── */
 .mk-shop { margin-top: 16px; padding: 16px 16px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); scroll-margin-top: 12px; }
-.mk-shop-note { margin: 12px 0 0; color: var(--text-3); font-size: 12px; }
 .mk-shop .bd-rules { margin-top: 14px; }
 
 /* the parts of one material */
@@ -149,3 +148,21 @@
 .mk-setting-src { margin-left: 4px; padding: 0 6px; border-radius: 8px; font-style: normal; font-size: 10.5px; font-weight: 650; }
 .mk-setting-src.tested { background: var(--ok-soft); color: var(--ok); }
 .mk-setting-src.estimated { background: var(--agent-soft); color: var(--agent); }
+
+/* ── the circuit boards (brief 214): each in short, opening in a window of its own ── */
+.mk-boards { display: flex; flex-direction: column; gap: 8px; }
+.mk-board { display: flex; align-items: center; gap: 10px; padding-right: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); scroll-margin-top: 12px; }
+.mk-board:hover { border-color: var(--line-strong); }
+.mk-board-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 10px 6px 10px 12px; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.mk-board-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mk-board-name { display: flex; align-items: baseline; gap: 8px; }
+.mk-board-name b { font-size: 14px; font-weight: 650; }
+.mk-board-name .mono { color: var(--text-3); font-size: 11.5px; }
+.mk-phases { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.mk-phase { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); font-size: 12px; font-weight: 600; color: var(--text); }
+.mk-phase i { font-style: normal; font-weight: 400; color: var(--text-3); white-space: nowrap; }
+.mk-phase-n { flex: none; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); color: var(--text-3); font-size: 10px; font-weight: 700; }
+.mk-phase.ready .mk-phase-n { border-color: var(--ok); background: var(--ok); color: var(--bg-1); }
+.mk-phase.todo .mk-phase-n { border-color: var(--warn); color: var(--warn); }
+.mk-board-open { flex: none; pointer-events: none; }
+.mk-board-main:hover .mk-board-open { border-color: var(--accent); color: var(--accent); }

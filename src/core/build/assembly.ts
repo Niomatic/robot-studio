@@ -45,8 +45,11 @@ export interface WrittenStep {
   id: string;
   title: string;
   text?: string;
-  /** The sub-assembly it works on, by name. */
+  /** The sub-assembly it works on, by name and id. */
   assembly?: string;
+  assemblyId?: string;
+  /** The parts it fits, by designator, as its designer listed them. */
+  parts: string[];
   kit: KitLine[];
   tools: string[];
 }
@@ -121,7 +124,8 @@ export function assemblyPlan(project: Project, lookup: ModuleLookup): AssemblyPl
     id: s.id,
     title: s.title,
     ...(s.text ? { text: s.text } : {}),
-    ...(s.assemblyId ? { assembly: project.assemblies.find((a) => a.id === s.assemblyId)?.name ?? s.assemblyId } : {}),
+    ...(s.assemblyId ? { assembly: project.assemblies.find((a) => a.id === s.assemblyId)?.name ?? s.assemblyId, assemblyId: s.assemblyId } : {}),
+    parts: (s.parts ?? []).filter((id) => byId.has(id)),
     kit: kitOf((s.parts ?? []).flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])), lookup),
     tools: s.tools ?? [],
   }));

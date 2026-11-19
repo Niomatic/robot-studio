@@ -52,9 +52,9 @@ describe('the build plan', () => {
     expect(esp).toMatchObject({ route: 'built-in', uploader: 'esptool', sketch: 'main', pinMap: 'pins.h' });
     expect(pi).toMatchObject({ route: 'copy', pinMap: 'pins.py' });
     expect(pi.sketch).toBeUndefined();
-    expect(stepStatus('boards', plan, [], null)).toMatchObject({ state: 'todo', summary: '2 controllers · to program' });
+    expect(stepStatus('program', plan, [], null)).toMatchObject({ state: 'todo', summary: '2 controllers · 1 not programmed' });
     const flashed = { toolchain: {} as never, job: null, results: { [esp.partId]: { action: 'upload', ok: true } as never } };
-    expect(stepStatus('boards', plan, [], flashed).state).toBe('ready');
+    expect(stepStatus('program', plan, [], flashed).state).toBe('ready');
   });
 
   it('hands a chip it cannot write to its maker\'s tool, and says why', () => {
@@ -74,12 +74,12 @@ describe('the build plan', () => {
   it('lays the build folder out in numbered steps', () => {
     const paths = plannedFiles(plan).map((f) => f.path);
     expect(paths).toContain('1-buy/shopping-list.pdf');
-    expect(paths).toContain(`3-boards/bought-boards/${plan.controllers[0].folder}/main/main.ino`);
-    expect(paths).toContain(`3-boards/bought-boards/${plan.controllers[0].folder}/main/pins.h`);
+    expect(paths).toContain(`3-program/${plan.controllers[0].folder}/main/main.ino`);
+    expect(paths).toContain(`3-program/${plan.controllers[0].folder}/main/pins.h`);
     expect(paths.some((p) => p.includes('/fabrication/'))).toBe(false); // nothing on the board
     expect(paths).toContain('4-assemble/assembly.txt');
-    // The steps are numbered in the order they are done: buy, make, boards, assemble, apps.
-    expect(readmeText(plan, '2026-11-19').match(/^\d\. .*$/gm)!.map((l) => l.slice(0, 12))).toEqual(['1. Buy the s', '2. Make the ', '3. The circu', '4. Assemble ', '5. Apps and ']);
+    // The steps are numbered in the order they are done: buy, make, program, assemble, apps.
+    expect(readmeText(plan, '2026-11-19').match(/^\d\. .*$/gm)!.map((l) => l.slice(0, 12))).toEqual(['1. Buy the s', '2. Make the ', '3. Program t', '4. Assemble ', '5. Apps and ']);
   });
 
   it('writes the shopping list as CSV and as a PDF a reader can parse', () => {

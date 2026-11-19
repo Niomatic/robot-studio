@@ -205,7 +205,7 @@
   "manufacturing": {
     "process": "pcb",
     "material": "FR-4",
-    "note": "Made by a board house from the fabrication files of board PCB1 (Build → Circuit boards). This solid is the substrate with its drills, for fit in the robot; it is not the fabrication master."
+    "note": "Made by a board house from the fabrication files of board PCB1 (Build → Make → Circuit boards). This solid is the substrate with its drills, for fit in the robot; it is not the fabrication master."
   },
   "solid": {
     "features": [

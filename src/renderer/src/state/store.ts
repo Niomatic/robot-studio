@@ -259,7 +259,7 @@ export const useApp = create<AppState>((set, get) => ({
   erc: null,
 
   // A window of its own shows one place for as long as it lives; a file's window is a piece of the Code place, an editor's of the Robot place.
-  workspace: client.view ? ('place' in client.view ? client.view.place : isEditor(client.view) ? 'assembly' : 'drawing' in client.view ? 'build' : 'code') : 'assembly',
+  workspace: client.view ? ('place' in client.view ? client.view.place : isEditor(client.view) ? 'assembly' : 'drawing' in client.view || 'board' in client.view ? 'build' : 'code') : 'assembly',
   windows: [],
   pcbView: { ...DEFAULT_PCB_VIEW, hiddenLayers: [] },
   boardId: null,

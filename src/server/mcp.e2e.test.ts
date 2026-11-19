@@ -329,7 +329,7 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
 
     // The plan is the five steps, in the order a robot is built in.
     const plan = await call('get_build_plan');
-    expect(Object.keys(plan).filter((k) => plan[k]?.state)).toEqual(['buy', 'make', 'boards', 'assemble', 'apps']);
+    expect(Object.keys(plan).filter((k) => plan[k]?.state)).toEqual(['buy', 'make', 'program', 'assemble', 'apps']);
     expect(plan.assemble).toMatchObject({ state: 'todo', steps: [] });
     expect(plan.assemble.outline.length).toBeGreaterThan(0);
     const part = (await call('get_project')).parts.find((x: any) => !/screw|nut|washer/i.test(x.name));

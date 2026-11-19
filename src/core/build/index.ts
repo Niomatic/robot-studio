@@ -1,4 +1,5 @@
 export * from './assembly';
+export * from './boardGuide';
 export * from './boards';
 export * from './layout';
 export * from './machines';

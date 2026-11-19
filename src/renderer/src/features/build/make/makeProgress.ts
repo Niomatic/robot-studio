@@ -12,11 +12,12 @@ export type MakeAction =
   | { kind: 'unsaid' }
   | { kind: 'workshop'; adding?: MachineKind; machine?: string; tab?: 'calibration' | 'slicer' }
   | { kind: 'slice' }
+  | { kind: 'board'; board: string }
   | { kind: 'export' }
   | { kind: 'reveal' };
 
 export interface MakeCheck {
-  id: 'described' | 'machines' | 'sliced' | 'files';
+  id: 'described' | 'machines' | 'boards' | 'sliced' | 'files';
   /** A word for the step on the path. */
   label: string;
   state: 'done' | 'now' | 'todo';
@@ -37,6 +38,8 @@ export interface MakeProgressInput {
   machines: ShopMachine[];
   /** The printed parts against the printer, when there are printed parts. */
   printing?: { parts: number; sliced: number; slicer: string; slicerReady: boolean; printer?: { id: string; name: string } };
+  /** The circuit boards made with the parts (brief 214), and the first that is not ready to order. */
+  boards?: { count: number; waiting?: { id: string; name: string; why: string } };
   /** When the make files were last written into the build folder. */
   written?: string;
 }
@@ -71,7 +74,17 @@ export function makeProgress(input: MakeProgressInput): MakeCheck[] {
     checks.push({ id: 'machines', label: 'Machines', title: input.machines.length ? 'Every part fits its machine' : 'No machine of the workshop is needed', text: input.machines.map((m) => m.machine!.name).join(', ') || 'These parts are made elsewhere.' });
   }
 
-  // 3. The printed parts are sliced.
+  // 3. The boards are ready for a board house.
+  const b = input.boards;
+  if (b && b.count) {
+    if (b.waiting) checks.push({ id: 'boards', label: 'Boards', title: `${b.waiting.name} is not ready to order`, text: b.waiting.why, action: { kind: 'board', board: b.waiting.id }, button: 'Open the board' });
+    else {
+      done.add('boards');
+      checks.push({ id: 'boards', label: 'Boards', title: `${b.count === 1 ? 'The board is' : `The ${b.count} boards are`} ready to order`, text: 'Routed and within the fabrication rules: its files, what goes where and its check are in its window.' });
+    }
+  }
+
+  // 4. The printed parts are sliced.
   const p = input.printing;
   if (p && p.parts) {
     if (p.sliced >= p.parts) {
@@ -82,11 +95,11 @@ export function makeProgress(input: MakeProgressInput): MakeCheck[] {
     else checks.push({ id: 'sliced', label: 'Sliced', title: p.sliced ? `Slice the ${plural(p.parts - p.sliced, 'printed part')} left` : `Slice the ${plural(p.parts, 'printed part')}`, text: `${p.slicer} works out each part’s print time, filament and G-code for ${p.printer.name}.`, action: { kind: 'slice' }, button: p.sliced ? 'Slice the rest' : 'Slice all' });
   }
 
-  // 4. The files are in the build folder.
+  // 5. The files are in the build folder.
   if (input.written) {
     done.add('files');
-    checks.push({ id: 'files', label: 'Files', title: 'The make files are written', text: `STL, STEP, DXF and drawings in the build folder, ${input.written}.`, action: { kind: 'reveal' }, button: 'Show the folder' });
-  } else checks.push({ id: 'files', label: 'Files', title: 'Write the make files', text: 'Each part’s STL, STEP, outline and drawing, named after it, into the build folder.', action: { kind: 'export' }, button: 'Export make files' });
+    checks.push({ id: 'files', label: 'Files', title: 'The make files are written', text: `Every part's files and drawing${b?.count ? ', and the boards\' files for the board house and the assembler,' : ''} in the build folder, ${input.written}.`, action: { kind: 'reveal' }, button: 'Show the folder' });
+  } else checks.push({ id: 'files', label: 'Files', title: 'Write the make files', text: `Each part's STL, STEP, outline and drawing, named after it${b?.count ? ', and every board\'s files and assembly guide' : ''}, into the build folder.`, action: { kind: 'export' }, button: 'Export make files' });
 
   // The first that is not done is the one to do now; the files can be written at any time.
   const now = checks.find((c) => !done.has(c.id))?.id;

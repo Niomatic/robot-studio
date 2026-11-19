@@ -3,7 +3,7 @@ import { MAKING_OP } from '../making';
 import { SHOP_INFO } from '../shops';
 import type { AssemblyPlan, KitLine } from './assembly';
 import { bringUp, MOUNT_LABEL, type BoardPlan } from './boards';
-import { BOUGHT_BOARDS, STEP_FOLDER, boardFiles } from './layout';
+import { STEP_FOLDER, boardFiles } from './layout';
 import { benchTools, MAKE_FORMATS, ownNote, type BenchLine } from './make';
 import { refRanges, type BuildPlan } from './plan';
 import { ROUTE_LABEL, type ProgramItem } from './program';
@@ -17,13 +17,15 @@ export function readmeText(plan: BuildPlan, date: string): string {
   lines.push(`1. Buy the standard parts — ${STEP_FOLDER.buy}/`);
   lines.push(plan.buy.length || plan.wires.length ? "   shopping-list.pdf is laid out to print; shopping-list.csv has every designator and every wire's cut lengths." : '   Nothing is bought.', '');
 
-  lines.push(`2. Make the custom parts — ${STEP_FOLDER.make}/`);
-  if (!plan.make.length) lines.push('   Nothing to make: every part is bought.');
-  for (const g of plan.make) {
+  lines.push(`2. Make the custom parts and the circuit boards — ${STEP_FOLDER.make}/`);
+  const groups = plan.make.filter((g) => g.shop !== 'pcb');
+  const boards = plan.boards.filter((b) => b.facts);
+  if (!groups.length && !boards.length) lines.push('   Nothing to make: every part is bought.');
+  for (const g of groups) {
     lines.push(`   ${makeGroupTitle(g.shop, g.material)} (${g.shop}/) — ${SHOP_INFO[g.shop].machine}${g.recipe ? `. Every part: ${g.recipe}` : ''}`);
     for (const i of g.items) {
       const note = ownNote(i, g);
-      const files = i.boardId ? ` — its files are its board's: ${STEP_FOLDER.boards}/` : i.formats.length ? ` — ${i.formats.map((f) => `${i.file}${MAKE_FORMATS[f].ext}`).join(', ')}` : ' — no exact geometry: no file';
+      const files = i.formats.length ? ` — ${i.formats.map((f) => `${i.file}${MAKE_FORMATS[f].ext}`).join(', ')}` : ' — no exact geometry: no file';
       lines.push(`   - ${i.quantity} × ${i.name}${files}${i.stock ? `, from ${i.stock}` : ''}${note ? `\n     ${note.replaceAll('\n', '\n     ')}` : ''}`);
     }
   }
@@ -34,19 +36,22 @@ export function readmeText(plan: BuildPlan, date: string): string {
     '   to make it or check it by hand, and to print; -drawing.dxf is the same drawing for a CAD or CAM program.',
   );
   if (plan.bench.length) lines.push('   bench-work.txt lists what is done to the parts after the machines — drilled, reamed, tapped, pressed in — and the tools it takes.');
-  lines.push('');
-
-  lines.push(`3. The circuit boards: order, assemble, test, program — ${STEP_FOLDER.boards}/`);
-  const boards = plan.boards.filter((b) => b.facts);
-  if (!boards.length && !plan.controllers.length) lines.push('   No board yet.');
   for (const b of boards) {
     const f = boardFiles(plan, b);
-    const inside = (path: string) => path.slice(b.folder.length + 1);
-    lines.push(`   ${b.name} (${b.facts!.layers} layers, ${b.facts!.width} × ${b.facts!.height} mm) — ${b.folder}/`);
-    lines.push(`   - Order: upload ${inside(f.zip)} to a board house.`, `   - Assemble: ${inside(f.bom)} and ${inside(f.positions)} say what is soldered where.`, `   - Test: follow ${inside(f.bringUp)} before the board goes into the robot.`);
-    for (const p of b.controllers) lines.push(`   - Program ${p.partId} ${p.board} (${ROUTE_LABEL[p.route]}): program/${p.folder}/HOW-TO.txt`);
+    const inside = (path: string) => path.slice(f.folder.length + 1);
+    lines.push(`   Circuit board: ${b.name} (${b.facts!.layers} layers, ${b.facts!.width} × ${b.facts!.height} mm) — ${f.folder}/`);
+    lines.push(
+      `   - Order: upload ${inside(f.zip)} to a board house (ODB++ and IPC-2581 beside it for a house that asks for them).`,
+      `   - Assemble: ${inside(f.guide)} shows what goes where, to solder it by hand; ${inside(f.bom)} and ${inside(f.positions)} are for an assembly house.`,
+      `   - Test: follow ${inside(f.bringUp)} before the board goes into the robot.`,
+    );
   }
-  for (const p of plan.controllers) lines.push(`   - Program ${p.partId} ${p.board} (${ROUTE_LABEL[p.route]}), a bought board: ${BOUGHT_BOARDS}/${p.folder}/HOW-TO.txt`);
+  lines.push('');
+
+  lines.push(`3. Program the controllers — ${STEP_FOLDER.program}/`);
+  const controllers = [...plan.boards.flatMap((b) => b.controllers.map((p) => ({ p, on: b.name }))), ...plan.controllers.map((p) => ({ p, on: 'a bought board' }))];
+  if (!controllers.length) lines.push('   The robot has no controller.');
+  for (const { p, on } of controllers) lines.push(`   - ${p.partId} ${p.board}, on ${on} (${ROUTE_LABEL[p.route]}): ${p.folder}/HOW-TO.txt`);
   lines.push('');
 
   lines.push(`4. Assemble the robot — ${STEP_FOLDER.assemble}/`);
@@ -118,9 +123,9 @@ export function howToText(item: ProgramItem, binaries: string[]): string {
   lines.push(`Sources: ${item.files.length ? item.files.join(', ') : 'none yet'}`, `Pin map: ${item.pinMap} — made from the wiring, do not edit it by hand.`);
   if (item.route === 'built-in') {
     lines.push(
-      binaries.length ? `Compiled program: compiled/${binaries.join(', compiled/')}` : 'Compiled program: none — build it in Robot Studio (Code, or Build → Circuit boards → Program) and export again.',
+      binaries.length ? `Compiled program: compiled/${binaries.join(', compiled/')}` : 'Compiled program: none — build it in Robot Studio (Code, or Build → Program) and export again.',
       '',
-      'From Robot Studio: Build → Circuit boards → Program, or Code → Program.',
+      'From Robot Studio: Build → Program, or Code → Program.',
       ...(item.sketch ? [`By hand, in this folder: arduino-cli compile --fqbn ${item.fqbn} ${item.sketch}`, `  then: arduino-cli upload --fqbn ${item.fqbn} --port <port> ${item.sketch}`, `The ${item.sketch}/ folder also opens in the Arduino IDE as it is.`] : []),
     );
   }

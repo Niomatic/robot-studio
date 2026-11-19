@@ -19,7 +19,7 @@ const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
  * made on and their slicing; then its parts by material, a row each that opens onto what a workshop needs; and the
  * rules its parts are designed by, folded away.
  */
-export function ShopSection({ shop, groups, machine, toBoards }: { shop: Shop; groups: MakeGroup[]; machine?: ShopMachine; toBoards(): void }) {
+export function ShopSection({ shop, groups, machine }: { shop: Shop; groups: MakeGroup[]; machine?: ShopMachine }) {
   const lookup = useLookup();
   const [open, setOpen] = useState<string | null>(null);
   const info = SHOP_INFO[shop];
@@ -60,15 +60,6 @@ export function ShopSection({ shop, groups, machine, toBoards }: { shop: Shop; g
           </div>
         );
       })}
-      {shop === 'pcb' && (
-        <p className="mk-shop-note">
-          A board's substrate is made with its board: it is ordered in{' '}
-          <button className="bd-link" onClick={toBoards}>
-            step 3 · Circuit boards
-          </button>
-          .
-        </p>
-      )}
       {guide && <ShopRules shop={shop} guide={guide} />}
     </section>
   );

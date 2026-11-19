@@ -1,0 +1,57 @@
+/* A circuit board as it is made, in a window of its own (brief 214). Every class starts with bw- . */
+.bw { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--bg-1); }
+.bw-empty { padding: 40px; color: var(--text-3); }
+.bw-head { flex: none; display: flex; align-items: center; gap: 16px; padding: 16px 22px 12px; }
+.bw-head .pt-thumb { border-radius: 12px; }
+.bw-head-text { flex: 1; min-width: 0; }
+.bw-head-k { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.bw-head h1 { margin: 2px 0 2px; font-size: 19px; font-weight: 700; }
+.bw-head p { margin: 0; color: var(--text-2); font-size: 12.5px; }
+.bw-then { display: inline-flex; align-items: center; gap: 5px; margin-left: 12px; color: var(--text-3); }
+.bw-head-actions { display: flex; align-items: center; gap: 8px; }
+.bw-tabs { flex: none; padding: 0 22px; border-bottom: 1px solid var(--line); }
+.bw-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 22px 28px; }
+.bw-body > .bd-verdict { margin: 12px 0 4px; }
+.bw-body > .bd-verdict b { color: var(--text); font-weight: 650; }
+
+/* What goes where: the board as a map beside the parts in the order they are soldered. */
+.bw-guide { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(330px, 1fr); gap: 16px; margin-top: 14px; align-items: start; }
+.bw-map { position: sticky; top: 0; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+.bw-map-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; color: var(--text-3); }
+.bw-map-head b { color: var(--text); font-size: 12.5px; }
+.bw-map-svg svg { display: block; width: 100%; height: auto; max-height: 64vh; }
+.bw-map figcaption { margin-top: 8px; font-size: 11.5px; color: var(--text-3); }
+.bw-map .bm-board { fill: var(--pcb-substrate); stroke: var(--pcb-outline); stroke-width: 0.3; }
+.bw-map .bm-hole { fill: var(--bg-2); stroke: var(--pcb-outline); stroke-width: 0.2; }
+.bw-map .bm-court { fill: color-mix(in srgb, var(--pcb-courtyard) 7%, transparent); stroke: color-mix(in srgb, var(--pcb-courtyard) 70%, transparent); stroke-width: 0.15; stroke-dasharray: 0.6 0.4; }
+.bw-map .bm-silk { fill: none; stroke: var(--pcb-silkscreen); stroke-width: 0.15; opacity: 0.85; }
+.bw-map .bm-pad { fill: var(--pcb-2d-pad); }
+.bw-map .bm-first { stroke: #fff; stroke-width: 0.2; }
+.bw-map .bm-drill { fill: var(--pcb-2d-drill); }
+.bw-map .bm-ref { fill: #fff; font-weight: 700; font-family: var(--sans, system-ui); pointer-events: none; paint-order: stroke; stroke: var(--pcb-substrate); stroke-width: 0.25; }
+.bw-map .bm-part { cursor: pointer; }
+.bw-map .bm-part:hover .bm-court { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); }
+.bw-map .bm-part.land { opacity: 0.55; }
+.bw-map .bm-part.done .bm-court { fill: color-mix(in srgb, var(--ok) 38%, transparent); stroke: var(--ok); stroke-dasharray: none; }
+.bw-map .bm-part.lit .bm-court { fill: color-mix(in srgb, var(--warn) 62%, transparent); stroke: #fff; stroke-width: 0.35; stroke-dasharray: none; }
+
+.bw-lines { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); overflow: hidden; }
+.bw-lines-head { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--text-3); }
+.bw-lines-head b { flex: 1; color: var(--text); font-size: 13px; }
+.bw-meter { width: 80px; height: 6px; border-radius: 3px; background: var(--bg-3); overflow: hidden; }
+.bw-meter i { display: block; height: 100%; background: var(--ok); transition: width 0.2s; }
+.bw-group header { display: flex; gap: 10px; padding: 12px 14px 6px; }
+.bw-group header b { display: block; font-size: 13px; }
+.bw-group header i { display: block; font-style: normal; font-size: 12px; color: var(--text-3); line-height: 1.4; }
+.bw-group-n { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 700; }
+.bw-line { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 12px; border-left: 3px solid transparent; cursor: pointer; scroll-margin: 40px; }
+.bw-line:hover, .bw-line.lit { background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.bw-line.held { border-left-color: var(--warn); }
+.bw-line.done .bw-line-text b { color: var(--text-3); text-decoration: line-through; }
+.bw-line input { flex: none; width: 15px; height: 15px; accent-color: var(--ok); cursor: pointer; }
+.bw-line-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.bw-line-text b { font-size: 12.5px; font-weight: 600; }
+.bw-line-text .mono { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bw-side { flex: none; padding: 1px 7px; border-radius: 9px; background: var(--bg-3); color: var(--text-2); font-size: 11px; }
+.bw-side.bottom { background: color-mix(in srgb, var(--pcb-bottom-mask) 18%, transparent); }
+@media (max-width: 980px) { .bw-guide { grid-template-columns: 1fr; } .bw-map { position: static; } }

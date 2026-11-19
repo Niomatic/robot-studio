@@ -620,7 +620,7 @@ describe('sample: Hexapod H1', () => {
     expect(plan.make[0]).toMatchObject({ shop: '3d-print', process: '3d-print', material: 'PETG' });
     // Its one board is ready to order, and both computers sit on it.
     expect(plan.boards).toHaveLength(1);
-    expect(boardPhases(plan.boards[0], [], null).order.state).toBe('ready');
+    expect(boardPhases(plan.boards[0], []).order.state).toBe('ready');
     expect(plan.controllers).toEqual([]);
     // What is soldered on is told by how: its modules sit on headers. Its four test pads cover its rails as far as it has them.
     expect(plan.boards[0].parts.every((l) => l.quantity > 0 && l.refs.length === l.quantity)).toBe(true);
