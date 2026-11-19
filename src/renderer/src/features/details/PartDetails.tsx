@@ -1,4 +1,4 @@
-import { Cable, CodeXml, Factory, Info, MapPin, Ruler, ScrollText } from 'lucide-react';
+import { Cable, CodeXml, Factory, FolderTree, Info, MapPin, Ruler, ScrollText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { groupOf } from '@core/groups';
 import { partKind } from '@core/schematicAppearance';
@@ -11,7 +11,6 @@ import { PartKindIcon } from '@/ui/PartKindIcon';
 import { PartDesign } from '@/features/editor/PartDesign';
 import { DetailsBody, DetailsHead, DetailsTabs } from './DetailsFrame';
 import { partTabs, tabShown } from './detailsModel';
-import { Hierarchy } from './Hierarchy';
 import { Making } from './tabs/Making';
 import { PartOverview } from './tabs/PartOverview';
 import { Placement } from './tabs/Placement';
@@ -22,16 +21,19 @@ const ICON = 14;
 const TAB: Record<DetailsTab, { label: string; icon: ReactNode; title: string }> = {
   overview: { label: 'Overview', icon: <Info size={ICON} />, title: 'What it is, at a glance' },
   design: { label: 'Shape', icon: <Ruler size={ICON} />, title: 'Its shape: the dimensions it is made from' },
-  making: { label: 'Material', icon: <Factory size={ICON} />, title: 'Material and how it is made' },
+  // The Build place's own icon: what it takes to make this part, and making it (brief 201).
+  making: { label: 'Build', icon: <Factory size={ICON} />, title: 'How it is made — material, route, files — and making it: on your machine, sliced and sent to the printer' },
   specs: { label: 'Specs', icon: <ScrollText size={ICON} />, title: 'Its data sheet' },
   wiring: { label: 'Wiring', icon: <Cable size={ICON} />, title: 'Its pins and what they are wired to' },
   program: { label: 'Program', icon: <CodeXml size={ICON} />, title: 'The program on this board' },
   placement: { label: 'Placement', icon: <MapPin size={ICON} />, title: 'Where it is and what it is mounted on' },
 };
+/** In the 3D places the placement tab is the part's hierarchy, each level with its Edit (brief 201): a tab of its own, not a block over every tab. */
+const HIERARCHY_TAB = { label: 'Hierarchy', icon: <FolderTree size={ICON} />, title: 'Where it sits in the robot — each level with its Edit —, its place and what it is mounted on' };
 
 /**
- * The details of one part (brief 129): its head, the hierarchy it sits in — each level with its "Edit", which opens
- * it in a window of its own (brief 175) —, the tabs that say something about it, and the tab that is open.
+ * The details of one part (brief 129): its head, the tabs that say something about it, and the tab that is open. The
+ * hierarchy it sits in — each level with its "Edit", which opens it in a window of its own (brief 175) — is a tab (brief 201).
  * `pinned`: the panel of the window that edits this part by itself — it stays, and a made part has its shape there.
  */
 export function PartDetails({ part, def, pinned = false, schematic = false }: { part: PartInstance; def: ModuleDef; pinned?: boolean; schematic?: boolean }) {
@@ -59,8 +61,7 @@ export function PartDetails({ part, def, pinned = false, schematic = false }: { 
         }
       />
       {/* The robot's hierarchy is the solid design's: on a schematic sheet it is not shown (brief 182). */}
-      {!schematic && <Hierarchy of={{ part: part.id }} pinned={pinned} />}
-      <DetailsTabs tabs={tabs.map((id) => ({ id, ...TAB[id] }))} tab={tab} onPick={go} />
+      <DetailsTabs tabs={tabs.map((id) => ({ id, ...(id === 'placement' && !schematic ? HIERARCHY_TAB : TAB[id]) }))} tab={tab} onPick={go} />
       <DetailsBody of={`${part.id}/${tab}`}>
         {tab === 'overview' && <PartOverview part={part} def={def} go={go} schematic={schematic} />}
         {tab === 'design' && <PartDesign def={def} />}
@@ -68,7 +69,7 @@ export function PartDetails({ part, def, pinned = false, schematic = false }: { 
         {tab === 'specs' && <SpecSheet def={def} />}
         {tab === 'wiring' && <Wiring part={part} def={def} />}
         {tab === 'program' && <Program part={part} def={def} />}
-        {tab === 'placement' && <Placement part={part} def={def} />}
+        {tab === 'placement' && <Placement part={part} def={def} hierarchy={!schematic} pinned={pinned} />}
       </DetailsBody>
     </>
   );

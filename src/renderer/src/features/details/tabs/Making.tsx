@@ -10,6 +10,7 @@ import { dispatch, useApp } from '@/state/store';
 import { Block, Fact, Meter, Stat } from '../blocks';
 import { massText, sizeOf } from '../detailsModel';
 import { PROCESS_ICON, PROCESS_WHAT, materialFacts, partColor } from '../process';
+import { MakeIt } from './MakeIt';
 
 /** One file a maker works from: what it is, what it is for, and the button that saves or opens it. */
 function FileTile({ icon, name, what, title, disabled, onClick }: { icon: ReactNode; name: string; what: string; title?: string; disabled?: boolean; onClick(): void }) {
@@ -26,9 +27,9 @@ function FileTile({ icon, name, what, title, disabled, onClick }: { icon: ReactN
 }
 
 /**
- * How a made part is made (briefs 36, 86, 129, 137): the process and the material as two cards,
- * its route step by step and what it is cut from, how much of it is material, how exact it
- * has to be, and the files a maker needs.
+ * Building a made part (briefs 36, 86, 129, 137, 201): the process and the material as two cards, making it on the machine of
+ * the workshop — sliced and sent to the printer, for a printed part —, its route step by step and what it is cut from,
+ * the files a maker needs, how much of it is material and how exact it has to be.
  */
 export function Making({ def }: { def: ModuleDef }) {
   const made = def.manufacturing!;
@@ -66,6 +67,8 @@ export function Making({ def }: { def: ModuleDef }) {
         </div>
       </div>
 
+      <MakeIt def={def} />
+
       {made.process !== 'pcb' && (
         <Block title="How it is made" right={made.steps?.length ? `${made.steps.length} ${made.steps.length === 1 ? 'step' : 'steps'}` : 'not said'}>
           {made.stock && (
@@ -88,6 +91,22 @@ export function Making({ def }: { def: ModuleDef }) {
             </ol>
           ) : (
             <p className="dt-note">Its route is not said yet: the step that gives it its shape, and what is done to it after. The agent that designs it sets it (set_making); until then a workshop cannot tell how to make it.</p>
+          )}
+        </Block>
+      )}
+
+      {solid && (
+        <Block title="Files">
+          <div className="dt-files">
+            <FileTile icon={<FileBox size={17} />} name="STL" what="A mesh, for 3D printing" disabled={!desktop} title={needsDesktop} onClick={() => void save('stl')} />
+            <FileTile icon={<FileAxis3d size={17} />} name="STEP" what="The exact solid, for CNC or CAD" disabled={!desktop} title={needsDesktop} onClick={() => void save('step')} />
+            {sheet && <FileTile icon={<ScrollText size={17} />} name="DXF" what="The outline a laser cuts by, 1 : 1" disabled={!desktop} title={needsDesktop} onClick={() => void saveOutline()} />}
+            <FileTile icon={<Ruler size={17} />} name="Drawing" what="Views, sizes, holes, tolerances" onClick={() => setDrawing(true)} />
+          </div>
+          {def.parametric && (
+            <button className="btn ghost sm" style={{ marginTop: 8 }} title="Change its numbers in Parts" onClick={() => setWorkspace('mechanical')}>
+              <PencilRuler size={13} /> Edit the shape
+            </button>
           )}
         </Block>
       )}
@@ -154,22 +173,6 @@ export function Making({ def }: { def: ModuleDef }) {
       {made.note && (
         <Block title="For the maker">
           <p className="dt-quote">{made.note}</p>
-        </Block>
-      )}
-
-      {solid && (
-        <Block title="Files">
-          <div className="dt-files">
-            <FileTile icon={<FileBox size={17} />} name="STL" what="A mesh, for 3D printing" disabled={!desktop} title={needsDesktop} onClick={() => void save('stl')} />
-            <FileTile icon={<FileAxis3d size={17} />} name="STEP" what="The exact solid, for CNC or CAD" disabled={!desktop} title={needsDesktop} onClick={() => void save('step')} />
-            {sheet && <FileTile icon={<ScrollText size={17} />} name="DXF" what="The outline a laser cuts by, 1 : 1" disabled={!desktop} title={needsDesktop} onClick={() => void saveOutline()} />}
-            <FileTile icon={<Ruler size={17} />} name="Drawing" what="Views, sizes, holes, tolerances" onClick={() => setDrawing(true)} />
-          </div>
-          {def.parametric && (
-            <button className="btn ghost sm" style={{ marginTop: 8 }} title="Change its numbers in Parts" onClick={() => setWorkspace('mechanical')}>
-              <PencilRuler size={13} /> Edit the shape
-            </button>
-          )}
         </Block>
       )}
 

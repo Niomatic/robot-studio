@@ -13,7 +13,8 @@ import { Hierarchy } from './Hierarchy';
 
 const TABS = [
   { id: 'overview' as const, label: 'Overview', icon: <Info size={14} />, title: 'What is in it' },
-  { id: 'placement' as const, label: 'Organise', icon: <FolderTree size={14} />, title: 'Where it sits in the robot; copying and removing it' },
+  // Its hierarchy — each level with its Edit, and the sub-assemblies right under it — is a tab, not a block over every tab (brief 201).
+  { id: 'placement' as const, label: 'Hierarchy', icon: <FolderTree size={14} />, title: 'Where it sits in the robot — each level with its Edit —, what is right under it; copying and removing it' },
 ];
 
 /** The details of a sub-assembly selected as a whole: what is in it, by number and by group, and how it is organised. */
@@ -56,7 +57,6 @@ export function AssemblyDetails({ assembly }: { assembly: Assembly }) {
           </>
         }
       />
-      <Hierarchy of={{ assembly: assembly.id }} />
       <DetailsTabs tabs={TABS} tab={tab} onPick={(id) => setDetails(true, id)} />
       <DetailsBody of={`${assembly.id}/${tab}`}>
         {tab === 'overview' ? (
@@ -86,6 +86,9 @@ export function AssemblyDetails({ assembly }: { assembly: Assembly }) {
           </>
         ) : (
           <>
+            <Block title="Where it sits" right="Edit opens it in a window of its own">
+              <Hierarchy of={{ assembly: assembly.id }} />
+            </Block>
             <Block title="Belongs to">
               <select className="input" value={assembly.parentId ?? ''} onChange={(e) => void dispatch({ type: 'assembly.update', id: assembly.id, parentId: e.target.value || null })}>
                 <option value="">Robot (top level)</option>

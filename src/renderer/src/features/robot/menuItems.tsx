@@ -151,7 +151,7 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
       ...hierarchyRows(project, { part: part.id }, state, act),
       { label: 'Details', hint: 'D', icon: <PanelRight size={ICON} />, run: () => act.details('overview') },
       def.manufacturing
-        ? { label: 'Material & making', icon: <Factory size={ICON} />, run: () => act.details('making') }
+        ? { label: 'Build', detail: 'How it is made, its files — and making it', icon: <Factory size={ICON} />, run: () => act.details('making') }
         : { label: 'Specifications', icon: <ScrollText size={ICON} />, run: () => act.details('specs') },
       ...(def.pins?.length ? [{ label: 'Wiring', icon: <Cable size={ICON} />, run: () => act.details('wiring') }] : []),
       'separator',

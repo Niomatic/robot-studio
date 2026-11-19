@@ -28,6 +28,8 @@
 .dt-level .edit.primary { border-color: transparent; background: var(--accent); color: #fff; }
 .dt-level button.edit.primary:hover { background: var(--accent-hover); color: #fff; }
 .dt-level .edit.open { border-color: transparent; background: none; color: var(--text-3); font-weight: 500; cursor: default; }
+/* In its tab (brief 201) the hierarchy is the content of a block, not a box of its own. */
+.dt-block > .dt-tree { margin: 0 -6px; padding: 0; border: 0; background: none; }
 
 /* ───────────── head ───────────── */
 .dt-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 10px 12px 14px; }
@@ -212,6 +214,25 @@ button.dt-stat:hover { background: var(--bg-3); }
 .dt-file b { display: block; font-weight: 600; }
 .dt-file i { display: block; color: var(--text-3); font-size: 11px; font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dt-file .get { flex: none; color: var(--text-3); }
+/* Making it here (brief 201): the workshop's machine, whether the part fits it, how it is printed, its slice. */
+.dt-machine { display: flex; align-items: center; gap: 10px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-2); }
+.dt-machine.none { border-style: dashed; background: none; }
+.dt-machine .ico { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--make-soft); color: var(--make); }
+.dt-machine.none .ico { background: var(--bg-3); color: var(--text-3); }
+.dt-machine .grow { min-width: 0; }
+.dt-machine b { display: block; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-machine i { display: block; color: var(--text-3); font-size: 11.5px; font-style: normal; line-height: 1.4; }
+.dt-fitline { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.45; }
+.dt-fitline svg { flex: none; margin-top: 2px; }
+.dt-fitline.yes svg { color: var(--ok); }
+.dt-fitline.upright svg { color: var(--warn); }
+.dt-fitline.no { color: var(--err); }
+.dt-printline { margin: 6px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.45; }
+.dt-block .wk-slice { margin-top: 8px; }
+.dt-slice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+.dt-slice.none { padding: 7px 9px; border: 1px dashed var(--line); border-radius: 8px; }
+.dt-slice.none > svg { flex: none; color: var(--text-3); }
+.dt-slice .hint { color: var(--text-3); line-height: 1.45; }
 
 /* rows of facts */
 .dt-facts { display: flex; flex-direction: column; }

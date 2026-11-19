@@ -38,10 +38,10 @@ describe('the right-click menu of the Robot place (briefs 123, 129)', () => {
     const { act, menu } = setup();
     const m = menu({ part: 'P1' });
     expect(m.title).toBe('cover P1 · P1');
-    expect(labels(m.items)).toEqual(['Details', 'Material & making', '—', 'Open “Body”', 'Hide', 'Duplicate', '—', 'Delete']);
+    expect(labels(m.items)).toEqual(['Details', 'Build', '—', 'Open “Body”', 'Hide', 'Duplicate', '—', 'Delete']);
     pick(m.items, 'Details').run();
     expect(act.details).toHaveBeenCalledWith('overview');
-    pick(m.items, 'Material & making').run();
+    pick(m.items, 'Build').run();
     expect(act.details).toHaveBeenCalledWith('making');
     pick(m.items, 'Open “Body”').run();
     expect(act.openAssembly).toHaveBeenCalledWith('A1');

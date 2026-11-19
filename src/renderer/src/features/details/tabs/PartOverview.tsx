@@ -88,7 +88,7 @@ export function PartOverview({ part, def, go, schematic = false }: { part: PartI
 
       {def.board && <BoardCard def={def} />}
 
-      <button className={`dt-source ${made ? 'make' : 'buy'}`} title={made ? 'How it is made: material, accuracy and the files a maker needs' : 'Its data sheet'} onClick={() => go(made ? 'making' : 'specs')}>
+      <button className={`dt-source ${made ? 'make' : 'buy'}`} title={made ? 'Build: how it is made, the files a maker needs — and making it on your machine' : 'Its data sheet'} onClick={() => go(made ? 'making' : 'specs')}>
         <span className="ico">
           <ProcessIcon size={18} />
         </span>
