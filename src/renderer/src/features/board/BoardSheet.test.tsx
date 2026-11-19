@@ -114,3 +114,25 @@ it('turns the cursor along each segment and shows the corners of the selected tr
   const routing = renderToStaticMarkup(<svg><BoardSheet {...props} copper="TR1" routing editing={{ slide: true, drag: true }} /></svg>);
   expect(routing).not.toContain('cursor:url'); expect(routing).not.toContain('pcb-track-corner');
 });
+
+it('marks a locked component with a small padlock after its reference, the same size at any zoom, with no disc (brief 188)', () => {
+  const project = createProject('Locks');
+  const def = { id: 'mcu', name: 'Controller', category: 'controller', domain: 'electronic', specs: {}, geometry: { primitives: [] }, footprint: { width: 20, height: 10 }, pins: [] } as unknown as ModuleDef;
+  project.parts = [{ id: 'U1', name: 'Controller', moduleId: 'mcu', position: [0, 0, 0], rotation: [0, 0, 0] }, { id: 'U2', name: 'Other', moduleId: 'mcu', position: [0, 0, 0], rotation: [0, 0, 0] }];
+  project.pcb.placements = { U1: { x: 30, y: 30, rotation: 0, side: 'top', locked: true }, U2: { x: 70, y: 30, rotation: 0, side: 'top' } };
+  const sheet = (scale: number, showReferences = true) => renderToStaticMarkup(<svg><BoardSheet project={project} lookup={() => def} pads={[]} rats={[]} view={{ ...DEFAULT_PCB_VIEW, showReferences }} selection={[]} copper={null} draft={null} cursor={null} marks={[]} scale={scale} onFootprint={() => {}} onPad={() => {}} onCopper={() => {}} /></svg>);
+  const lock = (markup: string) => markup.match(/class="pcb-position-lock" transform="translate\(([-\d.]+),([-\d.]+)\) scale\(([-\d.e]+)\)"/);
+  const at = lock(sheet(10))!;
+  expect(sheet(10).match(/pcb-position-lock/g)).toHaveLength(1);
+  expect(sheet(10)).not.toMatch(/pcb-position-lock[^>]*>\s*<circle/);
+  // After "U1", on its line: right of the middle, at the reference's height (5 mm above the 10 mm courtyard, then 7 px).
+  expect(Number(at[1])).toBeGreaterThan(30);
+  expect(Number(at[2])).toBeCloseTo(30 - 5 - 7 / 10, 6);
+  // Drawn in screen pixels: the scale is the zoom's inverse, so it keeps its size.
+  expect(Number(at[3])).toBeCloseTo(1 / 10, 6);
+  expect(Number(lock(sheet(40))![3])).toBeCloseTo(1 / 40, 6);
+  // References hidden: inside the courtyard's top right corner.
+  const inside = lock(sheet(10, false))!;
+  expect(Number(inside[1])).toBeLessThan(40);
+  expect(Number(inside[2])).toBeGreaterThan(25);
+});

@@ -65,16 +65,28 @@ interface BoardSheetProps {
 export const BoardSheet = memo(BoardSheetDrawing);
 const NO_GROUP: string[] = [];
 
-/** Where a locked component's padlock sits (brief 184): on the top right corner of its courtyard as it lies. */
-const lockCorner = (points: Vec2[]): Vec2 => [Math.max(...points.map(([x]) => x)), Math.min(...points.map(([, y]) => y))];
+/**
+ * Where a locked component's padlock sits (briefs 184, 188): right after its reference, which is the component's own label — so it
+ * never reads as a mark on the copper beside it. With the references hidden, just inside the top right corner of its courtyard,
+ * or beside that corner when the component is too small on screen to hold it. `k` is the zoom: pixels on screen per millimetre.
+ */
+function lockPlace(courtyard: Vec2[], label: { x: number; y: number; text: string } | null, k: number): Vec2 {
+  // The reference is mono at 11 px, centred: about 0.6 of its size per character.
+  if (label) return [label.x + (label.text.length * 6.6 / 2 + 7) / k, label.y];
+  const xs = courtyard.map(([x]) => x), ys = courtyard.map(([, y]) => y);
+  const x1 = Math.max(...xs), y0 = Math.min(...ys), roomy = (x1 - Math.min(...xs)) * k >= 26 && (Math.max(...ys) - y0) * k >= 26;
+  return roomy ? [x1 - 7 / k, y0 + 7 / k] : [x1 + 7 / k, y0];
+}
 
-/** A small padlock on a component whose position is locked (brief 184), the same size on screen at any zoom; on no layer, never faded. */
-function PositionLock({ at, size }: { at: Vec2; size: number }) {
-  return <g className="pcb-position-lock" transform={`translate(${at[0]},${at[1]}) scale(${size / 24})`} pointerEvents="none">
-    <circle r={15} />
-    <rect x={-7} y={-2} width={14} height={10} rx={2} />
-    <path d="M-4.5 -2 V-5.5 a4.5 4.5 0 0 1 9 0 V-2" />
-    <title>Position locked</title>
+/**
+ * A locked component's padlock (briefs 184, 188): a small amber glyph, 10 px on screen at any zoom, with no disc behind it — only
+ * the thin dark edge the reference has, so it reads on copper. On no layer, never faded.
+ */
+function PositionLock({ at, k }: { at: Vec2; k: number }) {
+  return <g className="pcb-position-lock" transform={`translate(${at[0]},${at[1]}) scale(${1 / k})`} pointerEvents="none" aria-label="Position locked">
+    <path className="edge" d="M-2.3 -0.6 V-2.4 a2.3 2.3 0 0 1 4.6 0 V-0.6" />
+    <path className="shackle" d="M-2.3 -0.6 V-2.4 a2.3 2.3 0 0 1 4.6 0 V-0.6" />
+    <rect x={-3.6} y={-0.8} width={7.2} height={5.6} rx={1.1} />
   </g>;
 }
 
@@ -138,7 +150,7 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
           {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && (footprint.silk ?? []).map((outline, i) => <polyline key={i} className={'fp-silk' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' ' + fade : '')} pointerEvents="none" points={line(outline.map((point) => padPosition(placement, point)))} />)}
           {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && !!footprint.silkMarks?.length && <g transform={placementTransform(placement)}><SilkMarks marks={footprint.silkMarks} placement={placement} className={'fp-marks' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' ' + fade : '')} /></g>}
         </g>}
-        {placement.locked && <PositionLock at={lockCorner(footprint.courtyard.map((point) => padPosition(placement, point)))} size={16 / k} />}
+        {placement.locked && <PositionLock at={lockPlace(footprint.courtyard.map((point) => padPosition(placement, point)), view.showReferences ? { x: placement.x, y: placement.y - halfHeight - 7 / k, text: part.id } : null, k)} k={k} />}
         {view.showReferences && <text className={'fp-ref' + (single ? ' ' + fade : '')} x={placement.x} y={placement.y - halfHeight - 7 / k} style={{ fontSize: 11 / k, fill: selected ? selectedColor : 'var(--pcb-2d-silk)' }} pointerEvents="none">{part.id}<title>{[part.id, part.name, def.name].join(' · ')}</title></text>}
       </g>;
     })}
