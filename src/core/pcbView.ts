@@ -13,6 +13,10 @@ export const PCB_ROUTE_OPERATIONS = ['single', 'differential', 'tune-length', 't
  */
 export type PcbLayerKey = PcbCopperLayer | PcbGraphicLayer | 'outline' | 'drill';
 
+/** What a click can pick on the 2D board, as Altium's selection filter: the kinds left out are drawn, a click goes through them. */
+export const PCB_PICK_KINDS = ['components', 'tracks', 'vias', 'pads', 'regions', 'graphics', 'holes'] as const;
+export type PcbPickKind = typeof PCB_PICK_KINDS[number];
+
 export interface PcbViewSettings {
   mode: '2d' | '3d';
   /**
@@ -62,8 +66,10 @@ export interface PcbViewSettings {
   graphicTool: PcbGraphicKind | null;
   graphicsPanel: boolean;
   selectedGraphic: string | null;
+  /** The kinds a click on the 2D board does not pick (the selection filter); none by default. */
+  unpickable: PcbPickKind[];
 }
-export const DEFAULT_PCB_VIEW: PcbViewSettings = { mode: '2d', currentLayer: 'top', activeLayer: 'top', hiddenLayers: [], showRatsnest: true, showReferences: true, showComponents: true, showCopper: true, showHoles: true, showPadLabels: false, singleLayer: false, outlineHidden: false, dimOthers: true, focusedNetId: null, xray: false, realistic: false, view: 'isometric', routeMode: '45', routeWidth: null, routeGrid: .25, routeViaLayer: 'bottom', routeAlternate: false, routeBehavior: 'shove', routeOperation: 'single', routePairId: null, routeTarget: null, routeTolerance: .1, routeSpacing: .6, routeMinAmplitude: .5, routeMaxAmplitude: 10, routingPanel: null, zoneTool: null, zonesPanel: false, selectedRegion: null, hiddenGraphicLayers: [], graphicLayer: 'top-silk', graphicTool: null, graphicsPanel: false, selectedGraphic: null };
+export const DEFAULT_PCB_VIEW: PcbViewSettings = { mode: '2d', currentLayer: 'top', activeLayer: 'top', hiddenLayers: [], showRatsnest: true, showReferences: true, showComponents: true, showCopper: true, showHoles: true, showPadLabels: false, singleLayer: false, outlineHidden: false, dimOthers: true, focusedNetId: null, xray: false, realistic: false, view: 'isometric', routeMode: '45', routeWidth: null, routeGrid: .25, routeViaLayer: 'bottom', routeAlternate: false, routeBehavior: 'shove', routeOperation: 'single', routePairId: null, routeTarget: null, routeTolerance: .1, routeSpacing: .6, routeMinAmplitude: .5, routeMaxAmplitude: 10, routingPanel: null, zoneTool: null, zonesPanel: false, selectedRegion: null, hiddenGraphicLayers: [], graphicLayer: 'top-silk', graphicTool: null, graphicsPanel: false, selectedGraphic: null, unpickable: [] };
 
 /** A board switch clips only drawing preferences; it never changes the board itself. */
 export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>, patch?: Partial<PcbViewSettings>, boardId?: string): PcbViewSettings {
@@ -96,6 +102,7 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
     if (patch.routeWidth !== undefined && patch.routeWidth !== null && (!Number.isFinite(patch.routeWidth) || patch.routeWidth < .1 || patch.routeWidth > 10)) throw new Error('PCB route width must be null (net rule) or 0.1–10 mm.');
     if (patch.routeGrid !== undefined && (!Number.isFinite(patch.routeGrid) || patch.routeGrid < .01 || patch.routeGrid > 10)) throw new Error('PCB route grid must be 0.01–10 mm.');
     if (patch.routeViaLayer !== undefined && !layers.includes(patch.routeViaLayer)) throw new Error('PCB via target must be an enabled copper layer.');
+    if (patch.unpickable !== undefined && (!Array.isArray(patch.unpickable) || patch.unpickable.some((kind) => !PCB_PICK_KINDS.includes(kind)))) throw new Error(`What a click does not pick must be among ${PCB_PICK_KINDS.join(', ')}.`);
     if (patch.focusedNetId !== undefined && patch.focusedNetId !== null && (typeof patch.focusedNetId !== 'string' || !nets.has(patch.focusedNetId))) throw new Error('PCB focusedNetId must be a net ID on this board or null.');
   }
   const view = { ...DEFAULT_PCB_VIEW, ...input, ...patch };
@@ -114,5 +121,6 @@ export function pcbViewState(project: Project, input?: Partial<PcbViewSettings>,
   view.hiddenGraphicLayers = [...new Set(view.hiddenGraphicLayers ?? [])].filter((layer) => PCB_GRAPHIC_LAYERS.includes(layer));
   if (!PCB_GRAPHIC_LAYERS.includes(view.graphicLayer)) view.graphicLayer = 'top-silk';
   if (!pcb.graphics?.some((item) => item.id === view.selectedGraphic)) view.selectedGraphic = null;
+  view.unpickable = PCB_PICK_KINDS.filter((kind) => Array.isArray(view.unpickable) && view.unpickable.includes(kind));
   return view;
 }

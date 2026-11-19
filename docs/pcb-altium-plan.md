@@ -91,7 +91,7 @@ Status: **Done** (built and tested), **Partial**, **Missing**. "Core" says what 
 | Altium capability | Status | Gap and plan |
 | --- | --- | --- |
 | Panels: projects, nets, components, layers, properties | **Done (P1)** | P1: the navigator's three tabs become grouped trees — nets by use (supplies, ground, by net class), components by kind and side, layers by copper / mask / silkscreen — drawn as a hierarchy with timeline lines, each group with its count, folding open and closed. |
-| Selection filter, find similar, multi-select | **Partial (P2)** | Brief 159: several components selected (Shift/Ctrl+click, a Shift-drawn box), dragged and aligned together; copper and graphics in one selection, a selection filter and find similar are next. |
+| Selection filter, find similar, multi-select | **Partial (P2)** | Brief 159: several components selected (Shift/Ctrl+click, a Shift-drawn box), dragged and aligned together; the selection filter (2026-11-19): seven kinds, each left out lets a click through to what lies under it, shared window state agents set. Copper and graphics in one selection and find similar are next. |
 | Measure tool | **Done (P2)** | Brief 159: point to point in the board's units, caught on pad, via and hole centres; edge to edge is next. |
 | Undo of every edit, agent parity | **Done** | Every edit is a guarded command (principle 2). |
 

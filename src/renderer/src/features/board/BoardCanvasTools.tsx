@@ -6,6 +6,8 @@ interface Props {
   view: PcbViewSettings; tool: 'select' | 'route' | 'drag' | 'slide'; locked: boolean; draft: boolean; placed: boolean; selected: boolean;
   editing?: ('drag' | 'slide')[];
   positionLock: ReactNode;
+  /** The selection filter: what a click picks. */
+  pickFilter?: ReactNode;
   setTool(tool: 'select' | 'route' | 'drag' | 'slide'): void; rotate(): void; flip(): void; side?: 'top' | 'bottom'; remove(): void; zoom(factor: number): void; fit(): void; focus(): void;
   singleLayer(): void; preset(view: PcbViewSettings['view']): void; exportModel(): void;
   /** The 3D board's two displays (brief 160): review, or realistic. Two choices are one button that switches (brief 135). */
@@ -15,11 +17,12 @@ interface Props {
   /** The measure tool (brief 159): on while measuring. */
   measuring?: boolean; measure?(): void;
 }
-export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, positionLock, editing = [], setTool, rotate, flip, side, remove, zoom, fit, focus, singleLayer, preset, exportModel, realistic, properties, propertiesOpen, measuring = false, measure }: Props) {
+export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, positionLock, pickFilter, editing = [], setTool, rotate, flip, side, remove, zoom, fit, focus, singleLayer, preset, exportModel, realistic, properties, propertiesOpen, measuring = false, measure }: Props) {
   return <div className="pcb-canvas-tools" role="toolbar" aria-label="PCB canvas tools">{view.mode === '2d' ? <>
     <button className={'btn sm ' + (tool === 'select' ? 'on' : '')} title="Select & arrange (V)" aria-pressed={tool === 'select'} disabled={locked} onClick={() => setTool('select')}><MousePointer2 size={14} />Select</button>
     <button className={'btn sm ' + (tool === 'route' ? 'on' : '')} title="Route copper (X)" aria-pressed={tool === 'route'} disabled={locked} onClick={() => setTool('route')}><Route size={14} />Route</button>
     {measure && view.mode === '2d' && <button className={'btn sm ' + (measuring ? 'on' : '')} title="Measure the distance between two points (M)" aria-pressed={measuring} disabled={locked || draft} onClick={measure}><Ruler size={14} />Measure</button>}
+    {pickFilter}
     {editing.length > 0 && <select className="pcb-copper-edit-select" aria-label="Edit existing copper" title="Native KiCad connected copper editing" value={tool === 'drag' || tool === 'slide' ? tool : ''} disabled={locked || draft} onChange={(event) => setTool(event.target.value as 'drag' | 'slide')}><option value="" disabled>Edit copper</option>{editing.includes('drag') && <option value="drag">Drag corner / via (G)</option>}{editing.includes('slide') && <option value="slide">Slide track (D)</option>}</select>}
     {positionLock}<span />
     <button className="icon-btn" title="Rotate selected component (R)" aria-label="Rotate component" disabled={locked || !placed || draft} onClick={rotate}><RotateCw size={15} /></button>

@@ -115,4 +115,13 @@ describe('PCB drawing preferences', () => {
     expect(pcbViewState(project, shared).focusedNetId).toBeNull();
     expect(shared.focusedNetId).toBe('N3');
   });
+
+  it('keeps the selection filter as the kinds a click does not pick, in order, once each', () => {
+    const project = fixture();
+    expect(pcbViewState(project).unpickable).toEqual([]);
+    expect(pcbViewState(project, undefined, { unpickable: ['tracks', 'components', 'tracks'] }).unpickable).toEqual(['components', 'tracks']);
+    expect(() => pcbViewState(project, undefined, { unpickable: ['wires' as never] })).toThrow(/does not pick must be among/);
+    // A view saved before the filter existed picks every kind.
+    expect(pcbViewState(project, { unpickable: undefined as never }).unpickable).toEqual([]);
+  });
 });
