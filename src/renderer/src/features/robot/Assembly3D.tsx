@@ -30,6 +30,8 @@ import { KeysSheet } from '@/features/robot/keys/KeysSheet';
 import { ViewKeys } from '@/features/robot/keys/ViewKeys';
 import { moverFor, type Mover } from '@/features/robot/mover';
 import { PartCallout } from '@/features/robot/PartCallout';
+import { AnnotateScene3D } from '@/features/annotate/AnnotateScene3D';
+import { useAnnotate } from '@/features/annotate/annotateStore';
 import { partCallout } from '@/features/robot/partCalloutModel';
 import { PartObject } from '@/features/robot/PartObject';
 import { PoseLayer, PoseLayerProvider } from '@/features/robot/pose/PoseLayer';
@@ -158,7 +160,9 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
   const [calloutClosed, setCalloutClosed] = useState<string | null>(null);
   useEffect(() => { if (calloutClosed && calloutClosed !== primary) setCalloutClosed(null); }, [primary]);
   useEffect(() => { if (details && primary) setCalloutClosed(primary); }, [details, primary]);
-  const calloutOn = !bare && !scopePart && workspace === 'assembly' && !details && !motionShown && !simOn && selected.size === 1 && !!primary && calloutClosed !== primary && (!inFocus || inFocus.has(primary));
+  // A note on the part, open from the queue, has a leader of its own there (brief 209): the callout steps aside meanwhile.
+  const noteOn = useAnnotate((s) => (s.composer?.at === 'tray' && s.composer.target.kind === 'part' ? s.composer.target.ids?.[0] ?? null : null));
+  const calloutOn = !bare && !scopePart && workspace === 'assembly' && !details && !motionShown && !simOn && selected.size === 1 && !!primary && calloutClosed !== primary && noteOn !== primary && (!inFocus || inFocus.has(primary));
   const callout = useMemo(() => (calloutOn ? partCallout(project, lookup, primary!) : null), [calloutOn, project, lookup, primary]);
   // Its own bounds, which the line stands on top of where the part is drawn now. A circuit board's line stands off its middle,
   // toward a corner: the move gizmo's arms stand on the middle, its upward one blue like the line (brief 189).
@@ -333,6 +337,8 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
           {mover.kind === 'group' && <GroupMover mover={mover} />}
           {mover.kind === 'joint' && <JointMover mover={mover} carried={carried} drag={drag} />}
           {callout && calloutBox && <PartCallout callout={callout} local={calloutBox} rise={rise} onDetails={() => { setCalloutClosed(callout.id); useApp.getState().setDetails(true); }} onClose={() => setCalloutClosed(callout.id)} />}
+          {/* AI Annotate (brief 209): what a click would pick lit purple, and the leader of a note being edited. */}
+          <AnnotateScene3D robot={robot} />
         </PoseLayerProvider>
         {/* What the place that shows the robot draws in its scene besides (Motion: the trace of a motion, brief 199). */}
         {extra}

@@ -4,6 +4,7 @@ import { useApp } from '@/state/store';
 import { AnnotateButton } from './AnnotateButton';
 import { AnnotationComposer } from './AnnotationComposer';
 import { AnnotationsDialog } from './AnnotationsDialog';
+import { AnnotateHalo2D } from './AnnotateHalo2D';
 import { useAnnotate } from './annotateStore';
 import { sameTarget, targetNow } from './targets';
 
@@ -94,6 +95,8 @@ export function AnnotateLayer() {
       {/* A place with no bar of its own for the button gets it in its corner. */}
       {/* Control mode shows the robot and little else (brief 139): no corner button there. */}
       {hosts === 0 && !home && !settings && workspace !== 'controls' && <AnnotateButton floating />}
+      {/* What a click would pick in a flat place, lit; and what an open note is about (brief 209). The 3D views light theirs in their scene. */}
+      <AnnotateHalo2D />
       <AnnotationComposer />
       <AnnotationsDialog />
     </>

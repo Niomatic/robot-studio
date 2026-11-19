@@ -82,7 +82,7 @@ export function AnnotationTray({ anchor }: { anchor: RefObject<HTMLElement | nul
   return createPortal(
     <div ref={box} className="annotate-ui note-tray" role="region" aria-label="Notes for the agent" style={placeBeside(rect)}>
       <div className="note-tray-head">
-        <span className="note-tray-title">{mode ? 'Click what a note is about' : 'For the agent'}</span>
+        <span className="note-tray-title">{mode ? 'Click what a note is about' : 'For your AI agent'}</span>
         {mode && <kbd>Esc</kbd>}
         <span className="grow" />
         <button className="note-icon-btn" title={`Every note — ${notes.length} in all`} onClick={() => setDialog(true)}><MoreHorizontal size={14} /></button>

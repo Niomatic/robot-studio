@@ -23,6 +23,7 @@ import type { SettingsService } from './settings/SettingsService';
 import { registerSettingsTools } from './mcp/settingsTools';
 import { registerAnnotationTools } from './mcp/annotationTools';
 import { ANNOTATIONS_PER_ANSWER, annotationsForAnswer, queuedAnnotations } from '@core/annotations';
+import { annotationContext } from '@core/annotationContext';
 import { registerRunTools } from './mcp/runTools';
 import { registerSerialTools } from './mcp/serialTools';
 import { registerClearanceTools } from './mcp/clearanceTools';
@@ -200,7 +201,8 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
      */
     const withNotes = (result: ToolResult): ToolResult => {
       if (name === 'list_annotations') return result;
-      const notes = annotationsForAnswer(store.project);
+      const project = store.project, lookup = store.lookup;
+      const notes = annotationsForAnswer(project, (note) => annotationContext(project, note, lookup));
       if (!notes) return result;
       const unsent = queuedAnnotations(store.project).slice(0, ANNOTATIONS_PER_ANSWER).filter((note) => !note.sentAt).map((note) => note.id);
       if (unsent.length) store.dispatch({ type: 'annotation.sent', ids: unsent }, 'mcp');

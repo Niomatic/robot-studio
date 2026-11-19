@@ -15,6 +15,17 @@
   background: var(--note-solid); color: #fff; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .annotate-btn.on .annotate-count { background: #fff; color: var(--note-solid); }
+/* "AI" says who reads the note (brief 209): a small tag of its own before the word. */
+.annotate-btn .lbl { display: inline-flex; align-items: center; gap: 5px; }
+.annotate-btn .lbl b { padding: 1px 4px; border-radius: 4px; background: var(--note-solid); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; line-height: 13px; }
+.annotate-btn.on .lbl b { background: #fff; color: var(--note-solid); }
+
+/* What the button is for, when the pointer rests on it. */
+.note-explain { position: fixed; z-index: 170; width: 300px; padding: 12px 14px; border: 1px solid var(--note-line); border-radius: 11px; background: var(--bg-1); box-shadow: var(--shadow), 0 0 0 4px var(--note-soft); color: var(--text-2); font-size: 12px; line-height: 1.5; pointer-events: none; animation: note-in .14s ease-out; }
+.note-explain-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; color: var(--note); font-size: 12.5px; font-weight: 700; }
+.note-explain p { margin: 0 0 6px; }
+.note-explain-foot { padding-top: 6px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 11px; }
+@keyframes note-in { from { opacity: 0; transform: translateY(3px); } }
 /* Where a place has no bar for it: its own corner, bottom right. */
 .annotate-host.floating { position: fixed; z-index: 99; right: 16px; bottom: 16px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--bg-1); box-shadow: var(--shadow); }
 /* The background work's chip keeps clear of it in that corner. */
@@ -24,6 +35,26 @@ body:has(.annotate-host.floating) .bg-work.float { right: 150px; }
 .annotating .stage .workspace, .annotating .stage .workspace * {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M3 3h17a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4v-4H6a3 3 0 0 1-3-3Z' fill='%239333ea' stroke='white' stroke-width='1.5'/%3E%3Cpath d='M12.5 7v8M8.5 11h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 3 3, crosshair !important;
 }
+
+/* ───────────── a note on a part, opened from the queue: a leader up and to the right, and a ring that ripples (brief 209) ───────────── */
+.note-pin3d { display: block; margin: -80px 0 0 -4px; overflow: visible; pointer-events: none; }
+.note-pin3d .dot { fill: var(--note-solid); stroke: #fff; stroke-width: 1.5; }
+.note-pin3d .leader { fill: none; stroke: var(--note-solid); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 90; stroke-dashoffset: 90; animation: note-draw .45s ease-out forwards; }
+.note-pin3d .ring { fill: var(--note-solid); stroke: #fff; stroke-width: 1.6; opacity: 0; animation: note-pop .25s .4s ease-out forwards; }
+.note-pin3d .mark { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; opacity: 0; animation: note-pop .25s .4s ease-out forwards; }
+.note-pin3d .ripple { fill: color-mix(in srgb, var(--note-solid) 14%, transparent); stroke: var(--note-solid); stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: 0; animation: note-ripple 2.2s .6s ease-out infinite; }
+.note-pin3d .ripple.late { animation-delay: 1.7s; }
+@keyframes note-draw { to { stroke-dashoffset: 0; } }
+@keyframes note-pop { from { opacity: 0; } to { opacity: 1; } }
+@keyframes note-ripple { 0% { opacity: .95; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+@media (prefers-reduced-motion: reduce) { .note-pin3d .ripple { animation: none; } .note-pin3d .leader { animation: none; stroke-dashoffset: 0; } .note-pin3d .ring, .note-pin3d .mark { animation: none; opacity: 1; } }
+
+/* ───────────── what a click will pick, lit while annotating (brief 209) ───────────── */
+.annotate-halo { position: fixed; z-index: 45; pointer-events: none; border: 1.5px solid var(--note); border-radius: 7px; background: color-mix(in srgb, var(--note) 12%, transparent); box-shadow: 0 0 0 3px var(--note-soft), 0 0 14px color-mix(in srgb, var(--note) 45%, transparent); transition: left .06s, top .06s, width .06s, height .06s; }
+.annotate-halo.editing { animation: note-breathe 1.6s ease-in-out infinite; }
+@keyframes note-breathe { 50% { box-shadow: 0 0 0 6px var(--note-soft), 0 0 20px color-mix(in srgb, var(--note) 55%, transparent); } }
+.annotate-halo-shapes { position: fixed; inset: 0; z-index: 45; width: 100vw; height: 100vh; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 3px var(--note)) drop-shadow(0 0 7px color-mix(in srgb, var(--note) 60%, transparent)); }
+.annotate-halo-shapes * { fill: none !important; stroke: var(--note) !important; opacity: .95 !important; }
 
 /* ───────────── the queue beside the button ───────────── */
 .note-tray {

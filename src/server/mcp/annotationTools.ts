@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { annotationForAgent, annotationPlaceName } from '@core/annotations';
+import { annotationContext } from '@core/annotationContext';
 import type { Command } from '@core/commands';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
@@ -22,7 +23,7 @@ export function registerAnnotationTools(tool: ToolRegistrar, ctx: McpContext, ru
       const which = a.status ?? 'queued';
       const shown = notes.filter((note) => (which === 'all' ? true : which === 'queued' ? note.status === 'queued' : note.status !== 'queued'));
       return {
-        notes: shown.map(annotationForAgent),
+        notes: shown.map((note) => annotationForAgent(note, annotationContext(ctx.store.project, note, ctx.store.lookup))),
         queued: notes.filter((note) => note.status === 'queued').length,
         taken: notes.filter((note) => note.status !== 'queued').length,
         places: [...new Set(shown.map((note) => annotationPlaceName(note.place)))],

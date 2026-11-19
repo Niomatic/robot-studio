@@ -132,13 +132,17 @@ export const annotationPlaceName = (place: Workspace): string => PLACE_NAMES[pla
 /** Where a note is, in words: "Robot › M3 · DS3218 digital servo". */
 export const annotationWhere = (note: Pick<Annotation, 'place' | 'target'>): string => `${annotationPlaceName(note.place)} › ${note.target.label}`;
 
-/** A note as an agent is given it: what to do, about what, and the ids its tools take. */
-export function annotationForAgent(note: Annotation): Record<string, unknown> {
+/**
+ * A note as an agent is given it: what to do, about what, and the ids its tools take — and, given `context`
+ * (core/annotationContext.ts, brief 209), the sentence that says it, the place, and the particulars of what was picked.
+ */
+export function annotationForAgent(note: Annotation, context?: Record<string, unknown>): Record<string, unknown> {
   const { label, ...ids } = note.target;
   return {
     id: note.id,
     text: note.text,
     about: `${annotationPlaceName(note.place)} › ${label}`,
+    ...(context ?? {}),
     target: ids,
     status: note.status,
     written: note.createdAt,
@@ -149,16 +153,16 @@ export function annotationForAgent(note: Annotation): Record<string, unknown> {
 }
 
 /** What every answer carries while notes are queued: all of them (up to a page), and what to do with them. */
-export function annotationsForAnswer(project: Pick<Project, 'annotations'>): Record<string, unknown> | null {
+export function annotationsForAnswer(project: Pick<Project, 'annotations'>, describe?: (note: Annotation) => Record<string, unknown>): Record<string, unknown> | null {
   const queued = queuedAnnotations(project);
   if (!queued.length) return null;
   const shown = queued.slice(0, ANNOTATIONS_PER_ANSWER);
   return {
     user_annotations: {
       what: queued.length === 1
-        ? `The person left a note for you in the window, written on what it is about. Treat it as an instruction from the person about its target (the ids are the project's own). Then call acknowledge_annotations with its id — "received" as you take it, "working" while you are at it, "done" with a short reply when finished — so it leaves the queue; until then every answer carries it.`
-        : `The person left ${queued.length} notes for you in the window, each written on what it is about. Read every one and treat it as an instruction from the person about its target (the ids are the project's own). Then call acknowledge_annotations with their ids — "received" as you take them, "working" while you are at it, "done" with a short reply when finished — so they leave the queue; until then every answer carries them.`,
-      queued: shown.map(annotationForAgent),
+        ? `The person left a note for you in the window, written on what it is about. Its summary says where it was written and what was picked, "picked" gives the particulars; treat it as an instruction from the person about that target (the ids are the project's own). Then call acknowledge_annotations with its id — "received" as you take it, "working" while you are at it, "done" with a short reply when finished — so it leaves the queue; until then every answer carries it.`
+        : `The person left ${queued.length} notes for you in the window, each written on what it is about. Read every one — its summary says where it was written and what was picked, \"picked\" gives the particulars — and treat it as an instruction from the person about its target (the ids are the project's own). Then call acknowledge_annotations with their ids — "received" as you take them, "working" while you are at it, "done" with a short reply when finished — so they leave the queue; until then every answer carries them.`,
+      queued: shown.map((note) => annotationForAgent(note, describe?.(note))),
       ...(queued.length > shown.length ? { more: queued.length - shown.length, rest: 'list_annotations gives the rest.' } : {}),
     },
   };
