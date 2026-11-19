@@ -20,7 +20,7 @@ import { slideCursor, trackCorners, type CopperHandle } from './copperHandles';
 import { NO_FINDINGS, NOTHING_CHANGED } from '@/ui/stable';
 import { focusLayerOf, holeMuted, muted, otherClass, padMuted, viaMuted } from './layers/layerView';
 import { WarningSign } from './drc/WarningSign';
-import { netUnder, setHoveredNet } from './netHover';
+import { endHover, hoverAt } from './netHover';
 
 const line = (points: Vec2[]) => points.map((point) => point.join(',')).join(' ');
 
@@ -89,7 +89,7 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
   const routeClearance = routeRules?.clearance ?? rules.clearance;
 
   // The net under the pointer stands out (brief 176): told to the hover store, never drawn here (it is a style element).
-  const hover = hoverNets ? { onPointerOver: (event: ReactPointerEvent) => setHoveredNet(netUnder(event.target)), onPointerLeave: () => setHoveredNet(null) } : {};
+  const hover = hoverNets ? { onPointerMove: (event: ReactPointerEvent) => hoverAt(event.clientX, event.clientY), onPointerLeave: endHover } : {};
   return <g className={'pcb-eda-drawing' + (regionEditing ? ' pcb-region-editing' : '')} {...hover}>
     {(() => { const outline = 'board-outline' + (view.outlineHidden ? ' edge-hidden' : '') + (single === 'outline' ? ' edge-current' : ''); return pcb.outline ? <path className={outline} d={shapePath(boardShape(pcb))} fillRule="evenodd" data-board-layers={stackup.copperLayers} data-board-outline="shaped" /> : <rect className={outline} x={0} y={0} width={pcb.width} height={pcb.height} data-board-layers={stackup.copperLayers} />; })()}
     <text x={0} y={-1.6} fill="var(--pcb-label)" fontSize={11 / k} fontFamily="var(--mono)" pointerEvents="none">{formatPcbValue(pcb.width, units)} × {formatPcbLength(pcb.height, units)} · {stackup.copperLayers} layers · {formatPcbLength(stackup.thickness, units)}</text>

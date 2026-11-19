@@ -47,7 +47,7 @@ import { RegionDetails } from './details/RegionDetails';
 import { BoardDrcPanel, type DrcFilter } from './drc/BoardDrcPanel';
 import { BoardViolations } from './drc/BoardViolations';
 import { shownViolations, violationBox } from './drc/drcOverlayModel';
-import { NetHoverStyle, setHoveredNet } from './netHover';
+import { NetHoverStyle, endHover } from './netHover';
 import { drcSourceKey, type PcbDrcViolation } from '@core/pcbDrc';
 import { BoardNameDialog } from './dialogs/BoardNameDialog';
 import { BoardSetupDialog, type BoardSetupTab } from './dialogs/BoardSetupDialog';
@@ -61,7 +61,7 @@ import { useBoardGraphics } from './graphics/useBoardGraphics';
 import { BoardGraphicsArtwork } from './graphics/BoardGraphicsArtwork';
 import { BoardLayerPanel } from './layers/BoardLayerPanel';
 import { LayerMenu } from './layers/LayerMenu';
-import { focusLayerOf, maskShown, otherClass, singleLayerOf } from './layers/layerView';
+import { focusLayerOf, isCopperLayer, maskShown, otherClass, singleLayerOf } from './layers/layerView';
 import { BoardMaskOpenings } from './graphics/BoardMaskOpenings';
 import { BoardHoles } from './holes/BoardHoles';
 import { BoardNetLabels } from './labels/BoardNetLabels';
@@ -168,9 +168,11 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
   const placed = Object.keys(pcb.placements).length;
   const context = !editGesture && !routingTab && !view.zonesPanel && !view.graphicsPanel && properties;
   // The net under the pointer stands out (brief 176) while the board is only looked at: Select, nothing drawn, measured or dragged.
-  const hoverNets = view.mode === '2d' && tool === 'select' && !routing.draft && !copperEdit.active && !measuring && !zones.draft && !graphics.drawing;
-  useEffect(() => { if (!hoverNets) setHoveredNet(null); }, [hoverNets]);
-  useEffect(() => () => setHoveredNet(null), []);
+  // Copper only: on a copper layer or on All, never while the silkscreen, the mask or a mechanical layer is picked out.
+  const pickedLayer = focusLayerOf(view);
+  const hoverNets = view.mode === '2d' && tool === 'select' && !routing.draft && !copperEdit.active && !measuring && !zones.draft && !graphics.drawing && (pickedLayer === null || isCopperLayer(pickedLayer));
+  useEffect(() => { if (!hoverNets) endHover(); }, [hoverNets]);
+  useEffect(() => endHover, []);
   const focusedNet = project.nets.find((net) => net.id === view.focusedNetId);
   const grid = sheet.view.k < 5 ? 10 : sheet.view.k > 20 ? 1 : 5;
 

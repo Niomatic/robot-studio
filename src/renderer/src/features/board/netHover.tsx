@@ -14,10 +14,28 @@ export function setHoveredNet(netId: string | null): void {
   for (const listener of listeners) listener();
 }
 
-/** The net an element of the drawing belongs to: the nearest copper (track, via, pad) that says so. */
-export function netUnder(target: EventTarget | null): string | null {
-  const element = target instanceof Element ? target.closest('[data-hover-net]') : null;
-  return element?.getAttribute('data-net-id') || null;
+/**
+ * The net of the copper under a point of the window: the first track, via or pad among everything there — not the topmost
+ * element alone, for a module's body lies over the tracks that run under it and takes the pointer (brief 176).
+ */
+export function netAt(x: number, y: number): string | null {
+  for (const element of document.elementsFromPoint(x, y)) {
+    const copper = element.closest('[data-hover-net]');
+    if (copper) return copper.getAttribute('data-net-id') || null;
+  }
+  return null;
+}
+
+// One look under the pointer a frame, however fast it moves.
+let frame = 0, pointer: [number, number] = [0, 0];
+export function hoverAt(x: number, y: number): void {
+  pointer = [x, y];
+  if (!frame) frame = requestAnimationFrame(() => { frame = 0; setHoveredNet(netAt(...pointer)); });
+}
+export function endHover(): void {
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+  setHoveredNet(null);
 }
 
 const quoted = (value: string) => '"' + value.replace(/["\\]/g, (c) => '\\' + c) + '"';
