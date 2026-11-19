@@ -24,6 +24,8 @@ export type { Pcb3DView } from './BoardCamera';
 export interface Pcb3DProps extends Omit<CalloutProps, 'callout' | 'rise'> {
   project: Project; boardId: string; lookup: ModuleLookup;
   selection?: string[]; onSelect?(id: string): void;
+  /** A click that lands on no component (brief 171): the selection, and its callout, are let go. */
+  onMissed?(): void;
   view?: Pcb3DView; viewRevision?: number; xray?: boolean;
   showBodies?: boolean; showCopper?: boolean; showHoles?: boolean; showReferences?: boolean; visibleLayers?: PcbCopperLayer[];
   /** The silkscreen and mask layers not shown (brief 155). */
@@ -43,7 +45,7 @@ function BoardBackground({ color }: { color: string }) {
 }
 
 /** Mount only in 3D mode: idle boards render on demand and never run robot simulation. */
-export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers, hiddenGraphicLayers, realistic = false, onOpen, onCode, onDetails }: Pcb3DProps) {
+export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers, hiddenGraphicLayers, realistic = false, onMissed, onOpen, onCode, onDetails }: Pcb3DProps) {
   const theme = useApp((state) => state.theme);
   const pcb = boardLayout(project, boardId), units = pcbUnits(pcb), { units: _units, ...physical } = pcb;
   const inputKey = JSON.stringify({ id: project.id, boardId, pcb: physical, parts: partsForBoard(project, boardId).map((part) => ({ id: part.id, name: part.name, module: lookup(part.moduleId) })) });
@@ -55,7 +57,7 @@ export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view
   const catalog = scene.components.filter((item) => item.kind === 'catalog').length, proxies = scene.components.filter((item) => item.kind === 'connection').length, modeled = scene.components.filter((item) => item.kind === 'models').length;
   const limited = new Set(scene.components.flatMap((item) => item.models.filter((model) => pcbModelAsset(model.assetId).accuracy !== 'vendor').map((model) => model.assetId))).size;
   return <div style={{ width: '100%', height: '100%', position: 'relative' }} data-pcb-3d={boardId}>
-    <Canvas aria-label="Interactive 3D PCB review" frameloop="demand" shadows={{ type: PCFSoftShadowMap }} gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1 }} dpr={[1, 1.75]} camera={{ position: [160, -200, 170], up: [0, 0, 1], fov: 38, near: 0.01, far: 10000 }}>
+    <Canvas aria-label="Interactive 3D PCB review" frameloop="demand" shadows={{ type: PCFSoftShadowMap }} gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1 }} dpr={[1, 1.75]} camera={{ position: [160, -200, 170], up: [0, 0, 1], fov: 38, near: 0.01, far: 10000 }} onPointerMissed={(event) => { if (event.button === 0) onMissed?.(); }}>
       <BoardBackground color={realistic ? STUDIO[theme].background : PCB_STUDIO[theme].background} />
       {realistic ? <RealisticStudio theme={theme} bounds={bounds} floor={floor} /> : <BoardStudio board={scene} theme={theme} />}
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={2} maxDistance={100000} mouseButtons={VIEW_MOUSE} />
