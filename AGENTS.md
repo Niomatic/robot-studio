@@ -2149,7 +2149,9 @@ by a folder and the search of the local network are universal; OctoPrint and Kli
 many makers. **PrusaLink is one maker's**: it stays for now because it is five lines inside the upload it shares with the other
 two (as an add-on it would be mostly its manifest) — a judgment, not the letter of the rule. "Universal" has its limit and it
 is said: filament printers that run standard G-code — not resin printers, and not a printer that takes only its maker's own
-file format. **Open point for the owner:** whether PrusaLink should move out all the same, for consistency.
+file format. Asked whether PrusaLink should move out all the same, for consistency, the owner answered the same day: no, it
+stays. So a piece that is one maker's and only a few lines inside code the others share stays in the app; it becomes an add-on
+when it grows code of its own, as Bambu Lab's link has.
 
 ### 1.2 Original wording (Persian, verbatim)
 
@@ -3372,6 +3374,10 @@ On PrusaSlicer's adapter, and what stays in the main code (2026-11-19, brief 206
 > بله میخوام ببین نگاه کن پروسا اسلایسر خب مربوط به بحث 3D پرینتینگ دیگه. عملا اگر حجم زیادی نمیگیره و یونیورسال جزء خود کد اصلی
 > باشه، اگر نه حجم زیادی میگیره مخصوصا و یونیورسال هم نیست یا هر کدومش به صورت ادام بذار، ولی اگر نه یونیورسال یعنی برای همه پرینترهای
 > سه بعدی میتونیم استفادهش بکنیم، داخل خود کد اصلی میتونه باشه.
+
+Asked whether PrusaLink — Prusa's printers alone, five lines — should become an add-on too (2026-11-19, brief 206):
+
+> نه، بماند
 
 ---
 
@@ -5327,7 +5333,7 @@ Evidence: `docs/verification/2026-11-15-pcb-netclasses.md`.
   window's part of an add-on is the declared fields only: no picture, no page of its own. An agent cannot add a source. What an
   add-on's `find` returns is held to its kind and to the local network, but its `send` is trusted with the printer's key. PrusaSlicer's
   adapter, PrusaLink, OctoPrint and Moonraker are still in the app (said in briefs 200, 202; PrusaSlicer's by the owner's
-  test, brief 206 — PrusaLink is one maker's and stays only because it is five lines: an open point there). The Add-ons page and the link
+  test, brief 206 — PrusaLink is one maker's and stays because it is five lines: the owner's decision there). The Add-ons page and the link
   form were tried in a Browser pane with events sent from the page and looked at by their geometry — the pane crops a wide
   window's picture —, not in the owner's Electron window.
 - The Bambu Lab add-on's AMS and the bed plate (brief 185, its fifth step): **the AMS slots are typed in**, not read off the
