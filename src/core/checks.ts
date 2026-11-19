@@ -4,6 +4,7 @@ import { motionIssues } from './motionChecks';
 import { boardIssues } from './boardChecks';
 import { drawingIssues } from './drawing/checks';
 import { makingIssues } from './making';
+import { processIssues } from './processChecks';
 import type { BomLine, Issue, ModuleLookup, PinDef, Project } from './types';
 import { wireIssues } from './wires';
 
@@ -129,6 +130,8 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
   issues.push(...wireIssues(project, lookup));
   issues.push(...drawingIssues(project, lookup));
   issues.push(...makingIssues(project, lookup));
+  // What a part asks of its shop that the shop cannot do (brief 174).
+  issues.push(...processIssues(project, lookup));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);
 }

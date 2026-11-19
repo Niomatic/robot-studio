@@ -3,7 +3,7 @@ import { applyCommand, type Command } from '../commands';
 import { BUILTIN_CATALOG } from '../catalog';
 import { createProject, makeLookup } from '../project';
 import type { ModuleLookup, Project } from '../types';
-import { boardProblems, buildPlan, plannedFiles, refRanges, shoppingCsv, shoppingPdf, stepStatus } from '.';
+import { assemblyText, boardPhases, boardProblems, bringUp, buildPlan, controllersOf, plannedFiles, readmeText, refRanges, shoppingCsv, shoppingPdf, stepStatus } from '.';
 import { fitText, textWidth } from './pdf';
 
 const catalogLookup: ModuleLookup = (id) => BUILTIN_CATALOG.find((m) => m.id === id);
@@ -33,7 +33,7 @@ describe('the build plan', () => {
 
   it('sorts made parts by process and names their files after the part and how many', () => {
     expect(plan.make).toHaveLength(1);
-    expect(plan.make[0]).toMatchObject({ process: '3d-print', material: 'PETG', pieces: 3, mass_g: 15 });
+    expect(plan.make[0]).toMatchObject({ shop: '3d-print', process: '3d-print', material: 'PETG', pieces: 3, mass_g: 15 });
     // No solid: drawn from simple shapes, so nothing exact to export — and the step says so.
     expect(plan.make[0].items[0]).toMatchObject({ file: 'bracket_x3', formats: [] });
     expect(stepStatus('make', plan, [], null).state).toBe('todo');
@@ -46,13 +46,15 @@ describe('the build plan', () => {
   });
 
   it('knows how each controller is programmed', () => {
-    const [esp, pi] = plan.program;
+    // Neither sits on a board of the robot: they are bought boards, only programmed.
+    expect(plan.boards.flatMap((b) => b.controllers)).toEqual([]);
+    const [esp, pi] = controllersOf(plan);
     expect(esp).toMatchObject({ route: 'built-in', uploader: 'esptool', sketch: 'main', pinMap: 'pins.h' });
     expect(pi).toMatchObject({ route: 'copy', pinMap: 'pins.py' });
     expect(pi.sketch).toBeUndefined();
-    expect(stepStatus('program', plan, [], null).state).toBe('todo');
+    expect(stepStatus('boards', plan, [], null)).toMatchObject({ state: 'todo', summary: '2 controllers · to program' });
     const flashed = { toolchain: {} as never, job: null, results: { [esp.partId]: { action: 'upload', ok: true } as never } };
-    expect(stepStatus('program', plan, [], flashed).state).toBe('ready');
+    expect(stepStatus('boards', plan, [], flashed).state).toBe('ready');
   });
 
   it('hands a chip it cannot write to its maker\'s tool, and says why', () => {
@@ -63,7 +65,7 @@ describe('the build plan', () => {
       p = applyCommand(p, { type: 'module.define', module }, catalogLookup).project;
       p = applyCommand(p, { type: 'part.add', moduleId: module.id }, catalogLookup).project;
     }
-    const routes = buildPlan(p, makeLookup(p, catalogLookup)).program.filter((i) => i.board !== 'ESP32 DevKit V1 (30-pin)' && i.route !== 'copy');
+    const routes = controllersOf(buildPlan(p, makeLookup(p, catalogLookup))).filter((i) => i.board !== 'ESP32 DevKit V1 (30-pin)' && i.route !== 'copy');
     expect(routes.map((i) => i.route)).toEqual(['vendor', 'vendor']);
     expect(routes[0].how).toMatch(/external programmer/);
     expect(routes[1].how).toMatch(/no board name/);
@@ -71,10 +73,13 @@ describe('the build plan', () => {
 
   it('lays the build folder out in numbered steps', () => {
     const paths = plannedFiles(plan).map((f) => f.path);
-    expect(paths).toContain('3-buy/shopping-list.pdf');
-    expect(paths).toContain(`4-program/${plan.program[0].folder}/main/main.ino`);
-    expect(paths).toContain(`4-program/${plan.program[0].folder}/main/pins.h`);
-    expect(paths.some((p) => p.startsWith('2-circuit-board/'))).toBe(false); // nothing on the board
+    expect(paths).toContain('1-buy/shopping-list.pdf');
+    expect(paths).toContain(`3-boards/bought-boards/${plan.controllers[0].folder}/main/main.ino`);
+    expect(paths).toContain(`3-boards/bought-boards/${plan.controllers[0].folder}/main/pins.h`);
+    expect(paths.some((p) => p.includes('/fabrication/'))).toBe(false); // nothing on the board
+    expect(paths).toContain('4-assemble/assembly.txt');
+    // The steps are numbered in the order they are done: buy, make, boards, assemble, apps.
+    expect(readmeText(plan, '2026-11-19').match(/^\d\. .*$/gm)!.map((l) => l.slice(0, 12))).toEqual(['1. Buy the s', '2. Make the ', '3. The circu', '4. Assemble ', '5. Apps and ']);
   });
 
   it('writes the shopping list as CSV and as a PDF a reader can parse', () => {

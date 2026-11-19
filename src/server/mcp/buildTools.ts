@@ -1,11 +1,19 @@
 import { z } from 'zod';
-import { BUILD_STEPS, ROUTE_LABEL, buildPlan, makeGroupTitle, plannedFiles, refRanges, stepStatus, type BuildStepId } from '@core/build';
+import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardPhases, bringUp, buildPlan, makeGroupTitle, makeIssues, plannedFiles, refRanges, stepStatus, unfitted, type BuildStepId, type KitLine } from '@core/build';
+import { MAX_ASSEMBLY_STEPS } from '@core/commands/assemblySteps';
 import { extensionSummary } from '@core/commands/extensions';
+import { PLATFORM_INFO } from '@core/extensions';
+import { MAKING_OP } from '@core/making';
+import { GUIDED_SHOPS, processGuide } from '@core/processGuides';
+import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 const step = z.enum(BUILD_STEPS as [BuildStepId, ...BuildStepId[]]);
+const shop = z.enum(SHOPS as [Shop, ...Shop[]]);
 
-/** MCP tools for the Build place: what it takes to build the robot, and writing those files. */
+const kit = (lines: KitLine[]) => lines.map((k) => ({ quantity: k.quantity, name: k.name, module: k.moduleId, parts: refRanges(k.refs), made: k.made, ...(k.fastener ? { fastener: true } : {}) }));
+
+/** MCP tools for the Build place: what it takes to build the robot, the rules of each shop, the assembly steps, and writing the build folder. */
 export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
   const { store, build, diagnostics, firmware } = ctx;
 
@@ -13,42 +21,123 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
     'get_build_plan',
     {
       description:
-        'What it takes to build the robot, in the order it is done — read from the design, the same as the Build place shows: (1) make: the custom parts by process and material, how many, how each is made and the files it is written as (STL for printing, STEP for CNC and the rest; none when a part has no exact solid); (2) board: the circuit board and whether it is ready to order; (3) buy: the standard parts by standard group and the wire as a cut list; (4) program: each controller and how its program gets onto it (built in with open-source tools, copied onto a Linux computer, or the maker\'s tool). Each step has a state (ready / todo / none) and a sentence. Also the apps and tools made for this robot (its extensions), the build folder and the files export_build writes.',
+        'What it takes to build the robot, in the order it is done — read from the design, the same as the Build place shows: (1) buy: the standard parts by standard group and the wire as a cut list; (2) make: the custom parts by shop (3D printing, laser cutting, CNC milling, CNC turning, sheet metal) and material — each with its size, its route step by step, its threads and fits and the files it is written as — the bench work done after the machines with the tools it takes, and what the parts still leave unsaid or ask of their shop that it cannot do; (3) boards: every circuit board through its four phases — order (is it ready for a board house), assemble (what is soldered on, how), test (its rails, its test points and the bring-up checklist) and program (each controller and how its program gets onto it) — and the controllers that sit on no board; (4) assemble: the steps written for it (set_assembly_steps) and the kit of every sub-assembly in the order they are built, and the parts no step fits yet; (5) apps: the apps and tools made for this robot, by where they run. Each step has a state (ready / todo / none) and a sentence. Also the build folder and the files export_build writes.',
     },
     () => {
-      const plan = buildPlan(store.project, store.lookup);
-      const status = (s: BuildStepId) => stepStatus(s, plan, diagnostics.state.issues, firmware.state);
+      const { project, lookup } = store;
+      const plan = buildPlan(project, lookup);
+      const issues = diagnostics.state.issues;
+      const status = (s: BuildStepId) => stepStatus(s, plan, issues, firmware.state);
+      const controller = (p: (typeof plan.controllers)[number]) => ({ part: p.partId, board: p.board, route: p.route, how: `${ROUTE_LABEL[p.route]}: ${p.how}`, fqbn: p.fqbn, compiled: firmware.binaries(p.partId).length > 0, folder: p.folder });
+      const loose = unfitted(project, lookup);
       return {
         robot: plan.robot,
         folder: build.state.folder,
-        make: {
-          ...status('make'),
-          groups: plan.make.map((g) => ({ title: makeGroupTitle(g.process, g.material), pieces: g.pieces, mass_g: g.mass_g, parts: g.items.map((i) => ({ module: i.moduleId, name: i.name, quantity: i.quantity, files: i.formats.map((f) => `${i.file}.${f}`), note: i.note })) })),
-        },
-        board: { ...status('board'), ...(plan.board ? { facts: plan.board } : {}) },
         buy: {
           ...status('buy'),
           lines: plan.buy.map((l) => ({ group: l.group, quantity: l.quantity, name: l.name, module: l.moduleId, where: refRanges(l.refs) })),
           wires: plan.wires.map((w) => ({ name: w.name, module: w.moduleId, pieces: w.lengths_mm.length, lengths_mm: w.lengths_mm, total_m: Math.round(w.total_mm) / 1000 })),
         },
-        program: {
-          ...status('program'),
-          controllers: plan.program.map((p) => ({ part: p.partId, board: p.board, route: p.route, how: `${ROUTE_LABEL[p.route]}: ${p.how}`, fqbn: p.fqbn, compiled: firmware.binaries(p.partId).length > 0, folder: p.folder })),
+        make: {
+          ...status('make'),
+          groups: plan.make.map((g) => ({
+            shop: g.shop,
+            title: makeGroupTitle(g.shop, g.material),
+            machine: SHOP_INFO[g.shop].machine,
+            pieces: g.pieces,
+            mass_g: g.mass_g,
+            parts: g.items.map((i) => ({ module: i.moduleId, name: i.name, quantity: i.quantity, size_mm: i.size_mm, stock: i.stock, tolerance: i.tolerance, threads: i.threads, fits: i.fits, route: i.steps.map((s) => [s.label, s.on, s.note].filter(Boolean).join(' — ')), files: i.formats.map((f) => `${i.file}.${f}`) })),
+          })),
+          bench: plan.bench.map((b) => ({ work: MAKING_OP[b.op].label, part: b.part, quantity: b.quantity, what: b.what, tool: b.tool })),
+          tools: benchTools(plan.bench),
+          // What a workshop would have to ask: complete each with set_making / set_tolerances until none is left.
+          unsaid: makeIssues(issues).map((i) => ({ code: i.code, message: i.message })),
+          guides: 'get_process_guide gives the design rules of each shop: read the one a part is made in before designing it.',
         },
-        // What was made for this robot beside the four steps: its apps and tools (list_extensions has the whole of each).
-        extensions: (store.project.extensions ?? []).map((e) => extensionSummary(store.project, e)),
+        boards: {
+          ...status('boards'),
+          boards: plan.boards.map((b, i) => {
+            const phases = boardPhases(b, issues, firmware.state, i === 0);
+            return {
+              id: b.id,
+              name: b.name,
+              folder: b.folder,
+              ...(b.facts ? { facts: b.facts } : {}),
+              phases: Object.fromEntries(BOARD_PHASES.map((p) => [p, phases[p]])),
+              soldered: b.parts.map((p) => ({ quantity: p.quantity, name: p.name, mount: p.mount, side: p.side, parts: refRanges(p.refs) })),
+              rails: b.rails,
+              testPoints: b.testPoints,
+              bringUp: b.facts ? bringUp(b) : [],
+              controllers: b.controllers.map(controller),
+            };
+          }),
+          boughtBoards: plan.controllers.map(controller),
+        },
+        assemble: {
+          ...status('assemble'),
+          steps: plan.assembly.steps.map((s, i) => ({ n: i + 1, title: s.title, text: s.text, assembly: s.assembly, tools: s.tools, fits: kit(s.kit) })),
+          tools: plan.assembly.tools,
+          // The order the design itself gives: every sub-assembly before the one it goes into.
+          outline: plan.assembly.stages.map((s) => ({ id: s.id, title: s.title, where: s.path, builtAlike: s.count > 1 ? s.count : undefined, takes: s.takes, pieces: s.pieces, joints: s.joints, kit: kit(s.kit) })),
+          wires: plan.assembly.wires,
+          ...(plan.assembly.steps.length && loose.length ? { notFitted: refRanges(loose.map((p) => p.id), 400), notFittedNote: 'Parts no written step fits (fasteners and wires are not counted): name each in the step that fits it.' } : {}),
+        },
+        apps: {
+          ...status('apps'),
+          platforms: plan.apps.map((g) => ({ platform: g.platform, label: PLATFORM_INFO[g.platform].label, apps: g.apps.map((e) => extensionSummary(project, e)) })),
+        },
         files: plannedFiles(plan).map((f) => f.path),
       };
     },
   );
 
   tool(
+    'get_process_guide',
+    {
+      description:
+        `The rules a made part is designed by, for the shop it is made in — ${GUIDED_SHOPS.map((s) => `${s} (${SHOP_INFO[s].label})`).join(', ')}: what the machine can and cannot make (wall and hole sizes, overhangs, corner radii, depths, bend radii), how a thread is put into the part (a 3D-printed part takes a heat-set insert or a nut, never a small tapped thread — with the table of insert holes), what tolerance it holds, and what its stock is. Read the guide of a shop before you design a part for it, and again when run_checks reports make.print_thread, make.fit_step, make.print_tolerance or make.laser_hole. Without "shop": every shop with its machine and a summary. They are rules of thumb from the sources named: the workshop's own limits and the data sheet of what is bought win — ask the person which printer, laser and machines they have, and how large.`,
+      input: { shop: shop.optional().describe('The shop: where the part gets its shape. Left out: an overview of all of them') },
+    },
+    (a) => {
+      if (!a.shop) return { shops: SHOPS.map((s) => ({ shop: s, ...SHOP_INFO[s], ...(processGuide(s) ? { summary: processGuide(s)!.summary, rules: processGuide(s)!.rules.map((r) => r.title) } : {}) })), how: 'A part\'s shop follows from its process (set_making) and, for a machined part, from the first step of its route: "mill" or "turn".' };
+      const guide = processGuide(a.shop);
+      if (!guide) return { shop: a.shop, ...SHOP_INFO[a.shop], rules: [], note: a.shop === 'pcb' ? 'A circuit board is made by a board house from its fabrication files: its rules are the PCB\'s (get_pcb_configuration, run_pcb_drc).' : 'No rules are written for this shop: say in the part\'s route how it is made.' };
+      return { ...SHOP_INFO[a.shop], ...guide };
+    },
+  );
+
+  tool(
+    'set_assembly_steps',
+    {
+      description:
+        `Write how the robot is put together: the whole sequence, in the order it is done (at most ${MAX_ASSEMBLY_STEPS} steps; it replaces what was written; null takes it away). Each step has a title that is an instruction ("Press the bearings into the femur"), a text for how and what to watch (the order of the screws, thread-locker, a servo to be centred before its horn goes on), the sub-assembly it works on (by id or name; left out for the robot as a whole), the parts it fits (designators — each part in one step only) and the tools it takes ("2.5 mm hex key", "soldering iron"). Write it as someone who has to build the robot from a table of parts would need it: sub-assemblies first, inside out — what is pressed or melted in before what is screwed on, electronics before the covers, the wires last — and never a step that cannot be reached any more once an earlier one is done. get_build_plan → assemble shows the steps, the kit of each sub-assembly and the parts no step fits yet; the Build place shows them to the person, and export_build writes them.`,
+      write: true,
+      input: {
+        steps: z
+          .array(
+            z
+              .object({
+                title: z.string().min(1).describe('What is done, as an instruction'),
+                text: z.string().optional().describe('How, and what to watch'),
+                assembly: z.string().optional().describe('The sub-assembly it works on, by id or name'),
+                parts: z.array(z.string()).optional().describe('Designators of the parts fitted in this step'),
+                tools: z.array(z.string()).optional(),
+              })
+              .strict(),
+          )
+          .nullable(),
+      },
+    },
+    (a) => store.dispatch({ type: 'assembly.steps.set', steps: a.steps }, 'mcp'),
+  );
+
+  tool(
     'export_build',
     {
       description:
-        'Writes the build folder: every file it takes to build the robot — the made parts as STL / STEP named after the part and how many, the circuit board\'s Gerber / drill / parts list / positions / KiCad files, the shopping list as PDF and CSV, and each controller\'s sources, pin map, compiled program (when it was built from its current code) and a HOW-TO. Give "steps" to write only some of them. Give "folder" (an existing folder, full path) to write the build into a new folder inside it; otherwise it goes where the window last chose, or into the app\'s exports folder. It never writes into a folder that holds files it did not write. The project is not changed.',
+        'Writes the build folder: every file it takes to build the robot, one folder per step — 1-buy (the shopping list as PDF and CSV), 2-make (each made part in its shop\'s folder as STL / STEP / DXF and its drawing, named after the part and how many; bench-work.txt), 3-boards (per board: fabrication — Gerbers and drill file, zipped —, assembly — parts list and positions —, test — the bring-up checklist —, program — each controller\'s sources, pin map, compiled program when it was built from its current code, and a HOW-TO —, and the KiCad board), 4-assemble (assembly.txt: the written steps and the kit of every sub-assembly) and 5-apps (the files of the apps made for the robot). Give "steps" to write only some of them. Give "folder" (an existing folder, full path) to write the build into a new folder inside it; otherwise it goes where the window last chose, or into the app\'s exports folder. It never writes into a folder that holds files it did not write. The project is not changed.',
       input: {
-        steps: z.array(step).optional().describe('Which steps to write; all four when left out'),
+        steps: z.array(step).optional().describe('Which steps to write; all five when left out'),
         folder: z.string().optional().describe('An existing folder; the build folder is made inside it'),
       },
     },

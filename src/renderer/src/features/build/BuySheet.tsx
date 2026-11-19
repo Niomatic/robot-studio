@@ -8,13 +8,13 @@ import { printHtml } from './useBuild';
 
 const span = (lengths: number[]) => (Math.min(...lengths) === Math.max(...lengths) ? `${lengths[0]} mm` : `${Math.min(...lengths)} – ${Math.max(...lengths)} mm`);
 
-/** Step 3: everything that is bought, by the robot's standard groups, and the wire as a cut list — to print, or as PDF and CSV. */
+/** Step 1: everything that is bought, by the robot's standard groups, and the wire as a cut list — to print, or as PDF and CSV. */
 export function BuySheet({ plan, status, folder }: SheetProps) {
   const groups = [...new Set(plan.buy.map((l) => l.group))];
   const empty = !plan.buy.length && !plan.wires.length;
   return (
     <>
-      <SheetHead icon={ShoppingCart} title="3 · Buy the standard parts" lead="Everything that is bought, by the robot's standard groups, with the wire as a cut list." status={status}>
+      <SheetHead step="buy" icon={ShoppingCart} title="Buy the standard parts" lead="First, what is bought: everything standard, by the robot's groups, with the wire as a cut list." status={status}>
         <button className="btn ghost" disabled={empty} title="Print the list — the print dialog can also save it as a PDF" onClick={() => printHtml(shoppingHtml(plan, new Date().toISOString().slice(0, 10)))}>
           <Printer size={14} /> Print
         </button>

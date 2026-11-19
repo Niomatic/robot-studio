@@ -30,7 +30,7 @@ export const WORKSPACE_LIST: WorkspaceInfo[] = [
   { id: 'code', label: 'Code', formal: 'Firmware', icon: CodeXml, view: FirmwareView },
   { id: 'mechanical', label: 'Parts', formal: 'Mechanical design', icon: Wrench, view: Mechanical },
   { id: 'project', label: 'Project', formal: 'Everything the project is made of, as its files', icon: FolderTree, view: ProjectView },
-  { id: 'build', label: 'Build', formal: 'Everything it takes to build the robot: make, order the board, buy, program', icon: Factory, view: BuildView },
+  { id: 'build', label: 'Build', formal: 'Everything it takes to build the robot: buy, make, the circuit boards, assemble, the apps that go with it', icon: Factory, view: BuildView },
 ];
 
 /**

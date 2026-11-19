@@ -1,10 +1,10 @@
 import { Download, Loader, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { BuildPlan, BuildStepId, StepStatus } from '@core/build';
+import { BUILD_STEPS, type BuildPlan, type BuildStepId, type StepStatus } from '@core/build';
 import type { BuildFolder } from './useBuild';
 
-/** A sheet of the Build place: one of the four steps, or the apps and tools made for the robot. */
-export type BuildSheet = BuildStepId | 'tools';
+/** A sheet of the Build place: one of its five steps. */
+export type BuildSheet = BuildStepId;
 
 /** What every step's sheet is given. */
 export interface SheetProps {
@@ -15,14 +15,17 @@ export interface SheetProps {
   show(sheet: BuildSheet, block?: string): void;
 }
 
-/** The top of a step's sheet: what the step is, where it stands in one sentence, and its actions. */
-export function SheetHead({ icon: Icon, title, lead, status, children }: { icon: LucideIcon; title: string; lead: string; status: StepStatus; children?: ReactNode }) {
+/** The top of a step's sheet: which step it is, what it is, where it stands in one sentence, and its actions. */
+export function SheetHead({ step, icon: Icon, title, lead, status, children }: { step: BuildStepId; icon: LucideIcon; title: string; lead: string; status: StepStatus; children?: ReactNode }) {
   return (
     <header className="bd-head">
       <div className="bd-head-icon">
         <Icon size={18} />
       </div>
       <div className="bd-head-text">
+        <div className="bd-head-step">
+          Step {BUILD_STEPS.indexOf(step) + 1} of {BUILD_STEPS.length}
+        </div>
         <h1>{title}</h1>
         <p>{lead}</p>
         <div className={`bd-verdict ${status.state}`}>
@@ -59,6 +62,23 @@ export function Block({ id, title, sub, children }: { id: string; title: ReactNo
     </div>
   );
 }
+
+/** A number with what it counts: the tiles at the top of a board or a shop. */
+export function Fact({ value, label, good, warn }: { value: ReactNode; label: string; good?: boolean; warn?: boolean }) {
+  return (
+    <div className={`bd-fact ${good ? 'good' : ''} ${warn ? 'warn' : ''}`}>
+      <div className="bd-fact-v">{value}</div>
+      <div className="bd-fact-k">{label}</div>
+    </div>
+  );
+}
+
+/** A small label on a row: a tolerance class, a thread, "made". */
+export const Tag = ({ children, tone, title }: { children: ReactNode; tone?: 'ok' | 'warn' | 'accent'; title?: string }) => (
+  <span className={`bd-tag ${tone ?? ''}`} title={title}>
+    {children}
+  </span>
+);
 
 /** Scrolls a sheet to one of its blocks. */
 export function scrollToBlock(id: string): void {

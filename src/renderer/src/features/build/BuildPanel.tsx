@@ -1,18 +1,24 @@
-import { FolderOpen, FolderPen, LayoutGrid } from 'lucide-react';
+import { FolderOpen, FolderPen } from 'lucide-react';
 import { useState } from 'react';
-import { BUILD_STEPS, makeGroupTitle, type BuildPlan, type BuildStepId, type StepStatus } from '@core/build';
+import { BUILD_STEPS, STEP_TITLE, makeGroupTitle, type BuildPlan, type BuildStepId, type StepStatus } from '@core/build';
+import { PLATFORM_INFO } from '@core/extensions';
 import { GROUP_INFO } from '@core/groups';
-import type { Extension } from '@core/types';
 import { useApp } from '@/state/store';
 import { FileTree } from './FileTree';
-import { ExportButton, scrollToBlock, type BuildSheet } from './SheetHead';
+import { ExportButton, type BuildSheet } from './SheetHead';
 import type { BuildFolder } from './useBuild';
 
-const TITLE: Record<BuildStepId, string> = { make: 'Make', board: 'Circuit board', buy: 'Buy', program: 'Program' };
+/** A place inside a step the list can jump to, and what is under it. */
+interface Sub {
+  id: string;
+  label: string;
+  count?: number;
+  /** A heading of the ones after it, not a place of its own. */
+  children?: Sub[];
+}
 
-/** The places inside a step the list can jump to: its groups, kinds or controllers. */
-function subItems(step: BuildStepId, plan: BuildPlan): { id: string; label: string; count?: number }[] {
-  if (step === 'make') return plan.make.map((g) => ({ id: `make-${g.process}-${g.material ?? ''}`, label: makeGroupTitle(g.process, g.material), count: g.pieces }));
+/** The places inside a step: its groups, shops, boards, sub-assemblies, or its apps by where they run. */
+function subItems(step: BuildStepId, plan: BuildPlan): Sub[] {
   if (step === 'buy') {
     const groups = [...new Set(plan.buy.map((l) => l.group))];
     return [
@@ -20,23 +26,29 @@ function subItems(step: BuildStepId, plan: BuildPlan): { id: string; label: stri
       ...(plan.wires.length ? [{ id: 'buy-wires', label: 'Wires — cut list', count: plan.wires.reduce((n, w) => n + w.lengths_mm.length, 0) }] : []),
     ];
   }
-  if (step === 'program') return plan.program.map((p) => ({ id: `program-${p.partId}`, label: `${p.partId} · ${p.board}` }));
-  return [];
+  if (step === 'make') {
+    return [...plan.make.map((g) => ({ id: `make-${g.shop}-${g.material ?? ''}`, label: makeGroupTitle(g.shop, g.material), count: g.pieces })), ...(plan.bench.length ? [{ id: 'make-bench', label: 'After the machines', count: plan.bench.length }] : [])];
+  }
+  if (step === 'boards') {
+    return [...plan.boards.filter((b) => b.facts || b.controllers.length).map((b) => ({ id: `board-${b.id}`, label: b.name, count: b.facts?.placed })), ...(plan.controllers.length ? [{ id: 'board-bought', label: 'Bought boards', count: plan.controllers.length }] : [])];
+  }
+  if (step === 'assemble') {
+    const { steps, stages } = plan.assembly;
+    return [...(steps.length ? [{ id: 'assemble-steps', label: 'The steps', count: steps.length }] : []), ...stages.map((s) => ({ id: `stage-${s.id}`, label: s.title, count: s.pieces * s.count }))];
+  }
+  return plan.apps.map((g) => ({ id: `apps-${g.platform}`, label: PLATFORM_INFO[g.platform].label, count: g.apps.length, children: g.apps.map((e) => ({ id: `tool-${e.id}`, label: e.title })) }));
 }
 
 interface PanelProps {
   plan: BuildPlan;
   status: Record<BuildStepId, StepStatus>;
-  /** The apps and tools made for this robot: where that row stands, and what is in it. */
-  tools: StepStatus;
-  extensions: Extension[];
   sheet: BuildSheet;
-  onSheet(sheet: BuildSheet): void;
+  onSheet(sheet: BuildSheet, block?: string): void;
   folder: BuildFolder;
 }
 
-/** The steps of building the robot and, under a line, what was made for it — or the build as the folder of files it writes; where that goes, and "Export all". */
-export function BuildPanel({ plan, status, tools, extensions, sheet: step, onSheet: onStep, folder }: PanelProps) {
+/** The five steps of building the robot, each opening onto what is in it — or the build as the folder of files it writes; where that goes, and "Export all". */
+export function BuildPanel({ plan, status, sheet, onSheet, folder }: PanelProps) {
   const [view, setView] = useState<'steps' | 'files'>('steps');
   return (
     <aside className="float bd-side">
@@ -54,52 +66,39 @@ export function BuildPanel({ plan, status, tools, extensions, sheet: step, onShe
       </div>
       <div className="bd-side-body">
         {view === 'steps' ? (
-          <>
+          <div className="bd-steps">
             {BUILD_STEPS.map((s, i) => (
-              <div key={s}>
-                <button className={`bd-step ${status[s].state} ${s === step ? 'on' : ''}`} onClick={() => onStep(s)} title={status[s].verdict}>
+              <div key={s} className={`bd-step-wrap ${status[s].state}`}>
+                <button className={`bd-step ${status[s].state} ${s === sheet ? 'on' : ''}`} onClick={() => onSheet(s)} title={status[s].verdict}>
                   <span className="bd-n">{i + 1}</span>
                   <span className="bd-step-text">
-                    <span className="bd-step-title">{TITLE[s]}</span>
+                    <span className="bd-step-title">{STEP_TITLE[s]}</span>
                     <span className="bd-step-sub">{status[s].summary}</span>
                   </span>
                   <span className="bd-dot" />
                 </button>
-                {s === step && (
+                {s === sheet && (
                   <div className="bd-subs">
                     {subItems(s, plan).map((sub) => (
-                      <button key={sub.id} onClick={() => scrollToBlock(sub.id)}>
-                        <span>{sub.label}</span>
-                        {sub.count !== undefined && <span className="bd-count">{sub.count}</span>}
-                      </button>
+                      <div key={sub.id}>
+                        <button className={sub.children ? 'head' : ''} onClick={() => onSheet(s, sub.id)}>
+                          <span>{sub.label}</span>
+                          {sub.count !== undefined && <span className="bd-count">{sub.count}</span>}
+                        </button>
+                        {sub.children?.map((child) => (
+                          <button key={child.id} className="child" onClick={() => onSheet(s, child.id)}>
+                            <span>{child.label}</span>
+                          </button>
+                        ))}
+                      </div>
                     ))}
                   </div>
                 )}
               </div>
             ))}
-            {/* Not a step of the build: what was made for this robot, to run (brief 133). */}
-            <div className="bd-rule" />
-            <button className={`bd-step tools ${tools.state} ${step === 'tools' ? 'on' : ''}`} onClick={() => onStep('tools')} title={tools.verdict}>
-              <span className="bd-n">
-                <LayoutGrid size={12} />
-              </span>
-              <span className="bd-step-text">
-                <span className="bd-step-title">Apps &amp; tools</span>
-                <span className="bd-step-sub">{tools.summary}</span>
-              </span>
-            </button>
-            {step === 'tools' && extensions.length > 0 && (
-              <div className="bd-subs">
-                {extensions.map((e) => (
-                  <button key={e.id} onClick={() => scrollToBlock(`tool-${e.id}`)}>
-                    <span>{e.title}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </>
+          </div>
         ) : (
-          <FileTree plan={plan} written={folder.state?.last?.files ?? null} onStep={onStep} />
+          <FileTree plan={plan} written={folder.state?.last?.files ?? null} onStep={onSheet} />
         )}
       </div>
       <FolderFoot folder={folder} />

@@ -5,6 +5,7 @@ import { esp32Firmware } from './firmware/esp32';
 import { piFirmware } from './firmware/pi';
 import { buildBehaviour } from './behaviour';
 import { buildCover } from './covers';
+import { buildAssemblySteps } from './assemblySteps';
 import { buildExtensions } from './extensions';
 import { buildWires } from './wires';
 import { buildBody, buildLegs } from './mechanics';
@@ -87,5 +88,6 @@ export function buildHexapod(run: Run, look: () => { project: Project; lookup: M
   buildH1PcbMarkings(run, look().project, look().lookup);
   run({ type: 'pcb.configure', configuration: { netClasses: h1PcbNetClasses(look().project, look().lookup) } });
   buildExtensions(run, esp32);
+  buildAssemblySteps(run, look);
   run({ type: 'project.meta', name: HEXAPOD.name, description: HEXAPOD.description });
 }

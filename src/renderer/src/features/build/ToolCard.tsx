@@ -1,6 +1,6 @@
-import { Cpu, Ellipsis, ExternalLink, FolderOpen, Gamepad2, Loader, Play, Square, Trash2, TriangleAlert } from 'lucide-react';
+import { Cpu, Ellipsis, ExternalLink, FolderOpen, Gamepad2, Hammer, Loader, Play, Rocket, Square, Trash2, TriangleAlert } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
-import { actionCommand, describeAction, extensionPath, extensionTarget } from '@core/extensions';
+import { ROLE_LABEL, actionCommand, describeAction, extensionPath, extensionTarget } from '@core/extensions';
 import type { Extension, ExtensionAction } from '@core/types';
 import { formatBytes } from '@/features/project/treeModel';
 import { request, useApp } from '@/state/store';
@@ -59,10 +59,12 @@ export function ToolCard({ extension, tools }: { extension: Extension; tools: To
           // A file is opened by the computer's own app: only the desktop window can ask for that.
           const noDesktop = action.kind === 'open' && tools.state?.canOpen === false;
           const on = running(action);
-          const Icon = on ? Loader : gone ? TriangleAlert : action.kind === 'open' ? ExternalLink : Play;
+          // A button that builds the app or puts it where it runs says so by its icon (brief 174).
+          const Icon = on ? Loader : gone ? TriangleAlert : action.kind === 'open' ? ExternalLink : action.role === 'build' ? Hammer : action.role === 'deploy' ? Rocket : Play;
+          const role = action.role ? `${ROLE_LABEL[action.role]} — ` : '';
           // One program runs at a time; a page is opened whatever runs.
           const waits = busy && action.kind !== 'open';
-          const why = gone ? `${action.file} is missing from its folder` : noDesktop ? 'Needs the desktop window' : waits && !on ? 'Another program is running: stop it first' : `${action.detail ? `${action.detail}\n` : ''}${describeAction(project, action)}\n${actionCommand(action)}`;
+          const why = gone ? `${action.file} is missing from its folder` : noDesktop ? 'Needs the desktop window' : waits && !on ? 'Another program is running: stop it first' : `${role}${action.detail ? `${action.detail}\n` : ''}${describeAction(project, action)}\n${actionCommand(action)}`;
           return (
             <button key={action.id} className={`btn ${i === 0 ? 'primary' : ''}`} disabled={gone || noDesktop || waits} title={why} onClick={() => void tools.press(extension.id, action.id)}>
               <Icon size={14} className={on ? 'spin' : ''} />

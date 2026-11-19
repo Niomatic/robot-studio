@@ -98,6 +98,7 @@ export function packProject({ project, library, generator }: PackInput): Package
 
   // ── mechanical ──
   keys('mechanical/assembly.json', 'assembly', 'Assembly', ['assemblies'], `${count(parts.length, 'part')} in ${count(project.assemblies.length, 'sub-assembly', 'sub-assemblies')}`, { parts: bare });
+  keys('mechanical/assembly-steps.json', 'data', 'Assembly steps', ['assemblySteps'], `${count(project.assemblySteps?.length ?? 0, 'step')} of putting the robot together, in order`);
   keys('mechanical/mates.json', 'mates', 'Mates and joints', ['mates'], `${count(project.mates.length, 'mate')}, ${count(joints(project).length, 'joint')}`);
   wires();
   for (const motion of motions) {

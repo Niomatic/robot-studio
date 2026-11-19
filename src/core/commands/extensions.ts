@@ -1,10 +1,10 @@
 import { controlOf } from '../controls';
-import { ACTION_ID, EXTENSION_ICONS, EXTENSION_ID, MAX_EXTENSIONS, MAX_EXTENSION_ACTIONS, MAX_EXTENSION_FILES, OPENABLE_TYPES, RUNNABLE_TYPES, actionCommand, extensionFile, extensionOf, extensionPath, extensionTarget, isArgument, isOpenable, launcherOf } from '../extensions';
+import { ACTION_ID, EXTENSION_ICONS, EXTENSION_ID, EXTENSION_PLATFORMS, EXTENSION_ROLES, platformOf, MAX_EXTENSIONS, MAX_EXTENSION_ACTIONS, MAX_EXTENSION_FILES, OPENABLE_TYPES, RUNNABLE_TYPES, actionCommand, extensionFile, extensionOf, extensionPath, extensionTarget, isArgument, isOpenable, launcherOf } from '../extensions';
 import { validateSchematicImageDataUrl } from '../schematicAppearanceImage';
-import type { Extension, ExtensionAction, ModuleLookup, Project } from '../types';
+import type { Extension, ExtensionAction, ExtensionPlatform, ExtensionRole, ModuleLookup, Project } from '../types';
 
 /** A button as it is given: its id may be left out (it is made from the label), its controller named by id or by name. */
-export type ExtensionActionInput = { id?: string; label: string; detail?: string } & ({ kind: 'run'; file: string; args?: string[] } | { kind: 'open'; file: string } | { kind: 'code'; partId: string; path: string });
+export type ExtensionActionInput = { id?: string; label: string; detail?: string; role?: ExtensionRole } & ({ kind: 'run'; file: string; args?: string[] } | { kind: 'open'; file: string } | { kind: 'code'; partId: string; path: string });
 
 /**
  * Commands on extensions — the apps and tools made for this robot (brief 133). They change what the project
@@ -16,7 +16,7 @@ export type ExtensionCommand =
    * Make or change an extension. A field left out stays as it is; null takes it away. `files`, when given, is
    * the complete list of its files; `actions`, when given, all its buttons.
    */
-  | { type: 'extension.set'; id: string; title?: string; description?: string | null; icon?: string | null; color?: string | null; imageDataUrl?: string | null; partId?: string | null; controlId?: string | null; files?: string[]; actions?: ExtensionActionInput[] }
+  | { type: 'extension.set'; id: string; title?: string; description?: string | null; icon?: string | null; color?: string | null; imageDataUrl?: string | null; partId?: string | null; controlId?: string | null; platform?: ExtensionPlatform | null; files?: string[]; actions?: ExtensionActionInput[] }
   | { type: 'extension.remove'; id: string };
 
 type Result = Record<string, unknown>;
@@ -31,7 +31,9 @@ function button(p: Project, lookup: ModuleLookup, extension: Extension, given: E
   if (taken.has(id)) throw new Error(`Two buttons of ${extension.title} are called "${id}": give each its own id.`);
   taken.add(id);
   const detail = given.detail?.trim().slice(0, 160);
-  const base = { id, label, ...(detail ? { detail } : {}) };
+  if (given.role !== undefined && !EXTENSION_ROLES.includes(given.role)) throw new Error(`A button's role is ${EXTENSION_ROLES.map((r) => `"${r}"`).join(' or ')} — it builds the app from its sources, or puts it where it runs — or is left out for a button that uses the app.`);
+  if (given.role && given.kind === 'open') throw new Error(`The button "${label}" opens a page: it cannot build or deploy. Give the role to a button that runs a script.`);
+  const base = { id, label, ...(detail ? { detail } : {}), ...(given.role ? { role: given.role } : {}) };
 
   if (given.kind === 'code') {
     const part = p.parts.find((x) => x.id === given.partId) ?? p.parts.find((x) => x.name === given.partId);
@@ -58,8 +60,9 @@ export const extensionSummary = (p: Project, e: Extension): Result => ({
   title: e.title,
   folder: extensionPath(e.id),
   ...(extensionTarget(p, e) ? { for: extensionTarget(p, e) } : {}),
+  platform: platformOf(e),
   files: e.files.length,
-  buttons: e.actions.map((a) => ({ id: a.id, label: a.label, starts: actionCommand(a) })),
+  buttons: e.actions.map((a) => ({ id: a.id, label: a.label, ...(a.role ? { role: a.role } : {}), starts: actionCommand(a) })),
 });
 
 function set(p: Project, cmd: Extract<ExtensionCommand, { type: 'extension.set' }>, lookup: ModuleLookup): Result {
@@ -97,6 +100,11 @@ function set(p: Project, cmd: Extract<ExtensionCommand, { type: 'extension.set' 
   }
   if (cmd.controlId === null) delete e.controlId;
   else if (cmd.controlId !== undefined) e.controlId = controlOf(p, cmd.controlId).id;
+  if (cmd.platform === null || cmd.platform === 'desktop') delete e.platform;
+  else if (cmd.platform !== undefined) {
+    if (!EXTENSION_PLATFORMS.includes(cmd.platform)) throw new Error(`platform says where the app runs: ${EXTENSION_PLATFORMS.join(', ')} (desktop — this computer — when left out).`);
+    e.platform = cmd.platform;
+  }
 
   if (cmd.files !== undefined) {
     if (!Array.isArray(cmd.files) || cmd.files.length > MAX_EXTENSION_FILES) throw new Error(`An extension holds at most ${MAX_EXTENSION_FILES} files: give what it needs to run, not what it is built from (no node_modules, .git or build output).`);

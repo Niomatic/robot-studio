@@ -18,6 +18,13 @@
       "summary": "480 parts in 27 sub-assemblies"
     },
     {
+      "path": "mechanical/assembly-steps.json",
+      "holds": "project",
+      "kind": "data",
+      "title": "Assembly steps",
+      "summary": "12 steps of putting the robot together, in order"
+    },
+    {
       "path": "mechanical/mates.json",
       "holds": "project",
       "kind": "mates",

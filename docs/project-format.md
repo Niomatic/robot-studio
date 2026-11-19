@@ -20,6 +20,7 @@ when the two disagree, fix the code or change this document in the same change.
   mechanical/
     assembly.json                sub-assemblies and every part: its kind, name, place, pose, group
     mates.json                   mates, and the joints among them
+    assembly-steps.json          how the robot is put together, step by step, as its designer wrote it
     wires.json                   the wires: route and length of each
     motions/<motion id>.json     one motion per file: keyframes and its flow
   electrical/
@@ -212,6 +213,34 @@ its appearance; the package writes each as a file of its own under `electrical/s
 (its type read from its bytes), never as text inside JSON, and removes the file when the
 picture goes. There is no built-in picture library: the pictures belong to the project.
 
+**Assembly steps.** `mechanical/assembly-steps.json` holds the project key `assemblySteps`:
+how the robot is put together, in the order it is done, as whoever designs it wrote it.
+
+```json
+{
+  "assemblySteps": [
+    {
+      "id": "S1",
+      "title": "Press the bearings into the printed parts",
+      "text": "Each femur frame takes two bearings …",
+      "assemblyId": "A4",
+      "parts": ["B1", "B2"],
+      "tools": ["small vice, or an arbor press"]
+    }
+  ]
+}
+```
+
+- `id` is `S1`, `S2` … in order; a reader numbers them again.
+- `title` is the instruction; `text` how, and what to watch.
+- `assemblyId` is the sub-assembly the step works on (absent: the robot as a whole);
+  `parts` the designators of the parts it fits — a part is named in one step only;
+  `tools` what the builder needs in hand.
+- A step forgets a part or a sub-assembly that is gone; the step itself stays.
+
+Without the file a robot has only the outline its sub-assemblies give: each built before
+the one it goes into.
+
 **Extensions.** An extension is something made for this one robot that runs on a person's
 computer and is not the program of a board — Robot Studio does not know every board, so an
 agent adds what a robot needs. `extensions/extensions.json` holds the project key
@@ -244,6 +273,9 @@ agent adds what a robot needs. `extensions/extensions.json` holds the project ke
   its own (a file beside its folder, so it never meets a file of the extension).
 - `partId` / `controlId` say what it is for — a part (a board), a control — when it is
   for one thing; neither when it is for the robot as a whole.
+- `platform` says where it runs: `server` (a site or a service on a server) or `mobile`
+  (an app for a phone or a tablet); absent, it runs on this computer (`desktop`). The
+  Build place lists a robot's apps under these three.
 - `files` are its files by their path inside `extensions/<id>/`, forward slashes; the
   manifest lists each of them as `holds: "file"`. At most 2000 files per extension, and
   256 MB for all the extensions of a project together (the whole project is exported as
@@ -255,7 +287,9 @@ agent adds what a robot needs. `extensions/extensions.json` holds the project ke
   extension's folder, with `args` (short texts on one line); `kind: "open"` opens a page
   or a document of it with the computer's app for it — `.html`, `.pdf`, `.txt`, `.md`,
   `.csv`, `.json` or a picture, never a program, which the computer would start;
-  `kind: "code"` runs the Python file `path` of the controller `partId`. A reader drops a
+  `kind: "code"` runs the Python file `path` of the controller `partId`. A button that
+  does not use the app but makes it from its sources, or puts it where it runs, says so
+  with `role`: `"build"` or `"deploy"` (never on an `open` button). A reader drops a
   button that does not keep these rules.
 
 The files of an extension are bytes on disk, not project data: they are not in the undo

@@ -1,7 +1,7 @@
 import { controlName } from './controls';
 import { checkPath } from './package/format';
 import { validateSchematicImageDataUrl } from './schematicAppearanceImage';
-import type { Extension, ExtensionAction, Project } from './types';
+import type { Extension, ExtensionAction, ExtensionPlatform, ExtensionRole, Project } from './types';
 
 /**
  * Extensions (brief 133): apps and tools made for one robot that run on the person's computer —
@@ -23,6 +23,24 @@ export const MAX_EXTENSION_BYTES = 256 * 1024 * 1024;
 /** The icons an extension can wear, as the window and the agents are given them. */
 export const EXTENSION_ICONS = ['app', 'gamepad', 'terminal', 'chip', 'disc', 'download', 'wrench', 'camera', 'chart', 'globe', 'rocket', 'lamp'] as const;
 export type ExtensionIcon = (typeof EXTENSION_ICONS)[number];
+
+/** Where an app runs (brief 174), in the order they are listed: this computer, a server, a phone. */
+export const EXTENSION_PLATFORMS: ExtensionPlatform[] = ['desktop', 'server', 'mobile'];
+export const PLATFORM_INFO: Record<ExtensionPlatform, { label: string; what: string }> = {
+  desktop: { label: 'On this computer', what: 'Programs that run on the computer beside the robot: a control panel, an installer, a calibration helper.' },
+  server: { label: 'Server and web', what: 'What runs on a server for the robot: a site, a service it reports to, a dashboard.' },
+  mobile: { label: 'Phone and tablet', what: 'Apps for a phone or a tablet: a remote control, a companion app.' },
+};
+export const platformOf = (extension: Extension): ExtensionPlatform => extension.platform ?? 'desktop';
+
+/** What a button does besides using the app: it makes the app from its sources, or puts it where it runs. */
+export const EXTENSION_ROLES: ExtensionRole[] = ['build', 'deploy'];
+export const ROLE_LABEL: Record<ExtensionRole, string> = { build: 'Build', deploy: 'Deploy' };
+
+/** The apps of a robot by where they run: only the platforms that have one. */
+export function appGroups(extensions: Extension[]): { platform: ExtensionPlatform; apps: Extension[] }[] {
+  return EXTENSION_PLATFORMS.map((platform) => ({ platform, apps: extensions.filter((e) => platformOf(e) === platform) })).filter((g) => g.apps.length);
+}
 
 /** What starts a file: its interpreter, or the file itself. */
 export type Launcher = 'python' | 'node' | 'program' | 'batch' | 'powershell' | 'shell';
@@ -131,7 +149,7 @@ export function normalizeExtensions(raw: unknown): Extension[] {
     const actions: ExtensionAction[] = [];
     for (const a of Array.isArray(e.actions) ? e.actions : []) {
       if (!a || !isText(a.id) || !isText(a.label) || actions.some((x) => x.id === a.id)) continue;
-      const base = { id: a.id, label: a.label, ...(isText(a.detail) ? { detail: a.detail } : {}) };
+      const base = { id: a.id, label: a.label, ...(isText(a.detail) ? { detail: a.detail } : {}), ...(EXTENSION_ROLES.includes(a.role) ? { role: a.role as ExtensionRole } : {}) };
       const args: unknown[] = Array.isArray(a.args) ? a.args : [];
       // A file from elsewhere is held to what the command allows: plain arguments, a page or a document to open.
       if (a.kind === 'run' && files.includes(a.file) && launcherOf(a.file) && args.every(isArgument)) actions.push({ ...base, kind: 'run', file: a.file, ...(args.length ? { args: args as string[] } : {}) });
@@ -153,6 +171,7 @@ export function normalizeExtensions(raw: unknown): Extension[] {
       ...(image ? { imageDataUrl: image } : {}),
       ...(isText(e.partId) ? { partId: e.partId } : {}),
       ...(isText(e.controlId) ? { controlId: e.controlId } : {}),
+      ...(EXTENSION_PLATFORMS.includes(e.platform) && e.platform !== 'desktop' ? { platform: e.platform as ExtensionPlatform } : {}),
       files,
       actions,
     });

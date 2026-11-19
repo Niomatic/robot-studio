@@ -1,41 +1,60 @@
-import { Bot, Eraser, LayoutGrid, Send, ShieldQuestion, Square } from 'lucide-react';
+import { Bot, Eraser, LayoutGrid, Monitor, Send, Server, ShieldQuestion, Smartphone, Square, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { StepStatus } from '@core/build';
-import { EXTENSIONS_FOLDER } from '@core/extensions';
-import type { Extension } from '@core/types';
+import { EXTENSIONS_FOLDER, PLATFORM_INFO } from '@core/extensions';
+import type { Extension, ExtensionPlatform } from '@core/types';
 import { runStatus } from '@/features/code/windows/runStatus';
 import { request, useApp } from '@/state/store';
-import { SheetHead } from './SheetHead';
+import { SheetHead, type SheetProps } from './SheetHead';
 import { ToolCard } from './ToolCard';
 import { useExtensions, type Asking } from './useExtensions';
 
+const PLATFORM_ICON: Record<ExtensionPlatform, LucideIcon> = { desktop: Monitor, server: Server, mobile: Smartphone };
+
 /**
- * Apps & tools (brief 133): what was made for this robot beside its design — a control panel, the installer
- * of one board, a script that builds its system image — each an app with its buttons. Agents add them;
- * the person runs them here, and reads what a program prints under the cards.
+ * Step 5: the apps and tools that go with the robot (briefs 133, 174) — what was made for it beside its design,
+ * by where it runs: on this computer, on a server, on a phone. Each is an app with its buttons — use it, build
+ * it, deploy it. Agents add them; the person runs them here, and reads what a program prints under the cards.
  */
-export function ToolsSheet({ status }: { status: StepStatus }) {
-  const extensions = useApp((s) => s.project!.extensions) ?? [];
+export function AppsSheet({ plan, status }: SheetProps) {
+  const extensions = plan.apps.flatMap((g) => g.apps);
   const tools = useExtensions();
   return (
     <>
-      <SheetHead icon={LayoutGrid} title="Apps & tools" lead="Programs made for this robot that run on this computer — not the programs on its boards." status={status} />
+      <SheetHead step="apps" icon={LayoutGrid} title="Apps & tools" lead="What was made to go with this robot — a program on this computer, a site or service on a server, an app for a phone — to open, build or deploy from here." status={status} />
       <div className="bd-body">
-        {extensions.length ? (
-          <div className="bd-tools">
-            {extensions.map((extension) => (
-              <ToolCard key={extension.id} extension={extension} tools={tools} />
-            ))}
-          </div>
-        ) : (
+        {plan.apps.map((group) => {
+          const Icon = PLATFORM_ICON[group.platform];
+          return (
+            <section key={group.platform} className="bd-shop" id={`bd-apps-${group.platform}`}>
+              <header className="bd-shop-head">
+                <div className="bd-shop-icon">
+                  <Icon size={17} />
+                </div>
+                <div className="bd-shop-text">
+                  <h2>{PLATFORM_INFO[group.platform].label}</h2>
+                  <p>{PLATFORM_INFO[group.platform].what}</p>
+                </div>
+                <div className="bd-shop-count">
+                  <b>{group.apps.length}</b> {group.apps.length === 1 ? 'app' : 'apps'}
+                </div>
+              </header>
+              <div className="bd-tools">
+                {group.apps.map((extension) => (
+                  <ToolCard key={extension.id} extension={extension} tools={tools} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
+        {!extensions.length && (
           <div className="bd-tools-none">
             <Bot size={22} />
             <div>
               <b>Nothing has been made for this robot yet.</b>
               <p>
-                Robot Studio does not know every board. When this robot needs something of its own — a panel to drive it, the installer of one particular board, a script that builds its system image — ask your AI agent for it. It adds the app
-                here with a button to run it, and keeps its files in the project.
+                A robot often needs more than its own programs: a panel on this computer to drive it, a site or a service on a server it reports to, an app for a phone. Robot Studio does not know every robot — ask your AI agent for what this one needs. It adds
+                the app here, under where it runs, with buttons to open, build or deploy it, and keeps its files in the project.
               </p>
             </div>
           </div>
@@ -43,7 +62,8 @@ export function ToolsSheet({ status }: { status: StepStatus }) {
         <ToolConsole extensions={extensions} />
         {extensions.length > 0 && (
           <p className="bd-note">
-            These are <b>extensions</b> of the project: their files are in its <span className="mono">{EXTENSIONS_FOLDER}/</span> folder and travel with it. Robot Studio asks once before an app of a project runs on this computer.
+            These are <b>extensions</b> of the project: their files are in its <span className="mono">{EXTENSIONS_FOLDER}/</span> folder and travel with it. A build or a deploy is a script of the app that runs on this computer. Robot Studio asks once before an app of a project runs
+            here.
           </p>
         )}
       </div>

@@ -2,9 +2,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameS
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { applyCommand } from '@core/commands';
 import { EXTENSION_ID_RULE, type ExtensionActionInput } from '@core/commands/extensions';
-import { EXTENSIONS_FOLDER, EXTENSION_ID, MAX_EXTENSION_BYTES, MAX_EXTENSION_FILES, actionCommand, actionOf, describeAction, extensionFile, extensionOf, extensionTarget, launcherOf } from '@core/extensions';
+import { EXTENSIONS_FOLDER, EXTENSION_ID, MAX_EXTENSION_BYTES, MAX_EXTENSION_FILES, actionCommand, actionOf, describeAction, extensionFile, extensionOf, extensionTarget, launcherOf, platformOf } from '@core/extensions';
 import type { ExtensionConfirm, ExtensionsState, RunState } from '@core/protocol';
-import type { ExtensionAction } from '@core/types';
+import type { ExtensionAction, ExtensionPlatform } from '@core/types';
 import { unzip } from '../package/archive';
 import { spawnHosted } from '../python/hosted';
 import type { RunService } from '../python/RunService';
@@ -20,6 +20,8 @@ export interface ExtensionInput {
   imageDataUrl?: string | null;
   partId?: string | null;
   controlId?: string | null;
+  /** Where it runs (brief 174): desktop when left out. */
+  platform?: ExtensionPlatform | null;
   actions?: ExtensionActionInput[];
   /** Files to add or replace: their text given here, or copied from a file on this computer. */
   files?: { path: string; text?: string; from?: string }[];
@@ -105,11 +107,12 @@ export class ExtensionService {
       ...(e.color ? { color: e.color } : {}),
       hasPicture: !!e.imageDataUrl,
       ...(extensionTarget(project, e) ? { for: extensionTarget(project, e), partId: e.partId, controlId: e.controlId } : {}),
+      platform: platformOf(e),
       folder: this.dir(e.id),
       bytes: items[e.id].bytes,
       files: e.files,
       ...(items[e.id].missing.length ? { missing: items[e.id].missing } : {}),
-      buttons: e.actions.map((a) => ({ id: a.id, label: a.label, ...(a.detail ? { detail: a.detail } : {}), kind: a.kind, starts: actionCommand(a), does: describeAction(project, a) })),
+      buttons: e.actions.map((a) => ({ id: a.id, label: a.label, ...(a.detail ? { detail: a.detail } : {}), ...(a.role ? { role: a.role } : {}), kind: a.kind, starts: actionCommand(a), does: describeAction(project, a) })),
       allowedToRun: items[e.id].trusted,
     }));
   }

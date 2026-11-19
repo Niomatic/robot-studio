@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
-import { BUILD_STEPS, MANIFEST, README, STEP_FOLDER, buildFolderName, buildPlan, howToText, readmeText, shoppingCsv, shoppingPdf, type BuildExport, type BuildPlan, type BuildState, type BuildStepId, type WrittenFile } from '@core/build';
+import { BUILD_STEPS, LEGACY_STEP, MANIFEST, README, STEP_FOLDER, assemblyText, benchText, boardFiles, bringUpText, buildFolderName, buildPlan, controllersOf, howToText, programFolder, readmeText, shoppingCsv, shoppingPdf, type BuildExport, type BuildPlan, type BuildState, type BuildStepId, type WrittenFile } from '@core/build';
+import { extensionPath } from '@core/extensions';
 import { generatePinMap } from '@core/pinmap';
 import type { BoardService } from '../board/BoardService';
 import { zipFiles } from '../board/zip';
@@ -112,37 +113,58 @@ export class BuildService {
   private async writeSteps(plan: BuildPlan, steps: BuildStepId[], put: Put, at: (path: string) => string, written: WrittenFile[], warnings: string[]): Promise<void> {
     const { project, lookup } = this.store;
     const inStep = (step: BuildStepId, path: string) => `${STEP_FOLDER[step]}/${path}`;
-    if (steps.includes('make')) await this.writeMake(plan, (path) => at(inStep('make', path)), written, warnings);
-    if (steps.includes('board')) {
-      if (!plan.board) warnings.push('Nothing is placed on the circuit board, so no board files were written.');
-      else {
-        const { gerbers, tables, warnings: problems } = await this.board.fabricationFiles();
-        warnings.push(...problems.map((w) => `Circuit board: ${w}`));
-        for (const [name, text] of Object.entries(gerbers)) put('board', inStep('board', `gerbers/${name}`), text);
-        put('board', inStep('board', `${plan.slug}-gerbers.zip`), zipFiles(gerbers));
-        for (const [name, text] of Object.entries(tables)) put('board', inStep('board', name), text);
-        put('board', inStep('board', `${plan.slug}.kicad_pcb`), await this.board.kicadText());
-      }
-    }
     if (steps.includes('buy') && (plan.buy.length || plan.wires.length)) {
       put('buy', inStep('buy', 'shopping-list.pdf'), shoppingPdf(plan, today()), 'latin1');
       put('buy', inStep('buy', 'shopping-list.csv'), shoppingCsv(plan));
     }
-    if (steps.includes('program')) {
-      for (const item of plan.program) {
+    if (steps.includes('make')) {
+      await this.writeMake(plan, (path) => at(inStep('make', path)), written, warnings);
+      if (plan.bench.length) put('make', inStep('make', 'bench-work.txt'), benchText(plan.robot, plan.bench));
+    }
+    if (steps.includes('boards')) {
+      if (!plan.boards.some((b) => b.facts)) warnings.push('Nothing is placed on a circuit board, so no board files were written.');
+      for (const board of plan.boards) {
+        if (!board.facts) continue;
+        const f = boardFiles(plan, board);
+        const { gerbers, tables, warnings: problems } = await this.board.fabricationFiles(board.id);
+        warnings.push(...problems.map((w) => `${board.name}: ${w}`));
+        for (const [name, text] of Object.entries(gerbers)) put('boards', inStep('boards', `${f.gerbers}${name}`), text);
+        put('boards', inStep('boards', f.zip), zipFiles(gerbers));
+        // The parts list and the positions are for whoever solders it; the stack-up goes to the board house with the layers.
+        for (const [name, text] of Object.entries(tables)) put('boards', inStep('boards', `${board.folder}/${name === 'stackup.json' ? 'fabrication' : 'assembly'}/${name}`), text);
+        put('boards', inStep('boards', f.bringUp), bringUpText(board));
+        put('boards', inStep('boards', f.kicad), await this.board.kicadText(board.id));
+      }
+      for (const item of controllersOf(plan)) {
         const src = item.sketch ? `${item.sketch}/` : '';
-        const path = (file: string) => inStep('program', `${item.folder}/${file}`);
-        for (const file of project.firmware.filter((f) => f.partId === item.partId)) put('program', path(`${src}${file.path}`), file.content);
-        put('program', path(`${src}${item.pinMap}`), generatePinMap(project, lookup, item.partId));
+        const path = (file: string) => inStep('boards', `${programFolder(plan, item)}/${file}`);
+        for (const file of project.firmware.filter((f) => f.partId === item.partId)) put('boards', path(`${src}${file.path}`), file.content);
+        put('boards', path(`${src}${item.pinMap}`), generatePinMap(project, lookup, item.partId));
         const binaries = item.route === 'built-in' ? this.firmware.binaries(item.partId) : [];
         for (const b of binaries) {
           const rel = path(`compiled/${b.file}`);
           copyFileSync(b.path, at(rel));
-          written.push({ path: rel, step: 'program', bytes: statSync(b.path).size });
+          written.push({ path: rel, step: 'boards', bytes: statSync(b.path).size });
         }
-        put('program', path('HOW-TO.txt'), howToText(item, binaries.map((b) => b.file)));
+        put('boards', path('HOW-TO.txt'), howToText(item, binaries.map((b) => b.file)));
         if (item.route === 'built-in' && !binaries.length) warnings.push(`${item.partId} has not been compiled from its current code in this session, so only its sources were written. Build it, then export again.`);
         if (item.route === 'vendor') warnings.push(`${item.partId} (${item.board}) cannot be built here: its sources were written for the tool its maker provides.`);
+      }
+    }
+    if (steps.includes('assemble') && plan.assembly.stages.length) put('assemble', inStep('assemble', 'assembly.txt'), assemblyText(plan.robot, plan.assembly));
+    if (steps.includes('apps')) {
+      // An app's files are on disk in the project folder: they are copied as they are.
+      for (const app of plan.apps.flatMap((g) => g.apps)) {
+        for (const file of app.files) {
+          const from = join(this.store.folderPath, extensionPath(app.id, file));
+          if (!existsSync(from)) {
+            warnings.push(`${app.title}: ${file} is missing from the project folder, so it was not written.`);
+            continue;
+          }
+          const rel = inStep('apps', `${app.id}/${file}`);
+          copyFileSync(from, at(rel));
+          written.push({ path: rel, step: 'apps', bytes: statSync(from).size });
+        }
       }
     }
   }
@@ -153,7 +175,7 @@ export class BuildService {
       for (const item of group.items) {
         if (!item.formats.length) warnings.push(`${item.name} is drawn from simple shapes, not as an exact solid, so no file was written for it.`);
         for (const format of item.formats) {
-          const path = `${group.process}/${item.file}.${format}`;
+          const path = `${group.shop}/${item.file}.${format}`;
           let bytes: number;
           if (format === 'pdf') ({ bytes } = await this.drawings.export(item.moduleId, 'pdf', at(path)));
           else if (format === 'dxf') {
@@ -178,7 +200,10 @@ export class BuildService {
     }
     try {
       const m = JSON.parse(readFileSync(file, 'utf8')) as Manifest;
-      return m.robotStudio === 'build' && Array.isArray(m.files) ? m : null;
+      if (m.robotStudio !== 'build' || !Array.isArray(m.files)) return null;
+      // A folder written before the five steps: its board and program files belong to the boards step now, and go when it is written again.
+      for (const f of m.files) if (f.step && LEGACY_STEP[f.step]) f.step = LEGACY_STEP[f.step];
+      return m;
     } catch {
       return null;
     }

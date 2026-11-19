@@ -7,7 +7,8 @@ import { Vector3 } from 'three';
 import { boardCircuit } from '@core/boardCircuit';
 import { atRest, type MotionRun } from '@core/drive';
 import { buildMjcf } from '@core/mjcf';
-import { buildPlan, stepStatus } from '@core/build';
+import { boardPhases, buildPlan, stepStatus, unfitted } from '@core/build';
+import { processIssues } from '@core/processChecks';
 import { buildBom, totalMass } from '@core/checks';
 import { chainTo, pointAt } from '@core/ik';
 import { groupCounts } from '@core/groups';
@@ -504,6 +505,8 @@ describe('sample: Hexapod H1', () => {
     expect(femur.route.map((r) => [r.step, r.op, r.holes])).toEqual([[1, 'print', []], [2, 'insert', [femur.holes.find((h) => h.diameter === 8)!.tag]]]);
     expect(femur.holes.find((h) => h.diameter === 8)).toMatchObject({ made_by: { step: 2, op: 'insert' }, callout: expect.stringContaining('· press in · press fit for F693ZZ') });
     expect(makingIssues(project, lookup)).toEqual([]);
+    // … and asks nothing of the printer that a printer cannot do (brief 174): no thread tapped into the plastic, no fit left as printed.
+    expect(processIssues(project, lookup)).toEqual([]);
     const plate = (await drawings.drawing(PART.topPlate)).data;
     expect(plate.scale).toBe('1:2');
     // 24 servo screws, 8 frame posts, 4 board posts and 2 for the camera mast; a lead hole beside every coxa servo.
@@ -515,11 +518,25 @@ describe('sample: Hexapod H1', () => {
     const plan = buildPlan(project, lookup);
     report('build', plan);
     expect(plan.make.flatMap((g) => g.items).filter((i) => !i.formats.length)).toEqual([]);
-    expect(plan.make[0]).toMatchObject({ process: '3d-print', material: 'PETG' });
-    expect(stepStatus('board', plan, [], null).state).toBe('ready');
+    expect(plan.make[0]).toMatchObject({ shop: '3d-print', process: '3d-print', material: 'PETG' });
+    // Its one board is ready to order, and both computers sit on it.
+    expect(plan.boards).toHaveLength(1);
+    expect(boardPhases(plan.boards[0], [], null).order.state).toBe('ready');
+    expect(plan.controllers).toEqual([]);
+    // What is soldered on is told by how: its modules sit on headers. Its four test pads cover its rails as far as it has them.
+    expect(plan.boards[0].parts.every((l) => l.quantity > 0 && l.refs.length === l.quantity)).toBe(true);
+    expect(plan.boards[0].testPoints.map((t) => t.net).sort()).toEqual(['+3V3', '+5V', 'GND', 'VBAT']);
+    // How it goes together is written, every piece that is not a fastener or a wire fitted in one step (brief 174).
+    expect(stepStatus('assemble', plan, [], null).state).toBe('ready');
+    expect(plan.assembly.steps).toHaveLength(12);
+    expect(unfitted(project, lookup).map((p) => `${p.id} ${p.name}`)).toEqual([]);
+    // The six legs are built alike: one stage each for their coxas, femurs and tibias, then the legs, then the robot.
+    expect(plan.assembly.stages.filter((s) => s.count === 6).map((s) => s.title)).toEqual(['Coxa', 'Femur', 'Tibia', 'Leg L1 (front left) … Leg R3 (rear right)']);
+    expect(plan.assembly.stages[plan.assembly.stages.length - 1]).toMatchObject({ id: 'robot' });
+    expect(plan.apps.map((g) => [g.platform, g.apps.map((e) => e.id)])).toEqual([['desktop', [REMOTE]]]);
     expect(plan.wires.reduce((n, w) => n + w.lengths_mm.length, 0)).toBe(project.parts.filter((p) => isRouted(p)).length);
     expect(plan.wires.every((w) => w.lengths_mm.every((l) => l > 50))).toBe(true);
-    expect(plan.program.map((p) => [p.partId, p.route, p.uploader])).toEqual([
+    expect(plan.boards[0].controllers.map((p) => [p.partId, p.route, p.uploader])).toEqual([
       ['U1', 'built-in', 'esptool'],
       ['U2', 'copy', undefined],
     ]);

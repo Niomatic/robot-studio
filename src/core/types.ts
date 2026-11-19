@@ -554,6 +554,8 @@ export type ExtensionAction = {
   label: string;
   /** One line of what happens. */
   detail?: string;
+  /** What the button is for, when it builds or deploys the app rather than uses it (brief 174): shown under that word. */
+  role?: ExtensionRole;
 } & (
   /** A file of the extension is started, by what it is: a script with its interpreter, a program as it is. */
   | { kind: 'run'; file: string; args?: string[] }
@@ -562,6 +564,12 @@ export type ExtensionAction = {
   /** A Python file of a controller is run on this computer, as the Code place runs it. */
   | { kind: 'code'; partId: string; path: string }
 );
+
+/** What a button of an app does besides using it: makes the app from its sources, or puts it where it runs. */
+export type ExtensionRole = 'build' | 'deploy';
+
+/** Where an app made for a robot runs (brief 174): this computer, a server (a site, a service), or a phone or tablet. */
+export type ExtensionPlatform = 'desktop' | 'server' | 'mobile';
 
 /**
  * An extension (brief 133): something made for this robot that runs on the person's computer and is not the
@@ -583,6 +591,8 @@ export interface Extension {
   /** What it is for, when it is for one thing: a part (a board), a control. Neither = the robot as a whole. */
   partId?: string;
   controlId?: string;
+  /** Where it runs; absent = this computer (desktop). */
+  platform?: ExtensionPlatform;
   /** Its files, from its own folder, with forward slashes. Their bytes are on disk, not in the project. */
   files: string[];
   actions: ExtensionAction[];
@@ -668,6 +678,25 @@ export interface FirmwareFile {
   content: string;
 }
 
+/**
+ * One step of putting the robot together (brief 174), written by whoever designs it: what is done, in the order it
+ * is done. The parts it names are fitted in this step; the sub-assembly it names is what it builds.
+ */
+export interface AssemblyStep {
+  /** Stable within the project: "S1", "S2" … */
+  id: string;
+  /** What is done, as an instruction: "Press the bearings into the femur". */
+  title: string;
+  /** How, and what to watch: the order of the screws, a torque, thread-locker, a servo to centre first. */
+  text?: string;
+  /** The sub-assembly this step builds or works on; absent = the robot as a whole. */
+  assemblyId?: string;
+  /** The parts fitted in this step, by designator. */
+  parts?: string[];
+  /** What the builder needs in hand: "2.5 mm hex key", "soldering iron". */
+  tools?: string[];
+}
+
 /** A named drawing page; electrical connectivity remains in Project.nets. */
 export interface SchematicSheet {
   id: string;
@@ -713,6 +742,8 @@ export interface Project {
   connections?: Connection[];
   /** Apps and tools made for this robot that run on a computer (brief 133). Optional: most projects have none. */
   extensions?: Extension[];
+  /** How the robot is put together, step by step, as its designer wrote it (brief 174); absent = only the outline the design gives. */
+  assemblySteps?: AssemblyStep[];
   pcb: Pcb;
   /** Optional for old projects. First-board metadata does not duplicate Project.pcb. */
   boards?: Board[];

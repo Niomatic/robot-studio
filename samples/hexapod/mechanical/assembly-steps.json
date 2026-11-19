@@ -1,0 +1,87 @@
+{
+  "assemblySteps": [
+    {
+      "id": "S1",
+      "title": "Press the bearings into the printed parts",
+      "text": "Each femur frame takes two F693ZZ bearings, one at its hip end and one at its knee end, pressed in from the inside, flange first; each coxa bracket takes one in its lower arm. Press them in square, by hand or in a vice between two flat blocks — the printed seats are a press fit. Press the M3 nuts into the pockets of the coxa brackets and the tibias now, while they can still be reached.",
+      "parts": ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11", "B12", "B13", "B14", "B15", "B16", "B17", "B18"],
+      "tools": ["small vice, or an arbor press"]
+    },
+    {
+      "id": "S2",
+      "title": "Centre all eighteen servos",
+      "text": "Before any horn goes on, connect each servo to a servo tester (or to the powered and programmed controller board) and send it to its middle, 1500 µs. The robot is built in the pose every joint calls 0 — femurs level, tibias straight down — and a horn put on a servo that is not centred cannot be corrected later without taking the leg apart.",
+      "tools": ["servo tester"]
+    },
+    {
+      "id": "S3",
+      "title": "Fit the six coxa servos into the top plate",
+      "text": "Each coxa servo is held to the top plate, shaft up, by four M3 × 10 screws through its tabs with nuts under the plate.",
+      "assemblyId": "A1",
+      "parts": ["P1", "M1", "M4", "M7", "M10", "M13", "M16"],
+      "tools": ["2.5 mm hex key", "5.5 mm nut driver"]
+    },
+    {
+      "id": "S4",
+      "title": "Close the frame: eight standoffs, the battery, the bottom plate",
+      "text": "Screw the eight frame standoffs under the top plate with M3 × 8 screws from above. Lay the battery on its seat on the bottom plate, then close the frame with the bottom plate and eight M3 × 8 screws from below.",
+      "assemblyId": "A1",
+      "parts": ["F1", "F3", "F5", "F7", "F9", "F11", "F13", "F15", "BT1", "P2"],
+      "tools": ["2.5 mm hex key", "5.5 mm nut driver"]
+    },
+    {
+      "id": "S5",
+      "title": "Hang a coxa bracket on each coxa servo",
+      "text": "Push a horn onto each centred coxa servo, the bracket pointing straight out from the body. Screw the bracket to the horn: one M3 × 10 through the middle into the servo shaft, four M3 × 8 into the horn. From below, pass an M3 × 12 screw up through the bearing in the bracket's lower arm and through the bottom plate, and lock it with its nut inside the frame: the bracket now turns on the servo above and on that screw below. Tighten the nut until the play is gone and the bracket still turns freely.",
+      "parts": ["T1", "T4", "T7", "T10", "T13", "T16", "P5", "P10", "P15", "P20", "P25", "P30"],
+      "tools": ["2.5 mm hex key", "5.5 mm nut driver"]
+    },
+    {
+      "id": "S6",
+      "title": "Fit a femur servo into each bracket",
+      "text": "The femur servo stands upright in the bracket, shaft pointing across the leg, held by four M3 × 10 screws with nuts. Opposite its shaft, put the M3 × 8 pivot screw through the bracket's far wall with its nut: the femur frame's hip bearing will ride on it.",
+      "parts": ["M2", "M5", "M8", "M11", "M14", "M17"],
+      "tools": ["2.5 mm hex key", "5.5 mm nut driver"]
+    },
+    {
+      "id": "S7",
+      "title": "Build the six femurs",
+      "text": "Push a horn onto each centred femur servo, level. Screw the femur plate to it — M3 × 10 into the shaft, four M3 × 6 into the horn. Bring the femur frame up on the other side: its hip bearing slides onto the pivot screw of the bracket, and one M3 × 16 screw with a nut joins frame and plate through the post between them. Screw the second horn to the knee end of the plate with four M3 × 6 screws: the tibia servo will hang from it.",
+      "parts": ["T2", "T5", "T8", "T11", "T14", "T17", "P6", "P11", "P16", "P21", "P26", "P31", "P7", "P12", "P17", "P22", "P27", "P32", "T3", "T6", "T9", "T12", "T15", "T18"],
+      "tools": ["2.5 mm hex key", "5.5 mm nut driver"]
+    },
+    {
+      "id": "S8",
+      "title": "Hang the tibias",
+      "text": "Push each centred tibia servo onto the horn at the knee, its body straight down, and fix it with the M3 × 10 screw into the shaft. Screw the printed tibia to the servo's tabs with four M3 × 10 screws and nuts, and put its M3 × 8 pivot screw through the knee bearing of the femur frame with its nut. Push the foot onto the end of the tibia.",
+      "parts": ["M3", "M6", "M9", "M12", "M15", "M18", "P8", "P13", "P18", "P23", "P28", "P33", "P9", "P14", "P19", "P24", "P29", "P34"],
+      "tools": ["2.5 mm hex key", "5.5 mm nut driver"]
+    },
+    {
+      "id": "S9",
+      "title": "Mount the electronics on the top plate",
+      "text": "Test the controller board on the bench first (Build → Circuit boards → Test). Screw the four board standoffs onto the top plate with M3 × 8 screws from below, and the camera mast at the nose with two M3 × 12 screws and nuts; the camera goes onto the mast with four M2 × 10 screws and nuts. Fix the two servo supplies on their seats on the top plate. Lay the board on its standoffs — the cover's standoffs will hold it down — with every module seated on its headers.",
+      "assemblyId": "A2",
+      "parts": ["F25", "F27", "F29", "F31", "P3", "S1", "U1", "U2", "DRV1", "DRV2", "S2", "PS1", "J1", "R1", "PS2", "PS3", "P4"],
+      "tools": ["2.5 mm hex key", "5.5 mm nut driver", "1.5 mm hex key"]
+    },
+    {
+      "id": "S10",
+      "title": "Lay the wires",
+      "text": "Plug each servo lead into the channel the firmware names for its joint (the table in the gait controller's code), and lay it along its ties: a lead that crosses a joint needs its slack at the joint, not along the leg. Then the power leads, as the schematic shows them. Cut each wire to the length the cut list gives.",
+      "tools": ["side cutters", "cable ties"]
+    },
+    {
+      "id": "S11",
+      "title": "Put the cover on",
+      "text": "Screw the four cover standoffs down through the corners of the controller board into the board's own standoffs — their studs are what holds the board. Stick the flex antenna to its place on the cover and plug it into the gait controller. Press the orange line into the groove of the cover's roof, set the cover on its standoffs and fix it with four M3 × 6 screws from above.",
+      "parts": ["F327", "F328", "F329", "F330", "ANT1", "P35", "P36"],
+      "tools": ["2.5 mm hex key", "5.5 mm nut driver"]
+    },
+    {
+      "id": "S12",
+      "title": "First power, on a stand",
+      "text": "Set the robot on a stand with its legs free, power it from the battery and move one joint at a time from the Controls of the studio. Check that every joint turns the way the model does, and trim each servo's neutral in the firmware until the leg stands as it is drawn. Only then put it on the floor. The direction signs and the neutral trims have never been set on a real robot."
+    }
+  ]
+}

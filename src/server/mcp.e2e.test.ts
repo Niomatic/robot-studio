@@ -289,7 +289,11 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     // It is in the package, readable like any file of it, and in the build plan.
     expect((await call('list_project_files')).files.map((f: any) => f.path)).toEqual(expect.arrayContaining(['extensions/extensions.json', 'extensions/calibrate/calibrate.js']));
     expect((await call('read_project_file', { path: 'extensions/calibrate/guide.html' })).text).toBe('<h1>Guide</h1>');
-    expect((await call('get_build_plan')).extensions).toMatchObject([{ id: 'calibrate', title: 'Servo calibration' }]);
+    expect((await call('get_build_plan')).apps.platforms).toMatchObject([{ platform: 'desktop', apps: [{ id: 'calibrate', title: 'Servo calibration' }] }]);
+    // Where it runs and what a button is for are said, and shown under that (brief 174).
+    await call('set_extension', { id: 'calibrate', platform: 'mobile', actions: [{ label: 'Build', kind: 'run', file: 'calibrate.js', role: 'build' }, { label: 'Guide', kind: 'open', file: 'guide.html' }] });
+    expect((await call('get_build_plan')).apps.platforms).toMatchObject([{ platform: 'mobile', label: 'Phone and tablet', apps: [{ id: 'calibrate', buttons: [{ id: 'build', role: 'build' }, { id: 'guide' }] }] }]);
+    expect((await raw('set_extension', { id: 'calibrate', platform: 'cloud' })).isError).toBe(true);
 
     // Running it is the person's call: with no window open to ask in, the agent is refused.
     const run = await raw('run_extension', { id: 'calibrate' });
@@ -305,5 +309,30 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(await call('remove_extension', { id: 'calibrate', deleteFiles: true })).toMatchObject({ removed: 'calibrate', filesOnDisk: 'deleted' });
     expect((await call('list_extensions')).extensions).toEqual([]);
     await call('remove_parts', { partIds: [pi.id] });
+  });
+
+  it('tells an agent the rules of the shop a part is made in, and takes the steps the robot is put together by (brief 174)', async () => {
+    const all = await call('get_process_guide');
+    expect(all.shops.map((s: any) => s.shop)).toEqual(expect.arrayContaining(['3d-print', 'laser-cut', 'cnc-mill', 'cnc-turn', 'sheet-metal']));
+    const print = await call('get_process_guide', { shop: '3d-print' });
+    expect(print.rules.find((r: any) => r.id === 'threads').text).toMatch(/heat-set insert/);
+    expect(print.tables[0].rows.find((r: string[]) => r[0] === 'M3')).toEqual(['M3', 'Ø4.0', '5.7 (short 3.0)', '1.6']);
+    expect((await raw('get_process_guide', { shop: 'forge' })).isError).toBe(true);
+
+    // The plan is the five steps, in the order a robot is built in.
+    const plan = await call('get_build_plan');
+    expect(Object.keys(plan).filter((k) => plan[k]?.state)).toEqual(['buy', 'make', 'boards', 'assemble', 'apps']);
+    expect(plan.assemble).toMatchObject({ state: 'todo', steps: [] });
+    expect(plan.assemble.outline.length).toBeGreaterThan(0);
+    const part = (await call('get_project')).parts.find((x: any) => !/screw|nut|washer/i.test(x.name));
+    const wrong = await raw('set_assembly_steps', { steps: [{ title: 'Fit it', parts: [part.id] }, { title: 'Fit it again', parts: [part.id] }] });
+    expect(wrong.content[0].text).toMatch(/already fitted in step 1/);
+    expect(await call('set_assembly_steps', { steps: [{ title: 'Fit it', text: 'Square to the plate.', parts: [part.id], tools: ['2.5 mm hex key'] }] })).toMatchObject({ steps: 1, partsFitted: 1 });
+    const written = (await call('get_build_plan')).assemble;
+    expect(written).toMatchObject({ state: 'ready', steps: [{ n: 1, title: 'Fit it', tools: ['2.5 mm hex key'] }], tools: ['2.5 mm hex key'] });
+    expect(written.notFitted).toBeTruthy();
+    expect((await call('list_project_files')).files.map((f: any) => f.path)).toContain('mechanical/assembly-steps.json');
+    await call('set_assembly_steps', { steps: null });
+    expect((await call('get_build_plan')).assemble.steps).toEqual([]);
   });
 });

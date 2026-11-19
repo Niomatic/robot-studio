@@ -3,6 +3,7 @@ import { applyAssemblyCommand, type AssemblyCommand } from './commands/assemblie
 import { applyBoardCommand, type BoardCommand } from './commands/boards';
 import { applyControlCommand, type ControlCommand } from './commands/controls';
 import { applyExtensionCommand, type ExtensionCommand } from './commands/extensions';
+import { applyAssemblyStepsCommand, pruneAssemblySteps, type AssemblyStepsCommand } from './commands/assemblySteps';
 import { applyFirmwareCommand, type FirmwareCommand } from './commands/firmware';
 import { applyGroupCommand, type GroupCommand } from './commands/groups';
 import { applyJointCommand, type JointCommand } from './commands/joints';
@@ -53,7 +54,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand;
+export type Command = AssemblyCommand | AssemblyStepsCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand;
 
 export type CommandType = Command['type'];
 
@@ -249,6 +250,9 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       result = applyControlCommand(p, cmd, lookup);
       break;
 
+    case 'assembly.steps.set':
+      result = applyAssemblyStepsCommand(p, cmd);
+      break;
     case 'extension.set':
     case 'extension.remove':
       result = applyExtensionCommand(p, cmd, lookup);
@@ -282,6 +286,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   pruneControls(p);
   // An extension forgets the board or control it was for when that goes; its files stay.
   pruneExtensions(p);
+  // A written assembly step forgets the parts that are gone (brief 174).
+  pruneAssemblySteps(p);
   // A wire goes when the parts it was tied to go.
   pruneRoutes(p);
   // A drawn run goes when its net or one of its pins leaves.

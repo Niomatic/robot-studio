@@ -1,6 +1,9 @@
 import type { FirmwareState } from '../protocol';
-import { PROCESS_LABEL, type Extension, type Issue } from '../types';
-import type { BuildPlan, BuildStepId } from './plan';
+import { SHOP_INFO, type Shop } from '../shops';
+import type { Issue } from '../types';
+import type { BoardPhase, BoardPlan } from './boards';
+import { controllersOf, type BuildPlan, type BuildStepId } from './plan';
+import type { ProgramItem } from './program';
 
 /** Where each step stands, in words: the window's step list and an agent read the same sentences. */
 
@@ -16,42 +19,73 @@ export interface StepStatus {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${Math.round(g)} g`);
+const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? ''));
 
 /**
- * Places on the board that break the fabrication rules, in words ("3", "more than 8"). Diagnostics lists the first
+ * Places on a board that break the fabrication rules, in words ("3", "more than 8"). Diagnostics lists the first
  * few and then one "pcb.more" line, so its count is a floor once that line is there. Open connections are not counted
- * here: they come from the ratsnest.
+ * here: they come from the ratsnest. An issue that names no board belongs to the first.
  */
-export function boardProblems(issues: Issue[]): { count: number; text: string } {
-  const listed = issues.filter((i) => i.code.startsWith('pcb.') && i.code !== 'pcb.more' && i.severity === 'error').length;
-  const more = issues.some((i) => i.code === 'pcb.more');
+export function boardProblems(issues: Issue[], boardId?: string, first = true): { count: number; text: string } {
+  const mine = issues.filter((i) => i.code.startsWith('pcb.') && (boardId === undefined || (i.boardId ? i.boardId === boardId : first)));
+  const listed = mine.filter((i) => i.code !== 'pcb.more' && i.severity === 'error').length;
+  const more = mine.some((i) => i.code === 'pcb.more');
   return { count: listed + (more ? 1 : 0), text: more ? `more than ${listed}` : String(listed) };
 }
 
-export function stepStatus(step: BuildStepId, plan: BuildPlan, issues: Issue[], firmware: FirmwareState | null): StepStatus {
-  if (step === 'make') {
-    const items = plan.make.flatMap((g) => g.items);
-    if (!items.length) return { state: 'none', summary: 'Nothing to make', verdict: 'Every part of this robot is bought: there is nothing to make.' };
-    const pieces = items.reduce((n, i) => n + i.quantity, 0);
-    const summary = `${plural(items.length, 'custom part')} · ${plural(pieces, 'piece')}`;
-    const missing = items.filter((i) => !i.formats.length);
-    if (missing.length) return { state: 'todo', summary, verdict: `${missing.map((i) => i.name).join(', ')} ${missing.length === 1 ? 'has' : 'have'} no exact geometry, so no file can be written for ${missing.length === 1 ? 'it' : 'them'}.` };
-    const printed = plan.make.filter((g) => g.process === '3d-print' && g.material && g.mass_g > 0);
-    const material = printed.length ? ` · about ${printed.map((g) => `${grams(g.mass_g)} of ${g.material}`).join(' and ')}` : '';
-    return { state: 'ready', summary, verdict: `Every made part has its files${material}.` };
-  }
+/** What a made part still leaves unsaid, or asks of its shop that the shop cannot do: the issues that name it. */
+export const makeIssues = (issues: Issue[]): Issue[] => issues.filter((i) => i.code.startsWith('make.') || i.code.startsWith('drawing.'));
 
-  if (step === 'board') {
-    const b = plan.board;
-    if (!b) return { state: 'none', summary: 'Nothing on the board', verdict: 'Nothing is placed on the circuit board yet. Place the parts in PCB first.' };
-    const summary = `${b.width} × ${b.height} mm · 2 layers`;
+function programStatus(items: ProgramItem[], firmware: FirmwareState | null): StepStatus {
+  if (!items.length) return { state: 'none', summary: 'No controller', verdict: 'No controller sits on this board: nothing is programmed.' };
+  const flashed = items.filter((i) => i.route === 'built-in');
+  const done = flashed.filter((i) => {
+    const r = firmware?.results[i.partId];
+    return r?.action === 'upload' && r.ok;
+  });
+  const summary = plural(items.length, 'controller');
+  if (!flashed.length) return { state: 'ready', summary, verdict: 'Nothing is flashed here: the files are copied onto the boards.' };
+  if (done.length === flashed.length) return { state: 'ready', summary, verdict: `${list(flashed.map((i) => i.partId))} ${flashed.length === 1 ? 'is' : 'are'} programmed.` };
+  const left = flashed.filter((i) => !done.includes(i));
+  return { state: 'todo', summary: `${summary} · ${left.length} not programmed`, verdict: `${list(left.map((i) => i.partId))} ${left.length === 1 ? 'is' : 'are'} not programmed yet: connect ${left.length === 1 ? 'it' : 'them'} and press Program.` };
+}
+
+/** One board through its four phases: ordered, assembled, tested, programmed. */
+export function boardPhases(board: BoardPlan, issues: Issue[], firmware: FirmwareState | null, first = true): Record<BoardPhase, StepStatus> {
+  const b = board.facts;
+  const empty: StepStatus = { state: 'none', summary: 'Nothing on the board', verdict: 'Nothing is placed on this board yet. Place its parts in PCB first.' };
+  const order = ((): StepStatus => {
+    if (!b) return empty;
+    const summary = `${b.width} × ${b.height} mm · ${plural(b.layers, 'layer')}`;
     if (!b.traces) return { state: 'todo', summary: `${summary} · not routed`, verdict: 'The board is not routed yet: route it in PCB.' };
     if (b.open) return { state: 'todo', summary: `${summary} · ${b.open} open`, verdict: `${plural(b.open, 'connection')} on the board ${b.open === 1 ? 'is' : 'are'} still open: the board would not work as it is.` };
-    const problems = boardProblems(issues);
+    const problems = boardProblems(issues, board.id, first);
     if (problems.count) return { state: 'todo', summary: `${summary} · ${problems.text} problems`, verdict: `${problems.text} ${problems.count === 1 ? 'place on the board breaks' : 'places on the board break'} the fabrication rules.` };
     return { state: 'ready', summary: `${summary} · ready`, verdict: 'Routed · keeps the fabrication rules · ready to order.' };
-  }
+  })();
 
+  const assemble = ((): StepStatus => {
+    if (!b) return empty;
+    const count = (mount: string) => board.parts.filter((p) => p.mount === mount).reduce((n, p) => n + p.quantity, 0);
+    const kinds = [count('smd') && `${count('smd')} surface-mount`, count('tht') && `${count('tht')} through-hole`, count('module') && plural(count('module'), 'module')].filter(Boolean) as string[];
+    const pieces = board.parts.reduce((n, p) => n + p.quantity, 0);
+    return { state: 'ready', summary: `${plural(pieces, 'part')} to solder`, verdict: `${list(kinds)} — the parts list and the positions are written for whoever solders it.` };
+  })();
+
+  const test = ((): StepStatus => {
+    if (!b) return empty;
+    const power = board.rails.filter((r) => r.kind === 'power');
+    if (!power.length) return { state: 'none', summary: 'No supply on it', verdict: 'No supply is wired on this board yet, so there is nothing to measure.' };
+    const blind = power.filter((r) => !r.at.length);
+    const summary = `${plural(power.length, 'rail')} · ${plural(board.testPoints.length, 'test point')}`;
+    if (blind.length) return { state: 'todo', summary, verdict: `${list(blind.map((r) => r.net))} ${blind.length === 1 ? 'has' : 'have'} no test point: ${blind.length === 1 ? 'it is' : 'they are'} measured at a pad. A test point on each rail makes the board quick to check (add_pcb_test_point).` };
+    return { state: 'ready', summary, verdict: 'Every rail has a test point: the board can be checked with a multimeter before it goes into the robot.' };
+  })();
+
+  return { order, assemble, test, program: programStatus(board.controllers, firmware) };
+}
+
+export function stepStatus(step: BuildStepId, plan: BuildPlan, issues: Issue[], firmware: FirmwareState | null): StepStatus {
   if (step === 'buy') {
     if (!plan.buy.length && !plan.wires.length) return { state: 'none', summary: 'Nothing to buy', verdict: 'No standard part is used yet.' };
     const pieces = plan.buy.reduce((n, l) => n + l.quantity, 0);
@@ -60,26 +94,48 @@ export function stepStatus(step: BuildStepId, plan: BuildPlan, issues: Issue[], 
     return { state: 'ready', summary, verdict: `${summary}.` };
   }
 
-  const items = plan.program;
-  if (!items.length) return { state: 'none', summary: 'No controller', verdict: 'This robot has no controller to program.' };
-  const flashed = items.filter((i) => i.route === 'built-in');
-  const done = flashed.filter((i) => {
-    const r = firmware?.results[i.partId];
-    return r?.action === 'upload' && r.ok;
-  });
-  const summary = plural(items.length, 'controller');
-  if (!flashed.length) return { state: 'ready', summary, verdict: 'Nothing is flashed here: the files are copied onto the boards.' };
-  if (done.length === flashed.length) return { state: 'ready', summary, verdict: `${flashed.map((i) => i.partId).join(', ')} ${flashed.length === 1 ? 'is' : 'are'} programmed.` };
-  const left = flashed.filter((i) => !done.includes(i));
-  return { state: 'todo', summary: `${summary} · ${left.length} not programmed`, verdict: `${left.map((i) => i.partId).join(', ')} ${left.length === 1 ? 'is' : 'are'} not programmed yet: connect ${left.length === 1 ? 'it' : 'them'} and press Program.` };
+  if (step === 'make') {
+    const items = plan.make.flatMap((g) => g.items);
+    if (!items.length) return { state: 'none', summary: 'Nothing to make', verdict: 'Every part of this robot is bought: there is nothing to make.' };
+    const pieces = items.reduce((n, i) => n + i.quantity, 0);
+    const summary = `${plural(items.length, 'custom part')} · ${plural(pieces, 'piece')}`;
+    const missing = items.filter((i) => !i.formats.length);
+    if (missing.length) return { state: 'todo', summary, verdict: `${list(missing.map((i) => i.name))} ${missing.length === 1 ? 'has' : 'have'} no exact geometry, so no file can be written for ${missing.length === 1 ? 'it' : 'them'}.` };
+    const unsaid = makeIssues(issues);
+    if (unsaid.length) return { state: 'todo', summary: `${summary} · ${plural(unsaid.length, 'thing')} unsaid`, verdict: `${plural(unsaid.length, 'thing')} about how these parts are made ${unsaid.length === 1 ? 'is' : 'are'} not said yet, or cannot be made as designed: a workshop would have to ask.` };
+    const printed = plan.make.filter((g) => g.shop === '3d-print' && g.material && g.mass_g > 0);
+    const material = printed.length ? ` · about ${printed.map((g) => `${grams(g.mass_g)} of ${g.material}`).join(' and ')}` : '';
+    return { state: 'ready', summary, verdict: `Every made part has its files and says how it is made${material}.` };
+  }
+
+  if (step === 'boards') {
+    const boards = plan.boards.filter((b) => b.facts);
+    const all = controllersOf(plan);
+    if (!boards.length && !all.length) return { state: 'none', summary: 'No board yet', verdict: 'Nothing is placed on a circuit board and the robot has no controller yet.' };
+    const phases = boards.map((b) => boardPhases(b, issues, firmware, b === plan.boards[0]));
+    const loose = programStatus(plan.controllers, firmware);
+    const summary = [boards.length && plural(boards.length, 'board'), all.length && plural(all.length, 'controller')].filter(Boolean).join(' · ');
+    const waiting = boards.filter((_, i) => phases[i].order.state === 'todo');
+    if (waiting.length) return { state: 'todo', summary: `${summary} · not ready to order`, verdict: boards.length === 1 ? phases[0].order.verdict : `${list(waiting.map((b) => b.name))} ${waiting.length === 1 ? 'is' : 'are'} not ready to order yet.` };
+    const unprogrammed = [...phases.map((p) => p.program), loose].find((s) => s.state === 'todo');
+    if (unprogrammed) return { state: 'todo', summary: `${summary} · to program`, verdict: unprogrammed.verdict };
+    return { state: 'ready', summary, verdict: boards.length ? `${boards.length === 1 ? 'The board is' : 'The boards are'} ready to order${all.length ? ', and every controller is programmed or has its files' : ''}.` : loose.verdict };
+  }
+
+  if (step === 'assemble') {
+    const { stages, steps } = plan.assembly;
+    if (!stages.length) return { state: 'none', summary: 'Nothing to assemble', verdict: 'The robot has no parts yet.' };
+    const subs = stages.reduce((n, s) => n + (s.id === 'robot' ? 0 : s.count), 0);
+    const outline = subs ? plural(subs, 'sub-assembly', 'sub-assemblies') : 'one assembly';
+    if (!steps.length) return { state: 'todo', summary: `${outline} · steps not written`, verdict: 'The order below is what the sub-assemblies give; nobody has written the steps yet. Ask the agent that designs the robot for them (set_assembly_steps).' };
+    return { state: 'ready', summary: `${plural(steps.length, 'step')} · ${outline}`, verdict: `${plural(steps.length, 'step')} written by its designer, with the parts each one fits.` };
+  }
+
+  const apps = plan.apps.flatMap((g) => g.apps);
+  if (!apps.length) return { state: 'none', summary: 'None yet', verdict: 'Nothing has been made for this robot yet beyond its design.' };
+  const buttons = apps.reduce((n, e) => n + e.actions.length, 0);
+  return { state: 'ready', summary: `${apps.length} made for this robot`, verdict: `${apps.length === 1 ? 'One app or tool' : `${apps.length} apps and tools`} made for this robot, kept in the project · ${plural(buttons, 'button')}.` };
 }
 
-/** The apps and tools made for this robot (its extensions, brief 133), beside the four steps: how many, in words. */
-export function extensionsStatus(extensions: Extension[]): StepStatus {
-  if (!extensions.length) return { state: 'none', summary: 'None yet', verdict: 'Nothing has been made for this robot yet beyond its design.' };
-  const buttons = extensions.reduce((n, e) => n + e.actions.length, 0);
-  return { state: 'ready', summary: `${extensions.length} made for this robot`, verdict: `${extensions.length === 1 ? 'One app or tool' : `${extensions.length} apps and tools`} made for this robot, kept in the project · ${plural(buttons, 'button')}.` };
-}
-
-/** The heading of a group of made parts: "3D print · PETG". */
-export const makeGroupTitle = (process: keyof typeof PROCESS_LABEL, material?: string): string => `${PROCESS_LABEL[process]}${material ? ` · ${material}` : ''}`;
+/** The heading of a group of made parts: "3D printing · PETG". */
+export const makeGroupTitle = (shop: Shop, material?: string): string => `${SHOP_INFO[shop].label}${material ? ` · ${material}` : ''}`;
