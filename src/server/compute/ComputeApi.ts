@@ -1,4 +1,5 @@
 import { distanceField, type DistanceField } from '@core/distanceField';
+import { parseGcode, summarizeToolpath, type ToolpathMachine, type ToolpathSummary } from '@core/gcode';
 import { kicadProjectFromTexts, type KicadImportTexts } from '@core/kicadSchematic';
 import type { Project } from '@core/types';
 import type { WireClash } from '@core/wireClash';
@@ -28,6 +29,8 @@ export interface ComputeApi {
   layWires(job: WireLayJob, options?: ComputeOptions): Promise<Lie[]>;
   /** Wires as they lie against the meshes of the solids (core/wireLay.ts). */
   clashWires(job: WireClashJob, options?: ComputeOptions): Promise<WireClash[]>;
+  /** A G-code program interpreted and told in numbers (core/gcode, brief 211): a file of a million lines takes a second. */
+  toolpathSummary(bytes: Uint8Array, machine?: ToolpathMachine): Promise<ToolpathSummary>;
 }
 
 export const localCompute: ComputeApi = {
@@ -35,4 +38,5 @@ export const localCompute: ComputeApi = {
   async kicadProject(input) { return kicadProjectFromTexts(input); },
   async layWires(job) { return layWires(job); },
   async clashWires(job) { return clashWires(job); },
+  async toolpathSummary(bytes, machine) { return summarizeToolpath(parseGcode(bytes), machine); },
 };

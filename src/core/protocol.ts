@@ -9,6 +9,7 @@ import type { ProjectSummary } from './projectSummary';
 import type { ActivityEntry, ModuleDef, Project, UiState, Workspace } from './types';
 import type { CodeTarget, StudioWindow } from './windows';
 import type { SlicerState } from './slicing';
+import type { ToolpathSource } from './gcode/types';
 import type { Workshop } from './workshop';
 import type { SettingValues } from './settings';
 
@@ -281,6 +282,8 @@ export type ServerPush =
   | { type: 'goto'; workspace: Workspace; code?: CodeTarget }
   /** To a window of its own: close. */
   | { type: 'close' }
+  /** To the window the Build place lives in: open the simulation of this G-code (brief 211), as an agent asked. */
+  | { type: 'toolpath'; source: ToolpathSource }
   /** The robot in the physics engine, many times a second while a window drives it; null when the drive has ended. */
   | { type: 'sim'; frame: DriveFrame | null; reason?: string }
   /** The serial monitor of the Code place: open on which port, or why it stopped. */

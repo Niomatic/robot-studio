@@ -2,6 +2,7 @@ import { AddDialog } from '@/features/add/AddDialog';
 import { ApprovalDialog } from '@/features/agent/ApprovalDialog';
 import { McpDialog } from '@/features/agent/McpDialog';
 import { LibrariesDialog } from '@/features/libraries/LibrariesDialog';
+import { ToolpathDialog } from '@/features/toolpath/ToolpathDialog';
 import { HomeView } from '@/features/home/HomeView';
 import { SettingsView } from '@/features/settings/SettingsView';
 import { Outline } from '@/features/outline/Outline';
@@ -71,6 +72,10 @@ export function App() {
       </ErrorBoundary>
       <McpDialog />
       <LibrariesDialog />
+      {/* The simulation of a G-code program (brief 211): over any place, as a slice or an agent opens it. */}
+      <ErrorBoundary name="The simulation">
+        <ToolpathDialog />
+      </ErrorBoundary>
       <ApprovalDialog />
       <Toasts />
       {/* The server's background work, in the corner where the place has no bar of its own at its foot (brief 154). */}

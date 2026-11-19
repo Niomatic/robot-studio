@@ -1,0 +1,85 @@
+/* The simulation of a G-code program (brief 211): the picture with what plays over it, the player under it, the facts beside it. */
+.dialog.tp-dialog { width: min(1360px, calc(100vw - 40px)); height: min(880px, calc(100vh - 48px)); max-height: none; overflow: hidden; }
+.tp-dialog .dialog-head h2 { flex: 0 0 auto; max-width: 45%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-head-sub { color: var(--text-3); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tp-wait { flex: 1; display: grid; place-content: center; justify-items: center; gap: 4px; color: var(--text-2); font-size: 13px; }
+.tp-wait.err { color: var(--err); padding: 24px; text-align: center; }
+
+.tp-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 312px; outline: none; }
+.tp-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tp-stage { position: relative; flex: 1; min-height: 0; }
+.tp-stage > div:first-child { position: absolute !important; inset: 0; }
+
+/* What the machine is doing, over the top left of the picture. */
+.tp-readout { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 120px); pointer-events: none; }
+.tp-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--float); color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; backdrop-filter: blur(8px); box-shadow: var(--shadow); }
+.tp-chip.strong { color: var(--text); font-weight: 600; }
+.tp-chip i { font-style: normal; color: var(--text-3); font-weight: 500; }
+.tp-sw { width: 10px; height: 10px; flex: none; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25); }
+.tp-stage-tools { position: absolute; top: 12px; right: 52px; display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--float); box-shadow: var(--shadow); }
+
+/* The layers, along the right edge: the first at the bottom. */
+.tp-layers { position: absolute; top: 12px; right: 10px; bottom: 12px; width: 32px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; border: 1px solid var(--line); border-radius: 16px; background: var(--float); box-shadow: var(--shadow); }
+.tp-layers-end { font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.tp-layers input { flex: 1; width: 18px; margin: 0; writing-mode: vertical-lr; direction: rtl; accent-color: var(--accent); cursor: pointer; }
+
+/* The lines of the program the machine is on, over the bottom left. */
+.tp-code { position: absolute; left: 12px; bottom: 12px; width: min(420px, calc(100% - 80px)); padding: 6px 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--float); box-shadow: var(--shadow); backdrop-filter: blur(8px); font: 11.5px/1.65 var(--mono); pointer-events: none; }
+.tp-code > div { display: flex; gap: 10px; padding: 0 10px; color: var(--text-3); white-space: pre; overflow: hidden; }
+.tp-code > div.on { background: var(--accent-soft); color: var(--text); }
+.tp-code-n { flex: none; width: 52px; text-align: right; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.tp-code-t { overflow: hidden; text-overflow: ellipsis; }
+
+/* The player, under the picture. */
+.tp-transport { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; border-top: 1px solid var(--line); background: var(--bg-1); }
+.tp-play { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: var(--accent); color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
+.tp-play:hover { background: var(--accent-hover); }
+.tp-time { flex: none; min-width: 58px; font: 600 12.5px var(--font); font-variant-numeric: tabular-nums; color: var(--text); text-align: right; }
+.tp-time.total { text-align: left; color: var(--text-3); font-weight: 500; }
+.tp-scrub { flex: 1; min-width: 80px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.tp-speed { margin-left: 6px; }
+.tp-speed button { padding: 0 8px; font-variant-numeric: tabular-nums; }
+
+/* Beside it: the facts, the features, what is shown, what to know. */
+.tp-side { display: flex; flex-direction: column; gap: 2px; padding: 14px 14px 16px; border-left: 1px solid var(--line); background: var(--bg-2); overflow-y: auto; }
+.tp-side h4 { margin: 16px 2px 7px; font-size: 11px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
+.tp-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tp-fact { display: flex; flex-direction: column; gap: 1px; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-1); min-width: 0; }
+.tp-fact b { font-size: 15px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-fact span { font-size: 11.5px; color: var(--text-2); }
+.tp-fact i { font-style: normal; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.tp-feats { display: flex; flex-direction: column; gap: 1px; }
+.tp-feat { display: grid; grid-template-columns: 12px minmax(0, 1fr) 54px 42px 14px; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font-size: 12.5px; text-align: left; cursor: pointer; }
+.tp-feat:hover { background: var(--bg-3); }
+.tp-feat svg { color: var(--text-3); }
+.tp-feat.off { color: var(--text-3); }
+.tp-feat.off .tp-sw, .tp-feat.off .tp-feat-bar i { opacity: 0.25; }
+.tp-feat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-feat-bar { height: 5px; border-radius: 3px; background: var(--bg-4); overflow: hidden; }
+.tp-feat-bar i { display: block; height: 100%; border-radius: 3px; }
+.tp-feat-pc { font-size: 11.5px; color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.tp-none { margin: 0 2px; color: var(--text-3); font-size: 12px; }
+
+.tp-opt { display: flex; align-items: center; gap: 10px; padding: 6px 4px; cursor: pointer; }
+.tp-opt > span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.tp-opt b { font-size: 12.5px; font-weight: 550; color: var(--text); }
+.tp-opt i { font-style: normal; font-size: 11.5px; color: var(--text-3); }
+.tp-toggle { position: relative; flex: none; width: 34px; height: 19px; padding: 0; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg-3); cursor: pointer; transition: background 0.15s; }
+.tp-toggle span { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--text-2); transition: transform 0.15s, background 0.15s; }
+.tp-toggle.on { background: var(--accent); border-color: var(--accent); }
+.tp-toggle.on span { transform: translateX(15px); background: #fff; }
+
+.tp-finding { display: flex; gap: 8px; margin: 0 0 6px; padding: 8px 10px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.45; color: var(--text-2); background: var(--bg-1); border: 1px solid var(--line); }
+.tp-finding svg { flex: none; margin-top: 2px; color: var(--text-3); }
+.tp-finding.warning { border-color: var(--warn); background: var(--warn-soft); color: var(--text); }
+.tp-finding.warning svg { color: var(--warn); }
+
+.tp-file { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding: 14px 2px 0; font-size: 11.5px; color: var(--text-3); }
+.tp-file b { color: var(--text-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 980px) {
+  .tp-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .tp-side { border-left: 0; border-top: 1px solid var(--line); max-height: 38vh; }
+  .tp-speed { display: none; }
+}

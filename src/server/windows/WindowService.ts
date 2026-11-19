@@ -115,6 +115,13 @@ export class WindowService extends EventEmitter {
     if (opts.focus) this.focus(own.length ? viewKey({ place }) : MAIN_WINDOW);
   }
 
+  /** Tells the window a place lives in — its own window, else the main window — something to show there, without bringing it forward. */
+  tell(workspace: Workspace, msg: ServerPush): void {
+    const place = placeOf(workspace);
+    const own = [...this.clients].filter((c) => c.view && 'place' in c.view && c.view.place === place);
+    for (const c of own.length ? own : [...this.clients].filter((c) => !c.view)) c.send(msg);
+  }
+
   /** Puts a window of its own back: it closes, and the main window shows what it showed. */
   dock(view: WindowView): void {
     this.close(viewKey(view));

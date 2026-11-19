@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OWN_SOURCE } from '@core/addons';
 import { slicePlan } from '@core/build';
+import { parseGcode } from '@core/gcode';
 import { AddonService } from '../addons/AddonService';
 import { Jobs } from '../jobs/Jobs';
 import { localKernel } from '../kernel/Kernel';
@@ -132,6 +133,13 @@ describe.skipIf(!exe)('with PrusaSlicer', () => {
     expect(gcode).toMatch(/^; fill_density = 20%$/m);
     expect(gcode).toMatch(/^; xy_size_compensation = -0\.05$/m);
     expect(gcode).toMatch(/^; printer_model = MK4S$/m);
+    // The simulation reads it as the slicer wrote it (brief 211): every layer, the filament pushed, the slicer's own time.
+    const tp = parseGcode(readFileSync(flat.path));
+    expect(tp.process).toBe('additive');
+    expect(tp.layerZ.length).toBe((gcode.match(/^;LAYER_CHANGE$/gm) ?? []).length);
+    expect(Math.abs(tp.totals.filament_mm - flat.filament_mm!) / flat.filament_mm!).toBeLessThan(0.01);
+    expect(tp.timeSource).toBe('slicer');
+    expect(tp.totals.time_s).toBeCloseTo(flat.time_s!, 0);
     const top = (text: string) => Math.max(...[...text.matchAll(/^;Z:([0-9.]+)/gm)].map((m) => Number(m[1])));
     expect(top(gcode)).toBeCloseTo(8, 1);
     expect(slicer.state.slices).toHaveLength(1);

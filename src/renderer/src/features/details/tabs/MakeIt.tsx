@@ -6,7 +6,7 @@ import { printText } from '@core/printing';
 import { SHOP_INFO } from '@core/shops';
 import type { ModuleDef } from '@core/types';
 import { MACHINE_INFO, fitOf, machineFor, type Machine } from '@core/workshop';
-import { SliceLine, sliceNow, useSliceOf } from '@/features/build/workshop/SliceBar';
+import { SimulateButton, SliceLine, sliceNow, useSliceOf } from '@/features/build/workshop/SliceBar';
 import { MACHINE_ICON, WorkshopDialog, sizeLine } from '@/features/build/workshop/WorkshopDialog';
 import { useSlicer } from '@/features/build/workshop/useSlicer';
 import { useWorkshop } from '@/features/build/workshop/useWorkshop';
@@ -114,6 +114,7 @@ function Slicing({ item, machine }: { item: Item; machine: Machine }) {
           {busy ? <Loader size={13} className="spin" /> : <Slice size={13} />}
           {busy ? 'Slicing…' : result ? 'Slice again' : 'Slice'}
         </button>
+        {result && <SimulateButton moduleId={item.moduleId} machine={result.machine} />}
         {!machine.link && <span className="hint">To send it from here, say how files reach {machine.name}: Workshop → Slicer.</span>}
       </div>
     </>

@@ -8,7 +8,7 @@ import type { ModuleDef } from '@core/types';
 import type { Machine } from '@core/workshop';
 import { DrawingDialog } from '@/features/inspector/sections/Drawing';
 import { useApp } from '@/state/store';
-import { SliceLine, sliceParts, useSliceOf, useSlicing } from '@/features/build/workshop/SliceBar';
+import { SimulateButton, SliceLine, sliceParts, useSliceOf, useSlicing } from '@/features/build/workshop/SliceBar';
 import { OP_ICON } from './ops';
 
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g >= 100 ? Math.round(g) : Math.round(g * 10) / 10} g`);
@@ -174,6 +174,7 @@ function Slicing({ item, printer }: { item: MakeItem; printer: Machine }) {
         {mine ? <Loader size={13} className="spin" /> : <Slice size={13} />}
         {mine ? 'Slicing…' : result ? 'Slice again' : `Slice it for ${printer.name}`}
       </button>
+      {result && <SimulateButton moduleId={item.moduleId} machine={result.machine} />}
     </div>
   );
 }

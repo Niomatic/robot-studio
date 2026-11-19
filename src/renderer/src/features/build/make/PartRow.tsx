@@ -6,7 +6,7 @@ import { durationText } from '@core/slicing';
 import type { Machine } from '@core/workshop';
 import { useLookup } from '@/state/store';
 import { PartThumb } from '@/ui/PartThumb';
-import { useSliceOf, useSlicing } from '@/features/build/workshop/SliceBar';
+import { SimulateButton, useSliceOf, useSlicing } from '@/features/build/workshop/SliceBar';
 import { ExportMenu } from './ExportMenu';
 import { OP_ICON } from './ops';
 import { PartSpec } from './PartSpec';
@@ -83,6 +83,8 @@ export function PartRow({ item, group, fit, machine, open, onToggle }: { item: M
           <Status item={item} fit={fit} printer={printer} sliced={sliced} slicing={slicing} />
         </span>
         <span className="mk-actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          {/* A sliced part is simulated from its row (brief 211); the place is kept on the others, so the rows line up. */}
+          {sliced.result ? <SimulateButton moduleId={item.moduleId} machine={sliced.result.machine} compact /> : <span className="mk-sim" />}
           <ExportMenu item={item} slice={sliced.result && !sliced.stale ? sliced.result : undefined} />
         </span>
         <ChevronDown size={15} className="mk-chev" />

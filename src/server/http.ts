@@ -66,6 +66,7 @@ import { LibraryService } from './library/LibraryService';
 import { discoverPrinters } from './printer/discover';
 import { PrinterService } from './printer/PrinterService';
 import { SlicerService } from './slicer/SlicerService';
+import { GcodeService } from './gcode/GcodeService';
 import { PRUSASLICER, type SlicerCore } from '@core/slicing';
 
 /** The slicer a request of the window names: PrusaSlicer when it names none, or one that is not a slicer. */
@@ -78,7 +79,7 @@ import { WindowService, type WindowClient } from './windows/WindowService';
 import { Jobs } from './jobs/Jobs';
 import { SettingsService } from './settings/SettingsService';
 
-export type FileKind = 'project' | 'archive' | 'step' | 'stl' | 'pdf' | 'svg' | 'dxf';
+export type FileKind = 'project' | 'archive' | 'step' | 'stl' | 'pdf' | 'svg' | 'dxf' | 'gcode';
 
 /** Native capabilities supplied by the desktop shell. All optional: the server also runs headless. */
 export interface ServerHooks {
@@ -249,6 +250,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // A sliced file handed to its printer: a folder, or the printer's web interface on the local network.
   const printers = new PrinterService(workshop, (moduleId, machine) => slicer.currentResult(moduleId, machine), jobs, opts.dataDir, (kind) => addons.linkDriver(kind));
   mcpCtx.printers = printers;
+  // G-code simulated (brief 211): a part's slice, or a file the person picked — read only when it was registered here.
+  const gcode = new GcodeService(store, slicer, workshop, compute);
+  mcpCtx.gcode = gcode;
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -282,6 +286,16 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
           ...(req.headers.origin ? { 'access-control-allow-origin': req.headers.origin } : {}), // already checked to be local
         });
         return void res.end(data);
+      }
+
+      // A G-code file the window simulates (brief 211): only one registered by GcodeService, by its token.
+      const gcodeFile = /^\/gcode\/([a-f0-9]{24})$/.exec(url.pathname);
+      if (gcodeFile && req.method === 'GET') {
+        const file = gcode.file(gcodeFile[1]);
+        if (!file) return json(res, 404, { error: 'No such G-code file.' });
+        res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'content-length': file.bytes, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...(req.headers.origin ? { 'access-control-allow-origin': req.headers.origin } : {}) });
+        createReadStream(file.path).on('error', () => res.destroy()).pipe(res);
+        return;
       }
 
       if (url.pathname === MCP_PATH) {
@@ -589,6 +603,13 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'slicer.slice': (p: { moduleId: string; machine?: string }) => slicer.slice(String(p?.moduleId), p?.machine ? { machine: String(p.machine) } : {}),
     // Sending a sliced file to its printer. From the window it is the person's own doing; the key of a printer's web interface is entered only here.
     'printer.keys': () => printers.withKey,
+    // The simulation of a part's slice, or of a G-code file the person picks (brief 211).
+    'toolpath.slice': (p: { moduleId: string; machine?: string }) => gcode.ofSlice(String(p?.moduleId), p?.machine ? String(p.machine) : undefined),
+    'toolpath.file': async () => {
+      if (!hooks.pickOpenFile) throw new Error('Opening a G-code file needs the desktop app.');
+      const path = await hooks.pickOpenFile(undefined, 'gcode');
+      return path ? gcode.ofFile(path) : { cancelled: true };
+    },
     'printer.find': () => discoverPrinters(8000, addons.finders()),
     // Add-ons. Installing one from the window is the person's own doing: it is code that then runs on this computer.
     'addons.state': async (p: { refresh?: boolean }) => (p?.refresh ? addons.refresh() : addons.state),

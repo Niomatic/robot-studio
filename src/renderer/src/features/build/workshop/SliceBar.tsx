@@ -1,4 +1,5 @@
-import { CircleCheck, FolderOpen, Loader, Play, Send, Slice, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Clapperboard, FolderOpen, Loader, Play, Send, Slice, TriangleAlert } from 'lucide-react';
+import type { MouseEvent } from 'react';
 import { useState, useSyncExternalStore } from 'react';
 import { slicePlan, type MakeGroup, type MakeItem, type ShopMachine } from '@core/build';
 import { printerLinkSpec, type SendResult } from '@core/printerLink';
@@ -7,6 +8,7 @@ import type { Machine } from '@core/workshop';
 import { request, useApp, useLookup } from '@/state/store';
 import type { ModuleLookup } from '@core/types';
 import { useSlicer } from './useSlicer';
+import { simulateSlice } from '@/features/toolpath/openToolpath';
 
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g >= 100 ? Math.round(g) : Math.round(g * 10) / 10} g`);
 
@@ -29,6 +31,25 @@ export function useSliceOf(item: MakeItem, machine: Machine | undefined) {
           ? `${machine.name} names no filament profile for this material: Workshop → ${machine.name} → Slicer`
           : undefined;
   return { why, result, stale: !!result && result.key !== plan?.key, machine };
+}
+
+/** The button that plays a part's slice as the printer will run it (brief 211): beside Slice, and on the part's row. */
+export function SimulateButton({ moduleId, machine, compact }: { moduleId: string; machine: string; compact?: boolean }) {
+  const title = "Simulate: plays the G-code as the printer will run it — every layer, the nozzle's path, the time each part of it takes";
+  const go = (e: MouseEvent) => {
+    e.stopPropagation();
+    void simulateSlice(moduleId, machine);
+  };
+  return compact ? (
+    <button className="icon-btn sm mk-sim" title={title} aria-label="Simulate" onClick={go}>
+      <Clapperboard size={14} />
+    </button>
+  ) : (
+    <button className="btn sm" title={title} onClick={go}>
+      <Clapperboard size={13} />
+      Simulate
+    </button>
+  );
 }
 
 /** Slices one part for a printer; what the slicer refuses is shown as it says it. */

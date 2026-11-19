@@ -77,7 +77,8 @@
 .mk-chip.warn { background: var(--warn-soft); color: var(--warn); }
 .mk-chip.bad { background: var(--err-soft); color: var(--err); }
 .mk-chip.busy { background: var(--accent-soft); color: var(--accent); }
-.mk-actions { display: flex; justify-content: flex-end; }
+.mk-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.mk-sim { width: 26px; height: 26px; flex: none; }
 .mk-export { gap: 5px; }
 .mk-export-chev { margin-left: 1px; opacity: 0.7; }
 .mk-nofile { color: var(--warn); font-size: 12px; white-space: nowrap; }

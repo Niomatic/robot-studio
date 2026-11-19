@@ -41,6 +41,10 @@ export class WorkerCompute implements ComputeApi {
   clashWires(job: Parameters<ComputeApi['clashWires']>[0], options?: ComputeOptions) {
     return this.free.call('clashWires', [job], { first: options?.urgent }) as ReturnType<ComputeApi['clashWires']>;
   }
+
+  toolpathSummary(bytes: Uint8Array, machine?: Parameters<ComputeApi['toolpathSummary']>[1]) {
+    return this.free.call('toolpathSummary', [bytes, machine]) as ReturnType<ComputeApi['toolpathSummary']>;
+  }
 }
 
 /** In worker threads when the built worker sits next to the running bundle (the app); in the calling thread otherwise (the headless tests, a dev session started before the worker existed). */

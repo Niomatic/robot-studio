@@ -21,10 +21,11 @@ export function useShortcuts(): void {
       if (document.querySelector('[role="dialog"][data-schematic-dialog], [role="dialog"][data-pcb-dialog]')) return;
       // A dialog is in front: Escape closes it, also from one of its fields, and no other key
       // reaches what is behind it (Delete would remove the selected parts).
-      if (s.addDialog || s.mcpDialog || s.librariesDialog) {
+      if (s.addDialog || s.mcpDialog || s.librariesDialog || s.toolpath) {
         if (e.key !== 'Escape') return;
-        // The one in front first: Libraries opens over the Add dialog.
-        if (s.librariesDialog) s.setLibrariesDialog(false);
+        // The one in front first: Libraries opens over the Add dialog; a simulation over everything.
+        if (s.toolpath) s.setToolpath(null);
+        else if (s.librariesDialog) s.setLibrariesDialog(false);
         else if (s.mcpDialog) s.setMcpDialog(false);
         else s.setAddDialog(null);
         return;

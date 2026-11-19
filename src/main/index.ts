@@ -107,6 +107,8 @@ async function main(): Promise<void> {
     pdf: [{ name: 'PDF drawing', extensions: ['pdf'] }],
     svg: [{ name: 'SVG drawing', extensions: ['svg'] }],
     dxf: [{ name: 'DXF drawing', extensions: ['dxf'] }],
+    // A printer's or a mill's program, to simulate (brief 211).
+    gcode: [{ name: 'G-code', extensions: ['gcode', 'gco', 'g', 'nc', 'ngc', 'tap', 'cnc', 'gc'] }],
   };
   server = await startServer({
     dataDir: app.getPath('userData'),

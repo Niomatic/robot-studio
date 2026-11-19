@@ -26,6 +26,7 @@ import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunS
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Vec3, Workspace } from '@core/types';
 import { isEditor, placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import type { SlicerState } from '@core/slicing';
+import type { ToolpathSource } from '@core/gcode';
 import type { MachineKind, Workshop } from '@core/workshop';
 import { client } from '@/state/api';
 import { openPopup } from '@/state/popups';
@@ -145,6 +146,8 @@ interface AppState {
   workshopDialog: WorkshopOpen | null;
   /** The slicer of this computer and the parts sliced since the app started (brief 174); null until this window asked. */
   slicer: SlicerState | null;
+  /** The simulation of a G-code program (brief 211): the file shown, and whether it starts playing; null = closed. */
+  toolpath: { source: ToolpathSource; play?: boolean } | null;
   drawer: DrawerTab | null;
   /** The Add dialog is open on this kind of thing; null = closed. */
   addDialog: AddKind | null;
@@ -211,6 +214,7 @@ interface AppState {
   setMcpDialog(open: boolean): void;
   setLibrariesDialog(open: boolean): void;
   setWorkshopDialog(open: WorkshopOpen | null): void;
+  setToolpath(open: { source: ToolpathSource; play?: boolean } | null): void;
   setDrawer(tab: DrawerTab | null): void;
   setAddDialog(kind: AddKind | null): void;
   /** Opens the Add dialog on one library, to look through its parts. */
@@ -296,6 +300,7 @@ export const useApp = create<AppState>((set, get) => ({
   workshop: null,
   workshopDialog: null,
   slicer: null,
+  toolpath: null,
   drawer: null,
   addDialog: null,
   addLibrary: null,
@@ -500,6 +505,9 @@ export const useApp = create<AppState>((set, get) => ({
   setWorkshopDialog(open) {
     set({ workshopDialog: open });
   },
+  setToolpath(open) {
+    set({ toolpath: open });
+  },
   setDrawer(tab) {
     set({ drawer: tab });
   },
@@ -679,6 +687,10 @@ client.onPush((msg) => {
       break;
     case 'close':
       window.close();
+      break;
+    case 'toolpath':
+      // An agent shows a simulation (brief 211): it opens here, playing.
+      useApp.setState({ toolpath: { source: msg.source, play: true } });
       break;
     case 'sim':
       if (msg.frame) useApp.setState({ simFrame: msg.frame });

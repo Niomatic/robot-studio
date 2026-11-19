@@ -1,4 +1,4 @@
-import { ClipboardList, Layers } from 'lucide-react';
+import { Clapperboard, ClipboardList, Layers } from 'lucide-react';
 import { makeIssues, shopMachines } from '@core/build';
 import { SHOPS } from '@core/shops';
 import { coreOf, slicerName } from '@core/slicing';
@@ -13,6 +13,7 @@ import { ExportButton, SheetHead, scrollToBlock, type SheetProps } from './Sheet
 import { sliceCounts, sliceParts, useSlicing } from './workshop/SliceBar';
 import { useSlicer } from './workshop/useSlicer';
 import { useWorkshop } from './workshop/useWorkshop';
+import { simulateFile } from '@/features/toolpath/openToolpath';
 
 /**
  * Step 2 (briefs 174, 203): what is made for this robot. At the top the one thing to do next and the path of the step;
@@ -24,6 +25,7 @@ export function MakeSheet({ plan, status, folder, show }: SheetProps) {
   const slicer = useSlicer();
   const busy = useSlicing();
   const openWorkshop = useApp((s) => s.setWorkshopDialog);
+  const desktop = useApp((s) => s.info?.desktop);
   const shops = SHOPS.filter((s) => plan.make.some((g) => g.shop === s));
   // Each shop's machine in this computer's workshop, and whether its parts fit it (brief 174).
   const machines = shopMachines(plan.make, useWorkshop());
@@ -54,6 +56,12 @@ export function MakeSheet({ plan, status, folder, show }: SheetProps) {
   return (
     <>
       <SheetHead step="make" icon={Layers} title="Make the custom parts" lead="Every part made for this robot, by the machine it comes off — with its files, and the work done at the bench afterwards." status={status}>
+        {desktop && (
+          <button className="btn" title="Plays a G-code program of your own as its machine will run it: a 3D printer's, a mill's, a router's or a laser's" onClick={() => void simulateFile()}>
+            <Clapperboard size={14} />
+            Simulate a G-code file…
+          </button>
+        )}
         {plan.make.length > 0 && <ExportButton folder={folder} steps={['make']} label="Export make files" />}
       </SheetHead>
       <div className="bd-body">

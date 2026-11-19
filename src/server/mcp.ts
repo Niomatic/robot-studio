@@ -35,6 +35,7 @@ import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerBuildTools } from './mcp/buildTools';
 import { registerAddonTools } from './mcp/addonTools';
 import { registerSlicerTools } from './mcp/slicerTools';
+import { registerGcodeTools } from './mcp/gcodeTools';
 import { registerWorkshopTools } from './mcp/workshopTools';
 import { registerExtensionTools } from './mcp/extensionTools';
 import { registerWireTools } from './mcp/wireTools';
@@ -50,6 +51,7 @@ import type { LibraryService } from './library/LibraryService';
 import type { PrinterService } from './printer/PrinterService';
 import type { AddonService } from './addons/AddonService';
 import type { SlicerService } from './slicer/SlicerService';
+import type { GcodeService } from './gcode/GcodeService';
 import type { WorkshopService } from './workshop/WorkshopService';
 import { registerBoardTools } from './mcp/boardTools';
 import { registerSchematicTools } from './mcp/schematicTools';
@@ -140,6 +142,8 @@ export interface McpContext {
   slicer?: SlicerService;
   /** Hands a sliced file to a printer (brief 174). */
   printers?: PrinterService;
+  /** G-code simulated: a part's slice, or a file (brief 211). */
+  gcode?: GcodeService;
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
   kicad?: KicadService;
@@ -297,6 +301,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerBuildTools(tool, ctx);
   if (ctx.workshop) registerWorkshopTools(tool, ctx, ctx.workshop);
   if (ctx.workshop && ctx.slicer) registerSlicerTools(tool, ctx, ctx.slicer, ctx.workshop, ctx.printers, ctx.addons);
+  if (ctx.gcode) registerGcodeTools(tool, ctx, ctx.gcode);
   if (ctx.addons) registerAddonTools(tool, ctx.addons, ctx.approvals);
   if (ctx.extensions) registerExtensionTools(tool, ctx, ctx.extensions);
   registerWindowTools(tool, ctx);
