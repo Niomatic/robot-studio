@@ -2434,6 +2434,13 @@ for CNC, 3D printers, milling and laser cutting. The page has a light and a dark
 default** (the owner's choice, after seeing both). Its release words are now "Coming soon" — in the nav, the hero, the
 closing section — and "Release soon" on the share image.
 
+Then a third message: **in light, everything is light.** The screenshots of the app are of the app in its light theme
+(`assets/<view>-light.webp`, swapped with the theme), and the page's colours are checked for light; the before/after of the
+suite shows each tool by its **logo** (SolidWorks, AutoCAD, Altium Designer, Arduino, spreadsheets, documents — the makers'
+trademarks, named in the footer's notice), which falls away in "With Robot Studio"; the AI at work is a **terminal running the
+agent and an editor where it writes the gait, dark in both themes**, as such tools are; and more of the detail: a section of
+twenty capabilities, "Every detail, engineered in."
+
 Added by the owner on 2026-11-19 (on the Build place of brief 214, with a picture of its left panel — the steps with their circles
 under them; numbered 216: 215 was taken the same day on main by the website):
 
@@ -3804,6 +3811,13 @@ Then, on the first version of the site (2026-11-19, brief 215; two messages, dic
 > سکشن ها که آقا این AI بهش وصل میشه، همه کار رو میکنه، اینا با همدیگه صحبت میکنن، قسمت مکانیکال و کد و برنامه نویسی و طراحی شماتیک و
 > طراحی پی سی بی و اکچویترها و نرم افزار کنترلی و پروسس همه با هم ساخته میشه، همه کنار، حتی نقشه های ساخت داده میشه برای CNC، 3D
 > پرینتر، فرز، برش لیزر، همه اینا باید باشه، حالا با سکشن های مختلف و ویژوال کردن خیلی زیبا و حرفه‌ای.
+
+Then (brief 215; dictated — "پی سی پی" is PCB):
+
+> ببین برای طراحی لایت باید اسکرین شاتات هم از لایت مود اپمون باشه و کلا رنگ بندی و دیزاین و اینام چک کنیم مناسب باشه دیگه برای لایت مود.
+> این رو حتما دقت بکن. بعد اون سکشن مثلا بیفور افتر که مثلا شماتیک و پی سی پی و این آلتیوم و این هست عکس لوگوی اونا رو قرار بده دیگه که
+> قشنگ ویژوال باشه چیزی که اتفاق میافته. بعد اون ای آی ایجنت کد می نویسه اون دیگه حالا تو لایت مود هم باید دارک باشه دیگه، محیط شبیه کد
+> نویسی و کامند پرامپت اون بهتر ریالیستیک دارک باشه. بعدم جزئیات و اینا رو اضافه بکن، هنوز جا داره برای این چیزا.
 
 On the steps of the Build place (2026-11-19, brief 216; dictated — "مقل" is "مثل", like, "دایه ها" is "دایره‌ها", circles, "گرو" is
 "گروه", the group, "شاور" is taken as "هاور", hovered):
