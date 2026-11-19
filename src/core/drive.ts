@@ -24,6 +24,18 @@ export interface DriveFrame {
   load: number;
   /** True once it has tipped over, or the simulation could not go on. */
   fell: boolean;
+  /** While a person holds the robot with the mouse (brief 198): where the grabbed point is now (mm, the engine's world) and how hard the band pulls it (N), against the robot's weight (N). */
+  grab?: { at: Vec3; force: number; weight: number };
+}
+
+/**
+ * A point of the robot held by an elastic band (brief 198): the part, the point in the robot as it is built (mm,
+ * every joint at rest — the model's own pose), and where the other end of the band is (mm, the engine's world).
+ */
+export interface DriveGrab {
+  part: string;
+  point: Vec3;
+  target: Vec3;
 }
 
 /** What a motion did to the robot when it was played through the physics. */

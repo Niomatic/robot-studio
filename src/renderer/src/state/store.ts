@@ -20,7 +20,7 @@ import { setAddedLibraries } from '@core/library/packages';
 import type { SettingSection, SettingValues } from '@core/settings';
 import { shared } from '@core/share';
 import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
-import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
+import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Vec3, Workspace } from '@core/types';
 import { isEditor, placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import type { SlicerState } from '@core/slicing';
 import type { Workshop } from '@core/workshop';
@@ -145,6 +145,11 @@ interface AppState {
   simFrame: DriveFrame | null;
   /** How many times the server ended a physics drive by itself (the design changed, the engine failed). */
   simEnded: number;
+  /**
+   * The robot held by the mouse under physics (brief 198): the part, the point in the part's own frame (mm) and where the
+   * band's other end is (mm, the engine's world). Null while nothing is held.
+   */
+  simGrab: { part: string; local: Vec3; target: Vec3 } | null;
   /** A line of a controller's file the Code place is asked to open (a flow step's code); it takes it and clears it. */
   codeTarget: CodeTarget | null;
   /** Who made the project the window shows now: 'mcp' (an agent), 'ui' (this window), 'load'. The Code place marks lines by it. */
@@ -292,6 +297,7 @@ export const useApp = create<AppState>((set, get) => ({
   runText: '',
   simFrame: null,
   simEnded: 0,
+  simGrab: null,
 
   openCode(target) {
     // The Code place may be in another window: the line is asked for there.

@@ -1,5 +1,6 @@
-import type { DriveFrame, MotionRun } from '@core/drive';
-import type { Mjcf } from '@core/mjcf';
+import type { DriveFrame, DriveGrab, MotionRun } from '@core/drive';
+import { bandFor, bandForce, type Band } from '@core/elastic';
+import { geomName, type Mjcf } from '@core/mjcf';
 
 /**
  * The physics engine: MuJoCo (Google DeepMind's official WebAssembly build). Everything
@@ -98,9 +99,21 @@ const FALLEN_DEG = 60;
 
 /** One robot kept in the engine, to be driven step by step. Close it when done: nothing here is garbage-collected. */
 export interface Drive {
-  /** Lets `seconds` pass with every joint asked to go to its target (degrees or mm); a joint without one holds the pose the model was written in. */
-  advance(seconds: number, targets: Record<string, number>): DriveFrame;
+  /**
+   * Lets `seconds` pass with every joint asked to go to its target (degrees or mm); a joint without one holds the pose the
+   * model was written in. With `grab`, a point of the robot is held by an elastic band to a point of the world (brief 198).
+   */
+  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null): DriveFrame;
   close(): void;
+}
+
+/** A point of the robot held by the band: its body, the point in the body's frame (m), the band, where the point was a step ago. */
+interface Held {
+  key: string;
+  body: number;
+  local: [number, number, number];
+  band: Band;
+  prev: number[] | null;
 }
 
 /** Puts a model into the engine, standing where it was written, for driving it in real time (the Controls place) or through a motion. */
@@ -110,8 +123,15 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
   const data = new mujoco.MjData(model);
   const id = (type: { value: number }, name: string): number => mujoco.mj_name2id(model, type.value, name);
   const drives = mjcf.joints.map((j) => ({ joint: j, unit: j.slide ? 0.001 : 1 / RAD, actuator: id(mujoco.mjtObj.mjOBJ_ACTUATOR, j.mj), qpos: model.jnt_qposadr[id(mujoco.mjtObj.mjOBJ_JOINT, j.mj)] as number }));
-  const root = mjcf.roots.length ? (model.jnt_qposadr[id(mujoco.mjtObj.mjOBJ_JOINT, `${mjcf.roots[0]}_free`)] as number) : -1;
+  const freeJoint = mjcf.roots.length ? id(mujoco.mjtObj.mjOBJ_JOINT, `${mjcf.roots[0]}_free`) : -1;
+  const root = freeJoint >= 0 ? (model.jnt_qposadr[freeJoint] as number) : -1;
+  const rootDof = freeJoint >= 0 ? (model.jnt_dofadr[freeJoint] as number) : -1;
   const round = (v: number, digits: number) => Math.round(v * 10 ** digits) / 10 ** digits;
+  // Where every body stands as the model is written: a point of a part in the robot as built is found in its body from here.
+  mujoco.mj_forward(model, data);
+  const rest = Float64Array.from(data.xpos as ArrayLike<number>);
+  let held: Held | null = null;
+  let pull: { at: number[]; force: number[] } | null = null;
   let t = 0;
   let last: DriveFrame = { t: 0, position: [0, 0, 0], quaternion: [0, 0, 0, 1], joints: {}, tilt: 0, load: 0, fell: false };
   let dead = false;
@@ -130,18 +150,68 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
       joints: Object.fromEntries(drives.map((d) => [d.joint.id, round(d.joint.value + q[d.qpos] / d.unit, 2)])),
       tilt: round(tilt, 1),
       load: Math.round(load),
-      fell: tilt > FALLEN_DEG,
+      // A robot held up by the band is not lying on the ground, however it hangs.
+      fell: tilt > FALLEN_DEG && !held,
+      ...(held && pull ? { grab: { at: [round(pull.at[0] * 1000, 1), round(pull.at[1] * 1000, 1), round(pull.at[2] * 1000, 1)], force: round(Math.hypot(...pull.force), 2), weight: round(held.band.weight, 2) } } : {}),
     };
   };
 
+  /** Takes the band off: nothing of it is left on the robot. */
+  const letGo = () => {
+    if (!held) return;
+    const xf = data.xfrc_applied;
+    for (let i = 0; i < 6; i++) xf[held.body * 6 + i] = 0;
+    if (rootDof >= 0) for (let i = 0; i < 6; i++) data.qfrc_applied[rootDof + i] = 0;
+    held = null;
+    pull = null;
+  };
+
+  /** The band held by `grab`: the body the part belongs to, found once for a part and a point. */
+  const take = (grab: DriveGrab): Held => {
+    const key = `${grab.part}@${grab.point.join(',')}`;
+    if (held?.key === key) return held;
+    const geom = id(mujoco.mjtObj.mjOBJ_GEOM, geomName(grab.part));
+    if (geom < 0) throw new Error(`${grab.part} is not in the physics model (a wire, or a part that is hidden), so it cannot be held.`);
+    letGo();
+    const body = model.geom_bodyid[geom] as number;
+    const local = [0, 1, 2].map((i) => grab.point[i] / 1000 - rest[body * 3 + i]) as [number, number, number];
+    held = { key, body, local, band: bandFor(mjcf.mass_kg, model.body_subtreemass[body] as number), prev: null };
+    return held;
+  };
+
+  /** One step of the band: the force at the held point, and the drag on the robot as a whole. */
+  const hold = (h: Held, target: number[]) => {
+    const xpos = data.xpos, xmat = data.xmat, xipos = data.xipos; // fresh views: they die when the heap grows
+    const [o, m, l] = [h.body * 3, h.body * 9, h.local];
+    const p = [0, 1, 2].map((r) => xpos[o + r] + xmat[m + r * 3] * l[0] + xmat[m + r * 3 + 1] * l[1] + xmat[m + r * 3 + 2] * l[2]);
+    const v = h.prev ? p.map((x, i) => (x - h.prev![i]) / STEP_S) : [0, 0, 0];
+    h.prev = p;
+    const f = bandForce(h.band, p, v, target);
+    const arm = [p[0] - xipos[o], p[1] - xipos[o + 1], p[2] - xipos[o + 2]];
+    const xf = data.xfrc_applied;
+    const wrench = [f[0], f[1], f[2], arm[1] * f[2] - arm[2] * f[1], arm[2] * f[0] - arm[0] * f[2], arm[0] * f[1] - arm[1] * f[0]];
+    for (let i = 0; i < 6; i++) xf[h.body * 6 + i] = wrench[i];
+    if (rootDof >= 0) {
+      const qv = data.qvel, qf = data.qfrc_applied;
+      for (let i = 0; i < 6; i++) qf[rootDof + i] = -(i < 3 ? h.band.drag : h.band.turnDrag) * qv[rootDof + i];
+    }
+    pull = { at: p, force: f };
+  };
+
   return {
-    advance(seconds, targets) {
+    advance(seconds, targets, grab) {
       // Once the numbers are gone there is nothing to step: the last good moment is all there is to show.
       if (dead) return last;
       const ctrl = data.ctrl;
       for (const d of drives) if (d.actuator >= 0) ctrl[d.actuator] = ((targets[d.joint.id] ?? d.joint.value) - d.joint.value) * d.unit;
+      const band = grab ? take(grab) : null;
+      if (!grab) letGo();
+      const target = grab ? grab.target.map((x) => x / 1000) : [];
       const steps = Math.min(MAX_STEPS, Math.max(0, Math.round(seconds / STEP_S)));
-      for (let i = 0; i < steps; i++) mujoco.mj_step(model, data);
+      for (let i = 0; i < steps; i++) {
+        if (band) hold(band, target);
+        mujoco.mj_step(model, data);
+      }
       t += steps * STEP_S;
       dead = !Array.from(data.qpos as ArrayLike<number>).every(Number.isFinite);
       last = dead ? { ...last, fell: true } : frame();

@@ -17,6 +17,8 @@ const flowStepSchema = z.object({
   title: z.string().max(60).describe('A few plain words, e.g. "Legs A carry, legs B step"'),
   detail: z.string().max(120).optional(),
   span: z.tuple([z.number().min(0), z.number().min(0)]).optional().describe('For a step: [from, to] in seconds of the motion — the window lights the step while the motion is there'),
+  lane: z.string().max(32).optional().describe('For a step: the lane it runs on — what of the robot does it, e.g. "Legs A", "Head". Steps on different lanes run at the same time; one lane runs one step at a time. Without one a step is on the lane "Robot"'),
+  joints: z.array(z.string()).max(64).optional().describe('For a step: the joints (names or ids) it drives; its block draws their curves'),
   code: z.object({ partId: z.string().describe('The controller, e.g. U1'), path: z.string().describe('A file of that controller, e.g. gait.h'), find: z.string().describe('A piece of that file exactly as written there (one line is enough): the code that does this step') }).optional(),
 });
 
@@ -41,9 +43,9 @@ export function registerMotionTools(tool: ToolRegistrar, ctx: McpContext, run: (
     'set_motion_flow',
     {
       description:
-        'Tell a motion as a flow a person can follow in the Motion place: what starts it, the steps it goes through, what ends it — each with the code that does it. A step with a span is lit while the motion plays through it; a step with code opens that code. The text of code.find must be in the file. Pass steps: null to take the flow away.',
+        'Tell a motion as a flow a person can follow in the Motion place: what starts it ("start"), the actions it goes through ("step"), what ends it ("end") — each with the code that does it. The Motion place draws the steps as blocks on lanes over time: give each step a span (seconds of the motion) and a lane — what of the robot does it ("Legs A", "Head", "Gripper"). Actions that happen at the same time go on lanes of their own; one lane runs one action at a time, so steps of one lane must not overlap. Name an action after the function or block of the firmware that does it, point code.find at that code (its text must be in the file), and list the joints it drives so its block shows their curves. A flow has at most 64 steps on 12 lanes. Pass steps: null to take the flow away.',
       write: true,
-      input: { motion: z.string().describe('Motion id or name'), steps: z.array(flowStepSchema).min(1).max(16).nullable() },
+      input: { motion: z.string().describe('Motion id or name'), steps: z.array(flowStepSchema).min(1).max(64).nullable() },
     },
     (a) => run({ type: 'motion.flow', motion: a.motion, steps: a.steps }),
   );
@@ -62,7 +64,7 @@ export function registerMotionTools(tool: ToolRegistrar, ctx: McpContext, run: (
       const m = motionOf(store.project, a.motion);
       const name = nameOf(store.project);
       return {
-        ...(m.flow ? { flow: m.flow.steps } : {}),
+        ...(m.flow ? { flow: m.flow.steps.map((s) => (s.joints ? { ...s, joints: s.joints.map(name) } : s)) } : {}),
         ...summary(store.project, m),
         keyframes: m.keyframes.map((k) => ({ at: k.at, joints: named(store.project, k.joints) })),
         fastest: motionSpeeds(m).map((s) => ({ joint: name(s.joint), per_second: Math.round(s.speed), from_s: s.from, to_s: s.to })),

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { DriveFrame } from '@core/drive';
+import type { DriveFrame, DriveGrab } from '@core/drive';
 import type { Mjcf } from '@core/mjcf';
 import { WorkerHost } from '../threads/WorkerHost';
 import { localDrive, type DriveApi } from './DriveApi';
@@ -18,8 +18,8 @@ class WorkerDrive implements DriveApi {
     return this.host.call('start', [mjcf]) as Promise<DriveFrame>;
   }
 
-  advance(seconds: number, targets: Record<string, number>): Promise<DriveFrame> {
-    return this.host.call('advance', [seconds, targets]) as Promise<DriveFrame>;
+  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null): Promise<DriveFrame> {
+    return this.host.call('advance', [seconds, targets, grab ?? null]) as Promise<DriveFrame>;
   }
 
   stop(): Promise<void> {

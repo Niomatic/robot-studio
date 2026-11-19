@@ -1,6 +1,6 @@
 import { jointOf, jointUnit } from '../joints';
 import { MAX_KEYFRAMES, MAX_MOTION_SECONDS, currentPose, motionDuration, motionOf } from '../motion';
-import { MAX_FLOW_STEPS } from '../flow';
+import { MAX_FLOW_LANES, MAX_FLOW_STEPS, laneOverlap } from '../flow';
 import type { FlowStep, Keyframe, Motion, Project } from '../types';
 import { nextSeqId } from './shared';
 
@@ -88,6 +88,16 @@ function flowStep(p: Project, motion: Motion, given: FlowStep, index: number): F
     if (given.kind !== 'step' || !Number.isFinite(from) || !Number.isFinite(to) || from < 0 || to <= from || to > end + 1e-6) throw new Error(`${where}: span is [from, to] in seconds inside the motion (0 … ${end} s), and only a "step" has one.`);
     step.span = [moment(from), moment(to)];
   }
+  if (given.lane !== undefined) {
+    const lane = typeof given.lane === 'string' ? given.lane.trim() : '';
+    if (given.kind !== 'step' || !lane || lane.length > 32) throw new Error(`${where}: lane is a name of at most 32 characters — what of the robot does the action, e.g. "Legs A" — and only a "step" has one.`);
+    step.lane = lane;
+  }
+  if (given.joints !== undefined) {
+    if (!Array.isArray(given.joints) || given.joints.length > 64) throw new Error(`${where}: joints is a list of at most 64 joints (ids or names) the action drives.`);
+    const ids = [...new Set(given.joints.map((ref) => jointOf(p, String(ref)).id))];
+    if (ids.length) step.joints = ids;
+  }
   if (given.code !== undefined) {
     const { partId, path, find } = given.code ?? ({} as NonNullable<FlowStep['code']>);
     const file = p.firmware.find((f) => f.partId === partId && f.path === path);
@@ -103,9 +113,14 @@ function setFlow(p: Project, cmd: Extract<MotionCommand, { type: 'motion.flow' }
   if (cmd.steps === null) delete motion.flow;
   else {
     if (!Array.isArray(cmd.steps) || !cmd.steps.length || cmd.steps.length > MAX_FLOW_STEPS) throw new Error(`A flow has 1 to ${MAX_FLOW_STEPS} steps.`);
-    motion.flow = { steps: cmd.steps.map((s, i) => flowStep(p, motion, s, i)) };
+    const steps = cmd.steps.map((s, i) => flowStep(p, motion, s, i));
+    const lanes = new Set(steps.filter((s) => s.kind === 'step').map((s) => s.lane ?? ''));
+    if (lanes.size > MAX_FLOW_LANES) throw new Error(`A flow has at most ${MAX_FLOW_LANES} lanes; this one names ${lanes.size}.`);
+    const overlap = laneOverlap(steps);
+    if (overlap) throw new Error(overlap);
+    motion.flow = { steps };
   }
-  return { ...summary(motion), flow_steps: motion.flow?.steps.length ?? 0 };
+  return { ...summary(motion), flow_steps: motion.flow?.steps.length ?? 0, lanes: [...new Set((motion.flow?.steps ?? []).filter((s) => s.kind === 'step').map((s) => s.lane ?? 'Robot'))] };
 }
 
 function setKeyframe(p: Project, cmd: Extract<MotionCommand, { type: 'motion.keyframe' }>): Result {

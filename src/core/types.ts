@@ -538,6 +538,13 @@ export interface FlowStep {
   detail?: string;
   /** When a step is live, in seconds of the motion: from (included) to (not included). */
   span?: [number, number];
+  /**
+   * The lane a step runs on (brief 197): what of the robot does it — "Legs A", "Head", "Gripper". Steps on different
+   * lanes run at the same time; on one lane they follow each other. A timed step without one is on the lane "Robot".
+   */
+  lane?: string;
+  /** The joints (mate ids) the step drives: drawn on its block as their curves over its span. */
+  joints?: string[];
   /** The code that does it: a file of a controller and a piece of its text. */
   code?: { partId: string; path: string; find: string };
 }

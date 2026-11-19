@@ -33,6 +33,13 @@
   --group-wiring: #f0719b;
   --group-cover: #a48bf5;
   --group-control: #5ab8f5; /* the two groups under the line of the outline: controls, connections (brief 84) */
+  /* The lanes of a motion's actions (brief 197), in turn. Not the agent's teal: that colour says an agent did it. */
+  --lane-1: #5b95ff;
+  --lane-2: #f2a93b;
+  --lane-3: #3ecf8e;
+  --lane-4: #f0719b;
+  --lane-5: #a48bf5;
+  --lane-6: #5ab8f5;
   --folder-code: #b48cf2; /* the code folders of a project's package (brief 110) */
   --folder-apps: #f08c5a; /* the apps and tools made for a robot: its extensions folder (brief 133) */
 
@@ -176,6 +183,12 @@
   --group-wiring: #cf3d73;
   --group-cover: #6d4fd6;
   --group-control: #1b7fc4;
+  --lane-1: #2563eb;
+  --lane-2: #c97a06;
+  --lane-3: #059669;
+  --lane-4: #d6336c;
+  --lane-5: #7c3aed;
+  --lane-6: #0284c7;
   --folder-code: #8048d4;
   --folder-apps: #c2571d;
 

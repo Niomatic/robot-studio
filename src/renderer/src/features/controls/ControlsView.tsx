@@ -1,4 +1,4 @@
-import { Gamepad2, Keyboard, Sparkles } from 'lucide-react';
+import { Gamepad2, Hand, Keyboard, RotateCcw, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { hasInput, isGamepad } from '@core/controls';
 import { useApp } from '@/state/store';
@@ -28,20 +28,23 @@ export function ControlsView() {
   // Physics is on by default (brief 78): the robot is driven as it would really move.
   // On or off as the person's settings say (brief 180); on unless they chose otherwise (brief 78).
   const [physics, setPhysics] = useState(() => settingNow('robot.physics'));
+  // The robot may be held with the mouse while physics is on (brief 198): on unless it is switched off.
+  const [grab, setGrab] = useState(true);
+  const [run, setRun] = useState(0);
   const setWorkspace = useApp((s) => s.setWorkspace);
   const toast = useApp((s) => s.toast);
   const drive = useDrive(project, true);
   const fell = useApp((s) => !!s.simFrame?.fell);
-  usePhysics(physics, () => setPhysics(false));
+  usePhysics(physics, () => setPhysics(false), run);
   // The one thing the dock used to say that a person has to be told: why the keys do nothing any more.
   useEffect(() => {
-    if (fell) toast('info', 'The robot fell over. Switch Physics off and on to stand it up again.');
+    if (fell) toast('info', 'The robot fell over. Pull it up with the mouse, or Stand up puts it on its feet again.');
   }, [fell, toast]);
   const links = project.controls.filter(hasInput).filter((c) => isGamepad(c.input) === (device === 'gamepad'));
 
   return (
     <div className="controls-place">
-      <Assembly3D bare right={PANEL} />
+      <Assembly3D bare right={PANEL} grab={physics && grab} />
       <aside className="controls-panel float">
         <div className="controls-head">
           <b>Controls</b>
@@ -81,6 +84,17 @@ export function ControlsView() {
         >
           <i /> Physics
         </button>
+        {physics && (
+          <>
+            <div className="sep" />
+            <button className={`tool ${grab ? 'on' : ''}`} title="Hold the robot with the mouse: press on any part and pull — it hangs from an elastic band at that point; let go and it falls. Drag beside the robot to turn the view." onClick={() => setGrab(!grab)}>
+              <Hand size={15} /> Grab
+            </button>
+            <button className="tool" title="Stand the robot on its feet again, as it is built" onClick={() => setRun((n) => n + 1)}>
+              <RotateCcw size={15} /> Stand up
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

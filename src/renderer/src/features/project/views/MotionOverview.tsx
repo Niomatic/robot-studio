@@ -1,4 +1,5 @@
 import { Play, Repeat } from 'lucide-react';
+import { flowLanes } from '@core/flow';
 import { joints } from '@core/joints';
 import { motionDuration, motionJoints } from '@core/motion';
 import { useApp } from '@/state/store';
@@ -20,7 +21,8 @@ export function MotionOverview({ file, listing, go }: OverviewProps) {
   const names = new Map(joints(project).map((m) => [m.id, m.joint.name]));
   const moved = motionJoints(motion);
   const steps = motion.flow?.steps ?? [];
-  const timed = steps.filter((s) => s.span);
+  // A row for each lane its actions run on (brief 197): what happens at the same time stands together.
+  const lanes = flowLanes(motion).map((lane) => ({ name: lane.name, steps: lane.steps.map((k) => steps[k]).filter((s) => s.span) })).filter((lane) => lane.steps.length);
   const playedBy = project.controls.filter((c) => c.action.kind === 'motion' && c.action.motion === motion.id);
   const at = (t: number) => `${(Math.min(duration, Math.max(0, t)) / duration) * 100}%`;
   const play = () => {
@@ -47,15 +49,15 @@ export function MotionOverview({ file, listing, go }: OverviewProps) {
 
       <Block title="Time line" aside={motion.loop ? <><Repeat size={11} /> repeats</> : undefined}>
         <div className="pv-timeline">
-          {timed.length > 0 && (
-            <div className="pv-spans">
-              {timed.map((step, i) => (
-                <span key={i} className={`pv-span kind-${step.kind}`} style={{ left: at(step.span![0]), width: `calc(${at(step.span![1])} - ${at(step.span![0])})` }} title={`${step.title}: ${seconds(step.span![0])} – ${seconds(step.span![1])}`}>
+          {lanes.map((lane) => (
+            <div key={lane.name} className="pv-spans" title={lane.name}>
+              {lane.steps.map((step, i) => (
+                <span key={i} className={`pv-span kind-${step.kind}`} style={{ left: at(step.span![0]), width: `calc(${at(step.span![1])} - ${at(step.span![0])})` }} title={`${lane.name} · ${step.title}: ${seconds(step.span![0])} – ${seconds(step.span![1])}`}>
                   {step.title}
                 </span>
               ))}
             </div>
-          )}
+          ))}
           <div className="pv-track">
             {motion.keyframes.map((k, i) => (
               <span key={i} className="pv-tick" style={{ left: at(k.at) }} title={`${seconds(k.at)} · ${plural(Object.keys(k.joints).length, 'joint')}`} />
@@ -75,7 +77,7 @@ export function MotionOverview({ file, listing, go }: OverviewProps) {
               <span className={`pv-step kind-${step.kind}`}>{step.kind === 'step' ? steps.slice(0, i + 1).filter((s) => s.kind === 'step').length : STEP_KIND[step.kind]}</span>
               <span className="pv-row-main">
                 <b>{step.title}</b>
-                {step.detail && <span>{step.detail}</span>}
+                {(step.lane || step.detail) && <span>{[step.lane, step.detail].filter(Boolean).join(' · ')}</span>}
               </span>
               {step.span && <span className="pv-sub">{`${seconds(step.span[0])} – ${seconds(step.span[1])}`}</span>}
               {step.code && (

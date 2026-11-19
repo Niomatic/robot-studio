@@ -10,9 +10,10 @@ const SEND_MS = 50;
  * engine on the server: the pose Test drive would show becomes what the servos are asked
  * for, and the robot is drawn where the engine says it really is — under gravity, on the
  * ground, with the strength its servos have. While off nothing runs, here or there.
- * `onEnded` is called when the server ends the drive by itself (the design changed).
+ * `onEnded` is called when the server ends the drive by itself (the design changed). Another `run` starts it over: the
+ * robot stands as built again.
  */
-export function usePhysics(on: boolean, onEnded: () => void): void {
+export function usePhysics(on: boolean, onEnded: () => void, run = 0): void {
   const ended = useApp((s) => s.simEnded);
   const seen = useRef(ended);
   const whenEnded = useRef(onEnded);
@@ -38,7 +39,7 @@ export function usePhysics(on: boolean, onEnded: () => void): void {
       alive = false;
       window.clearInterval(timer);
       void client.call('sim.stop').catch(() => undefined);
-      useApp.setState({ simFrame: null });
+      useApp.setState({ simFrame: null, simGrab: null });
     };
-  }, [on]);
+  }, [on, run]);
 }

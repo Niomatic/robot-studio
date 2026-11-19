@@ -1,0 +1,30 @@
+/* The Motion place (brief 197): the robot above, the motion docked under it — its transport row and the sequencer. */
+.motion-place { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.motion-stage { position: relative; flex: 1 1 0; min-height: 0; }
+.motion-bar { position: relative; flex: none; max-height: 52%; overflow: visible; display: flex; flex-direction: column; padding-bottom: 6px; background: var(--bg-1); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.08); }
+.motion-bar.empty-bar { flex-direction: row; align-items: center; justify-content: center; gap: 12px; height: 64px; padding: 0 16px; color: var(--text-3); font-size: 12.5px; }
+
+/* The transport row */
+.mtx { display: flex; align-items: center; gap: 4px; height: 52px; flex: none; padding: 0 12px; min-width: 0; overflow: hidden; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.mtx > * { flex: none; }
+.mtx .grow { flex: 1 1 0; min-width: 0; }
+.mtx .sep { width: 1px; height: 20px; background: var(--line); margin: 0 6px; }
+.mtx-motion { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 4px 0 10px; margin-right: 2px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--bg-2); color: var(--accent); }
+.mtx-motion .input { height: 30px; width: 168px; padding: 0 4px; border: 0; background: transparent; color: var(--text); font-size: 13px; font-weight: 600; box-shadow: none; }
+.mtx-transport { display: flex; align-items: center; gap: 8px; margin-left: 14px; padding-left: 14px; border-left: 1px solid var(--line); }
+.mtx-play {
+  display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; cursor: pointer; color: #fff;
+  background: radial-gradient(circle at 35% 30%, var(--accent-hover), var(--accent)); box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.12s, box-shadow 0.15s;
+}
+.mtx-play svg { margin-left: 2px; }
+.mtx-play.playing svg { margin-left: 0; }
+.mtx-play:hover:not(:disabled) { transform: scale(1.06); box-shadow: 0 5px 18px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.mtx-play:active:not(:disabled) { transform: scale(0.97); }
+.mtx-play:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.mtx-time { display: flex; align-items: baseline; gap: 5px; min-width: 118px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.mtx-time b { font-size: 17px; font-weight: 600; color: var(--text); }
+.mtx-time span { font-size: 11.5px; color: var(--text-3); }
+.mtx-speed button { height: 24px; padding: 0 9px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.mtx .btn.record { color: var(--err); border-color: color-mix(in srgb, var(--err) 45%, transparent); }
+.mtx .btn.record:hover { background: var(--err-soft); }

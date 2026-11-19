@@ -93,5 +93,10 @@ export function pruneMotions(project: Project): void {
   for (const motion of project.motions) {
     for (const frame of motion.keyframes) for (const id of Object.keys(frame.joints)) if (!alive.has(id)) delete frame.joints[id];
     motion.keyframes = motion.keyframes.filter((k) => Object.keys(k.joints).length);
+    for (const step of motion.flow?.steps ?? []) {
+      if (!step.joints) continue;
+      step.joints = step.joints.filter((id) => alive.has(id));
+      if (!step.joints.length) delete step.joints;
+    }
   }
 }

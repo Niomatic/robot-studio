@@ -418,6 +418,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'sim.start': () => drive.start(),
     'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
     'sim.stop': () => drive.stop(),
+    'sim.grab': (p: { part: string; local: [number, number, number]; target: [number, number, number] } | null) => drive.grab(p ?? null),
     'jobs.cancel': (input: { id: number }) => ({ cancelled: jobs.cancel(input.id) }),
     'pcb.native.status': () => nativeRouter.status(),
     'pcb.zones.status': () => zones.status(),

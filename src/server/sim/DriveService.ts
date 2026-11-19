@@ -1,6 +1,8 @@
 import { EventEmitter } from 'node:events';
-import { atRest } from '@core/drive';
+import { atRest, type DriveGrab } from '@core/drive';
+import { poseMatrix, v3 } from '@core/math';
 import { buildMjcf } from '@core/mjcf';
+import type { Project, Vec3 } from '@core/types';
 import type { ProjectStore } from '../store';
 import type { DriveApi } from './DriveApi';
 
@@ -24,6 +26,9 @@ export class DriveService extends EventEmitter {
   private last = 0;
   private heard = 0;
   private busy = false;
+  /** The robot as the model was written from: every joint at rest. A held point is told in its parts. */
+  private rest: Project | null = null;
+  private grabbed: DriveGrab | null = null;
 
   constructor(private store: ProjectStore, private drive: DriveApi) {
     super();
@@ -39,7 +44,9 @@ export class DriveService extends EventEmitter {
   async start(): Promise<{ joints: number; mass_kg: number; notes: string[] }> {
     this.stop();
     const { project, lookup } = this.store;
-    const model = buildMjcf(atRest(project, lookup), lookup);
+    this.rest = atRest(project, lookup);
+    this.grabbed = null;
+    const model = buildMjcf(this.rest, lookup);
     if (!model.joints.some((j) => j.stall_Nm !== undefined)) throw new Error('This robot has no driven joint, so there is nothing for the physics to hold or move. Give a joint an actuator first.');
     this.targets = {};
     this.emit('frame', await this.drive.start(model));
@@ -54,8 +61,24 @@ export class DriveService extends EventEmitter {
     this.targets = Object.fromEntries(Object.entries(values ?? {}).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)).slice(0, 512));
   }
 
+  /**
+   * Holds the robot by an elastic band (brief 198): `part`, and `local` — the point in that part's own frame, mm — tied to
+   * `target`, a point of the engine's world (mm); null lets go. Also a sign that the window is still there.
+   */
+  grab(held: { part: string; local: Vec3; target: Vec3 } | null): void {
+    this.heard = Date.now();
+    if (!held) return void (this.grabbed = null);
+    const part = this.rest?.parts.find((p) => p.id === held.part);
+    if (!this.timer || !part) throw new Error(this.timer ? `There is no part ${held.part} in the robot.` : 'The physics is not running.');
+    const finite = (v: unknown): v is Vec3 => Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n));
+    if (!finite(held.local) || !finite(held.target)) throw new Error('A held point and its target are three numbers each, mm.');
+    const at = v3(held.local).applyMatrix4(poseMatrix(part.position, part.rotation));
+    this.grabbed = { part: part.id, point: [at.x, at.y, at.z], target: held.target };
+  }
+
   stop(reason: string | null = null): void {
     if (!this.timer) return;
+    this.grabbed = null;
     clearInterval(this.timer);
     this.timer = null;
     void this.drive.stop().catch(() => undefined);
@@ -70,7 +93,7 @@ export class DriveService extends EventEmitter {
     this.last = now;
     this.busy = true;
     try {
-      const frame = await this.drive.advance(seconds, this.targets);
+      const frame = await this.drive.advance(seconds, this.targets, this.grabbed);
       if (this.timer) this.emit('frame', frame);
     } catch (e) {
       this.stop(`The physics stopped: ${e instanceof Error ? e.message : String(e)}`);

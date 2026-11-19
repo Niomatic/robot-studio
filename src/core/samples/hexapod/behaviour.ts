@@ -1,4 +1,5 @@
 import type { ControlActionInput } from '../../commands/controls';
+import { joints } from '../../joints';
 import type { FlowStep, ModuleLookup, Project } from '../../types';
 import type { Run } from './assembler';
 import { GAIT } from './dims';
@@ -27,11 +28,21 @@ export function buildBehaviour(run: Run, look: () => { project: Project; lookup:
   ];
   const code = (path: string, find: string) => ({ partId: controller, path, find });
   const half = GAIT.period / 2;
-  // One gait in the firmware walks all four: the flow is the same, only the command differs.
+  // One gait in the firmware walks all four: the flow is the same, only the command differs. Its two tripods are two
+  // lanes (brief 197): while one carries the body on the ground, the other lifts and swings — at the same time.
+  const tripod = (index: number[]) => index.map((i) => legs[i].id);
+  const jointsOf = (ids: string[]) => joints(project).filter((m) => ids.some((id) => m.joint.name.startsWith(`${id} `))).map((m) => m.id);
+  const [a, b] = [tripod([0, 2, 4]), tripod([1, 3, 5])];
+  const laneA = `Tripod A · ${a.join(' ')}`;
+  const laneB = `Tripod B · ${b.join(' ')}`;
+  const carry = (lane: string, legIds: string[], span: [number, number]): FlowStep => ({ kind: 'step', lane, title: 'Carry', detail: 'Feet on the ground push the body along', span, joints: jointsOf(legIds), code: code('gait.h', 'along = 0.5f - p * 2.0f;') });
+  const swing = (lane: string, legIds: string[], span: [number, number]): FlowStep => ({ kind: 'step', lane, title: 'Lift and swing', detail: 'Feet lift, swing ahead and set down', span, joints: jointsOf(legIds), code: code('gait.h', 'lift = moving ? STEP_LIFT_MM * sinf(PI * u) : 0;') });
   const flow: FlowStep[] = [
     { kind: 'start', title: 'A command arrives', detail: 'A key, a stick or the vision computer asks for a speed', code: code('main.ino', "if (text[0] == 'V') {") },
-    { kind: 'step', title: 'Legs A carry, legs B step', detail: 'L1 · L3 · R2 push the body on; R1 · L2 · R3 lift and swing', span: [0, half], code: code('gait.h', 'along = 0.5f - p * 2.0f;') },
-    { kind: 'step', title: 'Legs B carry, legs A step', detail: 'R1 · L2 · R3 push the body on; L1 · L3 · R2 lift and swing', span: [half, GAIT.period], code: code('gait.h', 'lift = moving ? STEP_LIFT_MM * sinf(PI * u) : 0;') },
+    carry(laneA, a, [0, half]),
+    swing(laneA, a, [half, GAIT.period]),
+    swing(laneB, b, [0, half]),
+    carry(laneB, b, [half, GAIT.period]),
     { kind: 'end', title: 'No command for a second', detail: 'The robot stops and stands', code: code('main.ino', 'if (now - lastCommandAt > COMMAND_TIMEOUT_MS) gait::command = gait::Command();') },
   ];
   for (const [name, stride] of gaits) {

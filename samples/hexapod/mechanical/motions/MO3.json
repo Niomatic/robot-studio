@@ -409,9 +409,11 @@
       },
       {
         "kind": "step",
-        "title": "Legs A carry, legs B step",
-        "detail": "L1 · L3 · R2 push the body on; R1 · L2 · R3 lift and swing",
+        "title": "Carry",
+        "detail": "Feet on the ground push the body along",
         "span": [0, 0.4],
+        "lane": "Tripod A · L1 L3 R2",
+        "joints": ["MT59", "MT80", "MT98", "MT181", "MT202", "MT220", "MT303", "MT324", "MT342"],
         "code": {
           "partId": "U1",
           "path": "gait.h",
@@ -420,13 +422,41 @@
       },
       {
         "kind": "step",
-        "title": "Legs B carry, legs A step",
-        "detail": "R1 · L2 · R3 push the body on; L1 · L3 · R2 lift and swing",
+        "title": "Lift and swing",
+        "detail": "Feet lift, swing ahead and set down",
         "span": [0.4, 0.8],
+        "lane": "Tripod A · L1 L3 R2",
+        "joints": ["MT59", "MT80", "MT98", "MT181", "MT202", "MT220", "MT303", "MT324", "MT342"],
         "code": {
           "partId": "U1",
           "path": "gait.h",
           "find": "lift = moving ? STEP_LIFT_MM * sinf(PI * u) : 0;"
+        }
+      },
+      {
+        "kind": "step",
+        "title": "Lift and swing",
+        "detail": "Feet lift, swing ahead and set down",
+        "span": [0, 0.4],
+        "lane": "Tripod B · L2 R1 R3",
+        "joints": ["MT120", "MT141", "MT159", "MT242", "MT263", "MT281", "MT364", "MT385", "MT403"],
+        "code": {
+          "partId": "U1",
+          "path": "gait.h",
+          "find": "lift = moving ? STEP_LIFT_MM * sinf(PI * u) : 0;"
+        }
+      },
+      {
+        "kind": "step",
+        "title": "Carry",
+        "detail": "Feet on the ground push the body along",
+        "span": [0.4, 0.8],
+        "lane": "Tripod B · L2 R1 R3",
+        "joints": ["MT120", "MT141", "MT159", "MT242", "MT263", "MT281", "MT364", "MT385", "MT403"],
+        "code": {
+          "partId": "U1",
+          "path": "gait.h",
+          "find": "along = 0.5f - p * 2.0f;"
         }
       },
       {

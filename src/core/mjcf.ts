@@ -19,6 +19,8 @@ const MM = 0.001;
 const n = (v: number) => (Math.abs(v) < 1e-9 ? '0' : Number(v.toFixed(6)).toString());
 const vec = (v: readonly number[]) => v.map(n).join(' ');
 const safe = (s: string) => s.replace(/[^A-Za-z0-9_.-]+/g, '_');
+/** The name a part's geom has in the model: how the engine finds the body a part belongs to. */
+export const geomName = (partId: string): string => safe(partId);
 
 /** Full servo torque is reached at this position error. */
 const SERVO_STIFFNESS_RAD = (3 * Math.PI) / 180;
@@ -103,7 +105,7 @@ export function buildMjcf(project: Project, lookup: ModuleLookup): Mjcf {
       const kg = (def.mass_g ?? 1) / 1000;
       mass += kg;
       const pos = [centre.x - body.origin[0], centre.y - body.origin[1], centre.z - body.origin[2]].map((v) => v * MM);
-      return [`<geom name="${safe(part.id)}" type="box" size="${vec(half)}" pos="${vec(pos)}" quat="${vec([q.w, q.x, q.y, q.z])}" mass="${n(kg)}"/>`];
+      return [`<geom name="${geomName(part.id)}" type="box" size="${vec(half)}" pos="${vec(pos)}" quat="${vec([q.w, q.x, q.y, q.z])}" mass="${n(kg)}"/>`];
     });
 
   const write = (body: Body, parentOrigin: Vec3, indent: string): string[] => {

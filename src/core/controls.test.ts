@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { controlName, describeConnection, describeControl, inputName } from './controls';
-import { codeOf, liveStep } from './flow';
+import { codeOf, flowLanes, liveStep, liveSteps, stepProgress } from './flow';
 import { motionIssues } from './motionChecks';
 import { buildArm } from './testing/arm';
 
@@ -94,6 +94,45 @@ describe('a motion told as a flow', () => {
     expect(motionIssues(t.project, t.lookup).filter((i) => i.code === 'motion.flow_code')).toHaveLength(1);
     t.run({ type: 'motion.flow', motion: 'Wave', steps: null });
     expect(t.project.motions[0].flow).toBeUndefined();
+  });
+});
+
+describe('actions on lanes run at the same time (brief 197)', () => {
+  it('keeps the lane and the joints of each action, lights one action on every lane, and says how far through it is', () => {
+    const t = setup();
+    t.run({
+      type: 'motion.flow',
+      motion: 'Wave',
+      steps: [
+        { kind: 'start', title: 'When W is held' },
+        { kind: 'step', lane: 'Shoulder', title: 'Up', span: [0, 0.5], joints: ['shoulder'] },
+        { kind: 'step', lane: 'Elbow', title: 'Bend', span: [0.25, 1], joints: ['elbow'] },
+        { kind: 'step', lane: 'Shoulder', title: 'Down', span: [0.5, 1] },
+        { kind: 'end', title: 'W is let go' },
+      ],
+    });
+    const motion = t.project.motions[0];
+    const shoulder = t.project.mates.find((m) => m.joint?.name === 'shoulder')!.id;
+    expect(motion.flow!.steps[1]).toMatchObject({ lane: 'Shoulder', joints: [shoulder] });
+    expect(flowLanes(motion)).toEqual([
+      { name: 'Shoulder', steps: [1, 3] },
+      { name: 'Elbow', steps: [2] },
+    ]);
+    expect(liveSteps(motion, 0.3)).toEqual([1, 2]);
+    expect(liveSteps(motion, 0.1)).toEqual([1]);
+    expect(stepProgress(motion, motion.flow!.steps[2], 0.625)).toBeCloseTo(0.5);
+    expect(stepProgress(motion, motion.flow!.steps[2], 0.1)).toBeNull();
+  });
+
+  it('refuses two actions of one lane at once, and a lane on a start', () => {
+    const t = setup();
+    const up = { kind: 'step' as const, lane: 'Arm', title: 'Up', span: [0, 0.6] as [number, number] };
+    expect(() => t.run({ type: 'motion.flow', motion: 'Wave', steps: [up, { ...up, title: 'Down', span: [0.5, 1] }] })).toThrow(/overlap/);
+    expect(() => t.run({ type: 'motion.flow', motion: 'Wave', steps: [{ kind: 'start', title: 'Go', lane: 'Arm' }] })).toThrow(/only a "step"/);
+    expect(() => t.run({ type: 'motion.flow', motion: 'Wave', steps: [{ ...up, joints: ['knee'] }] })).toThrow();
+    // On lanes of their own they may overlap.
+    t.run({ type: 'motion.flow', motion: 'Wave', steps: [up, { ...up, lane: 'Hand', title: 'Open', span: [0.5, 1] }] });
+    expect(flowLanes(t.project.motions[0]).map((l) => l.name)).toEqual(['Arm', 'Hand']);
   });
 });
 

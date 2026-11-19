@@ -1,0 +1,11 @@
+/* How hard the band pulls, beside the hand (brief 198). --pull is the band's own colour. */
+.grab-chip {
+  display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 7px; row-gap: 5px; margin: 14px 0 0 18px; padding: 6px 10px 7px;
+  border: 1px solid color-mix(in srgb, var(--pull) 55%, transparent); border-radius: 10px; background: var(--float); color: var(--text);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), 0 0 18px color-mix(in srgb, var(--pull) 30%, transparent); backdrop-filter: blur(6px);
+  white-space: nowrap; user-select: none;
+}
+.grab-chip b { font: 600 13px var(--mono); color: var(--pull); }
+.grab-chip span { font-size: 11px; color: var(--text-2); }
+.grab-chip i { grid-column: 1 / -1; display: block; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
+.grab-chip em { display: block; height: 100%; border-radius: 2px; background: var(--pull); transition: width 0.08s linear; }

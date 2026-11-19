@@ -38,6 +38,8 @@ import { FOV } from '@/features/robot/projection';
 import { RobotDock } from '@/features/robot/RobotDock';
 import { RobotMenu, openRobotMenu } from '@/features/robot/RobotMenu';
 import { RobotWires } from '@/features/robot/RobotWires';
+import { GrabBand } from '@/features/controls/grab/GrabBand';
+import { PhysicsGrab, type GrabHandle } from '@/features/controls/grab/PhysicsGrab';
 import type { BodyDrag } from '@/features/robot/useBodyDrag';
 import { ViewOffset } from '@/features/robot/ViewOffset';
 
@@ -63,7 +65,7 @@ const NO_CARRIERS: ReadonlyMap<string, string> = new Map();
  * a motion, the physics — is written to what draws them by the pose layer, without this component being drawn
  * again at all.
  */
-export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; right?: number; scope?: RobotScope } = {}) {
+export function Assembly3D({ bare = false, right, scope, grab = false }: { bare?: boolean; right?: number; scope?: RobotScope; grab?: boolean } = {}) {
   const project = useApp((s) => s.project)!;
   const workspace = useApp((s) => s.workspace);
   const theme = useApp((s) => s.theme);
@@ -95,6 +97,8 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
   // The robot itself (parts and wires), for the picture the Home page keeps of it.
   const robot = useRef<Group>(null);
   const drag = useRef<BodyDrag | null>(null);
+  // Under physics the robot may be held with the mouse (brief 198): its group hands the grab its events.
+  const held = useRef<GrabHandle | null>(null);
   const [flash, setFlash] = useState<ReadonlySet<string>>(NO_IDS);
 
   const scopeAssembly = scope && 'assembly' in scope ? scope.assembly : null;
@@ -281,6 +285,15 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
     }),
     [],
   );
+  const grabbing = simOn && grab;
+  const grabEvents = useMemo(
+    () => ({
+      onPointerDown: (e: ThreeEvent<PointerEvent>) => held.current?.onPointerDown(e),
+      onPointerOver: (e: ThreeEvent<PointerEvent>) => held.current?.onPointerOver(e),
+      onPointerOut: (e: ThreeEvent<PointerEvent>) => held.current?.onPointerOut(e),
+    }),
+    [],
+  );
   const scene = realistic ? STUDIO[theme] : SCENE[theme];
   // How high a callout's line rises: a share of what is looked at, so it clears the parts round it.
   const rise = bounds ? Math.min(90, Math.max(25, Math.hypot(...bounds.max.map((n, k) => n - bounds.min[k])) * .12)) : 40;
@@ -311,10 +324,12 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
         <SnapshotSource robot={robot} />
         <PoseLayerProvider value={layer}>
           <PosePreview layer={layer} project={project} lookup={lookup} physics={!scope} />
-          <group ref={robot} position={sim ? [0, 0, sim.position[2]] : ORIGIN} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]} {...(mover.kind === 'joint' ? bodyDrag : {})}>
+          <group ref={robot} position={sim ? [0, 0, sim.position[2]] : ORIGIN} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]} {...(mover.kind === 'joint' ? bodyDrag : grabbing ? grabEvents : {})}>
             {solids}
             <RobotWires project={project} lookup={lookup} wires={wires} lookOf={lookOf} display={display} theme={theme} physics={!scope} />
           </group>
+          {grabbing && <PhysicsGrab handle={held} robot={robot} />}
+          {simOn && <GrabBand robot={robot} />}
           {mover.kind === 'group' && <GroupMover mover={mover} />}
           {mover.kind === 'joint' && <JointMover mover={mover} carried={carried} drag={drag} />}
           {callout && calloutBox && <PartCallout callout={callout} local={calloutBox} rise={rise} onDetails={() => { setCalloutClosed(callout.id); useApp.getState().setDetails(true); }} onClose={() => setCalloutClosed(callout.id)} />}

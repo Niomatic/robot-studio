@@ -2,20 +2,72 @@ import { motionDuration } from './motion';
 import type { FlowStep, Motion, Project } from './types';
 
 /**
- * A motion told as a flow (brief 38): what starts it, the steps it goes through, what
- * ends it — each step with the moment it is live and the code that does it. Pure: which
- * step is live at a time, and the lines of code a step points at.
+ * A motion told as a flow (briefs 38, 197): what starts it, the actions it goes through,
+ * what ends it — each action with the lane it runs on, the moment it is live and the code
+ * that does it. Actions on different lanes run at the same time. Pure: the lanes, which
+ * actions are live at a time, and the lines of code an action points at.
  */
 
-export const MAX_FLOW_STEPS = 16;
+export const MAX_FLOW_STEPS = 64;
+export const MAX_FLOW_LANES = 12;
+/** The lane of a timed step that names none. */
+export const DEFAULT_LANE = 'Robot';
 
-/** The step that is live `time` seconds into the motion, or −1. */
-export function liveStep(motion: Motion, time: number): number {
-  const steps = motion.flow?.steps ?? [];
+/** Seconds into one cycle: the very end of a repeating motion is its start again. */
+const inCycle = (motion: Motion, time: number): number => {
   const end = motionDuration(motion);
-  // The very end of a repeating motion is its start again.
-  const t = motion.loop && end > 0 ? time % end : time;
-  return steps.findIndex((s) => s.span && t >= s.span[0] && t < s.span[1]);
+  return motion.loop && end > 0 ? time % end : time;
+};
+
+const liveAt = (step: FlowStep, t: number): boolean => !!step.span && t >= step.span[0] && t < step.span[1];
+
+/** Every step that is live `time` seconds into the motion — one on each lane at most. */
+export function liveSteps(motion: Motion, time: number): number[] {
+  const t = inCycle(motion, time);
+  return (motion.flow?.steps ?? []).flatMap((s, i) => (liveAt(s, t) ? [i] : []));
+}
+
+/** The first step that is live `time` seconds into the motion, or −1. */
+export function liveStep(motion: Motion, time: number): number {
+  return liveSteps(motion, time)[0] ?? -1;
+}
+
+/** How far through its span a step is `time` seconds into the motion: 0 … 1, or null when it is not live. */
+export function stepProgress(motion: Motion, step: FlowStep, time: number): number | null {
+  const t = inCycle(motion, time);
+  if (!step.span || !liveAt(step, t)) return null;
+  return (t - step.span[0]) / (step.span[1] - step.span[0]);
+}
+
+/** A lane of a flow: its name and its steps (by their index in the flow), in order of time. */
+export interface FlowLane {
+  name: string;
+  steps: number[];
+}
+
+/** The lanes of a flow, in the order they first appear; start and end steps are on none. */
+export function flowLanes(motion: Motion): FlowLane[] {
+  const lanes = new Map<string, number[]>();
+  (motion.flow?.steps ?? []).forEach((step, i) => {
+    if (step.kind !== 'step') return;
+    const name = step.lane ?? DEFAULT_LANE;
+    lanes.set(name, [...(lanes.get(name) ?? []), i]);
+  });
+  const steps = motion.flow?.steps ?? [];
+  return [...lanes].map(([name, ids]) => ({ name, steps: ids.sort((a, b) => (steps[a].span?.[0] ?? Infinity) - (steps[b].span?.[0] ?? Infinity)) }));
+}
+
+/** Two timed steps of one lane that overlap, as a sentence; null when every lane runs one step at a time. */
+export function laneOverlap(steps: FlowStep[]): string | null {
+  const byLane = new Map<string, FlowStep[]>();
+  for (const s of steps) if (s.kind === 'step' && s.span) byLane.set(s.lane ?? DEFAULT_LANE, [...(byLane.get(s.lane ?? DEFAULT_LANE) ?? []), s]);
+  for (const [lane, list] of byLane) {
+    const sorted = [...list].sort((a, b) => a.span![0] - b.span![0]);
+    for (let i = 1; i < sorted.length; i++)
+      if (sorted[i].span![0] < sorted[i - 1].span![1] - 1e-6)
+        return `On the lane "${lane}", "${sorted[i - 1].title}" (${sorted[i - 1].span!.join(' … ')} s) and "${sorted[i].title}" (${sorted[i].span!.join(' … ')} s) overlap. One lane runs one action at a time: put actions that happen together on lanes of their own.`;
+  }
+  return null;
 }
 
 export interface CodeAt {
