@@ -4,6 +4,8 @@ import { BUILD_STEPS, STEP_TITLE, type BuildPlan, type BuildStepId, type StepSta
 import { useApp } from '@/state/store';
 import { FileTree } from './FileTree';
 import { PictureStrip } from './PictureStrip';
+import { StepTree } from './StepTree';
+import { stepTree } from './stepTreeModel';
 import { ExportButton, type BuildSheet } from './SheetHead';
 import type { BuildFolder } from './useBuild';
 import { MachineArt } from './workshop/MachineArt';
@@ -18,8 +20,9 @@ interface PanelProps {
 }
 
 /**
- * The five steps of building the robot, each with a few of its things as pictures under it (brief 214) — or the build as
- * the folder of files it writes; where that goes, and "Export all".
+ * The five steps of building the robot, each with a few of its things as small pictures in its header and, while it is the
+ * step shown, its sections as a tree under it (brief 214) — or the build as the folder of files it writes; where that
+ * goes, and "Export all".
  */
 export function BuildPanel({ plan, status, sheet, onSheet, folder }: PanelProps) {
   const [view, setView] = useState<'steps' | 'files'>('steps');
@@ -45,12 +48,15 @@ export function BuildPanel({ plan, status, sheet, onSheet, folder }: PanelProps)
                 <button className={`bd-step ${status[s].state} ${s === sheet ? 'on' : ''}`} onClick={() => onSheet(s)} title={status[s].verdict}>
                   <span className="bd-n">{i + 1}</span>
                   <span className="bd-step-text">
-                    <span className="bd-step-title">{STEP_TITLE[s]}</span>
+                    <span className="bd-step-top">
+                      <span className="bd-step-title">{STEP_TITLE[s]}</span>
+                      <PictureStrip step={s} plan={plan} onPick={(block) => onSheet(s, block)} />
+                    </span>
                     <span className="bd-step-sub">{status[s].summary}</span>
                   </span>
                   <span className="bd-dot" />
                 </button>
-                <PictureStrip step={s} plan={plan} onPick={(block) => onSheet(s, block)} />
+                {s === sheet && <StepTree key={s} nodes={stepTree(s, plan)} onPick={(block) => onSheet(s, block)} />}
               </div>
             ))}
           </div>

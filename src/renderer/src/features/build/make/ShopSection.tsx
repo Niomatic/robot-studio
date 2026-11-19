@@ -27,7 +27,7 @@ export function ShopSection({ shop, groups, machine }: { shop: Shop; groups: Mak
   const kinds = groups.reduce((n, g) => n + g.items.length, 0);
   const guide = processGuide(shop);
   return (
-    <section className="mk-shop">
+    <section className="mk-shop" id={`bd-make-${shop}`}>
       <SectionHead folder={<MachineArt kind={SHOP_ART[shop]} />} title={info.label} line={`${info.machine} · ${info.what}`} count={pieces} unit={pieces === 1 ? 'piece' : 'pieces'} sub={plural(kinds, 'part')} />
       {machine && (
         <div className="wk-card">

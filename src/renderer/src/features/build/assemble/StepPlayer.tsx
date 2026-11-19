@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Crosshair, Wrench } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { refRanges, type KitLine, type WrittenStep } from '@core/build';
 import { useApp, useLookup } from '@/state/store';
 import { PartThumb } from '@/ui/PartThumb';
@@ -7,6 +7,13 @@ import { ScenePicture, stepScene } from '../ScenePicture';
 
 /** The step shown, kept while the person visits other places. */
 let lastStep = 0;
+const players = new Set<(i: number) => void>();
+
+/** Show a step of the assembly — in the player that is open, or in the next that opens (the step tree of the panel). */
+export function showAssemblyStep(i: number): void {
+  lastStep = i;
+  for (const show of players) show(i);
+}
 
 /**
  * The steps of putting the robot together, one at a time (brief 214): on the left the whole sequence, on the right the
@@ -21,6 +28,13 @@ export function StepPlayer({ steps }: { steps: WrittenStep[] }) {
     lastStep = next;
     setN(next);
   };
+  useEffect(() => {
+    const show = (i: number) => setN(Math.max(0, Math.min(steps.length - 1, i)));
+    players.add(show);
+    return () => {
+      players.delete(show);
+    };
+  }, [steps.length]);
   const step = steps[n];
   return (
     <div

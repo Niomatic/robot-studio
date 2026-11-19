@@ -8,9 +8,9 @@ import { ToolAvatar } from './ToolAvatar';
 import { MachineArt } from './workshop/MachineArt';
 
 /**
- * What a step of the build holds, at a glance (brief 214): a few of its things as pictures in overlapping circles under
- * the step — the parts bought, the parts made and the boards, the controllers, the sub-assemblies, the apps — and three
- * dots when there are more. A circle leads to its place in the step's sheet.
+ * What a step of the build holds, at a glance (brief 214): a few of its things as pictures in small overlapping circles in
+ * the step's own header — the parts bought, the parts made and the boards, the controllers, the sub-assemblies, the apps —
+ * and three dots when there are more. A circle leads to its place in the step's sheet.
  */
 
 export type StripPicture = { kind: 'part'; moduleId: string } | { kind: 'board' } | { kind: 'stage'; stageId: string } | { kind: 'app'; extensionId: string };
@@ -59,23 +59,26 @@ export function stripItems(step: BuildStepId, plan: BuildPlan, project: Project,
   return plan.apps.flatMap((g) => g.apps).map((e) => ({ key: e.id, title: e.title, picture: { kind: 'app', extensionId: e.id }, block: `tool-${e.id}` }));
 }
 
-const ORB = 36;
+const ORB = 22;
 
 function Orb({ item }: { item: StripItem }) {
   const lookup = useLookup();
   const project = useApp((s) => s.project)!;
   const ids = useMemo(() => (item.picture.kind === 'stage' ? stageIds(project, item.picture.stageId) : []), [project, item.picture]);
   const pic = item.picture;
-  if (pic.kind === 'part') return <PartThumb def={lookup(pic.moduleId)} size={ORB} fallback={<MachineArt kind="other" size={18} />} />;
+  if (pic.kind === 'part') return <PartThumb def={lookup(pic.moduleId)} size={ORB} fallback={<MachineArt kind="other" size={12} />} />;
   if (pic.kind === 'stage') return <ScenePicture ids={ids} width={ORB} height={ORB} />;
   if (pic.kind === 'app') {
     const app = project.extensions?.find((e) => e.id === pic.extensionId);
     return app ? <ToolAvatar extension={app} size={ORB} /> : null;
   }
-  return <MachineArt kind="pcb" size={22} />;
+  return <MachineArt kind="pcb" size={14} />;
 }
 
-/** A row of overlapping circles, each a picture of one of the step's things; three dots for the rest. */
+/**
+ * A row of overlapping circles, each a picture of one of the step's things; three dots for the rest. It lies inside the
+ * step's header button, so a circle is a span that takes its own click before the header does.
+ */
 export function PictureStrip({ step, plan, onPick }: { step: BuildStepId; plan: BuildPlan; onPick(block?: string): void }) {
   const project = useApp((s) => s.project)!;
   const lookup = useLookup();
@@ -84,17 +87,26 @@ export function PictureStrip({ step, plan, onPick }: { step: BuildStepId; plan: 
   const shown = items.length > STRIP_MAX ? items.slice(0, STRIP_MAX - 1) : items;
   const more = items.length - shown.length;
   return (
-    <div className="bd-strip" aria-label={`What is in ${step}`}>
+    <span className="bd-strip">
       {shown.map((item, i) => (
-        <button key={item.key} className="bd-orb" style={{ zIndex: shown.length - i }} title={item.title} onClick={() => onPick(item.block)}>
+        <span
+          key={item.key}
+          className="bd-orb"
+          style={{ zIndex: shown.length - i }}
+          title={item.title}
+          onClick={(e) => {
+            e.stopPropagation();
+            onPick(item.block);
+          }}
+        >
           <Orb item={item} />
-        </button>
+        </span>
       ))}
       {more > 0 && (
-        <button className="bd-orb more" title={`and ${more} more: ${items.slice(shown.length, shown.length + 4).map((i) => i.title).join(', ')}${more > 4 ? ' …' : ''}`} onClick={() => onPick()}>
+        <span className="bd-orb more" title={`and ${more} more: ${items.slice(shown.length, shown.length + 4).map((i) => i.title).join(', ')}${more > 4 ? ' …' : ''}`}>
           <span>⋯</span>
-        </button>
+        </span>
       )}
-    </div>
+    </span>
   );
 }
