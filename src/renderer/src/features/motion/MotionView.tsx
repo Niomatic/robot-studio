@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { joints } from '@core/joints';
 import { useApp } from '@/state/store';
 import { Assembly3D } from '@/features/robot/Assembly3D';
 import { MotionBar } from '@/features/motion/MotionBar';
 import { usePlayback } from '@/features/motion/usePlayback';
+import { MotionTrace, type TraceClock } from '@/features/motion/trace/MotionTrace';
 
 /**
  * The Motion place: the robot, and under it the motions it has — played on the model's
@@ -16,6 +17,11 @@ export function MotionView() {
   const [picked, setPicked] = useState<string | null>(null);
   const motion = project.motions.find((m) => m.id === picked) ?? project.motions[0] ?? null;
   const playback = usePlayback(motion);
+  // The trace (brief 199) reads the moment shown on every frame it draws: the same element all along, not one a frame.
+  const trace = useApp((s) => s.robotView.trace);
+  const clock = useRef<TraceClock>({ time: 0, watching: false });
+  clock.current = { time: playback.time, watching: playback.watching };
+  const scene = useMemo(() => (trace && motion ? <MotionTrace motion={motion} clock={clock} /> : null), [trace, motion]);
 
   // An agent (or another window) asked for a motion to be played: show that one.
   useEffect(() => {
@@ -32,7 +38,7 @@ export function MotionView() {
   return (
     <div className="motion-place">
       <div className="motion-stage">
-        <Assembly3D />
+        <Assembly3D extra={scene} />
       </div>
       {joints(project).length === 0 ? (
         <div className="motion-bar empty-bar">

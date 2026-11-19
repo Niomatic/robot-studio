@@ -2,7 +2,7 @@ import { GizmoHelper, GizmoViewport, OrbitControls } from '@react-three/drei';
 import { useZoomSpeed, VIEW_MOUSE } from '@/three/viewMouse';
 import { Canvas, type ThreeEvent } from '@react-three/fiber';
 import { Boxes } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { partIdsInside, partsIn, subtreeIds } from '@core/assembly';
 import { boardCarriers } from '@core/boardModule';
 import { geometryBounds, partWorldBounds, unionBounds } from '@core/geometry';
@@ -65,7 +65,7 @@ const NO_CARRIERS: ReadonlyMap<string, string> = new Map();
  * a motion, the physics — is written to what draws them by the pose layer, without this component being drawn
  * again at all.
  */
-export function Assembly3D({ bare = false, right, scope, grab = false }: { bare?: boolean; right?: number; scope?: RobotScope; grab?: boolean } = {}) {
+export function Assembly3D({ bare = false, right, scope, grab = false, extra = null }: { bare?: boolean; right?: number; scope?: RobotScope; grab?: boolean; extra?: ReactNode } = {}) {
   const project = useApp((s) => s.project)!;
   const workspace = useApp((s) => s.workspace);
   const theme = useApp((s) => s.theme);
@@ -334,6 +334,8 @@ export function Assembly3D({ bare = false, right, scope, grab = false }: { bare?
           {mover.kind === 'joint' && <JointMover mover={mover} carried={carried} drag={drag} />}
           {callout && calloutBox && <PartCallout callout={callout} local={calloutBox} rise={rise} onDetails={() => { setCalloutClosed(callout.id); useApp.getState().setDetails(true); }} onClose={() => setCalloutClosed(callout.id)} />}
         </PoseLayerProvider>
+        {/* What the place that shows the robot draws in its scene besides (Motion: the trace of a motion, brief 199). */}
+        {extra}
         {clashes.map((issue, i) => (
           <mesh key={i} position={issue.at} renderOrder={20}>
             <sphereGeometry args={[2.4, 16, 12]} />

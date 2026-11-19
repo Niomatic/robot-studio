@@ -1,4 +1,4 @@
-import { Circle, Hand, Loader, Pause, Pencil, Play, Plus, Repeat, ShieldCheck, SkipBack, Trash2, Waypoints, X } from 'lucide-react';
+import { Circle, Hand, Loader, Pause, Pencil, Play, Plus, Repeat, ShieldCheck, SkipBack, Spline, Trash2, Waypoints, X } from 'lucide-react';
 import { useState } from 'react';
 import { motionDuration, valuesAt } from '@core/motion';
 import type { Motion } from '@core/types';
@@ -37,6 +37,8 @@ const seconds = (t: number) => `${t.toFixed(2)} s`;
  */
 export function MotionBar({ motions, motion, playback, onPick, onPlay, onPause }: MotionBarProps) {
   const toast = useApp((s) => s.toast);
+  const trace = useApp((s) => s.robotView.trace);
+  const setRobotView = useApp((s) => s.setRobotView);
   const [checking, setChecking] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const { time, playing, watching } = playback;
@@ -135,6 +137,9 @@ export function MotionBar({ motions, motion, playback, onPick, onPlay, onPause }
               </button>
             ))}
           </div>
+          <button className={`mtx-toggle${trace ? ' on' : ''}`} title={trace ? 'Trace is on: while the motion plays, the tip of every limb it moves leaves a fading trail of its path. Click to turn it off.' : 'Trace is off. Click to draw the path of every limb tip as the motion plays.'} onClick={() => setRobotView({ trace: !trace })}>
+            <Spline size={14} /> Trace
+          </button>
         </div>
 
         <span className="grow" />
