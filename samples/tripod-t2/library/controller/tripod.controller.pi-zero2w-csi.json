@@ -1,0 +1,1594 @@
+{
+  "id": "tripod.controller.pi-zero2w-csi",
+  "name": "Raspberry Pi Zero 2 W (underside GPIO header)",
+  "domain": "electronic",
+  "category": "controller",
+  "specs": {
+    "mpn": "Raspberry Pi Zero 2 W (without headers)",
+    "soc": "RP3A0",
+    "ram_MB": 512,
+    "logic_V": 3.3,
+    "board_mm": "65×30",
+    "carrier_gap_mm": 12,
+    "gpio_pins": 40,
+    "csi_pinout_source": "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/pinouts.adoc",
+    "mass_note": "Unmeasured 15 g T2 assembly allowance for the populated Pi Zero 2 W, microSD and fitted underside GPIO header; not a manufacturer mass. Weigh the assembled board before hardware inertia validation.",
+    "mass_source": "https://pip.raspberrypi.com/documents/RP-008358-DS"
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [29.5, -15],
+            [30.276, -14.898],
+            [31, -14.598],
+            [31.621, -14.121],
+            [32.098, -13.5],
+            [32.398, -12.776],
+            [32.5, -12],
+            [32.5, 12],
+            [32.398, 12.776],
+            [32.098, 13.5],
+            [31.621, 14.121],
+            [31, 14.598],
+            [30.276, 14.898],
+            [29.5, 15],
+            [-29.5, 15],
+            [-30.276, 14.898],
+            [-31, 14.598],
+            [-31.621, 14.121],
+            [-32.098, 13.5],
+            [-32.398, 12.776],
+            [-32.5, 12],
+            [-32.5, -12],
+            [-32.398, -12.776],
+            [-32.098, -13.5],
+            [-31.621, -14.121],
+            [-31, -14.598],
+            [-30.276, -14.898],
+            [-29.5, -15]
+          ],
+          "height": 1.6,
+          "circles": [
+            [-24.13, 10.23, 0.51],
+            [-24.13, 12.77, 0.51],
+            [-21.59, 10.23, 0.51],
+            [-21.59, 12.77, 0.51],
+            [-19.05, 10.23, 0.51],
+            [-19.05, 12.77, 0.51],
+            [-16.51, 10.23, 0.51],
+            [-16.51, 12.77, 0.51],
+            [-13.97, 10.23, 0.51],
+            [-13.97, 12.77, 0.51],
+            [-11.43, 10.23, 0.51],
+            [-11.43, 12.77, 0.51],
+            [-8.89, 10.23, 0.51],
+            [-8.89, 12.77, 0.51],
+            [-6.35, 10.23, 0.51],
+            [-6.35, 12.77, 0.51],
+            [-3.81, 10.23, 0.51],
+            [-3.81, 12.77, 0.51],
+            [-1.27, 10.23, 0.51],
+            [-1.27, 12.77, 0.51],
+            [1.27, 10.23, 0.51],
+            [1.27, 12.77, 0.51],
+            [3.81, 10.23, 0.51],
+            [3.81, 12.77, 0.51],
+            [6.35, 10.23, 0.51],
+            [6.35, 12.77, 0.51],
+            [8.89, 10.23, 0.51],
+            [8.89, 12.77, 0.51],
+            [11.43, 10.23, 0.51],
+            [11.43, 12.77, 0.51],
+            [13.97, 10.23, 0.51],
+            [13.97, 12.77, 0.51],
+            [16.51, 10.23, 0.51],
+            [16.51, 12.77, 0.51],
+            [19.05, 10.23, 0.51],
+            [19.05, 12.77, 0.51],
+            [21.59, 10.23, 0.51],
+            [21.59, 12.77, 0.51],
+            [24.13, 10.23, 0.51],
+            [24.13, 12.77, 0.51],
+            [-29, -11.5, 1.375],
+            [29, -11.5, 1.375],
+            [29, 11.5, 1.375],
+            [-29, 11.5, 1.375]
+          ]
+        },
+        "position": [0, 0, 0.8],
+        "color": "#1d6b45",
+        "material": "pcb"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-24.13, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-24.13, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-24.13, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-24.13, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-21.59, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-21.59, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-21.59, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-21.59, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-19.05, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-19.05, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-19.05, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-19.05, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-16.51, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-16.51, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-16.51, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-16.51, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-13.97, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-13.97, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-13.97, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-13.97, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-11.43, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-11.43, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-11.43, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-11.43, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-8.89, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-8.89, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-8.89, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-8.89, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-6.35, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-6.35, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-6.35, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-6.35, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-3.81, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-3.81, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-3.81, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-3.81, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-1.27, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-1.27, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-1.27, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-1.27, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [1.27, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [1.27, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [1.27, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [1.27, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [3.81, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [3.81, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [3.81, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [3.81, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [6.35, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [6.35, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [6.35, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [6.35, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [8.89, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [8.89, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [8.89, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [8.89, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [11.43, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [11.43, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [11.43, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [11.43, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [13.97, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [13.97, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [13.97, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [13.97, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [16.51, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [16.51, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [16.51, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [16.51, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [19.05, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [19.05, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [19.05, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [19.05, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [21.59, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [21.59, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [21.59, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [21.59, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [24.13, 10.23, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [24.13, 10.23, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [24.13, 12.77, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [24.13, 12.77, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      }
+    ]
+  },
+  "subcategory": "Single-board computer",
+  "description": "65×30 mm manufacturer board outline with four58×23 mm-spaced mounting holes and the complete40-pin GPIO pattern. Buy the version without headers and fit the specified underside header. Common5V/3V3/GND contacts share logical terminals. Geometry shows the sourced substrate and connector interface; component interiors and substrate thickness are nominal, not vendor3D CAD.",
+  "manufacturer": "Raspberry Pi",
+  "mass_g": 15,
+  "pins": [
+    {
+      "id": "3V3",
+      "name": "3V3",
+      "kind": "power_out",
+      "voltage": 3.3,
+      "pos": [-24.13, 10.23]
+    },
+    {
+      "id": "5V",
+      "name": "5V",
+      "kind": "power_in",
+      "vmin": 4.75,
+      "vmax": 5.25,
+      "pos": [-24.13, 12.77]
+    },
+    {
+      "id": "GPIO2",
+      "name": "GPIO2",
+      "kind": "io",
+      "functions": ["I2C_SDA"],
+      "gpio": "2",
+      "pos": [-21.59, 10.23]
+    },
+    {
+      "id": "GPIO3",
+      "name": "GPIO3",
+      "kind": "io",
+      "functions": ["I2C_SCL"],
+      "gpio": "3",
+      "pos": [-19.05, 10.23]
+    },
+    {
+      "id": "GND",
+      "name": "GND",
+      "kind": "ground",
+      "pos": [-19.05, 12.77]
+    },
+    {
+      "id": "GPIO4",
+      "name": "GPIO4",
+      "kind": "io",
+      "gpio": "4",
+      "pos": [-16.51, 10.23]
+    },
+    {
+      "id": "GPIO14",
+      "name": "GPIO14",
+      "kind": "io",
+      "functions": ["UART_TX"],
+      "gpio": "14",
+      "pos": [-16.51, 12.77]
+    },
+    {
+      "id": "GPIO15",
+      "name": "GPIO15",
+      "kind": "io",
+      "functions": ["UART_RX"],
+      "gpio": "15",
+      "pos": [-13.97, 12.77]
+    },
+    {
+      "id": "GPIO17",
+      "name": "GPIO17",
+      "kind": "io",
+      "gpio": "17",
+      "pos": [-11.43, 10.23]
+    },
+    {
+      "id": "GPIO18",
+      "name": "GPIO18",
+      "kind": "io",
+      "functions": ["PWM"],
+      "gpio": "18",
+      "pos": [-11.43, 12.77]
+    },
+    {
+      "id": "GPIO27",
+      "name": "GPIO27",
+      "kind": "io",
+      "gpio": "27",
+      "pos": [-8.89, 10.23]
+    },
+    {
+      "id": "GPIO22",
+      "name": "GPIO22",
+      "kind": "io",
+      "gpio": "22",
+      "pos": [-6.35, 10.23]
+    },
+    {
+      "id": "GPIO23",
+      "name": "GPIO23",
+      "kind": "io",
+      "gpio": "23",
+      "pos": [-6.35, 12.77]
+    },
+    {
+      "id": "GPIO24",
+      "name": "GPIO24",
+      "kind": "io",
+      "gpio": "24",
+      "pos": [-3.81, 12.77]
+    },
+    {
+      "id": "GPIO10",
+      "name": "GPIO10",
+      "kind": "io",
+      "functions": ["SPI_MOSI"],
+      "gpio": "10",
+      "pos": [-1.27, 10.23]
+    },
+    {
+      "id": "GPIO9",
+      "name": "GPIO9",
+      "kind": "io",
+      "functions": ["SPI_MISO"],
+      "gpio": "9",
+      "pos": [1.27, 10.23]
+    },
+    {
+      "id": "GPIO25",
+      "name": "GPIO25",
+      "kind": "io",
+      "gpio": "25",
+      "pos": [1.27, 12.77]
+    },
+    {
+      "id": "GPIO11",
+      "name": "GPIO11",
+      "kind": "io",
+      "functions": ["SPI_SCK"],
+      "gpio": "11",
+      "pos": [3.81, 10.23]
+    },
+    {
+      "id": "GPIO8",
+      "name": "GPIO8",
+      "kind": "io",
+      "functions": ["SPI_CE0"],
+      "gpio": "8",
+      "pos": [3.81, 12.77]
+    },
+    {
+      "id": "GPIO7",
+      "name": "GPIO7",
+      "kind": "io",
+      "functions": ["SPI_CE1"],
+      "gpio": "7",
+      "pos": [6.35, 12.77]
+    },
+    {
+      "id": "ID_SD",
+      "name": "ID_SD",
+      "kind": "io",
+      "gpio": "0",
+      "pos": [8.89, 10.23]
+    },
+    {
+      "id": "ID_SC",
+      "name": "ID_SC",
+      "kind": "io",
+      "gpio": "1",
+      "pos": [8.89, 12.77]
+    },
+    {
+      "id": "GPIO5",
+      "name": "GPIO5",
+      "kind": "io",
+      "gpio": "5",
+      "pos": [11.43, 10.23]
+    },
+    {
+      "id": "GPIO6",
+      "name": "GPIO6",
+      "kind": "io",
+      "gpio": "6",
+      "pos": [13.97, 10.23]
+    },
+    {
+      "id": "GPIO12",
+      "name": "GPIO12",
+      "kind": "io",
+      "functions": ["PWM"],
+      "gpio": "12",
+      "pos": [13.97, 12.77]
+    },
+    {
+      "id": "GPIO13",
+      "name": "GPIO13",
+      "kind": "io",
+      "functions": ["PWM"],
+      "gpio": "13",
+      "pos": [16.51, 10.23]
+    },
+    {
+      "id": "GPIO19",
+      "name": "GPIO19",
+      "kind": "io",
+      "functions": ["PWM"],
+      "gpio": "19",
+      "pos": [19.05, 10.23]
+    },
+    {
+      "id": "GPIO16",
+      "name": "GPIO16",
+      "kind": "io",
+      "gpio": "16",
+      "pos": [19.05, 12.77]
+    },
+    {
+      "id": "GPIO26",
+      "name": "GPIO26",
+      "kind": "io",
+      "gpio": "26",
+      "pos": [21.59, 10.23]
+    },
+    {
+      "id": "GPIO20",
+      "name": "GPIO20",
+      "kind": "io",
+      "gpio": "20",
+      "pos": [21.59, 12.77]
+    },
+    {
+      "id": "GPIO21",
+      "name": "GPIO21",
+      "kind": "io",
+      "gpio": "21",
+      "pos": [24.13, 12.77]
+    },
+    {
+      "id": "CSI1",
+      "name": "CSI 1 · GND",
+      "kind": "ground",
+      "functions": ["CSI-2"],
+      "pos": [31, -5.25]
+    },
+    {
+      "id": "CSI2",
+      "name": "CSI 2 · DN0",
+      "kind": "input",
+      "functions": ["CSI-2"],
+      "pos": [31, -4.75]
+    },
+    {
+      "id": "CSI3",
+      "name": "CSI 3 · DP0",
+      "kind": "input",
+      "functions": ["CSI-2"],
+      "pos": [31, -4.25]
+    },
+    {
+      "id": "CSI4",
+      "name": "CSI 4 · GND",
+      "kind": "ground",
+      "functions": ["CSI-2"],
+      "pos": [31, -3.75]
+    },
+    {
+      "id": "CSI5",
+      "name": "CSI 5 · DN1",
+      "kind": "input",
+      "functions": ["CSI-2"],
+      "pos": [31, -3.25]
+    },
+    {
+      "id": "CSI6",
+      "name": "CSI 6 · DP1",
+      "kind": "input",
+      "functions": ["CSI-2"],
+      "pos": [31, -2.75]
+    },
+    {
+      "id": "CSI7",
+      "name": "CSI 7 · GND",
+      "kind": "ground",
+      "functions": ["CSI-2"],
+      "pos": [31, -2.25]
+    },
+    {
+      "id": "CSI8",
+      "name": "CSI 8 · CN",
+      "kind": "input",
+      "functions": ["CSI-2"],
+      "pos": [31, -1.75]
+    },
+    {
+      "id": "CSI9",
+      "name": "CSI 9 · CP",
+      "kind": "input",
+      "functions": ["CSI-2"],
+      "pos": [31, -1.25]
+    },
+    {
+      "id": "CSI10",
+      "name": "CSI 10 · GND",
+      "kind": "ground",
+      "functions": ["CSI-2"],
+      "pos": [31, -0.75]
+    },
+    {
+      "id": "CSI17",
+      "name": "CSI 17 · IO0",
+      "kind": "io",
+      "functions": ["CSI-2"],
+      "pos": [31, 2.75]
+    },
+    {
+      "id": "CSI18",
+      "name": "CSI 18 · IO1",
+      "kind": "io",
+      "functions": ["CSI-2"],
+      "pos": [31, 3.25]
+    },
+    {
+      "id": "CSI20",
+      "name": "CSI 20 · SCL",
+      "kind": "io",
+      "functions": ["CSI-2"],
+      "pos": [31, 4.25]
+    },
+    {
+      "id": "CSI21",
+      "name": "CSI 21 · SDA",
+      "kind": "io",
+      "functions": ["CSI-2"],
+      "pos": [31, 4.75]
+    },
+    {
+      "id": "CSI22",
+      "name": "CSI 22 · 3V3",
+      "kind": "power_out",
+      "functions": ["CSI-2"],
+      "voltage": 3.3,
+      "pos": [31, 5.25]
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Underside"
+    },
+    {
+      "id": "mount1",
+      "kind": "hole",
+      "position": [-29, -11.5, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.75
+    },
+    {
+      "id": "mount2",
+      "kind": "hole",
+      "position": [29, -11.5, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.75
+    },
+    {
+      "id": "mount3",
+      "kind": "hole",
+      "position": [29, 11.5, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.75
+    },
+    {
+      "id": "mount4",
+      "kind": "hole",
+      "position": [-29, 11.5, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.75
+    }
+  ],
+  "footprint": {
+    "width": 65,
+    "height": 30,
+    "name": "RaspberryPi_Zero2W_Underside_Carrier",
+    "pads": [
+      {
+        "number": "1",
+        "pinId": "3V3",
+        "at": [-24.13, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "rect"
+      },
+      {
+        "number": "2",
+        "pinId": "5V",
+        "at": [-24.13, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "3",
+        "pinId": "GPIO2",
+        "at": [-21.59, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "4",
+        "pinId": "5V",
+        "at": [-21.59, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "5",
+        "pinId": "GPIO3",
+        "at": [-19.05, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "6",
+        "pinId": "GND",
+        "at": [-19.05, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "7",
+        "pinId": "GPIO4",
+        "at": [-16.51, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "8",
+        "pinId": "GPIO14",
+        "at": [-16.51, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "9",
+        "pinId": "GND",
+        "at": [-13.97, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "10",
+        "pinId": "GPIO15",
+        "at": [-13.97, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "11",
+        "pinId": "GPIO17",
+        "at": [-11.43, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "12",
+        "pinId": "GPIO18",
+        "at": [-11.43, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "13",
+        "pinId": "GPIO27",
+        "at": [-8.89, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "14",
+        "pinId": "GND",
+        "at": [-8.89, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "15",
+        "pinId": "GPIO22",
+        "at": [-6.35, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "16",
+        "pinId": "GPIO23",
+        "at": [-6.35, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "17",
+        "pinId": "3V3",
+        "at": [-3.81, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "18",
+        "pinId": "GPIO24",
+        "at": [-3.81, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "19",
+        "pinId": "GPIO10",
+        "at": [-1.27, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "20",
+        "pinId": "GND",
+        "at": [-1.27, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "21",
+        "pinId": "GPIO9",
+        "at": [1.27, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "22",
+        "pinId": "GPIO25",
+        "at": [1.27, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "23",
+        "pinId": "GPIO11",
+        "at": [3.81, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "24",
+        "pinId": "GPIO8",
+        "at": [3.81, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "25",
+        "pinId": "GND",
+        "at": [6.35, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "26",
+        "pinId": "GPIO7",
+        "at": [6.35, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "27",
+        "pinId": "ID_SD",
+        "at": [8.89, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "28",
+        "pinId": "ID_SC",
+        "at": [8.89, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "29",
+        "pinId": "GPIO5",
+        "at": [11.43, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "30",
+        "pinId": "GND",
+        "at": [11.43, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "31",
+        "pinId": "GPIO6",
+        "at": [13.97, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "32",
+        "pinId": "GPIO12",
+        "at": [13.97, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "33",
+        "pinId": "GPIO13",
+        "at": [16.51, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "34",
+        "pinId": "GND",
+        "at": [16.51, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "35",
+        "pinId": "GPIO19",
+        "at": [19.05, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "36",
+        "pinId": "GPIO16",
+        "at": [19.05, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "37",
+        "pinId": "GPIO26",
+        "at": [21.59, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "38",
+        "pinId": "GPIO20",
+        "at": [21.59, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "39",
+        "pinId": "GND",
+        "at": [24.13, 10.23],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "40",
+        "pinId": "GPIO21",
+        "at": [24.13, 12.77],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      }
+    ],
+    "holes": [
+      {
+        "id": "mount1",
+        "at": [-29, -11.5],
+        "diameter": 2.75
+      },
+      {
+        "id": "mount2",
+        "at": [29, -11.5],
+        "diameter": 2.75
+      },
+      {
+        "id": "mount3",
+        "at": [29, 11.5],
+        "diameter": 2.75
+      },
+      {
+        "id": "mount4",
+        "at": [-29, 11.5],
+        "diameter": 2.75
+      }
+    ],
+    "courtyard": [
+      [-33, -15.5],
+      [33, -15.5],
+      [33, 15.5],
+      [-33, 15.5]
+    ],
+    "models": [
+      {
+        "assetId": "raspberry-pi-zero-2w",
+        "offset": [0, 0, 12],
+        "rotation": [0, 0, 0]
+      },
+      {
+        "assetId": "samtec-ssw-120-01-g-d",
+        "offset": [-24.13, 10.23, 0],
+        "rotation": [0, 0, 90]
+      },
+      {
+        "assetId": "samtec-htsw-120-07-g-d",
+        "offset": [-24.13, 12.77, 12],
+        "rotation": [180, 0, 90]
+      }
+    ],
+    "provenance": {
+      "manufacturer": "Raspberry Pi",
+      "mpn": "Raspberry Pi Zero 2 W",
+      "revision": "RP-008358-DS; standard 40-pin GPIO",
+      "url": "https://pip.raspberrypi.com/documents/RP-008358-DS"
+    },
+    "assembly": ["Buy the unpopulated GPIO version. Fit Samtec HTSW-120-07-G-D underneath and SSW-120-01-G-D on the carrier; check physical pin 1 before soldering.", "Use M2.5×12 mm insulating supports at all four mounting holes; module PCB underside is 12 mm above carrier.", "Use both physical 5V pins 2 and 4. Every GND pad maps to common ground. Never tie Pi 3V3 to the ESP32 regulator output.", "Keep microSD, HDMI, USB and CSI accessible. Camera Module 3 needs the Pi Zero 22-way cable.", "The mechanical model is a dimensioned envelope; component height and connector access need final assembly inspection."],
+    "offboardPins": ["CSI1", "CSI2", "CSI3", "CSI4", "CSI5", "CSI6", "CSI7", "CSI8", "CSI9", "CSI10", "CSI17", "CSI18", "CSI20", "CSI21", "CSI22"]
+  },
+  "programmable": {
+    "platform": "linux",
+    "logicVoltage": 3.3,
+    "upload": {
+      "via": "on-device",
+      "note": "Use the configured5V GPIO supply only. Do not attach a second USB power supply while the carrier is powered. Provision Linux and transfer the vision program by SD card or SSH."
+    }
+  }
+}

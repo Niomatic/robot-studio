@@ -1,0 +1,31 @@
+{
+  "id": "wire.pair.12awg",
+  "name": "Wire pair 12 AWG (red / black)",
+  "domain": "mechanical",
+  "category": "wire",
+  "subcategory": "Power pair",
+  "description": "Two very flexible silicone-insulated wires, supply and return, 12 AWG (3.31 mm² each): battery and regulator leads. Drawn as one round wire of 7.2 mm, a little under the 9 mm the two are wide side by side. The bend radius is a rule of thumb — check the wire you buy.",
+  "tags": ["wire", "pair", "silicone", "power", "battery lead", "سیم"],
+  "specs": {
+    "conductors": 2,
+    "gauge_awg": 12,
+    "conductor_mm2": 3.31,
+    "outer_diameter_mm": 7.2,
+    "min_bend_radius_mm": 14
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 3.6,
+          "height": 40
+        },
+        "position": [0, 0, 0],
+        "color": "#b53a2f",
+        "material": "rubber",
+        "rotation": [0, 90, 0]
+      }
+    ]
+  }
+}

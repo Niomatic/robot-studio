@@ -1,0 +1,280 @@
+{
+  "id": "MO1",
+  "name": "Body breathe",
+  "loop": true,
+  "keyframes": [
+    {
+      "at": 0,
+      "joints": {
+        "MT30": 0,
+        "MT53": 0,
+        "MT71": 0,
+        "MT94": 0,
+        "MT117": 0,
+        "MT135": 0,
+        "MT158": 0,
+        "MT181": 0,
+        "MT199": 0
+      }
+    },
+    {
+      "at": 0.375,
+      "joints": {
+        "MT30": 0,
+        "MT53": -0.22,
+        "MT71": 0.22,
+        "MT94": 0,
+        "MT117": -0.22,
+        "MT135": 0.22,
+        "MT158": 0,
+        "MT181": -0.22,
+        "MT199": 0.22
+      }
+    },
+    {
+      "at": 0.75,
+      "joints": {
+        "MT30": 0,
+        "MT53": -0.84,
+        "MT71": 0.84,
+        "MT94": 0,
+        "MT117": -0.84,
+        "MT135": 0.84,
+        "MT158": 0,
+        "MT181": -0.84,
+        "MT199": 0.84
+      }
+    },
+    {
+      "at": 1.125,
+      "joints": {
+        "MT30": 0,
+        "MT53": -1.77,
+        "MT71": 1.78,
+        "MT94": 0,
+        "MT117": -1.77,
+        "MT135": 1.78,
+        "MT158": 0,
+        "MT181": -1.77,
+        "MT199": 1.78
+      }
+    },
+    {
+      "at": 1.5,
+      "joints": {
+        "MT30": 0,
+        "MT53": -2.87,
+        "MT71": 2.91,
+        "MT94": 0,
+        "MT117": -2.87,
+        "MT135": 2.91,
+        "MT158": 0,
+        "MT181": -2.87,
+        "MT199": 2.91
+      }
+    },
+    {
+      "at": 1.875,
+      "joints": {
+        "MT30": 0,
+        "MT53": -3.96,
+        "MT71": 4.05,
+        "MT94": 0,
+        "MT117": -3.96,
+        "MT135": 4.05,
+        "MT158": 0,
+        "MT181": -3.96,
+        "MT199": 4.05
+      }
+    },
+    {
+      "at": 2.25,
+      "joints": {
+        "MT30": 0,
+        "MT53": -4.9,
+        "MT71": 5.03,
+        "MT94": 0,
+        "MT117": -4.9,
+        "MT135": 5.03,
+        "MT158": 0,
+        "MT181": -4.9,
+        "MT199": 5.03
+      }
+    },
+    {
+      "at": 2.625,
+      "joints": {
+        "MT30": 0,
+        "MT53": -5.52,
+        "MT71": 5.69,
+        "MT94": 0,
+        "MT117": -5.52,
+        "MT135": 5.69,
+        "MT158": 0,
+        "MT181": -5.52,
+        "MT199": 5.69
+      }
+    },
+    {
+      "at": 3,
+      "joints": {
+        "MT30": 0,
+        "MT53": -5.74,
+        "MT71": 5.92,
+        "MT94": 0,
+        "MT117": -5.74,
+        "MT135": 5.92,
+        "MT158": 0,
+        "MT181": -5.74,
+        "MT199": 5.92
+      }
+    },
+    {
+      "at": 3.375,
+      "joints": {
+        "MT30": 0,
+        "MT53": -5.52,
+        "MT71": 5.69,
+        "MT94": 0,
+        "MT117": -5.52,
+        "MT135": 5.69,
+        "MT158": 0,
+        "MT181": -5.52,
+        "MT199": 5.69
+      }
+    },
+    {
+      "at": 3.75,
+      "joints": {
+        "MT30": 0,
+        "MT53": -4.9,
+        "MT71": 5.03,
+        "MT94": 0,
+        "MT117": -4.9,
+        "MT135": 5.03,
+        "MT158": 0,
+        "MT181": -4.9,
+        "MT199": 5.03
+      }
+    },
+    {
+      "at": 4.125,
+      "joints": {
+        "MT30": 0,
+        "MT53": -3.97,
+        "MT71": 4.06,
+        "MT94": 0,
+        "MT117": -3.97,
+        "MT135": 4.06,
+        "MT158": 0,
+        "MT181": -3.97,
+        "MT199": 4.06
+      }
+    },
+    {
+      "at": 4.5,
+      "joints": {
+        "MT30": 0,
+        "MT53": -2.87,
+        "MT71": 2.91,
+        "MT94": 0,
+        "MT117": -2.87,
+        "MT135": 2.91,
+        "MT158": 0,
+        "MT181": -2.87,
+        "MT199": 2.91
+      }
+    },
+    {
+      "at": 4.875,
+      "joints": {
+        "MT30": 0,
+        "MT53": -1.77,
+        "MT71": 1.79,
+        "MT94": 0,
+        "MT117": -1.77,
+        "MT135": 1.79,
+        "MT158": 0,
+        "MT181": -1.77,
+        "MT199": 1.79
+      }
+    },
+    {
+      "at": 5.25,
+      "joints": {
+        "MT30": 0,
+        "MT53": -0.84,
+        "MT71": 0.85,
+        "MT94": 0,
+        "MT117": -0.84,
+        "MT135": 0.85,
+        "MT158": 0,
+        "MT181": -0.84,
+        "MT199": 0.85
+      }
+    },
+    {
+      "at": 5.625,
+      "joints": {
+        "MT30": 0,
+        "MT53": -0.22,
+        "MT71": 0.22,
+        "MT94": 0,
+        "MT117": -0.22,
+        "MT135": 0.22,
+        "MT158": 0,
+        "MT181": -0.22,
+        "MT199": 0.22
+      }
+    },
+    {
+      "at": 6,
+      "joints": {
+        "MT30": 0,
+        "MT53": 0,
+        "MT71": 0,
+        "MT94": 0,
+        "MT117": 0,
+        "MT135": 0,
+        "MT158": 0,
+        "MT181": 0,
+        "MT199": 0
+      }
+    }
+  ],
+  "flow": {
+    "steps": [
+      {
+        "kind": "start",
+        "title": "A supported pose is requested",
+        "detail": "Three feet retain contact; no leg is asked to take an unsupported walking step.",
+        "code": {
+          "partId": "U1",
+          "path": "main.ino",
+          "find": "void handle(const char *text)"
+        }
+      },
+      {
+        "kind": "step",
+        "title": "Interpolate the shared joint targets",
+        "detail": "The firmware and studio use the same IK-generated nine-joint keyframes.",
+        "span": [0, 6],
+        "code": {
+          "partId": "U1",
+          "path": "poses.h",
+          "find": "inline void samplePose("
+        }
+      },
+      {
+        "kind": "end",
+        "title": "Return to the neutral stance",
+        "detail": "Each cycle closes at neutral. A stop command holds the three-foot stance.",
+        "code": {
+          "partId": "U1",
+          "path": "main.ino",
+          "find": "void stopMotion()"
+        }
+      }
+    ]
+  }
+}

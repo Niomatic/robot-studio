@@ -1,0 +1,86 @@
+{
+  "id": "tripod-t2.stud-m3x12",
+  "name": "T2 deck joining stud · M3 × 12",
+  "domain": "mechanical",
+  "category": "fastener",
+  "specs": {
+    "material": "Steel",
+    "length_mm": 12,
+    "thread": "M3×0.5",
+    "engagement_each_mm": 4,
+    "volume_cm3": 0.08
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [3, 3, 12]
+        },
+        "position": [0, 0, 0],
+        "color": "#8f99a5"
+      }
+    ]
+  },
+  "description": "A 12 mm all-thread M3 stud spans the 4 mm power tray and engages each opposing deck post by 4 mm. Its centre is 2 mm above the lower post top.",
+  "refPrefix": "F",
+  "group": "electronics",
+  "mass_g": 0.7,
+  "ports": [
+    {
+      "id": "lower_ref",
+      "kind": "axis",
+      "position": [0, 0, -2],
+      "axis": [0, 0, 1]
+    }
+  ],
+  "manufacturing": {
+    "process": "cnc",
+    "material": "Steel",
+    "tolerance": "m",
+    "finish": "Ends deburred; threads gauged",
+    "revision": "A",
+    "stock": {
+      "form": "rod",
+      "size": [3]
+    },
+    "steps": [
+      {
+        "op": "saw",
+        "note": "Cut M3 × 0.5 threaded steel stock to a finished 12 mm length; support the threads while cutting."
+      },
+      {
+        "op": "thread",
+        "note": "Restore and gauge both lead threads after deburring the cut ends; leave 4 mm engagement in each deck post.",
+        "on": [
+          {
+            "feature": "shaft",
+            "diameter": 3
+          }
+        ]
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 1.5,
+        "height": 12,
+        "base": [0, 0, -6]
+      }
+    ],
+    "color": "#8f99a5",
+    "derived": {
+      "hash": "9750c026ad397cbdeab73680",
+      "bounds": {
+        "min": [-1.5, -1.5, -6],
+        "max": [1.5, 1.5, 6]
+      },
+      "volume_mm3": 84.82,
+      "centerOfMass": [0, 0, 0],
+      "inertia": [1065.6, 1065.6, 95.4, 0, 0, 0],
+      "triangles": 200
+    }
+  }
+}

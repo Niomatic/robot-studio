@@ -1,0 +1,185 @@
+{
+  "id": "tripod.driver.neodriver-5766",
+  "name": "Adafruit NeoDriver #5766",
+  "domain": "electronic",
+  "category": "driver",
+  "specs": {
+    "mpn": "5766",
+    "i2c_address": "0x60",
+    "seesaw_pixel_pin": 15,
+    "board_mm": "25.4×25.4 nominal CAD; product rounds to 25.3",
+    "height_mm": 10.3,
+    "logic_V": 3.3,
+    "leds": 45,
+    "source": "https://learn.adafruit.com/adafruit-neodriver-i2c-to-neopixel-driver/pinouts",
+    "cad_source": "https://github.com/adafruit/Adafruit-NeoDriver-STEMMA-QT-PCB"
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [10.16, -12.7],
+            [10.817, -12.613],
+            [11.43, -12.36],
+            [11.956, -11.956],
+            [12.36, -11.43],
+            [12.613, -10.817],
+            [12.7, -10.16],
+            [12.7, 10.16],
+            [12.613, 10.817],
+            [12.36, 11.43],
+            [11.956, 11.956],
+            [11.43, 12.36],
+            [10.817, 12.613],
+            [10.16, 12.7],
+            [-10.16, 12.7],
+            [-10.817, 12.613],
+            [-11.43, 12.36],
+            [-11.956, 11.956],
+            [-12.36, 11.43],
+            [-12.613, 10.817],
+            [-12.7, 10.16],
+            [-12.7, -10.16],
+            [-12.613, -10.817],
+            [-12.36, -11.43],
+            [-11.956, -11.956],
+            [-11.43, -12.36],
+            [-10.817, -12.613],
+            [-10.16, -12.7]
+          ],
+          "height": 1.6,
+          "circles": [
+            [-10.16, -10.16, 1.25],
+            [10.16, -10.16, 1.25],
+            [-10.16, 2.54, 1.25],
+            [10.16, 2.54, 1.25]
+          ]
+        },
+        "position": [0, 0, 0.8],
+        "color": "#1d242b",
+        "material": "pcb"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [7, 7, 8.7]
+        },
+        "position": [-5.35, 7.72, 5.95],
+        "color": "#2b7147",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [10.5, 7, 8.7]
+        },
+        "position": [3.5, 7.72, 5.95],
+        "color": "#2b7147",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [3, 3, 0.7]
+        },
+        "position": [0, -2.032, 1.95],
+        "color": "#333842",
+        "material": "plastic"
+      }
+    ]
+  },
+  "description": "Purchased ATtiny1616/seesaw I²C NeoPixel driver. VIN follows the 3.3 V logic supply; its charge pump produces 5 V data. Feed LEDs from a separate regulated 5 V rail, never from STEMMA power. Board outline, mounting and pad coordinates follow the released Adafruit Eagle CAD; small component interiors are omitted. Adafruit Industries, designed by Limor Fried/Ladyada; source CAD is CC BY-SA, preserve that attribution with redistributed derived CAD.",
+  "manufacturer": "Adafruit",
+  "refPrefix": "U",
+  "group": "electronics",
+  "mass_g": 4.4,
+  "pins": [
+    {
+      "id": "VIN",
+      "name": "VIN · logic",
+      "kind": "power_in",
+      "vmin": 3,
+      "vmax": 5.5,
+      "pos": [-6.35, -10.16]
+    },
+    {
+      "id": "GND",
+      "name": "GND",
+      "kind": "ground",
+      "pos": [-3.81, -10.16]
+    },
+    {
+      "id": "SCL",
+      "name": "SCL",
+      "kind": "io",
+      "functions": ["I2C_SCL"],
+      "pos": [-1.27, -10.16]
+    },
+    {
+      "id": "SDA",
+      "name": "SDA",
+      "kind": "io",
+      "functions": ["I2C_SDA"],
+      "pos": [1.27, -10.16]
+    },
+    {
+      "id": "NEO",
+      "name": "NEO · 5V data",
+      "kind": "output",
+      "functions": ["NEOPIXEL"],
+      "pos": [3.5, 7.62]
+    },
+    {
+      "id": "5VIN",
+      "name": "5Vin · LED power",
+      "kind": "power_in",
+      "vmin": 4.5,
+      "vmax": 5.25,
+      "pos": [-7.05, 7.62]
+    },
+    {
+      "id": "5VO",
+      "name": "5Vo · passthrough",
+      "kind": "passive",
+      "pos": [7, 7.62]
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "mount1",
+      "kind": "hole",
+      "position": [-10.16, -10.16, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    },
+    {
+      "id": "mount2",
+      "kind": "hole",
+      "position": [10.16, -10.16, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    },
+    {
+      "id": "mount3",
+      "kind": "hole",
+      "position": [-10.16, 2.54, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    },
+    {
+      "id": "mount4",
+      "kind": "hole",
+      "position": [10.16, 2.54, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "tripod.comms.taoglas-fxp73-ufl",
+  "name": "Taoglas FXP73.07.0100A Wi-Fi antenna",
+  "domain": "electronic",
+  "category": "comms",
+  "specs": {
+    "mpn": "FXP73.07.0100A",
+    "band": "2.4 GHz Wi-Fi/Bluetooth",
+    "connector": "I-PEX MHF I (U.FL-compatible)",
+    "impedance_ohm": 50,
+    "flex_mm": "47×7×0.1",
+    "cable_length_mm": 100,
+    "cable_diameter_mm": 1.13,
+    "mass_note": "Manufacturer datasheet SPE-11-8-048-I specifies 1.2 g for FXP73.07.0100A including its supplied 100 mm cable and connector. The displayed flex envelope omits the cable geometry.",
+    "mass_source": "https://www.taoglas.com/datasheets/FXP73.07.0100A.pdf",
+    "mass_published_g": 1.2
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [47, 7, 0.1]
+        },
+        "position": [0, 0, 0.05],
+        "color": "#1b1c20",
+        "material": "plastic"
+      }
+    ]
+  },
+  "subcategory": "2.4 GHz antenna",
+  "description": "Purchased 47×7×0.1 mm adhesive flex antenna with 100 mm Ø1.13 cable and I-PEX MHF I/U.FL-compatible connector. The flex envelope omits cable routing and connector detail; no antenna copper is manufactured on the carrier.",
+  "manufacturer": "Taoglas",
+  "refPrefix": "ANT",
+  "mass_g": 1.2,
+  "pins": [
+    {
+      "id": "RF",
+      "name": "RF",
+      "kind": "passive"
+    },
+    {
+      "id": "GND",
+      "name": "Shield",
+      "kind": "ground"
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Underside"
+    },
+    {
+      "id": "adhesive",
+      "kind": "face",
+      "position": [0, 0, 0.1],
+      "axis": [0, 0, 1],
+      "note": "Top adhesive face of the 0.1 mm flex envelope; RF feed/connector coordinates are not specified."
+    }
+  ],
+  "footprint": {
+    "width": 47,
+    "height": 7,
+    "name": "Taoglas_FXP73_OffCarrier",
+    "pads": [],
+    "offboardPins": ["RF", "GND"],
+    "provenance": {
+      "manufacturer": "Taoglas",
+      "mpn": "FXP73.07.0100A",
+      "revision": "SPE-11-8-048",
+      "url": "https://www.taoglas.com/datasheets/FXP73.07.0100A.pdf"
+    },
+    "assembly": ["Connect the supplied I-PEX MHF I plug to the ESP32-WROOM-32UE receptacle. No extra RF pigtail is needed; 100 mm coax is included.", "Bond to a nonmetallic surface away from conductors. Do not place over the carrier ground plane or fold the active flex section.", "Route the coax without sharp folds, provide strain relief, and check range in the assembled enclosure. The flex rectangle does not certify RF performance."]
+  }
+}

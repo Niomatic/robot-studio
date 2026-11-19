@@ -1,0 +1,11 @@
+{
+  "connections": [
+    {
+      "id": "CN1",
+      "name": "Controller serial",
+      "kind": "other",
+      "controller": "U1",
+      "note": "Pi 3.3 V UART, 115200 baud. A arms after recorded calibration; M 0/1/2 selects a supported pose; S returns neutral; D disables outputs; L 0/1 switches lighting; H is a heartbeat (send within 10 s to s"
+    }
+  ]
+}

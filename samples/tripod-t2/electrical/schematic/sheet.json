@@ -1,0 +1,242 @@
+{
+  "parts": {
+    "BT1": {
+      "schematic": {
+        "x": 80,
+        "y": 40
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "M1": {
+      "schematic": {
+        "x": 1140,
+        "y": 40
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "M2": {
+      "schematic": {
+        "x": 1140,
+        "y": 320
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "M3": {
+      "schematic": {
+        "x": 1140,
+        "y": 600
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "M4": {
+      "schematic": {
+        "x": 1660,
+        "y": 40
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "M5": {
+      "schematic": {
+        "x": 1660,
+        "y": 320
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "M6": {
+      "schematic": {
+        "x": 1660,
+        "y": 600
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "M7": {
+      "schematic": {
+        "x": 2180,
+        "y": 40
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "M8": {
+      "schematic": {
+        "x": 2180,
+        "y": 320
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "M9": {
+      "schematic": {
+        "x": 2180,
+        "y": 600
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "LED1": {
+      "schematic": {
+        "x": 800,
+        "y": 40
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "LED2": {
+      "schematic": {
+        "x": 800,
+        "y": 320
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "LED3": {
+      "schematic": {
+        "x": 800,
+        "y": 600
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "S1": {
+      "schematic": {
+        "x": 800,
+        "y": 880
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "LED4": {
+      "schematic": {
+        "x": 800,
+        "y": 1280
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "LED5": {
+      "schematic": {
+        "x": 800,
+        "y": 1560
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "LED6": {
+      "schematic": {
+        "x": 800,
+        "y": 1840
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "LED7": {
+      "schematic": {
+        "x": 800,
+        "y": 2120
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "LED8": {
+      "schematic": {
+        "x": 800,
+        "y": 2400
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "S2": {
+      "schematic": {
+        "x": 800,
+        "y": 2680
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "U1": {
+      "schematic": {
+        "x": 420,
+        "y": 40
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "U2": {
+      "schematic": {
+        "x": 420,
+        "y": 660
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "DRV1": {
+      "schematic": {
+        "x": 800,
+        "y": 3000
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "S3": {
+      "schematic": {
+        "x": 800,
+        "y": 3460
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "U3": {
+      "schematic": {
+        "x": 800,
+        "y": 3820
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "PS1": {
+      "schematic": {
+        "x": 80,
+        "y": 320
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "R1": {
+      "schematic": {
+        "x": 800,
+        "y": 4120
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "C1": {
+      "schematic": {
+        "x": 800,
+        "y": 4260
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "PS2": {
+      "schematic": {
+        "x": 80,
+        "y": 600
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "PS3": {
+      "schematic": {
+        "x": 80,
+        "y": 880
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "PS4": {
+      "schematic": {
+        "x": 80,
+        "y": 1160
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "PS5": {
+      "schematic": {
+        "x": 80,
+        "y": 1440
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "FU1": {
+      "schematic": {
+        "x": 80,
+        "y": 1720
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    },
+    "ANT1": {
+      "schematic": {
+        "x": 800,
+        "y": 4420
+      },
+      "schematicEditedAt": "2026-11-15T00:00:00.000Z"
+    }
+  }
+}

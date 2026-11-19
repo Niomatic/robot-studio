@@ -1,0 +1,101 @@
+{
+  "id": "bearing.ball.f693zz",
+  "name": "F693ZZ flanged ball bearing 3×8×4",
+  "domain": "mechanical",
+  "category": "bearing",
+  "subcategory": "Flanged ball",
+  "standard": "ISO 15",
+  "description": "Flanged deep-groove ball bearing F693; the flange locates the bearing axially in a through bore.",
+  "tags": ["ball bearing", "flanged", "F693", "بلبرینگ"],
+  "specs": {
+    "bore_mm": 3,
+    "outer_diameter_mm": 8,
+    "width_mm": 4,
+    "flange_diameter_mm": 9.5,
+    "flange_width_mm": 0.9,
+    "seal": "ZZ"
+  },
+  "mass_g": 0.9,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "tube",
+          "outerRadius": 4,
+          "innerRadius": 3.3,
+          "height": 4
+        },
+        "position": [0, 0, 0],
+        "color": "#dfe3e8",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "tube",
+          "outerRadius": 2.2,
+          "innerRadius": 1.5,
+          "height": 4
+        },
+        "position": [0, 0, 0],
+        "color": "#dfe3e8",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "tube",
+          "outerRadius": 3.3,
+          "innerRadius": 2.2,
+          "height": 3.28
+        },
+        "position": [0, 0, 0],
+        "color": "#3a3d44",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "tube",
+          "outerRadius": 4.75,
+          "innerRadius": 3.8,
+          "height": 0.9
+        },
+        "position": [0, 0, -1.55],
+        "color": "#dfe3e8",
+        "material": "metal"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "id": "bore",
+      "kind": "bore",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3,
+      "length": 4,
+      "note": "Inner ring bore (shaft fit)"
+    },
+    {
+      "id": "outer",
+      "kind": "shaft",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "diameter": 8,
+      "length": 4,
+      "note": "Outer ring OD (housing fit)"
+    },
+    {
+      "id": "face_a",
+      "kind": "face",
+      "position": [0, 0, 2],
+      "axis": [0, 0, 1],
+      "note": "Side face +Z"
+    },
+    {
+      "id": "face_b",
+      "kind": "face",
+      "position": [0, 0, -2],
+      "axis": [0, 0, -1],
+      "note": "Side face −Z"
+    }
+  ]
+}

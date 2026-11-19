@@ -1,0 +1,69 @@
+{
+  "id": "tripod.power.littelfuse-fha-30a",
+  "name": "Littelfuse FHA holder with 30 A ATO fuse",
+  "domain": "electronic",
+  "category": "power",
+  "specs": {
+    "mpn": "0FHA0030XP",
+    "fuse_A": 30,
+    "max_V": 32,
+    "wire_awg": 12,
+    "lead_mm": 102,
+    "body_envelope_mm": "28×26×10.4",
+    "mass_note": "15 g preliminary mass allowance; weigh the complete purchased kit and retained leads.",
+    "source": "https://www.mouser.com/datasheet/2/240/Littelfuse_Fuse_Holders_ATO_FHA_Datasheet-3311461.pdf",
+    "protection_gate": "Verify time-current coordination, branch protection and physical battery isolation. Automatic 6.8 V undervoltage cutoff remains required before unattended hardware use."
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [28, 26, 10.4]
+        },
+        "position": [0, 0, 5.2],
+        "color": "#d97128",
+        "material": "rubber"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [19.1, 5.2, 3]
+        },
+        "position": [0, 0, 11.9],
+        "color": "#55a761",
+        "material": "plastic"
+      }
+    ]
+  },
+  "description": "Purchased 0FHA0030XP heavy-duty in-line holder/fuse kit, 12 AWG GXL leads and 30 A ATO fuse. The 28×26×10.4 mm body is a mounting envelope; confirm the complete supplied fuse/holder and lead bend space. A main branch fuse does not prove coordination with all smaller wires or electronic fault protection. Disconnect the battery connector physically before service; this fuse is not a switch or a low-voltage cutoff.",
+  "manufacturer": "Littelfuse",
+  "refPrefix": "FU",
+  "group": "electronics",
+  "mass_g": 15,
+  "pins": [
+    {
+      "id": "IN",
+      "name": "Battery +",
+      "kind": "power_in",
+      "vmin": 6,
+      "vmax": 8.4,
+      "pos": [-14, 0]
+    },
+    {
+      "id": "OUT",
+      "name": "Fused battery +",
+      "kind": "power_out",
+      "voltage": 7.4,
+      "pos": [14, 0]
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1]
+    }
+  ]
+}

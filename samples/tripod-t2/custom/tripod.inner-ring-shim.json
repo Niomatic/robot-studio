@@ -1,0 +1,90 @@
+{
+  "id": "tripod.inner-ring-shim",
+  "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+  "domain": "mechanical",
+  "category": "fastener",
+  "specs": {
+    "material": "301 stainless steel shim stock",
+    "inner_mm": 3.1,
+    "outer_mm": 4,
+    "thickness_mm": 0.1,
+    "volume_cm3": 0
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [4, 4, 0.1]
+        },
+        "position": [0, 0, -0.05],
+        "color": "#b9c2ce"
+      }
+    ]
+  },
+  "description": "Nominal inner-ring-only shim between the F693 bearing and its stationary support. Select thickness from measured clearance; do not pull the inner ring axially to close an unfilled gap.",
+  "refPrefix": "F",
+  "tags": ["tripod", "bearing", "shim", "custom"],
+  "group": "motion",
+  "mass_g": 0.004,
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "axis",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Depth reference in the direction of the journal"
+    }
+  ],
+  "manufacturing": {
+    "process": "laser-cut",
+    "material": "301 stainless steel shim stock",
+    "note": "Select by measurement, not by bolt torque. Negative clearance requires correcting the printed seat. Check the joint rotates freely after the retained inner-ring stack is tightened; bench-test PETG creep and retention.",
+    "tolerance": "m",
+    "finish": "Flat, burr-free faces",
+    "revision": "A",
+    "stock": {
+      "form": "sheet",
+      "size": [0.1]
+    },
+    "steps": [
+      {
+        "op": "laser",
+        "note": "Cut Ø4 outside / Ø3.1 inside from 0.1 mm precision shim stock; use a fine sheet process suitable for this narrow annulus."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove burrs without changing flatness. Measure the installed bearing gap and substitute 0.05, 0.1 or 0.2 mm stock as needed. Both faces must contact only the inner ring and stationary support."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 0.1,
+        "base": [0, 0, -0.1]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.1,
+        "at": [0, 0, 1],
+        "axis": [0, 0, -1],
+        "depth": 2
+      }
+    ],
+    "color": "#b9c2ce",
+    "derived": {
+      "hash": "dd6212c33e1f3dfca2b47c7f",
+      "bounds": {
+        "min": [-2, -2, -0.1],
+        "max": [2, 2, 0]
+      },
+      "volume_mm3": 0.5,
+      "centerOfMass": [0, 0, -0.05],
+      "inertia": [0.8, 0.8, 1.6, 0, 0, 0],
+      "triangles": 408
+    }
+  }
+}

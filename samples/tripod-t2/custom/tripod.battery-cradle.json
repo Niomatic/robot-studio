@@ -1,0 +1,275 @@
+{
+  "id": "tripod.battery-cradle",
+  "name": "Battery cradle · 2S 2200 mAh",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 44.62
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [116, 64, 30]
+        },
+        "position": [0, 0, -15],
+        "color": "#353d47"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "A suspended tray under the chassis, keeping the battery low. Remove its four flange screws to service the pack. Side rails and end stops locate the nominal 105 × 34 × 17 mm pack; two 20 mm hook-and-loop straps pass through the channels and over the pack. The positive-X connector exit stays open. The battery is a catalogue envelope: measure the purchased pack, including its wrapping, before printing.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 34,
+  "ports": [
+    {
+      "id": "top",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "note": "Upper flange face against the lower chassis underside"
+    },
+    {
+      "id": "battery",
+      "kind": "face",
+      "position": [0, 0, -26],
+      "axis": [0, 0, 1],
+      "note": "Battery underside on the tray floor"
+    },
+    {
+      "id": "fuse_mount",
+      "kind": "face",
+      "position": [-45, 22, -10],
+      "axis": [0, 1, 0],
+      "note": "Two M3 captive nuts carry the removable fuse shelf; fit them before the battery."
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [-25, -28, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [-25, 28, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "screw_3",
+      "kind": "hole",
+      "position": [25, -28, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "screw_4",
+      "kind": "hole",
+      "position": [25, 28, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "Fit two 20 mm wide hook-and-loop battery straps as separate consumables; neither glue nor an interference fit retains the pack. Select strap length after checking the actual pack and buckle. Install straps and battery before bolting the tray to the chassis; remove the four flange screws for service. Fit the battery with insulation intact and a removable fuse at its output. The pack does not directly power the DS3218 servos: a regulated 6 V rail is required. Check strap retention and tray deflection under the final robot load before use.",
+    "tolerance": "c",
+    "finish": "as printed; deburr and round every edge that touches the battery or strap",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance in the four mounting flanges"
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "PETG: 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the tray floor on the bed and support only the two outward mounting flanges; keep support out of the battery space and strap channels."
+      },
+      {
+        "op": "finish",
+        "note": "Remove supports, deburr the four mounting holes and smooth the battery-contact and strap-channel edges. Trial-fit the actual wrapped pack without compressing or puncturing it."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "box",
+        "size": [116, 44, 4],
+        "center": [0, 0, -28]
+      },
+      {
+        "op": "box",
+        "size": [116, 4, 30],
+        "center": [0, -20, -15]
+      },
+      {
+        "op": "box",
+        "size": [116, 4, 30],
+        "center": [0, 20, -15]
+      },
+      {
+        "op": "box",
+        "size": [70, 11, 4],
+        "center": [0, -26.5, -2]
+      },
+      {
+        "op": "box",
+        "size": [70, 11, 4],
+        "center": [0, 26.5, -2]
+      },
+      {
+        "op": "box",
+        "size": [4, 36, 15],
+        "center": [-56, 0, -19.5]
+      },
+      {
+        "op": "box",
+        "size": [4, 10, 15],
+        "center": [56, -13, -19.5]
+      },
+      {
+        "op": "box",
+        "size": [4, 10, 15],
+        "center": [56, 13, -19.5]
+      },
+      {
+        "op": "box",
+        "size": [21, 5.5, 24.5],
+        "center": [-25, -20.25, -18.75],
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [21, 5.5, 24.5],
+        "center": [-25, 20.25, -18.75],
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [21, 5.5, 24.5],
+        "center": [25, -20.25, -18.75],
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [21, 5.5, 24.5],
+        "center": [25, 20.25, -18.75],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-45, 23, -10],
+        "axis": [0, -1, 0],
+        "depth": 6
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [-41.65136843870017, -10],
+            [-43.32568421935009, -7.1],
+            [-46.67431578064991, -7.1],
+            [-48.34863156129983, -10],
+            [-46.67431578064992, -12.899999999999999],
+            [-43.32568421935009, -12.9]
+          ]
+        },
+        "height": 2.6,
+        "plane": "XZ",
+        "offset": 18.3,
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [6.700000000000003, 2.599999999999998, 11],
+        "center": [-45, 19.6, -4.5],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [45, 23, -10],
+        "axis": [0, -1, 0],
+        "depth": 6
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [48.34863156129983, -10],
+            [46.67431578064991, -7.1],
+            [43.32568421935009, -7.1],
+            [41.65136843870017, -10],
+            [43.32568421935008, -12.899999999999999],
+            [46.67431578064991, -12.9]
+          ]
+        },
+        "height": 2.6,
+        "plane": "XZ",
+        "offset": 18.3,
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [6.700000000000003, 2.599999999999998, 11],
+        "center": [45, 19.6, -4.5],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-25, -28, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-25, 28, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [25, -28, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [25, 28, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      }
+    ],
+    "color": "#353d47",
+    "derived": {
+      "hash": "678f957266d0acf2838c1894",
+      "bounds": {
+        "min": [-58, -32, -30],
+        "max": [58, 32, 0]
+      },
+      "volume_mm3": 44621.16,
+      "centerOfMass": [-1.124, -0.198, -18.022],
+      "inertia": [19052250.3, 60719935.2, 69689257.5, 9941.1, -49088.4, 103146],
+      "triangles": 1932
+    }
+  }
+}

@@ -1,0 +1,373 @@
+{
+  "id": "hexapod.tibia",
+  "name": "T2 structural tibia with fairing mounts",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 31.9
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [36, 47.5, 143]
+        },
+        "position": [4, 3.75, -50.5],
+        "color": "#444e5a"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Lower leg. The tibia servo stands in the cradle at the top with its horn bolted to the femur; the blade below ends in a peg for the foot. T2 adds a connected upper crossbar and lower boss for a separate removable shin fairing. Three M3 nuts load through tangent-side pockets; the cover carries no primary leg load. The original servo, opposite bearing and sole interfaces are unchanged.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 24.3,
+  "ports": [
+    {
+      "id": "servo",
+      "kind": "face",
+      "position": [0, -5, -10],
+      "axis": [0, -1, 0],
+      "note": "Tabs of the tibia servo"
+    },
+    {
+      "id": "pivot",
+      "kind": "hole",
+      "position": [0, 31.6, 0],
+      "axis": [0, 1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "foot",
+      "kind": "face",
+      "position": [0, 0, -112],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "fairing_1",
+      "kind": "face",
+      "position": [22, 15, -42],
+      "axis": [1, 0, 0],
+      "note": "Guard stand-off contact face"
+    },
+    {
+      "id": "fairing_nut_1",
+      "kind": "face",
+      "position": [19.7, 15, -42],
+      "axis": [-1, 0, 0],
+      "note": "Closed face of the side-loading nut pocket"
+    },
+    {
+      "id": "fairing_2",
+      "kind": "face",
+      "position": [22, -15, -42],
+      "axis": [1, 0, 0],
+      "note": "Guard stand-off contact face"
+    },
+    {
+      "id": "fairing_nut_2",
+      "kind": "face",
+      "position": [19.7, -15, -42],
+      "axis": [-1, 0, 0],
+      "note": "Closed face of the side-loading nut pocket"
+    },
+    {
+      "id": "fairing_3",
+      "kind": "face",
+      "position": [16, 0, -98],
+      "axis": [1, 0, 0],
+      "note": "Guard stand-off contact face"
+    },
+    {
+      "id": "fairing_nut_3",
+      "kind": "face",
+      "position": [9.7, 0, -98],
+      "axis": [-1, 0, 0],
+      "note": "Closed face of the side-loading nut pocket"
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "Insert the three fairing nuts before installing the guard. Use the modelled M3 × 20 screws; full nominal nut engagement leaves 0.8 mm tip protrusion. Do not substitute longer screws toward the servo case. The added nut pockets and guard mounts require an as-built strength/creep check; a collision-free model does not establish a structural rating.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.2,
+        "fit": "H12",
+        "note": "M3 close clearance"
+      },
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance"
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print on its side (blade flat on the bed) for strength along the leg."
+      },
+      {
+        "op": "insert",
+        "note": "An M3 nut into the pocket behind the pivot, before the servo is fitted."
+      },
+      {
+        "op": "insert",
+        "note": "Load three M3 hex nuts through the tangent-side slots, two in the upper crossbar and one in the lower blade boss. Their front faces seat against the closed pocket walls; check the 5.8 mm across-flats fit on a coupon."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "box",
+        "size": [28, 4, 66],
+        "center": [0, -3, -12]
+      },
+      {
+        "op": "box",
+        "size": [28, 4, 59],
+        "center": [0, 25.5, -15.5]
+      },
+      {
+        "op": "box",
+        "size": [28, 32.5, 4],
+        "center": [0, 11.25, -43]
+      },
+      {
+        "op": "box",
+        "size": [3.4000000000000004, 32.5, 59],
+        "center": [12.3, 11.25, -15.5]
+      },
+      {
+        "op": "box",
+        "size": [20.8, 6, 40.8],
+        "center": [0, -3, -10],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-5, -1, -34.75],
+        "axis": [0, -1, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-5, -1, 14.75],
+        "axis": [0, -1, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [5, -1, -34.75],
+        "axis": [0, -1, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [5, -1, 14.75],
+        "axis": [0, -1, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [0, 27.5, 0],
+        "axis": [0, -1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [3.348631561299829, 0],
+            [1.674315780649915, 2.8999999999999995],
+            [-1.6743157806499138, 2.9],
+            [-3.348631561299829, 4.1008909230696395e-16],
+            [-1.674315780649916, -2.899999999999999],
+            [1.674315780649915, -2.8999999999999995]
+          ]
+        },
+        "height": 2.6000000000000014,
+        "plane": "XZ",
+        "offset": 23.4,
+        "mode": "cut"
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [-14, -43],
+            [14, -43],
+            [17, -62],
+            [15, -86],
+            [10, -102],
+            [6, -112],
+            [-6, -112],
+            [-7.5, -100],
+            [-9, -84],
+            [-11.5, -62]
+          ]
+        },
+        "height": 10,
+        "plane": "XZ",
+        "offset": -5
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [-7, -51],
+            [8, -51],
+            [11, -62],
+            [9.5, -84],
+            [-3.5, -84],
+            [-6.5, -62]
+          ]
+        },
+        "height": 12,
+        "plane": "XZ",
+        "offset": -6,
+        "mode": "cut"
+      },
+      {
+        "op": "cylinder",
+        "radius": 3,
+        "height": 10.5,
+        "base": [0, 0, -122]
+      },
+      {
+        "op": "box",
+        "size": [11.4, 40, 10],
+        "center": [16.3, 0, -42]
+      },
+      {
+        "op": "cylinder",
+        "radius": 4.5,
+        "height": 9,
+        "base": [7, 0, -98],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [45, 15, -42],
+        "axis": [-1, 0, 0],
+        "depth": 60
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [18.34863156129983, -42],
+            [16.674315780649916, -39.1],
+            [13.325684219350086, -39.1],
+            [11.651368438700171, -42],
+            [13.325684219350084, -44.9],
+            [16.674315780649916, -44.9]
+          ]
+        },
+        "height": 2.6,
+        "plane": "YZ",
+        "offset": 17.1,
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [2.599999999999998, 7, 5.799999999999997],
+        "center": [18.4, 18.5, -42],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [45, -15, -42],
+        "axis": [-1, 0, 0],
+        "depth": 60
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [-11.651368438700171, -42],
+            [-13.325684219350086, -39.1],
+            [-16.674315780649913, -39.1],
+            [-18.34863156129983, -42],
+            [-16.674315780649916, -44.9],
+            [-13.325684219350086, -44.9]
+          ]
+        },
+        "height": 2.6,
+        "plane": "YZ",
+        "offset": 17.1,
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [2.599999999999998, 7, 5.799999999999997],
+        "center": [18.4, -18.5, -42],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [45, 0, -98],
+        "axis": [-1, 0, 0],
+        "depth": 60
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [3.348631561299829, -98],
+            [1.674315780649915, -95.1],
+            [-1.6743157806499138, -95.1],
+            [-3.348631561299829, -98],
+            [-1.674315780649916, -100.9],
+            [1.674315780649915, -100.9]
+          ]
+        },
+        "height": 2.6,
+        "plane": "YZ",
+        "offset": 7.1,
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [2.5999999999999996, 7, 5.800000000000011],
+        "center": [8.399999999999999, 3.5, -98],
+        "mode": "cut"
+      }
+    ],
+    "color": "#444e5a",
+    "derived": {
+      "hash": "868d2aa1bbfe2ba33dee58a6",
+      "bounds": {
+        "min": [-14, -20, -122],
+        "max": [22, 27.5, 21]
+      },
+      "volume_mm3": 31896.45,
+      "centerOfMass": [4.402, 7.184, -42.107],
+      "inertia": [41133904.9, 39590093.3, 7304011.7, 433717.3, -657786.2, -5516578.4],
+      "triangles": 2962
+    }
+  }
+}

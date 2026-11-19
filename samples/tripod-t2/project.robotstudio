@@ -1,0 +1,808 @@
+{
+  "format": "robot-studio-package/1",
+  "schema": "robot-studio/1",
+  "generator": "Robot Studio",
+  "project": {
+    "id": "sample-tripod-t2",
+    "name": "Tripod T2 · Gen 2",
+    "description": "Detailed three-legged Gen 2 robot: twelve removable body and roof panels, curved shin guards, 45 addressable lights, a front camera and ToF, nine bearing-supported servos, onboard computers and attached harnesses. Shared pose motions and firmware; dynamic walking and hardware endurance remain unvalidated. Hexapod H1 remains a separate sample.",
+    "createdAt": "2026-11-15T00:00:00.000Z",
+    "updatedAt": "2026-11-15T00:00:00.000Z"
+  },
+  "files": [
+    {
+      "path": "mechanical/assembly.json",
+      "holds": "project",
+      "kind": "assembly",
+      "title": "Assembly",
+      "summary": "546 parts in 15 sub-assemblies"
+    },
+    {
+      "path": "mechanical/mates.json",
+      "holds": "project",
+      "kind": "mates",
+      "title": "Mates and joints",
+      "summary": "502 mates, 9 joints"
+    },
+    {
+      "path": "mechanical/wires.json",
+      "holds": "parts",
+      "kind": "wires",
+      "title": "Wires",
+      "summary": "43 wires"
+    },
+    {
+      "path": "mechanical/motions/MO1.json",
+      "holds": "motion",
+      "kind": "motion",
+      "title": "Body breathe",
+      "summary": "6 s · 17 keyframes · repeats",
+      "id": "MO1"
+    },
+    {
+      "path": "mechanical/motions/MO2.json",
+      "holds": "motion",
+      "kind": "motion",
+      "title": "Survey turn",
+      "summary": "8 s · 17 keyframes · repeats",
+      "id": "MO2"
+    },
+    {
+      "path": "mechanical/motions/MO3.json",
+      "holds": "motion",
+      "kind": "motion",
+      "title": "Body lean",
+      "summary": "8 s · 17 keyframes · repeats",
+      "id": "MO3"
+    },
+    {
+      "path": "electrical/schematic/nets.json",
+      "holds": "project",
+      "kind": "nets",
+      "title": "Netlist",
+      "summary": "44 nets"
+    },
+    {
+      "path": "electrical/schematic/sheet.json",
+      "holds": "parts",
+      "kind": "schematic",
+      "title": "Schematic sheet",
+      "summary": "34 symbols"
+    },
+    {
+      "path": "electrical/pcb/board.json",
+      "holds": "project",
+      "kind": "pcb",
+      "title": "Board",
+      "summary": "100 × 80 mm · 0 footprints · 0 tracks"
+    },
+    {
+      "path": "code/U1/main.ino",
+      "holds": "code",
+      "kind": "code",
+      "title": "main.ino",
+      "summary": "65 lines",
+      "controller": "U1",
+      "file": "main.ino"
+    },
+    {
+      "path": "code/U2/main.py",
+      "holds": "code",
+      "kind": "code",
+      "title": "main.py",
+      "summary": "44 lines",
+      "controller": "U2",
+      "file": "main.py"
+    },
+    {
+      "path": "code/U1/poses.h",
+      "holds": "code",
+      "kind": "code",
+      "title": "poses.h",
+      "summary": "73 lines",
+      "controller": "U1",
+      "file": "poses.h"
+    },
+    {
+      "path": "code/U1/drivers.h",
+      "holds": "code",
+      "kind": "code",
+      "title": "drivers.h",
+      "summary": "65 lines",
+      "controller": "U1",
+      "file": "drivers.h"
+    },
+    {
+      "path": "code/U1/commands.h",
+      "holds": "code",
+      "kind": "code",
+      "title": "commands.h",
+      "summary": "3 lines",
+      "controller": "U1",
+      "file": "commands.h"
+    },
+    {
+      "path": "controls/controls.json",
+      "holds": "project",
+      "kind": "controls",
+      "title": "Controls",
+      "summary": "11 controls"
+    },
+    {
+      "path": "controls/connections.json",
+      "holds": "project",
+      "kind": "connections",
+      "title": "Connections",
+      "summary": "1 connection"
+    },
+    {
+      "path": "custom/hexapod.coxa-bracket.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Coxa bracket",
+      "summary": "3D print · PETG",
+      "id": "hexapod.coxa-bracket",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.femur-plate.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Femur plate (drive side)",
+      "summary": "3D print · PETG",
+      "id": "hexapod.femur-plate",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.femur-frame.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Femur frame (bearing side)",
+      "summary": "3D print · PETG",
+      "id": "hexapod.femur-frame",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.tibia.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 structural tibia with fairing mounts",
+      "summary": "3D print · PETG",
+      "id": "hexapod.tibia",
+      "scope": "project"
+    },
+    {
+      "path": "custom/hexapod.foot.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Foot",
+      "summary": "3D print · TPU",
+      "id": "hexapod.foot",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.plate-top.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 upper chassis",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.plate-top",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.plate-bottom.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 lower chassis",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.plate-bottom",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.collar.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 ventilated underbody frame",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.collar",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.body-panel.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 lower body armour panel",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.body-panel",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.dome-sector-camera.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 camera and front light panel",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.dome-sector-camera",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.upper-ring.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 status ring and roof rail",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.upper-ring",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.dome-sector.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 low-dome roof panel",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.dome-sector",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.dome-sector-diffuser.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 roof petal with diffuser service notches",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.dome-sector-diffuser",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.crown.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 bolted crown cap",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.crown",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.camera-cassette.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 camera cassette and stepped bezel",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.camera-cassette",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.lens-bezel-insert.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 lens bezel trim ring",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.lens-bezel-insert",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.power-data-hub.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 fixed power and data conduit hub",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.power-data-hub",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.front-diffuser-1.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 front light diffuser, row 1",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.front-diffuser-1",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.front-diffuser-2.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 front light diffuser, row 2",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.front-diffuser-2",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.status-ring-diffuser.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 removable frosted status-ring segment",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.status-ring-diffuser",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.shin-fairing.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 curved removable shin fairing",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.shin-fairing",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.shin-diffuser.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 curved shin light diffuser",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.shin-diffuser",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.power-deck.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 ventilated power tray",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.power-deck",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.electronics-deck.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 electronics mounting tray",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.electronics-deck",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.fuse-cradle.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 serviceable fuse cradle",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.fuse-cradle",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.range-sensor-pod.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 bolted front range-sensor pod",
+      "summary": "3D print · PETG",
+      "id": "tripod-t2.range-sensor-pod",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod.battery-cradle.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Battery cradle · 2S 2200 mAh",
+      "summary": "3D print · PETG",
+      "id": "tripod.battery-cradle",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod.pivot-m3x8.5.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 bearing journal, M3 × 8.5",
+      "summary": "CNC machining · 303 stainless steel",
+      "id": "tripod.pivot-m3x8.5",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod.pivot-m3x12.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 bearing journal, M3 × 12",
+      "summary": "CNC machining · 303 stainless steel",
+      "id": "tripod.pivot-m3x12",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod.inner-ring-shim.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "summary": "Laser cut · 301 stainless steel shim stock",
+      "id": "tripod.inner-ring-shim",
+      "scope": "project"
+    },
+    {
+      "path": "library/controller/tripod.controller.esp32-devkitc-32ue.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Espressif ESP32-DevKitC-32UE",
+      "summary": "Controllers",
+      "id": "tripod.controller.esp32-devkitc-32ue",
+      "scope": "project"
+    },
+    {
+      "path": "library/driver/tripod.driver.pca9685-815-revc.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Adafruit PCA9685 servo driver #815 rev C",
+      "summary": "Drivers",
+      "id": "tripod.driver.pca9685-815-revc",
+      "scope": "project"
+    },
+    {
+      "path": "library/sensor/tripod.sensor.mpu6050-3886.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Adafruit MPU-6050 #3886",
+      "summary": "Sensors",
+      "id": "tripod.sensor.mpu6050-3886",
+      "scope": "project"
+    },
+    {
+      "path": "library/power/tripod.power.pololu-d24v50f5-2851.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Pololu D24V50F5 5V regulator #2851",
+      "summary": "Power",
+      "id": "tripod.power.pololu-d24v50f5-2851",
+      "scope": "project"
+    },
+    {
+      "path": "library/comms/tripod.comms.taoglas-fxp73-ufl.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Taoglas FXP73.07.0100A Wi-Fi antenna",
+      "summary": "Communication",
+      "id": "tripod.comms.taoglas-fxp73-ufl",
+      "scope": "project"
+    },
+    {
+      "path": "library/passive/tripod.passive.panasonic-eeufr1c102.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Panasonic EEU-FR1C102 · 1000 µF 16 V",
+      "summary": "Passive components",
+      "id": "tripod.passive.panasonic-eeufr1c102",
+      "scope": "project"
+    },
+    {
+      "path": "library/sensor/tripod.sensor.camera-module-3-csi.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Raspberry Pi Camera Module 3 · CSI pins",
+      "summary": "Sensors",
+      "id": "tripod.sensor.camera-module-3-csi",
+      "scope": "project"
+    },
+    {
+      "path": "library/controller/tripod.controller.pi-zero2w-csi.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Raspberry Pi Zero 2 W (underside GPIO header)",
+      "summary": "Controllers",
+      "id": "tripod.controller.pi-zero2w-csi",
+      "scope": "project"
+    },
+    {
+      "path": "library/power/tripod.power.hobbywing-30603000-6v.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Hobbywing UBEC 30603000 · set to 6 V",
+      "summary": "Power",
+      "id": "tripod.power.hobbywing-30603000-6v",
+      "scope": "project"
+    },
+    {
+      "path": "library/power/tripod.power.littelfuse-fha-30a.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Littelfuse FHA holder with 30 A ATO fuse",
+      "summary": "Power",
+      "id": "tripod.power.littelfuse-fha-30a",
+      "scope": "project"
+    },
+    {
+      "path": "library/display/tripod.led.neopixel-2963-ring38.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "NeoPixel status ring · 38 pixels",
+      "summary": "Displays",
+      "id": "tripod.led.neopixel-2963-ring38",
+      "scope": "project"
+    },
+    {
+      "path": "library/display/tripod.led.neopixel-2963-single.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "NeoPixel light insert · one pixel",
+      "summary": "Displays",
+      "id": "tripod.led.neopixel-2963-single",
+      "scope": "project"
+    },
+    {
+      "path": "library/driver/tripod.driver.neodriver-5766.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Adafruit NeoDriver #5766",
+      "summary": "Drivers",
+      "id": "tripod.driver.neodriver-5766",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.spacer-pom-m2x12.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 insulating support · M2 × 12",
+      "summary": "CNC machining · POM (acetal)",
+      "id": "tripod-t2.spacer-pom-m2x12",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.spacer-pom-m2x12-neck.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 insulating support · M2 × 12 · header clearance neck",
+      "summary": "CNC machining · POM (acetal)",
+      "id": "tripod-t2.spacer-pom-m2x12-neck",
+      "scope": "project"
+    },
+    {
+      "path": "custom/tripod-t2.stud-m3x12.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "T2 deck joining stud · M3 × 12",
+      "summary": "CNC machining · Steel",
+      "id": "tripod-t2.stud-m3x12",
+      "scope": "project"
+    },
+    {
+      "path": "library/wire/tripod.wire.braided-signal.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Black sleeved signal lead",
+      "summary": "Wires",
+      "id": "tripod.wire.braided-signal",
+      "scope": "project"
+    },
+    {
+      "path": "library/wire/tripod.wire.braided-power-pair.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Black sleeved servo power pair",
+      "summary": "Wires",
+      "id": "tripod.wire.braided-power-pair",
+      "scope": "project"
+    },
+    {
+      "path": "library/wire/tripod.wire.control-bundle.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Black four-core control loom",
+      "summary": "Wires",
+      "id": "tripod.wire.control-bundle",
+      "scope": "project"
+    },
+    {
+      "path": "library/wire/tripod.wire.camera-ribbon.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Camera standard-to-mini FPC cable",
+      "summary": "Wires",
+      "id": "tripod.wire.camera-ribbon",
+      "scope": "project"
+    },
+    {
+      "path": "library/sensor/tripod.sensor.pololu-vl53l0x-2490.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Pololu #2490 VL53L0X range sensor",
+      "summary": "Sensors",
+      "id": "tripod.sensor.pololu-vl53l0x-2490",
+      "scope": "project"
+    },
+    {
+      "path": "library/power/power.battery.lipo-2s-2200.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "LiPo battery 2S 2200 mAh (7.4 V)",
+      "summary": "Power",
+      "id": "power.battery.lipo-2s-2200",
+      "scope": "library"
+    },
+    {
+      "path": "library/passive/passive.vishay.mrs25-1k.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Vishay MRS25 1 kΩ ±1% OE pull-up",
+      "summary": "Passive components",
+      "id": "passive.vishay.mrs25-1k",
+      "scope": "library"
+    },
+    {
+      "path": "library/motor/motor.servo.ds3218.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "DS3218 digital servo 20 kg",
+      "summary": "Motors",
+      "id": "motor.servo.ds3218",
+      "scope": "library"
+    },
+    {
+      "path": "library/bearing/bearing.ball.f693zz.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "F693ZZ flanged ball bearing 3×8×4",
+      "summary": "Bearings",
+      "id": "bearing.ball.f693zz",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m2x6.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M2×6 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m2x6",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m2x8.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M2×8 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m2x8",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m2x10.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M2×10 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m2x10",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x6.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×6 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x6",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x8.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×8 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x8",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x10.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×10 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x10",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x12.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×12 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x12",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x16.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×16 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x16",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.screw.shcs-m3x20.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×20 socket head cap screw",
+      "summary": "Fasteners",
+      "id": "fastener.screw.shcs-m3x20",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.nut.hex-m2.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M2 hex nut",
+      "summary": "Fasteners",
+      "id": "fastener.nut.hex-m2",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.nut.hex-m3.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3 hex nut",
+      "summary": "Fasteners",
+      "id": "fastener.nut.hex-m3",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.standoff.m3x10.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×10 hex standoff (female–female)",
+      "summary": "Fasteners",
+      "id": "fastener.standoff.m3x10",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.standoff.m3x30.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×30 hex standoff (female–female)",
+      "summary": "Fasteners",
+      "id": "fastener.standoff.m3x30",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.standoff.m3x10-mf.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×10 hex standoff (male–female)",
+      "summary": "Fasteners",
+      "id": "fastener.standoff.m3x10-mf",
+      "scope": "library"
+    },
+    {
+      "path": "library/fastener/fastener.standoff.m3x35-mf.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "M3×35 hex standoff (male–female)",
+      "summary": "Fasteners",
+      "id": "fastener.standoff.m3x35-mf",
+      "scope": "library"
+    },
+    {
+      "path": "library/transmission/transmission.horn.servo-25t-disc.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Servo horn 25T aluminium disc",
+      "summary": "Transmission",
+      "id": "transmission.horn.servo-25t-disc",
+      "scope": "library"
+    },
+    {
+      "path": "library/wire/wire.pair.18awg.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Wire pair 18 AWG (red / black)",
+      "summary": "Wires",
+      "id": "wire.pair.18awg",
+      "scope": "library"
+    },
+    {
+      "path": "library/wire/wire.pair.16awg.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Wire pair 16 AWG (red / black)",
+      "summary": "Wires",
+      "id": "wire.pair.16awg",
+      "scope": "library"
+    },
+    {
+      "path": "library/wire/wire.pair.12awg.json",
+      "holds": "module",
+      "kind": "library",
+      "title": "Wire pair 12 AWG (red / black)",
+      "summary": "Wires",
+      "id": "wire.pair.12awg",
+      "scope": "library"
+    }
+  ],
+  "settings": {
+    "projection": "first"
+  }
+}

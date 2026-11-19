@@ -1,0 +1,172 @@
+{
+  "id": "tripod-t2.power-data-hub",
+  "name": "T2 fixed power and data conduit hub",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 22.1
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [46, 46, 27]
+        },
+        "position": [0, 0, -13.5],
+        "color": "#242e3b"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Nonrotating hollow conduit below the upper chassis. Its bolted flange and two outside ribs support a 12 mm cable passage; it is not a slip ring or an electrical connector. Cables, grommet and strain relief are selected separately.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "structure",
+  "mass_g": 16.8,
+  "ports": [
+    {
+      "id": "top",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [20, 0, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [-9.999999999999996, 17.320508075688775, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "screw_3",
+      "kind": "hole",
+      "position": [-10.000000000000009, -17.32050807568877, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance; verify the printed coupon before assembly."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print on the flange with the tube pointing upward. Deburr the cable bore and fit a soft edge grommet before routing conductors."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove support and clean the clearance holes; retain the locating surfaces."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "revolve",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [6, -27],
+            [16, -27],
+            [16, -3],
+            [6, -3]
+          ]
+        },
+        "angle": 360
+      },
+      {
+        "op": "revolve",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [6, -3],
+            [23, -3],
+            [23, 0],
+            [6, 0]
+          ]
+        },
+        "angle": 360
+      },
+      {
+        "op": "revolve",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [6, -24],
+            [17.5, -24],
+            [17.5, -21],
+            [6, -21]
+          ]
+        },
+        "angle": 360
+      },
+      {
+        "op": "revolve",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [6, -13],
+            [17.5, -13],
+            [17.5, -10],
+            [6, -10]
+          ]
+        },
+        "angle": 360
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [20, 0, 1],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-9.999999999999996, 17.320508075688775, 1],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-10.000000000000009, -17.32050807568877, 1],
+        "axis": [0, 0, -1],
+        "depth": 5
+      }
+    ],
+    "color": "#242e3b",
+    "derived": {
+      "hash": "389a2549a4458226119456a5",
+      "bounds": {
+        "min": [-23, -23, -27],
+        "max": [23, 23, 0]
+      },
+      "volume_mm3": 22099.5,
+      "centerOfMass": [0, 0, -12.297],
+      "inertia": [3487205, 3487205, 3967879, 0, 0, 0],
+      "triangles": 2076
+    }
+  }
+}

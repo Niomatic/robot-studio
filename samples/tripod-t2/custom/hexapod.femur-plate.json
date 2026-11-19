@@ -1,0 +1,311 @@
+{
+  "id": "hexapod.femur-plate",
+  "name": "Femur plate (drive side)",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 9.33
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [105, 4, 50]
+        },
+        "position": [39.5, -30.5, 12],
+        "color": "#77828e"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Drive side of the femur: bolted to the femur servo horn at one end and to the tibia servo horn at the other, and screwed to the femur frame through the post.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 7.1,
+  "ports": [
+    {
+      "id": "horn",
+      "kind": "face",
+      "position": [0, -28.5, 0],
+      "axis": [0, 1, 0],
+      "note": "Sits on the femur servo horn"
+    },
+    {
+      "id": "horn_c",
+      "kind": "hole",
+      "position": [0, -32.5, 0],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "horn_1",
+      "kind": "hole",
+      "position": [7, -32.5, 0],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "horn_2",
+      "kind": "hole",
+      "position": [-7, -32.5, 0],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "horn_3",
+      "kind": "hole",
+      "position": [0, -32.5, 7],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "horn_4",
+      "kind": "hole",
+      "position": [0, -32.5, -7],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "knee",
+      "kind": "face",
+      "position": [80, -28.5, 0],
+      "axis": [0, 1, 0],
+      "note": "Carries the tibia servo horn"
+    },
+    {
+      "id": "knee_c",
+      "kind": "hole",
+      "position": [80, -32.5, 0],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "knee_1",
+      "kind": "hole",
+      "position": [87, -32.5, 0],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "knee_2",
+      "kind": "hole",
+      "position": [73, -32.5, 0],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "knee_3",
+      "kind": "hole",
+      "position": [80, -32.5, 7],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "knee_4",
+      "kind": "hole",
+      "position": [80, -32.5, -7],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "post",
+      "kind": "face",
+      "position": [60, -28.5, 28],
+      "axis": [0, 1, 0]
+    },
+    {
+      "id": "post_screw",
+      "kind": "hole",
+      "position": [60, -32.5, 28],
+      "axis": [0, -1, 0],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.2,
+        "fit": "H12",
+        "note": "M3 close clearance"
+      },
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance"
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print flat."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 13,
+        "height": 4,
+        "base": [0, -32.5, 0],
+        "axis": [0, 1, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 12,
+        "height": 4,
+        "base": [80, -32.5, 0],
+        "axis": [0, 1, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 9,
+        "height": 4,
+        "base": [60, -32.5, 28],
+        "axis": [0, 1, 0]
+      },
+      {
+        "op": "box",
+        "size": [80, 4, 10],
+        "center": [40, -30.5, 0]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [66.2117814289874, 4, 11],
+            "center": [33.1058907144937, -30.5, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": -25.016893478100023,
+            "axis": [0, 1, 0]
+          },
+          {
+            "op": "translate",
+            "by": [0, 0, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [34.40930106817051, 4, 11],
+            "center": [17.204650534085253, -30.5, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 54.46232220802562,
+            "axis": [0, 1, 0]
+          },
+          {
+            "op": "translate",
+            "by": [60, 0, 28]
+          }
+        ]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [0, -32.5, 0],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [7, -32.5, 0],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [-7, -32.5, 0],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [0, -32.5, 7],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [0, -32.5, -7],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [80, -32.5, 0],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [87, -32.5, 0],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [73, -32.5, 0],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [80, -32.5, 7],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [80, -32.5, -7],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [60, -32.5, 28],
+        "axis": [0, 1, 0],
+        "depth": 4.5
+      }
+    ],
+    "color": "#77828e",
+    "derived": {
+      "hash": "304ceeac964577ab4896eb48",
+      "bounds": {
+        "min": [-13, -32.5, -13],
+        "max": [92, -28.5, 37]
+      },
+      "volume_mm3": 9327.07,
+      "centerOfMass": [41.441, -30.5, 7.122],
+      "inertia": [1171666.5, 8943325.7, 7796531.4, 0, -625647.6, 0],
+      "triangles": 2752
+    }
+  }
+}

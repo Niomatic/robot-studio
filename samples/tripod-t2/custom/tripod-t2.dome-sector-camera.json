@@ -1,0 +1,541 @@
+{
+  "id": "tripod-t2.dome-sector-camera",
+  "name": "T2 camera and front light panel",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 7.15
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [21.679000000000002, 106.036, 40]
+        },
+        "position": [96.7095, 0, 20],
+        "color": "#e5e8ed"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Front frustum panel with a real camera cassette opening and four curved light windows. Each light has an internal adhesive seat for one short NeoPixel segment; the cassette remains bolted to the frame when this panel is removed.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 9.1,
+  "ports": [
+    {
+      "id": "seat_1",
+      "kind": "face",
+      "position": [93.96926207859084, -34.20201433256687, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [93.96926207859084, -34.20201433256687, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "seat_2",
+      "kind": "face",
+      "position": [93.96926207859084, 34.20201433256687, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [93.96926207859084, 34.20201433256687, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "light_1",
+      "kind": "face",
+      "position": [96.24306744527286, -35.98380842441027, 17],
+      "axis": [0.9366721892483977, -0.3502073812594674, 0],
+      "note": "Adhesive seat for a single-pixel flex strip, long axis tangential, width vertical."
+    },
+    {
+      "id": "light_2",
+      "kind": "face",
+      "position": [96.24306744527286, 35.98380842441027, 17],
+      "axis": [0.9366721892483977, 0.3502073812594674, 0],
+      "note": "Adhesive seat for a single-pixel flex strip, long axis tangential, width vertical."
+    },
+    {
+      "id": "light_3",
+      "kind": "face",
+      "position": [94.9317263803251, -35.493518090647015, 25],
+      "axis": [0.9366721892483977, -0.3502073812594674, 0],
+      "note": "Adhesive seat for a single-pixel flex strip, long axis tangential, width vertical."
+    },
+    {
+      "id": "light_4",
+      "kind": "face",
+      "position": [94.9317263803251, 35.493518090647015, 25],
+      "axis": [0.9366721892483977, 0.3502073812594674, 0],
+      "note": "Adhesive seat for a single-pixel flex strip, long axis tangential, width vertical."
+    },
+    {
+      "id": "diffuser_1",
+      "kind": "face",
+      "position": [98.46766389473781, -36.81555095490151, 17],
+      "axis": [0.9366721892483977, -0.3502073812594674, 0]
+    },
+    {
+      "id": "diffuser_2",
+      "kind": "face",
+      "position": [98.46766389473781, 36.81555095490151, 17],
+      "axis": [0.9366721892483977, 0.3502073812594674, 0]
+    },
+    {
+      "id": "diffuser_3",
+      "kind": "face",
+      "position": [97.15632282979004, -36.32526062113825, 25],
+      "axis": [0.9366721892483977, -0.3502073812594674, 0]
+    },
+    {
+      "id": "diffuser_4",
+      "kind": "face",
+      "position": [97.15632282979004, 36.32526062113825, 25],
+      "axis": [0.9366721892483977, 0.3502073812594674, 0]
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 1,
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance; verify the printed coupon before assembly."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print upright on the lower rim with supports beneath its two mounting tabs. Trial-fit the panel on the lower collar before painting."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove support and clean the clearance holes; retain the locating surfaces."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "revolve",
+            "sketch": {
+              "type": "polygon",
+              "points": [
+                [108, 0],
+                [101, 40],
+                [98.56352713949036, 40],
+                [105.56352713949036, 0]
+              ]
+            },
+            "angle": 58.8
+          },
+          {
+            "op": "rotate",
+            "angle": -29.4
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [11.700000000000003, 10, 3],
+            "center": [101.85, 0, 1.5]
+          },
+          {
+            "op": "rotate",
+            "angle": -20
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [11.700000000000003, 10, 3],
+            "center": [101.85, 0, 1.5]
+          },
+          {
+            "op": "rotate",
+            "angle": 20
+          }
+        ]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [93.96926207859084, -34.20201433256687, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [93.96926207859084, 34.20201433256687, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "box",
+        "size": [22, 26.4, 25.5],
+        "center": [101, 0, 17.75],
+        "mode": "cut"
+      },
+      {
+        "op": "cylinder",
+        "radius": 22.3,
+        "height": 14,
+        "base": [98, 0, 20],
+        "axis": [1, 0, 0],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "body",
+            "features": [
+              {
+                "op": "revolve",
+                "sketch": {
+                  "type": "polygon",
+                  "points": [
+                    [102.75, 14.5],
+                    [112, 14.5],
+                    [112, 19.5],
+                    [102.75, 19.5]
+                  ]
+                },
+                "angle": 14.729693376369651
+              },
+              {
+                "op": "rotate",
+                "angle": -7.364846688184826
+              }
+            ]
+          },
+          {
+            "op": "rotate",
+            "angle": -20.5
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "body",
+            "features": [
+              {
+                "op": "revolve",
+                "sketch": {
+                  "type": "polygon",
+                  "points": [
+                    [102.75, 14.5],
+                    [112, 14.5],
+                    [112, 19.5],
+                    [102.75, 19.5]
+                  ]
+                },
+                "angle": 14.729693376369651
+              },
+              {
+                "op": "rotate",
+                "angle": -7.364846688184826
+              }
+            ]
+          },
+          {
+            "op": "rotate",
+            "angle": 20.5
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "body",
+            "features": [
+              {
+                "op": "revolve",
+                "sketch": {
+                  "type": "polygon",
+                  "points": [
+                    [101.35, 22.5],
+                    [112, 22.5],
+                    [112, 27.5],
+                    [101.35, 27.5]
+                  ]
+                },
+                "angle": 14.928695265169821
+              },
+              {
+                "op": "rotate",
+                "angle": -7.464347632584911
+              }
+            ]
+          },
+          {
+            "op": "rotate",
+            "angle": -20.5
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "body",
+            "features": [
+              {
+                "op": "revolve",
+                "sketch": {
+                  "type": "polygon",
+                  "points": [
+                    [101.35, 22.5],
+                    [112, 22.5],
+                    [112, 27.5],
+                    [101.35, 27.5]
+                  ]
+                },
+                "angle": 14.928695265169821
+              },
+              {
+                "op": "rotate",
+                "angle": -7.464347632584911
+              }
+            ]
+          },
+          {
+            "op": "rotate",
+            "angle": 20.5
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "body",
+            "features": [
+              {
+                "op": "revolve",
+                "sketch": {
+                  "type": "polygon",
+                  "points": [
+                    [101.25, 13.5],
+                    [102.75, 13.5],
+                    [102.75, 20.5],
+                    [101.25, 20.5]
+                  ]
+                },
+                "angle": 16.91187017286886
+              },
+              {
+                "op": "rotate",
+                "angle": -8.45593508643443
+              }
+            ]
+          },
+          {
+            "op": "rotate",
+            "angle": -20.5
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "body",
+            "features": [
+              {
+                "op": "revolve",
+                "sketch": {
+                  "type": "polygon",
+                  "points": [
+                    [101.25, 13.5],
+                    [102.75, 13.5],
+                    [102.75, 20.5],
+                    [101.25, 20.5]
+                  ]
+                },
+                "angle": 16.91187017286886
+              },
+              {
+                "op": "rotate",
+                "angle": -8.45593508643443
+              }
+            ]
+          },
+          {
+            "op": "rotate",
+            "angle": 20.5
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "body",
+            "features": [
+              {
+                "op": "revolve",
+                "sketch": {
+                  "type": "polygon",
+                  "points": [
+                    [99.85, 21.5],
+                    [101.35, 21.5],
+                    [101.35, 28.5],
+                    [99.85, 28.5]
+                  ]
+                },
+                "angle": 17.14035382297276
+              },
+              {
+                "op": "rotate",
+                "angle": -8.57017691148638
+              }
+            ]
+          },
+          {
+            "op": "rotate",
+            "angle": -20.5
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "body",
+            "features": [
+              {
+                "op": "revolve",
+                "sketch": {
+                  "type": "polygon",
+                  "points": [
+                    [99.85, 21.5],
+                    [101.35, 21.5],
+                    [101.35, 28.5],
+                    [99.85, 28.5]
+                  ]
+                },
+                "angle": 17.14035382297276
+              },
+              {
+                "op": "rotate",
+                "angle": -8.57017691148638
+              }
+            ]
+          },
+          {
+            "op": "rotate",
+            "angle": 20.5
+          }
+        ]
+      },
+      {
+        "op": "hole",
+        "diameter": 4.8,
+        "at": [93.60567425821849, -43.89447221585809, 17],
+        "axis": [-0.9366721892483977, 0.3502073812594674, 0],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 4.8,
+        "at": [99.44246394587627, -28.28326906171813, 17],
+        "axis": [-0.9366721892483977, 0.3502073812594674, 0],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 4.8,
+        "at": [99.44246394587627, 28.28326906171813, 17],
+        "axis": [-0.9366721892483977, -0.3502073812594674, 0],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 4.8,
+        "at": [93.60567425821849, 43.89447221585809, 17],
+        "axis": [-0.9366721892483977, -0.3502073812594674, 0],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 4.8,
+        "at": [92.29433319327073, -43.40418188209483, 25],
+        "axis": [-0.9366721892483977, 0.3502073812594674, 0],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 4.8,
+        "at": [98.13112288092852, -27.792978727954875, 25],
+        "axis": [-0.9366721892483977, 0.3502073812594674, 0],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 4.8,
+        "at": [98.13112288092852, 27.792978727954875, 25],
+        "axis": [-0.9366721892483977, -0.3502073812594674, 0],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 4.8,
+        "at": [92.29433319327073, 43.40418188209483, 25],
+        "axis": [-0.9366721892483977, -0.3502073812594674, 0],
+        "depth": 7
+      },
+      {
+        "op": "box",
+        "size": [4, 50, 2],
+        "center": [96, 0, 39]
+      }
+    ],
+    "color": "#e5e8ed",
+    "derived": {
+      "hash": "e52f269369a7328de0eafe7e",
+      "bounds": {
+        "min": [85.87, -53.018, 0],
+        "max": [107.549, 53.018, 40]
+      },
+      "volume_mm3": 7149.72,
+      "centerOfMass": [96.34, 0, 19.191],
+      "inertia": [10120303.1, 1372682.2, 8982679.6, 0.8, 152310.1, -0.5],
+      "triangles": 3344
+    }
+  }
+}

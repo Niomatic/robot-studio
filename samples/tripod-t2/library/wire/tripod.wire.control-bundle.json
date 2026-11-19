@@ -1,0 +1,30 @@
+{
+  "id": "tripod.wire.control-bundle",
+  "name": "Black four-core control loom",
+  "domain": "mechanical",
+  "category": "wire",
+  "specs": {
+    "conductors": 4,
+    "gauge_awg": 26,
+    "outer_diameter_mm": 3.2,
+    "min_bend_radius_mm": 7
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 1.6,
+          "height": 40
+        },
+        "position": [0, 0, 0],
+        "rotation": [0, 90, 0],
+        "color": "#20252d",
+        "material": "rubber"
+      }
+    ]
+  },
+  "description": "Flexible black sleeved loom. Conductor count and gauge describe the intended harness; insulation diameter, sleeve fit, bend radius and current-temperature rating need confirmation on the actual wire. Positive servo rails are split from PWM and never pass through the driver power headers.",
+  "refPrefix": "W",
+  "group": "wiring"
+}

@@ -1,0 +1,647 @@
+{
+  "id": "tripod-t2.power-deck",
+  "name": "T2 ventilated power tray",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 53.79
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [135.10399999999998, 136, 8]
+        },
+        "position": [-0.4480000000000004, 0, 0],
+        "color": "#3d4755"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Lower power tray supports three separate UBEC cases in open guides and a 5 V light regulator on sourced mounting holes. Two actual 2.5 mm cable ties retain each UBEC; no case screw or heat rating is invented. Three M3 studs join its lower 10 mm supports to the upper deck posts.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 41,
+  "ports": [
+    {
+      "id": "post_1",
+      "kind": "face",
+      "position": [30, 0, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "upper_1",
+      "kind": "face",
+      "position": [30, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "post_2",
+      "kind": "face",
+      "position": [-14.999999999999993, 25.98076211353316, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "upper_2",
+      "kind": "face",
+      "position": [-14.999999999999993, 25.98076211353316, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "post_3",
+      "kind": "face",
+      "position": [-15.000000000000014, -25.980762113533153, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "upper_3",
+      "kind": "face",
+      "position": [-15.000000000000014, -25.980762113533153, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "site_ubec1",
+      "kind": "face",
+      "position": [20, 34.64101615137754, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "site_ubec2",
+      "kind": "face",
+      "position": [-40, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "site_ubec3",
+      "kind": "face",
+      "position": [20, -34.64101615137754, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "site_ledBuck",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "support_ledBuck_1",
+      "kind": "face",
+      "position": [-6.731, -8.001, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "module_screw_ledBuck_1",
+      "kind": "hole",
+      "position": [-6.731, -8.001, 13.57],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "base_screw_ledBuck_1",
+      "kind": "hole",
+      "position": [-6.731, -8.001, -3],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "support_ledBuck_2",
+      "kind": "face",
+      "position": [6.731, 8.001, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "module_screw_ledBuck_2",
+      "kind": "hole",
+      "position": [6.731, 8.001, 13.57],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "base_screw_ledBuck_2",
+      "kind": "hole",
+      "position": [6.731, 8.001, -3],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "The servo case windows are mandatory: their shafts and cases occupy this height. Fit two real ties per UBEC with its labels and DIP switches accessible. Source case envelopes do not certify lead bend space or thermal performance. The regulator has 12 mm insulating supports; the 1 mm underside counterbores leave 3 mm tray floor under each support screw.",
+    "tolerance": "c",
+    "finish": "Deburred; electrical contact and tie edges smooth.",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 deck clearance."
+      },
+      {
+        "feature": "hole",
+        "diameter": 2.2,
+        "fit": "H12",
+        "note": "M2 support screw clearance."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "PETG, 0.2 mm layers, at least five walls and 40 % infill. Print flat. Keep supports out of the six UBEC tie paths and the regulator counterbores."
+      },
+      {
+        "op": "deburr",
+        "note": "Clean drilled holes and counterbores; remove sharp wire-contact edges. Trial-fit the exact purchased variants."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 68,
+        "height": 4,
+        "base": [0, 0, -4]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [47, 2, 4.1],
+            "center": [0, -17.65, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [47, 2, 4.1],
+            "center": [0, 17.65, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [-23.05, -15.325, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [-23.05, 15.325, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [23.05, -15.325, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [23.05, 15.325, 1.95]
+          },
+          {
+            "op": "rotate",
+            "angle": 60
+          },
+          {
+            "op": "translate",
+            "by": [20, 34.64101615137754, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [47, 2, 4.1],
+            "center": [0, -17.65, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [47, 2, 4.1],
+            "center": [0, 17.65, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [-23.05, -15.325, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [-23.05, 15.325, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [23.05, -15.325, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [23.05, 15.325, 1.95]
+          },
+          {
+            "op": "rotate",
+            "angle": 180
+          },
+          {
+            "op": "translate",
+            "by": [-40, 0, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [47, 2, 4.1],
+            "center": [0, -17.65, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [47, 2, 4.1],
+            "center": [0, 17.65, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [-23.05, -15.325, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [-23.05, 15.325, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [23.05, -15.325, 1.95]
+          },
+          {
+            "op": "box",
+            "size": [2, 6.649999999999999, 4.1],
+            "center": [23.05, 15.325, 1.95]
+          },
+          {
+            "op": "rotate",
+            "angle": 300
+          },
+          {
+            "op": "translate",
+            "by": [20, -34.64101615137754, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [42, 22, 10],
+            "center": [65, 0, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 0
+          },
+          {
+            "op": "translate",
+            "by": [0, 0, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [42, 22, 10],
+            "center": [65, 0, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 120
+          },
+          {
+            "op": "translate",
+            "by": [0, 0, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [42, 22, 10],
+            "center": [65, 0, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 240
+          },
+          {
+            "op": "translate",
+            "by": [0, 0, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [30, 0, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-14.999999999999993, 25.98076211353316, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-15.000000000000014, -25.980762113533153, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [-12, -18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 60
+          },
+          {
+            "op": "translate",
+            "by": [20, 34.64101615137754, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [-12, 18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 60
+          },
+          {
+            "op": "translate",
+            "by": [20, 34.64101615137754, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [12, -18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 60
+          },
+          {
+            "op": "translate",
+            "by": [20, 34.64101615137754, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [12, 18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 60
+          },
+          {
+            "op": "translate",
+            "by": [20, 34.64101615137754, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [-12, -18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 180
+          },
+          {
+            "op": "translate",
+            "by": [-40, 0, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [-12, 18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 180
+          },
+          {
+            "op": "translate",
+            "by": [-40, 0, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [12, -18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 180
+          },
+          {
+            "op": "translate",
+            "by": [-40, 0, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [12, 18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 180
+          },
+          {
+            "op": "translate",
+            "by": [-40, 0, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [-12, -18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 300
+          },
+          {
+            "op": "translate",
+            "by": [20, -34.64101615137754, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [-12, 18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 300
+          },
+          {
+            "op": "translate",
+            "by": [20, -34.64101615137754, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [12, -18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 300
+          },
+          {
+            "op": "translate",
+            "by": [20, -34.64101615137754, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [2.8000000000000007, 2.8500000000000014, 10],
+            "center": [12, 18.075, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 300
+          },
+          {
+            "op": "translate",
+            "by": [20, -34.64101615137754, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [-6.731, -8.001, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 4.2,
+        "at": [-6.731, -8.001, -4.1],
+        "axis": [0, 0, 1],
+        "depth": 1.1
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [6.731, 8.001, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 4.2,
+        "at": [6.731, 8.001, -4.1],
+        "axis": [0, 0, 1],
+        "depth": 1.1
+      }
+    ],
+    "color": "#3d4755",
+    "derived": {
+      "hash": "db89db008d505e4f6f8ce7ff",
+      "bounds": {
+        "min": [-68, -68, -4],
+        "max": [67.104, 68, 4]
+      },
+      "volume_mm3": 53793.39,
+      "centerOfMass": [0, 0, -1.815],
+      "inertia": [59475673.3, 59476618.5, 118733018.1, 2720.6, 0, 0],
+      "triangles": 2260
+    }
+  }
+}

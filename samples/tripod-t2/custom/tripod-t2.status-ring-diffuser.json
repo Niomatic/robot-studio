@@ -1,0 +1,130 @@
+{
+  "id": "tripod-t2.status-ring-diffuser",
+  "name": "T2 removable frosted status-ring segment",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 1.62
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [51.84199999999999, 179.636, 6.1]
+        },
+        "position": [78.429, 0, 3.05],
+        "color": "#e6f1ef"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "One of three curved translucent-PETG status-ring lenses. A 1.2 mm skin clears the sourced pixels; two integral ears sit on the roof rail with a nominal 0.1 mm removable-adhesive bond line. The matching roof petals have clearance notches, so the lens can be released after the roof is opened without pulling the strip.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 2.1,
+  "ports": [
+    {
+      "id": "seat_1",
+      "kind": "face",
+      "position": [90.44951714625766, -42.177302521721806, 5],
+      "axis": [0, 0, -1],
+      "note": "Bond-line datum; the printed ear underside is0.1 mm above this point."
+    },
+    {
+      "id": "seat_2",
+      "kind": "face",
+      "position": [90.44951714625766, 42.177302521721806, 5],
+      "axis": [0, 0, -1],
+      "note": "Bond-line datum; the printed ear underside is0.1 mm above this point."
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 1,
+    "note": "Nominal radii103.15–104.35 mm; the pixel envelope ends at102.875, leaving0.275 mm radial air clearance. Each segment spans118.8 degrees, leaving1.2 degree service seams. Its two5 mm-wide ears start0.1 mm above the rail face: use removable neutral-cure silicone or another tested compatible optical-assembly adhesive. The nominal0.1 mm film is a fit allowance, not an adhesive-strength rating. Test heat, retention, transmission and circumferential uniformity with the actual strip; this is not a waterproof or photometrically rated luminaire.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "steps": [
+      {
+        "op": "print",
+        "note": "Natural translucent PETG, 0.12–0.2 mm layers, fully solid. Print on the lower ring edge; support only the two inward ears. Trial-fit a short section and both adhesive pads before making all three segments."
+      },
+      {
+        "op": "finish",
+        "note": "Remove support without thinning the ears. Frost the exterior uniformly if required. Keep paint, opaque adhesive and debris out of the optical cavity."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "revolve",
+            "sketch": {
+              "type": "polygon",
+              "points": [
+                [103.15, 0],
+                [104.35, 0],
+                [104.35, 6.1],
+                [103.15, 6.1]
+              ]
+            },
+            "angle": 118.8
+          },
+          {
+            "op": "rotate",
+            "angle": -59.4
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [5, 5, 1],
+            "center": [101.5, 0, 5.6]
+          },
+          {
+            "op": "rotate",
+            "angle": -25
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [5, 5, 1],
+            "center": [101.5, 0, 5.6]
+          },
+          {
+            "op": "rotate",
+            "angle": 25
+          }
+        ]
+      }
+    ],
+    "color": "#e6f1ef",
+    "material": "emissive",
+    "derived": {
+      "hash": "ae2d10e5ce33a3f68d3adf19",
+      "bounds": {
+        "min": [52.508, -89.818, 0],
+        "max": [104.35, 89.818, 6.1]
+      },
+      "volume_mm3": 1616.08,
+      "centerOfMass": [86.279, 0, 3.115],
+      "inertia": [4974114.1, 379456.4, 5343273.4, 0, -561.7, 0],
+      "triangles": 238
+    }
+  }
+}

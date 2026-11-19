@@ -1,0 +1,213 @@
+{
+  "id": "tripod-t2.range-sensor-pod",
+  "name": "T2 bolted front range-sensor pod",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 0.91
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [10, 48, 15.5]
+        },
+        "position": [110, 0, -3.25],
+        "color": "#26313e"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "A removable open-front ToF pod fastened to two real spotfaced seats on the black collar. The board is turned 90 degrees in its own plane, leaving its optical package unobstructed and its pin row accessible for a soldered four-wire lead. Two M2 screws support the purchased board; the printed housing stays outside X108 below the collar.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 0.7,
+  "ports": [
+    {
+      "id": "seat_1",
+      "kind": "face",
+      "position": [105, -20, 2.5],
+      "axis": [-1, 0, 0]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [108, -20, 2.5],
+      "axis": [1, 0, 0],
+      "diameter": 3
+    },
+    {
+      "id": "seat_2",
+      "kind": "face",
+      "position": [105, 20, 2.5],
+      "axis": [-1, 0, 0]
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [108, 20, 2.5],
+      "axis": [1, 0, 0],
+      "diameter": 3
+    },
+    {
+      "id": "sensor",
+      "kind": "face",
+      "position": [112, 0, -3.5080000000000098],
+      "axis": [1, 0, 0]
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "The optical aperture is open: no cover-glass or weather-sealing claim. Check the actual sensor field of view, crosstalk and mounting calibration after assembly. Do not coat or cover the optical package.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 2.2,
+        "fit": "H12",
+        "note": "M2 sensor clearance"
+      },
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 collar mounting clearance"
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Lay the rear panel on the bed with the open optical side upward. Support the two outer mounting ears and clean the M2/M3 holes. Trial-fit the actual board and solder its lead before installation."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove support and clean the clearance holes; retain the locating surfaces."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "box",
+        "size": [2, 20, 14.5],
+        "center": [109, 0, -3.75]
+      },
+      {
+        "op": "box",
+        "size": [7, 23, 0.5],
+        "center": [111.5, 0, -10.75]
+      },
+      {
+        "op": "box",
+        "size": [7, 1.5, 14.5],
+        "center": [111.5, -10.75, -3.75]
+      },
+      {
+        "op": "box",
+        "size": [7, 1.5, 14.5],
+        "center": [111.5, 10.75, -3.75]
+      },
+      {
+        "op": "box",
+        "size": [2, 16, 2.5],
+        "center": [109, -16, 2.25]
+      },
+      {
+        "op": "box",
+        "size": [2, 16, 2.5],
+        "center": [109, 16, 2.25]
+      },
+      {
+        "op": "box",
+        "size": [3, 8, 4],
+        "center": [106.5, -20, 2.5]
+      },
+      {
+        "op": "box",
+        "size": [3, 8, 4],
+        "center": [106.5, 20, 2.5]
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 2.5,
+        "base": [109.5, -6.35, 0.3019999999999903],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 2.5,
+        "base": [109.5, 6.35, 0.3019999999999903],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [113.1, -6.35, 0.3019999999999903],
+        "axis": [-1, 0, 0],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [113.1, 6.35, 0.3019999999999903],
+        "axis": [-1, 0, 0],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [109, -20, 2.5],
+        "axis": [-1, 0, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [109, 20, 2.5],
+        "axis": [-1, 0, 0],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 6.3,
+        "at": [108, -20, 2.5],
+        "axis": [1, 0, 0],
+        "depth": 12
+      },
+      {
+        "op": "hole",
+        "diameter": 6.3,
+        "at": [108, 20, 2.5],
+        "axis": [1, 0, 0],
+        "depth": 12
+      },
+      {
+        "op": "box",
+        "size": [3.5, 24, 5.5],
+        "center": [108.75, 0, -8.75],
+        "mode": "cut"
+      }
+    ],
+    "color": "#26313e",
+    "derived": {
+      "hash": "49d85edd16cb22f95fb9933b",
+      "bounds": {
+        "min": [105, -24, -11],
+        "max": [115, 24, 4.5]
+      },
+      "volume_mm3": 913.29,
+      "centerOfMass": [109.708, 0, -1.412],
+      "inertia": [133428.2, 19768.2, 122925.2, 0, 4514.2, 0],
+      "triangles": 1480
+    }
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "id": "tripod-t2.upper-ring",
+  "name": "T2 status ring and roof rail",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 25.33
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [201.212, 201.3, 5]
+        },
+        "position": [0.044000000000004036, 0, 2.5],
+        "color": "#242e3b"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Six-column roof rail with an exposed adhesive seat for the sourced 38-pixel light strip. Its 100.65 mm outside radius leaves a nominal 0.225 mm adhesive bond line behind the PCB inner face, without hiding the LEDs behind opaque plastic. The twelve roof screws have real through holes.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 19.3,
+  "ports": [
+    {
+      "id": "post_1",
+      "kind": "face",
+      "position": [71.88010851410841, 41.49999999999999, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [71.88010851410841, 41.49999999999999, 5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_2",
+      "kind": "face",
+      "position": [5.082284216461516e-15, 83, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [5.082284216461516e-15, 83, 5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_3",
+      "kind": "face",
+      "position": [-71.88010851410841, 41.49999999999999, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_3",
+      "kind": "hole",
+      "position": [-71.88010851410841, 41.49999999999999, 5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_4",
+      "kind": "face",
+      "position": [-71.8801085141084, -41.50000000000001, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_4",
+      "kind": "hole",
+      "position": [-71.8801085141084, -41.50000000000001, 5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_5",
+      "kind": "face",
+      "position": [-1.5246852649384545e-14, -83, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_5",
+      "kind": "hole",
+      "position": [-1.5246852649384545e-14, -83, 5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_6",
+      "kind": "face",
+      "position": [71.88010851410839, -41.500000000000036, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_6",
+      "kind": "hole",
+      "position": [71.88010851410839, -41.500000000000036, 5],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "roof_1_1",
+      "kind": "face",
+      "position": [90.21049159544721, -32.8339337592642, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_1_2",
+      "kind": "face",
+      "position": [90.21049159544721, 32.8339337592642, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_2_1",
+      "kind": "face",
+      "position": [73.54026653942189, 61.70761052990777, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_2_2",
+      "kind": "face",
+      "position": [16.67022505602532, 94.54154428917197, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_3_1",
+      "kind": "face",
+      "position": [-16.67022505602531, 94.54154428917197, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_3_2",
+      "kind": "face",
+      "position": [-73.54026653942188, 61.70761052990779, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_4_1",
+      "kind": "face",
+      "position": [-90.2104915954472, 32.83393375926421, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_4_2",
+      "kind": "face",
+      "position": [-90.21049159544721, -32.83393375926419, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_5_1",
+      "kind": "face",
+      "position": [-73.5402665394219, -61.70761052990777, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_5_2",
+      "kind": "face",
+      "position": [-16.670225056025313, -94.54154428917197, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_6_1",
+      "kind": "face",
+      "position": [16.670225056025277, -94.54154428917198, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "roof_6_2",
+      "kind": "face",
+      "position": [73.54026653942186, -61.7076105299078, 5],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "light_strip",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1],
+      "note": "The ring flex strip uses this same project frame and starts at the service seam."
+    },
+    {
+      "id": "diffuser_1",
+      "kind": "face",
+      "position": [90.44951714625766, -42.177302521721806, 5],
+      "axis": [0, 0, 1],
+      "note": "Adhesive datum: the diffuser ear starts 0.1 mm above this rail face."
+    },
+    {
+      "id": "diffuser_2",
+      "kind": "face",
+      "position": [-8.698143126216292, 99.4202308695562, 5],
+      "axis": [0, 0, 1],
+      "note": "Adhesive datum: the diffuser ear starts 0.1 mm above this rail face."
+    },
+    {
+      "id": "diffuser_3",
+      "kind": "face",
+      "position": [-81.7513740200414, -57.24292834783437, 5],
+      "axis": [0, 0, 1],
+      "note": "Adhesive datum: the diffuser ear starts 0.1 mm above this rail face."
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "The LED strip neutral radius is 101 mm and its 633.333 mm length leaves approximately 1.27 mm service gap. Use a nominal 0.225 mm radial adhesive bond line; verify the reel dimensions and adhesive system. The 8.4 mm rear service opening lets both flex-strip leads turn inward without crossing plastic. Secure their strain relief separately and keep adhesive off exposed pads. Do not bridge power pads with conductive trim.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance; verify the printed coupon before assembly."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print flat with the arms on the bed; avoid support in the light-strip seat. Fit the strip after finishing and leave its service seam accessible."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove support and clean the clearance holes; retain the locating surfaces."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "revolve",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [94, 0],
+            [100.65, 0],
+            [100.65, 5],
+            [94, 5]
+          ]
+        },
+        "angle": 360
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [21, 12, 5],
+            "center": [87.5, 0, 2.5]
+          },
+          {
+            "op": "rotate",
+            "angle": 30
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [21, 12, 5],
+            "center": [87.5, 0, 2.5]
+          },
+          {
+            "op": "rotate",
+            "angle": 90
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [21, 12, 5],
+            "center": [87.5, 0, 2.5]
+          },
+          {
+            "op": "rotate",
+            "angle": 150
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [21, 12, 5],
+            "center": [87.5, 0, 2.5]
+          },
+          {
+            "op": "rotate",
+            "angle": 210
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [21, 12, 5],
+            "center": [87.5, 0, 2.5]
+          },
+          {
+            "op": "rotate",
+            "angle": 270
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [21, 12, 5],
+            "center": [87.5, 0, 2.5]
+          },
+          {
+            "op": "rotate",
+            "angle": 330
+          }
+        ]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [71.88010851410841, 41.49999999999999, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [5.082284216461516e-15, 83, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-71.88010851410841, 41.49999999999999, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-71.8801085141084, -41.50000000000001, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-1.5246852649384545e-14, -83, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [71.88010851410839, -41.500000000000036, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [90.21049159544721, -32.8339337592642, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [90.21049159544721, 32.8339337592642, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [73.54026653942189, 61.70761052990777, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [16.67022505602532, 94.54154428917197, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-16.67022505602531, 94.54154428917197, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-73.54026653942188, 61.70761052990779, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-90.2104915954472, 32.83393375926421, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-90.21049159544721, -32.83393375926419, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-73.5402665394219, -61.70761052990777, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-16.670225056025313, -94.54154428917197, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [16.670225056025277, -94.54154428917198, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [73.54026653942186, -61.7076105299078, 6],
+        "axis": [0, 0, -1],
+        "depth": 7
+      },
+      {
+        "op": "box",
+        "size": [12, 8.4, 6],
+        "center": [-96, 0, 2.5],
+        "mode": "cut"
+      }
+    ],
+    "color": "#242e3b",
+    "derived": {
+      "hash": "65ee0b5f982f2f0a1d9d52e0",
+      "bounds": {
+        "min": [-100.562, -100.65, 0],
+        "max": [100.65, 100.65, 5]
+      },
+      "volume_mm3": 25333.23,
+      "centerOfMass": [1.073, 0, 2.5],
+      "inertia": [115390039.8, 112716734.5, 228001219.1, 0, 0, 0],
+      "triangles": 4272
+    }
+  }
+}

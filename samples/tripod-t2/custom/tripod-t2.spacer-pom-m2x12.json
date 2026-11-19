@@ -1,0 +1,100 @@
+{
+  "id": "tripod-t2.spacer-pom-m2x12",
+  "name": "T2 insulating support · M2 × 12",
+  "domain": "mechanical",
+  "category": "fastener",
+  "specs": {
+    "material": "POM",
+    "outer_mm": 4,
+    "top_diameter_mm": 4,
+    "length_mm": 12,
+    "thread": "M2×0.4",
+    "volume_cm3": 0.11
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [4, 4, 12]
+        },
+        "position": [0, 0, 6],
+        "color": "#ecebe4"
+      }
+    ]
+  },
+  "description": "Custom machined POM support, Ø4 × 12 with an M2 × 0.4 through thread. Opposed top and bottom screws share one thread; check their measured tip separation before assembly.",
+  "refPrefix": "F",
+  "group": "electronics",
+  "mass_g": 0.2,
+  "ports": [
+    {
+      "id": "bottom",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "top",
+      "kind": "face",
+      "position": [0, 0, 12],
+      "axis": [0, 0, 1]
+    }
+  ],
+  "manufacturing": {
+    "process": "cnc",
+    "material": "POM (acetal)",
+    "tolerance": "m",
+    "finish": "Deburred, insulating surfaces clean",
+    "revision": "A",
+    "stock": {
+      "form": "rod",
+      "size": [5]
+    },
+    "steps": [
+      {
+        "op": "turn",
+        "note": "Turn Ø4 × 12 mm, faces square; finish the upper 3 mm at Ø4. Drill and tap M2 × 0.4 through; measure full length and trial-fit the actual screws."
+      },
+      {
+        "op": "deburr",
+        "note": "Clean all swarf from the thread. Do not substitute a conductive spacer beside signal headers. Check actual header clearance and thread retention without overtightening the thin neck."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 9,
+        "base": [0, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 3.0999999999999996,
+        "base": [0, 0, 8.9]
+      },
+      {
+        "op": "hole",
+        "diameter": 2,
+        "at": [0, 0, -1],
+        "axis": [0, 0, 1],
+        "depth": 14
+      }
+    ],
+    "color": "#ecebe4",
+    "derived": {
+      "hash": "530808bf5b37b7f99825e51e",
+      "bounds": {
+        "min": [-2, -2, 0],
+        "max": [2, 2, 12]
+      },
+      "volume_mm3": 113.1,
+      "centerOfMass": [0, 0, 6],
+      "inertia": [1498.5, 1498.5, 282.7, 0, 0, 0],
+      "triangles": 408
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "tripod-t2.front-diffuser-1",
+  "name": "T2 front light diffuser, row 1",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 0.1
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.4909999999999997, 27.064, 4.799999999999999]
+        },
+        "position": [105.0995, 0, 17],
+        "color": "#e5f0ed"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "A curved translucent-PETG lens over one real pixel segment, following the body frustum. The lens has a service clearance in the light window and is retained with removable clear silicone. Optical uniformity is a prototype test, not a claimed rating.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 0.1,
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [105.125, 0, 17],
+      "axis": [-1, 0, 0]
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 1,
+    "note": "Apply removable clear silicone at the perimeter clearance only, leaving the LED and its solder joints free. The rendering colour does not prove light transmission or an IP rating.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "steps": [
+      {
+        "op": "print",
+        "note": "Translucent natural PETG, 0.2 mm layers, fully solid. Print on one long edge and polish only the outer surface. Test light diffusion on a coupon first."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "revolve",
+            "sketch": {
+              "type": "polygon",
+              "points": [
+                [105.545, 14.6],
+                [106.34500000000001, 14.6],
+                [105.50500000000001, 19.4],
+                [104.705, 19.4]
+              ]
+            },
+            "angle": 14.62058453654469
+          },
+          {
+            "op": "rotate",
+            "angle": -7.310292268272345
+          }
+        ]
+      }
+    ],
+    "color": "#e5f0ed",
+    "material": "emissive",
+    "derived": {
+      "hash": "35107f2c5f5c02bdff51ec1b",
+      "bounds": {
+        "min": [103.854, -13.532, 14.6],
+        "max": [106.345, 13.532, 19.4]
+      },
+      "volume_mm3": 103.4,
+      "centerOfMass": [105.24, 0, 16.997],
+      "inertia": [6426.4, 216.8, 6246.2, 0, 34.6, 0],
+      "triangles": 88
+    }
+  }
+}

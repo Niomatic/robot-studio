@@ -1,0 +1,325 @@
+{
+  "id": "tripod-t2.plate-bottom",
+  "name": "T2 lower chassis",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 55.89
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [154.5, 171.904, 4]
+        },
+        "position": [18.75, 0, -2],
+        "color": "#343d49"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Lower chassis supports every coxa opposite its servo horn and holds the separate underbody battery cradle. Three 30 mm frame posts tie it to the upper chassis.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 42.6,
+  "ports": [
+    {
+      "id": "post_1",
+      "kind": "face",
+      "position": [20.000000000000004, 34.64101615137754, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "post_screw_1",
+      "kind": "hole",
+      "position": [20.000000000000004, 34.64101615137754, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "post_2",
+      "kind": "face",
+      "position": [-40, 4.898587196589413e-15, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "post_screw_2",
+      "kind": "hole",
+      "position": [-40, 4.898587196589413e-15, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "post_3",
+      "kind": "face",
+      "position": [20.000000000000004, -34.64101615137754, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "post_screw_3",
+      "kind": "hole",
+      "position": [20.000000000000004, -34.64101615137754, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "pivot_T1",
+      "kind": "hole",
+      "position": [75, 0, -8.100000000000001],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "pivot_T2",
+      "kind": "hole",
+      "position": [-37.499999999999986, 64.9519052838329, -8.100000000000001],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "pivot_T3",
+      "kind": "hole",
+      "position": [-37.500000000000036, -64.95190528383289, -8.100000000000001],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "battery",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "battery_cradle",
+      "kind": "face",
+      "position": [0, 0, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "cradle_screw_1",
+      "kind": "hole",
+      "position": [-25, -28, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "cradle_screw_2",
+      "kind": "hole",
+      "position": [-25, 28, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "cradle_screw_3",
+      "kind": "hole",
+      "position": [25, -28, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "cradle_screw_4",
+      "kind": "hole",
+      "position": [25, 28, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance; check a printed test coupon before assembly."
+      },
+      {
+        "feature": "hole",
+        "diameter": 3.2,
+        "fit": "H12",
+        "note": "Coxa pivot screw clearance."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print flat. Check upper/lower post-hole registration before installing the pivots."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove supports and clean the clearance holes without enlarging the locating surfaces."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 54,
+        "height": 4,
+        "base": [0, 0, -4]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [38, 42, 4],
+            "center": [-19, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": 0
+          },
+          {
+            "op": "translate",
+            "by": [75, 0, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [38, 42, 4],
+            "center": [-19, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": 120
+          },
+          {
+            "op": "translate",
+            "by": [-37.499999999999986, 64.9519052838329, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [38, 42, 4],
+            "center": [-19, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": 240
+          },
+          {
+            "op": "translate",
+            "by": [-37.500000000000036, -64.95190528383289, 0]
+          }
+        ]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [75, 0, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [-37.499999999999986, 64.9519052838329, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [-37.500000000000036, -64.95190528383289, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [20.000000000000004, 34.64101615137754, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-40, 4.898587196589413e-15, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [20.000000000000004, -34.64101615137754, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-25, -28, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-25, 28, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [25, -28, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [25, 28, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      }
+    ],
+    "color": "#343d49",
+    "derived": {
+      "hash": "2df2d3bd82ea731ac490d45d",
+      "bounds": {
+        "min": [-58.5, -85.952, -4],
+        "max": [96, 85.952, 0]
+      },
+      "volume_mm3": 55891.93,
+      "centerOfMass": [0, 0, -2],
+      "inertia": [80226225.9, 80249323.4, 160326504.2, 0, 0, 0],
+      "triangles": 2544
+    }
+  }
+}

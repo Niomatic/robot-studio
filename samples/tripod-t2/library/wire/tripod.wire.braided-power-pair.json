@@ -1,0 +1,30 @@
+{
+  "id": "tripod.wire.braided-power-pair",
+  "name": "Black sleeved servo power pair",
+  "domain": "mechanical",
+  "category": "wire",
+  "specs": {
+    "conductors": 2,
+    "gauge_awg": 20,
+    "outer_diameter_mm": 3.6,
+    "min_bend_radius_mm": 8
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 1.8,
+          "height": 40
+        },
+        "position": [0, 0, 0],
+        "rotation": [0, 90, 0],
+        "color": "#20252d",
+        "material": "rubber"
+      }
+    ]
+  },
+  "description": "Flexible black sleeved loom. Conductor count and gauge describe the intended harness; insulation diameter, sleeve fit, bend radius and current-temperature rating need confirmation on the actual wire. Positive servo rails are split from PWM and never pass through the driver power headers.",
+  "refPrefix": "W",
+  "group": "wiring"
+}

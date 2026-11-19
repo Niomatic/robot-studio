@@ -1,0 +1,166 @@
+{
+  "id": "tripod-t2.fuse-cradle",
+  "name": "T2 serviceable fuse cradle",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 9.05
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [98, 37, 18]
+        },
+        "position": [0, 18.5, -5],
+        "color": "#3d4754"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "A bolted bracket on the battery tray wall holds the physical in-line fuse at a low, accessible seat. Two ordinary M3 nuts in the battery tray retain its screws; two real cable ties retain the purchased holder while leaving both heavy leads free to bend.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 6.9,
+  "ports": [
+    {
+      "id": "mount",
+      "kind": "face",
+      "position": [-45, 0, 0],
+      "axis": [0, -1, 0]
+    },
+    {
+      "id": "fuse",
+      "kind": "face",
+      "position": [0, 21, -10],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [-45, 4, 0],
+      "axis": [0, 1, 0],
+      "diameter": 3
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [45, 4, 0],
+      "axis": [0, 1, 0],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "Attach with two M3 × 8 screws into the battery tray captive M3 nuts. Nut centre is 6.4 mm behind the screw head, giving full 2.4 mm nut engagement and 0.4 mm tip protrusion. Fit two ties around the fuse holder and keep its cap accessible. This bracket does not certify fuse/wire coordination or battery isolation.",
+    "tolerance": "c",
+    "finish": "Deburred; electrical contact and tie edges smooth.",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 deck clearance."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "PETG, 0.2 mm layers, at least five walls and 40 % infill. Print the shelf down; support only the two mounting ears if required."
+      },
+      {
+        "op": "deburr",
+        "note": "Clean drilled holes and counterbores; remove sharp wire-contact edges. Trial-fit the exact purchased variants."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "box",
+        "size": [98, 7.5, 4],
+        "center": [0, 3.75, -12]
+      },
+      {
+        "op": "box",
+        "size": [37, 32, 4],
+        "center": [0, 21, -12]
+      },
+      {
+        "op": "box",
+        "size": [8, 4, 18],
+        "center": [-45, 2, -5]
+      },
+      {
+        "op": "box",
+        "size": [8, 4, 18],
+        "center": [45, 2, -5]
+      },
+      {
+        "op": "box",
+        "size": [37, 2.5, 6.1],
+        "center": [0, 6.25, -7.05]
+      },
+      {
+        "op": "box",
+        "size": [37, 2.5, 6.1],
+        "center": [0, 35.75, -7.05]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-45, 5, 0],
+        "axis": [0, -1, 0],
+        "depth": 7
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [45, 5, 0],
+        "axis": [0, -1, 0],
+        "depth": 7
+      },
+      {
+        "op": "box",
+        "size": [2.8000000000000007, 2, 12],
+        "center": [-8, 7, -9],
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [2.8000000000000007, 2, 12],
+        "center": [-8, 35, -9],
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [2.8000000000000007, 2, 12],
+        "center": [8, 7, -9],
+        "mode": "cut"
+      },
+      {
+        "op": "box",
+        "size": [2.8000000000000007, 2, 12],
+        "center": [8, 35, -9],
+        "mode": "cut"
+      }
+    ],
+    "color": "#3d4754",
+    "derived": {
+      "hash": "f5a16c5d5dac6a6578442ffe",
+      "bounds": {
+        "min": [-49, 0, -14],
+        "max": [49, 37, 4]
+      },
+      "volume_mm3": 9048.97,
+      "centerOfMass": [0, 14.27, -10.648],
+      "inertia": [1402536, 4735459.9, 5941943.1, 0, 0, 54288.5],
+      "triangles": 600
+    }
+  }
+}

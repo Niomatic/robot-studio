@@ -1,0 +1,32 @@
+{
+  "id": "tripod.wire.camera-ribbon",
+  "name": "Camera standard-to-mini FPC cable",
+  "domain": "mechanical",
+  "category": "wire",
+  "specs": {
+    "conductors": 15,
+    "gauge_awg": 28,
+    "outer_diameter_mm": 3.2,
+    "min_bend_radius_mm": 5,
+    "flat_width_mm": 16,
+    "source": "https://www.raspberrypi.com/products/camera-cable/"
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 1.6,
+          "height": 40
+        },
+        "position": [0, 0, 0],
+        "rotation": [0, 90, 0],
+        "color": "#20252d",
+        "material": "rubber"
+      }
+    ]
+  },
+  "description": "Official Raspberry Pi standard-to-mini camera FPC cable: 15 contacts at the camera, 22 at the Pi Zero. The 3D line is a round display proxy for a flat ribbon; reserve the full 16 mm width, protect its bend and verify the actual cable routing before assembly.",
+  "refPrefix": "W",
+  "group": "wiring"
+}

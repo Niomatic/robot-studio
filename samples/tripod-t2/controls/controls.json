@@ -1,0 +1,122 @@
+{
+  "controls": [
+    {
+      "id": "IN1",
+      "action": {
+        "kind": "motion",
+        "motion": "MO1",
+        "mode": "hold"
+      },
+      "input": "key:KeyB",
+      "label": "Body breathe"
+    },
+    {
+      "id": "IN2",
+      "action": {
+        "kind": "command",
+        "controller": "U1",
+        "send": "M 0",
+        "file": "main.ino",
+        "find": "void handle(const char *text)"
+      },
+      "label": "Body breathe · controller",
+      "via": "CN1"
+    },
+    {
+      "id": "IN3",
+      "action": {
+        "kind": "motion",
+        "motion": "MO2",
+        "mode": "hold"
+      },
+      "input": "key:KeyV",
+      "label": "Survey turn"
+    },
+    {
+      "id": "IN4",
+      "action": {
+        "kind": "command",
+        "controller": "U1",
+        "send": "M 1",
+        "file": "main.ino",
+        "find": "void handle(const char *text)"
+      },
+      "label": "Survey turn · controller",
+      "via": "CN1"
+    },
+    {
+      "id": "IN5",
+      "action": {
+        "kind": "motion",
+        "motion": "MO3",
+        "mode": "hold"
+      },
+      "input": "key:KeyN",
+      "label": "Body lean"
+    },
+    {
+      "id": "IN6",
+      "action": {
+        "kind": "command",
+        "controller": "U1",
+        "send": "M 2",
+        "file": "main.ino",
+        "find": "void handle(const char *text)"
+      },
+      "label": "Body lean · controller",
+      "via": "CN1"
+    },
+    {
+      "id": "IN7",
+      "action": {
+        "kind": "stop"
+      },
+      "input": "key:Space",
+      "label": "Stop pose"
+    },
+    {
+      "id": "IN8",
+      "action": {
+        "kind": "command",
+        "controller": "U1",
+        "send": "L 1",
+        "file": "main.ino",
+        "find": "lightsOn ="
+      },
+      "label": "Lights on",
+      "via": "CN1"
+    },
+    {
+      "id": "IN9",
+      "action": {
+        "kind": "command",
+        "controller": "U1",
+        "send": "L 0",
+        "file": "main.ino",
+        "find": "lightsOn ="
+      },
+      "label": "Lights off",
+      "via": "CN1"
+    },
+    {
+      "id": "IN10",
+      "action": {
+        "kind": "joint",
+        "mate": "MT53",
+        "step": -5
+      },
+      "input": "key:KeyQ",
+      "label": "T1 hip −5° · articulation only"
+    },
+    {
+      "id": "IN11",
+      "action": {
+        "kind": "joint",
+        "mate": "MT53",
+        "step": 5
+      },
+      "input": "key:KeyE",
+      "label": "T1 hip +5° · articulation only"
+    }
+  ]
+}

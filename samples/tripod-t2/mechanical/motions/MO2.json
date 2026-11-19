@@ -1,0 +1,280 @@
+{
+  "id": "MO2",
+  "name": "Survey turn",
+  "loop": true,
+  "keyframes": [
+    {
+      "at": 0,
+      "joints": {
+        "MT30": 0,
+        "MT53": 0,
+        "MT71": 0,
+        "MT94": 0,
+        "MT117": 0,
+        "MT135": 0,
+        "MT158": 0,
+        "MT181": 0,
+        "MT199": 0
+      }
+    },
+    {
+      "at": 0.5,
+      "joints": {
+        "MT30": -3.11,
+        "MT53": 0,
+        "MT71": 0.03,
+        "MT94": -3.11,
+        "MT117": 0,
+        "MT135": 0.03,
+        "MT158": -3.11,
+        "MT181": 0,
+        "MT199": 0.03
+      }
+    },
+    {
+      "at": 1,
+      "joints": {
+        "MT30": -5.74,
+        "MT53": 0,
+        "MT71": 0.1,
+        "MT94": -5.74,
+        "MT117": 0,
+        "MT135": 0.1,
+        "MT158": -5.74,
+        "MT181": 0,
+        "MT199": 0.1
+      }
+    },
+    {
+      "at": 1.5,
+      "joints": {
+        "MT30": -7.49,
+        "MT53": 0,
+        "MT71": 0.18,
+        "MT94": -7.49,
+        "MT117": 0,
+        "MT135": 0.18,
+        "MT158": -7.49,
+        "MT181": 0,
+        "MT199": 0.18
+      }
+    },
+    {
+      "at": 2,
+      "joints": {
+        "MT30": -8.11,
+        "MT53": 0,
+        "MT71": 0.21,
+        "MT94": -8.11,
+        "MT117": 0,
+        "MT135": 0.21,
+        "MT158": -8.11,
+        "MT181": 0,
+        "MT199": 0.21
+      }
+    },
+    {
+      "at": 2.5,
+      "joints": {
+        "MT30": -7.5,
+        "MT53": 0,
+        "MT71": 0.18,
+        "MT94": -7.5,
+        "MT117": 0,
+        "MT135": 0.18,
+        "MT158": -7.5,
+        "MT181": 0,
+        "MT199": 0.18
+      }
+    },
+    {
+      "at": 3,
+      "joints": {
+        "MT30": -5.74,
+        "MT53": 0,
+        "MT71": 0.11,
+        "MT94": -5.74,
+        "MT117": 0,
+        "MT135": 0.11,
+        "MT158": -5.74,
+        "MT181": 0,
+        "MT199": 0.11
+      }
+    },
+    {
+      "at": 3.5,
+      "joints": {
+        "MT30": -3.11,
+        "MT53": 0,
+        "MT71": 0.03,
+        "MT94": -3.11,
+        "MT117": 0,
+        "MT135": 0.03,
+        "MT158": -3.11,
+        "MT181": 0,
+        "MT199": 0.03
+      }
+    },
+    {
+      "at": 4,
+      "joints": {
+        "MT30": 0,
+        "MT53": 0,
+        "MT71": 0,
+        "MT94": 0,
+        "MT117": 0,
+        "MT135": 0,
+        "MT158": 0,
+        "MT181": 0,
+        "MT199": 0
+      }
+    },
+    {
+      "at": 4.5,
+      "joints": {
+        "MT30": 3.11,
+        "MT53": 0,
+        "MT71": 0.03,
+        "MT94": 3.11,
+        "MT117": 0,
+        "MT135": 0.03,
+        "MT158": 3.11,
+        "MT181": 0,
+        "MT199": 0.03
+      }
+    },
+    {
+      "at": 5,
+      "joints": {
+        "MT30": 5.74,
+        "MT53": 0,
+        "MT71": 0.1,
+        "MT94": 5.74,
+        "MT117": 0,
+        "MT135": 0.1,
+        "MT158": 5.74,
+        "MT181": 0,
+        "MT199": 0.1
+      }
+    },
+    {
+      "at": 5.5,
+      "joints": {
+        "MT30": 7.49,
+        "MT53": 0,
+        "MT71": 0.18,
+        "MT94": 7.49,
+        "MT117": 0,
+        "MT135": 0.18,
+        "MT158": 7.49,
+        "MT181": 0,
+        "MT199": 0.18
+      }
+    },
+    {
+      "at": 6,
+      "joints": {
+        "MT30": 8.11,
+        "MT53": 0,
+        "MT71": 0.21,
+        "MT94": 8.11,
+        "MT117": 0,
+        "MT135": 0.21,
+        "MT158": 8.11,
+        "MT181": 0,
+        "MT199": 0.21
+      }
+    },
+    {
+      "at": 6.5,
+      "joints": {
+        "MT30": 7.5,
+        "MT53": 0,
+        "MT71": 0.18,
+        "MT94": 7.5,
+        "MT117": 0,
+        "MT135": 0.18,
+        "MT158": 7.5,
+        "MT181": 0,
+        "MT199": 0.18
+      }
+    },
+    {
+      "at": 7,
+      "joints": {
+        "MT30": 5.74,
+        "MT53": 0,
+        "MT71": 0.11,
+        "MT94": 5.74,
+        "MT117": 0,
+        "MT135": 0.11,
+        "MT158": 5.74,
+        "MT181": 0,
+        "MT199": 0.11
+      }
+    },
+    {
+      "at": 7.5,
+      "joints": {
+        "MT30": 3.11,
+        "MT53": 0,
+        "MT71": 0.03,
+        "MT94": 3.11,
+        "MT117": 0,
+        "MT135": 0.03,
+        "MT158": 3.11,
+        "MT181": 0,
+        "MT199": 0.03
+      }
+    },
+    {
+      "at": 8,
+      "joints": {
+        "MT30": 0,
+        "MT53": 0,
+        "MT71": 0,
+        "MT94": 0,
+        "MT117": 0,
+        "MT135": 0,
+        "MT158": 0,
+        "MT181": 0,
+        "MT199": 0
+      }
+    }
+  ],
+  "flow": {
+    "steps": [
+      {
+        "kind": "start",
+        "title": "A supported pose is requested",
+        "detail": "Three feet retain contact; no leg is asked to take an unsupported walking step.",
+        "code": {
+          "partId": "U1",
+          "path": "main.ino",
+          "find": "void handle(const char *text)"
+        }
+      },
+      {
+        "kind": "step",
+        "title": "Interpolate the shared joint targets",
+        "detail": "The firmware and studio use the same IK-generated nine-joint keyframes.",
+        "span": [0, 8],
+        "code": {
+          "partId": "U1",
+          "path": "poses.h",
+          "find": "inline void samplePose("
+        }
+      },
+      {
+        "kind": "end",
+        "title": "Return to the neutral stance",
+        "detail": "Each cycle closes at neutral. A stop command holds the three-foot stance.",
+        "code": {
+          "partId": "U1",
+          "path": "main.ino",
+          "find": "void stopMotion()"
+        }
+      }
+    ]
+  }
+}

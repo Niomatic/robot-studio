@@ -1,0 +1,90 @@
+{
+  "id": "hexapod.foot",
+  "name": "Foot",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "TPU",
+    "volume_cm3": 1.66
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [16, 16, 13]
+        },
+        "position": [0, 0, -1.5],
+        "color": "#222a32"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Soft foot that pushes onto the tibia peg: grip on smooth floors and a little give at every step.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 1,
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 5],
+      "axis": [0, 0, 1]
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "TPU",
+    "fill": 0.5,
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 6,
+        "limits": [0, -0.2],
+        "note": "push fit on the tibia peg"
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "TPU 95A: 3 perimeters, 20 % infill. Print with the socket up."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "sphere",
+        "radius": 8
+      },
+      {
+        "op": "box",
+        "size": [16, 16, 4],
+        "center": [0, 0, 7],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 6,
+        "at": [0, 0, 5],
+        "axis": [0, 0, -1],
+        "depth": 10
+      }
+    ],
+    "color": "#222a32",
+    "derived": {
+      "hash": "b59986606f442f1ff0680f29",
+      "bounds": {
+        "min": [-8, -8, -8],
+        "max": [8, 8, 5]
+      },
+      "volume_mm3": 1664,
+      "centerOfMass": [0, 0, -0.718],
+      "inertia": [42402.8, 42402.8, 50953.4, 0, 0, 0],
+      "triangles": 2453
+    }
+  }
+}

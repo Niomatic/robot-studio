@@ -1,0 +1,162 @@
+{
+  "id": "tripod-t2.body-panel",
+  "name": "T2 lower body armour panel",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 10.84
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [22.129999999999995, 106.036, 40]
+        },
+        "position": [96.935, 0, 20],
+        "color": "#e5e8ed"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "A tapered 60 degree body panel, one of five interchangeable plain panels plus the camera panel. Real 2.4 mm wall, 1.2 degree service seams and two lower M3 fasteners; the upper locating lip sits below the removable status ring.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 13.8,
+  "ports": [
+    {
+      "id": "seat_1",
+      "kind": "face",
+      "position": [93.96926207859084, -34.20201433256687, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [93.96926207859084, -34.20201433256687, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "seat_2",
+      "kind": "face",
+      "position": [93.96926207859084, 34.20201433256687, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [93.96926207859084, 34.20201433256687, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 1,
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance; verify the printed coupon before assembly."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print upright on the lower rim with supports beneath its two mounting tabs. Trial-fit the panel on the lower collar before painting."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove support and clean the clearance holes; retain the locating surfaces."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "revolve",
+            "sketch": {
+              "type": "polygon",
+              "points": [
+                [108, 0],
+                [101, 40],
+                [98.56352713949036, 40],
+                [105.56352713949036, 0]
+              ]
+            },
+            "angle": 58.8
+          },
+          {
+            "op": "rotate",
+            "angle": -29.4
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [11.700000000000003, 10, 3],
+            "center": [101.85, 0, 1.5]
+          },
+          {
+            "op": "rotate",
+            "angle": -20
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [11.700000000000003, 10, 3],
+            "center": [101.85, 0, 1.5]
+          },
+          {
+            "op": "rotate",
+            "angle": 20
+          }
+        ]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [93.96926207859084, -34.20201433256687, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [93.96926207859084, 34.20201433256687, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      }
+    ],
+    "color": "#e5e8ed",
+    "derived": {
+      "hash": "415a1ca807cfb2d016593ac4",
+      "bounds": {
+        "min": [85.87, -53.018, 0],
+        "max": [108, 53.018, 40]
+      },
+      "volume_mm3": 10835.24,
+      "centerOfMass": [98.657, 0, 18.922],
+      "inertia": [11328951, 1757688.1, 10010280.1, 0, 193768.2, 0],
+      "triangles": 746
+    }
+  }
+}

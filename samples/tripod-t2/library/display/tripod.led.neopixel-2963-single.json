@@ -1,0 +1,115 @@
+{
+  "id": "tripod.led.neopixel-2963-single",
+  "name": "NeoPixel light insert · one pixel",
+  "domain": "electronic",
+  "category": "display",
+  "specs": {
+    "mpn": "2963",
+    "pixels": 1,
+    "pixels_per_m": 60,
+    "cut_length_mm": 16.666666666666668,
+    "bare_width_mm": 5,
+    "cased_width_mm": 7.5,
+    "cased_thickness_mm": 4,
+    "supply_V": 5,
+    "conservative_full_white_A": 0.06,
+    "source": "https://www.adafruit.com/product/2963",
+    "mass_assumption_g_per_pixel": 0.2,
+    "note": "May ship with WS2812B or SK6812 LEDs. Do not feed from the 6 V servo rail. Cut only on the printed cut marks; replace nominal pitch with the measured reel pitch before assembly. Mass uses an unmeasured 0.2 g/pixel allowance."
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [16.666666666666668, 5, 0.25]
+        },
+        "position": [0, 0, 0.125],
+        "color": "#e5e6df",
+        "material": "pcb"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [3.5, 3.5, 1.75]
+        },
+        "position": [0, 0, 1.125],
+        "color": "#f4f9ff",
+        "material": "emissive"
+      }
+    ]
+  },
+  "description": "Purchased Adafruit #2963 Mini Skinny RGB NeoPixel strip, cut at its marked pixel boundaries (1 pixel). Remove the IP65 sleeve for the 5 mm bare-flex mounting channel. Flex is 60 pixels/m nominal; measure the supplied cut spacing and bare package thickness before making final holders. The 0.25 mm flex and 1.75 mm LED envelopes are assembly assumptions, not a vendor thickness drawing. Only the LED lens is emissive.",
+  "manufacturer": "Adafruit",
+  "refPrefix": "LED",
+  "tags": ["neopixel", "lighting", "rgb", "purchased", "tripod"],
+  "group": "electronics",
+  "mass_g": 0.2,
+  "pins": [
+    {
+      "id": "5V",
+      "name": "+5V",
+      "kind": "power_in",
+      "vmin": 4.5,
+      "vmax": 5.25,
+      "pos": [-8.333333333333334, 0]
+    },
+    {
+      "id": "GND",
+      "name": "GND",
+      "kind": "ground",
+      "pos": [-8.333333333333334, 0]
+    },
+    {
+      "id": "DIN",
+      "name": "DIN",
+      "kind": "input",
+      "functions": ["NEOPIXEL"],
+      "pos": [-8.333333333333334, 0]
+    },
+    {
+      "id": "DOUT",
+      "name": "DOUT",
+      "kind": "output",
+      "functions": ["NEOPIXEL"],
+      "pos": [8.333333333333334, 0]
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Bare flex backing, retained by removable adhesive and the designed channel."
+    },
+    {
+      "id": "pin_5V",
+      "kind": "axis",
+      "position": [-8.333333333333334, 0, 0.125],
+      "axis": [0, 0, 1],
+      "note": "Solder-pad centre on the bare flexible strip."
+    },
+    {
+      "id": "pin_GND",
+      "kind": "axis",
+      "position": [-8.333333333333334, 0, 0.125],
+      "axis": [0, 0, 1],
+      "note": "Solder-pad centre on the bare flexible strip."
+    },
+    {
+      "id": "pin_DIN",
+      "kind": "axis",
+      "position": [-8.333333333333334, 0, 0.125],
+      "axis": [0, 0, 1],
+      "note": "Solder-pad centre on the bare flexible strip."
+    },
+    {
+      "id": "pin_DOUT",
+      "kind": "axis",
+      "position": [8.333333333333334, 0, 0.125],
+      "axis": [0, 0, 1],
+      "note": "Solder-pad centre on the bare flexible strip."
+    }
+  ]
+}

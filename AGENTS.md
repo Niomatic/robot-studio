@@ -958,6 +958,18 @@ logic power terminal were each a box 500 units wide; numbered 141: 139 is on `ma
      must not stretch: their boxes half as wide as those in the picture. The MCP server explains it to the agents,
      and the sample project is drawn that way.
 
+Added by the owner on 2026-11-15 (a new second-generation sample, supplied with a dome-bodied tripod reference):
+
+145. **Several sample robots, preserving the previous one.** Design this reference as a new,
+     independent Gen 2 sample that a person can open quickly from Robot Studio's samples.
+     Keep Hexapod H1 intact. The reference is a design direction, not a verified drawing or
+     component specification.
+146. **The new sample is a professional mechanical design first.** Its chassis, joints,
+     motors, mechanical parts and covers have the highest priority. Design as a robot
+     mechanical engineer would: constrained, dimensioned, functionally connected and
+     intended for later manufacture. Verify the actual solids, travel and assembly;
+     distinguish an engineering design from hardware or walking that has been proven.
+
 Added by the owner on 2026-11-15 (while brief 140 was being built, with a picture of the PCB's "2D Layout /
 3D Board" switch and its "Isometric / Top / Bottom" tools, each showing its choice as a pale blue fill):
 
@@ -986,6 +998,16 @@ SOLIDWORKS blog gives them, and the Windows keys SolidWorks' menus carry (Ctrl+Y
 stay beside them (W / G, E / R, A, P, D). Not taken: Alt+arrows (the view keeps +Z up and cannot roll), Ctrl+Space (the
 View Selector cube), Ctrl+B and Ctrl+R (the studio rebuilds and redraws by itself) and Enter (repeat the last command);
 Ctrl+Shift+Z stays Redo.
+
+Added by the owner on 2026-11-15 (on the first T2 model, asking for the complete reference detail):
+
+147. **T2 closely follows the detailed three-legged reference, and goes further.** The first
+     simplified dome and thin legs are insufficient. Reproduce the reference's rich mechanical
+     character: a segmented body and roof, broad curved leg fairings, visible joints and
+     fasteners, camera, real lighting and the associated hardware and wires. Add useful detail
+     beyond the picture. Keep it a three-legged robot with genuine joint/motion logic,
+     manufacturable connected parts and checked clearances; the picture's fictional or
+     ambiguous engineering is resolved explicitly rather than copied as an impossible mechanism.
 
 Added by the owner on 2026-11-16 (a library of standard mechanical parts, and libraries as packages; numbered 148 because
 145–147 are the sample-robot briefs written the same days in the main checkout):
@@ -7458,6 +7480,56 @@ ordinary commands (`buildHexapod`), its made parts through the kernel, and
   is tried on it first, and what it cannot do yet is listed under "Not built yet".
 
 ---
+
+### 6c.1. Tripod T2 — the independent Gen 2 sample (briefs 145–147)
+
+`src/core/samples/tripod` builds **Tripod T2 · Gen 2**, shipped as
+`samples/tripod-t2`. H1 remains a separate sample and the first-run default. The Home
+page and project menu discover both packages; MCP `open_sample` accepts `tripod-t2`.
+`npm run samples -- tripod-t2` regenerates only T2; the default generates both in
+sequence so one sample's verification never reads another half-written package.
+
+- Three legs at 120°, nine DS3218-driven joints on 75 mm hip radii; proven H1 leg
+  interfaces with project-local colours, independent scalloped chassis, low battery
+  cradle, six tapered body panels, six spherical roof petals, a removable crown,
+  vented collar, fixed central hub and a physically supported Camera Module 3.
+  Three removable double-curved shin guards have real screw posts and light seats.
+  Nine custom smooth bearing journals and measured
+  inner-ring shims replace ordinary fully threaded pivot screws in T2 alone.
+- The detailed revision includes two printed electronics decks, real PCB support
+  patterns and fasteners, separate purchased controllers/drivers, three independent
+  6 V servo supplies, separate logic/light supplies, a fused battery inlet, camera,
+  ToF, IMU, 45 addressable pixels and attached moving harnesses. The status ring and
+  front/shin lights have separate diffusers. Emissive faces are batched with no
+  scene-light or bloom overhead. Purchased module geometry is not a fictional PCB.
+- Every new made design exports as one connected STEP solid and STL.
+  Manufacturing routes, materials, selective bearing
+  fit instructions and tolerances are in the definitions. The engineering basis,
+  assembly sequence and hardware release gates are `docs/tripod-t2-engineering.md`.
+- Body breathe, Survey turn and Body lean are IK-generated supported poses. Their
+  actual joint keyframes also generate `poses.h`; ESP32 firmware drives the real
+  PCA9685 and seesaw lighting, starts disarmed, blocks arming until recorded servo
+  calibration enables `CALIBRATED`, requires level IMU health and supplies a speed
+  limit, timeout, independent USB/UART command buffers, heartbeat and disable command.
+  The Pi captures a Picamera2
+  still and sends explicit UART controls. The generated sketch compiles with the
+  official Espressif Arduino core 3.3.2. ToF is connected but obstacle avoidance is
+  not implemented. Physical calibration is required before arming hardware.
+- Initial verification and screenshots remain in
+  `docs/verification/2026-11-15-tripod-t2.md`; those describe the superseded 255-part
+  first pass. The detailed revision's results and actual rendered views are in
+  `docs/verification/2026-11-15-tripod-t2-detail.md`.
+- Detailed checkpoint: 546 parts, 502 mates, 33 made designs, 43 wires, 44 nets;
+  nominal mass 2.028 kg. Neutral exact CAD, nine sampled joint sweeps, eight combined
+  corners and 51 supported-pose frames are clear. Three MuJoCo pose cycles do not
+  fall (maximum tilt 3°, peak 22% of catalogue stall torque). WireService finds no
+  intrusion/shortfall at neutral or five pose extremes; stationary shapes are cached.
+  Full preview diagnostics retain 20 guide-route bend warnings and no errors.
+- **Engineering sample, not a released walking robot.** Three point feet cannot use
+  H1's alternating-tripod gait. Dynamic balance, power protection coordination,
+  battery undervoltage cutoff, bench fit, thermal endurance, PETG creep and retained
+  free bearing rotation still require validation. Physics uses the existing
+  box-contact approximation; estimated purchased masses are labelled explicitly.
 
 ## 6d. The project package (briefs 90–93)
 

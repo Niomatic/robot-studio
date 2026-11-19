@@ -1,0 +1,89 @@
+{
+  "id": "tripod.passive.panasonic-eeufr1c102",
+  "name": "Panasonic EEU-FR1C102 · 1000 µF 16 V",
+  "domain": "electronic",
+  "category": "passive",
+  "specs": {
+    "mpn": "EEUFR1C102",
+    "capacitance_uF": 1000,
+    "rated_voltage_V": 16,
+    "tolerance_pct": 20,
+    "mass_note": "2 g preliminary mass allowance; weigh the purchased part.",
+    "source": "https://mediap.industry.panasonic.eu/assets/imported/industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/RDF0000C1266.pdf"
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 5,
+          "height": 16
+        },
+        "position": [0, 0, 8],
+        "color": "#293641",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 4.7,
+          "height": 0.1
+        },
+        "position": [0, 0, 16.05],
+        "color": "#bbc1c7",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.3,
+          "height": 3
+        },
+        "position": [-2.5, 0, -1.5],
+        "color": "#b6bec6",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 0.3,
+          "height": 3
+        },
+        "position": [2.5, 0, -1.5],
+        "color": "#b6bec6",
+        "material": "metal"
+      }
+    ]
+  },
+  "description": "Purchased polarized FR-series aluminium electrolytic: 1000 µF ±20%, 16 V, Ø10×16 mm body, 5 mm lead pitch and Ø0.6 leads. Place across the 5 V light rail near its first lead. Insulate exposed leads and retain the can; verify polarity and ripple/temperature requirements in the actual enclosure.",
+  "manufacturer": "Panasonic",
+  "refPrefix": "C",
+  "group": "electronics",
+  "mass_g": 2,
+  "pins": [
+    {
+      "id": "1",
+      "name": "+",
+      "kind": "passive",
+      "pos": [-2.5, 0]
+    },
+    {
+      "id": "2",
+      "name": "−",
+      "kind": "ground",
+      "pos": [2.5, 0]
+    }
+  ],
+  "schematicSymbol": {
+    "kind": "capacitor-polarized",
+    "value": "1000 µF · 16 V"
+  },
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1]
+    }
+  ]
+}

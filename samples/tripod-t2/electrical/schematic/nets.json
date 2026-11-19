@@ -1,0 +1,908 @@
+{
+  "nets": [
+    {
+      "id": "N1",
+      "name": "BATTERY_RAW",
+      "nodes": [
+        {
+          "partId": "BT1",
+          "pinId": "+"
+        },
+        {
+          "partId": "FU1",
+          "pinId": "IN"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "name": "VBAT",
+      "nodes": [
+        {
+          "partId": "FU1",
+          "pinId": "OUT"
+        },
+        {
+          "partId": "PS2",
+          "pinId": "IN+"
+        },
+        {
+          "partId": "PS3",
+          "pinId": "IN+"
+        },
+        {
+          "partId": "PS4",
+          "pinId": "IN+"
+        },
+        {
+          "partId": "PS1",
+          "pinId": "IN+"
+        },
+        {
+          "partId": "PS5",
+          "pinId": "IN+"
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "name": "SERVO_6V_T1",
+      "nodes": [
+        {
+          "partId": "PS2",
+          "pinId": "OUT+"
+        },
+        {
+          "partId": "M1",
+          "pinId": "V+"
+        },
+        {
+          "partId": "M2",
+          "pinId": "V+"
+        },
+        {
+          "partId": "M3",
+          "pinId": "V+"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "name": "SERVO_6V_T2",
+      "nodes": [
+        {
+          "partId": "PS3",
+          "pinId": "OUT+"
+        },
+        {
+          "partId": "M4",
+          "pinId": "V+"
+        },
+        {
+          "partId": "M5",
+          "pinId": "V+"
+        },
+        {
+          "partId": "M6",
+          "pinId": "V+"
+        }
+      ]
+    },
+    {
+      "id": "N5",
+      "name": "SERVO_6V_T3",
+      "nodes": [
+        {
+          "partId": "PS4",
+          "pinId": "OUT+"
+        },
+        {
+          "partId": "M7",
+          "pinId": "V+"
+        },
+        {
+          "partId": "M8",
+          "pinId": "V+"
+        },
+        {
+          "partId": "M9",
+          "pinId": "V+"
+        }
+      ]
+    },
+    {
+      "id": "N6",
+      "name": "LOGIC_5V",
+      "nodes": [
+        {
+          "partId": "PS1",
+          "pinId": "OUT+"
+        },
+        {
+          "partId": "U1",
+          "pinId": "VIN"
+        },
+        {
+          "partId": "U2",
+          "pinId": "5V"
+        }
+      ]
+    },
+    {
+      "id": "N7",
+      "name": "LIGHT_5V",
+      "nodes": [
+        {
+          "partId": "PS5",
+          "pinId": "OUT+"
+        },
+        {
+          "partId": "U3",
+          "pinId": "5VIN"
+        },
+        {
+          "partId": "U3",
+          "pinId": "5VO"
+        },
+        {
+          "partId": "C1",
+          "pinId": "1"
+        },
+        {
+          "partId": "LED4",
+          "pinId": "5V"
+        },
+        {
+          "partId": "LED5",
+          "pinId": "5V"
+        },
+        {
+          "partId": "LED6",
+          "pinId": "5V"
+        },
+        {
+          "partId": "LED7",
+          "pinId": "5V"
+        },
+        {
+          "partId": "LED8",
+          "pinId": "5V"
+        },
+        {
+          "partId": "LED1",
+          "pinId": "5V"
+        },
+        {
+          "partId": "LED2",
+          "pinId": "5V"
+        },
+        {
+          "partId": "LED3",
+          "pinId": "5V"
+        }
+      ]
+    },
+    {
+      "id": "N8",
+      "name": "CONTROL_3V3",
+      "nodes": [
+        {
+          "partId": "U1",
+          "pinId": "3V3"
+        },
+        {
+          "partId": "DRV1",
+          "pinId": "VCC"
+        },
+        {
+          "partId": "S3",
+          "pinId": "VCC"
+        },
+        {
+          "partId": "U3",
+          "pinId": "VIN"
+        },
+        {
+          "partId": "R1",
+          "pinId": "1"
+        },
+        {
+          "partId": "S2",
+          "pinId": "VIN"
+        }
+      ]
+    },
+    {
+      "id": "N9",
+      "name": "GND",
+      "nodes": [
+        {
+          "partId": "BT1",
+          "pinId": "-"
+        },
+        {
+          "partId": "C1",
+          "pinId": "2"
+        },
+        {
+          "partId": "PS2",
+          "pinId": "IN-"
+        },
+        {
+          "partId": "PS2",
+          "pinId": "OUT-"
+        },
+        {
+          "partId": "PS3",
+          "pinId": "IN-"
+        },
+        {
+          "partId": "PS3",
+          "pinId": "OUT-"
+        },
+        {
+          "partId": "PS4",
+          "pinId": "IN-"
+        },
+        {
+          "partId": "PS4",
+          "pinId": "OUT-"
+        },
+        {
+          "partId": "U1",
+          "pinId": "GND"
+        },
+        {
+          "partId": "U2",
+          "pinId": "GND"
+        },
+        {
+          "partId": "DRV1",
+          "pinId": "GND"
+        },
+        {
+          "partId": "S3",
+          "pinId": "GND"
+        },
+        {
+          "partId": "U3",
+          "pinId": "GND"
+        },
+        {
+          "partId": "PS1",
+          "pinId": "GND"
+        },
+        {
+          "partId": "PS5",
+          "pinId": "GND"
+        },
+        {
+          "partId": "ANT1",
+          "pinId": "GND"
+        },
+        {
+          "partId": "LED4",
+          "pinId": "GND"
+        },
+        {
+          "partId": "LED5",
+          "pinId": "GND"
+        },
+        {
+          "partId": "LED6",
+          "pinId": "GND"
+        },
+        {
+          "partId": "LED7",
+          "pinId": "GND"
+        },
+        {
+          "partId": "LED8",
+          "pinId": "GND"
+        },
+        {
+          "partId": "LED1",
+          "pinId": "GND"
+        },
+        {
+          "partId": "LED2",
+          "pinId": "GND"
+        },
+        {
+          "partId": "LED3",
+          "pinId": "GND"
+        },
+        {
+          "partId": "M1",
+          "pinId": "GND"
+        },
+        {
+          "partId": "M2",
+          "pinId": "GND"
+        },
+        {
+          "partId": "M3",
+          "pinId": "GND"
+        },
+        {
+          "partId": "M4",
+          "pinId": "GND"
+        },
+        {
+          "partId": "M5",
+          "pinId": "GND"
+        },
+        {
+          "partId": "M6",
+          "pinId": "GND"
+        },
+        {
+          "partId": "M7",
+          "pinId": "GND"
+        },
+        {
+          "partId": "M8",
+          "pinId": "GND"
+        },
+        {
+          "partId": "M9",
+          "pinId": "GND"
+        },
+        {
+          "partId": "S2",
+          "pinId": "GND"
+        },
+        {
+          "partId": "U2",
+          "pinId": "CSI1"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI1"
+        },
+        {
+          "partId": "U2",
+          "pinId": "CSI4"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI4"
+        },
+        {
+          "partId": "U2",
+          "pinId": "CSI7"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI7"
+        },
+        {
+          "partId": "U2",
+          "pinId": "CSI10"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI10"
+        }
+      ]
+    },
+    {
+      "id": "N10",
+      "name": "I2C_SDA",
+      "nodes": [
+        {
+          "partId": "U1",
+          "pinId": "D21"
+        },
+        {
+          "partId": "DRV1",
+          "pinId": "SDA"
+        },
+        {
+          "partId": "S3",
+          "pinId": "SDA"
+        },
+        {
+          "partId": "U3",
+          "pinId": "SDA"
+        },
+        {
+          "partId": "S2",
+          "pinId": "SDA"
+        }
+      ]
+    },
+    {
+      "id": "N11",
+      "name": "I2C_SCL",
+      "nodes": [
+        {
+          "partId": "U1",
+          "pinId": "D22"
+        },
+        {
+          "partId": "DRV1",
+          "pinId": "SCL"
+        },
+        {
+          "partId": "S3",
+          "pinId": "SCL"
+        },
+        {
+          "partId": "U3",
+          "pinId": "SCL"
+        },
+        {
+          "partId": "S2",
+          "pinId": "SCL"
+        }
+      ]
+    },
+    {
+      "id": "N12",
+      "name": "SERVO_EN",
+      "nodes": [
+        {
+          "partId": "U1",
+          "pinId": "D25"
+        },
+        {
+          "partId": "DRV1",
+          "pinId": "OE"
+        },
+        {
+          "partId": "R1",
+          "pinId": "2"
+        }
+      ]
+    },
+    {
+      "id": "N13",
+      "name": "IMU_INT",
+      "nodes": [
+        {
+          "partId": "U1",
+          "pinId": "D34"
+        },
+        {
+          "partId": "S3",
+          "pinId": "INT"
+        }
+      ]
+    },
+    {
+      "id": "N14",
+      "name": "ESP_TO_PI",
+      "nodes": [
+        {
+          "partId": "U1",
+          "pinId": "TX2"
+        },
+        {
+          "partId": "U2",
+          "pinId": "GPIO15"
+        }
+      ]
+    },
+    {
+      "id": "N15",
+      "name": "PI_TO_ESP",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "GPIO14"
+        },
+        {
+          "partId": "U1",
+          "pinId": "RX2"
+        }
+      ]
+    },
+    {
+      "id": "N16",
+      "name": "WIFI_RF",
+      "nodes": [
+        {
+          "partId": "U1",
+          "pinId": "ANT"
+        },
+        {
+          "partId": "ANT1",
+          "pinId": "RF"
+        }
+      ]
+    },
+    {
+      "id": "N17",
+      "name": "T1_COXA",
+      "nodes": [
+        {
+          "partId": "DRV1",
+          "pinId": "PWM0"
+        },
+        {
+          "partId": "M1",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N18",
+      "name": "T1_FEMUR",
+      "nodes": [
+        {
+          "partId": "DRV1",
+          "pinId": "PWM1"
+        },
+        {
+          "partId": "M2",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N19",
+      "name": "T1_TIBIA",
+      "nodes": [
+        {
+          "partId": "DRV1",
+          "pinId": "PWM2"
+        },
+        {
+          "partId": "M3",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N20",
+      "name": "T2_COXA",
+      "nodes": [
+        {
+          "partId": "DRV1",
+          "pinId": "PWM3"
+        },
+        {
+          "partId": "M4",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N21",
+      "name": "T2_FEMUR",
+      "nodes": [
+        {
+          "partId": "DRV1",
+          "pinId": "PWM4"
+        },
+        {
+          "partId": "M5",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N22",
+      "name": "T2_TIBIA",
+      "nodes": [
+        {
+          "partId": "DRV1",
+          "pinId": "PWM5"
+        },
+        {
+          "partId": "M6",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N23",
+      "name": "T3_COXA",
+      "nodes": [
+        {
+          "partId": "DRV1",
+          "pinId": "PWM6"
+        },
+        {
+          "partId": "M7",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N24",
+      "name": "T3_FEMUR",
+      "nodes": [
+        {
+          "partId": "DRV1",
+          "pinId": "PWM7"
+        },
+        {
+          "partId": "M8",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N25",
+      "name": "T3_TIBIA",
+      "nodes": [
+        {
+          "partId": "DRV1",
+          "pinId": "PWM8"
+        },
+        {
+          "partId": "M9",
+          "pinId": "SIG"
+        }
+      ]
+    },
+    {
+      "id": "N26",
+      "name": "CAMERA_2_DN0",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI2"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI2"
+        }
+      ]
+    },
+    {
+      "id": "N27",
+      "name": "CAMERA_3_DP0",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI3"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI3"
+        }
+      ]
+    },
+    {
+      "id": "N28",
+      "name": "CAMERA_5_DN1",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI5"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI5"
+        }
+      ]
+    },
+    {
+      "id": "N29",
+      "name": "CAMERA_6_DP1",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI6"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI6"
+        }
+      ]
+    },
+    {
+      "id": "N30",
+      "name": "CAMERA_8_CN",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI8"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI8"
+        }
+      ]
+    },
+    {
+      "id": "N31",
+      "name": "CAMERA_9_CP",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI9"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI9"
+        }
+      ]
+    },
+    {
+      "id": "N32",
+      "name": "CAMERA_11_IO0",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI17"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI11"
+        }
+      ]
+    },
+    {
+      "id": "N33",
+      "name": "CAMERA_12_IO1",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI18"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI12"
+        }
+      ]
+    },
+    {
+      "id": "N34",
+      "name": "CAMERA_13_SCL",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI20"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI13"
+        }
+      ]
+    },
+    {
+      "id": "N35",
+      "name": "CAMERA_14_SDA",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI21"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI14"
+        }
+      ]
+    },
+    {
+      "id": "N36",
+      "name": "CAMERA_15_3V3",
+      "nodes": [
+        {
+          "partId": "U2",
+          "pinId": "CSI22"
+        },
+        {
+          "partId": "S1",
+          "pinId": "CSI15"
+        }
+      ]
+    },
+    {
+      "id": "N37",
+      "name": "LIGHT_DATA_0",
+      "nodes": [
+        {
+          "partId": "U3",
+          "pinId": "NEO"
+        },
+        {
+          "partId": "LED4",
+          "pinId": "DIN"
+        }
+      ]
+    },
+    {
+      "id": "N38",
+      "name": "LIGHT_DATA_1",
+      "nodes": [
+        {
+          "partId": "LED4",
+          "pinId": "DOUT"
+        },
+        {
+          "partId": "LED5",
+          "pinId": "DIN"
+        }
+      ]
+    },
+    {
+      "id": "N39",
+      "name": "LIGHT_DATA_2",
+      "nodes": [
+        {
+          "partId": "LED5",
+          "pinId": "DOUT"
+        },
+        {
+          "partId": "LED6",
+          "pinId": "DIN"
+        }
+      ]
+    },
+    {
+      "id": "N40",
+      "name": "LIGHT_DATA_3",
+      "nodes": [
+        {
+          "partId": "LED6",
+          "pinId": "DOUT"
+        },
+        {
+          "partId": "LED7",
+          "pinId": "DIN"
+        }
+      ]
+    },
+    {
+      "id": "N41",
+      "name": "LIGHT_DATA_4",
+      "nodes": [
+        {
+          "partId": "LED7",
+          "pinId": "DOUT"
+        },
+        {
+          "partId": "LED8",
+          "pinId": "DIN"
+        }
+      ]
+    },
+    {
+      "id": "N42",
+      "name": "LIGHT_DATA_5",
+      "nodes": [
+        {
+          "partId": "LED8",
+          "pinId": "DOUT"
+        },
+        {
+          "partId": "LED1",
+          "pinId": "DIN"
+        }
+      ]
+    },
+    {
+      "id": "N43",
+      "name": "LIGHT_DATA_6",
+      "nodes": [
+        {
+          "partId": "LED1",
+          "pinId": "DOUT"
+        },
+        {
+          "partId": "LED2",
+          "pinId": "DIN"
+        }
+      ]
+    },
+    {
+      "id": "N44",
+      "name": "LIGHT_DATA_7",
+      "nodes": [
+        {
+          "partId": "LED2",
+          "pinId": "DOUT"
+        },
+        {
+          "partId": "LED3",
+          "pinId": "DIN"
+        }
+      ]
+    }
+  ]
+}

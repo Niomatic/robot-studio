@@ -1,0 +1,323 @@
+{
+  "id": "tripod-t2.camera-cassette",
+  "name": "T2 camera cassette and stepped bezel",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 10.04
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [16, 44, 44]
+        },
+        "position": [102, 0, 20],
+        "color": "#242e3b"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "A bolted camera tower with a real Camera Module 3 hole pattern and a prominent stepped black lens bezel. Two base feet fasten to the underbody frame, holding the camera independently of the white cover. A 16 mm rear bore clears the sensor housing, and a 10 mm front optical stop masks the PCB around the actual lens; the back remains open for its CSI ribbon.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "structure",
+  "mass_g": 7.6,
+  "ports": [
+    {
+      "id": "seat_1",
+      "kind": "face",
+      "position": [100, -15, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [100, -15, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "seat_2",
+      "kind": "face",
+      "position": [100, 15, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [100, 15, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "camera",
+      "kind": "face",
+      "position": [101, 0, 17.400000000000006],
+      "axis": [1, 0, 0]
+    },
+    {
+      "id": "bezel_trim",
+      "kind": "face",
+      "position": [109.1, 16, 20],
+      "axis": [1, 0, 0]
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "note": "This is a printed polymer bezel with a machined visual language; it is not claimed to be metal. Check focus, the actual camera cable bend and field of view with the selected camera variant before sealing the head.",
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance; verify the printed coupon before assembly."
+      },
+      {
+        "feature": "hole",
+        "diameter": 2.2,
+        "fit": "H12",
+        "note": "Camera M2 clearance"
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print on the two base feet. Support the horizontal bezel and four camera posts. Deburr the optical bore, M2 holes and ribbon path. Fit the camera before the body panel."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove support and clean the clearance holes; retain the locating surfaces."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "box",
+        "size": [8.5, 6, 3],
+        "center": [98.25, -15, 1.5]
+      },
+      {
+        "op": "box",
+        "size": [8.5, 6, 3],
+        "center": [98.25, 15, 1.5]
+      },
+      {
+        "op": "box",
+        "size": [2, 6, 29.5],
+        "center": [97, -15, 14.75]
+      },
+      {
+        "op": "box",
+        "size": [2, 6, 29.5],
+        "center": [97, 15, 14.75]
+      },
+      {
+        "op": "box",
+        "size": [4, 36, 23.5],
+        "center": [96, 0, 17.75]
+      },
+      {
+        "op": "box",
+        "size": [6, 18, 6.600000000000005],
+        "center": [96, 0, 8.300000000000002],
+        "mode": "cut"
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 3.5,
+        "base": [97.5, -10.5, 7.470000000000006],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 3.5,
+        "base": [97.5, 10.5, 7.470000000000006],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 3.5,
+        "base": [97.5, -10.5, 19.970000000000006],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 3.5,
+        "base": [97.5, 10.5, 19.970000000000006],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "box",
+        "size": [9, 4, 4],
+        "center": [101.5, -18, 20]
+      },
+      {
+        "op": "box",
+        "size": [9, 4, 4],
+        "center": [101.5, 18, 20]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 3.200000000000003,
+            "base": [104.8, 0, 20],
+            "axis": [1, 0, 0]
+          },
+          {
+            "op": "cylinder",
+            "radius": 8,
+            "height": 5.200000000000003,
+            "base": [103.8, 0, 20],
+            "axis": [1, 0, 0],
+            "mode": "cut"
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "cylinder",
+            "radius": 22,
+            "height": 2,
+            "base": [108, 0, 20],
+            "axis": [1, 0, 0]
+          },
+          {
+            "op": "cylinder",
+            "radius": 8,
+            "height": 4,
+            "base": [107, 0, 20],
+            "axis": [1, 0, 0],
+            "mode": "cut"
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "cylinder",
+            "radius": 8,
+            "height": 2.5,
+            "base": [107.5, 0, 20],
+            "axis": [1, 0, 0]
+          },
+          {
+            "op": "cylinder",
+            "radius": 5,
+            "height": 4.5,
+            "base": [106.5, 0, 20],
+            "axis": [1, 0, 0],
+            "mode": "cut"
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "cylinder",
+            "radius": 17,
+            "height": 2,
+            "base": [109, 0, 20],
+            "axis": [1, 0, 0]
+          },
+          {
+            "op": "cylinder",
+            "radius": 15,
+            "height": 4,
+            "base": [108, 0, 20],
+            "axis": [1, 0, 0],
+            "mode": "cut"
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [102, -10.5, 7.470000000000006],
+        "axis": [-1, 0, 0],
+        "depth": 9
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [102, 10.5, 7.470000000000006],
+        "axis": [-1, 0, 0],
+        "depth": 9
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [102, -10.5, 19.970000000000006],
+        "axis": [-1, 0, 0],
+        "depth": 9
+      },
+      {
+        "op": "hole",
+        "diameter": 2.2,
+        "at": [102, 10.5, 19.970000000000006],
+        "axis": [-1, 0, 0],
+        "depth": 9
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [100, -15, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [100, 15, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 6.3,
+        "at": [100, -15, 3],
+        "axis": [0, 0, 1],
+        "depth": 10
+      },
+      {
+        "op": "hole",
+        "diameter": 6.3,
+        "at": [100, 15, 3],
+        "axis": [0, 0, 1],
+        "depth": 10
+      }
+    ],
+    "color": "#242e3b",
+    "derived": {
+      "hash": "3cf7796e2126fb617524f4df",
+      "bounds": {
+        "min": [94, -22, -2],
+        "max": [110, 22, 42]
+      },
+      "volume_mm3": 10035.06,
+      "centerOfMass": [103.662, 0, 19.186],
+      "inertia": [2343563.1, 1329769, 1611836.2, 0, -52100.2, 0],
+      "triangles": 3796
+    }
+  }
+}

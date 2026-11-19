@@ -1,0 +1,4402 @@
+{
+  "assemblies": [
+    {
+      "id": "A1",
+      "name": "Chassis"
+    },
+    {
+      "id": "A2",
+      "name": "Battery bay",
+      "parentId": "A1"
+    },
+    {
+      "id": "A3",
+      "name": "Leg T1 (front)"
+    },
+    {
+      "id": "A4",
+      "name": "Coxa",
+      "parentId": "A3"
+    },
+    {
+      "id": "A5",
+      "name": "Femur",
+      "parentId": "A3"
+    },
+    {
+      "id": "A6",
+      "name": "Tibia",
+      "parentId": "A3"
+    },
+    {
+      "id": "A7",
+      "name": "Leg T2 (rear left)"
+    },
+    {
+      "id": "A8",
+      "name": "Coxa",
+      "parentId": "A7"
+    },
+    {
+      "id": "A9",
+      "name": "Femur",
+      "parentId": "A7"
+    },
+    {
+      "id": "A10",
+      "name": "Tibia",
+      "parentId": "A7"
+    },
+    {
+      "id": "A11",
+      "name": "Leg T3 (rear right)"
+    },
+    {
+      "id": "A12",
+      "name": "Coxa",
+      "parentId": "A11"
+    },
+    {
+      "id": "A13",
+      "name": "Femur",
+      "parentId": "A11"
+    },
+    {
+      "id": "A14",
+      "name": "Tibia",
+      "parentId": "A11"
+    },
+    {
+      "id": "A15",
+      "name": "Camera and illuminated armour",
+      "parentId": "A1"
+    }
+  ],
+  "parts": [
+    {
+      "id": "P1",
+      "moduleId": "tripod-t2.plate-top",
+      "name": "Upper chassis",
+      "assemblyId": "A1",
+      "position": [0, 0, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F1",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Chassis tie 1",
+      "assemblyId": "A1",
+      "position": [20, 34.641, 110],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F2",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A1",
+      "position": [20, 34.641, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F3",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Chassis tie 2",
+      "assemblyId": "A1",
+      "position": [-40, 0, 110],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F4",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A1",
+      "position": [-40, 0, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F5",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Chassis tie 3",
+      "assemblyId": "A1",
+      "position": [20, -34.641, 110],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F6",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A1",
+      "position": [20, -34.641, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P2",
+      "moduleId": "tripod-t2.plate-bottom",
+      "name": "Lower chassis",
+      "assemblyId": "A1",
+      "position": [0, 0, 110],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F7",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A1",
+      "position": [20, 34.641, 106],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F8",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A1",
+      "position": [-40, 0, 106],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F9",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A1",
+      "position": [20, -34.641, 106],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "P3",
+      "moduleId": "tripod.battery-cradle",
+      "name": "Removable battery cradle",
+      "assemblyId": "A2",
+      "position": [0, 0, 106],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F10",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-25, -28, 102],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F11",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A2",
+      "position": [-25, -28, 111.2],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F12",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-25, 28, 102],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F13",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A2",
+      "position": [-25, 28, 111.2],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F14",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [25, -28, 102],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F15",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A2",
+      "position": [25, -28, 111.2],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F16",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [25, 28, 102],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F17",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A2",
+      "position": [25, 28, 111.2],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "BT1",
+      "moduleId": "power.battery.lipo-2s-2200",
+      "name": "2S battery envelope · measure purchased pack",
+      "assemblyId": "A2",
+      "position": [0, 0, 80],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "M1",
+      "moduleId": "motor.servo.ds3218",
+      "name": "T1 coxa servo",
+      "assemblyId": "A4",
+      "position": [65, 0, 156.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F18",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [89.75, 5, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F19",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [89.75, 5, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F20",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [89.75, -5, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F21",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [89.75, -5, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F22",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [40.25, 5, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F23",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [40.25, 5, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F24",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [40.25, -5, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F25",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [40.25, -5, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "T1",
+      "moduleId": "transmission.horn.servo-25t-disc",
+      "name": "T1 coxa horn",
+      "assemblyId": "A4",
+      "position": [75, 0, 161.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P4",
+      "moduleId": "hexapod.coxa-bracket",
+      "name": "T1 coxa bracket",
+      "assemblyId": "A4",
+      "position": [75, 0, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F26",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [75, 0, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F27",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [82, 0, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F28",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [68, 0, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F29",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [75, 7, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F30",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [75, -7, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "B1",
+      "moduleId": "bearing.ball.f693zz",
+      "name": "T1 coxa bearing",
+      "assemblyId": "A4",
+      "position": [75, 0, 103.9],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F31",
+      "moduleId": "tripod.pivot-m3x12",
+      "name": "T2 bearing journal, M3 × 12",
+      "assemblyId": "A4",
+      "position": [75, 0, 101.9],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F32",
+      "moduleId": "tripod.inner-ring-shim",
+      "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "assemblyId": "A4",
+      "position": [75, 0, 105.9],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F33",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [75, 0, 111.2],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "M2",
+      "moduleId": "motor.servo.ds3218",
+      "name": "T1 femur servo",
+      "assemblyId": "A4",
+      "position": [115, -17.5, 135],
+      "rotation": [90, 0, -90]
+    },
+    {
+      "id": "F34",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [120, -7.5, 110.25],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F35",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [120, 0.2, 110.25],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F36",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [110, -7.5, 110.25],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F37",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [110, 0.2, 110.25],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F38",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [120, -7.5, 159.75],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F39",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [120, 0.2, 159.75],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F40",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A4",
+      "position": [110, -7.5, 159.75],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F41",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [110, 0.2, 159.75],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F42",
+      "moduleId": "tripod.pivot-m3x8.5",
+      "name": "T2 bearing journal, M3 × 8.5",
+      "assemblyId": "A4",
+      "position": [115, 31.6, 125],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F43",
+      "moduleId": "tripod.inner-ring-shim",
+      "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "assemblyId": "A4",
+      "position": [115, 27.6, 125],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F44",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A4",
+      "position": [115, 24.7, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "T2",
+      "moduleId": "transmission.horn.servo-25t-disc",
+      "name": "T1 femur horn",
+      "assemblyId": "A5",
+      "position": [115, -22.5, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "P5",
+      "moduleId": "hexapod.femur-plate",
+      "name": "T1 femur plate",
+      "assemblyId": "A5",
+      "position": [115, 0, 125],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F45",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [115, -32.5, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F46",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [122, -32.5, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F47",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [108, -32.5, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F48",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [115, -32.5, 132],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F49",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [115, -32.5, 118],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "P6",
+      "moduleId": "hexapod.femur-frame",
+      "name": "T1 femur frame",
+      "assemblyId": "A5",
+      "position": [115, 0, 125],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F50",
+      "moduleId": "fastener.screw.shcs-m3x16",
+      "name": "M3×16 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [175, -32.5, 153],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F51",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A5",
+      "position": [175, -20.8, 153],
+      "rotation": [-90, 0, 30]
+    },
+    {
+      "id": "B2",
+      "moduleId": "bearing.ball.f693zz",
+      "name": "T1 hip bearing",
+      "assemblyId": "A5",
+      "position": [115, 29.6, 125],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "B3",
+      "moduleId": "bearing.ball.f693zz",
+      "name": "T1 knee bearing",
+      "assemblyId": "A5",
+      "position": [195, 29.6, 125],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "T3",
+      "moduleId": "transmission.horn.servo-25t-disc",
+      "name": "T1 tibia horn",
+      "assemblyId": "A5",
+      "position": [195, -22.5, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F52",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [195, -32.5, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F53",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [202, -32.5, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F54",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [188, -32.5, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F55",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [195, -32.5, 132],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F56",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A5",
+      "position": [195, -32.5, 118],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "M3",
+      "moduleId": "motor.servo.ds3218",
+      "name": "T1 tibia servo",
+      "assemblyId": "A6",
+      "position": [195, -17.5, 115],
+      "rotation": [90, 0, 90]
+    },
+    {
+      "id": "P7",
+      "moduleId": "hexapod.tibia",
+      "name": "T1 tibia",
+      "assemblyId": "A6",
+      "position": [195, 0, 125],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F57",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A6",
+      "position": [190, -7.5, 139.75],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F58",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A6",
+      "position": [190, 0.2, 139.75],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F59",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A6",
+      "position": [200, -7.5, 139.75],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F60",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A6",
+      "position": [200, 0.2, 139.75],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F61",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A6",
+      "position": [190, -7.5, 90.25],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F62",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A6",
+      "position": [190, 0.2, 90.25],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F63",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A6",
+      "position": [200, -7.5, 90.25],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F64",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A6",
+      "position": [200, 0.2, 90.25],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F65",
+      "moduleId": "tripod.pivot-m3x8.5",
+      "name": "T2 bearing journal, M3 × 8.5",
+      "assemblyId": "A6",
+      "position": [195, 31.6, 125],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F66",
+      "moduleId": "tripod.inner-ring-shim",
+      "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "assemblyId": "A6",
+      "position": [195, 27.6, 125],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F67",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A6",
+      "position": [195, 24.7, 125],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "P8",
+      "moduleId": "hexapod.foot",
+      "name": "T1 foot",
+      "assemblyId": "A6",
+      "position": [195, 0, 8],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "M4",
+      "moduleId": "motor.servo.ds3218",
+      "name": "T2 coxa servo",
+      "assemblyId": "A8",
+      "position": [-32.5, 56.292, 156.5],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "F68",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-49.205, 75.226, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F69",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-49.205, 75.226, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F70",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-40.545, 80.226, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F71",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-40.545, 80.226, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F72",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-24.455, 32.358, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F73",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-24.455, 32.358, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F74",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-15.795, 37.358, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F75",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-15.795, 37.358, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "T4",
+      "moduleId": "transmission.horn.servo-25t-disc",
+      "name": "T2 coxa horn",
+      "assemblyId": "A8",
+      "position": [-37.5, 64.952, 161.5],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "P9",
+      "moduleId": "hexapod.coxa-bracket",
+      "name": "T2 coxa bracket",
+      "assemblyId": "A8",
+      "position": [-37.5, 64.952, 144],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "F76",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-37.5, 64.952, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F77",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-41, 71.014, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F78",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-34, 58.89, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F79",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-43.562, 61.452, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F80",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-31.438, 68.452, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "B4",
+      "moduleId": "bearing.ball.f693zz",
+      "name": "T2 coxa bearing",
+      "assemblyId": "A8",
+      "position": [-37.5, 64.952, 103.9],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F81",
+      "moduleId": "tripod.pivot-m3x12",
+      "name": "T2 bearing journal, M3 × 12",
+      "assemblyId": "A8",
+      "position": [-37.5, 64.952, 101.9],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F82",
+      "moduleId": "tripod.inner-ring-shim",
+      "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "assemblyId": "A8",
+      "position": [-37.5, 64.952, 105.9],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F83",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-37.5, 64.952, 111.2],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "M5",
+      "moduleId": "motor.servo.ds3218",
+      "name": "T2 femur servo",
+      "assemblyId": "A8",
+      "position": [-42.345, 108.343, 135],
+      "rotation": [-90, 60, 90]
+    },
+    {
+      "id": "F84",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-53.505, 107.673, 110.25],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F85",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-60.173, 103.823, 110.25],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F86",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-48.505, 99.013, 110.25],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F87",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-55.173, 95.163, 110.25],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F88",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-53.505, 107.673, 159.75],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F89",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-60.173, 103.823, 159.75],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F90",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A8",
+      "position": [-48.505, 99.013, 159.75],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F91",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-55.173, 95.163, 159.75],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F92",
+      "moduleId": "tripod.pivot-m3x8.5",
+      "name": "T2 bearing journal, M3 × 8.5",
+      "assemblyId": "A8",
+      "position": [-84.866, 83.793, 125],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F93",
+      "moduleId": "tripod.inner-ring-shim",
+      "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "assemblyId": "A8",
+      "position": [-81.402, 85.793, 125],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F94",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A8",
+      "position": [-78.89, 87.243, 125],
+      "rotation": [-90, 60, 180]
+    },
+    {
+      "id": "T5",
+      "moduleId": "transmission.horn.servo-25t-disc",
+      "name": "T2 femur horn",
+      "assemblyId": "A9",
+      "position": [-38.015, 110.843, 125],
+      "rotation": [-90, 60, -180]
+    },
+    {
+      "id": "P10",
+      "moduleId": "hexapod.femur-plate",
+      "name": "T2 femur plate",
+      "assemblyId": "A9",
+      "position": [-57.501, 99.593, 125],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "F95",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-29.355, 115.843, 125],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F96",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-32.855, 121.905, 125],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F97",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-25.855, 109.781, 125],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F98",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-29.355, 115.843, 132],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F99",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-29.355, 115.843, 118],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "P11",
+      "moduleId": "hexapod.femur-frame",
+      "name": "T2 femur frame",
+      "assemblyId": "A9",
+      "position": [-57.501, 99.593, 125],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "F100",
+      "moduleId": "fastener.screw.shcs-m3x16",
+      "name": "M3×16 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-59.355, 167.805, 153],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F101",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A9",
+      "position": [-69.487, 161.955, 153],
+      "rotation": [90, -60, -150]
+    },
+    {
+      "id": "B5",
+      "moduleId": "bearing.ball.f693zz",
+      "name": "T2 hip bearing",
+      "assemblyId": "A9",
+      "position": [-83.135, 84.793, 125],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "B6",
+      "moduleId": "bearing.ball.f693zz",
+      "name": "T2 knee bearing",
+      "assemblyId": "A9",
+      "position": [-123.135, 154.075, 125],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "T6",
+      "moduleId": "transmission.horn.servo-25t-disc",
+      "name": "T2 tibia horn",
+      "assemblyId": "A9",
+      "position": [-78.015, 180.125, 125],
+      "rotation": [-90, 60, -180]
+    },
+    {
+      "id": "F102",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-69.355, 185.125, 125],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F103",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-72.855, 191.187, 125],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F104",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-65.855, 179.063, 125],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F105",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-69.355, 185.125, 132],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F106",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A9",
+      "position": [-69.355, 185.125, 118],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "M6",
+      "moduleId": "motor.servo.ds3218",
+      "name": "T2 tibia servo",
+      "assemblyId": "A10",
+      "position": [-82.345, 177.625, 115],
+      "rotation": [-90, 60, -90]
+    },
+    {
+      "id": "P12",
+      "moduleId": "hexapod.tibia",
+      "name": "T2 tibia",
+      "assemblyId": "A10",
+      "position": [-97.5, 168.875, 125],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "F107",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A10",
+      "position": [-88.505, 168.295, 139.75],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F108",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A10",
+      "position": [-95.173, 164.445, 139.75],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F109",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A10",
+      "position": [-93.505, 176.955, 139.75],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F110",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A10",
+      "position": [-100.173, 173.105, 139.75],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F111",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A10",
+      "position": [-88.505, 168.295, 90.25],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F112",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A10",
+      "position": [-95.173, 164.445, 90.25],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F113",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A10",
+      "position": [-93.505, 176.955, 90.25],
+      "rotation": [-90, 60, 60]
+    },
+    {
+      "id": "F114",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A10",
+      "position": [-100.173, 173.105, 90.25],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F115",
+      "moduleId": "tripod.pivot-m3x8.5",
+      "name": "T2 bearing journal, M3 × 8.5",
+      "assemblyId": "A10",
+      "position": [-124.866, 153.075, 125],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F116",
+      "moduleId": "tripod.inner-ring-shim",
+      "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "assemblyId": "A10",
+      "position": [-121.402, 155.075, 125],
+      "rotation": [90, -60, 60]
+    },
+    {
+      "id": "F117",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A10",
+      "position": [-118.89, 156.525, 125],
+      "rotation": [-90, 60, 180]
+    },
+    {
+      "id": "P13",
+      "moduleId": "hexapod.foot",
+      "name": "T2 foot",
+      "assemblyId": "A10",
+      "position": [-97.5, 168.875, 8],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "M7",
+      "moduleId": "motor.servo.ds3218",
+      "name": "T3 coxa servo",
+      "assemblyId": "A12",
+      "position": [-32.5, -56.292, 156.5],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "F118",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-40.545, -80.226, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F119",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-40.545, -80.226, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F120",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-49.205, -75.226, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F121",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-49.205, -75.226, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F122",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-15.795, -37.358, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F123",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-15.795, -37.358, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F124",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-24.455, -32.358, 146.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F125",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-24.455, -32.358, 138.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "T7",
+      "moduleId": "transmission.horn.servo-25t-disc",
+      "name": "T3 coxa horn",
+      "assemblyId": "A12",
+      "position": [-37.5, -64.952, 161.5],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "P14",
+      "moduleId": "hexapod.coxa-bracket",
+      "name": "T3 coxa bracket",
+      "assemblyId": "A12",
+      "position": [-37.5, -64.952, 144],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "F126",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-37.5, -64.952, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F127",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-41, -71.014, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F128",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-34, -58.89, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F129",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-31.438, -68.452, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F130",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-43.562, -61.452, 172.5],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "B7",
+      "moduleId": "bearing.ball.f693zz",
+      "name": "T3 coxa bearing",
+      "assemblyId": "A12",
+      "position": [-37.5, -64.952, 103.9],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F131",
+      "moduleId": "tripod.pivot-m3x12",
+      "name": "T2 bearing journal, M3 × 12",
+      "assemblyId": "A12",
+      "position": [-37.5, -64.952, 101.9],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F132",
+      "moduleId": "tripod.inner-ring-shim",
+      "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "assemblyId": "A12",
+      "position": [-37.5, -64.952, 105.9],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F133",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-37.5, -64.952, 111.2],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "M8",
+      "moduleId": "motor.servo.ds3218",
+      "name": "T3 femur servo",
+      "assemblyId": "A12",
+      "position": [-72.655, -90.843, 135],
+      "rotation": [-90, -60, 90]
+    },
+    {
+      "id": "F134",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-66.495, -100.173, 110.25],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F135",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-59.827, -104.023, 110.25],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F136",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-61.495, -91.513, 110.25],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F137",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-54.827, -95.363, 110.25],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F138",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-66.495, -100.173, 159.75],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F139",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-59.827, -104.023, 159.75],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F140",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A12",
+      "position": [-61.495, -91.513, 159.75],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F141",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-54.827, -95.363, 159.75],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F142",
+      "moduleId": "tripod.pivot-m3x8.5",
+      "name": "T2 bearing journal, M3 × 8.5",
+      "assemblyId": "A12",
+      "position": [-30.134, -115.393, 125],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F143",
+      "moduleId": "tripod.inner-ring-shim",
+      "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "assemblyId": "A12",
+      "position": [-33.598, -113.393, 125],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F144",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A12",
+      "position": [-36.11, -111.943, 125],
+      "rotation": [-90, -60, 180]
+    },
+    {
+      "id": "T8",
+      "moduleId": "transmission.horn.servo-25t-disc",
+      "name": "T3 femur horn",
+      "assemblyId": "A13",
+      "position": [-76.985, -88.343, 125],
+      "rotation": [-90, -60, -180]
+    },
+    {
+      "id": "P15",
+      "moduleId": "hexapod.femur-plate",
+      "name": "T3 femur plate",
+      "assemblyId": "A13",
+      "position": [-57.499, -99.593, 125],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "F145",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-85.645, -83.343, 125],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F146",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-89.145, -89.405, 125],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F147",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-82.145, -77.281, 125],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F148",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-85.645, -83.343, 132],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F149",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-85.645, -83.343, 118],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "P16",
+      "moduleId": "hexapod.femur-frame",
+      "name": "T3 femur frame",
+      "assemblyId": "A13",
+      "position": [-57.499, -99.593, 125],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "F150",
+      "moduleId": "fastener.screw.shcs-m3x16",
+      "name": "M3×16 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-115.645, -135.305, 153],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F151",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A13",
+      "position": [-105.513, -141.155, 153],
+      "rotation": [90, 60, -150]
+    },
+    {
+      "id": "B8",
+      "moduleId": "bearing.ball.f693zz",
+      "name": "T3 hip bearing",
+      "assemblyId": "A13",
+      "position": [-31.865, -114.393, 125],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "B9",
+      "moduleId": "bearing.ball.f693zz",
+      "name": "T3 knee bearing",
+      "assemblyId": "A13",
+      "position": [-71.865, -183.675, 125],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "T9",
+      "moduleId": "transmission.horn.servo-25t-disc",
+      "name": "T3 tibia horn",
+      "assemblyId": "A13",
+      "position": [-116.985, -157.625, 125],
+      "rotation": [-90, -60, 180]
+    },
+    {
+      "id": "F152",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-125.645, -152.625, 125],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F153",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-129.145, -158.687, 125],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F154",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-122.145, -146.563, 125],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F155",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-125.645, -152.625, 132],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F156",
+      "moduleId": "fastener.screw.shcs-m3x6",
+      "name": "M3×6 socket head cap screw",
+      "assemblyId": "A13",
+      "position": [-125.645, -152.625, 118],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "M9",
+      "moduleId": "motor.servo.ds3218",
+      "name": "T3 tibia servo",
+      "assemblyId": "A14",
+      "position": [-112.655, -160.125, 115],
+      "rotation": [-90, -60, -90]
+    },
+    {
+      "id": "P17",
+      "moduleId": "hexapod.tibia",
+      "name": "T3 tibia",
+      "assemblyId": "A14",
+      "position": [-97.5, -168.875, 125],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "F157",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A14",
+      "position": [-101.495, -160.795, 139.75],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F158",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A14",
+      "position": [-94.827, -164.645, 139.75],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F159",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A14",
+      "position": [-106.495, -169.455, 139.75],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F160",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A14",
+      "position": [-99.827, -173.305, 139.75],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F161",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A14",
+      "position": [-101.495, -160.795, 90.25],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F162",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A14",
+      "position": [-94.827, -164.645, 90.25],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F163",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A14",
+      "position": [-106.495, -169.455, 90.25],
+      "rotation": [-90, -60, -60]
+    },
+    {
+      "id": "F164",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A14",
+      "position": [-99.827, -173.305, 90.25],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F165",
+      "moduleId": "tripod.pivot-m3x8.5",
+      "name": "T2 bearing journal, M3 × 8.5",
+      "assemblyId": "A14",
+      "position": [-70.134, -184.675, 125],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F166",
+      "moduleId": "tripod.inner-ring-shim",
+      "name": "T2 inner-ring shim · 3.1 × 4 × 0.1",
+      "assemblyId": "A14",
+      "position": [-73.598, -182.675, 125],
+      "rotation": [90, 60, -60]
+    },
+    {
+      "id": "F167",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A14",
+      "position": [-76.11, -181.225, 125],
+      "rotation": [-90, -60, 180]
+    },
+    {
+      "id": "P18",
+      "moduleId": "hexapod.foot",
+      "name": "T3 foot",
+      "assemblyId": "A14",
+      "position": [-97.5, -168.875, 8],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "P19",
+      "moduleId": "tripod-t2.shin-fairing",
+      "name": "T1 curved shin guard",
+      "assemblyId": "A3",
+      "position": [195, 0, 125],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F168",
+      "moduleId": "fastener.screw.shcs-m3x20",
+      "name": "M3×20 socket head cap screw",
+      "assemblyId": "A3",
+      "position": [231.5, 15, 83],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F169",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A3",
+      "position": [213.5, 15, 83],
+      "rotation": [-30, -90, 0]
+    },
+    {
+      "id": "F170",
+      "moduleId": "fastener.screw.shcs-m3x20",
+      "name": "M3×20 socket head cap screw",
+      "assemblyId": "A3",
+      "position": [231.5, -15, 83],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F171",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A3",
+      "position": [213.5, -15, 83],
+      "rotation": [-30, -90, 0]
+    },
+    {
+      "id": "F172",
+      "moduleId": "fastener.screw.shcs-m3x20",
+      "name": "M3×20 socket head cap screw",
+      "assemblyId": "A3",
+      "position": [221.5, 0, 27],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F173",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A3",
+      "position": [203.5, 0, 27],
+      "rotation": [-30, -90, 0]
+    },
+    {
+      "id": "P20",
+      "moduleId": "tripod-t2.shin-diffuser",
+      "name": "T1 shin light diffuser",
+      "assemblyId": "A3",
+      "position": [195, 0, 125],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "LED1",
+      "moduleId": "tripod.led.neopixel-2963-single",
+      "name": "T1 shin light",
+      "assemblyId": "A3",
+      "position": [226.5, 0, 60],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "P21",
+      "moduleId": "tripod-t2.shin-fairing",
+      "name": "T2 curved shin guard",
+      "assemblyId": "A7",
+      "position": [-97.5, 168.875, 125],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "F174",
+      "moduleId": "fastener.screw.shcs-m3x20",
+      "name": "M3×20 socket head cap screw",
+      "assemblyId": "A7",
+      "position": [-128.74, 192.985, 83],
+      "rotation": [-90, -30, -30]
+    },
+    {
+      "id": "F175",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A7",
+      "position": [-119.74, 177.397, 83],
+      "rotation": [90, 30, 120]
+    },
+    {
+      "id": "F176",
+      "moduleId": "fastener.screw.shcs-m3x20",
+      "name": "M3×20 socket head cap screw",
+      "assemblyId": "A7",
+      "position": [-102.76, 207.985, 83],
+      "rotation": [-90, -30, -30]
+    },
+    {
+      "id": "F177",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A7",
+      "position": [-93.76, 192.397, 83],
+      "rotation": [90, 30, 120]
+    },
+    {
+      "id": "F178",
+      "moduleId": "fastener.screw.shcs-m3x20",
+      "name": "M3×20 socket head cap screw",
+      "assemblyId": "A7",
+      "position": [-110.75, 191.825, 27],
+      "rotation": [-90, -30, -30]
+    },
+    {
+      "id": "F179",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A7",
+      "position": [-101.75, 176.237, 27],
+      "rotation": [90, 30, 120]
+    },
+    {
+      "id": "P22",
+      "moduleId": "tripod-t2.shin-diffuser",
+      "name": "T2 shin light diffuser",
+      "assemblyId": "A7",
+      "position": [-97.5, 168.875, 125],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "LED2",
+      "moduleId": "tripod.led.neopixel-2963-single",
+      "name": "T2 shin light",
+      "assemblyId": "A7",
+      "position": [-113.25, 196.155, 60],
+      "rotation": [-90, -30, 90]
+    },
+    {
+      "id": "P23",
+      "moduleId": "tripod-t2.shin-fairing",
+      "name": "T3 curved shin guard",
+      "assemblyId": "A11",
+      "position": [-97.5, -168.875, 125],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "F180",
+      "moduleId": "fastener.screw.shcs-m3x20",
+      "name": "M3×20 socket head cap screw",
+      "assemblyId": "A11",
+      "position": [-102.76, -207.985, 83],
+      "rotation": [90, -30, 30]
+    },
+    {
+      "id": "F181",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A11",
+      "position": [-93.76, -192.397, 83],
+      "rotation": [-90, 30, -60]
+    },
+    {
+      "id": "F182",
+      "moduleId": "fastener.screw.shcs-m3x20",
+      "name": "M3×20 socket head cap screw",
+      "assemblyId": "A11",
+      "position": [-128.74, -192.985, 83],
+      "rotation": [90, -30, 30]
+    },
+    {
+      "id": "F183",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A11",
+      "position": [-119.74, -177.397, 83],
+      "rotation": [-90, 30, -60]
+    },
+    {
+      "id": "F184",
+      "moduleId": "fastener.screw.shcs-m3x20",
+      "name": "M3×20 socket head cap screw",
+      "assemblyId": "A11",
+      "position": [-110.75, -191.825, 27],
+      "rotation": [90, -30, 30]
+    },
+    {
+      "id": "F185",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A11",
+      "position": [-101.75, -176.237, 27],
+      "rotation": [-90, 30, -60]
+    },
+    {
+      "id": "P24",
+      "moduleId": "tripod-t2.shin-diffuser",
+      "name": "T3 shin light diffuser",
+      "assemblyId": "A11",
+      "position": [-97.5, -168.875, 125],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "LED3",
+      "moduleId": "tripod.led.neopixel-2963-single",
+      "name": "T3 shin light",
+      "assemblyId": "A11",
+      "position": [-113.25, -196.155, 60],
+      "rotation": [90, -30, -90]
+    },
+    {
+      "id": "F186",
+      "moduleId": "fastener.standoff.m3x35-mf",
+      "name": "Head support 1",
+      "assemblyId": "A15",
+      "position": [58.69, 58.69, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F187",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [58.69, 58.69, 139.8],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F188",
+      "moduleId": "fastener.standoff.m3x35-mf",
+      "name": "Head support 2",
+      "assemblyId": "A15",
+      "position": [21.482, 80.172, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F189",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [21.482, 80.172, 139.8],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F190",
+      "moduleId": "fastener.standoff.m3x35-mf",
+      "name": "Head support 3",
+      "assemblyId": "A15",
+      "position": [-80.172, 21.482, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F191",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-80.172, 21.482, 139.8],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F192",
+      "moduleId": "fastener.standoff.m3x35-mf",
+      "name": "Head support 4",
+      "assemblyId": "A15",
+      "position": [-80.172, -21.482, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F193",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-80.172, -21.482, 139.8],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F194",
+      "moduleId": "fastener.standoff.m3x35-mf",
+      "name": "Head support 5",
+      "assemblyId": "A15",
+      "position": [21.482, -80.172, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F195",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [21.482, -80.172, 139.8],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F196",
+      "moduleId": "fastener.standoff.m3x35-mf",
+      "name": "Head support 6",
+      "assemblyId": "A15",
+      "position": [58.69, -58.69, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F197",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [58.69, -58.69, 139.8],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P25",
+      "moduleId": "tripod-t2.collar",
+      "name": "Vented lower body frame",
+      "assemblyId": "A15",
+      "position": [0, 0, 179],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F198",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [58.69, 58.69, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F199",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [21.482, 80.172, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F200",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-80.172, 21.482, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F201",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-80.172, -21.482, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F202",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [21.482, -80.172, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F203",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [58.69, -58.69, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F204",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Head column 1, lower",
+      "assemblyId": "A15",
+      "position": [71.88, 41.5, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F205",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [71.88, 41.5, 179],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F206",
+      "moduleId": "fastener.standoff.m3x10-mf",
+      "name": "Head column 1, upper",
+      "assemblyId": "A15",
+      "position": [71.88, 41.5, 215],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F207",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Head column 2, lower",
+      "assemblyId": "A15",
+      "position": [0, 83, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F208",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [0, 83, 179],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F209",
+      "moduleId": "fastener.standoff.m3x10-mf",
+      "name": "Head column 2, upper",
+      "assemblyId": "A15",
+      "position": [0, 83, 215],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F210",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Head column 3, lower",
+      "assemblyId": "A15",
+      "position": [-71.88, 41.5, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F211",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-71.88, 41.5, 179],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F212",
+      "moduleId": "fastener.standoff.m3x10-mf",
+      "name": "Head column 3, upper",
+      "assemblyId": "A15",
+      "position": [-71.88, 41.5, 215],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F213",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Head column 4, lower",
+      "assemblyId": "A15",
+      "position": [-71.88, -41.5, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F214",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-71.88, -41.5, 179],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F215",
+      "moduleId": "fastener.standoff.m3x10-mf",
+      "name": "Head column 4, upper",
+      "assemblyId": "A15",
+      "position": [-71.88, -41.5, 215],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F216",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Head column 5, lower",
+      "assemblyId": "A15",
+      "position": [0, -83, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F217",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [0, -83, 179],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F218",
+      "moduleId": "fastener.standoff.m3x10-mf",
+      "name": "Head column 5, upper",
+      "assemblyId": "A15",
+      "position": [0, -83, 215],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F219",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Head column 6, lower",
+      "assemblyId": "A15",
+      "position": [71.88, -41.5, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F220",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [71.88, -41.5, 179],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F221",
+      "moduleId": "fastener.standoff.m3x10-mf",
+      "name": "Head column 6, upper",
+      "assemblyId": "A15",
+      "position": [71.88, -41.5, 215],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P26",
+      "moduleId": "tripod-t2.upper-ring",
+      "name": "Roof and light rail",
+      "assemblyId": "A15",
+      "position": [0, 0, 225],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F222",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [71.88, 41.5, 230],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F223",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [0, 83, 230],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F224",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-71.88, 41.5, 230],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F225",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-71.88, -41.5, 230],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F226",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [0, -83, 230],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F227",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [71.88, -41.5, 230],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P27",
+      "moduleId": "tripod-t2.camera-cassette",
+      "name": "Camera cassette",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F228",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [100, -15, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F229",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [100, -15, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F230",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [100, 15, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F231",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [100, 15, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "S1",
+      "moduleId": "tripod.sensor.camera-module-3-csi",
+      "name": "Front camera",
+      "assemblyId": "A15",
+      "position": [101, 0, 202.4],
+      "rotation": [90, 90, 0]
+    },
+    {
+      "id": "F232",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [102, -10.5, 192.47],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F233",
+      "moduleId": "fastener.nut.hex-m2",
+      "name": "M2 hex nut",
+      "assemblyId": "A15",
+      "position": [93.2, -10.5, 192.47],
+      "rotation": [0, -90, 0]
+    },
+    {
+      "id": "F234",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [102, 10.5, 192.47],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F235",
+      "moduleId": "fastener.nut.hex-m2",
+      "name": "M2 hex nut",
+      "assemblyId": "A15",
+      "position": [93.2, 10.5, 192.47],
+      "rotation": [0, -90, 0]
+    },
+    {
+      "id": "F236",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [102, -10.5, 204.97],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F237",
+      "moduleId": "fastener.nut.hex-m2",
+      "name": "M2 hex nut",
+      "assemblyId": "A15",
+      "position": [93.2, -10.5, 204.97],
+      "rotation": [0, -90, 0]
+    },
+    {
+      "id": "F238",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [102, 10.5, 204.97],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F239",
+      "moduleId": "fastener.nut.hex-m2",
+      "name": "M2 hex nut",
+      "assemblyId": "A15",
+      "position": [93.2, 10.5, 204.97],
+      "rotation": [0, -90, 0]
+    },
+    {
+      "id": "P28",
+      "moduleId": "tripod-t2.lens-bezel-insert",
+      "name": "Lens bezel trim",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P29",
+      "moduleId": "tripod-t2.dome-sector-camera",
+      "name": "Body panel 1",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F240",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [93.969, -34.202, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F241",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [93.969, -34.202, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F242",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [93.969, 34.202, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F243",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [93.969, 34.202, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P30",
+      "moduleId": "tripod-t2.body-panel",
+      "name": "Body panel 2",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, 60]
+    },
+    {
+      "id": "F244",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [76.604, 64.279, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F245",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [76.604, 64.279, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F246",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [17.365, 98.481, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F247",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [17.365, 98.481, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P31",
+      "moduleId": "tripod-t2.body-panel",
+      "name": "Body panel 3",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "F248",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-17.365, 98.481, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F249",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-17.365, 98.481, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F250",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-76.604, 64.279, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F251",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-76.604, 64.279, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P32",
+      "moduleId": "tripod-t2.body-panel",
+      "name": "Body panel 4",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, 180]
+    },
+    {
+      "id": "F252",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-93.969, 34.202, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F253",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-93.969, 34.202, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F254",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-93.969, -34.202, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F255",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-93.969, -34.202, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P33",
+      "moduleId": "tripod-t2.body-panel",
+      "name": "Body panel 5",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "F256",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-76.604, -64.279, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F257",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-76.604, -64.279, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F258",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-17.365, -98.481, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F259",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-17.365, -98.481, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P34",
+      "moduleId": "tripod-t2.body-panel",
+      "name": "Body panel 6",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, -60]
+    },
+    {
+      "id": "F260",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [17.365, -98.481, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F261",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [17.365, -98.481, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F262",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [76.604, -64.279, 188],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F263",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [76.604, -64.279, 177.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P35",
+      "moduleId": "tripod-t2.dome-sector-diffuser",
+      "name": "Roof petal 1",
+      "assemblyId": "A15",
+      "position": [0, 0, 230],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F264",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [90.21, -32.834, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F265",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [90.21, -32.834, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F266",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [90.21, 32.834, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F267",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [90.21, 32.834, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P36",
+      "moduleId": "tripod-t2.dome-sector",
+      "name": "Roof petal 2",
+      "assemblyId": "A15",
+      "position": [0, 0, 230],
+      "rotation": [0, 0, 60]
+    },
+    {
+      "id": "F268",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [73.54, 61.708, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F269",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [73.54, 61.708, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F270",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [16.67, 94.542, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F271",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [16.67, 94.542, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P37",
+      "moduleId": "tripod-t2.dome-sector-diffuser",
+      "name": "Roof petal 3",
+      "assemblyId": "A15",
+      "position": [0, 0, 230],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "F272",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-16.67, 94.542, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F273",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-16.67, 94.542, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F274",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-73.54, 61.708, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F275",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-73.54, 61.708, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P38",
+      "moduleId": "tripod-t2.dome-sector",
+      "name": "Roof petal 4",
+      "assemblyId": "A15",
+      "position": [0, 0, 230],
+      "rotation": [0, 0, 180]
+    },
+    {
+      "id": "F276",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-90.21, 32.834, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F277",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-90.21, 32.834, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F278",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-90.21, -32.834, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F279",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-90.21, -32.834, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P39",
+      "moduleId": "tripod-t2.dome-sector-diffuser",
+      "name": "Roof petal 5",
+      "assemblyId": "A15",
+      "position": [0, 0, 230],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "F280",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-73.54, -61.708, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F281",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-73.54, -61.708, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F282",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-16.67, -94.542, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F283",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-16.67, -94.542, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P40",
+      "moduleId": "tripod-t2.dome-sector",
+      "name": "Roof petal 6",
+      "assemblyId": "A15",
+      "position": [0, 0, 230],
+      "rotation": [0, 0, -60]
+    },
+    {
+      "id": "F284",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [16.67, -94.542, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F285",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [16.67, -94.542, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F286",
+      "moduleId": "fastener.screw.shcs-m3x12",
+      "name": "M3×12 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [73.54, -61.708, 233],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F287",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [73.54, -61.708, 223.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "P41",
+      "moduleId": "tripod-t2.crown",
+      "name": "Six-bolt crown",
+      "assemblyId": "A15",
+      "position": [0, 0, 272],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F288",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [21, 0, 275],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F289",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [21, 0, 267.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F290",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [10.5, 18.187, 275],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F291",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [10.5, 18.187, 267.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F292",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-10.5, 18.187, 275],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F293",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-10.5, 18.187, 267.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F294",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-21, 0, 275],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F295",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-21, 0, 267.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F296",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [-10.5, -18.187, 275],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F297",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [-10.5, -18.187, 267.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F298",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A15",
+      "position": [10.5, -18.187, 275],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F299",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A15",
+      "position": [10.5, -18.187, 267.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "LED4",
+      "moduleId": "tripod.led.neopixel-2963-ring38",
+      "name": "38-pixel status ring",
+      "assemblyId": "A15",
+      "position": [0, 0, 225],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P42",
+      "moduleId": "tripod-t2.status-ring-diffuser",
+      "name": "Frosted status ring 1",
+      "assemblyId": "A15",
+      "position": [0, 0, 225],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P43",
+      "moduleId": "tripod-t2.status-ring-diffuser",
+      "name": "Frosted status ring 2",
+      "assemblyId": "A15",
+      "position": [0, 0, 225],
+      "rotation": [0, 0, 120]
+    },
+    {
+      "id": "P44",
+      "moduleId": "tripod-t2.status-ring-diffuser",
+      "name": "Frosted status ring 3",
+      "assemblyId": "A15",
+      "position": [0, 0, 225],
+      "rotation": [0, 0, -120]
+    },
+    {
+      "id": "LED5",
+      "moduleId": "tripod.led.neopixel-2963-single",
+      "name": "Front light 1",
+      "assemblyId": "A15",
+      "position": [96.243, -35.984, 202],
+      "rotation": [90, 69.5, 0]
+    },
+    {
+      "id": "P45",
+      "moduleId": "tripod-t2.front-diffuser-1",
+      "name": "Front diffuser 1",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, -20.5]
+    },
+    {
+      "id": "LED6",
+      "moduleId": "tripod.led.neopixel-2963-single",
+      "name": "Front light 2",
+      "assemblyId": "A15",
+      "position": [96.243, 35.984, 202],
+      "rotation": [-90, 69.5, 180]
+    },
+    {
+      "id": "P46",
+      "moduleId": "tripod-t2.front-diffuser-1",
+      "name": "Front diffuser 2",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, 20.5]
+    },
+    {
+      "id": "LED7",
+      "moduleId": "tripod.led.neopixel-2963-single",
+      "name": "Front light 3",
+      "assemblyId": "A15",
+      "position": [94.932, -35.494, 210],
+      "rotation": [90, 69.5, 0]
+    },
+    {
+      "id": "P47",
+      "moduleId": "tripod-t2.front-diffuser-2",
+      "name": "Front diffuser 3",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, -20.5]
+    },
+    {
+      "id": "LED8",
+      "moduleId": "tripod.led.neopixel-2963-single",
+      "name": "Front light 4",
+      "assemblyId": "A15",
+      "position": [94.932, 35.494, 210],
+      "rotation": [-90, 69.5, 180]
+    },
+    {
+      "id": "P48",
+      "moduleId": "tripod-t2.front-diffuser-2",
+      "name": "Front diffuser 4",
+      "assemblyId": "A15",
+      "position": [0, 0, 185],
+      "rotation": [0, 0, 20.5]
+    },
+    {
+      "id": "P49",
+      "moduleId": "tripod-t2.power-data-hub",
+      "name": "Fixed power and data hub",
+      "assemblyId": "A1",
+      "position": [0, 0, 140],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F300",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A1",
+      "position": [20, 0, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F301",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A1",
+      "position": [20, 0, 135.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F302",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A1",
+      "position": [-10, 17.321, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F303",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A1",
+      "position": [-10, 17.321, 135.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F304",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A1",
+      "position": [-10, -17.321, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F305",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A1",
+      "position": [-10, -17.321, 135.8],
+      "rotation": [180, 0, 180]
+    },
+    {
+      "id": "F306",
+      "moduleId": "fastener.standoff.m3x10",
+      "name": "Power deck post 1",
+      "assemblyId": "A2",
+      "position": [30, 0, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F307",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [30, 0, 140],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F308",
+      "moduleId": "fastener.standoff.m3x10",
+      "name": "Power deck post 2",
+      "assemblyId": "A2",
+      "position": [-15, 25.981, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F309",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-15, 25.981, 140],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F310",
+      "moduleId": "fastener.standoff.m3x10",
+      "name": "Power deck post 3",
+      "assemblyId": "A2",
+      "position": [-15, -25.981, 144],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F311",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-15, -25.981, 140],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "P50",
+      "moduleId": "tripod-t2.power-deck",
+      "name": "Power tray",
+      "assemblyId": "A2",
+      "position": [0, 0, 158],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F312",
+      "moduleId": "tripod-t2.stud-m3x12",
+      "name": "Deck joining stud 1",
+      "assemblyId": "A2",
+      "position": [30, 0, 156],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F313",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Electronics deck post 1",
+      "assemblyId": "A2",
+      "position": [30, 0, 158],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F314",
+      "moduleId": "tripod-t2.stud-m3x12",
+      "name": "Deck joining stud 2",
+      "assemblyId": "A2",
+      "position": [-15, 25.981, 156],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F315",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Electronics deck post 2",
+      "assemblyId": "A2",
+      "position": [-15, 25.981, 158],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F316",
+      "moduleId": "tripod-t2.stud-m3x12",
+      "name": "Deck joining stud 3",
+      "assemblyId": "A2",
+      "position": [-15, -25.981, 156],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F317",
+      "moduleId": "fastener.standoff.m3x30",
+      "name": "Electronics deck post 3",
+      "assemblyId": "A2",
+      "position": [-15, -25.981, 158],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P51",
+      "moduleId": "tripod-t2.electronics-deck",
+      "name": "Electronics tray",
+      "assemblyId": "A2",
+      "position": [0, 0, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F318",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [30, 0, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F319",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-15, 25.981, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F320",
+      "moduleId": "fastener.screw.shcs-m3x10",
+      "name": "M3×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-15, -25.981, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F321",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support ledBuck_1",
+      "assemblyId": "A2",
+      "position": [-6.731, -8.001, 158],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F322",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-6.731, -8.001, 155],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F323",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-6.731, -8.001, 171.57],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F324",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support ledBuck_2",
+      "assemblyId": "A2",
+      "position": [6.731, 8.001, 158],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F325",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [6.731, 8.001, 155],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F326",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [6.731, 8.001, 171.57],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F327",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support pi_1",
+      "assemblyId": "A2",
+      "position": [1, 3.5, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F328",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [1, 3.5, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F329",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [1, 3.5, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F330",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support pi_2",
+      "assemblyId": "A2",
+      "position": [59, 3.5, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F331",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [59, 3.5, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F332",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [59, 3.5, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F333",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support pi_3",
+      "assemblyId": "A2",
+      "position": [59, 26.5, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F334",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [59, 26.5, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F335",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [59, 26.5, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F336",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support pi_4",
+      "assemblyId": "A2",
+      "position": [1, 26.5, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F337",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [1, 26.5, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F338",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [1, 26.5, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F339",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support driver_1",
+      "assemblyId": "A2",
+      "position": [-22.94, -51.525, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F340",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-22.94, -51.525, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F341",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-22.94, -51.525, 207.57],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F342",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support driver_2",
+      "assemblyId": "A2",
+      "position": [32.94, -51.525, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F343",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [32.94, -51.525, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F344",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [32.94, -51.525, 207.57],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F345",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support driver_3",
+      "assemblyId": "A2",
+      "position": [32.94, -32.475, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F346",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [32.94, -32.475, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F347",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [32.94, -32.475, 207.57],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F348",
+      "moduleId": "tripod-t2.spacer-pom-m2x12-neck",
+      "name": "Insulating support driver_4",
+      "assemblyId": "A2",
+      "position": [-22.94, -32.475, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F349",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-22.94, -32.475, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F350",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-22.94, -32.475, 207.57],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F351",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support imu_1",
+      "assemblyId": "A2",
+      "position": [-50.16, 35.65, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F352",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-50.16, 35.65, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F353",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-50.16, 35.65, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F354",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support imu_2",
+      "assemblyId": "A2",
+      "position": [-29.84, 35.65, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F355",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-29.84, 35.65, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F356",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-29.84, 35.65, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F357",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support imu_3",
+      "assemblyId": "A2",
+      "position": [-29.84, 48.35, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F358",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-29.84, 48.35, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F359",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-29.84, 48.35, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F360",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support imu_4",
+      "assemblyId": "A2",
+      "position": [-50.16, 48.35, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F361",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-50.16, 48.35, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F362",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-50.16, 48.35, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F363",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support lightDriver_1",
+      "assemblyId": "A2",
+      "position": [-14.16, 34.84, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F364",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-14.16, 34.84, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F365",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-14.16, 34.84, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F366",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support lightDriver_2",
+      "assemblyId": "A2",
+      "position": [6.16, 34.84, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F367",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [6.16, 34.84, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F368",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [6.16, 34.84, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F369",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support lightDriver_3",
+      "assemblyId": "A2",
+      "position": [-14.16, 47.54, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F370",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-14.16, 47.54, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F371",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-14.16, 47.54, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F372",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support lightDriver_4",
+      "assemblyId": "A2",
+      "position": [6.16, 47.54, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F373",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [6.16, 47.54, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F374",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [6.16, 47.54, 207.6],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F375",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support logicBuck_1",
+      "assemblyId": "A2",
+      "position": [33.269, 38.999, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F376",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [33.269, 38.999, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F377",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [33.269, 38.999, 207.57],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F378",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "Insulating support logicBuck_2",
+      "assemblyId": "A2",
+      "position": [46.731, 55.001, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F379",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [46.731, 55.001, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F380",
+      "moduleId": "fastener.screw.shcs-m2x10",
+      "name": "M2×10 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [46.731, 55.001, 207.57],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F381",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "ESP32 removable stop esp_stop_1",
+      "assemblyId": "A2",
+      "position": [-42, -27, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F382",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-42, -27, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F383",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-42, -27, 206],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F384",
+      "moduleId": "tripod-t2.spacer-pom-m2x12",
+      "name": "ESP32 removable stop esp_stop_2",
+      "assemblyId": "A2",
+      "position": [-24, -27, 194],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F385",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-24, -27, 191],
+      "rotation": [-180, 0, -180]
+    },
+    {
+      "id": "F386",
+      "moduleId": "fastener.screw.shcs-m2x6",
+      "name": "M2×6 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-24, -27, 206],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "P52",
+      "moduleId": "tripod-t2.fuse-cradle",
+      "name": "Main fuse retaining cradle",
+      "assemblyId": "A2",
+      "position": [0, 22, 96],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F387",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [-45, 26, 96],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F388",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A2",
+      "position": [-45, 19.6, 96],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "F389",
+      "moduleId": "fastener.screw.shcs-m3x8",
+      "name": "M3×8 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [45, 26, 96],
+      "rotation": [-90, 0, 0]
+    },
+    {
+      "id": "F390",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A2",
+      "position": [45, 19.6, 96],
+      "rotation": [90, 0, 0]
+    },
+    {
+      "id": "P53",
+      "moduleId": "tripod-t2.range-sensor-pod",
+      "name": "Front ToF sensor pod",
+      "assemblyId": "A2",
+      "position": [0, 0, 179],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "F391",
+      "moduleId": "fastener.screw.shcs-m3x16",
+      "name": "M3×16 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [108, -20, 181.5],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F392",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A2",
+      "position": [95.8, -20, 181.5],
+      "rotation": [0, -90, 0]
+    },
+    {
+      "id": "F393",
+      "moduleId": "fastener.screw.shcs-m3x16",
+      "name": "M3×16 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [108, 20, 181.5],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F394",
+      "moduleId": "fastener.nut.hex-m3",
+      "name": "M3 hex nut",
+      "assemblyId": "A2",
+      "position": [95.8, 20, 181.5],
+      "rotation": [0, -90, 0]
+    },
+    {
+      "id": "S2",
+      "moduleId": "tripod.sensor.pololu-vl53l0x-2490",
+      "name": "Forward ToF distance sensor",
+      "assemblyId": "A2",
+      "position": [112, 0, 175.492],
+      "rotation": [180, 90, 0]
+    },
+    {
+      "id": "F395",
+      "moduleId": "fastener.screw.shcs-m2x8",
+      "name": "M2×8 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [113.02, -6.35, 179.302],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F396",
+      "moduleId": "fastener.nut.hex-m2",
+      "name": "M2 hex nut",
+      "assemblyId": "A2",
+      "position": [107.2, -6.35, 179.302],
+      "rotation": [0, -90, 0]
+    },
+    {
+      "id": "F397",
+      "moduleId": "fastener.screw.shcs-m2x8",
+      "name": "M2×8 socket head cap screw",
+      "assemblyId": "A2",
+      "position": [113.02, 6.35, 179.302],
+      "rotation": [0, 90, 0]
+    },
+    {
+      "id": "F398",
+      "moduleId": "fastener.nut.hex-m2",
+      "name": "M2 hex nut",
+      "assemblyId": "A2",
+      "position": [107.2, 6.35, 179.302],
+      "rotation": [0, -90, 0]
+    },
+    {
+      "id": "U1",
+      "moduleId": "tripod.controller.esp32-devkitc-32ue",
+      "name": "esp32",
+      "assemblyId": "A2",
+      "position": [-33, 0, 206],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "U2",
+      "moduleId": "tripod.controller.pi-zero2w-csi",
+      "name": "pi",
+      "assemblyId": "A2",
+      "position": [30, 15, 206],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "DRV1",
+      "moduleId": "tripod.driver.pca9685-815-revc",
+      "name": "Nine-joint driver · PCA9685 0x40",
+      "assemblyId": "A2",
+      "position": [5, -42, 206],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "S3",
+      "moduleId": "tripod.sensor.mpu6050-3886",
+      "name": "imu",
+      "assemblyId": "A2",
+      "position": [-40, 42, 206],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "U3",
+      "moduleId": "tripod.driver.neodriver-5766",
+      "name": "lightDriver",
+      "assemblyId": "A2",
+      "position": [-4, 45, 206],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "PS1",
+      "moduleId": "tripod.power.pololu-d24v50f5-2851",
+      "name": "logicBuck",
+      "assemblyId": "A2",
+      "position": [40, 47, 206],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "R1",
+      "moduleId": "passive.vishay.mrs25-1k",
+      "name": "pullup",
+      "assemblyId": "A2",
+      "position": [-45, -43, 197],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "C1",
+      "moduleId": "tripod.passive.panasonic-eeufr1c102",
+      "name": "ledCap",
+      "assemblyId": "A2",
+      "position": [25, -13, 197],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "PS2",
+      "moduleId": "tripod.power.hobbywing-30603000-6v",
+      "name": "ubec1",
+      "assemblyId": "A2",
+      "position": [20, 34.641, 158],
+      "rotation": [0, 0, 60]
+    },
+    {
+      "id": "PS3",
+      "moduleId": "tripod.power.hobbywing-30603000-6v",
+      "name": "ubec2",
+      "assemblyId": "A2",
+      "position": [-40, 0, 158],
+      "rotation": [0, 0, 180]
+    },
+    {
+      "id": "PS4",
+      "moduleId": "tripod.power.hobbywing-30603000-6v",
+      "name": "ubec3",
+      "assemblyId": "A2",
+      "position": [20, -34.641, 158],
+      "rotation": [0, 0, -60]
+    },
+    {
+      "id": "PS5",
+      "moduleId": "tripod.power.pololu-d24v50f5-2851",
+      "name": "ledBuck",
+      "assemblyId": "A2",
+      "position": [0, 0, 170],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "FU1",
+      "moduleId": "tripod.power.littelfuse-fha-30a",
+      "name": "Main 30 A fuse · verify branch coordination",
+      "assemblyId": "A2",
+      "position": [0, 43, 86],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "ANT1",
+      "moduleId": "tripod.comms.taoglas-fxp73-ufl",
+      "name": "External Wi-Fi antenna",
+      "assemblyId": "A2",
+      "position": [-10, 15, 223.9],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W1",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "T1 coxa PWM · sleeved service loop",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W2",
+      "moduleId": "tripod.wire.braided-power-pair",
+      "name": "T1 coxa 6 V / ground · external star pair",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W3",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "T1 femur PWM · sleeved service loop",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W4",
+      "moduleId": "tripod.wire.braided-power-pair",
+      "name": "T1 femur 6 V / ground · external star pair",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W5",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "T1 tibia PWM · sleeved service loop",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W6",
+      "moduleId": "tripod.wire.braided-power-pair",
+      "name": "T1 tibia 6 V / ground · external star pair",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W7",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "T2 coxa PWM · sleeved service loop",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W8",
+      "moduleId": "tripod.wire.braided-power-pair",
+      "name": "T2 coxa 6 V / ground · external star pair",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W9",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "T2 femur PWM · sleeved service loop",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W10",
+      "moduleId": "tripod.wire.braided-power-pair",
+      "name": "T2 femur 6 V / ground · external star pair",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W11",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "T2 tibia PWM · sleeved service loop",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W12",
+      "moduleId": "tripod.wire.braided-power-pair",
+      "name": "T2 tibia 6 V / ground · external star pair",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W13",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "T3 coxa PWM · sleeved service loop",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W14",
+      "moduleId": "tripod.wire.braided-power-pair",
+      "name": "T3 coxa 6 V / ground · external star pair",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W15",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "T3 femur PWM · sleeved service loop",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W16",
+      "moduleId": "tripod.wire.braided-power-pair",
+      "name": "T3 femur 6 V / ground · external star pair",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W17",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "T3 tibia PWM · sleeved service loop",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W18",
+      "moduleId": "tripod.wire.braided-power-pair",
+      "name": "T3 tibia 6 V / ground · external star pair",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W19",
+      "moduleId": "wire.pair.12awg",
+      "name": "Battery to 30 A main fuse · disconnect battery for service",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W20",
+      "moduleId": "wire.pair.16awg",
+      "name": "Fused battery branch to ubec1",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W21",
+      "moduleId": "wire.pair.16awg",
+      "name": "Fused battery branch to ubec2",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W22",
+      "moduleId": "wire.pair.16awg",
+      "name": "Fused battery branch to ubec3",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W23",
+      "moduleId": "wire.pair.16awg",
+      "name": "Fused battery branch to logicBuck",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W24",
+      "moduleId": "wire.pair.16awg",
+      "name": "Fused battery branch to ledBuck",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W25",
+      "moduleId": "wire.pair.18awg",
+      "name": "Logic 5 V to ESP32",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W26",
+      "moduleId": "wire.pair.18awg",
+      "name": "Logic 5 V to Pi Zero",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W27",
+      "moduleId": "wire.pair.18awg",
+      "name": "Dedicated light 5 V input",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W28",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "3.3 V / GND / I²C to Nine-joint driver · PCA9685 0x40",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W29",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "3.3 V / GND / I²C to imu",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W30",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "3.3 V / GND / I²C to lightDriver",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W31",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Front ToF · 3.3 V / GND / I²C",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W32",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "PCA9685 output enable · pulled high during reset",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W33",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Pi / ESP32 UART link and common ground",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W34",
+      "moduleId": "tripod.wire.braided-signal",
+      "name": "IMU interrupt",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W35",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Light loom 1 · 5 V, ground and serial data",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W36",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Light loom 2 · 5 V, ground and serial data",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W37",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Light loom 3 · 5 V, ground and serial data",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W38",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Light loom 4 · 5 V, ground and serial data",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W39",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Light loom 5 · 5 V, ground and serial data",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W40",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Light loom 6 · 5 V, ground and serial data",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W41",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Light loom 7 · 5 V, ground and serial data",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W42",
+      "moduleId": "tripod.wire.control-bundle",
+      "name": "Light loom 8 · 5 V, ground and serial data",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    },
+    {
+      "id": "W43",
+      "moduleId": "tripod.wire.camera-ribbon",
+      "name": "Camera CSI ribbon · 15-pin standard to 22-pin mini",
+      "position": [0, 0, 0],
+      "rotation": [0, 0, 0]
+    }
+  ]
+}

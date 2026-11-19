@@ -1,0 +1,120 @@
+{
+  "id": "tripod.pivot-m3x8.5",
+  "name": "T2 bearing journal, M3 × 8.5",
+  "domain": "mechanical",
+  "category": "fastener",
+  "specs": {
+    "material": "303 stainless steel",
+    "journal_mm": 3,
+    "journal_length_mm": 4.1,
+    "thread": "M3×0.5",
+    "length_mm": 8.5,
+    "head_diameter_mm": 4,
+    "volume_cm3": 0.09
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [4, 4, 10.9]
+        },
+        "position": [0, 0, -3.05],
+        "color": "#abb4c0"
+      }
+    ]
+  },
+  "description": "Custom turned pivot. The smooth Ø3 journal supports the F693 inner ring; the Ø4 head contacts only its inner ring. A slotted head permits assembly. Select the measured inner-ring shim and verify free rotation and secure retention before use.",
+  "refPrefix": "F",
+  "tags": ["tripod", "pivot", "bearing", "custom"],
+  "group": "motion",
+  "mass_g": 0.69,
+  "ports": [
+    {
+      "id": "shank",
+      "kind": "shaft",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "diameter": 3,
+      "length": 8.5
+    }
+  ],
+  "manufacturing": {
+    "process": "cnc",
+    "material": "303 stainless steel",
+    "note": "The nominal 0.1 mm shim fills the gap behind the inner ring. Measure and select the real shim before clamping: head, inner ring, shim and stationary support form the stack; never clamp the outer ring. Use only enough retention load to prevent movement without crushing PETG; verify retention/creep under load. These journals are not fatigue-certified.",
+    "tolerance": "m",
+    "finish": "Deburred; journal polished",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "shaft",
+        "diameter": 3,
+        "fit": "g6",
+        "ra_um": 0.8,
+        "note": "Smooth journal; M3 thread begins 4.1 mm below the head. Never run the bearing on the thread."
+      }
+    ],
+    "stock": {
+      "form": "rod",
+      "size": [5]
+    },
+    "steps": [
+      {
+        "op": "turn",
+        "note": "Turn Ø4 × 2.4 head and Ø3 g6 × 4.1 smooth journal; under-head length 8.5 mm. Keep head abutment within Ø4.3 maximum and its root radius at most 0.15 mm."
+      },
+      {
+        "op": "thread",
+        "note": "M3×0.5 external thread from 4.1 mm below the head to the tip; 4.4 mm nominal threaded length. Leave the bearing journal unthreaded.",
+        "on": [
+          {
+            "feature": "shaft",
+            "diameter": 3
+          }
+        ]
+      },
+      {
+        "op": "mill",
+        "note": "Cut 1 mm wide × 0.6 mm deep screwdriver slot in the head."
+      },
+      {
+        "op": "deburr",
+        "note": "Break sharp edges without rounding the journal abutment. Select an inner-ring shim to fill the actual bearing-to-support gap; check free rotation after retaining the nut."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 2,
+        "height": 2.4
+      },
+      {
+        "op": "cylinder",
+        "radius": 1.5,
+        "height": 8.5,
+        "base": [0, 0, -8.5]
+      },
+      {
+        "op": "box",
+        "size": [5, 1, 0.8],
+        "center": [0, 0, 2.2],
+        "mode": "cut"
+      }
+    ],
+    "color": "#abb4c0",
+    "derived": {
+      "hash": "924873a518dc65f6f81957f3",
+      "bounds": {
+        "min": [-2, -2, -8.5],
+        "max": [2, 2, 2.4]
+      },
+      "volume_mm3": 87.87,
+      "centerOfMass": [0, 0, -2.551],
+      "inertia": [986.3, 983.4, 124.6, 0, 0, 0],
+      "triangles": 420
+    }
+  }
+}

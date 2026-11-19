@@ -1,0 +1,1064 @@
+{
+  "id": "tripod.driver.pca9685-815-revc",
+  "name": "Adafruit PCA9685 servo driver #815 rev C",
+  "domain": "electronic",
+  "category": "driver",
+  "specs": {
+    "mpn": "815",
+    "revision": "C",
+    "channels": 16,
+    "resolution_bits": 12,
+    "interface": "I2C",
+    "i2c_address": "0x40; A0 bridge gives 0x41",
+    "logic_supply_V": "2.3–5.5",
+    "servo_power": "External star harness; only PWM signal contacts used",
+    "board_mm": "62.23×25.4",
+    "carrier_gap_mm": 12,
+    "oe_pulldown_ohm": 10000,
+    "mass_note": "Adafruit publishes 9 g with servo headers and terminal block. T2 adds an unmeasured 1 g allowance for the fitted bus header; 10 g is an estimated assembly total, not a weighed result.",
+    "mass_source": "https://www.adafruit.com/product/815",
+    "mass_published_g": 9
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [27.94, -12.7],
+            [28.762, -12.592],
+            [29.527, -12.275],
+            [30.185, -11.77],
+            [30.69, -11.112],
+            [31.007, -10.347],
+            [31.115, -9.525],
+            [31.115, 9.525],
+            [31.007, 10.347],
+            [30.69, 11.112],
+            [30.185, 11.77],
+            [29.527, 12.275],
+            [28.762, 12.592],
+            [27.94, 12.7],
+            [-27.94, 12.7],
+            [-28.762, 12.592],
+            [-29.527, 12.275],
+            [-30.185, 11.77],
+            [-30.69, 11.112],
+            [-31.007, 10.347],
+            [-31.115, 9.525],
+            [-31.115, -9.525],
+            [-31.007, -10.347],
+            [-30.69, -11.112],
+            [-30.185, -11.77],
+            [-29.527, -12.275],
+            [-28.762, -12.592],
+            [-27.94, -12.7]
+          ],
+          "height": 1.57,
+          "circles": [
+            [-29.21, -6.223, 0.51],
+            [-29.21, -3.683, 0.51],
+            [-29.21, -1.143, 0.51],
+            [-29.21, 1.397, 0.51],
+            [-29.21, 3.937, 0.51],
+            [-29.21, 6.477, 0.51],
+            [-27.94, -9.525, 1.25],
+            [27.94, -9.525, 1.25],
+            [27.94, 9.525, 1.25],
+            [-27.94, 9.525, 1.25]
+          ]
+        },
+        "position": [0, 0, 0.785],
+        "color": "#16508f",
+        "material": "pcb"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-29.21, -6.223, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-29.21, -6.223, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-29.21, -3.683, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-29.21, -3.683, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-29.21, -1.143, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-29.21, -1.143, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-29.21, 1.397, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-29.21, 1.397, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-29.21, 3.937, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-29.21, 3.937, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 2.54, 2.54]
+        },
+        "position": [-29.21, 6.477, -1.27],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.635, 0.635, 10.92]
+        },
+        "position": [-29.21, 6.477, -2.92],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [-24.13, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-24.13, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-24.13, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-24.13, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [-21.59, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-21.59, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-21.59, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-21.59, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [-19.05, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-19.05, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-19.05, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-19.05, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [-16.51, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-16.51, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-16.51, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-16.51, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [-11.43, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-11.43, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-11.43, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-11.43, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [-8.89, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-8.89, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-8.89, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-8.89, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [-6.35, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-6.35, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-6.35, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-6.35, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [-3.81, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-3.81, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-3.81, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [-3.81, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [3.81, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [3.81, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [3.81, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [3.81, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [6.35, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [6.35, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [6.35, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [6.35, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [8.89, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [8.89, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [8.89, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [8.89, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [11.43, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [11.43, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [11.43, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [11.43, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [16.51, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [16.51, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [16.51, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [16.51, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [19.05, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [19.05, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [19.05, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [19.05, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [21.59, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [21.59, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [21.59, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [21.59, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [2.54, 7.62, 2.54]
+        },
+        "position": [24.13, -8.763, 2.87],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [24.13, -6.223, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [24.13, -8.763, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [0.64, 0.64, 8.38]
+        },
+        "position": [24.13, -11.303, 5.79],
+        "color": "#d8b23f",
+        "material": "metal"
+      }
+    ]
+  },
+  "subcategory": "Servo driver",
+  "description": "Manufacturer rev C carrier interface. Only the left JP3 six-pin bus mounts to the carrier; the 16 servo headers, second bus header and protected power terminal remain on the purchased module. Board dimensions/pin locations are from the released EAGLE CAD, not generic clone dimensions.",
+  "manufacturer": "Adafruit",
+  "mass_g": 10,
+  "pins": [
+    {
+      "id": "V+",
+      "name": "V+",
+      "kind": "passive",
+      "pos": [-29.21, -6.223]
+    },
+    {
+      "id": "VCC",
+      "name": "VCC",
+      "kind": "power_in",
+      "vmin": 2.3,
+      "vmax": 5.5,
+      "pos": [-29.21, -3.683]
+    },
+    {
+      "id": "SDA",
+      "name": "SDA",
+      "kind": "io",
+      "functions": ["I2C_SDA"],
+      "pos": [-29.21, -1.143]
+    },
+    {
+      "id": "SCL",
+      "name": "SCL",
+      "kind": "io",
+      "functions": ["I2C_SCL"],
+      "pos": [-29.21, 1.397]
+    },
+    {
+      "id": "OE",
+      "name": "OE",
+      "kind": "input",
+      "pos": [-29.21, 3.937]
+    },
+    {
+      "id": "GND",
+      "name": "GND",
+      "kind": "ground",
+      "pos": [-29.21, 6.477]
+    },
+    {
+      "id": "PWM0",
+      "name": "PWM0",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [-24.13, -6.223]
+    },
+    {
+      "id": "PWM1",
+      "name": "PWM1",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [-21.59, -6.223]
+    },
+    {
+      "id": "PWM2",
+      "name": "PWM2",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [-19.05, -6.223]
+    },
+    {
+      "id": "PWM3",
+      "name": "PWM3",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [-16.51, -6.223]
+    },
+    {
+      "id": "PWM4",
+      "name": "PWM4",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [-11.43, -6.223]
+    },
+    {
+      "id": "PWM5",
+      "name": "PWM5",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [-8.89, -6.223]
+    },
+    {
+      "id": "PWM6",
+      "name": "PWM6",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [-6.35, -6.223]
+    },
+    {
+      "id": "PWM7",
+      "name": "PWM7",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [-3.81, -6.223]
+    },
+    {
+      "id": "PWM8",
+      "name": "PWM8",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [3.81, -6.223]
+    },
+    {
+      "id": "PWM9",
+      "name": "PWM9",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [6.35, -6.223]
+    },
+    {
+      "id": "PWM10",
+      "name": "PWM10",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [8.89, -6.223]
+    },
+    {
+      "id": "PWM11",
+      "name": "PWM11",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [11.43, -6.223]
+    },
+    {
+      "id": "PWM12",
+      "name": "PWM12",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [16.51, -6.223]
+    },
+    {
+      "id": "PWM13",
+      "name": "PWM13",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [19.05, -6.223]
+    },
+    {
+      "id": "PWM14",
+      "name": "PWM14",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [21.59, -6.223]
+    },
+    {
+      "id": "PWM15",
+      "name": "PWM15",
+      "kind": "output",
+      "functions": ["PWM"],
+      "pos": [24.13, -6.223]
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Underside"
+    },
+    {
+      "id": "mount1",
+      "kind": "hole",
+      "position": [-27.94, -9.525, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    },
+    {
+      "id": "mount2",
+      "kind": "hole",
+      "position": [27.94, -9.525, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    },
+    {
+      "id": "mount3",
+      "kind": "hole",
+      "position": [27.94, 9.525, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    },
+    {
+      "id": "mount4",
+      "kind": "hole",
+      "position": [-27.94, 9.525, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2.5
+    }
+  ],
+  "footprint": {
+    "width": 62.23,
+    "height": 25.4,
+    "name": "Adafruit_815_RevC_JP3_Carrier",
+    "pads": [
+      {
+        "number": "JP3.1",
+        "pinId": "V+",
+        "at": [-29.21, -6.223],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "rect"
+      },
+      {
+        "number": "JP3.2",
+        "pinId": "VCC",
+        "at": [-29.21, -3.683],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP3.3",
+        "pinId": "SDA",
+        "at": [-29.21, -1.143],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP3.4",
+        "pinId": "SCL",
+        "at": [-29.21, 1.397],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP3.5",
+        "pinId": "OE",
+        "at": [-29.21, 3.937],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      },
+      {
+        "number": "JP3.6",
+        "pinId": "GND",
+        "at": [-29.21, 6.477],
+        "size": [1.8, 1.8],
+        "drill": 1.02,
+        "shape": "circle"
+      }
+    ],
+    "holes": [
+      {
+        "id": "mount1",
+        "at": [-27.94, -9.525],
+        "diameter": 2.5
+      },
+      {
+        "id": "mount2",
+        "at": [27.94, -9.525],
+        "diameter": 2.5
+      },
+      {
+        "id": "mount3",
+        "at": [27.94, 9.525],
+        "diameter": 2.5
+      },
+      {
+        "id": "mount4",
+        "at": [-27.94, 9.525],
+        "diameter": 2.5
+      }
+    ],
+    "courtyard": [
+      [-31.615, -13.2],
+      [31.615, -13.2],
+      [31.615, 13.2],
+      [-31.615, 13.2]
+    ],
+    "models": [
+      {
+        "assetId": "adafruit-815-revc",
+        "offset": [-29.21, -6.223, 12],
+        "rotation": [0, 0, 0]
+      },
+      {
+        "assetId": "samtec-ssw-106-01-g-s",
+        "offset": [-29.21, -6.223, 0],
+        "rotation": [0, 0, 180]
+      },
+      {
+        "assetId": "samtec-htsw-106-07-g-s",
+        "offset": [-29.21, -6.223, 12],
+        "rotation": [0, 180, 180]
+      }
+    ],
+    "offboardPins": ["PWM0", "PWM1", "PWM2", "PWM3", "PWM4", "PWM5", "PWM6", "PWM7", "PWM8", "PWM9", "PWM10", "PWM11", "PWM12", "PWM13", "PWM14", "PWM15"],
+    "provenance": {
+      "manufacturer": "Adafruit",
+      "mpn": "815",
+      "revision": "rev C; EAGLE blob 4ca74e63242841a0d8bea589bc05ac07daf3caf4",
+      "url": "https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/blob/master/Adafruit%20PCA9685%20rev%20C.brd"
+    },
+    "assembly": ["Carrier: Samtec SSW-106-01-G-S. Fit HTSW-106-07-G-S on JP3 underneath the module; servo headers stay on top.", "Support all four mounting holes with M2 fasteners and 12 mm insulating supports. Module PCB underside is 12 mm above carrier.", "Connect ONLY the PWM signal contact of each numbered servo header. Servo +6V and GND go directly to the external UBEC/star harness; neither servo power nor load-return current passes through this module or its JP3 socket.", "Leave V+ and the module power terminal unconnected. Do not install ordinary three-wire servo plugs on the module: use the specified split signal/power harness.", "OE is active low: HIGH disables every output. R7 is 10 kΩ from OE to GND. Two drivers need the carrier 1 kΩ OE pull-up to 3V3. Firmware enables only after setting safe PWM values.", "Bridge A0 on the right-leg driver for 0x41; leave the left driver at 0x40.", "Source CAD: Adafruit Industries, Creative Commons Attribution-ShareAlike; preserve attribution with redistributed derived CAD."]
+  }
+}

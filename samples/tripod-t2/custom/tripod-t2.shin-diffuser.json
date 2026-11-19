@@ -1,0 +1,133 @@
+{
+  "id": "tripod-t2.shin-diffuser",
+  "name": "T2 curved shin light diffuser",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 0.59
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [8.192999999999998, 8, 31]
+        },
+        "position": [34.7035, 0, -65],
+        "color": "#eaf3fa"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Natural translucent PETG insert matching the guard curvature. A recessed 4.8 × 27.8 mm capsule fills the window; its wider curved rear flange locates it behind the skin. It diffuses the separately defined light pixel and remains a passive optical part.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 0.7,
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [35.89730936293327, 0, -65],
+      "axis": [0.9910712498212336, 0, -0.13333333333333333],
+      "note": "Rear flange locating datum in the matching guard"
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 1,
+    "note": "Nominal side clearance is 0.1 mm and the front is recessed 0.2 mm radially. The rear flange is 8 mm wide and has a 0.1 mm radial clearance behind the guard. Test retention, heat and light distribution with the actual strip; this is not a waterproof or impact-rated light assembly.",
+    "tolerance": "c",
+    "finish": "Deburred; exterior sanded and primed if desired.",
+    "revision": "A",
+    "steps": [
+      {
+        "op": "print",
+        "note": "Natural translucent PETG, 0.12–0.16 mm layers, fully solid. Orient to keep the visible face smooth; verify translucency and fit with the actual printer/material. Avoid opaque primer on the light path."
+      },
+      {
+        "op": "finish",
+        "note": "Remove the brim and burrs without thinning the retaining flange. Fit from inside the guard and retain the flange with small dots of removable neutral-cure silicone compatible with both printed materials."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "sphere",
+            "radius": 69.8,
+            "center": [-31, 0, -56]
+          },
+          {
+            "op": "sphere",
+            "radius": 67.4,
+            "center": [-31, 0, -56],
+            "mode": "cut"
+          },
+          {
+            "op": "extrude",
+            "sketch": {
+              "type": "rect",
+              "width": 4.8,
+              "height": 27.8,
+              "radius": 2.3,
+              "at": [0, -65]
+            },
+            "height": 60,
+            "plane": "YZ",
+            "offset": 0,
+            "mode": "intersect"
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "sphere",
+            "radius": 67.5,
+            "center": [-31, 0, -56]
+          },
+          {
+            "op": "sphere",
+            "radius": 66.3,
+            "center": [-31, 0, -56],
+            "mode": "cut"
+          },
+          {
+            "op": "extrude",
+            "sketch": {
+              "type": "rect",
+              "width": 8,
+              "height": 31,
+              "radius": 3.9,
+              "at": [0, -65]
+            },
+            "height": 60,
+            "plane": "YZ",
+            "offset": 0,
+            "mode": "intersect"
+          }
+        ]
+      }
+    ],
+    "color": "#eaf3fa",
+    "material": "emissive",
+    "derived": {
+      "hash": "e300a552fd9acffe0d3667ad",
+      "bounds": {
+        "min": [30.607, -4, -80.5],
+        "max": [38.8, 4, -49.5]
+      },
+      "volume_mm3": 588.44,
+      "centerOfMass": [35.641, 0, -65.137],
+      "inertia": [41289.9, 40848.8, 3579.8, 0, -5389.9, 0],
+      "triangles": 818
+    }
+  }
+}

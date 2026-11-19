@@ -1,0 +1,65 @@
+{
+  "id": "fastener.standoff.m3x35-mf",
+  "name": "M3×35 hex standoff (male–female)",
+  "domain": "mechanical",
+  "category": "fastener",
+  "subcategory": "Standoff",
+  "description": "Brass hex spacer with an M3 stud 6 mm long at one end and an M3 internal thread at the other, 5.5 mm across flats, 35 mm long. Its stud goes through a board into the standoff below, so boards and covers stack. Origin on the shoulder; the stud points along −Z.",
+  "tags": ["standoff", "spacer", "m3", "male", "stud", "اسپیسر"],
+  "specs": {
+    "thread": "M3",
+    "length_mm": 35,
+    "stud_length_mm": 6,
+    "across_flats_mm": 5.5
+  },
+  "mass_g": 5.8,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [3.175, 0],
+            [1.588, 2.75],
+            [-1.588, 2.75],
+            [-3.175, 0],
+            [-1.588, -2.75],
+            [1.588, -2.75]
+          ],
+          "height": 35,
+          "circles": [
+            [0, 0, 1.5]
+          ]
+        },
+        "position": [0, 0, 17.5],
+        "color": "#c9a24a",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 1.5,
+          "height": 6
+        },
+        "position": [0, 0, -3],
+        "color": "#c9a24a",
+        "material": "metal"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "id": "bottom",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "The shoulder: the stud goes on below it"
+    },
+    {
+      "id": "top",
+      "kind": "face",
+      "position": [0, 0, 35],
+      "axis": [0, 0, 1]
+    }
+  ]
+}

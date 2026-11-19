@@ -1,0 +1,843 @@
+{
+  "id": "tripod-t2.plate-top",
+  "name": "T2 upper chassis",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 54.25
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [183.172, 174.344, 4]
+        },
+        "position": [4.4140000000000015, 0, -2],
+        "color": "#343d49"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Scalloped upper chassis with three servo windows, six shell-post ears and recessed nuts. The three coxa shafts sit at a 75 mm radius; cutaways leave room for the bearing-supported brackets to turn.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 41.3,
+  "ports": [
+    {
+      "id": "servo_T1",
+      "kind": "face",
+      "position": [65, 0, 0],
+      "axis": [0, 0, 1],
+      "note": "Coxa servo mounting-tab seat"
+    },
+    {
+      "id": "servo_T2",
+      "kind": "face",
+      "position": [-32.499999999999986, 56.29165124598851, 0],
+      "axis": [0, 0, 1],
+      "note": "Coxa servo mounting-tab seat"
+    },
+    {
+      "id": "servo_T3",
+      "kind": "face",
+      "position": [-32.50000000000003, -56.291651245988504, 0],
+      "axis": [0, 0, 1],
+      "note": "Coxa servo mounting-tab seat"
+    },
+    {
+      "id": "post_1",
+      "kind": "face",
+      "position": [20.000000000000004, 34.64101615137754, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_1",
+      "kind": "hole",
+      "position": [20.000000000000004, 34.64101615137754, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_2",
+      "kind": "face",
+      "position": [-40, 4.898587196589413e-15, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_2",
+      "kind": "hole",
+      "position": [-40, 4.898587196589413e-15, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "post_3",
+      "kind": "face",
+      "position": [20.000000000000004, -34.64101615137754, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "post_screw_3",
+      "kind": "hole",
+      "position": [20.000000000000004, -34.64101615137754, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "cover_1",
+      "kind": "face",
+      "position": [58.68986283848345, 58.68986283848344, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "cover_nut_1",
+      "kind": "face",
+      "position": [58.68986283848345, 58.68986283848344, -3],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "cover_2",
+      "kind": "face",
+      "position": [21.481980743509222, 80.17184358199268, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "cover_nut_2",
+      "kind": "face",
+      "position": [21.481980743509222, 80.17184358199268, -3],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "cover_3",
+      "kind": "face",
+      "position": [-80.17184358199266, 21.481980743509244, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "cover_nut_3",
+      "kind": "face",
+      "position": [-80.17184358199266, 21.481980743509244, -3],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "cover_4",
+      "kind": "face",
+      "position": [-80.17184358199268, -21.48198074350919, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "cover_nut_4",
+      "kind": "face",
+      "position": [-80.17184358199268, -21.48198074350919, -3],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "cover_5",
+      "kind": "face",
+      "position": [21.481980743509254, -80.17184358199266, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "cover_nut_5",
+      "kind": "face",
+      "position": [21.481980743509254, -80.17184358199266, -3],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "cover_6",
+      "kind": "face",
+      "position": [58.68986283848343, -58.68986283848346, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "cover_nut_6",
+      "kind": "face",
+      "position": [58.68986283848343, -58.68986283848346, -3],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "deck_1",
+      "kind": "face",
+      "position": [30, 0, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "deck_screw_1",
+      "kind": "hole",
+      "position": [30, 0, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "deck_2",
+      "kind": "face",
+      "position": [-14.999999999999993, 25.98076211353316, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "deck_screw_2",
+      "kind": "hole",
+      "position": [-14.999999999999993, 25.98076211353316, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "deck_3",
+      "kind": "face",
+      "position": [-15.000000000000014, -25.980762113533153, 0],
+      "axis": [0, 0, 1]
+    },
+    {
+      "id": "deck_screw_3",
+      "kind": "hole",
+      "position": [-15.000000000000014, -25.980762113533153, -4],
+      "axis": [0, 0, -1],
+      "diameter": 3
+    },
+    {
+      "id": "hub",
+      "kind": "face",
+      "position": [0, 0, -4],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "hub_screw_1",
+      "kind": "hole",
+      "position": [20, 0, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "hub_screw_2",
+      "kind": "hole",
+      "position": [-9.999999999999996, 17.320508075688775, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "hub_screw_3",
+      "kind": "hole",
+      "position": [-10.000000000000009, -17.32050807568877, 0],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance; check a printed test coupon before assembly."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print flat with the top face on the bed. Insert M3 nuts into the six 1 mm underside recesses before fitting the cover posts."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove supports and clean the clearance holes without enlarging the locating surfaces."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 54,
+        "height": 4,
+        "base": [0, 0, -4]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [38, 42, 4],
+            "center": [-19, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": 0
+          },
+          {
+            "op": "translate",
+            "by": [75, 0, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [38, 42, 4],
+            "center": [-19, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": 120
+          },
+          {
+            "op": "translate",
+            "by": [-37.499999999999986, 64.9519052838329, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [38, 42, 4],
+            "center": [-19, 0, -2]
+          },
+          {
+            "op": "cylinder",
+            "radius": 21,
+            "height": 4,
+            "base": [0, 0, -4]
+          },
+          {
+            "op": "rotate",
+            "angle": 240
+          },
+          {
+            "op": "translate",
+            "by": [-37.500000000000036, -64.95190528383289, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [35, 12, 4],
+            "center": [65.5, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 45
+          }
+        ]
+      },
+      {
+        "op": "cylinder",
+        "radius": 7,
+        "height": 4,
+        "base": [58.68986283848345, 58.68986283848344, -4]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [35, 12, 4],
+            "center": [65.5, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 75
+          }
+        ]
+      },
+      {
+        "op": "cylinder",
+        "radius": 7,
+        "height": 4,
+        "base": [21.481980743509222, 80.17184358199268, -4]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [35, 12, 4],
+            "center": [65.5, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 165
+          }
+        ]
+      },
+      {
+        "op": "cylinder",
+        "radius": 7,
+        "height": 4,
+        "base": [-80.17184358199266, 21.481980743509244, -4]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [35, 12, 4],
+            "center": [65.5, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 195
+          }
+        ]
+      },
+      {
+        "op": "cylinder",
+        "radius": 7,
+        "height": 4,
+        "base": [-80.17184358199268, -21.48198074350919, -4]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [35, 12, 4],
+            "center": [65.5, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 285
+          }
+        ]
+      },
+      {
+        "op": "cylinder",
+        "radius": 7,
+        "height": 4,
+        "base": [21.481980743509254, -80.17184358199266, -4]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [35, 12, 4],
+            "center": [65.5, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 315
+          }
+        ]
+      },
+      {
+        "op": "cylinder",
+        "radius": 7,
+        "height": 4,
+        "base": [58.68986283848343, -58.68986283848346, -4]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [40.8, 20.8, 6],
+            "center": [-10, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 0
+          },
+          {
+            "op": "translate",
+            "by": [75, 0, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [40.8, 20.8, 6],
+            "center": [-10, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 120
+          },
+          {
+            "op": "translate",
+            "by": [-37.499999999999986, 64.9519052838329, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [40.8, 20.8, 6],
+            "center": [-10, 0, -2]
+          },
+          {
+            "op": "rotate",
+            "angle": 240
+          },
+          {
+            "op": "translate",
+            "by": [-37.500000000000036, -64.95190528383289, 0]
+          }
+        ],
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [40.25, -5, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [40.25, 5, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [89.75, -5, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [89.75, 5, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-15.794872981077798, 37.357522502323654, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-24.455127018922187, 32.357522502323654, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-40.544872981077795, 80.22577998965338, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-49.20512701892218, 75.22577998965338, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-24.455127018922212, -32.35752250232365, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-15.794872981077829, -37.35752250232365, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-49.205127018922234, -75.22577998965335, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-40.54487298107785, -80.22577998965335, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [20.000000000000004, 34.64101615137754, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-40, 4.898587196589413e-15, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [20.000000000000004, -34.64101615137754, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [58.68986283848345, 58.68986283848344, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [21.481980743509222, 80.17184358199268, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-80.17184358199266, 21.481980743509244, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-80.17184358199268, -21.48198074350919, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [21.481980743509254, -80.17184358199266, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [58.68986283848343, -58.68986283848346, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [62.03986283848345, 58.68986283848344],
+            [60.36486283848345, 61.591047941161314],
+            [57.01486283848345, 61.591047941161314],
+            [55.33986283848345, 58.68986283848344],
+            [57.014862838483445, 55.78867773580557],
+            [60.36486283848345, 55.78867773580557]
+          ]
+        },
+        "height": 1.1,
+        "offset": -4.1,
+        "mode": "cut"
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [24.831980743509224, 80.17184358199268],
+            [23.156980743509223, 83.07302868467055],
+            [19.80698074350922, 83.07302868467055],
+            [18.13198074350922, 80.17184358199268],
+            [19.80698074350922, 77.2706584793148],
+            [23.156980743509223, 77.2706584793148]
+          ]
+        },
+        "height": 1.1,
+        "offset": -4.1,
+        "mode": "cut"
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [-76.82184358199267, 21.481980743509244],
+            [-78.49684358199266, 24.38316584618711],
+            [-81.84684358199266, 24.38316584618711],
+            [-83.52184358199266, 21.481980743509244],
+            [-81.84684358199266, 18.580795640831376],
+            [-78.49684358199266, 18.580795640831376]
+          ]
+        },
+        "height": 1.1,
+        "offset": -4.1,
+        "mode": "cut"
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [-76.82184358199268, -21.48198074350919],
+            [-78.49684358199268, -18.580795640831322],
+            [-81.84684358199267, -18.58079564083132],
+            [-83.52184358199267, -21.48198074350919],
+            [-81.84684358199267, -24.383165846187058],
+            [-78.49684358199268, -24.383165846187058]
+          ]
+        },
+        "height": 1.1,
+        "offset": -4.1,
+        "mode": "cut"
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [24.831980743509256, -80.17184358199266],
+            [23.156980743509255, -77.27065847931479],
+            [19.806980743509254, -77.27065847931479],
+            [18.131980743509253, -80.17184358199266],
+            [19.806980743509254, -83.07302868467053],
+            [23.156980743509255, -83.07302868467053]
+          ]
+        },
+        "height": 1.1,
+        "offset": -4.1,
+        "mode": "cut"
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "polygon",
+          "points": [
+            [62.03986283848343, -58.68986283848346],
+            [60.364862838483425, -55.788677735805585],
+            [57.01486283848343, -55.788677735805585],
+            [55.33986283848343, -58.68986283848346],
+            [57.014862838483424, -61.59104794116133],
+            [60.364862838483425, -61.59104794116133]
+          ]
+        },
+        "height": 1.1,
+        "offset": -4.1,
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [30, 0, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-14.999999999999993, 25.98076211353316, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-15.000000000000014, -25.980762113533153, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [20, 0, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-9.999999999999996, 17.320508075688775, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-10.000000000000009, -17.32050807568877, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 12,
+        "at": [0, 0, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 8,
+        "at": [13.000000000000004, 22.516660498395403, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 8,
+        "at": [-26, 3.184081677783118e-15, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 8,
+        "at": [13.000000000000004, -22.516660498395403, 1],
+        "axis": [0, 0, -1],
+        "depth": 6
+      }
+    ],
+    "color": "#343d49",
+    "derived": {
+      "hash": "3cc59b390b5ae61f09658b50",
+      "bounds": {
+        "min": [-87.172, -87.172, -4],
+        "max": [96, 87.172, 0]
+      },
+      "volume_mm3": 54250.84,
+      "centerOfMass": [0, 0, -1.997],
+      "inertia": [82917510.8, 82917510.8, 165690594.8, 0, 0, 0],
+      "triangles": 7956
+    }
+  }
+}

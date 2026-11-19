@@ -1,0 +1,379 @@
+{
+  "id": "tripod-t2.shin-fairing",
+  "name": "T2 curved removable shin fairing",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 9.73
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [32.164, 50.75, 82.273]
+        },
+        "position": [22.872999999999998, 0, -70.9135],
+        "color": "#e3e7ed"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Broad pale shin guard with a double-curved 2.4 mm spherical skin and a tapered claw silhouette. Three integral stand-offs bolt to the structural tibia; removing three screws releases the guard without disturbing the knee joint. The central rounded window accepts its separate frosted diffuser, with a real rear platform and tie slots for one purchased light pixel.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 12.4,
+  "ports": [
+    {
+      "id": "seat_1",
+      "kind": "face",
+      "position": [22, 15, -42],
+      "axis": [-1, 0, 0]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [36.5, 15, -42],
+      "axis": [1, 0, 0],
+      "diameter": 3
+    },
+    {
+      "id": "seat_2",
+      "kind": "face",
+      "position": [22, -15, -42],
+      "axis": [-1, 0, 0]
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [36.5, -15, -42],
+      "axis": [1, 0, 0],
+      "diameter": 3
+    },
+    {
+      "id": "seat_3",
+      "kind": "face",
+      "position": [16, 0, -98],
+      "axis": [-1, 0, 0]
+    },
+    {
+      "id": "screw_3",
+      "kind": "hole",
+      "position": [26.5, 0, -98],
+      "axis": [1, 0, 0],
+      "diameter": 3
+    },
+    {
+      "id": "diffuser",
+      "kind": "face",
+      "position": [35.89730936293327, 0, -65],
+      "axis": [-0.9910712498212336, 0, 0.13333333333333333],
+      "note": "Nominal curved rear-flange datum; retain with removable adhesive"
+    },
+    {
+      "id": "led",
+      "kind": "face",
+      "position": [31.5, 0, -65],
+      "axis": [1, 0, 0],
+      "note": "Bare strip backing 0.2 mm above its printed adhesive seat; long direction −Z, width +Y"
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 1,
+    "note": "Use three M3 × 20 screws and the structural tibia side-loaded M3 nuts. Each nominal stack gives 2.4 mm full nut engagement and 0.8 mm tip protrusion. The outline uses sampled cubic curves; the main spherical skin has exact 2.4 mm normal thickness. The LED pocket takes a bare 5 mm × 16.67 mm strip pixel with a nominal 0.2 mm compatible adhesive bond line, plus two 2.5 mm mini ties through the real slots. A sleeved 4 mm-deep strip does not fit. Check the purchased pixel and lead insulation; no light output or engineering rating is inferred from this cover.",
+    "tolerance": "c",
+    "finish": "Deburred; exterior sanded and primed if desired.",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 fairing screw clearance; trial-fit before final finishing."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "PETG, 0.16–0.2 mm layers, at least five walls, solid thin skin. Orient the concave side up with removable supports under the three stand-offs and the light platform. Use a brim at the tapered tip; keep supports off the visible face where possible."
+      },
+      {
+        "op": "finish",
+        "note": "Clear the three Ø3.4 bores and Ø6.3 head reliefs, remove supports and round every edge touching wiring. Trial-fit before sanding/priming the outer skin. Leave the stand-off contact faces and nut seats unpainted."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "sphere",
+            "radius": 70,
+            "center": [-31, 0, -56]
+          },
+          {
+            "op": "sphere",
+            "radius": 67.6,
+            "center": [-31, 0, -56],
+            "mode": "cut"
+          },
+          {
+            "op": "extrude",
+            "sketch": {
+              "type": "polygon",
+              "points": [
+                [-22, -30],
+                [-20.669560185185183, -29.77719907407407],
+                [-19.189814814814817, -30.050925925925924],
+                [-17.578125, -30.734375],
+                [-15.851851851851855, -31.740740740740744],
+                [-14.028356481481477, -32.98321759259259],
+                [-12.125, -34.375],
+                [-10.159143518518519, -35.829282407407405],
+                [-8.148148148148149, -37.25925925925926],
+                [-6.109375, -38.578125],
+                [-4.060185185185185, -39.699074074074076],
+                [-2.0179398148148158, -40.535300925925924],
+                [0, -41],
+                [2.0179398148148144, -40.535300925925924],
+                [4.060185185185185, -39.69907407407407],
+                [6.109375, -38.578125],
+                [8.148148148148149, -37.25925925925927],
+                [10.159143518518517, -35.8292824074074],
+                [12.125, -34.375],
+                [14.028356481481485, -32.983217592592595],
+                [15.851851851851851, -31.74074074074074],
+                [17.578125, -30.734375],
+                [19.189814814814813, -30.050925925925924],
+                [20.669560185185187, -29.777199074074073],
+                [22, -30],
+                [23.12673611111111, -31.13252314814814],
+                [24.01388888888889, -32.97685185185185],
+                [24.671875, -35.453125],
+                [25.11111111111111, -38.48148148148148],
+                [25.34201388888888, -41.982060185185176],
+                [25.375, -45.875],
+                [25.220486111111114, -50.080439814814824],
+                [24.888888888888886, -54.518518518518505],
+                [24.390625, -59.109375],
+                [23.736111111111107, -63.77314814814815],
+                [22.93576388888889, -68.42997685185185],
+                [22, -73],
+                [20.91898148148148, -76.99421296296295],
+                [19.685185185185183, -80.95370370370371],
+                [18.3125, -84.84375],
+                [16.814814814814817, -88.62962962962963],
+                [15.206018518518515, -92.27662037037035],
+                [13.5, -95.75],
+                [11.710648148148149, -99.0150462962963],
+                [9.851851851851851, -102.03703703703704],
+                [7.9375, -104.78125],
+                [5.981481481481481, -107.21296296296296],
+                [3.997685185185186, -109.29745370370371],
+                [2, -111],
+                [1.653935185185185, -111.32083333333333],
+                [1.3148148148148147, -111.58333333333333],
+                [0.98125, -111.78750000000001],
+                [0.651851851851852, -111.93333333333335],
+                [0.3252314814814813, -112.02083333333331],
+                [0, -112.05000000000001],
+                [-0.3252314814814816, -112.02083333333334],
+                [-0.6518518518518517, -111.93333333333334],
+                [-0.98125, -111.7875],
+                [-1.3148148148148149, -111.58333333333334],
+                [-1.6539351851851851, -111.32083333333334],
+                [-2, -111],
+                [-3.9976851851851847, -109.29745370370368],
+                [-5.981481481481482, -107.21296296296296],
+                [-7.9375, -104.78125],
+                [-9.851851851851853, -102.03703703703705],
+                [-11.710648148148147, -99.01504629629628],
+                [-13.5, -95.75],
+                [-15.20601851851852, -92.27662037037038],
+                [-16.814814814814813, -88.62962962962962],
+                [-18.3125, -84.84375],
+                [-19.685185185185183, -80.9537037037037],
+                [-20.91898148148148, -76.99421296296296],
+                [-22, -73],
+                [-22.935763888888886, -68.42997685185183],
+                [-23.73611111111111, -63.773148148148145],
+                [-24.390625, -59.109375],
+                [-24.88888888888889, -54.51851851851853],
+                [-25.220486111111107, -50.080439814814795],
+                [-25.375, -45.875],
+                [-25.342013888888893, -41.98206018518519],
+                [-25.111111111111114, -38.48148148148148],
+                [-24.671875, -35.453125],
+                [-24.013888888888886, -32.97685185185185],
+                [-23.126736111111114, -31.13252314814815]
+              ]
+            },
+            "height": 60,
+            "plane": "YZ",
+            "offset": 0,
+            "mode": "intersect"
+          }
+        ]
+      },
+      {
+        "op": "cylinder",
+        "radius": 4.5,
+        "height": 14.5,
+        "base": [22, 15, -42],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 4.5,
+        "height": 14.5,
+        "base": [22, -15, -42],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 4.5,
+        "height": 10.5,
+        "base": [16, 0, -98],
+        "axis": [1, 0, 0]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [1.3000000000000007, 13, 20],
+            "center": [30.65, 0, -65]
+          },
+          {
+            "op": "box",
+            "size": [10, 2.3, 20],
+            "center": [35, -5.35, -65]
+          },
+          {
+            "op": "box",
+            "size": [10, 2.3, 20],
+            "center": [35, 5.35, -65]
+          },
+          {
+            "op": "sphere",
+            "radius": 69.8,
+            "center": [-31, 0, -56],
+            "mode": "intersect"
+          },
+          {
+            "op": "box",
+            "size": [3, 1.3000000000000003, 3],
+            "center": [30.5, -3.5, -72],
+            "mode": "cut"
+          },
+          {
+            "op": "box",
+            "size": [3, 1.3000000000000003, 3],
+            "center": [30.5, 3.5, -72],
+            "mode": "cut"
+          },
+          {
+            "op": "box",
+            "size": [3, 1.3000000000000003, 3],
+            "center": [30.5, -3.5, -58],
+            "mode": "cut"
+          },
+          {
+            "op": "box",
+            "size": [3, 1.3000000000000003, 3],
+            "center": [30.5, 3.5, -58],
+            "mode": "cut"
+          }
+        ]
+      },
+      {
+        "op": "hole",
+        "diameter": 4.6,
+        "at": [34, 0, -56.667],
+        "axis": [-1, 0, 0],
+        "depth": 6
+      },
+      {
+        "op": "hole",
+        "diameter": 4.6,
+        "at": [34, 0, -73.333],
+        "axis": [-1, 0, 0],
+        "depth": 6
+      },
+      {
+        "op": "extrude",
+        "sketch": {
+          "type": "rect",
+          "width": 5,
+          "height": 28,
+          "radius": 2.4,
+          "at": [0, -65]
+        },
+        "height": 28,
+        "plane": "YZ",
+        "offset": 32,
+        "mode": "cut"
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [55, 15, -42],
+        "axis": [-1, 0, 0],
+        "depth": 60
+      },
+      {
+        "op": "hole",
+        "diameter": 6.3,
+        "at": [36.5, 15, -42],
+        "axis": [1, 0, 0],
+        "depth": 20
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [55, -15, -42],
+        "axis": [-1, 0, 0],
+        "depth": 60
+      },
+      {
+        "op": "hole",
+        "diameter": 6.3,
+        "at": [36.5, -15, -42],
+        "axis": [1, 0, 0],
+        "depth": 20
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [55, 0, -98],
+        "axis": [-1, 0, 0],
+        "depth": 60
+      },
+      {
+        "op": "hole",
+        "diameter": 6.3,
+        "at": [26.5, 0, -98],
+        "axis": [1, 0, 0],
+        "depth": 20
+      }
+    ],
+    "color": "#e3e7ed",
+    "derived": {
+      "hash": "ac0166ff65fa778dd1bed527",
+      "bounds": {
+        "min": [6.791, -25.375, -112.05],
+        "max": [38.955, 25.375, -29.777]
+      },
+      "volume_mm3": 9733.53,
+      "centerOfMass": [30.924, 0, -65.224],
+      "inertia": [6048859.6, 4746359.8, 1937622.3, 0, -672511.2, -0.1],
+      "triangles": 4410
+    }
+  }
+}

@@ -6,6 +6,36 @@ The first release gate is mechanical CAD. Preserve the running Windows app, exis
 
 ## Assignment and current work
 
+### Tripod T2, independent Gen 2 sample (briefs 145–147, 2026-11-15)
+
+| Executor | Exclusive scope | Dependencies | Completion criteria |
+| --- | --- | --- | --- |
+| T2 integrator | `samples/tripod` builder/mechanics/tests, additive brief/plan/status entries | Existing command, OCCT, joint and sample-package APIs | Separate discoverable sample; H1 preserved; connected 9-DoF mechanism, actual clearance/travel/export checks and background visual inspection |
+| T2 parts | New `src/core/samples/tripod/{dims,parts}.ts` | Frozen H1 leg interfaces; three hips on a 75 mm radius | Scalloped chassis, service-fastened segmented dome, toleranced printable solids; no body/leg interference |
+| T2 catalog | `scripts/samples.mjs`, new `src/server/samples/tripodCatalog.test.ts` | `TRIPOD`, `tripodModules`, `buildTripod` exports | Targeted regeneration, both samples listed/opened as independent copies; deterministic package round trip |
+| T2 engineering | `docs/tripod-t2-engineering.md`, new `src/core/samples/tripod/accessories.ts` | Manufacturer sources; chassis interfaces | Honest load/stability assessment, attached battery cradle, explicit unresolved hardware release gates |
+
+T2 is a mechanical engineering sample first. Its three point feet cannot support a static
+one-leg swing: do not copy H1's six-leg walking controller or advertise walking as verified.
+The source photograph's approximate dimensions and alternative actuators are reference art.
+No executor changes the concurrent PCB/Parts UI work or the owner's open project.
+
+Reference-detail revision (brief 147): T2 parts owns `tripod/head`, `parts.ts`, `dims.ts`
+and the reference map; T2 engineering owns new leg fairings, electronics decks and
+their assembly contracts; T2 catalog owns new sourced electrical/lighting modules,
+the harness and their tests. The integrator owns assembly, behaviour/firmware,
+emissive display support, package regeneration and whole-robot verification. The
+acceptance gate is the actual assembled reference silhouette plus exact clearance,
+single-solid manufacturing parts and motion/firmware consistency; decorative detail
+never substitutes for a physical mounting or an electrical connection.
+
+Integration handoff: T2 engineering owns the final harness routing corrections and
+production WireService checks at neutral and supported-pose extremes. T2 catalog
+owns the generated-firmware native parser tests and compile-only ESP32 verification.
+The integrator alone changes the shared display-material schema and renderer maps,
+assembles the providers and regenerates T2; the owner's live project is read-only
+throughout acceptance checks.
+
 ### Native Drag/Slide and Board Setup v2 (briefs 130–132, 2026-11-15)
 
 | Executor | Exclusive scope | Dependencies | Completion criteria |

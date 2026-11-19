@@ -1,0 +1,202 @@
+{
+  "id": "hexapod.femur-frame",
+  "name": "Femur frame (bearing side)",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 15.5
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [105, 61, 50]
+        },
+        "position": [39.5, 2, 12],
+        "color": "#77828e"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Bearing side of the femur with the post that ties the two sides together. A flanged bearing at each end runs on the pivot screws of the coxa bracket and of the tibia.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "mass_g": 11.8,
+  "ports": [
+    {
+      "id": "post",
+      "kind": "face",
+      "position": [60, -28.5, 28],
+      "axis": [0, -1, 0],
+      "note": "End of the post, against the femur plate"
+    },
+    {
+      "id": "bearing_hip",
+      "kind": "bore",
+      "position": [0, 29.6, 0],
+      "axis": [0, 1, 0],
+      "diameter": 8
+    },
+    {
+      "id": "bearing_knee",
+      "kind": "bore",
+      "position": [80, 29.6, 0],
+      "axis": [0, 1, 0],
+      "diameter": 8
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 0.6,
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 8,
+        "limits": [-0.05, -0.15],
+        "note": "press fit for F693ZZ"
+      },
+      {
+        "feature": "hole",
+        "diameter": 3.2,
+        "fit": "H12",
+        "note": "M3 close clearance"
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the plate on the bed, post up."
+      },
+      {
+        "op": "insert",
+        "note": "The two F693ZZ bearings, from the inside, flange first.",
+        "on": [
+          {
+            "feature": "hole",
+            "diameter": 8
+          }
+        ]
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 13,
+        "height": 4,
+        "base": [0, 28.5, 0],
+        "axis": [0, 1, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 12,
+        "height": 4,
+        "base": [80, 28.5, 0],
+        "axis": [0, 1, 0]
+      },
+      {
+        "op": "cylinder",
+        "radius": 9,
+        "height": 4,
+        "base": [60, 28.5, 28],
+        "axis": [0, 1, 0]
+      },
+      {
+        "op": "box",
+        "size": [80, 4, 10],
+        "center": [40, 30.5, 0]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [66.2117814289874, 4, 11],
+            "center": [33.1058907144937, 30.5, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": -25.016893478100023,
+            "axis": [0, 1, 0]
+          },
+          {
+            "op": "translate",
+            "by": [0, 0, 0]
+          }
+        ]
+      },
+      {
+        "op": "body",
+        "features": [
+          {
+            "op": "box",
+            "size": [34.40930106817051, 4, 11],
+            "center": [17.204650534085253, 30.5, 0]
+          },
+          {
+            "op": "rotate",
+            "angle": 54.46232220802562,
+            "axis": [0, 1, 0]
+          },
+          {
+            "op": "translate",
+            "by": [60, 0, 28]
+          }
+        ]
+      },
+      {
+        "op": "cylinder",
+        "radius": 6,
+        "height": 58,
+        "base": [60, -28.5, 28],
+        "axis": [0, 1, 0]
+      },
+      {
+        "op": "hole",
+        "diameter": 8,
+        "at": [0, 32.5, 0],
+        "axis": [0, -1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 8,
+        "at": [80, 32.5, 0],
+        "axis": [0, -1, 0],
+        "depth": 4.5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.2,
+        "at": [60, -28.5, 28],
+        "axis": [0, 1, 0],
+        "depth": 14
+      },
+      {
+        "op": "box",
+        "size": [5.799999999999997, 2.6000000000000014, 10.5],
+        "center": [60, -20.8, 29.75],
+        "mode": "cut"
+      }
+    ],
+    "color": "#77828e",
+    "derived": {
+      "hash": "3169cfbb2826267fd37f3013",
+      "bounds": {
+        "min": [-13, -28.5, -13],
+        "max": [92, 32.5, 37]
+      },
+      "volume_mm3": 15502.37,
+      "centerOfMass": [48.922, 18.587, 15.567],
+      "inertia": [7765980.1, 11840671, 13946626.2, 2045919.9, -2066161.1, 2288060],
+      "triangles": 1548
+    }
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "id": "tripod-t2.crown",
+  "name": "T2 bolted crown cap",
+  "domain": "mechanical",
+  "category": "custom",
+  "specs": {
+    "material": "PETG",
+    "volume_cm3": 7.59
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [58, 58, 3]
+        },
+        "position": [0, 0, 1.5],
+        "color": "#242e3b"
+      }
+    ]
+  },
+  "subcategory": "Tripod T2",
+  "description": "Six-screw crown cap joining the cosmetic roof tongues, with six open vent holes. Its screws and nuts are removable so a single roof petal can be serviced.",
+  "refPrefix": "P",
+  "tags": ["hexapod", "custom", "solid"],
+  "group": "cover",
+  "mass_g": 9.6,
+  "ports": [
+    {
+      "id": "seat_1",
+      "kind": "face",
+      "position": [21, 0, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_1",
+      "kind": "hole",
+      "position": [21, 0, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "seat_2",
+      "kind": "face",
+      "position": [10.500000000000002, 18.186533479473212, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_2",
+      "kind": "hole",
+      "position": [10.500000000000002, 18.186533479473212, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "seat_3",
+      "kind": "face",
+      "position": [-10.499999999999995, 18.186533479473212, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_3",
+      "kind": "hole",
+      "position": [-10.499999999999995, 18.186533479473212, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "seat_4",
+      "kind": "face",
+      "position": [-21, 2.5717582782094417e-15, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_4",
+      "kind": "hole",
+      "position": [-21, 2.5717582782094417e-15, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "seat_5",
+      "kind": "face",
+      "position": [-10.500000000000009, -18.18653347947321, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_5",
+      "kind": "hole",
+      "position": [-10.500000000000009, -18.18653347947321, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    },
+    {
+      "id": "seat_6",
+      "kind": "face",
+      "position": [10.500000000000002, -18.186533479473212, 0],
+      "axis": [0, 0, -1]
+    },
+    {
+      "id": "screw_6",
+      "kind": "hole",
+      "position": [10.500000000000002, -18.186533479473212, 3],
+      "axis": [0, 0, 1],
+      "diameter": 3
+    }
+  ],
+  "manufacturing": {
+    "process": "3d-print",
+    "material": "PETG",
+    "fill": 1,
+    "tolerance": "c",
+    "finish": "as printed",
+    "revision": "A",
+    "tolerances": [
+      {
+        "feature": "hole",
+        "diameter": 3.4,
+        "fit": "H13",
+        "note": "M3 clearance; verify the printed coupon before assembly."
+      }
+    ],
+    "steps": [
+      {
+        "op": "print",
+        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print with the underside on the bed."
+      },
+      {
+        "op": "deburr",
+        "note": "Remove support and clean the clearance holes; retain the locating surfaces."
+      }
+    ]
+  },
+  "solid": {
+    "features": [
+      {
+        "op": "cylinder",
+        "radius": 29,
+        "height": 3,
+        "base": [0, 0, 0]
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [21, 0, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [10.500000000000002, 18.186533479473212, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-10.499999999999995, 18.186533479473212, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-21, 2.5717582782094417e-15, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [-10.500000000000009, -18.18653347947321, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.4,
+        "at": [10.500000000000002, -18.186533479473212, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.5,
+        "at": [9, 0, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.5,
+        "at": [4.500000000000001, 7.794228634059947, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.5,
+        "at": [-4.499999999999998, 7.794228634059948, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.5,
+        "at": [-9, 1.102182119232618e-15, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.5,
+        "at": [-4.5000000000000036, -7.794228634059946, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      },
+      {
+        "op": "hole",
+        "diameter": 3.5,
+        "at": [4.500000000000001, -7.794228634059947, 4],
+        "axis": [0, 0, -1],
+        "depth": 5
+      }
+    ],
+    "color": "#242e3b",
+    "derived": {
+      "hash": "3667c9036a79e05ad5976bca",
+      "bounds": {
+        "min": [-29, -29, 0],
+        "max": [29, 29, 3]
+      },
+      "volume_mm3": 7589.63,
+      "centerOfMass": [0, 0, 1.5],
+      "inertia": [1628884, 1628884, 3246383.5, 0, 0, 0],
+      "triangles": 2732
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "tripod.power.hobbywing-30603000-6v",
+  "name": "Hobbywing UBEC 30603000 · set to 6 V",
+  "domain": "electronic",
+  "category": "power",
+  "specs": {
+    "mpn": "30603000",
+    "input_V": "6–25.2",
+    "output_V": 6,
+    "continuous_A": 10,
+    "peak_A": 20,
+    "size_mm": "43.1×32.3×12.5",
+    "source": "https://www.hobbywing.com/en/products/ubec-10a-2-6s152",
+    "manual": "https://support.hobbywingdirect.com/hc/article_attachments/20213639830803",
+    "setup": "DIP1 OFF / DIP2 OFF / DIP3 ON. Do not substitute the differently sized 30603003 car variant."
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "box",
+          "size": [43.1, 32.3, 12.5]
+        },
+        "position": [0, 0, 6.25],
+        "color": "#232932",
+        "material": "plastic"
+      }
+    ]
+  },
+  "description": "Purchased 30603000 UBEC 10A (2–6S), 43.1×32.3×12.5 mm and 36 g. Set DIP switches OFF/OFF/ON for 6 V and measure before connecting servos. One isolated positive output feeds one three-servo leg; outputs are never paralleled. Case geometry is its published envelope; connectors, strap compression, thermal clearance and actual sustained current need bench verification.",
+  "manufacturer": "Hobbywing",
+  "refPrefix": "PS",
+  "group": "electronics",
+  "mass_g": 36,
+  "pins": [
+    {
+      "id": "IN+",
+      "name": "IN+",
+      "kind": "power_in",
+      "vmin": 6,
+      "vmax": 25.2,
+      "pos": [-21.55, -3]
+    },
+    {
+      "id": "IN-",
+      "name": "IN−",
+      "kind": "ground",
+      "pos": [-21.55, 3]
+    },
+    {
+      "id": "OUT+",
+      "name": "6V",
+      "kind": "power_out",
+      "voltage": 6,
+      "pos": [21.55, -3]
+    },
+    {
+      "id": "OUT-",
+      "name": "OUT−",
+      "kind": "ground",
+      "pos": [21.55, 3]
+    }
+  ],
+  "ports": [
+    {
+      "id": "seat",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Case retained in a ventilated printed cradle with a removable strap."
+    }
+  ]
+}

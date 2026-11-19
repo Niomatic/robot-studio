@@ -1,0 +1,251 @@
+{
+  "id": "tripod.sensor.camera-module-3-csi",
+  "name": "Raspberry Pi Camera Module 3 · CSI pins",
+  "domain": "electronic",
+  "category": "sensor",
+  "specs": {
+    "sensor": "IMX708",
+    "resolution": "4608×2592",
+    "field_of_view_deg": 75,
+    "focus": "autofocus",
+    "interface": "CSI-2",
+    "board_mm": "25×23.86",
+    "mount": "4× M2 on 21×12.5 mm",
+    "csi_pinout_source": "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/pinouts.adoc"
+  },
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "extrude",
+          "points": [
+            [10.5, -11.93],
+            [11.018, -11.862],
+            [11.5, -11.662],
+            [11.914, -11.344],
+            [12.232, -10.93],
+            [12.432, -10.448],
+            [12.5, -9.93],
+            [12.5, 9.93],
+            [12.432, 10.448],
+            [12.232, 10.93],
+            [11.914, 11.344],
+            [11.5, 11.662],
+            [11.018, 11.862],
+            [10.5, 11.93],
+            [-10.5, 11.93],
+            [-11.018, 11.862],
+            [-11.5, 11.662],
+            [-11.914, 11.344],
+            [-12.232, 10.93],
+            [-12.432, 10.448],
+            [-12.5, 9.93],
+            [-12.5, -9.93],
+            [-12.432, -10.448],
+            [-12.232, -10.93],
+            [-11.914, -11.344],
+            [-11.5, -11.662],
+            [-11.018, -11.862],
+            [-10.5, -11.93]
+          ],
+          "height": 1,
+          "circles": [
+            [-10.5, -9.93, 1.1],
+            [10.5, -9.93, 1.1],
+            [-10.5, 2.57, 1.1],
+            [10.5, 2.57, 1.1]
+          ]
+        },
+        "position": [0, 0, 0.5],
+        "color": "#1d6b45",
+        "material": "pcb"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [8.5, 8.5, 4.2]
+        },
+        "position": [0, 2.6, 3.1],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 3.6,
+          "height": 3
+        },
+        "position": [0, 2.6, 6.7],
+        "color": "#1b1c20",
+        "material": "plastic"
+      },
+      {
+        "shape": {
+          "type": "box",
+          "size": [17, 5.5, 2.6]
+        },
+        "position": [0, -9.1, -1.3],
+        "color": "#e8e8e4",
+        "material": "plastic"
+      }
+    ]
+  },
+  "subcategory": "Camera",
+  "description": "12-megapixel autofocus camera (Sony IMX708). It connects to the camera (CSI) connector of a Raspberry Pi with a flat ribbon cable — a Pi Zero needs the narrow 22-way cable — so it has no pins to wire here. The lens looks along +Z. The fifteen CSI contacts are exposed for the T2 harness; use the official standard-to-mini cable to the Pi Zero. No camera internals are invented.",
+  "manufacturer": "Raspberry Pi",
+  "tags": ["camera", "vision", "csi", "دوربین"],
+  "mass_g": 4,
+  "pins": [
+    {
+      "id": "CSI1",
+      "name": "CSI 1 · GND",
+      "kind": "ground",
+      "functions": ["CSI-2"],
+      "pos": [-7, -9.1]
+    },
+    {
+      "id": "CSI2",
+      "name": "CSI 2 · DN0",
+      "kind": "output",
+      "functions": ["CSI-2"],
+      "pos": [-6, -9.1]
+    },
+    {
+      "id": "CSI3",
+      "name": "CSI 3 · DP0",
+      "kind": "output",
+      "functions": ["CSI-2"],
+      "pos": [-5, -9.1]
+    },
+    {
+      "id": "CSI4",
+      "name": "CSI 4 · GND",
+      "kind": "ground",
+      "functions": ["CSI-2"],
+      "pos": [-4, -9.1]
+    },
+    {
+      "id": "CSI5",
+      "name": "CSI 5 · DN1",
+      "kind": "output",
+      "functions": ["CSI-2"],
+      "pos": [-3, -9.1]
+    },
+    {
+      "id": "CSI6",
+      "name": "CSI 6 · DP1",
+      "kind": "output",
+      "functions": ["CSI-2"],
+      "pos": [-2, -9.1]
+    },
+    {
+      "id": "CSI7",
+      "name": "CSI 7 · GND",
+      "kind": "ground",
+      "functions": ["CSI-2"],
+      "pos": [-1, -9.1]
+    },
+    {
+      "id": "CSI8",
+      "name": "CSI 8 · CN",
+      "kind": "output",
+      "functions": ["CSI-2"],
+      "pos": [0, -9.1]
+    },
+    {
+      "id": "CSI9",
+      "name": "CSI 9 · CP",
+      "kind": "output",
+      "functions": ["CSI-2"],
+      "pos": [1, -9.1]
+    },
+    {
+      "id": "CSI10",
+      "name": "CSI 10 · GND",
+      "kind": "ground",
+      "functions": ["CSI-2"],
+      "pos": [2, -9.1]
+    },
+    {
+      "id": "CSI11",
+      "name": "CSI 11 · IO0",
+      "kind": "io",
+      "functions": ["CSI-2"],
+      "pos": [3, -9.1]
+    },
+    {
+      "id": "CSI12",
+      "name": "CSI 12 · IO1",
+      "kind": "io",
+      "functions": ["CSI-2"],
+      "pos": [4, -9.1]
+    },
+    {
+      "id": "CSI13",
+      "name": "CSI 13 · SCL",
+      "kind": "io",
+      "functions": ["CSI-2"],
+      "pos": [5, -9.1]
+    },
+    {
+      "id": "CSI14",
+      "name": "CSI 14 · SDA",
+      "kind": "io",
+      "functions": ["CSI-2"],
+      "pos": [6, -9.1]
+    },
+    {
+      "id": "CSI15",
+      "name": "CSI 15 · 3V3",
+      "kind": "power_in",
+      "functions": ["CSI-2"],
+      "vmin": 3.135,
+      "vmax": 3.465,
+      "pos": [7, -9.1]
+    }
+  ],
+  "ports": [
+    {
+      "id": "hole1",
+      "kind": "hole",
+      "position": [-10.5, -9.93, 1],
+      "axis": [0, 0, 1],
+      "diameter": 2.2
+    },
+    {
+      "id": "hole2",
+      "kind": "hole",
+      "position": [10.5, -9.93, 1],
+      "axis": [0, 0, 1],
+      "diameter": 2.2
+    },
+    {
+      "id": "hole3",
+      "kind": "hole",
+      "position": [-10.5, 2.57, 1],
+      "axis": [0, 0, 1],
+      "diameter": 2.2
+    },
+    {
+      "id": "hole4",
+      "kind": "hole",
+      "position": [10.5, 2.57, 1],
+      "axis": [0, 0, 1],
+      "diameter": 2.2
+    },
+    {
+      "id": "back",
+      "kind": "face",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "note": "Back of the board"
+    },
+    {
+      "id": "lens",
+      "kind": "axis",
+      "position": [0, 2.6, 8.2],
+      "axis": [0, 0, 1],
+      "note": "Optical axis"
+    }
+  ]
+}

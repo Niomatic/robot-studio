@@ -1,0 +1,53 @@
+{
+  "id": "fastener.screw.shcs-m2x8",
+  "name": "M2×8 socket head cap screw",
+  "domain": "mechanical",
+  "category": "fastener",
+  "subcategory": "Socket head cap screw",
+  "standard": "ISO 4762",
+  "description": "Hex-socket cap screw M2×8, class 12.9. Origin is under the head; the thread runs along −Z.",
+  "tags": ["screw", "bolt", "m2", "پیچ"],
+  "specs": {
+    "thread": "M2",
+    "length_mm": 8,
+    "head_diameter_mm": 3.8,
+    "head_height_mm": 2,
+    "clearance_hole_mm": 2.3
+  },
+  "mass_g": 0.4,
+  "geometry": {
+    "primitives": [
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 1.9,
+          "height": 2
+        },
+        "position": [0, 0, 1],
+        "color": "#1b1c20",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "cylinder",
+          "radius": 1,
+          "height": 8
+        },
+        "position": [0, 0, -4],
+        "color": "#6f747d",
+        "material": "metal"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "id": "shank",
+      "kind": "shaft",
+      "position": [0, 0, 0],
+      "axis": [0, 0, -1],
+      "diameter": 2,
+      "length": 8,
+      "note": "Under-head seat, pointing to the tip"
+    }
+  ]
+}
