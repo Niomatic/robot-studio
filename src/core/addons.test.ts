@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { NO_ADDONS, addonIndex, addonLinks, addonManifest, addonPath, offerOfLink, providesText, type AddonsState } from './addons';
+import { ADDON_HOST, NO_ADDONS, addonIndex, addonLinks, addonManifest, addonPath, addonSlicers, normalizeAddonSlicer, offerOfLink, offerOfSlicer, providesText, type AddonsState } from './addons';
 import { BUILTIN_LINKS, normalizeLinkSpec, normalizePrinterLink, printerLinkSpec, printerLinkSpecs, setAddonLinks } from './printerLink';
 import { normalizeMachine, normalizeWorkshop } from './workshop';
 
@@ -44,6 +44,47 @@ describe('the manifest of an add-on', () => {
   });
 });
 
+describe('a slicer an add-on declares', () => {
+  const ASSET = { file: 'Acme_Slicer_3.1.0.zip', url: 'https://example.org/acme/releases/Acme_Slicer_3.1.0.zip', sha256: SHA, size: 150_000_000, folder: 'AcmeSlicer-3.1.0', flat: true };
+  const SLICER = { id: 'acmeslicer', name: 'Acme Slicer', what: 'A slicer for Acme printers.', compensation: 'two', example: { vendor: 'Acme', model: 'Acme One' }, plates: [{ name: 'Smooth Plate', is: 'smooth' }], program: { version: '3.1.0', source: 'example.org/acme', licence: 'AGPL-3.0', exe: 'acme-slicer', env: 'ROBOT_STUDIO_ACMESLICER', installed: ['Acme Slicer'], assets: { 'win32-x64': ASSET } } };
+
+  it('is read whole: what it is, how a calibration is told to it, its plates, and the pinned program it runs', () => {
+    expect(ADDON_HOST).toBe(2);
+    const manifest = addonManifest({ ...MANIFEST, host: 2, provides: { slicers: [SLICER] } });
+    expect(manifest.provides.slicers).toEqual([SLICER]);
+    expect(providesText(manifest.provides)).toEqual(['Slicer: Acme Slicer']);
+    // What a source's index says of it is told the same way.
+    expect(providesText({ slicers: [{ name: 'Acme Slicer' }], printerLinks: [{ label: 'Acme (LAN)' }] })).toEqual(['Slicer: Acme Slicer', 'Printer link: Acme (LAN)']);
+  });
+
+  it('cannot take PrusaSlicer\'s place, and names a program that is fetched over https and held to its checksum', () => {
+    expect(() => normalizeAddonSlicer({ ...SLICER, id: 'prusaslicer' })).toThrow(/is Robot Studio's own slicer/);
+    expect(() => normalizeAddonSlicer({ ...SLICER, id: 'Acme Slicer' })).toThrow(/short lowercase word/);
+    expect(() => normalizeAddonSlicer({ ...SLICER, compensation: 'three' })).toThrow(/"one" number for every wall, or "two"/);
+    expect(() => normalizeAddonSlicer({ ...SLICER, plates: [{ name: 'Smooth Plate' }] })).toThrow(/needs its name and what tells it apart/);
+    const program = (change: object) => ({ ...SLICER, program: { ...SLICER.program, ...change } });
+    expect(() => normalizeAddonSlicer(program({ exe: '../acme-slicer' }))).toThrow(/names its program/);
+    expect(() => normalizeAddonSlicer(program({ env: 'PATH' }))).toThrow(/"env" is a variable of Robot Studio's own/);
+    expect(() => normalizeAddonSlicer(program({ installed: ['..'] }))).toThrow(/as plain names/);
+    for (const asset of [{ ...ASSET, url: 'http://example.org/acme/x.zip' }, { ...ASSET, url: 'https://user:secret@example.org/acme/x.zip' }, { ...ASSET, sha256: 'abc' }, { ...ASSET, size: 0 }, { ...ASSET, folder: '../tools' }, { ...ASSET, file: 'a/b.zip' }]) expect(() => normalizeAddonSlicer(program({ assets: { 'win32-x64': asset } }))).toThrow(/its program for win32-x64 needs/);
+    // The person is told where the program comes from: it is fetched from there, and from nowhere else.
+    for (const url of ['https://example.org/other/x.zip', 'https://example.net/acme/x.zip', 'https://example.org/acme-mirror/x.zip']) expect(() => normalizeAddonSlicer(program({ assets: { 'win32-x64': { ...ASSET, url } } }))).toThrow(/is not fetched from the source it names \(example\.org\/acme\)/);
+    expect(() => addonManifest({ ...MANIFEST, provides: { slicers: [SLICER, SLICER] } })).toThrow(/names a slicer twice/);
+  });
+
+  it('is in effect while its add-on\'s code runs — without its program, which a window has no use for — and is offered while it is not added', () => {
+    const state = (loaded: boolean): AddonsState => ({
+      installed: [{ id: 'acme.slicer', name: 'Acme slicer', version: '1.0.0', description: 'x', source: 'own', bytes: 1, loaded, provides: { slicers: [normalizeAddonSlicer(SLICER)] } }],
+      offers: [{ id: 'other.slicer', name: 'Other slicer', version: '1.0.0', description: 'x', bytes: 1, source: 'own', state: 'new', provides: { slicers: [{ id: 'otherslicer', name: 'Other Slicer' }] } }],
+      sources: [],
+    });
+    expect(addonSlicers(state(true))).toEqual([{ id: 'acmeslicer', name: 'Acme Slicer', what: 'A slicer for Acme printers.', compensation: 'two', example: { vendor: 'Acme', model: 'Acme One' }, plates: [{ name: 'Smooth Plate', is: 'smooth' }] }]);
+    expect(addonSlicers(state(false))).toEqual([]);
+    expect(offerOfSlicer(state(true), 'otherslicer')?.id).toBe('other.slicer');
+    expect(offerOfSlicer(state(true), 'acmeslicer')).toBeUndefined();
+  });
+});
+
 describe('the index of a source of add-ons', () => {
   it('lists what is offered, and leaves out an entry that is not well-formed', () => {
     const index = addonIndex({ format: 'robot-studio-addons', formatVersion: 1, name: 'Acme add-ons', addons: [{ id: 'acme.printers', name: 'Acme printers', version: '1.2.0', description: 'Reaches Acme printers.', manifest: 'printers/addon.json', bytes: 160, provides: { printerLinks: [{ kind: 'acme', label: 'Acme (LAN)', finds: true }] } }, { id: 'acme.bad', name: 'Bad', version: '1.0.0', description: 'x', manifest: '../addon.json' }, { name: 'No id' }] });
@@ -83,7 +124,7 @@ describe('the kinds of printer link in effect', () => {
     expect(() => normalizePrinterLink({ kind: 'prusalink', address: '192.168.1.50', fields: { serial: 'X' } })).toThrow(/not something a PrusaLink link holds/);
   });
 
-  it('keep a stored link whose add-on is not installed here, and refuse to set one', () => {
+  it('keep a stored link whose add-on is not added here, and refuse to set one', () => {
     const stored = { kind: 'acme', address: '192.168.1.70', fields: { serial: 'AB1234', trays: ['PLA'] } };
     // Set anew, a kind nothing brings is refused with where such kinds come from.
     expect(() => normalizePrinterLink(stored)).toThrow(/link\.kind is one of folder, prusalink, octoprint, moonraker\. A printer that is reached its maker's own way gets its link from an add-on/);

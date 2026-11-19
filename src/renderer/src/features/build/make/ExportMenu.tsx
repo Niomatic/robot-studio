@@ -1,7 +1,7 @@
 import { ChevronDown, Download, FileAxis3d, FileBox, FileCode, Ruler, ScrollText, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { MakeFormat, MakeItem } from '@core/build';
-import type { SliceResult } from '@core/slicing';
+import { slicerName, type SliceResult } from '@core/slicing';
 import { request, useApp } from '@/state/store';
 import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
 
@@ -38,7 +38,7 @@ export function ExportMenu({ item, slice }: { item: MakeItem; slice?: SliceResul
     const { name, what, icon: Icon } = FORMAT_INFO[f];
     return { label: name, detail: what, icon: <Icon size={16} />, hint: `.${f}`, disabled: !desktop, run: () => void saveMadeFile(item.moduleId, f) };
   });
-  if (slice && desktop) items.push('separator', { label: 'G-code', detail: `Sliced by ${slice.core === 'orcaslicer' ? 'OrcaSlicer' : 'PrusaSlicer'} — show the file`, icon: <FileCode size={16} />, run: () => void request('exports.reveal', { path: slice.path }) });
+  if (slice && desktop) items.push('separator', { label: 'G-code', detail: `Sliced by ${slicerName(slice.core)} — show the file`, icon: <FileCode size={16} />, run: () => void request('exports.reveal', { path: slice.path }) });
   return (
     <>
       <button

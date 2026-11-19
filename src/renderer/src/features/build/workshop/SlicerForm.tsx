@@ -1,6 +1,7 @@
-import { Download, Loader, Ruler, Trash2, TriangleAlert } from 'lucide-react';
+import { Download, Loader, Plus, Puzzle, Ruler, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { BED_PLATES, BED_PLATE_IS, SLICER_CORES, SLICER_NAME, coreOf, matchModel, orcaCompensation, orcaCompensationText, xyCompensation, xyCompensationText, type SlicerCore, type SlicerPrinter, type SlicerSetup, type SlicerStatus, type SlicerVendor } from '@core/slicing';
+import { offerOfSlicer, type AddonOffer, type AddonSummary } from '@core/addons';
+import { NO_SLICER, PRUSASLICER, coreOf, matchModel, slicerName, slicerSpec, slicerSpecs, twoCompensation, twoCompensationText, xyCompensation, xyCompensationText, type SlicerCore, type SlicerPrinter, type SlicerSetup, type SlicerStatus, type SlicerVendor } from '@core/slicing';
 import { compensation, type Machine } from '@core/workshop';
 import { request, useApp } from '@/state/store';
 import { LinkFields } from './LinkFields';
@@ -16,44 +17,77 @@ interface Profiles {
 
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(0)} MB`;
 
-/** What each slicer is for, in a line under the switch. */
-const WHAT: Record<SlicerCore, string> = {
-  prusaslicer: 'The first slicer: a printer is sliced with it unless its profiles are OrcaSlicer\'s, and it makes the generic profile of a printer no slicer knows.',
-  orcaslicer: 'The profiles of makers PrusaSlicer does not ship — Bambu Lab among them — and a number each for holes and outsides, so a calibration is met in full.',
-};
-
 /**
- * A printer's profiles in a slicer (brief 174): which slicer — PrusaSlicer or OrcaSlicer — and there which maker,
- * model and nozzle it is, the print profile every part starts from, and a filament profile for each of its
- * materials — all read from the slicer itself, so only what goes together can be chosen. A slicer that is not on
- * this computer offers to be installed, saying what that downloads.
+ * A printer's profiles in a slicer (brief 174): which slicer — PrusaSlicer, the app's own, or one an add-on brings
+ * (brief 202) — and there which maker, model and nozzle it is, the print profile every part starts from, and a
+ * filament profile for each of its materials — all read from the slicer itself, so only what goes together can be
+ * chosen. A slicer whose program is not on this computer offers to be installed, saying what that downloads; one
+ * that comes with an add-on that is not added offers the add-on.
  */
 export function SlicerForm({ machine }: { machine: Machine }) {
   const slicer = useSlicer();
+  const toast = useApp((s) => s.toast);
+  // The slicers follow the add-ons: read again when they change.
+  const addons = useApp((s) => s.addons);
+  const specs = slicerSpecs();
   // The slicer this printer's profiles are of; without profiles, the first slicer that is there.
-  const [core, setCore] = useState<SlicerCore>(() => (machine.slicer ? coreOf(machine.slicer) : 'prusaslicer'));
+  const [core, setCore] = useState<SlicerCore>(() => (machine.slicer ? coreOf(machine.slicer) : PRUSASLICER.id));
+  const [adding, setAdding] = useState<string | null>(null);
+  const there = specs.filter((spec) => slicer.cores[spec.id]?.available).map((spec) => spec.id).join(',');
   useEffect(() => {
     if (machine.slicer) setCore(coreOf(machine.slicer));
-    else if (slicer.known && !slicer.cores.prusaslicer.available && slicer.cores.orcaslicer.available) setCore('orcaslicer');
+    else if (slicer.known && !slicer.cores[core]?.available && there) setCore(there.split(',')[0]);
     // When the machine or what is installed changes, not on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [machine.id, machine.slicer?.core, slicer.known]);
+  }, [machine.id, machine.slicer?.core, slicer.known, there]);
   if (!slicer.known) return <p className="wk-slicer-wait">Looking for the slicers…</p>;
-  const status = slicer.cores[core];
+  const spec = slicerSpec(core);
+  const status = slicer.cores[core] ?? NO_SLICER;
+  // The add-ons that would bring another slicer, offered and not added.
+  const more = (addons?.offers ?? []).filter((offer) => offer.state === 'new' && offer.provides.slicers?.length);
+  // The slicer this printer names, when its add-on is not added: what it is called is in the add-on's offer.
+  const missing = spec ? undefined : (addons && offerOfSlicer(addons, core)?.provides.slicers?.find((s) => s.id === core)?.name) || core;
+  const add = async (offer: AddonOffer) => {
+    setAdding(offer.id);
+    const done = await request<AddonSummary>('addons.install', { source: offer.source, id: offer.id });
+    setAdding(null);
+    if (done) {
+      toast('info', `${done.name} is added. Its program is installed from this tab.`);
+      const brought = done.provides.slicers?.[0]?.id;
+      if (brought) setCore(brought);
+    }
+  };
   return (
     <div className="wk-form">
       <div className="wk-field">
         <div className="seg wk-slicer-core" role="radiogroup" aria-label="Slicer">
-          {SLICER_CORES.map((c) => (
-            <button key={c} role="radio" aria-checked={c === core} className={c === core ? 'on' : ''} title={WHAT[c]} onClick={() => setCore(c)}>
-              {SLICER_NAME[c]}
-              {coreOf(machine.slicer) === c && machine.slicer ? ' · in use' : ''}
+          {specs.map((s) => (
+            <button key={s.id} role="radio" aria-checked={s.id === core} className={s.id === core ? 'on' : ''} title={s.what} onClick={() => setCore(s.id)}>
+              {s.name}
+              {coreOf(machine.slicer) === s.id && machine.slicer ? ' · in use' : ''}
             </button>
           ))}
+          {!spec && (
+            <button role="radio" aria-checked className="on" title="This printer's profiles are of a slicer that comes with an add-on, which is not added on this computer">
+              {missing} · in use
+            </button>
+          )}
         </div>
-        <span className="wk-slicer-hint">{WHAT[core]}</span>
+        <span className="wk-slicer-hint">{spec ? spec.what : `This printer's profiles are ${missing}'s, a slicer that comes with an add-on which is not added on this computer: its parts are not sliced until it is.`}</span>
+        {more.length > 0 && (
+          <div className="wk-addons">
+            <span className="wk-slicer-hint">
+              <Puzzle size={12} /> A slicer for the printers these do not know comes as an add-on — added when you need it, not before:
+            </span>
+            {more.map((offer) => (
+              <button key={offer.id} className={`btn sm ${offer.provides.slicers?.some((s) => s.id === core) ? 'primary' : ''}`} disabled={adding !== null} title={`${offer.description} Adding it makes ${Math.max(1, Math.round(offer.bytes / 1000))} kB of Robot Studio's own code part of the running app — nothing is downloaded; the slicer itself is installed after that, from this tab.`} onClick={() => void add(offer)}>
+                {adding === offer.id ? <Loader size={13} className="spin" /> : <Plus size={13} />} Add {offer.name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      {status.available ? <ProfileForm key={`${machine.id}:${core}`} machine={machine} core={core} version={status.version ?? ''} managed={!!status.managed} /> : <Install core={core} status={status} />}
+      {!spec ? null : status.available ? <ProfileForm key={`${machine.id}:${core}`} machine={machine} core={core} version={status.version ?? ''} managed={!!status.managed} /> : <Install core={core} status={status} />}
       <LinkFields machine={machine} />
     </div>
   );
@@ -61,14 +95,14 @@ export function SlicerForm({ machine }: { machine: Machine }) {
 
 function Install({ core, status }: { core: SlicerCore; status: SlicerStatus }) {
   const pkg = status.installable;
-  const name = SLICER_NAME[core];
+  const name = slicerName(core);
   return (
     <div className="wk-slicer-install">
       <b>{name} is not on this computer</b>
       <p>
-        {core === 'prusaslicer'
+        {core === PRUSASLICER.id
           ? 'Robot Studio slices printed parts with PrusaSlicer: the exact solid of a part, turned onto the bed as the part says, with this printer\'s own profiles — and tells you how long the print takes and how much filament it uses.'
-          : 'With OrcaSlicer, Robot Studio slices for the printers PrusaSlicer has no profiles of — Bambu Lab\'s and many more — with their makers\' own profiles and start G-code, and opens holes and moves outsides by a number each.'}
+          : `With ${name}, Robot Studio slices with that slicer's own profiles and start G-code. ${slicerSpec(core)?.what ?? ''}`}
       </p>
       {pkg ? (
         <>
@@ -96,10 +130,12 @@ function Install({ core, status }: { core: SlicerCore; status: SlicerStatus }) {
 
 function ProfileForm({ machine, core, version, managed }: { machine: Machine; core: SlicerCore; version: string; managed: boolean }) {
   const toast = useApp((s) => s.toast);
-  const name = SLICER_NAME[core];
+  const name = slicerName(core);
+  const spec = slicerSpec(core);
+  const others = slicerSpecs().filter((s) => s.id !== core).map((s) => s.name);
   // The profiles this printer has in this slicer; those of the other slicer are replaced by saving here.
   const kept = machine.slicer && coreOf(machine.slicer) === core ? machine.slicer : undefined;
-  const other = machine.slicer && !kept ? SLICER_NAME[coreOf(machine.slicer)] : undefined;
+  const other = machine.slicer && !kept ? slicerName(coreOf(machine.slicer)) : undefined;
   const [vendors, setVendors] = useState<SlicerVendor[] | null>(null);
   const [vendor, setVendor] = useState(kept?.vendor ?? '');
   const [model, setModel] = useState(kept?.model ?? '');
@@ -158,7 +194,7 @@ function ProfileForm({ machine, core, version, managed }: { machine: Machine; co
 
   const bed = profiles?.printers.find((p) => p.name === printer);
   const differs = bed?.bed_mm && (Math.abs(bed.bed_mm[0] - machine.size[0]) > 1 || Math.abs(bed.bed_mm[1] - machine.size[1]) > 1 || (bed.height_mm !== undefined && Math.abs(bed.height_mm - machine.size[2]) > 1));
-  const chosen: SlicerSetup = { ...(core === 'orcaslicer' ? { core } : {}), vendor, model, variant, printer, print, filaments: Object.fromEntries(Object.entries(filaments).filter(([, f]) => f)) };
+  const chosen: SlicerSetup = { ...(core !== PRUSASLICER.id ? { core } : {}), vendor, model, variant, printer, print, filaments: Object.fromEntries(Object.entries(filaments).filter(([, f]) => f)) };
   const ready = !!(vendor && model && variant && printer && print);
   // What the studio chose by itself is the person's own once they save it.
   const changed = JSON.stringify(chosen) !== JSON.stringify(kept ? { ...kept, auto: undefined } : null);
@@ -210,8 +246,8 @@ function ProfileForm({ machine, core, version, managed }: { machine: Machine; co
           </select>
         </div>
         <span className="wk-slicer-hint">
-          {core === 'prusaslicer'
-            ? 'Not in the list, or nothing chosen: its parts are sliced all the same, with a generic profile made from this machine\'s own numbers — its bed, height, nozzle and firmware. OrcaSlicer has the profiles of more makers: look there for a printer that is missing here.'
+          {core === PRUSASLICER.id
+            ? `Not in the list, or nothing chosen: its parts are sliced all the same, with a generic profile made from this machine's own numbers — its bed, height, nozzle and firmware.${others.length ? ` ${others.join(' and ')} may have a printer that is missing here.` : ''}`
             : 'Not in the list: its parts are sliced by PrusaSlicer with a generic profile made from this machine\'s own numbers — its bed, height, nozzle and firmware.'}
         </span>
       </div>
@@ -235,18 +271,19 @@ function ProfileForm({ machine, core, version, managed }: { machine: Machine; co
               </span>
             )}
           </div>
-          {core === 'orcaslicer' && (
+          {!!spec?.plates?.length && (
             <div className="wk-field">
               <label>
                 Bed plate on this printer <i>the bed is heated, and the first layer set, for the plate a part is sliced for</i>
               </label>
-              <select className="input" value={machine.plate ?? ''} title={machine.plate ? BED_PLATE_IS[machine.plate] : undefined} onChange={(e) => void request('workshop.setMachine', { id: machine.id, plate: e.target.value || null })} onKeyDown={stop}>
+              <select className="input" value={machine.plate ?? ''} title={spec.plates.find((p) => p.name === machine.plate)?.is} onChange={(e) => void request('workshop.setMachine', { id: machine.id, plate: e.target.value || null })} onKeyDown={stop}>
                 <option value="">Not said — the profile's own, else the first the filament is printed on</option>
-                {BED_PLATES.map((p) => (
-                  <option key={p} value={p}>
-                    {p} — {BED_PLATE_IS[p]}
+                {spec.plates.map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {p.name} — {p.is}
                   </option>
                 ))}
+                {machine.plate && !spec.plates.some((p) => p.name === machine.plate) && <option value={machine.plate}>{machine.plate} — not a plate {name} names</option>}
               </select>
               <span className="wk-slicer-hint">{machine.plate ? `Parts are sliced for the ${machine.plate} and no other: a filament that is not printed on it is refused, and says so.` : 'Each sliced part says which plate its file is for. Say the plate that is on the printer and every part is sliced for that one.'}</span>
             </div>
@@ -290,7 +327,7 @@ function ProfileForm({ machine, core, version, managed }: { machine: Machine; co
         <div key={c.material} className="wk-cal-result" title={`What this printer's calibration comes to in ${name}`}>
           <Ruler size={14} />
           <span>
-            <b>{c.material}</b> — {core === 'orcaslicer' ? orcaCompensationText(orcaCompensation(compensation(c))) : xyCompensationText(xyCompensation(compensation(c)))}.
+            <b>{c.material}</b> — {spec?.compensation === 'two' ? twoCompensationText(twoCompensation(compensation(c)), name) : xyCompensationText(xyCompensation(compensation(c)))}.
           </span>
         </div>
       ))}

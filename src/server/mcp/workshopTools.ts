@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { buildPlan, shopMachines } from '@core/build';
 import { GAUGE, GAUGE_HOW, GAUGE_LENGTH } from '@core/gauge';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
-import { BED_PLATES, orcaCompensation, orcaCompensationText, xyCompensation, xyCompensationText } from '@core/slicing';
+import { bedPlates, twoCompensation, twoCompensationText, xyCompensation, xyCompensationText } from '@core/slicing';
 import { MACHINE_INFO, MACHINE_KINDS, calibrationText, compensation, machineFor, type Machine, type MachineKind } from '@core/workshop';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import type { WorkshopService } from '../workshop/WorkshopService';
@@ -26,9 +26,9 @@ const view = (m: Machine) => ({
   materials: m.materials,
   makes: MACHINE_INFO[m.kind].shops,
   ...(m.note ? { note: m.note } : {}),
-  // What a calibration asks of a slicer: OrcaSlicer has a number for holes and one for outsides; PrusaSlicer, which has one for both, is given the number between.
-  calibrations: m.calibrations.map((c) => ({ ...c, says: calibrationText(c), slicer: compensation(c), prusaslicer: { ...xyCompensation(compensation(c)), says: xyCompensationText(xyCompensation(compensation(c))) }, orcaslicer: { ...orcaCompensation(compensation(c)), says: orcaCompensationText(orcaCompensation(compensation(c))) } })),
-  ...(m.kind === 'printer' ? { slicerProfiles: m.slicer ?? null, link: m.link ?? null, firmware: m.firmware ?? 'marlin (not said)', plate: m.plate ?? 'not said — OrcaSlicer slices for its printer profile\'s own plate, else the first the filament is printed on', ...(m.start_gcode ? { start_gcode: m.start_gcode } : {}), ...(m.end_gcode ? { end_gcode: m.end_gcode } : {}) } : {}),
+  // What a calibration asks of a slicer: one that has a number for holes and one for outsides is given both; PrusaSlicer, which has one for both, the number between.
+  calibrations: m.calibrations.map((c) => ({ ...c, says: calibrationText(c), slicer: compensation(c), prusaslicer: { ...xyCompensation(compensation(c)), says: xyCompensationText(xyCompensation(compensation(c))) }, twoNumbers: { ...twoCompensation(compensation(c)), says: twoCompensationText(twoCompensation(compensation(c)), 'a slicer of this kind') } })),
+  ...(m.kind === 'printer' ? { slicerProfiles: m.slicer ?? null, link: m.link ?? null, firmware: m.firmware ?? 'marlin (not said)', plate: m.plate ?? 'not said — a slicer that names plates slices for its printer profile\'s own plate, else the first the filament is printed on', ...(m.start_gcode ? { start_gcode: m.start_gcode } : {}), ...(m.end_gcode ? { end_gcode: m.end_gcode } : {}) } : {}),
 });
 
 /**
@@ -58,6 +58,7 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
           parts: s.parts.map((p) => ({ name: p.name, module: p.moduleId, fits: p.fit.fits, ...(p.fit.text ? { why: p.fit.text } : {}) })),
           ...(s.unknownMaterials.length ? { materialsNotSetUp: s.unknownMaterials } : {}),
         })),
+        bedPlates: bedPlates().length ? bedPlates() : 'No slicer on this computer names bed plates (OrcaSlicer does: it comes as an add-on — list_addons).',
         gauge: { size_mm: [GAUGE_LENGTH, GAUGE.width, GAUGE.thickness + GAUGE.pegHeight], holes_mm: GAUGE.holes, pegs_mm: GAUGE.pegs, plateWidth_mm: GAUGE.width, how: GAUGE_HOW, tool: 'export_calibration_gauge writes it as an STL' },
         kinds: Object.fromEntries(MACHINE_KINDS.map((k) => [k, { is: MACHINE_INFO[k].label, size: MACHINE_INFO[k].size, makes: MACHINE_INFO[k].shops }])),
       };
@@ -80,16 +81,16 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
         kerf_mm: z.number().positive().nullable().optional(),
         materials: z.array(z.string()).optional(),
         note: z.string().nullable().optional(),
-        plate: z.enum(BED_PLATES).nullable().optional().describe('The bed plate that is on a 3D printer, in OrcaSlicer\'s words. Only when the person said which plate they print on, or it is known for certain: OrcaSlicer then slices for that plate alone — the bed is heated as the filament profile says for it, on a Bambu Lab printer the first layer is set for it — and refuses a filament that is not printed on it. Not said (null clears it), the studio takes the printer profile\'s own plate, else the first the filament is printed on, and every slice says which. PrusaSlicer knows no plates'),
+        plate: z.string().max(40).nullable().optional().describe('The bed plate that is on a 3D printer, in the words of a slicer that names plates (get_workshop → bedPlates lists them; OrcaSlicer, an add-on, names six). Only when the person said which plate they print on, or it is known for certain: that slicer then slices for that plate alone — the bed is heated as the filament profile says for it — and refuses a filament that is not printed on it. Not said (null clears it), the studio takes the printer profile\'s own plate, else the first the filament is printed on, and every slice says which. PrusaSlicer knows no plates'),
         firmware: z.enum(['marlin', 'klipper', 'reprapfirmware']).nullable().optional().describe('What a 3D printer runs — look it up for the model, do not ask the person: it decides the G-code dialect when the printer is sliced for with a generic profile. Marlin when not said'),
         start_gcode: z.string().max(4000).nullable().optional().describe('A 3D printer\'s own start G-code, as its maker documents it (a Klipper printer: its START_PRINT macro call), for the generic profile; left out, the printer is homed and heated'),
         end_gcode: z.string().max(4000).nullable().optional().describe('Its own end G-code, for the same; left out, heaters and motors are switched off'),
         slicer: z
-          .object({ core: z.enum(['prusaslicer', 'orcaslicer']).optional(), vendor: z.string(), model: z.string(), variant: z.string(), printer: z.string(), print: z.string(), filaments: z.record(z.string(), z.string()).optional() })
+          .object({ core: z.string().max(24).optional(), vendor: z.string(), model: z.string(), variant: z.string(), printer: z.string(), print: z.string(), filaments: z.record(z.string(), z.string()).optional() })
           .strict()
           .nullable()
           .optional()
-          .describe('A 3D printer\'s profiles in a slicer, by the names list_slicer_profiles gives: what slice_part slices with. core says which slicer — left out for PrusaSlicer, "orcaslicer" for OrcaSlicer (Bambu Lab and the makers PrusaSlicer does not ship). filaments names one filament profile for each material. null takes them away'),
+          .describe('A 3D printer\'s profiles in a slicer, by the names list_slicer_profiles gives: what slice_part slices with. core says which slicer by its id (get_slicer lists them) — left out for PrusaSlicer; filaments names one filament profile for each material. null takes them away'),
         link: z
           .object({ kind: z.string(), address: z.string(), fields: z.record(z.string(), z.union([z.string(), z.array(z.string())])).optional() })
           .strict()

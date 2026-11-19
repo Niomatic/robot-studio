@@ -2,7 +2,9 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { OWN_SOURCE } from '@core/addons';
 import { slicePlan } from '@core/build';
+import { AddonService } from '../addons/AddonService';
 import { Jobs } from '../jobs/Jobs';
 import { localKernel } from '../kernel/Kernel';
 import { SolidService } from '../solids/SolidService';
@@ -13,7 +15,9 @@ import { SlicerService } from './SlicerService';
 /**
  * Slicing through the real PrusaSlicer, where one is given (ROBOT_STUDIO_PRUSASLICER names its console program):
  * its profiles asked of it, a part sliced as it is turned onto the bed, what it refuses. Without one, what the
- * service says while the slicer is not there.
+ * service says while the slicer is not there. And a slicer an add-on brings — OrcaSlicer, the project's own add-on
+ * (addons/orcaslicer), added here as a person adds it — through the same service: no part of it before its add-on
+ * is added, the real program where one is given (ROBOT_STUDIO_ORCASLICER), and gone again with its add-on.
  */
 
 const exe = process.env.ROBOT_STUDIO_PRUSASLICER;
@@ -25,6 +29,7 @@ let dataDir: string;
 let store: ProjectStore;
 let workshop: WorkshopService;
 let slicer: SlicerService;
+let addons: AddonService;
 
 /** A printed bar 60 × 20 × 8 mm, its length along X. */
 const bar = (id: string, extra: Record<string, unknown> = {}) => ({
@@ -41,7 +46,10 @@ beforeAll(async () => {
   store = new ProjectStore(dataDir);
   const solids = new SolidService(store, localKernel, dataDir);
   workshop = new WorkshopService(dataDir, localKernel, solids.exportsDir);
-  slicer = new SlicerService(store, localKernel, solids, workshop, new Jobs(), dataDir);
+  const jobs = new Jobs();
+  // The add-ons of the project's own folder: none is added yet.
+  addons = new AddonService(dataDir, jobs, join(process.cwd(), 'addons'));
+  slicer = new SlicerService(store, localKernel, solids, workshop, jobs, dataDir, () => addons.slicerDrivers(), () => addons.start());
   for (const module of [bar('t.bar', { print: { down: '-z', layer_mm: 0.2, walls: 3, infill: 0.2 } }), bar('t.upright', { print: { down: '-x', layer_mm: 0.2 } }), { ...bar('t.huge', { print: { down: '-z' } }), solid: { features: [{ op: 'box', size: [400, 300, 5] }] } }])
     await solids.defineModule(module, 'test');
 }, 120_000);
@@ -165,9 +173,32 @@ describe.skipIf(!exe)('with PrusaSlicer', () => {
   }, 300_000);
 });
 
-describe.skipIf(!!orca)('without OrcaSlicer on this computer', () => {
-  it('says so, with what installing it would fetch, and that a printer whose profiles are its cannot be sliced', async () => {
+describe('a slicer that comes with an add-on, before its add-on is added', () => {
+  it('is no part of the studio: not among its slicers — and a printer whose profiles are its keeps them and is not sliced', async () => {
     const state = await slicer.current();
+    expect(Object.keys(state.cores)).toEqual(['prusaslicer']);
+    await expect(slicer.vendors('orcaslicer')).rejects.toThrow(/"orcaslicer" is a slicer that comes with an add-on, which is not added on this computer.*Settings → Add-ons \(agents: list_addons, install_addon\)/);
+    await expect(slicer.install('orcaslicer')).rejects.toThrow(/comes with an add-on, which is not added/);
+    // A workshop made where the add-on was there: its printer is read with its profiles, as they were.
+    workshop.setMachine({ name: 'Kept P1S', kind: 'printer', size: [256, 256, 256], materials: ['PETG'], slicer: { core: 'orcaslicer', vendor: 'BBL', model: 'Bambu Lab P1S', variant: '0.4', printer: 'Bambu Lab P1S 0.4 nozzle', print: '0.20mm Standard @BBL X1C', filaments: { PETG: 'Generic PETG' } } });
+    expect(workshop.machine('kept-p1s').slicer).toMatchObject({ core: 'orcaslicer', printer: 'Bambu Lab P1S 0.4 nozzle' });
+    await expect(slicer.slice('t.bar', { machine: 'kept-p1s' })).rejects.toThrow(/comes with an add-on, which is not added on this computer/);
+    workshop.removeMachine('kept-p1s');
+  }, 120_000);
+});
+
+/** Adds the project's OrcaSlicer add-on, as a person does in Settings → Add-ons, and has the service look again. */
+const addOrcaSlicer = async () => {
+  await addons.install(OWN_SOURCE, 'robotstudio.orcaslicer');
+  await slicer.refresh();
+};
+
+describe.skipIf(!!orca)('with the OrcaSlicer add-on added, and its program not on this computer', () => {
+  beforeAll(addOrcaSlicer, 120_000);
+
+  it('says so, with what installing it would fetch — as its add-on declares it —, and that a printer whose profiles are its cannot be sliced', async () => {
+    const state = await slicer.current();
+    expect(Object.keys(state.cores)).toEqual(['prusaslicer', 'orcaslicer']);
     expect(state.cores.orcaslicer.available).toBe(false);
     if (process.platform === 'win32' && process.arch === 'x64') expect(state.cores.orcaslicer.installable).toMatchObject({ version: '2.5.1', file: 'OrcaSlicer_Windows_V2.5.1_x64_portable.zip', sizeBytes: 201859696 });
     await expect(slicer.vendors('orcaslicer')).rejects.toThrow(/OrcaSlicer is not on this computer.*install_slicer core "orcaslicer"/);
@@ -176,8 +207,9 @@ describe.skipIf(!!orca)('without OrcaSlicer on this computer', () => {
   });
 });
 
-describe.skipIf(!orca)('with OrcaSlicer', () => {
+describe.skipIf(!orca)('with the OrcaSlicer add-on added, and OrcaSlicer', () => {
   const P1S = { core: 'orcaslicer' as const, vendor: 'BBL', model: 'Bambu Lab P1S', variant: '0.4' };
+  beforeAll(addOrcaSlicer, 120_000);
 
   it('reads the printers OrcaSlicer has profiles for out of its own files, and the profiles that go with one', async () => {
     const state = await slicer.current();
@@ -220,8 +252,8 @@ describe.skipIf(!orca)('with OrcaSlicer', () => {
     for (const line of ['; printer_model = Bambu Lab P1S', '; printable_area = 0x0,256x0,256x256,0x256', `; wall_loops = ${walls}`, '; sparse_infill_density = 20%', '; curr_bed_type = Textured PEI Plate', '; xy_hole_compensation = 0.1', '; xy_contour_compensation = 0.05', '; filament_type = PETG']) expect(gcode).toContain(line);
     // The bar lies flat: 8 mm high.
     expect(gcode).toMatch(/; max_z_height: 8\.00/);
-    // What Robot Studio wrote into the slicer's data folder for this slice is gone again.
-    for (const kind of ['machine', 'process', 'filament']) expect(readdirSync(join(dataDir, 'slicer', 'orca', 'BBL', 'user', 'default', kind))).toEqual([]);
+    // What the add-on wrote into the slicer's data folder for this slice is gone again.
+    for (const kind of ['machine', 'process', 'filament']) expect(readdirSync(join(dataDir, 'slicer', 'orcaslicer', 'BBL', 'user', 'default', kind))).toEqual([]);
     expect(slicePlan(store.lookup('t.bar')!, workshop.machine('desk-p1s'))).toMatchObject({ key: sliced.key, both: { hole_mm: 0.1, contour_mm: 0.05 } });
     expect(slicer.currentResult('t.bar', workshop.machine('desk-p1s'))).toBe(sliced);
     // A part larger than its bed is refused as that.
@@ -255,4 +287,15 @@ describe.skipIf(!orca)('with OrcaSlicer', () => {
     // On its end: 60 mm high.
     expect(readFileSync(sliced.path, 'utf8')).toMatch(/; max_z_height: 60\.00/);
   }, 300_000);
+});
+
+describe('a slicer that comes with an add-on, once its add-on is taken out again', () => {
+  it('is gone from the studio at once, and the printers that named its profiles keep them', async () => {
+    expect(Object.keys((await slicer.current()).cores)).toEqual(['prusaslicer', 'orcaslicer']);
+    addons.remove('robotstudio.orcaslicer');
+    expect(Object.keys((await slicer.refresh()).cores)).toEqual(['prusaslicer']);
+    expect(workshop.machine('desk-p1s').slicer).toMatchObject({ core: 'orcaslicer', printer: 'Bambu Lab P1S 0.4 nozzle' });
+    await expect(slicer.slice('t.bar', { machine: 'desk-p1s' })).rejects.toThrow(/comes with an add-on, which is not added on this computer/);
+    await expect(slicer.profiles({ core: 'orcaslicer', vendor: 'BBL', model: 'Bambu Lab P1S', variant: '0.4' })).rejects.toThrow(/comes with an add-on/);
+  }, 120_000);
 });

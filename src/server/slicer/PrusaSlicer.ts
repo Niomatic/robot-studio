@@ -1,9 +1,9 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { appConfig, flatPreset, genericConfig, presetNames, progressOf, vendorOf, type SlicerChoices, type SlicerPrinter, type SlicerVendor } from '@core/slicing';
+import { appConfig, flatPreset, genericConfig, presetNames, progressOf, sliceOptions, vendorOf, type SlicerChoices, type SlicerPrinter, type SlicerVendor } from '@core/slicing';
 import { runProcess } from '../firmware/process';
 import type { LocatedSlicer } from './SlicerLocator';
-import type { Pick3, SliceJob, SlicerProgram } from './program';
+import type { Pick3, SliceJob, Sliced, SlicerProgram } from './program';
 
 /** What PrusaSlicer writes before a message on its error stream: a time stamp, a thread and a level. */
 const LOG_PREFIX = /^\[[^\]]*\]\s*\[[^\]]*\]\s*\[(\w+)\]\s*/;
@@ -87,7 +87,9 @@ export class PrusaSlicer implements SlicerProgram {
   }
 
   /** Slices one part into G-code. Resolves with what the slicer warned of; rejects with what it refused. */
-  async slice(job: SliceJob): Promise<{ warnings: string[] }> {
+  async slice(job: SliceJob): Promise<Sliced> {
+    // The part's settings and the one number its printer's calibration comes to, as PrusaSlicer's options.
+    const laid = sliceOptions(job.print, job.compensation?.xy_mm);
     let args: string[];
     let where: string;
     if ('vendor' in job.setup) {
@@ -106,7 +108,7 @@ export class PrusaSlicer implements SlicerProgram {
       where = `${job.setup.name} (${job.setup.size.join(' × ')} mm)`;
     }
     // Plain G-code: its last lines say the time and the filament, which a binary file keeps elsewhere.
-    args.push('--no-binary-gcode', ...job.options, '--output', job.out, job.stl);
+    args.push('--no-binary-gcode', ...laid, '--output', job.out, job.stl);
     let pending = '';
     const r = await runProcess(this.located.exe, args, {
       timeoutMs: 45 * 60_000,
@@ -127,6 +129,6 @@ export class PrusaSlicer implements SlicerProgram {
       const outside = said.some((line) => /outside of the print volume/i.test(line));
       throw new Error(r.timedOut ? 'PrusaSlicer did not finish within 45 minutes.' : outside ? `It does not fit the print volume of ${where} as it is turned onto the bed.` : `PrusaSlicer refused it: ${said.join(' ') || `it ended with ${r.code} and wrote no file`}`);
     }
-    return { warnings: said };
+    return { warnings: said, options: laid };
   }
 }

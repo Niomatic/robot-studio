@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OWN_SOURCE, addonIndex, addonManifest } from '@core/addons';
 import { printerLinkSpec } from '@core/printerLink';
-import type { SliceResult } from '@core/slicing';
+import { slicerSpec, type SliceResult } from '@core/slicing';
 import { Jobs } from '../jobs/Jobs';
 import { localKernel } from '../kernel/Kernel';
 import { PrinterService } from '../printer/PrinterService';
@@ -78,52 +78,94 @@ describe('the add-ons that come beside the app', () => {
       }
       expect(entry).toMatchObject({ id: manifest.id, name: manifest.name, version: manifest.version, description: manifest.description, bytes: manifest.files.reduce((sum, file) => sum + file.bytes, 0) });
       expect((entry.provides.printerLinks ?? []).map((link) => link.kind)).toEqual((manifest.provides.printerLinks ?? []).map((spec) => spec.kind));
+      expect((entry.provides.slicers ?? []).map((slicer) => slicer.id)).toEqual((manifest.provides.slicers ?? []).map((spec) => spec.id));
     }
   });
 
-  it('are offered and not installed; installed, their code runs and what they bring is in effect — also after a restart', async () => {
+  it('are all offered and none is part of the studio; added, one is used in place — its code runs, what it brings is in effect, also after a restart', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'robot-studio-addons-own-'));
+    // A copy of the project's folder, so that a file of it can be changed here.
+    const own = join(dir, 'beside');
+    cpSync(OWN, own, { recursive: true });
     try {
-      const addons = new AddonService(dir, new Jobs(), OWN);
+      const addons = new AddonService(dir, new Jobs(), own);
       await addons.start();
       const offered = await addons.refresh();
       expect(offered.installed).toEqual([]);
-      expect(offered.sources).toEqual([{ id: OWN_SOURCE, name: 'Beside Robot Studio' }]);
-      expect(offered.offers).toMatchObject([{ id: 'robotstudio.bambu-lab', source: OWN_SOURCE, state: 'new', provides: { printerLinks: [{ kind: 'bambu', label: 'Bambu Lab (LAN)', finds: true }] } }]);
-      // Nothing of it is in the app until it is installed.
+      expect(offered.sources).toEqual([{ id: OWN_SOURCE, name: 'Robot Studio\'s own' }]);
+      expect(offered.offers).toMatchObject([
+        { id: 'robotstudio.bambu-lab', source: OWN_SOURCE, state: 'new', provides: { printerLinks: [{ kind: 'bambu', label: 'Bambu Lab (LAN)', finds: true }] } },
+        { id: 'robotstudio.orcaslicer', source: OWN_SOURCE, state: 'new', provides: { slicers: [{ id: 'orcaslicer', name: 'OrcaSlicer' }] } },
+      ]);
+      // Nothing of them is in the app until they are added.
       expect(printerLinkSpec('bambu')).toBeUndefined();
       expect(addons.linkDriver('bambu')).toBeUndefined();
       expect(addons.finders()).toEqual([]);
+      expect(slicerSpec('orcaslicer')).toBeUndefined();
+      expect(addons.slicerDrivers()).toEqual([]);
 
-      const installed = await addons.install(OWN_SOURCE, 'robotstudio.bambu-lab');
-      expect(installed).toMatchObject({ id: 'robotstudio.bambu-lab', name: 'Bambu Lab printers', source: OWN_SOURCE, loaded: true });
-      expect(installed.problem).toBeUndefined();
+      const added = await addons.install(OWN_SOURCE, 'robotstudio.bambu-lab');
+      expect(added).toMatchObject({ id: 'robotstudio.bambu-lab', name: 'Bambu Lab printers', source: OWN_SOURCE, loaded: true });
+      expect(added.problem).toBeUndefined();
       expect(printerLinkSpec('bambu')).toMatchObject({ label: 'Bambu Lab (LAN)', reach: 'host', key: { label: 'Access code', required: true }, fields: [{ key: 'serial' }, { key: 'ams', kind: 'list', max: 16 }] });
       expect(addons.linkDriver('bambu')).toMatchObject({ kind: 'bambu' });
       expect(addons.finders()).toHaveLength(1);
-      expect(addons.state.offers).toMatchObject([{ id: 'robotstudio.bambu-lab', state: 'installed' }]);
-      // What was written is the add-on, file for file, and where it came from.
-      expect(readdirSync(join(dir, 'addons', 'robotstudio.bambu-lab')).sort()).toEqual(['_installed.json', 'addon.json', 'index.mjs']);
-
-      // Another start of the studio finds it installed and loads it.
-      const again = new AddonService(dir, new Jobs(), OWN);
-      await again.start();
-      expect(again.state.installed).toMatchObject([{ id: 'robotstudio.bambu-lab', loaded: true }]);
-      expect(again.linkDriver('bambu')).toMatchObject({ kind: 'bambu' });
-
-      // A file changed after it was installed is not run.
-      writeFileSync(join(dir, 'addons', 'robotstudio.bambu-lab', 'index.mjs'), 'export function activate() {}\n');
-      const tampered = new AddonService(dir, new Jobs(), OWN);
-      await tampered.start();
-      expect(tampered.state.installed).toMatchObject([{ id: 'robotstudio.bambu-lab', loaded: false, problem: 'index.mjs is not as it was installed' }]);
-      expect(tampered.linkDriver('bambu')).toBeUndefined();
-      expect(printerLinkSpec('bambu')).toBeUndefined();
-
-      // Taken out, its files are gone.
-      tampered.remove('robotstudio.bambu-lab');
-      expect(tampered.state.installed).toEqual([]);
+      expect(addons.state.offers).toMatchObject([{ id: 'robotstudio.bambu-lab', state: 'installed' }, { id: 'robotstudio.orcaslicer', state: 'new' }]);
+      // Nothing was copied: it is used where it is, and only which ones were added is written down.
       expect(existsSync(join(dir, 'addons', 'robotstudio.bambu-lab'))).toBe(false);
-      expect(() => tampered.remove('robotstudio.bambu-lab')).toThrow(/no installed add-on/);
+      expect(JSON.parse(readFileSync(join(dir, 'addons', '_own.json'), 'utf8'))).toEqual({ added: ['robotstudio.bambu-lab'] });
+
+      // A slicer comes the same way: declared by its manifest, driven by its code.
+      expect(await addons.install(OWN_SOURCE, 'robotstudio.orcaslicer')).toMatchObject({ id: 'robotstudio.orcaslicer', loaded: true, provides: { slicers: [{ id: 'orcaslicer' }] } });
+      expect(slicerSpec('orcaslicer')).toMatchObject({ name: 'OrcaSlicer', compensation: 'two' });
+      // What the windows are told of a slicer is what it is, not the program it downloads.
+      expect(slicerSpec('orcaslicer')).not.toHaveProperty('program');
+      const [orca, ...rest] = addons.slicerDrivers();
+      expect(rest).toEqual([]);
+      expect(orca.spec.program).toMatchObject({ version: '2.5.1', exe: 'orca-slicer' });
+      expect(orca.driver).toMatchObject({ id: 'orcaslicer' });
+
+      // Another start of the studio finds them added and loads them.
+      const again = new AddonService(dir, new Jobs(), own);
+      await again.start();
+      expect(again.state.installed).toMatchObject([{ id: 'robotstudio.bambu-lab', loaded: true }, { id: 'robotstudio.orcaslicer', loaded: true }]);
+      expect(again.linkDriver('bambu')).toMatchObject({ kind: 'bambu' });
+      expect(again.slicerDrivers().map((slicer) => slicer.spec.id)).toEqual(['orcaslicer']);
+
+      // A file of the folder changed without sealing it again is not run.
+      writeFileSync(join(own, 'bambu-lab', 'index.mjs'), 'export function activate() {}\n');
+      const changed = new AddonService(dir, new Jobs(), own);
+      await changed.start();
+      expect(changed.state.installed).toMatchObject([{ id: 'robotstudio.bambu-lab', loaded: false, problem: expect.stringMatching(/^index\.mjs is not as its manifest describes it \(after changing an add-on of the project, seal the folder again: npm run addons\)$/) }, { id: 'robotstudio.orcaslicer', loaded: true }]);
+      expect(changed.linkDriver('bambu')).toBeUndefined();
+      expect(printerLinkSpec('bambu')).toBeUndefined();
+      // And it cannot be added in that state either.
+      await expect(changed.install(OWN_SOURCE, 'robotstudio.bambu-lab')).rejects.toThrow(/index\.mjs of Bambu Lab printers is not the file its manifest describes/);
+
+      // A copy in the data folder, as the version before this one installed the app's own add-ons: the one in the
+      // folder is used from now on, and the copy is gone.
+      const copy = join(dir, 'addons', 'robotstudio.orcaslicer');
+      changed.remove('robotstudio.orcaslicer');
+      cpSync(join(own, 'orcaslicer'), copy, { recursive: true });
+      writeFileSync(join(copy, '_installed.json'), JSON.stringify({ source: OWN_SOURCE, at: 'before' }));
+      const migrated = new AddonService(dir, new Jobs(), own);
+      await migrated.start();
+      expect(migrated.state.installed.find((addon) => addon.id === 'robotstudio.orcaslicer')).toMatchObject({ loaded: true, source: OWN_SOURCE });
+      expect(existsSync(copy)).toBe(false);
+      expect(JSON.parse(readFileSync(join(dir, 'addons', '_own.json'), 'utf8')).added).toContain('robotstudio.orcaslicer');
+      await changed.install(OWN_SOURCE, 'robotstudio.orcaslicer');
+
+      // Taken out, it is no part of the studio — and stays in the folder, to be added again.
+      changed.remove('robotstudio.orcaslicer');
+      expect(changed.state.installed.map((addon) => addon.id)).toEqual(['robotstudio.bambu-lab']);
+      expect(slicerSpec('orcaslicer')).toBeUndefined();
+      expect(changed.slicerDrivers()).toEqual([]);
+      expect(existsSync(join(own, 'orcaslicer', 'index.mjs'))).toBe(true);
+      expect(changed.state.offers).toMatchObject([{ id: 'robotstudio.bambu-lab' }, { id: 'robotstudio.orcaslicer', state: 'new' }]);
+      changed.remove('robotstudio.bambu-lab');
+      expect(changed.state.installed).toEqual([]);
+      expect(JSON.parse(readFileSync(join(dir, 'addons', '_own.json'), 'utf8'))).toEqual({ added: [] });
+      expect(() => changed.remove('robotstudio.bambu-lab')).toThrow(/no added add-on/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -183,7 +225,7 @@ describe('an add-on of a source the person added', () => {
     publish('1.2.0', code('sent by 1.2.0'));
     // The code on the source is changed after its manifest was sealed.
     served.set('/demo/index.mjs', code('something else'));
-    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/index\.mjs of Demo printers is not the file its manifest describes \(size or SHA-256 differs\)\. Nothing was installed/);
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/index\.mjs of Demo printers is not the file its manifest describes \(size or SHA-256 differs\)\. Nothing was added/);
     expect(addons.state.installed).toMatchObject([{ id: 'demo.printers', version: '1.1.0', loaded: true }]);
     expect((await addons.linkDriver('demo')!.send({ link: { kind: 'demo', address: 'x' }, printer: 'Demo', name: 'x.gcode', data: new Uint8Array(1), start: false, slice: {}, signal: new AbortController().signal })).note).toBe('sent by 1.1.0');
   });
@@ -191,19 +233,19 @@ describe('an add-on of a source the person added', () => {
   it('is not installed when its code does not do what its manifest says, or cannot start', async () => {
     // It gives a driver for a kind its manifest does not declare.
     publish('1.3.0', code('x', 'cloud'));
-    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/could not be loaded, and was not installed: it gives a driver for "cloud", which its manifest does not declare/);
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/could not be loaded, and was not added: it gives a driver for "cloud", which its manifest does not declare/);
     // It declares a link and gives no driver.
     publish('1.3.1', 'export function activate() {}\n');
     await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/declares the link "demo" and its code gives no driver for it/);
     // It throws while starting.
     publish('1.3.2', 'export function activate() { throw new Error("no licence"); }\n');
-    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/was not installed: no licence/);
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/was not added: no licence/);
     // It has no activate at all.
     publish('1.3.3', 'export const nothing = 1;\n');
     await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/exports no activate\(host\)/);
     // It is for a newer studio.
     publish('1.4.0', code('x'), (manifest) => (manifest.host = 99));
-    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/written for a newer Robot Studio \(host contract 99; this one offers 1\)/);
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/written for a newer Robot Studio \(host contract 99; this one offers 2\)/);
     // It names a file outside itself.
     publish('1.4.1', code('x'), (manifest) => (manifest.files = [{ ...manifest.files[0], path: '../index.mjs' }]));
     await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/is not the path of a file inside it/);
@@ -222,7 +264,7 @@ describe('an add-on of a source the person added', () => {
     expect(workshop.machine('demo').link).toEqual({ kind: 'demo', address: '192.168.1.77', fields: { serial: 'D1' } });
     const slice = sliced(dataDir);
     const printers = new PrinterService(workshop, () => slice, new Jobs(), dataDir, (kind) => addons.linkDriver(kind));
-    await expect(printers.send('hexapod.tibia')).rejects.toThrow(/Files reach Demo by "demo", which comes with an add-on that is not installed on this computer/);
+    await expect(printers.send('hexapod.tibia')).rejects.toThrow(/Files reach Demo by "demo", which comes with an add-on that is not added on this computer/);
     // A source that is forgotten offers nothing more.
     expect(addons.removeSource(source)).toEqual({ installed: [], offers: [], sources: [] });
   });

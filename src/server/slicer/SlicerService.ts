@@ -1,25 +1,35 @@
 import { EventEmitter } from 'node:events';
 import { closeSync, existsSync, mkdirSync, openSync, readSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
+import type { AddonSlicer } from '@core/addons';
 import { slicePlan } from '@core/build';
 import { stlOnBed } from '@core/printing';
-import { NO_SLICER, SLICER_CORES, SLICER_NAME, coreOf, matchModel, normalizeSlicerSetup, sliceSummary, suggestFilament, type SliceResult, type SlicerChoices, type SlicerCore, type SlicerPrinter, type SlicerSetup, type SlicerState, type SlicerStatus, type SlicerVendor } from '@core/slicing';
+import { NO_SLICER, PRUSASLICER, coreOf, matchModel, normalizeSlicerSetup, sliceSummary, slicerName, suggestFilament, type SliceResult, type SlicerChoices, type SlicerCore, type SlicerPrinter, type SlicerProgramSpec, type SlicerSetup, type SlicerState, type SlicerStatus, type SlicerVendor } from '@core/slicing';
 import { machineFor, type Machine } from '@core/workshop';
+import type { SlicerDriver } from '../addons/host';
 import type { Jobs } from '../jobs/Jobs';
 import { isJobAbort } from '../jobs/Jobs';
 import type { KernelApi } from '../kernel/Kernel';
 import { slug, type SolidService } from '../solids/SolidService';
 import type { ProjectStore } from '../store';
 import type { WorkshopService } from '../workshop/WorkshopService';
-import { OrcaSlicer } from './OrcaSlicer';
 import { PrusaSlicer } from './PrusaSlicer';
 import { installSlicer } from './SlicerInstaller';
-import { locateSlicer, slicerEnv } from './SlicerLocator';
+import { locateSlicer, prusaVersion, type LocatedSlicer } from './SlicerLocator';
 import type { Pick3, SlicerProgram } from './program';
-import { SLICER_RELEASES, slicerAsset } from './releases';
+import { PRUSASLICER_PROGRAM, assetFor } from './releases';
 
 /** A printer model as it is asked for: in the slicer named, PrusaSlicer when none is. */
 type Pick4 = Pick3 & { core?: SlicerCore };
+
+/** A slicer the service runs: what its program is, how it is asked what it is, and how it is opened. */
+interface Core {
+  id: SlicerCore;
+  name: string;
+  program: SlicerProgramSpec;
+  version(exe: string, tmp: string): Promise<string | undefined>;
+  open(located: LocatedSlicer): SlicerProgram;
+}
 
 /** The first 4 kB and the last 64 kB of a file: where a slicer says what the job takes. */
 function ends(path: string, head = 4096, tail = 65536): string {
@@ -36,92 +46,150 @@ function ends(path: string, head = 4096, tail = 65536): string {
   }
 }
 
+const lines = (value: unknown): string[] => (Array.isArray(value) ? value.filter((line): line is string => typeof line === 'string').map((line) => line.slice(0, 400)).slice(0, 60) : []);
+
 /**
- * Slicing printed parts with PrusaSlicer or OrcaSlicer (brief 174): whether each slicer is on this computer,
- * installing its pinned release, which profiles of which slicer a printer of the workshop is sliced with, and
- * slicing a part — the solid from the CAD kernel, turned onto the bed as the part says, its own settings and the
- * printer's calibration laid over the profiles. A slice runs as a background job; its result is kept until the app
- * closes. Emits "change".
+ * Slicing printed parts (brief 174): whether each slicer is on this computer, installing its pinned release, which
+ * profiles of which slicer a printer of the workshop is sliced with, and slicing a part — the solid from the CAD
+ * kernel, turned onto the bed as the part says, its own settings and the printer's calibration laid over the
+ * profiles. PrusaSlicer is the app's own slicer; any other is brought by an add-on (brief 202), whose driver is
+ * asked through `addOns`. A slice runs as a background job; its result is kept until the app closes. Emits "change".
  */
 export class SlicerService extends EventEmitter {
   private readonly toolsDir: string;
   private readonly workDir: string;
-  private programs: { prusaslicer: PrusaSlicer | null; orcaslicer: OrcaSlicer | null } = { prusaslicer: null, orcaslicer: null };
-  private status: Record<SlicerCore, SlicerStatus> = { prusaslicer: NO_SLICER, orcaslicer: NO_SLICER };
+  private programs = new Map<SlicerCore, SlicerProgram>();
+  /** PrusaSlicer's own program: the one that also makes a generic profile. */
+  private prusa: PrusaSlicer | null = null;
+  private status: Record<SlicerCore, SlicerStatus> = { [PRUSASLICER.id]: NO_SLICER };
   private readonly results = new Map<string, SliceResult>();
   private readonly asked = new Map<string, Promise<unknown>>();
   private located: Promise<void> | null = null;
   /** The printers whose maker profiles were looked for already, as they then were: each is tried once. */
   private readonly tried = new Set<string>();
 
-  constructor(private readonly store: ProjectStore, private readonly kernel: KernelApi, private readonly solids: SolidService, private readonly workshop: WorkshopService, private readonly jobs: Jobs, dataDir: string) {
+  /** `addOns` gives the slicers the added add-ons bring, each with its driver; `addOnsReady` resolves once the add-ons are loaded. */
+  constructor(private readonly store: ProjectStore, private readonly kernel: KernelApi, private readonly solids: SolidService, private readonly workshop: WorkshopService, private readonly jobs: Jobs, dataDir: string, private readonly addOns: () => { spec: AddonSlicer; driver: SlicerDriver }[] = () => [], private readonly addOnsReady: () => Promise<unknown> = async () => undefined) {
     super();
     this.toolsDir = join(dataDir, 'tools');
     this.workDir = join(dataDir, 'slicer');
+  }
+
+  /** The slicers there are: the app's own first, then those of the added add-ons. */
+  private cores(): Core[] {
+    const own: Core = {
+      id: PRUSASLICER.id,
+      name: PRUSASLICER.name,
+      program: PRUSASLICER_PROGRAM,
+      version: (exe) => prusaVersion(exe),
+      open: (located) => (this.prusa = new PrusaSlicer(located, this.workDir)),
+    };
+    return [
+      own,
+      ...this.addOns().map(({ spec, driver }): Core => ({
+        id: spec.id,
+        name: spec.name,
+        program: spec.program,
+        version: (exe, tmp) => driver.version(exe, tmp),
+        open: (located) => {
+          // The add-on's own engine, in a folder of its own; what it answers is taken as data.
+          const engine = driver.open({ exe: located.exe, version: located.version }, join(this.workDir, spec.id));
+          return {
+            located,
+            vendors: () => engine.vendors(),
+            printers: (pick) => engine.printers(pick),
+            choices: (pick) => engine.choices(pick),
+            slice: async (job) => {
+              const sliced = await engine.slice(job);
+              return { warnings: lines(sliced?.warnings), options: lines(sliced?.options), ...(typeof sliced?.plate === 'string' && sliced.plate ? { plate: sliced.plate.slice(0, 40) } : {}) };
+            },
+          };
+        },
+      })),
+    ];
   }
 
   get state(): SlicerState {
     return { cores: this.status, slices: [...this.results.values()] };
   }
 
-  /** The state once the slicer has been looked for. */
+  /** The state once the slicers have been looked for. */
   current(): Promise<SlicerState> {
     return (this.located ?? this.refresh().then(() => undefined)).then(() => this.state);
   }
 
-  /** Looks for the slicers again. */
+  /** Looks for the slicers again: also when an add-on that brings one was added or taken out. */
   refresh(): Promise<SlicerState> {
     this.located = (async () => {
-      const found = await Promise.all(SLICER_CORES.map((core) => locateSlicer(this.toolsDir, core)));
-      const [prusa, orca] = found;
-      this.programs = { prusaslicer: prusa ? new PrusaSlicer(prusa, this.workDir) : null, orcaslicer: orca ? new OrcaSlicer(orca, this.workDir) : null };
-      this.asked.clear();
-      const next = {} as Record<SlicerCore, SlicerStatus>;
-      SLICER_CORES.forEach((core, i) => {
-        const [at, asset, release, was] = [found[i], slicerAsset(core), SLICER_RELEASES[core], this.status[core]];
-        next[core] = {
-          available: !!at,
-          ...(at ? { version: at.version, managed: at.managed, path: at.exe } : {}),
-          installable: asset ? { version: release.version, file: asset.file, sizeBytes: asset.size, source: release.source, licence: release.licence } : null,
+      // The add-ons are loaded first: one of them may bring a slicer.
+      await this.addOnsReady().catch(() => undefined);
+      const cores = this.cores();
+      this.prusa = null;
+      const found = await Promise.all(cores.map((core) => locateSlicer(this.toolsDir, core.id, core.program, core.version)));
+      const programs = new Map<SlicerCore, SlicerProgram>();
+      const next: Record<SlicerCore, SlicerStatus> = {};
+      cores.forEach((core, i) => {
+        const [at, asset, was] = [found[i], assetFor(core.program), this.status[core.id] ?? NO_SLICER];
+        if (at) {
+          try {
+            programs.set(core.id, core.open(at));
+          } catch {
+            /* a slicer whose add-on cannot open it is not there */
+          }
+        }
+        next[core.id] = {
+          available: programs.has(core.id),
+          ...(at && programs.has(core.id) ? { version: at.version, managed: at.managed, path: at.exe } : {}),
+          installable: asset ? { version: core.program.version, file: asset.file, sizeBytes: asset.size, source: core.program.source, licence: core.program.licence } : null,
           installing: was.installing,
           ...(was.lastFailure ? { lastFailure: was.lastFailure } : {}),
         };
       });
+      this.programs = programs;
+      this.asked.clear();
       this.status = next;
       this.emit('change');
       // Now that the slicers are known: the printers that name no profiles get their maker's, where they are found.
-      if (prusa || orca) void this.matchAll().catch(() => undefined);
+      if (programs.size) void this.matchAll().catch(() => undefined);
     })();
     return this.located.then(() => this.state);
   }
 
   private set(core: SlicerCore, change: Partial<SlicerStatus>): void {
-    this.status = { ...this.status, [core]: { ...this.status[core], ...change } };
+    this.status = { ...this.status, [core]: { ...(this.status[core] ?? NO_SLICER), ...change } };
   }
 
-  /** Downloads and unpacks the pinned release of a slicer. Whoever calls it has the person's yes. */
-  async install(core: SlicerCore = 'prusaslicer'): Promise<SlicerState> {
+  /** A slicer by its id — refused, with where it comes from, when it is one no added add-on brings. */
+  private core(id: SlicerCore): Core {
+    const core = this.cores().find((c) => c.id === id);
+    if (!core) throw new Error(`"${id}" is a slicer that comes with an add-on, which is not added on this computer. The person adds it in Settings → Add-ons (agents: list_addons, install_addon).`);
+    return core;
+  }
+
+  /** Downloads and unpacks the pinned release of a slicer's program. Whoever calls it has the person's yes. */
+  async install(id: SlicerCore = PRUSASLICER.id): Promise<SlicerState> {
     await (this.located ?? this.refresh());
-    if (this.status[core].available) return this.state;
-    const release = SLICER_RELEASES[core];
-    this.set(core, { installing: true, lastFailure: undefined });
+    const core = this.core(id);
+    if (this.status[id]?.available) return this.state;
+    this.set(id, { installing: true, lastFailure: undefined });
     this.emit('change');
     try {
-      await this.jobs.run({ key: `slicer.install:${core}`, label: `Installing ${release.name} ${release.version}`, place: 'build', cancellable: true, mode: 'queue' }, (job) => installSlicer(this.toolsDir, core, (share, detail) => job.progress(share, detail), job.signal));
-      this.set(core, { installing: false });
+      await this.jobs.run({ key: `slicer.install:${id}`, label: `Installing ${core.name} ${core.program.version}`, place: 'build', cancellable: true, mode: 'queue' }, (job) => installSlicer(this.toolsDir, id, core.name, core.program, (share, detail) => job.progress(share, detail), job.signal));
+      this.set(id, { installing: false });
     } catch (error) {
-      this.set(core, { installing: false, ...(isJobAbort(error) ? {} : { lastFailure: (error as Error).message }) });
+      this.set(id, { installing: false, ...(isJobAbort(error) ? {} : { lastFailure: (error as Error).message }) });
       this.emit('change');
       throw error;
     }
     return this.refresh();
   }
 
-  private async need(core: SlicerCore = 'prusaslicer'): Promise<SlicerProgram> {
+  private async need(id: SlicerCore = PRUSASLICER.id): Promise<SlicerProgram> {
     await (this.located ?? this.refresh());
-    const program = this.programs[core];
-    const pkg = this.status[core].installable;
-    if (!program) throw new Error(`${SLICER_NAME[core]} is not on this computer. Install it in Build → Workshop (a printer's Slicer tab), or with install_slicer${core === 'orcaslicer' ? ' core "orcaslicer"' : ''}${pkg ? `: ${pkg.file}, ${(pkg.sizeBytes / 1e6).toFixed(0)} MB from ${pkg.source}` : ` — or point ${slicerEnv(core)} at its program`}.`);
+    const core = this.core(id);
+    const program = this.programs.get(id);
+    const pkg = this.status[id]?.installable;
+    if (!program) throw new Error(`${core.name} is not on this computer. Install it in Build → Workshop (a printer's Slicer tab), or with install_slicer${id === PRUSASLICER.id ? '' : ` core "${id}"`}${pkg ? `: ${pkg.file}, ${(pkg.sizeBytes / 1e6).toFixed(0)} MB from ${pkg.source}` : core.program.env ? ` — or point ${core.program.env} at its program` : ''}.`);
     return program;
   }
 
@@ -136,7 +204,7 @@ export class SlicerService extends EventEmitter {
   }
 
   /** Every maker a slicer has printer profiles for, with their printer models and nozzle variants. */
-  async vendors(core: SlicerCore = 'prusaslicer'): Promise<SlicerVendor[]> {
+  async vendors(core: SlicerCore = PRUSASLICER.id): Promise<SlicerVendor[]> {
     return (await this.need(core)).vendors();
   }
 
@@ -193,9 +261,9 @@ export class SlicerService extends EventEmitter {
    */
   async match(machine: Machine): Promise<SlicerSetup | undefined> {
     await (this.located ?? this.refresh());
-    // PrusaSlicer first, as it was before there were two; a printer it has no profiles of is looked for in OrcaSlicer.
-    for (const core of SLICER_CORES) {
-      const found = this.programs[core] ? await this.matchIn(core, machine).catch(() => undefined) : undefined;
+    // PrusaSlicer first, as it was before there were others; a printer it has no profiles of is looked for in the next.
+    for (const core of this.programs.keys()) {
+      const found = await this.matchIn(core, machine).catch(() => undefined);
       if (found) return found;
     }
     return undefined;
@@ -205,7 +273,7 @@ export class SlicerService extends EventEmitter {
     const slicer = await this.need(core);
     const model = matchModel(machine, slicer.vendors());
     if (!model) return undefined;
-    const pick = { ...(core === 'orcaslicer' ? { core } : {}), ...model };
+    const pick = { ...(core !== PRUSASLICER.id ? { core } : {}), ...model };
     // A maker's profile often states a little less than the bed's full size (an Ender-3 V2: 210 of its 220 mm): the area it
     // prints on. So the profile's bed is the machine's, or up to 15 mm less — never more, and never another printer's.
     const near = (profile: number | undefined, machine: number) => profile !== undefined && profile <= machine + 2 && machine - profile <= 15;
@@ -228,7 +296,7 @@ export class SlicerService extends EventEmitter {
    * as it is. Nothing is asked: a printer nothing is found for is sliced with a generic profile.
    */
   async matchAll(): Promise<void> {
-    const have = SLICER_CORES.filter((core) => this.programs[core]);
+    const have = [...this.programs.keys()];
     if (!have.length) return;
     for (const machine of this.workshop.state.machines) {
       // Tried once with the slicers there are: a slicer installed later is asked again.
@@ -279,7 +347,7 @@ export class SlicerService extends EventEmitter {
     const features = def.solid.features;
     // A printer that names no profiles of its maker is sliced for all the same: a generic profile from its own numbers,
     // with the filament template PrusaSlicer has for the part's material.
-    const filament = plan.filament ?? suggestFilament(made.material ?? '', this.programs.prusaslicer?.filamentTemplates() ?? []);
+    const filament = plan.filament ?? suggestFilament(made.material ?? '', this.prusa?.filamentTemplates() ?? []);
     if (!filament) throw new Error(`PrusaSlicer has no filament template for ${made.material ? `"${made.material}"` : 'a part without a material'}. Name the part's material as the plastic it is (PLA, PETG, ABS, ASA, TPU, PC, PA …) with set_making, or give ${machine.name} its maker's profiles (list_slicer_profiles).`);
 
     return this.jobs.run({ key: `slice:${moduleId}`, label: `Slicing ${def.name}`, place: 'build', cancellable: true }, async (job) => {
@@ -294,8 +362,11 @@ export class SlicerService extends EventEmitter {
       const out = join(opts.folder ?? join(this.solids.exportsDir, 'gcode'), `${slug(def.name)}.gcode`);
       mkdirSync(dirname(out), { recursive: true });
       const generic = { name: machine.name, size: machine.size, nozzle_mm: machine.nozzle_mm, firmware: machine.firmware, start_gcode: machine.start_gcode, end_gcode: machine.end_gcode };
-      const { warnings, plate } = await slicer.slice({ setup: setup ?? generic, filament, stl: model, out, options: plan.options, ...(plan.plate ? { plate: plan.plate } : {}), signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
-      const result: SliceResult = { moduleId, machine: machine.id, printer: setup?.printer ?? `Generic profile of ${machine.name}`, print: setup?.print ?? 'PrusaSlicer\'s defaults', filament, path: out, at: new Date().toISOString(), key: plan.key, options: plan.options, warnings, ...(setup ? {} : { generic: true }), ...(core === 'orcaslicer' ? { core } : {}), ...(plate ? { plate } : {}), ...(made.material ? { material: made.material } : {}), ...sliceSummary(ends(out)) };
+      // The part's settings and its printer's calibration go to the slicer as they are: each slicer says them in its own words.
+      const sliced = await slicer.slice({ setup: setup ?? generic, filament, stl: model, out, ...(plan.print ? { print: plan.print } : {}), ...(plan.compensation ? { compensation: plan.compensation } : {}), ...(plan.plate ? { plate: plan.plate } : {}), signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
+      job.check();
+      if (!existsSync(out)) throw new Error(`${slicerName(core)} said it sliced ${def.name} and wrote no file.`);
+      const result: SliceResult = { moduleId, machine: machine.id, printer: setup?.printer ?? `Generic profile of ${machine.name}`, print: setup?.print ?? 'PrusaSlicer\'s defaults', filament, path: out, at: new Date().toISOString(), key: plan.key, options: sliced.options ?? [], warnings: sliced.warnings, ...(setup ? {} : { generic: true }), ...(core !== PRUSASLICER.id ? { core } : {}), ...(sliced.plate ? { plate: sliced.plate } : {}), ...(made.material ? { material: made.material } : {}), ...sliceSummary(ends(out)) };
       this.results.set(moduleId, result);
       this.emit('change');
       return result;

@@ -1,7 +1,7 @@
 import { ClipboardList, Layers } from 'lucide-react';
 import { makeIssues, shopMachines } from '@core/build';
 import { SHOPS } from '@core/shops';
-import { SLICER_NAME, coreOf } from '@core/slicing';
+import { coreOf, slicerName } from '@core/slicing';
 import type { Issue } from '@core/types';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { BenchSection } from './make/BenchSection';
@@ -39,7 +39,7 @@ export function MakeSheet({ plan, status, folder, show }: SheetProps) {
     parts: plan.make.reduce((n, g) => n + g.items.length, 0),
     unsaid: unsaid.length,
     machines,
-    ...(printed.length ? { printing: { parts: printed.length, sliced: counts?.current.length ?? 0, slicer: SLICER_NAME[core], slicerReady: !slicer.known || slicer.cores[core].available, ...(printer ? { printer: { id: printer.id, name: printer.name } } : {}) } } : {}),
+    ...(printed.length ? { printing: { parts: printed.length, sliced: counts?.current.length ?? 0, slicer: slicerName(core), slicerReady: !slicer.known || !!slicer.cores[core]?.available, ...(printer ? { printer: { id: printer.id, name: printer.name } } : {}) } } : {}),
     ...(last?.steps.includes('make') ? { written: new Date(last.finishedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) } : {}),
   });
   const act = (a: MakeAction) => {

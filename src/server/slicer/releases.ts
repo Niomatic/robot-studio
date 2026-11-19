@@ -1,35 +1,18 @@
-import type { SlicerCore } from '@core/slicing';
+import type { SlicerAsset, SlicerProgramSpec } from '@core/slicing';
 
 /**
- * The slicers Robot Studio may download: PrusaSlicer and OrcaSlicer, each pinned by version, size and SHA-256
- * (the digest GitHub publishes for the release asset). Nothing else can be named as a download: not by module
- * data, not by an agent.
+ * The program of the app's own slicer, PrusaSlicer: its pinned release, by version, size and SHA-256 (the digest
+ * GitHub publishes for the release asset). The program of a slicer an add-on brings is named by that add-on's
+ * manifest in the same shape, and held to its size and SHA-256 the same way. Nothing else can be named as a
+ * download: not by module data, not by an agent.
  */
-
-export interface SlicerAsset {
-  file: string;
-  url: string;
-  sha256: string;
-  size: number;
-  /** The folder the program is in, once unpacked, inside Robot Studio's folder for this slicer. */
-  folder: string;
-  /** The archive holds the program's files themselves, not a folder of them: it is unpacked into `folder`. */
-  flat?: boolean;
-}
-
-export interface SlicerRelease {
-  name: string;
-  version: string;
-  source: string;
-  licence: string;
-  assets: Record<string, SlicerAsset>;
-}
-
-export const PRUSASLICER: SlicerRelease = {
-  name: 'PrusaSlicer',
+export const PRUSASLICER_PROGRAM: SlicerProgramSpec = {
   version: '2.9.7',
   source: 'github.com/prusa3d/PrusaSlicer (official release)',
   licence: 'AGPL-3.0',
+  exe: process.platform === 'win32' ? 'prusa-slicer-console' : 'prusa-slicer',
+  env: 'ROBOT_STUDIO_PRUSASLICER',
+  installed: ['Prusa3D', 'PrusaSlicer'],
   assets: {
     'win32-x64': {
       file: 'PrusaSlicer-2.9.7.zip',
@@ -41,23 +24,5 @@ export const PRUSASLICER: SlicerRelease = {
   },
 };
 
-export const ORCASLICER: SlicerRelease = {
-  name: 'OrcaSlicer',
-  version: '2.5.1',
-  source: 'github.com/OrcaSlicer/OrcaSlicer (official release)',
-  licence: 'AGPL-3.0',
-  assets: {
-    'win32-x64': {
-      file: 'OrcaSlicer_Windows_V2.5.1_x64_portable.zip',
-      url: 'https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.1/OrcaSlicer_Windows_V2.5.1_x64_portable.zip',
-      sha256: 'f73194789c9a114974e3587f646bb627fa69c7686d949bf040fdb710c41515e8',
-      size: 201859696,
-      folder: 'OrcaSlicer-2.5.1',
-      flat: true,
-    },
-  },
-};
-
-export const SLICER_RELEASES: Record<SlicerCore, SlicerRelease> = { prusaslicer: PRUSASLICER, orcaslicer: ORCASLICER };
-
-export const slicerAsset = (core: SlicerCore): SlicerAsset | null => SLICER_RELEASES[core].assets[`${process.platform}-${process.arch}`] ?? null;
+/** What installing a program downloads on this computer; null where its release has no build for it. */
+export const assetFor = (program: SlicerProgramSpec): SlicerAsset | null => program.assets[`${process.platform}-${process.arch}`] ?? null;

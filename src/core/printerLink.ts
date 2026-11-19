@@ -61,15 +61,15 @@ export const BUILTIN_LINKS: PrinterLinkSpec[] = [
 
 let added: PrinterLinkSpec[] = [];
 
-/** Puts the link kinds of the installed add-ons in effect — on the server and in every window, as the libraries are. */
+/** Puts the link kinds of the added add-ons in effect — on the server and in every window, as the libraries are. */
 export function setAddonLinks(specs: PrinterLinkSpec[]): void {
   const own = new Set(BUILTIN_LINKS.map((spec) => spec.kind));
   added = specs.filter((spec, i) => !own.has(spec.kind) && specs.findIndex((other) => other.kind === spec.kind) === i);
 }
 
-/** Every kind of link in effect: the app's own, then those of the installed add-ons. */
+/** Every kind of link in effect: the app's own, then those of the added add-ons. */
 export const printerLinkSpecs = (): PrinterLinkSpec[] => [...BUILTIN_LINKS, ...added];
-/** What a kind is; undefined for a kind whose add-on is not installed here. */
+/** What a kind is; undefined for a kind whose add-on is not added here. */
 export const printerLinkSpec = (kind: string): PrinterLinkSpec | undefined => printerLinkSpecs().find((spec) => spec.kind === kind);
 
 const text = (value: unknown, max: number): string | undefined => (typeof value === 'string' && value.trim() && value.length <= max && !/[\x00-\x1f]/.test(value) ? value.trim() : undefined);
@@ -178,7 +178,7 @@ function linkFields(spec: PrinterLinkSpec, raw: any): Record<string, string | st
 }
 
 /**
- * A link whose kind nothing here knows: one of an add-on that is not installed on this computer. It is kept as it
+ * A link whose kind nothing here knows: one of an add-on that is not added on this computer. It is kept as it
  * was stored — so that a printer does not lose it — held to its plain shape and to the local network; nothing is
  * sent through it until its add-on is there.
  */

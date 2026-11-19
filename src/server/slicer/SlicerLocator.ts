@@ -1,9 +1,8 @@
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { SlicerCore } from '@core/slicing';
+import type { SlicerCore, SlicerProgramSpec } from '@core/slicing';
 import { runProcess } from '../firmware/process';
-import { SLICER_RELEASES } from './releases';
 
 export interface LocatedSlicer {
   core: SlicerCore;
@@ -12,60 +11,52 @@ export interface LocatedSlicer {
   version: string;
   /** True when it is the copy Robot Studio installed itself. */
   managed: boolean;
-  /** Its profiles as it ships them: one file for each maker of printers. */
+  /** Its profiles as a slicer of PrusaSlicer's family ships them: one file for each maker of printers. */
   profilesDir: string;
 }
 
 const WINDOWS = process.platform === 'win32';
 
-/** What each slicer's program is called, the variable that names another copy of it, and where its own installer puts it. */
-const PROGRAM: Record<SlicerCore, { exe: string; env: string; dir: string; installed: string[] }> = {
-  prusaslicer: { exe: WINDOWS ? 'prusa-slicer-console.exe' : 'prusa-slicer', env: 'ROBOT_STUDIO_PRUSASLICER', dir: 'prusaslicer', installed: ['Prusa3D', 'PrusaSlicer'] },
-  orcaslicer: { exe: WINDOWS ? 'orca-slicer.exe' : 'orca-slicer', env: 'ROBOT_STUDIO_ORCASLICER', dir: 'orcaslicer', installed: ['OrcaSlicer'] },
-};
+/** A program's file name on this computer. */
+const exeOf = (program: SlicerProgramSpec): string => (WINDOWS ? `${program.exe}.exe` : program.exe);
 
-/** The variable that points Robot Studio at a copy of a slicer installed elsewhere. */
-export const slicerEnv = (core: SlicerCore): string => PROGRAM[core].env;
+/** Where Robot Studio keeps its own copy of a slicer's program: a folder named after the slicer, in its tools. */
+export const managedSlicerDir = (toolsDir: string, core: SlicerCore): string => join(toolsDir, core);
+/** That copy's program, once the pinned release is unpacked; undefined where the release has no build for this computer. */
+export function managedSlicerPath(toolsDir: string, core: SlicerCore, program: SlicerProgramSpec): string | undefined {
+  // The folder the release unpacks into is the same on every platform it is built for.
+  const folder = (program.assets[`${process.platform}-${process.arch}`] ?? Object.values(program.assets)[0])?.folder;
+  return folder ? join(managedSlicerDir(toolsDir, core), folder, exeOf(program)) : undefined;
+}
 
-/** Where Robot Studio keeps its own copy. */
-export const managedSlicerDir = (toolsDir: string, core: SlicerCore): string => join(toolsDir, PROGRAM[core].dir);
-export const managedSlicerPath = (toolsDir: string, core: SlicerCore): string => join(managedSlicerDir(toolsDir, core), SLICER_RELEASES[core].assets['win32-x64'].folder, PROGRAM[core].exe);
-
-function candidates(toolsDir: string, core: SlicerCore): { path: string; managed: boolean }[] {
+function candidates(toolsDir: string, core: SlicerCore, program: SlicerProgramSpec): { path: string; managed: boolean }[] {
   const env = process.env;
   const list = [
-    { path: env[PROGRAM[core].env] ?? '', managed: false },
-    { path: managedSlicerPath(toolsDir, core), managed: true },
+    { path: (program.env && env[program.env]) || '', managed: false },
+    { path: managedSlicerPath(toolsDir, core, program) ?? '', managed: true },
   ];
-  if (WINDOWS) list.push({ path: join(env.ProgramFiles ?? 'C:\\Program Files', ...PROGRAM[core].installed, PROGRAM[core].exe), managed: false });
+  if (WINDOWS && program.installed?.length) list.push({ path: join(env.ProgramFiles ?? 'C:\\Program Files', ...program.installed, exeOf(program)), managed: false });
   return list.filter((c) => c.path && existsSync(c.path));
 }
 
-/**
- * The version a program says it is. PrusaSlicer prints it. OrcaSlicer has no console of its own — its help would
- * open one — so it is asked to do nothing ("--info" of no file) and to keep a log, whose first line says it.
- */
-async function versionOf(core: SlicerCore, exe: string): Promise<string | undefined> {
-  if (core === 'prusaslicer') {
-    const r = await runProcess(exe, ['--help'], { timeoutMs: 20_000 });
-    return /^PrusaSlicer-(\d+\.\d+\.\d+\S*)/m.exec(r.stdout + r.stderr)?.[1];
-  }
-  const log = join(tmpdir(), `robot-studio-orca-${process.pid}-${Date.now().toString(36)}.log`);
-  try {
-    await runProcess(exe, ['--debug', '3', '--logfile', log, '--info'], { timeoutMs: 30_000 });
-    return existsSync(log) ? /Current OrcaSlicer Version (\d+\.\d+\.\d+\S*)/.exec(readFileSync(log, 'utf8'))?.[1] : undefined;
-  } finally {
-    rmSync(log, { force: true });
-  }
+/** The version PrusaSlicer says it is: it prints it with its help. */
+export async function prusaVersion(exe: string): Promise<string | undefined> {
+  if (!existsSync(join(dirname(exe), 'resources', 'profiles'))) return undefined;
+  const r = await runProcess(exe, ['--help'], { timeoutMs: 20_000 });
+  return /^PrusaSlicer-(\d+\.\d+\.\d+\S*)/m.exec(r.stdout + r.stderr)?.[1];
 }
 
-/** Finds a working copy of a slicer: an explicit override, our own copy, then where its installer puts it. */
-export async function locateSlicer(toolsDir: string, core: SlicerCore): Promise<LocatedSlicer | null> {
-  for (const c of candidates(toolsDir, core)) {
-    const profilesDir = join(dirname(c.path), 'resources', 'profiles');
-    if (!existsSync(profilesDir)) continue;
-    const version = await versionOf(core, c.path).catch(() => undefined);
-    if (version) return { core, exe: c.path, version, managed: c.managed, profilesDir };
+/**
+ * Finds a working copy of a slicer's program: an explicit override, our own copy, then where its installer puts
+ * it. `version` asks the program what it is — each slicer its own way, a slicer of an add-on through its driver —
+ * and says undefined for a file that is not that slicer.
+ */
+export async function locateSlicer(toolsDir: string, core: SlicerCore, program: SlicerProgramSpec, version: (exe: string, tmp: string) => Promise<string | undefined>): Promise<LocatedSlicer | null> {
+  const tmp = join(tmpdir(), 'robot-studio-slicers');
+  for (const c of candidates(toolsDir, core, program)) {
+    mkdirSync(tmp, { recursive: true });
+    const said = await version(c.path, tmp).catch(() => undefined);
+    if (typeof said === 'string' && said) return { core, exe: c.path, version: said.slice(0, 40), managed: c.managed, profilesDir: join(dirname(c.path), 'resources', 'profiles') };
   }
   return null;
 }

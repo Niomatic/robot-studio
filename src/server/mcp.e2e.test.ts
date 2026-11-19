@@ -373,9 +373,14 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(workshop.machines[0].calibrations[0].prusaslicer).toMatchObject({ xy_mm: -0.06, holesLeft_mm: 0.08, outsidesLeft_mm: 0.07 });
     expect(workshop.machines[0].slicerProfiles).toBeNull();
     const slicer = await call('get_slicer');
-    expect(slicer).toMatchObject({ slicers: [{ core: 'prusaslicer', name: 'PrusaSlicer' }, { core: 'orcaslicer', name: 'OrcaSlicer' }], printers: [{ machine: 'prusa-mini', note: expect.stringContaining('list_slicer_profiles') }], sliced: [] });
-    // What a calibration comes to in OrcaSlicer, which has a number for each.
-    expect(workshop.machines[0].calibrations[0].orcaslicer).toMatchObject({ hole_mm: expect.any(Number), contour_mm: expect.any(Number) });
+    expect(slicer).toMatchObject({ printers: [{ machine: 'prusa-mini', note: expect.stringContaining('list_slicer_profiles') }], sliced: [] });
+    // PrusaSlicer is the app's own slicer; any other comes with an add-on, which is offered and not added here.
+    expect(slicer.slicers.map((s: { core: string }) => s.core)).toEqual(['prusaslicer']);
+    expect(slicer.slicersAsAddOns).toEqual([{ core: 'orcaslicer', slicer: 'OrcaSlicer', addon: 'robotstudio.orcaslicer', source: 'own' }]);
+    expect((await raw('install_slicer', { core: 'orcaslicer' })).content[0].text).toMatch(/comes with an add-on that is not added: install_addon first/);
+    expect((await raw('list_slicer_profiles', { core: 'orcaslicer' })).isError).toBe(true);
+    // What a calibration comes to in a slicer that has a number for each.
+    expect(workshop.machines[0].calibrations[0].twoNumbers).toMatchObject({ hole_mm: expect.any(Number), contour_mm: expect.any(Number) });
     if (!slicer.slicers[0].installed) {
       expect((await raw('slice_part', { moduleId: 'hexapod.tibia' })).isError).toBe(true);
       expect((await raw('list_slicer_profiles', {})).content[0].text).toMatch(/PrusaSlicer is not on this computer/);
@@ -389,22 +394,25 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
       expect((await call('set_machine', { id: 'prusa-mini', slicer: setup })).slicerProfiles).toEqual(setup);
     }
 
-    // The bed plate on a printer is said in OrcaSlicer's words, and nothing else is taken.
-    expect((await call('set_machine', { id: 'prusa-mini', plate: 'High Temp Plate' })).plate).toBe('High Temp Plate');
-    expect((await raw('set_machine', { id: 'prusa-mini', plate: 'Glass' })).isError).toBe(true);
+    // The bed plate on a printer is said in the words of a slicer that names plates: PrusaSlicer names none, and the one that does comes with an add-on.
+    expect(workshop.bedPlates).toMatch(/No slicer on this computer names bed plates/);
+    expect((await raw('set_machine', { id: 'prusa-mini', plate: 'High Temp Plate' })).content[0].text).toMatch(/none of the slicers on this computer does \(OrcaSlicer does: it comes as an add-on/);
     expect((await call('set_machine', { id: 'prusa-mini', plate: null })).plate).toMatch(/^not said/);
 
-    // Add-ons (brief 200): what is one maker's alone is offered, not installed — and asked for through the person.
+    // Add-ons (briefs 200, 202): what is one maker's alone, or not for everybody, is part of the project and offered, not added — and asked for through the person.
     const addons = await call('list_addons');
     expect(addons.installed).toEqual([]);
-    expect(addons.offered).toMatchObject([{ id: 'robotstudio.bambu-lab', source: 'own', state: 'new', brings: ['Printer link: Bambu Lab (LAN)'] }]);
+    expect(addons.offered).toMatchObject([
+      { id: 'robotstudio.bambu-lab', source: 'own', state: 'new', brings: ['Printer link: Bambu Lab (LAN)'] },
+      { id: 'robotstudio.orcaslicer', source: 'own', state: 'new', brings: ['Slicer: OrcaSlicer'] },
+    ]);
     // Its kind of link is not in the app until then: refused, with where it comes from.
     expect((await raw('set_machine', { id: 'prusa-mini', link: { kind: 'bambu', address: '192.168.1.60' } })).content[0].text).toMatch(/gets its link from an add-on/);
     expect((await call('get_slicer')).linkKinds.map((k: { kind: string }) => k.kind)).toEqual(['folder', 'prusalink', 'octoprint', 'moonraker']);
-    // Installing it is the person's to allow: with no window open to ask in, it is refused. An address is never an agent's to give.
+    // Adding one is the person's to allow: with no window open to ask in, it is refused. An address is never an agent's to give.
     expect((await raw('install_addon', { source: 'own', id: 'robotstudio.bambu-lab' })).content[0].text).toMatch(/needs the user's approval/);
     expect((await raw('install_addon', { source: 'https://example.org/index.json', id: 'x.y' })).content[0].text).toMatch(/not one of the sources of add-ons/);
-    expect((await raw('remove_addon', { id: 'robotstudio.bambu-lab' })).content[0].text).toMatch(/no installed add-on/);
+    expect((await raw('remove_addon', { id: 'robotstudio.bambu-lab' })).content[0].text).toMatch(/no added add-on/);
     expect((await call('list_addons')).installed).toEqual([]);
 
     expect(await call('remove_machine_calibration', { machine: 'prusa-mini', material: 'PETG' })).toMatchObject({ calibrations: [] });

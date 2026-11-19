@@ -1,0 +1,84 @@
+{
+  "format": "robot-studio-addon",
+  "formatVersion": 1,
+  "id": "robotstudio.orcaslicer",
+  "name": "OrcaSlicer",
+  "version": "1.0.0",
+  "description": "Slices printed parts with OrcaSlicer, for the printers PrusaSlicer has no profiles of — Bambu Lab's among those of some seventy makers: their own profiles, read from OrcaSlicer's own files; a number each for holes and outsides, so a calibration is met in full; and the bed plate named. OrcaSlicer itself is a program of its own, installed from its pinned official release when you ask for it. No file sliced with it has been printed.",
+  "publisher": "Robot Studio",
+  "license": "As Robot Studio",
+  "host": 2,
+  "main": "index.mjs",
+  "files": [
+    {
+      "path": "index.mjs",
+      "bytes": 14815,
+      "sha256": "8cb4590e6a9aef37a060255b823cb12ba5bd82a50f2e096fd79efb8d1a054ceb"
+    },
+    {
+      "path": "profiles.mjs",
+      "bytes": 11218,
+      "sha256": "3a14e908f7789702d5bb4c79b03c5786e41af2b2e282102b81123df4bf461868"
+    }
+  ],
+  "provides": {
+    "slicers": [
+      {
+        "id": "orcaslicer",
+        "name": "OrcaSlicer",
+        "what": "The profiles of makers PrusaSlicer does not ship — Bambu Lab among them — and a number each for holes and outsides, so a calibration is met in full.",
+        "compensation": "two",
+        "example": {
+          "vendor": "BBL",
+          "model": "Bambu Lab P1S"
+        },
+        "plates": [
+          {
+            "name": "Textured PEI Plate",
+            "is": "gold or black, rough like fine sandpaper — the plate most printers come with"
+          },
+          {
+            "name": "High Temp Plate",
+            "is": "smooth PEI"
+          },
+          {
+            "name": "Cool Plate",
+            "is": "smooth, printed on cool: for PLA"
+          },
+          {
+            "name": "Engineering Plate",
+            "is": "smooth, for the engineering plastics: PETG, ABS, PA"
+          },
+          {
+            "name": "Textured Cool Plate",
+            "is": "rough, printed on cool"
+          },
+          {
+            "name": "Supertack Plate",
+            "is": "the cool plate that holds PLA without glue"
+          }
+        ],
+        "program": {
+          "version": "2.5.1",
+          "source": "github.com/OrcaSlicer/OrcaSlicer (official release)",
+          "licence": "AGPL-3.0",
+          "exe": "orca-slicer",
+          "env": "ROBOT_STUDIO_ORCASLICER",
+          "installed": [
+            "OrcaSlicer"
+          ],
+          "assets": {
+            "win32-x64": {
+              "file": "OrcaSlicer_Windows_V2.5.1_x64_portable.zip",
+              "url": "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.1/OrcaSlicer_Windows_V2.5.1_x64_portable.zip",
+              "sha256": "f73194789c9a114974e3587f646bb627fa69c7686d949bf040fdb710c41515e8",
+              "size": 201859696,
+              "folder": "OrcaSlicer-2.5.1",
+              "flat": true
+            }
+          }
+        }
+      }
+    ]
+  }
+}

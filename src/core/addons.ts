@@ -1,4 +1,5 @@
 import { normalizeLinkSpec, type PrinterLinkSpec } from './printerLink';
+import { PRUSASLICER, type SlicerAsset, type SlicerProgramSpec, type SlicerSpec } from './slicing';
 
 /**
  * Add-ons (brief 200): what the studio does for one maker's machines, or with code too heavy or too particular to
@@ -16,13 +17,20 @@ import { normalizeLinkSpec, type PrinterLinkSpec } from './printerLink';
 export const ADDON_FORMAT = 'robot-studio-addon';
 export const ADDON_INDEX_FORMAT = 'robot-studio-addons';
 export const ADDON_FORMAT_VERSION = 1;
-/** The version of the host contract this app offers an add-on's code. */
-export const ADDON_HOST = 1;
+/** The version of the host contract this app offers an add-on's code: 1 knew printer links, 2 also slicers. */
+export const ADDON_HOST = 2;
+
+/** A slicer an add-on brings: what it is, as the core and the window know it, and the program it runs. */
+export interface AddonSlicer extends SlicerSpec {
+  program: SlicerProgramSpec;
+}
 
 /** What an add-on brings, declared. A new kind of thing an add-on may bring is a new key here and in the host contract. */
 export interface AddonProvides {
   /** Ways a sliced file reaches a printer. */
   printerLinks?: PrinterLinkSpec[];
+  /** Slicers: each drives a program of its own, which the studio finds or installs from the pinned release named here. */
+  slicers?: AddonSlicer[];
 }
 
 export interface AddonFile {
@@ -54,14 +62,67 @@ export const addonPath = (path: unknown): path is string => typeof path === 'str
 
 const words = (value: unknown, max: number): string | undefined => (typeof value === 'string' && value.trim() && value.length <= max && !/[\x00-\x1f]/.test(value) ? value.trim() : undefined);
 
+/** A plain name of a file or a folder: no path in it. */
+const plainName = (value: unknown): value is string => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9 ._+-]{0,119}$/.test(value) && !/^\.+$/.test(value);
+
+/**
+ * A slicer as an add-on's manifest declares it — untrusted. The program it names is fetched over https only, and
+ * is used only when what arrives is the size and SHA-256 the manifest gives.
+ */
+export function normalizeAddonSlicer(raw: any): AddonSlicer {
+  const id = String(raw?.id ?? '');
+  if (!/^[a-z][a-z0-9-]{1,23}$/.test(id)) throw new Error('A slicer\'s id is a short lowercase word: "orcaslicer".');
+  if (id === PRUSASLICER.id) throw new Error(`"${id}" is Robot Studio's own slicer.`);
+  const name = words(raw.name, 40), what = words(raw.what, 400);
+  if (!name || !what) throw new Error(`The slicer "${id}" needs a name and what it is for.`);
+  if (raw.compensation !== 'one' && raw.compensation !== 'two') throw new Error(`The slicer "${id}" says how a calibration is told to it: "one" number for every wall, or "two" — one for holes and one for outsides.`);
+  const out: AddonSlicer = { id, name, what, compensation: raw.compensation, program: undefined as unknown as SlicerProgramSpec };
+  if (raw.plates !== undefined) {
+    if (!Array.isArray(raw.plates) || raw.plates.length > 24) throw new Error(`The slicer "${id}" names at most 24 bed plates.`);
+    out.plates = raw.plates.map((plate: any) => {
+      const plateName = words(plate?.name, 40), is = words(plate?.is, 160);
+      if (!plateName || !is) throw new Error(`A bed plate of the slicer "${id}" needs its name and what tells it apart.`);
+      return { name: plateName, is };
+    });
+  }
+  const vendor = words(raw.example?.vendor, 60), model = words(raw.example?.model, 80);
+  if (vendor && model) out.example = { vendor, model };
+  const program = raw.program ?? {};
+  const version = words(program.version, 30), source = words(program.source, 160), licence = words(program.licence, 60);
+  if (!version || !source || !licence || !plainName(program.exe)) throw new Error(`The slicer "${id}" names its program: its version, where it is from, its licence and its file name.`);
+  if (program.env !== undefined && !/^ROBOT_STUDIO_[A-Z0-9_]{1,40}$/.test(String(program.env))) throw new Error(`The slicer "${id}": "env" is a variable of Robot Studio's own, ROBOT_STUDIO_….`);
+  if (program.installed !== undefined && (!Array.isArray(program.installed) || program.installed.length > 4 || !program.installed.every(plainName))) throw new Error(`The slicer "${id}": "installed" is the folder its own installer puts it in, as plain names.`);
+  const assets: Record<string, SlicerAsset> = {};
+  for (const [platform, asset] of Object.entries<any>(program.assets ?? {}).slice(0, 12)) {
+    let url: URL | undefined;
+    try {
+      url = new URL(String(asset?.url ?? ''));
+    } catch {
+      /* refused below */
+    }
+    if (!/^[a-z0-9]+-[a-z0-9]+$/.test(platform) || !plainName(asset?.file) || !plainName(asset?.folder) || url?.protocol !== 'https:' || url.username || url.password || !/^[0-9a-f]{64}$/.test(String(asset?.sha256 ?? '')) || !Number.isInteger(asset?.size) || asset.size <= 0 || asset.size > 2 * 1024 ** 3) throw new Error(`The slicer "${id}": its program for ${platform} needs a file name, an https address, its size, its SHA-256 and the folder it unpacks into.`);
+    // What the person is told the program comes from — the address its "source" begins with — is where it is fetched from.
+    const named = source.split(/\s/)[0].toLowerCase().replace(/\/+$/, '');
+    if (!`${url.host}${url.pathname}`.toLowerCase().startsWith(`${named}/`)) throw new Error(`The slicer "${id}": its program for ${platform} is not fetched from the source it names (${named}).`);
+    assets[platform] = { file: asset.file, url: url.toString(), sha256: asset.sha256, size: asset.size, folder: asset.folder, ...(asset.flat === true ? { flat: true } : {}) };
+  }
+  out.program = { version, source, licence, exe: program.exe, ...(program.env ? { env: program.env } : {}), ...(program.installed?.length ? { installed: program.installed } : {}), assets };
+  return out;
+}
+
 function provides(raw: any, id: string): AddonProvides {
   const out: AddonProvides = {};
-  const stray = Object.keys(raw ?? {}).filter((key) => key !== 'printerLinks');
+  const stray = Object.keys(raw ?? {}).filter((key) => key !== 'printerLinks' && key !== 'slicers');
   if (stray.length) throw new Error(`Add-on ${id} provides "${stray[0]}", which this Robot Studio does not know: it is for a newer one.`);
   if (raw?.printerLinks !== undefined) {
     if (!Array.isArray(raw.printerLinks) || raw.printerLinks.length > 8) throw new Error(`Add-on ${id}: printerLinks is a list of at most eight kinds of link.`);
     out.printerLinks = raw.printerLinks.map(normalizeLinkSpec);
     if (new Set(out.printerLinks!.map((spec) => spec.kind)).size !== out.printerLinks!.length) throw new Error(`Add-on ${id} names a kind of link twice.`);
+  }
+  if (raw?.slicers !== undefined) {
+    if (!Array.isArray(raw.slicers) || raw.slicers.length > 4) throw new Error(`Add-on ${id}: slicers is a list of at most four slicers.`);
+    out.slicers = raw.slicers.map(normalizeAddonSlicer);
+    if (new Set(out.slicers!.map((spec) => spec.id)).size !== out.slicers!.length) throw new Error(`Add-on ${id} names a slicer twice.`);
   }
   return out;
 }
@@ -88,8 +149,8 @@ export function addonManifest(raw: any): AddonManifest {
   return { format: ADDON_FORMAT, formatVersion: ADDON_FORMAT_VERSION, id, name, version: raw.version, description, ...(publisher ? { publisher } : {}), ...(license ? { license } : {}), host: raw.host, main: raw.main, files, provides: provides(raw.provides, id) };
 }
 
-/** What an add-on brings, in a few words each: what a list of add-ons says of one. */
-export const providesText = (given: AddonProvides): string[] => (given.printerLinks ?? []).map((spec) => `Printer link: ${spec.label}`);
+/** What an add-on brings, in a few words each: what a list of add-ons says of one — of an added one as of one that is offered. */
+export const providesText = (given: { slicers?: { name: string }[]; printerLinks?: { label: string }[] }): string[] => [...(given.slicers ?? []).map((spec) => `Slicer: ${spec.name}`), ...(given.printerLinks ?? []).map((spec) => `Printer link: ${spec.label}`)];
 
 /** An add-on as a source lists it: enough to offer it without fetching it. */
 export interface AddonIndexEntry {
@@ -101,8 +162,8 @@ export interface AddonIndexEntry {
   manifest: string;
   /** All its files together. */
   bytes: number;
-  /** What it brings, short: for each kind of link, its kind, its label and whether it finds its printers. */
-  provides: { printerLinks?: { kind: string; label: string; finds?: boolean }[] };
+  /** What it brings, short: for each kind of link, its kind, its label and whether it finds its printers; for each slicer, its id and name. */
+  provides: { printerLinks?: { kind: string; label: string; finds?: boolean }[]; slicers?: { id: string; name: string }[] };
 }
 
 export interface AddonIndex {
@@ -117,7 +178,8 @@ export function addonIndex(raw: any): AddonIndex {
     const id = String(entry?.id ?? ''), name = words(entry?.name, 60), description = words(entry?.description, 600);
     if (!/^[a-z0-9]+([.-][a-z0-9]+)+$/.test(id) || !name || !description || !/^\d+\.\d+\.\d+$/.test(String(entry.version ?? '')) || !addonPath(entry.manifest)) return [];
     const links = (Array.isArray(entry.provides?.printerLinks) ? entry.provides.printerLinks : []).flatMap((link: any) => (words(link?.kind, 24) && words(link?.label, 40) ? [{ kind: link.kind, label: link.label, ...(link.finds ? { finds: true } : {}) }] : []));
-    return [{ id, name, version: entry.version, description, manifest: entry.manifest, bytes: Number.isInteger(entry.bytes) && entry.bytes >= 0 ? entry.bytes : 0, provides: links.length ? { printerLinks: links } : {} }];
+    const slicers = (Array.isArray(entry.provides?.slicers) ? entry.provides.slicers : []).flatMap((slicer: any) => (words(slicer?.id, 24) && words(slicer?.name, 40) ? [{ id: slicer.id, name: slicer.name }] : []));
+    return [{ id, name, version: entry.version, description, manifest: entry.manifest, bytes: Number.isInteger(entry.bytes) && entry.bytes >= 0 ? entry.bytes : 0, provides: { ...(links.length ? { printerLinks: links } : {}), ...(slicers.length ? { slicers } : {}) } }];
   });
   return { name: words(raw.name, 80) ?? 'Add-ons', addons };
 }
@@ -167,6 +229,12 @@ export const NO_ADDONS: AddonsState = { installed: [], offers: [], sources: [] }
 
 /** The kinds of link the running add-ons bring: what is put in effect on the server and in every window. */
 export const addonLinks = (state: AddonsState): PrinterLinkSpec[] => state.installed.flatMap((addon) => (addon.loaded ? (addon.provides.printerLinks ?? []) : []));
+
+/** The slicers the running add-ons bring, as the core and the window know them: put in effect beside the links. */
+export const addonSlicers = (state: AddonsState): SlicerSpec[] => state.installed.flatMap((addon) => (addon.loaded ? (addon.provides.slicers ?? []).map(({ program: _program, ...spec }) => spec) : []));
+
+/** The add-on that would bring a slicer, when one is offered and not installed. */
+export const offerOfSlicer = (state: AddonsState, id: string): AddonOffer | undefined => state.offers.find((offer) => offer.state === 'new' && offer.provides.slicers?.some((slicer) => slicer.id === id));
 
 /** The add-on that would bring a kind of link, when one is offered and not installed. */
 export const offerOfLink = (state: AddonsState, kind: string): AddonOffer | undefined => state.offers.find((offer) => offer.state === 'new' && offer.provides.printerLinks?.some((link) => link.kind === kind));

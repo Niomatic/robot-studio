@@ -15,7 +15,7 @@ const shown = (field: LinkField, items: string[]) => Math.min(field.max ?? 8, Ma
  * How a sliced file reaches a printer (brief 174): a folder — an SD card, a USB stick — or the printer on the local
  * network, with the key it asks for. The kinds every printer may use are the app's own; a kind that is one maker's
  * alone comes with an add-on (brief 200), which says as data what its link holds — the fields below are drawn from
- * that, and an add-on that is offered and not installed is installed from here, by the person's own click. The key
+ * that, and an add-on that is offered and not added is added from here, by the person's own click. The key
  * is sent to the server and kept there; the window is only told that one is kept.
  */
 export function LinkFields({ machine }: { machine: Machine }) {
@@ -44,9 +44,9 @@ export function LinkFields({ machine }: { machine: Machine }) {
 
   const specs = printerLinkSpecs();
   const info = kind ? printerLinkSpec(kind) : undefined;
-  // A link of a kind nothing here knows: its add-on is not installed on this computer.
+  // A link of a kind nothing here knows: its add-on is not added on this computer.
   const missing = !!kind && !info;
-  // The add-ons that would bring more kinds of link, offered and not installed.
+  // The add-ons that would bring more kinds of link, offered and not added.
   const more = (addons?.offers ?? []).filter((offer) => offer.state === 'new' && offer.provides.printerLinks?.length);
   const offerOfKind = more.find((offer) => offer.provides.printerLinks!.some((link) => link.kind === kind));
   const said = (f: Fields) => JSON.stringify(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, Array.isArray(v) ? v.map((item) => item.trim()).join('\n').replace(/\n+$/, '') : v.trim()]).filter(([, v]) => v)));
@@ -56,7 +56,7 @@ export function LinkFields({ machine }: { machine: Machine }) {
     setInstalling(offer.id);
     const done = await request<AddonSummary>('addons.install', { source: offer.source, id: offer.id });
     setInstalling(null);
-    if (done) toast('info', `${done.name} ${done.version} is installed.`);
+    if (done) toast('info', `${done.name} ${done.version} is added.`);
   };
   const save = async () => {
     const saved = await request<Machine>('workshop.setMachine', { id: machine.id, link: kind ? { kind, address, ...(Object.keys(fields).length ? { fields } : {}) } : null });
@@ -88,18 +88,18 @@ export function LinkFields({ machine }: { machine: Machine }) {
               {spec.label}
             </option>
           ))}
-          {missing && <option value={kind}>{kind} — its add-on is not installed</option>}
+          {missing && <option value={kind}>{kind} — its add-on is not added</option>}
         </select>
         {info && <input className="input" value={address} placeholder={info.reach === 'folder' ? `The folder's full path: ${info.example}` : `Its address on your network: ${info.example}`} onChange={(e) => setAddress(e.target.value)} onKeyDown={stop} />}
       </div>
       {missing && (
         <span className="wk-slicer-hint warn">
-          This printer's link is of a kind that comes with an add-on, which is not installed on this computer: nothing is sent through it until it is.
+          This printer's link is of a kind that comes with an add-on, which is not added on this computer: nothing is sent through it until it is.
           {offerOfKind ? '' : ' Settings → Add-ons lists what is offered.'}
         </span>
       )}
       <div className="wk-found">
-        <button className="btn sm" disabled={found === 'asking'} title="Asks the local network who is a printer, for a few seconds: PrusaLink, OctoPrint and Klipper answer, and each installed add-on looks for its maker's printers" onClick={() => void look()}>
+        <button className="btn sm" disabled={found === 'asking'} title="Asks the local network who is a printer, for a few seconds: PrusaLink, OctoPrint and Klipper answer, and each added add-on looks for its maker's printers" onClick={() => void look()}>
           <Radar size={13} /> {found === 'asking' ? 'Looking…' : 'Look for printers on this network'}
         </button>
         {Array.isArray(found) && !found.length && <span className="wk-slicer-hint">Nothing announced itself as a printer. A folder — its card or stick — works for every printer.</span>}
@@ -117,11 +117,11 @@ export function LinkFields({ machine }: { machine: Machine }) {
       {more.length > 0 && (
         <div className="wk-addons">
           <span className="wk-slicer-hint">
-            <Puzzle size={12} /> A printer that is reached its maker's own way gets its link from an add-on — installed when you need it, not before:
+            <Puzzle size={12} /> A printer that is reached its maker's own way gets its link from an add-on — added when you need it, not before:
           </span>
           {more.map((offer) => (
-            <button key={offer.id} className="btn sm" disabled={installing !== null} title={`${offer.description} Installing it puts a program of ${Math.max(1, Math.round(offer.bytes / 1000))} kB on this computer, which runs as part of Robot Studio.`} onClick={() => void install(offer)}>
-              {installing === offer.id ? <Loader size={13} className="spin" /> : <Download size={13} />} {offer.name}
+            <button key={offer.id} className="btn sm" disabled={installing !== null} title={`${offer.description} Adding it makes a program of ${Math.max(1, Math.round(offer.bytes / 1000))} kB part of the running Robot Studio.`} onClick={() => void install(offer)}>
+              {installing === offer.id ? <Loader size={13} className="spin" /> : <Download size={13} />} Add {offer.name}
             </button>
           ))}
         </div>

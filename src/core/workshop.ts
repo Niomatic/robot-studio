@@ -1,7 +1,7 @@
 import { normalizePrinterLink, type PrinterLink } from './printerLink';
 import { PRINT_DOWN, onBed } from './printing';
 import type { Shop } from './shops';
-import { BED_PLATES, FIRMWARES, normalizeSlicerSetup, type BedPlate, type Firmware, type SlicerSetup } from './slicing';
+import { FIRMWARES, bedPlates, normalizeSlicerSetup, type Firmware, type SlicerSetup } from './slicing';
 import type { PrintDown } from './types';
 
 /**
@@ -66,8 +66,8 @@ export interface Machine {
   link?: PrinterLink;
   /** A printer's firmware: the dialect of G-code it is given when it is sliced for without its maker's profiles. Marlin when not said. */
   firmware?: Firmware;
-  /** The bed plate that is on a printer, where the person said: OrcaSlicer slices for it, and for no other. Not said, the studio takes the printer profile's own, else the first the filament is printed on. */
-  plate?: BedPlate;
+  /** The bed plate that is on a printer, where the person said, in the words of a slicer that names plates: that slicer slices for it, and for no other. Not said, the studio takes the printer profile's own, else the first the filament is printed on. */
+  plate?: string;
   /** A printer's own start and end G-code, as its maker or its owner gives them, for the same case. */
   start_gcode?: string;
   end_gcode?: string;
@@ -161,7 +161,10 @@ export function normalizeMachine(raw: any, existing?: Machine, stored = false): 
   }
   const plate = raw.plate === null ? undefined : (raw.plate ?? existing?.plate);
   if (plate !== undefined) {
-    if (kind !== 'printer' || !BED_PLATES.includes(plate)) throw new Error(`plate is the bed plate on a 3D printer: one of ${BED_PLATES.join(', ')}.`);
+    const named = bedPlates().map((p) => p.name);
+    // A plate read from the workshop's own file, or only carried over, is kept though the slicer that names it is not here.
+    const kept = stored || raw.plate === undefined;
+    if (kind !== 'printer' || typeof plate !== 'string' || !plate.trim() || plate.length > 40 || (!kept && !named.includes(plate))) throw new Error(named.length ? `plate is the bed plate on a 3D printer: one of ${named.join(', ')}.` : 'plate is the bed plate on a 3D printer, in the words of a slicer that names plates: none of the slicers on this computer does (OrcaSlicer does: it comes as an add-on — Settings → Add-ons, list_addons).');
     out.plate = plate;
   }
   const firmware = raw.firmware === null ? undefined : (raw.firmware ?? existing?.firmware);

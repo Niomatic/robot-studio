@@ -1,48 +1,95 @@
 import type { PrintSettings } from './types';
 
 /**
- * Slicing a printed part (brief 174), on PrusaSlicer or OrcaSlicer: which of a slicer's own profiles a printer is
- * sliced with, what a part's settings and its printer's calibration add to them, and what the sliced file says of
- * the job. Pure: the words to and from the slicers. Running them is the server's (src/server/slicer).
+ * Slicing a printed part (brief 174): which of a slicer's own profiles a printer is sliced with, what a part's
+ * settings and its printer's calibration come to, and what the sliced file says of the job. Pure: the words to and
+ * from a slicer. Running one is the server's (src/server/slicer). PrusaSlicer is the app's own slicer; any other
+ * comes with an add-on (brief 200), which declares it as data — the spec below — and drives it in the server.
  */
 
+/** The id of a slicer: "prusaslicer" is the app's own. */
+export type SlicerCore = string;
+
+/** A slicer as the core and the window know one: what it is and how it is told things — no code. */
+export interface SlicerSpec {
+  id: SlicerCore;
+  name: string;
+  /** What it is for, in a line. */
+  what: string;
+  /** How a calibration is told to it: one number that moves every wall, or a number for holes and one for outsides. */
+  compensation: 'one' | 'two';
+  /** The bed plates it names, where it wants the plate a part is sliced for named; each with what tells it apart. */
+  plates?: { name: string; is: string }[];
+  /** A vendor and a printer model as it writes them, for what is said when one is not given right. */
+  example?: { vendor: string; model: string };
+}
+
+/** What installing a slicer's program downloads on one platform: a pinned release, held to its size and SHA-256. */
+export interface SlicerAsset {
+  file: string;
+  url: string;
+  sha256: string;
+  size: number;
+  /** The folder the program is in, once unpacked, inside the studio's folder for this slicer. */
+  folder: string;
+  /** The archive holds the program's files themselves, not a folder of them: it is unpacked into `folder`. */
+  flat?: boolean;
+}
+
+/** A slicer's program: the release the studio installs, and where else a copy may be. */
+export interface SlicerProgramSpec {
+  version: string;
+  source: string;
+  licence: string;
+  /** The program's file name without ".exe". */
+  exe: string;
+  /** An environment variable that names another copy of it. */
+  env?: string;
+  /** Where its own installer puts it, under Program Files. */
+  installed?: string[];
+  /** By platform and architecture: "win32-x64". */
+  assets: Record<string, SlicerAsset>;
+}
+
 /**
- * The slicers Robot Studio runs. PrusaSlicer is the first: it also slices a printer no slicer has profiles of,
- * with a generic one. OrcaSlicer has the profiles of makers PrusaSlicer does not ship — Bambu Lab's among them —
- * and a number each for holes and outsides, so a calibration is met in full.
+ * The app's own slicer. It is the first: a printer is sliced with it unless its profiles are another slicer's, and
+ * it alone slices a printer no slicer has profiles of, with a generic profile.
  */
-export type SlicerCore = 'prusaslicer' | 'orcaslicer';
-export const SLICER_CORES: SlicerCore[] = ['prusaslicer', 'orcaslicer'];
-export const SLICER_NAME: Record<SlicerCore, string> = { prusaslicer: 'PrusaSlicer', orcaslicer: 'OrcaSlicer' };
-/**
- * The bed plates a printer may carry, in OrcaSlicer's own words for them. OrcaSlicer wants the plate named: a
- * filament profile gives the bed a temperature for each (none where the filament is not printed on that plate),
- * and on a Bambu Lab printer the plate also sets how far the nozzle comes down for the first layer. PrusaSlicer
- * knows no plates: there the filament profile's one bed temperature holds.
- */
-export const BED_PLATES = ['Textured PEI Plate', 'High Temp Plate', 'Cool Plate', 'Engineering Plate', 'Textured Cool Plate', 'Supertack Plate'] as const;
-export type BedPlate = (typeof BED_PLATES)[number];
-/** What each plate is, for the person who has to recognise the one on their printer. */
-export const BED_PLATE_IS: Record<BedPlate, string> = {
-  'Textured PEI Plate': 'gold or black, rough like fine sandpaper — the plate most printers come with',
-  'High Temp Plate': 'smooth PEI',
-  'Cool Plate': 'smooth, printed on cool: for PLA',
-  'Engineering Plate': 'smooth, for the engineering plastics: PETG, ABS, PA',
-  'Textured Cool Plate': 'rough, printed on cool',
-  'Supertack Plate': 'the cool plate that holds PLA without glue',
+export const PRUSASLICER: SlicerSpec = {
+  id: 'prusaslicer',
+  name: 'PrusaSlicer',
+  what: 'The first slicer: a printer is sliced with it unless its profiles are another slicer\'s, and it makes the generic profile of a printer no slicer knows.',
+  compensation: 'one',
+  example: { vendor: 'PrusaResearch', model: 'MK4S' },
 };
 
+let addedSlicers: SlicerSpec[] = [];
+
+/** Puts the slicers of the added add-ons in effect — on the server and in every window, as the libraries are. */
+export function setAddonSlicers(specs: SlicerSpec[]): void {
+  addedSlicers = specs.filter((spec, i) => spec.id !== PRUSASLICER.id && specs.findIndex((other) => other.id === spec.id) === i);
+}
+
+/** Every slicer in effect: the app's own first, then those the added add-ons bring. */
+export const slicerSpecs = (): SlicerSpec[] => [PRUSASLICER, ...addedSlicers];
+/** What a slicer is; undefined for one whose add-on is not added here. */
+export const slicerSpec = (core: SlicerCore | undefined): SlicerSpec | undefined => slicerSpecs().find((spec) => spec.id === (core ?? PRUSASLICER.id));
+/** A slicer's name; its id while its add-on is not added. */
+export const slicerName = (core: SlicerCore | undefined): string => slicerSpec(core)?.name ?? core ?? PRUSASLICER.name;
+/** The bed plates the slicers in effect name, each once. */
+export const bedPlates = (): { name: string; is: string }[] => slicerSpecs().flatMap((spec) => spec.plates ?? []).filter((plate, i, all) => all.findIndex((other) => other.name === plate.name) === i);
+
 /** The slicer a setup names; one that names none is PrusaSlicer's, as every setup was before there were two. */
-export const coreOf = (setup: { core?: SlicerCore } | undefined): SlicerCore => setup?.core ?? 'prusaslicer';
+export const coreOf = (setup: { core?: SlicerCore } | undefined): SlicerCore => setup?.core ?? PRUSASLICER.id;
 
 /**
  * The profiles of a slicer a printer is sliced with, by their names in the slicer's own vendor bundles: nothing
  * of a profile is copied here, so a newer slicer brings its newer profiles.
  */
 export interface SlicerSetup {
-  /** The slicer whose profiles these are; absent for PrusaSlicer. */
+  /** The slicer whose profiles these are, by its id; absent for PrusaSlicer. */
   core?: SlicerCore;
-  /** The vendor bundle the profiles are in: "PrusaResearch", "Creality"; in OrcaSlicer "BBL", "Creality". */
+  /** The vendor bundle the profiles are in: "PrusaResearch", "Creality". */
   vendor: string;
   /** The printer model in that bundle and its variant, which is the nozzle: "MK4S", "0.4". */
   model: string;
@@ -59,18 +106,20 @@ export interface SlicerSetup {
 
 const NAME = /^[^\x00-\x1f"<>|]{1,120}$/;
 const ID = /^[A-Za-z0-9][A-Za-z0-9 ._+-]{0,59}$/;
-/** OrcaSlicer names a printer model as people write it: "Bambu Lab P1S", "Creality K1 (0.4 nozzle)". */
+/** PrusaSlicer's model ids are plain words; another slicer may name a model as people write it: "Bambu Lab P1S", "Creality K1 (0.4 nozzle)". */
 const MODEL_NAME = /^[A-Za-z0-9][^\x00-\x1f"<>|;]{0,79}$/;
 
 /** A slicer setup from untrusted input (the window's form, MCP, the workshop's file), validated as a whole. */
 export function normalizeSlicerSetup(raw: any): SlicerSetup {
   if (!raw || typeof raw !== 'object') throw new Error('slicer is { core, vendor, model, variant, printer, print, filaments }: the profiles of a slicer this printer is sliced with (list_slicer_profiles names them).');
-  if (raw.core !== undefined && !SLICER_CORES.includes(raw.core)) throw new Error(`slicer.core is one of ${SLICER_CORES.join(', ')}.`);
-  const core: SlicerCore = raw.core ?? 'prusaslicer';
-  const slicer = SLICER_NAME[core];
+  // Which slicer: its id. One whose add-on is not added here is kept — its profiles are names; slicing says what is missing.
+  if (raw.core !== undefined && (typeof raw.core !== 'string' || !/^[a-z][a-z0-9-]{1,23}$/.test(raw.core))) throw new Error(`slicer.core is the id of a slicer: ${slicerSpecs().map((spec) => spec.id).join(', ')}.`);
+  const core: SlicerCore = raw.core ?? PRUSASLICER.id;
+  const slicer = slicerName(core);
+  const example = slicerSpec(core)?.example ?? PRUSASLICER.example!;
   const id = (key: 'vendor' | 'model' | 'variant') => {
     const value = String(raw[key] ?? '').trim();
-    if (!(key === 'model' && core === 'orcaslicer' ? MODEL_NAME : ID).test(value)) throw new Error(`slicer.${key} names ${key === 'vendor' ? `a vendor bundle of ${slicer} ("${core === 'orcaslicer' ? 'BBL' : 'PrusaResearch'}")` : key === 'model' ? `a printer model of that vendor ("${core === 'orcaslicer' ? 'Bambu Lab P1S' : 'MK4S'}")` : 'the nozzle variant of the model ("0.4")'}.`);
+    if (!(key === 'model' && core !== PRUSASLICER.id ? MODEL_NAME : ID).test(value)) throw new Error(`slicer.${key} names ${key === 'vendor' ? `a vendor bundle of ${slicer} ("${example.vendor}")` : key === 'model' ? `a printer model of that vendor ("${example.model}")` : 'the nozzle variant of the model ("0.4")'}.`);
     return value;
   };
   const name = (key: 'printer' | 'print') => {
@@ -87,7 +136,7 @@ export function normalizeSlicerSetup(raw: any): SlicerSetup {
     if (!key || !NAME.test(value)) throw new Error(`slicer.filaments: "${material}" needs the name of a filament profile of ${slicer}.`);
     filaments[key] = value;
   }
-  return { ...(core === 'orcaslicer' ? { core } : {}), vendor: id('vendor'), model: id('model'), variant: id('variant'), printer: name('printer'), print: name('print'), filaments, ...(raw.auto === true ? { auto: true } : {}) };
+  return { ...(core !== PRUSASLICER.id ? { core } : {}), vendor: id('vendor'), model: id('model'), variant: id('variant'), printer: name('printer'), print: name('print'), filaments, ...(raw.auto === true ? { auto: true } : {}) };
 }
 
 /** The filament profile a material is sliced with, by its name whatever its case. */
@@ -231,60 +280,34 @@ export function sliceOptions(print: PrintSettings | undefined, xy_mm?: number): 
 }
 
 /**
- * What a calibration comes to in OrcaSlicer, which has a number for holes and one for outsides: each wall is
- * moved by half of what its diameter or its width is off, so both come out as measured.
+ * What a calibration comes to in a slicer that has a number for holes and one for outsides: each wall is moved by
+ * half of what its diameter or its width is off, so both come out as measured.
  */
 export interface TwoCompensation {
-  /** "X-Y hole compensation": positive makes holes larger. */
+  /** Positive makes holes larger. */
   hole_mm?: number;
-  /** "X-Y contour compensation": positive makes outsides larger. */
+  /** Positive makes outsides larger. */
   contour_mm?: number;
 }
 
 /** `off` is what a calibration says: by how much holes and outsides come out small. */
-export function orcaCompensation(off: { hole_mm?: number; outside_mm?: number }): TwoCompensation {
+export function twoCompensation(off: { hole_mm?: number; outside_mm?: number }): TwoCompensation {
   return {
     ...(off.hole_mm !== undefined ? { hole_mm: round2(off.hole_mm / 2) } : {}),
     ...(off.outside_mm !== undefined ? { contour_mm: round2(off.outside_mm / 2) } : {}),
   };
 }
 
-export function orcaCompensationText(c: TwoCompensation): string {
+export function twoCompensationText(c: TwoCompensation, slicer = 'The slicer'): string {
   const signed = (n: number) => `${n > 0 ? '+' : ''}${n} mm`;
   const parts = [...(c.hole_mm !== undefined ? [`X-Y hole compensation ${signed(c.hole_mm)}`] : []), ...(c.contour_mm !== undefined ? [`X-Y contour compensation ${signed(c.contour_mm)}`] : [])];
-  return parts.length ? `${parts.join(', ')} — OrcaSlicer has a number for each, so both are met` : 'nothing to compensate';
+  return parts.length ? `${parts.join(', ')} — ${slicer} has a number for each, so both are met` : 'nothing to compensate';
 }
 
-/**
- * The same for OrcaSlicer: its settings, each as "key=value", laid over its process profile. A setting the part
- * leaves out is the profile's. The infill patterns a part may name are OrcaSlicer's words too.
- */
-export function orcaOptions(print: PrintSettings | undefined, compensation?: TwoCompensation): string[] {
-  const out: string[] = [];
-  const set = (key: string, value: string | number) => out.push(`${key}=${value}`);
-  if (print?.layer_mm !== undefined) set('layer_height', print.layer_mm);
-  if (print?.walls !== undefined) set('wall_loops', print.walls);
-  if (print?.infill !== undefined) set('sparse_infill_density', `${Math.round(print.infill * 100)}%`);
-  // A part printed solid is filled in straight lines, as in PrusaSlicer.
-  if (print?.infill !== undefined && print.infill >= 1) set('sparse_infill_pattern', 'rectilinear');
-  else if (print?.pattern) set('sparse_infill_pattern', print.pattern);
-  if (print?.supports === 'none') set('enable_support', 0);
-  if (print?.supports === 'bed' || print?.supports === 'everywhere') {
-    set('enable_support', 1);
-    set('support_on_build_plate_only', print.supports === 'bed' ? 1 : 0);
-  }
-  if (print?.brim_mm !== undefined) {
-    // A width of the part's own: OrcaSlicer's "auto" brim would choose another.
-    set('brim_type', print.brim_mm > 0 ? 'outer_only' : 'no_brim');
-    set('brim_width', print.brim_mm);
-  }
-  if (compensation?.hole_mm) set('xy_hole_compensation', compensation.hole_mm);
-  if (compensation?.contour_mm) set('xy_contour_compensation', compensation.contour_mm);
-  return out;
+/** What a calibration comes to, as a slicer is handed it: the one number, or the two. */
+export interface Compensation extends TwoCompensation {
+  xy_mm?: number;
 }
-
-/** "key=value" options as the settings they are. */
-export const orcaSettings = (options: string[]): Record<string, string> => Object.fromEntries(options.map((option) => [option.slice(0, option.indexOf('=')), option.slice(option.indexOf('=') + 1)]));
 
 // ───────────── what the slicer says back ─────────────
 
@@ -318,8 +341,8 @@ export interface SliceSummary {
 }
 
 /**
- * Read from the comments a slicer writes into a G-code file: PrusaSlicer at its end, OrcaSlicer the time at its
- * beginning ("; model printing time: 42m 57s; total estimated time: 42m 59s") and the filament at its end.
+ * Read from the comments a slicer of this family writes into a G-code file: at its end, or — the time, in some —
+ * at its beginning ("; model printing time: 42m 57s; total estimated time: 42m 59s").
  */
 export function sliceSummary(gcodeEnds: string): SliceSummary {
   const gcodeTail = gcodeEnds;
@@ -353,13 +376,13 @@ export interface SliceResult extends SliceSummary {
   at: string;
   /** What the slice was made of — the part, its settings, the printer's setup — as one word: another word means it is out of date. */
   key: string;
-  /** The options laid over the profiles, as they were given. */
+  /** What was laid over the profiles, in the slicer's own words. */
   options: string[];
   /** What the slicer warned of. */
   warnings: string[];
-  /** The slicer that made it; absent for PrusaSlicer. */
+  /** The slicer that made it, by its id; absent for PrusaSlicer. */
   core?: SlicerCore;
-  /** OrcaSlicer: the bed plate the file is for — the one said to be on the printer, else the printer profile's own, else the first the filament is printed on. */
+  /** A slicer that names bed plates: the plate the file is for — the one said to be on the printer, else the printer profile's own, else the first the filament is printed on. */
   plate?: string;
   /** The part's material as it was sliced: which spool, or which slot of an AMS, it is printed from. */
   material?: string;
@@ -382,6 +405,7 @@ export interface SlicerStatus {
 
 /** The slicers as the window and agents are told of them: whether each is there, and the parts sliced since the app started. */
 export interface SlicerState {
+  /** By slicer id: the app's own, and those the added add-ons bring. */
   cores: Record<SlicerCore, SlicerStatus>;
   slices: SliceResult[];
 }

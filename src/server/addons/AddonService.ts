@@ -3,13 +3,14 @@ import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ADDON_HOST, OWN_SOURCE, addonIndex, addonLinks, addonManifest, addonPath, type AddonIndex, type AddonIndexEntry, type AddonManifest, type AddonOffer, type AddonSource, type AddonSummary, type AddonsState } from '@core/addons';
+import { ADDON_HOST, OWN_SOURCE, addonIndex, addonLinks, addonManifest, addonPath, addonSlicers, type AddonIndex, type AddonIndexEntry, type AddonManifest, type AddonOffer, type AddonSlicer, type AddonSource, type AddonSummary, type AddonsState } from '@core/addons';
 import type { FoundPrinter } from '@core/discovery';
 import { sourceAddress } from '@core/library/check';
 import { compareVersions } from '@core/library/packages';
 import { setAddonLinks } from '@core/printerLink';
+import { setAddonSlicers } from '@core/slicing';
 import type { Jobs } from '../jobs/Jobs';
-import type { AddonHost, PrinterLinkDriver } from './host';
+import type { AddonHost, PrinterLinkDriver, SlicerDriver } from './host';
 
 const TIMEOUT_MS = 30_000;
 const MAX_INDEX_BYTES = 1024 * 1024;
@@ -17,6 +18,7 @@ const MAX_FILE_BYTES = 32 * 1024 * 1024;
 const MAX_ADDON_BYTES = 128 * 1024 * 1024;
 const MAX_SOURCES = 20;
 const SOURCES_FILE = '_sources.json';
+const OWN_FILE = '_own.json';
 const FROM_FILE = '_installed.json';
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -26,21 +28,31 @@ interface Loaded {
   manifest: AddonManifest;
   source: string;
   links: Map<string, PrinterLinkDriver>;
+  slicers: Map<string, SlicerDriver>;
 }
 
 /**
- * The add-ons of this computer (brief 200): what is offered — by the folder of add-ons that came beside the app
- * and by the addresses the person added —, what is installed in the data folder, and the code of the installed
- * ones, loaded and running. An add-on is code that runs on this computer with the studio's own rights: it is
- * installed by the person, in the window, or by an agent's request after the person's yes (mcp/addonTools.ts);
- * an agent never gives an address. Every file is held to the size and SHA-256 its manifest gives before anything
- * is written, and again before it is loaded. Emits "change".
+ * The add-ons of this computer (briefs 200, 202): what is offered, what the person added, and the code of the
+ * added ones, loaded and running.
+ *
+ * The official add-ons are part of the project: their code is in the folder of add-ons beside the app's own code
+ * (`addons/`). They are all there, and none of them is part of the running studio until the person adds it — then
+ * it is used in place, from that folder, so it is always the version that came with this copy of the app. Which
+ * ones were added is kept in the data folder. An add-on of an address the person gave is fetched into the data
+ * folder and used from there.
+ *
+ * An add-on is code that runs on this computer with the studio's own rights: it is added by the person, in the
+ * window, or by an agent's request after the person's yes (mcp/addonTools.ts); an agent never gives an address.
+ * Every file is held to the size and SHA-256 its manifest gives before anything is written, and again before it
+ * is loaded. Emits "change".
  */
 export class AddonService extends EventEmitter {
   private readonly dir: string;
   private loaded = new Map<string, Loaded>();
-  /** Installed add-ons that could not be loaded, with why. */
+  /** Added add-ons that could not be loaded, with why. */
   private broken = new Map<string, { manifest?: AddonManifest; source: string; problem: string }>();
+  /** The add-ons of the folder beside the app that the person added: used in place. */
+  private own = new Set<string>();
   private sources: AddonSource[] = [];
   private offered: AddonOffer[] = [];
   private loads = 0;
@@ -62,9 +74,15 @@ export class AddonService extends EventEmitter {
     } catch {
       /* no sources yet */
     }
+    try {
+      const saved = JSON.parse(readFileSync(join(this.dir, OWN_FILE), 'utf8'));
+      this.own = new Set((Array.isArray(saved?.added) ? saved.added : []).filter((id: unknown) => typeof id === 'string'));
+    } catch {
+      /* none added yet */
+    }
   }
 
-  /** Loads every installed add-on, once; later calls wait for the same start. */
+  /** Loads every added add-on, once; later calls wait for the same start. */
   start(): Promise<void> {
     this.ready ??= (async () => {
       let ids: string[] = [];
@@ -73,7 +91,20 @@ export class AddonService extends EventEmitter {
       } catch {
         /* unreadable: nothing installed */
       }
-      for (const id of ids.sort()) await this.load(id).catch(() => undefined);
+      // A copy an earlier version made of one of the app's own: from now on the one in the folder is used, in place.
+      let moved = false;
+      for (const id of ids) {
+        try {
+          if (this.own.has(id) || JSON.parse(readFileSync(join(this.dir, id, FROM_FILE), 'utf8')).source !== OWN_SOURCE || !this.ownEntry(id)) continue;
+          this.own.add(id);
+          rmSync(join(this.dir, id), { recursive: true, force: true });
+          moved = true;
+        } catch {
+          /* not such a copy */
+        }
+      }
+      if (moved) this.saveOwn();
+      for (const id of [...new Set([...this.own, ...ids.filter((id) => existsSync(join(this.dir, id)))])].sort()) await this.load(id).catch(() => undefined);
       // What came beside the app is offered at once; what the addresses offer is read beside it, and shown when it is there.
       await this.refresh(false).catch(() => this.changed());
       if (this.sources.length) void this.refresh().catch(() => undefined);
@@ -87,16 +118,21 @@ export class AddonService extends EventEmitter {
       return { ...info, source, bytes: files.reduce((sum, file) => sum + file.bytes, 0), loaded: !problem, ...(problem ? { problem } : {}) };
     };
     const installed = [...[...this.loaded.values()].map((addon) => summary(addon.manifest, addon.source)), ...[...this.broken].map(([id, addon]) => (addon.manifest ? summary(addon.manifest, addon.source, addon.problem) : { id, name: id, version: '0.0.0', description: 'An add-on that cannot be read.', source: addon.source, bytes: 0, provides: {}, loaded: false, problem: addon.problem }))];
-    return { installed: installed.sort((a, b) => a.name.localeCompare(b.name)), offers: this.offered, sources: [...(existsSync(join(this.ownDir, 'index.json')) ? [{ id: OWN_SOURCE, name: 'Beside Robot Studio' }] : []), ...this.sources] };
+    return { installed: installed.sort((a, b) => a.name.localeCompare(b.name)), offers: this.offered, sources: [...(existsSync(join(this.ownDir, 'index.json')) ? [{ id: OWN_SOURCE, name: 'Robot Studio\'s own' }] : []), ...this.sources] };
   }
 
-  /** The driver of a kind of printer link, when an installed add-on brings it. */
+  /** The driver of a kind of printer link, when an added add-on brings it. */
   linkDriver(kind: string): PrinterLinkDriver | undefined {
     for (const addon of this.loaded.values()) if (addon.links.has(kind)) return addon.links.get(kind);
     return undefined;
   }
 
-  /** What the installed add-ons find on the local network, each asked for `waitMs`: one that fails or hangs finds nothing. */
+  /** The slicers the added add-ons bring: each as its manifest declares it, with the driver its code gave. */
+  slicerDrivers(): { spec: AddonSlicer; driver: SlicerDriver }[] {
+    return [...this.loaded.values()].flatMap((addon) => (addon.manifest.provides.slicers ?? []).flatMap((spec) => (addon.slicers.has(spec.id) ? [{ spec, driver: addon.slicers.get(spec.id)! }] : [])));
+  }
+
+  /** What the added add-ons find on the local network, each asked for `waitMs`: one that fails or hangs finds nothing. */
   finders(): ((waitMs: number) => Promise<FoundPrinter[]>)[] {
     return [...this.loaded.values()].flatMap((addon) => [...addon.links.values()]).flatMap((driver) =>
       driver.find
@@ -112,8 +148,10 @@ export class AddonService extends EventEmitter {
   }
 
   private changed(): void {
-    // The kinds of link the running add-ons bring are in effect on the server as they are in every window.
-    setAddonLinks(addonLinks(this.state));
+    // What the running add-ons bring is in effect on the server as it is in every window.
+    const state = this.state;
+    setAddonLinks(addonLinks(state));
+    setAddonSlicers(addonSlicers(state));
     this.emit('change');
   }
 
@@ -161,7 +199,9 @@ export class AddonService extends EventEmitter {
   private offer(source: string, entry: AddonIndexEntry): AddonOffer {
     const { manifest: _manifest, ...info } = entry;
     const have = this.loaded.get(entry.id)?.manifest ?? this.broken.get(entry.id)?.manifest;
-    return { ...info, source, state: !have ? 'new' : compareVersions(entry.version, have.version) > 0 ? 'update' : 'installed' };
+    // One of the app's own that was added is the one beside the app: there is nothing newer of it to fetch.
+    const added = !!have || (source === OWN_SOURCE && this.own.has(entry.id));
+    return { ...info, source, state: !added ? 'new' : have && !(source === OWN_SOURCE && this.own.has(entry.id)) && compareVersions(entry.version, have.version) > 0 ? 'update' : 'installed' };
   }
 
   /**
@@ -209,7 +249,11 @@ export class AddonService extends EventEmitter {
     writeFileSync(join(this.dir, SOURCES_FILE), JSON.stringify({ sources: this.sources.map((source) => source.id) }, null, 2), 'utf8');
   }
 
-  // ───────────── installing ─────────────
+  private saveOwn(): void {
+    writeFileSync(join(this.dir, OWN_FILE), JSON.stringify({ added: [...this.own].sort() }, null, 2), 'utf8');
+  }
+
+  // ───────────── adding ─────────────
 
   /** What a source offers under an id, read now: what an agent's request is answered from. */
   async offering(source: string, id: string): Promise<AddonOffer> {
@@ -220,11 +264,12 @@ export class AddonService extends EventEmitter {
   }
 
   /**
-   * Fetches an add-on of a source, holds every file to its manifest, writes it into the data folder and loads it —
-   * also over an older version of itself, which comes back if the new one cannot be loaded.
+   * Adds an add-on to the studio and loads it. One of the app's own is used in place, from the folder beside the
+   * app; one of an address is fetched, every file held to its manifest, and written into the data folder — also
+   * over an older version of itself, which comes back if the new one cannot be loaded.
    */
   install(source: string, id: string): Promise<AddonSummary> {
-    return this.jobs.run({ key: `addon.install:${id}`, label: `Installing the add-on ${id}`, mode: 'queue' }, async (job) => {
+    return this.jobs.run({ key: `addon.install:${id}`, label: `Adding the add-on ${id}`, mode: 'queue' }, async (job) => {
       await this.start();
       if (source !== OWN_SOURCE && !this.sources.some((s) => s.id === source)) throw new Error('That is not one of the sources of add-ons.');
       const entry = (await this.index(source)).addons.find((item) => item.id === id);
@@ -247,52 +292,66 @@ export class AddonService extends EventEmitter {
       for (const file of manifest.files) {
         job.check();
         const bytes = await this.read(source, base === '.' ? file.path : `${base}/${file.path}`, MAX_FILE_BYTES);
-        // What is installed is what the manifest describes, to the byte.
-        if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256) throw new Error(`${file.path} of ${manifest.name} is not the file its manifest describes (size or SHA-256 differs). Nothing was installed.`);
+        // What is added is what the manifest describes, to the byte.
+        if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256) throw new Error(`${file.path} of ${manifest.name} is not the file its manifest describes (size or SHA-256 differs). Nothing was added.`);
         files.push({ path: file.path, bytes });
         got += bytes.length;
         job.progress(0.1 + (0.8 * got) / Math.max(1, total), `${file.path}`);
       }
 
-      // Written beside, then put in place: a crash never leaves half an add-on, and a failed update leaves the old one.
       const dir = join(this.dir, id), fresh = `${dir}.new`, old = `${dir}.old`;
+      const wasOwn = this.own.has(id);
+      const had = existsSync(dir);
       rmSync(fresh, { recursive: true, force: true });
       rmSync(old, { recursive: true, force: true });
-      for (const file of files) {
-        const target = join(fresh, ...file.path.split('/'));
-        mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, file.bytes);
+      if (source === OWN_SOURCE) {
+        // The app's own: nothing is copied. It is added, and used where it is; a copy fetched from an address before steps aside.
+        if (had) renameSync(dir, old);
+        this.own.add(id);
+      } else {
+        // Written beside, then put in place: a crash never leaves half an add-on, and a failed update leaves the old one.
+        for (const file of files) {
+          const target = join(fresh, ...file.path.split('/'));
+          mkdirSync(dirname(target), { recursive: true });
+          writeFileSync(target, file.bytes);
+        }
+        writeFileSync(join(fresh, 'addon.json'), JSON.stringify(manifest, null, 2), 'utf8');
+        writeFileSync(join(fresh, FROM_FILE), JSON.stringify({ source, at: new Date().toISOString() }), 'utf8');
+        if (had) renameSync(dir, old);
+        renameSync(fresh, dir);
+        this.own.delete(id);
       }
-      writeFileSync(join(fresh, 'addon.json'), JSON.stringify(manifest, null, 2), 'utf8');
-      writeFileSync(join(fresh, FROM_FILE), JSON.stringify({ source, at: new Date().toISOString() }), 'utf8');
-      const had = existsSync(dir);
-      if (had) renameSync(dir, old);
-      renameSync(fresh, dir);
       job.progress(0.95, 'Loading it');
       try {
         await this.load(id, true);
       } catch (e) {
-        rmSync(dir, { recursive: true, force: true });
+        // As it was before: the copy that was there, or the app's own if that was the one added.
+        if (source !== OWN_SOURCE) rmSync(dir, { recursive: true, force: true });
+        if (had) renameSync(old, dir);
+        if (wasOwn) this.own.add(id);
+        else this.own.delete(id);
         this.broken.delete(id);
-        if (had) {
-          renameSync(old, dir);
-          await this.load(id).catch(() => undefined);
-        }
+        if (had || wasOwn) await this.load(id).catch(() => undefined);
         this.changed();
-        throw new Error(`${manifest.name} ${manifest.version} could not be loaded, and was not installed: ${(e as Error).message}`);
+        throw new Error(`${manifest.name} ${manifest.version} could not be loaded, and was not added: ${(e as Error).message}`);
       }
       rmSync(old, { recursive: true, force: true });
-      this.offered = this.offered.map((offer) => (offer.id === id ? { ...offer, state: compareVersions(offer.version, manifest.version) > 0 ? 'update' : 'installed' } : offer));
+      this.saveOwn();
+      this.offered = this.offered.map((offer) => (offer.id === id ? { ...offer, state: source !== OWN_SOURCE && compareVersions(offer.version, manifest.version) > 0 ? 'update' : 'installed' } : offer));
       this.changed();
       return this.state.installed.find((addon) => addon.id === id)!;
     });
   }
 
-  /** Takes an installed add-on out: its drivers are gone at once, its files are deleted. A printer keeps the link it had. */
+  /**
+   * Takes an add-on out of the studio: what it brought is gone at once. One of the app's own stays in the folder
+   * beside the app, to be added again; one of an address is deleted. A printer keeps the link it had.
+   */
   remove(id: string): AddonsState {
-    if (!this.loaded.has(id) && !this.broken.has(id)) throw new Error(`There is no installed add-on "${id}".`);
+    if (!this.loaded.has(id) && !this.broken.has(id) && !this.own.has(id)) throw new Error(`There is no added add-on "${id}".`);
     this.loaded.delete(id);
     this.broken.delete(id);
+    if (this.own.delete(id)) this.saveOwn();
     rmSync(join(this.dir, id), { recursive: true, force: true });
     this.offered = this.offered.map((offer) => (offer.id === id ? { ...offer, state: 'new' } : offer));
     this.changed();
@@ -301,47 +360,76 @@ export class AddonService extends EventEmitter {
 
   // ───────────── loading ─────────────
 
+  /** One of the app's own add-ons as the index of their folder lists it; undefined when it lists none of that id, or cannot be read. */
+  private ownEntry(id: string): AddonIndexEntry | undefined {
+    try {
+      return addonIndex(JSON.parse(readFileSync(join(this.ownDir, 'index.json'), 'utf8'))).addons.find((item) => item.id === id);
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Where an added add-on's files are: one of the app's own in the folder beside the app, as its index says; any other in the data folder. */
+  private folderOf(id: string): string {
+    if (!this.own.has(id)) return join(this.dir, id);
+    const entry = this.ownEntry(id);
+    if (!entry) throw new Error('it is no longer among Robot Studio\'s own add-ons');
+    const folder = resolve(this.ownDir, ...posix.dirname(entry.manifest).split('/'));
+    if (!folder.startsWith(resolve(this.ownDir) + sep)) throw new Error('its folder is not inside the folder of add-ons');
+    return folder;
+  }
+
   /**
-   * Loads an installed add-on: its files held to its manifest once more, its module imported, `activate` called
-   * with the host. `strict` rethrows what goes wrong (an install); otherwise it is kept as the add-on's problem.
+   * Loads an added add-on: its files held to its manifest once more, its module imported, `activate` called with
+   * the host. `strict` rethrows what goes wrong (an install); otherwise it is kept as the add-on's problem.
    */
   private async load(id: string, strict = false): Promise<void> {
-    const dir = join(this.dir, id);
     let manifest: AddonManifest | undefined;
-    let source = OWN_SOURCE;
+    let source = this.own.has(id) ? OWN_SOURCE : '';
     try {
+      const dir = this.folderOf(id);
       manifest = addonManifest(JSON.parse(readFileSync(join(dir, 'addon.json'), 'utf8')));
-      if (manifest.id !== id) throw new Error(`its folder is "${id}" and its manifest says "${manifest.id}"`);
-      try {
-        source = String(JSON.parse(readFileSync(join(dir, FROM_FILE), 'utf8')).source ?? OWN_SOURCE);
-      } catch {
-        /* installed before it was written down where from */
+      if (manifest.id !== id) throw new Error(`its folder is for "${id}" and its manifest says "${manifest.id}"`);
+      if (!source) {
+        try {
+          source = String(JSON.parse(readFileSync(join(dir, FROM_FILE), 'utf8')).source ?? OWN_SOURCE);
+        } catch {
+          /* installed before it was written down where from */
+          source = OWN_SOURCE;
+        }
       }
       if (manifest.host > ADDON_HOST) throw new Error(`it is written for a newer Robot Studio (host contract ${manifest.host})`);
       for (const file of manifest.files) {
         const bytes = readFileSync(join(dir, ...file.path.split('/')));
-        if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256) throw new Error(`${file.path} is not as it was installed`);
+        if (bytes.length !== file.bytes || sha256(bytes) !== file.sha256) throw new Error(`${file.path} is not as its manifest describes it${this.own.has(id) ? ' (after changing an add-on of the project, seal the folder again: npm run addons)' : ''}`);
       }
-      const declared = new Set((manifest.provides.printerLinks ?? []).map((spec) => spec.kind));
       const links = new Map<string, PrinterLinkDriver>();
+      const slicers = new Map<string, SlicerDriver>();
+      const declared = { links: new Set((manifest.provides.printerLinks ?? []).map((spec) => spec.kind)), slicers: new Set((manifest.provides.slicers ?? []).map((spec) => spec.id)) };
       const host: AddonHost = {
         version: ADDON_HOST,
         printerLink: (driver) => {
           if (!driver || typeof driver.kind !== 'string' || typeof driver.send !== 'function') throw new Error('printerLink takes a driver: its kind and its send');
-          if (!declared.has(driver.kind)) throw new Error(`it gives a driver for "${driver.kind}", which its manifest does not declare`);
+          if (!declared.links.has(driver.kind)) throw new Error(`it gives a driver for "${driver.kind}", which its manifest does not declare`);
           links.set(driver.kind, driver);
+        },
+        slicer: (driver) => {
+          if (!driver || typeof driver.id !== 'string' || typeof driver.version !== 'function' || typeof driver.open !== 'function') throw new Error('slicer takes a driver: its id, its version and its open');
+          if (!declared.slicers.has(driver.id)) throw new Error(`it gives a driver for the slicer "${driver.id}", which its manifest does not declare`);
+          slicers.set(driver.id, driver);
         },
       };
       // A module is kept by its address: a number in it loads this version's code and not the one before.
       const module = await import(/* @vite-ignore */ `${pathToFileURL(join(dir, ...manifest.main.split('/'))).href}?load=${++this.loads}`);
       if (typeof module.activate !== 'function') throw new Error(`${manifest.main} exports no activate(host)`);
       await Promise.race([Promise.resolve(module.activate(host)), new Promise((_, reject) => setTimeout(() => reject(new Error('it did not finish starting within 10 seconds')), 10_000).unref?.())]);
-      for (const kind of declared) if (!links.has(kind)) throw new Error(`its manifest declares the link "${kind}" and its code gives no driver for it`);
+      for (const kind of declared.links) if (!links.has(kind)) throw new Error(`its manifest declares the link "${kind}" and its code gives no driver for it`);
+      for (const slicer of declared.slicers) if (!slicers.has(slicer)) throw new Error(`its manifest declares the slicer "${slicer}" and its code gives no driver for it`);
       this.broken.delete(id);
-      this.loaded.set(id, { manifest, source, links });
+      this.loaded.set(id, { manifest, source, links, slicers });
     } catch (e) {
       this.loaded.delete(id);
-      this.broken.set(id, { ...(manifest ? { manifest } : {}), source, problem: (e as Error).message });
+      this.broken.set(id, { ...(manifest ? { manifest } : {}), source: source || OWN_SOURCE, problem: (e as Error).message });
       if (strict) throw e;
     }
   }

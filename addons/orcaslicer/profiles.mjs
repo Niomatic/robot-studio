@@ -1,12 +1,10 @@
-import type { SlicerChoices, SlicerModel, SlicerPrinter } from './slicing';
-
-/**
- * OrcaSlicer's own profile files, read as it writes them (brief 185). A release ships each maker of printers as
- * one binary file, "<Vendor>.opc": a 20-byte header, then the option keys with their types, the names of enum
- * values, the vendor with its printer models, and three lists of presets — process, filament, machine — each in
- * source form: its own values, and the names of what it inherits and includes. The layout is the one of
- * src/libslic3r/PresetCacheFormat.cpp at v2.5.1 (format 2), read whole on all 72 files it ships. Pure: bytes in.
- */
+// OrcaSlicer's own profile files, read as it writes them.
+//
+// A release ships each maker of printers as one binary file, "<Vendor>.opc": a 20-byte header, then the option keys
+// with their types, the names of enum values, the vendor with its printer models, and three lists of presets —
+// process, filament, machine — each in source form: its own values, and the names of what it inherits and includes.
+// The layout is the one of src/libslic3r/PresetCacheFormat.cpp at v2.5.1 (format 2), read whole on all 72 files it
+// ships. Pure: bytes in.
 
 const MAGIC = 0x4f52435a; // the bytes "ZCRO"
 const FORMAT = 2;
@@ -16,84 +14,67 @@ const VECTOR = 0x4000;
 /** The values this reader keeps; every other option is read past. */
 const KEPT = new Set(['printer_model', 'printer_variant', 'nozzle_diameter', 'printable_area', 'printable_height', 'compatible_printers', 'filament_type', 'default_bed_type']);
 
-export interface OrcaPreset {
-  name: string;
-  /** The preset whose values lie under this one's; empty for a root. */
-  inherits: string;
-  /** Presets whose values are laid between the parent's and its own. */
-  includes: string[];
-  /** A preset a person can choose; the others are parents only. */
-  instantiation: boolean;
-  /** Its own values of the kept keys, nothing inherited. */
-  values: Record<string, unknown>;
-}
-
-export interface OrcaVendorFile {
-  /** The vendor as its file is named: what a setup names. */
-  id: string;
-  name: string;
-  version: string;
-  /** Its filament (FFF) printer models, each with its nozzle variants. */
-  models: SlicerModel[];
-  processes: OrcaPreset[];
-  filaments: OrcaPreset[];
-  machines: OrcaPreset[];
-}
+/**
+ * A preset as its file holds it: its own values of the kept keys, nothing inherited.
+ * @typedef {{ name: string, inherits: string, includes: string[], instantiation: boolean, values: Record<string, unknown> }} Preset
+ * A vendor's file: its filament (FFF) printer models with their nozzle variants, and its presets.
+ * @typedef {{ id: string, name: string, version: string, models: { id: string, name: string, variants: string[] }[], processes: Preset[], filaments: Preset[], machines: Preset[] }} VendorFile
+ */
 
 class Reader {
-  private at = 0;
-  private readonly view: DataView;
-  constructor(private readonly bytes: Uint8Array) {
+  /** @param {Uint8Array} bytes */
+  constructor(bytes) {
+    this.bytes = bytes;
+    this.at = 0;
     this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   }
-  get done(): boolean {
+  get done() {
     return this.at === this.bytes.length;
   }
-  private step(n: number): number {
+  step(n) {
     const from = this.at;
     if (from + n > this.bytes.length) throw new Error('The profile file ends in the middle of a value.');
     this.at += n;
     return from;
   }
-  skip(n: number): void {
+  skip(n) {
     this.step(n);
   }
-  u8(): number {
+  u8() {
     return this.view.getUint8(this.step(1));
   }
-  u16(): number {
+  u16() {
     return this.view.getUint16(this.step(2), true);
   }
-  u32(): number {
+  u32() {
     return this.view.getUint32(this.step(4), true);
   }
-  i32(): number {
+  i32() {
     return this.view.getInt32(this.step(4), true);
   }
-  f64(): number {
+  f64() {
     return this.view.getFloat64(this.step(8), true);
   }
   /** A count or a length: 64 bits on disk, never more than the file is long. */
-  count(): number {
+  count() {
     const n = Number(this.view.getBigUint64(this.step(8), true));
     if (n > this.bytes.length) throw new Error('The profile file names a length longer than itself.');
     return n;
   }
-  text(): string {
+  text() {
     const n = this.count();
     const from = this.step(n);
     return new TextDecoder().decode(this.bytes.subarray(from, from + n));
   }
-  texts(): string[] {
+  texts() {
     return Array.from({ length: this.count() }, () => this.text());
   }
 }
 
 /** One option's value, by the type it was written as. `keep` false reads past it. */
-function value(r: Reader, type: number, enums: string[], keep: boolean): unknown {
-  const many = <T>(one: () => T): T[] => Array.from({ length: r.count() }, one);
-  const point = (): [number, number] => [r.f64(), r.f64()];
-  const part = (): [number, boolean] => [r.f64(), r.u8() !== 0];
+function value(r, type, enums, keep) {
+  const many = (one) => Array.from({ length: r.count() }, one);
+  const point = () => [r.f64(), r.f64()];
   switch (type) {
     case 1: // a float
     case 4: // a percent
@@ -103,7 +84,7 @@ function value(r: Reader, type: number, enums: string[], keep: boolean): unknown
     case 3:
       return r.text();
     case 5: // a float or a percent
-      return part();
+      return [r.f64(), r.u8() !== 0];
     case 6:
       return point();
     case 7:
@@ -144,12 +125,16 @@ function value(r: Reader, type: number, enums: string[], keep: boolean): unknown
 /**
  * Reads a vendor's profile file. `presets` false stops after the vendor and its printer models — what a list of
  * makers needs — and leaves the three lists empty.
+ * @param {string} id
+ * @param {Uint8Array} bytes
+ * @param {{ presets?: boolean }} [opts]
+ * @returns {VendorFile}
  */
-export function readOrcaVendor(id: string, bytes: Uint8Array, opts: { presets?: boolean } = {}): OrcaVendorFile {
+export function readVendor(id, bytes, opts = {}) {
   const r = new Reader(bytes);
   if (bytes.length < 24 || r.u32() !== MAGIC) throw new Error(`${id}: not a profile file of OrcaSlicer.`);
   const format = r.u32();
-  if (format !== FORMAT) throw new Error(`${id}: its profile file is of format ${format}; Robot Studio reads format ${FORMAT}, which OrcaSlicer 2.5 writes.`);
+  if (format !== FORMAT) throw new Error(`${id}: its profile file is of format ${format}; this add-on reads format ${FORMAT}, which OrcaSlicer 2.5 writes.`);
   r.skip(12); // the length of the rest, and its checksum
   if (r.u32() !== FORMAT) throw new Error(`${id}: its profile file does not say the format it was announced as.`);
   r.text(); // the vendor's name once more
@@ -159,7 +144,8 @@ export function readOrcaVendor(id: string, bytes: Uint8Array, opts: { presets?: 
   const enums = r.texts();
   if (types.length !== keys.length) throw new Error(`${id}: its profile file names ${keys.length} options and ${types.length} types.`);
 
-  const out: OrcaVendorFile = { id, name: id, version, models: [], processes: [], filaments: [], machines: [] };
+  /** @type {VendorFile} */
+  const out = { id, name: id, version, models: [], processes: [], filaments: [], machines: [] };
   for (let vendors = r.count(); vendors > 0; vendors--) {
     r.text(); // the key it is filed under
     const name = r.text();
@@ -185,11 +171,11 @@ export function readOrcaVendor(id: string, bytes: Uint8Array, opts: { presets?: 
   }
   if (opts.presets === false) return out;
 
-  const list = (): OrcaPreset[] =>
+  const list = () =>
     Array.from({ length: r.u32() }, () => {
       const name = r.text();
       r.text(); // its file in the vendor's folder
-      const values: Record<string, unknown> = {};
+      const values = {};
       for (let options = r.u32(); options > 0; options--) {
         const index = r.u16();
         if (index >= keys.length) throw new Error(`${id}: a preset names an option its profile file does not list.`);
@@ -215,11 +201,11 @@ export function readOrcaVendor(id: string, bytes: Uint8Array, opts: { presets?: 
 }
 
 /** The values of a preset with what it inherits and includes laid under them, among the presets of its kind. */
-function resolver(presets: OrcaPreset[], more: OrcaPreset[] = []): (name: string) => Record<string, unknown> {
-  const byName = new Map<string, OrcaPreset>();
+function resolver(presets, more = []) {
+  const byName = new Map();
   for (const preset of [...more, ...presets]) byName.set(preset.name, preset);
-  const known = new Map<string, Record<string, unknown>>();
-  const resolve = (name: string, seen: string[]): Record<string, unknown> => {
+  const known = new Map();
+  const resolve = (name, seen) => {
     const ready = known.get(name);
     if (ready) return ready;
     const preset = byName.get(name);
@@ -233,25 +219,31 @@ function resolver(presets: OrcaPreset[], more: OrcaPreset[] = []): (name: string
   return (name) => resolve(name, []);
 }
 
-/** The printer profiles of a model in a nozzle variant, each with the bed it says the printer has. */
-export function orcaPrinters(file: OrcaVendorFile, model: string, variant: string): SlicerPrinter[] {
+/**
+ * The printer profiles of a model in a nozzle variant, each with the bed it says the printer has.
+ * @param {VendorFile} file
+ */
+export function printers(file, model, variant) {
   const resolved = resolver(file.machines);
   const names = new Set([model, file.models.find((m) => m.id === model)?.name ?? model]);
-  const out: SlicerPrinter[] = [];
+  const out = [];
   for (const machine of file.machines) {
     if (!machine.instantiation) continue;
     const values = resolved(machine.name);
     if (!names.has(String(values.printer_model ?? '')) || String(values.printer_variant ?? '') !== variant) continue;
-    const area = Array.isArray(values.printable_area) ? (values.printable_area as [number, number][]) : [];
-    const span = (axis: 0 | 1) => Math.max(...area.map((p) => p[axis])) - Math.min(...area.map((p) => p[axis]));
+    const area = Array.isArray(values.printable_area) ? values.printable_area : [];
+    const span = (axis) => Math.max(...area.map((p) => p[axis])) - Math.min(...area.map((p) => p[axis]));
     const height = Number(values.printable_height);
-    out.push({ name: machine.name, ...(area.length > 2 ? { bed_mm: [span(0), span(1)] as [number, number] } : {}), ...(height > 0 ? { height_mm: height } : {}) });
+    out.push({ name: machine.name, ...(area.length > 2 ? { bed_mm: [span(0), span(1)] } : {}), ...(height > 0 ? { height_mm: height } : {}) });
   }
   return out;
 }
 
-/** The bed plate a printer profile says the printer comes with ("Textured PEI Plate"), where it says one. */
-export function orcaBedType(file: OrcaVendorFile, printer: string): string | undefined {
+/**
+ * The bed plate a printer profile says the printer comes with ("Textured PEI Plate"), where it says one.
+ * @param {VendorFile} file
+ */
+export function bedType(file, printer) {
   const plate = resolver(file.machines)(printer).default_bed_type;
   const name = Array.isArray(plate) ? plate[0] : plate;
   return typeof name === 'string' && name ? name : undefined;
@@ -261,15 +253,17 @@ export function orcaBedType(file: OrcaVendorFile, printer: string): string | und
  * The print profiles that go with a printer profile, and the filament profiles it may be used with: the vendor's
  * own that name the printer, then the filament library's that name it or name no printer at all (they are for
  * any). OrcaSlicer does not tie a filament to a print profile, so every print profile has the same filaments.
+ * @param {VendorFile} file
+ * @param {VendorFile | undefined} library
  */
-export function orcaChoices(file: OrcaVendorFile, library: OrcaVendorFile | undefined, printer: string): SlicerChoices {
-  const goesWith = (presets: OrcaPreset[], more: OrcaPreset[], anyPrinter: boolean): string[] => {
+export function choices(file, library, printer) {
+  const goesWith = (presets, more, anyPrinter) => {
     const resolved = resolver(presets, more);
     return presets
       .filter((preset) => {
         if (!preset.instantiation) return false;
-        const printers = resolved(preset.name).compatible_printers;
-        const list = Array.isArray(printers) ? (printers as string[]) : [];
+        const named = resolved(preset.name).compatible_printers;
+        const list = Array.isArray(named) ? named : [];
         return list.length ? list.includes(printer) : anyPrinter;
       })
       .map((preset) => preset.name);

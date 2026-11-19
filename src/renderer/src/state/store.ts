@@ -16,7 +16,8 @@ import type { BackgroundJob } from '@core/jobs';
 import type { PcbDrcResult } from '@core/pcbDrc';
 import type { SchematicErcResult } from '@core/schematicErc';
 import type { DriveFrame } from '@core/drive';
-import { NO_ADDONS, addonLinks, type AddonsState } from '@core/addons';
+import { NO_ADDONS, addonLinks, addonSlicers, type AddonsState } from '@core/addons';
+import { setAddonSlicers } from '@core/slicing';
 import { setAddonLinks } from '@core/printerLink';
 import { setAddedLibraries } from '@core/library/packages';
 import type { SettingSection, SettingValues } from '@core/settings';
@@ -556,8 +557,9 @@ client.onPush((msg) => {
     case 'hello':
       // The packages a person added make their parts here as they do on the server; a server from before libraries says none.
       setAddedLibraries(msg.libraryData ?? []);
-      // The kinds of printer link the installed add-ons bring are in effect here as they are on the server.
+      // The kinds of printer link the added add-ons bring are in effect here as they are on the server.
       setAddonLinks(addonLinks(msg.addons ?? NO_ADDONS));
+      setAddonSlicers(addonSlicers(msg.addons ?? NO_ADDONS));
       useApp.setState({
         addons: msg.addons ?? null,
         libraries: msg.libraries ?? null,
@@ -630,6 +632,7 @@ client.onPush((msg) => {
       break;
     case 'addons':
       setAddonLinks(addonLinks(msg.addons));
+      setAddonSlicers(addonSlicers(msg.addons));
       useApp.setState({ addons: msg.addons });
       break;
     case 'libraries':

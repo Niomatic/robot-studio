@@ -24,7 +24,10 @@ for (const folder of readdirSync(root, { withFileTypes: true }).filter((e) => e.
     description: manifest.description,
     manifest: `${folder}/addon.json`,
     bytes: manifest.files.reduce((sum, file) => sum + file.bytes, 0),
-    provides: { ...(manifest.provides.printerLinks ? { printerLinks: manifest.provides.printerLinks.map((link) => ({ kind: link.kind, label: link.label, ...(link.finds ? { finds: true } : {}) })) } : {}) },
+    provides: {
+      ...(manifest.provides.printerLinks ? { printerLinks: manifest.provides.printerLinks.map((link) => ({ kind: link.kind, label: link.label, ...(link.finds ? { finds: true } : {}) })) } : {}),
+      ...(manifest.provides.slicers ? { slicers: manifest.provides.slicers.map((slicer) => ({ id: slicer.id, name: slicer.name })) } : {}),
+    },
   });
   console.log(`sealed ${manifest.id} ${manifest.version}`);
 }

@@ -31,7 +31,7 @@ export class PrinterService {
   private readonly file: string;
   private keys: Record<string, string> = {};
 
-  /** `driver` gives the driver of a kind of link an installed add-on brings. */
+  /** `driver` gives the driver of a kind of link an added add-on brings. */
   constructor(private readonly workshop: WorkshopService, private readonly currentSlice: (moduleId: string, machine: Machine) => SliceResult | undefined, private readonly jobs: Jobs, dataDir: string, private readonly driver: (kind: string) => PrinterLinkDriver | undefined = () => undefined) {
     this.file = join(dataDir, 'printer-keys.json');
     try {
@@ -72,10 +72,10 @@ export class PrinterService {
     return { machine, link, slice };
   }
 
-  /** What a link's kind is — refused, with where it comes from, when its add-on is not installed here. */
+  /** What a link's kind is — refused, with where it comes from, when its add-on is not added here. */
   private spec(machine: Machine, link: PrinterLink): PrinterLinkSpec {
     const spec = printerLinkSpec(link.kind);
-    if (!spec) throw new Error(`Files reach ${machine.name} by "${link.kind}", which comes with an add-on that is not installed on this computer. The person installs it in Settings → Add-ons (agents: list_addons, install_addon).`);
+    if (!spec) throw new Error(`Files reach ${machine.name} by "${link.kind}", which comes with an add-on that is not added on this computer. The person adds it in Settings → Add-ons (agents: list_addons, install_addon).`);
     return spec;
   }
 

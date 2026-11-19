@@ -1,10 +1,49 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { orcaChoices, orcaPrinters, readOrcaVendor } from './orcaProfiles';
+import { ADDON_HOST, addonManifest } from '@core/addons';
+import type { PrintSettings } from '@core/types';
+import type { SlicerDriver } from './host';
+
+/** What the tests use of the add-on's modules, which are plain JavaScript loaded by their path — as the studio loads them. */
+interface Preset {
+  name: string;
+  inherits?: string;
+  includes: string[];
+  instantiation: boolean;
+  values: Record<string, unknown>;
+}
+interface VendorFile {
+  id: string;
+  name: string;
+  version: string;
+  models: { id: string; name: string; variants: string[] }[];
+  machines: Preset[];
+  processes: Preset[];
+  filaments: Preset[];
+}
+interface Profiles {
+  readVendor(id: string, bytes: Uint8Array, opts?: { presets?: boolean }): VendorFile;
+  printers(file: VendorFile, model: string, variant: string): { name: string; bed_mm?: [number, number]; height_mm?: number }[];
+  choices(file: VendorFile, library: VendorFile | undefined, printer: string): { prints: { name: string; filaments: string[] }[] };
+}
+interface Adapter {
+  options(print: PrintSettings | undefined, compensation?: { hole_mm?: number; contour_mm?: number }): string[];
+  settings(list: string[]): Record<string, string>;
+  createDriver(): SlicerDriver;
+}
+const ADDON = join(process.cwd(), 'addons', 'orcaslicer');
+const load = async <T>(file: string) => (await import(/* @vite-ignore */ pathToFileURL(join(ADDON, file)).href)) as T;
+const { readVendor: readOrcaVendor, printers: orcaPrinters, choices: orcaChoices } = await load<Profiles>('profiles.mjs');
+const { options, settings, createDriver } = await load<Adapter>('index.mjs');
+const MANIFEST = addonManifest(JSON.parse(readFileSync(join(ADDON, 'addon.json'), 'utf8')));
 
 /**
- * OrcaSlicer's vendor profile files, read from bytes written here as the slicer writes them (its format 2): a
- * small vendor with a parent preset and two printers, and a filament library. The real files are read in the
- * slicer's own test (src/server/slicer), where the program is given.
+ * The OrcaSlicer add-on (addons/orcaslicer): what its manifest declares, a part's settings as OrcaSlicer's own,
+ * and OrcaSlicer's vendor profile files, read from bytes written here as the slicer writes them (its format 2) —
+ * a small vendor with a parent preset and two printers, and a filament library. The real program and its real
+ * files are in the slicer service's own test (src/server/slicer), where the program is given.
  */
 
 const bytes: number[] = [];
@@ -168,6 +207,38 @@ const LIBRARY = () =>
     { name: 'Other PLA @Other One', inherits: 'fdm_filament_pla', values: { compatible_printers: ['Other One 0.4 nozzle'] } },
   ], []);
 
+describe('the OrcaSlicer add-on', () => {
+  it('declares its slicer as data: what it is, its two numbers, its plates, and the pinned program it runs', () => {
+    expect(MANIFEST).toMatchObject({ id: 'robotstudio.orcaslicer', host: ADDON_HOST, main: 'index.mjs' });
+    const [slicer, ...rest] = MANIFEST.provides.slicers ?? [];
+    expect(rest).toEqual([]);
+    expect(slicer).toMatchObject({ id: 'orcaslicer', name: 'OrcaSlicer', compensation: 'two', example: { vendor: 'BBL', model: 'Bambu Lab P1S' } });
+    expect(slicer.plates?.map((plate) => plate.name)).toEqual(['Textured PEI Plate', 'High Temp Plate', 'Cool Plate', 'Engineering Plate', 'Textured Cool Plate', 'Supertack Plate']);
+    // The program is not the add-on: a pinned download, held to its size and checksum, fetched after the person's yes.
+    expect(slicer.program).toMatchObject({ version: '2.5.1', licence: 'AGPL-3.0', exe: 'orca-slicer', env: 'ROBOT_STUDIO_ORCASLICER' });
+    expect(slicer.program.assets['win32-x64']).toMatchObject({ file: 'OrcaSlicer_Windows_V2.5.1_x64_portable.zip', size: 201859696, sha256: 'f73194789c9a114974e3587f646bb627fa69c7686d949bf040fdb710c41515e8' });
+    expect(slicer.program.assets['win32-x64'].url).toMatch(/^https:\/\/github\.com\/OrcaSlicer\/OrcaSlicer\/releases\/download\//);
+    // And it brings the driver it declares.
+    expect(createDriver().id).toBe('orcaslicer');
+  });
+
+  it("lays a part's settings over its process profile as its own settings, and nothing the part does not say", () => {
+    expect(options(undefined)).toEqual([]);
+    expect(options({ layer_mm: 0.2, walls: 4, infill: 0.4, pattern: 'gyroid', supports: 'bed', brim_mm: 5 })).toEqual(['layer_height=0.2', 'wall_loops=4', 'sparse_infill_density=40%', 'sparse_infill_pattern=gyroid', 'enable_support=1', 'support_on_build_plate_only=1', 'brim_type=outer_only', 'brim_width=5']);
+    expect(options({ supports: 'everywhere', brim_mm: 0 })).toEqual(['enable_support=1', 'support_on_build_plate_only=0', 'brim_type=no_brim', 'brim_width=0']);
+    expect(options({ supports: 'none' })).toEqual(['enable_support=0']);
+    // A part printed solid is filled in straight lines, whatever pattern it names.
+    expect(options({ infill: 1, pattern: 'gyroid' })).toEqual(['sparse_infill_density=100%', 'sparse_infill_pattern=rectilinear']);
+    expect(settings(['layer_height=0.2', 'sparse_infill_density=40%', 'brim_type=outer_only'])).toEqual({ layer_height: '0.2', sparse_infill_density: '40%', brim_type: 'outer_only' });
+  });
+
+  it('is handed a calibration as a number for holes and one for outsides, and lays both', () => {
+    expect(options({ walls: 3 }, { hole_mm: 0.08, contour_mm: -0.03 })).toEqual(['wall_loops=3', 'xy_hole_compensation=0.08', 'xy_contour_compensation=-0.03']);
+    // Nothing off: nothing laid over the profile.
+    expect(options(undefined, { hole_mm: 0, contour_mm: 0 })).toEqual([]);
+  });
+});
+
 describe('OrcaSlicer\'s vendor profile files', () => {
   it('reads a vendor with its filament printer models, and its presets with every kind of value read past', () => {
     const acme = readOrcaVendor('Acme', ACME());
@@ -183,7 +254,7 @@ describe('OrcaSlicer\'s vendor profile files', () => {
 
   it('says what it cannot read: another file, another format, a file cut short', () => {
     expect(() => readOrcaVendor('Acme', new Uint8Array(40))).toThrow(/not a profile file of OrcaSlicer/);
-    expect(() => readOrcaVendor('Acme', vendorFile('Acme', 'Acme', [], [], [], [], 3))).toThrow(/of format 3; Robot Studio reads format 2/);
+    expect(() => readOrcaVendor('Acme', vendorFile('Acme', 'Acme', [], [], [], [], 3))).toThrow(/of format 3; this add-on reads format 2/);
     const whole = ACME();
     expect(() => readOrcaVendor('Acme', whole.subarray(0, whole.length - 30))).toThrow(/ends in the middle|longer than itself/);
     expect(() => readOrcaVendor('Acme', Uint8Array.from([...whole, 0]))).toThrow(/goes on after its last preset/);

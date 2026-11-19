@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeManufacturing } from './making';
 import { normalizePrint, onBed, printText, stlOnBed, toBed } from './printing';
-import { appConfig, coreOf, durationText, filamentFor, flatPreset, genericConfig, matchModel, normalizeSlicerSetup, orcaCompensation, orcaCompensationText, orcaOptions, orcaSettings, parseDuration, presetNames, progressOf, sliceOptions, sliceSummary, suggestFilament, vendorOf, xyCompensation, xyCompensationText } from './slicing';
+import { appConfig, coreOf, durationText, filamentFor, flatPreset, genericConfig, matchModel, normalizeSlicerSetup, parseDuration, presetNames, progressOf, setAddonSlicers, sliceOptions, sliceSummary, slicerName, slicerSpec, slicerSpecs, bedPlates, suggestFilament, twoCompensation, twoCompensationText, vendorOf, xyCompensation, xyCompensationText } from './slicing';
 import type { PrintDown } from './types';
 import { fitOf, normalizeMachine } from './workshop';
 
@@ -204,42 +204,51 @@ describe('what the slicer is told and what it says back', () => {
   });
 });
 
-describe('the second slicer, OrcaSlicer', () => {
+describe('a slicer an add-on brings', () => {
+  const second = { id: 'orcaslicer', name: 'OrcaSlicer', what: 'A second slicer.', compensation: 'two' as const, plates: [{ name: 'Textured PEI Plate', is: 'rough' }, { name: 'Cool Plate', is: 'smooth' }], example: { vendor: 'BBL', model: 'Bambu Lab P1S' } };
+
+  it("is in effect once its add-on is added: named, described, with its plates — and PrusaSlicer is always there", () => {
+    setAddonSlicers([]);
+    expect(slicerSpecs().map((spec) => spec.id)).toEqual(['prusaslicer']);
+    expect(slicerSpec('orcaslicer')).toBeUndefined();
+    // A slicer that is not in effect is called by its id; no plates are named.
+    expect(slicerName('orcaslicer')).toBe('orcaslicer');
+    expect(bedPlates()).toEqual([]);
+    // An add-on cannot take PrusaSlicer's place, and a slicer is listed once.
+    setAddonSlicers([second, { ...second, name: 'Again' }, { ...second, id: 'prusaslicer', name: 'Not it' }]);
+    expect(slicerSpecs().map((spec) => spec.name)).toEqual(['PrusaSlicer', 'OrcaSlicer']);
+    expect(slicerName('orcaslicer')).toBe('OrcaSlicer');
+    expect(slicerName(undefined)).toBe('PrusaSlicer');
+    expect(slicerSpec('orcaslicer')?.compensation).toBe('two');
+    expect(bedPlates().map((plate) => plate.name)).toEqual(['Textured PEI Plate', 'Cool Plate']);
+    setAddonSlicers([]);
+  });
+
   it("is named by a printer's profiles, and a setup that names no slicer is PrusaSlicer's as before", () => {
     const prusa = { vendor: 'PrusaResearch', model: 'MK4S', variant: '0.4', printer: 'Original Prusa MK4S 0.4 nozzle', print: '0.20mm SPEED @MK4S 0.4', filaments: {} };
     expect(normalizeSlicerSetup(prusa)).toEqual(prusa);
     expect(normalizeSlicerSetup({ ...prusa, core: 'prusaslicer' })).toEqual(prusa);
     expect(coreOf(normalizeSlicerSetup(prusa))).toBe('prusaslicer');
     expect(coreOf(undefined)).toBe('prusaslicer');
-    // OrcaSlicer names a printer model as people write it.
+    // Another slicer names a printer model as people write it — and its profiles are kept whether or not its add-on
+    // is added on this computer: a workshop does not lose a printer's setup with an add-on.
     const orca = { core: 'orcaslicer', vendor: 'BBL', model: 'Bambu Lab P1S', variant: '0.4', printer: 'Bambu Lab P1S 0.4 nozzle', print: '0.20mm Standard @BBL X1C', filaments: { PETG: 'Generic PETG' } };
     expect(normalizeSlicerSetup(orca)).toEqual(orca);
     expect(coreOf(normalizeSlicerSetup(orca))).toBe('orcaslicer');
     expect(normalizeSlicerSetup({ ...orca, model: 'Creality K1 (0.4 nozzle)' }).model).toBe('Creality K1 (0.4 nozzle)');
-    expect(() => normalizeSlicerSetup({ ...orca, core: 'cura' })).toThrow(/slicer.core is one of prusaslicer, orcaslicer/);
+    // What is no id of a slicer at all is refused.
+    expect(() => normalizeSlicerSetup({ ...orca, core: 'Orca Slicer!' })).toThrow(/slicer.core is the id of a slicer: prusaslicer/);
     // PrusaSlicer's model ids stay plain words.
     expect(() => normalizeSlicerSetup({ ...prusa, model: 'Creality K1 (0.4 nozzle)' })).toThrow(/slicer.model/);
   });
 
-  it("lays a part's settings over its process profile as its own settings, and nothing the part does not say", () => {
-    expect(orcaOptions(undefined)).toEqual([]);
-    expect(orcaOptions({ layer_mm: 0.2, walls: 4, infill: 0.4, pattern: 'gyroid', supports: 'bed', brim_mm: 5 })).toEqual(['layer_height=0.2', 'wall_loops=4', 'sparse_infill_density=40%', 'sparse_infill_pattern=gyroid', 'enable_support=1', 'support_on_build_plate_only=1', 'brim_type=outer_only', 'brim_width=5']);
-    expect(orcaOptions({ supports: 'everywhere', brim_mm: 0 })).toEqual(['enable_support=1', 'support_on_build_plate_only=0', 'brim_type=no_brim', 'brim_width=0']);
-    expect(orcaOptions({ supports: 'none' })).toEqual(['enable_support=0']);
-    // A part printed solid is filled in straight lines, whatever pattern it names.
-    expect(orcaOptions({ infill: 1, pattern: 'gyroid' })).toEqual(['sparse_infill_density=100%', 'sparse_infill_pattern=rectilinear']);
-    expect(orcaSettings(['layer_height=0.2', 'sparse_infill_density=40%', 'brim_type=outer_only'])).toEqual({ layer_height: '0.2', sparse_infill_density: '40%', brim_type: 'outer_only' });
-  });
-
-  it('meets a calibration in full: a number for holes and one for outsides, each half of what is off', () => {
+  it('with a number for holes and one for outsides meets a calibration in full: each half of what is off', () => {
     // Holes 0.16 mm small, outsides 0.06 mm large: holes opened by 0.08 a side, outsides moved in by 0.03.
-    expect(orcaCompensation({ hole_mm: 0.16, outside_mm: -0.06 })).toEqual({ hole_mm: 0.08, contour_mm: -0.03 });
-    expect(orcaCompensation({ hole_mm: 0.2 })).toEqual({ hole_mm: 0.1 });
-    expect(orcaCompensation({})).toEqual({});
-    expect(orcaOptions({ walls: 3 }, { hole_mm: 0.08, contour_mm: -0.03 })).toEqual(['wall_loops=3', 'xy_hole_compensation=0.08', 'xy_contour_compensation=-0.03']);
-    // Nothing off: nothing laid over the profile.
-    expect(orcaOptions(undefined, { hole_mm: 0, contour_mm: 0 })).toEqual([]);
-    expect(orcaCompensationText({ hole_mm: 0.08, contour_mm: -0.03 })).toBe('X-Y hole compensation +0.08 mm, X-Y contour compensation -0.03 mm — OrcaSlicer has a number for each, so both are met');
+    expect(twoCompensation({ hole_mm: 0.16, outside_mm: -0.06 })).toEqual({ hole_mm: 0.08, contour_mm: -0.03 });
+    expect(twoCompensation({ hole_mm: 0.2 })).toEqual({ hole_mm: 0.1 });
+    expect(twoCompensation({})).toEqual({});
+    expect(twoCompensationText({ hole_mm: 0.08, contour_mm: -0.03 }, 'OrcaSlicer')).toBe('X-Y hole compensation +0.08 mm, X-Y contour compensation -0.03 mm — OrcaSlicer has a number for each, so both are met');
+    expect(twoCompensationText({})).toBe('nothing to compensate');
     // PrusaSlicer, with the same calibration, is left with an error on each.
     expect(xyCompensation({ hole_mm: 0.16, outside_mm: -0.05 })).toMatchObject({ holesLeft_mm: expect.any(Number), outsidesLeft_mm: expect.any(Number) });
   });

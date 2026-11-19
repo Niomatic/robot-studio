@@ -26,7 +26,7 @@ const local = (printer: FoundPrinter): boolean => {
 /**
  * Looks for the printers of the local network by themselves, for a few seconds, on every network this computer
  * is on: asks by multicast DNS who offers a printer's web interface (PrusaLink, OctoPrint and Moonraker announce
- * themselves so), and asks each installed add-on that finds its maker's printers its own way (`more`). Nothing
+ * themselves so), and asks each added add-on that finds its maker's printers its own way (`more`). Nothing
  * but the one question leaves the computer, and it goes no further than the local network. Never rejects: a
  * network that cannot be asked gives no printers.
  */

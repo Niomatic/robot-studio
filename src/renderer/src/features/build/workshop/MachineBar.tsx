@@ -1,6 +1,6 @@
 import { CircleCheck, Plus, Ruler, TriangleAlert } from 'lucide-react';
 import type { ShopMachine } from '@core/build';
-import { coreOf, orcaCompensation, orcaCompensationText, xyCompensation, xyCompensationText } from '@core/slicing';
+import { coreOf, slicerName, slicerSpec, twoCompensation, twoCompensationText, xyCompensation, xyCompensationText } from '@core/slicing';
 import { MACHINE_INFO, MACHINE_KINDS, calibrationText, compensation, type Calibration, type Machine } from '@core/workshop';
 import { request, useApp } from '@/state/store';
 import { MachineArt } from './MachineArt';
@@ -10,10 +10,10 @@ const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).
 /** "Laser cutter" in a sentence is "laser cutter"; "3D printer" stays as it is. */
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
-/** What a calibration comes to for the slicer the printer is sliced with: two numbers in OrcaSlicer, one in PrusaSlicer, the two to type in without profiles. */
+/** What a calibration comes to for the slicer the printer is sliced with: two numbers where the slicer has a number for holes and one for outsides, one in PrusaSlicer, the two to type in without profiles. */
 function calibrationNote(machine: Machine, c: Calibration): string {
   const off = compensation(c);
-  if (machine.slicer && coreOf(machine.slicer) === 'orcaslicer') return `${calibrationText(c)} — sliced with ${orcaCompensationText(orcaCompensation(off))}.`;
+  if (machine.slicer && slicerSpec(coreOf(machine.slicer))?.compensation === 'two') return `${calibrationText(c)} — sliced with ${twoCompensationText(twoCompensation(off), slicerName(coreOf(machine.slicer)))}.`;
   if (machine.slicer) return `${calibrationText(c)} — sliced with ${xyCompensationText(xyCompensation(off))}.`;
   const tell = [off.hole_mm !== undefined ? `holes ${signed(off.hole_mm)} mm` : '', off.outside_mm !== undefined ? `outsides ${signed(off.outside_mm)} mm` : ''].filter(Boolean).join(', ');
   return `${calibrationText(c)}${tell ? ` — tell the slicer: ${tell}` : ''}.`;

@@ -1,7 +1,7 @@
 import { CircleCheck, Disc3, Drill, Layers, Link2, Plus, Ruler, Settings2, Slice, Warehouse, X, Zap, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { SLICER_NAME, coreOf } from '@core/slicing';
+import { coreOf, slicerName } from '@core/slicing';
 import { MACHINE_INFO, MACHINE_KINDS, calibrationText, type Machine, type MachineKind } from '@core/workshop';
 import { useApp, type WorkshopOpen } from '@/state/store';
 import { Tabs } from '@/ui/Tabs';
@@ -161,7 +161,7 @@ function MachineHero({ kind, machine }: { kind: MachineKind; machine?: Machine }
         {machine && printer && (
           <span className="wk-hero-marks">
             <Mark on={machine.calibrations.length > 0} icon={<Ruler size={12} />} text={machine.calibrations.length ? `Calibrated · ${machine.calibrations.map((c) => c.material).join(', ')}` : 'Not calibrated'} />
-            <Mark on={!!machine.slicer} icon={<Slice size={12} />} text={machine.slicer ? `${SLICER_NAME[coreOf(machine.slicer)]} profiles` : 'Generic profile'} />
+            <Mark on={!!machine.slicer} icon={<Slice size={12} />} text={machine.slicer ? `${slicerName(coreOf(machine.slicer))} profiles` : 'Generic profile'} />
             <Mark on={!!machine.link} icon={<Link2 size={12} />} text={machine.link ? 'Linked — files reach it' : 'No link to it'} />
           </span>
         )}

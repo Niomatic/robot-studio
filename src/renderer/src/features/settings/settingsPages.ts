@@ -33,7 +33,7 @@ export const CONNECTED_PAGES: PageInfo[] = [
   { id: 'agents', title: 'Agents', icon: Bot, about: 'How an AI agent connects to the studio, and what it can do once it has.' },
   { id: 'tools', title: 'Programs', icon: Wrench, about: 'The programs the studio works with on this computer: KiCad, the board compiler, clangd, Python.' },
   { id: 'libraries', title: 'Libraries', icon: Library, about: 'The libraries of standard parts, and the addresses more come from.' },
-  { id: 'addons', title: 'Add-ons', icon: Puzzle, about: 'What is one maker’s alone or not for everybody — a printer reached its maker’s own way — installed when you need it, never by default.' },
+  { id: 'addons', title: 'Add-ons', icon: Puzzle, about: 'What is one maker’s alone or not for everybody — another slicer, a printer reached its maker’s own way — part of Robot Studio’s code, added when you need it, never by default.' },
 ];
 
 export const pageInfo = (id: SettingsPage): PageInfo => [...PLACE_PAGES, ...CONNECTED_PAGES].find((page) => page.id === id) ?? PLACE_PAGES[0];

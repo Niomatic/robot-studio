@@ -19,6 +19,22 @@
           }
         ]
       }
+    },
+    {
+      "id": "robotstudio.orcaslicer",
+      "name": "OrcaSlicer",
+      "version": "1.0.0",
+      "description": "Slices printed parts with OrcaSlicer, for the printers PrusaSlicer has no profiles of — Bambu Lab's among those of some seventy makers: their own profiles, read from OrcaSlicer's own files; a number each for holes and outsides, so a calibration is met in full; and the bed plate named. OrcaSlicer itself is a program of its own, installed from its pinned official release when you ask for it. No file sliced with it has been printed.",
+      "manifest": "orcaslicer/addon.json",
+      "bytes": 26033,
+      "provides": {
+        "slicers": [
+          {
+            "id": "orcaslicer",
+            "name": "OrcaSlicer"
+          }
+        ]
+      }
     }
   ]
 }

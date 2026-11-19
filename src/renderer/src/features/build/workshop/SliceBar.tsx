@@ -2,7 +2,7 @@ import { CircleCheck, FolderOpen, Loader, Play, Send, Slice, TriangleAlert } fro
 import { useState, useSyncExternalStore } from 'react';
 import { slicePlan, type MakeGroup, type MakeItem, type ShopMachine } from '@core/build';
 import { printerLinkSpec, type SendResult } from '@core/printerLink';
-import { SLICER_NAME, coreOf, durationText, filamentFor, type SliceResult } from '@core/slicing';
+import { NO_SLICER, coreOf, durationText, filamentFor, slicerName, slicerSpec, type SliceResult } from '@core/slicing';
 import type { Machine } from '@core/workshop';
 import { request, useApp, useLookup } from '@/state/store';
 import type { ModuleLookup } from '@core/types';
@@ -21,8 +21,10 @@ export function useSliceOf(item: MakeItem, machine: Machine | undefined) {
     ? 'It has no exact solid to slice'
     : !machine
       ? 'The workshop has no 3D printer yet'
-      : !slicer.cores[coreOf(machine.slicer)].available
-        ? `${SLICER_NAME[coreOf(machine.slicer)]} is not installed: Workshop → the printer → Slicer`
+      : !slicer.cores[coreOf(machine.slicer)]?.available
+        ? slicerSpec(coreOf(machine.slicer))
+          ? `${slicerName(coreOf(machine.slicer))} is not installed: Workshop → the printer → Slicer`
+          : `Its profiles are of the slicer "${coreOf(machine.slicer)}", which comes with an add-on that is not added: Workshop → the printer → Slicer`
         : plan && !plan.generic && !plan.filament
           ? `${machine.name} names no filament profile for this material: Workshop → ${machine.name} → Slicer`
           : undefined;
@@ -91,6 +93,8 @@ export function sliceCounts(items: MakeItem[], machine: Machine, slices: SliceRe
  */
 export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGroup[] }) {
   const slicer = useSlicer();
+  // A slicer may come or go with an add-on: read again when the add-ons change.
+  useApp((s) => s.addons);
   const lookup = useLookup();
   const open = useApp((s) => s.setWorkshopDialog);
   const busy = useSlicing();
@@ -99,8 +103,10 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
   const toSlicer = () => open({ machine: machine.id, tab: 'slicer' });
   // The slicer this printer's profiles name; a printer without profiles is PrusaSlicer's.
   const core = coreOf(machine.slicer);
-  const status = slicer.cores[core];
-  const name = SLICER_NAME[core];
+  const status = slicer.cores[core] ?? NO_SLICER;
+  const name = slicerName(core);
+  // A slicer nothing here knows: its add-on is not added on this computer.
+  const known = !!slicerSpec(core);
   if (!status.available) {
     return (
       <div className="wk-row none">
@@ -108,14 +114,15 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
           <Slice size={17} />
         </span>
         <span className="wk-row-text">
-          <b>{name} is not on this computer</b>
+          <b>{known ? `${name} is not on this computer` : `${machine.name}'s slicer comes with an add-on that is not added`}</b>
           <i>
-            With it, Robot Studio slices these parts itself — print time, filament and the G-code for {machine.name}
-            {machine.slicer ? `, with its ${name} profiles` : ''}.
+            {known
+              ? `With it, Robot Studio slices these parts itself — print time, filament and the G-code for ${machine.name}${machine.slicer ? `, with its ${name} profiles` : ''}.`
+              : `Its profiles are of the slicer "${core}". Its Slicer tab offers the add-on; until it is added these parts are not sliced.`}
           </i>
         </span>
         <button className="btn sm" onClick={toSlicer}>
-          {status.installing ? 'Installing…' : `Install ${name}…`}
+          {status.installing ? 'Installing…' : known ? `Install ${name}…` : 'Open its Slicer tab…'}
         </button>
       </div>
     );
@@ -222,7 +229,7 @@ export function SliceLine({ item, result, stale, machine }: { item: MakeItem; re
         </span>
       )}
       {result.plate && (
-        <span className="bd-tag" title="OrcaSlicer heats the bed — and, on some printers, sets the first layer's height — for the plate it is told: the one the printer's profile names, else the first this filament is printed on. Put this plate on the printer.">
+        <span className="bd-tag" title={`${slicerName(result.core)} heats the bed — and, on some printers, sets the first layer's height — for the plate it is told: the one said in Workshop, else the one the printer's profile names, else the first this filament is printed on. Put this plate on the printer.`}>
           for a {result.plate}
         </span>
       )}
@@ -248,7 +255,7 @@ export function SliceLine({ item, result, stale, machine }: { item: MakeItem; re
       )}
       {result.warnings.map((w) => (
         <span key={w} className="wk-slice-warn">
-          {SLICER_NAME[result.core ?? 'prusaslicer']}: {w}
+          {slicerName(result.core)}: {w}
         </span>
       ))}
     </div>

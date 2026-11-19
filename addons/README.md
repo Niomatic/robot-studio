@@ -1,19 +1,26 @@
 # Robot Studio add-ons
 
-An add-on is something Robot Studio does that is **not everybody's**: one maker's printer, a machine's controller, a
-file format — code that would make the app heavier for all the people who never need it. It is not part of the app.
-It is installed on a computer when the person there needs it, and loaded only then.
+An add-on is something Robot Studio does that is **not everybody's**: another slicer, one maker's printer, a
+machine's controller, a file format — code that would make the app heavier for all the people who never need it. It
+is not part of the running app. It is added on a computer when the person there needs it, and loaded only then.
+
+**The official add-ons live here.** Their code is part of the project: every add-on we make ourselves is a folder of
+this one, beside the app's own code, in the same repository. They are all here, in order — and none of them runs
+until a person adds it. Adding one copies nothing and downloads nothing: it is used **in place**, from this folder,
+so it is always the version that came with this copy of the app. Which ones a person added (and took out again) is
+all that is written down, in the data folder of their computer.
 
 ## The three layers
 
 | Layer | What goes there | Where it lives |
 | --- | --- | --- |
 | **The app** | What every robot needs, and the contracts everything else plugs into: the workshop, slicing through a slicer, a file handed to a printer through a link, looking for printers on the network. | The app itself. |
-| **Programs** | A program the studio only runs: a slicer, a compiler, KiCad. | Outside the app: downloaded where it is used, a pinned release checked against its SHA-256, after the person's yes (`src/server/slicer/releases.ts`, `src/server/firmware/releases.ts`). |
-| **Add-ons** | Code that is one maker's alone, or heavy and not universal. | This folder, or any address that publishes one like it. Installed into the data folder, on need. |
+| **Programs** | A program the studio only runs: a slicer's executable, a compiler, KiCad. | Outside the app: downloaded where it is used, a pinned release checked against its SHA-256, after the person's yes (`src/server/slicer/releases.ts`, `src/server/firmware/releases.ts` — or the release an add-on's manifest pins). |
+| **Add-ons** | Code that is one maker's alone, or heavy and not universal. | This folder — the official ones, used in place once added. An add-on of somebody else's address is fetched into the data folder. |
 
 Before adding machine-specific code to the app, ask which layer it is. A printer's link that only one maker's printers
-speak is an add-on; a slicer is a program; "send a file to a printer" is the app.
+speak is an add-on; the code that talks to a second slicer is an add-on, and that slicer's executable is a program;
+"slice a part" and "send a file to a printer" are the app.
 
 ## What an add-on is
 
@@ -23,11 +30,21 @@ A folder with a manifest and code:
 bambu-lab/
   addon.json     the manifest
   index.mjs      the code: an ES module that exports activate(host)
+orcaslicer/
+  addon.json
+  index.mjs      the slicer's driver
+  profiles.mjs   a module of its own, imported by index.mjs
 ```
 
-and a source lists its add-ons in `index.json`. This folder is such a source: it can be published as it stands — at an
-https address, or as a GitHub repository — and added in Settings → Add-ons. The add-ons in the copy of this folder
-that sits beside the app are offered there too ("Beside Robot Studio"): offered, not installed.
+and a source lists its add-ons in `index.json`. This folder is the source called "Robot Studio's own" in Settings →
+Add-ons: what it lists is offered there, each with one button, **Add**. Nothing has to be published for that — the
+folder ships with the app. A person may also add the https address of another source; an add-on of such a source is
+fetched, every file held to its manifest, and kept in the data folder (`addons/<id>/`).
+
+| What there is | |
+| --- | --- |
+| `bambu-lab` | A Bambu Lab printer's link on the local network: FTP over TLS, its broker, its notices, its AMS. |
+| `orcaslicer` | OrcaSlicer as a second slicer: its profile files read, a part sliced through presets of a data folder of its own, the bed plate named; its program a pinned download. |
 
 ### The manifest (`addon.json`)
 
@@ -37,9 +54,9 @@ that sits beside the app are offered there too ("Beside Robot Studio"): offered,
 | `id` | Publisher and name in lowercase: `robotstudio.bambu-lab`. Never changes. |
 | `name`, `version`, `description` | What the person is shown. The version is three numbers; a higher one is offered as an update. |
 | `publisher`, `license` | Optional. |
-| `host` | The version of the host contract the code is written for (now `1`). An add-on for a newer contract is refused. |
+| `host` | The version of the host contract the code is written for (`1` knew printer links; `2`, now, also slicers). An add-on for a newer contract is refused. |
 | `main` | The `.mjs` file that is loaded. |
-| `files` | Every file of the add-on with its `bytes` and `sha256`. What is installed is what the manifest describes, to the byte; a file changed after it was installed is not run. |
+| `files` | Every file of the add-on with its `bytes` and `sha256`. What runs is what the manifest describes, to the byte: a file that differs is not run — of an official add-on too, so seal the folder after changing one. |
 | `provides` | What the add-on brings, **as data** (below). |
 
 `npm run addons` seals this folder: it writes the size and SHA-256 of every listed file into each manifest and writes
@@ -79,6 +96,35 @@ in the manifest; the code runs in the server only.
 - `fields` is what else a link holds: a line of text (with an optional `pattern`), or a short `list` of them. The
   window draws them, the core validates them, agents set them as `link.fields`.
 
+`slicers` — slicers beside PrusaSlicer, which is the app's own:
+
+```json
+{
+  "id": "orcaslicer",
+  "name": "OrcaSlicer",
+  "what": "one sentence: which printers it is for, what it does that PrusaSlicer does not",
+  "compensation": "two",
+  "example": { "vendor": "BBL", "model": "Bambu Lab P1S" },
+  "plates": [{ "name": "Textured PEI Plate", "is": "rough; PLA, PETG, ABS …" }],
+  "program": {
+    "version": "2.5.1", "source": "github.com/OrcaSlicer/OrcaSlicer", "licence": "AGPL-3.0",
+    "exe": "orca-slicer", "env": "ROBOT_STUDIO_ORCASLICER", "installed": ["OrcaSlicer"],
+    "assets": { "win32-x64": { "file": "….zip", "url": "https://…", "sha256": "…", "size": 201859696, "folder": "OrcaSlicer-2.5.1", "flat": true } }
+  }
+}
+```
+
+- `id` is what a printer's profiles name as their slicer (`slicer.core`); `prusaslicer` cannot be taken.
+- `compensation` says what a calibration is handed over as: `"one"` number for every wall, or `"two"` — one for
+  holes and one for outsides. `plates` are the bed plates the slicer names, in its own words: with them a printer
+  of the workshop can say which plate it carries.
+- `program` is the slicer itself, which is **not** part of the add-on: the name of its executable, where an
+  installer puts it (`installed`: folders under Program Files), the variable that may point at it (`env`,
+  `ROBOT_STUDIO_…`), and for each platform the pinned release — an https address, its size and its SHA-256; the
+  address has to begin with the `source` the person is told. The
+  app finds the program or, after the person's yes, downloads exactly that file and holds it to that checksum; an
+  add-on never downloads anything itself.
+
 ### The code, and the host contract
 
 ```js
@@ -92,34 +138,63 @@ export function activate(host) {
 }
 ```
 
+A slicer is handed over the same way:
+
+```js
+export function activate(host) {
+  host.slicer({
+    id: 'orcaslicer',                       // a slicer the manifest declares
+    async version(exe, tmp) { … },          // what the program at exe says it is; undefined when it is not this slicer
+    open(program, work) {                   // program: { exe, version }; work: a folder of the studio's to keep files in
+      return {
+        vendors() { … },                    // every maker with its printer models and nozzle variants
+        async printers(pick) { … },         // the printer profiles of a model, each with the bed it states
+        async choices(pick) { … },          // the print profiles of a printer, each with its filament profiles
+        async slice(job) { … return { warnings, options, plate }; },
+      };
+    },
+  });
+}
+```
+
+The job of a slice is in no slicer's words (`src/server/slicer/program.ts`): the printer's profiles by name, the part
+as an STL already turned onto the bed, the part's own settings (layers, walls, infill, supports, brim), what the
+calibration comes to, the plate said to be on the printer. The driver lays them over the slicer's profiles in the
+slicer's own words, starts the program, and says back what it laid over and what the slicer warned of.
+
 `src/server/addons/host.ts` is the contract, with every type. An add-on gets nothing but what the contract hands it:
 no project, no file of the person's, no key but the one of the printer a file is being sent to.
 
 - Plain JavaScript (`.mjs`) on Node's own modules. There is nothing to build and no `node_modules`: an add-on is
-  loaded as it is installed.
-- `activate` has ten seconds; it registers a driver for every kind the manifest declares, and for nothing else.
+  loaded as it is. It may have several modules of its own, each listed in `files`.
+- `activate` has ten seconds; it registers a driver for every link kind and every slicer the manifest declares, and
+  for nothing else.
 - A driver says what goes wrong in words a person can act on (`throw new Error(…)`), and what the person has to know
   of a success in `note`.
 
 ### A new kind of thing an add-on can bring
 
-Today an add-on brings printer links. A machine controller, a file format, a slicer adapter are added the same way,
-without changing what exists:
+Today an add-on brings printer links and slicers. A machine controller, a file format, a calibration routine are
+added the same way, without changing what exists:
 
 1. the declared half — a key of `AddonProvides` in `src/core/addons.ts`, validated there;
 2. the coded half — a method of `AddonHost` and its driver type in `src/server/addons/host.ts` (add, never change; raise
    `ADDON_HOST` when an add-on has to be able to tell);
-3. the service of the app that uses it asks `AddonService` for the driver, as `PrinterService` does;
+3. the service of the app that uses it asks `AddonService` for the driver, as `PrinterService` and `SlicerService` do;
 4. what the window shows of it is drawn from the declared half.
 
 ## What is promised, and what is not
 
-- An add-on is a **program**: once installed it runs on the person's computer with the studio's own rights. There is
-  no sandbox and no signature. It is installed by the person, in the window — or by an agent's request, which waits
-  for the person's yes and can only name an add-on of a source that is already there, never an address.
-- Every file is held to the size and SHA-256 its manifest gives, before it is written and again before it is
-  loaded. That guards against a damaged or half-fetched file, not against a publisher one should not have trusted.
-- An update that cannot be loaded leaves the version that was there. Taking an add-on out removes its files; a
-  printer keeps the link it had, which cannot be used until the add-on is installed again.
-- No address is built into the app: until one is named, add-ons are offered from the folder beside the app and from
-  the addresses a person adds.
+- An add-on is a **program**: once added it runs on the person's computer with the studio's own rights. There is
+  no sandbox and no signature. It is added by the person, in the window — or by an agent's request, which waits
+  for the person's yes every time and can only name an add-on of a source that is already there, never an address.
+- Every file is held to the size and SHA-256 its manifest gives, before it is used and again each time it is
+  loaded. That guards against a damaged, half-fetched or half-edited file, not against a publisher one should not
+  have trusted.
+- An official add-on is the one in this folder: there is no newer one to fetch, and it is updated with the app.
+  An add-on of an address is brought up when its source has a higher version; an update that cannot be loaded
+  leaves the version that was there.
+- Taking an add-on out makes it no part of the running app at once. An official one stays in this folder, to be
+  added again; one of an address is deleted. A printer keeps the link, the slicer profiles and the bed plate it
+  had, which are not used until the add-on is added again.
+- No address is built into the app, and none is needed: the official add-ons come with it.

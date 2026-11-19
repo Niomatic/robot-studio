@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { shopMachines, stepStatus, tooBig, type BuildPlan, type MakeGroup, type MakeItem } from './build';
 import { GAUGE, GAUGE_LENGTH, gaugeFeatures, gaugeMarks } from './gauge';
+import { setAddonSlicers } from './slicing';
 import { asMade, calibrationFor, calibrationText, compensation, fitOf, machineFor, normalizeCalibration, normalizeMachine, normalizeWorkshop, type Machine, type Workshop } from './workshop';
 
 const printer = (size = [250, 210, 220]): Machine => normalizeMachine({ name: 'Prusa MK4', kind: 'printer', size, nozzle_mm: 0.4, materials: ['PETG'] });
@@ -18,7 +19,12 @@ describe('a machine of the workshop', () => {
     expect(() => normalizeMachine({ name: 'Mill', kind: 'mill', size: [300, 200, 80], calibrations: calibrated.calibrations })).toThrow(/Only a 3D printer is calibrated/);
   });
 
-  it('keeps the bed plate a printer is said to carry: one of the plates there are, and a printer\'s alone', () => {
+  it('keeps the bed plate a printer is said to carry: one of the plates a slicer in effect names, and a printer\'s alone', () => {
+    // No slicer on this computer names plates (PrusaSlicer has none): a plate cannot be said, and why is said.
+    setAddonSlicers([]);
+    expect(() => normalizeMachine({ id: 'prusa-mk4', plate: 'High Temp Plate' }, printer())).toThrow(/none of the slicers on this computer does \(OrcaSlicer does: it comes as an add-on/);
+    // With a slicer that names plates in effect — an add-on's —, its plates are the words.
+    setAddonSlicers([{ id: 'orcaslicer', name: 'OrcaSlicer', what: 'A second slicer.', compensation: 'two', plates: [{ name: 'Textured PEI Plate', is: 'rough' }, { name: 'High Temp Plate', is: 'smooth' }, { name: 'Cool Plate', is: 'cool' }] }]);
     const plated = normalizeMachine({ id: 'prusa-mk4', plate: 'High Temp Plate' }, printer());
     expect(plated.plate).toBe('High Temp Plate');
     // A change that does not name it keeps it; null takes it away.
@@ -26,6 +32,12 @@ describe('a machine of the workshop', () => {
     expect(normalizeMachine({ id: 'prusa-mk4', plate: null }, plated).plate).toBeUndefined();
     expect(() => normalizeMachine({ id: 'prusa-mk4', plate: 'Glass' }, printer())).toThrow(/plate is the bed plate on a 3D printer: one of Textured PEI Plate/);
     expect(() => normalizeMachine({ name: 'Laser', kind: 'laser', size: [600, 400, 8], plate: 'Cool Plate' })).toThrow(/plate is the bed plate on a 3D printer/);
+    // The add-on taken out: the plate a printer has is kept — carried over by a change that does not name it, and
+    // read from the workshop's own file —, and cannot be said anew.
+    setAddonSlicers([]);
+    expect(normalizeMachine({ id: 'prusa-mk4', name: 'The Prusa' }, plated).plate).toBe('High Temp Plate');
+    expect(normalizeMachine(plated, undefined, true).plate).toBe('High Temp Plate');
+    expect(() => normalizeMachine({ id: 'prusa-mk4', plate: 'Cool Plate' }, plated)).toThrow(/none of the slicers on this computer does/);
   });
 
   it('opens what is well-formed of a workshop file, and forgets a choice that names nothing', () => {

@@ -66,10 +66,10 @@ import { LibraryService } from './library/LibraryService';
 import { discoverPrinters } from './printer/discover';
 import { PrinterService } from './printer/PrinterService';
 import { SlicerService } from './slicer/SlicerService';
-import { SLICER_CORES, type SlicerCore } from '@core/slicing';
+import { PRUSASLICER, type SlicerCore } from '@core/slicing';
 
 /** The slicer a request of the window names: PrusaSlicer when it names none, or one that is not a slicer. */
-const coreGiven = (core: unknown): SlicerCore => (SLICER_CORES.includes(core as SlicerCore) ? (core as SlicerCore) : 'prusaslicer');
+const coreGiven = (core: unknown): SlicerCore => (typeof core === 'string' && core ? core : PRUSASLICER.id);
 import { WorkshopService } from './workshop/WorkshopService';
 import { SerialMonitor, type LineEnding } from './serial/SerialMonitor';
 import { RunService } from './python/RunService';
@@ -233,16 +233,16 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
   mcpCtx.workshop = workshop;
   workshop.on('change', () => broadcast({ type: 'workshop', workshop: workshop.state }));
-  // PrusaSlicer, for the printed parts: found or installed, then run as background jobs.
-  const slicer = new SlicerService(store, kernel, solids, workshop, jobs, opts.dataDir);
+  // Add-ons (briefs 200, 202): what is one maker's alone, or not for everybody — added on this computer when the person needs it.
+  const addons = new AddonService(opts.dataDir, jobs, opts.addonsDir);
+  mcpCtx.addons = addons;
+  // The slicers, for the printed parts: found or installed, then run as background jobs. PrusaSlicer is the app's own; others come with add-ons.
+  const slicer = new SlicerService(store, kernel, solids, workshop, jobs, opts.dataDir, () => addons.slicerDrivers(), () => addons.start());
   mcpCtx.slicer = slicer;
   slicer.on('change', () => broadcast({ type: 'slicer', slicer: slicer.state }));
   // A printer added without profiles gets its maker's by itself, where the slicer is there and finds them (brief 185).
   workshop.on('change', () => void slicer.matchAll().catch(() => undefined));
   // A sliced file handed to its printer: a folder, or the printer's web interface on the local network.
-  // Add-ons (brief 200): what one maker's machines need, installed on this computer when the person needs it.
-  const addons = new AddonService(opts.dataDir, jobs, opts.addonsDir);
-  mcpCtx.addons = addons;
   const printers = new PrinterService(workshop, (moduleId, machine) => slicer.currentResult(moduleId, machine), jobs, opts.dataDir, (kind) => addons.linkDriver(kind));
   mcpCtx.printers = printers;
   void firmware.refresh();
@@ -347,7 +347,16 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   store.on('catalog', () => broadcast({ type: 'catalog', catalog: store.catalog, libraryErrors: store.libraryErrors }));
   libraries.on('change', () => broadcast({ type: 'libraries', libraries: libraries.state, data: libraries.data }));
   // Started here, once there is somebody to tell: a service made above starts nothing by itself.
-  addons.on('change', () => broadcast({ type: 'addons', addons: addons.state }));
+  let addonSlicers = '';
+  addons.on('change', () => {
+    broadcast({ type: 'addons', addons: addons.state });
+    // A slicer came or went with an add-on: the slicers are looked for again.
+    const now = addons.slicerDrivers().map((s) => s.spec.id).join(',');
+    if (now !== addonSlicers) {
+      addonSlicers = now;
+      void slicer.refresh().catch(() => undefined);
+    }
+  });
   void addons.start().catch((e) => console.error('[robot-studio] the add-ons could not be started:', e));
   store.on('activity', (entry) => broadcast({ type: 'activity', entry }));
   store.on('view', (action: 'fit') => broadcast({ type: 'view', action }));

@@ -2,19 +2,19 @@ import { createHash } from 'node:crypto';
 import { createWriteStream, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { once } from 'node:events';
-import type { SlicerCore } from '@core/slicing';
+import type { SlicerCore, SlicerProgramSpec } from '@core/slicing';
 import { runProcess } from '../firmware/process';
-import { managedSlicerDir, managedSlicerPath, slicerEnv } from './SlicerLocator';
-import { SLICER_RELEASES, slicerAsset } from './releases';
+import { managedSlicerDir, managedSlicerPath } from './SlicerLocator';
+import { assetFor } from './releases';
 
 /**
- * Installs the pinned release of a slicer into Robot Studio's own tools folder. The archive is written to disk
- * as it arrives and unpacked only after its size and SHA-256 match the pinned values.
+ * Installs the pinned release of a slicer's program into Robot Studio's own tools folder: the app's own slicer's,
+ * or the one an added add-on names in its manifest. The archive is written to disk as it arrives and unpacked
+ * only after its size and SHA-256 match the pinned values.
  */
-export async function installSlicer(toolsDir: string, core: SlicerCore, progress: (share: number | null, detail: string) => void, signal?: AbortSignal): Promise<string> {
-  const release = SLICER_RELEASES[core];
-  const asset = slicerAsset(core);
-  if (!asset) throw new Error(`Robot Studio has no pinned ${release.name} build for ${process.platform}-${process.arch}. Install ${release.name} ${release.version} yourself and point ${slicerEnv(core)} at its program.`);
+export async function installSlicer(toolsDir: string, core: SlicerCore, name: string, program: SlicerProgramSpec, progress: (share: number | null, detail: string) => void, signal?: AbortSignal): Promise<string> {
+  const asset = assetFor(program);
+  if (!asset) throw new Error(`Robot Studio has no pinned ${name} build for ${process.platform}-${process.arch}. Install ${name} ${program.version} yourself${program.env ? ` and point ${program.env} at its program` : ''}.`);
 
   const dir = managedSlicerDir(toolsDir, core);
   mkdirSync(dir, { recursive: true });
@@ -52,8 +52,8 @@ export async function installSlicer(toolsDir: string, core: SlicerCore, progress
   } finally {
     rmSync(archive, { force: true });
   }
-  const exe = managedSlicerPath(toolsDir, core);
-  if (!existsSync(exe)) throw new Error(`The archive did not contain ${release.name}.`);
-  progress(1, `Installed ${release.name} ${release.version}`);
+  const exe = managedSlicerPath(toolsDir, core, program);
+  if (!exe || !existsSync(exe)) throw new Error(`The archive did not contain ${name}.`);
+  progress(1, `Installed ${name} ${program.version}`);
   return exe;
 }
