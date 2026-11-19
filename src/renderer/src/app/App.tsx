@@ -3,6 +3,7 @@ import { ApprovalDialog } from '@/features/agent/ApprovalDialog';
 import { McpDialog } from '@/features/agent/McpDialog';
 import { LibrariesDialog } from '@/features/libraries/LibrariesDialog';
 import { HomeView } from '@/features/home/HomeView';
+import { SettingsView } from '@/features/settings/SettingsView';
 import { Outline } from '@/features/outline/Outline';
 import { ErrorBoundary } from '@/shell/ErrorBoundary';
 import { InsightPanel } from '@/shell/InsightPanel';
@@ -33,6 +34,7 @@ export function App() {
   const connected = useApp((s) => s.connected);
   const workspace = useApp((s) => s.workspace);
   const home = useApp((s) => s.home);
+  const settings = useApp((s) => s.settingsPage !== null && !client.view);
   const port = useApp((s) => s.info?.port);
   useShortcuts();
 
@@ -48,15 +50,15 @@ export function App() {
       {own ? <WindowBar view={own} /> : <TopBar />}
       <main className="stage">
         <div className="workspace">
-          <ErrorBoundary name={home ? 'Home' : 'This place'} resetKey={home ? 'home' : workspace}>
-            {home ? <HomeView /> : file ? <FileWindow file={file} /> : editor ? <EditorWindow view={editor} /> : <View />}
+          <ErrorBoundary name={home ? 'Home' : settings ? 'Settings' : 'This place'} resetKey={home ? 'home' : settings ? 'settings' : workspace}>
+            {home ? <HomeView /> : settings ? <SettingsView /> : file ? <FileWindow file={file} /> : editor ? <EditorWindow view={editor} /> : <View />}
           </ErrorBoundary>
         </div>
       </main>
       {/* On the Home page no panel floats: there is no place under it. */}
       {/* The outline belongs to building the robot: in control mode it is put away, so the robot can be watched (brief 139). */}
       {/* The window of one sub-assembly has that sub-assembly's outline; a part by itself has its details instead. */}
-      {!home && workspace === 'assembly' && !(editor && 'part' in editor) && (
+      {!home && !settings && workspace === 'assembly' && !(editor && 'part' in editor) && (
         <ErrorBoundary name="The outline">
           <Outline root={editor && 'assembly' in editor ? editor.assembly : undefined} />
         </ErrorBoundary>

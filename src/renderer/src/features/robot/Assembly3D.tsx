@@ -1,5 +1,5 @@
 import { GizmoHelper, GizmoViewport, OrbitControls } from '@react-three/drei';
-import { VIEW_MOUSE } from '@/three/viewMouse';
+import { useZoomSpeed, VIEW_MOUSE } from '@/three/viewMouse';
 import { Canvas, type ThreeEvent } from '@react-three/fiber';
 import { Boxes } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -57,6 +57,7 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
   const project = useApp((s) => s.project)!;
   const workspace = useApp((s) => s.workspace);
   const theme = useApp((s) => s.theme);
+  const zoomSpeed = useZoomSpeed(0.9);
   const selection = useApp((s) => s.selection);
   const pickedAssembly = useApp((s) => s.selectedAssembly);
   const openedAssembly = useApp((s) => s.focusAssembly);
@@ -247,7 +248,7 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
             <meshBasicMaterial color="#ff4d57" depthTest={false} transparent opacity={0.9} />
           </mesh>
         ))}
-        <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={0.9} mouseButtons={VIEW_MOUSE} />
+        <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={zoomSpeed} mouseButtons={VIEW_MOUSE} />
         <CameraRig bounds={bounds} fitSignal={fitSignal} projection={projection} />
         <ViewKeys />
         <ViewRender realistic={realistic} />

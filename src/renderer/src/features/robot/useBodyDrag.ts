@@ -7,6 +7,7 @@ import type { Vec3 } from '@core/types';
 import { useApp, useLookup } from '@/state/store';
 import { continued, grabTravel } from '@/features/robot/bodyTravel';
 import { usePosePreview } from '@/features/robot/useJointPose';
+import { settingNow } from '@/state/settings';
 
 /** Smaller cursor movements than this are a click, not a drag (px). */
 const SLOP = 3;
@@ -90,7 +91,8 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, carried: 
         const now = grabTravel(joint.type, pivot, direction, grabbed, raycaster.ray);
         if (now === null) return;
         travelled = joint.type === 'revolute' ? continued(now, travelled) : now;
-        const step = useApp.getState().snap ? 5 : 1;
+        // Snap steps are the person's settings — or the project's (brief 177): degrees for a turning joint, mm for a sliding one.
+        const step = useApp.getState().snap ? settingNow(joint.type === 'revolute' ? 'robot.snapJoint' : 'robot.snapMove') : 1;
         pose.show({ [mate.id]: Math.min(joint.max, Math.max(joint.min, Math.round((joint.value + travelled) / step) * step)) });
       };
       const up = () => {

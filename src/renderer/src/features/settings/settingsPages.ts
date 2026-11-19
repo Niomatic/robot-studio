@@ -1,0 +1,54 @@
+import { Bot, Library, Printer, SlidersHorizontal, Wrench, type LucideIcon } from 'lucide-react';
+import { SETTINGS, type SettingSection } from '@core/settings';
+import { workspaceInfo } from '@/app/workspaces';
+import type { SettingsPage } from '@/state/store';
+
+export interface PageInfo {
+  id: SettingsPage;
+  title: string;
+  icon: LucideIcon;
+  /** One line under its title: what is set there. */
+  about: string;
+}
+
+const place = (id: Parameters<typeof workspaceInfo>[0]) => workspaceInfo(id).icon;
+
+/**
+ * The pages of the Settings place (brief 177). Above the line: General, then the places that have settings, in the order
+ * of the top bar. Below it: what the studio connects to and works with — where 3D printers and the other machines it
+ * will drive are set up once it drives them, each kind a page that lists the ones the person has.
+ */
+export const PLACE_PAGES: PageInfo[] = [
+  { id: 'general', title: 'General', icon: SlidersHorizontal, about: 'How the studio looks, what it opens on, how the mouse wheel zooms.' },
+  { id: 'robot', title: 'Robot', icon: place('assembly'), about: 'The 3D design: how far parts snap, how the robot is drawn, control mode.' },
+  { id: 'schematic', title: 'Schematic', icon: place('schematic'), about: 'How a sheet opens and how the wires you draw turn.' },
+  { id: 'pcb', title: 'PCB', icon: place('pcb'), about: 'What a new board starts with, and what the board shows as you zoom in.' },
+  { id: 'code', title: 'Code', icon: place('code'), about: 'The code editor: its font, long lines, the minimap, parameter names.' },
+  { id: 'build', title: 'Build', icon: place('build'), about: 'Where the files to build the robot are written.' },
+];
+
+export const CONNECTED_PAGES: PageInfo[] = [
+  { id: 'agents', title: 'Agents', icon: Bot, about: 'How an AI agent connects to the studio, and what it can do once it has.' },
+  { id: 'tools', title: 'Programs', icon: Wrench, about: 'The programs the studio works with on this computer: KiCad, the board compiler, clangd, Python.' },
+  { id: 'libraries', title: 'Libraries', icon: Library, about: 'The libraries of standard parts, and the addresses more come from.' },
+];
+
+/** Shown under the line as what comes there, never as a page: printing is not built yet (roadmap 21). */
+export const PLANNED = { title: '3D printers', icon: Printer, about: 'When printing is built, each printer you have is set up here — its bed, nozzle, materials and calibration — and a part is sent to it from Build.' };
+
+export const pageInfo = (id: SettingsPage): PageInfo => [...PLACE_PAGES, ...CONNECTED_PAGES].find((page) => page.id === id) ?? PLACE_PAGES[0];
+
+/** The settings of the table on a page, by the heading they stand under, in order. */
+export function pageGroups(section: SettingSection): { group: string; defs: typeof SETTINGS }[] {
+  const groups: { group: string; defs: typeof SETTINGS }[] = [];
+  for (const def of SETTINGS.filter((d) => d.section === section)) {
+    const last = groups.at(-1);
+    if (last?.group === def.group) last.defs.push(def);
+    else groups.push({ group: def.group, defs: [def] });
+  }
+  return groups;
+}
+
+export const isSection = (page: SettingsPage): page is SettingSection => PLACE_PAGES.some((p) => p.id === page);
+/** A page with settings a project may set for itself: it offers All projects / This project. */
+export const pageHasProjectSettings = (page: SettingsPage): boolean => SETTINGS.some((def) => def.section === page && def.project);

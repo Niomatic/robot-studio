@@ -22,9 +22,9 @@ export function padBox(pad: Pick<PcbPad, 'size' | 'rotation' | 'shape'>): [numbe
 }
 
 /** A name along a straight piece of track: where it stands, its turn (kept upright), its size — or null if it would not fit or not be read. */
-export function segmentLabel(from: Vec2, to: Vec2, width: number, text: string, scale: number): { at: Vec2; angle: number; size: number } | null {
+export function segmentLabel(from: Vec2, to: Vec2, width: number, text: string, scale: number, readable = READABLE_PX): { at: Vec2; angle: number; size: number } | null {
   const dx = to[0] - from[0], dy = to[1] - from[1], length = Math.hypot(dx, dy), size = width * .62;
-  if (size * scale < READABLE_PX || length < text.length * size * CHAR + 2 * size) return null;
+  if (size * scale < readable || length < text.length * size * CHAR + 2 * size) return null;
   let angle = Math.atan2(dy, dx) * 180 / Math.PI;
   // Upright: never upside down; an upright track reads from bottom to top.
   if (angle >= 90) angle -= 180;

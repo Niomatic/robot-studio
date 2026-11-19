@@ -45,6 +45,7 @@ import { frameSchematic } from '@/features/wiring/schematicCamera';
 import { projectForSchematicScope, scopeKey, type SchematicScope } from '@core/schematicScope';
 import '@/features/wiring/sheetView.css';
 import { SheetSpotlight } from './SheetSpotlight';
+import { settingNow } from '@/state/settings';
 
 const places = new Map<string, { x: number; y: number; k: number; fitted: boolean }>();
 /** A page without notes: one value, so that what depends on the notes is not worked out again. */
@@ -88,12 +89,12 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const noteDrag = useNoteDrag(sheet.toSheet);
   const shapeDrag = useNoteDrag(sheet.toSheet);
   // Every pin is shown until the person asks for the connected ones only (the owner, 2026-11-15).
-  const [allPins, setAllPins] = useState(true);
+  const [allPins, setAllPins] = useState(() => settingNow('schematic.pins') === 'all');
   const [from, setFrom] = useState<PinRef | null>(null);
   // The corners of a wire being drawn from `from`, where the empty sheet was clicked (brief 166).
   const [bends, setBends] = useState<Vec2[]>([]);
   // A wire drawn with 45° corners (brief 166, S3b): Shift+Space switches while drawing, as in Altium; kept for the next wire.
-  const [slant, setSlant] = useState(false);
+  const [slant, setSlant] = useState(() => settingNow('schematic.wireCorners') === 'diagonal');
   const [note, setNote] = useState<string | null>(null);
   // A line, an arrow or a rectangle picked, and one being drawn from its first point (brief 166, S2).
   const [shape, setShape] = useState<string | null>(null);

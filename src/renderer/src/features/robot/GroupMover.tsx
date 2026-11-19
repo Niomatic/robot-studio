@@ -5,6 +5,7 @@ import { DEG2RAD } from '@core/math';
 import { dispatch, useApp } from '@/state/store';
 import type { Mover } from '@/features/robot/mover';
 import { usePoseLayer } from '@/features/robot/pose/PoseLayer';
+import { useSetting } from '@/state/settings';
 
 /**
  * Parts that move as one — everything fixed together, or a whole sub-assembly. The gizmo
@@ -16,6 +17,8 @@ import { usePoseLayer } from '@/features/robot/pose/PoseLayer';
 export function GroupMover({ mover }: { mover: Extract<Mover, { kind: 'group' }> }) {
   const mode = useApp((s) => s.transformMode);
   const snap = useApp((s) => s.snap);
+  const snapMove = useSetting('robot.snapMove');
+  const snapTurn = useSetting('robot.snapTurn');
   const layer = usePoseLayer();
   const pivot = useMemo(() => new THREE.Group(), []);
   // The group as it is now, for what is called later than it was made.
@@ -57,7 +60,7 @@ export function GroupMover({ mover }: { mover: Extract<Mover, { kind: 'group' }>
   return (
     <>
       <primitive object={pivot} />
-      <TransformControls object={pivot} mode={mode} size={0.85} space={mode === 'rotate' ? 'local' : 'world'} translationSnap={snap ? 1 : null} rotationSnap={snap ? 15 * DEG2RAD : null} onObjectChange={follow} onMouseUp={commit} />
+      <TransformControls object={pivot} mode={mode} size={0.85} space={mode === 'rotate' ? 'local' : 'world'} translationSnap={snap ? snapMove : null} rotationSnap={snap ? snapTurn * DEG2RAD : null} onObjectChange={follow} onMouseUp={commit} />
     </>
   );
 }

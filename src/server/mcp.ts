@@ -18,6 +18,8 @@ import type { WireService } from './wires/WireService';
 import type { LanguageService } from './language/LanguageService';
 import type { SerialMonitor } from './serial/SerialMonitor';
 import type { RunService } from './python/RunService';
+import type { SettingsService } from './settings/SettingsService';
+import { registerSettingsTools } from './mcp/settingsTools';
 import { registerRunTools } from './mcp/runTools';
 import { registerSerialTools } from './mcp/serialTools';
 import { registerClearanceTools } from './mcp/clearanceTools';
@@ -97,6 +99,8 @@ export type ToolRegistrar = <S extends z.ZodRawShape>(
 
 export interface McpContext {
   store: ProjectStore;
+  /** The person's own settings (brief 177); absent in tests that build a context without them — every setting then follows its default. */
+  settings?: SettingsService;
   solids: SolidService;
   samples: SampleService;
   /** The projects opened lately (the Home page's list); absent in contexts built without one. */
@@ -203,6 +207,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
 
   // The order of these calls is the order of the tool list, for agents and in the UI.
   registerProjectTools(tool, ctx, run);
+  registerSettingsTools(tool, ctx, run);
   registerPackageTools(tool, ctx);
   registerRecentTools(tool, ctx);
   registerJobTools(tool, ctx);

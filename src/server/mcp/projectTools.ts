@@ -47,7 +47,7 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
   tool(
     'new_project',
     { description: 'Start an empty project in a new file. The current project stays saved on disk and can be reopened by the user.', write: true, input: { name: z.string().optional() } },
-    (a) => ({ file: store.newProject(a.name, 'mcp'), name: store.project.name }),
+    (a) => ({ file: store.newProject(a.name, 'mcp', ctx.settings?.inEffect()), name: store.project.name }),
   );
 
   tool(

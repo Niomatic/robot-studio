@@ -6,6 +6,7 @@ import { JointsPanel } from '@/features/inspector/JointsPanel';
 import { PickedFace } from '@/features/inspector/sections/PickedFace';
 import type { RobotScope } from '@/features/robot/Assembly3D';
 import type { Mover } from '@/features/robot/mover';
+import { useSetting } from '@/state/settings';
 
 /**
  * The few tools of the 3D view, in one row under the robot. Only what the moment needs:
@@ -31,6 +32,8 @@ export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void
   const picked = !alone && (selection.length > 0 || !!selectedAssembly);
   const mode = useApp((s) => s.transformMode);
   const snap = useApp((s) => s.snap);
+  const snapMove = useSetting('robot.snapMove');
+  const snapTurn = useSetting('robot.snapTurn');
   const pickMode = useApp((s) => s.pickMode);
   const setMode = useApp((s) => s.setTransformMode);
   const toggleSnap = useApp((s) => s.toggleSnap);
@@ -81,7 +84,7 @@ export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void
                 <Rotate3d size={14} /> Rotate
               </button>
             </div>
-            <button className={`tool ${snap ? 'on' : ''}`} title="Snap: 1 mm / 15°" onClick={toggleSnap}>
+            <button className={`tool ${snap ? 'on' : ''}`} title={`Snap: ${snapMove} mm / ${snapTurn}° — the steps are in Settings`} onClick={toggleSnap}>
               <Magnet size={15} /> Snap
             </button>
           </>

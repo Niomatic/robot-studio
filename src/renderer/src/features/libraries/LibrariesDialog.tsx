@@ -85,18 +85,40 @@ function Offer({ offer, busy, onInstall }: { offer: LibraryOffer; busy: boolean;
 export function LibrariesDialog() {
   const open = useApp((s) => s.librariesDialog);
   const setOpen = useApp((s) => s.setLibrariesDialog);
+  if (!open) return null;
+  return (
+    <div className="backdrop" onMouseDown={() => setOpen(false)}>
+      <div className="dialog libraries-dialog" role="dialog" aria-label="Libraries" onMouseDown={(e) => e.stopPropagation()}>
+        <div className="dialog-head">
+          <Library size={17} />
+          <h2>Libraries</h2>
+          <span className="grow" />
+          <button className="icon-btn" title="Close (Esc)" onClick={() => setOpen(false)}>
+            <X size={16} />
+          </button>
+        </div>
+        <div className="dialog-body">
+          <LibrariesBody />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The libraries in effect and the sources of more: the dialog's body, and a page of Settings (brief 177). Showing it reads the sources again. */
+export function LibrariesBody() {
   const libraries = useApp((s) => s.libraries);
   const toast = useApp((s) => s.toast);
   const [address, setAddress] = useState('');
   /** What is being fetched or changed: a key per button, so only that one waits. */
   const [busy, setBusy] = useState<string | null>(null);
 
-  // Opening the dialog reads the sources again: what they offer may have changed.
+  // Showing the libraries reads the sources again: what they offer may have changed.
   useEffect(() => {
-    if (open) void request('library.state', { refresh: true });
-  }, [open]);
+    void request('library.state', { refresh: true });
+  }, []);
 
-  if (!open || !libraries) return null;
+  if (!libraries) return null;
 
   const run = async (key: string, work: () => Promise<unknown>) => {
     setBusy(key);
@@ -118,17 +140,7 @@ export function LibrariesDialog() {
     });
 
   return (
-    <div className="backdrop" onMouseDown={() => setOpen(false)}>
-      <div className="dialog libraries-dialog" role="dialog" aria-label="Libraries" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="dialog-head">
-          <Library size={17} />
-          <h2>Libraries</h2>
-          <span className="grow" />
-          <button className="icon-btn" title="Close (Esc)" onClick={() => setOpen(false)}>
-            <X size={16} />
-          </button>
-        </div>
-        <div className="dialog-body">
+    <>
           <p>Standard parts come in libraries: a bearing is found by the code printed on it, a screw by its standard and size, a resistor by its value and package. The ones below ship with Robot Studio; more are added from an address where libraries are published.</p>
 
           <h4>In Robot Studio</h4>
@@ -188,8 +200,6 @@ export function LibrariesDialog() {
             </button>
           </form>
           <p className="lib-hint">The address of an index.json, of the folder it is in, or of a GitHub repository. A library is data, not a program: it is checked — its form, and every part it makes — before it is used.</p>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }

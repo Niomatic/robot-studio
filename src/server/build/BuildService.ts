@@ -37,8 +37,17 @@ export class BuildService {
     return { folder: this.folder(), chosen: this.parent !== null, last: this.last?.folder === this.folder() ? this.last : null };
   }
 
-  folder(parent = this.parent ?? this.exportsDir): string {
+  /** The folder the person's settings name for builds (brief 177); '' = the app's exports folder. */
+  defaultParent: () => string = () => '';
+
+  folder(parent = this.parent ?? this.settledParent()): string {
     return join(parent, buildFolderName(this.store.project.name));
+  }
+
+  /** The folder of the settings while it is there; a folder that went (an unplugged drive) gives the exports folder back. */
+  private settledParent(): string {
+    const parent = this.defaultParent();
+    return parent && existsSync(parent) && statSync(parent).isDirectory() ? parent : this.exportsDir;
   }
 
   /** Where the build goes from now on: inside this existing folder. */

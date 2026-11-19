@@ -6,6 +6,8 @@ import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import type { Theme } from '@core/types';
 import { jetbrainsRules } from './editor/keybindings';
 import { registerLanguages } from './editor/languages';
+import { settingNow } from '@/state/settings';
+import { useApp } from '@/state/store';
 
 /**
  * Monaco — the editor of VS Code — set up once for the studio: every editing feature, the two
@@ -107,17 +109,14 @@ export const languageId = (language: EditorLanguage): string => language;
 export function editorOptions(): monaco.editor.IStandaloneEditorConstructionOptions {
   return {
     automaticLayout: true,
-    minimap: { enabled: false },
     fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--mono').trim(),
-    fontSize: 13,
-    lineHeight: 20,
+    ...settingOptions(),
     tabSize: 2,
     scrollBeyondLastLine: true,
     renderLineHighlight: 'line',
     fixedOverflowWidgets: true,
     glyphMargin: true,
     'semanticHighlighting.enabled': true,
-    inlayHints: { enabled: 'on' },
     codeLens: true,
     stickyScroll: { enabled: true },
     bracketPairColorization: { enabled: false },
@@ -125,6 +124,28 @@ export function editorOptions(): monaco.editor.IStandaloneEditorConstructionOpti
   };
 }
 
-if (import.meta.hot) import.meta.hot.dispose(() => keys.dispose());
+/** What the person's settings say of the editor (brief 177): its font, wrapping, the minimap, parameter names in calls. */
+function settingOptions(): monaco.editor.IEditorOptions {
+  const size = settingNow('code.fontSize');
+  return {
+    fontSize: size,
+    lineHeight: Math.round(size * 1.54),
+    wordWrap: settingNow('code.wordWrap') ? 'on' : 'off',
+    minimap: { enabled: settingNow('code.minimap') },
+    inlayHints: { enabled: settingNow('code.parameterHints') ? 'on' : 'off' },
+  };
+}
+
+// A setting changed in the Settings place reaches every editor that is open, at once.
+const editorKey = (): string => JSON.stringify(settingOptions());
+let applied = editorKey();
+const stopFollowing = useApp.subscribe(() => {
+  const now = editorKey();
+  if (now === applied) return;
+  applied = now;
+  for (const editor of monaco.editor.getEditors()) editor.updateOptions(settingOptions());
+});
+
+if (import.meta.hot) import.meta.hot.dispose(() => { keys.dispose(); stopFollowing(); });
 
 export { monaco };

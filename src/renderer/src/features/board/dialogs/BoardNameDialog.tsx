@@ -5,6 +5,7 @@ import { BoardLengthInput } from './BoardLengthInput';
 import type { Project } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
 import { PcbModal } from './PcbModal';
+import { newBoardSettings } from '@/state/settings';
 
 interface Props { project: Project; boardId?: string; close(): void }
 export function BoardNameDialog({ project, boardId, close }: Props) {
@@ -17,7 +18,7 @@ export function BoardNameDialog({ project, boardId, close }: Props) {
     if (!current || current.id !== source) { setError('The project changed. Reopen this dialog.'); return; }
     if (boardId && projectBoards(current).find((board) => board.id === boardId)?.name !== initial) { setError('This board was renamed or removed elsewhere. Reopen this dialog.'); return; }
     setBusy(true);
-    const result = boardId ? await dispatch({ type: 'board.update', id: boardId, patch: { name: name.trim() } }) : await dispatch<{ id: string }>({ type: 'board.create', name: name.trim(), width, height });
+    const result = boardId ? await dispatch({ type: 'board.update', id: boardId, patch: { name: name.trim() } }) : await dispatch<{ id: string }>({ type: 'board.create', name: name.trim(), width, height, ...newBoardSettings() });
     setBusy(false);
     if (result && useApp.getState().project?.id === source) { if (!boardId && typeof result.id === 'string') useApp.getState().setBoardId(result.id); close(); }
   };

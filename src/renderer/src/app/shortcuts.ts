@@ -29,7 +29,18 @@ export function useShortcuts(): void {
         else s.setAddDialog(null);
         return;
       }
+      // Settings (brief 177): Ctrl+, opens them from anywhere, as in JetBrains' IDEs and VS Code.
+      if ((e.ctrlKey || e.metaKey) && e.key === ',' && !client.view) {
+        e.preventDefault();
+        s.openSettings(s.settingsPage ? null : undefined);
+        return;
+      }
       if (typing(e.target as HTMLElement | null)) return;
+      // Settings stand in place of the place: Escape goes back, nothing else reaches what is behind them.
+      if (s.settingsPage) {
+        if (e.key === 'Escape') s.openSettings(null);
+        return;
+      }
       // On the Home page there is no place to act on: Escape goes back, a number goes to that place.
       if (s.home) {
         if (e.key === 'Escape') s.setHome(false);

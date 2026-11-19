@@ -1,6 +1,6 @@
 import { OrbitControls } from '@react-three/drei';
 import type { PcbGraphicLayer } from '@core/pcbGraphics';
-import { VIEW_MOUSE } from '@/three/viewMouse';
+import { useZoomSpeed, VIEW_MOUSE } from '@/three/viewMouse';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo } from 'react';
 import { ACESFilmicToneMapping, Color, PCFSoftShadowMap } from 'three';
@@ -49,6 +49,7 @@ function BoardBackground({ color }: { color: string }) {
 /** Mount only in 3D mode: idle boards render on demand and never run robot simulation. */
 export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view = 'isometric', viewRevision = 0, xray = false, showBodies = true, showCopper = true, showHoles = true, showReferences = true, visibleLayers, hiddenGraphicLayers, realistic = false, onMissed, hideCallout = false, onOpen, onCode, onDetails, onCloseCallout }: Pcb3DProps) {
   const theme = useApp((state) => state.theme);
+  const zoomSpeed = useZoomSpeed();
   const pcb = boardLayout(project, boardId), units = pcbUnits(pcb), { units: _units, ...physical } = pcb;
   const inputKey = JSON.stringify({ id: project.id, boardId, pcb: physical, parts: partsForBoard(project, boardId).map((part) => ({ id: part.id, name: part.name, module: lookup(part.moduleId) })) });
   const scene = useMemo(() => projectBoardScene(project, lookup, boardId), [inputKey]);
@@ -62,7 +63,7 @@ export function Pcb3D({ project, boardId, lookup, selection = [], onSelect, view
     <Canvas aria-label="Interactive 3D PCB review" frameloop="demand" shadows={{ type: PCFSoftShadowMap }} gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1 }} dpr={[1, 1.75]} camera={{ position: [160, -200, 170], up: [0, 0, 1], fov: 38, near: 0.01, far: 10000 }} onPointerMissed={(event) => { if (event.button === 0 && event.target instanceof HTMLCanvasElement) onMissed?.(); }}>
       <BoardBackground color={realistic ? STUDIO[theme].background : PCB_STUDIO[theme].background} />
       {realistic ? <RealisticStudio theme={theme} bounds={bounds} floor={floor} /> : <BoardStudio board={scene} theme={theme} />}
-      <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={2} maxDistance={100000} mouseButtons={VIEW_MOUSE} />
+      <OrbitControls makeDefault enableDamping dampingFactor={0.12} minDistance={2} maxDistance={100000} zoomSpeed={zoomSpeed} mouseButtons={VIEW_MOUSE} />
       <BoardCamera scene={scene} cameraKey={`${project.id}:${boardId}`} view={view} viewRevision={viewRevision} />
       <BoardContents scene={scene} selection={selection} onSelect={onSelect} showBodies={showBodies} showCopper={showCopper} showHoles={showHoles} showReferences={showReferences} visibleLayers={layers} xray={xray} hiddenGraphicLayers={hiddenGraphicLayers} realistic={realistic} callout={callout} onOpen={onOpen} onCode={onCode} onDetails={onDetails} onCloseCallout={onCloseCallout} />
       {realistic && <ViewRender realistic ao={BOARD_AO} />}

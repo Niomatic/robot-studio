@@ -19,6 +19,7 @@ import { SchematicModal } from '@/features/wiring/SchematicModal';
 import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
 import { SCHEMATIC_ADD_KINDS, type SchematicAddKind } from '@/features/wiring/schematicUi';
 import type { SchematicAddOptions } from '@/features/wiring/SchematicDialogs';
+import { newBoardSettings } from '@/state/settings';
 
 /** One explicit creation dialog; all six kinds use existing shared commands. `options` come from a right-click: a board and page, the point, a family (brief 166). */
 export function SchematicAddDialog({ close, initialKind = 'board', options = {} }: { close(): void; initialKind?: SchematicAddKind; options?: SchematicAddOptions }) {
@@ -69,7 +70,7 @@ export function SchematicAddDialog({ close, initialKind = 'board', options = {} 
     if (!valid) return;
     setBusy(true);
     if (kind === 'board') {
-      const result = await dispatch<{ id: string }>({ type: 'board.create', name: name.trim() });
+      const result = await dispatch<{ id: string }>({ type: 'board.create', name: name.trim(), ...newBoardSettings() });
       if (result) { select([]); navigate({ section: 'boards', boardId: result.id, sheetId: 'SCH1', assemblyId: null }); close(); }
     } else if (kind === 'sheet') {
       const result = await dispatch<{ sheetId: string }>({ type: 'schematic.sheet.create', boardId, name: name.trim() });

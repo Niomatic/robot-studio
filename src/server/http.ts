@@ -65,6 +65,7 @@ import { RunService } from './python/RunService';
 import { ProjectStore } from './store';
 import { WindowService, type WindowClient } from './windows/WindowService';
 import { Jobs } from './jobs/Jobs';
+import { SettingsService } from './settings/SettingsService';
 
 export type FileKind = 'project' | 'archive' | 'step' | 'stl' | 'pdf' | 'svg' | 'dxf';
 
@@ -160,6 +161,8 @@ function listen(server: Server, port: number): Promise<number> {
 
 export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const store = new ProjectStore(opts.dataDir);
+  // The person's own settings, for every project (brief 177); a project's own are in the project.
+  const settings = new SettingsService(opts.dataDir);
   store.generator = `Robot Studio ${opts.version}`;
   const hooks = opts.hooks ?? {};
   const wss = new WebSocketServer({ noServer: true });
@@ -192,6 +195,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const recent = new RecentProjects(store, opts.dataDir);
   // Everything it takes to build the robot, written into one folder (the Build place).
   const build = new BuildService(store, solids, board, firmware, solids.exportsDir, drawings);
+  build.defaultParent = () => settings.values['build.folder'] ?? '';
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
   const travel = new JointSweepAnalyzer(interference);
   const motions = new MotionSweep(interference);
@@ -208,7 +212,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   // The machines of this computer's workshop, and a printer's calibrations (brief 174): not part of a project.
   const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
   mcpCtx.workshop = workshop;
@@ -319,6 +323,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   diagnostics.on('change', () => broadcast({ type: 'diagnostics', state: diagnostics.state }));
   drc.on('result', (boardId: string, result: PcbDrcResult | null) => broadcast({ type: 'drc', boardId, result }));
   erc.on('result', (result: SchematicErcResult | null) => broadcast({ type: 'erc', result }));
+  settings.on('change', () => broadcast({ type: 'settings', settings: settings.values }));
   // Progress comes many times a second; the windows hear of it at most every 100 ms, and at once when the list empties.
   let jobsTimer: NodeJS.Timeout | null = null;
   const sendJobs = () => { jobsTimer = null; broadcast({ type: 'jobs', jobs: jobs.list }); };
@@ -367,7 +372,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       const code = p.code && parseView(`file:${p.code.partId}:${p.code.path}`) ? { partId: p.code.partId, path: p.code.path, line: Number(p.code.line) || 1 } : undefined;
       windows.show(p.workspace, { origin: 'window', focus: true, code });
     },
-    'project.new': (p: { name?: string }) => store.newProject(p?.name, 'ui'),
+    // The person's settings (brief 177): set from the Settings place; a project's own go through dispatch (settings.project).
+    'settings.set': (p: { values: unknown }) => settings.set(p?.values),
+    'settings.chooseFolder': async (p: { title?: string }) => {
+      if (!hooks.pickFolder) throw new Error('Choosing a folder needs the desktop app. Type its full path instead.');
+      const folder = await hooks.pickFolder(settings.values['build.folder'] || undefined, p?.title ?? 'Choose a folder');
+      return folder ? { folder } : { cancelled: true };
+    },
+    'project.new': (p: { name?: string }) => store.newProject(p?.name, 'ui', settings.inEffect()),
     'project.sample': (p: { id?: string }) => samples.open(p?.id, 'ui'),
     // The project as its package: what the Project place lists, and one of its files as it would be saved now.
     'project.files': () => store.listing(),
@@ -577,7 +589,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
   /** Everything a window needs to draw the studio. Sent when a socket connects, and again whenever the window asks. */
   const greet = (ws: WebSocket) =>
-    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, jobs: jobs.list, drc: drc.all, erc: erc.current, ...store.state });
+    send(ws, { type: 'hello', info, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, jobs: jobs.list, drc: drc.all, erc: erc.current, settings: settings.values, ...store.state });
 
   wss.on('connection', (ws: WebSocket, upgrade: IncomingMessage) => {
     const nativeSessions = new PnsUiSessions((id) => { nativeRouter.cancel(id); });

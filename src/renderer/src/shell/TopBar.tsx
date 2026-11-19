@@ -1,4 +1,4 @@
-import { AppWindow, Bot, Moon, Redo2, Sun, Undo2 } from 'lucide-react';
+import { AppWindow, Bot, Moon, Redo2, Settings, Sun, Undo2 } from 'lucide-react';
 import { heldPlaces } from '@core/windows';
 import { WORKSPACE_LIST, placeOf } from '@/app/workspaces';
 import { goHome } from '@/features/home/goHome';
@@ -11,6 +11,8 @@ import { ProjectMenu } from './ProjectMenu';
 export function TopBar() {
   const workspace = useApp((s) => s.workspace);
   const home = useApp((s) => s.home);
+  const settingsOpen = useApp((s) => s.settingsPage !== null);
+  const openSettings = useApp((s) => s.openSettings);
   const setWorkspace = useApp((s) => s.setWorkspace);
   const canUndo = useApp((s) => s.canUndo);
   const canRedo = useApp((s) => s.canRedo);
@@ -39,7 +41,7 @@ export function TopBar() {
             // The name is always shown: an icon alone tells nobody where it leads (brief 39). Dragged out of the bar, a place becomes a window.
             <button
               key={id}
-              className={`ws-tab ${!home && !isOut && placeOf(workspace) === id ? 'active' : ''} ${isOut ? 'is-out' : ''}`}
+              className={`ws-tab ${!home && !settingsOpen && !isOut && placeOf(workspace) === id ? 'active' : ''} ${isOut ? 'is-out' : ''}`}
               onClick={() => setWorkspace(id)}
               title={isOut ? `${label} is in a window of its own — click to bring it forward (${i + 1})` : `${formal} (${i + 1}) — drag it out of the bar, or Shift+click, for a window of its own`}
               {...(id !== 'controls' && !isOut ? tearOff({ place: id }, label, '.topbar') : {})}
@@ -64,6 +66,10 @@ export function TopBar() {
         </button>
         <button className="icon-btn" title={theme === 'dark' ? 'Light window' : 'Dark window'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
+        {/* Settings (brief 177): the person's own for every project, and what the open project sets for itself. */}
+        <button className={`icon-btn ${settingsOpen ? 'on' : ''}`} title={settingsOpen ? 'Close settings (Esc)' : 'Settings (Ctrl+,)'} aria-pressed={settingsOpen} onClick={() => openSettings(settingsOpen ? null : undefined)}>
+          <Settings size={16} />
         </button>
       </div>
     </header>

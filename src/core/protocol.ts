@@ -8,6 +8,7 @@ import type { ProjectSummary } from './projectSummary';
 import type { ActivityEntry, ModuleDef, Project, UiState, Workspace } from './types';
 import type { CodeTarget, StudioWindow } from './windows';
 import type { Workshop } from './workshop';
+import type { SettingValues } from './settings';
 
 /** Wire protocol between the UI (WebSocket client) and the studio server. */
 
@@ -244,7 +245,7 @@ export interface ApprovalRequest {
 }
 
 export type ServerPush =
-  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[]; jobs?: BackgroundJob[]; drc?: PcbDrcResult[]; erc?: SchematicErcResult | null } & ProjectState)
+  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[]; jobs?: BackgroundJob[]; drc?: PcbDrcResult[]; erc?: SchematicErcResult | null; settings?: SettingValues } & ProjectState)
   | ({ type: 'project'; origin: string } & ProjectState)
   | { type: 'firmware'; state: FirmwareState }
   | { type: 'diagnostics'; state: DiagnosticsState }
@@ -253,6 +254,8 @@ export type ServerPush =
   /** A board's last design-rule check (brief 158); null when it no longer holds (another project). */
   | { type: 'drc'; boardId: string; result: PcbDrcResult | null }
   | { type: 'erc'; result: SchematicErcResult | null }
+  /** The person's own settings, for all projects (brief 177); a project's own are in the project. */
+  | { type: 'settings'; settings: SettingValues }
   | { type: 'job-log'; jobId: number; text: string }
   | { type: 'approvals'; requests: ApprovalRequest[] }
   /** A one-off request to the 3D view, e.g. an agent asking to frame everything before a screenshot. */

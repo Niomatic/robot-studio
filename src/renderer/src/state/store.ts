@@ -13,6 +13,7 @@ import type { PcbDrcResult } from '@core/pcbDrc';
 import type { SchematicErcResult } from '@core/schematicErc';
 import type { DriveFrame } from '@core/drive';
 import { setAddedLibraries } from '@core/library/packages';
+import type { SettingSection, SettingValues } from '@core/settings';
 import { shared } from '@core/share';
 import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
@@ -28,6 +29,8 @@ export type DrawerTab = 'problems' | 'activity' | 'bom';
 export type DetailsTab = 'overview' | 'design' | 'making' | 'specs' | 'wiring' | 'program' | 'placement';
 /** What the Add dialog is adding: a part from the catalogue, a sub-assembly, a part still to be designed, or a control. */
 export type AddKind = 'part' | 'assembly' | 'design' | 'control';
+/** A page of the Settings place (brief 177): the places with settings, then what the studio connects to. */
+export type SettingsPage = SettingSection | 'agents' | 'tools' | 'libraries';
 
 export interface Toast {
   id: number;
@@ -73,6 +76,10 @@ interface AppState {
   schematicList: SchematicList | null;
   /** The Home page is shown in place of the place (brief 102); going to any place closes it. */
   home: boolean;
+  /** The Settings place is shown in place of the place, on this page (brief 177); null = closed. Going to any place closes it. */
+  settingsPage: SettingsPage | null;
+  /** The person's own settings, for every project, as the server keeps them (brief 177); a project's own are in the project. */
+  settings: SettingValues;
   /** Dark or light window. The server remembers it, so it survives a restart and an agent can set it. */
   theme: Theme;
   /** The Details panel of what is selected is open (brief 129). It is asked for — a click never opens it — follows the selection, and closes with it. */
@@ -143,6 +150,8 @@ interface AppState {
   setBoardId(id: string | null): void;
   setSchematicView(view: { section: SchematicSection; boardId?: string | null; sheetId?: string | null; assemblyId?: string | null; list?: SchematicList | null }): void;
   setHome(open: boolean): void;
+  /** Opens the Settings place on a page (its last page, else General, when none is named); null closes it. */
+  openSettings(page?: SettingsPage | null): void;
   setTheme(theme: Theme): void;
   setPcbView(patch: Partial<PcbViewSettings>): void;
   /** Opens or closes the Details panel of what is selected, on a tab when one is named. */
@@ -185,6 +194,11 @@ const ownFocus = isEditor(client.view);
 
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+/** The page of the Settings place shown last: it opens there again. */
+let lastSettingsPage: SettingsPage = 'general';
+/** Whether this page has had its first greeting: what happens only when the app starts happens then. */
+let greeted = false;
+
 export const useApp = create<AppState>((set, get) => ({
   connected: false,
   info: null,
@@ -214,6 +228,8 @@ export const useApp = create<AppState>((set, get) => ({
   schematicAssemblyId: null,
   schematicList: null,
   home: false,
+  settingsPage: null,
+  settings: {},
   theme: 'dark',
   details: false,
   detailsTab: 'overview',
@@ -266,7 +282,7 @@ export const useApp = create<AppState>((set, get) => ({
       if (!client.view && !get().info?.desktop) openPopup(viewKey({ place: placeOf(w) }));
       return;
     }
-    if (get().home) set({ home: false });
+    if (get().home || get().settingsPage) set({ home: false, settingsPage: null });
     if (get().workspace === w) return;
     set({ workspace: w });
     // The server keeps the place of the main window; a window of its own only changes mode (Robot ↔ control mode).
@@ -293,7 +309,12 @@ export const useApp = create<AppState>((set, get) => ({
     void client.call('ui.update', navigation).catch(() => undefined);
   },
   setHome(open) {
-    set({ home: open });
+    set({ home: open, ...(open ? { settingsPage: null } : {}) });
+  },
+  openSettings(page) {
+    if (page === null) return void set({ settingsPage: null });
+    lastSettingsPage = page ?? lastSettingsPage;
+    set({ settingsPage: lastSettingsPage, home: false });
   },
   setTheme(theme) {
     if (get().theme === theme) return;
@@ -481,6 +502,10 @@ client.onPush((msg) => {
         jobs: msg.jobs ?? [],
         drc: Object.fromEntries((msg.drc ?? []).map((result) => [result.boardId, result])),
         erc: msg.erc ?? null,
+        // A server from before brief 177 keeps no settings: every one follows its default.
+        settings: msg.settings ?? {},
+        // The main window opens on Home when the person's settings say so — once, when the page loads, not when it reconnects.
+        ...(!greeted && !client.view && msg.settings?.['general.start'] === 'home' ? { home: true } : {}),
         theme: msg.ui.theme,
         pcbView: pcbViewState(msg.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined),
         groupView: msg.ui.groups ?? {},
@@ -495,6 +520,7 @@ client.onPush((msg) => {
         focusAssembly: ownFocus ? s.focusAssembly : msg.ui.focus,
         playingMotion: msg.ui.playing,
       });
+      greeted = true;
       break;
     case 'project': {
       const project = adopt(s.project, msg.project);
@@ -542,7 +568,7 @@ client.onPush((msg) => {
       const sameSheet = !!navigation && (Object.keys(navigation) as (keyof typeof navigation)[]).every((k) => navigation[k] === s[k]);
       useApp.setState({
         // An agent that shows a place takes the main window there, off its Home page.
-        ...(!shared && !client.view && msg.ui.workspace !== s.workspace ? { workspace: msg.ui.workspace, home: false } : {}),
+        ...(!shared && !client.view && msg.ui.workspace !== s.workspace ? { workspace: msg.ui.workspace, home: false, settingsPage: null } : {}),
         ...(s.project && navigation ? { ...navigation, pcbView: pcbViewState(s.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined) } : {}),
         theme: msg.ui.theme,
         groupView: sameJson(s.groupView, msg.ui.groups ?? {}) ? s.groupView : (msg.ui.groups ?? {}),
@@ -560,7 +586,7 @@ client.onPush((msg) => {
       break;
     case 'goto':
       // Somebody asks for something that lives in this window: a place (or a mode of it), a line of code.
-      if (showsPlace(client.view, s.windows, msg.workspace)) useApp.setState({ workspace: msg.workspace, home: false, ...(msg.code ? { codeTarget: msg.code } : {}) });
+      if (showsPlace(client.view, s.windows, msg.workspace)) useApp.setState({ workspace: msg.workspace, home: false, settingsPage: null, ...(msg.code ? { codeTarget: msg.code } : {}) });
       break;
     case 'close':
       window.close();
@@ -602,6 +628,9 @@ client.onPush((msg) => {
       break;
     case 'erc':
       useApp.setState({ erc: msg.result });
+      break;
+    case 'settings':
+      useApp.setState({ settings: msg.settings });
       break;
     case 'drc': {
       const drc = { ...useApp.getState().drc };

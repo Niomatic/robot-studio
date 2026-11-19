@@ -37,6 +37,7 @@ import { applySchematicAlignCommand, type SchematicAlignCommand } from './comman
 import { swapPartModule, type PartSwapCommand } from './commands/partSwap';
 import { applySchematicPageCommand, type SchematicPageCommand } from './commands/schematicPage';
 import { applySchematicErcCommand, type SchematicErcCommand } from './commands/schematicErc';
+import { applySettingsCommand, type SettingsCommand } from './commands/settings';
 import { applySchematicSymbolCommand, type SchematicSymbolCommand } from './commands/schematicSymbol';
 import { addPartOfModule, defineComponent, type ComponentCommand, type ModulePartCommand } from './commands/kicadPart';
 import { addDesignBlock, placeDesignBlock, type DesignBlockCommand } from './commands/designBlock';
@@ -55,7 +56,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | AssemblyStepsCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand;
+export type Command = AssemblyCommand | AssemblyStepsCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand;
 
 export type CommandType = Command['type'];
 
@@ -181,6 +182,9 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       break;
     case 'schematic.erc.settings':
       result = applySchematicErcCommand(p, cmd);
+      break;
+    case 'settings.project':
+      result = applySettingsCommand(p, cmd);
       break;
     case 'schematic.symbol.set':
     case 'schematic.symbol.units':

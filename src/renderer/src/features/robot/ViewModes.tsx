@@ -5,12 +5,12 @@ import { useApp } from '@/state/store';
 import { ContextMenu } from '@/ui/ContextMenu';
 import { DisplayIcon, ProjectionIcon } from '@/features/robot/viewIcons';
 
-const PROJECTION: Record<ViewProjection, { name: string; says: string }> = {
+export const PROJECTION: Record<ViewProjection, { name: string; says: string }> = {
   perspective: { name: 'Perspective', says: 'what is farther away is drawn smaller, as the eye sees it' },
   isometric: { name: 'Isometric', says: 'parallel projection — no vanishing points, equal lengths are drawn equal' },
 };
 
-const DISPLAY: Record<ViewDisplay, { name: string; says: string }> = {
+export const DISPLAY: Record<ViewDisplay, { name: string; says: string }> = {
   edges: { name: 'Shaded with edges', says: 'Solid surfaces with every edge drawn. The clearest for building.' },
   shaded: { name: 'Shaded', says: 'Solid surfaces only, without the edge lines.' },
   wireframe: { name: 'Wireframe', says: 'Edges only: see through the robot to what is inside.' },

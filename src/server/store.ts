@@ -8,6 +8,7 @@ import { applyCommand, type Command } from '@core/commands';
 import { isTextFile } from '@core/extensions';
 import { groupViews } from '@core/groups';
 import { DEFAULT_ROBOT_VIEW, robotView } from '@core/robotView';
+import type { Settings } from '@core/settings';
 import { MANIFEST_NAME, packProject, toJson, type Package, type PackageListing } from '@core/package';
 import { libraryModule } from '@core/library';
 import { createProject, makeLookup, newId, normalizeModule, normalizeProject } from '@core/project';
@@ -442,9 +443,12 @@ export class ProjectStore extends EventEmitter {
     this.emit('ui', this.ui, origin);
   }
 
-  /** Starts an empty project in a new folder. The previous project stays on disk. */
-  newProject(name: string | undefined, origin: string): string {
-    return this.adopt(createProject(name?.trim() || 'Untitled robot'), origin);
+  /** Starts an empty project in a new folder; its board in the units and region rebuilding the settings choose (brief 177). The previous project stays on disk. */
+  newProject(name: string | undefined, origin: string, settings?: Pick<Settings, 'pcb.units' | 'pcb.regions'>): string {
+    const project = createProject(name?.trim() || 'Untitled robot');
+    if (settings && settings['pcb.units'] !== 'mm') project.pcb.units = settings['pcb.units'];
+    if (settings?.['pcb.regions'] === 'auto') project.pcb.regionRebuild = 'auto';
+    return this.adopt(project, origin);
   }
 
   /**

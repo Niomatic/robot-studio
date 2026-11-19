@@ -7,6 +7,7 @@ import type { Vec3 } from '@core/types';
 import { useApp } from '@/state/store';
 import { handleTravel } from '@/features/robot/handleTravel';
 import { useJointPose } from '@/features/robot/useJointPose';
+import { useSetting } from '@/state/settings';
 
 const Z = new THREE.Vector3(0, 0, 1);
 
@@ -31,6 +32,8 @@ interface JointHandleProps {
 export function JointHandle({ mate, anchor, axis, ring }: JointHandleProps) {
   const { joint } = mate;
   const snap = useApp((s) => s.snap);
+  const snapJoint = useSetting('robot.snapJoint');
+  const snapMove = useSetting('robot.snapMove');
   const pose = useJointPose(mate);
   const [pivot, setPivot] = useState<THREE.Group | null>(null);
   const direction = useMemo(() => new THREE.Vector3(...axis).normalize(), [axis]);
@@ -57,8 +60,8 @@ export function JointHandle({ mate, anchor, axis, ring }: JointHandleProps) {
           showX={false}
           showY={false}
           size={0.9}
-          rotationSnap={snap ? 5 * DEG2RAD : null}
-          translationSnap={snap ? 1 : null}
+          rotationSnap={snap ? snapJoint * DEG2RAD : null}
+          translationSnap={snap ? snapMove : null}
           onObjectChange={read}
           onMouseUp={pose.store}
         />

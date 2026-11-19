@@ -8,6 +8,7 @@ import { GamepadView, KeyboardView } from './DeviceViews';
 import { useDrive } from './useDrive';
 import { usePhysics } from './usePhysics';
 import './controls.css';
+import { settingNow } from '@/state/settings';
 
 /** Width of the panel, as controls.css draws it, plus the gap to the window's edge. */
 const PANEL = 428 + 12;
@@ -25,7 +26,8 @@ export function ControlsView() {
   const [device, setDevice] = useState<'keyboard' | 'gamepad'>('keyboard');
   const [open, setOpen] = useState<string | null>(null);
   // Physics is on by default (brief 78): the robot is driven as it would really move.
-  const [physics, setPhysics] = useState(true);
+  // On or off as the person's settings say (brief 177); on unless they chose otherwise (brief 78).
+  const [physics, setPhysics] = useState(() => settingNow('robot.physics'));
   const setWorkspace = useApp((s) => s.setWorkspace);
   const toast = useApp((s) => s.toast);
   const drive = useDrive(project, true);

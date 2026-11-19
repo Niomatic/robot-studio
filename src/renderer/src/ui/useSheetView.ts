@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject, type WheelEvent } from 'react';
 import type { Vec2 } from '@core/types';
+import { settingNow } from '@/state/settings';
 
 export interface SheetPlace {
   x: number;
@@ -81,7 +82,8 @@ export function useSheetView(remembered: SheetPlace, zoom: { min: number; max: n
     onWheel(e) {
       const r = ref.current!.getBoundingClientRect();
       const [px, py] = [e.clientX - r.left, e.clientY - r.top];
-      const k = Math.min(zoom.max, Math.max(zoom.min, view.k * Math.exp(-e.deltaY * 0.0015)));
+      // The wheel forward zooms in, or out when the person's settings say so (brief 177).
+      const k = Math.min(zoom.max, Math.max(zoom.min, view.k * Math.exp(-e.deltaY * 0.0015 * (settingNow('general.wheelZoom') === 'out' ? -1 : 1))));
       setView({ k, x: px - ((px - view.x) / view.k) * k, y: py - ((py - view.y) / view.k) * k });
     },
     fit(width, height, margin = {}) {
