@@ -5,6 +5,7 @@ import { extent, middle, overlaps } from '../geometry';
 /** A symbol past the page's border, or on its title block: it is not printed, or it covers the page's name. */
 export const outsideFrame: SheetRule = {
   id: 'symbol.outside_frame',
+  title: 'Outside the frame',
   what: 'On a page with a frame: a symbol past its border, or over its title block.',
   check({ symbols, frame }) {
     if (!frame) return [];

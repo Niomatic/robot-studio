@@ -4,6 +4,7 @@ import { bodies, crossesInside } from '../geometry';
 /** A wire drawn across a symbol: a reader takes it for a connection of that symbol, or loses it. */
 export const wireThroughSymbol: SheetRule = {
   id: 'wire.through_symbol',
+  title: 'A wire across a symbol',
   what: 'A wire that runs across the inside of a symbol.',
   check({ symbols, nets }) {
     const issues: SheetIssue[] = [];

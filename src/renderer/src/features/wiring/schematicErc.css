@@ -16,7 +16,22 @@
 .schematic-erc-counts .warn b { color: var(--warn); }
 .schematic-erc-stale { flex: none; display: flex; align-items: flex-start; gap: 6px; margin: 0 12px 6px; padding: 7px 9px; border-radius: 6px; background: var(--warn-soft); color: var(--text-2); font-size: 10.5px; line-height: 1.45; }
 .schematic-erc-stale svg { flex: none; margin-top: 1px; color: var(--warn); }
-.schematic-erc-list { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 6px 10px; }
+/* Both checks in one body that scrolls: the design review above, KiCad's below (brief 196, B). */
+.schematic-erc-body { flex: 1; min-height: 0; overflow-y: auto; }
+.schematic-erc-list { padding: 2px 6px 10px; }
+.schematic-erc-section { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 12px 14px 6px; color: var(--text-2); font-size: 11px; font-weight: 600; }
+.schematic-erc-section span { color: var(--text-3); font-weight: 400; }
+.schematic-erc-section em { margin-left: auto; color: var(--text-3); font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; }
+.schematic-erc-section em + em { margin-left: 0; }
+.schematic-erc-section em.err { color: var(--err); }
+.schematic-erc-section em.warn { color: var(--warn); }
+.schematic-review { padding: 0 6px 6px; border-bottom: 1px solid var(--line); }
+.schematic-review > .schematic-erc-section { margin-left: 8px; margin-right: 8px; }
+.schematic-review-rails { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 8px 8px; }
+.schematic-review-rails span { padding: 1px 7px; border-radius: 9px; background: var(--bg-2); color: var(--text-2); font: 10px var(--mono); }
+.schematic-review-rails b { margin-right: 5px; color: var(--text); font-weight: 600; }
+.schematic-review-clean { display: flex; align-items: flex-start; gap: 6px; margin: 2px 8px 8px; color: var(--text-3); font-size: 10.5px; line-height: 1.45; }
+.schematic-review-clean svg { flex: none; margin-top: 1px; color: var(--ok); }
 .schematic-erc-empty { margin: 8px 9px; color: var(--text-3); font-size: 11px; line-height: 1.55; }
 .schematic-erc-clean { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 12px; color: var(--text-3); font-size: 11px; text-align: center; }
 .schematic-erc-clean svg { color: var(--ok); }
@@ -30,6 +45,7 @@
 .schematic-erc-dot { flex: none; width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; }
 .schematic-erc-dot.err { background: var(--err); }
 .schematic-erc-dot.warn { background: var(--warn); }
+.schematic-erc-dot.info { background: var(--text-3); }
 
 /* The rule check's settings (brief 166, S3): each rule's severity, and the pin conflicts map. One size whichever tab is open. */
 .schematic-erc-panel > header .schematic-erc-head-tools { display: flex; gap: 2px; }

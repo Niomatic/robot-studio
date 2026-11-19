@@ -8,6 +8,7 @@ import { wireBends } from './rules/wireBends';
 import { wireCrossings } from './rules/wireCrossings';
 import { wireDetour } from './rules/wireDetour';
 import { wireThroughSymbol } from './rules/wireThroughSymbol';
+import { runRules } from '../rules';
 import type { IssueSeverity, SheetIssue, SheetRule, SheetView } from './types';
 
 export type { IssueSeverity, SheetIssue, SheetRule, SheetView } from './types';
@@ -38,8 +39,6 @@ export interface SheetReview {
   numbers: SheetNumbers;
 }
 
-const RANK: Record<IssueSeverity, number> = { error: 0, warning: 1, info: 2 };
-
 export function sheetNumbers(view: SheetView): SheetNumbers {
   const links = view.nets.flatMap((net) => net.links);
   return {
@@ -55,10 +54,6 @@ export function sheetNumbers(view: SheetView): SheetNumbers {
 
 /** Runs the rules over a page; a rule that fails is reported as what it is, and never stops the others. */
 export function reviewSheet(view: SheetView, rules: readonly SheetRule[] = SHEET_RULES): SheetReview {
-  const issues = rules.flatMap((rule): SheetIssue[] => {
-    try { return rule.check(view); } catch (error) { return [{ rule: rule.id, severity: 'info', message: `This check could not run: ${(error as Error).message}`, at: [0, 0] }]; }
-  }).sort((a, b) => RANK[a.severity] - RANK[b.severity]);
-  const counts: Record<IssueSeverity, number> = { error: 0, warning: 0, info: 0 };
-  for (const issue of issues) counts[issue.severity]++;
-  return { issues, counts, numbers: sheetNumbers(view) };
+  const { findings, counts } = runRules(rules, view, (rule, message): SheetIssue => ({ rule: rule.id, severity: 'info', message, at: [0, 0] }));
+  return { issues: findings, counts, numbers: sheetNumbers(view) };
 }

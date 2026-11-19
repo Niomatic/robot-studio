@@ -5,6 +5,7 @@ import { runLength } from '../geometry';
 /** A run much longer than the way between its pins: it wanders round the sheet, usually because something is in the way. */
 export const wireDetour: SheetRule = {
   id: 'wire.detour',
+  title: 'A wire that detours',
   what: `A run more than twice as long as the way between its two pins, and longer by at least ${20 * SCH.grid}.`,
   check({ nets }) {
     const issues: SheetIssue[] = [];

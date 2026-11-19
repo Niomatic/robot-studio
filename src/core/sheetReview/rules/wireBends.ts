@@ -6,6 +6,7 @@ const MANY = 6;
 /** A run with many corners: hard to follow by eye. */
 export const wireBends: SheetRule = {
   id: 'wire.bends',
+  title: 'A wire of many corners',
   what: `A run that turns more than ${MANY} corners between its pins.`,
   check({ nets }) {
     const issues: SheetIssue[] = [];

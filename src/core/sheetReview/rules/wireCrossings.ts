@@ -19,6 +19,7 @@ export function crossings(nets: SheetNet[]): Map<string, number> {
 /** A net that crosses many others: the page tangles there. Each crossing is drawn with a hop, so it is never taken for a joint. */
 export const wireCrossings: SheetRule = {
   id: 'wire.crossings',
+  title: 'A wire of many crossings',
   what: `A net whose wires cross other nets' more than ${MANY} times.`,
   check({ nets }) {
     const crossed = crossings(nets), issues: SheetIssue[] = [];

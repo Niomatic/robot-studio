@@ -5,6 +5,7 @@ import { extent, labelBox, middle, overlaps } from '../geometry';
 /** A label written on another label, or across a symbol: neither can be read. */
 export const labelOverlap: SheetRule = {
   id: 'label.overlap',
+  title: 'Labels over each other',
   what: 'A net\'s label at a pin that lies on another label, or on another symbol with its pins and writing.',
   check({ symbols, nets }) {
     const labels = nets.flatMap((net) => net.labelEnds.map((end) => ({ net, end, box: labelBox(net, end) })));

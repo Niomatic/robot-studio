@@ -129,7 +129,7 @@ describe('how a page reads (brief 193)', () => {
 
   it('runs every rule even when one fails, and says which could not run', () => {
     const { get } = project();
-    const broken = { id: 'broken', what: 'A rule that fails.', check: () => { throw new Error('no'); } };
+    const broken = { id: 'broken', title: 'Broken', what: 'A rule that fails.', check: () => { throw new Error('no'); } };
     const out = reviewSheet(sheetView(get(), makeLookup(get(), library), 'PCB1', page(get())), [broken, ...SHEET_RULES]);
     expect(out.issues).toEqual([expect.objectContaining({ rule: 'broken', severity: 'info' })]);
   });

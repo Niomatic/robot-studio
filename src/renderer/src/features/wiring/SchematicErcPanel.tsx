@@ -5,6 +5,7 @@ import { schematicSheetOfPart } from '@core/schematicSheets';
 import { electricalRole } from '@core/electricalRole';
 import { request, useApp, useLookup } from '@/state/store';
 import { NavTreeGroup, NavTreeItem } from '@/features/board/navigator/NavTree';
+import { ElectricalReviewSection } from '@/features/wiring/ElectricalReviewSection';
 import { SchematicErcSettings } from '@/features/wiring/SchematicErcSettings';
 import '@/features/wiring/schematicErc.css';
 
@@ -12,8 +13,9 @@ const ago = (time: number) => { const s = Math.round((Date.now() - time) / 1000)
 const SECTION = { actuator: 'actuators', battery: 'batteries', module: 'modules' } as const;
 
 /**
- * KiCad's electrical rule check of the whole schematic (brief 166, S2), as the PCB's rule check (brief 158): run when asked,
- * its violations grouped by the rule they break, errors first, each a click away on its page — where the sheet marks it.
+ * The schematic's checks: first the design review (brief 196, B), worked out as the design changes; then KiCad's electrical rule
+ * check of the whole schematic (brief 166, S2), as the PCB's rule check (brief 158): run when asked, its violations grouped by the
+ * rule they break, errors first, each a click away on its page — where the sheet marks it.
  */
 export function SchematicErcPanel({ close }: { close(): void }) {
   const project = useApp((s) => s.project)!;
@@ -31,21 +33,23 @@ export function SchematicErcPanel({ close }: { close(): void }) {
   const shown = (current?.violations ?? []).filter((violation) => !violation.excluded);
   const errors = shown.filter((violation) => violation.severity === 'error').length, warnings = shown.length - errors;
   const run = () => { if (!running) void request('sch.erc.run', { projectId: project.id }); };
-  // A violation is shown where its first part is drawn: its board's page, else its device group.
-  const go = (violation: ErcViolation) => {
-    setPicked(violation.id);
-    const id = violation.pins[0]?.partId ?? violation.parts[0];
-    const part = id && project.parts.find((item) => item.id === id);
+  // What a finding names is shown where its first part is drawn: its board's page, else its device group.
+  const show = (ids: string[]) => {
+    const part = ids[0] && project.parts.find((item) => item.id === ids[0]);
     if (!part) return;
     const page = schematicSheetOfPart(project, part.id), role = electricalRole(lookup(part.moduleId));
     if (page && (role === 'component' || role === 'module')) navigate({ section: 'boards', boardId: page.boardId, sheetId: page.sheetId, assemblyId: null });
     else if (role && role !== 'component') navigate({ section: SECTION[role as keyof typeof SECTION], assemblyId: null });
-    select([...new Set([...violation.pins.map((pin) => pin.partId), ...violation.parts])]);
+    select([...new Set(ids)]);
     window.setTimeout(() => window.dispatchEvent(new CustomEvent('rs:schematic-focus', { detail: part.id })), 60);
   };
+  const go = (violation: ErcViolation) => { setPicked(violation.id); show([...violation.pins.map((pin) => pin.partId), ...violation.parts]); };
   return <aside className="schematic-erc-panel" aria-label="Electrical rule check">
-    <header><div><h3>Electrical rule check</h3><small>KiCad checks every page of every board together</small></div><span className="schematic-erc-head-tools"><button className={'icon-btn' + (tuned ? ' on' : '')} title={tuned ? 'Rule check settings — this robot has its own' : 'Rule check settings'} aria-label="Rule check settings" onClick={() => setSettings(true)}><Settings2 size={15} /></button><button className="icon-btn" aria-label="Close the rule check" onClick={close}><X size={15} /></button></span></header>
+    <header><div><h3>Electrical rule check</h3><small>The design review as you edit; KiCad's check of every page when asked</small></div><span className="schematic-erc-head-tools"><button className={'icon-btn' + (tuned ? ' on' : '')} title={tuned ? 'Rule check settings — this robot has its own' : 'Rule check settings'} aria-label="Rule check settings" onClick={() => setSettings(true)}><Settings2 size={15} /></button><button className="icon-btn" aria-label="Close the rule check" onClick={close}><X size={15} /></button></span></header>
     {settings && <SchematicErcSettings close={() => setSettings(false)} />}
+    <div className="schematic-erc-body">
+    <ElectricalReviewSection show={show} />
+    <h4 className="schematic-erc-section">KiCad's rule check<span>every page of every board</span></h4>
     <div className="schematic-erc-run">
       <button className="btn sm primary" disabled={!!running} onClick={run}>{running ? <RefreshCw size={12} className="spin" /> : <Play size={12} />}{running ? 'Checking…' : current ? 'Run again' : 'Run the check'}</button>
       <span>{running ? running.detail ?? 'KiCad checks the schematic' : current ? `Checked ${ago(current.ranAt)} · ${(current.ms / 1000).toFixed(1)} s · KiCad ${current.version}` : 'Not run yet'}</span>
@@ -66,6 +70,7 @@ export function SchematicErcPanel({ close }: { close(): void }) {
           </NavTreeItem>)}
         </NavTreeGroup>;
       })}
+    </div>
     </div>
   </aside>;
 }

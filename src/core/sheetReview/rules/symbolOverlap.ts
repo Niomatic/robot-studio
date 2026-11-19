@@ -4,6 +4,7 @@ import { bodies, middle, overlaps } from '../geometry';
 /** Two symbols drawn over each other: nothing on the sheet can be read there. */
 export const symbolOverlap: SheetRule = {
   id: 'symbol.overlap',
+  title: 'Symbols over each other',
   what: 'Two symbols whose boxes overlap.',
   check({ symbols }) {
     const issues: SheetIssue[] = [];

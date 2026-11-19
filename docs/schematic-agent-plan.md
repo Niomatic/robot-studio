@@ -26,10 +26,16 @@ touching the code that runs them, the MCP tools or the window.
 
 ## B — the electrical review (the software works out, the agent decides)
 
-Facts beyond KiCad's ERC, as a second list of rule modules: the voltage of every net followed from its supply; a 3.3 V output into a
-5 V input (and back); an I²C bus without its pull-ups; a supply pin without decoupling; a capacitor rated below its net; the current
-of each rail against its regulator; required pins left open (EN, BOOT). Needs pin data the modules do not hold yet (the voltage an
-input tolerates, a pin's logic level). Shown in the window in the same Check panel as KiCad's ERC — no new control.
+**Built** (the same day, "Start B"). Facts beyond KiCad's ERC, as a second list of rule modules (`core/electricalReview`, on the
+runner of `core/rules.ts`): the voltage of every rail followed from what supplies it, or read from its name; each part's role and
+logic level. Eight rules: supplies fighting on a rail, a supply input out of its range, a signal above an input's level (an I²C line's
+level its pull-ups' rail), a capacitor past its rating, an I²C line without a pull-up, a bare chip without decoupling, a bare chip's
+enable or reset left open, a rail asked for more current than its supply gives. `review_electrical` for agents; the top of the Check
+panel for the person — no new control.
+
+Still to come in B: pin data the modules do not hold (the voltage an input tolerates, a pin's own logic level, 5 V-tolerant pins,
+input-high thresholds), voltages carried through series parts, a board's own current, LED resistors, crystal and regulator
+capacitors, and a way to waive a finding.
 
 ## C — the agent proposes, the person decides
 

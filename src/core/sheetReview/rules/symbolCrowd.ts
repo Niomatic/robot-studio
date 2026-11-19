@@ -5,6 +5,7 @@ import { bodies, gap, middle, overlaps } from '../geometry';
 /** Two symbols closer than a grid step: their pins' names and wires have no room between them. */
 export const symbolCrowd: SheetRule = {
   id: 'symbol.crowded',
+  title: 'Symbols too close',
   what: `Two symbols whose boxes stand closer than one grid step (${SCH.grid}) without overlapping.`,
   check({ symbols }) {
     const issues: SheetIssue[] = [];
