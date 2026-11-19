@@ -48,6 +48,7 @@ import type { SlicerService } from './slicer/SlicerService';
 import type { WorkshopService } from './workshop/WorkshopService';
 import { registerBoardTools } from './mcp/boardTools';
 import { registerSchematicTools } from './mcp/schematicTools';
+import { registerSchematicWriteTools } from './mcp/schematicWriteTools';
 import { registerSchematicAppearanceTools } from './mcp/schematicAppearanceTools';
 import { registerSchematicOverviewTools } from './mcp/schematicOverviewTools';
 import { registerPcbConfigurationTools } from './mcp/pcbConfigurationTools';
@@ -230,6 +231,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerLibraryBrowseTools(tool, (id) => ctx.store.lookup(id));
   registerBoardTools(tool, ctx, run);
   registerSchematicTools(tool, ctx, run);
+  registerSchematicWriteTools(tool, ctx, run);
   registerSchematicAppearanceTools(tool, ctx, run);
   registerSchematicOverviewTools(tool, ctx, run);
   registerPcbConfigurationTools(tool, ctx, run);
