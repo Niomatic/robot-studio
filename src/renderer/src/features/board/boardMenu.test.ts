@@ -23,6 +23,17 @@ describe('the right-click menu of the PCB canvas (briefs 123, 129)', () => {
     expect(act.robot).toHaveBeenCalled();
   });
 
+  it('switches a component\'s own position lock, a switch that says where it stands (brief 184)', () => {
+    const act = { ...actions(), lockPart: vi.fn() };
+    const free = pick(boardMenu(state({ part: { id: 'U1', name: 'Gait controller', placed: true } }), act).items, 'Lock position');
+    expect(free).toMatchObject({ toggle: false, detail: 'It can be dragged, turned or taken off' });
+    free.run();
+    expect(act.lockPart).toHaveBeenCalled();
+    expect(pick(boardMenu(state({ part: { id: 'U1', name: 'Gait controller', placed: true, locked: true } }), act).items, 'Position locked')).toMatchObject({ toggle: true });
+    // Not placed, nothing to lock.
+    expect(pick(boardMenu(state({ part: { id: 'U1', name: 'Gait controller', placed: false } }), act).items, 'Lock position').disabled).toBe(true);
+  });
+
   it('cannot turn, frame or take off a component that is not on the board yet', () => {
     const menu = boardMenu(state({ part: { id: 'U2', name: 'Vision computer', placed: false } }), actions());
     expect(['Focus', 'Rotate 90°', 'Flip to the bottom side', 'Take off the board'].map((label) => pick(menu.items, label).disabled)).toEqual([true, true, true, true]);

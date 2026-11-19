@@ -88,7 +88,7 @@ it('checks real H1 pours and mounting keepouts before writing its exact-source n
   store.dispatch({ type: 'pcb.zoneFill.set', boardId: 'PCB1', fill: result.fill, expectedSource: result.fill.source }, 'zone-reference-test');
   expect(currentPcbZoneFill(store.project, store.lookup, 'PCB1')).not.toBeNull();
   expect(ratsnest(projectForBoard(store.project, 'PCB1'), store.lookup)).toEqual([]);
-  expect(Object.values(store.project.pcb.placements).every((placement) => placement.locked)).toBe(true);
+  expect(Object.values(store.project.pcb.placements).some((placement) => placement.locked)).toBe(false);
   if (writing) {
     const routing = JSON.parse(readFileSync(routingReferencePath, 'utf8')) as { request: unknown; result: RouteResult };
     if (edit) {

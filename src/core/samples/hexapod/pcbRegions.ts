@@ -37,5 +37,5 @@ export function buildH1PcbRegions(run: (command: Command) => unknown, project: P
   for (const zone of regions.zones) run({ type: 'pcb.zone.set', zone });
   for (const keepout of regions.keepouts) run({ type: 'pcb.keepout.set', keepout });
   run({ type: 'pcb.teardrops.set', teardrops: h1Teardrops() });
-  for (const partId of Object.keys(project.pcb.placements)) run({ type: 'pcb.placement.lock', partId, locked: true });
+  // Its components are free to move (brief 184): a position is locked by the person, one component at a time or all at once.
 }

@@ -251,6 +251,12 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
     const result = await dispatch({ type: 'pcb.place', ...guard, partId: id, x: board.width / 2, y: board.height / 2, rotation: 0, side: 'top', expected: null });
     if (result && useApp.getState().project?.id === source.id) pickPart(id);
   };
+  // A component's own position lock, from its right-click menu (brief 184): guarded by where it was.
+  const lockPart = () => {
+    const before = partId && pcb.placements[partId];
+    if (!before || !partId || locked) return;
+    void dispatch({ type: 'pcb.placement.lock', projectId: source.id, boardId, partId, locked: !before.locked, expected: before });
+  };
   const rotate = () => {
     const before = partId && pcb.placements[partId];
     if (!before || !partId || locked || before.locked) return;
@@ -498,10 +504,10 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
       'separator',
       { label: 'Delete corner', hint: 'Del', disabled: outline.draft.points.length <= 3, run: () => outline.removeCorner(outlineMenu.corner) },
     ]} />}
-    {menu && <ContextMenu x={menu.x} y={menu.y} close={() => setMenu(null)} {...boardMenu({ board: boardById(source, boardId).name, group: selection.filter((id) => pcb.placements[id]), part: partId ? { id: partId, name: project.parts.find((part) => part.id === partId)?.name ?? partId, placed: !!pcb.placements[partId], side: pcb.placements[partId]?.side } : null, copper, open: context, graphic: graphics.selected ? { id: graphics.selected.id, what: describePcbGraphic(graphics.selected), locked: !!graphics.selected.locked } : null,
+    {menu && <ContextMenu x={menu.x} y={menu.y} close={() => setMenu(null)} {...boardMenu({ board: boardById(source, boardId).name, group: selection.filter((id) => pcb.placements[id]), part: partId ? { id: partId, name: project.parts.find((part) => part.id === partId)?.name ?? partId, placed: !!pcb.placements[partId], side: pcb.placements[partId]?.side, locked: !!pcb.placements[partId]?.locked } : null, copper, open: context, graphic: graphics.selected ? { id: graphics.selected.id, what: describePcbGraphic(graphics.selected), locked: !!graphics.selected.locked } : null,
       region: zones.selected && !partId && !copper && !graphics.selected ? { kind: zones.selected.kind, id: zones.selected.value.id, name: zones.selected.value.name, locked: !!zones.selected.value.locked, stale: zoneState.status !== 'current' } : null,
       hole: menuHole && !partId && !copper ? { id: menuHole.id, diameter: formatPcbLength(menuHole.diameter, pcbUnits(pcb)) } : null,
-      empty: !partId && !copper && !graphics.selected && !zones.selected && !menuHole, can: { via: config.copperLayers.length > 1 && project.nets.length > 0, pour: project.nets.length > 0 } }, { editGraphic: () => showGraphics(true), lockGraphic: graphics.toggleLock, removeGraphic: graphics.remove, properties: toggleProperties, focus: focusSelection, rotate, flip, remove, schematic: partId ? () => showOnSchematic(partId) : schematic, robot: () => { cancel(); useApp.getState().setWorkspace('assembly'); }, fit, setup: () => showDialog({ kind: 'setup', tab: 'board' }),
+      empty: !partId && !copper && !graphics.selected && !zones.selected && !menuHole, can: { via: config.copperLayers.length > 1 && project.nets.length > 0, pour: project.nets.length > 0 } }, { editGraphic: () => showGraphics(true), lockGraphic: graphics.toggleLock, removeGraphic: graphics.remove, properties: toggleProperties, focus: focusSelection, rotate, flip, remove, lockPart, schematic: partId ? () => showOnSchematic(partId) : schematic, robot: () => { cancel(); useApp.getState().setWorkspace('assembly'); }, fit, setup: () => showDialog({ kind: 'setup', tab: 'board' }),
       region: { properties: () => { changeView({ zonesPanel: false }); setRegionPanel(true); }, editOutline: zones.editBoundary, addCutout: zones.addCutout, lock: () => void zones.toggleLock(), rebuild: () => void zones.fill(), remove: () => void zones.remove() },
       hole: menuHole ? { edit: () => setAdding({ kind: 'hole', at: menuHole.at, hole: menuHole }), remove: () => removeHole(menuHole) } : undefined,
       align: (how) => void dispatch({ type: 'pcb.align', projectId: project.id, boardId, ids: selection.filter((id) => pcb.placements[id]), how } as never),

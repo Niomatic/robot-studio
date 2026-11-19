@@ -5,7 +5,7 @@ import type { MenuItem } from '@/ui/ContextMenu';
 /** What the menu is about: the selected component, else the selected copper, else the board itself. */
 export interface BoardMenuState {
   board: string;
-  part: { id: string; name: string; placed: boolean; side?: 'top' | 'bottom' } | null;
+  part: { id: string; name: string; placed: boolean; side?: 'top' | 'bottom'; locked?: boolean } | null;
   /** Id of the selected track or via. */
   copper: string | null;
   /** Properties are showing. */
@@ -34,6 +34,8 @@ export interface BoardMenuActions {
   remove(): void;
   schematic(): void;
   robot(): void;
+  /** The component's own position lock, switched (brief 184). */
+  lockPart?(): void;
   fit(): void;
   setup(): void;
   editGraphic?(): void;
@@ -116,6 +118,7 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
       { label: 'Focus', disabled: !state.part.placed, icon: <Focus size={ICON} />, run: act.focus },
       { label: 'Rotate 90°', hint: 'R', disabled: !state.part.placed, icon: <RotateCw size={ICON} />, run: act.rotate },
       { label: state.part.side === 'bottom' ? 'Flip to the top side' : 'Flip to the bottom side', hint: 'L', disabled: !state.part.placed, icon: <FlipVertical2 size={ICON} />, run: act.flip },
+      ...(act.lockPart ? [{ label: state.part.locked ? 'Position locked' : 'Lock position', detail: state.part.locked ? 'Clicks and drags do not move it' : 'It can be dragged, turned or taken off', toggle: !!state.part.locked, disabled: !state.part.placed, icon: state.part.locked ? <LockKeyhole size={ICON} /> : <UnlockKeyhole size={ICON} />, run: act.lockPart }] : []),
       'separator',
       { label: 'Show on the schematic', icon: <ArrowUpRight size={ICON} />, run: act.schematic },
       { label: 'Show on the robot', icon: <ArrowUpRight size={ICON} />, run: act.robot },

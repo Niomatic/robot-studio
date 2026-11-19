@@ -68,7 +68,7 @@ beforeAll(async () => {
 afterAll(() => rmSync(dataDir, { recursive: true, force: true }));
 
 describe('the shipped hexapod', () => {
-  it('ships checked native ground/power pours, mounting keepouts and locked placements', () => {
+  it('ships checked native ground/power pours, mounting keepouts and free placements', () => {
     const { project, lookup } = store;
     expect(project.pcb.units).toBe('mm');
     expect(project.pcb.zones?.map((zone) => project.nets.find((net) => net.id === zone.netId)?.name).sort()).toEqual(['+3V3', 'GND', 'GND']);
@@ -81,7 +81,8 @@ describe('the shipped hexapod', () => {
     expect(project.pcb.zoneFill!.teardrops?.length).toBeGreaterThan(0);
     expect(project.pcb.zoneFill!.teardrops!.some((entry) => entry.netId === ground)).toBe(false);
     expect(project.pcb.keepouts).toHaveLength(4);
-    expect(Object.values(project.pcb.placements).every((placement) => placement.locked)).toBe(true);
+    // Its components are free to move (brief 184): the board's lock starts open.
+    expect(Object.values(project.pcb.placements).some((placement) => placement.locked)).toBe(false);
     expect(currentPcbZoneFill(project, lookup)).not.toBeNull();
     expect(h1ReferenceZoneFill(project, lookup)).toEqual(project.pcb.zoneFill);
     expect(project.pcb.zoneFill!.zones.every((zone) => zone.polygons.length > 0)).toBe(true);

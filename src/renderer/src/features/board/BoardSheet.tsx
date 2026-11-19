@@ -62,6 +62,19 @@ interface BoardSheetProps {
 /** Memoized: the PCB view re-renders as the pointer moves over it, the sheet only when what it draws changes (brief 154). */
 export const BoardSheet = memo(BoardSheetDrawing);
 
+/** Where a locked component's padlock sits (brief 184): on the top right corner of its courtyard as it lies. */
+const lockCorner = (points: Vec2[]): Vec2 => [Math.max(...points.map(([x]) => x)), Math.min(...points.map(([, y]) => y))];
+
+/** A small padlock on a component whose position is locked (brief 184), the same size on screen at any zoom; on no layer, never faded. */
+function PositionLock({ at, size }: { at: Vec2; size: number }) {
+  return <g className="pcb-position-lock" transform={`translate(${at[0]},${at[1]}) scale(${size / 24})`} pointerEvents="none">
+    <circle r={15} />
+    <rect x={-7} y={-2} width={14} height={10} rx={2} />
+    <path d="M-4.5 -2 V-5.5 a4.5 4.5 0 0 1 9 0 V-2" />
+    <title>Position locked</title>
+  </g>;
+}
+
 /** The board's shape (brief 159) as one path: its outline and its cutouts, filled even-odd. */
 const shapePath = (shape: { outer: Vec2[]; holes: Vec2[][] }) => [shape.outer, ...shape.holes].map((ring) => 'M' + ring.map((point) => point.join(',')).join('L') + 'Z').join('');
 
@@ -120,6 +133,7 @@ function BoardSheetDrawing({ project, lookup, pads, rats, view, selection, coppe
           {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && (footprint.silk ?? []).map((outline, i) => <polyline key={i} className={'fp-silk' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' ' + fade : '')} pointerEvents="none" points={line(outline.map((point) => padPosition(placement, point)))} />)}
           {!view.hiddenGraphicLayers?.includes(placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') && !!footprint.silkMarks?.length && <g transform={placementTransform(placement)}><SilkMarks marks={footprint.silkMarks} placement={placement} className={'fp-marks' + (muted(single, placement.side === 'bottom' ? 'bottom-silk' : 'top-silk') ? ' ' + fade : '')} /></g>}
         </g>}
+        {placement.locked && <PositionLock at={lockCorner(footprint.courtyard.map((point) => padPosition(placement, point)))} size={16 / k} />}
         {view.showReferences && <text className={'fp-ref' + (single ? ' ' + fade : '')} x={placement.x} y={placement.y - halfHeight - 7 / k} style={{ fontSize: 11 / k, fill: selected ? selectedColor : 'var(--pcb-2d-silk)' }} pointerEvents="none">{part.id}<title>{[part.id, part.name, def.name].join(' · ')}</title></text>}
       </g>;
     })}

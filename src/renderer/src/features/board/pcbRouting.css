@@ -13,6 +13,10 @@
 .pcb-routing-displaced { color: var(--accent); font: 10px var(--mono); }
 .pcb-routing-provider { color: var(--text-3); white-space: nowrap; }
 .pcb-workspace .fp-hit[data-position-locked=true] { cursor: default; }
+/* A locked component's padlock (brief 184): a small badge on its courtyard's corner, in the colour of the Details panel's lock. */
+.pcb-workspace .pcb-position-lock circle { fill: var(--bg-1); stroke: var(--warn); stroke-width: 2.5; }
+.pcb-workspace .pcb-position-lock rect { fill: var(--warn); stroke: var(--warn); stroke-width: 2; stroke-linejoin: round; }
+.pcb-workspace .pcb-position-lock path { fill: none; stroke: var(--warn); stroke-width: 2.6; stroke-linecap: round; }
 .pcb-routing-bar.compact { padding: 6px; }
 .compact .pcb-routing-settings { gap: 6px; }
 .compact .pcb-routing-settings { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }

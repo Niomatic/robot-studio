@@ -491,8 +491,8 @@ describe('sample: Hexapod H1', () => {
     expect(drills.length).toBeGreaterThanOrEqual(wanted.size);
     // A component moved on the PCB moves in the robot when the board is synced, and only then.
     const esp = project.parts.find((item) => item.name.startsWith('Gait controller'))!, at = project.pcb.placements[esp.id];
-    // Its placements are locked (brief 125): it is unlocked first, as a person would.
-    const unlocked = applyCommand(project, { type: 'pcb.placement.lock', partId: esp.id, locked: false }, store.libraryLookup).project;
+    // Its placement is free (brief 184).
+    const unlocked = project;
     expect(staleBoards(unlocked, makeLookup(unlocked, store.libraryLookup))).toEqual([]);
     const moved = applyCommand(unlocked, { type: 'pcb.place', partId: esp.id, x: at.x + 2, y: at.y, rotation: at.rotation }, store.libraryLookup).project;
     expect(moved.parts.find((item) => item.id === esp.id)!.position).toEqual(esp.position);
