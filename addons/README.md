@@ -22,6 +22,15 @@ Before adding machine-specific code to the app, ask which layer it is. A printer
 speak is an add-on; the code that talks to a second slicer is an add-on, and that slicer's executable is a program;
 "slice a part" and "send a file to a printer" are the app.
 
+**The test** (the owner's, brief 206) is two questions, in this order:
+
+1. **Is it for every machine of its kind?** Usable for every 3D printer, every mill — not one maker's, not one family's.
+2. **Is it light?** Measured in the lines and bytes it adds to the app, not by feel.
+
+Both yes: the main code. Not universal: an add-on here, the heavier the more so. PrusaSlicer's adapter is in the app by this
+test — every filament printer is sliced through it (its generic profile needs no maker), in 339 lines; OrcaSlicer's, of about
+the same size, is an add-on because it is a second slicer for the makers the first does not ship.
+
 ## What an add-on is
 
 A folder with a manifest and code:
