@@ -15,7 +15,7 @@ label at that pin. Part ids are reference designators that never change (AGENTS.
 Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** built for brief 166 (S2 on the owner's "Start S2" the same day) · **S3** the step
 the owner started the same day ("Start S3"), built in batches — **S3a**, **S3b**, **S3c** (the symbol editor, turned connectors), **S3d** (KiCad's
 symbol libraries, several units of a chip, opening a `.kicad_sch`) **S3e** (a component defined from nothing, on the
-owner's "continue" of 2026-11-19) and **S3f** (design blocks, the owner's next choice the same day) and **S3g** (a chip's sub-components in a bundle, brief 178) built.
+owner's "continue" of 2026-11-19) and **S3f** (design blocks, the owner's next choice the same day) and **S3g** (a chip's sub-components in a bundle, brief 179) built.
 
 ## 1. Placing
 
@@ -27,7 +27,7 @@ owner's "continue" of 2026-11-19) and **S3f** (design blocks, the owner's next c
 | Copy, paste at the pointer, duplicate, with the connections among the copies | ✓ | brief 150 |
 | Power ports (GND, +3V3 …) | S1 | as the pin's "Connect to GND / +3V3 …" (see the model above): the power symbol is drawn at the pin |
 | Net labels | S1 | as the pin's "Connect to a net…": a dialog of the nets, searched, grouped as supplies and signals |
-| Several units of one chip (an op-amp's A / B) | S3d, S3g | KiCad's units come with the symbol; each is a box of its own, all in one bundle on the part's page — a dashed frame with the part's name: one part, one footprint (brief 178). Any box can be split — Sub-components… at a click (supplies apart, ports by name) and pin by pin; each box dragged alone. In KiCad one symbol with several boxes. `set_schematic_units`, `move_schematic_unit` |
+| Several units of one chip (an op-amp's A / B) | S3d, S3g | KiCad's units come with the symbol; each is a box of its own, all in one bundle on the part's page — a dashed frame with the part's name: one part, one footprint (brief 179). Any box can be split — Sub-components… at a click (supplies apart, ports by name) and pin by pin; each box dragged alone. In KiCad one symbol with several boxes. `set_schematic_units`, `move_schematic_unit` |
 | A part's alternate symbol (KiCad's De Morgan drawing) | — | does not apply: the studio draws a chip as a box of its pins, never KiCad's graphics, so a gate's alternate drawing has nothing to change here; its pins are the same |
 | **A part of KiCad's libraries** | S3d | Add → Board component → From KiCad, and "Add a part from KiCad's libraries…" on the sheet's right-click: some 20,000 symbols searched by name, description and keywords; the footprint chosen among those KiCad gives it, likeliest first; the symbol drawn and the footprint to scale before it is added; it becomes a module of the project |
 
