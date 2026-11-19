@@ -94,6 +94,10 @@ it('lets an agent design a board end to end, edit it and take parts of it away a
   await call('place_on_pcb', { partId: r, x: 14, y: 14 });
   await call('place_on_pcb', { partId: c, x: 14, y: 26, side: 'bottom' });
   await call('move_pcb_components', { placements: [{ partId: r, x: 15, y: 14 }] });
+  // Aligned by their courtyards: a standard part and a part of the project's own module, found through the project.
+  await call('place_on_pcb', { partId: r, x: 15, y: 16 });
+  expect((await call('align_pcb_components', { ids: [r, s], how: 'top' })).moved).toEqual([r, s]);
+  await call('place_on_pcb', { partId: r, x: 15, y: 14 });
   const pour = await call('set_pcb_zone', { zone: { name: 'GND bottom', netId: 'GND', layer: 'bottom', polygon: { outer: [[1, 1], [49, 1], [49, 39], [1, 39]], holes: [] } } });
   expect(JSON.stringify(pour)).toContain('Z1');
   const hole = await call('set_pcb_mounting_hole', { at: [4, 4], screw: 'M3' });
@@ -114,11 +118,16 @@ it('lets an agent design a board end to end, edit it and take parts of it away a
   expect((await call('check_pcb', {})).ok).toBe(false);
   const kicad = await locateKicad();
   if (kicad.available && kicad.supported) {
+    // One rule changed alone: the others stay as they are.
+    const settings = await call('set_schematic_erc_settings', { severities: { pin_not_connected: 'warning' } });
+    expect(settings.severities).toMatchObject({ pin_not_connected: 'warning', power_pin_not_driven: 'error' });
     const erc = await call('run_schematic_erc', {});
     expect(erc.checked).toBe(true);
     const drc = await call('run_pcb_drc', {});
     expect(drc.checked).toBe(true);
     expect(drc.violations.some((v: any) => v.rule === 'unconnected_items')).toBe(true);
+    // Each violation names the board's own copper by id: the pads of an open connection here.
+    expect(drc.violations.find((v: any) => v.rule === 'unconnected_items').copper.pads.length).toBeGreaterThan(0);
     expect((await call('get_pcb_drc', {})).errors).toBe(drc.errors);
     // Routed by the router (where Freerouting is installed), the pour rebuilt round it: the DRC has nothing open left.
     if (process.env.ROBOT_STUDIO_FREEROUTING_DIR) {

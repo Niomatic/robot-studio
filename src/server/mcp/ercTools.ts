@@ -42,7 +42,7 @@ export function registerErcTools(tool: ToolRegistrar, erc: ErcService, store: Pr
   tool('set_schematic_erc_settings', {
     description: `How strict KiCad's electrical rule check is (brief 166), kept with the project and written into the KiCad project it checks: severities sets rules to error, warning or ignore (null back to KiCad's default; rules left out stay); pinMap is KiCad's pin conflicts map, ${ERC_PIN_KINDS.length} rows of ${ERC_PIN_KINDS.length} levels (0 fine, 1 warning, 2 error) in the order ${ERC_PIN_KINDS.join(', ')}, the same both ways round, or null for KiCad's; reset starts from KiCad's defaults. Two pins of kinds whose cell is 1 or 2 on one net are a pin_to_pin violation. One Undo step; the answer gives every severity and the map in effect. Prefer marking pins not connected (mark_no_connect) over ignoring pin_not_connected for the whole robot.`,
     write: true,
-    input: { severities: z.record(z.enum(rules), z.enum(ERC_SEVERITIES).nullable()).optional(), pinMap: z.array(z.array(z.union([z.literal(0), z.literal(1), z.literal(2)]))).nullable().optional(), reset: z.boolean().optional() },
+    input: { severities: z.partialRecord(z.enum(rules), z.enum(ERC_SEVERITIES).nullable()).optional().describe('Only the rules to change, e.g. { "pin_not_connected": "warning" }'), pinMap: z.array(z.array(z.union([z.literal(0), z.literal(1), z.literal(2)]))).nullable().optional(), reset: z.boolean().optional() },
   }, (args) => run({ type: 'schematic.erc.settings', ...args } as Command));
   tool('get_schematic_erc_settings', {
     description: 'Every rule of KiCad\'s electrical check with its severity in effect, KiCad\'s default and what it means, and the pin conflicts map in effect with the kinds of its rows and columns.',

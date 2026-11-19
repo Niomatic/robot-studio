@@ -1,6 +1,7 @@
 import { boardById, boardLayout, projectForBoard } from '../boards';
 import type { Command, CommandOutcome } from '../commands';
 import { alignedPlacements, type PcbAlign } from '../pcbAlign';
+import { makeLookup } from '../project';
 import type { ModuleLookup, PcbPlacement, PcbSide, Project } from '../types';
 
 /**
@@ -15,7 +16,7 @@ export type PcbArrangeCommand = (
 export function arrangePcb(project: Project, command: PcbArrangeCommand, library: ModuleLookup, apply: (project: Project, command: Command, library: ModuleLookup) => CommandOutcome): CommandOutcome {
   if (command.projectId !== undefined && command.projectId !== project.id) throw new Error('The project changed before the components moved. Refresh the board.');
   const boardId = boardById(project, command.boardId).id, pcb = boardLayout(project, boardId);
-  const moves = command.type === 'pcb.align' ? alignedPlacements(projectForBoard(project, boardId), library, command.ids, command.how) : command.placements;
+  const moves = command.type === 'pcb.align' ? alignedPlacements(projectForBoard(project, boardId), makeLookup(project, library), command.ids, command.how) : command.placements;
   if (!Array.isArray(moves) || !moves.length || moves.length > 512) throw new Error('Give 1–512 placements.');
   if (new Set(moves.map((move) => move.partId)).size !== moves.length) throw new Error('A component is named twice.');
   const locked = moves.filter((move) => pcb.placements[move.partId]?.locked).map((move) => move.partId);

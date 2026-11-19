@@ -46,3 +46,18 @@ it('moves several components and aligns them as one step each; a locked one refu
   const locked = applyCommand(project, { type: 'pcb.placement.lock', partId: ids[1], locked: true } as never, lookup(project)).project;
   expect(() => applyCommand(locked, { type: 'pcb.align', ids, how: 'top' } as never, lookup(locked))).toThrow(/locked/);
 });
+
+it('aligns parts of the project\'s own modules and of the standard library with the lookup the server gives commands (brief 170)', () => {
+  // The server hands commands its library alone; the project's own modules and the standard parts are found through the project.
+  const none = () => undefined;
+  let project = applyCommand(createProject('Align own'), { type: 'module.define', module: { ...def, id: 'own.block', geometry: { primitives: [{ shape: { type: 'box', size: [4, 2, 1] }, position: [0, 0, .5] }] } } } as never, none).project;
+  for (const [moduleId, x] of [['own.block', 10], ['std.r.0603.10k.1pct', 30]] as const) {
+    project = applyCommand(project, { type: 'part.add', moduleId } as never, none).project;
+    project = applyCommand(project, { type: 'pcb.place', partId: project.parts.at(-1)!.id, x, y: x } as never, none).project;
+  }
+  const ids = project.parts.map((part) => part.id);
+  const aligned = applyCommand(project, { type: 'pcb.align', ids, how: 'top' } as never, none).project;
+  const tops = ids.map((id) => placedBox(aligned, makeLookup(aligned, none), id)![1]);
+  expect(tops[0]).toBeCloseTo(tops[1], 3);
+  expect(tops[0]).toBe(9);
+});

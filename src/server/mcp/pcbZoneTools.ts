@@ -26,7 +26,7 @@ export function registerPcbZoneTools(tool: ToolRegistrar, ctx: McpContext, run: 
     const zones = regions(args.boardId).zones ?? [], made = args.zone.id ?? nextId('Z', zones);
     return run({ type: 'pcb.zone.set', ...args, zone: { ...args.zone, id: made, netId: netOf(args.zone.netId) }, ...(args.zone.id ? {} : { expected: null }) } as Command);
   });
-  tool('set_pcb_keepout', { description: 'Create or replace a board-local rule area with explicit enabled copper layers. Independently prohibit tracks, vias, pads and/or pours; at least one prohibition is required. Native routing/filling and DRC share these restrictions. Leave id out to create a new keepout. expected:null creates only; pass the complete previous object for guarded edits.', write: true, input: { ...scope, keepout, expected: keepout.nullable().optional() } }, (args) => {
+  tool('set_pcb_keepout', { description: 'Create or replace a board-local rule area with explicit enabled copper layers. Independently prohibit tracks, vias, pads and/or pours — each left out is prohibited, as in KiCad\'s own rule area; set it false to allow it. At least one prohibition is required. Native routing/filling and DRC share these restrictions. Leave id out to create a new keepout. expected:null creates only; pass the complete previous object for guarded edits.', write: true, input: { ...scope, keepout, expected: keepout.nullable().optional() } }, (args) => {
     const keepouts = regions(args.boardId).keepouts ?? [];
     return run({ type: 'pcb.keepout.set', ...args, keepout: { ...args.keepout, id: args.keepout.id ?? nextId('K', keepouts) }, ...(args.keepout.id ? {} : { expected: null }) } as Command);
   });

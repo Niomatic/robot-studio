@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import type { PcbDrcViolation } from '@core/pcbDrc';
 import type { PcbPad } from '@core/pcb';
 import { createProject } from '@core/project';
-import { shownViolations, violationBox, violationCopper, violationSpot } from './drcOverlayModel';
+import { violationCopper } from '@core/pcbDrcCopper';
+import { shownViolations, violationBox, violationSpot } from './drcOverlayModel';
 
 function board() {
   const project = createProject('DRC overlay');

@@ -2,7 +2,8 @@ import { memo, useMemo, type MouseEvent } from 'react';
 import { drcMeasure, drcRule, type PcbDrcViolation } from '@core/pcbDrc';
 import type { PcbPad } from '@core/pcb';
 import type { Project, Vec2 } from '@core/types';
-import { violationCopper, violationSpot } from './drcOverlayModel';
+import { violationCopper } from '@core/pcbDrcCopper';
+import { violationSpot } from './drcOverlayModel';
 import { WarningSign } from './WarningSign';
 import './drc.css';
 

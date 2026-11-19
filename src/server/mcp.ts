@@ -233,7 +233,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPcbTools(tool, ctx, run);
   registerPcbZoneTools(tool, ctx, run);
   registerPcbFinishingTools(tool, ctx, run);
-  if (ctx.drc) registerDrcTools(tool, ctx.drc);
+  if (ctx.drc) registerDrcTools(tool, ctx.drc, ctx);
   if (ctx.erc) registerErcTools(tool, ctx.erc, store, run);
   if (ctx.kicadLibraries) registerKicadLibraryTools(tool, ctx.kicadLibraries, run);
   registerPcbGraphicTools(tool, ctx, run);
