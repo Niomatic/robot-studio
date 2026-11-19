@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useApp } from '@/state/store';
-import { viewPointer } from '@/features/robot/keys/viewBus';
-import { useCameraPose } from './cameraPose';
+import { onView, useCameraPose } from './cameraPose';
 import { ViewCube } from './ViewCube';
 
 /** `open`: shown until a view is chosen (Ctrl+Space, the menus). `held`: shown while Ctrl is held over the view. */
@@ -37,6 +36,10 @@ export function ViewSelector() {
   // Ctrl held alone over the view brings the cube; any other key, a press or the wheel before it comes is a Ctrl+ something.
   useEffect(() => {
     let timer = 0;
+    // Where the pointer is, over anything: what is under it is asked when Ctrl is pressed — the cube itself takes the
+    // pointer off the canvas, so the view's own "pointer over" would say no after the cube was used.
+    const pointer = { x: 0, y: 0, known: false };
+    const moved = (e: PointerEvent) => Object.assign(pointer, { x: e.clientX, y: e.clientY, known: true });
     const cancel = () => {
       window.clearTimeout(timer);
       timer = 0;
@@ -47,7 +50,7 @@ export function ViewSelector() {
         if (useSelector.getState().held) useSelector.setState({ held: false });
         return;
       }
-      if (e.repeat || timer || e.shiftKey || e.altKey || e.metaKey || !viewPointer.over || elsewhere(e.target)) return;
+      if (e.repeat || timer || e.shiftKey || e.altKey || e.metaKey || !pointer.known || !onView(pointer.x, pointer.y) || elsewhere(e.target)) return;
       const s = useApp.getState();
       if (s.selection.length || s.selectedAssembly) return;
       timer = window.setTimeout(() => {
@@ -60,6 +63,7 @@ export function ViewSelector() {
       if (useSelector.getState().held) useSelector.setState({ held: false });
     };
     const up = (e: KeyboardEvent) => void (e.key === 'Control' && letGo());
+    window.addEventListener('pointermove', moved, true);
     window.addEventListener('keydown', down, true);
     window.addEventListener('keyup', up, true);
     window.addEventListener('pointerdown', cancel, true);
@@ -67,6 +71,7 @@ export function ViewSelector() {
     window.addEventListener('blur', letGo);
     return () => {
       letGo();
+      window.removeEventListener('pointermove', moved, true);
       window.removeEventListener('keydown', down, true);
       window.removeEventListener('keyup', up, true);
       window.removeEventListener('pointerdown', cancel, true);
