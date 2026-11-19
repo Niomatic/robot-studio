@@ -1,6 +1,7 @@
 import type { Matrix4 } from 'three';
 import type { Vec3 } from '../../types';
-import type { Assembler } from './assembler';
+import { holePort } from '../../boardModule';
+import type { Assembler, Run } from './assembler';
 import { ACROSS, AXIS_Z, BEARING, BOARD, BOARD_POSTS, BRACKET, COXA, FEMUR, FRAME_POSTS, GAP, HORN, LEGS, M3, MAST, PLATE, SERVO, TIBIA, TOP, TRAVEL, type LegSpec } from './dims';
 import { at, frame, legFrame } from './kit';
 import { PART } from './parts';
@@ -26,7 +27,7 @@ export interface Body {
   battery: string;
 }
 
-export function buildBody(asm: Assembler): Body {
+export function buildBody(asm: Assembler, run: Run): Body {
   const group = asm.group('Body');
   const electronics = asm.group('Electronics', group);
   const topPlate = asm.add(PART.topPlate, group, 'Top plate', at([0, 0, TOP]));
@@ -49,8 +50,19 @@ export function buildBody(asm: Assembler): Body {
     asm.screw('m3x8', `${topPlate}.board_screw_${i + 1}`, electronics);
     return post;
   });
+  // The controller board is not modelled here: it is the board its PCB makes (brief 181) — its outline, its stack and its
+  // chassis holes are said first, then it is put into the robot as that module and stood on its standoffs.
+  run({ type: 'pcb.board', width: BOARD.width, height: BOARD.height });
+  run({ type: 'pcb.outline.set', outline: { corner: BOARD.corner } });
+  run({ type: 'pcb.configure', boardId: 'PCB1', configuration: {
+    units: 'mm',
+    stackup: { copperLayers: 2, thickness: BOARD.thickness, copperThickness: .07, solderMaskColor: 'green' },
+    rules: { signalWidth: .25, powerWidth: 1, clearance: .25, edgeClearance: .5, viaDrill: 1.2, viaDiameter: 1.9 },
+    holes: BOARD_POSTS.map(([x, y], i) => ({ id: 'CHASSIS' + (i + 1), at: [x + BOARD.width / 2, BOARD.height / 2 - y], diameter: M3.close })),
+  } });
+  const board = run({ type: 'board.place', boardId: 'PCB1', assemblyId: electronics, name: 'Controller board', position: [0, 0, TOP + BOARD.lift] }).partId as string;
   // Nothing is screwed into the board from above here: the studs of the cover's standoffs go through its holes and hold it (covers.ts).
-  const board = asm.fixed(PART.board, electronics, 'Controller board', at([0, 0, TOP + BOARD.lift]), `${lifts[0]}.top`, 'post_1');
+  asm.mate(`${lifts[0]}.top`, `${board}.${holePort('CHASSIS1', 'bottom')}`, { expect: at([0, 0, TOP + BOARD.lift]) });
 
   // Camera mast at the nose, the camera looking forward (+X).
   const mast = asm.fixed(PART.mast, electronics, 'Camera mast', at([MAST.x, 0, TOP]), `${topPlate}.mast`, 'base');

@@ -1,4 +1,5 @@
 import { joinPads } from './kicadLibrary';
+import { SEAT_PORT } from './mate';
 import type { PcbFootprint } from './pcbFootprint';
 import { electricalRole } from './electricalRole';
 import { symbolLayout } from './schematic';
@@ -112,6 +113,8 @@ export function componentModule(spec: ComponentSpec, id: string, footprint?: Com
     pins,
     schematicPinOrder: ids,
     ...(pads ? { footprint: pads } : {}),
+    // What a board holds it by in the robot (brief 181).
+    ports: before?.ports?.length ? before.ports : [SEAT_PORT],
   } as ModuleDef;
 }
 

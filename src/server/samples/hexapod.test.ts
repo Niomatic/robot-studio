@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { boardCircuit } from '@core/boardCircuit';
+import { applyCommand } from '@core/commands';
+import { boardPart, staleBoards, storedBoardModule } from '@core/boardModule';
 import { atRest, type MotionRun } from '@core/drive';
 import { buildMjcf } from '@core/mjcf';
 import { boardPhases, buildPlan, stepStatus, unfitted } from '@core/build';
@@ -464,11 +466,39 @@ describe('sample: Hexapod H1', () => {
     expect(count('passive.vishay.mrs25-1k')).toBe(1);
     expect(count('comms.antenna.taoglas-fxp73-ufl')).toBe(1);
     expect(bom.filter((l) => l.sourcing === 'make').map((l) => l.name).sort()).toEqual(
-      ['Bottom plate', 'Camera mast', 'Controller board (PCB)', 'Cover line', 'Coxa bracket', 'Femur frame (bearing side)', 'Femur plate (drive side)', 'Foot', 'Tibia', 'Top cover', 'Top plate'].sort(),
+      ['Bottom plate', 'Camera mast', 'Controller carrier (PCB)', 'Cover line', 'Coxa bracket', 'Femur frame (bearing side)', 'Femur plate (drive side)', 'Foot', 'Tibia', 'Top cover', 'Top plate'].sort(),
     );
     const mass = totalMass(bom);
     expect(mass).toBeGreaterThan(2000);
     expect(mass).toBeLessThan(2600);
+  });
+
+  it('has its board in the robot as the module its PCB makes, every placed component seated on it (brief 181)', () => {
+    const carrier = storedBoardModule(project, 'PCB1')!, part = boardPart(project, 'PCB1')!;
+    expect(carrier.board!.id).toBe('PCB1');
+    expect(carrier.solid!.derived).toBeDefined();
+    expect(staleBoards(project, lookup)).toEqual([]);
+    // Four chassis holes with three mounting points each, and a site for each of the twelve placed components.
+    const placed = Object.keys(project.pcb.placements);
+    expect(placed).toHaveLength(12);
+    expect(carrier.ports!.map((port) => port.id).filter((id) => id.startsWith('hole_'))).toHaveLength(12);
+    expect(carrier.ports!.filter((port) => port.id.startsWith('site_')).map((port) => port.id).sort()).toEqual(placed.map((id) => `site_${id}`).sort());
+    // Each is held on its site: it goes where the board goes.
+    for (const id of placed) expect(project.mates.find((mate) => mate.b.partId === id), id).toMatchObject({ a: { partId: part.id, portId: `site_${id}` }, b: { portId: 'seat' } });
+    // The drills of the solid are the PCB's: the chassis holes and every drilled pad and unplated hole of what is placed.
+    const drills = carrier.solid!.features.filter((feature) => feature.op === 'hole');
+    const wanted = new Set([...pcbConfiguration(project.pcb).holes.map((hole) => `${hole.at[0]},${hole.at[1]}`), ...pcbPads(project, lookup).filter((pad) => pad.drill > 0).map((pad) => `${pad.x},${pad.y}`)]);
+    expect(drills.length).toBeGreaterThanOrEqual(wanted.size);
+    // A component moved on the PCB moves in the robot when the board is synced, and only then.
+    const esp = project.parts.find((item) => item.name.startsWith('Gait controller'))!, at = project.pcb.placements[esp.id];
+    // Its placements are locked (brief 125): it is unlocked first, as a person would.
+    const unlocked = applyCommand(project, { type: 'pcb.placement.lock', partId: esp.id, locked: false }, store.libraryLookup).project;
+    expect(staleBoards(unlocked, makeLookup(unlocked, store.libraryLookup))).toEqual([]);
+    const moved = applyCommand(unlocked, { type: 'pcb.place', partId: esp.id, x: at.x + 2, y: at.y, rotation: at.rotation }, store.libraryLookup).project;
+    expect(moved.parts.find((item) => item.id === esp.id)!.position).toEqual(esp.position);
+    expect(staleBoards(moved, makeLookup(moved, store.libraryLookup))).toEqual(['PCB1']);
+    const synced = applyCommand(moved, { type: 'board.sync' }, store.libraryLookup).project;
+    expect(synced.parts.find((item) => item.id === esp.id)!.position).toEqual([esp.position[0] + 2, esp.position[1], esp.position[2]]);
   });
 
   it('has a manufacturing drawing for every made part, each tolerance on a feature that is there', async () => {
@@ -476,9 +506,11 @@ describe('sample: Hexapod H1', () => {
     store.adopt(project, 'test');
     const drawings = new DrawingService(store, localKernel, solids);
     const made = drawings.madeParts();
-    expect(made.map((m) => m.id).sort()).toEqual(Object.values(PART).filter((id) => id !== PART.board).sort());
-    expect(lookup(PART.board)!.manufacturing).toMatchObject({ process: 'pcb' });
-    expect(lookup(PART.board)!.manufacturing!.tolerance).toBeUndefined();
+    expect(made.map((m) => m.id).sort()).toEqual(Object.values(PART).sort());
+    // Its board is no made part of the sample's: it is the module its PCB makes (brief 181), ordered from a board house.
+    const carrier = storedBoardModule(project, 'PCB1')!;
+    expect(carrier.manufacturing).toMatchObject({ process: 'pcb' });
+    expect(carrier.manufacturing!.tolerance).toBeUndefined();
     for (const def of made) {
       const { sheet, data } = await drawings.drawing(def.id);
       expect(def.manufacturing, def.name).toMatchObject({ tolerance: expect.stringMatching(/^[fmcv]$/), revision: 'A' });

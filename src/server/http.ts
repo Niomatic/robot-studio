@@ -17,6 +17,8 @@ import { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import { InterferenceAnalyzer } from './diagnostics/InterferenceAnalyzer';
 import { motionOf } from '@core/motion';
 import { BoardService } from './board/BoardService';
+import { BoardRobotService } from './board/BoardRobot';
+import type { Vec3 } from '@core/types';
 import { PnsRoutingService } from './pns/PnsRoutingService';
 import { PnsUiSessions } from './pns/PnsUiSessions';
 import { ZoneFillService, type ZoneFillArgs } from './zones/ZoneFillService';
@@ -210,9 +212,12 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   // Which places and files are in a window of their own, and where a place is shown when it is asked for.
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
+  // The boards in the robot follow their PCBs (brief 181): built again once no window is on the PCB place any more.
+  const boardRobot = new BoardRobotService(store, solids, jobs, () => windows.shows('pcb'));
+  windows.on('change', () => boardRobot.consider());
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   // The machines of this computer's workshop, and a printer's calibrations (brief 174): not part of a project.
   const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
   mcpCtx.workshop = workshop;
@@ -428,6 +433,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'pcb.native.drag': (input) => nativeRouter.beginDrag(input),
     'pcb.native.step': (input) => { const args = nativeStepSchema.parse(input); return nativeRouter.operation(args.sessionId, args.operation, args.params); },
     'pcb.native.finish': (input: { sessionId: string }) => nativeRouter.finish(input.sessionId, 'ui'),
+    'board.robot.place': (p: { boardId?: string; assemblyId?: string; name?: string; position?: Vec3; rotation?: Vec3; replace?: string }) => boardRobot.place(p ?? {}, 'ui'),
+    'board.robot.sync': () => boardRobot.sync(),
     'board.route': (p?: { boardId?: string; projectId?: string }) => { currentProject(p?.projectId); return board.autoroute('ui', p?.boardId); },
     'pcb.path.check': (p: unknown) => board.checkPath(p, 'window'),
     'pcb.path.commit': (p: unknown) => board.commitPath(p, 'ui'),
@@ -598,7 +605,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     const client = { ws, view: parseView(new URL(upgrade.url ?? '/', 'http://127.0.0.1').searchParams.get('view')), send: (msg: ServerPush) => send(ws, msg) };
     greet(ws);
     windows.join(client);
-    ws.on('close', () => windows.leave(client));
+    ws.on('close', () => { windows.leave(client); boardRobot.consider(); });
     ws.on('message', async (data) => {
       let req: ClientRequest;
       try {

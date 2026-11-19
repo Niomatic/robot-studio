@@ -1,5 +1,6 @@
 import { child, children, isList, numbersOf, property, type Sx } from './kicadSexpr';
 import type { PcbFootprint, PcbFootprintHole, PcbFootprintPad } from './pcbFootprint';
+import { SEAT_PORT } from './mate';
 import type { Category, ModuleDef, PinDef, PinKind } from './types';
 import type { SchematicSymbolKind } from './symbols';
 
@@ -159,6 +160,7 @@ export function kicadModule(symbol: KicadSymbol, footprint?: { name: string; foo
     // Its units are its sub-components, lettered as KiCad letters them: one part, one footprint, drawn in several boxes.
     ...(several && !standard ? { units: Array.from({ length: symbol.units }, (_, i) => String.fromCharCode(65 + i)) } : {}),
     ...(fp ? { footprint: fp } : {}),
+    ports: [SEAT_PORT],
   };
 }
 

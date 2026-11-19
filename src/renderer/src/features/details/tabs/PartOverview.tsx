@@ -10,6 +10,7 @@ import { Wire } from '@/features/inspector/sections/Wire';
 import { useApp, useIssues, useLookup, type DetailsTab } from '@/state/store';
 import { GroupIcon } from '@/ui/GroupIcon';
 import { Block, Meter, Stat } from '../blocks';
+import { BoardCard } from '../BoardCard';
 import { massText, shareText, sizeOf } from '../detailsModel';
 import { Moves } from '../Moves';
 import { PartHero } from '../PartHero';
@@ -57,7 +58,7 @@ export function PartOverview({ part, def, go }: { part: PartInstance; def: Modul
         </Block>
       )}
 
-      {def.description && <p className="dt-lead">{def.description}</p>}
+      {def.description && !def.board && <p className="dt-lead">{def.description}</p>}
 
       {!wire && (
         <div className="dt-stats">
@@ -80,6 +81,8 @@ export function PartOverview({ part, def, go }: { part: PartInstance; def: Modul
           />
         </div>
       )}
+
+      {def.board && <BoardCard def={def} />}
 
       <button className={`dt-source ${made ? 'make' : 'buy'}`} title={made ? 'How it is made: material, accuracy and the files a maker needs' : 'Its data sheet'} onClick={() => go(made ? 'making' : 'specs')}>
         <span className="ico">

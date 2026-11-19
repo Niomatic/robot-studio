@@ -29,7 +29,7 @@
       "holds": "project",
       "kind": "mates",
       "title": "Mates and joints",
-      "summary": "436 mates, 18 joints"
+      "summary": "440 mates, 18 joints"
     },
     {
       "path": "mechanical/wires.json",
@@ -347,15 +347,6 @@
       "scope": "project"
     },
     {
-      "path": "custom/hexapod.controller-board.json",
-      "holds": "module",
-      "kind": "custom",
-      "title": "Controller board (PCB)",
-      "summary": "PCB fabrication · FR-4",
-      "id": "hexapod.controller-board",
-      "scope": "project"
-    },
-    {
       "path": "custom/hexapod.camera-mast.json",
       "holds": "module",
       "kind": "custom",
@@ -380,6 +371,15 @@
       "title": "Cover line",
       "summary": "3D print · PETG",
       "id": "hexapod.cover-line",
+      "scope": "project"
+    },
+    {
+      "path": "custom/board.pcb1.json",
+      "holds": "module",
+      "kind": "custom",
+      "title": "Controller carrier (PCB)",
+      "summary": "PCB fabrication · FR-4",
+      "id": "board.pcb1",
       "scope": "project"
     },
     {

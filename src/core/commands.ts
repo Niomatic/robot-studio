@@ -1,6 +1,7 @@
 import { pruneBuses } from './schematicBuses';
 import { applyAssemblyCommand, type AssemblyCommand } from './commands/assemblies';
 import { applyBoardCommand, type BoardCommand } from './commands/boards';
+import { applyBoardRobotCommand, pruneBoardModules, type BoardRobotCommand } from './commands/boardRobot';
 import { applyControlCommand, type ControlCommand } from './commands/controls';
 import { applyExtensionCommand, type ExtensionCommand } from './commands/extensions';
 import { applyAssemblyStepsCommand, pruneAssemblySteps, type AssemblyStepsCommand } from './commands/assemblySteps';
@@ -56,7 +57,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | AssemblyStepsCommand | BoardCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand;
+export type Command = AssemblyCommand | AssemblyStepsCommand | BoardCommand | BoardRobotCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand;
 
 export type CommandType = Command['type'];
 
@@ -141,6 +142,10 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'board.assign':
       result = applyBoardCommand(p, cmd, lookup);
       if (cmd.type === 'board.remove') normalizeSchematicOverview(p);
+      break;
+    case 'board.place':
+    case 'board.sync':
+      result = applyBoardRobotCommand(p, cmd, library);
       break;
 
     case 'part.add':
@@ -288,6 +293,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     }
   }
 
+  // A board that left the project, or left the robot, takes the module its PCB made with it (brief 181).
+  pruneBoardModules(p);
   // A joint that is gone (its mate or part removed, made rigid again) leaves the motions too.
   pruneMotions(p);
   pruneControls(p);

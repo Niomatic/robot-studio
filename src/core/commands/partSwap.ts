@@ -14,6 +14,7 @@ export function swapPartModule(p: Project, cmd: PartSwapCommand, lookup: ModuleL
   const from = defOf(lookup, part.moduleId), to = defOf(lookup, cmd.moduleId);
   if (from.id === to.id) return { id: part.id, moduleId: to.id, unchanged: true };
   if (part.route) throw new Error(`${part.id} is a wire: change its kind with set_wire.`);
+  if (from.board || to.board) throw new Error(`${from.board ? part.id : to.id} is a circuit board as its PCB makes it: it is not swapped. Change the board in the PCB place.`);
   if (from.category !== to.category) throw new Error(`${part.id} is a ${from.category} part and ${to.id} a ${to.category} one: a part keeps its kind when it is swapped. Add the other part and remove this one.`);
   if (from.programmable || to.programmable) throw new Error(`${part.id} is programmed (or ${to.id} would be): a controller keeps its module and its code. Add the other board and move the code.`);
   const pins = new Set((to.pins ?? []).map((pin) => pin.id));

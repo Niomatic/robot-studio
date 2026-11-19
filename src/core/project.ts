@@ -288,6 +288,8 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
       ...(raw.parametric.material ? { material: String(raw.parametric.material) } : {}),
     };
   }
+  // A board of the project as the robot has it (brief 181): which board, and the PCB it was made from.
+  if (raw.board && typeof raw.board.id === 'string' && typeof raw.board.source === 'string') out.board = { id: raw.board.id, source: raw.board.source };
   return out;
 }
 

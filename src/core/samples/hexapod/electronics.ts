@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three';
 import type { PinRef } from '../../types';
 import type { Assembler, Run } from './assembler';
-import { BOARD, BOARD_POSTS, COVER, LEGS, M3, ON_BOARD, TOP, type BoardSite } from './dims';
+import { BOARD, COVER, LEGS, ON_BOARD, TOP, type BoardSite } from './dims';
 import { PCB_MODULES } from '../../catalog/pcbModules';
 import { at } from './kit';
 import { buildH1TestPoints } from './pcbTestPoints';
@@ -48,7 +48,8 @@ export function buildElectronics(asm: Assembler, run: Run, body: Body, legs: Leg
     const { module, name, at: xy, turn } = ON_BOARD[site];
     const gap = Number(PCB_MODULES.find((def) => def.id === module)!.specs.carrier_gap_mm ?? 0);
     const pose = new Matrix4().makeRotationZ((turn * Math.PI) / 180).setPosition(xy[0], xy[1], boardTop + gap);
-    id[site] = asm.fixed(module, body.electronics, name, pose, `${body.board}.site_${site}`, 'seat', gap);
+    // Where it stands is where the PCB has it: the board seats it there once it is placed on the PCB (below).
+    id[site] = asm.add(module, body.electronics, name, pose);
   }
   const ubecLeft = asm.fixed(UBEC, body.electronics, 'Servo supply, left legs (6 V)', at([-35, 0, TOP]), `${body.topPlate}.ubec_1`, 'seat');
   const ubecRight = asm.fixed(UBEC, body.electronics, 'Servo supply, right legs (6 V)', at([35, 0, TOP]), `${body.topPlate}.ubec_2`, 'seat');
@@ -86,19 +87,15 @@ export function buildElectronics(asm: Assembler, run: Run, body: Body, legs: Leg
     for (const s of servos(side)) wire(`${s.leg}_${s.segment.toUpperCase()}`, `${driver}.PWM${channelOf(s.leg, s.segment).channel}`, `${s.part}.SIG`);
   }
 
-  // ── the carrier board: what is soldered or socketed on it, where
-  run({ type: 'pcb.board', width: BOARD.width, height: BOARD.height });
-  run({ type: 'pcb.outline.set', outline: { corner: BOARD.corner } });
-  run({ type: 'pcb.configure', boardId: 'PCB1', configuration: {
-    units: 'mm',
-    stackup: { copperLayers: 2, thickness: BOARD.thickness, copperThickness: .07, solderMaskColor: 'green' },
-    rules: { signalWidth: .25, powerWidth: 1, clearance: .25, edgeClearance: .5, viaDrill: 1.2, viaDiameter: 1.9 },
-    holes: BOARD_POSTS.map(([x, y], i) => ({ id: 'CHASSIS' + (i + 1), at: [x + BOARD.width / 2, BOARD.height / 2 - y], diameter: M3.close })),
-  } });
+  // ── the carrier board: what is soldered or socketed on it, where (its outline, stack and holes: mechanics.ts)
   for (const site of Object.keys(ON_BOARD) as BoardSite[]) {
     const { at: xy, turn } = ON_BOARD[site];
     run({ type: 'pcb.place', partId: id[site], x: xy[0] + BOARD.width / 2, y: BOARD.height / 2 - xy[1], rotation: turn });
   }
   const testPoints = buildH1TestPoints(asm, run, body.electronics);
+  // The board in the robot is made again from its PCB: every module and test pad is now seated on it and held there.
+  // Each was put where the PCB has it, so none may move — a pose or a placement is wrong otherwise.
+  const synced = (run({ type: 'board.sync', boardId: 'PCB1' }).boards as { moved: string[]; elsewhere: string[] }[])[0];
+  if (synced.moved.length || synced.elsewhere.length) throw new Error(`Sample build: the board moved ${[...synced.moved, ...synced.elsewhere].join(', ')} when it seated its components — a pose and a PCB placement disagree.`);
   return { esp32, pi, imu, input, pullup, antenna, drivers: { L: driverLeft, R: driverRight }, ubecs: { L: ubecLeft, R: ubecRight }, buck, testPoints };
 }

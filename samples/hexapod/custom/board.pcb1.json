@@ -1,10 +1,17 @@
 {
-  "id": "hexapod.controller-board",
-  "name": "Controller board (PCB)",
+  "id": "board.pcb1",
+  "name": "Controller carrier (PCB)",
   "domain": "mechanical",
   "category": "custom",
   "specs": {
     "material": "FR-4",
+    "board": "PCB1",
+    "width_mm": 160,
+    "height_mm": 100,
+    "thickness_mm": 1.6,
+    "copper_layers": 2,
+    "components": 12,
+    "mounting_holes": 4,
     "volume_cm3": 25.22
   },
   "geometry": {
@@ -19,151 +26,186 @@
       }
     ]
   },
-  "subcategory": "Hexapod H1",
-  "description": "The carrier substrate with the same sourced module interface drills and chassis posts as the PCB sample. Electrical copper and vias are shown in the PCB workspace; manufacture from its Gerbers.",
+  "subcategory": "Circuit board",
+  "description": "Board PCB1 as its PCB is designed: outline, thickness, drills and where its components sit. It is made from the PCB — change it in the PCB place, not here. Copper and vias are shown there.",
   "refPrefix": "P",
-  "tags": ["hexapod", "custom", "solid"],
+  "tags": ["pcb", "board", "generated"],
   "group": "electronics",
   "mass_g": 47,
   "ports": [
     {
-      "id": "post_1",
+      "id": "hole_CHASSIS1_bottom",
       "kind": "face",
       "position": [60, 22, 0],
-      "axis": [0, 0, -1]
+      "axis": [0, 0, -1],
+      "note": "Ø3.2 mm mounting hole CHASSIS1, underside: what the board stands on"
     },
     {
-      "id": "screw_1",
+      "id": "hole_CHASSIS1_top",
+      "kind": "face",
+      "position": [60, 22, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Ø3.2 mm mounting hole CHASSIS1, top: what stands on the board"
+    },
+    {
+      "id": "hole_CHASSIS1_screw",
       "kind": "hole",
       "position": [60, 22, 1.6],
       "axis": [0, 0, 1],
-      "diameter": 3
+      "note": "Ø3.2 mm mounting hole CHASSIS1: a screw from above"
     },
     {
-      "id": "post_2",
+      "id": "hole_CHASSIS2_bottom",
       "kind": "face",
       "position": [60, -22, 0],
-      "axis": [0, 0, -1]
+      "axis": [0, 0, -1],
+      "note": "Ø3.2 mm mounting hole CHASSIS2, underside: what the board stands on"
     },
     {
-      "id": "screw_2",
+      "id": "hole_CHASSIS2_top",
+      "kind": "face",
+      "position": [60, -22, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Ø3.2 mm mounting hole CHASSIS2, top: what stands on the board"
+    },
+    {
+      "id": "hole_CHASSIS2_screw",
       "kind": "hole",
       "position": [60, -22, 1.6],
       "axis": [0, 0, 1],
-      "diameter": 3
+      "note": "Ø3.2 mm mounting hole CHASSIS2: a screw from above"
     },
     {
-      "id": "post_3",
+      "id": "hole_CHASSIS3_bottom",
       "kind": "face",
       "position": [-60, 22, 0],
-      "axis": [0, 0, -1]
+      "axis": [0, 0, -1],
+      "note": "Ø3.2 mm mounting hole CHASSIS3, underside: what the board stands on"
     },
     {
-      "id": "screw_3",
+      "id": "hole_CHASSIS3_top",
+      "kind": "face",
+      "position": [-60, 22, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Ø3.2 mm mounting hole CHASSIS3, top: what stands on the board"
+    },
+    {
+      "id": "hole_CHASSIS3_screw",
       "kind": "hole",
       "position": [-60, 22, 1.6],
       "axis": [0, 0, 1],
-      "diameter": 3
+      "note": "Ø3.2 mm mounting hole CHASSIS3: a screw from above"
     },
     {
-      "id": "post_4",
+      "id": "hole_CHASSIS4_bottom",
       "kind": "face",
       "position": [-60, -22, 0],
-      "axis": [0, 0, -1]
+      "axis": [0, 0, -1],
+      "note": "Ø3.2 mm mounting hole CHASSIS4, underside: what the board stands on"
     },
     {
-      "id": "screw_4",
+      "id": "hole_CHASSIS4_top",
+      "kind": "face",
+      "position": [-60, -22, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Ø3.2 mm mounting hole CHASSIS4, top: what stands on the board"
+    },
+    {
+      "id": "hole_CHASSIS4_screw",
       "kind": "hole",
       "position": [-60, -22, 1.6],
       "axis": [0, 0, 1],
-      "diameter": 3
+      "note": "Ø3.2 mm mounting hole CHASSIS4: a screw from above"
     },
     {
-      "id": "cover_post_1",
-      "kind": "face",
-      "position": [60, 22, 1.6],
-      "axis": [0, 0, 1]
-    },
-    {
-      "id": "cover_post_2",
-      "kind": "face",
-      "position": [60, -22, 1.6],
-      "axis": [0, 0, 1]
-    },
-    {
-      "id": "cover_post_3",
-      "kind": "face",
-      "position": [-60, 22, 1.6],
-      "axis": [0, 0, 1]
-    },
-    {
-      "id": "cover_post_4",
-      "kind": "face",
-      "position": [-60, -22, 1.6],
-      "axis": [0, 0, 1]
-    },
-    {
-      "id": "site_esp32",
+      "id": "site_U1",
       "kind": "face",
       "position": [-45, 0, 1.6],
       "axis": [0, 0, 1],
-      "note": "Gait controller (ESP32)"
+      "note": "Gait controller (ESP32) (U1) sits here"
     },
     {
-      "id": "site_pi",
+      "id": "site_U2",
       "kind": "face",
       "position": [37, 0, 1.6],
       "axis": [0, 0, 1],
-      "note": "Vision computer (Pi Zero 2 W)"
+      "note": "Vision computer (Pi Zero 2 W) (U2) sits here"
     },
     {
-      "id": "site_driverLeft",
+      "id": "site_DRV1",
       "kind": "face",
       "position": [-10, 36, 1.6],
       "axis": [0, 0, 1],
-      "note": "Servo driver, left legs (0x40)"
+      "note": "Servo driver, left legs (0x40) (DRV1) sits here"
     },
     {
-      "id": "site_driverRight",
+      "id": "site_DRV2",
       "kind": "face",
       "position": [-10, -36, 1.6],
       "axis": [0, 0, 1],
-      "note": "Servo driver, right legs (0x41: bridge A0)"
+      "note": "Servo driver, right legs (0x41: bridge A0) (DRV2) sits here"
     },
     {
-      "id": "site_imu",
+      "id": "site_S2",
       "kind": "face",
       "position": [-7.5, 0, 1.6],
       "axis": [0, 0, 1],
-      "note": "IMU"
+      "note": "IMU (S2) sits here"
     },
     {
-      "id": "site_buck",
+      "id": "site_PS1",
       "kind": "face",
       "position": [52, 36, 1.6],
       "axis": [0, 0, 1],
-      "note": "5 V regulator"
+      "note": "5 V regulator (PS1) sits here"
     },
     {
-      "id": "site_input",
+      "id": "site_J1",
       "kind": "face",
       "position": [-66, 34, 1.6],
       "axis": [0, 0, 1],
-      "note": "Fused logic power input"
+      "note": "Fused logic power input (J1) sits here"
     },
     {
-      "id": "site_pullup",
+      "id": "site_R1",
       "kind": "face",
       "position": [-55, -34, 1.6],
       "axis": [0, 0, 1],
-      "note": "Servo disable pull-up (1 kΩ)"
+      "note": "Servo disable pull-up (1 kΩ) (R1) sits here"
+    },
+    {
+      "id": "site_TP1",
+      "kind": "face",
+      "position": [-49.66, 24.17, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Test point · VBAT (TP1) sits here"
+    },
+    {
+      "id": "site_TP2",
+      "kind": "face",
+      "position": [-50, 19, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Test point · GND (TP2) sits here"
+    },
+    {
+      "id": "site_TP3",
+      "kind": "face",
+      "position": [50.5, 18.62, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Test point · +5V (TP3) sits here"
+    },
+    {
+      "id": "site_TP4",
+      "kind": "face",
+      "position": [-47.34, -39.68, 1.6],
+      "axis": [0, 0, 1],
+      "note": "Test point · +3V3 (TP4) sits here"
     }
   ],
   "manufacturing": {
     "process": "pcb",
     "material": "FR-4",
-    "note": "Manufacture PCB1 from its reviewed Gerber/Excellon fabrication package and canonical PCB engineering specification: two-layer FR-4, 1.6 mm, nominal 2 oz copper. Finished copper/plating, etch and finished-hole tolerances are specified there. This mechanical substrate preserves the interface and chassis drills for assembly clearance; it excludes copper and routed vias and is not the fabrication master.",
-    "revision": "A"
+    "note": "Made by a board house from the fabrication files of board PCB1 (Build → Circuit boards). This solid is the substrate with its drills, for fit in the robot; it is not the fabrication master."
   },
   "solid": {
     "features": [
@@ -208,28 +250,28 @@
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-22.14, 12.700000000000001, 2.6],
+        "at": [-22.14, 12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-24.68, 12.700000000000001, 2.6],
+        "at": [-24.68, 12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-27.22, 12.700000000000001, 2.6],
+        "at": [-27.22, 12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-29.759999999999998, 12.700000000000001, 2.6],
+        "at": [-29.76, 12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -313,56 +355,56 @@
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-60.24, 12.699999999999998, 2.6],
+        "at": [-60.24, 12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-62.78, 12.699999999999998, 2.6],
+        "at": [-62.78, 12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-65.32, 12.699999999999998, 2.6],
+        "at": [-65.32, 12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-67.86, 12.699999999999998, 2.6],
+        "at": [-67.86, 12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-22.14, -12.699999999999998, 2.6],
+        "at": [-22.14, -12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-24.68, -12.699999999999998, 2.6],
+        "at": [-24.68, -12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-27.22, -12.699999999999998, 2.6],
+        "at": [-27.22, -12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-29.759999999999998, -12.699999999999998, 2.6],
+        "at": [-29.76, -12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -446,42 +488,42 @@
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-60.24, -12.700000000000001, 2.6],
+        "at": [-60.24, -12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-62.78, -12.700000000000001, 2.6],
+        "at": [-62.78, -12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-65.32, -12.700000000000001, 2.6],
+        "at": [-65.32, -12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-67.86, -12.700000000000001, 2.6],
+        "at": [-67.86, -12.7, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [12.870000000000001, 10.23, 2.6],
+        "at": [12.87, 10.23, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [12.870000000000001, 12.77, 2.6],
+        "at": [12.87, 12.77, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -698,14 +740,14 @@
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [53.510000000000005, 10.23, 2.6],
+        "at": [53.51, 10.23, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [53.510000000000005, 12.77, 2.6],
+        "at": [53.51, 12.77, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -740,14 +782,14 @@
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [61.129999999999995, 10.23, 2.6],
+        "at": [61.13, 10.23, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [61.129999999999995, 12.77, 2.6],
+        "at": [61.13, 12.77, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -782,42 +824,42 @@
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [19.21, 42.22299999999999, 2.6],
+        "at": [19.21, 42.223, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [19.21, 39.68299999999999, 2.6],
+        "at": [19.21, 39.683, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [19.21, 37.142999999999994, 2.6],
+        "at": [19.21, 37.143, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [19.21, 34.602999999999994, 2.6],
+        "at": [19.21, 34.603, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [19.21, 32.062999999999995, 2.6],
+        "at": [19.21, 32.063, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [19.21, 29.522999999999993, 2.6],
+        "at": [19.21, 29.523, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -922,42 +964,42 @@
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-1.1500000000000004, -6.35, 2.6],
+        "at": [-1.15, -6.35, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-1.1500000000000004, -3.81, 2.6],
+        "at": [-1.15, -3.81, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-1.1500000000000004, -1.27, 2.6],
+        "at": [-1.15, -1.27, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-1.1500000000000004, 1.27, 2.6],
+        "at": [-1.15, 1.27, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-1.1500000000000004, 3.81, 2.6],
+        "at": [-1.15, 3.81, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-1.1500000000000004, 6.35, 2.6],
+        "at": [-1.15, 6.35, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -971,28 +1013,28 @@
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-13.85, -3.809999999999999, 2.6],
+        "at": [-13.85, -3.81, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-13.85, -1.2699999999999991, 2.6],
+        "at": [-13.85, -1.27, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-13.85, 1.270000000000001, 2.6],
+        "at": [-13.85, 1.27, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 1.02,
-        "at": [-13.85, 3.810000000000001, 2.6],
+        "at": [-13.85, 3.81, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -1006,28 +1048,28 @@
       {
         "op": "hole",
         "diameter": 2.5,
-        "at": [-1.1500000000000012, -10.16, 2.6],
+        "at": [-1.15, -10.16, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 2.5,
-        "at": [-1.1499999999999995, 10.16, 2.6],
+        "at": [-1.15, 10.16, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 2.5,
-        "at": [-13.849999999999998, 10.16, 2.6],
+        "at": [-13.85, 10.16, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
       {
         "op": "hole",
         "diameter": 2.5,
-        "at": [-13.850000000000001, -10.16, 2.6],
+        "at": [-13.85, -10.16, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -1069,7 +1111,7 @@
       {
         "op": "hole",
         "diameter": 2.18,
-        "at": [45.269, 27.999000000000002, 2.6],
+        "at": [45.269, 27.999, 2.6],
         "axis": [0, 0, -1],
         "depth": 3.6
       },
@@ -1111,7 +1153,7 @@
     ],
     "color": "#14532d",
     "derived": {
-      "hash": "cd71c38a290fd80327e25f89",
+      "hash": "822023203c73ba8727a8dd99",
       "bounds": {
         "min": [-80, -50, 0],
         "max": [80, 50, 1.6]
@@ -1121,5 +1163,9 @@
       "inertia": [21072543.1, 53792380.4, 74854161.2, 64753.3, 0, 0],
       "triangles": 27884
     }
+  },
+  "board": {
+    "id": "PCB1",
+    "source": "3a11-1cb4c4ce"
   }
 }

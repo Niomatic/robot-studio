@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { client } from '@/state/api';
-import { dispatch, redo, undo, useApp } from '@/state/store';
+import { dispatch, redo, syncBoards, undo, useApp } from '@/state/store';
 import { runRobotKey } from '@/features/robot/keys/robotKeys';
 import { WORKSPACE_LIST } from './workspaces';
 
@@ -60,7 +60,11 @@ export function useShortcuts(): void {
         window.dispatchEvent(new CustomEvent(sheetKey));
         return;
       }
-      if (mod && key === 'z') {
+      if (mod && key === 's' && s.workspace === 'pcb') {
+        // Save in the PCB place: every change is saved already — what Save does is bring the board in the robot up to this PCB now (brief 181).
+        e.preventDefault();
+        void syncBoards().then(() => s.toast('info', 'Saved. The board in the robot is as this PCB is now.'));
+      } else if (mod && key === 'z') {
         e.preventDefault();
         void (e.shiftKey ? redo() : undo());
       } else if (mod && key === 'y' && s.workspace !== 'code') {

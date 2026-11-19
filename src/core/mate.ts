@@ -4,6 +4,9 @@ import type { MechPort, PartInstance, Vec3 } from './types';
 
 type Pose = Pick<PartInstance, 'position' | 'rotation'>;
 
+/** The underside a board component is seated by: its footprint's origin, facing down. What a board holds it by in the robot (brief 181). */
+export const SEAT_PORT: MechPort = { id: 'seat', kind: 'face', position: [0, 0, 0], axis: [0, 0, -1], note: 'Underside' };
+
 /** A port's position and outward axis in world space. */
 export function portWorld(part: Pose, port: MechPort): { position: Vec3; axis: Vec3 } {
   const position = v3(port.position).applyMatrix4(poseMatrix(part.position, part.rotation));

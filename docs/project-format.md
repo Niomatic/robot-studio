@@ -58,7 +58,7 @@ when the two disagree, fix the code or change this document in the same change.
 | `code/` | The programs on the boards. | Real source files, one folder per controller. |
 | `controls/` | What the robot can be told, and by which way. | |
 | `extensions/` | Apps and tools made for this robot that run on a computer, not on its boards: a control panel, the installer of one board, a script that builds its system image. | One folder per extension, named by its id. Its files are kept as they are: a save never rewrites them. |
-| `custom/` | Parts designed here and made: features, material, process, ports. | One file per design. |
+| `custom/` | Parts designed here and made: features, material, process, ports. A circuit board that is in the robot is here too, as the module its PCB makes (`board.<id>.json`, marked `"board": { "id", "source" }`): it is written by the app from the PCB and never edited by hand (brief 181). | One file per design. |
 | `library/` | Standard parts bought: specs, shape, pins, ports. A copy of each one the robot uses. | One file per module, in a folder per category. |
 | `assets/` | Binary sources other files refer to. | Named by content; never edited. |
 

@@ -1,3 +1,4 @@
+import { holePort } from '../../boardModule';
 import type { Assembler } from './assembler';
 import { BOARD, BOARD_POSTS, COVER, TOP } from './dims';
 import { at } from './kit';
@@ -23,7 +24,7 @@ export function buildCover(asm: Assembler, body: Body): Cover {
   const onBoard = TOP + BOARD.lift + BOARD.thickness;
   const roof = onBoard + COVER.post;
   // Four standoffs on the controller board. Their studs go down through its holes into the standoffs it stands on: they are what holds the board.
-  const posts = BOARD_POSTS.map((p, i) => asm.fixed(POST, group, `Cover standoff ${i + 1}`, at([p[0], p[1], onBoard]), `${body.board}.cover_post_${i + 1}`, 'bottom'));
+  const posts = BOARD_POSTS.map((p, i) => asm.fixed(POST, group, `Cover standoff ${i + 1}`, at([p[0], p[1], onBoard]), `${body.board}.${holePort('CHASSIS' + (i + 1), 'top')}`, 'bottom'));
   const shell = asm.fixed(PART.cover, group, 'Top cover', at([0, 0, roof]), `${posts[0]}.top`, 'post_1');
   BOARD_POSTS.forEach((_, i) => asm.screw('m3x6', `${shell}.screw_${i + 1}`, group));
   const line = asm.fixed(PART.coverLine, group, 'Cover line', at([0, 0, roof + COVER.wall - COVER.line.depth]), `${shell}.line`, 'seat');

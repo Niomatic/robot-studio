@@ -18,7 +18,7 @@ function setup(state: Partial<RobotMenuState> = {}) {
     assemblies: [{ id: 'A1', name: 'Body' }, { id: 'A2', name: 'Spare' }],
     parts: [part('P1', 'cover', { assemblyId: 'A1' }), part('M1', 'servo'), part('W1', 'wire', { route: [{ partId: 'M1' }, { partId: 'P1' }] }), part('P2', 'cover', { visible: false })],
   };
-  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), edit: vi.fn(), showRobot: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn(), orient: vi.fn(), orientMenu: vi.fn(), keys: vi.fn() };
+  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), edit: vi.fn(), editPcb: vi.fn(), showRobot: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn(), orient: vi.fn(), orientMenu: vi.fn(), keys: vi.fn() };
   const menu = (target: Parameters<typeof robotMenu>[2], more: Partial<RobotMenuState> = {}) => robotMenu(project, (id) => MODULES[id], target, { selection: [], focus: null, pickMode: false, canAdd: true, ...state, ...more }, act)!;
   return { act, menu };
 }

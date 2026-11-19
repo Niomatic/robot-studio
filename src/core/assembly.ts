@@ -57,17 +57,26 @@ export function partIdsInside(project: Tree, assemblyId: string | null): Set<str
 }
 
 /** One level of the way from the robot down to a thing: the robot itself, a sub-assembly, or — last — a part. */
-export type HierarchyLevel = { kind: 'robot'; name: string } | { kind: 'assembly'; id: string; name: string } | { kind: 'part'; id: string; name: string; wire: boolean };
+export type HierarchyLevel = { kind: 'robot'; name: string } | { kind: 'assembly'; id: string; name: string } | { kind: 'part'; id: string; name: string; wire: boolean; /** The board it is, when it is a circuit board of the project in the robot (brief 181). */ board?: string };
 
 /**
  * The hierarchy a part or a sub-assembly sits in (brief 175): the robot first, then every sub-assembly it is inside,
  * outermost first, and the thing itself last. Empty when the project has no such thing. A wire belongs to no
  * sub-assembly (brief 58): it hangs straight under the robot.
  */
-export function hierarchyOf(project: Tree & Pick<Project, 'name'>, target: { part: string } | { assembly: string }): HierarchyLevel[] {
+export function hierarchyOf(project: Tree & Pick<Project, 'name'> & Partial<Pick<Project, 'customModules' | 'mates'>>, target: { part: string } | { assembly: string }): HierarchyLevel[] {
   const robot: HierarchyLevel = { kind: 'robot', name: project.name };
   const levels = (id: string | undefined): HierarchyLevel[] => assemblyPath(project, id).map((a) => ({ kind: 'assembly', id: a.id, name: a.name }));
   if ('assembly' in target) return project.assemblies.some((a) => a.id === target.assembly) ? [robot, ...levels(target.assembly)] : [];
   const part = project.parts.find((p) => p.id === target.part);
-  return part ? [robot, ...levels(part.route ? undefined : part.assemblyId), { kind: 'part', id: part.id, name: part.name, wire: !!part.route }] : [];
+  if (!part) return [];
+  const level = (item: PartInstance): HierarchyLevel => {
+    const board = project.customModules?.find((def) => def.id === item.moduleId)?.board?.id;
+    return { kind: 'part', id: item.id, name: item.name, wire: !!item.route, ...(board ? { board } : {}) };
+  };
+  // A component seated on a circuit board sits inside that board (brief 181): the board is a level of its own.
+  const seat = project.mates?.find((mate) => mate.b.partId === part.id && mate.a.portId.startsWith('site_'));
+  const carrier = seat && project.parts.find((item) => item.id === seat.a.partId);
+  const on = carrier && level(carrier);
+  return [robot, ...levels(part.route ? undefined : part.assemblyId), ...(on && on.kind === 'part' && on.board ? [on] : []), level(part)];
 }

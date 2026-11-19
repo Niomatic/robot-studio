@@ -1,7 +1,9 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { routeRequest } from '@core/boardCircuit';
+import { staleBoards } from '@core/boardModule';
 import { applyCommand, type Command } from '@core/commands';
+import { builtBoards } from '../board/BoardRobot';
 import { createProject, makeLookup } from '@core/project';
 import { clearSchematicEdits } from '@core/schematicEdits';
 import type { SampleInfo } from '@core/protocol';
@@ -74,6 +76,9 @@ export class SampleService {
     run({ type: 'pcb.zoneFill.set', fill, expectedSource: fill.source });
     // Its fabrication drawing (brief 159), once its copper is in place: the notes count its holes and its finest track.
     run({ type: 'pcb.drawing.generate' });
+    // Its board in the robot is the module its PCB makes (brief 181): measured by the kernel like every made part.
+    const boardLookup = makeLookup(project, this.store.libraryLookup);
+    run({ type: 'board.sync', built: await builtBoards(project, boardLookup, this.solids, staleBoards(project, boardLookup)) });
     clearSchematicEdits(project);
     return project;
   }

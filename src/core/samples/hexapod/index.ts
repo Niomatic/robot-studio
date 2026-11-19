@@ -70,7 +70,7 @@ export { REMOTE, hexapodFiles } from './extensions';
  */
 export function buildHexapod(run: Run, look: () => { project: Project; lookup: ModuleLookup }): void {
   const asm = new Assembler(run);
-  const body = buildBody(asm);
+  const body = buildBody(asm, run);
   const legs = buildLegs(asm, body);
   const electronics = buildElectronics(asm, run, body, legs);
   run({ type: 'pcb.configure', configuration: { engineering: h1PcbEngineering(look().project) } });

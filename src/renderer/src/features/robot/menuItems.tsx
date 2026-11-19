@@ -1,4 +1,4 @@
-import { Bot, Box, Cable, Copy, Eye, EyeOff, Factory, Folder, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Scan, ScrollText, ScanFace, Trash2, Ungroup } from 'lucide-react';
+import { Bot, Box, Cable, CircuitBoard, Copy, Eye, EyeOff, Factory, Folder, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Scan, ScrollText, ScanFace, Trash2, Ungroup } from 'lucide-react';
 import { hierarchyOf, type HierarchyLevel } from '@core/assembly';
 import type { ModuleLookup, Project } from '@core/types';
 import type { WindowView } from '@core/windows';
@@ -35,6 +35,8 @@ export interface RobotMenuActions {
   removeAssembly(id: string, deleteParts: boolean): void;
   /** Opens a sub-assembly or a part in a window of its own, to be edited by itself (brief 175). */
   edit(view: WindowView): void;
+  /** A circuit board is edited where it is designed: the PCB place, on that board. */
+  editPcb(boardId: string): void;
   /** Shows the whole robot, in the main window. */
   showRobot(): void;
   add(): void;
@@ -49,7 +51,9 @@ export interface RobotMenuActions {
 const ICON = 14;
 
 /** The window that edits a level of the hierarchy by itself; none for the robot (that is the main window) and for a wire (it has no shape of its own). */
-export const editorOf = (level: HierarchyLevel): WindowView | null => (level.kind === 'assembly' ? { assembly: level.id } : level.kind === 'part' && !level.wire ? { part: level.id } : null);
+export const editorOf = (level: HierarchyLevel): WindowView | null => (level.kind === 'assembly' ? { assembly: level.id } : level.kind === 'part' && !level.wire && !level.board ? { part: level.id } : null);
+/** The board a level is, when it is a circuit board: it is edited in the PCB place, not in a window of the solid design (brief 181). */
+export const pcbOf = (level: HierarchyLevel): string | undefined => (level.kind === 'part' ? level.board : undefined);
 
 /**
  * The hierarchy a thing sits in, as the first rows of its menu (brief 175): the robot, every sub-assembly it is
@@ -61,16 +65,16 @@ function hierarchyRows(project: Project, target: { part: string } | { assembly: 
   const here = state.editing ? JSON.stringify(state.editing) : '';
   const rows = levels.map((level, depth): MenuItem => {
     if (level.kind === 'robot') return { label: level.name, indent: 0, icon: <Bot size={ICON} />, hint: 'Whole robot', run: act.showRobot };
-    const view = editorOf(level);
+    const view = editorOf(level), board = pcbOf(level);
     const open = !!view && JSON.stringify(view) === here;
     return {
       label: level.kind === 'part' ? `${level.name} · ${level.id}` : level.name,
       indent: depth,
       on: depth === levels.length - 1,
-      icon: level.kind === 'part' ? <Box size={ICON} /> : <Folder size={ICON} />,
-      hint: view ? (open ? 'Open here' : 'Edit ↗') : undefined,
-      disabled: !view || open,
-      run: () => view && act.edit(view),
+      icon: board ? <CircuitBoard size={ICON} /> : level.kind === 'part' ? <Box size={ICON} /> : <Folder size={ICON} />,
+      hint: board ? 'Edit in PCB' : view ? (open ? 'Open here' : 'Edit ↗') : undefined,
+      disabled: !board && (!view || open),
+      run: () => (board ? act.editPcb(board) : view && act.edit(view)),
     };
   });
   return rows.length > 1 ? [...rows, 'separator'] : [];

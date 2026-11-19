@@ -1,15 +1,16 @@
-import { AppWindow, Bot, Box, Folder } from 'lucide-react';
+import { AppWindow, Bot, Box, CircuitBoard, Folder } from 'lucide-react';
 import { childAssemblies, hierarchyOf, type HierarchyLevel } from '@core/assembly';
 import { viewKey, type WindowView } from '@core/windows';
 import { client } from '@/state/api';
 import { useApp } from '@/state/store';
-import { editorOf } from '@/features/robot/menuItems';
+import { editorOf, pcbOf } from '@/features/robot/menuItems';
 
 const ICON = 13;
 
 /** One level: what it is, and — where it can be edited by itself — the button that opens it in a window of its own. */
-function Level({ depth, icon, name, id, here, view, onPick }: { depth: number; icon: React.ReactNode; name: string; id?: string; here?: boolean; view: WindowView | null; onPick?(): void }) {
+function Level({ depth, icon, name, id, here, view, pcb, onPick }: { depth: number; icon: React.ReactNode; name: string; id?: string; here?: boolean; view: WindowView | null; pcb?: string; onPick?(): void }) {
   const openWindow = useApp((s) => s.openWindow);
+  const openPcb = useApp((s) => s.openPcb);
   // The window that already edits this level does not offer to open it again.
   const open = !!view && !!client.view && viewKey(view) === viewKey(client.view);
   return (
@@ -25,6 +26,11 @@ function Level({ depth, icon, name, id, here, view, onPick }: { depth: number; i
         </button>
       )}
       {open && <span className="edit open">Open here</span>}
+      {pcb && (
+        <button className={`edit ${here ? 'primary' : ''}`} title={`${name} is made from its PCB: edit it in the PCB place`} onClick={() => openPcb(pcb)}>
+          <CircuitBoard size={12} /> Edit in PCB
+        </button>
+      )}
     </div>
   );
 }
@@ -45,7 +51,7 @@ export function Hierarchy({ of, pinned = false }: { of: { part: string } | { ass
   const levels = hierarchyOf(project, of);
   if (levels.length < 2) return null;
   const last = levels.length - 1;
-  const iconOf = (level: HierarchyLevel) => (level.kind === 'robot' ? <Bot size={ICON} /> : level.kind === 'assembly' ? <Folder size={ICON} /> : <Box size={ICON} />);
+  const iconOf = (level: HierarchyLevel) => (level.kind === 'robot' ? <Bot size={ICON} /> : level.kind === 'assembly' ? <Folder size={ICON} /> : pcbOf(level) ? <CircuitBoard size={ICON} /> : <Box size={ICON} />);
   const pick = (level: HierarchyLevel, depth: number) => {
     if (depth === last) return undefined;
     // The robot: the whole of it, in the main window. A sub-assembly: selected, so this panel tells about it.
@@ -57,7 +63,7 @@ export function Hierarchy({ of, pinned = false }: { of: { part: string } | { ass
   return (
     <nav className="dt-tree" aria-label="Where it sits in the robot">
       {levels.map((level, depth) => (
-        <Level key={depth} depth={depth} icon={iconOf(level)} name={level.name} id={level.kind === 'robot' ? undefined : level.id} here={depth === last} view={editorOf(level)} onPick={pick(level, depth)} />
+        <Level key={depth} depth={depth} icon={iconOf(level)} name={level.name} id={level.kind === 'robot' ? undefined : level.id} here={depth === last} view={editorOf(level)} pcb={pcbOf(level)} onPick={pick(level, depth)} />
       ))}
       {inside.map((child) => (
         <Level key={child.id} depth={levels.length} icon={<Folder size={ICON} />} name={child.name} id={child.id} view={{ assembly: child.id }} onPick={() => selectAssembly(child.id)} />

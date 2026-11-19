@@ -1,7 +1,8 @@
-import { FolderPlus, Gamepad2, Package, PencilRuler, X, type LucideIcon } from 'lucide-react';
+import { CircuitBoard, FolderPlus, Gamepad2, Package, PencilRuler, X, type LucideIcon } from 'lucide-react';
 import { useApp, type AddKind } from '@/state/store';
 import { CatalogPicker } from './CatalogPicker';
 import { NewAssembly } from './NewAssembly';
+import { NewBoard } from './NewBoard';
 import { NewControl } from './NewControl';
 import { NewDesign } from './NewDesign';
 import './add.css';
@@ -11,6 +12,7 @@ const KINDS: { id: AddKind; icon: LucideIcon; title: string; what: string }[] = 
   { id: 'part', icon: Package, title: 'Part', what: 'From the catalogue: motors, bearings, boards, screws — and parts already designed for this robot' },
   { id: 'assembly', icon: FolderPlus, title: 'Sub-assembly', what: 'A named section of the robot — a leg, the body — that keeps its parts together' },
   { id: 'design', icon: PencilRuler, title: 'New design', what: 'A part made to measure — a plate, a bracket, a shaft — to print or machine' },
+  { id: 'board', icon: CircuitBoard, title: 'Circuit board', what: 'A board of this project as its PCB makes it — it follows its PCB, and is edited there' },
   { id: 'control', icon: Gamepad2, title: 'Control', what: 'Something the robot can be told to do — walk, turn, a lamp — and how commands reach it' },
 ];
 
@@ -41,7 +43,7 @@ export function AddDialog() {
             </button>
           ))}
         </div>
-        {kind === 'part' ? <CatalogPicker onDone={close} /> : kind === 'assembly' ? <NewAssembly onDone={close} /> : kind === 'control' ? <NewControl onDone={close} /> : <NewDesign onDone={close} />}
+        {kind === 'part' ? <CatalogPicker onDone={close} /> : kind === 'assembly' ? <NewAssembly onDone={close} /> : kind === 'board' ? <NewBoard onDone={close} /> : kind === 'control' ? <NewControl onDone={close} /> : <NewDesign onDone={close} />}
       </div>
     </div>
   );

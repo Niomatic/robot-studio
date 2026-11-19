@@ -40,6 +40,12 @@ export class WindowService extends EventEmitter {
     return [...byId.values()];
   }
 
+  /** Whether a window that is connected shows this place right now: the main window on it, or a window of its own. */
+  shows(place: Workspace): boolean {
+    for (const { view } of this.clients) if (view ? 'place' in view && view.place === place : this.store.ui.workspace === place) return true;
+    return false;
+  }
+
   join(client: WindowClient): void {
     const before = this.list.length;
     this.clients.add(client);
@@ -70,6 +76,8 @@ export class WindowService extends EventEmitter {
         const part = this.store.project.parts.find((p) => p.id === view.part);
         if (!part) throw new Error(`There is no part ${view.part} in this project.`);
         if (part.route) throw new Error(`${view.part} is a wire: it has no shape of its own to edit — its details say what it is.`);
+        const board = this.store.project.customModules.find((def) => def.id === part.moduleId)?.board;
+        if (board) throw new Error(`${view.part} is board ${board.id} as its PCB makes it: it is edited in the PCB place (set_ui_state workspace "pcb", boardId "${board.id}").`);
       }
       if (this.list.length >= MAX_WINDOWS) throw new Error(`${MAX_WINDOWS} windows are open already: close one first.`);
     }

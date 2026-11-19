@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Link2, Trash2 } from 'lucide-react';
+import { CircuitBoard, Eye, EyeOff, Link2, Trash2 } from 'lucide-react';
 import { memo, type Ref } from 'react';
 import type { PartInstance } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
@@ -10,6 +10,8 @@ interface PartRowProps {
   depth: number;
   /** Mounted onto another part. */
   mated: boolean;
+  /** A circuit board of the project, as its PCB makes it (brief 181). */
+  board?: boolean;
   /** Just changed by an agent. */
   flashing: boolean;
   /** Not drawn in the 3D view right now: hidden itself, in a hidden group, or outside the opened sub-assembly. */
@@ -23,7 +25,7 @@ interface PartRowProps {
  * into another sub-assembly or group. It is drawn again only when something of its own changes (brief 175): whether
  * it is selected it asks the store itself, so a click draws two rows, not the list.
  */
-export const PartRow = memo(function PartRow({ part, depth, mated, flashing, unseen, drop, rowRef }: PartRowProps) {
+export const PartRow = memo(function PartRow({ part, depth, mated, board, flashing, unseen, drop, rowRef }: PartRowProps) {
   const selected = useApp((s) => s.selection.includes(part.id));
   const hidden = part.visible === false;
   return (
@@ -46,6 +48,7 @@ export const PartRow = memo(function PartRow({ part, depth, mated, flashing, uns
         openRobotMenu(e.clientX, e.clientY, { part: part.id });
       }}
     >
+      {board && <CircuitBoard size={12} style={{ color: 'var(--group-electronics)', flex: 'none' }} aria-label="A circuit board, made from its PCB" />}
       <span className="name">{part.name}</span>
       <span className="ref">{part.id}</span>
       {mated && <Link2 size={11} className="muted" aria-label="Mated onto another part" />}

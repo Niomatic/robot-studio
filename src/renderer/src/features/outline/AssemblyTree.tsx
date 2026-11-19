@@ -33,7 +33,7 @@ export function AssemblyTree({ root }: { root?: string }) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [flash, setFlash] = useState<string[]>([]);
   const facts = useMemo<PartFacts>(
-    () => ({ groupOf: (part) => groupOf(part, lookup(part.moduleId)), isFastener: (part) => lookup(part.moduleId)?.category === 'fastener' }),
+    () => ({ groupOf: (part) => groupOf(part, lookup(part.moduleId)), isFastener: (part) => lookup(part.moduleId)?.category === 'fastener', isBoard: (part) => !!lookup(part.moduleId)?.board }),
     [lookup],
   );
   const rows = useMemo(() => treeRows(project, open, facts, root), [project.parts, project.assemblies, project.mates, open, facts, root]);
@@ -112,7 +112,7 @@ export function AssemblyTree({ root }: { root?: string }) {
           }
           const { part } = row;
           const unseen = part.visible === false || groupView[facts.groupOf(part)] === 'hidden' || (!!inFocus && !inFocus.has(part.id));
-          return <PartRow key={part.id} part={part} depth={row.depth} mated={row.mated} flashing={flash.includes(part.id)} unseen={unseen} drop={drop.act} rowRef={part.id === primary ? selectedRow : undefined} />;
+          return <PartRow key={part.id} part={part} depth={row.depth} mated={row.mated} board={row.board} flashing={flash.includes(part.id)} unseen={unseen} drop={drop.act} rowRef={part.id === primary ? selectedRow : undefined} />;
         })}
         {!project.parts.length && !project.assemblies.length && <div className="bottom-empty">Nothing here yet. “Add” below brings in the first part — or ask an agent to build the robot.</div>}
       </div>

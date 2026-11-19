@@ -412,7 +412,7 @@
     },
     {
       "id": "P3",
-      "moduleId": "hexapod.controller-board",
+      "moduleId": "board.pcb1",
       "name": "Controller board",
       "assemblyId": "A2",
       "position": [0, 0, 174],

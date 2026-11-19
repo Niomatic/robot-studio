@@ -18,6 +18,9 @@ type Result = Record<string, unknown>;
 
 function define(p: Project, cmd: Extract<ModuleCommand, { type: 'module.define' }>, library: ModuleLookup): Result {
   const def = normalizeModule(cmd.module, 'project');
+  // A board in the robot is made from its PCB (brief 181): nobody defines one, and nobody writes over one.
+  if (def.board) throw new Error('A circuit board is not defined by hand: it is made from its PCB (place_board_in_robot).');
+  refuseBoard(p, def.id);
   const lib = library(def.id);
   if (lib) throw new Error(`Module id "${def.id}" is already used by the ${lib.source ?? 'built-in'} catalog. Pick another id.`);
   const i = p.customModules.findIndex((m) => m.id === def.id);
@@ -37,6 +40,12 @@ function define(p: Project, cmd: Extract<ModuleCommand, { type: 'module.define' 
   return { id: def.id, replaced: i >= 0, usedBy: [...users] };
 }
 
+/** The module of a board in the robot is its PCB's, not a design of its own. */
+function refuseBoard(p: Project, id: string): void {
+  const board = p.customModules.find((m) => m.id === id)?.board;
+  if (board) throw new Error(`"${id}" is board ${board.id} as its PCB makes it. Change the board in the PCB place (its outline, stack, holes and placements); it follows by itself.`);
+}
+
 const TOLERANCE_FIELDS = ['tolerance', 'ra_um', 'finish', 'revision', 'tolerances'] as const;
 
 /** The tolerance fields of a part's manufacturing data, and nothing else of it. */
@@ -47,6 +56,7 @@ const routed = (made: Manufacturing): Partial<Manufacturing> => ({ ...(made.stoc
 const MAKING_FIELDS = ['process', 'material', 'fill', 'note', 'stock', 'steps'] as const;
 
 function making(p: Project, cmd: Extract<ModuleCommand, { type: 'module.making' }>, library: ModuleLookup): Result {
+  refuseBoard(p, cmd.id);
   const def = p.customModules.find((m) => m.id === cmd.id);
   if (!def) throw new Error(library(cmd.id) ? `"${cmd.id}" is a catalog part: it is bought, not made here.` : `"${cmd.id}" is not a custom module of this project.`);
   if (!def.manufacturing && !cmd.process) throw new Error(`${def.name} is bought, not made. To make it here, say its process.`);
@@ -67,6 +77,7 @@ function making(p: Project, cmd: Extract<ModuleCommand, { type: 'module.making' 
 }
 
 function tolerances(p: Project, cmd: Extract<ModuleCommand, { type: 'module.tolerances' }>, library: ModuleLookup): Result {
+  refuseBoard(p, cmd.id);
   const def = p.customModules.find((m) => m.id === cmd.id);
   if (!def) throw new Error(library(cmd.id) ? `"${cmd.id}" is a catalog part: it is bought, not made here, and carries no tolerances.` : `"${cmd.id}" is not a custom module of this project.`);
   if (!def.manufacturing) throw new Error(`${def.name} is bought, not made: only a part with a manufacturing process carries tolerances.`);
@@ -81,6 +92,7 @@ function tolerances(p: Project, cmd: Extract<ModuleCommand, { type: 'module.tole
 }
 
 function remove(p: Project, cmd: Extract<ModuleCommand, { type: 'module.remove' }>): Result {
+  refuseBoard(p, cmd.id);
   if (!p.customModules.some((m) => m.id === cmd.id)) throw new Error(`"${cmd.id}" is not a custom module of this project.`);
   const users = p.parts.filter((x) => x.moduleId === cmd.id).map((x) => x.id);
   if (users.length) throw new Error(`Module "${cmd.id}" is used by ${users.join(', ')}. Remove those parts first.`);

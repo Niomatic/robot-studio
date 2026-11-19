@@ -245,6 +245,17 @@ export class ProjectStore extends EventEmitter {
     return result;
   }
 
+  /**
+   * A change the design makes of itself — a board in the robot brought up to its PCB (brief 181) — is no step of
+   * its own: Undo goes back past it, to the edit that caused it, and what could be redone stays.
+   */
+  amend(cmd: Command, origin: string): Record<string, unknown> {
+    const { project, result } = applyCommand(this.project, cmd, this.libraryLookup);
+    this.coalesce = null;
+    this.commit(project, origin);
+    return result;
+  }
+
   undo(origin: string): boolean {
     const prev = this.undoStack.pop();
     if (!prev) return false;

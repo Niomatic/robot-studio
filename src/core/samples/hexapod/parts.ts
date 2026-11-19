@@ -2,7 +2,6 @@ import type { Feature } from '../../solid';
 import type { FeatureTolerance, MakingStep, MechPort, PartGroup, ToleranceClass, Vec2, Vec3 } from '../../types';
 import { ACROSS, BEARING, BOARD, BOARD_POSTS, BODY_OUTLINE, BRACKET, COLORS, COVER, COXA, FEMUR, FEMUR_POST, FRAME_POSTS, GAP, HORN, LEGS, LOBE, M3, MAST, ON_BOARD, PLATE, SERVO, TIBIA, TOP, type BoardSite, type LegSpec } from './dims';
 import { barXZ, block, drill, facePort, inset, nutPocket, roundY, roundZ, screwSeat } from './kit';
-import { h1CarrierDrills } from './pcbLayout';
 
 /**
  * The parts of the reference hexapod that are made rather than bought, each as a feature
@@ -18,7 +17,6 @@ export const PART = {
   femurFrame: 'hexapod.femur-frame',
   tibia: 'hexapod.tibia',
   foot: 'hexapod.foot',
-  board: 'hexapod.controller-board',
   mast: 'hexapod.camera-mast',
   cover: 'hexapod.top-cover',
   coverLine: 'hexapod.cover-line',
@@ -356,29 +354,6 @@ function foot(): PartInput {
   };
 }
 
-function controllerBoard(): PartInput {
-  const { width, height, thickness } = BOARD;
-  return {
-    id: PART.board,
-    name: 'Controller board (PCB)',
-    description: 'The carrier substrate with the same sourced module interface drills and chassis posts as the PCB sample. Electrical copper and vias are shown in the PCB workspace; manufacture from its Gerbers.',
-    material: 'FR-4',
-    process: 'pcb',
-    note: 'Manufacture PCB1 from its reviewed Gerber/Excellon fabrication package and canonical PCB engineering specification: two-layer FR-4, 1.6 mm, nominal 2 oz copper. Finished copper/plating, etch and finished-hole tolerances are specified there. This mechanical substrate preserves the interface and chassis drills for assembly clearance; it excludes copper and routed vias and is not the fabrication master.',
-    color: COLORS.board,
-    group: 'electronics',
-    mass_g: Math.round(width * height * thickness * 1.85e-3),
-    // Its corners rounded as the PCB's outline is (brief 160).
-    features: [{ op: 'extrude', sketch: { type: 'rect', width, height, radius: BOARD.corner }, height: thickness }, ...h1CarrierDrills().map((hole) => drill(hole.diameter, [...hole.at, thickness + 1], [0, 0, -1], thickness + 2))],
-    ports: [
-      ...BOARD_POSTS.flatMap((p, i) => [facePort(`post_${i + 1}`, [p[0], p[1], 0], [0, 0, -1]), screwSeat(`screw_${i + 1}`, [p[0], p[1], thickness], [0, 0, 1])]),
-      // What stands on the board over each of its holes: the standoffs of the top cover.
-      ...BOARD_POSTS.map((p, i) => facePort(`cover_post_${i + 1}`, [p[0], p[1], thickness], [0, 0, 1])),
-      ...(Object.keys(ON_BOARD) as BoardSite[]).map((site) => facePort(`site_${site}`, [ON_BOARD[site].at[0], ON_BOARD[site].at[1], thickness], [0, 0, 1], ON_BOARD[site].name)),
-    ],
-  };
-}
-
 /** Camera Module 3 mounting holes, as seen from the front of the mast: across (y) and up from the camera centre (z). */
 const CAMERA_HOLES: Vec2[] = [[-10.5, -9.93], [10.5, -9.93], [-10.5, 2.57], [10.5, 2.57]];
 
@@ -486,7 +461,7 @@ function coverLine(): PartInput {
 }
 
 /** Every made part of the hexapod, ready to be built by the kernel. */
-export const hexapodParts = (): PartInput[] => [topPlate(), bottomPlate(), coxaBracket(), femurPlate(), femurFrame(), tibia(), foot(), controllerBoard(), cameraMast(), topCover(), coverLine()];
+export const hexapodParts = (): PartInput[] => [topPlate(), bottomPlate(), coxaBracket(), femurPlate(), femurFrame(), tibia(), foot(), cameraMast(), topCover(), coverLine()];
 
 /** Height of the top plate's top face — the level every body part is placed from. */
 export const TOP_Z = TOP;

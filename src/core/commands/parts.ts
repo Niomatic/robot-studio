@@ -106,6 +106,7 @@ export function symbolPlaceNear(sheet: Project, lookup: ModuleLookup, part: Part
 
 function add(p: Project, cmd: Extract<PartCommand, { type: 'part.add' }>, lookup: ModuleLookup): Result {
   const def = defOf(lookup, cmd.moduleId);
+  if (def.board && p.parts.some((part) => part.moduleId === def.id)) throw new Error(`Board ${def.board.id} is already in the robot. A board is in the robot once.`);
   if (cmd.boardId !== undefined) {
     boardById(p, cmd.boardId);
     if (!def.pins?.length) throw new Error('Only a part with electrical pins can be added to a board sheet.');
@@ -209,6 +210,7 @@ function duplicate(p: Project, cmd: Extract<PartCommand, { type: 'part.duplicate
  * another board's sheet, `place` its symbol where it says (the next free place on its sheet when absent).
  */
 export function copyOf(p: Project, lookup: ModuleLookup, src: PartInstance, def: ModuleDef, shift: number, onto?: { boardId: string; sheetId: string }, place?: { x: number; y: number }): PartInstance {
+  if (def.board) throw new Error(`${src.id} is board ${def.board.id}, which is in the robot once: it cannot be copied. A second board is a board of its own (create_board).`);
   const id = nextPartId(p, def.refPrefix ?? CATEGORY_REF_PREFIX[def.category]);
   const boardId = onto?.boardId ?? boardOfPart(p, src.id);
   const sheet = onto ?? schematicSheetOfPart(p, src.id);

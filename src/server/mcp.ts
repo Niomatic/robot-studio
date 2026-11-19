@@ -4,6 +4,7 @@ import type { Command } from '@core/commands';
 import type { ToolInfo } from '@core/protocol';
 import type { ApprovalBroker } from './Approvals';
 import type { BoardService } from './board/BoardService';
+import type { BoardRobotService } from './board/BoardRobot';
 import type { BuildService } from './build/BuildService';
 import type { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import type { ExtensionService } from './extensions/ExtensionService';
@@ -109,6 +110,8 @@ export interface McpContext {
   travel: JointSweepAnalyzer;
   motions: MotionSweep;
   board: BoardService;
+  /** The boards in the robot, kept as their PCBs are (brief 181); absent in contexts built without one. */
+  boardRobot?: BoardRobotService;
   nativeRouter?: PnsRoutingService;
   zones?: ZoneFillService;
   /** KiCad's design-rule check of a board, kept per board (brief 158). */

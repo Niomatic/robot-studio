@@ -176,7 +176,7 @@ export function Making({ def }: { def: ModuleDef }) {
       {made.process === 'pcb' && (
         <Block title="Circuit board">
           <p className="dt-note">Its copper, drills and the files a board house needs are in the PCB place.</p>
-          <button className="btn sm" style={{ marginTop: 8 }} onClick={() => setWorkspace('pcb')}>
+          <button className="btn sm" style={{ marginTop: 8 }} onClick={() => (def.board ? useApp.getState().openPcb(def.board.id) : setWorkspace('pcb'))}>
             Open PCB
           </button>
         </Block>

@@ -2,6 +2,7 @@ import { isInside } from './assembly';
 import { groupIssues } from './groups';
 import { motionIssues } from './motionChecks';
 import { boardIssues } from './boardChecks';
+import { boardRobotIssues } from './boardModule';
 import { drawingIssues } from './drawing/checks';
 import { makingIssues } from './making';
 import { processIssues } from './processChecks';
@@ -132,6 +133,7 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
   issues.push(...makingIssues(project, lookup));
   // What a part asks of its shop that the shop cannot do (brief 174).
   issues.push(...processIssues(project, lookup));
+  issues.push(...boardRobotIssues(project));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);
 }

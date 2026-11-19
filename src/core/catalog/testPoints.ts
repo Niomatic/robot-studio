@@ -1,5 +1,5 @@
 import type { ModuleDef, Vec2 } from '../types';
-import { COLOR, builtin, cyl } from './helpers';
+import { COLOR, SEAT, builtin, cyl } from './helpers';
 
 /**
  * Test points (brief 159): a land of the board's own copper for a probe — no part to buy, made with the board — so a
@@ -23,6 +23,7 @@ export const TEST_POINTS: ModuleDef[] = [
     pins: [{ id: '1', name: 'TP', kind: 'passive', side: 'left', pos: [0, 0] }],
     footprint: { width: 2.5, height: 2.5, name: 'TestPoint_Pad_D1_5mm', pads: [{ number: '1', pinId: '1', at: [0, 0], size: [1.5, 1.5], drill: 0, shape: 'circle', paste: false }], courtyard: ring(1.25), silk: [closed(ring(.95))], provenance: kicad('TestPoint_Pad_D1.5mm', '501dd0ac7ff91f9b1b6f7906a9ac2404c862f91dcfc9bbc9533f769f1a36b984') },
     geometry: { primitives: [cyl(.75, .04, [0, 0, .02], COLOR.gold, 'metal')] },
+    ports: [SEAT],
     schematicSymbol: { kind: 'test-point', value: 'Test pad Ø1.5' },
   }),
   builtin({
@@ -34,6 +35,7 @@ export const TEST_POINTS: ModuleDef[] = [
     pins: [{ id: '1', name: 'TP', kind: 'passive', side: 'left', pos: [0, 0] }],
     footprint: { width: 3, height: 3, name: 'TestPoint_THTPad_D2_0mm_Drill1_0mm', pads: [{ number: '1', pinId: '1', at: [0, 0], size: [2, 2], drill: 1, shape: 'circle' }], courtyard: ring(1.5), silk: [closed(ring(1.2))], provenance: kicad('TestPoint_THTPad_D2.0mm_Drill1.0mm', 'f8383676add1f861160ed7eda486d1a583ecce463dd082c911c03bd1f0ff6aba') },
     geometry: { primitives: [cyl(1, .04, [0, 0, .02], COLOR.gold, 'metal')] },
+    ports: [SEAT],
     schematicSymbol: { kind: 'test-point', value: 'Test point Ø1.0' },
   }),
 ];

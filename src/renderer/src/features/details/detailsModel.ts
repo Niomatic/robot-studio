@@ -12,10 +12,11 @@ import type { DetailsTab } from '@/state/store';
  * The tabs a part's details have, in order — only those that say something about this part.
  * `editing`: the window that edits the part by itself (brief 175), where a made part also has its shape.
  */
-export function partTabs(part: Pick<PartInstance, 'route'>, def: Pick<ModuleDef, 'manufacturing' | 'pins' | 'programmable'>, editing = false): DetailsTab[] {
+export function partTabs(part: Pick<PartInstance, 'route'>, def: Pick<ModuleDef, 'manufacturing' | 'pins' | 'programmable' | 'board'>, editing = false): DetailsTab[] {
   return [
     'overview',
-    ...(editing && def.manufacturing ? (['design'] as const) : []),
+    // A circuit board has no shape to design here: its PCB makes it (brief 181).
+    ...(editing && def.manufacturing && !def.board ? (['design'] as const) : []),
     // A made part says how it is made; a bought one has its data sheet.
     def.manufacturing ? 'making' : 'specs',
     ...(def.pins?.length ? (['wiring'] as const) : []),

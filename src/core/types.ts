@@ -261,6 +261,11 @@ export interface ModuleDef {
    * core needs a rough shape (placement, quick overlap checks).
    */
   solid?: SolidDef;
+  /**
+   * Present = this module is a circuit board of the project as it stands in the robot (brief 181): made from that
+   * board's PCB, never edited by hand. `source` names the PCB it was made from (core/boardModule.ts).
+   */
+  board?: { id: string; source: string };
 }
 
 export type ManufacturingProcess = '3d-print' | 'cnc' | 'laser-cut' | 'sheet-metal' | 'pcb' | 'other';

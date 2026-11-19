@@ -484,7 +484,7 @@
       },
       "b": {
         "partId": "P3",
-        "portId": "post_1"
+        "portId": "hole_CHASSIS1_bottom"
       },
       "offset": 0,
       "flip": false,
@@ -5957,118 +5957,6 @@
     {
       "id": "MT416",
       "a": {
-        "partId": "P3",
-        "portId": "site_esp32"
-      },
-      "b": {
-        "partId": "U1",
-        "portId": "seat"
-      },
-      "offset": 12,
-      "flip": false,
-      "angle": 0
-    },
-    {
-      "id": "MT417",
-      "a": {
-        "partId": "P3",
-        "portId": "site_pi"
-      },
-      "b": {
-        "partId": "U2",
-        "portId": "seat"
-      },
-      "offset": 12,
-      "flip": false,
-      "angle": 0
-    },
-    {
-      "id": "MT418",
-      "a": {
-        "partId": "P3",
-        "portId": "site_driverLeft"
-      },
-      "b": {
-        "partId": "DRV1",
-        "portId": "seat"
-      },
-      "offset": 12,
-      "flip": false,
-      "angle": 0
-    },
-    {
-      "id": "MT419",
-      "a": {
-        "partId": "P3",
-        "portId": "site_driverRight"
-      },
-      "b": {
-        "partId": "DRV2",
-        "portId": "seat"
-      },
-      "offset": 12,
-      "flip": false,
-      "angle": 0
-    },
-    {
-      "id": "MT420",
-      "a": {
-        "partId": "P3",
-        "portId": "site_imu"
-      },
-      "b": {
-        "partId": "S2",
-        "portId": "seat"
-      },
-      "offset": 12,
-      "flip": false,
-      "angle": 0
-    },
-    {
-      "id": "MT421",
-      "a": {
-        "partId": "P3",
-        "portId": "site_buck"
-      },
-      "b": {
-        "partId": "PS1",
-        "portId": "seat"
-      },
-      "offset": 12,
-      "flip": false,
-      "angle": 0
-    },
-    {
-      "id": "MT422",
-      "a": {
-        "partId": "P3",
-        "portId": "site_input"
-      },
-      "b": {
-        "partId": "J1",
-        "portId": "seat"
-      },
-      "offset": 0,
-      "flip": false,
-      "angle": 0
-    },
-    {
-      "id": "MT423",
-      "a": {
-        "partId": "P3",
-        "portId": "site_pullup"
-      },
-      "b": {
-        "partId": "R1",
-        "portId": "seat"
-      },
-      "offset": 0,
-      "flip": false,
-      "angle": 0
-    },
-    {
-      "id": "MT424",
-      "a": {
         "partId": "P1",
         "portId": "ubec_1"
       },
@@ -6081,7 +5969,7 @@
       "angle": 0
     },
     {
-      "id": "MT425",
+      "id": "MT417",
       "a": {
         "partId": "P1",
         "portId": "ubec_2"
@@ -6095,10 +5983,178 @@
       "angle": 0
     },
     {
+      "id": "MT418",
+      "a": {
+        "partId": "P3",
+        "portId": "site_U1"
+      },
+      "b": {
+        "partId": "U1",
+        "portId": "seat"
+      },
+      "offset": 12,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT419",
+      "a": {
+        "partId": "P3",
+        "portId": "site_U2"
+      },
+      "b": {
+        "partId": "U2",
+        "portId": "seat"
+      },
+      "offset": 12,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT420",
+      "a": {
+        "partId": "P3",
+        "portId": "site_DRV1"
+      },
+      "b": {
+        "partId": "DRV1",
+        "portId": "seat"
+      },
+      "offset": 12,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT421",
+      "a": {
+        "partId": "P3",
+        "portId": "site_DRV2"
+      },
+      "b": {
+        "partId": "DRV2",
+        "portId": "seat"
+      },
+      "offset": 12,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT422",
+      "a": {
+        "partId": "P3",
+        "portId": "site_S2"
+      },
+      "b": {
+        "partId": "S2",
+        "portId": "seat"
+      },
+      "offset": 12,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT423",
+      "a": {
+        "partId": "P3",
+        "portId": "site_PS1"
+      },
+      "b": {
+        "partId": "PS1",
+        "portId": "seat"
+      },
+      "offset": 12,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT424",
+      "a": {
+        "partId": "P3",
+        "portId": "site_J1"
+      },
+      "b": {
+        "partId": "J1",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT425",
+      "a": {
+        "partId": "P3",
+        "portId": "site_R1"
+      },
+      "b": {
+        "partId": "R1",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
       "id": "MT426",
       "a": {
         "partId": "P3",
-        "portId": "cover_post_1"
+        "portId": "site_TP1"
+      },
+      "b": {
+        "partId": "TP1",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT427",
+      "a": {
+        "partId": "P3",
+        "portId": "site_TP2"
+      },
+      "b": {
+        "partId": "TP2",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT428",
+      "a": {
+        "partId": "P3",
+        "portId": "site_TP3"
+      },
+      "b": {
+        "partId": "TP3",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT429",
+      "a": {
+        "partId": "P3",
+        "portId": "site_TP4"
+      },
+      "b": {
+        "partId": "TP4",
+        "portId": "seat"
+      },
+      "offset": 0,
+      "flip": false,
+      "angle": 0
+    },
+    {
+      "id": "MT430",
+      "a": {
+        "partId": "P3",
+        "portId": "hole_CHASSIS1_top"
       },
       "b": {
         "partId": "F327",
@@ -6109,10 +6165,10 @@
       "angle": 0
     },
     {
-      "id": "MT427",
+      "id": "MT431",
       "a": {
         "partId": "P3",
-        "portId": "cover_post_2"
+        "portId": "hole_CHASSIS2_top"
       },
       "b": {
         "partId": "F328",
@@ -6123,10 +6179,10 @@
       "angle": 0
     },
     {
-      "id": "MT428",
+      "id": "MT432",
       "a": {
         "partId": "P3",
-        "portId": "cover_post_3"
+        "portId": "hole_CHASSIS3_top"
       },
       "b": {
         "partId": "F329",
@@ -6137,10 +6193,10 @@
       "angle": 0
     },
     {
-      "id": "MT429",
+      "id": "MT433",
       "a": {
         "partId": "P3",
-        "portId": "cover_post_4"
+        "portId": "hole_CHASSIS4_top"
       },
       "b": {
         "partId": "F330",
@@ -6151,7 +6207,7 @@
       "angle": 0
     },
     {
-      "id": "MT430",
+      "id": "MT434",
       "a": {
         "partId": "F327",
         "portId": "top"
@@ -6165,7 +6221,7 @@
       "angle": 0
     },
     {
-      "id": "MT431",
+      "id": "MT435",
       "a": {
         "partId": "P35",
         "portId": "screw_1"
@@ -6179,7 +6235,7 @@
       "angle": 0
     },
     {
-      "id": "MT432",
+      "id": "MT436",
       "a": {
         "partId": "P35",
         "portId": "screw_2"
@@ -6193,7 +6249,7 @@
       "angle": 0
     },
     {
-      "id": "MT433",
+      "id": "MT437",
       "a": {
         "partId": "P35",
         "portId": "screw_3"
@@ -6207,7 +6263,7 @@
       "angle": 0
     },
     {
-      "id": "MT434",
+      "id": "MT438",
       "a": {
         "partId": "P35",
         "portId": "screw_4"
@@ -6221,7 +6277,7 @@
       "angle": 0
     },
     {
-      "id": "MT435",
+      "id": "MT439",
       "a": {
         "partId": "P35",
         "portId": "line"
@@ -6235,7 +6291,7 @@
       "angle": 0
     },
     {
-      "id": "MT436",
+      "id": "MT440",
       "a": {
         "partId": "P35",
         "portId": "antenna_mount"

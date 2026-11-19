@@ -1,4 +1,5 @@
 import type { PcbFootprint } from '../pcbFootprint';
+import { SEAT_PORT } from '../mate';
 import type { ModuleDef, PinDef } from '../types';
 import { bodyGeometry } from './body';
 import { FAMILIES, familyOf, libraryFootprint, packageOf, type FamilyId, type StdFamily, type StdPackage, type StdTechnology } from './electrical';
@@ -255,6 +256,7 @@ function build(part: StandardPart): ModuleDef {
     },
     geometry: { primitives: bodyGeometry(pkg.body, lookOf(part)) },
     pins,
+    ports: [SEAT_PORT],
     schematicSymbol: { kind: technology.symbol, value: jumper ? `0 Ω · ${pkg.id}` : symbolValue(part) },
     footprint: pcb,
     source: 'builtin',

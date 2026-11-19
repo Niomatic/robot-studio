@@ -28,7 +28,7 @@ export type DrawerTab = 'problems' | 'activity' | 'bom';
 /** The tabs of the Details panel (brief 129); a thing has those that say something about it. */
 export type DetailsTab = 'overview' | 'design' | 'making' | 'specs' | 'wiring' | 'program' | 'placement';
 /** What the Add dialog is adding: a part from the catalogue, a sub-assembly, a part still to be designed, or a control. */
-export type AddKind = 'part' | 'assembly' | 'design' | 'control';
+export type AddKind = 'part' | 'assembly' | 'design' | 'board' | 'control';
 /** A page of the Settings place (brief 180): the places with settings, then what the studio connects to. */
 export type SettingsPage = SettingSection | 'workshop' | 'agents' | 'tools' | 'libraries';
 
@@ -148,6 +148,8 @@ interface AppState {
   /** Takes a place or a source file out into a window of its own; `at` is the point of the screen it was dropped on. */
   openWindow(view: WindowView, at?: { x: number; y: number }): void;
   setBoardId(id: string | null): void;
+  /** Goes to the PCB place on one board: where a circuit board of the robot is edited (brief 181). */
+  openPcb(boardId: string): void;
   setSchematicView(view: { section: SchematicSection; boardId?: string | null; sheetId?: string | null; assemblyId?: string | null; list?: SchematicList | null }): void;
   setHome(open: boolean): void;
   /** Opens the Settings place on a page (its last page, else General, when none is named); null closes it. */
@@ -299,6 +301,10 @@ export const useApp = create<AppState>((set, get) => ({
     const navigation = schematicNavigation(project, get(), { boardId });
     set({ ...navigation, pcbView: pcbViewState(project, get().pcbView, undefined, navigation.boardId ?? undefined), selectedNet: null });
     void client.call('ui.update', navigation).catch(() => undefined);
+  },
+  openPcb(boardId) {
+    get().setBoardId(boardId);
+    get().setWorkspace('pcb');
   },
   setSchematicView(view) {
     const project = get().project;
@@ -665,6 +671,8 @@ export async function request<T = unknown>(method: string, params?: unknown): Pr
   }
 }
 
+/** Asks the server to build the boards in the robot again from their PCBs, now (brief 181); it does so by itself once the PCB place is left. */
+export const syncBoards = (): Promise<unknown> => client.call('board.robot.sync').catch((e) => useApp.getState().toast('error', (e as Error).message));
 export const undo = () => request('undo');
 export const redo = () => request('redo');
 

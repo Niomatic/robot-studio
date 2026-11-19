@@ -7,7 +7,8 @@ export type TreeRow =
   | { kind: 'group'; group: PartGroup; count: number; open: boolean }
   /** A sub-assembly as far as it holds parts of this group; `partCount` counts those only. */
   | { kind: 'assembly'; depth: number; key: string; assembly: Assembly; partCount: number; open: boolean }
-  | { kind: 'part'; depth: number; part: PartInstance; mated: boolean }
+  /** `board`: it is a circuit board of the project as its PCB makes it; what is seated on it follows, one level in (brief 181). */
+  | { kind: 'part'; depth: number; part: PartInstance; mated: boolean; board?: true }
   /** All the screws, nuts and standoffs of one level, folded into one line. */
   | { kind: 'fasteners'; depth: number; key: string; ids: string[]; open: boolean };
 
@@ -15,6 +16,8 @@ export type TreeRow =
 export interface PartFacts {
   groupOf(part: PartInstance): PartGroup;
   isFastener(part: PartInstance): boolean;
+  /** Whether the part is a circuit board of the project in the robot. */
+  isBoard?(part: PartInstance): boolean;
 }
 
 // A sub-assembly is listed under every group it has parts of, so its fold is kept per group.
@@ -43,6 +46,9 @@ export function treeRows(project: Project, open: ReadonlySet<string>, facts: Par
   const mated = new Set(project.mates.map((m) => m.b.partId));
   const parent = new Map(project.assemblies.map((a) => [a.id, a.parentId]));
   const filled = filledAssemblies(project, parent);
+  // What is seated on a circuit board is listed under that board (brief 181).
+  const boards = new Set(facts.isBoard ? project.parts.filter((part) => facts.isBoard!(part)).map((part) => part.id) : []);
+  const carrier = new Map(boards.size ? project.mates.filter((m) => boards.has(m.a.partId) && m.a.portId.startsWith('site_')).map((m) => [m.b.partId, m.a.partId]) : []);
   const inside = partIdsInside(project, root ?? null);
   const byGroup = new Map<PartGroup, PartInstance[]>(PART_GROUPS.map((g) => [g, []]));
   for (const part of project.parts) if (!inside || inside.has(part.id)) byGroup.get(facts.groupOf(part))!.push(part);
@@ -74,7 +80,13 @@ export function treeRows(project: Project, open: ReadonlySet<string>, facts: Par
       }
       const here = parts.filter((p) => p.assemblyId === parentId);
       const fasteners = here.filter(facts.isFastener);
-      for (const part of here) if (!facts.isFastener(part)) rows.push({ kind: 'part', depth, part, mated: mated.has(part.id) });
+      const plain = here.filter((p) => !facts.isFastener(p)), listed = new Set(plain.map((p) => p.id));
+      const onBoard = (part: PartInstance) => { const on = carrier.get(part.id); return on !== undefined && listed.has(on) ? on : undefined; };
+      for (const part of plain) {
+        if (onBoard(part)) continue;
+        rows.push({ kind: 'part', depth, part, mated: mated.has(part.id), ...(boards.has(part.id) ? { board: true as const } : {}) });
+        if (boards.has(part.id)) for (const child of plain) if (onBoard(child) === part.id) rows.push({ kind: 'part', depth: depth + 1, part: child, mated: true });
+      }
       if (fasteners.length) {
         const key = fastenerKey(group, parentId);
         rows.push({ kind: 'fasteners', depth, key, ids: fasteners.map((p) => p.id), open: open.has(key) });

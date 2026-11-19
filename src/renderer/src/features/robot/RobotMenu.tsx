@@ -33,6 +33,7 @@ const ACTIONS: RobotMenuActions = {
   duplicateAssembly: (id) => void dispatch<{ id: string }>({ type: 'assembly.duplicate', id }).then((r) => r && useApp.getState().selectAssembly(r.id)),
   removeAssembly: (id, deleteParts) => void dispatch({ type: 'assembly.remove', id, deleteParts }),
   edit: (view) => useApp.getState().openWindow(view),
+  editPcb: (boardId) => useApp.getState().openPcb(boardId),
   // In the main window the views show the whole robot again; from a window of its own the main window is asked for, in Robot.
   showRobot: () => (client.view ? useApp.getState().setWorkspace('assembly') : useApp.getState().setFocusAssembly(null)),
   add: () => useApp.getState().setAddDialog('part'),

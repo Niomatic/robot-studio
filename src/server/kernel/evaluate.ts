@@ -54,6 +54,35 @@ function need(body: Body | null, op: string): Body {
   return body;
 }
 
+type Hole = Extract<Feature, { op: 'hole' }>;
+
+/** The cylinder a hole takes out of the body. */
+function drill(r: Replicad, f: Hole): Body {
+  const a = unit(f.axis ?? [0, 0, -1]);
+  const base: Vec3 = f.depth ? f.at : [f.at[0] - (a[0] * THROUGH) / 2, f.at[1] - (a[1] * THROUGH) / 2, f.at[2] - (a[2] * THROUGH) / 2];
+  return r.makeCylinder(f.diameter / 2, f.depth ?? THROUGH, base, a) as Body;
+}
+
+/**
+ * The holes of a run that can be cut together, as one tool: those along one axis that stand clear of each other.
+ * A circuit board has a few hundred drills (brief 181); one boolean with all of them takes a fraction of the time
+ * of one boolean each. Holes that overlap, or run another way, are cut one by one as before — a tool that cuts
+ * itself is not something the kernel promises an answer for.
+ */
+function together(run: Hole[]): Set<Hole> {
+  const axis = unit(run[0].axis ?? [0, 0, -1]);
+  const along = (f: Hole) => { const a = unit(f.axis ?? [0, 0, -1]); return Math.abs(a[0] * axis[0] + a[1] * axis[1] + a[2] * axis[2]) > 0.999999; };
+  // Where a hole's axis meets the plane through the origin square to the axis.
+  const foot = (f: Hole): Vec3 => { const d = f.at[0] * axis[0] + f.at[1] * axis[1] + f.at[2] * axis[2]; return [f.at[0] - d * axis[0], f.at[1] - d * axis[1], f.at[2] - d * axis[2]]; };
+  const picked: { at: Vec3; radius: number; hole: Hole }[] = [];
+  for (const hole of run) {
+    if (!along(hole)) continue;
+    const at = foot(hole), radius = hole.diameter / 2;
+    if (picked.every((p) => Math.hypot(p.at[0] - at[0], p.at[1] - at[1], p.at[2] - at[2]) > p.radius + radius + 0.01)) picked.push({ at, radius, hole });
+  }
+  return new Set(picked.length >= 4 ? picked.map((p) => p.hole) : []);
+}
+
 async function apply(r: Replicad, body: Body | null, f: Feature, assets: Record<string, Uint8Array>): Promise<Body> {
   switch (f.op) {
     case 'box': {
@@ -78,11 +107,8 @@ async function apply(r: Replicad, body: Body | null, f: Feature, assets: Record<
       const sketch = draw(r, f.sketch).sketchOnPlane('XZ') as import('replicad').Sketch;
       return combine(body, sketch.revolve([0, 0, 1], { angle: f.angle ?? 360 }), f.mode);
     }
-    case 'hole': {
-      const a = unit(f.axis ?? [0, 0, -1]);
-      const base: Vec3 = f.depth ? f.at : [f.at[0] - (a[0] * THROUGH) / 2, f.at[1] - (a[1] * THROUGH) / 2, f.at[2] - (a[2] * THROUGH) / 2];
-      return need(body, f.op).cut(r.makeCylinder(f.diameter / 2, f.depth ?? THROUGH, base, a));
-    }
+    case 'hole':
+      return need(body, f.op).cut(drill(r, f));
     case 'fillet':
       return need(body, f.op).fillet(f.radius, edgeFinder(f.edges));
     case 'chamfer':
@@ -104,8 +130,21 @@ async function apply(r: Replicad, body: Body | null, f: Feature, assets: Record<
 /** Replays a feature list into one solid. Errors say which feature failed. */
 export async function evaluate(r: Replicad, features: Feature[], assets: Record<string, Uint8Array>): Promise<Body> {
   let body: Body | null = null;
+  // Holes already cut with others of their run.
+  const done = new Set<Feature>();
   for (const [i, f] of features.entries()) {
+    if (done.has(f)) continue;
     try {
+      if (f.op === 'hole' && body) {
+        let end = i;
+        while (end + 1 < features.length && features[end + 1].op === 'hole') end++;
+        const batch = end > i ? together(features.slice(i, end + 1) as Hole[]) : new Set<Hole>();
+        if (batch.size) {
+          body = body.cut(r.makeCompound([...batch].map((hole) => drill(r, hole))) as Body);
+          for (const hole of batch) done.add(hole);
+          if (done.has(f)) continue;
+        }
+      }
       body = await apply(r, body, f, assets);
     } catch (e) {
       // The kernel throws raw C++ exception pointers; only our own errors carry a message.
