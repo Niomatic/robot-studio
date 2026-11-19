@@ -1,20 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Pose } from '@core/joints';
-import { shared } from '@core/share';
 import type { PartInstance, Project } from '@core/types';
 import { request } from '@/state/store';
 import { partsById } from '@/features/robot/partsById';
-import { WireCarrier, type Lying } from '@/features/robot/wireCarry';
+import { WireCarrier, heldAfter, type HeldWire, type Lying } from '@/features/robot/wireCarry';
 
 /** The wires as they lie, by id: points of each, flat xyz, in the frame the robot is drawn in. */
 export type WireShapes = Record<string, number[]>;
-
-/** The wires as the server laid them, and what that was for: where their parts stood, and what each wire was. */
-interface Settled {
-  wires: Record<string, Lying>;
-  poses: Map<string, Pose>;
-  made: Map<string, string>;
-}
 
 /** What the server answers: the wires that are laid and are not as the window has them, the ones that are (`same`), how many are still being laid (`pending`), and how many laid ones did not fit into this answer (`more`). */
 interface Answer {
@@ -45,17 +37,20 @@ const madeOf = (wire: PartInstance): string => `${wire.moduleId}|${wire.length ?
  *
  * The server never makes the window wait for all of them: it answers with the wires that are
  * laid — only those the window does not hold already — and says how many are still to come;
- * the window draws the rest along their routes and asks again until none is left.
+ * the window asks again until none is left. Until its shape comes, a wire the window has no
+ * shape of is drawn along its route, and one it has keeps the shape it last had, carried by
+ * its parts: a pose that comes to rest changes a wire once, when it is laid, not twice.
  */
 export function useWireShapes(project: Project, values: Record<string, number> | null, preview: Map<string, Pose> | null): WireShapes {
-  const [settled, setSettled] = useState<Settled | null>(null);
+  /** The wires the window holds of the server's, each with what it was laid for. */
+  const [settled, setSettled] = useState<Record<string, HeldWire> | null>(null);
   const wires = useMemo(() => project.parts.filter((p) => p.route), [project]);
   const made = useMemo(() => new Map(wires.map((wire) => [wire.id, madeOf(wire)])), [wires]);
   const shown = useRef({ project, preview, made });
   shown.current = { project, preview, made };
   const asked = useRef({ sent: 0, answered: 0, alive: true });
-  /** What the window holds of the server's wires, to say so with the next question. */
-  const held = useRef<Record<string, Lying>>({});
+  /** The same, to say so with the next question. */
+  const held = useRef<Record<string, HeldWire>>({});
   const carrier = useMemo(() => new WireCarrier(), []);
 
   useEffect(() => {
@@ -91,17 +86,14 @@ export function useWireShapes(project: Project, values: Record<string, number> |
       }
       const before = held.current;
       const have: Record<string, string> = {};
-      for (const id in before) if (before[id].key) have[id] = before[id].key!;
+      for (const id in before) if (before[id].lying.key) have[id] = before[id].lying.key!;
       void request<Answer>('wires.shapes', { ...(values ? { values } : {}), have }).then((got) => {
         // A later question was answered first: this answer is out of date.
         if (!got || !state.alive || ticket < state.answered) return;
         state.answered = ticket;
-        // The wires that lie as the window has them, and the ones that came; a wire not laid yet is in neither.
-        const now: Record<string, Lying> = { ...got.wires };
-        for (const id of got.same ?? []) if (before[id]) now[id] = before[id];
-        // A wire that was laid as it lay keeps its object: it is not carried or drawn again for the answer.
-        held.current = shared(held.current, now);
-        setSettled({ wires: held.current, poses, made: at.made });
+        // The wires that came, each laid for where the parts stood as the question went out; every other keeps the shape it had.
+        held.current = heldAfter(held.current, got.wires, poses, at.made);
+        setSettled(held.current);
         // Still this question, and not all of its wires here: asked again — at once for laid wires that did not fit into the answer, in a while for the ones still being laid.
         if ((got.more || got.pending) && current && ticket === state.sent) timer = setTimeout(ask, got.more ? 0 : AGAIN_MS);
       });
@@ -117,12 +109,11 @@ export function useWireShapes(project: Project, values: Record<string, number> |
     if (!settled) return NONE;
     const out: WireShapes = {};
     const parts = partsById(project.parts);
-    const thenOf = (part: string) => settled.poses.get(part);
     const nowOf = (part: string) => preview?.get(part) ?? parts.get(part);
     for (const wire of wires) {
-      const lying = settled.wires[wire.id];
+      const has = settled[wire.id];
       // A wire that was changed since is drawn along its route until its new shape comes.
-      if (lying && settled.made.get(wire.id) === made.get(wire.id)) out[wire.id] = carrier.carry(wire.id, lying, thenOf, nowOf);
+      if (has && has.made === made.get(wire.id)) out[wire.id] = carrier.carry(wire.id, has.lying, (part) => has.poses.get(part), nowOf);
     }
     carrier.keep(made);
     return out;

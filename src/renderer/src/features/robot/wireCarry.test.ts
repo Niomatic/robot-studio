@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Pose } from '@core/joints';
-import { WireCarrier, carried, type Lying } from './wireCarry';
+import { WireCarrier, carried, heldAfter, type HeldWire, type Lying } from './wireCarry';
 
 const pose = (position: [number, number, number], rotation: [number, number, number] = [0, 0, 0]): Pose => ({ position, rotation });
 
@@ -66,5 +66,49 @@ describe('a wire carried along by the parts it is tied to', () => {
     const again = carrier.carry('W2', wire, (id) => then.get(id), (id) => now.get(id));
     expect(again).toEqual(kept);
     expect(again).not.toBe(kept);
+  });
+});
+
+describe('what the window holds of the wires after an answer of the server', () => {
+  const made = new Map([
+    ['W1', 'a'],
+    ['W2', 'b'],
+    ['W3', 'c'],
+  ]);
+  const laid = (key: string, z = 0): Lying => ({ key, points: [0, 0, z, 10, 0, z], pins: [{ at: 0, part: 'A' }, { at: 1, part: 'B' }] });
+  const first = new Map([['A', pose([0, 0, 0])]]);
+  const second = new Map([['A', pose([0, 0, 5])]]);
+
+  it('holds a wire that came with where the parts stood for it, and keeps the others as they last lay', () => {
+    const one = heldAfter({}, { W1: laid('k1'), W2: laid('k2') }, first, made);
+    expect(Object.keys(one)).toEqual(['W1', 'W2']);
+    expect(one.W1).toEqual({ lying: laid('k1'), poses: first, made: 'a' });
+    // The pose is another: W1 has come for it; W2 is still being laid and W3 has never been — W2 keeps its shape and what it was laid for.
+    const two = heldAfter(one, { W1: laid('k1b', 5) }, second, made);
+    expect(two.W1.lying.key).toBe('k1b');
+    expect(two.W1.poses).toBe(second);
+    expect(two.W2).toBe(one.W2);
+    expect(two.W3).toBeUndefined();
+    // Asked again, nothing new: the very record, so nothing is drawn again for the answer.
+    expect(heldAfter(two, {}, second, made)).toBe(two);
+  });
+
+  it('keeps the list of points of a wire that came again as it lay', () => {
+    const one = heldAfter({}, { W1: laid('k1') }, first, made);
+    const two = heldAfter(one, { W1: laid('k9') }, second, made);
+    expect(two.W1).not.toBe(one.W1);
+    expect(two.W1.lying.key).toBe('k9');
+    expect(two.W1.lying.points).toBe(one.W1.lying.points);
+  });
+
+  it('lets go of a wire that is gone or was made anew', () => {
+    const one: Record<string, HeldWire> = heldAfter({}, { W1: laid('k1'), W2: laid('k2'), W3: laid('k3') }, first, made);
+    // W2 has another route now, W3 is no wire of the robot any more.
+    const two = heldAfter(one, {}, first, new Map([['W1', 'a'], ['W2', 'b2']]));
+    expect(Object.keys(two)).toEqual(['W1']);
+    expect(two.W1).toBe(one.W1);
+    // Its new shape comes: held as what the wire is now.
+    const three = heldAfter(two, { W2: laid('k2b') }, first, new Map([['W1', 'a'], ['W2', 'b2']]));
+    expect(three.W2.made).toBe('b2');
   });
 });

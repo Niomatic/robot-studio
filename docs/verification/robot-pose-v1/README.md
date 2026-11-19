@@ -58,13 +58,56 @@ merged (rebased onto `main`): one joint a step of 1.7 ms (the worst of 40: 2.7) 
 playing 2.3 ms (3.4) and 1.0 ms (1.2). `robot-4366-parts-posed.jpg` is that robot with seven joints posed: the copied
 legs stand in a grid beside the hexapod, and every one of their wires runs to the one body.
 
-**The wires of this robot as the server lays them** could not be measured rigorously: after a restart the sandbox's
-server does not lay 387 wires — most of them over a metre long, from a copied leg to the one body — within its limit
-("The background computation did not finish within 120 s and was stopped"), so the page keeps drawing them along their
-routes. Along its route a moving wire often changes its number of points (a corner is drawn with a point every ten
-degrees), and its mesh has to be made anew: all wires in the old code — which is why its step is 45 ms here — and the
-wire's bunch of 48 now. Before the restart the server had laid them (the page then drew 2.07 million vertices), and
-two things were measured in that state:
+Those numbers are with the wires **along their routes**: when they were taken, the sandbox's server could not lay 387
+wires — most of them over a metre long, from a copied leg to the one body — within its limit ("The background
+computation did not finish within 120 s and was stopped"), so the page kept drawing them along their routes. Along its
+route a moving wire often changes its number of points (a corner is drawn with a point every ten degrees), and its mesh
+has to be made anew: all wires in the old code — which is why its step is 45 ms here — and the wire's bunch of 48 now.
+
+## Robot of 4,366 parts, the wires as the server lays them
+
+Taken afterwards, the same day, once the server's wire laying had been mended (commit ef74b5d, `../wire-laying-v1`): the
+merged code on top of it, the 387 wires laid — **2,067,198 vertices in 17 meshes**, the count the same before, between and after the runs —, 245 draw calls, a canvas
+of 2250 × 1278. The new code alone (the switch back to the old code is no longer in it): five rounds of
+40 steps (three of 20 for every joint), the median of the rounds' medians, and the worst single step or frame of all
+rounds. In ms.
+
+| What moves | A step (worst) | The frame after: the page's share (worst) | the whole frame |
+| --- | --- | --- | --- |
+| One joint, at the root of a leg | **0.7** (1.9) | **1.1** (2.5) | 3.4 |
+| One joint, deep in a leg | **0.7** (1.1) | **1.0** (1.4) | 3.2 |
+| A motion playing (18 joints) | **1.3** (3.4) | **1.2** (2.6) | 3.7 |
+| Every joint at once (192) | 24.9 (34.5) | 8.7 (14.0) | 15.3 |
+| One joint, while every joint is posed | **1.0** (2.1) | **1.1** (2.1) | 3.9 |
+
+A frame while orbiting there: 0.9 ms the page's share, 3.0 ms whole. So with five times the vertices of wire, a joint
+dragged or a motion playing costs what it cost with the wires along their routes — a step of about a millisecond and
+the frame the view draws anyway. A first run before the change described next (a canvas of 2250 × 1215, 266 draw
+calls) gave the same within the noise: 0.6, 0.6, 1.3, 19.5 and 0.9 ms a step.
+
+What the code as it was cost in this state was timed before the work began, in another page (below): one joint a step
+of 16.2 ms and 14.2 ms of the page in the frame after, a motion playing 21.5 and 12.2 ms, every joint at once 152 and
+12.8 ms. It is not an interleaved comparison — the old code is not in the page any more — but the same robot, the same
+laid wires and the same pane.
+
+### A wire keeps its shape until its new one comes
+
+Timing this showed something the eye would have: since the server answers `wires.shapes` in pieces, a pose that came to
+rest lost, with the first answer, every wire that was still being laid — the window kept only what the answer named —,
+and drew those along their routes until their shapes came. Sampled every 25 ms after a pose of the first leg was set:
+
+| | Before | Now |
+| --- | --- | --- |
+| Hexapod, three joints of a leg posed (36,690 vertices of wire) | at 284 ms the leg's wires jump onto their routes (37,074 vertices), at 1,005 ms to how they are laid | carried from 26 ms on; at about 1,000 ms to how they are laid — one change |
+| 4,366 parts, seven joints posed (2,067,198 vertices) | a second after the pose 980,550 vertices: over a million vertices of wire gone, the wires still being laid drawn along their routes — those of legs that had not moved among them (a long wire is laid again when anything in the box of its ties moves); 1.55 million after 14 s, still coming back | 2,067,198 throughout: every wire keeps its shape, carried by its ties, and takes its new one as it is laid |
+
+Each wire the window holds now carries where its parts stood when it was asked for (`heldAfter` in
+`features/robot/wireCarry.ts`), so it goes on being carried from there whatever came with later answers.
+
+### Before the work, and half-way
+
+Before the restart that stopped the server laying them, it had laid the wires once (the page then drew 2.07 million
+vertices), and two things were measured in that state:
 
 - The committed code, before anything was changed (one of its two wire meshes had 528,288 vertices; 290 draw calls,
   172 of them clash markers): one joint — a step of 16.2 ms, a frame of 14.2 ms the page's share, 15.3 ms whole; a
@@ -134,9 +177,10 @@ With made-up pointer events on the wires as they are drawn now:
 
 ## Not looked at, and what is left
 
-The owner's Electron window and a real mouse; a weak or integrated GPU; development React. On the large robot: the
-wires as the server lays them (see above — the server's own limit, not this change); the physics drive (every joint at
-once is its case: a step of 18 ms there, nearly all of it building 387 tubes again, and a frame in which every buffer
-goes). A joint turned by its ring and parts carried by the gizmo still have the view look under the pointer at every
+The owner's Electron window and a real mouse; a weak or integrated GPU; development React. On the large robot: old
+against new in one page with the wires as laid (the new code alone was timed there, see above); the physics drive
+(every joint at once is its case: a step of 18–25 ms there, nearly all of it building 387 tubes again, and a frame in
+which every buffer goes). A wire that keeps its shape while its new one is laid keeps it for as long as the laying
+takes — on the large robot up to a minute. A joint turned by its ring and parts carried by the gizmo still have the view look under the pointer at every
 move; only the drag by a part's body switches that off. Hovering and clicking parts is three's own test, a copy at a
 time, as before.

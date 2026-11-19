@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import type { Pose } from '@core/joints';
 import { poseMatrix } from '@core/math';
+import { shared } from '@core/share';
 
 /** A wire as the server laid it: its points (flat xyz), and which of them each tie holds, with the part that tie is on. `key` names what that shape depends on: the server sends a wire again only when it has another. */
 export interface Lying {
@@ -42,6 +43,39 @@ export function carried(lying: Lying, then: readonly Stand[], now: readonly Stan
     }
   }
   return out;
+}
+
+/** A wire the window holds: as the server laid it, where its parts stood when it was asked for, and what the wire was then. */
+export interface HeldWire {
+  lying: Lying;
+  poses: ReadonlyMap<string, Pose>;
+  made: string;
+}
+
+/**
+ * What the window holds after an answer of the server. A wire that came is held as it came,
+ * laid for where the parts stood when the question went out (`poses`). Every other wire the
+ * window has a shape of keeps it — the server says it lies as held, or is still laying it,
+ * or it did not fit into this answer: it goes on being carried along by its parts from where
+ * it last lay, so a wire never falls back onto its route while its new shape is on the way.
+ * A wire that is none of the robot's any more (`made`: what each wire is, by id), or was made
+ * anew since, is let go. Nothing new: the very record it was.
+ */
+export function heldAfter(before: Readonly<Record<string, HeldWire>>, came: Readonly<Record<string, Lying>>, poses: ReadonlyMap<string, Pose>, made: ReadonlyMap<string, string>): Record<string, HeldWire> {
+  const out: Record<string, HeldWire> = {};
+  let kept = 0, count = 0;
+  for (const [id, what] of made) {
+    const old = before[id]?.made === what ? before[id] : undefined;
+    const got = came[id];
+    // The same points under another name of what they depend on: the list is kept, so whoever draws it leaves it.
+    const lying = got ? shared(old?.lying, got) : undefined;
+    const now = !lying || lying === old?.lying ? old : { lying, poses, made: what };
+    if (!now) continue;
+    out[id] = now;
+    count++;
+    if (now === before[id]) kept++;
+  }
+  return kept === count && count === Object.keys(before).length ? (before as Record<string, HeldWire>) : out;
 }
 
 /** What a wire was last carried from and to, and what came of it. */
