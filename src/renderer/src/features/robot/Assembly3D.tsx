@@ -4,11 +4,11 @@ import { Canvas, type ThreeEvent } from '@react-three/fiber';
 import { Boxes } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { partIdsInside, partsIn, subtreeIds } from '@core/assembly';
-import { partWorldBounds, unionBounds } from '@core/geometry';
+import { geometryBounds, partWorldBounds, unionBounds } from '@core/geometry';
 import { groupOf } from '@core/groups';
 import { movingParts } from '@core/joints';
 import { isRouted } from '@core/routes';
-import type { PartInstance, Vec3 } from '@core/types';
+import type { Bounds, PartInstance, Vec3 } from '@core/types';
 import type { Group } from 'three';
 import { SnapshotSource } from '@/features/home/snapshot';
 import { useApp, useIssues, useLookup } from '@/state/store';
@@ -26,6 +26,8 @@ import { JointMover } from '@/features/robot/JointMover';
 import { KeysSheet } from '@/features/robot/keys/KeysSheet';
 import { ViewKeys } from '@/features/robot/keys/ViewKeys';
 import { moverFor, type Mover } from '@/features/robot/mover';
+import { PartCallout } from '@/features/robot/PartCallout';
+import { partCallout } from '@/features/robot/partCalloutModel';
 import { PartObject } from '@/features/robot/PartObject';
 import { PoseLayer, PoseLayerProvider } from '@/features/robot/pose/PoseLayer';
 import { PosePreview } from '@/features/robot/pose/PosePreview';
@@ -83,6 +85,9 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
   const layer = useMemo(() => new PoseLayer(), []);
 
   const [fitSignal, setFitSignal] = useState(0);
+  // What the next fit frames when it is not everything: a part shown here from elsewhere (brief 183).
+  const [aim, setAim] = useState<Bounds | null>(null);
+  const fit = useCallback((to: Bounds | null = null) => { setAim(to); setFitSignal((n) => n + 1); }, []);
   // The robot itself (parts and wires), for the picture the Home page keeps of it.
   const robot = useRef<Group>(null);
   const drag = useRef<BodyDrag | null>(null);
@@ -130,6 +135,17 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
   const clashes = useMemo(() => (scopePart ? [] : issues.filter((i) => i.at && i.parts?.length)), [issues, scopePart]);
   const clashing = useMemo(() => new Set(clashes.flatMap((i) => i.parts!)), [clashes]);
 
+  // An electrical part selected is called out (brief 183), as on the PCB's 3D board: not while its details are open, nor in a
+  // place that shows the robot for something else (Motion, control mode). Its × or Details put it away for that part.
+  const details = useApp((s) => s.details);
+  const [calloutClosed, setCalloutClosed] = useState<string | null>(null);
+  useEffect(() => { if (calloutClosed && calloutClosed !== primary) setCalloutClosed(null); }, [primary]);
+  useEffect(() => { if (details && primary) setCalloutClosed(primary); }, [details, primary]);
+  const calloutOn = !bare && !scopePart && workspace === 'assembly' && !details && !motionShown && !simOn && selected.size === 1 && !!primary && calloutClosed !== primary && (!inFocus || inFocus.has(primary));
+  const callout = useMemo(() => (calloutOn ? partCallout(project, lookup, primary!) : null), [calloutOn, project, lookup, primary]);
+  // Its own bounds, which the line stands on top of where the part is drawn now.
+  const calloutBox = useMemo(() => { const def = callout && lookup(project.parts.find((p) => p.id === callout.id)?.moduleId ?? ''); return def ? geometryBounds(def.geometry) : null; }, [callout?.id, project.parts, lookup]);
+
   // What the camera frames: the sub-assembly being looked at, or everything this view draws.
   const bounds = useMemo(
     () => unionBounds(scoped.filter((p) => !inFocus || inFocus.has(p.id)).flatMap((p) => (lookup(p.moduleId) ? [partWorldBounds(lookup(p.moduleId)!, p)] : []))),
@@ -146,7 +162,7 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
   }, [agentTouched]);
 
   useEffect(() => {
-    const onFit = () => setFitSignal((n) => n + 1);
+    const onFit = () => fit();
     window.addEventListener('rs:fit', onFit);
     return () => window.removeEventListener('rs:fit', onFit);
   }, []);
@@ -156,8 +172,20 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
   useEffect(() => {
     if (lastFocus.current === focus) return;
     lastFocus.current = focus;
-    setFitSignal((n) => n + 1);
+    fit();
   }, [focus]);
+
+  // A part shown here from elsewhere — "See it in the robot" (brief 183): selected already, framed with what is round it.
+  const reveal = useApp((s) => s.robotReveal);
+  useEffect(() => {
+    if (!reveal || bare || scope || workspace !== 'assembly') return;
+    const part = scoped.find((p) => p.id === reveal), def = part && lookup(part.moduleId);
+    if (!part || !def) return;
+    useApp.setState({ robotReveal: null });
+    setCalloutClosed(null);
+    const b = partWorldBounds(def, part), room = 60;
+    fit({ min: [b.min[0] - room, b.min[1] - room, b.min[2] - room], max: [b.max[0] + room, b.max[1] + room, b.max[2] + room] });
+  }, [reveal, scoped, lookup, workspace]);
 
   // A part by itself is all there is to see: when its size changes (a dimension was typed over) it is framed again.
   const size = scopePart && bounds ? bounds.max.map((n, k) => Math.round(n - bounds.min[k])).join('x') : '';
@@ -166,7 +194,7 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
     if (lastSize.current === size) return;
     const first = !lastSize.current;
     lastSize.current = size;
-    if (!first) setFitSignal((n) => n + 1);
+    if (!first) fit();
   }, [size]);
 
   // A selected part is always drawn as selected, also in a see-through group: what was picked in the tree can be found.
@@ -226,6 +254,8 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
     [],
   );
   const scene = realistic ? STUDIO[theme] : SCENE[theme];
+  // How high a callout's line rises: a share of what is looked at, so it clears the parts round it.
+  const rise = bounds ? Math.min(90, Math.max(25, Math.hypot(...bounds.max.map((n, k) => n - bounds.min[k])) * .12)) : 40;
   const outline = !scopePart && workspace === 'assembly' ? OUTLINE : 0;
 
   return (
@@ -259,6 +289,7 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
           </group>
           {mover.kind === 'group' && <GroupMover mover={mover} />}
           {mover.kind === 'joint' && <JointMover mover={mover} carried={carried} drag={drag} />}
+          {callout && calloutBox && <PartCallout callout={callout} local={calloutBox} rise={rise} onDetails={() => { setCalloutClosed(callout.id); useApp.getState().setDetails(true); }} onClose={() => setCalloutClosed(callout.id)} />}
         </PoseLayerProvider>
         {clashes.map((issue, i) => (
           <mesh key={i} position={issue.at} renderOrder={20}>
@@ -267,7 +298,7 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
           </mesh>
         ))}
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={zoomSpeed} mouseButtons={VIEW_MOUSE} />
-        <CameraRig bounds={bounds} fitSignal={fitSignal} projection={projection} />
+        <CameraRig bounds={aim ?? bounds} fitSignal={fitSignal} projection={projection} />
         <ViewKeys />
         <ViewRender realistic={realistic} />
         <ViewOffset left={outline} right={right ?? 0} />
@@ -289,7 +320,7 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
           </div>
         </div>
       )}
-      {!bare && <RobotDock mover={mover} onFit={() => setFitSignal((n) => n + 1)} scope={scope} />}
+      {!bare && <RobotDock mover={mover} onFit={() => fit()} scope={scope} />}
       {!bare && !scopePart && <DetailsPanel />}
       {!bare && <RobotMenu />}
       {!bare && <KeysSheet />}

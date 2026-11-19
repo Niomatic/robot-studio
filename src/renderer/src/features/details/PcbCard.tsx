@@ -14,14 +14,13 @@ import { assemblyLabel } from '@/ui/assemblyLabel';
  */
 export function PcbCard({ part, def }: { part: PartInstance; def: ModuleDef }) {
   const project = useApp((s) => s.project)!;
-  const select = useApp((s) => s.select);
-  const openPcb = useApp((s) => s.openPcb);
-  const setWorkspace = useApp((s) => s.setWorkspace);
+  const revealOnPcb = useApp((s) => s.revealOnPcb);
+  const revealInRobot = useApp((s) => s.revealInRobot);
   if (!def.pins?.length) return null;
   const boardId = boardOfPart(project, part.id);
   if (!boardId) {
     const group = GROUP_INFO[groupOf(part, def)];
-    return <button className="dt-go dt-pcb" onClick={() => { select([part.id]); setWorkspace('assembly'); }} title="Open the robot in 3D with it selected">
+    return <button className="dt-go dt-pcb" onClick={() => revealInRobot(part.id)} title="Open the robot in 3D with it selected, framed and called out">
       <span className="ico"><Box size={16} /></span>
       <span className="grow"><b>See it in the robot</b><i>{group.label} · {part.assemblyId ? assemblyLabel(project, part.assemblyId) : 'the robot'} · on no board</i></span>
       <ArrowUpRight size={14} />
@@ -29,13 +28,13 @@ export function PcbCard({ part, def }: { part: PartInstance; def: ModuleDef }) {
   }
   const board = boardById(project, boardId), layout = boardLayout(project, boardId);
   const placed = layout.placements[part.id];
-  const show = () => { select([part.id]); openPcb(boardId); };
+  const show = () => revealOnPcb(part.id);
   const add = async () => {
     const result = await dispatch({ type: 'pcb.place', projectId: project.id, boardId, partId: part.id, x: layout.width / 2, y: layout.height / 2, rotation: 0, side: 'top', expected: null });
     if (result) show();
   };
   return placed
-    ? <button className="dt-go dt-pcb" onClick={show} title="Open the PCB with it selected">
+    ? <button className="dt-go dt-pcb" onClick={show} title="Open the PCB with it selected and ringed">
       <span className="ico"><CircuitBoard size={16} /></span>
       <span className="grow"><b>See it on the PCB</b><i>{board.name} · {placed.side === 'top' ? 'top' : 'bottom'} side · at {placed.x.toFixed(1)}, {placed.y.toFixed(1)} mm</i></span>
       <ArrowUpRight size={14} />

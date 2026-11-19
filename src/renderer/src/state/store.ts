@@ -4,8 +4,11 @@ import type { Command } from '@core/commands';
 import { makeLookup } from '@core/project';
 import { schematicNavigation } from '@core/schematicView';
 import { schematicSheetOfPart } from '@core/schematicSheets';
+import { boardOfPart } from '@core/boards';
+import { partIdsInside } from '@core/assembly';
+import { groupOf } from '@core/groups';
 import { DEFAULT_PCB_VIEW, pcbViewState, type PcbViewSettings } from '@core/pcbView';
-import type { SchematicList, SchematicSection } from '@core/electricalRole';
+import { electricalRole, type SchematicList, type SchematicSection } from '@core/electricalRole';
 import { DEFAULT_ROBOT_VIEW, robotView, type RobotView } from '@core/robotView';
 import type { DiagnosticsState } from '@core/diagnostics';
 import type { BackgroundJob } from '@core/jobs';
@@ -89,6 +92,10 @@ interface AppState {
   detailsTab: DetailsTab;
   /** A part to show on its schematic page with a ring round it (brief 173): set by "See it on the schematic", taken by the sheet that draws it. */
   schematicReveal: string | null;
+  /** A part to show on its PCB with a ring round it: set by "See it on the PCB", taken by the board that draws it. */
+  pcbReveal: string | null;
+  /** A part to show in the robot, framed and called out: set by "See it in the robot", taken by the 3D view. */
+  robotReveal: string | null;
   /** How each standard group is drawn in 3D; a group not named here is shown. The server keeps it, so an agent can set it too. */
   groupView: Partial<Record<PartGroup, GroupView>>;
   /** How the robot is drawn in 3D: projection and display style (brief 135). The server keeps it, like the theme. */
@@ -163,6 +170,10 @@ interface AppState {
   setDetails(open: boolean, tab?: DetailsTab): void;
   /** Opens the part's own schematic page, selects it there and rings it (brief 173). */
   revealOnSchematic(partId: string): void;
+  /** Opens the PCB place on the part's board, selects it there and rings it. */
+  revealOnPcb(partId: string): void;
+  /** Opens the robot in 3D with the part selected, framed and called out: its group shown, a sub-assembly left that does not hold it. */
+  revealInRobot(partId: string): void;
   setGroupView(group: PartGroup, view: GroupView): void;
   setRobotView(patch: Partial<RobotView>): void;
   select(ids: string[], additive?: boolean): void;
@@ -239,6 +250,8 @@ export const useApp = create<AppState>((set, get) => ({
   details: false,
   detailsTab: 'overview',
   schematicReveal: null,
+  pcbReveal: null,
+  robotReveal: null,
   groupView: {},
   robotView: DEFAULT_ROBOT_VIEW,
   selection: [],
@@ -344,10 +357,33 @@ export const useApp = create<AppState>((set, get) => ({
     const project = get().project;
     if (!project) return;
     const page = schematicSheetOfPart(project, partId);
+    const part = project.parts.find((item) => item.id === partId), role = part ? electricalRole(lookupNow(get())(part.moduleId)) : null;
+    const device = role === 'actuator' ? 'actuators' : role === 'battery' ? 'batteries' : role === 'module' ? 'modules' : null;
+    // A part on a page opens its page; an actuator, a battery or a module on no board the device view it is drawn in.
     if (page) get().setSchematicView({ section: 'boards', boardId: page.boardId, sheetId: page.sheetId, assemblyId: null, list: null });
+    else if (device) get().setSchematicView({ section: device, assemblyId: null, list: null });
     get().select([partId]);
     set({ schematicReveal: partId });
     get().setWorkspace('schematic');
+  },
+  revealOnPcb(partId) {
+    const project = get().project, boardId = project && boardOfPart(project, partId);
+    if (!boardId) return;
+    get().select([partId]);
+    set({ pcbReveal: partId });
+    get().openPcb(boardId);
+  },
+  revealInRobot(partId) {
+    const project = get().project, part = project?.parts.find((item) => item.id === partId);
+    if (!project || !part) return;
+    const def = lookupNow(get())(part.moduleId), group = def ? groupOf(part, def) : null;
+    if (group && get().groupView[group] === 'hidden') get().setGroupView(group, 'shown');
+    const opened = get().focusAssembly, inside = opened ? partIdsInside(project, opened) : null;
+    if (inside && !inside.has(partId)) get().setFocusAssembly(null);
+    get().select([partId]);
+    // The view is the robot's: its callout says what the part is, and leads to its details.
+    set({ robotReveal: partId, details: false });
+    get().setWorkspace('assembly');
   },
   setDetails(open, tab) {
     set({ details: open, ...(tab ? { detailsTab: tab } : {}) });
@@ -689,6 +725,13 @@ const NO_ISSUES: Issue[] = [];
 
 /** Open design issues, as last analysed by the server (rule checks and real interference). */
 export const useIssues = (): Issue[] => useApp((s) => s.diagnostics?.issues ?? NO_ISSUES);
+
+/** Module lookup as the store holds it now, for an action (the hooks below keep theirs between renders). */
+function lookupNow({ catalog, project }: { catalog: ModuleDef[]; project: Project | null }): ModuleLookup {
+  const map = new Map(catalog.map((m) => [m.id, m]));
+  const library: ModuleLookup = (id) => map.get(id);
+  return project ? makeLookup(project, library) : library;
+}
 
 /** Module lookup of the catalog alone (the server's library, without the open project's own modules). */
 export function useLibraryLookup(): ModuleLookup {

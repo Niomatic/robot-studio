@@ -44,7 +44,7 @@ import { endOf, netViews, pinKey, sheetExtent, sheetSymbols, wiredPins, type Net
 import { frameSchematic } from '@/features/wiring/schematicCamera';
 import { projectForSchematicScope, scopeKey, type SchematicScope } from '@core/schematicScope';
 import '@/features/wiring/sheetView.css';
-import { SheetSpotlight } from './SheetSpotlight';
+import { Spotlight } from '@/ui/Spotlight';
 import { settingNow } from '@/state/settings';
 
 const places = new Map<string, { x: number; y: number; k: number; fitted: boolean }>();
@@ -73,7 +73,6 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const selectNet = useApp((s) => s.selectNet);
   const details = useApp((s) => s.details);
   const setDetails = useApp((s) => s.setDetails);
-  const setBoardId = useApp((s) => s.setBoardId);
   const issues = useIssues();
   // True for a moment after a part was picked on the sheet itself: it is in view already, so the sheet stays where it is.
   const pickedHere = useRef(false);
@@ -106,7 +105,6 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
   const [peek, setPeek] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; title: string; items: MenuItem[] } | null>(null);
   const [markAt, setMarkAt] = useState<string | null>(null);
-  const setWorkspace = useApp((s) => s.setWorkspace);
   const openCode = useApp((s) => s.openCode);
   const [flash, setFlash] = useState<string[]>([]);
   // The pointer on the sheet (where a paste lands), a right-button pan under way, and whether the menu its release brings is skipped.
@@ -429,8 +427,8 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       editable, allPins, customize, manage,
       selected: useApp.getState().selection.filter((id) => !!symbolOf(id)).length,
       details: showDetails,
-      showIn3D: (id) => { select([id]); setWorkspace('assembly'); },
-      showOnPcb: (id) => { const board = boardOfPart(project, id); if (board) { select([id]); setBoardId(board); setWorkspace('pcb'); } },
+      showIn3D: (id) => useApp.getState().revealInRobot(id),
+      showOnPcb: (id) => useApp.getState().revealOnPcb(id),
       onBoard: (id) => !!boardOfPart(project, id),
       openCode: (id) => { const sym = symbolOf(id); if (sym?.code) openCode({ partId: id, path: sym.code.path, line: 1 }); },
       programmable: (id) => !!symbolOf(id)?.code,
@@ -535,7 +533,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
         {nets.map((view) => <NetLines key={view.net.id} view={view} strong={strong === view.net.id} faded={!!strong && strong !== view.net.id} onPick={() => onNet(view.net.id)} onHover={(over) => setHovered(over ? view.net.id : null)} />)}
         {directives.size > 0 && <SheetDirectives nets={nets} symbols={symbols} directives={directives} strong={strong} />}
         {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e, unit) => onGrab(e, sym.part.id, unit)} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} onCode={sym.code ? () => openCode({ partId: sym.part.id, path: sym.code!.path, line: 1 }) : undefined} />)}
-        {spot && (() => { const sym = symbols.find((item) => item.part.id === spot.id); return sym ? <SheetSpotlight key={spot.key} box={{ x0: sym.x + sym.layout.bounds.x0, y0: sym.y + sym.layout.bounds.y0, x1: sym.x + sym.layout.bounds.x1, y1: sym.y + sym.layout.bounds.y1 }} done={() => setSpot(null)} /> : null; })()}
+        {spot && (() => { const sym = symbols.find((item) => item.part.id === spot.id); return sym ? <Spotlight key={spot.key} pad={12} box={{ x0: sym.x + sym.layout.bounds.x0, y0: sym.y + sym.layout.bounds.y0, x1: sym.x + sym.layout.bounds.x1, y1: sym.y + sym.layout.bounds.y1 }} done={() => setSpot(null)} /> : null; })()}
         {touches.map((touch) => <circle key={pinKey(touch.pin)} className="pin-touch" cx={touch.x} cy={touch.y} r={9}><title>{`${pinKey(touch.pin)} joins ${touch.label}`}</title></circle>)}
         <SheetNotes notes={notes} selected={note} moving={noteDrag.moving} onGrab={(e, item) => { if (e.button !== 0 || !editable) return; e.stopPropagation(); setNote(item.id); select([]); selectNet(null); noteDrag.begin(e, item.id); }} />
         {busing && <BusPreview points={cursor ? [...busing.points, squareTo(busing.points.at(-1)!, cursor)] : busing.points} />}

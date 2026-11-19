@@ -121,4 +121,21 @@ describe('where the parts of a view stand', () => {
     layer.showPoses(new Map([['A', pose([3, 0, 0])]]));
     expect(a.times).toBe(1);
   });
+
+  it('says where a part stands right now, preview and gizmo included, for what follows it on the screen (brief 186)', () => {
+    const layer = new PoseLayer();
+    const out = new Matrix4();
+    expect(layer.standsOf('U1', out)).toBe(false);
+    layer.mount('U1', drawer().put);
+    layer.stand('U1', pose([10, 0, 5], [0, 0, 90]));
+    expect(layer.standsOf('U1', out)).toBe(true);
+    close(out.toArray(), poseMatrix([10, 0, 5], [0, 0, 90]));
+    layer.showPoses(new Map([['U1', pose([0, 20, 0])]]));
+    layer.standsOf('U1', out);
+    close(out.toArray(), poseMatrix([0, 20, 0], [0, 0, 0]));
+    const by = new Matrix4().makeTranslation(0, 0, 7);
+    layer.showMove(new Set(['U1']), by);
+    layer.standsOf('U1', out);
+    close(out.toArray(), by.clone().multiply(poseMatrix([0, 20, 0], [0, 0, 0])));
+  });
 });

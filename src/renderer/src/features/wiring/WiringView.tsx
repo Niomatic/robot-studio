@@ -41,7 +41,6 @@ export function WiringView() {
   const [menu, setMenu] = useState<{ x: number; y: number; title: string; items: MenuItem[] } | null>(null);
   const toast = useApp((s) => s.toast);
   const setDetails = useApp((s) => s.setDetails);
-  const setWorkspace = useApp((s) => s.setWorkspace);
   const listing = listTarget(project, section, boardId, list);
   const document = listing ? null : schematicDocument(project, section, boardId, sheetId, assemblyId);
   const scope: SchematicScope | null = document ? document.section === 'boards'
@@ -72,7 +71,7 @@ export function WiringView() {
       window.setTimeout(() => window.dispatchEvent(new CustomEvent('rs:schematic-focus', { detail: id })), 60);
     },
     details: (id) => { select([id]); setDetails(true, 'overview'); },
-    showIn3D: (id) => { select([id]); setWorkspace('assembly'); },
+    showIn3D: (id) => useApp.getState().revealInRobot(id),
     removeBoard: (id) => void dispatch({ type: 'board.remove', id }).then((result) => result && toast('info', `Board removed: its parts stay in the robot, on no board. Ctrl+Z brings it back.`)),
     removeSheet: (id, sheet) => {
       const first = boardSheets(project, id)[0];

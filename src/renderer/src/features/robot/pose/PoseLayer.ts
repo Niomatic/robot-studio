@@ -88,6 +88,20 @@ export class PoseLayer {
     this.onChange();
   }
 
+  /**
+   * Where a part stands right now — the matrix from its own frame into the robot's, the one what draws it is told — written
+   * into `out`; false for a part the layer has no place for. What follows a part on the screen (a callout) reads it from here.
+   */
+  standsOf(id: string, out: Matrix4): boolean {
+    const entry = this.placed.get(id);
+    const pose = entry && (this.poses?.get(id) ?? entry.base);
+    if (!pose) return false;
+    const { position, rotation } = pose;
+    out.makeRotationFromEuler(turned.set(rotation[0] * DEG2RAD, rotation[1] * DEG2RAD, rotation[2] * DEG2RAD)).setPosition(position[0], position[1], position[2]);
+    if (this.move?.ids.has(id)) out.premultiply(this.move.by);
+    return true;
+  }
+
   /** True while the gizmo is carrying parts that the project has somewhere else. */
   get moving(): boolean {
     return this.move !== null;
@@ -95,13 +109,7 @@ export class PoseLayer {
 
   private place(id: string): void {
     const entry = this.placed.get(id);
-    if (!entry) return;
-    const pose = this.poses?.get(id) ?? entry.base;
-    if (!pose) return;
-    const { position, rotation } = pose;
-    stands.makeRotationFromEuler(turned.set(rotation[0] * DEG2RAD, rotation[1] * DEG2RAD, rotation[2] * DEG2RAD)).setPosition(position[0], position[1], position[2]);
-    if (this.move?.ids.has(id)) stands.premultiply(this.move.by);
-    entry.put(stands);
+    if (entry && this.standsOf(id, stands)) entry.put(stands);
   }
 }
 

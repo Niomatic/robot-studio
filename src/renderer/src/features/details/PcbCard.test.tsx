@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { electricalFixture } from '../../../../server/kicad/fixture';
 
-const state = { project: electricalFixture(), select: vi.fn(), openPcb: vi.fn(), setWorkspace: vi.fn() };
+const state = { project: electricalFixture(), revealOnPcb: vi.fn(), revealInRobot: vi.fn() };
 vi.mock('@/state/store', () => ({ dispatch: vi.fn(), useApp: (pick: (s: typeof state) => unknown) => pick(state) }));
 const { PcbCard } = await import('./PcbCard');
 
