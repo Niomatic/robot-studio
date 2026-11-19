@@ -14,13 +14,14 @@ import { MATERIALS, buildGeometry } from '@/three/build';
 import { GroundGrid, OriginTriad, PortMarkers, StudioLights } from '@/three/Scene';
 import { SCENE } from '@/three/theme';
 import { EDGE_MATERIAL, useSolid } from '@/three/solidMesh';
+import './partPreview.css';
 
 /**
  * Asks the CAD kernel to build the part being designed (a moment after the last change)
  * and returns the module with the kernel's measurements attached once they arrive.
  */
 function useKernelPreview(def: ModuleDef | null): { def: ModuleDef | null; measured: SolidDerived | null; error: string | null } {
-  const features = def?.solid?.features;
+  const features = def?.solid?.derived ? undefined : def?.solid?.features;
   const key = features ? JSON.stringify(features) : '';
   const [result, setResult] = useState<{ key: string; measured: SolidDerived | null; error: string | null }>({ key: '', measured: null, error: null });
 
@@ -64,19 +65,19 @@ function QuickShape({ def }: { def: ModuleDef }) {
 }
 
 /** The kernel's solid once it has arrived; the quick shape until then. */
-function Body({ def }: { def: ModuleDef }) {
+function Body({ def, compact, theme }: { def: ModuleDef; compact: boolean; theme: 'light' | 'dark' }) {
   const solid = useSolid(def);
   if (!solid) return <QuickShape def={def} />;
   return (
     <>
       <mesh geometry={solid.faces.geometry} material={MATERIALS[solid.faces.material]} />
-      <lineSegments geometry={solid.edges} material={EDGE_MATERIAL} />
+      {compact ? <lineSegments geometry={solid.edges}><lineBasicMaterial color={SCENE[theme].sky} transparent opacity={0.3} /></lineSegments> : <lineSegments geometry={solid.edges} material={EDGE_MATERIAL} />}
     </>
   );
 }
 
 /** Frames the part whenever its overall size changes noticeably (not on every keystroke). */
-function Framing({ bounds }: { bounds: Bounds }) {
+function Framing({ bounds, compact }: { bounds: Bounds; compact: boolean }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3; update(): void } | null;
   const invalidate = useThree((s) => s.invalidate);
@@ -89,42 +90,43 @@ function Framing({ bounds }: { bounds: Bounds }) {
     const dir = camera.position.clone().sub(controls.target);
     if (dir.lengthSq() < 1e-6) dir.set(1, -1.2, 0.8);
     dir.normalize();
-    camera.position.copy(center).addScaledVector(dir, (radius / Math.sin((camera.fov * DEG2RAD) / 2)) * 1.25);
+    camera.position.copy(center).addScaledVector(dir, (radius / Math.sin((camera.fov * DEG2RAD) / 2)) * (compact ? 0.82 : 1.25));
     controls.target.copy(center);
     controls.update();
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bucket, controls]);
+  }, [bucket, controls, compact]);
   return null;
 }
 
 /** Live 3D preview of the part being designed, with what the kernel measured. */
-export function PartPreview({ module }: { module: ModuleDef | null }) {
-  const { def, measured, error } = useKernelPreview(module);
+export function PartPreview({ module, compact = false }: { module: ModuleDef | null; compact?: boolean }) {
+  const { def, measured: preview, error } = useKernelPreview(module);
+  const measured = def?.solid?.derived ?? preview;
   const theme = useApp((s) => s.theme);
   const zoomSpeed = useZoomSpeed();
   const bounds = useMemo(() => (def ? (measured?.bounds ?? geometryBounds(def.geometry)) : null), [def, measured]);
   const size = bounds ? boundsSize(bounds).map((n) => Math.round(n * 10) / 10) : null;
-  const density = densityOf(def?.parametric?.material);
-  const mass = measured && density ? Math.round(measured.volume_mm3 * density * 10) / 10 : def?.mass_g;
+  const density = densityOf(def?.parametric?.material ?? def?.manufacturing?.material);
+  const mass = measured && density ? Math.round(measured.volume_mm3 * density * (def?.manufacturing?.fill ?? 1) * 10) / 10 : def?.mass_g;
 
   return (
     <div className="mech-preview">
       <Canvas frameloop="demand" dpr={[1, 2]} gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ position: [140, -180, 120], up: [0, 0, 1], fov: 38, near: 0.5, far: 50000 }}>
         <color attach="background" args={[SCENE[theme].background]} />
         <StudioLights theme={theme} />
-        <GroundGrid size={1000} theme={theme} />
-        <OriginTriad length={20} />
+        {!compact && <GroundGrid size={1000} theme={theme} />}
+        {!compact && <OriginTriad length={20} />}
         {def && (
           <>
-            <Body def={def} />
-            <PortMarkers def={def} scale={Math.max(0.6, Math.min(3, (size ? Math.max(...size) : 60) / 90))} />
+            <Body def={def} compact={compact} theme={theme} />
+            {!compact && <PortMarkers def={def} scale={Math.max(0.6, Math.min(3, (size ? Math.max(...size) : 60) / 90))} />}
           </>
         )}
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={zoomSpeed} mouseButtons={VIEW_MOUSE} />
-        {bounds && <Framing bounds={bounds} />}
+        {bounds && <Framing bounds={bounds} compact={compact} />}
       </Canvas>
-      {def && size && (
+      {!compact && def && size && (
         <div className="preview-badge">
           <div style={{ fontWeight: 650, marginBottom: 3 }}>{def.name}</div>
           <div className="mono muted">

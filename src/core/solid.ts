@@ -1,5 +1,5 @@
 import { isFiniteVec3 } from './math';
-import type { Bounds, Vec2, Vec3 } from './types';
+import type { Bounds, MaterialKind, Vec2, Vec3 } from './types';
 
 /**
  * Solid geometry as data: an ordered list of features that the CAD kernel (Open CASCADE,
@@ -112,6 +112,8 @@ export interface SolidDef {
   features: Feature[];
   /** Display colour, "#rrggbb". */
   color?: string;
+  /** Display surface, independent of the manufacturing material (e.g. an illuminated diffuser). */
+  material?: MaterialKind;
   derived?: SolidDerived;
 }
 

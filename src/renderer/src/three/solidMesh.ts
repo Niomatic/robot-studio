@@ -38,7 +38,7 @@ client.onStatus(() => {
 });
 
 /** Metals look like metal; everything else (prints, acrylic, unknown) like plastic. */
-const lookOf = (def: ModuleDef): MaterialKind => TEMPLATE_MATERIALS.find((m) => m.name === def.manufacturing?.material)?.kind ?? (def.manufacturing ? 'plastic' : def.geometry.primitives[0]?.material ?? 'metal');
+const lookOf = (def: ModuleDef): MaterialKind => def.solid?.material ?? TEMPLATE_MATERIALS.find((m) => m.name === def.manufacturing?.material)?.kind ?? (def.manufacturing ? 'plastic' : def.geometry.primitives[0]?.material ?? 'metal');
 
 async function load(key: string, hash: string, color: string, material: MaterialKind): Promise<void> {
   const res = await fetch(`http://127.0.0.1:${client.port}/mesh/${hash}`);

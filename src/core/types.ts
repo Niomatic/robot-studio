@@ -45,7 +45,8 @@ export const PROJECT_FORMAT = 'robot-studio/1';
 
 // ───────────────────────────── Geometry ─────────────────────────────
 
-export type MaterialKind = 'metal' | 'plastic' | 'rubber' | 'pcb';
+/** Emissive surfaces represent visible lamp faces; they add no scene lights. */
+export type MaterialKind = 'metal' | 'plastic' | 'rubber' | 'pcb' | 'emissive';
 
 /**
  * Declarative solid primitives. Every primitive is centred on its `position`;

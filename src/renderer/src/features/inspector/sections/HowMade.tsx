@@ -13,7 +13,7 @@ const TILES: [ManufacturingProcess, string][] = [
 ];
 
 /** How a custom part is made: the process, the material, how many — and the files a maker needs. */
-export function HowMade({ def }: { def: ModuleDef }) {
+export function HowMade({ def, onEdit }: { def: ModuleDef; onEdit?: () => void }) {
   const made = def.manufacturing!;
   const count = useApp((s) => s.project!.parts.filter((p) => p.moduleId === def.id).length);
   const setWorkspace = useApp((s) => s.setWorkspace);
@@ -83,7 +83,7 @@ export function HowMade({ def }: { def: ModuleDef }) {
             <Ruler size={13} /> Drawing
           </button>
           {def.parametric && (
-            <button className="btn ghost sm" title="Change its numbers in Parts" onClick={() => setWorkspace('mechanical')}>
+            <button className="btn ghost sm" title="Change its numbers in Parts" onClick={() => onEdit ? onEdit() : setWorkspace('mechanical')}>
               <PencilRuler size={13} /> Edit the shape
             </button>
           )}

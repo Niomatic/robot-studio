@@ -3,7 +3,7 @@ import type { Matrix4 } from 'three';
 import { jointStep, joints, kinematics, poseAt, restValues, rigidGroups, type Kinematics } from './joints';
 import { round, v3 } from './math';
 import { isRouted, routeLine, routeTies, type PoseOf, type RouteLine, type RoutedPart, type Tie } from './routes';
-import type { Issue, ModuleDef, ModuleLookup, Project, RoutePoint, Vec3 } from './types';
+import type { Issue, MaterialKind, ModuleDef, ModuleLookup, Project, RoutePoint, Vec3 } from './types';
 
 /**
  * A wire is a thing of its own (brief 58): a kind, a route and a length. Its kind is a
@@ -26,7 +26,7 @@ export const isWireKind = (def: ModuleDef | undefined): boolean => moduleGroup(d
  * with (a little easier than the tightest it allows), and the colour and material of its
  * first shape — the sample piece the catalogue shows.
  */
-export function wireLook(def: ModuleDef): { diameter: number; bend: number; color: string; material: 'metal' | 'plastic' | 'rubber' | 'pcb' } {
+export function wireLook(def: ModuleDef): { diameter: number; bend: number; color: string; material: MaterialKind } {
   const outer = Number(def.specs.outer_diameter_mm);
   const diameter = outer > 0 ? outer : 3;
   const allowed = Number(def.specs.min_bend_radius_mm);

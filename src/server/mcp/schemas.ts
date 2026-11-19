@@ -55,7 +55,7 @@ export const moduleSchema = z.object({
         position: vec3.optional().describe('Centre of the primitive, mm'),
         rotation: vec3.optional().describe('Euler XYZ degrees'),
         color: z.string().optional().describe('"#rrggbb"'),
-        material: z.enum(['metal', 'plastic', 'rubber', 'pcb']).optional(),
+        material: z.enum(['metal', 'plastic', 'rubber', 'pcb', 'emissive']).optional().describe('emissive draws a self-lit lamp face without adding a scene light'),
       }),
     ),
   }),

@@ -29,13 +29,11 @@ import type { ProjectStore } from '../store';
  * `npm run samples`; `buildHexapod` is that generator, and what the tests check.
  */
 export class SampleService {
-  private found: SampleInfo[] | null = null;
-
   constructor(private store: ProjectStore, private solids: SolidService, private eda: EdaApi, readonly dir = join(process.cwd(), 'samples')) {}
 
-  /** The samples that can be opened: every package in the samples folder, by the name of its folder. Looked up once. */
+  /** Refresh on request so a newly generated sample is available in the running studio. */
   list(): SampleInfo[] {
-    return (this.found ??= this.find());
+    return this.find();
   }
 
   private find(): SampleInfo[] {

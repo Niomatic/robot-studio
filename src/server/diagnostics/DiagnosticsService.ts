@@ -39,11 +39,14 @@ export class DiagnosticsService extends EventEmitter {
   private waiters: (() => void)[] = [];
   /** Log entries up to this id have been told to an agent. */
   private told = 0;
+  private projectId: string;
+  private sourceGeneration = 0;
   /** Each analyzer's last answer, under what it was worked out from. */
   private kept = new Map<string, { inputs: readonly unknown[]; issues: Issue[] }>();
 
   constructor(private store: ProjectStore, private quick: Analyzer[], private slow: Analyzer[] = [], private jobs = new Jobs()) {
     super();
+    this.projectId = store.project.id;
     store.on('project', (origin: string) => this.schedule(origin));
     store.on('catalog', () => this.schedule('library'));
     this.schedule('load');
@@ -56,7 +59,15 @@ export class DiagnosticsService extends EventEmitter {
 
   private schedule(origin: string): void {
     this.origin = origin;
-    if (!this.state.pending) {
+    this.sourceGeneration++;
+    if (this.projectId !== this.store.project.id) {
+      this.projectId = this.store.project.id;
+      this.slowIssues = [];
+      this.kept.clear();
+      this.told = this.seq;
+      this.state = { rev: -1, pending: true, motionPending: this.slow.length > 0, issues: [], log: [] };
+      this.emit('change');
+    } else if (!this.state.pending) {
       this.state = { ...this.state, pending: true };
       this.emit('change');
     }
@@ -70,10 +81,13 @@ export class DiagnosticsService extends EventEmitter {
     this.running = true;
     const { project, rev, lookup } = this.store;
     const origin = this.origin;
-    let isStale = () => this.store.rev !== rev;
+    const projectId = project.id;
+    const generation = this.sourceGeneration;
+    const changed = () => this.store.project.id !== projectId || this.store.rev !== rev || generation !== this.sourceGeneration;
+    let isStale = changed;
     try {
       await this.jobs.run({ key: 'diagnostics', label: 'Checking the design' }, async (job) => {
-        isStale = () => this.store.rev !== rev || job.signal.aborted;
+        isStale = () => changed() || job.signal.aborted;
         const fresh = [...this.quick, ...this.slow].filter((analyzer) => !this.reusable(analyzer, project));
         let done = 0;
         const all = async (analyzers: Analyzer[]) => (await Promise.all(analyzers.map(async (analyzer) => {
@@ -134,7 +148,7 @@ export class DiagnosticsService extends EventEmitter {
    * With `motion`, also waits for the joint travel analysis.
    */
   settled(ms: number, motion = false): Promise<boolean> {
-    const current = () => !this.state.pending && this.state.rev === this.store.rev && !(motion && this.state.motionPending);
+    const current = () => this.projectId === this.store.project.id && !this.state.pending && this.state.rev === this.store.rev && !(motion && this.state.motionPending);
     if (current()) return Promise.resolve(true);
     return new Promise((resolve) => {
       const onPublish = () => {

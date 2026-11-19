@@ -27,7 +27,7 @@ const STUDIO: Record<PartLook, Faces> = { ...MATERIALS_STUDIO, ghost: MATERIALS_
 
 // Wireframe: the faces are not drawn, but still there to be clicked — a part is picked by its body, as in the other styles.
 const unseen = new THREE.MeshBasicMaterial({ visible: false });
-const UNSEEN: Faces = { metal: unseen, plastic: unseen, rubber: unseen, pcb: unseen };
+const UNSEEN: Faces = { metal: unseen, plastic: unseen, rubber: unseen, pcb: unseen, emissive: unseen };
 
 /** The lines of a wireframe: in a colour that stands out from the theme's background, and in the colour of what a part's look says. */
 function wireframe(look: PartLook, theme: Theme): Pick<Drawn, 'edges' | 'tube'> {

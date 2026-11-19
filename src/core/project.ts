@@ -77,7 +77,7 @@ export function makeLookup(project: Project, library: ModuleLookup): ModuleLooku
 
 const PIN_KINDS: PinKind[] = ['power_in', 'power_out', 'ground', 'io', 'input', 'output', 'passive'];
 const PORT_KINDS: PortKind[] = ['shaft', 'bore', 'face', 'hole', 'axis'];
-const MATERIALS = ['metal', 'plastic', 'rubber', 'pcb'];
+const MATERIALS = ['metal', 'plastic', 'rubber', 'pcb', 'emissive'];
 /** The most sub-components a symbol is drawn as (brief 166, S3g): a big chip's banks and blocks, with room to spare. */
 export const MAX_UNITS = 32;
 
@@ -263,11 +263,13 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
   if (raw.manufacturing) out.manufacturing = normalizeManufacturing(raw.manufacturing);
   if (raw.solid) {
     const d = raw.solid.derived;
+    if (raw.solid.material !== undefined && !MATERIALS.includes(raw.solid.material)) throw new Error('solid.material must be a supported display material.');
     // Derived data is only trusted when it is complete; otherwise the kernel recomputes it.
     const derived = d && typeof d.hash === 'string' && isFiniteVec3(d.bounds?.min) && isFiniteVec3(d.bounds?.max) && isFiniteVec3(d.centerOfMass) && Number.isFinite(d.volume_mm3);
     out.solid = {
       features: normalizeFeatures(raw.solid.features),
       ...(typeof raw.solid.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.solid.color) ? { color: raw.solid.color } : {}),
+      ...(raw.solid.material !== undefined ? { material: raw.solid.material } : {}),
       ...(derived
         ? {
             derived: {

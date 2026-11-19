@@ -479,6 +479,20 @@ The owner project remained read-only and healthy; only A0's private test server
 and hidden tabs were closed. Hardware validation and an actual manufacturing order
 remain outside this completed software/package gate.
 
+### Visual Parts workspace (brief 104)
+
+| Executor | Responsibility / allowed files | Dependency | Completion criteria |
+| --- | --- | --- | --- |
+| Parts integrator (this chat) | `features/parts/` composition/library/editor/styles; minimal App inspector exclusion and HowMade edit callback; remove obsolete Parts styles from app.css; guideline/plan/evidence | Existing commands, templates and kernel preview | Integrated: mockup first; selectable solids/imports, process graphics, search, progressive details and preserved command flows; both themes and compact background web inspection |
+| parts_visuals | New `features/parts/ProcessGraphic.tsx`, `PartThumbnail.tsx`, thumbnail projection/helper test | Existing process enum, theme tokens and shared CAD mesh | Integrated: six process illustrations, memoized real edge thumbnails; no extra engine or runtime dependency |
+| parts_audit | `features/parts/partsModel.ts`, `partsDraft.ts` and their tests; read-only integration review | Existing bounds, templates and project model | Integrated: correct quantities/filters/dimensions, metadata/connection preservation, stale identity and bounded unique IDs |
+| parts_mockup | `docs/parts-mockup.html`, `features/parts/TemplateForm.tsx`, `TemplateIcon.tsx` | Parts brief and existing shell | Integrated: reviewed library/editor mockup, accessible visual template/process form |
+
+Preserve concurrent PCB, schematic, Build, Project and shell work. Verification uses a
+disposable web backend; no desktop mouse/keyboard input or production project edits.
+Final evidence: `docs/verification/2026-11-14-parts.md`. 77 relevant tests, typecheck,
+isolated production build and live read-only MCP smoke passed. No commit or push was requested.
+
 ## Notes from the UI agent, for A0 to reconcile
 
 Written on 2026-11-14 at the owner's request by the external agent that modernized the UI. It is one self-contained section so that A0 stays the only writer of the tables and tickets around it: nothing else in this plan was edited. A0 may fold these points into the plan and delete the section.

@@ -80,6 +80,7 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
         category: z.enum(categories).optional().describe('Default "custom"'),
         group: z.enum(PART_GROUPS as [PartGroup, ...PartGroup[]]).optional().describe('Its standard group (see list_groups). Default: structure; say "cover" for a shell, a panel or a guard'),
         color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe('"#rrggbb". Default: the colour of the material'),
+        displayMaterial: z.enum(['metal', 'plastic', 'rubber', 'pcb', 'emissive']).optional().describe('Optional display surface, separate from the fabrication material. emissive is a visible illuminated diffuser; it adds no scene lights.'),
         note: z.string().optional().describe('Anything the maker needs to know. How it is made step by step — its route, its stock — is said with set_making once it exists'),
         tolerance: z.enum(['f', 'm', 'c', 'v']).optional().describe('General tolerance of its drawing, ISO 2768-1: fine, medium, coarse, very coarse (see set_tolerances, which also puts fits on single holes). A part edited by its moduleId keeps the tolerances it has'),
         description: z.string().optional(),
@@ -103,7 +104,7 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
         specs: { material: material.name },
         refPrefix: 'P',
         manufacturing: { process: a.process ?? material.process, material: material.name, ...(a.note ? { note: a.note } : {}), ...(a.fill ? { fill: a.fill } : {}), ...(a.tolerance ? { tolerance: a.tolerance } : {}) },
-        solid: { features: a.features, color: a.color ?? material.color },
+        solid: { features: a.features, color: a.color ?? material.color, ...(a.displayMaterial ? { material: a.displayMaterial } : {}) },
         ...(a.ports?.length ? { ports: a.ports } : {}),
       };
       return settleWithin(solids.defineModule(module, 'mcp', { place: a.place !== false, assemblyId: a.assemblyId }), `Building ${a.name}`, 'get_project');

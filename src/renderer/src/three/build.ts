@@ -125,7 +125,7 @@ export function moduleEdges(def: ModuleDef): THREE.BufferGeometry {
 export const HIGHLIGHT = { selected: 0x2f6fe8, agent: 0x1fa893, problem: 0xc8323a };
 
 /** `studio`: the realistic display — glossier surfaces that take more of the studio's light. */
-function makeMaterials(emissive: number | null, studio = false): Record<MaterialKind, THREE.MeshStandardMaterial> {
+function makeMaterials(emissive: number | null, studio = false): Record<MaterialKind, THREE.Material> {
   const base = (metalness: number, roughness: number) => {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, metalness, roughness });
     if (studio) m.envMapIntensity = 1.15;
@@ -135,9 +135,11 @@ function makeMaterials(emissive: number | null, studio = false): Record<Material
     }
     return m;
   };
+  // Lamp faces retain their vertex colours, with no per-lamp lights or animation cost.
+  const lamp = new THREE.MeshBasicMaterial({ vertexColors: true, color: emissive ?? 0xffffff, toneMapped: false });
   return studio
-    ? { metal: base(0.95, 0.26), plastic: base(0, 0.44), rubber: base(0, 0.88), pcb: base(0.1, 0.42) }
-    : { metal: base(0.82, 0.36), plastic: base(0.02, 0.58), rubber: base(0, 0.95), pcb: base(0.12, 0.62) };
+    ? { metal: base(0.95, 0.26), plastic: base(0, 0.44), rubber: base(0, 0.88), pcb: base(0.1, 0.42), emissive: lamp }
+    : { metal: base(0.82, 0.36), plastic: base(0.02, 0.58), rubber: base(0, 0.95), pcb: base(0.12, 0.62), emissive: lamp };
 }
 
 export const MATERIALS = makeMaterials(null);
@@ -150,11 +152,11 @@ export const MATERIALS_STUDIO = { normal: makeMaterials(null, true), selected: m
 
 /** Parts outside the sub-assembly being looked at: a faint, see-through shell that keeps the context. */
 const ghost = new THREE.MeshBasicMaterial({ color: 0x8c96ab, transparent: true, opacity: 0.07, depthWrite: false });
-export const MATERIALS_GHOST: typeof MATERIALS = { metal: ghost, plastic: ghost, rubber: ghost, pcb: ghost } as unknown as typeof MATERIALS;
+export const MATERIALS_GHOST: typeof MATERIALS = { metal: ghost, plastic: ghost, rubber: ghost, pcb: ghost, emissive: ghost };
 
 /** Parts of a group the person made see-through: still readable as shapes, with what is behind them in view. */
 const faded = new THREE.MeshBasicMaterial({ color: 0x8c96ab, transparent: true, opacity: 0.16, depthWrite: false });
-export const MATERIALS_FADED: typeof MATERIALS = { metal: faded, plastic: faded, rubber: faded, pcb: faded } as unknown as typeof MATERIALS;
+export const MATERIALS_FADED: typeof MATERIALS = { metal: faded, plastic: faded, rubber: faded, pcb: faded, emissive: faded };
 
 export const PORT_COLORS: Record<string, string> = {
   shaft: '#ffb020',
