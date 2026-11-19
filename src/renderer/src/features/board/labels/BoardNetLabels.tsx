@@ -28,7 +28,7 @@ export const BoardNetLabels = memo(function BoardNetLabels({ project, pads, view
       const [w, h] = padBox(pad), text = net ?? number, size = fitText(text, w, h, number && net ? .3 : .42);
       if (size * k < READABLE_PX) return null;
       const small = number && net ? Math.min(size, h * .26) : 0;
-      return <g key={pad.key} opacity={focused(pad.netId) * faded(padMuted(focus, pad))}>
+      return <g key={pad.key} data-net-label data-net-id={pad.netId} opacity={focused(pad.netId) * faded(padMuted(focus, pad))}>
         <text x={pad.x} y={pad.y + (small ? small * .55 : 0)} fontSize={size} {...rim(size)}>{text}</text>
         {small > 0 && small * k >= READABLE_PX && <text x={pad.x} y={pad.y - size * .62} fontSize={small} {...rim(small)}>{number}</text>}
       </g>;
@@ -36,13 +36,13 @@ export const BoardNetLabels = memo(function BoardNetLabels({ project, pads, view
     {shown.length > 0 && !viaMuted(single) && pcb.vias.map((via) => {
       const net = name(via.netId); if (!net) return null;
       const size = fitText(net, via.diameter, via.diameter, .3);
-      return size * k < READABLE_PX ? null : <text key={via.id} x={via.at[0]} y={via.at[1]} fontSize={size} opacity={focused(via.netId) * faded(viaMuted(focus))} {...rim(size)}>{net}</text>;
+      return size * k < READABLE_PX ? null : <text key={via.id} data-net-label data-net-id={via.netId} x={via.at[0]} y={via.at[1]} fontSize={size} opacity={focused(via.netId) * faded(viaMuted(focus))} {...rim(size)}>{net}</text>;
     })}
     {pcb.traces.filter((trace) => shown.includes(trace.layer) && !muted(single, trace.layer)).flatMap((trace) => {
       const net = name(trace.netId); if (!net) return [];
       return trace.points.slice(1).map((end, i) => {
         const label = segmentLabel(trace.points[i], end, trace.width, net, k);
-        return label && <text key={`${trace.id}:${i}`} transform={`translate(${label.at[0]},${label.at[1]}) rotate(${label.angle})`} fontSize={label.size} opacity={focused(trace.netId) * faded(muted(focus, trace.layer))} {...rim(label.size)}>{net}</text>;
+        return label && <text key={`${trace.id}:${i}`} data-net-label data-net-id={trace.netId} transform={`translate(${label.at[0]},${label.at[1]}) rotate(${label.angle})`} fontSize={label.size} opacity={focused(trace.netId) * faded(muted(focus, trace.layer))} {...rim(label.size)}>{net}</text>;
       });
     })}
   </g>;

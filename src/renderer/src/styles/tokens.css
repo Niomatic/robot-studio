@@ -69,6 +69,9 @@
   --pcb-drill-plated: #e8b84a;
   --pcb-drill-npth: #4cc9e0;
   --pcb-2d-pad: #d7b962;
+  /* The copper of other nets while one is under the pointer (brief 176), and the ring of that one's pads and vias. */
+  --pcb-net-dimmed: #4a505c;
+  --pcb-net-hover: #f4f6fb;
   --pcb-2d-drill: #0d1118;
   --pcb-2d-airwire: #9ca9bd;
   --pcb-grid: #2a3544;
@@ -205,6 +208,8 @@
   --pcb-drill-plated: #b07f10;
   --pcb-drill-npth: #0f8fa8;
   --pcb-2d-pad: #e0bc60;
+  --pcb-net-dimmed: #c3c7ce;
+  --pcb-net-hover: #1d2430;
   --pcb-2d-drill: #10151d;
   --pcb-2d-airwire: #a4aec0;
   --pcb-grid: #c8d2df;
