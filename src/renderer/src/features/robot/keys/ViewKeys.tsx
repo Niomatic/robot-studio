@@ -21,7 +21,8 @@ interface Pose {
 
 const HALF = Math.tan((FOV * DEG2RAD) / 2);
 /** How long the camera takes to get there (ms): a new view is followed with the eye, a step is quick. */
-const MS: Record<Exclude<ViewOp['kind'], 'hide' | 'show'>, number> = { view: 320, look: 320, normal: 320, turn: 180, pan: 140, zoom: 140 };
+// A view chosen on the cube is quick: one view after another is looked at (brief 195).
+const MS: Record<Exclude<ViewOp['kind'], 'hide' | 'show'>, number> = { view: 320, look: 200, normal: 320, turn: 180, pan: 140, zoom: 140 };
 /** Nearer than this (mm) the view does not zoom. */
 const NEAREST = 5;
 

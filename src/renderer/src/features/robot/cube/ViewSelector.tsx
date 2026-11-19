@@ -11,8 +11,11 @@ const useSelector = create<{ open: boolean; held: boolean }>(() => ({ open: fals
 /** Shows or puts away SolidWorks' View Selector until a view is chosen (Ctrl+Space): with no argument it switches. */
 export const openViewSelector = (open?: boolean): void => useSelector.setState((s) => ({ open: open ?? !s.open }));
 
-/** How long Ctrl is held alone before the cube comes: a quicker Ctrl+Z, Ctrl+click or Ctrl+wheel never shows it. */
-const HOLD_MS = 250;
+/**
+ * How long Ctrl is held alone before the cube comes (brief 195): under what the eye takes for a wait, and long enough
+ * that a Ctrl+Z, Ctrl+C or Ctrl+click typed at once does not flash it.
+ */
+const HOLD_MS = 90;
 
 /** Where Ctrl is not the view's: typing, or a dialog or menu in front. */
 const elsewhere = (target: EventTarget | null) =>
@@ -107,7 +110,7 @@ export function ViewSelector() {
   return (
     <div className="view-selector" style={{ left: keep(pose.center.x, pose.width) - size / 2, top: keep(pose.center.y, pose.height) - size / 2 }}>
       {/* While Ctrl is held the cube stays after a click, so one view after another can be tried; Ctrl let go puts it away. */}
-      <ViewCube size={size} hint={open ? 'Click a face, an edge or a corner · drag to turn' : 'Click a face, an edge or a corner · let go of Ctrl to close'} onChose={() => openViewSelector(false)} />
+      <ViewCube size={size} hint={open ? 'Click a face, an edge or a corner · drag to turn' : 'Click a face, an edge or a corner'} onChose={() => openViewSelector(false)} />
     </div>
   );
 }

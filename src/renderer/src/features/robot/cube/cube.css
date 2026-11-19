@@ -1,32 +1,42 @@
-/* The view cube (brief 186): in the view's right-click menu, and large around the robot as SolidWorks' View Selector. */
+/* The view cube (briefs 190, 192, 195): in the bar's View orientation, and large around the robot while Ctrl is held. */
 .view-cube {
-  --vc-face: var(--bg-2);
-  --vc-rim: color-mix(in srgb, var(--text-3) 22%, transparent);
-  --vc-edge: var(--text-3);
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  --vc-face: color-mix(in srgb, var(--bg-1) 90%, var(--text) 10%);
+  --vc-rim: color-mix(in srgb, var(--text) 9%, transparent);
+  --vc-seam: color-mix(in srgb, var(--text) 16%, transparent);
+  --vc-edge: color-mix(in srgb, var(--text) 52%, transparent);
+  --vc-ink: color-mix(in srgb, var(--text) 88%, transparent);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
 }
-.view-cube svg { display: block; overflow: visible; pointer-events: none; user-select: none; }
+.view-cube svg { display: block; overflow: visible; pointer-events: none; user-select: none; shape-rendering: geometricPrecision; }
 .view-cube .vc-base { fill: var(--vc-face); }
-.view-cube .vc-shade { fill: #000; }
-.view-cube .vc-tile { fill: transparent; stroke: var(--line); stroke-width: 0.7; pointer-events: all; cursor: pointer; transition: fill 90ms; }
+.view-cube .vc-light { fill: #fff; }
+.view-cube .vc-dark { fill: #000; }
+.view-cube .vc-tile { fill: transparent; stroke: var(--vc-seam); stroke-width: 0.6; stroke-linejoin: round; pointer-events: all; cursor: pointer; }
 .view-cube .vc-tile.edge, .view-cube .vc-tile.corner { fill: var(--vc-rim); }
-.view-cube .vc-tile.on { fill: color-mix(in srgb, var(--accent) 28%, transparent); }
-.view-cube .vc-tile.hover { fill: color-mix(in srgb, var(--accent) 82%, transparent); }
-.view-cube .vc-outline { fill: none; stroke: var(--vc-edge); stroke-width: 1.2; stroke-linejoin: round; }
-.view-cube .vc-hidden { stroke: var(--vc-edge); stroke-width: 1; stroke-dasharray: 3 3.5; opacity: 0.5; }
+.view-cube .vc-tile.on { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: color-mix(in srgb, var(--accent) 55%, transparent); }
+.view-cube .vc-tile.hover { fill: color-mix(in srgb, var(--accent) 80%, transparent); stroke: var(--accent); }
+.view-cube .vc-outline { fill: none; stroke: var(--vc-edge); stroke-width: 1.3; stroke-linejoin: round; }
+.view-cube .vc-hidden { stroke: var(--vc-edge); stroke-width: 1; stroke-dasharray: 2.5 3; opacity: 0.45; }
 .view-cube .vc-label {
-  font: 650 30px var(--font); letter-spacing: 1.5px; fill: var(--text-2);
+  font: 600 24px var(--font); letter-spacing: 2.5px; fill: var(--vc-ink);
+  stroke: var(--vc-halo, transparent); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke;
   text-anchor: middle; dominant-baseline: central; pointer-events: none;
 }
-.view-cube .vc-label.hover { fill: #fff; }
-.view-cube .vc-caption { max-width: 260px; font-size: 11.5px; color: var(--text-2); text-align: center; text-wrap: balance; }
+.view-cube .vc-label.hover { fill: #fff; stroke: transparent; }
+.view-cube .vc-caption { max-width: 260px; font-size: 11.5px; line-height: 1.35; color: var(--text-2); text-align: center; text-wrap: balance; }
 
-/* Large, around what the view looks at: see-through, so the robot is seen through it. */
-.view-selector { position: absolute; z-index: 4; pointer-events: none; animation: vc-in 140ms ease-out; }
-.view-selector .view-cube { --vc-face: color-mix(in srgb, var(--bg-2) 62%, transparent); }
-.view-selector .vc-caption {
-  pointer-events: none; padding: 3px 10px; border-radius: 999px; background: var(--float); border: 1px solid var(--line);
-  color: var(--text); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+/* Large, around what the view looks at: glass, so the robot is seen through it. It is there at once — no fade (brief 195). */
+.view-selector { position: absolute; z-index: 4; pointer-events: none; }
+/* Smoked glass: darker than what is behind it in the dark theme, frosted in the light one; crisp edges and a halo round the labels. */
+.view-selector .view-cube {
+  --vc-face: color-mix(in srgb, var(--bg-0) 64%, transparent);
+  --vc-rim: color-mix(in srgb, var(--text) 8%, transparent);
+  --vc-seam: color-mix(in srgb, var(--text) 13%, transparent);
+  --vc-edge: color-mix(in srgb, var(--text) 72%, transparent);
+  --vc-ink: var(--text);
+  --vc-halo: color-mix(in srgb, var(--bg-0) 75%, transparent);
 }
-@keyframes vc-in { from { opacity: 0; transform: scale(0.94); } }
-@media (prefers-reduced-motion: reduce) { .view-selector { animation: none; } }
+.view-selector .vc-caption {
+  padding: 3px 10px; border-radius: 6px; background: var(--float); border: 1px solid var(--line);
+  color: var(--text); font-weight: 500; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}

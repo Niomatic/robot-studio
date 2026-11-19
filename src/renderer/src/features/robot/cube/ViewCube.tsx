@@ -2,12 +2,14 @@ import { useMemo, useRef, useState } from 'react';
 import { Quaternion, Vector3 } from 'three';
 import { sendView } from '@/features/robot/keys/viewBus';
 import { useCameraPose } from './cameraPose';
-import { CUBE_FACES, drawCube, regionAt, regionOf } from './cubeModel';
+import { CUBE_FACES, CUBE_REGIONS, drawCube, regionAt, regionOf } from './cubeModel';
 import './cube.css';
 
 /** Light on the cube from above, front and right — fixed to the robot, so a face keeps its tone as the view turns. */
 const LIGHT = new Vector3(0.35, -0.55, 0.85).normalize();
-const SHADE = new Map(CUBE_FACES.map((f) => [f.id, (1 - (0.5 + 0.5 * new Vector3(...f.n).dot(LIGHT))) * 0.42]));
+/** How much a face is lit (> 0) or in shade (< 0): a sheen on the faces toward the light, a shadow on those away from it. */
+const TONE = new Map(CUBE_FACES.map((f) => [f.id, new Vector3(...f.n).dot(LIGHT)]));
+const KIND = new Map(CUBE_REGIONS.map((r) => [r.key, r.kind]));
 
 /**
  * The view cube (brief 186): the robot's orientation as a cube seen from where the camera is. A click on a face,
@@ -70,11 +72,11 @@ export function ViewCube({ size, hint, onChose }: { size: number; hint?: string;
         {cube.faces.map((face) => (
           <g key={face.id} className="vc-face">
             <polygon className="vc-base" points={face.outline} />
-            <polygon className="vc-shade" points={face.outline} opacity={SHADE.get(face.id)} />
+            <polygon className={TONE.get(face.id)! > 0 ? 'vc-light' : 'vc-dark'} points={face.outline} opacity={Math.abs(TONE.get(face.id)!) * (TONE.get(face.id)! > 0 ? 0.07 : 0.26)} />
             {face.tiles.map((tile) => (
               <polygon
                 key={tile.key}
-                className={`vc-tile ${regionOf(tile.key)!.kind}${hover === tile.key ? ' hover' : ''}${current?.key === tile.key ? ' on' : ''}`}
+                className={`vc-tile ${KIND.get(tile.key)}${hover === tile.key ? ' hover' : ''}${current?.key === tile.key ? ' on' : ''}`}
                 points={tile.points}
                 onPointerEnter={() => !press.current && setHover(tile.key)}
                 onPointerLeave={() => setHover((h) => (h === tile.key ? null : h))}
