@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeManufacturing } from './making';
 import { normalizePrint, onBed, printText, stlOnBed, toBed } from './printing';
-import { appConfig, durationText, filamentFor, flatPreset, genericConfig, matchModel, normalizeSlicerSetup, parseDuration, presetNames, progressOf, sliceOptions, sliceSummary, suggestFilament, vendorOf, xyCompensation, xyCompensationText } from './slicing';
+import { appConfig, coreOf, durationText, filamentFor, flatPreset, genericConfig, matchModel, normalizeSlicerSetup, orcaCompensation, orcaCompensationText, orcaOptions, orcaSettings, parseDuration, presetNames, progressOf, sliceOptions, sliceSummary, suggestFilament, vendorOf, xyCompensation, xyCompensationText } from './slicing';
 import type { PrintDown } from './types';
 import { fitOf, normalizeMachine } from './workshop';
 
@@ -201,5 +201,53 @@ describe('what the slicer is told and what it says back', () => {
     expect(sliceSummary(tail)).toEqual({ time_s: 790, filament_mm: 1089.82, filament_cm3: 2.62, filament_g: 3.33 });
     // A profile without a filament density writes no grams.
     expect(sliceSummary('; filament used [mm] = 10.5\n; total filament used [g] = 0.00\n')).toEqual({ filament_mm: 10.5 });
+  });
+});
+
+describe('the second slicer, OrcaSlicer', () => {
+  it("is named by a printer's profiles, and a setup that names no slicer is PrusaSlicer's as before", () => {
+    const prusa = { vendor: 'PrusaResearch', model: 'MK4S', variant: '0.4', printer: 'Original Prusa MK4S 0.4 nozzle', print: '0.20mm SPEED @MK4S 0.4', filaments: {} };
+    expect(normalizeSlicerSetup(prusa)).toEqual(prusa);
+    expect(normalizeSlicerSetup({ ...prusa, core: 'prusaslicer' })).toEqual(prusa);
+    expect(coreOf(normalizeSlicerSetup(prusa))).toBe('prusaslicer');
+    expect(coreOf(undefined)).toBe('prusaslicer');
+    // OrcaSlicer names a printer model as people write it.
+    const orca = { core: 'orcaslicer', vendor: 'BBL', model: 'Bambu Lab P1S', variant: '0.4', printer: 'Bambu Lab P1S 0.4 nozzle', print: '0.20mm Standard @BBL X1C', filaments: { PETG: 'Generic PETG' } };
+    expect(normalizeSlicerSetup(orca)).toEqual(orca);
+    expect(coreOf(normalizeSlicerSetup(orca))).toBe('orcaslicer');
+    expect(normalizeSlicerSetup({ ...orca, model: 'Creality K1 (0.4 nozzle)' }).model).toBe('Creality K1 (0.4 nozzle)');
+    expect(() => normalizeSlicerSetup({ ...orca, core: 'cura' })).toThrow(/slicer.core is one of prusaslicer, orcaslicer/);
+    // PrusaSlicer's model ids stay plain words.
+    expect(() => normalizeSlicerSetup({ ...prusa, model: 'Creality K1 (0.4 nozzle)' })).toThrow(/slicer.model/);
+  });
+
+  it("lays a part's settings over its process profile as its own settings, and nothing the part does not say", () => {
+    expect(orcaOptions(undefined)).toEqual([]);
+    expect(orcaOptions({ layer_mm: 0.2, walls: 4, infill: 0.4, pattern: 'gyroid', supports: 'bed', brim_mm: 5 })).toEqual(['layer_height=0.2', 'wall_loops=4', 'sparse_infill_density=40%', 'sparse_infill_pattern=gyroid', 'enable_support=1', 'support_on_build_plate_only=1', 'brim_type=outer_only', 'brim_width=5']);
+    expect(orcaOptions({ supports: 'everywhere', brim_mm: 0 })).toEqual(['enable_support=1', 'support_on_build_plate_only=0', 'brim_type=no_brim', 'brim_width=0']);
+    expect(orcaOptions({ supports: 'none' })).toEqual(['enable_support=0']);
+    // A part printed solid is filled in straight lines, whatever pattern it names.
+    expect(orcaOptions({ infill: 1, pattern: 'gyroid' })).toEqual(['sparse_infill_density=100%', 'sparse_infill_pattern=rectilinear']);
+    expect(orcaSettings(['layer_height=0.2', 'sparse_infill_density=40%', 'brim_type=outer_only'])).toEqual({ layer_height: '0.2', sparse_infill_density: '40%', brim_type: 'outer_only' });
+  });
+
+  it('meets a calibration in full: a number for holes and one for outsides, each half of what is off', () => {
+    // Holes 0.16 mm small, outsides 0.06 mm large: holes opened by 0.08 a side, outsides moved in by 0.03.
+    expect(orcaCompensation({ hole_mm: 0.16, outside_mm: -0.06 })).toEqual({ hole_mm: 0.08, contour_mm: -0.03 });
+    expect(orcaCompensation({ hole_mm: 0.2 })).toEqual({ hole_mm: 0.1 });
+    expect(orcaCompensation({})).toEqual({});
+    expect(orcaOptions({ walls: 3 }, { hole_mm: 0.08, contour_mm: -0.03 })).toEqual(['wall_loops=3', 'xy_hole_compensation=0.08', 'xy_contour_compensation=-0.03']);
+    // Nothing off: nothing laid over the profile.
+    expect(orcaOptions(undefined, { hole_mm: 0, contour_mm: 0 })).toEqual([]);
+    expect(orcaCompensationText({ hole_mm: 0.08, contour_mm: -0.03 })).toBe('X-Y hole compensation +0.08 mm, X-Y contour compensation -0.03 mm — OrcaSlicer has a number for each, so both are met');
+    // PrusaSlicer, with the same calibration, is left with an error on each.
+    expect(xyCompensation({ hole_mm: 0.16, outside_mm: -0.05 })).toMatchObject({ holesLeft_mm: expect.any(Number), outsidesLeft_mm: expect.any(Number) });
+  });
+
+  it('reads what its G-code says of the job: the time at the beginning for a Bambu Lab printer, at the end for the others', () => {
+    const bambu = ['; HEADER_BLOCK_START', '; generated by OrcaSlicer 2.5.1 on 2026-11-19 at 15:35:09', '; model printing time: 28m 53s; total estimated time: 35m 11s', '; estimated first layer printing time (normal mode) = 2s', '; total layer number: 190', '; HEADER_BLOCK_END', '', '; filament used [mm] = 2451.79', '; filament used [cm3] = 5.90', '; filament used [g] = 7.43'].join('\n');
+    expect(sliceSummary(bambu)).toEqual({ time_s: 35 * 60 + 11, filament_mm: 2451.79, filament_cm3: 5.9, filament_g: 7.43 });
+    const other = ['; filament used [mm] = 1924.66', '; filament used [cm3] = 4.63', '; filament used [g] = 5.88', '; total filament used [g] = 5.88', '; estimated printing time (normal mode) = 47m 57s', '; estimated first layer printing time (normal mode) = 1m 5s'].join('\n');
+    expect(sliceSummary(other)).toEqual({ time_s: 47 * 60 + 57, filament_mm: 1924.66, filament_cm3: 4.63, filament_g: 5.88 });
   });
 });

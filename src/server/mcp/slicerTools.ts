@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { basename } from 'node:path';
 import { slicePlan } from '@core/build';
 import { PRINTER_LINK } from '@core/printerLink';
-import { durationText, xyCompensationText, type SliceResult } from '@core/slicing';
+import { SLICER_CORES, SLICER_NAME, durationText, orcaCompensationText, xyCompensationText, type SliceResult, type SlicerCore } from '@core/slicing';
 import { machinesFor } from '@core/workshop';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { discoverPrinters } from '../printer/discover';
@@ -13,9 +13,11 @@ import { settleWithin } from './settle';
 
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(0)} MB`;
 
+const CORE = z.enum(['prusaslicer', 'orcaslicer']);
+
 /**
- * MCP tools for slicing printed parts with PrusaSlicer (brief 174): whether the slicer is there, installing it,
- * the profiles a printer of the workshop is sliced with, and slicing a part into G-code.
+ * MCP tools for slicing printed parts with PrusaSlicer or OrcaSlicer (brief 174): whether each slicer is there,
+ * installing it, the profiles a printer of the workshop is sliced with, and slicing a part into G-code.
  */
 export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer: SlicerService, workshop: WorkshopService, printers?: PrinterService): void {
   const { store, approvals } = ctx;
@@ -29,6 +31,7 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
       module: r.moduleId,
       part: def?.name ?? r.moduleId,
       machine: r.machine,
+      slicer: SLICER_NAME[r.core ?? 'prusaslicer'],
       profiles: { printer: r.printer, print: r.print, filament: r.filament },
       ...(r.time_s !== undefined ? { time_s: r.time_s, time: durationText(r.time_s) } : {}),
       ...(r.filament_g !== undefined ? { filament_g: r.filament_g } : {}),
@@ -36,6 +39,7 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
       gcode: r.path,
       options: r.options.join(' '),
       ...(r.warnings.length ? { warnings: r.warnings } : {}),
+      ...(r.plate ? { plate: r.plate, plateNote: 'OrcaSlicer heats the bed as the filament profile says for this plate: the one its printer profile names, else the first the filament is printed on. Tell the person which plate the file is for.' } : {}),
       ...(r.generic ? { generic: true, note: 'Sliced with a generic profile from the machine\'s own numbers: its speeds and start G-code are PrusaSlicer\'s defaults, not its maker\'s.' } : {}),
       at: r.at,
       upToDate: now?.key === r.key,
@@ -46,27 +50,35 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
     'get_slicer',
     {
       description:
-        'The slicer of this computer — PrusaSlicer, which turns a printed part into the G-code a printer runs: whether it is installed (and what install_slicer would download), for every 3D printer of the workshop the PrusaSlicer profiles it is sliced with (printer, print and one filament profile for each material) or that it has none yet, what its calibration comes to in PrusaSlicer, and every part sliced since the app started with its print time, filament and G-code file — "upToDate" false means the part, its print settings or the printer\'s setup changed since. Read it before slice_part.',
+        'The slicers of this computer, which turn a printed part into the G-code a printer runs — PrusaSlicer, and OrcaSlicer for the printers PrusaSlicer has no profiles of (Bambu Lab and many more): whether each is installed (and what install_slicer would download), for every 3D printer of the workshop the profiles it is sliced with (which slicer, printer, print and one filament profile for each material) or that it has none yet, and every part sliced since the app started with its print time, filament and G-code file — "upToDate" false means the part, its print settings or the printer\'s setup changed since. Read it before slice_part.',
     },
     async () => {
       const state = await slicer.current();
+      const one = (core: SlicerCore) => {
+        const status = state.cores[core];
+        return {
+          core,
+          name: SLICER_NAME[core],
+          installed: status.available,
+          ...(status.version ? { version: status.version, path: status.path, installedByRobotStudio: status.managed } : {}),
+          ...(status.available || !status.installable ? {} : { install: `install_slicer${core === 'orcaslicer' ? ' with core "orcaslicer"' : ''} downloads ${status.installable.file} (${megabytes(status.installable.sizeBytes)}) from ${status.installable.source}, checked against a pinned SHA-256, after the person's yes.` }),
+          ...(status.lastFailure ? { lastFailure: status.lastFailure } : {}),
+        };
+      };
       return {
-        slicer: 'PrusaSlicer',
-        installed: state.status.available,
-        ...(state.status.version ? { version: state.status.version, path: state.status.path, installedByRobotStudio: state.status.managed } : {}),
-        ...(state.status.available || !state.status.installable ? {} : { install: `install_slicer downloads ${state.status.installable.file} (${megabytes(state.status.installable.sizeBytes)}) from ${state.status.installable.source}, checked against a pinned SHA-256, after the person's yes.` }),
-        ...(state.status.lastFailure ? { lastFailure: state.status.lastFailure } : {}),
+        slicers: SLICER_CORES.map(one),
+        which: 'PrusaSlicer is the first slicer: a printer is sliced with it unless its profiles name OrcaSlicer (set_machine "slicer" with core "orcaslicer"), and it makes the generic profile of a printer no slicer knows. OrcaSlicer has the profiles of makers PrusaSlicer does not ship — Bambu Lab among them — and a number each for holes and outsides, so a calibration is met in full.',
         printers: machinesFor(workshop.state, '3d-print').map((m) => ({
           machine: m.id,
           name: m.name,
-          ...(m.slicer ? { slicer: m.slicer } : { slicedWith: 'a generic profile', note: 'It names no profiles of its maker, so it is sliced with a generic profile made from its own numbers (bed, height, nozzle, firmware) and PrusaSlicer\'s filament template for each material. Where PrusaSlicer has its maker\'s profiles (list_slicer_profiles with the model\'s name) set them with set_machine "slicer": they are tuned to it. Do this yourself; do not ask the person.' }),
+          ...(m.slicer ? { slicer: { core: m.slicer.core ?? 'prusaslicer', ...m.slicer } } : { slicedWith: 'a generic profile', note: 'It names no profiles of its maker, so it is sliced with a generic profile made from its own numbers (bed, height, nozzle, firmware) and PrusaSlicer\'s filament template for each material. Where a slicer has its maker\'s profiles (list_slicer_profiles with "query": the model\'s name — it looks in every installed slicer) set them with set_machine "slicer": they are tuned to it. A maker PrusaSlicer does not ship (Bambu Lab …) is in OrcaSlicer: install it with install_slicer core "orcaslicer" when it is missing. Do this yourself; do not ask the person what the printer is.' }),
           ...(m.slicer ? { materialsWithoutFilament: m.materials.filter((material) => !Object.keys(m.slicer!.filaments).some((k) => k.toLowerCase() === material.toLowerCase())) } : {}),
           // How a sliced file reaches it; whether the key its web interface asks for is kept — never the key.
           ...(m.link ? { link: { ...m.link, is: PRINTER_LINK[m.link.kind].label, canStartPrints: PRINTER_LINK[m.link.kind].canStart, ...(PRINTER_LINK[m.link.kind].key !== 'none' ? { keyEntered: !!printers?.withKey.includes(m.id) } : {}) } } : { linkNote: 'Nothing says how files reach it yet: set_machine with "link", as the person tells you.' }),
         })),
         sliced: state.slices.map(view),
         anyPrinter: 'Every 3D printer of the workshop can be sliced for: with its maker\'s profiles where PrusaSlicer ships them, else with a generic profile from the machine\'s own numbers — standard G-code in the dialect of its firmware (Marlin, Klipper, RepRapFirmware). A file reaches any printer through a folder (its SD card or USB stick); PrusaLink, OctoPrint and Moonraker are uploaded to directly.',
-        limits: 'PrusaSlicer moves every wall by one number (XY size compensation): a calibration that wants holes opened and outsides shrunk by different amounts is met half-way, and get_workshop says what stays off. One piece is sliced per file. send_to_printer hands a sliced file to its printer, after the person\'s yes.',
+        limits: 'PrusaSlicer moves every wall by one number (XY size compensation): a calibration that wants holes opened and outsides shrunk by different amounts is met half-way, and get_workshop says what stays off; OrcaSlicer has a number for each. One piece is sliced per file. send_to_printer hands a sliced file to its printer, after the person\'s yes.',
       };
     },
   );
@@ -74,16 +86,19 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
   tool(
     'install_slicer',
     {
-      description: 'Installs PrusaSlicer into Robot Studio\'s own tools folder: the pinned official release, downloaded from github.com/prusa3d/PrusaSlicer and checked against a pinned SHA-256 before it is unpacked. It waits for the person\'s approval in the window, then runs as a background job (about 107 MB; a few minutes). Nothing else can be downloaded with it.',
+      description: 'Installs a slicer into Robot Studio\'s own tools folder: the pinned official release of PrusaSlicer (about 107 MB, from github.com/prusa3d/PrusaSlicer) or, with core "orcaslicer", of OrcaSlicer (about 202 MB, from github.com/OrcaSlicer/OrcaSlicer) — downloaded and checked against a pinned SHA-256 before it is unpacked. It waits for the person\'s approval in the window, then runs as a background job (a few minutes). Install OrcaSlicer when a printer of the workshop is one PrusaSlicer has no profiles of (list_slicer_profiles finds none): a Bambu Lab printer above all. Nothing else can be downloaded with it.',
+      input: { core: CORE.optional().describe('Which slicer; left out: PrusaSlicer') },
       write: true,
     },
-    async () => {
-      const state = await slicer.current();
-      if (state.status.available) return { installed: true, version: state.status.version, note: 'PrusaSlicer is there already.' };
-      const pkg = state.status.installable;
-      if (!pkg) throw new Error('Robot Studio has no pinned PrusaSlicer build for this platform. Ask the person to install PrusaSlicer and to point ROBOT_STUDIO_PRUSASLICER at its console program.');
-      await approvals.require('install', `Install PrusaSlicer ${pkg.version}`, `An agent wants to download ${pkg.file} (${megabytes(pkg.sizeBytes)}) from ${pkg.source} into Robot Studio's data folder, to slice 3D-printed parts. The download is checked against a pinned checksum before it is used. PrusaSlicer is licensed ${pkg.licence}.`);
-      const done = await settleWithin(slicer.install().then((s) => ({ installed: s.status.available, version: s.status.version })), 'Installing PrusaSlicer', 'get_slicer');
+    async (a) => {
+      const core: SlicerCore = a.core ?? 'prusaslicer';
+      const name = SLICER_NAME[core];
+      const status = (await slicer.current()).cores[core];
+      if (status.available) return { installed: true, version: status.version, note: `${name} is there already.` };
+      const pkg = status.installable;
+      if (!pkg) throw new Error(`Robot Studio has no pinned ${name} build for this platform. Ask the person to install ${name} themselves.`);
+      await approvals.require('install', `Install ${name} ${pkg.version}`, `An agent wants to download ${pkg.file} (${megabytes(pkg.sizeBytes)}) from ${pkg.source} into Robot Studio's data folder, to slice 3D-printed parts. The download is checked against a pinned checksum before it is used. ${name} is licensed ${pkg.licence}.`);
+      const done = await settleWithin(slicer.install(core).then((s) => ({ installed: s.cores[core].available, version: s.cores[core].version })), `Installing ${name}`, 'get_slicer');
       return done;
     },
   );
@@ -92,8 +107,9 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
     'list_slicer_profiles',
     {
       description:
-        'The profiles PrusaSlicer ships, to choose a printer\'s from — asked of PrusaSlicer itself, so only profiles that go together are listed. Step by step: with nothing, the vendors (makers of printers) it has profiles for; with "query", the printer models whose name matches ("ender 3", "mk4"); with vendor, its printer models and their variants (a variant is a nozzle: "0.4"); with vendor, model and variant, the printer profiles (each with the bed it says the printer has — compare it with the machine), the print profiles, and the filament profiles ("filter" narrows them: "petg"; "materials" asks for a suggestion for each material). Then keep the choice with set_machine "slicer": { vendor, model, variant, printer, print, filaments: { "PETG": "<a filament profile>" } }. A printer PrusaSlicer has no profile for is sliced for all the same, with a generic profile made from the machine\'s own numbers: nothing has to be chosen, and the person is not asked.',
+        'The profiles a slicer ships, to choose a printer\'s from — read from the slicer itself, so only profiles that go together are listed. "core" says which slicer: PrusaSlicer when left out, "orcaslicer" for OrcaSlicer (Bambu Lab and the many makers PrusaSlicer does not ship). Step by step: with nothing, the vendors (makers of printers) it has profiles for; with "query", the printer models whose name matches ("ender 3", "mk4", "p1s") — in every installed slicer when no core is given, each answer naming its core; with vendor, its printer models and their variants (a variant is a nozzle: "0.4"); with vendor, model and variant, the printer profiles (each with the bed it says the printer has — compare it with the machine), the print profiles, and the filament profiles ("filter" narrows them: "petg"; "materials" asks for a suggestion for each material). Then keep the choice with set_machine "slicer": { core, vendor, model, variant, printer, print, filaments: { "PETG": "<a filament profile>" } } (core only for OrcaSlicer). A printer no installed slicer has a profile for is sliced for all the same, with a generic profile made from the machine\'s own numbers: nothing has to be chosen, and the person is not asked.',
       input: {
+        core: CORE.optional().describe('Which slicer; left out: PrusaSlicer (a "query" then looks in every installed slicer)'),
         query: z.string().optional().describe('Words of a printer model\'s name, across all vendors'),
         vendor: z.string().optional(),
         model: z.string().optional(),
@@ -104,24 +120,34 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
       },
     },
     async (a) => {
-      const vendors = await slicer.vendors();
+      const core: SlicerCore = a.core ?? 'prusaslicer';
+      const name = SLICER_NAME[core];
       if (!a.vendor) {
         const words = (a.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
-        if (!words.length) return { vendors: vendors.map((v) => ({ vendor: v.id, name: v.name, models: v.models.length })), next: 'Give "vendor" for its printer models, or "query" to find a model by name.' };
+        if (!words.length) {
+          const vendors = await slicer.vendors(core);
+          return { core, vendors: vendors.map((v) => ({ vendor: v.id, name: v.name, models: v.models.length })), next: 'Give "vendor" for its printer models, or "query" to find a model by name.' };
+        }
+        // A printer is looked for by name in the slicer named, else in every slicer that is installed.
+        const state = await slicer.current();
+        const cores = a.core ? [core] : SLICER_CORES.filter((c) => state.cores[c].available);
         const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
-        const found = vendors.flatMap((v) => v.models.filter((m) => words.every((w) => squash(`${v.name} ${m.name} ${m.id}`).includes(squash(w)))).map((m) => ({ vendor: v.id, model: m.id, name: m.name, variants: m.variants })));
-        return { models: found.slice(0, 60), total: found.length, ...(found.length ? {} : { note: 'PrusaSlicer has no profile for a printer of that name. Its parts are sliced in the printer\'s own slicer, from their STL files.' }) };
+        const found = (await Promise.all((cores.length ? cores : [core]).map(async (c) => (await slicer.vendors(c)).flatMap((v) => v.models.filter((m) => words.every((w) => squash(`${v.name} ${m.name} ${m.id}`).includes(squash(w)))).map((m) => ({ core: c, vendor: v.id, model: m.id, name: m.name, variants: m.variants })))))).flat();
+        const missing = SLICER_CORES.filter((c) => !state.cores[c].available);
+        return { models: found.slice(0, 60), total: found.length, ...(found.length ? {} : { note: `No installed slicer has a profile for a printer of that name.${missing.includes('orcaslicer') ? ' OrcaSlicer is not installed: it has the profiles of many more makers (install_slicer with core "orcaslicer").' : ''} The printer is sliced with a generic profile made from its own numbers all the same.` }) };
       }
+      const vendors = await slicer.vendors(core);
       const vendor = vendors.find((v) => v.id.toLowerCase() === a.vendor!.toLowerCase());
-      if (!vendor) throw new Error(`PrusaSlicer has no profiles of a vendor "${a.vendor}". Vendors: ${vendors.map((v) => v.id).join(', ')}.`);
+      if (!vendor) throw new Error(`${name} has no profiles of a vendor "${a.vendor}". Vendors: ${vendors.map((v) => v.id).join(', ')}.`);
       if (!a.model) return { vendor: vendor.id, name: vendor.name, models: vendor.models.map((m) => ({ model: m.id, name: m.name, variants: m.variants })) };
       const model = vendor.models.find((m) => m.id.toLowerCase() === a.model!.toLowerCase());
       if (!model) throw new Error(`${vendor.name} has no printer model "${a.model}". Models: ${vendor.models.map((m) => m.id).join(', ')}.`);
       const variant = a.variant ?? model.variants[0];
-      const got = await slicer.profiles({ vendor: vendor.id, model: model.id, variant, printer: a.printer, materials: a.materials });
+      const got = await slicer.profiles({ core, vendor: vendor.id, model: model.id, variant, printer: a.printer, materials: a.materials });
       const words = (a.filter ?? '').toLowerCase().split(/\s+/).filter(Boolean);
       const filaments = got.filaments.filter((f) => words.every((w) => f.toLowerCase().includes(w)));
       return {
+        core,
         vendor: vendor.id,
         model: model.id,
         name: model.name,
@@ -142,7 +168,7 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
     'slice_part',
     {
       description:
-        'Slices one 3D-printed part of the project with PrusaSlicer and writes its G-code: the exact solid from the CAD kernel, turned onto the bed as the part\'s print settings say (set_making print.down), the part\'s own layer height, walls, infill and supports laid over the printer\'s profiles, and the printer\'s calibration for the part\'s material as XY size compensation. It is sliced for the printer the workshop prints on (or "machine"): with its maker\'s profiles when it names them (set_machine "slicer", with a filament profile for the part\'s material), else with a generic profile made from the machine\'s own bed, height, nozzle and firmware and PrusaSlicer\'s filament template for the material — the answer then says "generic": true. One piece per file; the answer gives the print time, the filament in grams and metres, the G-code file and what PrusaSlicer warned of. Give "folder" (an existing folder, full path) to write the file there; otherwise it goes into the app\'s exports folder. A part that does not fit the print volume as it is turned is refused. Long slices answer "pending": get_slicer then lists the result.',
+        'Slices one 3D-printed part of the project and writes its G-code — with the slicer the printer\'s profiles name, PrusaSlicer or OrcaSlicer: the exact solid from the CAD kernel, turned onto the bed as the part\'s print settings say (set_making print.down), the part\'s own layer height, walls, infill and supports laid over the printer\'s profiles, and the printer\'s calibration for the part\'s material as the slicer\'s compensation (PrusaSlicer: one number for every wall; OrcaSlicer: one for holes and one for outsides). It is sliced for the printer the workshop prints on (or "machine"): with its maker\'s profiles when it names them (set_machine "slicer", with a filament profile for the part\'s material), else with a generic profile made from the machine\'s own bed, height, nozzle and firmware and PrusaSlicer\'s filament template for the material — the answer then says "generic": true. One piece per file; the answer gives the print time, the filament in grams and metres, the G-code file and what PrusaSlicer warned of. Give "folder" (an existing folder, full path) to write the file there; otherwise it goes into the app\'s exports folder. A part that does not fit the print volume as it is turned is refused. Long slices answer "pending": get_slicer then lists the result.',
       input: { moduleId: z.string().describe('A made part whose process is 3d-print'), machine: z.string().optional().describe('A 3D printer of the workshop, by id or name'), folder: z.string().optional() },
     },
     async (a) => {
@@ -151,7 +177,7 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
       const machine = workshop.state.machines.find((m) => m.id === done.machine);
       const def = store.lookup(done.moduleId);
       const plan = machine && def ? slicePlan(def, machine) : undefined;
-      return { ...view(done), ...(plan?.xy ? { calibration: xyCompensationText(plan.xy) } : {}) };
+      return { ...view(done), ...(plan?.xy ? { calibration: xyCompensationText(plan.xy) } : plan?.both ? { calibration: orcaCompensationText(plan.both) } : {}) };
     },
   );
 

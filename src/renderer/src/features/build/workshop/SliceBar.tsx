@@ -2,7 +2,7 @@ import { CircleCheck, FolderOpen, Loader, Play, Send, Slice, TriangleAlert } fro
 import { useState } from 'react';
 import { slicePlan, type MakeGroup, type MakeItem, type ShopMachine } from '@core/build';
 import { PRINTER_LINK, type SendResult } from '@core/printerLink';
-import { durationText, filamentFor, type SliceResult } from '@core/slicing';
+import { SLICER_NAME, coreOf, durationText, filamentFor, type SliceResult } from '@core/slicing';
 import type { Machine } from '@core/workshop';
 import { request, useApp, useLookup } from '@/state/store';
 import { useSlicer } from './useSlicer';
@@ -20,8 +20,8 @@ export function useSliceOf(item: MakeItem, machine: Machine | undefined) {
     ? 'It has no exact solid to slice'
     : !machine
       ? 'The workshop has no 3D printer yet'
-      : !slicer.status.available
-        ? 'PrusaSlicer is not installed: Workshop → the printer → Slicer'
+      : !slicer.cores[coreOf(machine.slicer)].available
+        ? `${SLICER_NAME[coreOf(machine.slicer)]} is not installed: Workshop → the printer → Slicer`
         : plan && !plan.generic && !plan.filament
           ? `${machine.name} names no filament profile for this material: Workshop → ${machine.name} → Slicer`
           : undefined;
@@ -33,7 +33,7 @@ export const sliceNow = (moduleId: string, machine: Machine) => request<SliceRes
 
 /**
  * Slicing, under a printer in the Make sheet (brief 174): which slicer and profiles these parts are sliced with,
- * how many are sliced and what they take together, and one button that slices them all. PrusaSlicer does the
+ * how many are sliced and what they take together, and one button that slices them all. A slicer does the
  * slicing; without it, or without profiles for this printer, the bar says what is missing and leads there.
  */
 export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGroup[] }) {
@@ -44,13 +44,19 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
   const machine = entry.machine;
   if (!machine || machine.kind !== 'printer' || !slicer.known) return null;
   const toSlicer = () => open({ machine: machine.id, tab: 'slicer' });
-  if (!slicer.status.available) {
+  // The slicer this printer's profiles name; a printer without profiles is PrusaSlicer's.
+  const core = coreOf(machine.slicer);
+  const status = slicer.cores[core];
+  const name = SLICER_NAME[core];
+  if (!status.available) {
     return (
       <div className="wk-slice-bar none">
         <Slice size={14} />
-        <span>PrusaSlicer is not on this computer. With it, Robot Studio slices these parts itself: print time, filament and the G-code for {machine.name}.</span>
+        <span>
+          {name} is not on this computer{machine.slicer ? `, and ${machine.name}'s profiles are its` : ''}. With it, Robot Studio slices these parts itself: print time, filament and the G-code for {machine.name}.
+        </span>
         <button className="btn sm" onClick={toSlicer}>
-          {slicer.status.installing ? 'Installing…' : 'Install it…'}
+          {status.installing ? 'Installing…' : 'Install it…'}
         </button>
       </div>
     );
@@ -82,11 +88,14 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
       <Slice size={14} />
       {setup ? (
         <span>
-          Sliced with <b>PrusaSlicer {slicer.status.version}</b> · {setup.printer} · {setup.print}
+          Sliced with <b>
+            {name} {status.version}
+          </b>{' '}
+          · {setup.printer} · {setup.print}
         </span>
       ) : (
         <span title="Its bed, height, nozzle and firmware as the Workshop has them, PrusaSlicer's own filament template for each material, and PrusaSlicer's defaults for the rest">
-          Sliced with <b>PrusaSlicer {slicer.status.version}</b> · a generic profile made from {machine.name}'s own numbers.{' '}
+          Sliced with <b>PrusaSlicer {status.version}</b> · a generic profile made from {machine.name}'s own numbers.{' '}
           <button className="bd-link" onClick={toSlicer}>
             Use its maker's profiles
           </button>
@@ -110,7 +119,7 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
       )}
       <button className="btn sm" disabled={busy !== null || !open_.length} title={open_.length ? 'Slices every part that is not sliced yet, or is out of date' : 'Every part is sliced as it is'} onClick={() => void sliceAll()}>
         {busy !== null ? <Loader size={13} className="spin" /> : <Slice size={13} />}
-        {busy !== null ? `Slicing ${busy}…` : open_.length === items.length ? 'Slice all' : `Slice the ${open_.length} left`}
+        {busy !== null ? `Slicing ${busy}…` : !open_.length ? 'All sliced' : open_.length === items.length ? 'Slice all' : `Slice the ${open_.length} left`}
       </button>
       {noFilament.length > 0 && (
         <div className="wk-bar-line warn">
@@ -162,6 +171,11 @@ export function SliceLine({ item, result, stale, machine }: { item: MakeItem; re
           generic profile
         </span>
       )}
+      {result.plate && (
+        <span className="bd-tag" title="OrcaSlicer heats the bed — and, on some printers, sets the first layer's height — for the plate it is told: the one the printer's profile names, else the first this filament is printed on. Put this plate on the printer.">
+          for a {result.plate}
+        </span>
+      )}
       {desktop && (
         <button className="bd-link" title={result.path} onClick={() => void request('exports.reveal', { path: result.path })}>
           <FolderOpen size={11} style={{ marginRight: 3, verticalAlign: -1 }} />
@@ -184,7 +198,7 @@ export function SliceLine({ item, result, stale, machine }: { item: MakeItem; re
       )}
       {result.warnings.map((w) => (
         <span key={w} className="wk-slice-warn">
-          PrusaSlicer: {w}
+          {SLICER_NAME[result.core ?? 'prusaslicer']}: {w}
         </span>
       ))}
     </div>

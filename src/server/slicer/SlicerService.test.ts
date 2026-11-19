@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -17,6 +17,8 @@ import { SlicerService } from './SlicerService';
  */
 
 const exe = process.env.ROBOT_STUDIO_PRUSASLICER;
+/** The real OrcaSlicer, where one is given: its program. */
+const orca = process.env.ROBOT_STUDIO_ORCASLICER;
 const MK4S = { vendor: 'PrusaResearch', model: 'MK4S', variant: '0.4', printer: 'Original Prusa MK4S 0.4 nozzle', print: '0.20mm STRUCTURAL @MK4S 0.4', filaments: { PETG: 'Generic PETG @MK4S' } };
 
 let dataDir: string;
@@ -48,8 +50,8 @@ afterAll(() => rmSync(dataDir, { recursive: true, force: true }));
 describe.skipIf(!!exe)('without PrusaSlicer on this computer', () => {
   it('says so, with what installing it would fetch, and slices nothing', async () => {
     const state = await slicer.current();
-    expect(state.status.available).toBe(false);
-    if (process.platform === 'win32' && process.arch === 'x64') expect(state.status.installable).toMatchObject({ version: '2.9.7', file: 'PrusaSlicer-2.9.7.zip', sizeBytes: 106602381 });
+    expect(state.cores.prusaslicer.available).toBe(false);
+    if (process.platform === 'win32' && process.arch === 'x64') expect(state.cores.prusaslicer.installable).toMatchObject({ version: '2.9.7', file: 'PrusaSlicer-2.9.7.zip', sizeBytes: 106602381 });
     workshop.setMachine({ name: 'MK4S', kind: 'printer', size: [250, 210, 220], materials: ['PETG'], slicer: MK4S });
     await expect(slicer.slice('t.bar')).rejects.toThrow(/PrusaSlicer is not on this computer/);
     await expect(slicer.vendors()).rejects.toThrow(/install_slicer/);
@@ -59,7 +61,7 @@ describe.skipIf(!!exe)('without PrusaSlicer on this computer', () => {
 describe.skipIf(!exe)('with PrusaSlicer', () => {
   it('reads the printers PrusaSlicer has profiles for, and the profiles that go with one', async () => {
     const state = await slicer.current();
-    expect(state.status).toMatchObject({ available: true, managed: false, version: expect.stringMatching(/^2\./) });
+    expect(state.cores.prusaslicer).toMatchObject({ available: true, managed: false, version: expect.stringMatching(/^2\./) });
     const vendors = await slicer.vendors();
     expect(vendors.find((v) => v.id === 'PrusaResearch')?.models.find((m) => m.id === 'MK4S')).toMatchObject({ name: 'Original Prusa MK4S', variants: expect.arrayContaining(['0.4', '0.6']) });
     // Resin printers are left out: nothing here slices for them.
@@ -160,5 +162,79 @@ describe.skipIf(!exe)('with PrusaSlicer', () => {
     expect(await slicer.match(workshop.machine('shop-ender'))).toMatchObject({ vendor: 'Creality', model: 'ENDER3V2', printer: 'Creality Ender-3 V2 (0.4 mm nozzle)', print: expect.stringMatching(/^0\.20 mm/), filaments: { PLA: 'Generic PLA @CREALITY' }, auto: true });
     // What a person or an agent chose is never replaced.
     expect(workshop.machine('mk4s').slicer?.auto).toBeUndefined();
+  }, 300_000);
+});
+
+describe.skipIf(!!orca)('without OrcaSlicer on this computer', () => {
+  it('says so, with what installing it would fetch, and that a printer whose profiles are its cannot be sliced', async () => {
+    const state = await slicer.current();
+    expect(state.cores.orcaslicer.available).toBe(false);
+    if (process.platform === 'win32' && process.arch === 'x64') expect(state.cores.orcaslicer.installable).toMatchObject({ version: '2.5.1', file: 'OrcaSlicer_Windows_V2.5.1_x64_portable.zip', sizeBytes: 201859696 });
+    await expect(slicer.vendors('orcaslicer')).rejects.toThrow(/OrcaSlicer is not on this computer.*install_slicer core "orcaslicer"/);
+    workshop.setMachine({ name: 'Desk P1S', kind: 'printer', size: [256, 256, 256], materials: ['PETG'], slicer: { core: 'orcaslicer', vendor: 'BBL', model: 'Bambu Lab P1S', variant: '0.4', printer: 'Bambu Lab P1S 0.4 nozzle', print: '0.20mm Standard @BBL X1C', filaments: { PETG: 'Generic PETG' } } });
+    await expect(slicer.slice('t.bar', { machine: 'desk-p1s' })).rejects.toThrow(/OrcaSlicer is not on this computer/);
+  });
+});
+
+describe.skipIf(!orca)('with OrcaSlicer', () => {
+  const P1S = { core: 'orcaslicer' as const, vendor: 'BBL', model: 'Bambu Lab P1S', variant: '0.4' };
+
+  it('reads the printers OrcaSlicer has profiles for out of its own files, and the profiles that go with one', async () => {
+    const state = await slicer.current();
+    expect(state.cores.orcaslicer).toMatchObject({ available: true, managed: false, version: expect.stringMatching(/^2\./) });
+    const vendors = await slicer.vendors('orcaslicer');
+    expect(vendors.length).toBeGreaterThan(40);
+    expect(vendors.find((v) => v.id === 'BBL')).toMatchObject({ name: 'Bambulab' });
+    expect(vendors.find((v) => v.id === 'BBL')?.models.find((m) => m.id === 'Bambu Lab P1S')).toMatchObject({ variants: expect.arrayContaining(['0.4', '0.6']) });
+    // The filament library is no maker of printers.
+    expect(vendors.find((v) => v.id === 'OrcaFilamentLibrary')).toBeUndefined();
+    const got = await slicer.profiles({ ...P1S, materials: ['PETG', 'PLA'] });
+    // The bed and the height come from the presets this one inherits.
+    expect(got.printers).toEqual([{ name: 'Bambu Lab P1S 0.4 nozzle', bed_mm: [256, 256], height_mm: 250 }]);
+    expect(got.prints).toContain('0.20mm Standard @BBL X1C');
+    expect(got.suggested).toMatchObject({ PETG: 'Generic PETG', PLA: 'Generic PLA' });
+    // The library's filaments for any printer are offered after the maker's own.
+    expect(got.filaments).toContain('Generic PLA @System');
+    await expect(slicer.profiles({ ...P1S, model: 'Bambu Lab P9' })).rejects.toThrow(/has no printer model "Bambu Lab P9"/);
+    await expect(slicer.checked({ ...P1S, printer: 'Bambu Lab P1S 0.4 nozzle', print: 'No such profile', filaments: {} })).rejects.toThrow(/is not a print profile of "Bambu Lab P1S 0.4 nozzle"/);
+  }, 120_000);
+
+  it('finds a Bambu Lab printer\'s profiles by itself, and slices a part with them: its settings and both compensations laid over', async () => {
+    // Named as its maker names it: PrusaSlicer has no such printer, OrcaSlicer has.
+    workshop.setMachine({ name: 'Desk P1S', kind: 'printer', model: 'Bambu Lab P1S', size: [256, 256, 256], nozzle_mm: 0.4, materials: ['PETG'] });
+    workshop.setCalibration('desk-p1s', { material: 'PETG', source: 'measured', holes: [{ nominal: 4, measured: 3.8 }], outsides: [{ nominal: 10, measured: 9.9 }] });
+    const sliced = await slicer.slice('t.bar', { machine: 'desk-p1s' });
+    expect(workshop.machine('desk-p1s').slicer).toMatchObject({ ...P1S, printer: 'Bambu Lab P1S 0.4 nozzle', print: '0.20mm Standard @BBL X1C', filaments: { PETG: 'Generic PETG' }, auto: true });
+    expect(sliced).toMatchObject({ core: 'orcaslicer', machine: 'desk-p1s', printer: 'Bambu Lab P1S 0.4 nozzle', print: '0.20mm Standard @BBL X1C', filament: 'Generic PETG' });
+    expect(sliced.generic).toBeUndefined();
+    // Holes that come out 0.2 mm small are opened by 0.1 a side; outsides 0.1 mm small are moved out by 0.05.
+    const walls = store.lookup('t.bar')!.manufacturing!.print!.walls;
+    expect(sliced.options).toEqual(['layer_height=0.2', `wall_loops=${walls}`, 'sparse_infill_density=20%', 'xy_hole_compensation=0.1', 'xy_contour_compensation=0.05']);
+    // PETG is not printed on the cool plate the slicer starts from: the textured one is named.
+    expect(sliced.plate).toBe('Textured PEI Plate');
+    expect(sliced.time_s).toBeGreaterThan(60);
+    expect(sliced.filament_g).toBeGreaterThan(1);
+    expect(sliced.filament_mm).toBeGreaterThan(100);
+    const gcode = readFileSync(sliced.path, 'utf8');
+    // The maker's own profile, with what the part and the calibration say laid over it.
+    for (const line of ['; printer_model = Bambu Lab P1S', '; printable_area = 0x0,256x0,256x256,0x256', `; wall_loops = ${walls}`, '; sparse_infill_density = 20%', '; curr_bed_type = Textured PEI Plate', '; xy_hole_compensation = 0.1', '; xy_contour_compensation = 0.05', '; filament_type = PETG']) expect(gcode).toContain(line);
+    // The bar lies flat: 8 mm high.
+    expect(gcode).toMatch(/; max_z_height: 8\.00/);
+    // What Robot Studio wrote into the slicer's data folder for this slice is gone again.
+    for (const kind of ['machine', 'process', 'filament']) expect(readdirSync(join(dataDir, 'slicer', 'orca', 'BBL', 'user', 'default', kind))).toEqual([]);
+    expect(slicePlan(store.lookup('t.bar')!, workshop.machine('desk-p1s'))).toMatchObject({ key: sliced.key, both: { hole_mm: 0.1, contour_mm: 0.05 } });
+    expect(slicer.currentResult('t.bar', workshop.machine('desk-p1s'))).toBe(sliced);
+    // A part larger than its bed is refused as that.
+    await expect(slicer.slice('t.huge', { machine: 'desk-p1s' })).rejects.toThrow(/does not fit the print volume of "Bambu Lab P1S 0\.4 nozzle"/);
+  }, 300_000);
+
+  it('slices for a printer of another maker, whose G-code says its time at the end', async () => {
+    workshop.setMachine({ name: 'Orca Ender', kind: 'printer', size: [220, 220, 250], materials: ['PETG'], slicer: { core: 'orcaslicer', vendor: 'Creality', model: 'Creality Ender-3 V2', variant: '0.4', printer: 'Creality Ender-3 V2 0.4 nozzle', print: '0.20mm Standard @Creality Ender3V2', filaments: { PETG: 'Generic PETG @Creality' } } });
+    const sliced = await slicer.slice('t.upright', { machine: 'orca-ender' });
+    expect(sliced).toMatchObject({ core: 'orcaslicer', printer: 'Creality Ender-3 V2 0.4 nozzle' });
+    expect(sliced.time_s).toBeGreaterThan(60);
+    expect(sliced.filament_g).toBeGreaterThan(1);
+    // On its end: 60 mm high.
+    expect(readFileSync(sliced.path, 'utf8')).toMatch(/; max_z_height: 60\.00/);
   }, 300_000);
 });

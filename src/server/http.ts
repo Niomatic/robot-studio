@@ -65,6 +65,10 @@ import { LibraryService } from './library/LibraryService';
 import { discoverPrinters } from './printer/discover';
 import { PrinterService } from './printer/PrinterService';
 import { SlicerService } from './slicer/SlicerService';
+import { SLICER_CORES, type SlicerCore } from '@core/slicing';
+
+/** The slicer a request of the window names: PrusaSlicer when it names none, or one that is not a slicer. */
+const coreGiven = (core: unknown): SlicerCore => (SLICER_CORES.includes(core as SlicerCore) ? (core as SlicerCore) : 'prusaslicer');
 import { WorkshopService } from './workshop/WorkshopService';
 import { SerialMonitor, type LineEnding } from './serial/SerialMonitor';
 import { RunService } from './python/RunService';
@@ -532,9 +536,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     },
     // The slicer (brief 174). Installing it from the window is the person's own doing: it needs no second yes.
     'slicer.get': () => slicer.current(),
-    'slicer.install': () => slicer.install(),
-    'slicer.vendors': () => slicer.vendors(),
-    'slicer.profiles': (p: { vendor: string; model: string; variant: string; printer?: string; materials?: string[] }) => slicer.profiles({ vendor: String(p?.vendor), model: String(p?.model), variant: String(p?.variant), ...(p?.printer ? { printer: String(p.printer) } : {}), materials: Array.isArray(p?.materials) ? p.materials.map(String).slice(0, 24) : [] }),
+    'slicer.install': (p?: { core?: SlicerCore }) => slicer.install(coreGiven(p?.core)),
+    'slicer.vendors': (p?: { core?: SlicerCore }) => slicer.vendors(coreGiven(p?.core)),
+    'slicer.profiles': (p: { core?: SlicerCore; vendor: string; model: string; variant: string; printer?: string; materials?: string[] }) => slicer.profiles({ core: coreGiven(p?.core), vendor: String(p?.vendor), model: String(p?.model), variant: String(p?.variant), ...(p?.printer ? { printer: String(p.printer) } : {}), materials: Array.isArray(p?.materials) ? p.materials.map(String).slice(0, 24) : [] }),
     // A printer's profiles are kept only when every name is one the slicer has.
     'slicer.setup': async (p: { id: string; slicer: unknown }) => workshop.setMachine({ id: String(p?.id), slicer: p?.slicer === null ? null : await slicer.checked(p?.slicer) }),
     'slicer.slice': (p: { moduleId: string; machine?: string }) => slicer.slice(String(p?.moduleId), p?.machine ? { machine: String(p.machine) } : {}),

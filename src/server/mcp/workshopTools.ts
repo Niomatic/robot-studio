@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { buildPlan, shopMachines } from '@core/build';
 import { GAUGE, GAUGE_HOW, GAUGE_LENGTH } from '@core/gauge';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
-import { xyCompensation, xyCompensationText } from '@core/slicing';
+import { orcaCompensation, orcaCompensationText, xyCompensation, xyCompensationText } from '@core/slicing';
 import { MACHINE_INFO, MACHINE_KINDS, calibrationText, compensation, machineFor, type Machine, type MachineKind } from '@core/workshop';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import type { WorkshopService } from '../workshop/WorkshopService';
@@ -26,8 +26,8 @@ const view = (m: Machine) => ({
   materials: m.materials,
   makes: MACHINE_INFO[m.kind].shops,
   ...(m.note ? { note: m.note } : {}),
-  // What a calibration asks of a slicer with a number for holes and one for outsides, and what PrusaSlicer — which has one for both — is given.
-  calibrations: m.calibrations.map((c) => ({ ...c, says: calibrationText(c), slicer: compensation(c), prusaslicer: { ...xyCompensation(compensation(c)), says: xyCompensationText(xyCompensation(compensation(c))) } })),
+  // What a calibration asks of a slicer: OrcaSlicer has a number for holes and one for outsides; PrusaSlicer, which has one for both, is given the number between.
+  calibrations: m.calibrations.map((c) => ({ ...c, says: calibrationText(c), slicer: compensation(c), prusaslicer: { ...xyCompensation(compensation(c)), says: xyCompensationText(xyCompensation(compensation(c))) }, orcaslicer: { ...orcaCompensation(compensation(c)), says: orcaCompensationText(orcaCompensation(compensation(c))) } })),
   ...(m.kind === 'printer' ? { slicerProfiles: m.slicer ?? null, link: m.link ?? null, firmware: m.firmware ?? 'marlin (not said)', ...(m.start_gcode ? { start_gcode: m.start_gcode } : {}), ...(m.end_gcode ? { end_gcode: m.end_gcode } : {}) } : {}),
 });
 
@@ -84,11 +84,11 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
         start_gcode: z.string().max(4000).nullable().optional().describe('A 3D printer\'s own start G-code, as its maker documents it (a Klipper printer: its START_PRINT macro call), for the generic profile; left out, the printer is homed and heated'),
         end_gcode: z.string().max(4000).nullable().optional().describe('Its own end G-code, for the same; left out, heaters and motors are switched off'),
         slicer: z
-          .object({ vendor: z.string(), model: z.string(), variant: z.string(), printer: z.string(), print: z.string(), filaments: z.record(z.string(), z.string()).optional() })
+          .object({ core: z.enum(['prusaslicer', 'orcaslicer']).optional(), vendor: z.string(), model: z.string(), variant: z.string(), printer: z.string(), print: z.string(), filaments: z.record(z.string(), z.string()).optional() })
           .strict()
           .nullable()
           .optional()
-          .describe('A 3D printer\'s profiles in PrusaSlicer, by the names list_slicer_profiles gives: what slice_part slices with. filaments names one filament profile for each material. null takes them away'),
+          .describe('A 3D printer\'s profiles in a slicer, by the names list_slicer_profiles gives: what slice_part slices with. core says which slicer — left out for PrusaSlicer, "orcaslicer" for OrcaSlicer (Bambu Lab and the makers PrusaSlicer does not ship). filaments names one filament profile for each material. null takes them away'),
         link: z
           .object({ kind: z.enum(['folder', 'prusalink', 'octoprint', 'moonraker', 'bambu']), address: z.string(), serial: z.string().optional() })
           .strict()

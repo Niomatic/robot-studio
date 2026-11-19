@@ -1,5 +1,5 @@
 import { SHOPS, type Shop } from '../shops';
-import { filamentFor, sliceOptions, xyCompensation, type XyCompensation } from '../slicing';
+import { coreOf, filamentFor, orcaCompensation, orcaOptions, sliceOptions, xyCompensation, type TwoCompensation, type XyCompensation } from '../slicing';
 import type { ModuleDef } from '../types';
 import { calibrationFor, compensation, fitOf, machineFor, machinesFor, type Calibration, type Fit, type Machine, type Workshop } from '../workshop';
 import type { MakeGroup } from './make';
@@ -59,7 +59,11 @@ export const tooBig = (machines: ShopMachine[]): { part: string; machine: string
 export interface SlicePlan {
   /** The filament profile of the part's material; absent while the printer names none for it. */
   filament?: string;
+  /** PrusaSlicer: the one number its calibration comes to, and what stays off. */
   xy?: XyCompensation;
+  /** OrcaSlicer: the number for holes and the one for outsides. */
+  both?: TwoCompensation;
+  /** What is laid over the profiles, in the slicer's own words: PrusaSlicer's command-line options, OrcaSlicer's "key=value" settings. */
   options: string[];
   /** Names the part as it is, its settings and the printer's setup: a slice made under another word is out of date. */
   key: string;
@@ -74,9 +78,13 @@ export function slicePlan(def: Pick<ModuleDef, 'solid' | 'manufacturing'>, machi
   const material = def.manufacturing?.material;
   const filament = setup ? filamentFor(setup, material) : undefined;
   const calibration = calibrationFor(machine, material);
-  const xy = calibration ? xyCompensation(compensation(calibration)) : undefined;
-  const options = sliceOptions(def.manufacturing?.print, xy?.xy_mm);
-  const profiles = setup ? [setup.printer, setup.print, filament ?? null] : ['generic', machine.size, machine.nozzle_mm ?? null, machine.firmware ?? null, machine.start_gcode ?? null, machine.end_gcode ?? null, material ?? null];
+  const off = calibration ? compensation(calibration) : undefined;
+  // PrusaSlicer has one number for holes and outsides, OrcaSlicer one for each.
+  const orca = coreOf(setup) === 'orcaslicer';
+  const xy = off && !orca ? xyCompensation(off) : undefined;
+  const both = off && orca ? orcaCompensation(off) : undefined;
+  const options = orca ? orcaOptions(def.manufacturing?.print, both) : sliceOptions(def.manufacturing?.print, xy?.xy_mm);
+  const profiles = setup ? [...(orca ? ['orcaslicer'] : []), setup.printer, setup.print, filament ?? null] : ['generic', machine.size, machine.nozzle_mm ?? null, machine.firmware ?? null, machine.start_gcode ?? null, machine.end_gcode ?? null, material ?? null];
   const key = JSON.stringify([def.solid?.derived?.hash ?? def.solid?.features ?? null, def.manufacturing?.print?.down ?? '-z', options, ...profiles]);
-  return { ...(filament ? { filament } : {}), ...(xy ? { xy } : {}), options, key, ...(setup ? {} : { generic: true }) };
+  return { ...(filament ? { filament } : {}), ...(xy ? { xy } : {}), ...(both ? { both } : {}), options, key, ...(setup ? {} : { generic: true }) };
 }

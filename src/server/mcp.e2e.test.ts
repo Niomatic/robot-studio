@@ -370,8 +370,10 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(workshop.machines[0].calibrations[0].prusaslicer).toMatchObject({ xy_mm: -0.06, holesLeft_mm: 0.08, outsidesLeft_mm: 0.07 });
     expect(workshop.machines[0].slicerProfiles).toBeNull();
     const slicer = await call('get_slicer');
-    expect(slicer).toMatchObject({ slicer: 'PrusaSlicer', printers: [{ machine: 'prusa-mini', note: expect.stringContaining('list_slicer_profiles') }], sliced: [] });
-    if (!slicer.installed) {
+    expect(slicer).toMatchObject({ slicers: [{ core: 'prusaslicer', name: 'PrusaSlicer' }, { core: 'orcaslicer', name: 'OrcaSlicer' }], printers: [{ machine: 'prusa-mini', note: expect.stringContaining('list_slicer_profiles') }], sliced: [] });
+    // What a calibration comes to in OrcaSlicer, which has a number for each.
+    expect(workshop.machines[0].calibrations[0].orcaslicer).toMatchObject({ hole_mm: expect.any(Number), contour_mm: expect.any(Number) });
+    if (!slicer.slicers[0].installed) {
       expect((await raw('slice_part', { moduleId: 'hexapod.tibia' })).isError).toBe(true);
       expect((await raw('list_slicer_profiles', {})).content[0].text).toMatch(/PrusaSlicer is not on this computer/);
     } else {

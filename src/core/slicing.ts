@@ -1,17 +1,30 @@
 import type { PrintSettings } from './types';
 
 /**
- * Slicing a printed part (brief 174), on PrusaSlicer: which of the slicer's own profiles a printer is sliced with,
- * what a part's settings and its printer's calibration add to them, and what the sliced file says of the job.
- * Pure: the words to and from the slicer. Running it is the server's (src/server/slicer).
+ * Slicing a printed part (brief 174), on PrusaSlicer or OrcaSlicer: which of a slicer's own profiles a printer is
+ * sliced with, what a part's settings and its printer's calibration add to them, and what the sliced file says of
+ * the job. Pure: the words to and from the slicers. Running them is the server's (src/server/slicer).
  */
 
 /**
- * The profiles of PrusaSlicer a printer is sliced with, by their names in the slicer's own vendor bundles: nothing
+ * The slicers Robot Studio runs. PrusaSlicer is the first: it also slices a printer no slicer has profiles of,
+ * with a generic one. OrcaSlicer has the profiles of makers PrusaSlicer does not ship — Bambu Lab's among them —
+ * and a number each for holes and outsides, so a calibration is met in full.
+ */
+export type SlicerCore = 'prusaslicer' | 'orcaslicer';
+export const SLICER_CORES: SlicerCore[] = ['prusaslicer', 'orcaslicer'];
+export const SLICER_NAME: Record<SlicerCore, string> = { prusaslicer: 'PrusaSlicer', orcaslicer: 'OrcaSlicer' };
+/** The slicer a setup names; one that names none is PrusaSlicer's, as every setup was before there were two. */
+export const coreOf = (setup: { core?: SlicerCore } | undefined): SlicerCore => setup?.core ?? 'prusaslicer';
+
+/**
+ * The profiles of a slicer a printer is sliced with, by their names in the slicer's own vendor bundles: nothing
  * of a profile is copied here, so a newer slicer brings its newer profiles.
  */
 export interface SlicerSetup {
-  /** The vendor bundle the profiles are in: "PrusaResearch", "Creality". */
+  /** The slicer whose profiles these are; absent for PrusaSlicer. */
+  core?: SlicerCore;
+  /** The vendor bundle the profiles are in: "PrusaResearch", "Creality"; in OrcaSlicer "BBL", "Creality". */
   vendor: string;
   /** The printer model in that bundle and its variant, which is the nozzle: "MK4S", "0.4". */
   model: string;
@@ -28,18 +41,23 @@ export interface SlicerSetup {
 
 const NAME = /^[^\x00-\x1f"<>|]{1,120}$/;
 const ID = /^[A-Za-z0-9][A-Za-z0-9 ._+-]{0,59}$/;
+/** OrcaSlicer names a printer model as people write it: "Bambu Lab P1S", "Creality K1 (0.4 nozzle)". */
+const MODEL_NAME = /^[A-Za-z0-9][^\x00-\x1f"<>|;]{0,79}$/;
 
 /** A slicer setup from untrusted input (the window's form, MCP, the workshop's file), validated as a whole. */
 export function normalizeSlicerSetup(raw: any): SlicerSetup {
-  if (!raw || typeof raw !== 'object') throw new Error('slicer is { vendor, model, variant, printer, print, filaments }: the profiles of PrusaSlicer this printer is sliced with (list_slicer_profiles names them).');
+  if (!raw || typeof raw !== 'object') throw new Error('slicer is { core, vendor, model, variant, printer, print, filaments }: the profiles of a slicer this printer is sliced with (list_slicer_profiles names them).');
+  if (raw.core !== undefined && !SLICER_CORES.includes(raw.core)) throw new Error(`slicer.core is one of ${SLICER_CORES.join(', ')}.`);
+  const core: SlicerCore = raw.core ?? 'prusaslicer';
+  const slicer = SLICER_NAME[core];
   const id = (key: 'vendor' | 'model' | 'variant') => {
     const value = String(raw[key] ?? '').trim();
-    if (!ID.test(value)) throw new Error(`slicer.${key} names ${key === 'vendor' ? 'a vendor bundle of PrusaSlicer ("PrusaResearch")' : key === 'model' ? 'a printer model of that vendor ("MK4S")' : 'the nozzle variant of the model ("0.4")'}.`);
+    if (!(key === 'model' && core === 'orcaslicer' ? MODEL_NAME : ID).test(value)) throw new Error(`slicer.${key} names ${key === 'vendor' ? `a vendor bundle of ${slicer} ("${core === 'orcaslicer' ? 'BBL' : 'PrusaResearch'}")` : key === 'model' ? `a printer model of that vendor ("${core === 'orcaslicer' ? 'Bambu Lab P1S' : 'MK4S'}")` : 'the nozzle variant of the model ("0.4")'}.`);
     return value;
   };
   const name = (key: 'printer' | 'print') => {
     const value = String(raw[key] ?? '').trim();
-    if (!NAME.test(value)) throw new Error(`slicer.${key} is the name of a ${key} profile of PrusaSlicer, as list_slicer_profiles gives it.`);
+    if (!NAME.test(value)) throw new Error(`slicer.${key} is the name of a ${key} profile of ${slicer}, as list_slicer_profiles gives it.`);
     return value;
   };
   const filaments: Record<string, string> = {};
@@ -48,10 +66,10 @@ export function normalizeSlicerSetup(raw: any): SlicerSetup {
   for (const [material, profile] of Object.entries(given)) {
     const key = material.trim().slice(0, 40);
     const value = String(profile ?? '').trim();
-    if (!key || !NAME.test(value)) throw new Error(`slicer.filaments: "${material}" needs the name of a filament profile of PrusaSlicer.`);
+    if (!key || !NAME.test(value)) throw new Error(`slicer.filaments: "${material}" needs the name of a filament profile of ${slicer}.`);
     filaments[key] = value;
   }
-  return { vendor: id('vendor'), model: id('model'), variant: id('variant'), printer: name('printer'), print: name('print'), filaments, ...(raw.auto === true ? { auto: true } : {}) };
+  return { ...(core === 'orcaslicer' ? { core } : {}), vendor: id('vendor'), model: id('model'), variant: id('variant'), printer: name('printer'), print: name('print'), filaments, ...(raw.auto === true ? { auto: true } : {}) };
 }
 
 /** The filament profile a material is sliced with, by its name whatever its case. */
@@ -194,6 +212,62 @@ export function sliceOptions(print: PrintSettings | undefined, xy_mm?: number): 
   return out;
 }
 
+/**
+ * What a calibration comes to in OrcaSlicer, which has a number for holes and one for outsides: each wall is
+ * moved by half of what its diameter or its width is off, so both come out as measured.
+ */
+export interface TwoCompensation {
+  /** "X-Y hole compensation": positive makes holes larger. */
+  hole_mm?: number;
+  /** "X-Y contour compensation": positive makes outsides larger. */
+  contour_mm?: number;
+}
+
+/** `off` is what a calibration says: by how much holes and outsides come out small. */
+export function orcaCompensation(off: { hole_mm?: number; outside_mm?: number }): TwoCompensation {
+  return {
+    ...(off.hole_mm !== undefined ? { hole_mm: round2(off.hole_mm / 2) } : {}),
+    ...(off.outside_mm !== undefined ? { contour_mm: round2(off.outside_mm / 2) } : {}),
+  };
+}
+
+export function orcaCompensationText(c: TwoCompensation): string {
+  const signed = (n: number) => `${n > 0 ? '+' : ''}${n} mm`;
+  const parts = [...(c.hole_mm !== undefined ? [`X-Y hole compensation ${signed(c.hole_mm)}`] : []), ...(c.contour_mm !== undefined ? [`X-Y contour compensation ${signed(c.contour_mm)}`] : [])];
+  return parts.length ? `${parts.join(', ')} — OrcaSlicer has a number for each, so both are met` : 'nothing to compensate';
+}
+
+/**
+ * The same for OrcaSlicer: its settings, each as "key=value", laid over its process profile. A setting the part
+ * leaves out is the profile's. The infill patterns a part may name are OrcaSlicer's words too.
+ */
+export function orcaOptions(print: PrintSettings | undefined, compensation?: TwoCompensation): string[] {
+  const out: string[] = [];
+  const set = (key: string, value: string | number) => out.push(`${key}=${value}`);
+  if (print?.layer_mm !== undefined) set('layer_height', print.layer_mm);
+  if (print?.walls !== undefined) set('wall_loops', print.walls);
+  if (print?.infill !== undefined) set('sparse_infill_density', `${Math.round(print.infill * 100)}%`);
+  // A part printed solid is filled in straight lines, as in PrusaSlicer.
+  if (print?.infill !== undefined && print.infill >= 1) set('sparse_infill_pattern', 'rectilinear');
+  else if (print?.pattern) set('sparse_infill_pattern', print.pattern);
+  if (print?.supports === 'none') set('enable_support', 0);
+  if (print?.supports === 'bed' || print?.supports === 'everywhere') {
+    set('enable_support', 1);
+    set('support_on_build_plate_only', print.supports === 'bed' ? 1 : 0);
+  }
+  if (print?.brim_mm !== undefined) {
+    // A width of the part's own: OrcaSlicer's "auto" brim would choose another.
+    set('brim_type', print.brim_mm > 0 ? 'outer_only' : 'no_brim');
+    set('brim_width', print.brim_mm);
+  }
+  if (compensation?.hole_mm) set('xy_hole_compensation', compensation.hole_mm);
+  if (compensation?.contour_mm) set('xy_contour_compensation', compensation.contour_mm);
+  return out;
+}
+
+/** "key=value" options as the settings they are. */
+export const orcaSettings = (options: string[]): Record<string, string> => Object.fromEntries(options.map((option) => [option.slice(0, option.indexOf('=')), option.slice(option.indexOf('=') + 1)]));
+
 // ───────────── what the slicer says back ─────────────
 
 /** "45 => Making infill": how far PrusaSlicer is, as it prints it. */
@@ -225,14 +299,18 @@ export interface SliceSummary {
   filament_g?: number;
 }
 
-/** Read from the comments PrusaSlicer writes at the end of a G-code file. */
-export function sliceSummary(gcodeTail: string): SliceSummary {
+/**
+ * Read from the comments a slicer writes into a G-code file: PrusaSlicer at its end, OrcaSlicer the time at its
+ * beginning ("; model printing time: 42m 57s; total estimated time: 42m 59s") and the filament at its end.
+ */
+export function sliceSummary(gcodeEnds: string): SliceSummary {
+  const gcodeTail = gcodeEnds;
   const value = (label: string): string | undefined => new RegExp(`^; ${label} = (.+)$`, 'm').exec(gcodeTail)?.[1].trim();
   const number = (label: string): number | undefined => {
     const n = Number(value(label)?.split(',')[0]);
     return Number.isFinite(n) && n > 0 ? n : undefined;
   };
-  const time = value('estimated printing time \\(normal mode\\)');
+  const time = value('estimated printing time \\(normal mode\\)') ?? /^; .*total estimated time: ([^;\n]+)/m.exec(gcodeTail)?.[1].trim();
   const out: SliceSummary = {};
   const set = <K extends keyof SliceSummary>(key: K, n: number | undefined) => {
     if (n !== undefined) out[key] = n;
@@ -259,13 +337,17 @@ export interface SliceResult extends SliceSummary {
   key: string;
   /** The options laid over the profiles, as they were given. */
   options: string[];
-  /** What PrusaSlicer warned of. */
+  /** What the slicer warned of. */
   warnings: string[];
+  /** The slicer that made it; absent for PrusaSlicer. */
+  core?: SlicerCore;
+  /** OrcaSlicer: the bed plate the bed is heated for — the printer profile's own, else the first the filament is printed on. */
+  plate?: string;
   /** Sliced with a generic profile made from the machine's own numbers: for a printer without profiles of its maker. */
   generic?: boolean;
 }
 
-/** Whether PrusaSlicer is on this computer, and what installing it would fetch. */
+/** Whether a slicer is on this computer, and what installing it would fetch. */
 export interface SlicerStatus {
   available: boolean;
   version?: string;
@@ -278,11 +360,12 @@ export interface SlicerStatus {
   lastFailure?: string;
 }
 
-/** The slicer as the window and agents are told of it: whether it is there, and the parts sliced since the app started. */
+/** The slicers as the window and agents are told of them: whether each is there, and the parts sliced since the app started. */
 export interface SlicerState {
-  status: SlicerStatus;
+  cores: Record<SlicerCore, SlicerStatus>;
   slices: SliceResult[];
 }
+export const NO_SLICER: SlicerStatus = { available: false, installable: null, installing: false };
 
 /** A printer profile of the slicer, with the bed it says the printer has. */
 export interface SlicerPrinter {

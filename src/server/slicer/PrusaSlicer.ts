@@ -1,25 +1,9 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { appConfig, flatPreset, genericConfig, presetNames, progressOf, vendorOf, type GenericPrinter, type SlicerChoices, type SlicerPrinter, type SlicerSetup, type SlicerVendor } from '@core/slicing';
+import { appConfig, flatPreset, genericConfig, presetNames, progressOf, vendorOf, type SlicerChoices, type SlicerPrinter, type SlicerVendor } from '@core/slicing';
 import { runProcess } from '../firmware/process';
 import type { LocatedSlicer } from './SlicerLocator';
-
-type Pick3 = Pick<SlicerSetup, 'vendor' | 'model' | 'variant'>;
-
-export interface SliceJob {
-  /** The printer's own profiles in PrusaSlicer — or, for a printer without them, the printer itself: a generic profile is made of it. */
-  setup: SlicerSetup | GenericPrinter;
-  /** A filament profile that goes with those profiles; for a generic profile, one of PrusaSlicer's filament templates. */
-  filament: string;
-  /** The part, already turned onto the bed. */
-  stl: string;
-  /** The G-code file to write. */
-  out: string;
-  /** What the part's own settings and the printer's calibration lay over the profiles. */
-  options: string[];
-  onProgress?: (share: number, text: string) => void;
-  signal?: AbortSignal;
-}
+import type { Pick3, SliceJob, SlicerProgram } from './program';
 
 /** What PrusaSlicer writes before a message on its error stream: a time stamp, a thread and a level. */
 const LOG_PREFIX = /^\[[^\]]*\]\s*\[[^\]]*\]\s*\[(\w+)\]\s*/;
@@ -30,7 +14,7 @@ const plain = (text: string): string[] => text.split(/\r?\n/).map((line) => line
  * is asked of the slicer itself: Robot Studio prepares a data folder in which one printer model is installed — the
  * vendor's bundle as the slicer ships it — and names profiles in it. The only file that starts the program.
  */
-export class PrusaSlicer {
+export class PrusaSlicer implements SlicerProgram {
   private vendorList?: SlicerVendor[];
   private templates?: string;
 

@@ -1,7 +1,7 @@
 import { CircleCheck, Ruler, TriangleAlert } from 'lucide-react';
 import type { ShopMachine } from '@core/build';
 import { SHOP_INFO } from '@core/shops';
-import { xyCompensation, xyCompensationText } from '@core/slicing';
+import { coreOf, orcaCompensation, orcaCompensationText, xyCompensation, xyCompensationText } from '@core/slicing';
 import { calibrationText, compensation } from '@core/workshop';
 import { request, useApp } from '@/state/store';
 import { MACHINE_ICON, sizeLine } from './WorkshopDialog';
@@ -83,7 +83,18 @@ export function MachineBar({ entry, materials }: { entry: ShopMachine; materials
       )}
       {entry.calibrations.map((c) => {
         const { hole_mm, outside_mm } = compensation(c);
-        // A printer sliced here: what its calibration comes to in PrusaSlicer, which has one number for both.
+        // A printer sliced with OrcaSlicer's profiles: a number for holes and one for outsides, both met.
+        if (machine.slicer && coreOf(machine.slicer) === 'orcaslicer') {
+          return (
+            <div key={c.material} className="wk-bar-line" title={c.note}>
+              <Ruler size={13} />
+              <span>
+                <b>{c.material}</b> {calibrationText(c)} — sliced with {orcaCompensationText(orcaCompensation(compensation(c)))}.
+              </span>
+            </div>
+          );
+        }
+        // One sliced with PrusaSlicer's: what its calibration comes to there, where one number serves both.
         if (machine.slicer) {
           return (
             <div key={c.material} className="wk-bar-line" title={c.note}>

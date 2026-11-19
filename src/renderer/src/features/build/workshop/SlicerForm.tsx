@@ -1,6 +1,6 @@
 import { Download, Loader, Ruler, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { matchModel, xyCompensation, xyCompensationText, type SlicerPrinter, type SlicerSetup, type SlicerStatus, type SlicerVendor } from '@core/slicing';
+import { SLICER_CORES, SLICER_NAME, coreOf, matchModel, orcaCompensation, orcaCompensationText, xyCompensation, xyCompensationText, type SlicerCore, type SlicerPrinter, type SlicerSetup, type SlicerStatus, type SlicerVendor } from '@core/slicing';
 import { compensation, type Machine } from '@core/workshop';
 import { request, useApp } from '@/state/store';
 import { LinkFields } from './LinkFields';
@@ -15,53 +15,91 @@ interface Profiles {
 }
 
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(0)} MB`;
+
+/** What each slicer is for, in a line under the switch. */
+const WHAT: Record<SlicerCore, string> = {
+  prusaslicer: 'The first slicer: a printer is sliced with it unless its profiles are OrcaSlicer\'s, and it makes the generic profile of a printer no slicer knows.',
+  orcaslicer: 'The profiles of makers PrusaSlicer does not ship — Bambu Lab among them — and a number each for holes and outsides, so a calibration is met in full.',
+};
+
 /**
- * A printer's profiles in PrusaSlicer (brief 174): which maker, model and nozzle it is there, the print profile
- * every part starts from, and a filament profile for each of its materials — all asked of PrusaSlicer itself, so
- * only what goes together can be chosen. Without the slicer it offers to install it, saying what that downloads.
+ * A printer's profiles in a slicer (brief 174): which slicer — PrusaSlicer or OrcaSlicer — and there which maker,
+ * model and nozzle it is, the print profile every part starts from, and a filament profile for each of its
+ * materials — all read from the slicer itself, so only what goes together can be chosen. A slicer that is not on
+ * this computer offers to be installed, saying what that downloads.
  */
 export function SlicerForm({ machine }: { machine: Machine }) {
   const slicer = useSlicer();
-  if (!slicer.known) return <p className="wk-slicer-wait">Looking for PrusaSlicer…</p>;
-  if (!slicer.status.available) return <Install status={slicer.status} />;
-  return <ProfileForm machine={machine} version={slicer.status.version ?? ''} managed={!!slicer.status.managed} />;
-}
-
-function Install({ status }: { status: SlicerStatus }) {
-  const pkg = status.installable;
+  // The slicer this printer's profiles are of; without profiles, the first slicer that is there.
+  const [core, setCore] = useState<SlicerCore>(() => (machine.slicer ? coreOf(machine.slicer) : 'prusaslicer'));
+  useEffect(() => {
+    if (machine.slicer) setCore(coreOf(machine.slicer));
+    else if (slicer.known && !slicer.cores.prusaslicer.available && slicer.cores.orcaslicer.available) setCore('orcaslicer');
+    // When the machine or what is installed changes, not on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [machine.id, machine.slicer?.core, slicer.known]);
+  if (!slicer.known) return <p className="wk-slicer-wait">Looking for the slicers…</p>;
+  const status = slicer.cores[core];
   return (
     <div className="wk-form">
-      <div className="wk-slicer-install">
-        <b>PrusaSlicer is not on this computer</b>
-        <p>
-          Robot Studio slices printed parts with PrusaSlicer: the exact solid of a part, turned onto the bed as the part says, with this printer's own profiles — and tells you how long the print takes and how much filament it uses.
-        </p>
-        {pkg ? (
-          <>
-            <p>
-              Installing downloads <span className="mono">{pkg.file}</span> ({megabytes(pkg.sizeBytes)}) from {pkg.source} into Robot Studio's own tools folder. It is checked against a pinned SHA-256 before it is used. PrusaSlicer is licensed {pkg.licence}.
-            </p>
-            <button className="btn primary" disabled={status.installing} onClick={() => void request('slicer.install')}>
-              {status.installing ? <Loader size={14} className="spin" /> : <Download size={14} />}
-              {status.installing ? 'Installing — its progress is at the foot of the window' : `Install PrusaSlicer ${pkg.version}`}
+      <div className="wk-field">
+        <div className="seg wk-slicer-core" role="radiogroup" aria-label="Slicer">
+          {SLICER_CORES.map((c) => (
+            <button key={c} role="radio" aria-checked={c === core} className={c === core ? 'on' : ''} title={WHAT[c]} onClick={() => setCore(c)}>
+              {SLICER_NAME[c]}
+              {coreOf(machine.slicer) === c && machine.slicer ? ' · in use' : ''}
             </button>
-          </>
-        ) : (
-          <p>There is no pinned PrusaSlicer build for this computer: install PrusaSlicer yourself, and Robot Studio finds it where its installer puts it.</p>
-        )}
-        {status.lastFailure && (
-          <p className="wk-slicer-bad">
-            <TriangleAlert size={13} /> {status.lastFailure}
-          </p>
-        )}
+          ))}
+        </div>
+        <span className="wk-slicer-hint">{WHAT[core]}</span>
       </div>
+      {status.available ? <ProfileForm key={`${machine.id}:${core}`} machine={machine} core={core} version={status.version ?? ''} managed={!!status.managed} /> : <Install core={core} status={status} />}
+      <LinkFields machine={machine} />
     </div>
   );
 }
 
-function ProfileForm({ machine, version, managed }: { machine: Machine; version: string; managed: boolean }) {
+function Install({ core, status }: { core: SlicerCore; status: SlicerStatus }) {
+  const pkg = status.installable;
+  const name = SLICER_NAME[core];
+  return (
+    <div className="wk-slicer-install">
+      <b>{name} is not on this computer</b>
+      <p>
+        {core === 'prusaslicer'
+          ? 'Robot Studio slices printed parts with PrusaSlicer: the exact solid of a part, turned onto the bed as the part says, with this printer\'s own profiles — and tells you how long the print takes and how much filament it uses.'
+          : 'With OrcaSlicer, Robot Studio slices for the printers PrusaSlicer has no profiles of — Bambu Lab\'s and many more — with their makers\' own profiles and start G-code, and opens holes and moves outsides by a number each.'}
+      </p>
+      {pkg ? (
+        <>
+          <p>
+            Installing downloads <span className="mono">{pkg.file}</span> ({megabytes(pkg.sizeBytes)}) from {pkg.source} into Robot Studio's own tools folder. It is checked against a pinned SHA-256 before it is used. {name} is licensed {pkg.licence}.
+          </p>
+          <button className="btn primary" disabled={status.installing} onClick={() => void request('slicer.install', { core })}>
+            {status.installing ? <Loader size={14} className="spin" /> : <Download size={14} />}
+            {status.installing ? 'Installing — its progress is at the foot of the window' : `Install ${name} ${pkg.version}`}
+          </button>
+        </>
+      ) : (
+        <p>
+          There is no pinned {name} build for this computer: install {name} yourself, and Robot Studio finds it where its installer puts it.
+        </p>
+      )}
+      {status.lastFailure && (
+        <p className="wk-slicer-bad">
+          <TriangleAlert size={13} /> {status.lastFailure}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ProfileForm({ machine, core, version, managed }: { machine: Machine; core: SlicerCore; version: string; managed: boolean }) {
   const toast = useApp((s) => s.toast);
-  const kept = machine.slicer;
+  const name = SLICER_NAME[core];
+  // The profiles this printer has in this slicer; those of the other slicer are replaced by saving here.
+  const kept = machine.slicer && coreOf(machine.slicer) === core ? machine.slicer : undefined;
+  const other = machine.slicer && !kept ? SLICER_NAME[coreOf(machine.slicer)] : undefined;
   const [vendors, setVendors] = useState<SlicerVendor[] | null>(null);
   const [vendor, setVendor] = useState(kept?.vendor ?? '');
   const [model, setModel] = useState(kept?.model ?? '');
@@ -80,10 +118,10 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
   }, [machine, kept]);
 
   useEffect(() => {
-    void request<SlicerVendor[]>('slicer.vendors').then((list) => {
+    void request<SlicerVendor[]>('slicer.vendors', { core }).then((list) => {
       if (!list) return;
       setVendors(list);
-      // A machine without profiles yet: the model its name says, as a start the person confirms by saving.
+      // A machine without profiles here yet: the model its name says, as a start the person confirms by saving.
       if (kept) return;
       const likely = matchModel(machine, list);
       if (!likely) return;
@@ -91,7 +129,7 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
       setModel(likely.model);
       setVariant(likely.variant);
     });
-    // Once for this machine.
+    // Once for this machine and slicer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -103,11 +141,11 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
     setProfiles(null);
     if (!vendor || !model || !variant) return;
     let stale = false;
-    void request<Profiles>('slicer.profiles', { vendor, model, variant, ...(printer ? { printer } : {}), materials }).then((got) => {
+    void request<Profiles>('slicer.profiles', { core, vendor, model, variant, ...(printer ? { printer } : {}), materials }).then((got) => {
       if (stale || !got) return;
       setProfiles(got);
       if (!got.printers.some((p) => p.name === printer)) setPrinter(got.printer ?? '');
-      setPrint((now) => (got.prints.includes(now) ? now : (got.prints.find((p) => p.startsWith('0.20')) ?? got.prints[0] ?? '')));
+      setPrint((now) => (got.prints.includes(now) ? now : (got.prints.find((p) => /^0\.20 ?mm standard/i.test(p)) ?? got.prints.find((p) => p.startsWith('0.20')) ?? got.prints[0] ?? '')));
       // A material without a profile yet takes the suggestion; one the person chose keeps it while it still exists.
       setFilaments((now) => Object.fromEntries(materials.flatMap((m) => [[m, got.filaments.includes(now[m]) ? now[m] : (got.suggested[m] ?? '')]])));
     });
@@ -120,7 +158,7 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
 
   const bed = profiles?.printers.find((p) => p.name === printer);
   const differs = bed?.bed_mm && (Math.abs(bed.bed_mm[0] - machine.size[0]) > 1 || Math.abs(bed.bed_mm[1] - machine.size[1]) > 1 || (bed.height_mm !== undefined && Math.abs(bed.height_mm - machine.size[2]) > 1));
-  const chosen: SlicerSetup = { vendor, model, variant, printer, print, filaments: Object.fromEntries(Object.entries(filaments).filter(([, f]) => f)) };
+  const chosen: SlicerSetup = { ...(core === 'orcaslicer' ? { core } : {}), vendor, model, variant, printer, print, filaments: Object.fromEntries(Object.entries(filaments).filter(([, f]) => f)) };
   const ready = !!(vendor && model && variant && printer && print);
   // What the studio chose by itself is the person's own once they save it.
   const changed = JSON.stringify(chosen) !== JSON.stringify(kept ? { ...kept, auto: undefined } : null);
@@ -129,20 +167,21 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
     setBusy(true);
     const saved = await request<Machine>('slicer.setup', { id: machine.id, slicer });
     setBusy(false);
-    if (saved) toast('info', slicer ? `${machine.name} is sliced with "${slicer.printer}".` : `${machine.name} has no slicer profiles any more.`);
+    if (saved) toast('info', slicer ? `${machine.name} is sliced with ${name}: "${slicer.printer}".` : `${machine.name} has no slicer profiles any more.`);
   };
   const stop = (e: React.KeyboardEvent) => e.stopPropagation();
 
   return (
-    <div className="wk-form">
+    <>
       <p className="wk-slicer-is">
-        PrusaSlicer {version}
-        {managed ? ' — installed by Robot Studio' : ''}. Profiles are PrusaSlicer's own: only those that go together are offered.
+        {name} {version}
+        {managed ? ' — installed by Robot Studio' : ''}. Profiles are {name}'s own: only those that go together are offered.
         {kept?.auto ? ' These were found by the studio from the printer\'s name and its bed: change them if they are not right.' : ''}
+        {other ? ` This printer is sliced with ${other} now: saving profiles here changes that.` : ''}
       </p>
       <div className="wk-field">
         <label>
-          This printer in PrusaSlicer <i>maker, model and nozzle</i>
+          This printer in {name} <i>maker, model and nozzle</i>
         </label>
         <div className="wk-slicer-pick">
           <select className="input" value={vendor} onChange={(e) => (setVendor(e.target.value), setModel(''), setVariant(''), setPrinter(''))} onKeyDown={stop}>
@@ -170,10 +209,14 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
             ))}
           </select>
         </div>
-        <span className="wk-slicer-hint">Not in the list, or nothing chosen: its parts are sliced all the same, with a generic profile made from this machine's own numbers — its bed, height, nozzle and firmware. Its maker's profiles, where PrusaSlicer has them, are tuned to it.</span>
+        <span className="wk-slicer-hint">
+          {core === 'prusaslicer'
+            ? 'Not in the list, or nothing chosen: its parts are sliced all the same, with a generic profile made from this machine\'s own numbers — its bed, height, nozzle and firmware. OrcaSlicer has the profiles of more makers: look there for a printer that is missing here.'
+            : 'Not in the list: its parts are sliced by PrusaSlicer with a generic profile made from this machine\'s own numbers — its bed, height, nozzle and firmware.'}
+        </span>
       </div>
 
-      {vendor && model && variant && !profiles && <p className="wk-slicer-wait">Asking PrusaSlicer for its profiles…</p>}
+      {vendor && model && variant && !profiles && <p className="wk-slicer-wait">Reading {name}'s profiles…</p>}
       {profiles && (
         <>
           <div className="wk-field">
@@ -187,7 +230,7 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
             </select>
             {bed?.bed_mm && (
               <span className={`wk-slicer-hint ${differs ? 'warn' : ''}`}>
-                PrusaSlicer says its bed is {bed.bed_mm[0]} × {bed.bed_mm[1]} mm{bed.height_mm ? `, ${bed.height_mm} mm high` : ''}
+                {name} says its bed is {bed.bed_mm[0]} × {bed.bed_mm[1]} mm{bed.height_mm ? `, ${bed.height_mm} mm high` : ''}
                 {differs ? ` — this machine is entered as ${machine.size.join(' × ')} mm. Parts are sliced for the profile's bed.` : ', as this machine is entered.'}
               </span>
             )}
@@ -228,25 +271,24 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
       )}
 
       {machine.calibrations.map((c) => (
-        <div key={c.material} className="wk-cal-result" title="What this printer's calibration comes to in PrusaSlicer">
+        <div key={c.material} className="wk-cal-result" title={`What this printer's calibration comes to in ${name}`}>
           <Ruler size={14} />
           <span>
-            <b>{c.material}</b> — {xyCompensationText(xyCompensation(compensation(c)))}.
+            <b>{c.material}</b> — {core === 'orcaslicer' ? orcaCompensationText(orcaCompensation(compensation(c))) : xyCompensationText(xyCompensation(compensation(c)))}.
           </span>
         </div>
       ))}
 
       <div className="wk-actions">
         {kept && (
-          <button className="btn ghost" disabled={busy} title="Parts are then no longer sliced for this printer" onClick={() => void save(null)}>
+          <button className="btn ghost" disabled={busy} title="Its parts are then sliced with a generic profile made from its own numbers" onClick={() => void save(null)}>
             <Trash2 size={13} /> Remove its profiles
           </button>
         )}
         <button className="btn primary" disabled={!ready || !changed || busy} onClick={() => void save(chosen)}>
-          {busy ? 'Checking with PrusaSlicer…' : kept ? 'Save' : 'Slice with these profiles'}
+          {busy ? `Checking with ${name}…` : kept ? 'Save' : 'Slice with these profiles'}
         </button>
       </div>
-      <LinkFields machine={machine} />
-    </div>
+    </>
   );
 }

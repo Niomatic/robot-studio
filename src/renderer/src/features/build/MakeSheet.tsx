@@ -136,7 +136,7 @@ function ShopSection({ shop, groups, machine, toBoards }: { shop: Shop; groups: 
           </table>
         </Block>
       ))}
-      {shop === '3d-print' && <p className="bd-shop-note">A part is sliced one piece to a file, by PrusaSlicer with the printer's own profiles; the part's own settings and the printer's calibration are laid over them. A sliced part is sent to the printer where Workshop says how files reach it. The STL is there for any other slicer.</p>}
+      {shop === '3d-print' && <p className="bd-shop-note">A part is sliced one piece to a file, by PrusaSlicer or OrcaSlicer with the printer's own profiles; the part's own settings and the printer's calibration are laid over them. A sliced part is sent to the printer where Workshop says how files reach it. The STL is there for any other slicer.</p>}
       {shop === 'pcb' && (
         <p className="bd-shop-note">
           A board's substrate is made with its board: it is ordered in{' '}
@@ -258,7 +258,7 @@ function MakeRow({ item, group, fit, printer }: { item: MakeItem; group: MakeGro
             </span>
           )}
           {printer && item.formats.includes('stl') && (
-            <button className="bd-file" disabled={!!sliced.why || slicing} title={sliced.why ?? `Slice it for ${printer.name} with PrusaSlicer: its print time, filament and G-code`} onClick={() => void slice()}>
+            <button className="bd-file" disabled={!!sliced.why || slicing} title={sliced.why ?? `Slice it for ${printer.name}: its print time, filament and G-code`} onClick={() => void slice()}>
               {slicing ? <Loader size={11} className="spin" /> : <Slice size={11} />}
               {sliced.result && !sliced.stale ? 'SLICED' : 'SLICE'}
             </button>
