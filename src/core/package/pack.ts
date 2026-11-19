@@ -136,6 +136,10 @@ export function packProject({ project, library, generator }: PackInput): Package
   keys('controls/controls.json', 'controls', 'Controls', ['controls'], count(project.controls.length, 'control'));
   keys('controls/connections.json', 'connections', 'Connections', ['connections'], count(project.connections?.length ?? 0, 'connection'));
 
+  // ── what was asked of the agent: the person's notes, and where the agent stands with each (brief 204) ──
+  const notes = project.annotations ?? [];
+  keys('agent/annotations.json', 'annotations', 'Notes for the agent', ['annotations'], `${count(notes.filter((note) => note.status === 'queued').length, 'note')} waiting for the agent · ${count(notes.filter((note) => note.status !== 'queued').length, 'note')} taken`);
+
   // ── extensions: what each is and does, its picture beside its folder, and its files as they are on disk ──
   const extensions = (Array.isArray(loose.extensions) ? loose.extensions : []) as Extension[];
   // An extension's picture is "extensions/<id>.png": beside its folder, so it never meets a file of its own.

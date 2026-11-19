@@ -18,6 +18,7 @@ import { useApp } from '@/state/store';
 import { useShortcuts } from './shortcuts';
 import { workspaceInfo } from './workspaces';
 import { BackgroundWork } from '@/shell/BackgroundWork';
+import { AnnotateLayer } from '@/features/annotate/AnnotateLayer';
 
 /**
  * The window: a bar across the top, and under it the place you are working in, filling
@@ -74,6 +75,10 @@ export function App() {
       <Toasts />
       {/* The server's background work, in the corner where the place has no bar of its own at its foot (brief 154). */}
       <BackgroundWork floating />
+      {/* Notes for the agent (brief 204): what a click writes while Annotate is on, the note being written, the full list. */}
+      <ErrorBoundary name="Notes for the agent">
+        <AnnotateLayer />
+      </ErrorBoundary>
     </div>
   );
 }

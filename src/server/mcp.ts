@@ -21,6 +21,8 @@ import type { SerialMonitor } from './serial/SerialMonitor';
 import type { RunService } from './python/RunService';
 import type { SettingsService } from './settings/SettingsService';
 import { registerSettingsTools } from './mcp/settingsTools';
+import { registerAnnotationTools } from './mcp/annotationTools';
+import { ANNOTATIONS_PER_ANSWER, annotationsForAnswer, queuedAnnotations } from '@core/annotations';
 import { registerRunTools } from './mcp/runTools';
 import { registerSerialTools } from './mcp/serialTools';
 import { registerClearanceTools } from './mcp/clearanceTools';
@@ -192,6 +194,18 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
     handler: (args: z.infer<z.ZodObject<S>>) => unknown | Promise<unknown>,
   ): void {
     const write = opts.write ?? false;
+    /**
+     * While notes of the person are queued, every answer carries them (brief 204) — as a block of its own, so no tool's own
+     * answer changes shape. The first answer that carries a note marks it sent, so the window can say the agent has it.
+     */
+    const withNotes = (result: ToolResult): ToolResult => {
+      if (name === 'list_annotations') return result;
+      const notes = annotationsForAnswer(store.project);
+      if (!notes) return result;
+      const unsent = queuedAnnotations(store.project).slice(0, ANNOTATIONS_PER_ANSWER).filter((note) => !note.sentAt).map((note) => note.id);
+      if (unsent.length) store.dispatch({ type: 'annotation.sent', ids: unsent }, 'mcp');
+      return { ...result, content: [...result.content, { type: 'text', text: JSON.stringify(notes) }] };
+    };
     registry?.push({ name, description: opts.description.split('\n')[0], write });
     server.registerTool(
       name,
@@ -203,17 +217,18 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
         try {
           const out = await handler(args as z.infer<z.ZodObject<S>>);
           store.log({ tool: name, summary: summarize(args ?? {}), write, ok: true, ms: Date.now() - t0 });
-          if (out && typeof out === 'object' && 'content' in (out as object)) return out as ToolResult;
+          if (out && typeof out === 'object' && 'content' in (out as object)) return withNotes(out as ToolResult);
           // A change to the design is answered with what it did to the list of issues.
-          if (store.rev !== revBefore && out && typeof out === 'object' && !Array.isArray(out)) {
+          // A note acknowledged is no change of the design (brief 204).
+          if (store.rev !== revBefore && name !== 'acknowledge_annotations' && out && typeof out === 'object' && !Array.isArray(out)) {
             const feedback = await ctx.diagnostics.feedback();
-            if (feedback.pending || feedback.new_issues || feedback.resolved) return { content: [{ type: 'text', text: JSON.stringify({ ...out, design_feedback: feedback }) }] };
+            if (feedback.pending || feedback.new_issues || feedback.resolved) return withNotes({ content: [{ type: 'text', text: JSON.stringify({ ...out, design_feedback: feedback }) }] });
           }
-          return { content: [{ type: 'text', text: JSON.stringify(out) }] };
+          return withNotes({ content: [{ type: 'text', text: JSON.stringify(out) }] });
         } catch (e) {
           const message = e instanceof Error ? e.message : String(e);
           store.log({ tool: name, summary: summarize(args ?? {}), write, ok: false, ms: Date.now() - t0, error: message });
-          return { isError: true, content: [{ type: 'text', text: message }] };
+          return withNotes({ isError: true, content: [{ type: 'text', text: message }] });
         }
       }) as never,
     );
@@ -224,6 +239,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   // The order of these calls is the order of the tool list, for agents and in the UI.
   registerProjectTools(tool, ctx, run);
   registerSettingsTools(tool, ctx, run);
+  registerAnnotationTools(tool, ctx, run);
   registerPackageTools(tool, ctx);
   registerRecentTools(tool, ctx);
   registerJobTools(tool, ctx);

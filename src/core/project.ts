@@ -10,6 +10,7 @@ import { normalizeTitleBlock } from './schematicFrame';
 import { normalizeErcSettings } from './schematicErcSettings';
 import { normalizeSymbolEdits, withSymbolEdit } from './schematicSymbolEdits';
 import { normalizeSettings } from './settings';
+import { normalizeAnnotations } from './annotations';
 import { ELECTRICAL_ROLES, isElectricalRole } from './electricalRole';
 import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
@@ -363,6 +364,7 @@ export function normalizeProject(raw: any): Project {
     ...(normalizeErcSettings(raw.ercSettings) ? { ercSettings: normalizeErcSettings(raw.ercSettings) } : {}),
     ...(normalizeSymbolEdits(raw.symbolEdits) ? { symbolEdits: normalizeSymbolEdits(raw.symbolEdits) } : {}),
     ...(normalizeSettings(raw.preferences, true) ? { preferences: normalizeSettings(raw.preferences, true) } : {}),
+    ...(normalizeAnnotations(raw.annotations).length ? { annotations: normalizeAnnotations(raw.annotations) } : {}),
     pcb: {
       width: raw.pcb?.width ?? base.pcb.width,
       height: raw.pcb?.height ?? base.pcb.height,

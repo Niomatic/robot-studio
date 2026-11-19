@@ -7,6 +7,7 @@ import { FilePreview } from './FilePreview';
 import { FileTree } from './FileTree';
 import { fileTree, formatBytes } from './treeModel';
 import { useProjectFiles } from './useProjectFiles';
+import { useAnnotatePlace } from '@/features/annotate/targets';
 import './project.css';
 
 /**
@@ -20,6 +21,11 @@ export function ProjectView() {
   const toast = useApp((s) => s.toast);
   const listing = useProjectFiles();
   const [picked, setPicked] = useState(MANIFEST_NAME);
+  // A note written here is about the file that is picked, and one shown again picks it (brief 204).
+  useAnnotatePlace('project', {
+    source: () => (listing && picked !== MANIFEST_NAME ? { kind: 'file', path: picked, label: `File ${picked}` } : null),
+    reveal: (target) => { if (target.kind === 'file' && target.path) setPicked(target.path); },
+  });
 
   const root = useMemo(() => {
     if (!listing) return null;

@@ -79,6 +79,7 @@ import { GRAPHIC_LAYER_SHORT, graphicLayerColor } from './graphics/graphicsModel
 import { BoardRuleAreas } from './BoardRuleAreas';
 import { copperInBox, partsInBox } from './boardBoxSelect';
 import { similarCopper, similarParts, type SimilarChoice } from './similar';
+import { copperTarget, useAnnotatePlace } from '@/features/annotate/targets';
 
 const NO_GRAPHICS: PcbGraphic[] = [];
 const Pcb3D = lazy(() => import('./three/Pcb3D').then((module) => ({ default: module.Pcb3D })));
@@ -110,6 +111,8 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
   // Several tracks and vias selected by a box (brief 187); one picked by a click is `copper`. Any other selection clears them.
   const [copperGroup, setCopperGroup] = useState<string[]>(NO_IDS);
   const setCopper = (id: string | null) => { setCopperGroup(NO_IDS); setCopperRecord(id ? pcb.traces.find((item) => item.id === id) ?? pcb.vias.find((item) => item.id === id) ?? null : null); };
+  // A note written on copper is about the tracks and vias picked, and one shown again picks them (brief 204).
+  useAnnotatePlace('pcb', { source: () => copperTarget(pcb, boardId, copperGroup.length ? copperGroup : copper ? [copper] : [], project.nets), reveal: (target) => { if (target.kind === 'copper' && target.boardId === boardId) setCopper(target.ids?.[0] ?? null); } });
   // Area select (brief 187): a left drag on the board draws a box and only that — it moves nothing and pans nothing.
   const [areaMode, setAreaMode] = useState(false);
   const [cursor, setCursor] = useState<Vec2 | null>(null), [properties, setProperties] = useState(false), [dialog, setDialog] = useState<Dialog | null>(null);

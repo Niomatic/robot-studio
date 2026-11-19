@@ -38,6 +38,8 @@ when the two disagree, fix the code or change this document in the same change.
   controls/
     controls.json                what the robot can be told to do
     connections.json             how commands reach it
+  agent/
+    annotations.json             the notes the person wrote for the AI agent, each on what it is about, and where the agent stands with it
   extensions/
     extensions.json              the apps and tools made for this robot: what each is, what its buttons start, its files
     <extension id>.png           an extension's picture, when it has one (also .jpg, .webp)
@@ -57,6 +59,7 @@ when the two disagree, fix the code or change this document in the same change.
 | `electrical/pcb/` | The circuit as copper. | One file per board. |
 | `code/` | The programs on the boards. | Real source files, one folder per controller. |
 | `controls/` | What the robot can be told, and by which way. | |
+| `agent/` | What was asked of the AI agent in the window: the person's notes, each on what it is about. | Notes are messages, not design: no Undo takes them back. |
 | `extensions/` | Apps and tools made for this robot that run on a computer, not on its boards: a control panel, the installer of one board, a script that builds its system image. | One folder per extension, named by its id. Its files are kept as they are: a save never rewrites them. |
 | `custom/` | Parts designed here and made: features, material, process, ports. A circuit board that is in the robot is here too, as the module its PCB makes (`board.<id>.json`, marked `"board": { "id", "source" }`): it is written by the app from the PCB and never edited by hand (brief 181). | One file per design. |
 | `library/` | Standard parts bought: specs, shape, pins, ports. A copy of each one the robot uses. | One file per module, in a folder per category. |
@@ -247,6 +250,34 @@ how the robot is put together, in the order it is done, as whoever designs it wr
 
 Without the file a robot has only the outline its sub-assemblies give: each built before
 the one it goes into.
+
+**Notes for the agent.** `agent/annotations.json` holds the project key `annotations` (brief 204): what the person wrote for
+the AI agent with the Annotate button, in the order written, and where the agent stands with each.
+
+```json
+{
+  "annotations": [
+    {
+      "id": "AN1",
+      "text": "Make this servo bracket 2 mm thicker",
+      "place": "assembly",
+      "target": { "kind": "part", "ids": ["M12"], "label": "M12 · R1 tibia servo" },
+      "status": "working",
+      "createdAt": "2026-11-19T13:45:47.080Z",
+      "sentAt": "2026-11-19T13:46:02.512Z",
+      "takenAt": "2026-11-19T13:46:10.003Z"
+    }
+  ]
+}
+```
+
+- `id` is `AN1`, `AN2` …, never used twice in a project.
+- `place` is where it was written; `target.kind` what it is about — `part` (`ids`: designators), `assembly`, `net`, `copper`
+  (`ids`: tracks and vias, `boardId`), `sheet` (`boardId`, `sheetId`), `board`, `code` (`partId`, `path`, `line`), `file`
+  (`path`), `motion` or `place` — and `label` how it reads. The ids are the project's own: the agent's tools take them.
+- `status` is `queued` (waiting for the agent; `sentAt` once an answer carried it), `received`, `working` or `done`, with
+  `takenAt` and the agent's `reply`. Only queued notes are sent; a note edited goes back into the queue.
+- `voice: true` marks a note spoken, not typed.
 
 **Extensions.** An extension is something made for this one robot that runs on a person's
 computer and is not the program of a board — Robot Studio does not know every board, so an

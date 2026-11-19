@@ -1,4 +1,4 @@
-import { AppWindow, Box, CircuitBoard, CodeXml, Cog, Cpu, Gamepad2, Image, LayoutGrid, Package, Play, Workflow, Wrench, Zap, type LucideIcon } from 'lucide-react';
+import { AppWindow, Box, CircuitBoard, CodeXml, Cog, Cpu, Gamepad2, Image, LayoutGrid, MessageSquareText, Package, Play, Workflow, Wrench, Zap, type LucideIcon } from 'lucide-react';
 import type { Category } from '@core/types';
 import { CATEGORY_ICON } from '@/ui/CategoryIcon';
 
@@ -18,6 +18,7 @@ const STANDARD: Record<string, Look> = {
   'electrical/pcb': { glyph: CircuitBoard, tone: 'var(--group-electronics)' },
   code: { glyph: CodeXml, tone: 'var(--folder-code)' },
   controls: { glyph: Gamepad2, tone: 'var(--group-control)' },
+  agent: { glyph: MessageSquareText, tone: 'var(--note)' },
   extensions: { glyph: LayoutGrid, tone: 'var(--folder-apps)' },
   custom: { glyph: Wrench, tone: 'var(--make)' },
   library: { glyph: Package, tone: 'var(--accent)' },

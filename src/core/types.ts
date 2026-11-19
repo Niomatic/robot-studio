@@ -5,6 +5,7 @@
  * Everything in this file is plain JSON-serialisable data.
  */
 
+import type { Annotation } from './annotations';
 import type { DeployTarget } from './deploy';
 import type { SolidDef } from './solid';
 import type { PcbEngineeringSpec } from './pcbEngineeringSpec';
@@ -812,6 +813,8 @@ export interface Project {
   symbolEdits?: SymbolEdits;
   /** Settings this project sets for itself, over the person's own (brief 180): only those a project may set (core/settings.ts). */
   preferences?: SettingValues;
+  /** Notes the person wrote for the AI agent, and where the agent stands with them (brief 204, core/annotations.ts). */
+  annotations?: Annotation[];
   firmware: FirmwareFile[];
   /** The projection method of this project's drawings; first angle when absent. */
   projection?: Projection;

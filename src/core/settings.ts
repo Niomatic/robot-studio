@@ -20,6 +20,7 @@ export type SettingSection = (typeof SETTING_SECTIONS)[number];
 export const SETTING_DEFAULTS = {
   'general.start': 'project' as 'project' | 'home',
   'general.wheelZoom': 'in' as 'in' | 'out',
+  'general.dictation': 'auto' as 'auto' | 'en-US' | 'fa-IR' | 'de-DE' | 'ar-SA',
   'robot.snapMove': 1,
   'robot.snapTurn': 15,
   'robot.snapJoint': 5,
@@ -64,6 +65,7 @@ export type SettingDef =
 export const SETTINGS: SettingDef[] = [
   { key: 'general.start', section: 'general', group: 'Starting', label: 'When Robot Studio starts', detail: 'The project you were in last is always opened; this decides what you see first.', scope: 'user', kind: 'choice', choices: [{ value: 'project', label: 'The project', detail: 'Where you left it' }, { value: 'home', label: 'Home', detail: 'Recent projects, new and open' }] },
   { key: 'general.wheelZoom', section: 'general', group: 'Mouse', label: 'Turning the wheel forward', detail: 'In every view: the robot in 3D, the schematic, the PCB in 2D and 3D, the parts.', scope: 'user', kind: 'choice', choices: [{ value: 'in', label: 'Zooms in', detail: 'As in SolidWorks and KiCad' }, { value: 'out', label: 'Zooms out', detail: 'As in Fusion 360 and Inventor' }] },
+  { key: 'general.dictation', section: 'general', group: 'Notes for the agent', label: 'The language you speak notes in', detail: 'What the microphone of a note listens for in a browser window. The desktop app on Windows uses Windows voice typing, which follows the language of Windows.', scope: 'user', kind: 'choice', choices: [{ value: 'auto', label: 'Automatic', detail: 'The language of this browser' }, { value: 'en-US', label: 'English' }, { value: 'fa-IR', label: 'Persian', detail: 'فارسی' }, { value: 'de-DE', label: 'German', detail: 'Deutsch' }, { value: 'ar-SA', label: 'Arabic', detail: 'العربية' }] },
   { key: 'robot.snapMove', section: 'robot', group: 'Snap', label: 'Moving a part', detail: 'How far a part or a sub-assembly jumps at a time while Snap is on, and a sliding joint.', scope: 'user', project: true, kind: 'number', min: 0.1, max: 100, step: 0.1, unit: 'mm', presets: [0.5, 1, 2, 5, 10] },
   { key: 'robot.snapTurn', section: 'robot', group: 'Snap', label: 'Turning a part', detail: 'How far the gizmo turns a part or a sub-assembly at a time while Snap is on.', scope: 'user', project: true, kind: 'number', min: 1, max: 90, step: 1, unit: '°', presets: [5, 15, 30, 45, 90] },
   { key: 'robot.snapJoint', section: 'robot', group: 'Snap', label: 'Turning a joint', detail: 'How far a joint turns at a time while Snap is on, dragged by a part or by its ring.', scope: 'user', project: true, kind: 'number', min: 0.5, max: 45, step: 0.5, unit: '°', presets: [1, 2, 5, 10, 15] },

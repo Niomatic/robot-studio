@@ -93,6 +93,8 @@ export interface ServerHooks {
   openWindow?: (view: WindowView, atCursor: boolean) => void;
   focusWindow?: (id: string) => void;
   closeWindow?: (id: string) => void;
+  /** Opens the system's voice typing on the field that has the focus: a note spoken in the desktop app (brief 204). */
+  dictate?: () => Promise<void>;
 }
 
 export interface ServerOptions {
@@ -416,6 +418,12 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       if (!WORKSPACES.includes(p?.workspace)) throw new Error('No such place.');
       const code = p.code && parseView(`file:${p.code.partId}:${p.code.path}`) ? { partId: p.code.partId, path: p.code.path, line: Number(p.code.line) || 1 } : undefined;
       windows.show(p.workspace, { origin: 'window', focus: true, code });
+    },
+    // A note spoken in the desktop app (brief 204): the system's voice typing types into it.
+    'ui.dictate': async () => {
+      if (!hooks.dictate) throw new Error('Speaking a note needs the desktop app on Windows, or a browser that listens (Chrome, Edge).');
+      await hooks.dictate();
+      return { opened: true };
     },
     // The person's settings (brief 180): set from the Settings place; a project's own go through dispatch (settings.project).
     'settings.set': (p: { values: unknown }) => settings.set(p?.values),

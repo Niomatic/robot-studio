@@ -1,4 +1,5 @@
 import { pruneBuses } from './schematicBuses';
+import { applyAnnotationCommand, isAnnotationCommand, type AnnotationCommand } from './commands/annotations';
 import { applyAssemblyCommand, type AssemblyCommand } from './commands/assemblies';
 import { applyBoardCommand, type BoardCommand } from './commands/boards';
 import { applyBoardRobotCommand, pruneBoardModules, type BoardRobotCommand } from './commands/boardRobot';
@@ -58,7 +59,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AssemblyCommand | AssemblyStepsCommand | BoardCommand | BoardRobotCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand | SchematicWriteCommand;
+export type Command = AnnotationCommand | AssemblyCommand | AssemblyStepsCommand | BoardCommand | BoardRobotCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand | SchematicWriteCommand;
 
 export type CommandType = Command['type'];
 
@@ -74,6 +75,8 @@ export interface CommandOutcome {
  * actionable message when the command is invalid; the input project is never modified.
  */
 export function applyCommand(project: Project, cmd: Command, library: ModuleLookup): CommandOutcome {
+  // A note for the agent (brief 204) is no edit of the design: nothing of the robot is checked, pruned or stamped for it.
+  if (isAnnotationCommand(cmd)) { const p: Project = { ...project }; return { result: applyAnnotationCommand(p, cmd), project: p }; }
   // A test point is three commands as one Undo step (brief 159): each runs as it always does.
   if (cmd.type === 'pcb.testpoint.add') return addTestPoint(project, cmd, library, applyCommand);
   if (cmd.type === 'pcb.place.many' || cmd.type === 'pcb.align') return arrangePcb(project, cmd, library, applyCommand);

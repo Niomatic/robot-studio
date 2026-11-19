@@ -8,6 +8,7 @@ import { useApp } from '@/state/store';
 import { runAction, runKind } from './actions';
 import { useCode } from './codeStore';
 import type { Controller } from './controllers';
+import { AnnotateButton } from '@/features/annotate/AnnotateButton';
 
 /** The interpreter Python files run with (a setting of this computer), read when a Python file is open. */
 function usePythonInterpreter(active: boolean): PythonInterpreterInfo | null | undefined {
@@ -111,6 +112,8 @@ export function MainToolbar({ controller, onPickController }: { controller: Cont
       )}
 
       <span className="grow" />
+      <AnnotateButton />
+      <span className="ide-vsep" />
       <button className="ide-tb" title="Search Everywhere — files, symbols, actions (Shift Shift)" onClick={() => runAction('searchEverywhere')}>
         <Search size={15} />
         <span className="lbl">Search</span>

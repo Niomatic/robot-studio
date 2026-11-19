@@ -5,6 +5,7 @@ import { Assembly3D } from '@/features/robot/Assembly3D';
 import { MotionBar } from '@/features/motion/MotionBar';
 import { usePlayback } from '@/features/motion/usePlayback';
 import { MotionTrace, type TraceClock } from '@/features/motion/trace/MotionTrace';
+import { useAnnotatePlace } from '@/features/annotate/targets';
 
 /**
  * The Motion place: the robot, and under it the motions it has — played on the model's
@@ -17,6 +18,11 @@ export function MotionView() {
   const [picked, setPicked] = useState<string | null>(null);
   const motion = project.motions.find((m) => m.id === picked) ?? project.motions[0] ?? null;
   const playback = usePlayback(motion);
+  // A note written here with no part picked is about the motion shown, and one shown again shows it (brief 204).
+  useAnnotatePlace('motion', {
+    source: () => (!useApp.getState().selection.length && motion ? { kind: 'motion', ids: [motion.id], label: `Motion ${motion.name}` } : null),
+    reveal: (target) => { if (target.kind === 'motion' && target.ids?.[0]) setPicked(target.ids[0]); },
+  });
   // The trace (brief 199) reads the moment shown on every frame it draws: the same element all along, not one a frame.
   const trace = useApp((s) => s.robotView.trace);
   const clock = useRef<TraceClock>({ time: 0, watching: false });

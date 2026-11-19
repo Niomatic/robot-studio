@@ -5,6 +5,7 @@ import { BUILTIN_CATALOG } from '@core/catalog';
 import { schematicNavigation } from '@core/schematicView';
 import { pcbViewState } from '@core/pcbView';
 import { applyCommand, type Command } from '@core/commands';
+import { isAnnotationCommand } from '@core/commands/annotations';
 import { isTextFile } from '@core/extensions';
 import { groupViews } from '@core/groups';
 import { DEFAULT_ROBOT_VIEW, robotView } from '@core/robotView';
@@ -244,6 +245,8 @@ export class ProjectStore extends EventEmitter {
    * to the place that works on what it changes.
    */
   dispatch(cmd: Command, origin: string, scope: HistoryScope = scopeOfCommand(cmd)): Record<string, unknown> {
+    // A note for the agent is a message, not a change of the design (brief 204): no place's Undo takes it back or brings it again.
+    if (isAnnotationCommand(cmd)) return this.amend(cmd, origin);
     const { project, result } = applyCommand(this.project, cmd, this.libraryLookup);
     // Typing in one file, or nudging the same joints, is one undo step.
     const key = cmd.type === 'firmware.write' ? `${scope}:${origin}:${cmd.partId}:${cmd.path}` : cmd.type === 'joint.move' ? `${scope}:${origin}:joints:${Object.keys(cmd.values).sort().join(',')}` : null;

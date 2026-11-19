@@ -7,6 +7,7 @@ import { PickedFace } from '@/features/inspector/sections/PickedFace';
 import type { RobotScope } from '@/features/robot/Assembly3D';
 import type { Mover } from '@/features/robot/mover';
 import { useSetting } from '@/state/settings';
+import { AnnotateButton } from '@/features/annotate/AnnotateButton';
 
 /**
  * The few tools of the 3D view, in one row under the robot. Only what the moment needs:
@@ -107,6 +108,9 @@ export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void
             </button>
           </>
         )}
+        {/* Notes for the agent (brief 204), behind a line: another thing than the tools of the view. */}
+        <span className="sep" />
+        <AnnotateButton />
       </div>
     </>
   );

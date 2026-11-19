@@ -1,0 +1,103 @@
+/* Notes for the agent (brief 204): the purple button, its queue, the note being written, the full list. Purple is theirs alone. */
+
+/* ───────────── the button: the same in every place ───────────── */
+.annotate-host { display: inline-flex; flex: none; align-items: center; }
+.annotate-btn {
+  display: inline-flex; align-items: center; gap: 7px; flex: none; height: 30px; padding: 0 10px 0 9px;
+  border: 1px solid var(--note-line); border-radius: 8px; background: var(--note-soft); color: var(--note);
+  font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.annotate-btn:hover { background: color-mix(in srgb, var(--note) 22%, transparent); }
+/* On, it is a mode: solid, raised, unmistakable. */
+.annotate-btn.on { border-color: var(--note-solid); background: var(--note-solid); color: #fff; box-shadow: var(--switch-on-shadow), 0 0 0 3px var(--note-soft); }
+.annotate-count {
+  display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--note-solid); color: #fff; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.annotate-btn.on .annotate-count { background: #fff; color: var(--note-solid); }
+/* Where a place has no bar for it: its own corner, bottom right. */
+.annotate-host.floating { position: fixed; z-index: 99; right: 16px; bottom: 16px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--bg-1); box-shadow: var(--shadow); }
+/* The background work's chip keeps clear of it in that corner. */
+body:has(.annotate-host.floating) .bg-work.float { right: 150px; }
+
+/* While annotating, a click writes a note: the place says so with its cursor. */
+.annotating .stage .workspace, .annotating .stage .workspace * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M3 3h17a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4v-4H6a3 3 0 0 1-3-3Z' fill='%239333ea' stroke='white' stroke-width='1.5'/%3E%3Cpath d='M12.5 7v8M8.5 11h8' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 3 3, crosshair !important;
+}
+
+/* ───────────── the queue beside the button ───────────── */
+.note-tray {
+  position: fixed; z-index: 150; width: 300px; padding: 4px; border: 1px solid var(--note-line); border-radius: 11px;
+  background: var(--bg-1); box-shadow: var(--shadow); color: var(--text-2); font-size: 12px;
+}
+.note-tray-head { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 2px 0 8px; }
+.note-tray-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--note); font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.note-tray-head kbd { padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--text-3); font: 10px var(--mono); }
+.note-tray .grow, .notes-dialog .grow, .note-card-head .grow { flex: 1; }
+.note-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; border-radius: 8px; }
+.note-row:hover, .note-row.editing { background: var(--bg-3); }
+.note-row-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 6px 4px 6px 8px; border: 0; border-left: 2px solid var(--note); border-radius: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.note-row-about { overflow: hidden; color: var(--text-3); font-size: 10.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.note-row-text { overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.note-row-meta { padding-right: 8px; color: var(--text-3); font-size: 10.5px; }
+.note-row-actions { position: absolute; right: 4px; display: none; gap: 2px; padding-left: 8px; background: var(--bg-3); }
+.note-row:hover .note-row-actions { display: flex; }
+.note-row:hover .note-row-meta { visibility: hidden; }
+.note-tray-more { display: flex; gap: 10px; width: 100%; padding: 6px 8px 4px; border: 0; background: none; color: var(--note); font: inherit; font-size: 11.5px; font-weight: 600; text-align: start; cursor: pointer; }
+.note-tray-more:hover { text-decoration: underline; }
+.note-tray-more .with-agent { color: var(--agent); }
+
+.note-icon-btn { display: grid; place-items: center; width: 24px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-3); cursor: pointer; }
+.note-icon-btn:hover { background: var(--bg-4, var(--bg-3)); color: var(--text); }
+.note-icon-btn.danger:hover { background: var(--err-soft); color: var(--err); }
+
+/* ───────────── the note being written ───────────── */
+.note-pin { position: fixed; z-index: 159; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #fff; border-radius: 50%; background: var(--note-solid); box-shadow: 0 0 0 4px var(--note-soft), 0 1px 4px rgba(0, 0, 0, .4); pointer-events: none; }
+.note-composer {
+  position: fixed; z-index: 160; display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  border: 1px solid var(--note-line); border-radius: 12px; background: var(--bg-1); box-shadow: var(--shadow), 0 0 0 4px var(--note-soft);
+}
+.note-composer-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.note-target { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: var(--note-soft); color: var(--note); font: inherit; font-size: 11.5px; font-weight: 600; }
+.note-target > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-target svg { flex: none; }
+.note-target.link { cursor: pointer; }
+.note-target.link:hover { text-decoration: underline; }
+.note-composer-where { margin-left: auto; flex: none; color: var(--text-3); font-size: 11px; }
+.note-field {
+  width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px;
+  background: var(--bg-2); color: var(--text); font: inherit; font-size: 13px; line-height: 1.5; outline: none; unicode-bidi: plaintext;
+}
+.note-field:focus { border-color: var(--note); box-shadow: 0 0 0 3px var(--note-soft); }
+.note-composer-foot, .note-card-foot { display: flex; align-items: center; gap: 8px; }
+.note-hint { flex: 1; min-width: 0; overflow: hidden; color: var(--text-3); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.note-mic { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--bg-2); color: var(--text-2); cursor: pointer; }
+.note-mic:hover { border-color: var(--note); color: var(--note); }
+.note-mic.on { border-color: var(--note-solid); background: var(--note-solid); color: #fff; animation: note-listen 1.3s ease-out infinite; }
+@keyframes note-listen { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--note-solid) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
+@media (prefers-reduced-motion: reduce) { .note-mic.on { animation: none; } }
+.note-send { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--note-solid); color: #fff; font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; }
+.note-send:hover:not(:disabled) { filter: brightness(1.1); }
+.note-send:disabled { opacity: .4; cursor: default; }
+
+/* ───────────── the full list ───────────── */
+.notes-dialog { width: min(780px, calc(100vw - 48px)); }
+.notes-dialog-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--note-soft); color: var(--note); }
+.notes-dialog-count { color: var(--text-3); font-size: 12px; }
+.notes-dialog-body { display: flex; flex-direction: column; gap: 8px; }
+.notes-dialog-body h4 { display: flex; align-items: center; gap: 8px; }
+.notes-dialog-body h4 > span { padding: 0 6px; border-radius: 8px; background: var(--bg-3); color: var(--text-2); letter-spacing: 0; }
+.notes-clear { margin-left: auto; border: 0; background: none; color: var(--text-3); font: inherit; font-size: 11px; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.notes-clear:hover { color: var(--err); }
+.notes-empty { color: var(--text-3) !important; font-size: 12.5px; }
+.note-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-left: 3px solid var(--note); border-radius: 10px; background: var(--bg-2); }
+.note-card.taken { border-left-color: var(--agent); }
+.note-card.new { border: 1px dashed var(--note-line); border-left: 3px solid var(--note); background: transparent; }
+.note-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.note-card-meta { flex: none; color: var(--text-3); font-size: 11px; }
+.note-status { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.note-status.waiting { background: var(--note-soft); color: var(--note); }
+.note-status.received, .note-status.working, .note-status.done { background: var(--agent-soft); color: var(--agent); }
+.note-card .note-field { background: var(--bg-1); }
+.note-reply { display: flex; align-items: flex-start; gap: 6px; padding: 6px 8px; border-radius: 6px; background: var(--agent-soft); color: var(--text); font-size: 12px; line-height: 1.45; unicode-bidi: plaintext; }
+.note-reply svg { flex: none; margin-top: 2px; color: var(--agent); }

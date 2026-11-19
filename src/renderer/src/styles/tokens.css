@@ -24,6 +24,11 @@
   --agent: #2dd4bf; /* anything done by an AI agent over MCP */
   --agent-soft: rgba(45, 212, 191, 0.13);
   --make: #f26b21; /* a part that is made here, not bought */
+  /* Notes the person writes for the agent (brief 204): a purple of their own, apart from the agent's teal and every group's colour. */
+  --note: #c084fc;
+  --note-solid: #9333ea;
+  --note-soft: rgba(168, 85, 247, 0.16);
+  --note-line: rgba(192, 132, 252, 0.45);
   --make-soft: rgba(242, 107, 33, 0.15);
 
   /* the five standard groups of a robot (brief 48) */
@@ -175,6 +180,10 @@
   --agent: #0c9a8b;
   --agent-soft: rgba(12, 154, 139, 0.11);
   --make: #d9560f;
+  --note: #7e22ce;
+  --note-solid: #9333ea;
+  --note-soft: rgba(147, 51, 234, 0.1);
+  --note-line: rgba(126, 34, 206, 0.32);
   --make-soft: rgba(217, 86, 15, 0.11);
 
   --group-structure: #5b6b85;

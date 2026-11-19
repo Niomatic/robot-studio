@@ -4,6 +4,7 @@ import { MAIN_WINDOW } from '@core/windows';
 import { startServer, type FileKind, type StudioServer } from '../server/http';
 import { WindowLayout } from './layout';
 import { StudioWindows } from './windows';
+import { openVoiceTyping } from './voiceTyping';
 
 /**
  * Electron shell. It owns nothing but the windows: the project lives in the embedded
@@ -139,6 +140,8 @@ async function main(): Promise<void> {
       openWindow: (view, atCursor) => windows?.open(view, { atCursor }),
       focusWindow: (id) => windows?.focus(id),
       closeWindow: (id) => windows?.close(id),
+      // A note spoken in the desktop app (brief 204): Windows voice typing, on the field that has the focus.
+      dictate: openVoiceTyping,
     },
   });
   console.log(`[robot-studio] MCP server: ${server.info.mcpUrl}`);
