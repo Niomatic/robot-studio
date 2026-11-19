@@ -2401,6 +2401,29 @@ renderer of the part pictures (brief 203): a step's parts in colour with blue ed
 done alike in several sub-assemblies (a bearing into each of six legs) shown in the first of them. "اواتورز سیستم کنترلی" was taken
 as the apps and tools — the control system — of the last step, which stays as it was.
 
+Added by the owner on 2026-11-19 (a website for Robot Studio; numbered 215: 214 was taken the same day on main by the Build place.
+The domain was dictated "neomatic.com" — asked, the owner chose niomatic.com, the organisation's domain in their Cloudflare account;
+then, asked how the dashboard steps should be done: "میخوام خودت انجامش بدی! دسترسی بهت میدم" — do them yourself, I'll give access):
+
+215. **A static website for Robot Studio at niomatic.com, in a private repository of Niomatic, built and served by Cloudflare for free.**
+     - **Designed, modern and animated.** A page that introduces Robot Studio, with a very modern, professional design and
+       animation throughout.
+     - **Its own private repository in the Niomatic organisation.**
+     - **Cloudflare pulls it from GitHub, builds and serves it** — no paid service of any kind.
+     - **The domain shows it.**
+
+How it was taken: the site is **`Niomatic/website`** (private; locally `D:\Niomatic\website`), not part of this repository: one
+static page with no build step — `public/` (HTML, CSS, two scripts, the README's screenshots as WebP) — served by Cloudflare Workers
+static assets (`wrangler.jsonc`, Worker `niomatic-website`, free plan: static requests are not billed) on niomatic.com and
+www.niomatic.com, which before showed the owner's Pajuhaan site from Selldone (its one record, `A niomatic.com 34.117.142.64`
+proxied, was deleted; the domain's mail, MX, TXT and DKIM records and `shop.niomatic.com` were left as they were). Cloudflare
+builds every push to `main` itself (Workers Builds; Cloudflare's GitHub app is installed on Niomatic for this repository alone);
+`wrangler deploy` from the folder does the same by hand. It says, as the GitHub homepage does, that Robot Studio is in private
+development ("Release soon") and links to no repository. **At release, update the site in the same step as the GitHub homepage**
+(brief 213): link the repository, take "Release soon" out of the nav, the hero, the closing section and the share image
+(`public/assets/og.jpg`). Its screenshots are this repository's `docs/readme/*.jpg`; when those are taken again, the site's copies
+can be made again from them (its README says how).
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -3727,6 +3750,15 @@ On the Build place's steps (2026-11-19, brief 214; dictated, with a picture of i
 > اسمبلی ربات به نظرم اینترفیس خیلی بهتری رو میتونی پیاده کنی که خیلی شلوغ نباشه، مراحل و مرتب و تمیز مثلا بنویسه، حتی اگر لازم شد مثلا
 > یه لینک هایی داشته باشه که طرف دقیقا بفهمه، حالا پریویوی باز کنه، چیزی باز کنه براش. این رو میخوام که داشته باشه. یعنی مثلا برای بخش
 > قطعات حتما یه عکسی رندر سه‌بعدی چیزی برای از اون قطعه باشه، اینجوری که یارو بفهمه چه قطعه‌ای رو داره اسمبل میکنه.
+
+On a website for Robot Studio (2026-11-19, brief 215; dictated — "کلاد فلر" is Cloudflare, "پول میکنه" pulls, "neomatic.com" was
+taken, when asked, as niomatic.com):
+
+> ازت میخوام که یه سایت استاتیک درست کنی. قاعدتا تو گیت هاب خود نیوماتیک قرارش بده ولی پرایوت باشه. بعد برو توی کلاد فلر هم اون حالا
+> تنظیماتش و اینا رو انجام بده که خود کلاد فلر گیت هاب رو پول میکنه، بیلد میکنه، مجانی ها، هیچ سرویس پولی نمیخوام استفاده بکنه، پول میکنه
+> و اون سایت استاتیک رو بیلد میکنه و لود میکنه. میخوام سایتش رو طراحی کنی، بعد پروژهش رو توی ارگانیزیشن نیوماتیک هم بسازی پرایوت، بعد
+> کلاد فلر رو بهش وصل کنی، دامین رو تنظیم بکنی که neomatic.com، اون صفحه استاتیکی که خیلی دیزاین مدرن و حرفه‌ای و با انیمیشن و همه چی
+> داره برای معرفی این ربات استودیو رو لود کنه بیاره بالا.
 
 ---
 
