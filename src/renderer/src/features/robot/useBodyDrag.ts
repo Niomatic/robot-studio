@@ -1,10 +1,11 @@
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
-import { Plane, Raycaster, Vector2, Vector3, type Object3D } from 'three';
+import { Plane, Raycaster, Vector2, Vector3 } from 'three';
 import { chainTo, reach } from '@core/ik';
 import type { JointMate } from '@core/joints';
 import type { Vec3 } from '@core/types';
 import { useApp, useLookup } from '@/state/store';
+import { partOfHit } from '@/features/robot/batch/hit';
 import { continued, grabTravel } from '@/features/robot/bodyTravel';
 import { usePosePreview } from '@/features/robot/useJointPose';
 import { settingNow } from '@/state/settings';
@@ -16,12 +17,6 @@ export interface BodyDrag {
   onPointerDown(e: ThreeEvent<PointerEvent>): void;
   onPointerOver(e: ThreeEvent<PointerEvent>): void;
   onPointerOut(e: ThreeEvent<PointerEvent>): void;
-}
-
-/** The part a mesh belongs to (PartObject writes it on its group). */
-function partOf(object: Object3D | null): string | undefined {
-  for (let o = object; o; o = o.parent) if (o.userData.part) return o.userData.part as string;
-  return undefined;
 }
 
 /**
@@ -52,7 +47,7 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, carried: 
     [gl],
   );
 
-  const mine = (e: ThreeEvent<PointerEvent>) => carried.has(partOf(e.object) ?? '');
+  const mine = (e: ThreeEvent<PointerEvent>) => carried.has(partOfHit(e) ?? '');
   return {
     onPointerOver: (e) => !stop.current && mine(e) && cursorOn('grab'),
     onPointerOut: (e) => !stop.current && mine(e) && cursorOn(''),
@@ -66,7 +61,7 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, carried: 
       const from = new Vector2(e.nativeEvent.clientX, e.nativeEvent.clientY);
       const raycaster = new Raycaster();
       // Shift: the limb. Its joints, and the plane the grabbed point is dragged in (facing the camera).
-      const part = e.nativeEvent.shiftKey ? partOf(e.object) : undefined;
+      const part = e.nativeEvent.shiftKey ? partOfHit(e) : undefined;
       const limb = part ? chainTo(useApp.getState().project!, lookup, part) : [];
       const facing = new Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new Vector3()), grabbed);
       let reached: number[] | undefined;

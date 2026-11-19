@@ -1,25 +1,32 @@
 import { createContext, useContext } from 'react';
-import { Matrix4, Vector3, type Object3D } from 'three';
+import { Euler, Matrix4 } from 'three';
 import type { Pose } from '@core/joints';
 import { DEG2RAD } from '@core/math';
 
+/**
+ * What draws a part is told where the part stands: the matrix that takes the part's own frame into the robot's.
+ * The matrix is the layer's own and is used again for the next part: whoever is told copies what it needs.
+ */
+export type Put = (stands: Matrix4) => void;
+
 interface Placed {
-  object: Object3D;
+  put: Put;
   /** Where the project has the part; null until it has said. */
   base: Pose | null;
 }
 
 const same = (a: Pose, b: Pose): boolean => a.position.every((n, k) => n === b.position[k]) && a.rotation.every((n, k) => n === b.rotation[k]);
 
-const moved = new Matrix4();
-const scale = new Vector3();
+const stands = new Matrix4();
+const turned = new Euler();
 
 /**
  * Where the parts of one 3D view stand right now. A part is drawn once; after that it is
- * only moved — its transform is written straight onto its object, and the graphics card
- * does the rest. So a joint that is dragged, a motion that plays, the gizmo that carries a
- * group and the physics drive move the robot without React drawing anything again
- * (brief 175): nothing is rebuilt, nothing is laid out, a frame is asked for and that is all.
+ * only moved — its transform is written straight to what draws it (its own object, or its
+ * place among the copies of a batch), and the graphics card does the rest. So a joint that
+ * is dragged, a motion that plays, the gizmo that carries a group and the physics drive move
+ * the robot without React drawing anything again (brief 175): nothing is rebuilt, nothing
+ * is laid out, a frame is asked for and that is all.
  *
  * Two things can move a part away from where the project has it, and both are only shown,
  * never stored here: `poses` — where a preview has the parts — and `move`, a rigid move of
@@ -32,12 +39,17 @@ export class PoseLayer {
   /** Asks the view for a frame; the view sets it. */
   onChange: () => void = () => {};
 
-  /** A part's object joins the layer; the returned function takes it out again. */
-  mount(id: string, object: Object3D): () => void {
-    this.placed.set(id, { object, base: null });
-    return () => {
-      if (this.placed.get(id)?.object === object) this.placed.delete(id);
-    };
+  /**
+   * A part is drawn by something that is to be told where it stands. Whatever drew it before is no longer told;
+   * what the project said of the part stays known, so a part that only changes how it is drawn is not taken for a new one.
+   */
+  mount(id: string, put: Put): void {
+    this.placed.set(id, { put, base: this.placed.get(id)?.base ?? null });
+  }
+
+  /** That no longer draws the part. Nothing happens if something else has taken the part over meanwhile. */
+  unmount(id: string, put: Put): void {
+    if (this.placed.get(id)?.put === put) this.placed.delete(id);
   }
 
   /**
@@ -84,15 +96,12 @@ export class PoseLayer {
   private place(id: string): void {
     const entry = this.placed.get(id);
     if (!entry) return;
-    const { object } = entry;
     const pose = this.poses?.get(id) ?? entry.base;
     if (!pose) return;
     const { position, rotation } = pose;
-    object.position.set(position[0], position[1], position[2]);
-    object.rotation.set(rotation[0] * DEG2RAD, rotation[1] * DEG2RAD, rotation[2] * DEG2RAD);
-    if (!this.move?.ids.has(id)) return;
-    object.updateMatrix();
-    moved.multiplyMatrices(this.move.by, object.matrix).decompose(object.position, object.quaternion, scale);
+    stands.makeRotationFromEuler(turned.set(rotation[0] * DEG2RAD, rotation[1] * DEG2RAD, rotation[2] * DEG2RAD)).setPosition(position[0], position[1], position[2]);
+    if (this.move?.ids.has(id)) stands.premultiply(this.move.by);
+    entry.put(stands);
   }
 }
 

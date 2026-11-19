@@ -6,6 +6,7 @@ import { groupOf } from '@core/groups';
 import { DEG2RAD } from '@core/math';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { knownFace } from '@/three/topology';
+import { partOfHit } from '@/features/robot/batch/hit';
 import { FOV, standAt, standoff } from '@/features/robot/projection';
 import { faceOn, nearestSquare, panned, turned, viewable, viewDirection } from './orient';
 import { viewPointer, type ViewOp } from './viewBus';
@@ -23,8 +24,7 @@ const MS: Record<Exclude<ViewOp['kind'], 'hide' | 'show'>, number> = { view: 320
 /** Nearer than this (mm) the view does not zoom. */
 const NEAREST = 5;
 
-/** The part a thing of the scene belongs to, and whether it is drawn (a hidden part is in the scene, not shown). */
-const partOf = (o: THREE.Object3D | null): string | undefined => (o ? ((o.userData.part as string | undefined) ?? partOf(o.parent)) : undefined);
+/** Whether a thing of the scene is drawn (a hidden part is in the scene, not shown). */
 const shown = (o: THREE.Object3D | null): boolean => !o || (o.visible && shown(o.parent));
 
 /**
@@ -130,7 +130,7 @@ export function ViewKeys() {
       if (!r || !viewPointer.over) return [];
       ray.setFromCamera(new THREE.Vector2(((viewPointer.x - r.left) / r.width) * 2 - 1, -((viewPointer.y - r.top) / r.height) * 2 + 1), live.current.camera);
       return ray.intersectObjects(live.current.scene.children, true).flatMap((hit) => {
-        const id = partOf(hit.object);
+        const id = partOfHit(hit);
         return id ? [{ id, drawn: shown(hit.object) }] : [];
       });
     };

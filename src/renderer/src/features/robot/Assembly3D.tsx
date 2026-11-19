@@ -17,6 +17,8 @@ import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
 import { RealisticStudio, ViewRender } from '@/three/Studio';
 import { SCENE, STUDIO } from '@/three/theme';
 import { DetailsPanel } from '@/features/details/DetailsPanel';
+import { batched, type Shown } from '@/features/robot/batch/batches';
+import { PartBatch } from '@/features/robot/batch/PartBatch';
 import { Breadcrumb } from '@/features/robot/Breadcrumb';
 import { CameraRig, savedView } from '@/features/robot/CameraRig';
 import { GroupMover } from '@/features/robot/GroupMover';
@@ -49,9 +51,11 @@ const NO_IDS: ReadonlySet<string> = new Set();
  * `scope` shows one sub-assembly or one part alone, in a window of its own.
  * The Details panel lies over the view and never shifts it (brief 129): what is selected must not make the picture jump.
  *
- * It is built to stay fluid (brief 175): every part is drawn once and memoized, so a click draws again the two parts
- * whose look changed; and where the parts stand while something moves — a joint dragged, the gizmo, a motion, the
- * physics — is written onto their objects by the pose layer, without this component being drawn again at all.
+ * It is built to stay fluid (brief 175): the parts that are one module with one look are drawn together, as copies
+ * (PartBatch) — a draw for a shape, not for a part — so a click sorts the parts again and touches the two batches
+ * the clicked part left and joined; and where the parts stand while something moves — a joint dragged, the gizmo,
+ * a motion, the physics — is written to what draws them by the pose layer, without this component being drawn
+ * again at all.
  */
 export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; right?: number; scope?: RobotScope } = {}) {
   const project = useApp((s) => s.project)!;
@@ -68,6 +72,9 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
   const sim = useApp((s) => (scope ? null : s.simFrame));
   const simOn = sim !== null;
   const groupView = useApp((s) => s.groupView);
+  // Faces are picked on a part's exact solid, drawn by itself: while faces are picked, and for the part whose face stays picked.
+  const pickMode = useApp((s) => s.pickMode);
+  const pickedPart = useApp((s) => s.pickedFace?.partId);
   // How the robot is drawn (brief 135): the projection is the camera's, the display style the materials' and the lights'.
   const { projection, display } = useApp((s) => s.robotView);
   const realistic = display === 'realistic';
@@ -175,18 +182,29 @@ export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; rig
     [inFocus, selected, inAssembly, scopePart, lookup, groupView, flash, clashing],
   );
 
-  // Every solid part that is shown, each drawn once and kept: the list is made again when a look changes, and
-  // React then draws again only the parts whose look did (PartObject is memoized, and a look's materials are one object).
+  // Every solid part that is shown, sorted into batches of parts drawn alike and the few drawn by themselves: the
+  // part that shows its mounting points, and those whose faces are picked. The sorting is done again when a look
+  // changes; a batch whose parts are the same as before is not touched (PartBatch and PartObject are memoized).
+  const plan = useMemo(() => {
+    const shown = scoped.flatMap((part): Shown[] => {
+      const def = lookup(part.moduleId);
+      // A hidden group is not drawn at all (brief 48); the wires are drawn all at once, as one mesh (RobotWires).
+      return !def || part.route || groupView[groupOf(part, def)] === 'hidden' ? [] : [{ part, def, look: lookOf(part) }];
+    });
+    return batched(shown, ({ part, look }) => part.id === primary || part.id === scopePart || part.id === pickedPart || (pickMode && look !== 'ghost' && look !== 'faded'));
+  }, [scoped, lookup, groupView, lookOf, primary, scopePart, pickedPart, pickMode]);
   const solids = useMemo(
-    () =>
-      scoped.map((part) => {
-        const def = lookup(part.moduleId);
-        // A hidden group is not drawn at all (brief 48); the wires are drawn all at once, as one mesh (RobotWires).
-        if (!def || part.route || groupView[groupOf(part, def)] === 'hidden') return null;
-        const look = lookOf(part);
-        return <PartObject key={part.id} part={part} def={def} look={look} style={drawn(display, look, theme)} showPorts={part.id === primary || part.id === scopePart} />;
-      }),
-    [scoped, lookup, groupView, lookOf, display, theme, primary, scopePart],
+    () => (
+      <>
+        {plan.alone.map(({ part, def, look }) => (
+          <PartObject key={part.id} part={part} def={def} look={look} style={drawn(display, look, theme)} showPorts={part.id === primary || part.id === scopePart} />
+        ))}
+        {plan.batches.map((batch) => (
+          <PartBatch key={batch.key} def={batch.def} look={batch.look} style={drawn(display, batch.look, theme)} hidden={batch.hidden} parts={batch.parts} />
+        ))}
+      </>
+    ),
+    [plan, display, theme, primary, scopePart],
   );
   const wires = useMemo(
     () =>
