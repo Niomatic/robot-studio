@@ -569,6 +569,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'workshop.choose': (p: { shop: Shop; id: string | null }) => workshop.choose(p.shop, p.id ?? null),
     'workshop.setCalibration': (p: { id: string; calibration: Record<string, unknown> }) => workshop.setCalibration(String(p?.id), p?.calibration ?? {}).machine,
     'workshop.removeCalibration': (p: { id: string; material: string }) => workshop.removeCalibration(String(p?.id), String(p?.material)),
+    'workshop.setMaterial': async (p: { id: string; setting: Record<string, unknown> }) => {
+      await slicer.checkPrintProfile(workshop.machine(String(p?.id)), typeof p?.setting?.print_profile === 'string' ? p.setting.print_profile : undefined);
+      return workshop.setMaterialSetting(String(p?.id), p?.setting ?? {}).machine;
+    },
+    'workshop.removeMaterial': (p: { id: string; material: string; thickness_mm?: number }) => workshop.removeMaterialSetting(String(p?.id), String(p?.material), typeof p?.thickness_mm === 'number' ? p.thickness_mm : undefined),
     'workshop.gauge': async () => {
       if (!hooks.pickSaveFile) return workshop.writeGauge();
       const path = await hooks.pickSaveFile('calibration-gauge.stl', 'stl');

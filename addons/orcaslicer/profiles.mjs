@@ -12,7 +12,7 @@ const FORMAT = 2;
 const VECTOR = 0x4000;
 
 /** The values this reader keeps; every other option is read past. */
-const KEPT = new Set(['printer_model', 'printer_variant', 'nozzle_diameter', 'printable_area', 'printable_height', 'compatible_printers', 'filament_type', 'default_bed_type']);
+const KEPT = new Set(['printer_model', 'printer_variant', 'nozzle_diameter', 'printable_area', 'printable_height', 'compatible_printers', 'filament_type', 'default_bed_type', 'cool_plate_temp', 'eng_plate_temp', 'hot_plate_temp', 'textured_plate_temp', 'textured_cool_plate_temp', 'supertack_plate_temp']);
 
 /**
  * A preset as its file holds it: its own values of the kept keys, nothing inherited.
@@ -103,8 +103,11 @@ function value(r, type, enums, keep) {
       if (!keep) return r.skip(n * 8);
       return Array.from({ length: n }, () => r.f64());
     }
-    case 2 + VECTOR:
-      return r.skip(r.count() * 4);
+    case 2 + VECTOR: {
+      const n = r.count();
+      if (!keep) return r.skip(n * 4);
+      return Array.from({ length: n }, () => r.i32());
+    }
     case 3 + VECTOR:
       return r.texts();
     case 5 + VECTOR:
@@ -237,6 +240,15 @@ export function printers(file, model, variant) {
     out.push({ name: machine.name, ...(area.length > 2 ? { bed_mm: [span(0), span(1)] } : {}), ...(height > 0 ? { height_mm: height } : {}) });
   }
   return out;
+}
+
+/**
+ * A filament profile's kept values with what it inherits — from the vendor's own filaments and the filament library's.
+ * @param {VendorFile} file
+ * @param {VendorFile | undefined} library
+ */
+export function filamentValues(file, library, name) {
+  return resolver(file.filaments, library?.filaments ?? [])(name);
 }
 
 /**

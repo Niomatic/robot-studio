@@ -6,6 +6,7 @@ import { PLATFORM_INFO } from '@core/extensions';
 import { MAKING_OP } from '@core/making';
 import { GUIDED_SHOPS, processGuide } from '@core/processGuides';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
+import { materialSettingText } from '@core/materialSettings';
 import { EMPTY_WORKSHOP, calibrationText, compensation } from '@core/workshop';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
@@ -63,6 +64,8 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
             notFitting: s.parts.filter((p) => p.fit.fits !== 'yes').map((p) => ({ part: p.name, fits: p.fit.fits, why: p.fit.text })),
             ...(s.unknownMaterials.length ? { materialsNotSetUp: s.unknownMaterials } : {}),
             calibrations: s.calibrations.map((c) => ({ material: c.material, source: c.source, says: calibrationText(c), slicer: compensation(c) })),
+            // How the machine works the materials of these parts (set_machine_material): what is set on it, or what its slicer is told.
+            materialSettings: s.settings.map((m) => materialSettingText(s.machine!.kind, m)),
           })),
           guides: 'get_process_guide gives the design rules of each shop: read the one a part is made in before designing it.',
         },

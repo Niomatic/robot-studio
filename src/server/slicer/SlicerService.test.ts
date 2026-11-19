@@ -152,6 +152,29 @@ describe.skipIf(!exe)('with PrusaSlicer', () => {
     await expect(slicer.slice('bearing.ball.608zz')).rejects.toThrow(/not a 3D-printed part/);
   }, 300_000);
 
+  it('lays the printer\'s setting for the part\'s material over its profiles: temperatures, flow, fan, retraction, the structure and a print profile of its own', async () => {
+    const prints = (await slicer.profiles({ vendor: 'PrusaResearch', model: 'MK4S', variant: '0.4' })).prints;
+    const other = prints.find((p) => p !== MK4S.print && p.startsWith('0.20mm'))!;
+    workshop.setMaterialSetting('mk4s', { material: 'PETG', source: 'tested', values: { nozzle_c: 245, bed_c: 85, flow: 0.95, fan_pct: 40, max_flow_mm3s: 8, retract_mm: 0.6 }, print: { infill: 0.35, brim_mm: 4 }, print_profile: other });
+    const sliced = await slicer.slice('t.bar', { machine: 'mk4s' });
+    expect(sliced.print).toBe(other);
+    const gcode = readFileSync(sliced.path, 'utf8');
+    for (const line of ['; temperature = 245', '; first_layer_temperature = 245', '; bed_temperature = 85', '; first_layer_bed_temperature = 85', '; extrusion_multiplier = 0.95', '; min_fan_speed = 40', '; max_fan_speed = 40', '; filament_max_volumetric_speed = 8', '; filament_retract_length = 0.6', `; print_settings_id = ${other}`]) expect(gcode).toContain(line);
+    // The material's structure under the part's own: the bar's own infill wins, the material's brim is laid. The heaters are set as said.
+    expect(gcode).toMatch(/^; fill_density = 20%$/m);
+    expect(gcode).toMatch(/^; brim_width = 4$/m);
+    expect(gcode).toMatch(/^M104 S245/m);
+    expect(gcode).toMatch(/^M140 S85/m);
+    // A printer without profiles of its maker takes them too, over its generic profile.
+    workshop.setMachine({ name: 'Bench printer', kind: 'printer', size: [220, 220, 250], materials: ['PETG'] });
+    workshop.setMaterialSetting('bench-printer', { material: 'PETG', source: 'estimated', values: { nozzle_c: 235, bed_c: 75 } });
+    const generic = await slicer.slice('t.bar', { machine: 'bench-printer' });
+    expect(generic.generic).toBe(true);
+    expect(readFileSync(generic.path, 'utf8')).toMatch(/^; temperature = 235$/m);
+    workshop.removeMachine('bench-printer');
+    workshop.removeMaterialSetting('mk4s', 'PETG');
+  }, 300_000);
+
   it('finds a printer\'s maker profiles by itself from its name, when its bed agrees — and asks nobody', async () => {
     // Named as its maker names it, with the bed that model has: its own profiles, chosen by the studio.
     workshop.setMachine({ name: 'The big one', kind: 'printer', model: 'Original Prusa MK4S', size: [250, 210, 220], nozzle_mm: 0.4, materials: ['PETG'] });
@@ -276,6 +299,20 @@ describe.skipIf(!orca)('with the OrcaSlicer add-on added, and OrcaSlicer', () =>
     // Not said any more, the studio chooses again.
     workshop.setMachine({ id: 'desk-p1s', plate: null });
     expect(slicePlan(store.lookup('t.bar')!, workshop.machine('desk-p1s'))).toMatchObject({ key: before!.key });
+  }, 300_000);
+
+  it('lays the printer\'s setting for the material over the filament profile — the bed\'s temperature for the plate it is sliced for', async () => {
+    workshop.setMaterialSetting('desk-p1s', { material: 'PETG', source: 'tested', values: { nozzle_c: 250, bed_c: 75, flow: 0.96, fan_pct: 30, retract_mm: 0.6 } });
+    const sliced = await slicer.slice('t.bar', { machine: 'desk-p1s' });
+    expect(sliced.plate).toBe('Textured PEI Plate');
+    expect(sliced.options).toEqual(expect.arrayContaining(['nozzle_temperature=250', 'nozzle_temperature_initial_layer=250', 'textured_plate_temp=75', 'textured_plate_temp_initial_layer=75', 'filament_flow_ratio=0.96', 'fan_min_speed=30', 'fan_max_speed=30', 'filament_retraction_length=0.6']));
+    const gcode = readFileSync(sliced.path, 'utf8');
+    for (const line of ['; nozzle_temperature = 250', '; textured_plate_temp = 75', '; filament_flow_ratio = 0.96', '; fan_max_speed = 30', '; filament_retraction_length = 0.6']) expect(gcode).toContain(line);
+    // A plate the filament is not printed on stays refused: the setting does not make PETG a cool plate's.
+    workshop.setMachine({ id: 'desk-p1s', plate: 'Cool Plate' });
+    await expect(slicer.slice('t.bar', { machine: 'desk-p1s' })).rejects.toThrow(/is not printed on the Cool Plate/);
+    workshop.setMachine({ id: 'desk-p1s', plate: null });
+    workshop.removeMaterialSetting('desk-p1s', 'PETG');
   }, 300_000);
 
   it('slices for a printer of another maker, whose G-code says its time at the end', async () => {

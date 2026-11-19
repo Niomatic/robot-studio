@@ -89,7 +89,7 @@ export class PrusaSlicer implements SlicerProgram {
   /** Slices one part into G-code. Resolves with what the slicer warned of; rejects with what it refused. */
   async slice(job: SliceJob): Promise<Sliced> {
     // The part's settings and the one number its printer's calibration comes to, as PrusaSlicer's options.
-    const laid = sliceOptions(job.print, job.compensation?.xy_mm);
+    const laid = sliceOptions(job.print, job.compensation?.xy_mm, job.filament_settings);
     let args: string[];
     let where: string;
     if ('vendor' in job.setup) {

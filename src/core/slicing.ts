@@ -1,3 +1,4 @@
+import type { FilamentSettings } from './materialSettings';
 import type { PrintSettings } from './types';
 
 /**
@@ -263,8 +264,17 @@ export function xyCompensationText(c: XyCompensation): string {
  * The options a part's own print settings and its printer's calibration lay over the slicer's profiles. A setting the
  * part leaves out is the profile's. The face on the bed is not here: the part is turned before it is handed over.
  */
-export function sliceOptions(print: PrintSettings | undefined, xy_mm?: number): string[] {
+export function sliceOptions(print: PrintSettings | undefined, xy_mm?: number, filament?: FilamentSettings): string[] {
   const out: string[] = [];
+  // The printer's setting for the material, over its filament profile: PrusaSlicer's own option for each.
+  if (filament?.nozzle_c !== undefined) out.push('--temperature', String(filament.nozzle_c));
+  if (filament?.first_layer_c !== undefined || filament?.nozzle_c !== undefined) out.push('--first-layer-temperature', String(filament.first_layer_c ?? filament.nozzle_c));
+  if (filament?.bed_c !== undefined) out.push('--bed-temperature', String(filament.bed_c), '--first-layer-bed-temperature', String(filament.bed_c));
+  if (filament?.flow !== undefined) out.push('--extrusion-multiplier', String(filament.flow));
+  // The fan at that speed throughout, once it is on: its least and most the same.
+  if (filament?.fan_pct !== undefined) out.push('--min-fan-speed', String(filament.fan_pct), '--max-fan-speed', String(filament.fan_pct));
+  if (filament?.max_flow_mm3s !== undefined) out.push('--filament-max-volumetric-speed', String(filament.max_flow_mm3s));
+  if (filament?.retract_mm !== undefined) out.push('--filament-retract-length', String(filament.retract_mm));
   if (print?.layer_mm !== undefined) out.push('--layer-height', String(print.layer_mm));
   if (print?.walls !== undefined) out.push('--perimeters', String(print.walls));
   if (print?.infill !== undefined) out.push('--fill-density', `${Math.round(print.infill * 100)}%`);

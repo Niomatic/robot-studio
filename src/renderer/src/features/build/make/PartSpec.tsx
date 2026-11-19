@@ -1,8 +1,9 @@
-import { CircleCheck, Crosshair, Loader, Ruler, Slice, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Crosshair, FlaskConical, Loader, Ruler, Slice, TriangleAlert } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { refRanges, type MakeGroup, type MakeItem, type PartFit } from '@core/build';
 import { TOLERANCE_CLASS_LABEL } from '@core/drawing/tolerance';
 import { MAKING_OP } from '@core/making';
+import { materialSettingFor, materialValuesText, slotText } from '@core/materialSettings';
 import type { ModuleDef } from '@core/types';
 import type { Machine } from '@core/workshop';
 import { DrawingDialog } from '@/features/inspector/sections/Drawing';
@@ -92,6 +93,7 @@ export function PartSpec({ item, group, def, fit, machine, printer }: { item: Ma
         ) : (
           <p className="mk-muted">The workshop has no machine for it yet: nothing checks that it fits one.</p>
         )}
+        {machine && group.material && <MaterialLine machine={machine} material={group.material} sheet={item.sheet_mm} />}
         {printer && <Slicing item={item} printer={printer} />}
         <div className="mk-spec-actions">
           <button
@@ -112,6 +114,31 @@ export function PartSpec({ item, group, def, fit, machine, printer }: { item: Ma
       </section>
       {drawing && def && <DrawingDialog def={def} onClose={() => setDrawing(false)} />}
     </div>
+  );
+}
+
+/**
+ * How the machine works the part's material (brief 207): the setting for its sheet's thickness, else for the material —
+ * for a printer what its slicer is told, for a laser, a mill or a lathe what is set on the machine. None yet: the way to it.
+ */
+function MaterialLine({ machine, material, sheet }: { machine: Machine; material: string; sheet?: number }) {
+  const open = useApp((s) => s.setWorkshopDialog);
+  const setting = materialSettingFor(machine.materialSettings, material, sheet);
+  const slot = slotText({ material, ...(sheet !== undefined && machine.kind === 'laser' ? { thickness_mm: sheet } : {}) });
+  return setting ? (
+    <p className="mk-setting" title={setting.note}>
+      <FlaskConical size={13} />
+      <span>
+        <b>{slotText(setting)}</b> {materialValuesText(machine.kind, setting)} <em className={`mk-setting-src ${setting.source}`}>{setting.source}</em>
+      </span>
+    </p>
+  ) : (
+    <p className="mk-muted">
+      {machine.name} has no setting for {slot} yet{machine.kind === 'printer' ? ': its slicer profile decides' : ''}.{' '}
+      <button className="bd-link" onClick={() => open({ machine: machine.id, tab: 'materials' })}>
+        Set it up
+      </button>
+    </p>
   );
 }
 

@@ -31,7 +31,7 @@ import { client } from '@/state/api';
 import { openPopup } from '@/state/popups';
 
 /** Where the Workshop dialog opens: on a machine and one of its tabs, or on adding a machine of a kind. */
-export type WorkshopOpen = { machine?: string; tab?: 'calibration' | 'slicer'; adding?: MachineKind };
+export type WorkshopOpen = { machine?: string; tab?: 'calibration' | 'materials' | 'slicer'; adding?: MachineKind };
 
 export type TransformMode = 'translate' | 'rotate';
 /** What the drawer under the workspace shows; null = closed. */

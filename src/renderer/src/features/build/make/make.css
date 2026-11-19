@@ -140,3 +140,11 @@
   .mk-spec-col:last-child { grid-column: 1 / -1; }
 }
 .mk-slice .wk-slice > span:first-of-type { flex: 1 1 0; min-width: 150px; }
+
+/* How the machine works the part's material (brief 207). */
+.mk-setting { display: flex; align-items: flex-start; gap: 7px; margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+.mk-setting svg { flex: none; margin-top: 2px; color: var(--accent); }
+.mk-setting b { color: var(--text); font-weight: 600; margin-right: 3px; }
+.mk-setting-src { margin-left: 4px; padding: 0 6px; border-radius: 8px; font-style: normal; font-size: 10.5px; font-weight: 650; }
+.mk-setting-src.tested { background: var(--ok-soft); color: var(--ok); }
+.mk-setting-src.estimated { background: var(--agent-soft); color: var(--agent); }

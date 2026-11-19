@@ -255,6 +255,16 @@ export class SlicerService extends EventEmitter {
   }
 
   /**
+   * A print profile a material's setting names for a printer (brief 207): refused when the printer's slicer is here and
+   * has no such print profile for its printer profile. While the slicer is not installed it cannot be checked, and is kept.
+   */
+  async checkPrintProfile(machine: Machine, name: string | undefined): Promise<void> {
+    if (!name || !machine.slicer) return;
+    const prints = await this.choices(machine.slicer).then((c) => c.prints.map((p) => p.name)).catch(() => undefined);
+    if (prints && !prints.includes(name)) throw new Error(`"${name}" is not a print profile of "${machine.slicer.printer}". Print profiles: ${prints.slice(0, 40).join(', ')}.`);
+  }
+
+  /**
    * The maker's profiles of a printer, found by the studio itself: the model its name says, in the variant of its nozzle,
    * whose printer profile states the bed the machine has — so a likeness of names alone never decides. Then the 0.2 mm
    * print profile and, for each material, the filament profile most likely meant. Undefined when it is not sure.
@@ -341,8 +351,9 @@ export class SlicerService extends EventEmitter {
       const filament = suggestFilament(made.material, choices?.prints.find((p) => p.name === machine.slicer!.print)?.filaments ?? []);
       if (filament) machine = this.workshop.setMachine({ id: machine.id, slicer: { ...machine.slicer, filaments: { ...machine.slicer.filaments, [made.material]: filament } } });
     }
-    const setup = machine.slicer;
     const plan = slicePlan(def, machine)!;
+    // A material's setting may name a print profile of its own (a slower one for a flexible filament).
+    const setup = machine.slicer && plan.printProfile ? { ...machine.slicer, print: plan.printProfile } : machine.slicer;
     if (setup && !plan.filament) throw new Error(`${machine.name} names no filament profile for ${made.material ?? 'a part without a material'}. Choose one in Build → Workshop → ${machine.name} → Slicer (agents: set_machine slicer.filaments).`);
     const features = def.solid.features;
     // A printer that names no profiles of its maker is sliced for all the same: a generic profile from its own numbers,
@@ -363,7 +374,7 @@ export class SlicerService extends EventEmitter {
       mkdirSync(dirname(out), { recursive: true });
       const generic = { name: machine.name, size: machine.size, nozzle_mm: machine.nozzle_mm, firmware: machine.firmware, start_gcode: machine.start_gcode, end_gcode: machine.end_gcode };
       // The part's settings and its printer's calibration go to the slicer as they are: each slicer says them in its own words.
-      const sliced = await slicer.slice({ setup: setup ?? generic, filament, stl: model, out, ...(plan.print ? { print: plan.print } : {}), ...(plan.compensation ? { compensation: plan.compensation } : {}), ...(plan.plate ? { plate: plan.plate } : {}), signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
+      const sliced = await slicer.slice({ setup: setup ?? generic, filament, stl: model, out, ...(plan.print ? { print: plan.print } : {}), ...(plan.compensation ? { compensation: plan.compensation } : {}), ...(plan.filament_settings ? { filament_settings: plan.filament_settings } : {}), ...(plan.plate ? { plate: plan.plate } : {}), signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
       job.check();
       if (!existsSync(out)) throw new Error(`${slicerName(core)} said it sliced ${def.name} and wrote no file.`);
       const result: SliceResult = { moduleId, machine: machine.id, printer: setup?.printer ?? `Generic profile of ${machine.name}`, print: setup?.print ?? 'PrusaSlicer\'s defaults', filament, path: out, at: new Date().toISOString(), key: plan.key, options: sliced.options ?? [], warnings: sliced.warnings, ...(setup ? {} : { generic: true }), ...(core !== PRUSASLICER.id ? { core } : {}), ...(sliced.plate ? { plate: sliced.plate } : {}), ...(made.material ? { material: made.material } : {}), ...sliceSummary(ends(out)) };

@@ -1,3 +1,4 @@
+import { filamentSettings, materialSettingFor, type FilamentSettings, type MaterialSetting } from '../materialSettings';
 import { SHOPS, type Shop } from '../shops';
 import { coreOf, filamentFor, slicerSpec, twoCompensation, xyCompensation, type Compensation, type TwoCompensation, type XyCompensation } from '../slicing';
 import type { PrintSettings, ModuleDef } from '../types';
@@ -28,6 +29,8 @@ export interface ShopMachine {
   unknownMaterials: string[];
   /** The machine's calibration for each material of this shop's parts that has one. */
   calibrations: Calibration[];
+  /** The machine's setting for each material (and sheet thickness) of this shop's parts that has one. */
+  settings: MaterialSetting[];
 }
 
 /** Every shop that has parts and can have a machine, with the machine it is made on. */
@@ -47,6 +50,7 @@ export function shopMachines(make: MakeGroup[], workshop: Workshop): ShopMachine
       // A machine that lists no material says nothing about materials: nothing is missing.
       unknownMaterials: machine && known.size ? materials.filter((m) => !known.has(m.toLowerCase())) : [],
       calibrations: machine ? materials.flatMap((m) => calibrationFor(machine, m) ?? []) : [],
+      settings: machine ? [...new Set(groups.flatMap((g) => g.items.flatMap((i) => materialSettingFor(machine.materialSettings, g.material, i.sheet_mm) ?? [])))] : [],
     });
   }
   return out;
@@ -67,8 +71,14 @@ export interface SlicePlan {
   compensation?: Compensation;
   /** The bed plate said to be on the printer, where its slicer names plates: the part is then sliced for it and no other. */
   plate?: string;
-  /** The part's own print settings, which the slicer lays over its profiles in its own words. */
+  /** The part's print settings — its material's on this printer, then its own over them — which the slicer lays over its profiles in its own words. */
   print?: PrintSettings;
+  /** The printer's setting for the part's material: temperatures, flow, fan, retraction as the slicer is told them. */
+  filament_settings?: FilamentSettings;
+  /** A print profile the material's setting names instead of the printer's own. */
+  printProfile?: string;
+  /** The material's setting it comes from. */
+  setting?: MaterialSetting;
   /** Names the part as it is, its settings and the printer's setup: a slice made under another word is out of date. */
   key: string;
   /** The printer names no profiles of its maker: a generic profile is made from its own numbers. */
@@ -80,7 +90,12 @@ export function slicePlan(def: Pick<ModuleDef, 'solid' | 'manufacturing'>, machi
   if (machine.kind !== 'printer') return undefined;
   const setup = machine.slicer;
   const material = def.manufacturing?.material;
-  const print = def.manufacturing?.print;
+  // The material's print structure on this printer, and the part's own settings over it.
+  const setting = materialSettingFor(machine.materialSettings, material);
+  const own = def.manufacturing?.print;
+  const print = setting?.print || own ? { ...setting?.print, ...own } : undefined;
+  const filament_settings = filamentSettings(setting);
+  const printProfile = setup ? setting?.print_profile : undefined;
   const filament = setup ? filamentFor(setup, material) : undefined;
   const calibration = calibrationFor(machine, material);
   const off = calibration ? compensation(calibration) : undefined;
@@ -92,7 +107,7 @@ export function slicePlan(def: Pick<ModuleDef, 'solid' | 'manufacturing'>, machi
   const both = off && two ? twoCompensation(off) : undefined;
   const told: Compensation | undefined = xy?.xy_mm ? { xy_mm: xy.xy_mm } : both && (both.hole_mm || both.contour_mm) ? both : undefined;
   const plate = spec?.plates?.length ? machine.plate : undefined;
-  const profiles = setup ? [core, plate ?? null, setup.printer, setup.print, filament ?? null] : ['generic', machine.size, machine.nozzle_mm ?? null, machine.firmware ?? null, machine.start_gcode ?? null, machine.end_gcode ?? null, material ?? null];
-  const key = JSON.stringify([def.solid?.derived?.hash ?? def.solid?.features ?? null, print ?? null, told ?? null, ...profiles]);
-  return { ...(filament ? { filament } : {}), ...(xy ? { xy } : {}), ...(both ? { both } : {}), ...(told ? { compensation: told } : {}), ...(plate ? { plate } : {}), ...(print ? { print } : {}), key, ...(setup ? {} : { generic: true }) };
+  const profiles = setup ? [core, plate ?? null, setup.printer, printProfile ?? setup.print, filament ?? null] : ['generic', machine.size, machine.nozzle_mm ?? null, machine.firmware ?? null, machine.start_gcode ?? null, machine.end_gcode ?? null, material ?? null];
+  const key = JSON.stringify([def.solid?.derived?.hash ?? def.solid?.features ?? null, print ?? null, told ?? null, ...profiles, ...(filament_settings ? [filament_settings] : [])]);
+  return { ...(filament ? { filament } : {}), ...(xy ? { xy } : {}), ...(both ? { both } : {}), ...(told ? { compensation: told } : {}), ...(plate ? { plate } : {}), ...(print ? { print } : {}), ...(filament_settings ? { filament_settings } : {}), ...(printProfile ? { printProfile } : {}), ...(setting ? { setting } : {}), key, ...(setup ? {} : { generic: true }) };
 }

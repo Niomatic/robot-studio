@@ -13,7 +13,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { bedType, choices, printers, readVendor } from './profiles.mjs';
+import { bedType, choices, filamentValues, printers, readVendor } from './profiles.mjs';
 
 /** The vendor file every other vendor's filaments may inherit from: it is installed beside each of them. */
 const LIBRARY = 'OrcaFilamentLibrary';
@@ -39,6 +39,16 @@ const WRONG_PLATE = -61;
  * one the filament takes.
  */
 const PLATES = ['Textured PEI Plate', 'High Temp Plate', 'Cool Plate', 'Engineering Plate'];
+
+/** The bed's temperature on each plate, as a filament profile holds it; 0 there means the filament is not printed on that plate. */
+const PLATE_TEMP = {
+  'Cool Plate': 'cool_plate_temp',
+  'Engineering Plate': 'eng_plate_temp',
+  'High Temp Plate': 'hot_plate_temp',
+  'Textured PEI Plate': 'textured_plate_temp',
+  'Textured Cool Plate': 'textured_cool_plate_temp',
+  'Supertack Plate': 'supertack_plate_temp',
+};
 
 /** What it writes before a message: the function it comes from. */
 const said = (text) =>
@@ -110,6 +120,38 @@ export function options(print, compensation) {
   if (compensation?.contour_mm) set('xy_contour_compensation', compensation.contour_mm);
   return out;
 }
+
+/**
+ * The printer's own setting for the part's material (temperatures, flow, fan, retraction) as OrcaSlicer's filament
+ * settings, each as "key=value", laid over the filament profile. The bed's temperature is set for the plate the part is
+ * sliced for, and only where the profile prints on that plate (`printedOn`): a plate it refuses stays refused.
+ * @param {{ nozzle_c?: number, first_layer_c?: number, bed_c?: number, flow?: number, fan_pct?: number, max_flow_mm3s?: number, retract_mm?: number } | undefined} f
+ * @param {string} [plate]
+ */
+export function filamentOptions(f, plate, printedOn = true) {
+  const out = [];
+  const set = (key, value) => out.push(`${key}=${value}`);
+  if (f?.nozzle_c !== undefined) set('nozzle_temperature', f.nozzle_c);
+  if (f?.first_layer_c !== undefined || f?.nozzle_c !== undefined) set('nozzle_temperature_initial_layer', f.first_layer_c ?? f.nozzle_c);
+  const bed = plate ? PLATE_TEMP[plate] : undefined;
+  // 0 would say "not printed on this plate": an unheated bed is the profile's to say.
+  if (f?.bed_c && bed && printedOn) {
+    set(bed, f.bed_c);
+    set(`${bed}_initial_layer`, f.bed_c);
+  }
+  if (f?.flow !== undefined) set('filament_flow_ratio', f.flow);
+  // The fan at that speed throughout, once it is on: its least and most the same.
+  if (f?.fan_pct !== undefined) {
+    set('fan_min_speed', f.fan_pct);
+    set('fan_max_speed', f.fan_pct);
+  }
+  if (f?.max_flow_mm3s !== undefined) set('filament_max_volumetric_speed', f.max_flow_mm3s);
+  if (f?.retract_mm !== undefined) set('filament_retraction_length', f.retract_mm);
+  return out;
+}
+
+/** "key=value" options as a filament preset's own values: each a list of one, as OrcaSlicer writes a filament's options. */
+const filamentOwn = (list) => Object.fromEntries(list.map((option) => [option.slice(0, option.indexOf('=')), [option.slice(option.indexOf('=') + 1)]]));
 
 /** "key=value" options as the settings they are. */
 export const settings = (list) => Object.fromEntries(list.map((option) => [option.slice(0, option.indexOf('=')), option.slice(option.indexOf('=') + 1)]));
@@ -234,10 +276,19 @@ class Engine {
     };
     const out = join(dirname(job.stl), `orca-${token}`);
     mkdirSync(out, { recursive: true });
+    // Whether the filament profile is printed on a plate: its bed temperature there is not 0.
+    const values = job.filament_settings ? filamentValues(this.file(setup.vendor), setup.vendor === LIBRARY || !existsSync(this.path(LIBRARY)) ? undefined : this.file(LIBRARY), job.filament) : {};
+    const printedOn = (plate) => {
+      const held = values[PLATE_TEMP[plate]];
+      return held === undefined || Number(Array.isArray(held) ? held[0] : held) > 0;
+    };
+    const filamentLaid = (plate) => filamentOptions(job.filament_settings, plate, printedOn(plate));
     const presets = [preset('machine', setup.printer), preset('process', setup.print, settings(laid)), preset('filament', job.filament)];
     try {
+      // The filament preset is written for the plate each attempt is for: the bed's temperature is that plate's.
       const attempt = (plate, turning) =>
-        run(this.program.exe, ['--datadir', data, '--slice', '0', '--curr-bed-type', plate, ...(turning ? ['--allow-rotations'] : []), '--load-settings', `${presets[0]};${presets[1]}`, '--load-filaments', presets[2], '--outputdir', out, job.stl], { timeoutMs: 45 * 60_000, signal: job.signal });
+        (preset('filament', job.filament, filamentOwn(filamentLaid(plate))),
+        run(this.program.exe, ['--datadir', data, '--slice', '0', '--curr-bed-type', plate, ...(turning ? ['--allow-rotations'] : []), '--load-settings', `${presets[0]};${presets[1]}`, '--load-filaments', presets[2], '--outputdir', out, job.stl], { timeoutMs: 45 * 60_000, signal: job.signal }));
       job.onProgress?.(0.1, 'OrcaSlicer is slicing');
       // Windows gives the exit code without its sign.
       const code = (n) => (n !== null && n > 0x7fffffff ? n - 0x100000000 : n);
@@ -264,7 +315,7 @@ class Engine {
         throw new Error(r.timedOut ? 'OrcaSlicer did not finish within 45 minutes.' : OUTSIDE.includes(ended ?? 0) ? `It does not fit the print volume of "${setup.printer}" as it is turned onto the bed.` : wrongPlate ?? `OrcaSlicer refused it: ${why}`);
       }
       copyFileSync(gcode, job.out);
-      return { warnings: said(r.stderr), plate, options: laid };
+      return { warnings: said(r.stderr), plate, options: [...laid, ...filamentLaid(plate)] };
     } finally {
       for (const file of presets) rmSync(file, { force: true });
       rmSync(out, { recursive: true, force: true });

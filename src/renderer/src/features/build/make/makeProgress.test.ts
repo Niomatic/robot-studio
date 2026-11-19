@@ -4,7 +4,7 @@ import type { Machine } from '@core/workshop';
 import { makeProgress, nextCheck } from './makeProgress';
 
 const printer = { id: 'm1', kind: 'printer', name: 'Prusa MK4', size: [250, 210, 220], materials: [], calibrations: [] } as unknown as Machine;
-const shop = (machine?: Machine, fits: 'yes' | 'no' = 'yes'): ShopMachine => ({ shop: '3d-print', ...(machine ? { machine } : {}), choices: machine ? [machine] : [], parts: machine ? [{ moduleId: 'a', name: 'Top plate', fit: { fits, ...(fits === 'no' ? { text: 'too large' } : {}) } as never }] : [], unknownMaterials: [], calibrations: [] });
+const shop = (machine?: Machine, fits: 'yes' | 'no' = 'yes'): ShopMachine => ({ shop: '3d-print', ...(machine ? { machine } : {}), choices: machine ? [machine] : [], parts: machine ? [{ moduleId: 'a', name: 'Top plate', fit: { fits, ...(fits === 'no' ? { text: 'too large' } : {}) } as never }] : [], unknownMaterials: [], calibrations: [], settings: [] });
 
 describe('the path of the Make step', () => {
   it('asks first for what the parts leave unsaid', () => {

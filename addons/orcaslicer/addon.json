@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "id": "robotstudio.orcaslicer",
   "name": "OrcaSlicer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Slices printed parts with OrcaSlicer, for the printers PrusaSlicer has no profiles of — Bambu Lab's among those of some seventy makers: their own profiles, read from OrcaSlicer's own files; a number each for holes and outsides, so a calibration is met in full; and the bed plate named. OrcaSlicer itself is a program of its own, installed from its pinned official release when you ask for it. No file sliced with it has been printed.",
   "publisher": "Robot Studio",
   "license": "As Robot Studio",
@@ -12,13 +12,13 @@
   "files": [
     {
       "path": "index.mjs",
-      "bytes": 14815,
-      "sha256": "8cb4590e6a9aef37a060255b823cb12ba5bd82a50f2e096fd79efb8d1a054ceb"
+      "bytes": 17916,
+      "sha256": "eb472610dc1e674fcc672641475f0b506b4a5dd011f14a90abf1bd7e288dc961"
     },
     {
       "path": "profiles.mjs",
-      "bytes": 11218,
-      "sha256": "3a14e908f7789702d5bb4c79b03c5786e41af2b2e282102b81123df4bf461868"
+      "bytes": 11766,
+      "sha256": "c2e77a576b3105a50f8e68144f44b09d60698adc40f830e975c8858418cc427b"
     }
   ],
   "provides": {

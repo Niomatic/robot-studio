@@ -168,7 +168,9 @@ export function activate(host) {
 
 The job of a slice is in no slicer's words (`src/server/slicer/program.ts`): the printer's profiles by name, the part
 as an STL already turned onto the bed, the part's own settings (layers, walls, infill, supports, brim), what the
-calibration comes to, the plate said to be on the printer. The driver lays them over the slicer's profiles in the
+calibration comes to, the plate said to be on the printer, and the printer's own setting for the part's material
+(`filament_settings`: nozzle and bed temperatures, flow, fan, max flow, retraction — absent when nobody set one; a driver
+that does not know a field leaves it, and says what it did lay). The driver lays them over the slicer's profiles in the
 slicer's own words, starts the program, and says back what it laid over and what the slicer warned of.
 
 `src/server/addons/host.ts` is the contract, with every type. An add-on gets nothing but what the contract hands it:

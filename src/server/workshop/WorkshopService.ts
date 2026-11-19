@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { GAUGE, GAUGE_LENGTH, gaugeFeatures } from '@core/gauge';
+import { MAX_MATERIAL_SETTINGS, normalizeMaterialSetting, sameSlot, slotText, type MaterialSetting } from '@core/materialSettings';
 import type { Shop } from '@core/shops';
 import { EMPTY_WORKSHOP, MACHINE_INFO, MAX_MACHINES, normalizeCalibration, normalizeMachine, normalizeWorkshop, type Calibration, type Machine, type Workshop } from '@core/workshop';
 import type { KernelApi } from '../kernel/Kernel';
@@ -85,6 +86,30 @@ export class WorkshopService extends EventEmitter {
     const left = machine.calibrations.filter((c) => c.material.toLowerCase() !== material.toLowerCase());
     if (left.length === machine.calibrations.length) throw new Error(`${machine.name} has no calibration for "${material}".`);
     const next = { ...machine, calibrations: left };
+    this.commit({ ...this.workshop, machines: this.workshop.machines.map((m) => (m === machine ? next : m)) });
+    return next;
+  }
+
+  /** How a machine works one material (and thickness): it takes the place of the setting that was there for that material and thickness. */
+  setMaterialSetting(ref: string, input: Record<string, unknown>): { machine: Machine; setting: MaterialSetting } {
+    const machine = this.machine(ref);
+    const setting = normalizeMaterialSetting({ ...input, at: new Date().toISOString() }, machine.kind);
+    const others = (machine.materialSettings ?? []).filter((s) => !sameSlot(s, setting));
+    if (others.length >= MAX_MATERIAL_SETTINGS) throw new Error(`A machine holds at most ${MAX_MATERIAL_SETTINGS} material settings.`);
+    // A material with a setting is one the machine is set up for.
+    const materials = machine.materials.some((m) => m.toLowerCase() === setting.material.toLowerCase()) ? machine.materials : [...machine.materials, setting.material];
+    const next = { ...machine, materials, materialSettings: [...others, setting] };
+    this.commit({ ...this.workshop, machines: this.workshop.machines.map((m) => (m === machine ? next : m)) });
+    return { machine: next, setting };
+  }
+
+  removeMaterialSetting(ref: string, material: string, thickness_mm?: number): Machine {
+    const machine = this.machine(ref);
+    const slot = { material, ...(thickness_mm !== undefined ? { thickness_mm } : {}) };
+    const left = (machine.materialSettings ?? []).filter((s) => !sameSlot(s, slot));
+    if (left.length === (machine.materialSettings ?? []).length) throw new Error(`${machine.name} has no setting for ${slotText(slot)}. It has: ${(machine.materialSettings ?? []).map(slotText).join(', ') || 'none'}.`);
+    const { materialSettings: _gone, ...rest } = machine;
+    const next: Machine = left.length ? { ...rest, materialSettings: left } : rest;
     this.commit({ ...this.workshop, machines: this.workshop.machines.map((m) => (m === machine ? next : m)) });
     return next;
   }

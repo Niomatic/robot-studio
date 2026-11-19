@@ -27,16 +27,18 @@ interface Profiles {
   readVendor(id: string, bytes: Uint8Array, opts?: { presets?: boolean }): VendorFile;
   printers(file: VendorFile, model: string, variant: string): { name: string; bed_mm?: [number, number]; height_mm?: number }[];
   choices(file: VendorFile, library: VendorFile | undefined, printer: string): { prints: { name: string; filaments: string[] }[] };
+  filamentValues(file: VendorFile, library: VendorFile | undefined, name: string): Record<string, unknown>;
 }
 interface Adapter {
   options(print: PrintSettings | undefined, compensation?: { hole_mm?: number; contour_mm?: number }): string[];
   settings(list: string[]): Record<string, string>;
+  filamentOptions(f: Record<string, number> | undefined, plate?: string, printedOn?: boolean): string[];
   createDriver(): SlicerDriver;
 }
 const ADDON = join(process.cwd(), 'addons', 'orcaslicer');
 const load = async <T>(file: string) => (await import(/* @vite-ignore */ pathToFileURL(join(ADDON, file)).href)) as T;
-const { readVendor: readOrcaVendor, printers: orcaPrinters, choices: orcaChoices } = await load<Profiles>('profiles.mjs');
-const { options, settings, createDriver } = await load<Adapter>('index.mjs');
+const { readVendor: readOrcaVendor, printers: orcaPrinters, choices: orcaChoices, filamentValues } = await load<Profiles>('profiles.mjs');
+const { options, settings, filamentOptions, createDriver } = await load<Adapter>('index.mjs');
 const MANIFEST = addonManifest(JSON.parse(readFileSync(join(ADDON, 'addon.json'), 'utf8')));
 
 /**
@@ -79,6 +81,8 @@ const KEYS: [string, number][] = [
   ['groups', 0x400b],
   ['outer_wall_speed', 5],
   ['bed_origin', 6],
+  ['cool_plate_temp', 0x4002],
+  ['hot_plate_temp', 0x4002],
 ];
 const write = (type: number, value: any) => {
   if (type === 1 || type === 4) f64(value);
@@ -202,7 +206,7 @@ const ACME = () =>
 
 const LIBRARY = () =>
   vendorFile('OrcaFilamentLibrary', 'OrcaFilamentLibrary', [], [], [
-    { name: 'fdm_filament_pla', parent: true },
+    { name: 'fdm_filament_pla', parent: true, values: { cool_plate_temp: [35], hot_plate_temp: [0] } },
     { name: 'Generic PLA @System', inherits: 'fdm_filament_pla' },
     { name: 'Other PLA @Other One', inherits: 'fdm_filament_pla', values: { compatible_printers: ['Other One 0.4 nozzle'] } },
   ], []);
@@ -236,6 +240,15 @@ describe('the OrcaSlicer add-on', () => {
     expect(options({ walls: 3 }, { hole_mm: 0.08, contour_mm: -0.03 })).toEqual(['wall_loops=3', 'xy_hole_compensation=0.08', 'xy_contour_compensation=-0.03']);
     // Nothing off: nothing laid over the profile.
     expect(options(undefined, { hole_mm: 0, contour_mm: 0 })).toEqual([]);
+  });
+
+  it("lays the printer's setting for a material over the filament profile, the bed's temperature for the plate sliced for", () => {
+    expect(filamentOptions(undefined, 'Cool Plate')).toEqual([]);
+    expect(filamentOptions({ nozzle_c: 245, bed_c: 80, flow: 0.95, fan_pct: 40, max_flow_mm3s: 9, retract_mm: 0.8 }, 'Textured PEI Plate')).toEqual(['nozzle_temperature=245', 'nozzle_temperature_initial_layer=245', 'textured_plate_temp=80', 'textured_plate_temp_initial_layer=80', 'filament_flow_ratio=0.95', 'fan_min_speed=40', 'fan_max_speed=40', 'filament_max_volumetric_speed=9', 'filament_retraction_length=0.8']);
+    expect(filamentOptions({ first_layer_c: 250 }, 'Cool Plate')).toEqual(['nozzle_temperature_initial_layer=250']);
+    // A plate the filament is not printed on keeps its 0: the bed's temperature is not set there.
+    expect(filamentOptions({ bed_c: 80 }, 'Cool Plate', false)).toEqual([]);
+    expect(filamentOptions({ bed_c: 0 }, 'Cool Plate')).toEqual([]);
   });
 });
 
@@ -275,5 +288,7 @@ describe('OrcaSlicer\'s vendor profile files', () => {
     expect(orcaChoices(acme, library, 'Acme One 0.6 nozzle').prints).toEqual([{ name: '0.30mm Draft @Acme One 0.6', filaments: ['Acme PLA', 'Acme PETG @0.6', 'Generic PLA @System'] }]);
     // Without the library, the vendor's own alone.
     expect(orcaChoices(acme, undefined, 'Acme One 0.4 nozzle').prints[0].filaments).toEqual(['Acme PLA']);
+    // A filament's bed temperatures by plate, with what it inherits from the library: 0 where it is not printed.
+    expect(filamentValues(acme, library, 'Acme PLA')).toMatchObject({ cool_plate_temp: [35], hot_plate_temp: [0] });
   });
 });

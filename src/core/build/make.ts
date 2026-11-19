@@ -36,6 +36,8 @@ export interface MakeItem {
   steps: MakeStepLine[];
   /** What it is cut from, in words. */
   stock?: string;
+  /** The thickness of the sheet it is cut from, mm: which of a laser's settings for its material it is cut with. */
+  sheet_mm?: number;
   mass_g?: number;
   /** Its box, mm, in its own frame: what has to fit the machine. Known once the part has an exact solid. */
   size_mm?: [number, number, number];
@@ -153,6 +155,7 @@ function itemOf(line: BomLine, def: ModuleDef | undefined): MakeItem {
     ...(made.note ? { said: made.note } : {}),
     steps: lines,
     ...(made.stock ? { stock: stockText(made.stock) } : {}),
+    ...(made.stock?.form === 'sheet' && made.stock.size[0] > 0 ? { sheet_mm: made.stock.size[0] } : {}),
     ...(line.mass_g !== undefined ? { mass_g: line.mass_g } : {}),
     ...(bounds ? { size_mm: bounds.max.map((n, i) => round2(n - bounds.min[i])) as [number, number, number] } : {}),
     ...(made.print ? { print: made.print } : {}),

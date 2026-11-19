@@ -3,6 +3,8 @@ import { isAbsolute, join } from 'node:path';
 import { z } from 'zod';
 import { buildPlan, shopMachines } from '@core/build';
 import { GAUGE, GAUGE_HOW, GAUGE_LENGTH } from '@core/gauge';
+import { BY_THICKNESS, MATERIAL_FIELDS, materialSettingText } from '@core/materialSettings';
+import { PRINT_PATTERNS, PRINT_SUPPORTS } from '@core/printing';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
 import { bedPlates, twoCompensation, twoCompensationText, xyCompensation, xyCompensationText } from '@core/slicing';
 import { MACHINE_INFO, MACHINE_KINDS, calibrationText, compensation, machineFor, type Machine, type MachineKind } from '@core/workshop';
@@ -27,6 +29,8 @@ const view = (m: Machine) => ({
   makes: MACHINE_INFO[m.kind].shops,
   ...(m.note ? { note: m.note } : {}),
   // What a calibration asks of a slicer: one that has a number for holes and one for outsides is given both; PrusaSlicer, which has one for both, the number between.
+  // How it works each material (and thickness): what the person sets on it, or what its slicer is told.
+  materialSettings: (m.materialSettings ?? []).map((s) => ({ ...s, says: materialSettingText(m.kind, s) })),
   calibrations: m.calibrations.map((c) => ({ ...c, says: calibrationText(c), slicer: compensation(c), prusaslicer: { ...xyCompensation(compensation(c)), says: xyCompensationText(xyCompensation(compensation(c))) }, twoNumbers: { ...twoCompensation(compensation(c)), says: twoCompensationText(twoCompensation(compensation(c)), 'a slicer of this kind') } })),
   ...(m.kind === 'printer' ? { slicerProfiles: m.slicer ?? null, link: m.link ?? null, firmware: m.firmware ?? 'marlin (not said)', plate: m.plate ?? 'not said — a slicer that names plates slices for its printer profile\'s own plate, else the first the filament is printed on', ...(m.start_gcode ? { start_gcode: m.start_gcode } : {}), ...(m.end_gcode ? { end_gcode: m.end_gcode } : {}) } : {}),
 });
@@ -60,7 +64,7 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
         })),
         bedPlates: bedPlates().length ? bedPlates() : 'No slicer on this computer names bed plates (OrcaSlicer does: it comes as an add-on — list_addons).',
         gauge: { size_mm: [GAUGE_LENGTH, GAUGE.width, GAUGE.thickness + GAUGE.pegHeight], holes_mm: GAUGE.holes, pegs_mm: GAUGE.pegs, plateWidth_mm: GAUGE.width, how: GAUGE_HOW, tool: 'export_calibration_gauge writes it as an STL' },
-        kinds: Object.fromEntries(MACHINE_KINDS.map((k) => [k, { is: MACHINE_INFO[k].label, size: MACHINE_INFO[k].size, makes: MACHINE_INFO[k].shops }])),
+        kinds: Object.fromEntries(MACHINE_KINDS.map((k) => [k, { is: MACHINE_INFO[k].label, size: MACHINE_INFO[k].size, makes: MACHINE_INFO[k].shops, materialFields: MATERIAL_FIELDS[k].map((f) => ({ key: f.key, is: f.label, ...(f.flag ? { onOff: true } : { unit: f.unit, min: f.min, max: f.max, ...(f.integer ? { whole: true } : {}) }), what: f.what })), ...(BY_THICKNESS.includes(k) ? { byThickness: true } : {}) }])),
       };
     },
   );
@@ -69,7 +73,7 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
     'set_machine',
     {
       description:
-        'Add a machine to the person\'s workshop, or change one (by its id; a field left out stays as it is). Do it when the person says what they have — "a Bambu A1", "a 60 W CO2 laser with a 600 × 400 bed" — with the real numbers of that machine: look them up in its maker\'s specification, do not guess, and say in "note" where they came from. kind: printer, laser, mill or lathe. size in mm — printer: [bed X, bed Y, height Z]; laser: [bed X, bed Y, thickest sheet it cuts]; mill: [travel X, travel Y, travel Z]; lathe: [swing diameter, length between centres]. A printer has nozzle_mm (0.4 is usual), a laser kerf_mm (about 0.2 for CO2 in 3 mm acrylic). materials are what it is set up for ("PETG", "PLA", "Acrylic 3 mm"). It is kept on this computer, for every project; the person sees it in Build → Workshop and can change it.',
+        'Add a machine to the person\'s workshop, or change one (by its id; a field left out stays as it is). Do it when the person says what they have — "a Bambu A1", "a 60 W CO2 laser with a 600 × 400 bed" — with the real numbers of that machine: look them up in its maker\'s specification, do not guess, and say in "note" where they came from. kind: printer, laser, mill or lathe. size in mm — printer: [bed X, bed Y, height Z]; laser: [bed X, bed Y, thickest sheet it cuts]; mill: [travel X, travel Y, travel Z]; lathe: [swing diameter, length between centres]. A printer has nozzle_mm (0.4 is usual), a laser kerf_mm (about 0.2 for CO2 in 3 mm acrylic). materials are what it is set up for, named as the parts name theirs ("PETG", "PLA", "Acrylic"); how it works each of them — temperatures, power and speed, feeds — is set_machine_material. It is kept on this computer, for every project; the person sees it in Build → Workshop and can change it.',
       write: true,
       input: {
         id: z.string().optional().describe('Names the machine: lowercase letters, digits and "-". Left out for a new one: made from its name'),
@@ -137,6 +141,40 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
       const { machine, calibration } = workshop.setCalibration(a.machine, a);
       return { machine: machine.id, calibration, says: calibrationText(calibration), slicer: compensation(calibration) };
     },
+  );
+
+  tool(
+    'set_machine_material',
+    {
+      description: `Say how a machine of the workshop works one material — and, for a laser or a mill, one thickness of it ("Acrylic" at 3 mm and at 6 mm are two settings). It replaces the setting that was there for that material and thickness, and adds the material to what the machine is set up for. What a setting holds depends on the machine (get_workshop → kinds → materialFields): ${MACHINE_KINDS.map((k) => `${k}: ${MATERIAL_FIELDS[k].map((f) => f.key).join(', ')}`).join('; ')}. A 3D printer's go to its slicer for every part of that material, over the filament profile — the nozzle and bed temperatures, flow, fan, max flow, retraction — and it may also hold "print", the structure every part of that material starts from (layer_mm, walls, infill 0–1, pattern, supports, brim_mm; a part's own set_making print lies over it), and "print_profile", a print profile of its slicer for that material instead of the printer's own (list_slicer_profiles names them). A laser's, a mill's and a lathe's are what the person sets on the machine: they are shown with each part in Build → Make (a laser-cut part takes the setting for its sheet's thickness, else the material's). Two sources: "estimated" — your own first setting, from the maker's material table, the material's data sheet or what is published for that machine; say in "note" what it rests on — and "tested": the person ran it and the parts came out right; enter what they tell you. Only what you know: leave a value out rather than guess it — the slicer's profile or the person decides it then.`,
+      write: true,
+      input: {
+        machine: z.string().describe('The machine, by id or name'),
+        material: z.string().min(1).describe('As the parts name theirs: "PETG", "Acrylic", "Aluminium 6061"'),
+        thickness_mm: z.number().positive().nullable().optional().describe('A laser or a mill: the sheet or plate thickness this setting is for; left out, every thickness of the material'),
+        source: z.enum(['estimated', 'tested']),
+        values: z.record(z.string(), z.union([z.number(), z.boolean()])).optional().describe('By the materialFields of the machine\'s kind: { "nozzle_c": 245, "bed_c": 80 } · { "power_pct": 80, "speed_mm_s": 15, "passes": 1, "air_assist": true }'),
+        print: z
+          .object({ layer_mm: z.number().optional(), walls: z.number().int().optional(), infill: z.number().optional(), pattern: z.enum(PRINT_PATTERNS as [string, ...string[]]).optional(), supports: z.enum(PRINT_SUPPORTS as [string, ...string[]]).optional(), brim_mm: z.number().optional() })
+          .strict()
+          .optional()
+          .describe('A 3D printer: the print structure every part of this material starts from'),
+        print_profile: z.string().optional().describe('A 3D printer: a print profile of its slicer for this material'),
+        note: z.string().optional().describe('What it rests on, or how it was tested'),
+      },
+    },
+    async (a) => {
+      // A print profile is kept only when it is one the printer's slicer has for its printer profile.
+      await ctx.slicer?.checkPrintProfile(workshop.machine(a.machine), a.print_profile);
+      const { machine: next, setting } = workshop.setMaterialSetting(a.machine, { ...a, thickness_mm: a.thickness_mm ?? undefined });
+      return { machine: next.id, setting, says: materialSettingText(next.kind, setting), materials: next.materials };
+    },
+  );
+
+  tool(
+    'remove_machine_material',
+    { description: 'Take a machine\'s setting for one material away (by the machine\'s id or name, the material, and for a laser\'s or a mill\'s setting of one thickness, that thickness). The material stays one the machine is set up for.', write: true, input: { machine: z.string(), material: z.string(), thickness_mm: z.number().positive().optional() } },
+    (a) => view(workshop.removeMaterialSetting(a.machine, a.material, a.thickness_mm)),
   );
 
   tool(

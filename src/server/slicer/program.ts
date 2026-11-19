@@ -1,3 +1,4 @@
+import type { FilamentSettings } from '@core/materialSettings';
 import type { Compensation, GenericPrinter, SlicerChoices, SlicerPrinter, SlicerSetup, SlicerVendor } from '@core/slicing';
 import type { PrintSettings } from '@core/types';
 import type { LocatedSlicer } from './SlicerLocator';
@@ -19,6 +20,8 @@ export interface SliceJob {
   print?: PrintSettings;
   /** What the printer's calibration for the part's material comes to, as this slicer is told it. */
   compensation?: Compensation;
+  /** The printer's own setting for the part's material — temperatures, flow, fan, retraction — laid over the filament profile. A slicer that does not know it ignores it, and its options say what it did lay. */
+  filament_settings?: FilamentSettings;
   /** The bed plate said to be on the printer: a slicer that names plates slices for it, and for no other. */
   plate?: string;
   onProgress?: (share: number, text: string) => void;

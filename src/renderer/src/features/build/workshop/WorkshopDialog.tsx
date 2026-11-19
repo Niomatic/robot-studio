@@ -1,11 +1,13 @@
-import { CircleCheck, Disc3, Drill, Layers, Link2, Plus, Ruler, Settings2, Slice, Warehouse, X, Zap, type LucideIcon } from 'lucide-react';
+import { CircleCheck, Disc3, Drill, FlaskConical, Layers, Link2, Plus, Ruler, Settings2, Slice, Warehouse, X, Zap, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { coreOf, slicerName } from '@core/slicing';
+import { slotText } from '@core/materialSettings';
 import { MACHINE_INFO, MACHINE_KINDS, calibrationText, type Machine, type MachineKind } from '@core/workshop';
 import { useApp, type WorkshopOpen } from '@/state/store';
 import { Tabs } from '@/ui/Tabs';
 import { CalibrationForm } from './CalibrationForm';
+import { MaterialsForm } from './MaterialsForm';
 import { MachineArt } from './MachineArt';
 import { MachineForm } from './MachineForm';
 import { SlicerForm } from './SlicerForm';
@@ -21,11 +23,13 @@ export const MACHINE_LINE: Record<MachineKind, string> = { printer: 'Prints part
 export const sizeLine = (m: Machine): string => (m.kind === 'lathe' ? `Ø${m.size[0]} × ${m.size[1]} mm` : `${m.size.join(' × ')} mm`);
 
 type Picked = { id: string } | { adding: MachineKind } | null;
+type Tab = 'machine' | 'calibration' | 'materials' | 'slicer';
 
 /**
  * The workshop (brief 174): the machines this person has — printers, lasers, mills, lathes — each with what it
  * can hold, and a printer's calibration by the gauge. It belongs to this computer and serves every project. The
- * machines on the left, the one that is picked on the right — a printer in three tabs: the machine, its calibration, its slicer.
+ * machines on the left, the one that is picked on the right, in tabs: the machine, how it works each material — and for a
+ * printer its calibration and its slicer.
  */
 export function WorkshopDialog() {
   const open = useApp((s) => s.workshopDialog);
@@ -58,7 +62,7 @@ export function WorkshopDialog() {
 export function WorkshopBody({ start }: { start?: WorkshopOpen }) {
   const workshop = useWorkshop();
   const [chosen, setPicked] = useState<Picked>(null);
-  const [tab, setTab] = useState<'machine' | 'calibration' | 'slicer'>('machine');
+  const [tab, setTab] = useState<Tab>('machine');
 
   // Opened on a machine by name; else on the first there is.
   useEffect(() => {
@@ -119,21 +123,24 @@ export function WorkshopBody({ start }: { start?: WorkshopOpen }) {
         ) : (
           <>
             <MachineHero kind={kind} machine={machine} />
-            {machine && machine.kind === 'printer' && (
-              <Tabs<'machine' | 'calibration' | 'slicer'>
+            {machine && (
+              <Tabs<Tab>
                 className="wk-tabs"
                 label="This machine"
                 tab={tab}
                 onPick={setTab}
                 tabs={[
                   { id: 'machine' as const, label: 'Machine', icon: <Settings2 size={14} /> },
-                  { id: 'calibration' as const, label: 'Calibration', icon: <Ruler size={14} />, title: machine.calibrations.map((c) => `${c.material}: ${calibrationText(c)}`).join('\n') || 'Not calibrated yet' },
-                  { id: 'slicer' as const, label: 'Slicer', icon: <Slice size={14} />, title: machine.slicer ? `Sliced with "${machine.slicer.printer}"` : 'No slicer profiles yet' },
+                  ...(machine.kind === 'printer' ? [{ id: 'calibration' as const, label: 'Calibration', icon: <Ruler size={14} />, title: machine.calibrations.map((c) => `${c.material}: ${calibrationText(c)}`).join('\n') || 'Not calibrated yet' }] : []),
+                  { id: 'materials' as const, label: 'Materials', icon: <FlaskConical size={14} />, title: (machine.materialSettings ?? []).map(slotText).join(', ') || 'No material set up yet' },
+                  ...(machine.kind === 'printer' ? [{ id: 'slicer' as const, label: 'Slicer', icon: <Slice size={14} />, title: machine.slicer ? `Sliced with "${machine.slicer.printer}"` : 'No slicer profiles yet' }] : []),
                 ]}
               />
             )}
             {machine && tab === 'calibration' && machine.kind === 'printer' ? (
               <CalibrationForm key={machine.id} machine={machine} />
+            ) : machine && tab === 'materials' ? (
+              <MaterialsForm key={machine.id} machine={machine} />
             ) : machine && tab === 'slicer' && machine.kind === 'printer' ? (
               <SlicerForm key={machine.id} machine={machine} />
             ) : (
@@ -163,12 +170,23 @@ function MachineHero({ kind, machine }: { kind: MachineKind; machine?: Machine }
             <Mark on={machine.calibrations.length > 0} icon={<Ruler size={12} />} text={machine.calibrations.length ? `Calibrated · ${machine.calibrations.map((c) => c.material).join(', ')}` : 'Not calibrated'} />
             <Mark on={!!machine.slicer} icon={<Slice size={12} />} text={machine.slicer ? `${slicerName(coreOf(machine.slicer))} profiles` : 'Generic profile'} />
             <Mark on={!!machine.link} icon={<Link2 size={12} />} text={machine.link ? 'Linked — files reach it' : 'No link to it'} />
+            <MaterialsMark machine={machine} />
+          </span>
+        )}
+        {machine && !printer && (
+          <span className="wk-hero-marks">
+            <MaterialsMark machine={machine} />
           </span>
         )}
       </span>
     </header>
   );
 }
+
+/** Which materials it is set up to work, by a setting of its own for each (brief 207). */
+const MaterialsMark = ({ machine }: { machine: Machine }) => (
+  <Mark on={!!machine.materialSettings?.length} icon={<FlaskConical size={12} />} text={machine.materialSettings?.length ? `Materials · ${machine.materialSettings.map(slotText).join(', ')}` : 'No material settings'} />
+);
 
 const Mark = ({ on, icon, text }: { on: boolean; icon: ReactNode; text: string }) => (
   <span className={`wk-mark ${on ? 'on' : ''}`}>

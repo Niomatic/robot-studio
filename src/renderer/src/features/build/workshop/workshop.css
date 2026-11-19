@@ -186,3 +186,27 @@
 .wk-meter > span { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.3s; }
 .wk-meter.full > span { background: var(--ok); }
 .wk-side-arts { flex: none; display: flex; gap: 2px; }
+
+/* How a machine works each material (brief 207): the settings as chips, the one picked below. */
+.wk-mat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wk-mat-chip { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-1); color: var(--text); font-size: 12px; cursor: pointer; }
+.wk-mat-chip b { font-weight: 600; }
+.wk-mat-chip:hover { border-color: var(--line-strong); }
+.wk-mat-chip.on { background: var(--switch-on-bg); border-color: transparent; box-shadow: var(--switch-on-shadow); color: var(--accent); }
+.wk-mat-chip.unset { border-style: dashed; color: var(--text-2); }
+.wk-mat-chip.unset span { color: var(--text-3); font-size: 11px; }
+.wk-mat-chip.add { border-style: dashed; color: var(--text-3); gap: 4px; }
+.wk-mat-chip.add:hover { color: var(--accent); border-color: var(--accent); }
+.wk-mat-src { height: 16px; padding: 0 6px; border-radius: 8px; font-size: 10.5px; font-weight: 650; line-height: 16px; }
+.wk-mat-src.tested { background: var(--ok-soft); color: var(--ok); }
+/* An estimate is the agent's: its colour. */
+.wk-mat-src.estimated { background: var(--agent-soft); color: var(--agent); }
+.wk-mat-head { display: flex; align-items: flex-end; gap: 12px; }
+.wk-mat-material { flex: 1; min-width: 0; }
+.wk-mat-thick { width: 110px; }
+.wk-mat-thick .input { height: 34px; }
+.wk-mat-seg { flex: none; }
+.wk-mat-seg button { height: 28px; }
+.wk-mat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; align-items: end; }
+.wk-mat-grid .input { height: 32px; }
+.wk-mat-flag { display: flex; align-items: center; gap: 7px; height: 32px; color: var(--text-2); font-size: 12.5px; cursor: pointer; }

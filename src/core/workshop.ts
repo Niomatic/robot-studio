@@ -1,3 +1,4 @@
+import { normalizeMaterialSettings, type MaterialSetting } from './materialSettings';
 import { normalizePrinterLink, type PrinterLink } from './printerLink';
 import { PRINT_DOWN, onBed } from './printing';
 import type { Shop } from './shops';
@@ -60,6 +61,8 @@ export interface Machine {
   materials: string[];
   note?: string;
   calibrations: Calibration[];
+  /** How it works each material (and sheet thickness): a printer's temperatures and print structure, a laser's power and speed, a mill's feeds (core/materialSettings.ts). */
+  materialSettings?: MaterialSetting[];
   /** A printer's profiles in the slicer: what its parts are sliced with (core/slicing.ts). */
   slicer?: SlicerSetup;
   /** How a sliced file reaches a printer: a folder, or its address on the local network (core/printerLink.ts). */
@@ -154,6 +157,8 @@ export function normalizeMachine(raw: any, existing?: Machine, stored = false): 
     out.calibrations = raw.calibrations.map(normalizeCalibration);
   }
   if (out.calibrations.length && kind !== 'printer') throw new Error('Only a 3D printer is calibrated by a gauge: a laser has its kerf, a mill and a lathe cut to size.');
+  const settings = normalizeMaterialSettings(raw.materialSettings === undefined ? existing?.materialSettings : raw.materialSettings, kind);
+  if (settings.length) out.materialSettings = settings;
   const slicer = raw.slicer === null ? undefined : (raw.slicer ?? existing?.slicer);
   if (slicer !== undefined) {
     if (kind !== 'printer') throw new Error('slicer belongs to a 3D printer: the profiles its parts are sliced with.');
