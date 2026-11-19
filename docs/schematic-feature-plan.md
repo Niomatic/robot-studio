@@ -14,8 +14,8 @@ label at that pin. Part ids are reference designators that never change (AGENTS.
 
 Legend: **✓** built · **◐** partly · **✗** missing · **S1**, **S2** built for brief 166 (S2 on the owner's "Start S2" the same day) · **S3** the step
 the owner started the same day ("Start S3"), built in batches — **S3a**, **S3b**, **S3c** (the symbol editor, turned connectors), **S3d** (KiCad's
-symbol libraries, several units of a chip, opening a `.kicad_sch`) and **S3e** (a component defined from nothing, on the
-owner's "continue" of 2026-11-19) built.
+symbol libraries, several units of a chip, opening a `.kicad_sch`) **S3e** (a component defined from nothing, on the
+owner's "continue" of 2026-11-19) and **S3f** (design blocks, the owner's next choice the same day) built.
 
 ## 1. Placing
 
@@ -81,7 +81,7 @@ owner's "continue" of 2026-11-19) built.
 | Rename a board or a page | ✓ | Manage…; **S1** from the menus |
 | Reorder pages | S2 | Move up / Move down on a page's right-click (the first page stays first); `move_schematic_sheet` |
 | A channel repeated N times (multi-channel) | S3a | Repeat as channels… on a selection: N more copies across or down, each with its own nets (PWM_2, PWM_3 …), the supplies shared; `repeat_schematic_parts` |
-| A design block kept and placed again in another project | ✗ | the project has no library of blocks yet |
+| **A design block kept and placed again in another project** | S3f | Save as design block… on a selection's right-click: its symbols where they stand to each other, the connections among them with their drawn wires, its supplies by name, a copy of the modules a project may lack — kept on this computer (the data folder's `blocks/`), drawn before it is saved, what it leaves out said. Add → Design block, and "Place a design block here…" on the sheet's right-click: searched, drawn, placed with new designators, its top-left where right-clicked (else right of what the page draws); its supply pins join this project's supplies by name, a named connection taken is named anew, a different module of the same id kept apart. `save_design_block`, `place_design_block`, `list_design_blocks`, `get_design_block`, `remove_design_block` |
 
 ## 6. Navigation
 
@@ -111,12 +111,12 @@ owner's "continue" of 2026-11-19) built.
 
 ## 9. The right-click menus (brief 123), as they are after S1
 
-- **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, a part from KiCad's libraries, a new component, Module, Note, Draw from
+- **The empty sheet** — *Add here*: Resistor, Capacitor, Inductor, Component from the catalogue, a part from KiCad's libraries, a new component, Module, a design block, Note, Draw from
   here ▸ (a line, an arrow, a rectangle, a bus); Paste here; New page of this board; Frame and title block…; Find…; Electrical rule
   check; Select all; Fit; 100 %; the pins shown.
 - **A pin** — Connect from here (a wire with corners), Connect to GND / the board's supplies, Connect to a net…,
   Disconnect from *net*, Mark as not connected — then its unit's items.
-- **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, Repeat as channels…, Edit symbol… (a box), Edit component… (one of the project's own, in its place), **Change value…** (a standard part);
+- **A unit** — Details, Wiring; Open its code; Turn, Mirror, Copy, Duplicate, Repeat as channels…, Save as design block…, Edit symbol… (a box), Edit component… (one of the project's own, in its place), **Change value…** (a standard part);
   Picture and title, Manage; **Align** (several selected); **Delete**; Show on the PCB, in 3D.
 - **A wire or label** — Details; Select and edit its wires; Route automatically; Draw as labels / wires; Net class ▸;
   Differential pair ▸; Length target…;
@@ -143,4 +143,5 @@ S3a added `set_schematic_erc_settings` / `get_schematic_erc_settings` and `repea
 drawn on a bus, with their entries. S3c added `set_schematic_symbol`; a header turns through `update_part`'s
 `schematic.rotation`. S3d added `search_kicad_symbols`, `get_kicad_symbol` and `add_kicad_symbol`; `open_project` opens a
 `.kicad_sch` or `.kicad_pro`. S3e added `define_component` (also with `moduleId`, to change one) and
-`search_kicad_footprints`.
+`search_kicad_footprints`. S3f added `list_design_blocks`, `get_design_block`, `save_design_block`, `place_design_block` and
+`remove_design_block`.

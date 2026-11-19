@@ -608,6 +608,13 @@ const NO_ISSUES: Issue[] = [];
 /** Open design issues, as last analysed by the server (rule checks and real interference). */
 export const useIssues = (): Issue[] => useApp((s) => s.diagnostics?.issues ?? NO_ISSUES);
 
+/** Module lookup of the catalog alone (the server's library, without the open project's own modules). */
+export function useLibraryLookup(): ModuleLookup {
+  const catalog = useApp((s) => s.catalog);
+  const libraryRev = useApp((s) => s.libraryRev);
+  return useMemo(() => { const map = new Map(catalog.map((m) => [m.id, m])); return (id: string) => map.get(id); }, [catalog, libraryRev]);
+}
+
 /** Module lookup for the current project (custom modules + catalog). */
 export function useLookup(): ModuleLookup {
   const catalog = useApp((s) => s.catalog);

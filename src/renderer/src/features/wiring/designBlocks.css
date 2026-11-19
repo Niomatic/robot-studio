@@ -1,0 +1,32 @@
+/* Design blocks (brief 166, S3f): the list of blocks kept on this computer, the one chosen drawn as it will be placed, and the
+   dialog that keeps symbols as one. A block in miniature is a sheet thumbnail of its own project, on the sheet's paper. */
+.design-block-picker { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.design-block-list { height: 210px; overflow: auto; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.design-block-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 7px 9px; border: 0; border-radius: 4px; background: none; color: var(--text-3); text-align: left; cursor: pointer; }
+.design-block-row:hover { background: var(--bg-3); }
+.design-block-row.active { background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); color: var(--accent); }
+.design-block-row b { display: block; overflow: hidden; font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; text-overflow: ellipsis; }
+.design-block-row.active b { color: var(--accent); }
+.design-block-row small { display: block; margin-top: 2px; overflow: hidden; font-size: 10.5px; color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
+.design-block-row em { font-size: 10.5px; font-style: normal; color: var(--text-3); white-space: nowrap; }
+.design-block-detail { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.design-block-detail strong { display: block; font-size: 12.5px; color: var(--text); }
+.design-block-detail p { margin: 4px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--text-2); }
+.design-block-detail small { display: block; margin: 6px 0 10px; font-size: 11px; color: var(--text-3); }
+.design-block-detail .btn svg { margin-right: 5px; }
+
+.design-block-preview { display: flex; align-items: center; justify-content: center; min-height: 120px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--sch-paper); overflow: hidden; }
+.design-block-preview .sheet-thumbnail { display: flex; width: 100%; height: 130px; padding: 8px; box-sizing: border-box; }
+.design-block-preview .sheet-thumbnail svg { display: block; width: 100%; height: 100%; }
+.design-block-preview .sheet-thumbnail-wire { fill: none; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.design-block-preview .sheet-thumbnail-symbol { color: var(--sch-symbol); }
+.design-block-preview .sheet-thumbnail-symbol * { stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.design-block-preview .sheet-thumbnail-symbol line { stroke: var(--sch-symbol); }
+.design-block-preview .sheet-thumbnail-symbol > rect { fill: var(--sch-body); stroke: var(--sch-border); }
+.design-block-preview .kicad-note { padding: 0 12px; text-align: center; }
+
+.design-block-save input { width: 100%; }
+.design-block-save .design-block-clash { margin-top: 12px; align-self: flex-start; display: inline-flex; }
+.design-block-save .design-block-preview { margin-top: 16px; }
+.design-block-save .design-block-preview .sheet-thumbnail { height: 170px; }
+.design-block-facts { margin: 8px 0 0; font-size: 11.5px; color: var(--text-2); }

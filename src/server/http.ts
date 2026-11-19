@@ -26,6 +26,7 @@ import { KicadLibraries } from './kicad/KicadLibraries';
 import { symbolOriginAt } from '@core/schematic';
 import { isKicadPath, openKicadSchematic } from './kicad/KicadSchematicImport';
 import { componentFor, saveComponent, type ComponentPlace } from './kicad/components';
+import { DesignBlocks, placeDesignBlock, saveDesignBlock } from './blocks/DesignBlocks';
 import type { ComponentSpec } from '@core/componentSpec';
 import type { SchematicErcResult } from '@core/schematicErc';
 import { nativeStepSchema } from './mcp/pnsTools';
@@ -175,6 +176,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const kicadLibraries = new KicadLibraries(jobs, join(dirname(solids.exportsDir), 'tools'));
   // One worker thread for the pure computations too heavy for this one (brief 154).
   const compute = createCompute();
+  const designBlocks = new DesignBlocks(store.dataDir);
   const openKicad = (path: string, origin: string) => openKicadSchematic(path, { store, libraries: kicadLibraries, compute, jobs, toolsDir: join(dirname(solids.exportsDir), 'tools') }, origin);
   const clearance = new ClearanceService(store, kernel, solids);
   const drawings = new DrawingService(store, kernel, solids);
@@ -202,7 +204,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, drc, erc, kicadLibraries, openKicad, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, solids, samples, recent, diagnostics, travel, motions, board, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   void firmware.refresh();
   if (opts.firstRunSample && store.fresh) void samples.open(undefined, 'load').catch((e) => console.error('[robot-studio] could not open the sample robot:', e));
 
@@ -392,6 +394,12 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'kicad.footprints.search': (input: { query: string; pins?: number; limit?: number }) => kicadLibraries.searchFootprints(String(input?.query ?? ''), input?.pins, input?.limit),
     'component.preview': (input: { spec: ComponentSpec; moduleId?: string }) => componentFor(input.spec, input.moduleId, { store, libraries: kicadLibraries }),
     'component.save': (input: { spec: ComponentSpec; moduleId?: string; place?: ComponentPlace }) => saveComponent(input.spec, { moduleId: input.moduleId, place: input.place }, { store, libraries: kicadLibraries, run: (command) => store.dispatch(command, 'ui') }),
+    // Design blocks (brief 166, S3f): kept on this computer, saved from the open project, placed on a page of it.
+    'blocks.list': () => designBlocks.list(),
+    'blocks.get': (input: { id: string }) => designBlocks.get(String(input?.id ?? '')),
+    'blocks.save': (input: { ids: string[]; name: string; description?: string; replace?: string }) => saveDesignBlock(store, designBlocks, input),
+    'blocks.place': (input: { id: string; boardId?: string; sheetId?: string; at?: { x: number; y: number } }) => placeDesignBlock(designBlocks, (command) => store.dispatch(command, 'ui'), input),
+    'blocks.remove': (input: { id: string }) => designBlocks.remove(String(input?.id ?? '')),
     'pcb.zones.stitch': (input: Required<Pick<ZoneFillArgs, 'stitching'>> & ZoneFillArgs) => { if (!input?.stitching) throw new Error('Stitching needs its settings.'); return zones.fill(input, 'ui'); },
     'pcb.zones.start': (input: { projectId?: string; boardId?: string }) => zones.start(input, 'ui'),
     'pcb.zones.job': (input: { id: string }) => zones.job(input.id),

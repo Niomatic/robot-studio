@@ -3,12 +3,14 @@ import { useApp, useLookup } from '@/state/store';
 import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
 import { projectForSchematicScope } from '@core/schematicScope';
 import { boardSheets } from '@core/schematicSheets';
+import type { ModuleLookup, Project } from '@core/types';
 import { netViews, sheetExtent, sheetSymbols } from '@/features/wiring/wiringModel';
 
 /** The sheet itself in miniature: its real symbols where they sit and its wires as routed — no picture is made up. */
-export function SheetThumbnail({ boardId, sheetId }: { boardId: string; sheetId: string }) {
-  const project = useApp((s) => s.project)!;
-  const lookup = useLookup();
+export function SheetThumbnail({ boardId, sheetId, of }: { boardId: string; sheetId: string; /** Another project than the open one: a design block as it will be placed (brief 166, S3f). */ of?: { project: Project; lookup: ModuleLookup } }) {
+  const open = useApp((s) => s.project)!;
+  const openLookup = useLookup();
+  const project = of?.project ?? open, lookup = of?.lookup ?? openLookup;
   const drawing = useMemo(() => {
     const local = projectForSchematicScope(project, lookup, { kind: 'board', boardId, sheetId });
     const symbols = sheetSymbols(local, lookup, false, null);

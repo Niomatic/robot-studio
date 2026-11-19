@@ -10,7 +10,7 @@ import { SchematicIcon } from '@/features/wiring/SchematicIcons';
 import type { SchematicManageTarget } from '@/features/wiring/schematicUi';
 
 /** What can be added where the sheet was right-clicked (brief 166). */
-export type AddHere = 'resistor' | 'capacitor' | 'inductor' | 'catalogue' | 'kicad' | 'new' | 'module';
+export type AddHere = 'resistor' | 'capacitor' | 'inductor' | 'catalogue' | 'kicad' | 'new' | 'module' | 'block';
 
 /** What a schematic sheet can do from its right-click menu; the sheet supplies each. */
 export interface SheetActions {
@@ -45,6 +45,8 @@ export interface SheetActions {
   /** A component of the project's own, changed whole (brief 166, S3e): its pins, kinds, sides and footprint. */
   componentEditable(partId: string): boolean;
   editComponent(partId: string): void;
+  /** Keeps the symbols as a design block (brief 166, S3f): the selection when the part is in it. */
+  saveBlock(partId: string): void;
   /** Takes the part out of the robot — the selection when it is in it. */
   remove(partId: string): void;
   /** Changes a standard part's value or package in place; `revaluable` says which parts are standard. */
@@ -179,6 +181,7 @@ function addItems(act: SheetActions): MenuItem[] {
     family('kicad', 'Add a part from KiCad’s libraries…', 'component'),
     { label: 'Define a new component here…', detail: 'Its pins by number, a footprint of KiCad’s', icon: <PencilRuler size={ICON} />, run: () => act.addHere('new') },
     family('module', 'Add a module here…', 'module'),
+    { label: 'Place a design block here…', detail: 'A piece of circuit saved before', icon: <SchematicIcon kind="block" size={ICON} />, run: () => act.addHere('block') },
     { label: 'Write a note here…', icon: <StickyNote size={ICON} />, run: act.noteHere },
     submenu('Draw from here', <PenLine size={ICON} />, [
       { label: 'A line', detail: 'Click where it ends', icon: <Minus size={ICON} />, run: () => act.drawShape('line') },
@@ -245,6 +248,7 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
         { label: `Copy${many}`, hint: 'Ctrl+C', icon: <Copy size={ICON} />, run: () => act.copy(part.id) },
         { label: `Duplicate${many}`, hint: 'Ctrl+D', icon: <CopyPlus size={ICON} />, run: () => act.duplicate(part.id) },
         { label: `Repeat as channels…`, detail: 'Copies with their own nets, the supplies shared', icon: <Rows3 size={ICON} />, run: () => act.repeat(part.id) },
+        { label: `Save as design block…${many}`, detail: 'To place again, here or in another project', icon: <SchematicIcon kind="block" size={ICON} />, run: () => act.saveBlock(part.id) },
         ...(act.componentEditable(part.id) ? [{ label: 'Edit component…', detail: 'Its pins, their kinds and sides, its footprint', icon: <PencilRuler size={ICON} />, run: () => act.editComponent(part.id) }]
           : act.symbolEditable(part.id) ? [{ label: 'Edit symbol…', detail: 'Its pins on the four sides of its box', icon: <PenLine size={ICON} />, run: () => act.editSymbol(part.id) }] : []),
         'separator' as const,

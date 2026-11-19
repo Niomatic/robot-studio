@@ -14,7 +14,7 @@ function setup(editable = true) {
   const project: Project = { ...createProject('Menu'), parts: [{ id: 'U1', moduleId: 'm', name: 'Gait controller', position: [0, 0, 0], rotation: [0, 0, 0], schematicAppearance: { title: 'ESP32 controller' } }], nets: [{ id: 'N1', name: 'TX', nodes: [] }] };
   const act: SheetActions = {
     editable, allPins: false, selected: 1, details: vi.fn(), customize: vi.fn(), manage: vi.fn(), showIn3D: vi.fn(), showOnPcb: vi.fn(), onBoard: () => false, openCode: vi.fn(), programmable: (id: string) => id === 'U1',
-    turn: vi.fn(), turnable: () => false, mirror: vi.fn(), mirrorable: () => false, copy: vi.fn(), duplicate: vi.fn(), repeat: vi.fn(), symbolEditable: () => false, editSymbol: vi.fn(), componentEditable: () => false, editComponent: vi.fn(), remove: vi.fn(), revalue: vi.fn(), revaluable: () => false, align: vi.fn(),
+    turn: vi.fn(), turnable: () => false, mirror: vi.fn(), mirrorable: () => false, copy: vi.fn(), duplicate: vi.fn(), repeat: vi.fn(), symbolEditable: () => false, editSymbol: vi.fn(), componentEditable: () => false, editComponent: vi.fn(), saveBlock: vi.fn(), remove: vi.fn(), revalue: vi.fn(), revaluable: () => false, align: vi.fn(),
     selectAll: vi.fn(), connectFrom: vi.fn(), supplies: [{ id: 'G', name: 'GND', ground: true }, { id: 'V', name: '3V3', ground: false }], connectTo: vi.fn(), connectToNet: vi.fn(), netOfPin: () => undefined, disconnect: vi.fn(),
     noConnect: vi.fn(), flagged: () => false, labels: vi.fn(), selectNet: vi.fn(), routeAutomatically: vi.fn(), renameNet: vi.fn(), removeNet: vi.fn(),
     addHere: vi.fn(), noteHere: vi.fn(), editNote: vi.fn(), frameNote: vi.fn(), noteFramed: () => false, removeNote: vi.fn(),
@@ -30,7 +30,7 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     const { project, act } = setup();
     const menu = sheetMenu(project, on({ 'data-part-id': 'U1' }), act);
     expect(menu.title).toBe('U1 · ESP32 controller');
-    expect(labels(menu.items)).toEqual(['Details', 'Wiring', '—', 'Open its code', '—', 'Copy', 'Duplicate', 'Repeat as channels…', '—', 'Picture and title…', 'Manage…', '—', 'Show in 3D', '—', 'Delete']);
+    expect(labels(menu.items)).toEqual(['Details', 'Wiring', '—', 'Open its code', '—', 'Copy', 'Duplicate', 'Repeat as channels…', 'Save as design block…', '—', 'Picture and title…', 'Manage…', '—', 'Show in 3D', '—', 'Delete']);
     pick(menu.items, 'Details').run();
     expect(act.details).toHaveBeenCalledWith({ part: 'U1' }, 'overview');
     pick(menu.items, 'Wiring').run();
@@ -41,6 +41,8 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     expect(act.customize).toHaveBeenCalledWith({ kind: 'part', id: 'U1' });
     pick(menu.items, 'Show in 3D').run();
     expect(act.showIn3D).toHaveBeenCalledWith('U1');
+    pick(menu.items, 'Save as design block…').run();
+    expect(act.saveBlock).toHaveBeenCalledWith('U1');
     pick(menu.items, 'Delete').run();
     expect(act.remove).toHaveBeenCalledWith('U1');
     // A device view is read-only: nothing to manage or delete there.
@@ -69,11 +71,13 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
   it('offers the empty sheet what can be added there first, then paste, a new page, find and the view (brief 166)', () => {
     const { project, act } = setup();
     expect(labels(sheetMenu(project, on({}), act).items)).toEqual([
-      'Add a resistor here…', 'Add a capacitor here…', 'Add an inductor here…', 'Add a component from the catalogue…', 'Add a part from KiCad’s libraries…', 'Define a new component here…', 'Add a module here…', 'Write a note here…', 'Draw from here', '—',
+      'Add a resistor here…', 'Add a capacitor here…', 'Add an inductor here…', 'Add a component from the catalogue…', 'Add a part from KiCad’s libraries…', 'Define a new component here…', 'Add a module here…', 'Place a design block here…', 'Write a note here…', 'Draw from here', '—',
       'New page of this board…', 'Frame and title block…', 'Find…', 'Electrical rule check', 'Select all', '—', 'Fit view', 'Actual size', 'Show all pins',
     ]);
     const menu = sheetMenu(project, on({}), { ...act, paste: vi.fn() });
-    expect(labels(menu.items).slice(10, 12)).toEqual(['Paste here', '—']);
+    expect(labels(menu.items).slice(11, 13)).toEqual(['Paste here', '—']);
+    pick(menu.items, 'Place a design block here…').run();
+    expect(act.addHere).toHaveBeenCalledWith('block');
     pick(menu.items, 'Define a new component here…').run();
     expect(act.addHere).toHaveBeenCalledWith('new');
     pick(pick(menu.items, 'Draw from here').items!, 'An arrow').run();

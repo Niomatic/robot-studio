@@ -68,6 +68,8 @@ import { registerDrcTools } from './mcp/drcTools';
 import { registerErcTools } from './mcp/ercTools';
 import { registerKicadLibraryTools } from './mcp/kicadLibraryTools';
 import { registerComponentTools } from './mcp/componentTools';
+import { registerDesignBlockTools } from './mcp/designBlockTools';
+import type { DesignBlocks } from './blocks/DesignBlocks';
 import type { KicadLibraries } from './kicad/KicadLibraries';
 import { registerPnsTools } from './mcp/pnsTools';
 import type { PnsRoutingService } from './pns/PnsRoutingService';
@@ -108,6 +110,8 @@ export interface McpContext {
   /** KiCad's electrical rule check of the schematic, kept (brief 166). */
   erc?: ErcService;
   kicadLibraries?: KicadLibraries;
+  /** The design blocks kept on this computer (brief 166, S3f). */
+  designBlocks?: DesignBlocks;
   /** A KiCad schematic or project opened as a new project (brief 166, S3d). */
   openKicad?: (path: string, origin: string) => Promise<Record<string, unknown>>;
   build: BuildService;
@@ -238,6 +242,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   if (ctx.erc) registerErcTools(tool, ctx.erc, store, run);
   if (ctx.kicadLibraries) registerKicadLibraryTools(tool, ctx.kicadLibraries, run);
   if (ctx.kicadLibraries) registerComponentTools(tool, ctx, ctx.kicadLibraries, run);
+  if (ctx.designBlocks) registerDesignBlockTools(tool, ctx, ctx.designBlocks, run);
   registerPcbGraphicTools(tool, ctx, run);
   registerPcbRuleTools(tool, ctx, run);
   registerPcbOutlineTools(tool, run);
