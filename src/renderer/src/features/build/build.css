@@ -74,7 +74,6 @@
 .bd-block-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
 .bd-block-head h3 { margin: 0; font-size: 13px; font-weight: 650; }
 .bd-block-head span { font-size: 12px; color: var(--text-3); }
-.bd-group-title { display: inline-flex; align-items: center; gap: 7px; }
 
 .bd-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .bd-table th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
@@ -162,13 +161,6 @@
 
 /* ── a shop, a board, a kind of app: one titled section of a sheet (brief 174) ── */
 .bd-shop { margin-top: 18px; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); scroll-margin-top: 12px; }
-.bd-shop-head { display: flex; align-items: center; gap: 12px; }
-.bd-shop-icon { flex: none; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--bg-3); color: var(--text); }
-.bd-shop-text { flex: 1; min-width: 0; }
-.bd-shop-text h2 { margin: 0; font-size: 14.5px; font-weight: 650; letter-spacing: -0.005em; }
-.bd-shop-text p { margin: 1px 0 0; color: var(--text-2); font-size: 12.5px; }
-.bd-shop-count { flex: none; color: var(--text-3); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.bd-shop-count b { color: var(--text); font-size: 15px; font-weight: 650; }
 .bd-shop .bd-block { margin-top: 14px; }
 .bd-shop .bd-tools { margin-top: 14px; }
 .bd-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
@@ -248,3 +240,23 @@ td > .bd-tag + .bd-tag { margin-left: 4px; }
 .bd-part-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bd-table td:has(> .bd-part) { padding-top: 5px; padding-bottom: 5px; vertical-align: middle; }
 .bd-table tr:has(.bd-part) > td { vertical-align: middle; }
+
+/* ── a section's head: a yellow folder with its picture on a label (brief 205) — the same yellow in both themes ── */
+.bf { position: relative; flex: none; display: inline-block; filter: drop-shadow(0 2px 3px rgba(120, 80, 0, 0.2)); }
+.bf > svg { display: block; }
+.bf-label { position: absolute; left: 21%; right: 21%; top: 35%; bottom: 8%; display: grid; place-items: center; border-radius: 6px; background: #fffdf6; box-shadow: inset 0 0 0 1px rgba(160, 110, 10, 0.28), 0 1px 1.5px rgba(120, 80, 0, 0.25); color: #7a5200; overflow: hidden; }
+.bf-label > svg { width: 90%; height: 90%; }
+.bf-label > svg.lucide, .bf-label > .group-icon { width: 62%; height: 62%; }
+/* A machine drawn on the label keeps the label's own colours, not the theme's. */
+.bf-label .ma { --ma-shell: #ffffff; --ma-edge: rgba(74, 52, 8, 0.55); --ma-dark: #5c4a2a; --ma-glass: #fff1c7; --ma-acc: #2f6fe8; --ma-acc2: #a6c1f7; }
+.bf-label .ma .ma-scr { fill: #d4e3ff; }
+.bf-label .ma .ma-l { stroke: rgba(255, 255, 255, 0.6); }
+.bf-label .ma .ma-board { fill: #e2ecff; }
+.bf-label .ma .ma-hole { fill: #ffffff; }
+.bd-sect-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.bd-sect-text { flex: 1; min-width: 0; }
+.bd-sect-text h2 { margin: 0; font-size: 15.5px; font-weight: 650; letter-spacing: -0.01em; }
+.bd-sect-text p { margin: 2px 0 0; color: var(--text-2); font-size: 12.5px; }
+.bd-sect-count { flex: none; display: flex; flex-direction: column; align-items: flex-end; color: var(--text-3); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bd-sect-count b { color: var(--text); font-size: 18px; font-weight: 650; line-height: 1.1; }
+.bd-sect-count i { font-style: normal; }

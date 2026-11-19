@@ -6,7 +6,8 @@ import { useLookup } from '@/state/store';
 import { GroupIcon } from '@/ui/GroupIcon';
 import { CATEGORY_ICON } from '@/ui/CategoryIcon';
 import { PartThumb } from '@/ui/PartThumb';
-import { Block, ExportButton, SheetHead, type SheetProps } from './SheetHead';
+import { SectionHead } from './SectionFolder';
+import { ExportButton, SheetHead, type SheetProps } from './SheetHead';
 import { printHtml } from './useBuild';
 
 const span = (lengths: number[]) => (Math.min(...lengths) === Math.max(...lengths) ? `${lengths[0]} mm` : `${Math.min(...lengths)} – ${Math.max(...lengths)} mm`);
@@ -29,7 +30,8 @@ export function BuySheet({ plan, status, folder }: SheetProps) {
           <BuyGroup key={g} group={g} lines={plan.buy.filter((l) => l.group === g)} />
         ))}
         {plan.wires.length > 0 && (
-          <Block id="buy-wires" title={<GroupTitle group="wiring" text="Wires — cut list" />} sub={`${plan.wires.reduce((n, w) => n + w.lengths_mm.length, 0)} pieces · ${(plan.wires.reduce((n, w) => n + w.total_mm, 0) / 1000).toFixed(2)} m`}>
+          <section className="bd-shop" id="bd-buy-wires">
+            <SectionHead folder={<GroupIcon group="wiring" />} title="Wires — cut list" line="Every wire cut to its length, by kind" count={plan.wires.reduce((n, w) => n + w.lengths_mm.length, 0)} unit="pieces" sub={`${(plan.wires.reduce((n, w) => n + w.total_mm, 0) / 1000).toFixed(2)} m in all`} />
             <table className="bd-table">
               <Columns />
               <thead>
@@ -53,7 +55,7 @@ export function BuySheet({ plan, status, folder }: SheetProps) {
                 ))}
               </tbody>
             </table>
-          </Block>
+          </section>
         )}
         {!empty && (
           <p className="bd-note">
@@ -90,18 +92,10 @@ function PartName({ moduleId, name, refs }: { moduleId: string; name: string; re
   );
 }
 
-function GroupTitle({ group, text }: { group: PartGroup; text: string }) {
-  return (
-    <span className="bd-group-title">
-      <GroupIcon group={group} size={14} />
-      {text}
-    </span>
-  );
-}
-
 function BuyGroup({ group, lines }: { group: PartGroup; lines: BuyLine[] }) {
   return (
-    <Block id={`buy-${group}`} title={<GroupTitle group={group} text={GROUP_INFO[group].label} />} sub={`${lines.reduce((n, l) => n + l.quantity, 0)} pieces`}>
+    <section className="bd-shop" id={`bd-buy-${group}`}>
+      <SectionHead folder={<GroupIcon group={group} />} title={GROUP_INFO[group].label} line={GROUP_INFO[group].what} count={lines.reduce((n, l) => n + l.quantity, 0)} unit="pieces" sub={`${lines.length} ${lines.length === 1 ? 'kind' : 'kinds'}`} />
       <table className="bd-table">
         <Columns />
         <thead>
@@ -125,6 +119,6 @@ function BuyGroup({ group, lines }: { group: PartGroup; lines: BuyLine[] }) {
           ))}
         </tbody>
       </table>
-    </Block>
+    </section>
   );
 }

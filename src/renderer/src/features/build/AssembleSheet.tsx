@@ -1,8 +1,9 @@
-import { Bot, Cable, Crosshair, Hammer, PackageCheck } from 'lucide-react';
+import { Boxes, Bot, Cable, Crosshair, Hammer, ListOrdered, PackageCheck } from 'lucide-react';
 import { refRanges, unfitted, type AssemblyStage, type KitLine, type WrittenStep } from '@core/build';
 import { useApp, useLookup } from '@/state/store';
 import { GroupIcon } from '@/ui/GroupIcon';
-import { Block, ExportButton, SheetHead, Tag, type SheetProps } from './SheetHead';
+import { SectionHead } from './SectionFolder';
+import { ExportButton, SheetHead, Tag, type SheetProps } from './SheetHead';
 
 /** Step 4: how the robot goes together — the steps its designer wrote, and the kit of every sub-assembly in the order they are built. */
 export function AssembleSheet({ plan, status, folder, show }: SheetProps) {
@@ -19,7 +20,8 @@ export function AssembleSheet({ plan, status, folder, show }: SheetProps) {
         {!stages.length && <p className="bd-none">The robot has no parts yet. Once it has, the order it is put together in appears here.</p>}
         {stages.length > 0 &&
           (steps.length ? (
-            <Block id="assemble-steps" title="The steps" sub={`${steps.length} written by its designer`}>
+            <section className="bd-shop" id="bd-assemble-steps">
+              <SectionHead folder={<ListOrdered />} title="The steps" line="Written by its designer, in the order they are done: what is fitted, with which tools" count={steps.length} unit={steps.length === 1 ? 'step' : 'steps'} />
               {tools.length > 0 && (
                 <div className="bd-toolline">
                   <span>Tools in all</span>
@@ -41,7 +43,7 @@ export function AssembleSheet({ plan, status, folder, show }: SheetProps) {
                   (fasteners and wires are not counted): <span className="mono">{refRanges(loose.map((p) => p.id), 90)}</span>
                 </p>
               )}
-            </Block>
+            </section>
           ) : (
             <div className="bd-tools-none">
               <Bot size={22} />
@@ -52,13 +54,14 @@ export function AssembleSheet({ plan, status, folder, show }: SheetProps) {
             </div>
           ))}
         {stages.length > 0 && (
-          <Block id="assemble-kits" title="The kits, in the order they are built" sub="each sub-assembly before the one it goes into">
+          <section className="bd-shop" id="bd-assemble-kits">
+            <SectionHead folder={<Boxes />} title="The kits, in the order they are built" line="Each sub-assembly before the one it goes into, with the parts it takes" count={stages.length} unit={stages.length === 1 ? 'stage' : 'stages'} />
             <div className="bd-stages">
               {stages.map((stage, i) => (
                 <Stage key={stage.id} stage={stage} letter={String.fromCharCode(65 + (i % 26))} />
               ))}
             </div>
-          </Block>
+          </section>
         )}
         {wires > 0 && (
           <div className="bd-wires-last">

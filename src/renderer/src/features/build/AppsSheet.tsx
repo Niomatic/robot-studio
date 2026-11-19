@@ -5,6 +5,7 @@ import { EXTENSIONS_FOLDER, PLATFORM_INFO } from '@core/extensions';
 import type { Extension, ExtensionPlatform } from '@core/types';
 import { runStatus } from '@/features/code/windows/runStatus';
 import { request, useApp } from '@/state/store';
+import { SectionHead } from './SectionFolder';
 import { SheetHead, type SheetProps } from './SheetHead';
 import { ToolCard } from './ToolCard';
 import { useExtensions, type Asking } from './useExtensions';
@@ -27,18 +28,7 @@ export function AppsSheet({ plan, status }: SheetProps) {
           const Icon = PLATFORM_ICON[group.platform];
           return (
             <section key={group.platform} className="bd-shop" id={`bd-apps-${group.platform}`}>
-              <header className="bd-shop-head">
-                <div className="bd-shop-icon">
-                  <Icon size={17} />
-                </div>
-                <div className="bd-shop-text">
-                  <h2>{PLATFORM_INFO[group.platform].label}</h2>
-                  <p>{PLATFORM_INFO[group.platform].what}</p>
-                </div>
-                <div className="bd-shop-count">
-                  <b>{group.apps.length}</b> {group.apps.length === 1 ? 'app' : 'apps'}
-                </div>
-              </header>
+              <SectionHead folder={<Icon />} title={PLATFORM_INFO[group.platform].label} line={PLATFORM_INFO[group.platform].what} count={group.apps.length} unit={group.apps.length === 1 ? 'app' : 'apps'} />
               <div className="bd-tools">
                 {group.apps.map((extension) => (
                   <ToolCard key={extension.id} extension={extension} tools={tools} />

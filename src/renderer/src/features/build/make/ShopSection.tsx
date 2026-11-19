@@ -5,6 +5,7 @@ import { SHOP_INFO, type Shop } from '@core/shops';
 import { partColor } from '@/features/details/process';
 import { useLookup } from '@/state/store';
 import { ShopRules } from '@/features/build/ShopRules';
+import { SectionHead } from '@/features/build/SectionFolder';
 import { MachineArt, SHOP_ART } from '@/features/build/workshop/MachineArt';
 import { MachineBar } from '@/features/build/workshop/MachineBar';
 import { SliceBar } from '@/features/build/workshop/SliceBar';
@@ -27,21 +28,7 @@ export function ShopSection({ shop, groups, machine, toBoards }: { shop: Shop; g
   const guide = processGuide(shop);
   return (
     <section className="mk-shop">
-      <header className="mk-shop-head">
-        <span className="mk-shop-art">
-          <MachineArt kind={SHOP_ART[shop]} size={50} />
-        </span>
-        <span className="mk-shop-text">
-          <h2>{info.label}</h2>
-          <p>
-            {info.machine} · {info.what}
-          </p>
-        </span>
-        <span className="mk-shop-count">
-          <b>{pieces}</b> {pieces === 1 ? 'piece' : 'pieces'}
-          <i>{plural(kinds, 'part')}</i>
-        </span>
-      </header>
+      <SectionHead folder={<MachineArt kind={SHOP_ART[shop]} />} title={info.label} line={`${info.machine} · ${info.what}`} count={pieces} unit={pieces === 1 ? 'piece' : 'pieces'} sub={plural(kinds, 'part')} />
       {machine && (
         <div className="wk-card">
           <MachineBar entry={machine} materials={groups.flatMap((g) => (g.material ? [g.material] : []))} />

@@ -4,7 +4,7 @@ import { MAKING_OP } from '@core/making';
 import type { MakingOp } from '@core/types';
 import { useLookup } from '@/state/store';
 import { PartThumb } from '@/ui/PartThumb';
-import { MachineArt } from '@/features/build/workshop/MachineArt';
+import { SectionHead } from '@/features/build/SectionFolder';
 import { OP_ICON } from './ops';
 
 /**
@@ -17,19 +17,7 @@ export function BenchSection({ bench }: { bench: BenchLine[] }) {
   const ops = [...new Set(bench.map((b) => b.op))] as MakingOp[];
   return (
     <section className="mk-shop" id="bd-make-bench">
-      <header className="mk-shop-head">
-        <span className="mk-shop-art">
-          <MachineArt kind="other" size={50} />
-        </span>
-        <span className="mk-shop-text">
-          <h2>After the machines</h2>
-          <p>Bench work — what is drilled, reamed, tapped, pressed in or finished once a part has its shape.</p>
-        </span>
-        <span className="mk-shop-count">
-          <b>{bench.length}</b> {bench.length === 1 ? 'job' : 'jobs'}
-          <i>{ops.length === 1 ? 'one kind of work' : `${ops.length} kinds of work`}</i>
-        </span>
-      </header>
+      <SectionHead folder={<Wrench />} title="After the machines" line="Bench work — what is drilled, reamed, tapped, pressed in or finished once a part has its shape." count={bench.length} unit={bench.length === 1 ? 'job' : 'jobs'} sub={ops.length === 1 ? 'one kind of work' : `${ops.length} kinds of work`} />
       {tools.length > 0 && (
         <div className="mk-tools">
           <span className="mk-tools-k">Tools it takes</span>

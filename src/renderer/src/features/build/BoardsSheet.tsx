@@ -1,9 +1,11 @@
-import { CircuitBoard } from 'lucide-react';
+import { CircuitBoard, Cpu } from 'lucide-react';
 import { useState } from 'react';
 import { BOARD_PHASES, MOUNT_LABEL, PHASE_LABEL, ROUTE_LABEL, STEP_FOLDER, boardFiles, boardPhases, boardProblems, bringUp, programFolder, refRanges, type BoardPhase, type BoardPlan, type BuildPlan, type ProgramRoute, type StepStatus } from '@core/build';
 import { useApp, useIssues } from '@/state/store';
 import { Tabs } from '@/ui/Tabs';
 import { ControllerCard } from './ControllerCard';
+import { SectionHead } from './SectionFolder';
+import { MachineArt } from './workshop/MachineArt';
 import { Block, ExportButton, Fact, SheetHead, Tag, type SheetProps } from './SheetHead';
 
 const LEGEND: [ProgramRoute, string][] = [
@@ -32,15 +34,7 @@ export function BoardsSheet({ plan, status, folder, show }: SheetProps) {
         ))}
         {plan.controllers.length > 0 && (
           <section className="bd-shop" id="bd-board-bought">
-            <header className="bd-shop-head">
-              <div className="bd-shop-icon">
-                <CircuitBoard size={17} />
-              </div>
-              <div className="bd-shop-text">
-                <h2>Bought boards</h2>
-                <p>Controllers that sit on none of the robot's own boards: they are bought ready, and only programmed.</p>
-              </div>
-            </header>
+            <SectionHead folder={<Cpu />} title="Bought boards" line="Controllers that sit on none of the robot's own boards: they are bought ready, and only programmed." count={plan.controllers.length} unit={plan.controllers.length === 1 ? 'board' : 'boards'} />
             {plan.controllers.map((item) => (
               <ControllerCard key={item.partId} item={item} folder={`${STEP_FOLDER.boards}/${programFolder(plan, item)}`} show={show} />
             ))}
@@ -70,15 +64,7 @@ function BoardCard({ plan, board, first, show }: { plan: BuildPlan; board: Board
   const b = board.facts;
   return (
     <section className="bd-shop" id={`bd-board-${board.id}`}>
-      <header className="bd-shop-head">
-        <div className="bd-shop-icon">
-          <CircuitBoard size={17} />
-        </div>
-        <div className="bd-shop-text">
-          <h2>{board.name}</h2>
-          <p>{b ? `${board.id} · ${b.width} × ${b.height} mm · ${b.layers} ${b.layers === 1 ? 'layer' : 'layers'} · ${b.placed} parts on it` : `${board.id} · nothing placed on it yet`}</p>
-        </div>
-      </header>
+      <SectionHead folder={<MachineArt kind="pcb" />} title={board.name} line={b ? `${board.id} · ${b.width} × ${b.height} mm · ${b.layers} ${b.layers === 1 ? 'layer' : 'layers'}` : `${board.id} · nothing placed on it yet`} {...(b ? { count: b.placed, unit: b.placed === 1 ? 'part' : 'parts', sub: 'on it' } : {})} />
       <Tabs<BoardPhase>
         className="bd-phases"
         label={`Phases of ${board.name}`}
