@@ -32,6 +32,7 @@ import { channelOf } from '@core/samples/hexapod/electronics';
 import { PART } from '@core/samples/hexapod/parts';
 import type { Issue, ModuleLookup, Project } from '@core/types';
 import { WireService } from '../wires/WireService';
+import { localCompute, type ComputeApi } from '../compute/ComputeApi';
 import { InterferenceAnalyzer } from '../diagnostics/InterferenceAnalyzer';
 import { JointSweepAnalyzer } from '../diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from '../diagnostics/MotionSweep';
@@ -286,6 +287,69 @@ describe('sample: Hexapod H1', () => {
     expect(shape.pins[0]).toEqual({ at: 0, part: store.project.parts.find((p) => p.id === lead.id)!.route![0].partId });
     expect(shape.pins[shape.pins.length - 1].at).toBe(shape.points.length / 3 - 1);
   }, 180_000);
+
+  it('lays its wires a portion at a time: a window is given the ones that are laid and asks again, a wire asked for by name goes first, a check that was overtaken lets go', async () => {
+    store.adopt(project, 'test');
+    // Laying that waits to be let through, one portion at a time: what a robot of hundreds of long wires is like, in small.
+    const gate: (() => void)[] = [];
+    const gated: ComputeApi = { ...localCompute, layWires: (job) => new Promise((done) => gate.push(() => done(localCompute.layWires(job)))) };
+    const letOne = async () => {
+      while (!gate.length) await new Promise((wait) => setTimeout(wait, 2));
+      gate.shift()!();
+    };
+    const wiring = new WireService(store, solids, dataDir, gated);
+    const ids = store.project.parts.filter(isRouted).map((wire) => wire.id);
+
+    // Nothing is laid yet: the window is told so at once — it does not wait — and how many are on their way.
+    const first = await wiring.shapes();
+    expect(Object.keys(first.wires)).toHaveLength(0);
+    expect(first.pending).toBe(39);
+
+    // One portion through: those wires come, the rest are still pending.
+    await letOne();
+    let second = await wiring.shapes();
+    while (!Object.keys(second.wires).length) {
+      await new Promise((wait) => setTimeout(wait, 2));
+      second = await wiring.shapes();
+    }
+    const got = Object.keys(second.wires);
+    expect(got.length).toBeGreaterThan(1);
+    expect(got.length).toBeLessThan(20);
+    expect(second.pending).toBe(39 - got.length);
+    expect(second.wires[got[0]].points.length % 3).toBe(0);
+
+    // Asked again with what it holds: nothing is sent twice.
+    const have = Object.fromEntries(got.map((id) => [id, second.wires[id].key]));
+    const third = await wiring.shapes(undefined, have);
+    expect([...third.same].sort()).toEqual([...got].sort());
+    expect(Object.keys(third.wires)).toHaveLength(0);
+
+    // A wire asked for by name goes ahead of the ones waiting: the last wire of the robot is checked after the portion that was out and its own.
+    const named = wiring.check(store.project, store.lookup, [ids[38]]);
+    await letOne();
+    await letOne();
+    const [report] = await named;
+    expect(report.id).toBe(ids[38]);
+    expect(report.hits).toEqual([]);
+    expect((await wiring.shapes(undefined, have)).pending).toBeGreaterThan(15);
+
+    // A check that a newer change has overtaken stops waiting for the rest.
+    let overtaken = false;
+    const check = wiring.check(store.project, store.lookup, undefined, undefined, { asker: 'diagnostics', isStale: () => overtaken });
+    overtaken = true;
+    await letOne();
+    await expect(check).rejects.toThrow('started again with newer input');
+
+    // What the window is waiting for is laid to the end, and the answers add up to every wire.
+    let last = await wiring.shapes(undefined, have);
+    while (last.pending) {
+      await letOne();
+      await new Promise((wait) => setTimeout(wait, 2));
+      last = await wiring.shapes(undefined, have);
+    }
+    expect(last.same.length + Object.keys(last.wires).length).toBe(39);
+    expect(last.more).toBe(0);
+  }, 120_000);
 
   it('has a carrier board that is routed, keeps the fabrication rules and can be ordered', async () => {
     // Every carrier connection between the eight exact interfaces is copper now.

@@ -29,8 +29,9 @@ export function encodeMesh(mesh: SolidMesh): Uint8Array {
 }
 
 export function decodeMesh(data: ArrayBuffer | Uint8Array): SolidMesh {
-  // Copy into an aligned buffer: a Node Buffer or a network chunk may start at any offset.
-  const bytes = data instanceof Uint8Array ? data.slice() : new Uint8Array(data.slice(0));
+  // Copy into a buffer of its own: a Node Buffer or a network chunk may start at any offset of a larger one. (Not
+  // `slice`: of a Node Buffer that is a view of the same memory — a small mesh read from disk sits in Node's shared pool.)
+  const bytes = data instanceof Uint8Array ? new Uint8Array(data) : new Uint8Array(data.slice(0));
   if (bytes.byteLength < HEADER) throw new Error('Mesh data is too short.');
   const [magic, nPos, nNorm, nIdx, nEdge] = new Uint32Array(bytes.buffer, 0, 5);
   if (magic !== MAGIC) throw new Error('Not a Robot Studio mesh.');

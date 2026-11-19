@@ -21,8 +21,9 @@ export class WireAnalyzer implements Analyzer {
 
   constructor(private wires: WireService) {}
 
-  async analyze(project: Project, lookup: ModuleLookup): Promise<Issue[]> {
-    const reports = await this.wires.check(project, lookup);
+  async analyze(project: Project, lookup: ModuleLookup, isStale: () => boolean): Promise<Issue[]> {
+    // A robot of hundreds of wires takes a while to lay: a run that a newer change has overtaken stops waiting, and lets go of the wires only it wanted.
+    const reports = await this.wires.check(project, lookup, undefined, undefined, { asker: 'diagnostics', isStale });
     return reports.flatMap((wire) => {
       const worst = [...wire.hits].sort((a, b) => b.depth_mm - a.depth_mm);
       const issues = worst.slice(0, LISTED).map((hit) => clashIssue(wire, hit));

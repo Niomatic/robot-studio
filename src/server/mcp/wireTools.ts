@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import type { Command } from '@core/commands';
+import type { ModuleLookup, Project } from '@core/types';
 import { motionDuration, motionOf, valuesAt } from '@core/motion';
 import { isRouted, routeWorld } from '@core/routes';
 import { wireFacts, wireFrame } from '@core/wires';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { vec3 } from './schemas';
+import { settleWithin } from './settle';
 
 const point = z
   .object({
@@ -84,37 +86,42 @@ export function registerWireTools(tool: ToolRegistrar, ctx: McpContext, run: (cm
     'check_wiring',
     {
       description:
-        'Wiring diagnostics: every wire (or one) as it really lies — found by physics from its route and its length — against the solids of the robot. For each wire: its facts; "short_mm" — how much longer it would have to be to reach (0: it reaches); "connections" — the overlap each end has with the part it joins (a plug on its pins, a lead coming out of a servo), which is expected and never an error; and "through" — every place it still runs through a solid or is pressed into one: which part, how far along the wire and over what length, how deep, where in world coordinates, and "clear_by", the shortest move (mm, world) that takes it out of that solid there. You decide what to do: give it more length (set_wire), tie it down beside the solid or nearer to a joint (route_wire), or let settle_wires mend its route. Checked in the pose the robot stands in; with "motion", also at eight moments of that motion, each finding saying when.',
+        'Wiring diagnostics: every wire (or one) as it really lies — found by physics from its route and its length — against the solids of the robot. For each wire: its facts; "short_mm" — how much longer it would have to be to reach (0: it reaches); "connections" — the overlap each end has with the part it joins (a plug on its pins, a lead coming out of a servo), which is expected and never an error; and "through" — every place it still runs through a solid or is pressed into one: which part, how far along the wire and over what length, how deep, where in world coordinates, and "clear_by", the shortest move (mm, world) that takes it out of that solid there. You decide what to do: give it more length (set_wire), tie it down beside the solid or nearer to a joint (route_wire), or let settle_wires mend its route. Checked in the pose the robot stands in; with "motion", also at eight moments of that motion, each finding saying when. A wire is laid once for what its shape depends on and kept; one wire asked for by "wire" is laid ahead of everything else and answers in about a second. All the wires of a robot that has hundreds of them take a minute or more the first time: the answer is then "pending" — the laying goes on, list_background_jobs shows how far it is — and the same call again gives the result.',
       input: { wire: z.string().optional().describe('Id of one wire; default: all of them'), motion: z.string().optional().describe('Also check while this motion plays (id or name)') },
     },
-    async (a) => {
+    (a) => {
       const { project, lookup } = store;
       if (a.wire !== undefined) wireOf(a.wire);
       const only = a.wire === undefined ? undefined : [a.wire];
-      const reports = (await service().check(project, lookup, only)).map(({ hits, ...r }) => ({ ...r, short_at_s: undefined as number | undefined, through: hits.map((h) => ({ ...h })) as (Record<string, unknown> & { part: string; depth_mm: number })[] }));
-      let pose = 'as the robot stands';
-      if (a.motion !== undefined) {
-        const motion = motionOf(project, a.motion);
-        const duration = motionDuration(motion);
-        const moments = Array.from({ length: 8 }, (_, i) => Math.round(((duration * i) / 8) * 1000) / 1000);
-        pose = `as the robot stands, and at ${moments.length} moments of ${motion.name}`;
-        for (const at_s of moments) {
-          for (const moving of await service().check(project, lookup, only, valuesAt(motion, at_s))) {
-            const report = reports.find((r) => r.id === moving.id)!;
-            if (moving.short_mm > report.short_mm) Object.assign(report, { short_mm: moving.short_mm, short_at_s: at_s });
-            for (const hit of moving.hits) {
-              // One entry per solid: the deepest it gets while the motion plays, and when.
-              const known = report.through.find((h) => h.part === hit.part);
-              if (!known) report.through.push({ ...hit, at_s });
-              else if (hit.depth_mm > known.depth_mm) Object.assign(known, hit, { at_s });
-            }
+      return settleWithin(checked(project, lookup, only, a.motion), 'Laying and checking the wires', 'check_wiring again (the wires laid by then are kept)');
+    },
+  );
+
+  /** The wires (or the ones named) as they lie against the solids: standing, and at eight moments of a motion when one is named. */
+  async function checked(project: Project, lookup: ModuleLookup, only: string[] | undefined, during: string | undefined) {
+    const reports = (await service().check(project, lookup, only)).map(({ hits, ...r }) => ({ ...r, short_at_s: undefined as number | undefined, through: hits.map((h) => ({ ...h })) as (Record<string, unknown> & { part: string; depth_mm: number })[] }));
+    let pose = 'as the robot stands';
+    if (during !== undefined) {
+      const motion = motionOf(project, during);
+      const duration = motionDuration(motion);
+      const moments = Array.from({ length: 8 }, (_, i) => Math.round(((duration * i) / 8) * 1000) / 1000);
+      pose = `as the robot stands, and at ${moments.length} moments of ${motion.name}`;
+      for (const at_s of moments) {
+        for (const moving of await service().check(project, lookup, only, valuesAt(motion, at_s))) {
+          const report = reports.find((r) => r.id === moving.id)!;
+          if (moving.short_mm > report.short_mm) Object.assign(report, { short_mm: moving.short_mm, short_at_s: at_s });
+          for (const hit of moving.hits) {
+            // One entry per solid: the deepest it gets while the motion plays, and when.
+            const known = report.through.find((h) => h.part === hit.part);
+            if (!known) report.through.push({ ...hit, at_s });
+            else if (hit.depth_mm > known.depth_mm) Object.assign(known, hit, { at_s });
           }
         }
       }
-      const wires = reports.map((r) => ({ ...r, ok: !r.through.length && r.short_mm <= 0.5 }));
-      return { pose, wires: wires.length, clear: wires.filter((w) => w.ok).length, clashing: wires.filter((w) => w.through.length).map((w) => w.id), too_short: wires.filter((w) => w.short_mm > 0.5).map((w) => w.id), wiring: wires };
-    },
-  );
+    }
+    const wires = reports.map((r) => ({ ...r, ok: !r.through.length && r.short_mm <= 0.5 }));
+    return { pose, wires: wires.length, clear: wires.filter((w) => w.ok).length, clashing: wires.filter((w) => w.through.length).map((w) => w.id), too_short: wires.filter((w) => w.short_mm > 0.5).map((w) => w.id), wiring: wires };
+  }
 
   tool(
     'settle_wires',

@@ -2,8 +2,9 @@ import { Vector3 } from 'three';
 import type { Pose } from '@core/joints';
 import { poseMatrix } from '@core/math';
 
-/** A wire as the server laid it: its points (flat xyz), and which of them each tie holds, with the part that tie is on. */
+/** A wire as the server laid it: its points (flat xyz), and which of them each tie holds, with the part that tie is on. `key` names what that shape depends on: the server sends a wire again only when it has another. */
 export interface Lying {
+  key?: string;
   points: number[];
   pins: { at: number; part: string }[];
 }

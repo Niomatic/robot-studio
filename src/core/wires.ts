@@ -1,6 +1,6 @@
 import { moduleGroup } from './groups';
 import type { Matrix4 } from 'three';
-import { jointStep, joints, movingParts, poseAt, restValues, rigidGroups } from './joints';
+import { jointStep, joints, kinematics, poseAt, restValues, rigidGroups, type Kinematics } from './joints';
 import { round, v3 } from './math';
 import { isRouted, routeLine, routeTies, type PoseOf, type RouteLine, type RoutedPart, type Tie } from './routes';
 import type { Issue, ModuleDef, ModuleLookup, Project, RoutePoint, Vec3 } from './types';
@@ -50,16 +50,17 @@ export interface WireFrame {
   swings: { carries: Set<string>; ends: Matrix4[] }[];
 }
 
-export function wireFrame(project: Project, lookup: ModuleLookup): WireFrame {
+/** `kin`: what each joint carries, when whoever asks has worked that out already (a robot of thousands of parts is not walked once per joint). */
+export function wireFrame(project: Project, lookup: ModuleLookup, kin: Kinematics = kinematics(project)): WireFrame {
   const values = restValues(project);
   // Left as it was built: the project's own poses are the built ones.
-  const poses = joints(project).every((m) => m.joint.value === values[m.id]) ? null : poseAt(project, lookup, values);
+  const poses = joints(project).every((m) => m.joint.value === values[m.id]) ? null : poseAt(project, lookup, values, kin);
   const built: PoseOf = (id) => poses?.get(id);
-  const swings = joints(project).flatMap((mate) => {
-    const a = project.parts.find((p) => p.id === mate.a.partId);
+  const swings = kin.joints.flatMap((mate, n) => {
+    const a = kin.parts.get(mate.a.partId);
     if (!a) return [];
     const ends = [mate.joint.min, mate.joint.max].flatMap((end) => jointStep(mate, end - values[mate.id], built(a.id) ?? a, lookup, a.moduleId) ?? []);
-    return [{ carries: new Set(movingParts(project, mate)), ends }];
+    return [{ carries: new Set(kin.carried(n)), ends }];
   });
   return { built, groups: rigidGroups(project), swings };
 }
@@ -133,9 +134,10 @@ export interface WireFacts {
 
 const endName = (point: RoutePoint): string => (point.pin !== undefined ? `${point.partId}.${point.pin}` : point.port !== undefined ? `${point.partId}.${point.port}` : point.partId);
 
-export function wireFacts(project: Project, lookup: ModuleLookup, wire: RoutedPart, frame: WireFrame = wireFrame(project, lookup)): WireFacts {
+/** `known`: the wire as it was laid, when whoever asks has it already. */
+export function wireFacts(project: Project, lookup: ModuleLookup, wire: RoutedPart, frame: WireFrame = wireFrame(project, lookup), known?: LaidWire): WireFacts {
   const def = lookup(wire.moduleId);
-  const laid = def ? laidWire(project, lookup, wire, def, frame) : null;
+  const laid = known ?? (def ? laidWire(project, lookup, wire, def, frame) : null);
   return {
     kind: def?.name ?? wire.moduleId,
     from: endName(wire.route[0]),

@@ -215,7 +215,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // The robot driven in the physics engine for the Controls place: runs only while a window asks for it.
   const drive = new DriveService(store, engine);
   // Wires against the solids they run past: which one runs into what, and moving one clear.
-  const wires = new WireService(store, solids, opts.dataDir, compute);
+  const wires = new WireService(store, solids, opts.dataDir, compute, jobs);
   const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), new ToleranceAnalyzer(drawings), physics, travel], jobs);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   // Which places and files are in a window of their own, and where a place is shown when it is asked for.
@@ -371,6 +371,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   });
 
   const currentProject = (projectId?: string) => { if (projectId !== undefined && projectId !== store.project.id) throw new Error('The project changed before the PCB operation started. Retry on the current board.'); };
+  /** A window by a name of its own, for what it is waiting for (the wires of the pose it shows). */
+  const askers = new WeakMap<WebSocket, string>();
+  let askerSeq = 0;
+  const askerOf = (ws: WebSocket): string => askers.get(ws) ?? (askers.set(ws, `window:${++askerSeq}`), askers.get(ws)!);
   const methods: Record<string, (params: any, from: WindowClient & { ws: WebSocket }) => unknown | Promise<unknown>> = {
     // Each place keeps its own Undo and Redo (brief 191): a window says where a change was made, and which place's history it steps.
     dispatch: (p: { cmd: Command; scope?: unknown }) => store.dispatch(p.cmd, 'ui', isHistoryScope(p?.scope) ? p.scope : undefined),
@@ -414,7 +418,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'recent.thumbnail': (p: { image: string }) => recent.saveThumbnail(p.image),
     'motion.check': (p: { motion: string }) => motions.check(store.project, store.lookup, motionOf(store.project, p.motion)),
     'wires.settle': (p?: { ids?: string[] }) => wires.settle(p?.ids, 'ui'),
-    'wires.shapes': (p?: { values?: Record<string, number> }) => wires.shapes(p?.values),
+    // Each window asks for the pose it shows: what it asked for before and shows no longer is not laid.
+    'wires.shapes': (p: { values?: Record<string, number>; have?: Record<string, string> } | undefined, from) => wires.shapes(p?.values, p?.have, askerOf(from.ws)),
     'sim.start': () => drive.start(),
     'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
     'sim.stop': () => drive.stop(),
@@ -637,7 +642,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     const client = { ws, view: parseView(new URL(upgrade.url ?? '/', 'http://127.0.0.1').searchParams.get('view')), send: (msg: ServerPush) => send(ws, msg) };
     greet(ws);
     windows.join(client);
-    ws.on('close', () => { windows.leave(client); boardRobot.consider(); });
+    ws.on('close', () => { windows.leave(client); boardRobot.consider(); wires.forget(askerOf(ws)); });
     ws.on('message', async (data) => {
       let req: ClientRequest;
       try {
