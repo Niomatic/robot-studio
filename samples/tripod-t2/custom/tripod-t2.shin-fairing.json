@@ -96,10 +96,19 @@
         "note": "M3 fairing screw clearance; trial-fit before final finishing."
       }
     ],
+    "print": {
+      "down": "-x",
+      "layer_mm": 0.16,
+      "walls": 5,
+      "infill": 1,
+      "pattern": "gyroid",
+      "supports": "bed",
+      "brim_mm": 5
+    },
     "steps": [
       {
         "op": "print",
-        "note": "PETG, 0.16–0.2 mm layers, at least five walls, solid thin skin. Orient the concave side up with removable supports under the three stand-offs and the light platform. Use a brim at the tapered tip; keep supports off the visible face where possible."
+        "note": "Its concave inside toward the bed, the tapered tip touching it: the visible skin prints on top, free of supports. The three stand-offs, the light platform and the inside of the skin print on supports from the bed; the brim holds the tip."
       },
       {
         "op": "finish",

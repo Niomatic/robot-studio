@@ -6,6 +6,7 @@ import type { Body } from '../hexapod/mechanics';
 import type { PartInput } from '../hexapod/parts';
 import { at, block, drill, facePort, roundZ, screwSeat } from '../hexapod/kit';
 import { DECK_POSTS, LEGS } from './dims';
+import { onBed } from './head/shared';
 import { T2_ELECTRONIC_SITES, T2_POWER_SITES, t2ElectronicsModules } from './electronics';
 import { t2LightingModules } from './lighting';
 
@@ -53,7 +54,7 @@ const mountingPorts = (list: Fixing[], floor: number) => list.flatMap(({ id, at:
 
 const PRINTED = { material: 'PETG', process: '3d-print', tolerance: 'c', fill: .6, finish: 'Deburred; electrical contact and tie edges smooth.' } as const;
 const holes = [{ feature: 'hole', diameter: 3.4, fit: 'H13', note: 'M3 deck clearance.' }, { feature: 'hole', diameter: 2.2, fit: 'H12', note: 'M2 support screw clearance.' }] as const;
-const print = (note: string): PartInput['steps'] => [{ op: 'print', note: `PETG, 0.2 mm layers, at least five walls and 40 % infill. ${note}` }, { op: 'deburr', note: 'Clean drilled holes and counterbores; remove sharp wire-contact edges. Trial-fit the exact purchased variants.' }];
+const print = (note: string): PartInput['steps'] => [{ op: 'print', note }, { op: 'deburr', note: 'Clean drilled holes and counterbores; remove sharp wire-contact edges. Trial-fit the exact purchased variants.' }];
 
 function powerGuides(): Feature[] {
   return Object.values(T2_POWER_SITES).filter((site) => site.module !== T2_POWER_SITES.ledBuck.module).map((site) => onSite(site, [
@@ -67,7 +68,7 @@ function powerDeck(): PartInput {
   return {
     ...PRINTED, id: DECK.lower, name: 'T2 ventilated power tray', color: '#3d4755',
     description: 'Lower power tray supports three separate UBEC cases in open guides and a 5 V light regulator on sourced mounting holes. Two actual 2.5 mm cable ties retain each UBEC; no case screw or heat rating is invented. Three M3 studs join its lower 10 mm supports to the upper deck posts.',
-    steps: print('Print flat. Keep supports out of the six UBEC tie paths and the regulator counterbores.'), tolerances: [...holes],
+    print: onBed('-z'), steps: print('Flat; nothing needs support, which keeps the six UBEC tie paths and the regulator counterbores clean.'), tolerances: [...holes],
     note: 'The servo case windows are mandatory: their shafts and cases occupy this height. Fit two real ties per UBEC with its labels and DIP switches accessible. Source case envelopes do not certify lead bend space or thermal performance. The regulator has 12 mm insulating supports; the 1 mm underside counterbores leave 3 mm tray floor under each support screw.',
     features: [
       roundZ(68, [0, 0], [-4, 0]), ...powerGuides(),
@@ -117,7 +118,7 @@ function upperDeck(): PartInput {
   return {
     ...PRINTED, id: DECK.upper, name: 'T2 electronics mounting tray', color: '#45505e',
     description: 'Upper insulating tray uses the actual purchased PCB mounting patterns. All holed modules stand on 12 mm POM supports; the ESP32 slides under insulating edge clips onto rails supporting its header housings, then removable stop-screw heads close the insertion end. The capacitor and resistor have real lead guides. A separate raised adhesive seat holds the Wi-Fi antenna clear of the PCB plane.',
-    steps: print('Print the deck underside down, with removable supports under the antenna seat and ESP32 clip lips. Keep counterbores and the slide-in path clean.'), tolerances: [...holes],
+    print: onBed('-z', 'bed'), steps: print('Its underside on the bed. The antenna seat and the ESP32 clip lips print on removable supports from the bed. Keep counterbores and the slide-in path clean.'), tolerances: [...holes],
     note: 'All PCB undersides are 12 mm above the tray. At each sourced hole, M2 × 10 from PCB top and M2 × 6 from a 3 mm-deep underside counterbore engage opposite ends of the through-threaded spacer, leaving at least 0.57 mm nominal tip separation. M2 screws in the Pi Ø2.75 holes are intentional; check head bearing and use a suitable insulating washer if the actual board needs one. The ESP32 clip path avoids pin columns; trial-fit factory headers and components, and remove the two stop screws before sliding it out for USB programming. The capacitor needs an actual retaining tie; the lead holes are not an electrical terminal block. Verify RF performance of the adhesive antenna in the completed enclosure.',
     features: [
       roundZ(68, [0, 0], [-6, 0]), ...list.filter(({ at: p }) => Math.hypot(...p) > 64).map(({ at: p }) => ear(p)),
@@ -141,7 +142,7 @@ function fuseCradle(): PartInput {
   return {
     ...PRINTED, id: DECK.fuse, name: 'T2 serviceable fuse cradle', color: '#3d4754',
     description: 'A bolted bracket on the battery tray wall holds the physical in-line fuse at a low, accessible seat. Two ordinary M3 nuts in the battery tray retain its screws; two real cable ties retain the purchased holder while leaving both heavy leads free to bend.',
-    steps: print('Print the shelf down; support only the two mounting ears if required.'), tolerances: [holes[0]],
+    print: onBed('-z'), steps: print('The shelf down; the two mounting ears stand on the bed with it, and nothing needs support.'), tolerances: [holes[0]],
     note: 'Attach with two M3 × 8 screws into the battery tray captive M3 nuts. Nut centre is 6.4 mm behind the screw head, giving full 2.4 mm nut engagement and 0.4 mm tip protrusion. Fit two ties around the fuse holder and keep its cap accessible. This bracket does not certify fuse/wire coordination or battery isolation.',
     features: [
       block([-49, 49], [0, 7.5], [-14, -10]), block([-18.5, 18.5], [5, 37], [-14, -10]),

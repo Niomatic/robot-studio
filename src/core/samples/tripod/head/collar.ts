@@ -2,14 +2,15 @@ import type { Feature } from '../../../solid';
 import type { PartInput } from '../../hexapod/parts';
 import { block, drill, facePort } from '../../hexapod/kit';
 import { CAGE_POSTS, COLORS, COVER_ANGLES, COVER_POSTS, PANEL_YAWS, polar } from '../dims';
-import { HEAD_PART, M3_CLEAR, PRINTED, print, radialBar, ring, screw } from './shared';
+import { HEAD_PART, M3_CLEAR, PRINTED, onBed, print, radialBar, ring, screw } from './shared';
 
 export function lowerCollar(): PartInput {
   const bandHoles = PANEL_YAWS.flatMap((a) => [-20, 20].map((d) => polar(100, a + d)));
   return {
     ...PRINTED, id: HEAD_PART.collar, name: 'T2 ventilated underbody frame', group: 'cover', color: COLORS.collar,
     description: 'A bolted lower frame with a vented black skirt, twelve independent body-panel seats and six internal cage columns. The camera cassette has its own two bolted feet. Its skirt is a real hollow part, not a picture of vents.',
-    steps: print('Print with the skirt bottom on the bed. Support only the six inward arms and the camera mounting bridge; clean the slots and all M3 passages. Minimum clear bed diameter 218 mm.'),
+    print: onBed('+z', 'bed'),
+    steps: print('Upside down: the flat top of the ring and its twelve arms on the bed, so the arms need no support and the skirt rises from the ring. Only the short ledge beside the camera opening prints on a support from the bed. Clean the vent slots and all M3 passages. Minimum clear bed diameter 218 mm.'),
     tolerances: [M3_CLEAR],
     features: [
       ring(104, 108, -6, 0), ring(98, 108, 0, 6),
@@ -44,7 +45,8 @@ export function fixedHub(): PartInput {
   return {
     ...PRINTED, id: HEAD_PART.hub, name: 'T2 fixed power and data conduit hub', group: 'structure', color: COLORS.collar,
     description: 'Nonrotating hollow conduit below the upper chassis. Its bolted flange and two outside ribs support a 12 mm cable passage; it is not a slip ring or an electrical connector. Cables, grommet and strain relief are selected separately.',
-    steps: print('Print on the flange with the tube pointing upward. Deburr the cable bore and fit a soft edge grommet before routing conductors.'), tolerances: [M3_CLEAR],
+    print: onBed('+z'),
+    steps: print('Upside down, on its flange with the tube pointing upward. Deburr the cable bore and fit a soft edge grommet before routing conductors.'), tolerances: [M3_CLEAR],
     features: [ring(6, 16, -27, -3), ring(6, 23, -3, 0), ring(6, 17.5, -24, -21), ring(6, 17.5, -13, -10), ...bolts.map((p) => drill(3.4, [...p, 1], [0, 0, -1], 5))],
     ports: [facePort('top', [0, 0, 0], [0, 0, 1]), ...bolts.map((p, i) => screw(`screw_${i + 1}`, [...p, 0], [0, 0, 1]))],
   };

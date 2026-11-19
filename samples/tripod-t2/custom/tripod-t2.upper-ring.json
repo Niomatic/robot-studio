@@ -221,10 +221,18 @@
         "note": "M3 clearance; verify the printed coupon before assembly."
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print flat with the arms on the bed; avoid support in the light-strip seat. Fit the strip after finishing and leave its service seam accessible."
+        "note": "Flat, the ring and its arms on the bed; nothing needs support, so the light-strip seat stays clean. Fit the strip after finishing and leave its service seam accessible."
       },
       {
         "op": "deburr",

@@ -68,10 +68,18 @@
         "note": "M3 deck clearance."
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "PETG, 0.2 mm layers, at least five walls and 40 % infill. Print the shelf down; support only the two mounting ears if required."
+        "note": "The shelf down; the two mounting ears stand on the bed with it, and nothing needs support."
       },
       {
         "op": "deburr",

@@ -257,6 +257,77 @@
       [9.39, 10.66],
       [-9.39, 10.66]
     ],
+    "silk": [
+      [
+        [-8.89, -10.16],
+        [8.89, -10.16],
+        [8.89, 10.16],
+        [-8.89, 10.16],
+        [-8.89, -10.16]
+      ]
+    ],
+    "silkMarks": [
+      {
+        "kind": "text",
+        "text": "EN",
+        "at": [-3.175, -7.64],
+        "size": 0.8,
+        "align": "left",
+        "rotation": 90
+      },
+      {
+        "kind": "text",
+        "text": "GND",
+        "at": [-0.635, -7.64],
+        "size": 0.8,
+        "align": "left",
+        "rotation": 90
+      },
+      {
+        "kind": "text",
+        "text": "VIN",
+        "at": [1.905, -7.64],
+        "size": 0.8,
+        "align": "left",
+        "rotation": 90
+      },
+      {
+        "kind": "text",
+        "text": "GND",
+        "at": [4.445, -7.64],
+        "size": 0.8,
+        "align": "left",
+        "rotation": 90
+      },
+      {
+        "kind": "text",
+        "text": "VOUT",
+        "at": [6.985, -7.64],
+        "size": 0.8,
+        "align": "left",
+        "rotation": 90
+      },
+      {
+        "kind": "fill",
+        "points": [
+          [-4.4, -8.89],
+          [-5.1, -8.505],
+          [-5.1, -9.275]
+        ]
+      },
+      {
+        "kind": "text",
+        "text": "5V REGULATOR",
+        "at": [0, 4.2],
+        "size": 1
+      },
+      {
+        "kind": "text",
+        "text": "POLOLU D24V50F5",
+        "at": [0, 5.9],
+        "size": 0.8
+      }
+    ],
     "models": [
       {
         "assetId": "pololu-d24v50f5-2851",

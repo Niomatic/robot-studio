@@ -2,6 +2,7 @@ import type { Feature } from '../../solid';
 import type { Vec2, Vec3 } from '../../types';
 import { block, drill, facePort, screwSeat } from '../hexapod/kit';
 import { hexapodParts, PART as H1_PART, type PartInput } from '../hexapod/parts';
+import { SOLID, onBed } from './head/shared';
 
 export const LEG_DETAIL = { guard: 'tripod-t2.shin-fairing', diffuser: 'tripod-t2.shin-diffuser' } as const;
 
@@ -108,7 +109,8 @@ function shinFairing(): PartInput {
     ...PRINTED, id: LEG_DETAIL.guard, name: 'T2 curved removable shin fairing', group: 'cover', fill: 1,
     description: 'Broad pale shin guard with a double-curved 2.4 mm spherical skin and a tapered claw silhouette. Three integral stand-offs bolt to the structural tibia; removing three screws releases the guard without disturbing the knee joint. The central rounded window accepts its separate frosted diffuser, with a real rear platform and tie slots for one purchased light pixel.',
     color: '#e3e7ed', tolerances: [CLEARANCE],
-    steps: [{ op: 'print', note: 'PETG, 0.16–0.2 mm layers, at least five walls, solid thin skin. Orient the concave side up with removable supports under the three stand-offs and the light platform. Use a brim at the tapered tip; keep supports off the visible face where possible.' },
+    print: onBed('-x', 'bed', { ...SOLID, layer_mm: 0.16, brim_mm: 5 }),
+    steps: [{ op: 'print', note: 'Its concave inside toward the bed, the tapered tip touching it: the visible skin prints on top, free of supports. The three stand-offs, the light platform and the inside of the skin print on supports from the bed; the brim holds the tip.' },
       { op: 'finish', note: 'Clear the three Ø3.4 bores and Ø6.3 head reliefs, remove supports and round every edge touching wiring. Trial-fit before sanding/priming the outer skin. Leave the stand-off contact faces and nut seats unpainted.' }],
     note: 'Use three M3 × 20 screws and the structural tibia side-loaded M3 nuts. Each nominal stack gives 2.4 mm full nut engagement and 0.8 mm tip protrusion. The outline uses sampled cubic curves; the main spherical skin has exact 2.4 mm normal thickness. The LED pocket takes a bare 5 mm × 16.67 mm strip pixel with a nominal 0.2 mm compatible adhesive bond line, plus two 2.5 mm mini ties through the real slots. A sleeved 4 mm-deep strip does not fit. Check the purchased pixel and lead insulation; no light output or engineering rating is inferred from this cover.',
     features: [
@@ -134,7 +136,8 @@ function shinDiffuser(): PartInput {
     ...PRINTED, id: LEG_DETAIL.diffuser, name: 'T2 curved shin light diffuser', group: 'cover', fill: 1,
     description: 'Natural translucent PETG insert matching the guard curvature. A recessed 4.8 × 27.8 mm capsule fills the window; its wider curved rear flange locates it behind the skin. It diffuses the separately defined light pixel and remains a passive optical part.',
     color: '#eaf3fa',
-    steps: [{ op: 'print', note: 'Natural translucent PETG, 0.12–0.16 mm layers, fully solid. Orient to keep the visible face smooth; verify translucency and fit with the actual printer/material. Avoid opaque primer on the light path.' },
+    print: onBed('-y', 'bed', { ...SOLID, layer_mm: 0.12 }),
+    steps: [{ op: 'print', note: 'Natural translucent PETG, on its side with the flange edge on the bed, so the visible face prints as a smooth wall; the window insert stands 1.6 mm proud of the flange edge on a small support. Verify translucency and fit with the actual printer and material. Avoid opaque primer on the light path.' },
       { op: 'finish', note: 'Remove the brim and burrs without thinning the retaining flange. Fit from inside the guard and retain the flange with small dots of removable neutral-cure silicone compatible with both printed materials.' }],
     note: 'Nominal side clearance is 0.1 mm and the front is recessed 0.2 mm radially. The rear flange is 8 mm wide and has a 0.1 mm radial clearance behind the guard. Test retention, heat and light distribution with the actual strip; this is not a waterproof or impact-rated light assembly.',
     features: [curvedLayer(69.8, 67.4, roundedWindow(4.8, 27.8, 2.3)), curvedLayer(67.5, 66.3, roundedWindow(8, 31, 3.9))],

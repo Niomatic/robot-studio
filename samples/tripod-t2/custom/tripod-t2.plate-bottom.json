@@ -147,10 +147,18 @@
         "note": "Coxa pivot screw clearance."
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print flat. Check upper/lower post-hole registration before installing the pivots."
+        "note": "Flat. Check upper/lower post-hole registration before installing the pivots."
       },
       {
         "op": "deburr",

@@ -68,10 +68,18 @@
         "note": "M3 clearance; verify the printed coupon before assembly."
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 1,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print upright on the lower rim with supports beneath its two mounting tabs. Trial-fit the panel on the lower collar before painting."
+        "note": "Upright on its lower rim; the two mounting tabs lie on the bed with it, and the 10 degree taper needs no support. Trial-fit the panel on the lower collar before painting."
       },
       {
         "op": "deburr",

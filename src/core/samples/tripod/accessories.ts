@@ -1,5 +1,6 @@
 import type { PartInput } from '../hexapod/parts';
 import { block, drill, facePort, screwSeat } from '../hexapod/kit';
+import { onBed } from './head/shared';
 import type { Feature } from '../../solid';
 import type { Vec2 } from '../../types';
 
@@ -27,7 +28,8 @@ function batteryCradle(): PartInput {
     tolerances: [{ feature: 'hole', diameter: 3.4, fit: 'H13', note: 'M3 clearance in the four mounting flanges' }],
     finish: 'as printed; deburr and round every edge that touches the battery or strap',
     note: 'Fit two 20 mm wide hook-and-loop battery straps as separate consumables; neither glue nor an interference fit retains the pack. Select strap length after checking the actual pack and buckle. Install straps and battery before bolting the tray to the chassis; remove the four flange screws for service. Fit the battery with insulation intact and a removable fuse at its output. The pack does not directly power the DS3218 servos: a regulated 6 V rail is required. Check strap retention and tray deflection under the final robot load before use.',
-    steps: [{ op: 'print', note: 'PETG: 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the tray floor on the bed and support only the two outward mounting flanges; keep support out of the battery space and strap channels.' },
+    print: onBed('-z', 'bed', { walls: 4 }),
+    steps: [{ op: 'print', note: 'The tray floor on the bed. The two outward mounting flanges and the tops of the strap channels print on supports from the bed; keep support out of the battery space.' },
       { op: 'finish', note: 'Remove supports, deburr the four mounting holes and smooth the battery-contact and strap-channel edges. Trial-fit the actual wrapped pack without compressing or puncturing it.' }],
     color: '#353d47',
     features: [

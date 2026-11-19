@@ -1,5 +1,5 @@
 import type { Feature } from '../../../solid';
-import type { MechPort, Vec2, Vec3 } from '../../../types';
+import type { MechPort, PrintDown, PrintSettings, PrintSupports, Vec2, Vec3 } from '../../../types';
 import type { PartInput } from '../../hexapod/parts';
 import { block } from '../../hexapod/kit';
 
@@ -21,7 +21,13 @@ export const HEAD_PART = {
 
 export const PRINTED = { material: 'PETG', process: '3d-print', tolerance: 'c', finish: 'as printed', fill: 0.6 } as const;
 export const M3_CLEAR = { feature: 'hole', diameter: 3.4, fit: 'H13', note: 'M3 clearance; verify the printed coupon before assembly.' } as const;
-export const print = (note: string): PartInput['steps'] => [{ op: 'print', note: `0.2 mm layers, 5 perimeters, 40 % gyroid infill. ${note}` }, { op: 'deburr', note: 'Remove support and clean the clearance holes; retain the locating surfaces.' }];
+/** How T2's structural prints are made; each part adds the face on its bed, chosen from its solid, and whether it needs supports. */
+const PRINT: PrintSettings = { layer_mm: 0.2, walls: 5, infill: 0.4, pattern: 'gyroid' };
+export const onBed = (down: PrintDown, supports: PrintSupports = 'none', more: PrintSettings = {}): PrintSettings => ({ down, ...PRINT, supports, ...more });
+/** A thin skin or a lens is printed solid. */
+export const SOLID: PrintSettings = { infill: 1 };
+/** The print — what its numbers do not say — and the clean-up after it. */
+export const print = (note: string): PartInput['steps'] => [{ op: 'print', note }, { op: 'deburr', note: 'Remove support and clean the clearance holes; retain the locating surfaces.' }];
 export const ring = (r0: number, r1: number, z0: number, z1: number, angle = 360): Extract<Feature, { op: 'revolve' }> => ({
   op: 'revolve', sketch: { type: 'polygon', points: [[r0, z0], [r1, z0], [r1, z1], [r0, z1]] }, angle,
 });

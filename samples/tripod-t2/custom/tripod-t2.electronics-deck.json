@@ -542,10 +542,18 @@
         "note": "M2 support screw clearance."
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "bed"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "PETG, 0.2 mm layers, at least five walls and 40 % infill. Print the deck underside down, with removable supports under the antenna seat and ESP32 clip lips. Keep counterbores and the slide-in path clean."
+        "note": "Its underside on the bed. The antenna seat and the ESP32 clip lips print on removable supports from the bed. Keep counterbores and the slide-in path clean."
       },
       {
         "op": "deburr",

@@ -294,10 +294,18 @@
         "note": "M3 clearance; verify the printed coupon before assembly."
       }
     ],
+    "print": {
+      "down": "+z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "bed"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print with the skirt bottom on the bed. Support only the six inward arms and the camera mounting bridge; clean the slots and all M3 passages. Minimum clear bed diameter 218 mm."
+        "note": "Upside down: the flat top of the ring and its twelve arms on the bed, so the arms need no support and the skirt rises from the ring. Only the short ledge beside the camera opening prints on a support from the bed. Clean the vent slots and all M3 passages. Minimum clear bed diameter 218 mm."
       },
       {
         "op": "deburr",

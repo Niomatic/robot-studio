@@ -74,10 +74,18 @@
         "note": "M3 clearance; verify the printed coupon before assembly."
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 1,
+      "pattern": "gyroid",
+      "supports": "bed"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print on the lower rim with removable support under the crown tongue. Keep supports off the outer spherical face. Trial-fit all six petals before painting."
+        "note": "On its lower rim and screw tabs. The inside of the dome and the crown tongue print on supports from the bed only, which keeps them off the outer spherical face. Trial-fit all six petals before painting."
       },
       {
         "op": "deburr",

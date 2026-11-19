@@ -5,10 +5,11 @@
   "category": "fastener",
   "subcategory": "Hex nut",
   "standard": "ISO 4032",
-  "description": "Hexagon nut M3, 5.5 mm across flats.",
-  "tags": ["nut", "m3", "مهره"],
+  "description": "Hexagon nut, style 1: the ordinary nut. Also asked for as DIN 934. Dimensions of ISO 4032, converted from bd_warehouse. Mass estimated from its size, in steel.",
+  "tags": ["nut", "مهره", "m3", "M3", "ISO 4032", "DIN 934", "hex nut", "hexagon nut", "full nut"],
   "specs": {
     "thread": "M3",
+    "pitch_mm": 0.5,
     "across_flats_mm": 5.5,
     "height_mm": 2.4
   },

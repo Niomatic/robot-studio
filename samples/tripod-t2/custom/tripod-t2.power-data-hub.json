@@ -69,10 +69,18 @@
         "note": "M3 clearance; verify the printed coupon before assembly."
       }
     ],
+    "print": {
+      "down": "+z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print on the flange with the tube pointing upward. Deburr the cable bore and fit a soft edge grommet before routing conductors."
+        "note": "Upside down, on its flange with the tube pointing upward. Deburr the cable bore and fit a soft edge grommet before routing conductors."
       },
       {
         "op": "deburr",

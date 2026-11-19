@@ -87,10 +87,18 @@
         "note": "Camera M2 clearance"
       }
     ],
+    "print": {
+      "down": "+x",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "everywhere"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print on the two base feet. Support the horizontal bezel and four camera posts. Deburr the optical bore, M2 holes and ribbon path. Fit the camera before the body panel."
+        "note": "Face down: the lens bezel on the bed, so its stepped rings print flat and concentric and the camera M2 holes print round. The tower front behind the bezel prints on supports in the gap between them. Deburr the optical bore, M2 holes and ribbon path. Fit the camera before the body panel."
       },
       {
         "op": "deburr",

@@ -31,32 +31,40 @@
       "kind": "face",
       "position": [90.44951714625766, -42.177302521721806, 5],
       "axis": [0, 0, -1],
-      "note": "Bond-line datum; the printed ear underside is0.1 mm above this point."
+      "note": "Bond-line datum; the printed ear underside is 0.1 mm above this point."
     },
     {
       "id": "seat_2",
       "kind": "face",
       "position": [90.44951714625766, 42.177302521721806, 5],
       "axis": [0, 0, -1],
-      "note": "Bond-line datum; the printed ear underside is0.1 mm above this point."
+      "note": "Bond-line datum; the printed ear underside is 0.1 mm above this point."
     }
   ],
   "manufacturing": {
     "process": "3d-print",
     "material": "PETG",
     "fill": 1,
-    "note": "Nominal radii103.15–104.35 mm; the pixel envelope ends at102.875, leaving0.275 mm radial air clearance. Each segment spans118.8 degrees, leaving1.2 degree service seams. Its two5 mm-wide ears start0.1 mm above the rail face: use removable neutral-cure silicone or another tested compatible optical-assembly adhesive. The nominal0.1 mm film is a fit allowance, not an adhesive-strength rating. Test heat, retention, transmission and circumferential uniformity with the actual strip; this is not a waterproof or photometrically rated luminaire.",
+    "note": "Nominal radii 103.15–104.35 mm; the pixel envelope ends at 102.875, leaving 0.275 mm radial air clearance. Each segment spans 118.8 degrees, leaving 1.2 degree service seams. Its two 5 mm-wide ears start 0.1 mm above the rail face: use removable neutral-cure silicone or another tested compatible optical-assembly adhesive. The nominal0.1 mm film is a fit allowance, not an adhesive-strength rating. Test heat, retention, transmission and circumferential uniformity with the actual strip; this is not a waterproof or photometrically rated luminaire.",
     "tolerance": "c",
     "finish": "as printed",
     "revision": "A",
+    "print": {
+      "down": "+z",
+      "layer_mm": 0.16,
+      "walls": 5,
+      "infill": 1,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "Natural translucent PETG, 0.12–0.2 mm layers, fully solid. Print on the lower ring edge; support only the two inward ears. Trial-fit a short section and both adhesive pads before making all three segments."
+        "note": "Natural translucent PETG, upside down: the upper ring edge and both ears on the bed, so the ears need no support. Trial-fit a short section and both adhesive pads before making all three segments."
       },
       {
         "op": "finish",
-        "note": "Remove support without thinning the ears. Frost the exterior uniformly if required. Keep paint, opaque adhesive and debris out of the optical cavity."
+        "note": "Deburr the bed edge without thinning the ears. Frost the exterior uniformly if required. Keep paint, opaque adhesive and debris out of the optical cavity."
       }
     ]
   },

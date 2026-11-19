@@ -42,10 +42,18 @@
     "tolerance": "c",
     "finish": "Deburred; exterior sanded and primed if desired.",
     "revision": "A",
+    "print": {
+      "down": "-y",
+      "layer_mm": 0.12,
+      "walls": 5,
+      "infill": 1,
+      "pattern": "gyroid",
+      "supports": "bed"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "Natural translucent PETG, 0.12–0.16 mm layers, fully solid. Orient to keep the visible face smooth; verify translucency and fit with the actual printer/material. Avoid opaque primer on the light path."
+        "note": "Natural translucent PETG, on its side with the flange edge on the bed, so the visible face prints as a smooth wall; the window insert stands 1.6 mm proud of the flange edge on a small support. Verify translucency and fit with the actual printer and material. Avoid opaque primer on the light path."
       },
       {
         "op": "finish",

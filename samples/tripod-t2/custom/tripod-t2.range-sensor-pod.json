@@ -81,10 +81,18 @@
         "note": "M3 collar mounting clearance"
       }
     ],
+    "print": {
+      "down": "-x",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "bed"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Lay the rear panel on the bed with the open optical side upward. Support the two outer mounting ears and clean the M2/M3 holes. Trial-fit the actual board and solder its lead before installation."
+        "note": "On its back, the open optical side upward: the two spotfaced pads that seat on the collar lie on the bed, so they print flat and the M2 and M3 holes print round. The rear panel and its ears stand 3 mm above the bed on supports. Trial-fit the actual board and solder its lead before installation."
       },
       {
         "op": "deburr",

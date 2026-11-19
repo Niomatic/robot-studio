@@ -5,6 +5,7 @@ import { block, drill, facePort, roundZ, screwSeat } from '../hexapod/kit';
 import type { PartInput } from '../hexapod/parts';
 import { COLORS, COVER_ANGLES, COVER_POSTS, CRADLE_HOLES, DECK_POSTS, FRAME_POSTS, HUB_HOLES, LEGS, polar } from './dims';
 import { HEAD_PART, headParts } from './head';
+import { onBed } from './head/shared';
 
 export const PART = {
   topPlate: 'tripod-t2.plate-top',
@@ -14,7 +15,7 @@ export const PART = {
 
 const PRINTED = { material: 'PETG', process: '3d-print', tolerance: 'c', finish: 'as printed', fill: 0.6 } as const;
 const M3_CLEAR = { feature: 'hole', diameter: M3.clear, fit: 'H13', note: 'M3 clearance; check a printed test coupon before assembly.' } as const;
-const print = (note: string): PartInput['steps'] => [{ op: 'print', note: `0.2 mm layers, 5 perimeters, 40 % gyroid infill. ${note}` }, { op: 'deburr', note: 'Remove supports and clean the clearance holes without enlarging the locating surfaces.' }];
+const print = (note: string): PartInput['steps'] => [{ op: 'print', note }, { op: 'deburr', note: 'Remove supports and clean the clearance holes without enlarging the locating surfaces.' }];
 const xy = (leg: LegSpec, p: Vec2): Vec2 => {
   const a = leg.dir * Math.PI / 180;
   return [leg.at[0] + p[0] * Math.cos(a) - p[1] * Math.sin(a), leg.at[1] + p[0] * Math.sin(a) + p[1] * Math.cos(a)];
@@ -41,7 +42,7 @@ function topPlate(): PartInput {
   return {
     ...PRINTED, id: PART.topPlate, name: 'T2 upper chassis',
     description: 'Scalloped upper chassis with three servo windows, six shell-post ears and recessed nuts. The three coxa shafts sit at a 75 mm radius; cutaways leave room for the bearing-supported brackets to turn.',
-    color: COLORS.frame, steps: print('Print flat with the top face on the bed. Insert M3 nuts into the six 1 mm underside recesses before fitting the cover posts.'), tolerances: [M3_CLEAR],
+    color: COLORS.frame, print: onBed('+z'), steps: print('Flat, its top face on the bed: the face the servo tabs and cover posts seat on prints flat, and the nut recesses open upward. Insert M3 nuts into the six 1 mm underside recesses before fitting the cover posts.'), tolerances: [M3_CLEAR],
     features: [
       ...plateOutline(true),
       ...LEGS.map((leg) => onLeg(leg, [block([-SERVO.shaftX - half, -SERVO.shaftX + half], [-SERVO.W / 2 - 0.4, SERVO.W / 2 + 0.4], [-PLATE - 1, 1])], 'cut')),
@@ -69,7 +70,7 @@ function bottomPlate(): PartInput {
   return {
     ...PRINTED, id: PART.bottomPlate, name: 'T2 lower chassis',
     description: 'Lower chassis supports every coxa opposite its servo horn and holds the separate underbody battery cradle. Three 30 mm frame posts tie it to the upper chassis.',
-    color: COLORS.frame, steps: print('Print flat. Check upper/lower post-hole registration before installing the pivots.'), tolerances: [M3_CLEAR, { feature: 'hole', diameter: M3.close, fit: 'H12', note: 'Coxa pivot screw clearance.' }],
+    color: COLORS.frame, print: onBed('-z'), steps: print('Flat. Check upper/lower post-hole registration before installing the pivots.'), tolerances: [M3_CLEAR, { feature: 'hole', diameter: M3.close, fit: 'H12', note: 'Coxa pivot screw clearance.' }],
     features: [...plateOutline(), ...LEGS.map((leg) => through(leg.at, M3.close)), ...FRAME_POSTS.map((p) => through(p)), ...CRADLE_HOLES.map((p) => through(p))],
     ports: [
       ...FRAME_POSTS.flatMap((p, i) => [facePort(`post_${i + 1}`, [...p, 0], [0, 0, 1]), screwSeat(`post_screw_${i + 1}`, [...p, -PLATE], [0, 0, -1])]),

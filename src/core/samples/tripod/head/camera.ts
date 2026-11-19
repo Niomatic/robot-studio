@@ -2,7 +2,7 @@ import type { Feature } from '../../../solid';
 import type { PartInput } from '../../hexapod/parts';
 import { block, drill, facePort } from '../../hexapod/kit';
 import { BAND_Z, CAMERA, COLORS } from '../dims';
-import { HEAD_PART, M3_CLEAR, PRINTED, print, screw } from './shared';
+import { HEAD_PART, M3_CLEAR, PRINTED, SOLID, onBed, print, screw } from './shared';
 
 const lensZ = CAMERA.opticalZ - BAND_Z;
 const boardZ = CAMERA.z - BAND_Z;
@@ -18,7 +18,8 @@ export function cameraCassette(): PartInput {
   return {
     ...PRINTED, id: HEAD_PART.cameraMount, name: 'T2 camera cassette and stepped bezel', group: 'structure', color: COLORS.collar,
     description: 'A bolted camera tower with a real Camera Module 3 hole pattern and a prominent stepped black lens bezel. Two base feet fasten to the underbody frame, holding the camera independently of the white cover. A 16 mm rear bore clears the sensor housing, and a 10 mm front optical stop masks the PCB around the actual lens; the back remains open for its CSI ribbon.',
-    steps: print('Print on the two base feet. Support the horizontal bezel and four camera posts. Deburr the optical bore, M2 holes and ribbon path. Fit the camera before the body panel.'),
+    print: onBed('+x', 'everywhere'),
+    steps: print('Face down: the lens bezel on the bed, so its stepped rings print flat and concentric and the camera M2 holes print round. The tower front behind the bezel prints on supports in the gap between them. Deburr the optical bore, M2 holes and ribbon path. Fit the camera before the body panel.'),
     tolerances: [M3_CLEAR, { feature: 'hole', diameter: 2.2, fit: 'H12', note: 'Camera M2 clearance' }],
     note: 'This is a printed polymer bezel with a machined visual language; it is not claimed to be metal. Check focus, the actual camera cable bend and field of view with the selected camera variant before sealing the head.',
     features: [
@@ -46,7 +47,8 @@ export function bezelInsert(): PartInput {
   return {
     ...PRINTED, fill: 1, id: HEAD_PART.bezelInsert, name: 'T2 lens bezel trim ring', group: 'cover', color: '#9ba6b0',
     description: 'A thin metallic-colour polymer ring located in the bezel face groove, framing the real optical opening. It has no optical or structural function.',
-    steps: [{ op: 'print', note: 'Metallic-colour PETG, 0.2 mm layers, fully solid. Print flat and retain in the bezel groove with removable adhesive.' }],
+    print: onBed('+x', 'none', SOLID),
+    steps: [{ op: 'print', note: 'Metallic-colour PETG, flat with its visible face on the bed. Retain in the bezel groove with removable adhesive.' }],
     features: [axialRing(15.1, 16.9, 109.1, 110)],
     ports: [facePort('seat', [109.1, 16, lensZ], [-1, 0, 0])],
   };

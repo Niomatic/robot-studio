@@ -120,10 +120,18 @@
         "note": "M3 clearance; verify the printed coupon before assembly."
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 1,
+      "pattern": "gyroid",
+      "supports": "bed"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print upright on the lower rim with supports beneath its two mounting tabs. Trial-fit the panel on the lower collar before painting."
+        "note": "Upright on its lower rim, as the plain panels. The inside bridge behind the bezel and the tops of the camera and light windows print on supports from the bed. Trial-fit the panel on the lower collar before painting."
       },
       {
         "op": "deburr",

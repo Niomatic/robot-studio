@@ -8,7 +8,7 @@ import type { Run } from '../hexapod/assembler';
 import { AXIS_Z, COXA, TOP } from '../hexapod/dims';
 import { legFrame, pointIn } from '../hexapod/kit';
 import type { Body, Leg } from '../hexapod/mechanics';
-import { LEGS } from './dims';
+import { CAMERA, LEGS, polar } from './dims';
 import { t2Channel, type T2Electronics } from './electronics';
 
 const SIGNAL = 'tripod.wire.braided-signal';
@@ -64,12 +64,12 @@ export function buildT2Harness(run: Run, look: Look, body: Body, legs: Leg[], el
     }
     return id;
   };
-  const fixedLead = (module: string, name: string, from: [string, string], to: [string, string], height = 222) => {
+  const fixedLead = (module: string, name: string, from: [string, string], to: [string, string], height = 222, via: Corner[] = []) => {
     const fromSpine = serviceSpines.get(from.join('.')) ?? serviceSpines.get(from[0]) ?? [];
     const toSpine = serviceSpines.get(to.join('.')) ?? serviceSpines.get(to[0]) ?? [];
     const a = fromSpine.length ? fromSpine[fromSpine.length - 1][1] : pinAt(...from);
     const b = toSpine.length ? toSpine[toSpine.length - 1][1] : pinAt(...to);
-    const route = [endpoint(...from), ...fromSpine.map(tie), tie([deck, [a[0], a[1], height]]), tie([deck, [b[0], b[1], height]]), ...[...toSpine].reverse().map(tie), endpoint(...to)];
+    const route = [endpoint(...from), ...fromSpine.map(tie), tie([deck, [a[0], a[1], height]]), ...via.map(tie), tie([deck, [b[0], b[1], height]]), ...[...toSpine].reverse().map(tie), endpoint(...to)];
     return lay(module, name, route, electronics.lights.shins.includes(from[0]) || electronics.lights.shins.includes(to[0]) ? 16 : 8);
   };
 
@@ -77,7 +77,9 @@ export function buildT2Harness(run: Run, look: Look, body: Body, legs: Leg[], el
     const L = legFrame(LEGS[i]);
     const local = (id: string, at: Vec3): Corner => [id, pointIn(L, at)];
     const routes: Record<'coxa' | 'femur' | 'tibia', Corner[]> = {
-      coxa: [local(body.topPlate, [17.5, 0, TOP - 23.5]), local(body.topPlate, [17.5, 15, TOP - 22.5]), local(body.topPlate, [-34, 16.5, TOP - 19.5]), local(body.topPlate, [-34, 37, TOP - 16]), local(body.topPlate, [-34, 37, TOP + 14])],
+      // The riser stands 72 mm out between the leg lobe and the 45 degree cover ear: outside the upper chassis and the
+      // power tray, and behind the coxa axis, where its bracket never swings.
+      coxa: [local(body.topPlate, [17.5, 0, TOP - 23.5]), local(body.topPlate, [17.5, 15, TOP - 22.5]), local(body.topPlate, [-10, 16.5, TOP - 19.5]), local(body.topPlate, [-10, 31, TOP - 16]), local(body.topPlate, [-10, 31, TOP + 14])],
       femur: [
         local(leg.bracket, [40, 18.5, TOP - 40]), local(leg.bracket, [58, 18.5, TOP - 40]),
         local(leg.bracket, [58, 40, TOP - 40]), local(leg.bracket, [58, 40, TOP + 18]),
@@ -151,10 +153,13 @@ export function buildT2Harness(run: Run, look: Look, body: Body, legs: Leg[], el
   fixedLead(CONTROL, 'Pi / ESP32 UART link and common ground', [esp32, 'TX2'], [pi, 'GPIO15']);
   fixedLead(SIGNAL, 'IMU interrupt', [imu, 'INT'], [esp32, 'D34']);
   const lightChain = [lights.ring, ...lights.front, ...lights.shins];
+  // From the last front light to the first shin, the loom passes inside the inner end of the 30 degree collar arm.
+  const underArm: Corner[] = [22, 36].map((yaw) => [deck, [...polar(70, yaw), 176]]);
   lightChain.forEach((id, i) => {
-    fixedLead(CONTROL, `Light loom ${i + 1} · 5 V, ground and serial data`, i ? [lightChain[i - 1], 'DOUT'] : [lightDriver, 'NEO'], [id, 'DIN'], i < 5 ? 220 : 177);
+    fixedLead(CONTROL, `Light loom ${i + 1} · 5 V, ground and serial data`, i ? [lightChain[i - 1], 'DOUT'] : [lightDriver, 'NEO'], [id, 'DIN'], i < 5 ? 220 : 177, i === 5 ? underArm : []);
   });
   // CSI has fifteen actual mapped electrical nets; this route is their single purchased ribbon.
-  lay(FFC, 'Camera CSI ribbon · 15-pin standard to 22-pin mini', [{ partId: pi, at: [31, 0, 2] }, tie([deck, [75, 14, 220]]), tie([deck, [88, 0, 212]]), { partId: electronics.camera, at: [0, -9.1, -2.6] }], 25);
+  // It drops behind the cassette and enters its rear window level with the camera's connector, straight in.
+  lay(FFC, 'Camera CSI ribbon · 15-pin standard to 22-pin mini', [{ partId: pi, at: [31, 0, 2] }, tie([deck, [75, 14, 220]]), tie([deck, [88, 0, 212]]), tie([deck, [90, 0, CAMERA.z - 9.1]]), { partId: electronics.camera, at: [0, -9.1, -2.6] }], 25);
   return added;
 }

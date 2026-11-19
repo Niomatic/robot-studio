@@ -157,7 +157,15 @@ is complete; physical fit, retention and load endurance remain validation gates.
 ## Manufacturing intent
 
 Structural printed parts retain the sample's specified PETG process, fill estimate,
-orientation, per-feature fits and ISO 2768-c general dimensional class. ISO 2768-c is
+orientation, per-feature fits and ISO 2768-c general dimensional class. Since
+2026-11-19 every printed part states its orientation as numbers (`manufacturing.print`:
+the face on the bed, layers, walls, infill, supports), chosen from its exact solid —
+the side with the most flat contact and the least surface steeper than 45° above the
+bed. Three parts print differently from their first notes because their geometry
+said so: the vented collar and the status-ring diffuser print upside down, which
+puts their inward arms and ears on the bed instead of on supports, and the camera
+cassette prints face down on its lens bezel, because its bezel hangs 2 mm below the
+two base feet the first note stood it on. ISO 2768-c is
 an explicit drawing instruction here, not a claim that a particular printer can
 achieve it. Coupon-print the bearing seats and horn pattern using the production
 material, printer and orientation, then update their explicit tolerances from the

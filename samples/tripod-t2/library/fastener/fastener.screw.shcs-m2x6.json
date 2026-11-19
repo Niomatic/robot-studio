@@ -5,14 +5,19 @@
   "category": "fastener",
   "subcategory": "Socket head cap screw",
   "standard": "ISO 4762",
-  "description": "Hex-socket cap screw M2×6, class 12.9. Origin is under the head; the thread runs along −Z.",
-  "tags": ["screw", "bolt", "m2", "پیچ"],
+  "description": "Hexagon socket head cap screw: a cylindrical head with a hex socket, the screw of machine building — it sits in a counterbore or on a washer and is tightened with a hex key. Origin is under the head; the thread runs along −Z. Also asked for as DIN 912. Dimensions of ISO 4762, converted from bd_warehouse and the FreeCAD Fasteners Workbench. Mass estimated from its size, in steel.",
+  "tags": ["screw", "bolt", "پیچ", "allen", "آلن", "m2", "M2x6", "ISO 4762", "DIN 912", "shcs", "cap screw", "socket head", "socket cap", "allen screw", "allen bolt"],
   "specs": {
     "thread": "M2",
+    "pitch_mm": 0.4,
     "length_mm": 6,
     "head_diameter_mm": 3.8,
+    "head_diameter_knurled_mm": 3.98,
     "head_height_mm": 2,
-    "clearance_hole_mm": 2.3
+    "socket_mm": 1.5,
+    "thread_length_mm": 6,
+    "clearance_hole_mm": 2.4,
+    "tap_drill_mm": 1.6
   },
   "mass_g": 0.3,
   "geometry": {
@@ -21,9 +26,20 @@
         "shape": {
           "type": "cylinder",
           "radius": 1.9,
-          "height": 2
+          "height": 1
         },
-        "position": [0, 0, 1],
+        "position": [0, 0, 0.5],
+        "color": "#1b1c20",
+        "material": "metal"
+      },
+      {
+        "shape": {
+          "type": "tube",
+          "outerRadius": 1.9,
+          "innerRadius": 0.866,
+          "height": 1
+        },
+        "position": [0, 0, 1.5],
         "color": "#1b1c20",
         "material": "metal"
       },

@@ -239,10 +239,18 @@
         "note": "M3 clearance; check a printed test coupon before assembly."
       }
     ],
+    "print": {
+      "down": "+z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "0.2 mm layers, 5 perimeters, 40 % gyroid infill. Print flat with the top face on the bed. Insert M3 nuts into the six 1 mm underside recesses before fitting the cover posts."
+        "note": "Flat, its top face on the bed: the face the servo tabs and cover posts seat on prints flat, and the nut recesses open upward. Insert M3 nuts into the six 1 mm underside recesses before fitting the cover posts."
       },
       {
         "op": "deburr",

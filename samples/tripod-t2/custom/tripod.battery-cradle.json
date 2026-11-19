@@ -91,10 +91,18 @@
         "note": "M3 clearance in the four mounting flanges"
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 4,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "bed"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "PETG: 0.2 mm layers, 4 perimeters, 40 % gyroid infill. Print with the tray floor on the bed and support only the two outward mounting flanges; keep support out of the battery space and strap channels."
+        "note": "The tray floor on the bed. The two outward mounting flanges and the tops of the strap channels print on supports from the bed; keep support out of the battery space."
       },
       {
         "op": "finish",

@@ -4,7 +4,7 @@ import type { PartInput } from '../hexapod/parts';
 import type { Assembler } from '../hexapod/assembler';
 import { at, block, drill, facePort, frame } from '../hexapod/kit';
 import { COVER_Z } from './dims';
-import { PRINTED, print, screw } from './head/shared';
+import { PRINTED, onBed, print, screw } from './head/shared';
 
 export const RANGE = {
   module: 'tripod.sensor.pololu-vl53l0x-2490',
@@ -54,7 +54,8 @@ export function sensorBracket(): PartInput {
   return {
     ...PRINTED, id: RANGE.bracket, name: 'T2 bolted front range-sensor pod', group: 'cover', color: '#26313e',
     description: 'A removable open-front ToF pod fastened to two real spotfaced seats on the black collar. The board is turned 90 degrees in its own plane, leaving its optical package unobstructed and its pin row accessible for a soldered four-wire lead. Two M2 screws support the purchased board; the printed housing stays outside X108 below the collar.',
-    steps: print('Lay the rear panel on the bed with the open optical side upward. Support the two outer mounting ears and clean the M2/M3 holes. Trial-fit the actual board and solder its lead before installation.'),
+    print: onBed('-x', 'bed'),
+    steps: print('On its back, the open optical side upward: the two spotfaced pads that seat on the collar lie on the bed, so they print flat and the M2 and M3 holes print round. The rear panel and its ears stand 3 mm above the bed on supports. Trial-fit the actual board and solder its lead before installation.'),
     tolerances: [{ feature: 'hole', diameter: 2.2, fit: 'H12', note: 'M2 sensor clearance' }, { feature: 'hole', diameter: 3.4, fit: 'H13', note: 'M3 collar mounting clearance' }],
     note: 'The optical aperture is open: no cover-glass or weather-sealing claim. Check the actual sensor field of view, crosstalk and mounting calibration after assembly. Do not coat or cover the optical package.',
     features: [

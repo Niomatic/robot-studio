@@ -40,10 +40,18 @@
     "tolerance": "c",
     "finish": "as printed",
     "revision": "A",
+    "print": {
+      "down": "+x",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 1,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "Metallic-colour PETG, 0.2 mm layers, fully solid. Print flat and retain in the bezel groove with removable adhesive."
+        "note": "Metallic-colour PETG, flat with its visible face on the bed. Retain in the bezel groove with removable adhesive."
       }
     ]
   },

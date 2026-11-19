@@ -148,10 +148,18 @@
         "note": "M2 support screw clearance."
       }
     ],
+    "print": {
+      "down": "-z",
+      "layer_mm": 0.2,
+      "walls": 5,
+      "infill": 0.4,
+      "pattern": "gyroid",
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "PETG, 0.2 mm layers, at least five walls and 40 % infill. Print flat. Keep supports out of the six UBEC tie paths and the regulator counterbores."
+        "note": "Flat; nothing needs support, which keeps the six UBEC tie paths and the regulator counterbores clean."
       },
       {
         "op": "deburr",

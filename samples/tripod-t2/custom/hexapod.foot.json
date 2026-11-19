@@ -47,10 +47,16 @@
         "note": "push fit on the tibia peg"
       }
     ],
+    "print": {
+      "down": "+z",
+      "walls": 3,
+      "infill": 0.2,
+      "supports": "none"
+    },
     "steps": [
       {
         "op": "print",
-        "note": "TPU 95A: 3 perimeters, 20 % infill. Print with the socket up."
+        "note": "TPU 95A. Its flat top on the bed, the sole up."
       }
     ]
   },
