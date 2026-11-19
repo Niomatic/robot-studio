@@ -1,0 +1,21 @@
+/* A window that edits one part by itself (brief 175): the part on the left, its details pinned on the right. */
+.part-editor { position: absolute; inset: 0; display: flex; }
+.part-editor-view { position: relative; flex: 1; min-width: 0; }
+/* The same panel as the floating Details, but part of the window: it does not come and go, so it does not slide in. */
+.part-editor > .details.pinned {
+  position: relative; inset: auto; flex: none; width: min(420px, 46%); border-left: 1px solid var(--line); background: var(--bg-1); animation: none;
+}
+
+/* The shape of a part made from a template: its dimensions, one row each. */
+.pe-lead { margin-top: 0; }
+.pe-dims { display: grid; gap: 7px; margin-top: 10px; }
+.pe-dims.busy { opacity: 0.6; }
+.pe-dims label { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: 10px; color: var(--text-2); font-size: 12.5px; }
+.pe-dims .unit { position: relative; display: block; }
+.pe-dims .unit input { width: 100%; height: 30px; padding-right: 34px; }
+.pe-dims .unit i { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 11.5px; font-style: normal; pointer-events: none; }
+
+/* The shape of a part designed feature by feature: the list, in the order it is built. */
+.pe-features { display: grid; gap: 3px; margin: 2px 0 0; padding: 0 0 0 22px; color: var(--text-2); font-size: 12.5px; }
+.pe-features li::marker { color: var(--text-3); font: 500 11px var(--mono); }
+.pe-features li i { margin-left: 8px; color: var(--text-3); font-size: 11.5px; font-style: normal; }

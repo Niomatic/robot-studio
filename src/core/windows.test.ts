@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLACES, fallbackPlace, heldPlaces, parseView, placeOf, showsPlace, viewKey, type StudioWindow, type WindowView } from './windows';
+import { PLACES, fallbackPlace, heldPlaces, isEditor, parseView, placeOf, showsPlace, viewKey, type StudioWindow, type WindowView } from './windows';
 
 const win = (view: WindowView): StudioWindow => ({ id: viewKey(view), view });
 
@@ -8,6 +8,17 @@ describe('the name of what a window shows', () => {
     for (const view of [{ place: 'schematic' }, { file: { partId: 'U1', path: 'main.ino' } }, { file: { partId: 'U2', path: 'src/gait:v2.h' } }] as WindowView[]) expect(parseView(viewKey(view))).toEqual(view);
     expect(viewKey({ place: 'pcb' })).toBe('place:pcb');
     expect(viewKey({ file: { partId: 'U1', path: 'main.ino' } })).toBe('file:U1:main.ino');
+  });
+
+  it('names a sub-assembly or a part that is edited in a window of its own', () => {
+    for (const view of [{ assembly: 'A3' }, { part: 'U1' }, { part: 'leg-1_knee' }] as WindowView[]) expect(parseView(viewKey(view))).toEqual(view);
+    expect(viewKey({ assembly: 'A3' })).toBe('assembly:A3');
+    expect(viewKey({ part: 'U1' })).toBe('part:U1');
+    expect(isEditor({ assembly: 'A3' })).toBe(true);
+    expect(isEditor({ part: 'U1' })).toBe(true);
+    expect(isEditor({ place: 'assembly' })).toBe(false);
+    expect(isEditor(null)).toBe(false);
+    for (const bad of ['assembly:', 'part:', 'part:U 1', 'assembly:a/b', `part:${'x'.repeat(41)}`]) expect(parseView(bad), bad).toBeNull();
   });
 
   it('refuses what is not a view: it comes from an address, a file on disk, an agent', () => {
@@ -35,6 +46,12 @@ describe('where a place is shown', () => {
     // The Robot window goes into control mode itself.
     expect(showsPlace({ place: 'assembly' }, [win({ place: 'assembly' })], 'controls')).toBe(true);
     expect(showsPlace({ file: { partId: 'U1', path: 'main.ino' } }, windows, 'code')).toBe(false);
+    // A window that edits a piece of the robot takes no place out: the main window still shows Robot, and the editor shows none.
+    const editing = [win({ assembly: 'A3' }), win({ part: 'U1' })];
+    expect(heldPlaces(editing)).toEqual([]);
+    expect(showsPlace(null, editing, 'assembly')).toBe(true);
+    expect(showsPlace({ assembly: 'A3' }, editing, 'assembly')).toBe(false);
+    expect(showsPlace({ part: 'U1' }, editing, 'code')).toBe(false);
   });
 
   it('sends the main window to Robot when its place is taken out, else to the first one left', () => {

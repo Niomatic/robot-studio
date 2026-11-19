@@ -1,4 +1,4 @@
-import { Cable, CodeXml, Factory, Info, MapPin, ScrollText } from 'lucide-react';
+import { Cable, CodeXml, Factory, Info, MapPin, Ruler, ScrollText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { groupOf } from '@core/groups';
 import type { ModuleDef, PartInstance } from '@core/types';
@@ -6,8 +6,10 @@ import { assemblyLabel } from '@/ui/assemblyLabel';
 import { Program } from '@/features/inspector/sections/Program';
 import { dispatch, useApp, type DetailsTab } from '@/state/store';
 import { CategoryIcon } from '@/ui/CategoryIcon';
+import { PartDesign } from '@/features/editor/PartDesign';
 import { DetailsBody, DetailsHead, DetailsTabs } from './DetailsFrame';
 import { partTabs, tabShown } from './detailsModel';
+import { Hierarchy } from './Hierarchy';
 import { Making } from './tabs/Making';
 import { PartOverview } from './tabs/PartOverview';
 import { Placement } from './tabs/Placement';
@@ -17,6 +19,7 @@ import { Wiring } from './tabs/Wiring';
 const ICON = 14;
 const TAB: Record<DetailsTab, { label: string; icon: ReactNode; title: string }> = {
   overview: { label: 'Overview', icon: <Info size={ICON} />, title: 'What it is, at a glance' },
+  design: { label: 'Shape', icon: <Ruler size={ICON} />, title: 'Its shape: the dimensions it is made from' },
   making: { label: 'Material', icon: <Factory size={ICON} />, title: 'Material and how it is made' },
   specs: { label: 'Specs', icon: <ScrollText size={ICON} />, title: 'Its data sheet' },
   wiring: { label: 'Wiring', icon: <Cable size={ICON} />, title: 'Its pins and what they are wired to' },
@@ -24,12 +27,16 @@ const TAB: Record<DetailsTab, { label: string; icon: ReactNode; title: string }>
   placement: { label: 'Placement', icon: <MapPin size={ICON} />, title: 'Where it is and what it is mounted on' },
 };
 
-/** The details of one part (brief 129): its head, the tabs that say something about it, and the tab that is open. */
-export function PartDetails({ part, def }: { part: PartInstance; def: ModuleDef }) {
+/**
+ * The details of one part (brief 129): its head, the hierarchy it sits in — each level with its "Edit", which opens
+ * it in a window of its own (brief 175) —, the tabs that say something about it, and the tab that is open.
+ * `pinned`: the panel of the window that edits this part by itself — it stays, and a made part has its shape there.
+ */
+export function PartDetails({ part, def, pinned = false }: { part: PartInstance; def: ModuleDef; pinned?: boolean }) {
   const project = useApp((s) => s.project)!;
   const asked = useApp((s) => s.detailsTab);
   const setDetails = useApp((s) => s.setDetails);
-  const tabs = partTabs(part, def);
+  const tabs = partTabs(part, def, pinned);
   const tab = tabShown(tabs, asked);
   const go = (next: DetailsTab) => setDetails(true, next);
   return (
@@ -38,6 +45,7 @@ export function PartDetails({ part, def }: { part: PartInstance; def: ModuleDef 
         icon={<CategoryIcon category={def.category} size={19} />}
         tint={`var(--group-${groupOf(part, def)})`}
         name={part.name}
+        pinned={pinned}
         onRename={(name) => void dispatch({ type: 'part.update', id: part.id, patch: { name } })}
         sub={
           <>
@@ -46,9 +54,11 @@ export function PartDetails({ part, def }: { part: PartInstance; def: ModuleDef 
           </>
         }
       />
+      <Hierarchy of={{ part: part.id }} pinned={pinned} />
       <DetailsTabs tabs={tabs.map((id) => ({ id, ...TAB[id] }))} tab={tab} onPick={go} />
       <DetailsBody of={`${part.id}/${tab}`}>
         {tab === 'overview' && <PartOverview part={part} def={def} go={go} />}
+        {tab === 'design' && <PartDesign def={def} />}
         {tab === 'making' && <Making def={def} />}
         {tab === 'specs' && <SpecSheet def={def} />}
         {tab === 'wiring' && <Wiring part={part} def={def} />}

@@ -12,8 +12,8 @@ interface Options {
   quiet: boolean;
 }
 
-/** The size a window of its own opens at: a place needs room, a file is a page of code. */
-const sizeOf = (view: WindowView) => ('place' in view ? { width: 1240, height: 820 } : { width: 940, height: 720 });
+/** The size a window of its own opens at: a place needs room, a file is a page of code, a piece of the robot edited by itself something between. */
+const sizeOf = (view: WindowView) => ('place' in view ? { width: 1240, height: 820 } : 'file' in view ? { width: 940, height: 720 } : { width: 1180, height: 780 });
 
 /**
  * Puts a window exactly where it is asked. At a fractional display scale Windows hands back a window a pixel

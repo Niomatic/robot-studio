@@ -1,7 +1,8 @@
 import { joints } from '@core/joints';
 import { buildMjcf } from '@core/mjcf';
 import type { Issue, ModuleLookup, Project } from '@core/types';
-import { simulateStand, type StandReport } from '../sim/SimEngine';
+import { localDrive, type DriveApi } from '../sim/DriveApi';
+import type { StandReport } from '../sim/SimEngine';
 import { mechanicalInputs, type Analyzer } from './Analyzer';
 
 /** A joint that needs this share of its servo's stall torque just to stand will run hot. */
@@ -10,15 +11,18 @@ const HOT_PCT = 70;
 /**
  * Stands the robot up in the physics engine, in the pose it is modelled in, and reports
  * what is physically wrong with it: it falls over, or a servo cannot hold its joint.
- * Only robots with driven joints are simulated.
+ * Only robots with driven joints are simulated. The engine is the drive's: in the app that is a worker thread, so
+ * the tenth of a second it takes after every mechanical change is not the server's (brief 175).
  */
 export class PhysicsAnalyzer implements Analyzer {
   readonly id = 'physics';
   readonly label = 'Standing in the physics engine';
   readonly depends = mechanicalInputs;
 
+  constructor(private engine: Pick<DriveApi, 'stand'> = localDrive) {}
+
   async stand(project: Project, lookup: ModuleLookup, seconds?: number): Promise<StandReport> {
-    return simulateStand(buildMjcf(project, lookup), seconds);
+    return this.engine.stand(buildMjcf(project, lookup), seconds);
   }
 
   async analyze(project: Project, lookup: ModuleLookup): Promise<Issue[]> {

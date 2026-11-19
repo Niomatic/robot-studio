@@ -12,6 +12,12 @@
 .menu.context-menu button .menu-text small { color: var(--text-2); font-size: 11.5px; line-height: 1.4; }
 .menu.context-menu button.on { background: var(--accent-soft); }
 .menu.context-menu button.on b, .menu.context-menu button.on > svg { color: var(--accent); }
+/* A row of a small tree in a menu — the hierarchy a part sits in (brief 175): close together, set in level by level. */
+.menu.context-menu button.tree-row { min-height: 24px; padding-top: 2px; padding-bottom: 2px; font-size: 12.5px; }
+.menu.context-menu button.tree-row.on { background: transparent; color: var(--text); font-weight: 600; }
+.menu.context-menu button.tree-row.on:hover, .menu.context-menu button.tree-row.on:focus-visible { background: var(--bg-4); }
+.menu.context-menu button.tree-row > span:last-child { color: var(--text-3); font-size: 11.5px; }
+.menu.context-menu button.tree-row:not(:disabled):hover > span:last-child, .menu.context-menu button.tree-row:focus-visible > span:last-child, .menu.context-menu button.tree-row.on:not(:disabled) > span:last-child { color: var(--accent); }
 /* An item that opens a submenu beside it (brief 166), and the layer that holds a menu and its submenus. */
 .menu.context-menu button.has-submenu .menu-chevron { flex: none; margin-left: auto; color: var(--text-3); }
 .menu.context-menu button.has-submenu span + .menu-chevron { margin-left: 6px; }

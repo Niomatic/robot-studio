@@ -1,15 +1,14 @@
 import { GizmoHelper, GizmoViewport, OrbitControls } from '@react-three/drei';
 import { VIEW_MOUSE } from '@/three/viewMouse';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, type ThreeEvent } from '@react-three/fiber';
 import { Boxes } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { isInside, partsIn } from '@core/assembly';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { partIdsInside, partsIn, subtreeIds } from '@core/assembly';
 import { partWorldBounds, unionBounds } from '@core/geometry';
 import { groupOf } from '@core/groups';
-import { movingParts, poseAt } from '@core/joints';
-import { isRouted, routeLine, routeWorld } from '@core/routes';
-import { wireLook } from '@core/wires';
-import type { GroupView, PartInstance, Vec3 } from '@core/types';
+import { movingParts } from '@core/joints';
+import { isRouted } from '@core/routes';
+import type { PartInstance, Vec3 } from '@core/types';
 import type { Group } from 'three';
 import { SnapshotSource } from '@/features/home/snapshot';
 import { useApp, useIssues, useLookup } from '@/state/store';
@@ -19,8 +18,6 @@ import { RealisticStudio, ViewRender } from '@/three/Studio';
 import { SCENE, STUDIO } from '@/three/theme';
 import { DetailsPanel } from '@/features/details/DetailsPanel';
 import { Breadcrumb } from '@/features/robot/Breadcrumb';
-import { useWireShapes } from '@/features/robot/useWireShapes';
-import { Wires, type WireDrawn } from '@/features/robot/Wires';
 import { CameraRig, savedView } from '@/features/robot/CameraRig';
 import { GroupMover } from '@/features/robot/GroupMover';
 import { JointMover } from '@/features/robot/JointMover';
@@ -28,79 +25,115 @@ import { KeysSheet } from '@/features/robot/keys/KeysSheet';
 import { ViewKeys } from '@/features/robot/keys/ViewKeys';
 import { moverFor, type Mover } from '@/features/robot/mover';
 import { PartObject } from '@/features/robot/PartObject';
+import { PoseLayer, PoseLayerProvider } from '@/features/robot/pose/PoseLayer';
+import { PosePreview } from '@/features/robot/pose/PosePreview';
 import { FOV } from '@/features/robot/projection';
 import { RobotDock } from '@/features/robot/RobotDock';
 import { RobotMenu, openRobotMenu } from '@/features/robot/RobotMenu';
+import { RobotWires } from '@/features/robot/RobotWires';
+import type { BodyDrag } from '@/features/robot/useBodyDrag';
 import { ViewOffset } from '@/features/robot/ViewOffset';
 
 /** What the outline floating over the view covers on the left, in pixels: its width plus the gap to the window's edge. */
 const OUTLINE = 272 + 12;
 
+/** A view of a piece of the robot only (brief 175): one sub-assembly with what is in it, or one part by itself. */
+export type RobotScope = { assembly: string } | { part: string };
+
+const ORIGIN: Vec3 = [0, 0, 0];
+const NO_IDS: ReadonlySet<string> = new Set();
+
 /**
  * The robot in 3D: select parts, move what the mates and joints allow, and drill into the hierarchy.
- * `bare` leaves its own tools out (another place brings its own); `right` is what that place's panel covers.
+ * `bare` leaves its own tools out (another place brings its own); `right` is what that place's panel covers;
+ * `scope` shows one sub-assembly or one part alone, in a window of its own.
  * The Details panel lies over the view and never shifts it (brief 129): what is selected must not make the picture jump.
+ *
+ * It is built to stay fluid (brief 175): every part is drawn once and memoized, so a click draws again the two parts
+ * whose look changed; and where the parts stand while something moves — a joint dragged, the gizmo, a motion, the
+ * physics — is written onto their objects by the pose layer, without this component being drawn again at all.
  */
-export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: number } = {}) {
+export function Assembly3D({ bare = false, right, scope }: { bare?: boolean; right?: number; scope?: RobotScope } = {}) {
   const project = useApp((s) => s.project)!;
   const workspace = useApp((s) => s.workspace);
   const theme = useApp((s) => s.theme);
   const selection = useApp((s) => s.selection);
-  const selectedAssembly = useApp((s) => s.selectedAssembly);
-  const focus = useApp((s) => s.focusAssembly);
+  const pickedAssembly = useApp((s) => s.selectedAssembly);
+  const openedAssembly = useApp((s) => s.focusAssembly);
   const agentTouched = useApp((s) => s.agentTouched);
-  const jointPreview = useApp((s) => s.jointPreview);
   const motionShown = useApp((s) => s.motionShown);
-  const sim = useApp((s) => s.simFrame);
+  // Where the physics has the robot as a whole; where it has each joint is the pose layer's. A view of one piece is for
+  // editing: the drive of the whole robot (control mode, in the main window) is not shown in it.
+  const sim = useApp((s) => (scope ? null : s.simFrame));
+  const simOn = sim !== null;
   const groupView = useApp((s) => s.groupView);
   // How the robot is drawn (brief 135): the projection is the camera's, the display style the materials' and the lights'.
   const { projection, display } = useApp((s) => s.robotView);
   const realistic = display === 'realistic';
-  const select = useApp((s) => s.select);
-  const selectAssembly = useApp((s) => s.selectAssembly);
   const lookup = useLookup();
   const issues = useIssues();
+  const layer = useMemo(() => new PoseLayer(), []);
 
   const [fitSignal, setFitSignal] = useState(0);
   // The robot itself (parts and wires), for the picture the Home page keeps of it.
   const robot = useRef<Group>(null);
-  const [flash, setFlash] = useState<string[]>([]);
-  const primary = selection[selection.length - 1];
+  const drag = useRef<BodyDrag | null>(null);
+  const [flash, setFlash] = useState<ReadonlySet<string>>(NO_IDS);
+
+  const scopeAssembly = scope && 'assembly' in scope ? scope.assembly : null;
+  const scopePart = scope && 'part' in scope ? scope.part : null;
+  // What this view draws at all: the whole robot, one sub-assembly, or one part — which then stands at the origin, in its own frame.
+  const scoped = useMemo<PartInstance[]>(() => {
+    if (scopePart) {
+      const part = project.parts.find((p) => p.id === scopePart);
+      return part ? [{ ...part, position: ORIGIN, rotation: ORIGIN, visible: true }] : [];
+    }
+    const inside = partIdsInside(project, scopeAssembly);
+    return inside ? project.parts.filter((p) => inside.has(p.id)) : project.parts;
+  }, [project.parts, project.assemblies, scopeAssembly, scopePart]);
+  const scopedIds = useMemo(() => (scope ? new Set(scoped.map((p) => p.id)) : null), [scope, scoped]);
+
+  // The sub-assembly the view is opened on. In a view of one sub-assembly that is its own business: anything outside it means the sub-assembly itself.
+  const focus = useMemo(() => {
+    if (scopePart) return null;
+    if (!scopeAssembly) return openedAssembly;
+    return openedAssembly && subtreeIds(project, scopeAssembly).includes(openedAssembly) ? openedAssembly : scopeAssembly;
+  }, [project.assemblies, scopeAssembly, scopePart, openedAssembly]);
+  const inFocus = useMemo(() => partIdsInside(project, focus), [project.parts, project.assemblies, focus]);
+
+  // What is selected in this view: another window may have picked something this one does not show.
+  const selected = useMemo(() => new Set(scopedIds ? selection.filter((id) => scopedIds.has(id)) : selection), [selection, scopedIds]);
+  const primary = scopePart ? undefined : [...selected].pop();
+  const selectedAssembly = pickedAssembly && (!scopeAssembly || subtreeIds(project, scopeAssembly).includes(pickedAssembly)) && !scopePart ? pickedAssembly : null;
 
   // What the selection may move: a joint, a group of parts fixed together, or nothing.
   const mover = useMemo<Mover>(
     // A moment of a motion is a picture of the robot, not its pose: there is nothing to grab.
     () =>
-      sim
+      simOn
         ? { kind: 'none', hint: 'Physics is on: the robot is where the simulation puts it' }
         : motionShown
           ? { kind: 'none', hint: 'Showing a moment of the motion · “Edit this moment” puts the robot in this pose so it can be changed' }
           : moverFor(project, lookup, selectedAssembly, primary),
-    [project, lookup, selectedAssembly, primary, motionShown, !!sim],
+    [project.parts, project.assemblies, project.mates, lookup, selectedAssembly, primary, motionShown, simOn],
   );
-  const inAssembly = useMemo(() => new Set(selectedAssembly ? partsIn(project, selectedAssembly).map((p) => p.id) : []), [project, selectedAssembly]);
-  // While a joint is dragged (its handle here, or its slider) the robot is drawn in that pose; the project is untouched.
-  // With physics on, the joints are where the engine has them — which is not always where they were asked to go.
-  const posed = sim?.joints ?? jointPreview;
-  const preview = useMemo(() => (posed ? poseAt(project, lookup, posed) : null), [project, lookup, posed]);
-  // The wires as they lie: laid once the pose is still, and carried along by their ties while it changes.
-  const lying = useWireShapes(project, posed ?? null, preview);
+  const inAssembly = useMemo(() => new Set(selectedAssembly ? partsIn(project, selectedAssembly).map((p) => p.id) : []), [project.parts, project.assemblies, selectedAssembly]);
   // Where parts collide, and which parts: drawn in red so a clash is seen the moment it is made.
-  const clashes = useMemo(() => issues.filter((i) => i.at && i.parts?.length), [issues]);
+  const clashes = useMemo(() => (scopePart ? [] : issues.filter((i) => i.at && i.parts?.length)), [issues, scopePart]);
   const clashing = useMemo(() => new Set(clashes.flatMap((i) => i.parts!)), [clashes]);
 
-  // What the camera frames: the sub-assembly being looked at, or the whole robot.
+  // What the camera frames: the sub-assembly being looked at, or everything this view draws.
   const bounds = useMemo(
-    () => unionBounds(project.parts.filter((p) => isInside(project, p, focus)).flatMap((p) => (lookup(p.moduleId) ? [partWorldBounds(lookup(p.moduleId)!, p)] : []))),
-    [project, focus, lookup],
+    () => unionBounds(scoped.filter((p) => !inFocus || inFocus.has(p.id)).flatMap((p) => (lookup(p.moduleId) ? [partWorldBounds(lookup(p.moduleId)!, p)] : []))),
+    [scoped, inFocus, lookup],
   );
 
   useEffect(() => {
     // Only for what is left of the flash: a view opened later must not flash an old change again.
     const left = 1500 - (Date.now() - agentTouched.at);
     if (!agentTouched.ids.length || left <= 0) return;
-    setFlash(agentTouched.ids);
-    const t = window.setTimeout(() => setFlash([]), left);
+    setFlash(new Set(agentTouched.ids));
+    const t = window.setTimeout(() => setFlash(NO_IDS), left);
     return () => window.clearTimeout(t);
   }, [agentTouched]);
 
@@ -118,80 +151,96 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
     setFitSignal((n) => n + 1);
   }, [focus]);
 
-  // A selected part is always drawn as selected, also in a see-through group: what was picked in the tree can be found.
-  const lookOf = (part: PartInstance, view: GroupView | undefined): PartLook =>
-    !isInside(project, part, focus)
-      ? 'ghost'
-      : selection.includes(part.id) || inAssembly.has(part.id)
-        ? 'selected'
-        : view === 'faded'
-          ? 'faded'
-          : flash.includes(part.id)
-            ? 'agent'
-            : clashing.has(part.id)
-              ? 'problem'
-              : 'normal';
+  // A part by itself is all there is to see: when its size changes (a dimension was typed over) it is framed again.
+  const size = scopePart && bounds ? bounds.max.map((n, k) => Math.round(n - bounds.min[k])).join('x') : '';
+  const lastSize = useRef(size);
+  useEffect(() => {
+    if (lastSize.current === size) return;
+    const first = !lastSize.current;
+    lastSize.current = size;
+    if (!first) setFitSignal((n) => n + 1);
+  }, [size]);
 
-  const draw = (part: PartInstance, origin?: Vec3) => {
-    const def = lookup(part.moduleId);
-    if (!def) return null;
-    // How the person asked this part's standard group to be drawn (brief 48); a hidden group is not drawn at all.
-    const view = groupView[groupOf(part, def)];
-    if (view === 'hidden') return null;
-    // The wires are drawn all at once, as one mesh (see `wires` below).
-    if (part.route) return null;
-    const posed = preview?.get(part.id);
-    const look = lookOf(part, view);
-    return <PartObject key={part.id} part={posed ? { ...part, ...posed } : part} def={def} look={look} style={drawn(display, look, theme)} showPorts={part.id === primary} origin={origin} />;
-  };
-  // Every wire that is shown: as it lies; until that is known, along the line through its ties where the parts stand right now.
+  // A selected part is always drawn as selected, also in a see-through group: what was picked in the tree can be found.
+  // The same function until one of the things it reads changes: the parts and the wires are then drawn from it again.
+  const lookOf = useCallback(
+    (part: PartInstance): PartLook => {
+      if (inFocus && !inFocus.has(part.id)) return 'ghost';
+      if (selected.has(part.id) || inAssembly.has(part.id)) return scopePart ? 'normal' : 'selected';
+      const def = lookup(part.moduleId);
+      if (def && groupView[groupOf(part, def)] === 'faded') return 'faded';
+      return flash.has(part.id) ? 'agent' : clashing.has(part.id) ? 'problem' : 'normal';
+    },
+    [inFocus, selected, inAssembly, scopePart, lookup, groupView, flash, clashing],
+  );
+
+  // Every solid part that is shown, each drawn once and kept: the list is made again when a look changes, and
+  // React then draws again only the parts whose look did (PartObject is memoized, and a look's materials are one object).
+  const solids = useMemo(
+    () =>
+      scoped.map((part) => {
+        const def = lookup(part.moduleId);
+        // A hidden group is not drawn at all (brief 48); the wires are drawn all at once, as one mesh (RobotWires).
+        if (!def || part.route || groupView[groupOf(part, def)] === 'hidden') return null;
+        const look = lookOf(part);
+        return <PartObject key={part.id} part={part} def={def} look={look} style={drawn(display, look, theme)} showPorts={part.id === primary || part.id === scopePart} />;
+      }),
+    [scoped, lookup, groupView, lookOf, display, theme, primary, scopePart],
+  );
   const wires = useMemo(
     () =>
-      project.parts.flatMap((part): WireDrawn[] => {
-        const def = lookup(part.moduleId);
-        const view = def && groupView[groupOf(part, def)];
-        if (!def || !isRouted(part) || part.visible === false || view === 'hidden') return [];
-        const look = wireLook(def);
-        const path = lying[part.id] ?? routeLine(routeWorld(project, lookup, part, (id) => preview?.get(id)), look.bend).samples.flat();
-        return path.length >= 6 ? [{ id: part.id, path, radius: look.diameter / 2, color: look.color, look: lookOf(part, view) }] : [];
+      scoped.filter(isRouted).filter((wire) => {
+        const def = lookup(wire.moduleId);
+        return !!def && wire.visible !== false && groupView[groupOf(wire, def)] !== 'hidden';
       }),
-    // lookOf reads exactly these.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [project, lookup, groupView, lying, preview, focus, selection, inAssembly, flash, clashing],
+    [scoped, lookup, groupView],
   );
-  // Parts the mover carries are drawn inside it: a group fixed together, or everything beyond a joint.
-  const carried = useMemo(() => (mover.kind === 'group' ? mover.ids : mover.kind === 'joint' ? new Set(movingParts(project, mover.mate)) : null), [project, mover]);
-  const riding = carried ? project.parts.filter((p) => carried.has(p.id)) : [];
+  // The parts a joint carries: they are dragged by their bodies.
+  const carried = useMemo(() => (mover.kind === 'joint' ? new Set(movingParts(project, mover.mate)) : NO_IDS), [project.parts, project.mates, mover]);
+  // While a joint can be moved, the parts it carries are dragged by their bodies: their events come by the robot's group.
+  const bodyDrag = useMemo(
+    () => ({
+      onPointerDown: (e: ThreeEvent<PointerEvent>) => drag.current?.onPointerDown(e),
+      onPointerOver: (e: ThreeEvent<PointerEvent>) => drag.current?.onPointerOver(e),
+      onPointerOut: (e: ThreeEvent<PointerEvent>) => drag.current?.onPointerOut(e),
+    }),
+    [],
+  );
   const scene = realistic ? STUDIO[theme] : SCENE[theme];
+  const outline = !scopePart && workspace === 'assembly' ? OUTLINE : 0;
 
   return (
     <div className="view">
       <Canvas
         frameloop="demand"
         dpr={[1, 2]}
-        gl={{ antialias: true, preserveDrawingBuffer: true }}
+        gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
         shadows={realistic ? 'percentage' : false}
         camera={{ position: savedView.position.toArray(), up: [0, 0, 1], fov: FOV, near: 1, far: 100000 }}
         onPointerMissed={(e) => {
           // A right-click on nothing asks for the view's own menu and leaves the selection as it is.
           if (e.type === 'contextmenu') return bare ? undefined : openRobotMenu(e.clientX, e.clientY, { view: true });
-          select([]);
-          selectAssembly(null);
+          useApp.getState().select([]);
+          useApp.getState().selectAssembly(null);
         }}
       >
         <color attach="background" args={[scene.background]} />
         {/* Realistic is a studio of its own — its lights, its floor — and no drawing aids. */}
         {realistic ? <RealisticStudio theme={theme} bounds={bounds} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} /> : <StudioLights theme={theme} />}
-        {/* A simulated robot is kept in the middle: the ground slides away under it instead. */}
-        {!realistic && <GroundGrid theme={theme} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} />}
-        {!sim && !realistic && <OriginTriad />}
+        {/* A simulated robot is kept in the middle: the ground slides away under it instead. A part by itself stands on no ground. */}
+        {!realistic && !scopePart && <GroundGrid theme={theme} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} />}
+        {/* The origin: the robot's, or — for a part by itself — the part's own frame, drawn to the part's scale. */}
+        {!sim && !realistic && <OriginTriad length={scopePart && bounds ? Math.max(6, Math.min(40, Math.max(...bounds.max.map((n, k) => n - bounds.min[k])) * 0.45)) : 40} />}
         <SnapshotSource robot={robot} />
-        <group ref={robot} position={sim ? [0, 0, sim.position[2]] : [0, 0, 0]} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]}>
-          {project.parts.filter((p) => !carried?.has(p.id)).map((p) => draw(p))}
-          <Wires wires={wires} styleOf={(look) => drawn(display, look, theme)} onPick={(id, add) => select([id], add)} onMenu={(id, x, y) => openRobotMenu(x, y, { part: id })} />
-          {mover.kind === 'group' && <GroupMover mover={mover}>{riding.map((p) => draw(p, mover.pivot))}</GroupMover>}
-          {mover.kind === 'joint' && <JointMover mover={mover}>{riding.map((p) => draw(p))}</JointMover>}
-        </group>
+        <PoseLayerProvider value={layer}>
+          <PosePreview layer={layer} project={project} lookup={lookup} physics={!scope} />
+          <group ref={robot} position={sim ? [0, 0, sim.position[2]] : ORIGIN} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]} {...(mover.kind === 'joint' ? bodyDrag : {})}>
+            {solids}
+            <RobotWires project={project} lookup={lookup} wires={wires} lookOf={lookOf} display={display} theme={theme} physics={!scope} />
+          </group>
+          {mover.kind === 'group' && <GroupMover mover={mover} />}
+          {mover.kind === 'joint' && <JointMover mover={mover} carried={carried} drag={drag} />}
+        </PoseLayerProvider>
         {clashes.map((issue, i) => (
           <mesh key={i} position={issue.at} renderOrder={20}>
             <sphereGeometry args={[2.4, 16, 12]} />
@@ -202,15 +251,15 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
         <CameraRig bounds={bounds} fitSignal={fitSignal} projection={projection} />
         <ViewKeys />
         <ViewRender realistic={realistic} />
-        <ViewOffset left={workspace === 'assembly' ? OUTLINE : 0} right={right ?? 0} />
-        <GizmoHelper alignment="bottom-left" renderPriority={2} margin={[workspace === 'assembly' ? OUTLINE + 56 : 68, 68]}>
+        <ViewOffset left={outline} right={right ?? 0} />
+        <GizmoHelper alignment="bottom-left" renderPriority={2} margin={[outline ? OUTLINE + 56 : 68, 68]}>
           <GizmoViewport axisColors={['#ff6b6b', '#51cf66', '#4c8dff']} labelColor="#0b0d11" />
         </GizmoHelper>
       </Canvas>
 
-      {!bare && <Breadcrumb />}
+      {!bare && <Breadcrumb scope={scope} />}
 
-      {project.parts.length === 0 && (
+      {!scope && project.parts.length === 0 && (
         <div className="empty">
           <div className="box">
             <div className="ico">
@@ -221,8 +270,8 @@ export function Assembly3D({ bare = false, right }: { bare?: boolean; right?: nu
           </div>
         </div>
       )}
-      {!bare && <RobotDock mover={mover} onFit={() => setFitSignal((n) => n + 1)} />}
-      {!bare && <DetailsPanel />}
+      {!bare && <RobotDock mover={mover} onFit={() => setFitSignal((n) => n + 1)} scope={scope} />}
+      {!bare && !scopePart && <DetailsPanel />}
       {!bare && <RobotMenu />}
       {!bare && <KeysSheet />}
     </div>

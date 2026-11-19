@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { WorkerHost } from '../threads/WorkerHost';
 import { localCompute, type ComputeApi } from './ComputeApi';
 
-/** ComputeApi in a worker thread: a distance field of a large part takes a second, which the server's thread must not wait out. */
+/** ComputeApi in a worker thread: a distance field of a large part takes a second, laying a robot's wires more — which the server's thread must not wait out. */
 export class WorkerCompute implements ComputeApi {
   private host: WorkerHost;
 
@@ -17,6 +17,14 @@ export class WorkerCompute implements ComputeApi {
 
   kicadProject(input: Parameters<ComputeApi['kicadProject']>[0]) {
     return this.host.call('kicadProject', [input]) as ReturnType<ComputeApi['kicadProject']>;
+  }
+
+  layWires(job: Parameters<ComputeApi['layWires']>[0]) {
+    return this.host.call('layWires', [job]) as ReturnType<ComputeApi['layWires']>;
+  }
+
+  clashWires(job: Parameters<ComputeApi['clashWires']>[0]) {
+    return this.host.call('clashWires', [job]) as ReturnType<ComputeApi['clashWires']>;
   }
 }
 

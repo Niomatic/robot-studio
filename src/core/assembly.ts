@@ -42,3 +42,32 @@ export function isInside(project: Tree, part: PartInstance, assemblyId: string |
   if (part.route) return part.route.some((point) => within(project.parts.find((x) => x.id === point.partId)));
   return within(part);
 }
+
+/**
+ * The ids of every part inside a sub-assembly (nested ones included; a wire by the parts it is tied to), or null
+ * for the whole robot. One pass over the parts: for whoever asks about many of them at once.
+ */
+export function partIdsInside(project: Tree, assemblyId: string | null): Set<string> | null {
+  if (assemblyId === null) return null;
+  const ids = new Set(subtreeIds(project, assemblyId));
+  const inside = new Set<string>();
+  for (const part of project.parts) if (!part.route && part.assemblyId !== undefined && ids.has(part.assemblyId)) inside.add(part.id);
+  for (const part of project.parts) if (part.route?.some((point) => inside.has(point.partId))) inside.add(part.id);
+  return inside;
+}
+
+/** One level of the way from the robot down to a thing: the robot itself, a sub-assembly, or — last — a part. */
+export type HierarchyLevel = { kind: 'robot'; name: string } | { kind: 'assembly'; id: string; name: string } | { kind: 'part'; id: string; name: string; wire: boolean };
+
+/**
+ * The hierarchy a part or a sub-assembly sits in (brief 175): the robot first, then every sub-assembly it is inside,
+ * outermost first, and the thing itself last. Empty when the project has no such thing. A wire belongs to no
+ * sub-assembly (brief 58): it hangs straight under the robot.
+ */
+export function hierarchyOf(project: Tree & Pick<Project, 'name'>, target: { part: string } | { assembly: string }): HierarchyLevel[] {
+  const robot: HierarchyLevel = { kind: 'robot', name: project.name };
+  const levels = (id: string | undefined): HierarchyLevel[] => assemblyPath(project, id).map((a) => ({ kind: 'assembly', id: a.id, name: a.name }));
+  if ('assembly' in target) return project.assemblies.some((a) => a.id === target.assembly) ? [robot, ...levels(target.assembly)] : [];
+  const part = project.parts.find((p) => p.id === target.part);
+  return part ? [robot, ...levels(part.route ? undefined : part.assemblyId), { kind: 'part', id: part.id, name: part.name, wire: !!part.route }] : [];
+}

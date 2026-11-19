@@ -1,5 +1,7 @@
-import { Cable, Copy, Eye, EyeOff, Factory, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Scan, ScrollText, ScanFace, Trash2, Ungroup } from 'lucide-react';
+import { Bot, Box, Cable, Copy, Eye, EyeOff, Factory, Folder, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Scan, ScrollText, ScanFace, Trash2, Ungroup } from 'lucide-react';
+import { hierarchyOf, type HierarchyLevel } from '@core/assembly';
 import type { ModuleLookup, Project } from '@core/types';
+import type { WindowView } from '@core/windows';
 import type { DetailsTab } from '@/state/store';
 import type { MenuItem } from '@/ui/ContextMenu';
 import { OrientIcon } from './keys/OrientIcon';
@@ -18,6 +20,8 @@ export interface RobotMenuState {
   canAdd: boolean;
   /** A face is picked with Pick faces: Normal To looks straight at it. */
   facePicked?: boolean;
+  /** What this window edits by itself, when it is the window of one sub-assembly or part: that level is not offered again. */
+  editing?: WindowView | null;
 }
 
 /** What the menu can do; the place supplies each. */
@@ -29,6 +33,10 @@ export interface RobotMenuActions {
   removeParts(ids: string[]): void;
   duplicateAssembly(id: string): void;
   removeAssembly(id: string, deleteParts: boolean): void;
+  /** Opens a sub-assembly or a part in a window of its own, to be edited by itself (brief 175). */
+  edit(view: WindowView): void;
+  /** Shows the whole robot, in the main window. */
+  showRobot(): void;
   add(): void;
   fit(): void;
   pickFaces(): void;
@@ -39,6 +47,34 @@ export interface RobotMenuActions {
 }
 
 const ICON = 14;
+
+/** The window that edits a level of the hierarchy by itself; none for the robot (that is the main window) and for a wire (it has no shape of its own). */
+export const editorOf = (level: HierarchyLevel): WindowView | null => (level.kind === 'assembly' ? { assembly: level.id } : level.kind === 'part' && !level.wire ? { part: level.id } : null);
+
+/**
+ * The hierarchy a thing sits in, as the first rows of its menu (brief 175): the robot, every sub-assembly it is
+ * inside, and itself — close together, set in level by level. A click on a level opens that level to be edited
+ * in a window of its own; the robot's row shows the whole robot.
+ */
+function hierarchyRows(project: Project, target: { part: string } | { assembly: string }, state: RobotMenuState, act: RobotMenuActions): MenuItem[] {
+  const levels = hierarchyOf(project, target);
+  const here = state.editing ? JSON.stringify(state.editing) : '';
+  const rows = levels.map((level, depth): MenuItem => {
+    if (level.kind === 'robot') return { label: level.name, indent: 0, icon: <Bot size={ICON} />, hint: 'Whole robot', run: act.showRobot };
+    const view = editorOf(level);
+    const open = !!view && JSON.stringify(view) === here;
+    return {
+      label: level.kind === 'part' ? `${level.name} · ${level.id}` : level.name,
+      indent: depth,
+      on: depth === levels.length - 1,
+      icon: level.kind === 'part' ? <Box size={ICON} /> : <Folder size={ICON} />,
+      hint: view ? (open ? 'Open here' : 'Edit ↗') : undefined,
+      disabled: !view || open,
+      run: () => view && act.edit(view),
+    };
+  });
+  return rows.length > 1 ? [...rows, 'separator'] : [];
+}
 
 /**
  * The right-click menu of the Robot place (briefs 123, 129), for what is under the pointer. It is where a
@@ -61,6 +97,7 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
     const home = part.assemblyId ? project.assemblies.find((a) => a.id === part.assemblyId) : undefined;
     const hidden = part.visible === false;
     return { title: `${part.name} · ${part.id}`, items: [
+      ...hierarchyRows(project, { part: part.id }, state, act),
       { label: 'Details', hint: 'D', icon: <PanelRight size={ICON} />, run: () => act.details('overview') },
       def.manufacturing
         ? { label: 'Material & making', icon: <Factory size={ICON} />, run: () => act.details('making') }
@@ -82,6 +119,7 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
     const opened = state.focus === assembly.id;
     const empty = !project.parts.some((p) => p.assemblyId === assembly.id) && !project.assemblies.some((a) => a.parentId === assembly.id);
     return { title: `${assembly.name} · ${assembly.id}`, items: [
+      ...hierarchyRows(project, { assembly: assembly.id }, state, act),
       { label: 'Details', hint: 'D', icon: <PanelRight size={ICON} />, run: () => act.details('overview') },
       opened
         ? { label: 'Back to the whole robot', icon: <LogOut size={ICON} />, run: () => act.openAssembly(null) }

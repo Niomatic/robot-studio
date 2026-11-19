@@ -45,10 +45,14 @@ function Tubes({ wires, look, style, onPick, onMenu }: { wires: WireDrawn[]; loo
   }, [mesh, style, invalidate]);
 
   useLayoutEffect(() => {
-    const before = built.current.tubes;
-    const tubes = buildTubes(wires.map((wire) => ({ path: wire.path, radius: wire.radius, color: linearOf(wire.color) })), before ?? undefined);
+    const { tubes: before, wires: drawn } = built.current;
+    // A wire that lies as it did when it was last built (the same line, the same thickness and colour) is not written again.
+    const kept = wires.map((wire, i) => drawn[i]?.id === wire.id && drawn[i].path === wire.path && drawn[i].radius === wire.radius && drawn[i].color === wire.color);
+    const tubes = buildTubes(wires.map((wire) => ({ path: wire.path, radius: wire.radius, color: linearOf(wire.color) })), before ?? undefined, kept);
     built.current = { tubes, wires };
     if (tubes === before) {
+      // Nothing moved: the picture stands.
+      if (kept.every(Boolean)) return;
       for (const name of ['position', 'normal', 'color']) mesh.geometry.getAttribute(name).needsUpdate = true;
     } else {
       mesh.geometry.dispose();

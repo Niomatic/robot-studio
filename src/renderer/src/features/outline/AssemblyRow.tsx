@@ -1,28 +1,41 @@
 import { ChevronDown, ChevronRight, Folder, FolderOpen, LogIn } from 'lucide-react';
+import { memo } from 'react';
 import type { Assembly } from '@core/types';
 import { useApp } from '@/state/store';
 import { openRobotMenu } from '@/features/robot/RobotMenu';
 import type { TreeDrop } from './useTreeDrop';
 
+interface AssemblyRowProps {
+  assembly: Assembly;
+  depth: number;
+  partCount: number;
+  open: boolean;
+  /** A dragged row is over it. */
+  over: boolean;
+  drop: TreeDrop;
+  /** The key its fold is kept under: `onToggle` is told it. */
+  rowKey: string;
+  onToggle(key: string): void;
+}
+
 /**
  * A sub-assembly inside a group: click selects it, double-click opens it (drills the
  * views into it), right-click opens its menu, and it can be dragged into another one or receive parts.
  */
-export function AssemblyRow({ assembly, depth, partCount, open, drop, onToggle }: { assembly: Assembly; depth: number; partCount: number; open: boolean; drop: TreeDrop; onToggle: () => void }) {
+export const AssemblyRow = memo(function AssemblyRow({ assembly, depth, partCount, open, over, drop, rowKey, onToggle }: AssemblyRowProps) {
   const selected = useApp((s) => s.selectedAssembly === assembly.id);
   const focused = useApp((s) => s.focusAssembly === assembly.id);
-  const selectAssembly = useApp((s) => s.selectAssembly);
-  const setFocus = useApp((s) => s.setFocusAssembly);
+  const setFocus = (id: string | null) => useApp.getState().setFocusAssembly(id);
   const Icon = open ? FolderOpen : Folder;
   return (
     <div
-      className={`tree-item ${selected ? 'selected' : ''} ${focused ? 'focused' : ''} ${drop.isOver({ assembly: assembly.id }) ? 'drop-target' : ''}`}
+      className={`tree-item ${selected ? 'selected' : ''} ${focused ? 'focused' : ''} ${over ? 'drop-target' : ''}`}
       style={{ paddingLeft: 10 + depth * 14 }}
       draggable
       onDragStart={(e) => drop.dragAssembly(e, assembly)}
       onDragOver={(e) => drop.allow(e, { assembly: assembly.id })}
       onDrop={(e) => drop.drop(e, { assembly: assembly.id })}
-      onClick={() => selectAssembly(assembly.id)}
+      onClick={() => useApp.getState().selectAssembly(assembly.id)}
       onDoubleClick={() => setFocus(focused ? null : assembly.id)}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -34,7 +47,7 @@ export function AssemblyRow({ assembly, depth, partCount, open, drop, onToggle }
         className="icon-btn sm twisty"
         onClick={(e) => {
           e.stopPropagation();
-          onToggle();
+          onToggle(rowKey);
         }}
       >
         {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
@@ -56,4 +69,4 @@ export function AssemblyRow({ assembly, depth, partCount, open, drop, onToggle }
       </span>
     </div>
   );
-}
+});

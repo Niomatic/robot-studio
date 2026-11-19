@@ -9,6 +9,7 @@ import { dispatch, useApp, useLookup } from '@/state/store';
 import { Block, GroupBar, Stat } from './blocks';
 import { DetailsBody, DetailsHead, DetailsTabs } from './DetailsFrame';
 import { groupCounts, massText, tabShown } from './detailsModel';
+import { Hierarchy } from './Hierarchy';
 
 const TABS = [
   { id: 'overview' as const, label: 'Overview', icon: <Info size={14} />, title: 'What is in it' },
@@ -55,6 +56,7 @@ export function AssemblyDetails({ assembly }: { assembly: Assembly }) {
           </>
         }
       />
+      <Hierarchy of={{ assembly: assembly.id }} />
       <DetailsTabs tabs={TABS} tab={tab} onPick={(id) => setDetails(true, id)} />
       <DetailsBody of={`${assembly.id}/${tab}`}>
         {tab === 'overview' ? (

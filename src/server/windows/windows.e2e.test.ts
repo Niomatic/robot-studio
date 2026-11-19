@@ -173,7 +173,8 @@ describe('windows of their own', () => {
 
     await expect(main.ask('window.open', { view: 'place:controls' })).rejects.toThrow(/Not something a window can show/);
     await expect(tool('open_window', { file: { partId: 'NOPE', path: 'main.ino' } })).rejects.toThrow(/no part NOPE/);
-    await expect(tool('open_window', {})).rejects.toThrow(/place or a file/);
+    await expect(tool('open_window', {})).rejects.toThrow(/exactly one of place, file, assembly or part/);
+    await expect(tool('open_window', { place: 'pcb', part })).rejects.toThrow(/exactly one of/);
     await expect(tool('close_window', { id: 'place:pcb' })).rejects.toThrow(/No window/);
 
     // Seven places out: the eighth has to stay in the main window.
@@ -191,5 +192,43 @@ describe('windows of their own', () => {
     expect((await file.last('close'))?.type).toBe('close');
     for (const win of [...out, file, main]) await win.close();
     expect(await tool('list_windows')).toEqual([{ id: 'main', workspace: 'build' }]);
+  });
+
+  it('opens a sub-assembly or a part to be edited by itself, and leaves the Robot place in the main window (brief 175)', async () => {
+    const main = await openWindow();
+    await main.ask('ui.update', { workspace: 'assembly' });
+    const part = server.store.project.parts.find((p) => !p.route)!.id;
+    const { id: assembly } = await main.ask('dispatch', { cmd: { type: 'assembly.create', name: 'Edited alone' } });
+    shell.length = 0;
+
+    // A person asks from a window (the hierarchy in a part's menu, or in its Details); an agent with open_window.
+    await main.ask('window.open', { view: `assembly:${assembly}` });
+    expect(await tool('open_window', { part })).toEqual({ id: `part:${part}`, view: { part } });
+    expect(shell).toEqual([`open {"assembly":"${assembly}"}`, `open {"part":"${part}"}`]);
+    await expect(tool('open_window', { assembly: 'A999' })).rejects.toThrow(/no sub-assembly A999/);
+    await expect(tool('open_window', { part: 'NOPE' })).rejects.toThrow(/no part NOPE/);
+    const wire = server.store.project.parts.find((p) => p.route);
+    if (wire) await expect(tool('open_window', { part: wire.id })).rejects.toThrow(/is a wire/);
+
+    // The windows count like any other, and take no place with them: Robot stays where it was.
+    const editor = await openWindow(`assembly:${assembly}`);
+    const alone = await openWindow(`part:${part}`);
+    expect(server.store.ui.workspace).toBe('assembly');
+    expect((await tool<{ id: string }[]>('list_windows')).map((w) => w.id)).toEqual(['main', `assembly:${assembly}`, `part:${part}`]);
+    // Which sub-assembly such a window is opened on is its own: the server is not told, so the main window does not follow.
+    expect(server.store.ui.focus).toBeNull();
+
+    // Back into the main window: the window closes, and the robot shows what it edited — the sub-assembly opened, the part selected.
+    shell.length = 0;
+    await editor.ask('window.dock');
+    expect((await editor.last('close'))?.type).toBe('close');
+    expect(server.store.ui.focus).toBe(assembly);
+    await alone.ask('window.dock');
+    expect((await alone.last('close'))?.type).toBe('close');
+    expect(server.store.ui.selection).toEqual([part]);
+    expect(shell).toEqual([`close assembly:${assembly}`, 'focus main', `close part:${part}`, 'focus main']);
+
+    await main.ask('dispatch', { cmd: { type: 'assembly.remove', id: assembly } });
+    for (const win of [editor, alone, main]) await win.close();
   });
 });

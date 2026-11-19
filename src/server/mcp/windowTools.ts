@@ -5,7 +5,7 @@ import { PCB_COPPER_LAYERS } from '@core/pcbConfiguration';
 import { VIEW_DISPLAYS, VIEW_PROJECTIONS } from '@core/robotView';
 import { PCB_ROUTE_OPERATIONS, type PcbLayerKey } from '@core/pcbView';
 import { PCB_GRAPHIC_LAYERS } from '@core/pcbGraphics';
-import { MAIN_WINDOW, PLACES, heldPlaces, placeOf, viewKey, type Place } from '@core/windows';
+import { MAIN_WINDOW, PLACES, heldPlaces, placeOf, viewKey, type Place, type WindowView } from '@core/windows';
 import type { McpContext, ToolRegistrar } from '../mcp';
 
 /** Shows a place where it lives: in its own window when it has one (brief 115), in the main window otherwise. */
@@ -63,28 +63,31 @@ export function registerWindowTools(tool: ToolRegistrar, ctx: McpContext): void 
 
   tool(
     'list_windows',
-    { description: 'The windows of the studio. "main" has the top bar and shows whichever place is asked for (its workspace). Every other window shows one thing that was taken out of it — a place ("place:schematic") or one source file of a controller ("file:U1:main.ino") — until it is closed; a place that is out is shown there and not in the main window.' },
+    { description: 'The windows of the studio. "main" has the top bar and shows whichever place is asked for (its workspace). Every other window shows one thing that was taken out of it — a place ("place:schematic") or one source file of a controller ("file:U1:main.ino") — or one piece of the robot being edited by itself: a sub-assembly with what is in it ("assembly:A3") or one part alone ("part:U1"). It stays until it is closed; a place that is out is shown there and not in the main window.' },
     () => [{ id: MAIN_WINDOW, workspace: store.ui.workspace }, ...windows.list],
   );
 
   tool(
     'open_window',
     {
-      description: 'Take a place, or one source file of a controller, out into a window of its own — for a person with several monitors: the schematic on one, the robot on the other. Give place or file. One that is out already is brought forward. The main window keeps at least one place. Needs the desktop app. Windows are how the person arranges their desk: open one when asked.',
+      description: 'Open a window of its own — for a person with several monitors. Give exactly one of: place (a place taken out of the main window: the schematic on one monitor, the robot on the other), file (one source file of a controller), assembly (a sub-assembly edited by itself: only it and what is in it, with its own outline — as the person gets from the hierarchy in a part\'s right-click menu or its Details), or part (one part alone, in its own frame, with its details beside it and its dimensions to edit when it was made from a template). One that is open already is brought forward. The main window keeps at least one place. Needs the desktop app. Windows are how the person arranges their desk: open one when asked.',
       input: {
         place: z.enum(PLACES as [Place, ...Place[]]).optional().describe('The place to take out ("assembly" is Robot, "mechanical" is Parts)'),
         file: z.object({ partId: z.string().describe('The controller, e.g. U1'), path: z.string().describe('Its file, e.g. main.ino') }).optional(),
+        assembly: z.string().optional().describe('Id of the sub-assembly to edit by itself, e.g. A3'),
+        part: z.string().optional().describe('Id of the part to edit by itself, e.g. U1 (not a wire)'),
       },
     },
     (a) => {
-      if (!a.place === !a.file) throw new Error('Give a place or a file — one of the two.');
-      return windows.open(viewKey(a.place ? { place: a.place } : { file: a.file! }));
+      const views: WindowView[] = [...(a.place ? [{ place: a.place }] : []), ...(a.file ? [{ file: a.file }] : []), ...(a.assembly ? [{ assembly: a.assembly }] : []), ...(a.part ? [{ part: a.part }] : [])];
+      if (views.length !== 1) throw new Error('Give exactly one of place, file, assembly or part.');
+      return windows.open(viewKey(views[0]));
     },
   );
 
   tool(
     'close_window',
-    { description: 'Close a window of its own (an id from list_windows). What it showed is in the main window again: a place under its tab, a file in the Code place.', input: { id: z.string() } },
+    { description: 'Close a window of its own (an id from list_windows). What it showed is in the main window again: a place under its tab, a file in the Code place, a sub-assembly or part in the robot as before.', input: { id: z.string() } },
     (a) => windows.close(a.id),
   );
 }

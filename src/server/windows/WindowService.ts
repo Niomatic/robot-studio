@@ -20,8 +20,9 @@ export interface WindowShell {
 
 /**
  * The windows of the studio (brief 115): which places and files are in a window of their
- * own, and where a place is shown when somebody asks for it. A window counts from the
- * moment it connects until it is gone — the shell's and a browser's alike.
+ * own — and which sub-assemblies and parts are being edited in one (brief 175) — and where a
+ * place is shown when somebody asks for it. A window counts from the moment it connects
+ * until it is gone — the shell's and a browser's alike.
  *
  * Event: "change" — the list of windows is another one.
  */
@@ -59,11 +60,17 @@ export class WindowService extends EventEmitter {
   /** Takes a view out into a window of its own; one that is out already comes forward. */
   open(key: unknown, atCursor = false): StudioWindow {
     const view = parseView(key);
-    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic") or a source file ("file:U1:main.ino").');
+    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic"), a source file ("file:U1:main.ino"), a sub-assembly ("assembly:A3") or a part ("part:U1").');
     const id = viewKey(view);
     if (!this.list.some((w) => w.id === id)) {
       if ('place' in view && !fallbackPlace([...heldPlaces(this.list), view.place])) throw new Error('One place has to stay in the main window.');
       if ('file' in view && !this.store.project.parts.some((p) => p.id === view.file.partId)) throw new Error(`There is no part ${view.file.partId} in this project.`);
+      if ('assembly' in view && !this.store.project.assemblies.some((a) => a.id === view.assembly)) throw new Error(`There is no sub-assembly ${view.assembly} in this project.`);
+      if ('part' in view) {
+        const part = this.store.project.parts.find((p) => p.id === view.part);
+        if (!part) throw new Error(`There is no part ${view.part} in this project.`);
+        if (part.route) throw new Error(`${view.part} is a wire: it has no shape of its own to edit — its details say what it is.`);
+      }
       if (this.list.length >= MAX_WINDOWS) throw new Error(`${MAX_WINDOWS} windows are open already: close one first.`);
     }
     if (!this.shell.open) throw new Error('Opening a window needs the desktop app.');
@@ -104,7 +111,12 @@ export class WindowService extends EventEmitter {
   dock(view: WindowView): void {
     this.close(viewKey(view));
     if ('file' in view) return this.show('code', { origin: 'window', focus: true, code: { ...view.file, line: 1 } });
-    this.store.setUi({ workspace: view.place }, 'window');
-    this.focus(MAIN_WINDOW);
+    if ('place' in view) {
+      this.store.setUi({ workspace: view.place }, 'window');
+      return this.focus(MAIN_WINDOW);
+    }
+    // What was edited by itself is shown in the robot again: the sub-assembly opened, or the part selected.
+    this.show('assembly', { origin: 'window', focus: true });
+    this.store.setUi('assembly' in view ? { focus: view.assembly } : { selection: [view.part] }, 'window');
   }
 }

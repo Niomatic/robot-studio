@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronRight, Eye, EyeOff } from 'lucide-react';
+import { memo } from 'react';
 import { GROUP_INFO } from '@core/groups';
 import type { GroupView, PartGroup } from '@core/types';
 import { useApp } from '@/state/store';
@@ -13,20 +14,31 @@ const SAYS: Record<GroupView, string> = {
   hidden: 'Hidden · click to show it',
 };
 
+interface GroupRowProps {
+  group: PartGroup;
+  count: number;
+  open: boolean;
+  /** A dragged row is over it. */
+  over: boolean;
+  drop: TreeDrop;
+  /** The key its fold is kept under: `onToggle` is told it. */
+  rowKey: string;
+  onToggle(key: string): void;
+}
+
 /**
  * One of the five standard groups, the top level of the outline: its icon, how many parts
  * it holds, and the eye that shows it, makes it see-through or hides it in the 3D view.
  * A click opens it; a part dropped on it becomes part of the group.
  */
-export function GroupRow({ group, count, open, drop, onToggle }: { group: PartGroup; count: number; open: boolean; drop: TreeDrop; onToggle: () => void }) {
+export const GroupRow = memo(function GroupRow({ group, count, open, over, drop, rowKey, onToggle }: GroupRowProps) {
   const view = useApp((s) => s.groupView[group]) ?? 'shown';
-  const setView = useApp((s) => s.setGroupView);
   const info = GROUP_INFO[group];
   return (
     <div
-      className={`tree-item group-row view-${view} ${count ? '' : 'no-parts'} ${drop.isOver({ group }) ? 'drop-target' : ''}`}
+      className={`tree-item group-row view-${view} ${count ? '' : 'no-parts'} ${over ? 'drop-target' : ''}`}
       title={`${info.what} — ${info.holds}.`}
-      onClick={onToggle}
+      onClick={() => onToggle(rowKey)}
       onDragOver={(e) => drop.allow(e, { group })}
       onDrop={(e) => drop.drop(e, { group })}
     >
@@ -40,11 +52,11 @@ export function GroupRow({ group, count, open, drop, onToggle }: { group: PartGr
         aria-label={`${info.label}: ${SAYS[view]}`}
         onClick={(e) => {
           e.stopPropagation();
-          setView(group, NEXT[view]);
+          useApp.getState().setGroupView(group, NEXT[view]);
         }}
       >
         {view === 'hidden' ? <EyeOff size={14} /> : <Eye size={14} />}
       </button>
     </div>
   );
-}
+});

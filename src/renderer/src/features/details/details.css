@@ -12,6 +12,23 @@
 /* The System Overview keeps its tools at the top right: the panel starts under them. */
 .schematic-workspace:has(.system-overview-dock) > .details { top: 128px; }
 
+/* ───────────── the hierarchy a thing sits in (brief 175): one close line a level, each with its Edit ───────────── */
+.dt-tree { flex: none; display: grid; gap: 1px; margin: 0 12px 10px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); }
+.dt-level { display: flex; align-items: center; gap: 6px; min-width: 0; height: 26px; }
+.dt-level .what { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font-size: 12.5px; text-align: left; cursor: pointer; }
+.dt-level .what:disabled { cursor: default; }
+.dt-level .what:not(:disabled):hover { background: var(--bg-3); color: var(--text); }
+.dt-level .what svg { flex: none; color: var(--text-3); }
+.dt-level .what .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-level .what .ref { flex: none; color: var(--text-3); font: 500 11px var(--mono); }
+.dt-level.here .what { color: var(--text); font-weight: 600; }
+.dt-level.here .what svg { color: var(--accent); }
+.dt-level .edit { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-1); color: var(--text-2); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.dt-level button.edit:hover { border-color: var(--accent); color: var(--accent); }
+.dt-level .edit.primary { border-color: transparent; background: var(--accent); color: #fff; }
+.dt-level button.edit.primary:hover { background: var(--accent-hover); color: #fff; }
+.dt-level .edit.open { border-color: transparent; background: none; color: var(--text-3); font-weight: 500; cursor: default; }
+
 /* ───────────── head ───────────── */
 .dt-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 10px 12px 14px; }
 .dt-ico {

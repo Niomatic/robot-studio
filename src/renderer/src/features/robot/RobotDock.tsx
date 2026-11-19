@@ -4,6 +4,7 @@ import { joints } from '@core/joints';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { JointsPanel } from '@/features/inspector/JointsPanel';
 import { PickedFace } from '@/features/inspector/sections/PickedFace';
+import type { RobotScope } from '@/features/robot/Assembly3D';
 import type { Mover } from '@/features/robot/mover';
 
 /**
@@ -14,8 +15,9 @@ import type { Mover } from '@/features/robot/mover';
  * what it is right above the dock. Behind a line of its
  * own, because it is another thing than building: Controls, which leads into control mode.
  * No line of text: it took room, and the dock jumped as it changed (brief 81).
+ * A view of a piece of the robot (`scope`, brief 175) has no control mode, and a part by itself only Pick faces and Fit.
  */
-export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
+export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void; scope?: RobotScope }) {
   const jointCount = useApp((s) => joints(s.project!).length);
   const selection = useApp((s) => s.selection);
   const selectedAssembly = useApp((s) => s.selectedAssembly);
@@ -25,7 +27,8 @@ export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
   // The part a face was picked on, while faces are picked.
   const faceOf = useApp((s) => (s.pickMode && s.pickedFace ? s.project!.parts.find((p) => p.id === s.pickedFace!.partId) : undefined));
   const faceDef = faceOf && lookup(faceOf.moduleId);
-  const picked = selection.length > 0 || !!selectedAssembly;
+  const alone = !!scope && 'part' in scope;
+  const picked = !alone && (selection.length > 0 || !!selectedAssembly);
   const mode = useApp((s) => s.transformMode);
   const snap = useApp((s) => s.snap);
   const pickMode = useApp((s) => s.pickMode);
@@ -56,7 +59,7 @@ export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
         )
       )}
       <div className="dock float">
-        {jointCount > 0 && (
+        {jointCount > 0 && !alone && (
           <button className={`tool ${pose ? 'on' : ''}`} title="Every joint of the robot as a slider" onClick={() => setPose(!pose)}>
             <SlidersHorizontal size={15} /> Pose
           </button>
@@ -88,15 +91,19 @@ export function RobotDock({ mover, onFit }: { mover: Mover; onFit(): void }) {
             <PanelRight size={15} /> Details
           </button>
         )}
-        {selection.length > 0 && (
+        {selection.length > 0 && !alone && (
           <button className="tool" title="Delete the selected parts (Del)" onClick={() => void dispatch({ type: 'part.remove', ids: selection })}>
             <Trash2 size={15} /> Delete
           </button>
         )}
-        <span className="sep" />
-        <button className="tool" title="Control mode: the keyboard and a gamepad drive the robot" onClick={() => setWorkspace('controls')}>
-          <Gamepad2 size={15} /> Controls
-        </button>
+        {!scope && (
+          <>
+            <span className="sep" />
+            <button className="tool" title="Control mode: the keyboard and a gamepad drive the robot" onClick={() => setWorkspace('controls')}>
+              <Gamepad2 size={15} /> Controls
+            </button>
+          </>
+        )}
       </div>
     </>
   );

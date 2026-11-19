@@ -1,6 +1,6 @@
 import type { DriveFrame } from '@core/drive';
 import type { Mjcf } from '@core/mjcf';
-import { openDrive, type Drive } from './SimEngine';
+import { openDrive, simulateStand, type Drive, type StandReport } from './SimEngine';
 
 /** One robot driven in the physics engine, as the server asks for it — in this thread or from a worker. */
 export interface DriveApi {
@@ -9,6 +9,8 @@ export interface DriveApi {
   /** Lets `seconds` pass with every joint asked to go to its target (degrees or mm); a joint without one holds its built pose. */
   advance(seconds: number, targets: Record<string, number>): Promise<DriveFrame>;
   stop(): Promise<void>;
+  /** Lets a model stand for a while under gravity and says how it fared (SimEngine.simulateStand). Its own model: a drive that is open is left alone. */
+  stand(mjcf: Mjcf, seconds?: number): Promise<StandReport>;
 }
 
 let open: Drive | null = null;
@@ -27,4 +29,5 @@ export const localDrive: DriveApi = {
     open?.close();
     open = null;
   },
+  stand: (mjcf, seconds) => simulateStand(mjcf, seconds),
 };

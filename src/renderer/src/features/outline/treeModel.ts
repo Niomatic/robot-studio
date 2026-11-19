@@ -1,4 +1,4 @@
-import { childAssemblies } from '@core/assembly';
+import { childAssemblies, partIdsInside } from '@core/assembly';
 import { PART_GROUPS } from '@core/groups';
 import type { Assembly, PartGroup, PartInstance, Project } from '@core/types';
 
@@ -37,13 +37,15 @@ function filledAssemblies(project: Project, parent: Map<string, string | undefin
  * a plain list of its wires.
  * A sub-assembly with nothing in it yet belongs to no group: it is listed in every one,
  * so it can be found and filled.
+ * `root` is a sub-assembly to list alone (the window that edits it, brief 175): what is in it, by the same groups.
  */
-export function treeRows(project: Project, open: ReadonlySet<string>, facts: PartFacts): TreeRow[] {
+export function treeRows(project: Project, open: ReadonlySet<string>, facts: PartFacts, root?: string): TreeRow[] {
   const mated = new Set(project.mates.map((m) => m.b.partId));
   const parent = new Map(project.assemblies.map((a) => [a.id, a.parentId]));
   const filled = filledAssemblies(project, parent);
+  const inside = partIdsInside(project, root ?? null);
   const byGroup = new Map<PartGroup, PartInstance[]>(PART_GROUPS.map((g) => [g, []]));
-  for (const part of project.parts) byGroup.get(facts.groupOf(part))!.push(part);
+  for (const part of project.parts) if (!inside || inside.has(part.id)) byGroup.get(facts.groupOf(part))!.push(part);
 
   const rows: TreeRow[] = [];
   for (const group of PART_GROUPS) {
@@ -79,7 +81,7 @@ export function treeRows(project: Project, open: ReadonlySet<string>, facts: Par
         if (open.has(key)) for (const part of fasteners) rows.push({ kind: 'part', depth: depth + 1, part, mated: mated.has(part.id) });
       }
     };
-    level(undefined, 1);
+    level(root, 1);
   }
   return rows;
 }

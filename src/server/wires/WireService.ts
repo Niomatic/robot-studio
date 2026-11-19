@@ -12,24 +12,19 @@ import { isRouted, routeWorld, type PoseOf, type RoutedPart } from '@core/routes
 import { moduleFeatures } from '@core/solidShape';
 import type { ModuleDef, ModuleLookup, Project, RoutePoint, Vec3 } from '@core/types';
 import { settleRoute, wireClash, type Obstacle, type WireConnection, type WireHit } from '@core/wireClash';
-import { buildChain, layChain, wallsOf, type Chain, type Lie, type Wall } from '@core/wirePhysics';
+import type { Standing } from '@core/wireLay';
+import { buildChain, wallsOf, type Barrier, type Chain, type Lie, type Wall } from '@core/wirePhysics';
 import { laidWire, wireFacts, wireFrame, wireLine, wireLook, type LaidWire, type WireFacts } from '@core/wires';
 import type { SolidService } from '../solids/SolidService';
 import type { ProjectStore } from '../store';
 
 /** Part of every entry of the mesh index: change it and the index starts afresh. */
 const FIELDS = 'occt8/mesh-1/';
-/** Taken to a pose, the joints go this far at a time (degrees or mm), in at most this many stages, and the wires get this many steps at each. */
+/** Taken to a pose, the joints go this far at a time (degrees or mm), in at most this many stages. */
 const STAGE = 15;
 const MAX_STAGES = 8;
-const STAGE_STEPS = 20;
 /** Half a cell of the distance grid: how far the solver may be wrong about where a surface is. */
 const GRID_ERROR_MM = 0.75;
-/** Steps a wire is given at a time to come to rest, and how often at most. */
-const REST_STEPS = 30;
-const REST_ROUNDS = 12;
-/** Moving less than this in a step, a wire has come to rest. */
-const AT_REST_MM = 0.03;
 /** How many answers are kept: the poses a person goes back and forth between, the moments of a motion that was checked. */
 const KEPT = 24;
 /** And how many single wires, each as it lies for what it depends on. */
@@ -41,6 +36,16 @@ const NEAR_MM = 20;
 interface Shape {
   mesh: MeshField;
   grid: DistanceField;
+}
+
+/**
+ * The same numbers in memory a worker thread can read where it lies: a shape is handed to the thread that lays the
+ * wires with every job, and must not be copied each time (a grid is hundreds of kilobytes, a robot has dozens).
+ */
+function inSharedMemory<T extends Float32Array | Uint32Array>(values: T): T {
+  const shared = new (values.constructor as new (buffer: SharedArrayBuffer) => T)(new SharedArrayBuffer(values.byteLength));
+  shared.set(values);
+  return shared;
 }
 
 /** A wire ready to be laid: its chain, and where on its parts each tie holds it. */
@@ -139,8 +144,13 @@ export class WireService {
       let made = this.shapes_.get(hash);
       if (!made) {
         const decoded = decodeMesh(mesh);
+        const exact = meshField(decoded);
         // The grid takes up to a second for a large part: worked out in a worker thread (brief 154).
-        made = { mesh: meshField(decoded), grid: await this.compute.distanceField(decoded) };
+        const grid = await this.compute.distanceField(decoded);
+        made = {
+          mesh: { ...exact, positions: inSharedMemory(exact.positions), indices: inSharedMemory(exact.indices), boxes: inSharedMemory(exact.boxes) },
+          grid: { ...grid, data: inSharedMemory(grid.data) },
+        };
         if (this.shapes_.size > 400) this.shapes_.clear();
         this.shapes_.set(hash, made);
       }
@@ -167,10 +177,10 @@ export class WireService {
     this.saving.unref?.();
   }
 
-  /** Every solid part of the robot where it stands (`poseOf`: in another pose): to be measured against, and to be pushed out of. */
-  private async around(project: Project, lookup: ModuleLookup, poseOf?: PoseOf): Promise<{ obstacles: Obstacle[]; walls: Wall[] }> {
+  /** Every solid part of the robot where it stands (`poseOf`: in another pose): to be measured against (`obstacles`), and to be pushed out of (`barriers`). */
+  private async around(project: Project, lookup: ModuleLookup, poseOf?: PoseOf): Promise<{ obstacles: Obstacle[]; barriers: Barrier[] }> {
     const obstacles: Obstacle[] = [];
-    const barriers = [];
+    const barriers: Barrier[] = [];
     for (const part of project.parts) {
       const def = lookup(part.moduleId);
       if (part.route || part.visible === false || !def) continue;
@@ -180,7 +190,7 @@ export class WireService {
       obstacles.push({ partId: part.id, name: part.name, field: shape.mesh, position: pose.position, rotation: pose.rotation });
       barriers.push({ partId: part.id, field: shape.grid, position: pose.position, rotation: pose.rotation });
     }
-    return { obstacles, walls: wallsOf(barriers) };
+    return { obstacles, barriers };
   }
 
   /** The wires (or the ones named) ready to be laid: each as a chain made from its line in the pose the robot is built in. */
@@ -212,39 +222,38 @@ export class WireService {
     });
   }
 
-  /** A wire given time until it has come to rest (from how it lay, or from the line it was laid along): no longer than it needs. */
-  private atRest(chain: Chain, pinAt: Vec3[], walls: Wall[], from?: Float32Array): Lie {
-    let lie = layChain(chain, pinAt, walls, REST_STEPS, from);
-    for (let again = 1; again < REST_ROUNDS && lie.moved_mm > AT_REST_MM; again++) lie = layChain(chain, pinAt, walls, REST_STEPS, lie.points);
-    return lie;
-  }
-
   /**
    * Wires taken to a pose (`target`: every joint by mate id). They are not put there in one
    * go — a wire dropped into a far pose can land on the wrong side of a plate — but taken
    * there: laid as the robot is built, then the joints go to the pose a little at a time and
    * each wire follows from how it lay, as it would if a hand moved the robot. Always from the
    * built pose, so a wire lies the same way in a pose however the robot came to it.
+   *
+   * Here the stages are only written down — where every solid stands and where every tie is in each — and the
+   * laying itself is one job for the compute thread (core/wireLay.ts): the server's own thread does not wait it out (brief 175).
    */
   private async bring(wires: Ready[], project: Project, lookup: ModuleLookup, target: Record<string, number>): Promise<Lie[]> {
     const built = restValues(project);
     const farthest = Math.max(0, ...Object.keys(built).map((id) => Math.abs((target[id] ?? built[id]) - built[id])));
-    const stages = Math.min(MAX_STAGES, Math.max(1, Math.ceil(farthest / STAGE)));
-    let lies: Lie[] = [];
-    for (let stage = farthest ? 0 : 1; stage <= stages; stage++) {
-      const share = farthest ? stage / stages : 0;
+    const count = Math.min(MAX_STAGES, Math.max(1, Math.ceil(farthest / STAGE)));
+    const fields: DistanceField[] = [];
+    const numbers = new Map<DistanceField, number>();
+    const numberOf = (field: DistanceField): number => {
+      if (!numbers.has(field)) numbers.set(field, fields.push(field) - 1);
+      return numbers.get(field)!;
+    };
+    const stages: { solids: Standing[]; pins: Vec3[][] }[] = [];
+    for (let stage = farthest ? 0 : 1; stage <= count; stage++) {
+      const share = farthest ? stage / count : 0;
       const poses = poseAt(project, lookup, Object.fromEntries(Object.keys(built).map((id) => [id, built[id] + ((target[id] ?? built[id]) - built[id]) * share])));
       const poseOf: PoseOf = (id) => poses.get(id);
-      const { walls } = await this.around(project, lookup, poseOf);
-      const before = lies;
-      lies = wires.map((ready, w) => {
-        const pinAt = this.pinsAt(ready, project, poseOf);
-        return stage === stages || !before[w] ? this.atRest(ready.chain, pinAt, walls, before[w]?.points) : layChain(ready.chain, pinAt, walls, STAGE_STEPS, before[w].points);
+      const { barriers } = await this.around(project, lookup, poseOf);
+      stages.push({
+        solids: barriers.map((barrier) => ({ partId: barrier.partId, shape: numberOf(barrier.field), position: barrier.position, rotation: barrier.rotation })),
+        pins: wires.map((ready) => this.pinsAt(ready, project, poseOf)),
       });
-      // Between stages the server answers whoever else is waiting.
-      await new Promise((done) => setImmediate(done));
     }
-    return lies;
+    return this.compute.layWires({ fields, chains: wires.map((ready) => ready.chain), stages });
   }
 
   /**
@@ -270,7 +279,7 @@ export class WireService {
     if (!wires.length) return { wires, lies: [] };
     const poses = poseAt(project, lookup, target);
     const poseOf: PoseOf = (id) => poses.get(id);
-    const { walls } = await this.around(project, lookup, poseOf);
+    const walls = wallsOf((await this.around(project, lookup, poseOf)).barriers);
     const keys = wires.map((ready) => WireService.dependsOn(ready, this.pinsAt(ready, project, poseOf), walls));
     const fresh = wires.map((_, w) => w).filter((w) => !this.lain.has(keys[w]));
     if (fresh.length) {
@@ -309,13 +318,6 @@ export class WireService {
     return { ...Object.fromEntries(joints(project).map((m) => [m.id, m.joint.value])), ...values };
   }
 
-  /** The points of a lie as a list of places. */
-  private static placesOf(points: Float32Array): Vec3[] {
-    const out: Vec3[] = [];
-    for (let i = 0; i < points.length; i += 3) out.push([points[i], points[i + 1], points[i + 2]]);
-    return out;
-  }
-
   /** Everything the wires and the solids are, and the pose: the same again means the same answer. */
   private static stateOf(project: Project, target: Record<string, number>): string {
     const state = [project.parts.map((p) => [p.id, p.moduleId, p.position, p.rotation, p.visible, p.route, p.length]), project.mates.map((m) => [m.id, m.a, m.b, m.joint]), project.customModules.map((m) => [m.id, m.solid ?? m.geometry, m.specs]), target];
@@ -344,12 +346,21 @@ export class WireService {
     if (!wires.length) return [];
     const poses = poseAt(project, lookup, target);
     const { obstacles } = await this.around(project, lookup, (id) => poses.get(id));
-    const frame = wireFrame(project, lookup);
-    return wires.map(({ wire, chain }, w) => {
+    const meshes: MeshField[] = [];
+    const numbers = new Map<MeshField, number>();
+    const numberOf = (mesh: MeshField): number => {
+      if (!numbers.has(mesh)) numbers.set(mesh, meshes.push(mesh) - 1);
+      return numbers.get(mesh)!;
+    };
+    // Measured against the meshes in the compute thread, like the laying: it is a tenth of a second for a robot's wires.
+    const clashes = await this.compute.clashWires({
+      meshes,
+      solids: obstacles.map((solid) => ({ partId: solid.partId, name: solid.name, shape: numberOf(solid.field), position: solid.position, rotation: solid.rotation })),
       // The solver works on a grid, so a wire lying against a part may be squeezed into it a little: what counts here is its centre line inside a solid, by more than the grid can be wrong.
-      const clash = wireClash({ samples: WireService.placesOf(lies[w].points), length_mm: chain.length_mm, tightest_bend_mm: null }, chain.radius, [wire.route[0].partId, wire.route[wire.route.length - 1].partId], obstacles, chain.radius + GRID_ERROR_MM);
-      return { id: wire.id, name: wire.name, module: wire.moduleId, ...wireFacts(project, lookup, wire, frame), short_mm: lies[w].stretch_mm, ...clash };
+      wires: wires.map(({ wire, chain }, w) => ({ points: lies[w].points, length_mm: chain.length_mm, radius: chain.radius, ends: [wire.route[0].partId, wire.route[wire.route.length - 1].partId], skin: chain.radius + GRID_ERROR_MM })),
     });
+    const frame = wireFrame(project, lookup);
+    return wires.map(({ wire }, w) => ({ id: wire.id, name: wire.name, module: wire.moduleId, ...wireFacts(project, lookup, wire, frame), short_mm: lies[w].stretch_mm, ...clashes[w] }));
   }
 
   /**

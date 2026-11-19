@@ -32,9 +32,11 @@ let centres = new Float32Array(0);
 /**
  * Builds the tubes. `into` is what was built last time: if the tubes still have the same
  * numbers of points it is filled again and returned itself — nothing is allocated — and
- * otherwise a new mesh is made.
+ * otherwise a new mesh is made. `kept` says, tube by tube, that it is as it was built into
+ * `into`: when the mesh is filled again those are left alone, so a robot that moves one leg
+ * writes the wires of that leg.
  */
-export function buildTubes(tubes: Tube[], into?: TubeMesh): TubeMesh {
+export function buildTubes(tubes: Tube[], into?: TubeMesh, kept?: ArrayLike<boolean>): TubeMesh {
   let rings = 0;
   let triangles = 0;
   const first: number[] = [];
@@ -51,9 +53,14 @@ export function buildTubes(tubes: Tube[], into?: TubeMesh): TubeMesh {
 
   let ring = 0;
   let face = 0;
-  for (const { path, radius, color } of tubes) {
+  for (let n = 0; n < tubes.length; n++) {
+    const { path, radius, color } = tubes[n];
     const own = ringsOf(path);
     if (!own) continue;
+    if (same && kept?.[n]) {
+      ring += own;
+      continue;
+    }
     const points = path.length / 3;
     if (centres.length < own * 3) centres = new Float32Array(own * 3);
     // The middle of each ring: the points themselves, and between two of them the point a smooth curve through four passes (Catmull-Rom).

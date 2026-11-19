@@ -1,6 +1,6 @@
-import { Bot, FileCode, PanelTopClose, Redo2, Undo2 } from 'lucide-react';
+import { Bot, Box, FileCode, Folder, PanelTopClose, Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
-import type { WindowView } from '@core/windows';
+import { isEditor, type WindowView } from '@core/windows';
 import { workspaceInfo } from '@/app/workspaces';
 import '@/features/windows/windows.css';
 import { redo, request, undo, useApp } from '@/state/store';
@@ -9,15 +9,19 @@ import { AgentPill, ConnectionPill, HealthPill } from './Pills';
 /**
  * The bar of a window of its own (brief 115): what it shows and of which project, the
  * same pills as the main window, and the way back into it. It has no places: the main
- * window keeps the map of the studio.
+ * window keeps the map of the studio. A window that edits a sub-assembly or a part by itself
+ * (brief 175) is named after that thing.
  */
 export function WindowBar({ view }: { view: WindowView }) {
   const project = useApp((s) => s.project!.name);
   const canUndo = useApp((s) => s.canUndo);
   const canRedo = useApp((s) => s.canRedo);
+  // What is edited here, by its name in the project as it is now.
+  const edited = useApp((s) => ('assembly' in view ? s.project!.assemblies.find((a) => a.id === view.assembly)?.name : 'part' in view ? s.project!.parts.find((p) => p.id === view.part)?.name : undefined));
   const place = 'place' in view ? workspaceInfo(view.place) : null;
-  const Icon = place?.icon ?? FileCode;
-  const name = 'place' in view ? workspaceInfo(view.place).label : view.file.path;
+  const Icon = place?.icon ?? ('assembly' in view ? Folder : 'part' in view ? Box : FileCode);
+  const name = place ? place.label : 'file' in view ? view.file.path : (edited ?? ('assembly' in view ? 'Sub-assembly' : 'Part'));
+  const badge = 'file' in view ? view.file.partId : 'assembly' in view ? view.assembly : 'part' in view ? view.part : null;
 
   // The taskbar and Alt+Tab tell the windows apart by this.
   useEffect(() => {
@@ -30,11 +34,11 @@ export function WindowBar({ view }: { view: WindowView }) {
         <span className="brand-mark">
           <Bot size={15} strokeWidth={2.4} />
         </span>
-        <span className={`window-title ${place ? '' : 'file'}`} title={place?.formal}>
+        <span className={`window-title ${'file' in view ? 'file' : ''}`} title={place?.formal ?? (isEditor(view) ? 'Edited by itself: what changes here changes in the robot' : undefined)}>
           <Icon size={15} />
           <span className="name">{name}</span>
         </span>
-        {'file' in view && <span className="badge accent">{view.file.partId}</span>}
+        {badge && <span className="badge accent">{badge}</span>}
         <span className="brand-slash">/</span>
         <span className="window-project">{project}</span>
       </div>
@@ -49,7 +53,7 @@ export function WindowBar({ view }: { view: WindowView }) {
         <button className="icon-btn" disabled={!canRedo} title="Redo (Ctrl+Y)" onClick={() => void redo()}>
           <Redo2 size={16} />
         </button>
-        <button className="icon-btn" title={place ? 'Back into the main window' : 'Back into the main window, in Code'} onClick={() => void request('window.dock')}>
+        <button className="icon-btn" title={place ? 'Back into the main window' : 'file' in view ? 'Back into the main window, in Code' : 'Close, and show it in the robot in the main window'} onClick={() => void request('window.dock')}>
           <PanelTopClose size={16} />
         </button>
       </div>

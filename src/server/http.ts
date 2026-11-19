@@ -193,9 +193,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
   const travel = new JointSweepAnalyzer(interference);
   const motions = new MotionSweep(interference);
-  const physics = new PhysicsAnalyzer();
+  // The physics engine, in a worker thread where the app has one: the live drive, and the standing analysis after a change.
+  const engine = createDrive();
+  const physics = new PhysicsAnalyzer(engine);
   // The robot driven in the physics engine for the Controls place: runs only while a window asks for it.
-  const drive = new DriveService(store, createDrive());
+  const drive = new DriveService(store, engine);
   // Wires against the solids they run past: which one runs into what, and moving one clear.
   const wires = new WireService(store, solids, opts.dataDir, compute);
   const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), new ToleranceAnalyzer(drawings), physics, travel], jobs);

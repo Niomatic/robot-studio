@@ -18,11 +18,18 @@ function setup(state: Partial<RobotMenuState> = {}) {
     assemblies: [{ id: 'A1', name: 'Body' }, { id: 'A2', name: 'Spare' }],
     parts: [part('P1', 'cover', { assemblyId: 'A1' }), part('M1', 'servo'), part('W1', 'wire', { route: [{ partId: 'M1' }, { partId: 'P1' }] }), part('P2', 'cover', { visible: false })],
   };
-  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn(), orient: vi.fn(), orientMenu: vi.fn(), keys: vi.fn() };
+  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), edit: vi.fn(), showRobot: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn(), orient: vi.fn(), orientMenu: vi.fn(), keys: vi.fn() };
   const menu = (target: Parameters<typeof robotMenu>[2], more: Partial<RobotMenuState> = {}) => robotMenu(project, (id) => MODULES[id], target, { selection: [], focus: null, pickMode: false, canAdd: true, ...state, ...more }, act)!;
   return { act, menu };
 }
-const labels = (items: MenuItem[]) => items.map((item) => (item === 'separator' ? '—' : item.label));
+type Item = Exclude<MenuItem, 'separator'>;
+/** The rows of the hierarchy a thing sits in: the first rows of its menu, set in level by level. */
+const tree = (items: MenuItem[]) => items.filter((item): item is Item => item !== 'separator' && item.indent !== undefined);
+/** What the menu holds after those rows (and the line under them). */
+const labels = (items: MenuItem[]) => {
+  const rest = items.slice(tree(items).length);
+  return (tree(items).length && rest[0] === 'separator' ? rest.slice(1) : rest).map((item) => (item === 'separator' ? '—' : item.label));
+};
 const pick = (items: MenuItem[], label: string) => items.find((item) => item !== 'separator' && item.label === label) as Exclude<MenuItem, 'separator'>;
 
 describe('the right-click menu of the Robot place (briefs 123, 129)', () => {
@@ -109,6 +116,32 @@ describe('the right-click menu of the Robot place (briefs 123, 129)', () => {
     // Normal To says what it will look at.
     expect(pick(m.items, 'Normal to').detail).toMatch(/nearest/);
     expect(pick(menu({ orient: true }, { facePicked: true }).items, 'Normal to').detail).toMatch(/face that is picked/);
+  });
+
+  it('starts with the hierarchy the part sits in, and opens any level of it in a window of its own (brief 175)', () => {
+    const { act, menu } = setup();
+    const rows = tree(menu({ part: 'P1' }).items);
+    expect(rows.map((row) => [row.indent, row.label, row.hint])).toEqual([[0, 'Menu', 'Whole robot'], [1, 'Body', 'Edit ↗'], [2, 'cover P1 · P1', 'Edit ↗']]);
+    // The part itself is the last level, marked as where one is.
+    expect(rows.map((row) => !!row.on)).toEqual([false, false, true]);
+    rows[0].run();
+    expect(act.showRobot).toHaveBeenCalled();
+    rows[1].run();
+    expect(act.edit).toHaveBeenLastCalledWith({ assembly: 'A1' });
+    rows[2].run();
+    expect(act.edit).toHaveBeenLastCalledWith({ part: 'P1' });
+    // A part straight under the robot has two levels; a sub-assembly ends at itself.
+    expect(tree(menu({ part: 'M1' }).items).map((row) => row.label)).toEqual(['Menu', 'servo M1 · M1']);
+    expect(tree(menu({ assembly: 'A1' }).items).map((row) => [row.label, row.hint])).toEqual([['Menu', 'Whole robot'], ['Body', 'Edit ↗']]);
+  });
+
+  it('offers no window for a wire, nor for the level the window already edits, nor for several parts', () => {
+    const { menu } = setup();
+    const wire = tree(menu({ part: 'W1' }).items);
+    expect(wire.map((row) => [row.label, row.hint, !!row.disabled])).toEqual([['Menu', 'Whole robot', false], ['wire W1 · W1', undefined, true]]);
+    const inItsWindow = tree(menu({ part: 'P1' }, { editing: { assembly: 'A1' } }).items);
+    expect(inItsWindow.map((row) => [row.hint, !!row.disabled])).toEqual([['Whole robot', false], ['Open here', true], ['Edit ↗', false]]);
+    expect(tree(menu({ part: 'M1' }, { selection: ['P1', 'M1'] }).items)).toEqual([]);
   });
 
   it('has nothing to say about a part that is gone', () => {

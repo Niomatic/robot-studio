@@ -4,8 +4,9 @@ import type { DriveFrame } from '@core/drive';
 import type { Mjcf } from '@core/mjcf';
 import { WorkerHost } from '../threads/WorkerHost';
 import { localDrive, type DriveApi } from './DriveApi';
+import type { StandReport } from './SimEngine';
 
-/** The physics drive in a worker thread: stepping in real time never stalls the MCP server or the window. */
+/** The physics engine in a worker thread: stepping a drive in real time, or standing the robot up after a change, never stalls the MCP server or the window. */
 class WorkerDrive implements DriveApi {
   private host: WorkerHost;
 
@@ -23,6 +24,10 @@ class WorkerDrive implements DriveApi {
 
   stop(): Promise<void> {
     return this.host.call('stop', []) as Promise<void>;
+  }
+
+  stand(mjcf: Mjcf, seconds?: number): Promise<StandReport> {
+    return this.host.call('stand', [mjcf, seconds]) as Promise<StandReport>;
   }
 }
 

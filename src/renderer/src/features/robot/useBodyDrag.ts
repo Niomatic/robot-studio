@@ -11,10 +11,10 @@ import { usePosePreview } from '@/features/robot/useJointPose';
 /** Smaller cursor movements than this are a click, not a drag (px). */
 const SLOP = 3;
 
-interface BodyDrag {
+export interface BodyDrag {
   onPointerDown(e: ThreeEvent<PointerEvent>): void;
-  onPointerOver(): void;
-  onPointerOut(): void;
+  onPointerOver(e: ThreeEvent<PointerEvent>): void;
+  onPointerOut(e: ThreeEvent<PointerEvent>): void;
 }
 
 /** The part a mesh belongs to (PartObject writes it on its group). */
@@ -28,10 +28,11 @@ function partOf(object: Object3D | null): string | undefined {
  * joint the selection hangs on: the grabbed point follows the cursor around (or along)
  * that joint's axis. A Shift-drag moves the whole limb: every joint between the grabbed
  * part and the body turns so that the grabbed point follows the cursor (inverse
- * kinematics). Either way nothing leaves its joints or their limits. `taken` says the
- * cursor is on something that has the drag already (the joint's ring).
+ * kinematics). Either way nothing leaves its joints or their limits. `carried` are the parts
+ * the joint moves: the events of every part of the view come here, and only theirs count.
+ * `taken` says the cursor is on something that has the drag already (the joint's ring).
  */
-export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, taken: () => boolean): BodyDrag {
+export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, carried: ReadonlySet<string>, taken: () => boolean): BodyDrag {
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as { enabled: boolean } | null;
@@ -50,11 +51,12 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, taken: ()
     [gl],
   );
 
+  const mine = (e: ThreeEvent<PointerEvent>) => carried.has(partOf(e.object) ?? '');
   return {
-    onPointerOver: () => !stop.current && cursorOn('grab'),
-    onPointerOut: () => !stop.current && cursorOn(''),
+    onPointerOver: (e) => !stop.current && mine(e) && cursorOn('grab'),
+    onPointerOut: (e) => !stop.current && mine(e) && cursorOn(''),
     onPointerDown(e) {
-      if (e.nativeEvent.button !== 0 || taken() || stop.current) return;
+      if (e.nativeEvent.button !== 0 || taken() || stop.current || !mine(e)) return;
       e.stopPropagation();
       const { joint } = mate;
       const direction = new Vector3(...axis).normalize();

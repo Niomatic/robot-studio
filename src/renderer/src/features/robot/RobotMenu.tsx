@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { create } from 'zustand';
+import { client } from '@/state/api';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { ContextMenu } from '@/ui/ContextMenu';
 import { openKeys } from './keys/KeysSheet';
@@ -31,6 +32,9 @@ const ACTIONS: RobotMenuActions = {
   removeParts: (ids) => void dispatch({ type: 'part.remove', ids }),
   duplicateAssembly: (id) => void dispatch<{ id: string }>({ type: 'assembly.duplicate', id }).then((r) => r && useApp.getState().selectAssembly(r.id)),
   removeAssembly: (id, deleteParts) => void dispatch({ type: 'assembly.remove', id, deleteParts }),
+  edit: (view) => useApp.getState().openWindow(view),
+  // In the main window the views show the whole robot again; from a window of its own the main window is asked for, in Robot.
+  showRobot: () => (client.view ? useApp.getState().setWorkspace('assembly') : useApp.getState().setFocusAssembly(null)),
   add: () => useApp.getState().setAddDialog('part'),
   fit: () => window.dispatchEvent(new CustomEvent('rs:fit')),
   pickFaces: () => useApp.getState().togglePickMode(),
@@ -58,6 +62,6 @@ export function RobotMenu() {
     };
   }, [close]);
   if (!at) return null;
-  const menu = robotMenu(project, lookup, at.target, { selection, focus, pickMode, facePicked, canAdd: workspace === 'assembly' }, ACTIONS);
+  const menu = robotMenu(project, lookup, at.target, { selection, focus, pickMode, facePicked, canAdd: workspace === 'assembly', editing: client.view }, ACTIONS);
   return menu && <ContextMenu x={at.x} y={at.y} title={menu.title} items={menu.items} close={close} />;
 }

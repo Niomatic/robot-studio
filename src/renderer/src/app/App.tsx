@@ -10,6 +10,8 @@ import { Connecting, Toasts } from '@/shell/Toasts';
 import { TopBar } from '@/shell/TopBar';
 import { WindowBar } from '@/shell/WindowBar';
 import { FileWindow } from '@/features/code/FileWindow';
+import { EditorWindow } from '@/features/editor/EditorWindow';
+import { isEditor } from '@core/windows';
 import { client } from '@/state/api';
 import { useApp } from '@/state/store';
 import { useShortcuts } from './shortcuts';
@@ -23,7 +25,8 @@ import { BackgroundWork } from '@/shell/BackgroundWork';
  * Nothing else is on screen.
  *
  * A window of its own (brief 115) is the same composition around one place — or around
- * one source file — with a bar that names it in place of the top bar.
+ * one source file, or one sub-assembly or part edited by itself (brief 175) — with a bar
+ * that names it in place of the top bar.
  */
 export function App() {
   const ready = useApp((s) => s.project !== null && s.info !== null);
@@ -38,6 +41,7 @@ export function App() {
   const View = workspaceInfo(workspace).view;
   const own = client.view;
   const file = own && 'file' in own ? own.file : null;
+  const editor = isEditor(own) ? own : null;
   return (
     // capture_view waits for data-workspace on this element: keep it.
     <div className={`app ${own ? 'own-window' : ''}`} data-connected={connected} data-port={port} data-workspace={workspace}>
@@ -45,15 +49,16 @@ export function App() {
       <main className="stage">
         <div className="workspace">
           <ErrorBoundary name={home ? 'Home' : 'This place'} resetKey={home ? 'home' : workspace}>
-            {home ? <HomeView /> : file ? <FileWindow file={file} /> : <View />}
+            {home ? <HomeView /> : file ? <FileWindow file={file} /> : editor ? <EditorWindow view={editor} /> : <View />}
           </ErrorBoundary>
         </div>
       </main>
       {/* On the Home page no panel floats: there is no place under it. */}
       {/* The outline belongs to building the robot: in control mode it is put away, so the robot can be watched (brief 139). */}
-      {!home && workspace === 'assembly' && (
+      {/* The window of one sub-assembly has that sub-assembly's outline; a part by itself has its details instead. */}
+      {!home && workspace === 'assembly' && !(editor && 'part' in editor) && (
         <ErrorBoundary name="The outline">
-          <Outline />
+          <Outline root={editor && 'assembly' in editor ? editor.assembly : undefined} />
         </ErrorBoundary>
       )}
       {/* No card opens on a click (brief 129): each place shows the details of what is selected when asked — the 3D views and the schematic in their Details panel, the PCB in its Properties. */}

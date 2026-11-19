@@ -48,6 +48,7 @@ import { prunePcbRoutingReferences } from './pcbRoutingReferences';
 import { prunePcbZoneReferences } from './pcbZoneReferences';
 import { pruneSchematicWires } from './schematicWires';
 import { makeLookup } from './project';
+import { clonePlain } from './share';
 import type { ModuleLookup, Project } from './types';
 
 /**
@@ -76,7 +77,7 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   if (cmd.type === 'part.addModule') return addPartOfModule(project, cmd, library, applyCommand);
   if (cmd.type === 'component.define') return defineComponent(project, cmd, library, applyCommand);
   if (cmd.type === 'schematic.block.place') return placeDesignBlock(project, cmd, library, applyCommand);
-  const p: Project = structuredClone(project);
+  const p: Project = clonePlain(project);
   const lookup = makeLookup(p, library);
   let result: Record<string, unknown>;
 

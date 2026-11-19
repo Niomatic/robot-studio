@@ -5,9 +5,10 @@ import '@/ui/contextMenu.css';
 
 /**
  * `detail` is a line under the label that says what the item does; `on` marks the one of a set of choices that is in effect;
- * `items` makes it a submenu that opens beside it (its `run` is then not used — `submenu` makes one).
+ * `items` makes it a submenu that opens beside it (its `run` is then not used — `submenu` makes one);
+ * `indent` sets it in by that many levels: a row of a small tree, such as the hierarchy a part sits in (brief 175).
  */
-export type MenuItem = { label: string; icon?: ReactNode; hint?: string; detail?: string; on?: boolean; disabled?: boolean; items?: MenuItem[]; run(): void } | 'separator';
+export type MenuItem = { label: string; icon?: ReactNode; hint?: string; detail?: string; on?: boolean; disabled?: boolean; indent?: number; items?: MenuItem[]; run(): void } | 'separator';
 
 /** An item that opens a submenu of `items` beside it; it cannot be chosen while none of them can. */
 export const submenu = (label: string, icon: ReactNode, items: MenuItem[], detail?: string): MenuItem => ({ label, icon, items, ...(detail ? { detail } : {}), disabled: !items.some((item) => item !== 'separator' && !item.disabled), run: () => {} });
@@ -51,7 +52,8 @@ function MenuList({ items, title, at: pointer, beside, close, back }: { items: M
       {title && <div className="context-menu-title">{title}</div>}
       {items.map((item, i) => item === 'separator' ? <hr key={i} /> : (
         <button key={i} role={item.on === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={item.on} aria-haspopup={item.items ? 'menu' : undefined} aria-expanded={item.items ? open?.index === i : undefined}
-          className={[item.on ? 'on' : '', item.items ? 'has-submenu' : '', open?.index === i ? 'open' : ''].filter(Boolean).join(' ') || undefined} disabled={item.disabled}
+          className={[item.on ? 'on' : '', item.items ? 'has-submenu' : '', open?.index === i ? 'open' : '', item.indent === undefined ? '' : 'tree-row'].filter(Boolean).join(' ') || undefined} disabled={item.disabled}
+          style={item.indent ? { paddingLeft: 9 + item.indent * 13 } : undefined}
           onPointerEnter={(e) => { if (item.items && !item.disabled) show(i, e.currentTarget); else setOpen(null); }}
           onClick={(e) => { if (item.items) { show(i, e.currentTarget); return; } close(); item.run(); }}>
           {item.icon}{item.detail ? <span className="menu-text"><b>{item.label}</b><small>{item.detail}</small></span> : item.label}{item.hint && <span>{item.hint}</span>}{item.items && <ChevronRight className="menu-chevron" size={13} />}

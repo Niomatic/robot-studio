@@ -12,6 +12,7 @@ import { MANIFEST_NAME, packProject, toJson, type Package, type PackageListing }
 import { libraryModule } from '@core/library';
 import { createProject, makeLookup, newId, normalizeModule, normalizeProject } from '@core/project';
 import type { LibraryError, ProjectState } from '@core/protocol';
+import { shared } from '@core/share';
 import type { ActivityEntry, ModuleDef, ModuleLookup, Project, UiState } from '@core/types';
 import { zip } from './package/archive';
 import { PackageFolder } from './package/PackageFolder';
@@ -262,7 +263,9 @@ export class ProjectStore extends EventEmitter {
   }
 
   private commit(project: Project, origin: string): void {
-    this.project = project;
+    // Told with the objects of the project before wherever nothing changed (core/share.ts): what compares by identity —
+    // an analysis that keeps its answer while its inputs are the same objects — then sees only what really changed.
+    this.project = shared(this.project, project);
     this.rev++;
     // Selection and focus may point at things that no longer exist.
     const ids = new Set(project.parts.map((p) => p.id));

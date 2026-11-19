@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { isInside } from '@core/assembly';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { partIdsInside, subtreeIds } from '@core/assembly';
 import { PART_GROUPS, groupOf } from '@core/groups';
 import { useApp, useLookup } from '@/state/store';
 import { AssemblyRow } from './AssemblyRow';
@@ -14,18 +14,20 @@ import './outline.css';
  * The robot's outline (brief 52): the five standard groups first; a group opens onto its
  * sub-assemblies and parts. Click selects, double-click a sub-assembly opens it, drag
  * rows to reorganise — onto a sub-assembly to move them there, onto a group to change
- * what a part counts as.
+ * what a part counts as. `root` lists one sub-assembly alone, in the window that edits it (brief 175).
+ * Its rows are memoized: a click draws the rows that changed, not the list.
  */
-export function AssemblyTree() {
+export function AssemblyTree({ root }: { root?: string }) {
   const project = useApp((s) => s.project)!;
   const selection = useApp((s) => s.selection);
   const selectedAssembly = useApp((s) => s.selectedAssembly);
-  const focus = useApp((s) => s.focusAssembly);
+  const opened = useApp((s) => s.focusAssembly);
   const agentTouched = useApp((s) => s.agentTouched);
   const groupView = useApp((s) => s.groupView);
   const setGroupView = useApp((s) => s.setGroupView);
   const lookup = useLookup();
   const drop = useTreeDrop();
+  const rootAssembly = root ? project.assemblies.find((a) => a.id === root) : undefined;
 
   // What is unfolded; everything starts folded, and whatever gets selected is unfolded to.
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -34,18 +36,25 @@ export function AssemblyTree() {
     () => ({ groupOf: (part) => groupOf(part, lookup(part.moduleId)), isFastener: (part) => lookup(part.moduleId)?.category === 'fastener' }),
     [lookup],
   );
-  const rows = useMemo(() => treeRows(project, open, facts), [project, open, facts]);
+  const rows = useMemo(() => treeRows(project, open, facts, root), [project.parts, project.assemblies, project.mates, open, facts, root]);
+  // The sub-assembly the views are opened on; in a window of one sub-assembly, anything outside it means that sub-assembly.
+  const focus = useMemo(() => (root ? (opened && subtreeIds(project, root).includes(opened) ? opened : root) : opened), [project.assemblies, root, opened]);
+  const inFocus = useMemo(() => partIdsInside(project, focus), [project.parts, project.assemblies, focus]);
   const primary = selection[selection.length - 1];
   const selectedRow = useRef<HTMLDivElement>(null);
   const shown = useRef(rows);
   shown.current = rows;
+  const unfolded = useRef(open);
+  unfolded.current = open;
+  const count = useMemo(() => rows.reduce((n, row) => n + (row.kind === 'group' ? row.count : 0), 0), [rows]);
 
   useEffect(() => {
     const part = project.parts.find((p) => p.id === primary);
     // A sub-assembly is listed under several groups: it is unfolded to only when none of its rows is in view.
     const lost = selectedAssembly && project.assemblies.some((a) => a.id === selectedAssembly) && !shown.current.some((r) => r.kind === 'assembly' && r.assembly.id === selectedAssembly);
     const keys = part ? pathToPart(project, part, facts) : lost ? pathToAssembly(project, selectedAssembly, facts) : [];
-    setOpen((now) => (keys.every((k) => now.has(k)) ? now : new Set([...now, ...keys])));
+    // Asked only when something has to unfold: a click on a part that is in view sets nothing.
+    if (!keys.every((k) => unfolded.current.has(k))) setOpen((now) => new Set([...now, ...keys]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [primary, selectedAssembly]);
 
@@ -63,18 +72,25 @@ export function AssemblyTree() {
     return () => window.clearTimeout(t);
   }, [agentTouched]);
 
-  const toggle = (key: string) => {
-    const next = new Set(open);
-    if (!next.delete(key)) next.add(key);
-    setOpen(next);
-  };
+  // The same function for the life of the outline: a row that is given it is not drawn again for it.
+  const toggle = useCallback(
+    (key: string) =>
+      setOpen((now) => {
+        const next = new Set(now);
+        if (!next.delete(key)) next.add(key);
+        return next;
+      }),
+    [],
+  );
   const dimmed = PART_GROUPS.filter((g) => groupView[g] && groupView[g] !== 'shown');
+  // Dropped on the panel itself, a row goes to the top of what the panel lists.
+  const top = { assembly: root ?? '' };
 
   return (
-    <div className="panel" style={{ flex: 1 }} onDragOver={(e) => drop.allow(e, { assembly: '' })} onDragLeave={drop.leave} onDrop={(e) => drop.drop(e, { assembly: '' })}>
-      <div className={`panel-head ${drop.isOver({ assembly: '' }) ? 'drop-target' : ''}`}>
-        Robot
-        <span className="count">{project.parts.length} parts</span>
+    <div className="panel" style={{ flex: 1 }} onDragOver={(e) => drop.act.allow(e, top)} onDragLeave={drop.act.leave} onDrop={(e) => drop.act.drop(e, top)}>
+      <div className={`panel-head ${drop.isOver(top) ? 'drop-target' : ''}`}>
+        {rootAssembly ? rootAssembly.name : 'Robot'}
+        <span className="count">{root ? count : project.parts.length} parts</span>
         {dimmed.length > 0 && (
           <button className="tree-reset" title="Show every group again" onClick={() => dimmed.forEach((g) => setGroupView(g, 'shown'))}>
             Show all
@@ -83,8 +99,8 @@ export function AssemblyTree() {
       </div>
       <div className="panel-body">
         {rows.map((row) => {
-          if (row.kind === 'group') return <GroupRow key={row.group} group={row.group} count={row.count} open={row.open} drop={drop} onToggle={() => toggle(groupKey(row.group))} />;
-          if (row.kind === 'assembly') return <AssemblyRow key={row.key} assembly={row.assembly} depth={row.depth} partCount={row.partCount} open={row.open} drop={drop} onToggle={() => toggle(row.key)} />;
+          if (row.kind === 'group') return <GroupRow key={row.group} group={row.group} count={row.count} open={row.open} over={drop.isOver({ group: row.group })} drop={drop.act} rowKey={groupKey(row.group)} onToggle={toggle} />;
+          if (row.kind === 'assembly') return <AssemblyRow key={row.key} assembly={row.assembly} depth={row.depth} partCount={row.partCount} open={row.open} over={drop.isOver({ assembly: row.assembly.id })} drop={drop.act} rowKey={row.key} onToggle={toggle} />;
           if (row.kind === 'fasteners') {
             return (
               <div key={row.key} className="tree-item" style={{ paddingLeft: 10 + row.depth * 14 }} onClick={() => toggle(row.key)} title="Screws, nuts and standoffs of this level">
@@ -95,8 +111,8 @@ export function AssemblyTree() {
             );
           }
           const { part } = row;
-          const unseen = part.visible === false || groupView[facts.groupOf(part)] === 'hidden' || !isInside(project, part, focus);
-          return <PartRow key={part.id} part={part} depth={row.depth} mated={row.mated} flashing={flash.includes(part.id)} unseen={unseen} drop={drop} rowRef={part.id === primary ? selectedRow : undefined} />;
+          const unseen = part.visible === false || groupView[facts.groupOf(part)] === 'hidden' || (!!inFocus && !inFocus.has(part.id));
+          return <PartRow key={part.id} part={part} depth={row.depth} mated={row.mated} flashing={flash.includes(part.id)} unseen={unseen} drop={drop.act} rowRef={part.id === primary ? selectedRow : undefined} />;
         })}
         {!project.parts.length && !project.assemblies.length && <div className="bottom-empty">Nothing here yet. “Add” below brings in the first part — or ask an agent to build the robot.</div>}
       </div>

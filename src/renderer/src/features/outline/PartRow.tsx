@@ -1,5 +1,5 @@
 import { Eye, EyeOff, Link2, Trash2 } from 'lucide-react';
-import type { Ref } from 'react';
+import { memo, type Ref } from 'react';
 import type { PartInstance } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
 import { openRobotMenu } from '@/features/robot/RobotMenu';
@@ -18,10 +18,13 @@ interface PartRowProps {
   rowRef?: Ref<HTMLDivElement>;
 }
 
-/** A part in the outline: click selects it, double-click shows its details, right-click opens its menu, drag puts it into another sub-assembly or group. */
-export function PartRow({ part, depth, mated, flashing, unseen, drop, rowRef }: PartRowProps) {
+/**
+ * A part in the outline: click selects it, double-click shows its details, right-click opens its menu, drag puts it
+ * into another sub-assembly or group. It is drawn again only when something of its own changes (brief 175): whether
+ * it is selected it asks the store itself, so a click draws two rows, not the list.
+ */
+export const PartRow = memo(function PartRow({ part, depth, mated, flashing, unseen, drop, rowRef }: PartRowProps) {
   const selected = useApp((s) => s.selection.includes(part.id));
-  const select = useApp((s) => s.select);
   const hidden = part.visible === false;
   return (
     <div
@@ -30,12 +33,12 @@ export function PartRow({ part, depth, mated, flashing, unseen, drop, rowRef }: 
       style={{ paddingLeft: 32 + depth * 14, opacity: unseen ? 0.45 : 1 }}
       draggable
       onDragStart={(e) => drop.dragPart(e, part)}
-      onClick={(e) => select([part.id], e.shiftKey || e.ctrlKey)}
+      onClick={(e) => useApp.getState().select([part.id], e.shiftKey || e.ctrlKey)}
       onDoubleClick={() => {
         // Only where the Details panel is: control mode has the outline but not the panel.
         const s = useApp.getState();
         if (s.workspace !== 'assembly') return;
-        select([part.id]);
+        s.select([part.id]);
         s.setDetails(true);
       }}
       onContextMenu={(e) => {
@@ -70,4 +73,4 @@ export function PartRow({ part, depth, mated, flashing, unseen, drop, rowRef }: 
       </span>
     </div>
   );
-}
+});

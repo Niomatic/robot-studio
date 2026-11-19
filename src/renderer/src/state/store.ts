@@ -13,9 +13,10 @@ import type { PcbDrcResult } from '@core/pcbDrc';
 import type { SchematicErcResult } from '@core/schematicErc';
 import type { DriveFrame } from '@core/drive';
 import { setAddedLibraries } from '@core/library/packages';
+import { shared } from '@core/share';
 import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Workspace } from '@core/types';
-import { placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
+import { isEditor, placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import { client } from '@/state/api';
 import { openPopup } from '@/state/popups';
 
@@ -23,7 +24,7 @@ export type TransformMode = 'translate' | 'rotate';
 /** What the drawer under the workspace shows; null = closed. */
 export type DrawerTab = 'problems' | 'activity' | 'bom';
 /** The tabs of the Details panel (brief 129); a thing has those that say something about it. */
-export type DetailsTab = 'overview' | 'making' | 'specs' | 'wiring' | 'program' | 'placement';
+export type DetailsTab = 'overview' | 'design' | 'making' | 'specs' | 'wiring' | 'program' | 'placement';
 /** What the Add dialog is adding: a part from the catalogue, a sub-assembly, a part still to be designed, or a control. */
 export type AddKind = 'part' | 'assembly' | 'design' | 'control';
 
@@ -170,6 +171,12 @@ interface AppState {
 
 let toastSeq = 0;
 
+/**
+ * A window that edits one sub-assembly or part by itself (brief 175) is a piece of the Robot place with a view of
+ * its own: which sub-assembly it is opened on inside its piece is its own business, not shared with the other windows.
+ */
+const ownFocus = isEditor(client.view);
+
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export const useApp = create<AppState>((set, get) => ({
@@ -191,8 +198,8 @@ export const useApp = create<AppState>((set, get) => ({
   drc: {},
   erc: null,
 
-  // A window of its own shows one place for as long as it lives; a file's window is a piece of the Code place.
-  workspace: client.view ? ('place' in client.view ? client.view.place : 'code') : 'assembly',
+  // A window of its own shows one place for as long as it lives; a file's window is a piece of the Code place, an editor's of the Robot place.
+  workspace: client.view ? ('place' in client.view ? client.view.place : isEditor(client.view) ? 'assembly' : 'code') : 'assembly',
   windows: [],
   pcbView: { ...DEFAULT_PCB_VIEW, hiddenLayers: [] },
   boardId: null,
@@ -210,7 +217,8 @@ export const useApp = create<AppState>((set, get) => ({
   selection: [],
   selectedNet: null,
   selectedAssembly: null,
-  focusAssembly: null,
+  // The window of one sub-assembly is opened on it: what is added there goes into it.
+  focusAssembly: client.view && 'assembly' in client.view ? client.view.assembly : null,
   jointPreview: null,
   motionShown: false,
   pickMode: false,
@@ -342,9 +350,11 @@ export const useApp = create<AppState>((set, get) => ({
     set({ selectedAssembly: id, ...(id ? { selectedNet: null } : {}) });
   },
   setFocusAssembly(id) {
+    // In the window of one sub-assembly, "the whole" is that sub-assembly.
+    if (id === null && client.view && 'assembly' in client.view) id = client.view.assembly;
     if (get().focusAssembly === id) return;
     set({ focusAssembly: id });
-    void client.call('ui.update', { focus: id }).catch(() => undefined);
+    if (!ownFocus) void client.call('ui.update', { focus: id }).catch(() => undefined);
   },
   togglePickMode() {
     set({ pickMode: !get().pickMode, pickedFace: null });
@@ -394,22 +404,18 @@ export const useApp = create<AppState>((set, get) => ({
   },
 }));
 
-/** Keeps the identity of unchanged custom modules so geometry caches stay warm. */
-function reuseModules(prev: Project | null, next: Project): Project {
-  if (!prev?.customModules.length) return next;
-  const old = new Map(prev.customModules.map((m) => [m.id, m]));
-  next.customModules = next.customModules.map((m) => {
-    const o = old.get(m.id);
-    return o && JSON.stringify(o) === JSON.stringify(m) ? o : m;
-  });
-  return next;
-}
+/**
+ * The project as the server sent it, told with the objects the window already has wherever nothing changed
+ * (core/share.ts): a part that did not move is the same object, so its drawing is not made again, and the
+ * modules keep their geometry caches.
+ */
+const adopt = (prev: Project | null, next: Project): Project => (prev && prev.id === next.id ? shared(prev, next) : next);
 
-/** Part ids whose data differs between two project snapshots. */
+/** Part ids whose data differs between two project snapshots: a part that is the same object did not change. */
 function changedParts(prev: Project | null, next: Project): string[] {
   if (!prev) return [];
-  const old = new Map(prev.parts.map((p) => [p.id, JSON.stringify(p)]));
-  return next.parts.filter((p) => old.get(p.id) !== JSON.stringify(p)).map((p) => p.id);
+  const old = new Set(prev.parts);
+  return next.parts.filter((p) => !old.has(p)).map((p) => p.id);
 }
 
 client.onStatus((connected) => useApp.setState({ connected }));
@@ -448,7 +454,7 @@ client.onPush((msg) => {
         libraries: msg.libraries ?? null,
         libraryRev: s.libraryRev + 1,
         info: msg.info,
-        project: reuseModules(s.project, msg.project),
+        project: adopt(s.project, msg.project),
         revision: msg.rev,
         canUndo: msg.canUndo,
         canRedo: msg.canRedo,
@@ -475,27 +481,30 @@ client.onPush((msg) => {
         // MCP may navigate while this client is disconnected; the server owns shared UI state. A window of its own keeps its place.
         workspace: client.view ? s.workspace : msg.ui.workspace,
         selection: msg.ui.selection.filter((id) => msg.project.parts.some((part) => part.id === id)),
-        focusAssembly: msg.ui.focus,
+        focusAssembly: ownFocus ? s.focusAssembly : msg.ui.focus,
         playingMotion: msg.ui.playing,
       });
       break;
     case 'project': {
-      const ids = new Set(msg.project.parts.map((p) => p.id));
-      const navigation = schematicNavigation(msg.project, s.project?.id === msg.project.id ? s : {});
-      const touched = msg.origin === 'mcp' ? changedParts(s.project, msg.project) : [];
+      const project = adopt(s.project, msg.project);
+      const ids = new Set(project.parts.map((p) => p.id));
+      const navigation = schematicNavigation(project, s.project?.id === project.id ? s : {});
+      const touched = msg.origin === 'mcp' ? changedParts(s.project, project) : [];
+      // Only what changed is set: a selection that still stands keeps its list, so nothing that reads it is drawn again.
+      const selection = s.selection.every((id) => ids.has(id)) ? s.selection : s.selection.filter((id) => ids.has(id));
       useApp.setState({
-        project: reuseModules(s.project, msg.project),
+        project,
         revision: msg.rev,
         canUndo: msg.canUndo,
         canRedo: msg.canRedo,
         filePath: msg.filePath,
         projectOrigin: msg.origin,
-        selection: s.selection.filter((id) => ids.has(id)),
+        selection,
         ...navigation,
-        pcbView: pcbViewState(msg.project, s.pcbView, undefined, navigation.boardId ?? undefined),
-        selectedNet: s.selectedNet && msg.project.nets.some((n) => n.id === s.selectedNet) ? s.selectedNet : null,
-        selectedAssembly: msg.project.assemblies.some((a) => a.id === s.selectedAssembly) ? s.selectedAssembly : null,
-        focusAssembly: msg.project.assemblies.some((a) => a.id === s.focusAssembly) ? s.focusAssembly : null,
+        pcbView: pcbViewState(project, s.pcbView, undefined, navigation.boardId ?? undefined),
+        selectedNet: s.selectedNet && project.nets.some((n) => n.id === s.selectedNet) ? s.selectedNet : null,
+        selectedAssembly: project.assemblies.some((a) => a.id === s.selectedAssembly) ? s.selectedAssembly : null,
+        focusAssembly: project.assemblies.some((a) => a.id === s.focusAssembly) ? s.focusAssembly : null,
         ...(touched.length ? { agentTouched: { ids: touched, at: Date.now() } } : {}),
       });
       break;
@@ -525,7 +534,7 @@ client.onPush((msg) => {
         groupView: sameJson(s.groupView, msg.ui.groups ?? {}) ? s.groupView : (msg.ui.groups ?? {}),
         robotView: robotView(s.robotView, msg.ui.robotView),
         selection: sameSelection ? s.selection : msg.ui.selection,
-        focusAssembly: msg.ui.focus,
+        focusAssembly: ownFocus ? s.focusAssembly : msg.ui.focus,
         playingMotion: msg.ui.playing,
         // Another window's unrelated change (its theme, a group's eye) leaves what is picked here alone.
         ...(shared && sameSelection && sameSheet ? {} : { selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) }),

@@ -63,4 +63,20 @@ describe('wires as one mesh of tubes', () => {
     expect(vertex(mesh.positions, 0)[1]).toBeGreaterThan(2.9);
     expect(buildTubes([{ ...straight, path: [0, 0, 0, 10, 0, 0] }, bent], mesh)).not.toBe(mesh);
   });
+
+  it('leaves a tube alone that is said to be as it was built, and writes the others', () => {
+    const mesh = buildTubes([straight, bent]);
+    // The second tube's first vertex: the first tube has five rings.
+    const second = 5 * SIDES;
+    const before = [vertex(mesh.positions, 0), vertex(mesh.positions, second)];
+    // The first tube is given a moved path but called kept: it must not be written. The second moves and is written.
+    const moved = buildTubes([{ ...straight, path: [0, 5, 0, 10, 5, 0, 20, 5, 0] }, { ...bent, path: Array.from(bent.path, (n, i) => (i % 3 === 1 ? n + 7 : n)) }], mesh, [true, false]);
+    expect(moved).toBe(mesh);
+    expect(vertex(mesh.positions, 0)).toEqual(before[0]);
+    expect(vertex(mesh.positions, second)[1]).toBeCloseTo(before[1][1] + 7, 5);
+    // A mesh that has to be made anew writes every tube, whatever is said.
+    const anew = buildTubes([{ ...straight, path: [0, 5, 0, 10, 5, 0] }, bent], mesh, [true, true]);
+    expect(anew).not.toBe(mesh);
+    expect(vertex(anew.positions, 0)[1]).toBeGreaterThan(2.9);
+  });
 });

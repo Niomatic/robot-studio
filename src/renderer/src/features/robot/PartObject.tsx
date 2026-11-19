@@ -1,9 +1,11 @@
-import { DEG2RAD } from '@core/math';
-import type { ModuleDef, PartInstance, Vec3 } from '@core/types';
+import { memo, useLayoutEffect, useRef } from 'react';
+import type { Group } from 'three';
+import type { ModuleDef, PartInstance } from '@core/types';
 import { useApp } from '@/state/store';
 import type { Drawn, PartLook } from '@/three/display';
 import { ModuleMeshes, PortMarkers } from '@/three/Scene';
 import { FaceHighlight, useFacePick } from '@/features/robot/facePick';
+import { usePoseLayer } from '@/features/robot/pose/PoseLayer';
 import { openRobotMenu } from '@/features/robot/RobotMenu';
 
 interface PartObjectProps {
@@ -13,21 +15,25 @@ interface PartObjectProps {
   /** The materials of that look in the display style the view is in (brief 135). */
   style: Drawn;
   showPorts: boolean;
-  /** Subtracted from the part's position when it is drawn inside a group that sits at this point. */
-  origin?: Vec3;
 }
 
-/** One part in the 3D scene. Ghosts have no click handler, so they never block what is behind them. */
-export function PartObject({ part, def, look, style, showPorts, origin = [0, 0, 0] }: PartObjectProps) {
-  const select = useApp((s) => s.select);
+/**
+ * One part in the 3D scene. Ghosts have no click handler, so they never block what is behind them.
+ * It is drawn again only when what it is or how it looks changes: where it stands is the pose layer's
+ * business, which moves its object without drawing anything (brief 175).
+ */
+export const PartObject = memo(function PartObject({ part, def, look, style, showPorts }: PartObjectProps) {
+  const layer = usePoseLayer();
+  const group = useRef<Group>(null);
   // A see-through part is context, like a ghost: it is not clicked, so what is behind it can be.
   const ghost = look === 'ghost' || look === 'faded';
   const faces = useFacePick(part.id, def, !ghost);
   const exact = faces?.solid;
+  useLayoutEffect(() => layer.mount(part.id, group.current!), [layer, part.id]);
+  useLayoutEffect(() => layer.stand(part.id, part), [layer, part.id, part.position, part.rotation]);
   return (
     <group
-      position={[part.position[0] - origin[0], part.position[1] - origin[1], part.position[2] - origin[2]]}
-      rotation={[part.rotation[0] * DEG2RAD, part.rotation[1] * DEG2RAD, part.rotation[2] * DEG2RAD]}
+      ref={group}
       visible={part.visible !== false}
       userData={{ part: part.id }}
       onClick={
@@ -39,7 +45,7 @@ export function PartObject({ part, def, look, style, showPorts, origin = [0, 0, 
               e.stopPropagation();
               // In pick mode the click also picks the face it landed on.
               faces?.pick(e);
-              select([part.id], e.shiftKey || e.ctrlKey);
+              useApp.getState().select([part.id], e.shiftKey || e.ctrlKey);
             }
       }
       // A double-click asks for its details; a right-click (not the end of a right-drag, which moves the view) for its menu.
@@ -50,7 +56,7 @@ export function PartObject({ part, def, look, style, showPorts, origin = [0, 0, 
               e.stopPropagation();
               // Control mode shows the robot but not the panel: nothing to open there.
               if (useApp.getState().workspace === 'controls') return;
-              select([part.id]);
+              useApp.getState().select([part.id]);
               useApp.getState().setDetails(true);
             }
       }
@@ -77,4 +83,4 @@ export function PartObject({ part, def, look, style, showPorts, origin = [0, 0, 
       {showPorts && <PortMarkers def={def} />}
     </group>
   );
-}
+});

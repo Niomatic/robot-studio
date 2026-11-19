@@ -4,8 +4,8 @@ import { useApp } from '@/state/store';
 import { Tabs, type TabInfo } from '@/ui/Tabs';
 import { TextField } from '@/ui/TextField';
 
-/** The head of the Details panel: what the thing is — its picture in its colour, its name (typed over to rename it), where it is — and the way out. */
-export function DetailsHead({ icon, tint, name, onRename, sub }: { icon: ReactNode; tint: string; name: string; onRename?(name: string): void; sub: ReactNode }) {
+/** The head of the Details panel: what the thing is — its picture in its colour, its name (typed over to rename it), where it is — and the way out (none when the panel is `pinned`: part of its window). */
+export function DetailsHead({ icon, tint, name, onRename, sub, pinned }: { icon: ReactNode; tint: string; name: string; onRename?(name: string): void; sub: ReactNode; pinned?: boolean }) {
   const setDetails = useApp((s) => s.setDetails);
   return (
     <header className="dt-head">
@@ -16,9 +16,11 @@ export function DetailsHead({ icon, tint, name, onRename, sub }: { icon: ReactNo
         {onRename ? <TextField className="dt-name" value={name} onCommit={onRename} /> : <div className="dt-name">{name}</div>}
         <div className="dt-sub">{sub}</div>
       </div>
-      <button className="icon-btn" title="Close (Esc)" onClick={() => setDetails(false)}>
-        <X size={15} />
-      </button>
+      {!pinned && (
+        <button className="icon-btn" title="Close (Esc)" onClick={() => setDetails(false)}>
+          <X size={15} />
+        </button>
+      )}
     </header>
   );
 }
