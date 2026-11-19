@@ -3,7 +3,7 @@ import { BUILTIN_CATALOG } from './catalog';
 import { applyCommand, type Command } from './commands';
 import { boardById } from './boards';
 import { createProject, normalizeProject } from './project';
-import { defaultSchematicIcon, normalizeSchematicAppearance, resolvedSchematicAppearance, validateSchematicAppearance } from './schematicAppearance';
+import { defaultSchematicIcon, normalizeSchematicAppearance, partKind, resolvedSchematicAppearance, validateSchematicAppearance } from './schematicAppearance';
 import type { ModuleDef } from './types';
 
 const lookup = (id: string) => BUILTIN_CATALOG.find((def) => def.id === id);
@@ -26,6 +26,26 @@ describe('schematic avatar defaults and overrides', () => {
     expect(original).toBeDefined();
     const def: ModuleDef = { ...structuredClone(original!), id: 'custom.opaque', name: 'Imported hardware', tags: [] };
     expect(defaultSchematicIcon(def)).toBe(icon);
+  });
+
+  it.each([
+    ['sensor.camera.rpi-camera-3', 'camera'], ['sensor.imu.mpu6050', 'sensor'], ['power.regulator.ubec-6v-10a', 'power'],
+    ['comms.antenna.taoglas-fxp73-ufl', 'radio'], ['comms.bluetooth.hc-05', 'radio'], ['display.oled.ssd1306-096', 'display'],
+  ])('tells %s apart as the kind of hardware it is (brief 193)', (id, icon) => {
+    expect(defaultSchematicIcon(lookup(id))).toBe(icon);
+  });
+
+  it('gives a part its own kind, else the kind of its group, else of its module — and none to a part that is no hardware (brief 193)', () => {
+    const t = fixture();
+    const servo = t.project.parts.find((part) => part.id === t.partId)!;
+    expect(partKind(t.project, lookup, servo)).toBe('servo');
+    t.run({ type: 'schematic.appearance.set', target: { kind: 'group', id: 'actuators' }, appearance: { icon: 'motor' } });
+    expect(partKind(t.project, lookup, t.project.parts.find((part) => part.id === t.partId)!)).toBe('motor');
+    t.run({ type: 'schematic.appearance.set', target: partTarget(t.partId), appearance: { icon: 'bldc' } });
+    expect(partKind(t.project, lookup, t.project.parts.find((part) => part.id === t.partId)!)).toBe('bldc');
+    expect(resolvedSchematicAppearance(t.project, lookup, partTarget(t.partId)).icon).toBe('bldc');
+    const plate = BUILTIN_CATALOG.find((def) => !def.pins?.length && def.category === 'structure')!;
+    expect(partKind(t.project, lookup, { id: 'X1', name: 'x', moduleId: plate.id, position: [0, 0, 0], rotation: [0, 0, 0] })).toBeNull();
   });
 
   it('recognises battery and sensor metadata and keeps an unknown actuator generic', () => {
@@ -117,7 +137,7 @@ describe('schematic avatar defaults and overrides', () => {
 
   it('rejects missing, mechanical and unknown-group targets atomically', () => {
     const t = fixture();
-    const mechanical = String(t.run({ type: 'part.add', moduleId: BUILTIN_CATALOG.find((def) => !def.pins?.length)!.id }).id);
+    const mechanical = String(t.run({ type: 'part.add', moduleId: BUILTIN_CATALOG.find((def) => !def.pins?.length && def.category === 'structure')!.id }).id);
     const before = structuredClone(t.project);
     for (const target of [{ kind: 'part', id: 'missing' }, { kind: 'board', id: 'missing' }, { kind: 'group', id: 'overview' }, partTarget(mechanical)] as const) {
       expect(() => t.run({ type: 'schematic.appearance.set', target, appearance: { color: '#334455' } })).toThrow();

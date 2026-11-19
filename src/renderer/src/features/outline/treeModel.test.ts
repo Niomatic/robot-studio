@@ -43,8 +43,8 @@ describe('the outline: groups first', () => {
       // The gripper is empty: it belongs to no group yet, so every open group lists it.
       '  [Gripper] 0',
       'motion 1',
+      // Electronics is a plain list of its parts (brief 194): no sub-assembly is listed under it, not even an empty one.
       'electronics 1',
-      '  [Gripper] 0',
       '  U1',
       'wiring 0',
       'cover 0',
@@ -66,8 +66,19 @@ describe('the outline: groups first', () => {
 
   it('follows a part that was moved to another group', () => {
     const project = robot();
-    project.parts[0].group = 'cover';
-    expect(treeRows(project, new Set([groupKey('cover'), assemblyKey('cover', 'A1')]), facts).map(say).slice(-4)).toEqual(['cover 1', '  [Body] 1', '    P1', '  [Gripper] 0']);
+    project.parts[0].group = 'motion';
+    expect(treeRows(project, new Set([groupKey('motion'), assemblyKey('motion', 'A1')]), facts).map(say).slice(1, 6)).toEqual(['motion 2', '  [Body] 2', '    [Leg] 1', '    P1', '  [Gripper] 0']);
+  });
+
+  it('lists the covers and the electronics as plain lists, whatever sub-assembly holds them (brief 194)', () => {
+    const project = robot();
+    project.assemblies.push({ id: 'A4', name: 'Head', parentId: 'A1' });
+    project.parts.push({ ...part('C1', 'cover.shell', 'A1') }, { ...part('C2', 'cover.visor', 'A4') }, { ...part('U2', 'electronics.camera', 'A4') });
+    const rows = treeRows(project, new Set([groupKey('cover'), groupKey('electronics'), assemblyKey('cover', 'A1')]), facts).map(say);
+    expect(rows.slice(rows.indexOf('electronics 2'))).toEqual(['electronics 2', '  U1', '  U2', 'wiring 0', 'cover 2', '  C1', '  C2']);
+    expect(pathToPart(project, project.parts.find((p) => p.id === 'C2')!, facts)).toEqual([groupKey('cover')]);
+    // A sub-assembly that holds only electronics and covers has no row: it is reached through a part's hierarchy.
+    expect(rows.some((row) => row.includes('[Head]'))).toBe(false);
   });
 
   it('lists the wires as they are: no sub-assemblies under Wires', () => {
@@ -97,9 +108,8 @@ describe('a circuit board in the outline (brief 189)', () => {
   const boards: PartFacts = { ...facts, isBoard: (p) => p.moduleId.startsWith('board.') };
 
   it('is one row that stands for what it carries: they are neither listed nor counted', () => {
-    const open = new Set([groupKey('electronics'), assemblyKey('electronics', 'A1')]);
-    const rows = treeRows(withBoard(), open, boards);
-    expect(rows.filter((row) => row.kind !== 'group' || row.group === 'electronics').map(say)).toEqual(['electronics 3', '  [Body] 2', '    P3', '    BT1', '  [Gripper] 0', '  U1']);
+    const rows = treeRows(withBoard(), new Set([groupKey('electronics')]), boards);
+    expect(rows.filter((row) => row.kind !== 'group' || row.group === 'electronics').map(say)).toEqual(['electronics 3', '  U1', '  P3', '  BT1']);
     expect(rows.find((row) => row.kind === 'part' && row.part.id === 'P3')).toMatchObject({ board: true, carries: ['U2', 'S2'] });
   });
 

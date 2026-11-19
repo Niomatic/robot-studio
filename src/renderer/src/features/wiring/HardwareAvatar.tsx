@@ -5,13 +5,17 @@ import '@/features/wiring/hardwareAvatar.css';
 
 interface HardwareAvatarProps { appearance: ResolvedSchematicAppearance; size?: number; className?: string }
 
+/** The picture a kind is drawn with: the kinds told apart in the outline (brief 193) share the illustration of their family. */
+const FAMILY: Partial<Record<SchematicAvatarIcon, SchematicAvatarIcon>> = { camera: 'sensor', power: 'module', radio: 'module', display: 'module' };
+
 /** Decorative hardware art; the surrounding name provides its accessible label. */
 export function HardwareAvatar({ appearance, size = 120, className = '' }: HardwareAvatarProps) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
-  const image = appearance.imageDataUrl || hardwareArtwork[appearance.icon];
-  const accent = appearance.color ?? (['board', 'module', 'sensor', 'component'].includes(appearance.icon) ? '#2c8e79' : appearance.icon === 'battery' ? '#d6a75c' : '#65748a');
+  const icon = FAMILY[appearance.icon] ?? appearance.icon;
+  const image = appearance.imageDataUrl || hardwareArtwork[icon];
+  const accent = appearance.color ?? (['board', 'module', 'sensor', 'component'].includes(icon) ? '#2c8e79' : icon === 'battery' ? '#d6a75c' : '#65748a');
   return <span aria-hidden="true" className={`hardware-avatar ${appearance.color ? 'has-avatar-accent' : ''} ${className}`} style={{ width: size, height: size, '--avatar-accent': accent } as CSSProperties}>
-    {image && image !== failedImage ? <img src={image} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setFailedImage(image)} /> : <svg viewBox="0 0 180 120" focusable="false"><HardwareGraphic icon={appearance.icon} /></svg>}
+    {image && image !== failedImage ? <img src={image} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setFailedImage(image)} /> : <svg viewBox="0 0 180 120" focusable="false"><HardwareGraphic icon={icon} /></svg>}
   </span>;
 }
 

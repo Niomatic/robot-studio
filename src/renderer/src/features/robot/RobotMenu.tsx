@@ -37,6 +37,14 @@ export const robotMenuActions: RobotMenuActions = {
   edit: (view) => useApp.getState().openWindow(view),
   editPcb: (boardId) => useApp.getState().openPcb(boardId),
   openSchematic: (boardId) => useApp.getState().openSchematic(boardId),
+  // Its own appearance is replaced whole by the command: the rest of it (picture, title, colour) is kept.
+  setHardware: (partId, kind) => {
+    const part = useApp.getState().project?.parts.find((p) => p.id === partId);
+    if (!part) return;
+    const { icon: _old, ...rest } = part.schematicAppearance ?? {};
+    const appearance = kind ? { ...rest, icon: kind } : rest;
+    void dispatch({ type: 'schematic.appearance.set', target: { kind: 'part', id: partId }, appearance: Object.keys(appearance).length ? appearance : null });
+  },
   // In the main window the views show the whole robot again; from a window of its own the main window is asked for, in Robot.
   showRobot: () => (client.view ? useApp.getState().setWorkspace('assembly') : useApp.getState().setFocusAssembly(null)),
   add: () => useApp.getState().setAddDialog('part'),

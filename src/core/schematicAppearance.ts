@@ -1,10 +1,11 @@
 import { boardById, projectBoards } from './boards';
-import { electricalRole, partsForElectricalRole } from './electricalRole';
+import { electricalRole, partsForElectricalRole, type ElectricalRole } from './electricalRole';
 import { validateSchematicImageDataUrl } from './schematicAppearanceImage';
-import type { ModuleDef, ModuleLookup, Project } from './types';
+import type { Category, ModuleDef, ModuleLookup, PartInstance, Project } from './types';
 
 export { MAX_SCHEMATIC_IMAGE_BYTES, MAX_SCHEMATIC_IMAGE_DIMENSION } from './schematicAppearanceImage';
-export const SCHEMATIC_AVATAR_ICONS = ['board', 'module', 'sensor', 'component', 'motor', 'dc-motor', 'bldc', 'stepper', 'servo', 'battery'] as const;
+/** The kinds of hardware an electrical part can be shown as — its avatar on the schematic and its icon in the robot's outline (brief 193). */
+export const SCHEMATIC_AVATAR_ICONS = ['board', 'module', 'sensor', 'camera', 'component', 'power', 'radio', 'display', 'motor', 'dc-motor', 'bldc', 'stepper', 'servo', 'battery'] as const;
 export type SchematicAvatarIcon = typeof SCHEMATIC_AVATAR_ICONS[number];
 export const SCHEMATIC_APPEARANCE_GROUPS = ['boards', 'actuators', 'batteries', 'modules'] as const;
 export type SchematicAppearanceGroup = typeof SCHEMATIC_APPEARANCE_GROUPS[number];
@@ -43,9 +44,22 @@ export function validateSchematicAppearance(value: unknown): SchematicAppearance
   return appearance;
 }
 
+/** Kinds of module that are hardware even when nothing of them is wired here: a camera on a ribbon cable, a motor whose leads are not drawn. */
+const HARDWARE: readonly Category[] = ['motor', 'controller', 'driver', 'sensor', 'power', 'comms', 'display'];
+
+/**
+ * The electrical role of a piece of hardware (brief 193): a part with pins has its own; a module of a hardware kind without pins
+ * is taken as its category says — a motor an actuator, a power part with a capacity a battery, the rest a module. Nothing else.
+ */
+export function hardwareRole(def: ModuleDef | undefined): ElectricalRole | null {
+  const role = electricalRole(def);
+  if (role || !def || !HARDWARE.includes(def.category)) return role;
+  return def.category === 'motor' ? 'actuator' : def.category === 'power' && typeof def.specs.capacity_mAh === 'number' ? 'battery' : 'module';
+}
+
 /** Defaults use real module metadata and external terminals, never catalog IDs. */
 export function defaultSchematicIcon(def: ModuleDef | undefined): SchematicAvatarIcon {
-  const role = electricalRole(def);
+  const role = hardwareRole(def);
   if (!def) return 'module';
   if (role === 'battery') return 'battery';
   if (role === 'actuator') {
@@ -56,7 +70,22 @@ export function defaultSchematicIcon(def: ModuleDef | undefined): SchematicAvata
     if (type === 'dc' || typeof def.specs.no_load_rpm === 'number' || typeof def.specs.encoder_ppr === 'number') return 'dc-motor';
     return 'motor';
   }
-  return def.category === 'sensor' ? 'sensor' : def.category === 'controller' || def.programmable ? 'board' : role === 'component' ? 'component' : 'module';
+  if (def.category === 'sensor') return /camera/i.test(`${def.subcategory ?? ''} ${(def.tags ?? []).join(' ')}`) ? 'camera' : 'sensor';
+  if (def.category === 'controller' || def.programmable) return 'board';
+  if (role === 'component') return 'component';
+  return def.category === 'power' ? 'power' : def.category === 'comms' ? 'radio' : def.category === 'display' ? 'display' : 'module';
+}
+
+const groupOfRole = (role: ElectricalRole): SchematicAppearanceGroup => (role === 'actuator' ? 'actuators' : role === 'battery' ? 'batteries' : role === 'component' ? 'boards' : 'modules');
+
+/**
+ * The kind of hardware an electrical part is, as every place shows it (brief 193): its own icon, else its group's, else what its
+ * module says it is — the icon resolvedSchematicAppearance gives it, without the rest. Nothing for a part without pins.
+ */
+export function partKind(project: Pick<Project, 'schematicAppearance'>, lookup: ModuleLookup, part: PartInstance): SchematicAvatarIcon | null {
+  const def = lookup(part.moduleId), role = hardwareRole(def);
+  if (!role) return null;
+  return part.schematicAppearance?.icon ?? project.schematicAppearance?.[groupOfRole(role)]?.icon ?? defaultSchematicIcon(def);
 }
 
 export function schematicAppearanceGroup(project: Project, lookup: ModuleLookup, target: SchematicAppearanceTarget): SchematicAppearanceGroup {
@@ -69,9 +98,9 @@ export function schematicAppearanceGroup(project: Project, lookup: ModuleLookup,
   if (target.kind !== 'part') throw new Error('Schematic appearance target kind must be board, part or group.');
   const part = project.parts.find((part) => part.id === target.id);
   if (!part) throw new Error(`Part "${target.id}" does not exist.`);
-  const role = electricalRole(lookup(part.moduleId));
-  if (!role) throw new Error(`${part.id} has no declared electrical pins and cannot have a schematic avatar.`);
-  return role === 'actuator' ? 'actuators' : role === 'battery' ? 'batteries' : role === 'component' ? 'boards' : 'modules';
+  const role = hardwareRole(lookup(part.moduleId));
+  if (!role) throw new Error(`${part.id} is not a piece of hardware — it has no electrical pins and is no motor, board, driver, sensor, supply, radio or display — and cannot have an avatar.`);
+  return groupOfRole(role);
 }
 
 export function resolvedSchematicAppearance(project: Project, lookup: ModuleLookup, target: SchematicAppearanceTarget): ResolvedSchematicAppearance {

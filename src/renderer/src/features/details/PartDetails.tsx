@@ -1,11 +1,13 @@
 import { Cable, CodeXml, Factory, Info, MapPin, Ruler, ScrollText } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { groupOf } from '@core/groups';
+import { partKind } from '@core/schematicAppearance';
 import type { ModuleDef, PartInstance } from '@core/types';
 import { assemblyLabel } from '@/ui/assemblyLabel';
 import { Program } from '@/features/inspector/sections/Program';
-import { dispatch, useApp, type DetailsTab } from '@/state/store';
+import { dispatch, useApp, useLookup, type DetailsTab } from '@/state/store';
 import { CategoryIcon } from '@/ui/CategoryIcon';
+import { PartKindIcon } from '@/ui/PartKindIcon';
 import { PartDesign } from '@/features/editor/PartDesign';
 import { DetailsBody, DetailsHead, DetailsTabs } from './DetailsFrame';
 import { partTabs, tabShown } from './detailsModel';
@@ -36,13 +38,15 @@ export function PartDetails({ part, def, pinned = false, schematic = false }: { 
   const project = useApp((s) => s.project)!;
   const asked = useApp((s) => s.detailsTab);
   const setDetails = useApp((s) => s.setDetails);
+  // An electrical part is shown as the kind of hardware it is, as in the outline (brief 193).
+  const kind = partKind(project, useLookup(), part);
   const tabs = partTabs(part, def, pinned);
   const tab = tabShown(tabs, asked);
   const go = (next: DetailsTab) => setDetails(true, next);
   return (
     <>
       <DetailsHead
-        icon={<CategoryIcon category={def.category} size={19} />}
+        icon={kind ? <PartKindIcon kind={kind} size={19} /> : <CategoryIcon category={def.category} size={19} />}
         tint={`var(--group-${groupOf(part, def)})`}
         name={part.name}
         pinned={pinned}

@@ -1,9 +1,11 @@
 import { Bot, Box, Cable, CircuitBoard, Copy, Eye, EyeOff, Factory, Folder, Keyboard, LogIn, LogOut, MousePointerClick, PanelRight, Plus, Rotate3d, Scan, ScrollText, ScanFace, Trash2, Ungroup, Workflow } from 'lucide-react';
 import { hierarchyOf, type HierarchyLevel } from '@core/assembly';
+import { SCHEMATIC_AVATAR_ICONS, defaultSchematicIcon, partKind, type SchematicAvatarIcon } from '@core/schematicAppearance';
 import type { ModuleLookup, Project } from '@core/types';
 import type { WindowView } from '@core/windows';
 import type { DetailsTab } from '@/state/store';
-import type { MenuItem } from '@/ui/ContextMenu';
+import { submenu, type MenuItem } from '@/ui/ContextMenu';
+import { PART_KIND_LABEL, PartKindIcon } from '@/ui/PartKindIcon';
 import { OrientIcon } from './keys/OrientIcon';
 import { STANDARD_VIEWS, type StandardView } from './keys/orient';
 
@@ -39,6 +41,8 @@ export interface RobotMenuActions {
   editPcb(boardId: string): void;
   /** Its schematic: the Schematic place, on that board (brief 189). */
   openSchematic(boardId: string): void;
+  /** The kind of hardware an electrical part is shown as (brief 193); null: what its module says. */
+  setHardware(partId: string, kind: SchematicAvatarIcon | null): void;
   /** Shows the whole robot, in the main window. */
   showRobot(): void;
   add(): void;
@@ -136,6 +140,13 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
       'separator',
       { label: 'Take out of the robot', hint: 'Del', detail: 'Its PCB and schematic stay; Add → Circuit board puts it back', icon: <Trash2 size={ICON} />, run: () => act.removeParts([part.id]) },
     ] };
+    // An electrical part's kind: the icon it has in the outline and on the schematic (brief 193).
+    const kind = partKind(project, lookup, part), own = part.schematicAppearance?.icon;
+    const hardware = kind ? [submenu('Icon', <PartKindIcon kind={kind} size={ICON} />, [
+      { label: `As its module says: ${PART_KIND_LABEL[defaultSchematicIcon(def)]}`, on: !own, icon: <PartKindIcon kind={defaultSchematicIcon(def)} size={ICON} />, run: () => act.setHardware(part.id, null) },
+      'separator',
+      ...SCHEMATIC_AVATAR_ICONS.map((icon): MenuItem => ({ label: PART_KIND_LABEL[icon], on: own === icon, icon: <PartKindIcon kind={icon} size={ICON} />, run: () => act.setHardware(part.id, icon) })),
+    ], PART_KIND_LABEL[kind])] : [];
     return { title: `${part.name} · ${part.id}`, items: [
       ...hierarchyRows(project, { part: part.id }, state, act),
       { label: 'Details', hint: 'D', icon: <PanelRight size={ICON} />, run: () => act.details('overview') },
@@ -145,6 +156,7 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
       ...(def.pins?.length ? [{ label: 'Wiring', icon: <Cable size={ICON} />, run: () => act.details('wiring') }] : []),
       'separator',
       ...places,
+      ...hardware,
       // A wire is laid, not copied: a second one is added between its own two places.
       ...(part.route ? [] : [{ label: 'Duplicate', hint: 'Ctrl+D', icon: <Copy size={ICON} />, run: () => act.duplicatePart(part.id) }]),
       'separator',

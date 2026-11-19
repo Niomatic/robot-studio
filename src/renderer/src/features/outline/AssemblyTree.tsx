@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { partIdsInside, subtreeIds } from '@core/assembly';
 import { PART_GROUPS, groupOf } from '@core/groups';
+import { partKind } from '@core/schematicAppearance';
 import { useApp, useLookup } from '@/state/store';
 import { AssemblyRow } from './AssemblyRow';
 import { GroupRow } from './GroupRow';
@@ -26,6 +27,8 @@ export function AssemblyTree({ root }: { root?: string }) {
   const groupView = useApp((s) => s.groupView);
   const setGroupView = useApp((s) => s.setGroupView);
   const lookup = useLookup();
+  // An electrical part's icon may come from its schematic group (brief 193): the rows follow it.
+  const groups = useMemo(() => ({ schematicAppearance: project.schematicAppearance }), [project.schematicAppearance]);
   const drop = useTreeDrop();
   const rootAssembly = root ? project.assemblies.find((a) => a.id === root) : undefined;
 
@@ -33,8 +36,13 @@ export function AssemblyTree({ root }: { root?: string }) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [flash, setFlash] = useState<string[]>([]);
   const facts = useMemo<PartFacts>(
-    () => ({ groupOf: (part) => groupOf(part, lookup(part.moduleId)), isFastener: (part) => lookup(part.moduleId)?.category === 'fastener', isBoard: (part) => !!lookup(part.moduleId)?.board }),
-    [lookup],
+    () => ({
+      groupOf: (part) => groupOf(part, lookup(part.moduleId)),
+      isFastener: (part) => lookup(part.moduleId)?.category === 'fastener',
+      isBoard: (part) => !!lookup(part.moduleId)?.board,
+      hardwareOf: (part) => partKind(groups, lookup, part),
+    }),
+    [lookup, groups],
   );
   const rows = useMemo(() => treeRows(project, open, facts, root), [project.parts, project.assemblies, project.mates, open, facts, root]);
   // The sub-assembly the views are opened on; in a window of one sub-assembly, anything outside it means that sub-assembly.
@@ -114,7 +122,7 @@ export function AssemblyTree({ root }: { root?: string }) {
           const { part } = row;
           const unseen = part.visible === false || groupView[facts.groupOf(part)] === 'hidden' || (!!inFocus && !inFocus.has(part.id));
           const holdsPrimary = part.id === primary || !!row.carries?.includes(primary);
-          return <PartRow key={part.id} part={part} depth={row.depth} mated={row.mated} board={row.board} carries={row.carries} flashing={flash.includes(part.id)} unseen={unseen} drop={drop.act} rowRef={holdsPrimary ? selectedRow : undefined} />;
+          return <PartRow key={part.id} part={part} depth={row.depth} mated={row.mated} board={row.board} carries={row.carries} hardware={row.hardware} tone={`var(--group-${facts.groupOf(part)})`} flashing={flash.includes(part.id)} unseen={unseen} drop={drop.act} rowRef={holdsPrimary ? selectedRow : undefined} />;
         })}
         {!project.parts.length && !project.assemblies.length && <div className="bottom-empty">Nothing here yet. “Add” below brings in the first part — or ask an agent to build the robot.</div>}
       </div>

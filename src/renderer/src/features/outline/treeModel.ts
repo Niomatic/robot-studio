@@ -1,6 +1,7 @@
 import { childAssemblies, partIdsInside } from '@core/assembly';
 import { boardCarriers } from '@core/boardModule';
 import { PART_GROUPS } from '@core/groups';
+import type { SchematicAvatarIcon } from '@core/schematicAppearance';
 import type { Assembly, PartGroup, PartInstance, Project } from '@core/types';
 
 export type TreeRow =
@@ -9,7 +10,7 @@ export type TreeRow =
   /** A sub-assembly as far as it holds parts of this group; `partCount` counts those only. */
   | { kind: 'assembly'; depth: number; key: string; assembly: Assembly; partCount: number; open: boolean }
   /** `board`: it is a circuit board of the project as its PCB makes it — one row, which stands for what it carries too (`carries`, brief 189). */
-  | { kind: 'part'; depth: number; part: PartInstance; mated: boolean; board?: true; carries?: string[] }
+  | { kind: 'part'; depth: number; part: PartInstance; mated: boolean; board?: true; carries?: string[]; hardware?: SchematicAvatarIcon }
   /** All the screws, nuts and standoffs of one level, folded into one line. */
   | { kind: 'fasteners'; depth: number; key: string; ids: string[]; open: boolean };
 
@@ -19,12 +20,21 @@ export interface PartFacts {
   isFastener(part: PartInstance): boolean;
   /** Whether the part is a circuit board of the project in the robot. */
   isBoard?(part: PartInstance): boolean;
+  /** The kind of hardware an electrical part is, for its icon (brief 193); nothing for a part without pins. */
+  hardwareOf?(part: PartInstance): SchematicAvatarIcon | null;
 }
 
 // A sub-assembly is listed under every group it has parts of, so its fold is kept per group.
 export const groupKey = (group: PartGroup): string => `group:${group}`;
 export const assemblyKey = (group: PartGroup, assemblyId: string): string => `${group}/${assemblyId}`;
 export const fastenerKey = (group: PartGroup, assemblyId: string | undefined): string => `${group}/fasteners:${assemblyId ?? ''}`;
+
+/**
+ * The groups that are a plain list of their parts, whatever sub-assembly holds them: the wires (brief 58), the electronics and
+ * the covers (brief 194) — a battery, a camera, a cover is looked for by what it is, not by where it is mounted, and a folder
+ * "Body" above them says nothing. Structure and motion keep the robot's sub-assemblies: a leg is where its servos are.
+ */
+export const FLAT_GROUPS: readonly PartGroup[] = ['electronics', 'wiring', 'cover'];
 
 /** Sub-assemblies that hold at least one part, directly or deeper. */
 function filledAssemblies(project: Project, parent: Map<string, string | undefined>): Set<string> {
@@ -37,8 +47,8 @@ function filledAssemblies(project: Project, parent: Map<string, string | undefin
  * The robot as a flat list of rows, ready to render: the five groups first, and inside an
  * open group what belongs to it — its sub-assemblies (each followed by its contents when
  * open), then its parts, then one line for the fasteners: a robot has hundreds of screws,
- * and they are rarely what one is looking for. Everything starts folded. The Wires group is
- * a plain list of its wires.
+ * and they are rarely what one is looking for. Everything starts folded. Electronics, Wires
+ * and Covers are plain lists of their parts (FLAT_GROUPS).
  * A sub-assembly with nothing in it yet belongs to no group: it is listed in every one,
  * so it can be found and filled.
  * `root` is a sub-assembly to list alone (the window that edits it, brief 175): what is in it, by the same groups.
@@ -63,9 +73,22 @@ export function treeRows(project: Project, open: ReadonlySet<string>, facts: Par
     const groupOpen = open.has(groupKey(group));
     rows.push({ kind: 'group', group, count: parts.length, open: groupOpen });
     if (!groupOpen) continue;
-    // Wires are not organised like the structure (brief 58): no sub-assemblies, just the wires.
-    if (group === 'wiring') {
-      for (const part of parts) rows.push({ kind: 'part', depth: 1, part, mated: false });
+    // Its parts at one level, then the fold of its screws and nuts.
+    const list = (here: PartInstance[], depth: number, foldKey: string) => {
+      const fasteners = here.filter(facts.isFastener);
+      for (const part of here) {
+        if (facts.isFastener(part)) continue;
+        const board = facts.isBoard?.(part) ? { board: true as const, carries: carries.get(part.id) ?? [] } : {};
+        const hardware = board.board ? null : facts.hardwareOf?.(part);
+        rows.push({ kind: 'part', depth, part, mated: mated.has(part.id), ...board, ...(hardware ? { hardware } : {}) });
+      }
+      if (fasteners.length) {
+        rows.push({ kind: 'fasteners', depth, key: foldKey, ids: fasteners.map((p) => p.id), open: open.has(foldKey) });
+        if (open.has(foldKey)) for (const part of fasteners) rows.push({ kind: 'part', depth: depth + 1, part, mated: mated.has(part.id) });
+      }
+    };
+    if (FLAT_GROUPS.includes(group)) {
+      list(parts, 1, fastenerKey(group, undefined));
       continue;
     }
 
@@ -82,18 +105,7 @@ export function treeRows(project: Project, open: ReadonlySet<string>, facts: Par
         rows.push({ kind: 'assembly', depth, key, assembly, partCount: count, open: open.has(key) });
         if (open.has(key)) level(assembly.id, depth + 1);
       }
-      const here = parts.filter((p) => p.assemblyId === parentId);
-      const fasteners = here.filter(facts.isFastener);
-      for (const part of here) {
-        if (facts.isFastener(part)) continue;
-        const board = facts.isBoard?.(part) ? { board: true as const, carries: carries.get(part.id) ?? [] } : {};
-        rows.push({ kind: 'part', depth, part, mated: mated.has(part.id), ...board });
-      }
-      if (fasteners.length) {
-        const key = fastenerKey(group, parentId);
-        rows.push({ kind: 'fasteners', depth, key, ids: fasteners.map((p) => p.id), open: open.has(key) });
-        if (open.has(key)) for (const part of fasteners) rows.push({ kind: 'part', depth: depth + 1, part, mated: mated.has(part.id) });
-      }
+      list(parts.filter((p) => p.assemblyId === parentId), depth, fastenerKey(group, parentId));
     };
     level(root, 1);
   }
@@ -109,7 +121,9 @@ export function pathToPart(project: Project, part: PartInstance, facts: PartFact
   if (board) part = board;
   const group = facts.groupOf(part);
   const keys = [groupKey(group)];
-  if (facts.isFastener(part)) keys.push(fastenerKey(group, part.assemblyId));
+  const flat = FLAT_GROUPS.includes(group);
+  if (facts.isFastener(part)) keys.push(fastenerKey(group, flat ? undefined : part.assemblyId));
+  if (flat) return keys;
   for (let id = part.assemblyId; id; id = project.assemblies.find((a) => a.id === id)?.parentId) keys.push(assemblyKey(group, id));
   return keys;
 }

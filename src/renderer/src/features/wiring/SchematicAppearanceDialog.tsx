@@ -2,13 +2,14 @@ import { useRef, useState } from 'react';
 import { projectBoards } from '@core/boards';
 import { MAX_SCHEMATIC_TITLE, SCHEMATIC_AVATAR_ICONS, schematicAppearanceGroup, validateSchematicAppearance, type ResolvedSchematicAppearance, type SchematicAppearance, type SchematicAppearanceTarget, type SchematicAvatarIcon } from '@core/schematicAppearance';
 import { dispatch, useApp, useLookup } from '@/state/store';
+import { PART_KIND_LABEL } from '@/ui/PartKindIcon';
 import { HardwareAvatar } from '@/features/wiring/HardwareAvatar';
 import { SchematicModal } from '@/features/wiring/SchematicModal';
 import { appearanceOverride, appearancePreview } from '@/features/wiring/schematicAppearanceDraft';
 import { schematicAvatarFile } from '@/features/wiring/schematicAvatarFile';
 import '@/features/wiring/schematicAppearance.css';
 
-const LABELS: Record<SchematicAvatarIcon, string> = { board: 'Control board', module: 'Module', sensor: 'Sensor', component: 'Component', motor: 'Motor', 'dc-motor': 'DC motor', bldc: 'Brushless motor', stepper: 'Stepper motor', servo: 'Servo', battery: 'Battery' };
+const LABELS: Record<SchematicAvatarIcon, string> = PART_KIND_LABEL;
 const COLORS = ['#2c907e', '#527fda', '#a278d1', '#ce923f', '#8293a8', '#d76672'];
 const GROUP_NAMES: Record<string, string> = { boards: 'Control boards', actuators: 'Actuators', batteries: 'Batteries', modules: 'Modules' };
 

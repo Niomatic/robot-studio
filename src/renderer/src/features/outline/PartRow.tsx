@@ -1,9 +1,11 @@
 import { CircuitBoard, Eye, EyeOff, Link2, Trash2 } from 'lucide-react';
 import { memo, type Ref } from 'react';
 import { boardOfRobotPart } from '@core/boardModule';
+import type { SchematicAvatarIcon } from '@core/schematicAppearance';
 import type { PartInstance } from '@core/types';
 import { dispatch, useApp } from '@/state/store';
 import { openRobotMenu } from '@/features/robot/RobotMenu';
+import { PartKindIcon } from '@/ui/PartKindIcon';
 import type { TreeDrop } from './useTreeDrop';
 
 interface PartRowProps {
@@ -15,6 +17,9 @@ interface PartRowProps {
   board?: boolean;
   /** What the board carries: one component with it (brief 189), so its row stands for them too. */
   carries?: readonly string[];
+  /** The kind of hardware an electrical part is, shown by its icon (brief 193), in `tone` — its group's colour — or its own. */
+  hardware?: SchematicAvatarIcon;
+  tone?: string;
   /** Just changed by an agent. */
   flashing: boolean;
   /** Not drawn in the 3D view right now: hidden itself, in a hidden group, or outside the opened sub-assembly. */
@@ -29,7 +34,7 @@ interface PartRowProps {
  * it is selected it asks the store itself, so a click draws two rows, not the list.
  * A circuit board is one row for itself and what it carries (brief 189): a double-click opens it in the PCB place.
  */
-export const PartRow = memo(function PartRow({ part, depth, mated, board, carries, flashing, unseen, drop, rowRef }: PartRowProps) {
+export const PartRow = memo(function PartRow({ part, depth, mated, board, carries, hardware, tone, flashing, unseen, drop, rowRef }: PartRowProps) {
   const selected = useApp((s) => s.selection.includes(part.id) || (!!carries?.length && s.selection.some((id) => carries.includes(id))));
   const hidden = part.visible === false;
   const on = carries?.length ?? 0;
@@ -56,6 +61,7 @@ export const PartRow = memo(function PartRow({ part, depth, mated, board, carrie
       }}
     >
       {board && <CircuitBoard size={13} className="board-icon" aria-label="A circuit board, made from its PCB" />}
+      {hardware && <PartKindIcon kind={hardware} size={13} color={part.schematicAppearance?.color ?? tone} />}
       <span className="name" title={board ? `${part.name} — a circuit board made from its PCB${on ? `, with the ${on} ${on === 1 ? 'component' : 'components'} placed on it` : ''}. Double-click opens it in the PCB place.` : undefined}>{part.name}</span>
       <span className="ref">{part.id}</span>
       {mated && <Link2 size={11} className="muted" aria-label="Mated onto another part" />}

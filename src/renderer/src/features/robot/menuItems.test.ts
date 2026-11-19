@@ -19,7 +19,7 @@ function setup(state: Partial<RobotMenuState> = {}) {
     assemblies: [{ id: 'A1', name: 'Body' }, { id: 'A2', name: 'Spare' }],
     parts: [part('P1', 'cover', { assemblyId: 'A1' }), part('M1', 'servo'), part('W1', 'wire', { route: [{ partId: 'M1' }, { partId: 'P1' }] }), part('P2', 'cover', { visible: false }), part('B1', 'board', { assemblyId: 'A1' })],
   };
-  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), edit: vi.fn(), editPcb: vi.fn(), openSchematic: vi.fn(), showRobot: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn(), orient: vi.fn(), orientMenu: vi.fn(), selector: vi.fn(), keys: vi.fn() };
+  const act: RobotMenuActions = { details: vi.fn(), openAssembly: vi.fn(), setVisible: vi.fn(), duplicatePart: vi.fn(), removeParts: vi.fn(), duplicateAssembly: vi.fn(), removeAssembly: vi.fn(), edit: vi.fn(), editPcb: vi.fn(), openSchematic: vi.fn(), setHardware: vi.fn(), showRobot: vi.fn(), add: vi.fn(), fit: vi.fn(), pickFaces: vi.fn(), orient: vi.fn(), orientMenu: vi.fn(), selector: vi.fn(), keys: vi.fn() };
   const menu = (target: Parameters<typeof robotMenu>[2], more: Partial<RobotMenuState> = {}) => robotMenu(project, (id) => MODULES[id], target, { selection: [], focus: null, pickMode: false, canAdd: true, ...state, ...more }, act)!;
   return { act, menu };
 }
@@ -54,9 +54,24 @@ describe('the right-click menu of the Robot place (briefs 123, 129)', () => {
   it('gives a bought part its data sheet, and its wiring when it has pins', () => {
     const { act, menu } = setup();
     const m = menu({ part: 'M1' });
-    expect(labels(m.items)).toEqual(['Details', 'Specifications', 'Wiring', '—', 'Hide', 'Duplicate', '—', 'Delete']);
+    expect(labels(m.items)).toEqual(['Details', 'Specifications', 'Wiring', '—', 'Hide', 'Icon', 'Duplicate', '—', 'Delete']);
     pick(m.items, 'Wiring').run();
     expect(act.details).toHaveBeenCalledWith('wiring');
+  });
+
+  it('lets the kind of hardware an electrical part is be chosen, as its module says or another (brief 193)', () => {
+    const { act, menu } = setup();
+    const icon = pick(menu({ part: 'M1' }).items, 'Icon');
+    // A motor whose module says nothing more is a motor; a plate has no kind.
+    expect(icon.detail).toBe('Motor');
+    const kinds = icon.items!.filter((item): item is Item => item !== 'separator');
+    expect(kinds[0]).toMatchObject({ label: 'As its module says: Motor', on: true });
+    expect(kinds.map((item) => item.label)).toContain('Camera');
+    kinds.find((item) => item.label === 'Servo')!.run();
+    kinds[0].run();
+    expect(act.setHardware).toHaveBeenNthCalledWith(1, 'M1', 'servo');
+    expect(act.setHardware).toHaveBeenNthCalledWith(2, 'M1', null);
+    expect(menu({ part: 'P1' }).items.some((item) => item !== 'separator' && item.label === 'Icon')).toBe(false);
   });
 
   it('does not copy a wire, shows a hidden part again, and leads out of an opened sub-assembly', () => {
