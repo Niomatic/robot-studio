@@ -9,8 +9,41 @@ import type { BomLine, FeatureTolerance, MakingOp, MakingStep, ManufacturingProc
  * part with its route step by step — and, across all of them, the work done at the bench after the machines.
  */
 
-/** STL and STEP are the solid; DXF is the outline a sheet part is cut by; PDF is its drawing. */
-export type MakeFormat = 'stl' | 'step' | 'dxf' | 'pdf';
+/**
+ * The files a made part is handed to its maker in, by what makes it (brief 211): a print's mesh (STL, 3MF), the exact
+ * solid a CAM program or any CAD reads (STEP), the outline a laser cuts (DXF, SVG), the drawing a workshop makes and
+ * checks it by (PDF, and DXF for a CAD program) — and for a circuit board the files a board house and an assembler take.
+ */
+export type MakeFormat = 'stl' | '3mf' | 'step' | 'dxf' | 'svg' | 'pdf' | 'drawing-dxf' | 'gerber' | 'odb' | 'ipc2581' | 'netlist' | 'kicad' | 'assembly';
+
+/** What a format is, as the window and agents say it, and the end of its file name. */
+export interface MakeFormatInfo {
+  name: string;
+  what: string;
+  /** What the file name ends with, after the part's name: ".stl", "-drawing.pdf", "-gerbers.zip". */
+  ext: string;
+  /** Written from what: the solid, the drawing, its outline, or the board's design. */
+  from: 'solid' | 'drawing' | 'outline' | 'board';
+}
+
+export const MAKE_FORMATS: Record<MakeFormat, MakeFormatInfo> = {
+  stl: { name: 'STL', what: 'A mesh for any slicer', ext: '.stl', from: 'solid' },
+  '3mf': { name: '3MF', what: 'The mesh in millimetres, laid on the bed as it is printed — what PrusaSlicer, OrcaSlicer and Cura open first', ext: '.3mf', from: 'solid' },
+  step: { name: 'STEP', what: 'The exact solid, for CAM (milling, turning) and any CAD program', ext: '.step', from: 'solid' },
+  dxf: { name: 'DXF outline', what: 'The outline a laser or a water jet cuts by, 1 : 1', ext: '.dxf', from: 'outline' },
+  svg: { name: 'SVG outline', what: 'The same outline for LightBurn, Glowforge and the laser services that take SVG, 1 : 1', ext: '.svg', from: 'outline' },
+  pdf: { name: 'Drawing · PDF', what: 'Views, every size, holes, tolerances and how it is made — to make it or check it by hand, and to print', ext: '-drawing.pdf', from: 'drawing' },
+  'drawing-dxf': { name: 'Drawing · DXF', what: 'The same drawing for a CAD or CAM program (AutoCAD, Fusion, FreeCAD)', ext: '-drawing.dxf', from: 'drawing' },
+  gerber: { name: 'Gerber + drill', what: 'Every copper, mask, silkscreen and outline layer (Gerber) and the drill files (Excellon) in one zip — what every board house takes', ext: '-gerbers.zip', from: 'board' },
+  odb: { name: 'ODB++', what: 'The whole board in one file, for houses and assemblers that ask for it', ext: '-odb.zip', from: 'board' },
+  ipc2581: { name: 'IPC-2581', what: 'The open standard of the whole board: layers, stack, drills, nets and parts in one file', ext: '-ipc2581.xml', from: 'board' },
+  netlist: { name: 'IPC-D-356 netlist', what: 'Every net and the pads it joins, for the bare-board electrical test a house runs', ext: '-netlist.d356', from: 'board' },
+  kicad: { name: 'KiCad project', what: 'The board as a KiCad project — Altium Designer opens it with its Import Wizard (KiCad importer)', ext: '-kicad.zip', from: 'board' },
+  assembly: { name: 'Assembly files', what: 'The parts list (BOM) and where each part sits (pick and place), for whoever solders it', ext: '-assembly.zip', from: 'board' },
+};
+
+/** The formats of a circuit board: written from its design, with the board's step (3) of the build. */
+export const BOARD_FORMATS: MakeFormat[] = ['gerber', 'odb', 'ipc2581', 'netlist', 'kicad', 'assembly'];
 
 /** One step of a part's route, ready to show: what kind of work, on what, and what the designer said of it. */
 export interface MakeStepLine {
@@ -50,6 +83,8 @@ export interface MakeItem {
   fits: string[];
   /** The formats it is written in, the one its shop works from first; empty when it has no exact solid. */
   formats: MakeFormat[];
+  /** A circuit board: which board of the project it is, whose design its files are written from. */
+  boardId?: string;
   /** Its file name without the extension: the part and how many it takes ("tibia_x6"). */
   file: string;
 }
@@ -98,12 +133,17 @@ export function ownNote(item: MakeItem, group: MakeGroup): string | undefined {
 export const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'robot';
 
 /**
- * STL is what a slicer prints from; STEP, the exact solid, is what CNC, cutting and other CAD work from; a laser cuts by
- * the DXF outline. Every part has its drawing — but a circuit board, which is made from its fabrication files (step 3).
+ * The files each process is made from, the one its maker works from first (brief 211). A print: its mesh — STL, 3MF laid on
+ * the bed — then the solid and the drawing to check it by. A machined part: the exact solid a CAM program cuts from, its
+ * drawing on paper and as DXF. A laser: the outline, as DXF and SVG, and the drawing (no solid: a laser cuts a 2D path). A
+ * bent sheet: the solid (a laser service unfolds it) and the drawing. A circuit board: the files a board house and an
+ * assembler take — never a solid, which makes no board.
  */
-function formatsFor(process: ManufacturingProcess): MakeFormat[] {
-  if (process === 'pcb') return ['step'];
-  return process === '3d-print' ? ['stl', 'step', 'pdf'] : process === 'laser-cut' ? ['dxf', 'step', 'pdf'] : ['step', 'pdf'];
+export function formatsFor(process: ManufacturingProcess): MakeFormat[] {
+  if (process === 'pcb') return BOARD_FORMATS;
+  if (process === '3d-print') return ['stl', '3mf', 'step', 'pdf'];
+  if (process === 'laser-cut') return ['dxf', 'svg', 'pdf', 'drawing-dxf'];
+  return ['step', 'pdf', 'drawing-dxf'];
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -162,7 +202,8 @@ function itemOf(line: BomLine, def: ModuleDef | undefined): MakeItem {
     ...(made.tolerance ? { tolerance: made.tolerance } : {}),
     threads: once(tolerances.filter((t) => t.thread).map((t) => t.thread!)),
     fits: once(tolerances.filter((t) => t.fit).map((t) => `Ø${t.diameter} ${t.fit}`)),
-    formats: def?.solid ? formatsFor(made.process) : [],
+    formats: def?.board ? BOARD_FORMATS : def?.solid ? formatsFor(made.process) : [],
+    ...(def?.board ? { boardId: def.board.id } : {}),
     file: `${slug(line.name)}_x${line.quantity}`,
   };
 }

@@ -1,9 +1,10 @@
 import { CircuitBoard, Cpu } from 'lucide-react';
 import { useState } from 'react';
-import { BOARD_PHASES, MOUNT_LABEL, PHASE_LABEL, ROUTE_LABEL, STEP_FOLDER, boardFiles, boardPhases, boardProblems, bringUp, programFolder, refRanges, type BoardPhase, type BoardPlan, type BuildPlan, type ProgramRoute, type StepStatus } from '@core/build';
+import { BOARD_FORMATS, BOARD_PHASES, MOUNT_LABEL, PHASE_LABEL, ROUTE_LABEL, STEP_FOLDER, boardFiles, boardPhases, boardProblems, bringUp, programFolder, refRanges, type BoardPhase, type BoardPlan, type BuildPlan, type ProgramRoute, type StepStatus } from '@core/build';
 import { useApp, useIssues } from '@/state/store';
 import { Tabs } from '@/ui/Tabs';
 import { ControllerCard } from './ControllerCard';
+import { ExportMenu } from './make/ExportMenu';
 import { SectionHead } from './SectionFolder';
 import { MachineArt } from './workshop/MachineArt';
 import { Block, ExportButton, Fact, SheetHead, Tag, type SheetProps } from './SheetHead';
@@ -128,13 +129,17 @@ function Order({ plan, board, first }: { plan: BuildPlan; board: BoardPlan; firs
         <Fact value={b.traces ? String(b.open) : '—'} label={b.traces ? 'connections still open' : 'not routed yet'} good={!!b.traces && !b.open} warn={!b.traces || b.open > 0} />
         <Fact value={problems.text} label="places breaking the rules" good={!!b.traces && !problems.count} warn={problems.count > 0} />
       </div>
-      <Block id={`board-${board.id}-order`} title="For the board house" sub="upload the zip">
+      <Block id={`board-${board.id}-order`} title="For the board house" sub="upload the Gerber zip — or ODB++ or IPC-2581 where the house asks for one" right={<ExportMenu item={{ moduleId: '', boardId: board.id, name: board.name, formats: BOARD_FORMATS }} />}>
         <FileRows
           rows={[
-            [inside(board, f.zip), 'Gerber + Excellon', 'Every layer and the drill file in one archive — the one file to upload.'],
-            [inside(board, f.gerbers), 'Gerber RS-274X', 'Copper, solder mask, silkscreen, outline and the drill file, one file each.'],
+            [inside(board, f.zip), 'Gerber + Excellon', 'Every layer and the drill files in one archive — the one file every board house takes.'],
+            [inside(board, f.gerbers), 'Gerber', 'Copper, solder mask, silkscreen, outline and the drill files, one file each.'],
+            [inside(board, f.odb), 'ODB++', 'The whole board in one file, for houses and assemblers that ask for it. Written by KiCad.'],
+            [inside(board, f.ipc2581), 'IPC-2581', 'The open standard of the whole board: layers, stack, drills, nets and parts. Written by KiCad.'],
+            [inside(board, f.netlist), 'IPC-D-356', 'The netlist a house tests the bare board against. Written by KiCad.'],
             ['fabrication/stackup.json', 'JSON', 'The stack the board is ordered with: layers, thickness, copper, mask.'],
-            [inside(board, f.kicad), 'KiCad', 'The board with its copper, to open in KiCad.'],
+            [inside(board, f.project), 'KiCad project', 'To open in KiCad — and in Altium Designer, whose Import Wizard reads KiCad projects.'],
+            [inside(board, f.kicad), 'KiCad board', 'The board alone, with its copper.'],
           ]}
         />
       </Block>

@@ -4,7 +4,7 @@ import { SHOP_INFO } from '../shops';
 import type { AssemblyPlan, KitLine } from './assembly';
 import { bringUp, MOUNT_LABEL, type BoardPlan } from './boards';
 import { BOUGHT_BOARDS, STEP_FOLDER, boardFiles } from './layout';
-import { benchTools, ownNote, type BenchLine } from './make';
+import { benchTools, MAKE_FORMATS, ownNote, type BenchLine } from './make';
 import { refRanges, type BuildPlan } from './plan';
 import { ROUTE_LABEL, type ProgramItem } from './program';
 import { makeGroupTitle } from './status';
@@ -23,10 +23,16 @@ export function readmeText(plan: BuildPlan, date: string): string {
     lines.push(`   ${makeGroupTitle(g.shop, g.material)} (${g.shop}/) — ${SHOP_INFO[g.shop].machine}${g.recipe ? `. Every part: ${g.recipe}` : ''}`);
     for (const i of g.items) {
       const note = ownNote(i, g);
-      lines.push(`   - ${i.quantity} × ${i.name}${i.formats.length ? ` — ${i.file}.${i.formats.join(', .')}` : ' — no exact geometry: no file'}${i.stock ? `, from ${i.stock}` : ''}${note ? `\n     ${note.replaceAll('\n', '\n     ')}` : ''}`);
+      const files = i.boardId ? ` — its files are its board's: ${STEP_FOLDER.boards}/` : i.formats.length ? ` — ${i.formats.map((f) => `${i.file}${MAKE_FORMATS[f].ext}`).join(', ')}` : ' — no exact geometry: no file';
+      lines.push(`   - ${i.quantity} × ${i.name}${files}${i.stock ? `, from ${i.stock}` : ''}${note ? `\n     ${note.replaceAll('\n', '\n     ')}` : ''}`);
     }
   }
-  lines.push("   STL is for a 3D printer's slicer; STEP is the exact solid, for CNC, cutting and any CAD program; DXF is the outline a laser cuts a sheet part by.", "   The PDF is the part's drawing: its sizes, holes, threads and tolerances, what it is made of and how — hand it over with the part's file.");
+  lines.push(
+    '   Each part is written in the files its process is made from: a print as STL and 3MF (laid on the bed as it is printed) for the slicer;',
+    '   a machined part as STEP, the exact solid a CAM program cuts from; a laser-cut part as its outline, DXF and SVG at 1 : 1.',
+    "   -drawing.pdf is the part's drawing — its views, every size from its datum, holes, threads, tolerances, what it is made of and how —",
+    '   to make it or check it by hand, and to print; -drawing.dxf is the same drawing for a CAD or CAM program.',
+  );
   if (plan.bench.length) lines.push('   bench-work.txt lists what is done to the parts after the machines — drilled, reamed, tapped, pressed in — and the tools it takes.');
   lines.push('');
 

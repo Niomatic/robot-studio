@@ -51,12 +51,13 @@ export function ExportButton({ folder, steps, label, primary }: { folder: BuildF
 }
 
 /** A titled part of a sheet; the step list scrolls to it by its id. */
-export function Block({ id, title, sub, children }: { id: string; title: ReactNode; sub?: string; children: ReactNode }) {
+export function Block({ id, title, sub, right, children }: { id: string; title: ReactNode; sub?: string; right?: ReactNode; children: ReactNode }) {
   return (
     <div className="bd-block" id={`bd-${id}`}>
       <div className="bd-block-head">
         <h3>{title}</h3>
         {sub && <span>{sub}</span>}
+        {right && <div className="bd-block-right">{right}</div>}
       </div>
       {children}
     </div>

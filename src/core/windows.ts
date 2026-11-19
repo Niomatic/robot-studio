@@ -31,13 +31,16 @@ export interface CodeTarget extends CodeFile {
  * What a window of its own shows: a place, one source file — or one piece of the robot being edited by itself
  * (brief 175): a sub-assembly with what is in it, or one part alone.
  */
-export type WindowView = { place: Place } | { file: CodeFile } | { assembly: string } | { part: string };
+export type WindowView = { place: Place } | { file: CodeFile } | { assembly: string } | { part: string } | { drawing: string };
+
+/** A made part's manufacturing drawing, seen and edited by itself (brief 211): it takes no place out of the main window. */
+export const isDrawing = (view: WindowView | null): view is { drawing: string } => !!view && 'drawing' in view;
 
 /** A view that edits a piece of the robot: it belongs to the Robot place, and takes no place out of the main window. */
 export const isEditor = (view: WindowView | null): view is { assembly: string } | { part: string } => !!view && ('assembly' in view || 'part' in view);
 
 export interface StudioWindow {
-  /** The name of its view: "place:schematic", "file:U1:main.ino", "assembly:A3", "part:U1". */
+  /** The name of its view: "place:schematic", "file:U1:main.ino", "assembly:A3", "part:U1", "drawing:custom.arm". */
   id: string;
   view: WindowView;
 }
@@ -48,12 +51,15 @@ export const MAIN_WINDOW = 'main';
 export const MAX_WINDOWS = 12;
 
 const PART_ID = /^[A-Za-z0-9_-]{1,40}$/;
+/** A module id: letters, digits, dots, dashes. */
+const MODULE_ID = /^[A-Za-z0-9_.-]{1,120}$/;
 /** A file name as a controller has them: no control characters, not too long. */
 const validPath = (path: string) => path.length > 0 && path.length <= 200 && !/[\u0000-\u001f]/.test(path);
 
 export function viewKey(view: WindowView): string {
   if ('place' in view) return `place:${view.place}`;
   if ('file' in view) return `file:${view.file.partId}:${view.file.path}`;
+  if ('drawing' in view) return `drawing:${view.drawing}`;
   return 'assembly' in view ? `assembly:${view.assembly}` : `part:${view.part}`;
 }
 
@@ -67,6 +73,7 @@ export function parseView(key: unknown): WindowView | null {
   // Ids are checked for their form only: whether the project has such a thing is asked where the project is.
   if (key.startsWith('assembly:')) return PART_ID.test(key.slice(9)) ? { assembly: key.slice(9) } : null;
   if (key.startsWith('part:')) return PART_ID.test(key.slice(5)) ? { part: key.slice(5) } : null;
+  if (key.startsWith('drawing:')) return MODULE_ID.test(key.slice(8)) ? { drawing: key.slice(8) } : null;
   if (!key.startsWith('file:')) return null;
   const cut = key.indexOf(':', 5);
   const partId = key.slice(5, cut);

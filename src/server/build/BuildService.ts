@@ -1,8 +1,9 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
-import { BUILD_STEPS, LEGACY_STEP, MANIFEST, README, STEP_FOLDER, assemblyText, benchText, boardFiles, bringUpText, buildFolderName, buildPlan, controllersOf, howToText, programFolder, readmeText, shoppingCsv, shoppingPdf, type BuildExport, type BuildPlan, type BuildState, type BuildStepId, type WrittenFile } from '@core/build';
+import { BUILD_STEPS, LEGACY_STEP, MAKE_FORMATS, MANIFEST, README, STEP_FOLDER, assemblyText, benchText, boardFiles, bringUpText, buildFolderName, buildPlan, controllersOf, howToText, programFolder, readmeText, shoppingCsv, shoppingPdf, type BuildExport, type BuildPlan, type BuildState, type BuildStepId, type WrittenFile } from '@core/build';
 import { extensionPath } from '@core/extensions';
 import { generatePinMap } from '@core/pinmap';
+import type { BoardFiles } from '../board/BoardFiles';
 import type { BoardService } from '../board/BoardService';
 import { zipFiles } from '../board/zip';
 import type { FirmwareService } from '../firmware/FirmwareService';
@@ -31,7 +32,7 @@ export class BuildService {
   private last: BuildExport | null = null;
   private running = false;
 
-  constructor(private store: ProjectStore, private solids: SolidService, private board: BoardService, private firmware: FirmwareService, private exportsDir: string, private drawings: DrawingService) {}
+  constructor(private store: ProjectStore, private solids: SolidService, private board: BoardService, private firmware: FirmwareService, private exportsDir: string, private drawings: DrawingService, private boardFiles?: BoardFiles) {}
 
   get state(): BuildState {
     return { folder: this.folder(), chosen: this.parent !== null, last: this.last?.folder === this.folder() ? this.last : null };
@@ -137,8 +138,21 @@ export class BuildService {
         const f = boardFiles(plan, board);
         const { gerbers, tables, warnings: problems } = await this.board.fabricationFiles(board.id);
         warnings.push(...problems.map((w) => `${board.name}: ${w}`));
-        for (const [name, text] of Object.entries(gerbers)) put('boards', inStep('boards', `${f.gerbers}${name}`), text);
-        put('boards', inStep('boards', f.zip), zipFiles(gerbers));
+        // KiCad's own files when it is found (brief 211): its Gerbers with the pours filled, ODB++, IPC-2581, the test netlist, the project.
+        const native = this.boardFiles ? await this.boardFiles.kicadFiles(board.id) : { files: {}, warnings: [] };
+        warnings.push(...native.warnings.map((w) => `${board.name}: ${w}`));
+        const copy = (from: string, rel: string) => {
+          copyFileSync(from, at(inStep('boards', rel)));
+          written.push({ path: inStep('boards', rel), step: 'boards', bytes: statSync(from).size });
+        };
+        if (native.gerberDir) for (const name of readdirSync(native.gerberDir)) copy(join(native.gerberDir, name), `${f.gerbers}${name}`);
+        else for (const [name, text] of Object.entries(gerbers)) put('boards', inStep('boards', `${f.gerbers}${name}`), text);
+        if (native.files.gerber) copy(native.files.gerber, f.zip);
+        else put('boards', inStep('boards', f.zip), zipFiles(gerbers));
+        for (const [format, rel] of [['odb', f.odb], ['ipc2581', f.ipc2581], ['netlist', f.netlist], ['kicad', f.project]] as const) {
+          const from = native.files[format];
+          if (from) copy(from, rel);
+        }
         // The parts list and the positions are for whoever solders it; the stack-up goes to the board house with the layers.
         for (const [name, text] of Object.entries(tables)) put('boards', inStep('boards', `${board.folder}/${name === 'stackup.json' ? 'fabrication' : 'assembly'}/${name}`), text);
         put('boards', inStep('boards', f.bringUp), bringUpText(board));
@@ -178,21 +192,24 @@ export class BuildService {
     }
   }
 
-  /** Each made part in the formats of its process, through the CAD kernel: its solid, its outline when it is cut from sheet, and its drawing. */
+  /** Each made part in the formats of its process, through the CAD kernel: its solid or its mesh, its outline when it is cut from sheet, and its drawing. */
   private async writeMake(plan: BuildPlan, at: (path: string) => string, written: WrittenFile[], warnings: string[]): Promise<void> {
     for (const group of plan.make) {
       for (const item of group.items) {
         if (!item.formats.length) warnings.push(`${item.name} is drawn from simple shapes, not as an exact solid, so no file was written for it.`);
+        // A circuit board's files are its board's: the boards step writes them.
+        if (item.boardId) continue;
         for (const format of item.formats) {
-          const path = `${group.shop}/${item.file}.${format}`;
+          const path = `${group.shop}/${item.file}${MAKE_FORMATS[format].ext}`;
           let bytes: number;
-          if (format === 'pdf') ({ bytes } = await this.drawings.export(item.moduleId, 'pdf', at(path)));
-          else if (format === 'dxf') {
+          if (format === 'pdf' || format === 'drawing-dxf') ({ bytes } = await this.drawings.export(item.moduleId, format === 'pdf' ? 'pdf' : 'dxf', at(path)));
+          else if (format === 'dxf' || format === 'svg') {
             // A part that is more than its outline is still written, and says what the outline leaves out.
-            const cut = await this.drawings.outline(item.moduleId, at(path));
+            const cut = await this.drawings.outline(item.moduleId, at(path), format);
             bytes = cut.bytes;
-            if (cut.warning) warnings.push(cut.warning);
-          } else ({ bytes } = await this.solids.export(item.moduleId, format, at(path)));
+            if (cut.warning && format === 'dxf') warnings.push(cut.warning);
+          } else if (format === 'stl' || format === '3mf' || format === 'step') ({ bytes } = await this.solids.export(item.moduleId, format, at(path)));
+          else continue;
           written.push({ path: `${STEP_FOLDER.make}/${path}`, step: 'make', bytes });
         }
       }

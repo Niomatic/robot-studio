@@ -118,3 +118,22 @@ export function describeGroup(g: HoleGroup): string {
   const by = g.made_by && !(g.thread && g.made_by.op === 'thread') ? ` · ${MAKING_OP[g.made_by.op].label.toLowerCase()}` : '';
   return `${g.places.length > 1 ? `${g.places.length}× ` : ''}${size}${run}${thread}${by}${t?.ra_um ? ` · Ra ${t.ra_um}` : ''}${t?.note ? ` · ${t.note}` : ''}`;
 }
+
+/**
+ * A group as its call-out on a view says it (brief 211): the size and how far on the first line — "A · 4× Ø3.2 H12
+ * through" —, its limits, thread, step and notes on a second, so that a call-out stays short beside the part.
+ */
+export function calloutText(g: HoleGroup): string {
+  const t = g.tolerance;
+  const size = g.thread ? g.thread.name : `Ø${g.diameter}${t?.fit ? ` ${t.fit}` : ''}`;
+  const run = g.kind === 'shaft' ? ` boss × ${g.length} long` : g.through ? ' through' : ` × ${g.length} deep`;
+  const first = `${g.tag} · ${g.places.length > 1 ? `${g.places.length}× ` : ''}${size}${run}`;
+  const more = [
+    !g.thread && t && g.limits ? `(${formatLimits(g.limits)})` : '',
+    g.thread ? `${g.thread.depth ? `thread ${g.thread.depth} deep · ` : ''}${g.kind === 'hole' ? `tap drill Ø${g.thread.tap_drill}` : ''}` : '',
+    g.made_by && !(g.thread && g.made_by.op === 'thread') ? MAKING_OP[g.made_by.op].label.toLowerCase() : '',
+    t?.ra_um ? `Ra ${t.ra_um}` : '',
+    t?.note ?? '',
+  ].filter(Boolean);
+  return more.length ? `${first}\n${more.join(' · ')}` : first;
+}

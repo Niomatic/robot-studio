@@ -11,6 +11,7 @@ import { applyGroupCommand, type GroupCommand } from './commands/groups';
 import { applyJointCommand, type JointCommand } from './commands/joints';
 import { applyMateCommand, type MateCommand } from './commands/mates';
 import { applyModuleCommand, type ModuleCommand } from './commands/modules';
+import { applyDrawingCommand, type DrawingCommand } from './commands/drawing';
 import { applyMotionCommand, type MotionCommand } from './commands/motions';
 import { applyNetCommand, type NetCommand } from './commands/nets';
 import { applyPartCommand, type PartCommand } from './commands/parts';
@@ -59,7 +60,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AnnotationCommand | AssemblyCommand | AssemblyStepsCommand | BoardCommand | BoardRobotCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand | SchematicWriteCommand;
+export type Command = AnnotationCommand | AssemblyCommand | AssemblyStepsCommand | BoardCommand | BoardRobotCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | DrawingCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand | SchematicWriteCommand;
 
 export type CommandType = Command['type'];
 
@@ -219,6 +220,12 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'module.tolerances':
     case 'module.making':
       result = applyModuleCommand(p, cmd, library);
+      break;
+    case 'drawing.sheet':
+    case 'drawing.item':
+    case 'drawing.remove':
+    case 'drawing.annotation':
+      result = applyDrawingCommand(p, cmd, library);
       break;
 
     case 'pcb.board':

@@ -1,12 +1,11 @@
 import { CircleCheck, Crosshair, FlaskConical, Loader, Ruler, Slice, TriangleAlert } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { refRanges, type MakeGroup, type MakeItem, type PartFit } from '@core/build';
 import { TOLERANCE_CLASS_LABEL } from '@core/drawing/tolerance';
 import { MAKING_OP } from '@core/making';
 import { materialSettingFor, materialValuesText, slotText } from '@core/materialSettings';
 import type { ModuleDef } from '@core/types';
 import type { Machine } from '@core/workshop';
-import { DrawingDialog } from '@/features/inspector/sections/Drawing';
 import { useApp } from '@/state/store';
 import { SimulateButton, SliceLine, sliceParts, useSliceOf, useSlicing } from '@/features/build/workshop/SliceBar';
 import { OP_ICON } from './ops';
@@ -21,7 +20,6 @@ const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g >
 export function PartSpec({ item, group, def, fit, machine, printer }: { item: MakeItem; group: MakeGroup; def?: ModuleDef; fit?: PartFit; machine?: Machine; printer?: Machine }) {
   const select = useApp((s) => s.select);
   const setWorkspace = useApp((s) => s.setWorkspace);
-  const [drawing, setDrawing] = useState(false);
   return (
     <div className="mk-spec">
       <section className="mk-spec-col">
@@ -106,13 +104,12 @@ export function PartSpec({ item, group, def, fit, machine, printer }: { item: Ma
             <Crosshair size={13} /> Show in the robot
           </button>
           {def && item.formats.includes('pdf') && (
-            <button className="btn sm ghost" onClick={() => setDrawing(true)}>
+            <button className="btn sm ghost" onClick={() => useApp.getState().openWindow({ drawing: def.id })}>
               <Ruler size={13} /> Its drawing
             </button>
           )}
         </div>
       </section>
-      {drawing && def && <DrawingDialog def={def} onClose={() => setDrawing(false)} />}
     </div>
   );
 }

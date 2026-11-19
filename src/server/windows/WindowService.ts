@@ -66,7 +66,7 @@ export class WindowService extends EventEmitter {
   /** Takes a view out into a window of its own; one that is out already comes forward. */
   open(key: unknown, atCursor = false): StudioWindow {
     const view = parseView(key);
-    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic"), a source file ("file:U1:main.ino"), a sub-assembly ("assembly:A3") or a part ("part:U1").');
+    if (!view) throw new Error('Not something a window can show: name a place ("place:schematic"), a source file ("file:U1:main.ino"), a sub-assembly ("assembly:A3"), a part ("part:U1") or a made part\'s drawing ("drawing:custom.arm").');
     const id = viewKey(view);
     if (!this.list.some((w) => w.id === id)) {
       if ('place' in view && !fallbackPlace([...heldPlaces(this.list), view.place])) throw new Error('One place has to stay in the main window.');
@@ -78,6 +78,10 @@ export class WindowService extends EventEmitter {
         if (part.route) throw new Error(`${view.part} is a wire: it has no shape of its own to edit — its details say what it is.`);
         const board = this.store.project.customModules.find((def) => def.id === part.moduleId)?.board;
         if (board) throw new Error(`${view.part} is board ${board.id} as its PCB makes it: it is edited in the PCB place (set_ui_state workspace "pcb", boardId "${board.id}").`);
+      }
+      if ('drawing' in view) {
+        const def = this.store.project.customModules.find((m) => m.id === view.drawing);
+        if (!def?.manufacturing || def.board || !def.solid) throw new Error(`"${view.drawing}" has no manufacturing drawing: only a part made here with an exact solid has one (a circuit board is made from its PCB).`);
       }
       if (this.list.length >= MAX_WINDOWS) throw new Error(`${MAX_WINDOWS} windows are open already: close one first.`);
     }
@@ -130,6 +134,8 @@ export class WindowService extends EventEmitter {
       this.store.setUi({ workspace: view.place }, 'window');
       return this.focus(MAIN_WINDOW);
     }
+    // A drawing goes back to where its part is made.
+    if ('drawing' in view) return this.show('build', { origin: 'window', focus: true });
     // What was edited by itself is shown in the robot again: the sub-assembly opened, or the part selected.
     this.show('assembly', { origin: 'window', focus: true });
     this.store.setUi('assembly' in view ? { focus: view.assembly } : { selection: [view.part] }, 'window');

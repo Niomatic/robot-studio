@@ -28,6 +28,7 @@ import { registerRunTools } from './mcp/runTools';
 import { registerSerialTools } from './mcp/serialTools';
 import { registerClearanceTools } from './mcp/clearanceTools';
 import { registerDrawingTools } from './mcp/drawingTools';
+import type { BoardFiles } from './board/BoardFiles';
 import { registerKicadTools } from './mcp/kicadTools';
 import { registerLanguageTools } from './mcp/languageTools';
 import { registerAnalysisTools } from './mcp/analysisTools';
@@ -147,6 +148,8 @@ export interface McpContext {
   physics: PhysicsAnalyzer;
   firmware: FirmwareService;
   kicad?: KicadService;
+  /** A board's files one at a time (brief 211). */
+  boardFiles?: BoardFiles;
   clearance?: ClearanceService;
   /** Manufacturing drawings of solid parts; absent in tests that build a context without them. */
   drawings?: DrawingService;
@@ -296,7 +299,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPcbRuleTools(tool, ctx, run);
   registerPcbOutlineTools(tool, run);
   if (ctx.nativeRouter) registerPnsTools(tool, ctx.nativeRouter);
-  if (ctx.kicad) registerKicadTools(tool, ctx.kicad);
+  if (ctx.kicad) registerKicadTools(tool, ctx.kicad, ctx.boardFiles);
   registerAnalysisTools(tool, ctx);
   registerBuildTools(tool, ctx);
   if (ctx.workshop) registerWorkshopTools(tool, ctx, ctx.workshop);

@@ -18,17 +18,20 @@ export const placeScope = (workspace: Workspace): HistoryScope => workspace === 
 
 /** A history's name, as a person reads it. */
 export function scopeName(scope: HistoryScope): string {
+  if (scope.startsWith('edit:drawing:')) return `the drawing of ${scope.slice(13)}`;
   if (scope.startsWith('edit:')) return `the editor of ${scope.split(':').slice(2).join(':')}`;
   return PLACE_NAMES[scope] ?? scope;
 }
 
 /** Whether a scope is one a window may name. */
-export const isHistoryScope = (scope: unknown): scope is HistoryScope => typeof scope === 'string' && (Object.hasOwn(PLACE_NAMES, scope) || /^edit:(assembly|part):[^:]{1,120}$/.test(scope));
+export const isHistoryScope = (scope: unknown): scope is HistoryScope => typeof scope === 'string' && (Object.hasOwn(PLACE_NAMES, scope) || /^edit:(assembly|part|drawing):[^:]{1,120}$/.test(scope));
 
 /** Where a change that names no place belongs — an agent's, a service's: the place that works on what it changes. */
 export function scopeOfCommand(command: Command): HistoryScope {
   const type = command.type;
   if (type.startsWith('pcb.')) return 'pcb';
+  // A drawing has a history of its own, its editor's (brief 211).
+  if (type.startsWith('drawing.')) return `edit:drawing:${(command as { id: string }).id}`;
   if (type.startsWith('schematic.') || type.startsWith('net.') || type.startsWith('board.') || type === 'part.swap') return 'schematic';
   if (type.startsWith('firmware.')) return 'code';
   if (type.startsWith('motion.')) return 'motion';

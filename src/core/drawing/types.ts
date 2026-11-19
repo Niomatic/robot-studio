@@ -58,15 +58,21 @@ export interface DrawingGeometry {
 /** The kinds of line on a drawing (ISO 128): outlines thick, the rest thin; hidden edges dashed, centre lines in long and short dashes. */
 export type Stroke = 'visible' | 'hidden' | 'centre' | 'thin' | 'frame';
 
-/** One thing drawn on a sheet. Sheet coordinates are mm from the bottom-left corner, +y up; angles in degrees, counter-clockwise. */
-export type Mark =
+/**
+ * One thing drawn on a sheet. Sheet coordinates are mm from the bottom-left corner, +y up; angles in degrees,
+ * counter-clockwise. `owner` says what it belongs to, for an editor that picks it (brief 211): "view:main" (its
+ * outline), "auto:<key>" (a dimension the drawing made itself), "item:<id>" (one a person or an agent added), "sheet".
+ * The file writers do not read it.
+ */
+export type Mark = (
   | { kind: 'line'; a: Vec2; b: Vec2; stroke: Stroke }
   | { kind: 'arc'; c: Vec2; r: number; from: number; to: number; stroke: Stroke }
   | { kind: 'poly'; points: Vec2[]; stroke: Stroke }
   /** A filled shape: an arrowhead. */
   | { kind: 'fill'; points: Vec2[] }
   /** Text standing on `at`: its left end, its middle or its right end there. `turn` turns it about that point. */
-  | { kind: 'text'; at: Vec2; text: string; size: number; anchor?: 'middle' | 'end'; bold?: boolean; turn?: number };
+  | { kind: 'text'; at: Vec2; text: string; size: number; anchor?: 'middle' | 'end'; bold?: boolean; turn?: number }
+) & { owner?: string };
 
 export interface Sheet {
   width: number;

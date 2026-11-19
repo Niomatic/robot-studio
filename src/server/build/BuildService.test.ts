@@ -51,8 +51,9 @@ describe('the build folder', () => {
     const paths = done.files.map((f) => f.path);
     for (const path of [
       '2-make/3d-print/bracket_x2.stl',
+      '2-make/3d-print/bracket_x2.3mf',
       '2-make/3d-print/bracket_x2.step',
-      '2-make/3d-print/bracket_x2.pdf',
+      '2-make/3d-print/bracket_x2-drawing.pdf',
       '3-boards/pcb1-main-board/fabrication/build-bot-pcb1-gerbers.zip',
       '3-boards/pcb1-main-board/fabrication/stackup.json',
       '3-boards/pcb1-main-board/assembly/bom.csv',
@@ -74,7 +75,7 @@ describe('the build folder', () => {
     expect(readFileSync(join(folder, '1-buy/shopping-list.pdf'), 'latin1').startsWith('%PDF-1.4')).toBe(true);
     expect(readFileSync(join(folder, '2-make/3d-print/bracket_x2.step'), 'utf8')).toContain('ISO-10303-21');
     // The part's drawing goes with its solid: what a workshop is handed.
-    expect(readFileSync(join(folder, '2-make/3d-print/bracket_x2.pdf'), 'latin1').startsWith('%PDF-1.4')).toBe(true);
+    expect(readFileSync(join(folder, '2-make/3d-print/bracket_x2-drawing.pdf'), 'latin1').startsWith('%PDF-1.4')).toBe(true);
     // Nothing was compiled, so only sources went in — and it says so.
     expect(done.warnings.some((w) => /not been compiled/.test(w))).toBe(true);
     expect(JSON.parse(readFileSync(join(folder, 'build.json'), 'utf8')).files.length).toBe(done.files.length);

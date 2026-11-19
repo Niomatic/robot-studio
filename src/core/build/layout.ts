@@ -1,6 +1,6 @@
 import { extensionPath } from '../extensions';
 import type { BoardPlan } from './boards';
-import { slug } from './make';
+import { MAKE_FORMATS, slug } from './make';
 import { controllersOf, type BuildPlan, type BuildStepId } from './plan';
 import type { ProgramItem } from './program';
 
@@ -11,8 +11,8 @@ import type { ProgramItem } from './program';
  *   <robot>-build/
  *     README.txt, build.json
  *     1-buy/shopping-list.pdf, shopping-list.csv
- *     2-make/<shop>/<part>_x<qty>.stl|step|dxf|pdf, bench-work.txt
- *     3-boards/<board>/fabrication/<robot>-gerbers.zip, gerbers/…
+ *     2-make/<shop>/<part>_x<qty>.stl|3mf|step|dxf|svg, …-drawing.pdf|dxf, bench-work.txt
+ *     3-boards/<board>/fabrication/<robot>-gerbers.zip, gerbers/…, ODB++, IPC-2581, IPC-D-356 (with KiCad)
  *                     /assembly/bom.csv, positions.csv
  *                     /test/bring-up.txt
  *                     /program/<id>-<board>/HOW-TO.txt, <sketch>/<sources + pins.h>, compiled/
@@ -46,7 +46,11 @@ export const programFolder = (plan: BuildPlan, item: ProgramItem): string => {
 };
 
 /** The file names of one board's fabrication, as its folder holds them. */
-export const boardFiles = (plan: BuildPlan, board: BoardPlan) => ({ zip: `${board.folder}/fabrication/${plan.slug}-${slug(board.id)}-gerbers.zip`, gerbers: `${board.folder}/fabrication/gerbers/`, bom: `${board.folder}/assembly/bom.csv`, positions: `${board.folder}/assembly/positions.csv`, bringUp: `${board.folder}/test/bring-up.txt`, kicad: `${board.folder}/${slug(board.name)}.kicad_pcb` });
+export const boardFiles = (plan: BuildPlan, board: BoardPlan) => {
+  const base = `${board.folder}/fabrication/${plan.slug}-${slug(board.id)}`;
+  // ODB++, IPC-2581, the test netlist and the KiCad project are written by KiCad (brief 211): absent when it is not found.
+  return { zip: `${base}-gerbers.zip`, gerbers: `${board.folder}/fabrication/gerbers/`, odb: `${base}-odb.zip`, ipc2581: `${base}-ipc2581.xml`, netlist: `${base}-netlist.d356`, project: `${board.folder}/${slug(board.name)}-kicad.zip`, bom: `${board.folder}/assembly/bom.csv`, positions: `${board.folder}/assembly/positions.csv`, bringUp: `${board.folder}/test/bring-up.txt`, kicad: `${board.folder}/${slug(board.name)}.kicad_pcb` };
+};
 
 export function plannedFiles(plan: BuildPlan): PlannedFile[] {
   const files: PlannedFile[] = [
@@ -60,7 +64,8 @@ export function plannedFiles(plan: BuildPlan): PlannedFile[] {
     add('buy', 'shopping-list.csv', 'What to buy, every designator');
   }
   for (const group of plan.make) {
-    for (const item of group.items) for (const format of item.formats) add('make', `${group.shop}/${item.file}.${format}`, `${item.name}, ${item.quantity} ×`);
+    // A circuit board's files are its board's (step 3): Make names them, the boards step writes them.
+    for (const item of group.items) for (const format of item.boardId ? [] : item.formats) add('make', `${group.shop}/${item.file}${MAKE_FORMATS[format].ext}`, `${item.name}, ${item.quantity} ×`);
   }
   if (plan.bench.length) add('make', 'bench-work.txt', 'What is done to the parts after the machines, and the tools it takes');
   for (const board of plan.boards) {
@@ -68,6 +73,10 @@ export function plannedFiles(plan: BuildPlan): PlannedFile[] {
     const f = boardFiles(plan, board);
     add('boards', f.zip, 'Gerber layers and drill file: upload this');
     add('boards', f.gerbers, 'One Gerber file per layer, and the drill file');
+    add('boards', f.odb, 'The board as ODB++, for houses that take it (with KiCad)');
+    add('boards', f.ipc2581, 'The board as IPC-2581, the open standard (with KiCad)');
+    add('boards', f.netlist, 'The netlist a bare board is tested by, IPC-D-356 (with KiCad)');
+    add('boards', f.project, 'The board as a KiCad project — Altium Designer imports it (with KiCad)');
     add('boards', f.bom, 'The parts on the board');
     add('boards', f.positions, 'Where each part sits (pick and place)');
     add('boards', f.bringUp, 'What to check before the board goes into the robot');

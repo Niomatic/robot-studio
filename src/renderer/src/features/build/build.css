@@ -74,6 +74,7 @@
 .bd-block-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
 .bd-block-head h3 { margin: 0; font-size: 13px; font-weight: 650; }
 .bd-block-head span { font-size: 12px; color: var(--text-3); }
+.bd-block-right { margin-left: auto; align-self: center; }
 
 .bd-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .bd-table th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }

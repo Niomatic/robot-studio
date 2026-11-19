@@ -48,8 +48,8 @@ function refuseBoard(p: Project, id: string): void {
 
 const TOLERANCE_FIELDS = ['tolerance', 'ra_um', 'finish', 'revision', 'tolerances'] as const;
 
-/** The tolerance fields of a part's manufacturing data, and nothing else of it. */
-const kept = (made: Manufacturing | undefined): Partial<Manufacturing> => Object.fromEntries(TOLERANCE_FIELDS.filter((k) => made?.[k] !== undefined).map((k) => [k, made![k]]));
+/** The tolerance fields of a part's manufacturing data and its drawing's setup (brief 211), and nothing else of it. */
+const kept = (made: Manufacturing | undefined): Partial<Manufacturing> => ({ ...Object.fromEntries(TOLERANCE_FIELDS.filter((k) => made?.[k] !== undefined).map((k) => [k, made![k]])), ...(made?.drawing ? { drawing: made.drawing } : {}) });
 /** What it is cut from and how it is made, where it says so. */
 const routed = (made: Manufacturing): Partial<Manufacturing> => ({ ...(made.stock ? { stock: made.stock } : {}), ...(made.steps ? { steps: made.steps } : {}), ...(made.print ? { print: made.print } : {}) });
 

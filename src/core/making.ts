@@ -1,3 +1,4 @@
+import { normalizeSetup } from './drawing/setup';
 import { normalizeTolerances } from './drawing/tolerance';
 import { isFiniteVec3 } from './math';
 import { normalizePrint, printText } from './printing';
@@ -104,6 +105,8 @@ export function normalizeManufacturing(raw: any): Manufacturing {
     ...(raw.note ? { note: String(raw.note) } : {}),
     ...normalizeTolerances(raw),
   };
+  const drawing = normalizeSetup(raw.drawing);
+  if (drawing) out.drawing = drawing;
   if (raw.stock !== undefined && raw.stock !== null) out.stock = normalizeStock(raw.stock);
   if (raw.print !== undefined && raw.print !== null) {
     if (process !== '3d-print') throw new Error(`print holds the settings of a 3D print, and this part's process is ${PROCESS_LABEL[process]}.`);

@@ -1,8 +1,7 @@
 import { Download, PencilRuler, Ruler } from 'lucide-react';
-import { useState } from 'react';
 import { PROCESS_LABEL, type ManufacturingProcess, type ModuleDef } from '@core/types';
 import { request, useApp } from '@/state/store';
-import { DrawingDialog, ToleranceRows } from './Drawing';
+import { ToleranceRows } from './Drawing';
 import '../inspector.css';
 
 /** The processes a part can be made by, in the words of the tiles. "Other" has no tile: it is named in the table. */
@@ -18,7 +17,6 @@ export function HowMade({ def }: { def: ModuleDef }) {
   const made = def.manufacturing!;
   const count = useApp((s) => s.project!.parts.filter((p) => p.moduleId === def.id).length);
   const setWorkspace = useApp((s) => s.setWorkspace);
-  const [drawing, setDrawing] = useState(false);
   const { desktop, needsDesktop, save, saveOutline } = useMadeFiles(def);
   const sheet = made.process === 'laser-cut' || made.process === 'sheet-metal';
   return (
@@ -81,7 +79,7 @@ export function HowMade({ def }: { def: ModuleDef }) {
               <Download size={13} /> DXF
             </button>
           )}
-          <button className="btn sm" title="Its manufacturing drawing: views, sizes, holes and tolerances" onClick={() => setDrawing(true)}>
+          <button className="btn sm" title="Its manufacturing drawing: views, sizes, holes and tolerances" onClick={() => useApp.getState().openWindow({ drawing: def.id })}>
             <Ruler size={13} /> Drawing
           </button>
           {def.parametric && (
@@ -91,7 +89,6 @@ export function HowMade({ def }: { def: ModuleDef }) {
           )}
         </div>
       )}
-      {drawing && <DrawingDialog def={def} onClose={() => setDrawing(false)} />}
     </div>
   );
 }

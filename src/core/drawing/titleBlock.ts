@@ -1,5 +1,5 @@
 import type { Projection, Vec2 } from '../types';
-import { FRAME, NOTES, SHEET, TITLE } from './layout';
+import { SHEET, type Paper } from './layout';
 import { fitText, wrapText } from './text';
 import type { Mark } from './types';
 
@@ -19,11 +19,13 @@ export interface TitleFields {
   project: string;
   scale: string;
   date: string;
+  /** Who drew it (brief 211). */
+  drawn: string;
 }
 
 const LABEL = 1.7;
 const VALUE = 3;
-const ROW = TITLE.height / 3;
+const ROW = SHEET.title.height / 3;
 
 const box = (x: number, y: number, w: number, h: number, stroke: 'frame' | 'thin'): Mark => ({ kind: 'poly', points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], stroke });
 
@@ -55,10 +57,10 @@ function projectionSymbol(c: Vec2, projection: Projection): Mark[] {
   ];
 }
 
-export function titleBlock(f: TitleFields, projection: Projection): Mark[] {
-  const { x, y, width } = TITLE;
+export function titleBlock(f: TitleFields, projection: Projection, paper: Paper = SHEET): Mark[] {
+  const { x, y, width, height } = paper.title;
   const rows: [string, string, number, boolean?][][] = [
-    [['Project', f.project, 50], ['Scale', f.scale, 22], ['Projection', '', 34], ['Units', 'mm', 16], ['Date', f.date, 30], ['Sheet', `${SHEET.name} · 1 / 1`, 28]],
+    [['Project', f.project, 40], ['Drawn by', f.drawn, 26], ['Scale', f.scale, 20], ['Projection', '', 30], ['Units', 'mm', 14], ['Date', f.date, 24], ['Sheet', `${paper.name} · 1 / 1`, 26]],
     [['Material', f.material, 36], ['Process', f.process, 30], ['General tolerance', f.tolerance, 34], ['Surface', f.surface, 34], ['Mass', f.mass, 26], ['In the robot', f.quantity, 20]],
     [['Title', f.title, 95, true], ['Drawing number', f.number, 65], ['Revision', f.revision, 20]],
   ];
@@ -71,16 +73,17 @@ export function titleBlock(f: TitleFields, projection: Projection): Mark[] {
       cx += w;
     }
   }
-  return [...marks, box(x, y, width, TITLE.height, 'frame')];
+  return [...marks, box(x, y, width, height, 'frame')];
 }
 
-export const frame = (): Mark[] => [box(FRAME.x0, FRAME.y0, FRAME.x1 - FRAME.x0, FRAME.y1 - FRAME.y0, 'frame')];
+export const frame = (paper: Paper = SHEET): Mark[] => [box(paper.frame.x0, paper.frame.y0, paper.frame.x1 - paper.frame.x0, paper.frame.y1 - paper.frame.y0, 'frame')];
 
 /**
  * A numbered list under a heading — the notes, or the steps of how the part is made — each line broken to the
  * width of its place (`x0` … `x1` of the notes' room). What does not fit is left out and said so in the last line.
  */
-export function notes(lines: string[], heading = 'NOTES', x0: number = NOTES.x0, x1: number = NOTES.x1): Mark[] {
+export function notes(lines: string[], heading = 'NOTES', x0: number = SHEET.notes.x0, x1: number = SHEET.notes.x1, paper: Paper = SHEET): Mark[] {
+  const NOTES = paper.notes;
   const size = 2.3;
   const step = 3.3;
   const marks: Mark[] = [{ kind: 'text', at: [x0, NOTES.y1 - 2.5], text: heading, size: 2.5, bold: true }];

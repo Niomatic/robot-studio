@@ -1,9 +1,8 @@
 import { Circle, CircleDot, Download, FileAxis3d, FileBox, PencilRuler, Ruler, ScrollText, SquareDashed } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { TOLERANCE_CLASSES, TOLERANCE_CLASS_LABEL, featureLimits, formatLimits, generalTolerance } from '@core/drawing/tolerance';
 import { MAKING_OP, describeRef, stockText } from '@core/making';
 import { PROCESS_LABEL, type ModuleDef, type ToleranceClass } from '@core/types';
-import { DrawingDialog } from '@/features/inspector/sections/Drawing';
 import { useMadeFiles } from '@/features/inspector/sections/HowMade';
 import { Specs } from '@/features/inspector/sections/Specs';
 import { dispatch, useApp } from '@/state/store';
@@ -37,7 +36,6 @@ export function Making({ def }: { def: ModuleDef }) {
   // Only a part of this project can be changed; a library part shows what it carries.
   const own = useApp((s) => s.project!.customModules.some((m) => m.id === def.id));
   const setWorkspace = useApp((s) => s.setWorkspace);
-  const [drawing, setDrawing] = useState(false);
   const { desktop, needsDesktop, save, saveOutline } = useMadeFiles(def);
   const ProcessIcon = PROCESS_ICON[made.process];
   const material = materialFacts(made.material);
@@ -101,7 +99,7 @@ export function Making({ def }: { def: ModuleDef }) {
             <FileTile icon={<FileBox size={17} />} name="STL" what="A mesh, for 3D printing" disabled={!desktop} title={needsDesktop} onClick={() => void save('stl')} />
             <FileTile icon={<FileAxis3d size={17} />} name="STEP" what="The exact solid, for CNC or CAD" disabled={!desktop} title={needsDesktop} onClick={() => void save('step')} />
             {sheet && <FileTile icon={<ScrollText size={17} />} name="DXF" what="The outline a laser cuts by, 1 : 1" disabled={!desktop} title={needsDesktop} onClick={() => void saveOutline()} />}
-            <FileTile icon={<Ruler size={17} />} name="Drawing" what="Views, sizes, holes, tolerances" onClick={() => setDrawing(true)} />
+            <FileTile icon={<Ruler size={17} />} name="Drawing" what="Views, sizes, holes, tolerances" onClick={() => useApp.getState().openWindow({ drawing: def.id })} />
           </div>
           {def.parametric && (
             <button className="btn ghost sm" style={{ marginTop: 8 }} title="Change its numbers in Parts" onClick={() => setWorkspace('mechanical')}>
@@ -186,7 +184,6 @@ export function Making({ def }: { def: ModuleDef }) {
       )}
 
       {Object.keys(def.specs).length > 0 && <Specs def={def} />}
-      {drawing && <DrawingDialog def={def} onClose={() => setDrawing(false)} />}
     </>
   );
 }

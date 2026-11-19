@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { WebSocket, WebSocketServer } from 'ws';
-import type { BuildStepId } from '@core/build';
+import { MAKE_FORMATS, type BuildStepId } from '@core/build';
+import { boardById } from '@core/boards';
 import type { Command } from '@core/commands';
 import { isHistoryScope } from '@core/history';
 import { ARCHIVE_EXTENSION } from '@core/package';
@@ -35,6 +36,7 @@ import type { SchematicErcResult } from '@core/schematicErc';
 import { nativeStepSchema } from './mcp/pnsTools';
 import { exportDownloadFile } from './board/exportDownload';
 import { BuildService } from './build/BuildService';
+import { BOARD_FILE_FORMATS, BoardFiles, type BoardFileFormat } from './board/BoardFiles';
 import type { Shop } from '@core/shops';
 import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
 import { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
@@ -79,7 +81,7 @@ import { WindowService, type WindowClient } from './windows/WindowService';
 import { Jobs } from './jobs/Jobs';
 import { SettingsService } from './settings/SettingsService';
 
-export type FileKind = 'project' | 'archive' | 'step' | 'stl' | 'pdf' | 'svg' | 'dxf' | 'gcode';
+export type FileKind = 'project' | 'archive' | 'step' | 'stl' | '3mf' | 'pdf' | 'svg' | 'dxf' | 'zip' | 'xml' | 'd356' | 'gcode';
 
 /** Native capabilities supplied by the desktop shell. All optional: the server also runs headless. */
 export interface ServerHooks {
@@ -193,6 +195,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const zones = new ZoneFillService(store, eda, { jobs });
   const drc = new DrcService(store, eda, jobs, zones);
   const kicad = new KicadService(store, eda, solids.exportsDir);
+  // A board's files one at a time (brief 211): a board house's, an assembler's, another EDA program's.
+  const boardFiles = new BoardFiles(store, board, kicad);
   const erc = new ErcService(store, jobs, join(dirname(solids.exportsDir), 'tools'));
   const kicadLibraries = new KicadLibraries(jobs, join(dirname(solids.exportsDir), 'tools'));
   // One worker thread for the pure computations too heavy for this one (brief 154).
@@ -210,7 +214,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // The projects opened lately, for the Home page and for agents.
   const recent = new RecentProjects(store, opts.dataDir);
   // Everything it takes to build the robot, written into one folder (the Build place).
-  const build = new BuildService(store, solids, board, firmware, solids.exportsDir, drawings);
+  const build = new BuildService(store, solids, board, firmware, solids.exportsDir, drawings, boardFiles);
   build.defaultParent = () => settings.values['build.folder'] ?? '';
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
   const travel = new JointSweepAnalyzer(interference);
@@ -233,7 +237,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   windows.on('change', () => boardRobot.consider());
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, boardFiles, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   // The machines of this computer's workshop, and a printer's calibrations (brief 174): not part of a project.
   const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
   mcpCtx.workshop = workshop;
@@ -669,8 +673,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       const path = await hooks.pickOpenFile(undefined, 'step');
       return path ? solids.importStep(path, {}, 'ui', { place: true, assemblyId: p?.assemblyId }) : { cancelled: true };
     },
-    'solid.export': async (p: { moduleId: string; format: 'step' | 'stl' }) => {
+    'solid.export': async (p: { moduleId: string; format: 'step' | 'stl' | '3mf' }) => {
       if (!hooks.pickSaveFile) throw new Error('Exporting files needs the desktop app.');
+      if (!['step', 'stl', '3mf'].includes(p.format)) throw new Error(`"${p.format}" is not a solid's format.`);
       const name = store.lookup(p.moduleId)?.name ?? 'part';
       const path = await hooks.pickSaveFile(`${name.replace(/[^\w\- ]+/g, '').trim() || 'part'}.${p.format}`, p.format);
       return path ? solids.export(p.moduleId, p.format, path) : { cancelled: true };
@@ -680,13 +685,25 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       const { sheet, data } = await drawings.drawing(p.moduleId);
       return { svg: sheetSvg(sheet), data };
     },
-    'drawing.export': async (p: { moduleId: string; format: DrawingFormat | 'outline' }) => {
+    // The drawing editor's (brief 211): the sheet as marks it can pick, the data, and what each view shows to snap to.
+    'drawing.view': (p: { moduleId: string }) => drawings.drawing(p.moduleId),
+    'drawing.export': async (p: { moduleId: string; format: DrawingFormat | 'outline' | 'outline-svg' }) => {
       if (!hooks.pickSaveFile) throw new Error('Exporting files needs the desktop app.');
       const name = (store.lookup(p.moduleId)?.name ?? 'part').replace(/[^\w\- ]+/g, '').trim() || 'part';
-      const kind = p.format === 'outline' ? 'dxf' : p.format;
-      const path = await hooks.pickSaveFile(`${name} ${p.format === 'outline' ? 'outline' : 'drawing'}.${kind}`, kind);
+      const outline = p.format === 'outline' || p.format === 'outline-svg';
+      const kind = p.format === 'outline' ? 'dxf' : p.format === 'outline-svg' ? 'svg' : p.format;
+      const path = await hooks.pickSaveFile(`${name} ${outline ? 'outline' : 'drawing'}.${kind}`, kind);
       if (!path) return { cancelled: true };
-      return p.format === 'outline' ? drawings.outline(p.moduleId, path) : drawings.export(p.moduleId, p.format, path);
+      return outline ? drawings.outline(p.moduleId, path, kind as 'dxf' | 'svg') : drawings.export(p.moduleId, p.format as DrawingFormat, path);
+    },
+    // A circuit board's files for a board house, an assembler or another EDA program (brief 211).
+    'board.files': async (p: { boardId?: string; format: BoardFileFormat }) => {
+      if (!hooks.pickSaveFile) throw new Error('Exporting files needs the desktop app.');
+      if (!BOARD_FILE_FORMATS.includes(p.format)) throw new Error(`"${p.format}" is not a board's format.`);
+      const name = `${store.project.name} ${boardById(store.project, p.boardId).name}`.replace(/[^\w\- ]+/g, '').trim() || 'board';
+      const ext = MAKE_FORMATS[p.format].ext;
+      const path = await hooks.pickSaveFile(`${name}${ext}`, ext.endsWith('.xml') ? 'xml' : ext.endsWith('.d356') ? 'd356' : 'zip');
+      return path ? boardFiles.write(p.boardId, p.format, path) : { cancelled: true };
     },
     // Firmware: started from the window, so no approval step — the click is the approval.
     'firmware.refresh': () => firmware.refresh(),

@@ -30,12 +30,24 @@ import { locateAutorouter, type AutorouterStatus } from '../eda/freerouting/loca
 import { fillNativeZones, needsNativeFill } from '../zones/provider';
 import { attachPcbZoneFill } from '@core/pcbZones';
 
+/** The files of a board a release job writes (brief 211): each one file in the job's folder. */
+export type BoardRelease = 'gerber' | 'odb' | 'ipc2581' | 'kicad' | 'netlist';
+
+/** Where a release job put each file; `gerberDir` holds the Gerber and drill files one by one. */
+export interface ReleaseResult {
+  files: Partial<Record<BoardRelease, string>>;
+  warnings: string[];
+  gerberDir?: string;
+}
+
 export interface KicadJob {
   id: string;
-  kind: 'erc' | 'drc' | 'fabrication' | 'model' | 'schematic';
+  kind: 'erc' | 'drc' | 'fabrication' | 'model' | 'schematic' | 'release';
   format?: 'step' | 'glb';
   /** What a schematic export writes (brief 120). */
   formats?: SchematicExportFormat[];
+  /** What a release of a board writes (brief 211). */
+  release?: BoardRelease[];
   status: 'running' | 'completed' | 'failed' | 'cancelled';
   source: DesignSnapshot['source'];
   folder: string;
@@ -74,11 +86,16 @@ export function writeSchematicFiles(folder: string, generated: Pick<GeneratedSch
 
 /** Orchestrates native KiCad on a source snapshot; never mutates the studio project. */
 export class KicadService {
-  private jobs = new Map<string, { info: KicadJob; controller: AbortController }>();
+  private jobs = new Map<string, { info: KicadJob; controller: AbortController; done: Promise<void> }>();
   /** Where schematic exports go, as last chosen; the app's exports folder until then. Not kept across restarts. */
   private exportParent: string | null = null;
 
   constructor(private store: ProjectStore, private eda: EdaApi, private exportsDir: string) {}
+
+  /** The app's exports folder. */
+  get exportsFolder(): string {
+    return this.exportsDir;
+  }
 
   /** Where a schematic export goes when no folder is given. */
   exportPlace(): { folder: string; chosen: boolean } {
@@ -131,6 +148,19 @@ export class KicadService {
     return this.start('fabrication', boardId);
   }
 
+  /**
+   * A board's files for a board house, an assembler or another EDA program (brief 211), each as one file: the Gerbers
+   * and drill files zipped, ODB++, IPC-2581, the IPC-D-356 test netlist, the KiCad project zipped. No rule check is run:
+   * that is the fabrication package's. Waits for the job and gives where each file is.
+   */
+  async release(boardId: string | undefined, formats: BoardRelease[]): Promise<ReleaseResult> {
+    const job = this.start('release', boardId, { release: [...new Set(formats)] });
+    await this.jobs.get(job.id)!.done;
+    const info = this.jobs.get(job.id)!.info;
+    if (info.status !== 'completed') throw new Error(info.error ?? `The KiCad job was ${info.status}.`);
+    return info.result as ReleaseResult;
+  }
+
   startModel(format: 'step' | 'glb', boardId?: string): KicadJob & { stale: boolean } {
     if (format !== 'step' && format !== 'glb') throw new Error('PCB model format must be step or glb.');
     return this.start('model', boardId, { format });
@@ -174,25 +204,62 @@ export class KicadService {
     return written;
   }
 
+  /** The files of a release, each one file in the job's folder; the KiCad project first, before anything else is written beside it. */
+  private async releaseFiles(job: KicadJob, board: string, pcb: Pcb, invoke: (args: string[]) => Promise<unknown>, warnings: string[]): Promise<ReleaseResult> {
+    const asked = new Set(job.release ?? []);
+    const files: Partial<Record<BoardRelease, string>> = {};
+    let gerberDir: string | undefined;
+    const out = (name: string) => join(job.folder, 'release', name);
+    mkdirSync(join(job.folder, 'release'));
+    if (asked.has('kicad')) {
+      // What the folder holds now is the project: the board, its project and rules, its local footprint library and models.
+      const project: Record<string, Buffer> = {};
+      const walk = (dir: string, rel: string) => {
+        for (const name of readdirSync(dir)) {
+          if (rel === '' && name === 'release') continue;
+          const full = join(dir, name);
+          if (statSync(full).isDirectory()) walk(full, `${rel}${name}/`);
+          else project[`robot/${rel}${name}`] = readFileSync(full);
+        }
+      };
+      walk(job.folder, '');
+      writeFileSync((files.kicad = out('kicad.zip')), zipFiles(project));
+    }
+    if (asked.has('gerber')) {
+      gerberDir = join(job.folder, 'gerbers');
+      mkdirSync(gerberDir, { recursive: true });
+      await invoke(['pcb', 'export', 'gerbers', '--layers', nativePlotLayers(pcb).join(','), '--no-protel-ext', '--output', gerberDir, board]);
+      await invoke(['pcb', 'export', 'drill', '--format', 'excellon', '--excellon-units', 'mm', '--excellon-separate-th', '--generate-map', '--map-format', 'pdf', '--output', gerberDir, board]);
+      const layers = readdirSync(gerberDir).filter((name) => /^[A-Za-z0-9_.-]+$/.test(name));
+      if (!layers.some((name) => name.endsWith('.gbr')) || !layers.some((name) => name.endsWith('.drl'))) throw new Error('KiCad returned success without the Gerber and drill files.');
+      writeFileSync((files.gerber = out('gerbers.zip')), zipFiles(Object.fromEntries(layers.map((name) => [name, readFileSync(join(gerberDir!, name))]))));
+    }
+    if (asked.has('odb')) await invoke(['pcb', 'export', 'odb', '--units', 'mm', '--output', (files.odb = out('odb.zip')), board]);
+    if (asked.has('ipc2581')) await invoke(['pcb', 'export', 'ipc2581', '--units', 'mm', '--version', 'C', '--output', (files.ipc2581 = out('ipc2581.xml')), board]);
+    if (asked.has('netlist')) await invoke(['pcb', 'export', 'ipcd356', '--output', (files.netlist = out('netlist.d356')), board]);
+    for (const path of Object.values(files)) if (!existsSync(path) || !statSync(path).size) throw new Error(`KiCad returned success without ${basename(path)}.`);
+    return { files, warnings, ...(gerberDir ? { gerberDir } : {}) };
+  }
+
   private isStale(source: DesignSnapshot['source']): boolean {
     return source.projectId !== this.store.project.id || source.revision !== this.store.rev || source.catalogHash !== catalogIdentity(this.store);
   }
 
-  private start(kind: KicadJob['kind'], boardId?: string, options: { format?: 'step' | 'glb'; formats?: SchematicExportFormat[]; folder?: () => string } = {}): KicadJob & { stale: boolean } {
+  private start(kind: KicadJob['kind'], boardId?: string, options: { format?: 'step' | 'glb'; formats?: SchematicExportFormat[]; release?: BoardRelease[]; folder?: () => string } = {}): KicadJob & { stale: boolean } {
     if ([...this.jobs.values()].some((job) => job.info.status === 'running')) throw new Error('A KiCad job is already running. Poll or cancel it before starting another.');
     const snapshot = designSnapshot(this.store, kind === 'erc' || kind === 'schematic' ? boardId : boardById(this.store.project, boardId).id);
-    const { format, formats } = options;
-    const info: KicadJob = { id: randomUUID(), kind, ...(format ? { format } : {}), ...(formats ? { formats } : {}), status: 'running', source: snapshot.source, folder: options.folder?.() ?? exportFolder(this.exportsDir, snapshot.project), startedAt: new Date().toISOString() };
+    const { format, formats, release } = options;
+    const info: KicadJob = { id: randomUUID(), kind, ...(format ? { format } : {}), ...(formats ? { formats } : {}), ...(release ? { release } : {}), status: 'running', source: snapshot.source, folder: options.folder?.() ?? exportFolder(this.exportsDir, snapshot.project), startedAt: new Date().toISOString() };
     const controller = new AbortController();
-    this.jobs.set(info.id, { info, controller });
-    while (this.jobs.size > 12) this.jobs.delete(this.jobs.keys().next().value!);
-    void this.run(info, snapshot, controller.signal).then((result) => {
+    const done = this.run(info, snapshot, controller.signal).then((result) => {
       info.status = controller.signal.aborted ? 'cancelled' : 'completed';
       if (!controller.signal.aborted) info.result = result;
     }).catch((error: unknown) => {
       info.status = controller.signal.aborted ? 'cancelled' : 'failed';
       info.error = error instanceof Error ? error.message : String(error);
     }).finally(() => { info.finishedAt = new Date().toISOString(); });
+    this.jobs.set(info.id, { info, controller, done });
+    while (this.jobs.size > 12) this.jobs.delete(this.jobs.keys().next().value!);
     return this.job(info.id);
   }
 
@@ -271,6 +338,7 @@ export class KicadService {
     writeFileSync(join(job.folder, 'robot.kicad_dru'), nativeDrcRules(snapshot.project.pcb, snapshot.project.nets, circuit), 'utf8');
     const configuration = pcbConfiguration(snapshot.project.pcb);
     writeFileSync(join(job.folder, 'stackup.json'), JSON.stringify({ ...configuration, source: snapshot.source, note: 'Generic equal-gap FR4 stack; not a manufacturer-qualified impedance specification.' }, null, 2));
+    if (job.kind === 'release') return this.releaseFiles(job, board, snapshot.project.pcb, invoke, bundle.warnings);
     if (job.kind === 'model') {
       const path = join(job.folder, `robot.${job.format!}`);
       await invoke(['pcb', 'export', job.format!, '--include-tracks', '--include-pads', '--include-zones', '--include-inner-copper', '--include-silkscreen', '--include-soldermask', '--cut-vias-in-body', '--output', path, board]);

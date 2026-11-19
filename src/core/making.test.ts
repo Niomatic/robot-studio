@@ -130,11 +130,11 @@ describe('making: a made part of a project', () => {
   it('gives the build its route as how each part is made, and the drawing with its files', () => {
     const p = run(start(), { type: 'module.making', id: plate.id, stock: { form: 'sheet', size: [3] }, steps: [{ op: 'laser', note: 'outline and holes' }, { op: 'deburr' }], note: 'Keep the film on.' });
     const item = buildPlan(p, makeLookup(p, none)).make[0].items[0];
-    expect(item).toMatchObject({ note: 'Laser cut — outline and holes\nDeburr\nKeep the film on.', stock: 'sheet 3 mm', formats: ['dxf', 'step', 'pdf'] });
-    // A circuit board is made from its fabrication files: it has a solid to look at, and no drawing of this kind.
+    expect(item).toMatchObject({ note: 'Laser cut — outline and holes\nDeburr\nKeep the film on.', stock: 'sheet 3 mm', formats: ['dxf', 'svg', 'pdf', 'drawing-dxf'] });
+    // A circuit board is made from its fabrication files (brief 212): never a solid, and no drawing of this kind.
     const board = { ...plate, id: 'test.board', name: 'Board', parametric: undefined, manufacturing: { process: 'pcb', material: 'FR-4' } };
     const withBoard = run(p, { type: 'module.define', module: board }, { type: 'part.add', moduleId: board.id });
-    expect(buildPlan(withBoard, makeLookup(withBoard, none)).make.find((g) => g.process === 'pcb')!.items[0].formats).toEqual(['step']);
+    expect(buildPlan(withBoard, makeLookup(withBoard, none)).make.find((g) => g.process === 'pcb')!.items[0].formats).toEqual(['gerber', 'odb', 'ipc2581', 'netlist', 'kicad', 'assembly']);
     // A step says which holes it works on.
     const reamed = run(p, { type: 'module.making', id: plate.id, steps: [{ op: 'laser' }, { op: 'ream', on: [{ feature: 'hole', diameter: 8 }], note: 'for the bearing' }] });
     expect(buildPlan(reamed, makeLookup(reamed, none)).make[0].items[0].note).toBe('Laser cut\nReam hole Ø8 — for the bearing\nKeep the film on.');

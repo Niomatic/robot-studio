@@ -5,6 +5,7 @@
  * Everything in this file is plain JSON-serialisable data.
  */
 
+import type { DrawingSetup } from './drawing/setup';
 import type { Annotation } from './annotations';
 import type { DeployTarget } from './deploy';
 import type { SolidDef } from './solid';
@@ -303,6 +304,8 @@ export interface Manufacturing {
   steps?: MakingStep[];
   /** A printed part's settings as numbers a slicer takes (brief 174, core/printing.ts). */
   print?: PrintSettings;
+  /** What a person or an agent changed on its drawing (brief 211, core/drawing/setup.ts). */
+  drawing?: DrawingSetup;
 }
 
 /** A direction of the part's own frame: which way of it faces the bed while it is printed. */

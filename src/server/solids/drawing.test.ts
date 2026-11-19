@@ -130,8 +130,10 @@ describe('drawings: from a solid to a sheet, through MCP', () => {
 
     const svg = readFileSync((await call('export_drawing', { moduleId: plate, format: 'svg' })).path, 'utf8');
     expect(svg).toContain('>A–A</text>');
-    expect(svg).toContain('Ø8 H7 (+0.015 / 0) through');
-    expect(svg).toContain('>B1</text>');
+    // Few holes: each group is called out on its view (brief 211), its limits and notes on a second line.
+    expect(svg).toContain('>B · Ø8 H7 through</text>');
+    expect(svg).toContain('>(+0.015 / 0) · Ra 1.6 · bearing seat</text>');
+    expect(svg).toContain('>A · Ø4 × 6 deep</text>');
     expect(svg).toContain('class="hidden"');
 
     // Every made part the robot uses, in one call.
@@ -163,3 +165,84 @@ describe('drawings: from a solid to a sheet, through MCP', () => {
     expect(more.warning).toMatch(/is not only its outline: 1 face lies between its two sides/);
   });
 });
+
+describe('a drawing edited through MCP, as the person edits it in its window (brief 211)', () => {
+  let part: string;
+
+  it('sets the sheet up: paper, views left out, the hole mode', async () => {
+    part = (await call('create_solid_part', { name: 'Edited plate', material: 'aluminium', tolerance: 'm', features: PLATE })).moduleId;
+    expect((await call('get_drawing', { moduleId: part })).holes_shown).toBe('dimensioned');
+    await call('set_drawing_sheet', { moduleId: part, paper: 'A2', hide: ['iso'], holes: 'table', drawn: 'MP' });
+    const d = await call('get_drawing', { moduleId: part });
+    expect(d).toMatchObject({ sheet: 'A2', hidden_views: ['iso'], holes_shown: 'table' });
+    expect(d.views.map((v: any) => v.id)).not.toContain('iso');
+    expect(d.title.drawn).toBe('MP');
+    await call('set_drawing_sheet', { moduleId: part, paper: null, hide: null, holes: null });
+    expect(await call('get_drawing', { moduleId: part })).toMatchObject({ sheet: 'A3', hidden_views: [], holes_shown: 'dimensioned' });
+    await expect(call('set_drawing_sheet', { moduleId: part, scale: 3 })).rejects.toThrow(/scale/);
+  });
+
+  it('adds dimensions by what they measure, measured on the solid — never typed', async () => {
+    const between = await call('add_drawing_dimension', { moduleId: part, view: 'main', kind: 'distance', from: { hole: 'A1' }, to: { hole: 'B1' }, along: 'x', upper: 0.05, lower: -0.05 });
+    expect(between).toMatchObject({ item: { id: 'D1', kind: 'distance', view: 'main', along: 'x', upper: 0.05, lower: -0.05 }, value: 30 });
+    const bore = await call('add_drawing_dimension', { moduleId: part, view: 'main', kind: 'diameter', circle: { hole: 'B1' }, fit: 'H7' });
+    expect(bore).toMatchObject({ item: { id: 'D2', kind: 'diameter' }, value: 8 });
+    const d = await call('get_drawing', { moduleId: part });
+    expect(d.items.map((i: any) => [i.item.id, i.label])).toEqual([['D1', '30 ±0.05'], ['D2', 'Ø8 H7']]);
+    await expect(call('add_drawing_dimension', { moduleId: part, view: 'main', kind: 'distance', from: { hole: 'Z9' }, to: 'datum' })).rejects.toThrow(/Z9/);
+  });
+
+  it('keeps notes, lines and centre marks, replaces one by its id and removes it', async () => {
+    const note = await call('set_drawing_item', { moduleId: part, item: { kind: 'note', at: [200, 120], text: 'Break all sharp edges', leader: { view: 'main', p: [10, 5] } } });
+    expect(note.item).toMatchObject({ id: 'N1', kind: 'note', text: 'Break all sharp edges' });
+    await call('set_drawing_item', { moduleId: part, item: { kind: 'line', a: [200, 100], b: [240, 100] } });
+    await call('set_drawing_item', { moduleId: part, item: { id: 'N1', kind: 'note', at: [210, 130], text: 'Break all edges 0.2', leader: { view: 'main', p: [10, 5] } } });
+    let d = await call('get_drawing', { moduleId: part });
+    expect(d.items.map((i: any) => i.item.id)).toEqual(['D1', 'D2', 'N1', 'L1']);
+    expect(d.items.find((i: any) => i.item.id === 'N1').item).toMatchObject({ at: [210, 130], text: 'Break all edges 0.2' });
+    const svg = readFileSync((await call('export_drawing', { moduleId: part, format: 'svg' })).path, 'utf8');
+    expect(svg).toContain('>Break all edges 0.2</text>');
+    expect(svg).toContain('>30 ±0.05</text>');
+    await call('remove_drawing_items', { moduleId: part, ids: ['L1'] });
+    d = await call('get_drawing', { moduleId: part });
+    expect(d.items.map((i: any) => i.item.id)).toEqual(['D1', 'D2', 'N1']);
+    await expect(call('set_drawing_item', { moduleId: part, item: { kind: 'note', at: [10, 10] } })).rejects.toThrow(/text/);
+  });
+
+  it('moves one of its own call-outs and leaves every other where it was', async () => {
+    const callouts = (d: any) => Object.fromEntries(d.annotations.filter((a: any) => a.kind === 'callout').map((a: any) => [a.key, a.elbow]));
+    const was = callouts(await call('get_drawing', { moduleId: part }));
+    expect(Object.keys(was)).toEqual(expect.arrayContaining(['callout:A', 'callout:B']));
+    await call('set_drawing_annotation', { moduleId: part, key: 'callout:A', moved: [-30, 60] });
+    const after = callouts(await call('get_drawing', { moduleId: part }));
+    expect(after['callout:A']).toEqual([-30, 60]);
+    for (const [key, elbow] of Object.entries(was)) if (key !== 'callout:A') expect(after[key]).toEqual(elbow);
+    await call('set_drawing_annotation', { moduleId: part, key: 'callout:B', hidden: true });
+    expect((await call('get_drawing', { moduleId: part })).annotations.find((a: any) => a.key === 'callout:B').hidden).toBe(true);
+  });
+
+  it('keeps its changes in a history of its own', async () => {
+    const scope = `edit:drawing:${part}`;
+    expect((await call('undo', { scope })).undone).toBe(true);
+    expect((await call('get_drawing', { moduleId: part })).annotations.find((a: any) => a.key === 'callout:B').hidden).toBe(false);
+    expect((await call('redo', { scope })).redone).toBe(true);
+    expect((await call('get_drawing', { moduleId: part })).annotations.find((a: any) => a.key === 'callout:B').hidden).toBe(true);
+    // A change of how exact the part is keeps what was set up for its drawing.
+    await call('set_tolerances', { moduleId: part, ra_um: 1.6 });
+    expect((await call('get_drawing', { moduleId: part })).items.map((i: any) => i.item.id)).toEqual(['D1', 'D2', 'N1']);
+    await expect(call('set_drawing_sheet', { moduleId: 'bearing.ball.608zz', paper: 'A4' })).rejects.toThrow();
+  });
+
+  it('writes a printed part as 3MF, and the outline of a sheet part as SVG', async () => {
+    const printed = await call('create_solid_part', { name: 'Printed block', material: 'petg', process: '3d-print', tolerance: 'c', features: [{ op: 'box', size: [30, 20, 10], center: [0, 0, 5] }] });
+    const mf = await call('export_part', { moduleId: printed.moduleId, format: '3mf' });
+    const zip = readFileSync(mf.path);
+    expect(zip.subarray(0, 2).toString('latin1')).toBe('PK');
+    expect(zip.toString('latin1')).toContain('3D/3dmodel.model');
+    const window = await call('create_solid_part', { name: 'Thin window', material: 'acrylic', process: 'laser-cut', tolerance: 'm', features: [{ op: 'box', size: [40, 20, 3], center: [0, 0, 1.5] }, { op: 'hole', diameter: 4, at: [10, 0, 3] }] });
+    const text = readFileSync((await call('export_part', { moduleId: window.moduleId, format: 'svg' })).path, 'utf8');
+    expect(text).toContain('width="40mm"');
+    expect(text).toContain('A2 2 0 1 0');
+  });
+});
+

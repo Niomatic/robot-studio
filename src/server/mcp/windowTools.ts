@@ -70,17 +70,18 @@ export function registerWindowTools(tool: ToolRegistrar, ctx: McpContext): void 
   tool(
     'open_window',
     {
-      description: 'Open a window of its own — for a person with several monitors. Give exactly one of: place (a place taken out of the main window: the schematic on one monitor, the robot on the other), file (one source file of a controller), assembly (a sub-assembly edited by itself: only it and what is in it, with its own outline — as the person gets from the hierarchy in a part\'s right-click menu or its Details), or part (one part alone, in its own frame, with its details beside it and its dimensions to edit when it was made from a template). One that is open already is brought forward. The main window keeps at least one place. Needs the desktop app. Windows are how the person arranges their desk: open one when asked.',
+      description: 'Open a window of its own — for a person with several monitors. Give exactly one of: place (a place taken out of the main window: the schematic on one monitor, the robot on the other), file (one source file of a controller), assembly (a sub-assembly edited by itself: only it and what is in it, with its own outline — as the person gets from the hierarchy in a part\'s right-click menu or its Details), part (one part alone, in its own frame, with its details beside it and its dimensions to edit when it was made from a template), or drawing (a made part\'s manufacturing drawing in the drawing editor: to show the person a drawing, or let them change it). One that is open already is brought forward. The main window keeps at least one place. Needs the desktop app. Windows are how the person arranges their desk: open one when asked.',
       input: {
         place: z.enum(PLACES as [Place, ...Place[]]).optional().describe('The place to take out ("assembly" is Robot, "mechanical" is Parts)'),
         file: z.object({ partId: z.string().describe('The controller, e.g. U1'), path: z.string().describe('Its file, e.g. main.ino') }).optional(),
         assembly: z.string().optional().describe('Id of the sub-assembly to edit by itself, e.g. A3'),
         part: z.string().optional().describe('Id of the part to edit by itself, e.g. U1 (not a wire)'),
+        drawing: z.string().optional().describe('Module id of a made part: its manufacturing drawing, to see and edit (brief 211)'),
       },
     },
     (a) => {
-      const views: WindowView[] = [...(a.place ? [{ place: a.place }] : []), ...(a.file ? [{ file: a.file }] : []), ...(a.assembly ? [{ assembly: a.assembly }] : []), ...(a.part ? [{ part: a.part }] : [])];
-      if (views.length !== 1) throw new Error('Give exactly one of place, file, assembly or part.');
+      const views: WindowView[] = [...(a.place ? [{ place: a.place }] : []), ...(a.file ? [{ file: a.file }] : []), ...(a.assembly ? [{ assembly: a.assembly }] : []), ...(a.part ? [{ part: a.part }] : []), ...(a.drawing ? [{ drawing: a.drawing }] : [])];
+      if (views.length !== 1) throw new Error('Give exactly one of place, file, assembly, part or drawing.');
       return windows.open(viewKey(views[0]));
     },
   );

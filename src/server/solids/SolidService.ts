@@ -6,7 +6,10 @@ import { normalizeFeatures, stepAssets, type Feature, type SolidDerived, type To
 import { moduleFeatures } from '@core/solidShape';
 import { densityOf } from '@core/templates';
 import type { Geometry, ModuleDef } from '@core/types';
+import { threeMfFiles } from '@core/mesh3mf';
+import { stlOnBed } from '@core/printing';
 import type { ExportFormat, KernelApi } from '../kernel/Kernel';
+import { zipFiles } from '../board/zip';
 import type { ProjectStore } from '../store';
 
 /** Part of every mesh hash: change it when the kernel or the meshing settings change, and old caches are ignored. */
@@ -219,11 +222,13 @@ export class SolidService {
   }
 
   /** Writes a solid module as STEP (exact geometry, for CNC and other CAD) or STL (mesh, for 3D printing). */
-  async export(moduleId: string, format: ExportFormat, file?: string): Promise<{ path: string; bytes: number }> {
+  /** The solid as STEP or STL — or 3MF (brief 211): the STL's mesh in millimetres, turned onto the bed as a printed part says it is printed. */
+  async export(moduleId: string, format: ExportFormat | '3mf', file?: string): Promise<{ path: string; bytes: number }> {
     const def = this.store.lookup(moduleId);
     if (!def) throw new Error(`Module "${moduleId}" does not exist.`);
     if (!def.solid) throw new Error(`${def.name} is drawn from simple shapes, not from solid features, so there is no exact geometry to export. Parts made with create_solid_part, the parametric templates or import_step can be exported.`);
-    const data = await this.kernel.exportAs(def.solid.features, this.assetsFor(def.solid.features), format);
+    const solid = await this.kernel.exportAs(def.solid.features, this.assetsFor(def.solid.features), format === '3mf' ? 'stl' : format);
+    const data = format === '3mf' ? zipFiles(threeMfFiles(def.manufacturing?.process === '3d-print' ? stlOnBed(solid, def.manufacturing.print?.down) : solid, def.name)) : solid;
     const target = file ?? join(this.exportsDir, `${slug(def.name)}.${format}`);
     writeFileSync(target, data);
     return { path: target, bytes: data.byteLength };

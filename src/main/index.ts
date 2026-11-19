@@ -104,9 +104,13 @@ async function main(): Promise<void> {
     archive: [{ name: 'Robot Studio project', extensions: ['robotstudio'] }],
     step: [{ name: 'STEP model', extensions: ['step', 'stp'] }],
     stl: [{ name: 'STL mesh', extensions: ['stl'] }],
+    '3mf': [{ name: '3MF mesh', extensions: ['3mf'] }],
     pdf: [{ name: 'PDF drawing', extensions: ['pdf'] }],
     svg: [{ name: 'SVG drawing', extensions: ['svg'] }],
     dxf: [{ name: 'DXF drawing', extensions: ['dxf'] }],
+    zip: [{ name: 'Zip archive', extensions: ['zip'] }],
+    xml: [{ name: 'IPC-2581 board', extensions: ['xml'] }],
+    d356: [{ name: 'IPC-D-356 netlist', extensions: ['d356', 'ipc'] }],
     // A printer's or a mill's program, to simulate (brief 211).
     gcode: [{ name: 'G-code', extensions: ['gcode', 'gco', 'g', 'nc', 'ngc', 'tap', 'cnc', 'gc'] }],
   };

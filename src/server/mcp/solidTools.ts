@@ -151,14 +151,14 @@ export function registerSolidTools(tool: ToolRegistrar, ctx: McpContext): void {
     'export_part',
     {
       description:
-        'Write a solid part to a file for manufacturing: "step" (exact geometry — CNC, other CAD), "stl" (mesh — 3D printing) or "dxf" (the flat outline a laser, water jet or router cuts a sheet part by: the section half-way through its thickness at 1 : 1, lines and arcs as such; the answer warns when the part is more than its outline — a step, a pocket, a chamfer). The file goes to Robot Studio\'s exports folder; the path is returned. The drawing with dimensions and tolerances is export_drawing.',
+        'Write a solid part to a file in the format its process is made from (brief 211; get_build_plan lists each made part\'s formats in the order its maker works from them): "step" (the exact solid — CAM for milling and turning, any CAD), "stl" (a mesh — any slicer), "3mf" (the mesh in millimetres, turned onto the bed as a printed part\'s print.down says — what PrusaSlicer, OrcaSlicer and Cura open first), "dxf" or "svg" (the flat outline a laser, water jet or router cuts a sheet part by: the section half-way through its thickness at 1 : 1, lines and arcs as such; the SVG in the 0.01 mm blue hairline laser services read as a cut; the answer warns when the part is more than its outline — a step, a pocket, a chamfer). A circuit board is no solid to make: its files are export_board_files. The file goes to Robot Studio\'s exports folder; the path is returned. The drawing with dimensions and tolerances is export_drawing.',
       write: true,
-      input: { moduleId: z.string(), format: z.enum(['step', 'stl', 'dxf']) },
+      input: { moduleId: z.string(), format: z.enum(['step', 'stl', '3mf', 'dxf', 'svg']) },
     },
     (a) => {
-      if (a.format !== 'dxf') return settleWithin(solids.export(a.moduleId, a.format), 'The export', 'export_part again');
+      if (a.format === 'step' || a.format === 'stl' || a.format === '3mf') return settleWithin(solids.export(a.moduleId, a.format), 'The export', 'export_part again');
       if (!ctx.drawings) throw new Error('Outlines are not available in this session.');
-      return settleWithin(ctx.drawings.outline(a.moduleId), 'The export', 'export_part again');
+      return settleWithin(ctx.drawings.outline(a.moduleId, undefined, a.format), 'The export', 'export_part again');
     },
   );
 

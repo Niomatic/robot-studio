@@ -7,10 +7,24 @@ import { PRINT_DOWNS, PRINT_PATTERNS } from '@core/printing';
 import { TEMPLATE_MATERIALS } from '@core/templates';
 import type { MakingOp, PrintDown, PrintPattern } from '@core/types';
 import type { ToolRegistrar } from '../mcp';
-import type { DrawingService } from '../solids/DrawingService';
+import { PAPER_NAMES, SCALES, type PaperName } from '@core/drawing/layout';
+import { FLAT_VIEWS, OPTIONAL_VIEWS, type FlatView, type OptionalView } from '@core/drawing/setup';
+import type { DimensionSpec, DrawingService, PointRef } from '../solids/DrawingService';
 import { settleWithin } from './settle';
 
 const vec3 = z.tuple([z.number(), z.number(), z.number()]);
+const vec2 = z.tuple([z.number(), z.number()]);
+const pointRef = z
+  .union([z.literal('datum'), z.object({ hole: z.string().describe('A hole by its tag ("A1"), its centre') }).strict(), vec2])
+  .describe('A point of the view: "datum" (its corner 0), {"hole":"A1"} (that hole\'s centre), or [x, y] mm from the view\'s datum corner — snapped to the nearest corner, end, middle, centre or quarter point of what the view shows within 1 mm (get_drawing with "points" lists them)');
+const dimensionText = {
+  text: z.string().max(60).optional().describe('Written instead of the measured value'),
+  prefix: z.string().max(12).optional().describe('Before the value, e.g. "4×"'),
+  upper: z.number().optional().describe('Upper limit deviation, mm (with lower: "+0.1/−0.05"; equal and opposite: "±0.1")'),
+  lower: z.number().optional(),
+  fit: z.string().optional().describe('An ISO 286 class after the value, e.g. "H7"'),
+  reference: z.boolean().optional().describe('A reference dimension, in brackets: not made to'),
+};
 
 const featureRef = z.object({
   feature: z.enum(['hole', 'shaft']).describe('A hole (material around it) or a shaft / round boss'),
@@ -95,19 +109,112 @@ export function registerDrawingTools(tool: ToolRegistrar, drawings: DrawingServi
     'get_drawing',
     {
       description:
-        'The manufacturing drawing of a solid part, as data: its title block (material, process, general tolerance, surface, mass, scale, revision), the views of the sheet and where the section is cut, the overall sizes with what the general tolerance allows on each, its stock and its route (how it is made, step by step, each step with the tags of the holes it works on), and every hole and round boss — grouped by kind, with its thread and tap drill when it has one, the step that makes it, with diameter, depth or "through", its fit and the limits that follow from it (mm), and the place of each one in the view that shows it as a circle and in the part\'s own frame. "warnings" lists what the sheet could not show or apply (a tolerance that matches no feature, a hole square to no view). ' +
-        'Read it before set_tolerances to see which holes there are, and after it to check what the drawing now says. The sheet itself is written with export_drawing. Views follow the project\'s projection method (set_project_info "projection").',
-      input: { moduleId: z.string() },
+        'The manufacturing drawing of a solid part, as data — made by the drawing tool from its 3D solid (brief 211): never draw a part\'s 2D by hand. Its title block (material, process, general tolerance, surface, mass, scale, revision, drawn by), the paper, each view with where it stands and its datum corner, the overall sizes with what the general tolerance allows on each, its stock and its route (how it is made, step by step, each step with the tags of the holes it works on), and every hole and round boss — grouped by kind, with its thread and tap drill when it has one, the step that makes it, with diameter, depth or "through", its fit and the limits that follow from it (mm), and the place of each one from the datum corner of the view that shows it as a circle and in the part\'s own frame. ' +
+        '"annotations": the dimensions the drawing gives itself, each with its key — an ordinate set to every face that steps the part and (when the holes are few) every hole centre, measured from the datum corner of each view; a call-out per group of holes; every radius and 45° chamfer; overall sizes. "holes_shown" says whether holes are dimensioned on the views or listed in the hole table. "items": the dimensions, notes and lines added by hand or by an agent, each with what it measures; "dangling" when the part changed under one. "coverage": what the drawing\'s own dimensions leave to the 3D model — faces at an angle: add an angle where it matters. "warnings": what the sheet could not show or apply. ' +
+        'With "points": true, also the points of each view a dimension can stand on, as mm from its datum corner. Read it before set_tolerances to see which holes there are, after any change to check what the drawing says, and before add_drawing_dimension. The sheet itself is written with export_drawing. Views follow the project\'s projection method (set_project_info "projection").',
+      input: { moduleId: z.string(), points: z.boolean().optional().describe('Also list the points of each view, mm from its datum corner (can be long)') },
     },
-    (a) => settleWithin(drawings.drawing(a.moduleId).then((d) => d.data), 'Drawing the part', 'get_drawing again'),
+    (a) =>
+      settleWithin(
+        (async () => {
+          const { data } = await drawings.drawing(a.moduleId);
+          return a.points ? { ...data, points: await drawings.points(a.moduleId) } : data;
+        })(),
+        'Drawing the part',
+        'get_drawing again',
+      ),
+  );
+
+  tool(
+    'set_drawing_sheet',
+    {
+      description:
+        'Set up a made part\'s drawing sheet (brief 211): paper (' + PAPER_NAMES.join(', ') + ', landscape; A3 when not said), scale (a standard one: ' + SCALES.join(', ') + ' — left out, the largest that fits), views left out (hide: ' + OPTIONAL_VIEWS.join(', ') + '; the main view is always drawn), a view moved (at: {"plan":[x, y]} its lower-left corner on the sheet, mm from the sheet\'s lower-left; null puts it back), holes "dimensioned" on the views (ordinates and call-outs) or listed in a "table" (left out: chosen by how many there are), and who drew it (drawn). A field left out stays; null clears it. One step of the drawing\'s history. Check the result with get_drawing.',
+      write: true,
+      input: {
+        moduleId: z.string(),
+        paper: z.enum(PAPER_NAMES as [PaperName, ...PaperName[]]).nullable().optional(),
+        scale: z.number().nullable().optional(),
+        hide: z.array(z.enum(OPTIONAL_VIEWS as unknown as [OptionalView, ...OptionalView[]])).nullable().optional(),
+        at: z.record(z.string(), vec2.nullable()).nullable().optional(),
+        holes: z.enum(['dimensioned', 'table']).nullable().optional(),
+        drawn: z.string().max(40).nullable().optional(),
+      },
+    },
+    (a) => run({ type: 'drawing.sheet', id: a.moduleId, paper: a.paper, scale: a.scale, hide: a.hide, at: a.at, holes: a.holes, ...(a.drawn !== undefined ? { title: { drawn: a.drawn } } : {}) }),
+  );
+
+  tool(
+    'add_drawing_dimension',
+    {
+      description:
+        'Add a dimension to a made part\'s drawing, by what it measures (brief 211) — where the drawing\'s own dimensions do not say what a maker needs: a distance between two features, a diameter, a radius, an angle. The points are found on the view\'s geometry, so the dimension stands on the part and its value is measured from the solid (never typed): "distance" from → to, along "x", "y" or "aligned" (left out: along the larger of the two); "diameter" / "radius" of "circle" (a hole by its tag, or a point on or in a circle or arc); "angle" at "vertex" between the lines to "a" and "b". offset: how far the dimension line stands from "from", paper mm (left out: beside the part); for an angle, its arc\'s radius; leader: where a diameter\'s or radius\'s text stands, paper mm from the centre. A tolerance (upper / lower, or fit) and a prefix ("4×") go with the value; text replaces it. One step of the drawing\'s history; returns the item with its id and value. ' +
+        'Example — the distance between two holes along X with a tolerance: {"moduleId":"custom.plate","view":"main","kind":"distance","from":{"hole":"A1"},"to":{"hole":"A2"},"upper":0.05,"lower":-0.05}',
+      write: true,
+      input: {
+        moduleId: z.string(),
+        view: z.enum(FLAT_VIEWS as unknown as [FlatView, ...FlatView[]]),
+        kind: z.enum(['distance', 'diameter', 'radius', 'angle']),
+        from: pointRef.optional(),
+        to: pointRef.optional(),
+        along: z.enum(['x', 'y', 'aligned']).optional(),
+        circle: pointRef.optional(),
+        vertex: pointRef.optional(),
+        a: pointRef.optional(),
+        b: pointRef.optional(),
+        offset: z.number().optional(),
+        leader: vec2.optional(),
+        id: z.string().optional().describe('An id to give it, or of one to replace'),
+        ...dimensionText,
+      },
+    },
+    async (a) => {
+      const { moduleId, ...spec } = a;
+      const item = await drawings.dimensionItem(moduleId, spec as DimensionSpec);
+      const done = run({ type: 'drawing.item', id: moduleId, item }) as { item: Parameters<DrawingService['valueOf']>[0] };
+      return { ...done, value: drawings.valueOf(done.item) };
+    },
+  );
+
+  tool(
+    'set_drawing_item',
+    {
+      description:
+        'Add or replace one item of a made part\'s drawing as it is kept (brief 211): a note, a line, a rectangle, a circle, a centre mark — or any dimension given by its own points. With the id of one it has, the item is replaced whole (get_drawing lists them); without one, it is added and its id made (D… dimensions, N… notes, C… centre marks, L… lines). Points of a view ("view") are in that view\'s own plane, mm of the part (get_drawing gives each view\'s corner: its datum is there); points of the sheet are mm from its lower-left corner. Kinds: ' +
+        '{"kind":"note","at":[x,y] sheet,"text":"…","size":3.5,"bold":false,"leader":{"view":"main","p":[x,y]} or {"at":[x,y]}} · {"kind":"line"|"rect","a":[x,y],"b":[x,y]} sheet · {"kind":"circle","c":[x,y],"r":…} sheet · {"kind":"centre","view":…,"c":[x,y],"r":…} · {"kind":"distance","view":…,"a":…,"b":…,"along":"x"|"y"|"aligned","offset":…} · {"kind":"diameter"|"radius","view":…,"c":…,"r":…,"leader":[dx,dy]} · {"kind":"angle","view":…,"vertex":…,"a":…,"b":…,"radius":…}; dimensions also take text, prefix, upper, lower, fit, reference. Moving an item is replacing it with its points moved. One step of the drawing\'s history.',
+      write: true,
+      input: { moduleId: z.string(), item: z.record(z.string(), z.unknown()).describe('The item, with "kind" and, to replace one, its "id"') },
+    },
+    (a) => run({ type: 'drawing.item', id: a.moduleId, item: a.item }),
+  );
+
+  tool(
+    'remove_drawing_items',
+    {
+      description: 'Remove items added to a made part\'s drawing, by id (get_drawing lists them). The drawing\'s own dimensions are not items: hide one with set_drawing_annotation. One step of the drawing\'s history.',
+      write: true,
+      input: { moduleId: z.string(), ids: z.array(z.string()).min(1) },
+    },
+    (a) => run({ type: 'drawing.remove', id: a.moduleId, items: a.ids }),
+  );
+
+  tool(
+    'set_drawing_annotation',
+    {
+      description:
+        'Hide, show again or move one of the dimensions a drawing gives itself, by its key (get_drawing "annotations"): an ordinate set ("ord:main:x"), an overall size ("size:main:x"), a call-out ("callout:A"), a radius ("radius:main:5"), a chamfer ("chamfer:plan:2"). moved: an ordinate set or a size is shifted by [dx, dy] paper mm; a call-out, radius or chamfer\'s text (its elbow) is put at [x, y] paper mm from its view\'s lower-left corner — "elbow" in the annotation says where it is now; null puts it back. One step of the drawing\'s history.',
+      write: true,
+      input: { moduleId: z.string(), key: z.string(), hidden: z.boolean().optional(), moved: vec2.nullable().optional() },
+    },
+    (a) => run({ type: 'drawing.annotation', id: a.moduleId, key: a.key, hidden: a.hidden, moved: a.moved }),
   );
 
   tool(
     'export_drawing',
     {
       description:
-        'Write the manufacturing drawing of a made part as a file: one A3 sheet with the main view, the views beside it, a section through its most important hole, an isometric view, overall dimensions, a table of every hole with its tolerance, notes and the title block. "pdf" to print or send to a workshop, "svg" to look at, "dxf" for CAD. Without a moduleId, a sheet is written for every made part the robot uses. The files go to Robot Studio\'s exports folder; the paths are returned, with the warnings of each sheet. ' +
-        'For the flat outline a laser cuts, use export_part with format "dxf" instead.',
+        'Write the manufacturing drawing of a made part as a file: one sheet (its paper and scale as set_drawing_sheet set them; A3 at the largest scale that fits otherwise) with the main view, the views beside it, a section through its most important hole, an isometric view, every size from the datum corner of each view, the holes called out or tabled with their tolerances, radii and chamfers, what was added by hand or by an agent, notes, how it is made, and the title block. "pdf" to print or send to a workshop, "svg" to look at, "dxf" for a CAD or CAM program. Without a moduleId, a sheet is written for every made part the robot uses. The files go to Robot Studio\'s exports folder; the paths are returned, with the warnings of each sheet. ' +
+        'For the flat outline a laser cuts, use export_part with format "dxf" or "svg" instead. The person sees and edits the same drawing in its own window (open_window {"drawing": moduleId}).',
       write: true,
       input: { moduleId: z.string().optional().describe('Leave out for every made part of the robot'), format: z.enum(['pdf', 'svg', 'dxf']) },
     },

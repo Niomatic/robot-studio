@@ -13,7 +13,8 @@ import { TopBar } from '@/shell/TopBar';
 import { WindowBar } from '@/shell/WindowBar';
 import { FileWindow } from '@/features/code/FileWindow';
 import { EditorWindow } from '@/features/editor/EditorWindow';
-import { isEditor } from '@core/windows';
+import { DrawingWindow } from '@/features/drawing/DrawingWindow';
+import { isDrawing, isEditor } from '@core/windows';
 import { client } from '@/state/api';
 import { useApp } from '@/state/store';
 import { useShortcuts } from './shortcuts';
@@ -46,6 +47,7 @@ export function App() {
   const own = client.view;
   const file = own && 'file' in own ? own.file : null;
   const editor = isEditor(own) ? own : null;
+  const drawing = isDrawing(own) ? own.drawing : null;
   return (
     // capture_view waits for data-workspace on this element: keep it.
     <div className={`app ${own ? 'own-window' : ''}`} data-connected={connected} data-port={port} data-workspace={workspace}>
@@ -53,7 +55,7 @@ export function App() {
       <main className="stage">
         <div className="workspace">
           <ErrorBoundary name={home ? 'Home' : settings ? 'Settings' : 'This place'} resetKey={home ? 'home' : settings ? 'settings' : workspace}>
-            {home ? <HomeView /> : settings ? <SettingsView /> : file ? <FileWindow file={file} /> : editor ? <EditorWindow view={editor} /> : <View />}
+            {home ? <HomeView /> : settings ? <SettingsView /> : file ? <FileWindow file={file} /> : editor ? <EditorWindow view={editor} /> : drawing ? <DrawingWindow moduleId={drawing} /> : <View />}
           </ErrorBoundary>
         </div>
       </main>
