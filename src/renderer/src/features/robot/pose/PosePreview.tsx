@@ -1,17 +1,25 @@
 import { useThree } from '@react-three/fiber';
 import { useLayoutEffect } from 'react';
-import { poseAt, type Pose } from '@core/joints';
+import { kinematics, posedParts, type Kinematics, type Pose } from '@core/joints';
 import type { ModuleLookup, Project } from '@core/types';
 import { useApp } from '@/state/store';
 import type { PoseLayer } from './PoseLayer';
 
 type Values = Record<string, number>;
 
-let last: { project: Project; lookup: ModuleLookup; values: Values; poses: Map<string, Pose> } | null = null;
+let last: { parts: Project['parts']; mates: Project['mates']; lookup: ModuleLookup; kin: Kinematics; values: Values; poses: Map<string, Pose> } | null = null;
 
-/** Where every part stands with the joints at `values` — worked out once for whoever asks about the same moment (the parts, the wires). */
+/**
+ * Where the parts stand that the joints at `values` move — those only, by part id; the others stand where the
+ * project has them. Worked out once for whoever asks about the same moment (the parts, the wires), and from the
+ * moment before: only what the joints that changed since carry is worked out again, and every other part keeps
+ * the object it had — which is how the pose layer and the wires know what moved.
+ */
 export function posesAt(project: Project, lookup: ModuleLookup, values: Values): Map<string, Pose> {
-  if (last?.project !== project || last.lookup !== lookup || last.values !== values) last = { project, lookup, values, poses: poseAt(project, lookup, values) };
+  const same = last?.parts === project.parts && last.mates === project.mates && last.lookup === lookup;
+  if (same && last!.values === values) return last!.poses;
+  const kin = same ? last!.kin : kinematics(project);
+  last = { parts: project.parts, mates: project.mates, lookup, kin, values, poses: posedParts(project, lookup, values, kin, same ? last! : undefined) };
   return last.poses;
 }
 

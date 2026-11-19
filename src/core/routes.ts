@@ -38,11 +38,14 @@ export interface Tie {
   partId: string;
 }
 
-/** The places of a route in world coordinates, with the parts standing where `poseOf` says (default: where the project has them). */
-export function routeTies(project: Project, lookup: ModuleLookup, part: PartInstance, poseOf?: PoseOf): Tie[] {
+/**
+ * The places of a route in world coordinates, with the parts standing where `poseOf` says (default: where the project has them).
+ * `partOf` finds a part by its id for whoever has the parts at hand that way: by itself this looks through the project's list for every place.
+ */
+export function routeTies(project: Project, lookup: ModuleLookup, part: PartInstance, poseOf?: PoseOf, partOf: (id: string) => PartInstance | undefined = (id) => project.parts.find((p) => p.id === id)): Tie[] {
   const out: Tie[] = [];
   for (const point of part.route ?? []) {
-    const on = project.parts.find((p) => p.id === point.partId);
+    const on = partOf(point.partId);
     const def = on && lookup(on.moduleId);
     const local = def && pointLocal(def, point);
     if (!on || !local) continue;
@@ -53,7 +56,8 @@ export function routeTies(project: Project, lookup: ModuleLookup, part: PartInst
 }
 
 /** The same as bare points. */
-export const routeWorld = (project: Project, lookup: ModuleLookup, part: PartInstance, poseOf?: PoseOf): Vec3[] => routeTies(project, lookup, part, poseOf).map((tie) => tie.at);
+export const routeWorld = (project: Project, lookup: ModuleLookup, part: PartInstance, poseOf?: PoseOf, partOf?: (id: string) => PartInstance | undefined): Vec3[] =>
+  routeTies(project, lookup, part, poseOf, partOf).map((tie) => tie.at);
 
 /** The line a wire takes through its points, and what there is to know about it. */
 export interface RouteLine {

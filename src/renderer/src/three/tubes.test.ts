@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SIDES, buildTubes, tubeOf, type Tube } from './tubes';
+import { SIDES, buildTubes, rayHits, tubeOf, tubesBox, writtenSpans, type Tube } from './tubes';
 
 const straight: Tube = { path: [0, 0, 0, 10, 0, 0, 20, 0, 0], radius: 2, color: [1, 0.5, 0] };
 /** Along x, round a corner, up z. */
@@ -78,5 +78,65 @@ describe('wires as one mesh of tubes', () => {
     const anew = buildTubes([{ ...straight, path: [0, 5, 0, 10, 5, 0] }, bent], mesh, [true, true]);
     expect(anew).not.toBe(mesh);
     expect(vertex(anew.positions, 0)[1]).toBeGreaterThan(2.9);
+  });
+
+  it('keeps the box each tube lies in, and puts them together without looking at a vertex', () => {
+    const none: Tube = { path: [1, 2, 3], radius: 1, color: [0, 0, 0] };
+    const mesh = buildTubes([straight, none, bent]);
+    expect(Array.from(mesh.boxes.slice(0, 6))).toEqual([-2, -2, -2, 22, 2, 2]);
+    // Every vertex of a tube is inside its box.
+    [0, 2].forEach((n) => {
+      for (let v = mesh.start[n]; v < mesh.start[n + 1]; v++) {
+        vertex(mesh.positions, v).forEach((value, a) => {
+          expect(value).toBeGreaterThanOrEqual(mesh.boxes[n * 6 + a] - 1e-4);
+          expect(value).toBeLessThanOrEqual(mesh.boxes[n * 6 + 3 + a] + 1e-4);
+        });
+      }
+    });
+    // A tube without a line has no box, and takes no part in the whole.
+    expect(mesh.boxes[6]).toBeGreaterThan(mesh.boxes[9]);
+    const all = tubesBox(mesh)!;
+    expect(all.slice(0, 3)).toEqual([-2, -2, -2]);
+    expect(all[3]).toBe(22);
+    expect(all[5]).toBeCloseTo(17.5, 5);
+    expect(tubesBox(buildTubes([none]))).toBeNull();
+    // A tube that moves takes its box along; one that is kept keeps its own.
+    buildTubes([straight, none, { ...bent, path: Array.from(bent.path, (n, i) => (i % 3 === 1 ? n + 7 : n)) }], mesh, [true, true, false]);
+    expect(tubesBox(mesh)![4]).toBeCloseTo(8.5, 5);
+    expect(Array.from(mesh.boxes.slice(0, 6))).toEqual([-2, -2, -2, 22, 2, 2]);
+  });
+
+  it('says which stretches of the buffers the tubes that were written take, neighbours as one', () => {
+    const mesh = buildTubes([straight, bent, straight, straight]);
+    const [a, b] = [5 * SIDES * 3, 9 * SIDES * 3];
+    expect(mesh.start).toEqual([0, 5 * SIDES, 14 * SIDES, 19 * SIDES, 24 * SIDES]);
+    expect(writtenSpans(mesh, [true, true, true, true])).toEqual([]);
+    expect(writtenSpans(mesh, [true, false, true, true])).toEqual([[a, b]]);
+    expect(writtenSpans(mesh, [false, true, false, false])).toEqual([[0, a], [a + b, 2 * a]]);
+    expect(writtenSpans(mesh, [false, false, false, false])).toEqual([[0, mesh.positions.length]]);
+  });
+
+  it('finds the tubes a ray meets by their boxes, nearest first, each where the ray enters it', () => {
+    // Two tubes along x, one 30 above the other, and one off to the side.
+    const low: Tube = { path: [0, 0, 0, 10, 0, 0, 20, 0, 0], radius: 2, color: [0, 0, 0] };
+    const high: Tube = { path: [0, 0, 30, 10, 0, 30, 20, 0, 30], radius: 2, color: [0, 0, 0] };
+    const aside: Tube = { path: [0, 50, 0, 10, 50, 0, 20, 50, 0], radius: 2, color: [0, 0, 0] };
+    const mesh = buildTubes([low, aside, high]);
+    // Straight down through the middle of both.
+    const down = rayHits(mesh, [7, 0, 100], [0, 0, -1]);
+    expect(down.map((hit) => hit.tube)).toEqual([2, 0]);
+    // It enters the upper tube at its top (a six-sided tube of radius 2 is between 1.73 and 2 thick there).
+    expect(down[0].distance).toBeGreaterThanOrEqual(68 - 1e-6);
+    expect(down[0].distance).toBeLessThanOrEqual(68.3);
+    expect(down[1].distance - down[0].distance).toBeCloseTo(30, 5);
+    down.forEach((hit) => expect(tubeOf(mesh, hit.triangle)).toBe(hit.tube));
+    expect(rayHits(mesh, [7, 50, 100], [0, 0, -1]).map((hit) => hit.tube)).toEqual([1]);
+    // Past all of them, and looking away from them: nothing.
+    expect(rayHits(mesh, [7, 20, 100], [0, 0, -1])).toEqual([]);
+    expect(rayHits(mesh, [7, 0, 100], [0, 0, 1])).toEqual([]);
+    // Through a tube's box but beside the tube in it (a bent tube leaves most of its box empty): nothing either.
+    expect(rayHits(buildTubes([bent]), [15, 0, 100], [0, 0, -1]).length).toBe(1);
+    expect(rayHits(buildTubes([bent]), [2, 0, 100], [0, 0, -1]).length).toBe(1);
+    expect(rayHits(buildTubes([bent]), [2, -10, 12], [0, 1, 0])).toEqual([]);
   });
 });

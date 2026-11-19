@@ -60,6 +60,26 @@ describe('where the parts of a view stand', () => {
     expect(b.times).toBe(1);
   });
 
+  it('tells only the parts whose pose is another object than the one shown', () => {
+    const layer = new PoseLayer();
+    const [a, b, c] = [drawer(), drawer(), drawer()];
+    layer.mount('A', a.put);
+    layer.mount('B', b.put);
+    layer.mount('C', c.put);
+    for (const id of ['A', 'B', 'C']) layer.stand(id, pose([0, 0, 0]));
+    const still = pose([1, 0, 0]);
+    layer.showPoses(new Map([['A', still], ['B', pose([2, 0, 0])]]));
+    expect([a.times, b.times, c.times]).toEqual([2, 2, 1]);
+    // The next pose keeps A's object, moves B on and takes C in.
+    layer.showPoses(new Map([['A', still], ['B', pose([3, 0, 0])], ['C', pose([4, 0, 0])]]));
+    expect([a.times, b.times, c.times]).toEqual([2, 3, 2]);
+    close(b.last, poseMatrix([3, 0, 0]));
+    // A pose that names B no more puts it back where the project has it.
+    layer.showPoses(new Map([['A', still], ['C', pose([4, 0, 0])]]));
+    expect([a.times, b.times, c.times]).toEqual([2, 4, 3]);
+    close(b.last, poseMatrix([0, 0, 0]));
+  });
+
   it('shows the gizmo\'s move on top of where a part stands, for the parts it carries', () => {
     const layer = new PoseLayer();
     const [a, b] = [drawer(), drawer()];

@@ -86,24 +86,139 @@ export function jointStep(mate: JointMate, by: number, aPose: Pose, lookup: Modu
 }
 
 /**
+ * What forward kinematics needs to know of a robot, worked out once by whoever asks for many
+ * poses of it: its parts by id, its joints, and what each joint carries. It is good for as
+ * long as the project's parts and mates are the ones it was made from.
+ */
+export interface Kinematics {
+  readonly parts: ReadonlyMap<string, PartInstance>;
+  readonly joints: readonly JointMate[];
+  /** The parts joint number `n` carries — what `movingParts` says of it, in the same order. */
+  carried(n: number): readonly string[];
+  /** The joints (their numbers, ascending) that carry a part. */
+  carriers(partId: string): readonly number[];
+  /**
+   * Every joint comes after the joints that carry the part it turns on (the usual case: a limb is mated from the body
+   * outwards). Then where that part stands in the end is where it stood when the joint was worked out.
+   */
+  readonly ordered: boolean;
+}
+
+const NO_JOINTS: readonly number[] = [];
+
+export function kinematics(project: Pick<Project, 'parts' | 'mates'>): Kinematics {
+  const all = project.mates.filter((m): m is JointMate => !!m.joint);
+  // Part → the parts mated onto it, in the order of the mates: what `attachedParts` walks, without reading every mate for every part.
+  const onto = new Map<string, string[]>();
+  for (const m of project.mates) {
+    const list = onto.get(m.a.partId);
+    if (list) list.push(m.b.partId);
+    else onto.set(m.a.partId, [m.b.partId]);
+  }
+  const carried: string[][] = [];
+  const carriedBy = (n: number): string[] => {
+    if (carried[n]) return carried[n];
+    const out = [all[n].b.partId];
+    const seen = new Set(out);
+    for (let i = 0; i < out.length; i++) {
+      for (const id of onto.get(out[i]) ?? []) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        out.push(id);
+      }
+    }
+    return (carried[n] = out);
+  };
+  // Asked for by whoever works a pose out from the one before; a single pose never needs them.
+  let carriers: Map<string, number[]> | null = null;
+  const carriersOf = (): Map<string, number[]> => {
+    if (carriers) return carriers;
+    carriers = new Map();
+    for (let n = 0; n < all.length; n++) {
+      for (const id of carriedBy(n)) {
+        const list = carriers.get(id);
+        if (list) list.push(n);
+        else carriers.set(id, [n]);
+      }
+    }
+    return carriers;
+  };
+  let ordered: boolean | null = null;
+  return {
+    parts: new Map(project.parts.map((p) => [p.id, p])),
+    joints: all,
+    carried: carriedBy,
+    carriers: (partId) => carriersOf().get(partId) ?? NO_JOINTS,
+    get ordered() {
+      return (ordered ??= all.every((mate, n) => (carriersOf().get(mate.a.partId) ?? NO_JOINTS).every((k) => k < n)));
+    },
+  };
+}
+
+/** A pose that was worked out, to work the next one out from: the joint values it was for, and where it put the parts it moved. */
+export interface Posed {
+  values: Record<string, number>;
+  poses: Map<string, Pose>;
+}
+
+/** Takes these joints (their numbers, ascending) to their values, one after the other: every part each carries — of `only`, when given — is moved on from where `poses` or the project has it. */
+function turn(kin: Kinematics, lookup: ModuleLookup, values: Record<string, number>, poses: Map<string, Pose>, order: Iterable<number>, only?: ReadonlySet<string>): void {
+  for (const n of order) {
+    const mate = kin.joints[n];
+    const target = values[mate.id];
+    if (target === undefined || target === mate.joint.value) continue;
+    const a = kin.parts.get(mate.a.partId);
+    const delta = a && jointStep(mate, target - mate.joint.value, poses.get(a.id) ?? a, lookup, a.moduleId);
+    if (!delta) continue;
+    for (const id of kin.carried(n)) {
+      if (only && !only.has(id)) continue;
+      const pose = poses.get(id) ?? kin.parts.get(id);
+      if (pose) poses.set(id, decomposePose(delta.clone().multiply(poseMatrix(pose.position, pose.rotation))));
+    }
+  }
+}
+
+/**
+ * Where the parts stand that a pose moves: only those, by part id — every other part stands
+ * where the project has it. The joints named in `values` (by mate id) stand at those values,
+ * the others stay as they are.
+ *
+ * `before` is the last answer for the same robot. Then only what the joints that changed
+ * since carry is worked out again, and every other part keeps the very object it had: who
+ * shows the pose can tell what moved by comparing objects, and a robot of thousands of parts
+ * that moves one leg costs that leg.
+ */
+export function posedParts(project: Pick<Project, 'parts' | 'mates'>, lookup: ModuleLookup, values: Record<string, number>, kin: Kinematics = kinematics(project), before?: Posed): Map<string, Pose> {
+  if (before && kin.ordered) {
+    if (before.values === values) return before.poses;
+    const dirty = new Set<string>();
+    kin.joints.forEach((mate, n) => {
+      if ((values[mate.id] ?? mate.joint.value) !== (before.values[mate.id] ?? mate.joint.value)) for (const id of kin.carried(n)) dirty.add(id);
+    });
+    if (!dirty.size) return before.poses;
+    // A joint that did not change still has to be gone through where it carries a part that is worked out again.
+    const again = new Set<number>();
+    const poses = new Map(before.poses);
+    for (const id of dirty) {
+      poses.delete(id);
+      for (const n of kin.carriers(id)) again.add(n);
+    }
+    turn(kin, lookup, values, poses, [...again].sort((x, y) => x - y), dirty);
+    return poses;
+  }
+  const poses = new Map<string, Pose>();
+  turn(kin, lookup, values, poses, kin.joints.keys());
+  return poses;
+}
+
+/**
  * Where every part is when the given joints (by mate id) stand at the given values and
  * the others stay as they are. Nothing is stored: this is forward kinematics over the
  * tree of mates, used to preview a pose, to play a motion and to test a joint's travel.
  */
-export function poseAt(project: Project, lookup: ModuleLookup, values: Record<string, number>): Map<string, Pose> {
+export function poseAt(project: Project, lookup: ModuleLookup, values: Record<string, number>, kin: Kinematics = kinematics(project)): Map<string, Pose> {
   const poses = new Map<string, Pose>(project.parts.map((p) => [p.id, { position: p.position, rotation: p.rotation }]));
-  const moduleOf = new Map(project.parts.map((p) => [p.id, p.moduleId]));
-  for (const mate of joints(project)) {
-    const target = values[mate.id];
-    if (target === undefined || target === mate.joint.value) continue;
-    const aPose = poses.get(mate.a.partId);
-    const delta = aPose && jointStep(mate, target - mate.joint.value, aPose, lookup, moduleOf.get(mate.a.partId)!);
-    if (!delta) continue;
-    for (const id of movingParts(project, mate)) {
-      const pose = poses.get(id);
-      if (pose) poses.set(id, decomposePose(delta.clone().multiply(poseMatrix(pose.position, pose.rotation))));
-    }
-  }
+  for (const [id, pose] of posedParts(project, lookup, values, kin)) poses.set(id, pose);
   return poses;
 }
 

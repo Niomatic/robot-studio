@@ -71,12 +71,17 @@ export class PoseLayer {
     this.onChange();
   }
 
-  /** Shows the parts where a preview has them (by part id); null shows them where the project has them. */
+  /**
+   * Shows the parts where a preview has them (by part id); null shows them where the project has them. Only the
+   * parts whose pose is another object than the one shown are told: a preview that keeps the objects of the parts
+   * it did not move (as the poses worked out from the ones before do) costs what it moved.
+   */
   showPoses(poses: ReadonlyMap<string, Pose> | null): void {
     if (poses === this.poses) return;
     const before = this.poses;
     this.poses = poses;
-    for (const id of this.placed.keys()) if (before?.has(id) || poses?.has(id)) this.place(id);
+    if (before) for (const [id, pose] of before) if (poses?.get(id) !== pose) this.place(id);
+    if (poses) for (const id of poses.keys()) if (!before?.has(id)) this.place(id);
     this.onChange();
   }
 

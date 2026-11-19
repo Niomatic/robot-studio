@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joints, poseAt, posedBetween, travelSamples } from './joints';
+import { joints, kinematics, movingParts, poseAt, posedBetween, posedParts, travelSamples } from './joints';
 import { buildArm as build } from './testing/arm';
 import type { Project } from './types';
 
@@ -42,6 +42,74 @@ describe('joints', () => {
     const poses = poseAt(t.project, t.lookup, { [elbow.id]: -90 });
     expect(poses.get(partOf(t.project, 2).id)!.rotation).toEqual([0, 0, -90]);
     expect(partOf(t.project, 2).rotation).toEqual([0, 0, 0]);
+  });
+
+  it('knows what each joint carries, and which joints carry a part', () => {
+    const t = build();
+    const [base, upper, lower] = [0, 1, 2].map((n) => partOf(t.project, n).id);
+    const kin = kinematics(t.project);
+    expect(kin.joints.map((m) => m.joint.name)).toEqual(['shoulder', 'elbow']);
+    kin.joints.forEach((mate, n) => expect(kin.carried(n)).toEqual(movingParts(t.project, mate)));
+    expect(kin.carried(0)).toEqual([upper, lower]);
+    expect([kin.carriers(base), kin.carriers(upper), kin.carriers(lower)]).toEqual([[], [0], [0, 1]]);
+    expect(kin.ordered).toBe(true);
+  });
+
+  it('says where the parts stand that a pose moves, and only those', () => {
+    const t = build();
+    const [, upper, lower] = [0, 1, 2].map((n) => partOf(t.project, n).id);
+    const id = (name: string) => joints(t.project).find((m) => m.joint.name === name)!.id;
+    const elbow = posedParts(t.project, t.lookup, { [id('elbow')]: -90 });
+    expect([...elbow.keys()]).toEqual([lower]);
+    expect(elbow.get(lower)).toEqual(poseAt(t.project, t.lookup, { [id('elbow')]: -90 }).get(lower));
+    const both = posedParts(t.project, t.lookup, { [id('shoulder')]: 30, [id('elbow')]: -90 });
+    expect([...both.keys()].sort()).toEqual([upper, lower].sort());
+    // A joint asked to stand where it stands moves nothing.
+    expect(posedParts(t.project, t.lookup, { [id('shoulder')]: 0 }).size).toBe(0);
+  });
+
+  it('works a pose out from the one before: what the joints that changed carry, and nothing else', () => {
+    const t = build();
+    const [, upper, lower] = [0, 1, 2].map((n) => partOf(t.project, n).id);
+    const id = (name: string) => joints(t.project).find((m) => m.joint.name === name)!.id;
+    const kin = kinematics(t.project);
+    const first = { [id('shoulder')]: 30, [id('elbow')]: -90 };
+    const before = { values: first, poses: posedParts(t.project, t.lookup, first, kin) };
+    // The elbow alone goes on: the upper arm keeps the very object it had, the lower arm is worked out again.
+    const next = { [id('shoulder')]: 30, [id('elbow')]: 45 };
+    const after = posedParts(t.project, t.lookup, next, kin, before);
+    expect(after.get(upper)).toBe(before.poses.get(upper));
+    expect(after.get(lower)).not.toBe(before.poses.get(lower));
+    expect(after).toEqual(posedParts(t.project, t.lookup, next, kin));
+    // The pose before is left as it was.
+    expect(before.poses.get(lower)).toEqual(posedParts(t.project, t.lookup, first).get(lower));
+    // The same values again, or values that say the same: the same answer, nothing worked out.
+    expect(posedParts(t.project, t.lookup, next, kin, { values: next, poses: after })).toBe(after);
+    expect(posedParts(t.project, t.lookup, { ...next }, kin, { values: next, poses: after })).toBe(after);
+    // A joint that goes back to where the project has it lets go of what only it moved.
+    const back = posedParts(t.project, t.lookup, { [id('elbow')]: 45 }, kin, { values: next, poses: after });
+    expect(back).toEqual(posedParts(t.project, t.lookup, { [id('elbow')]: 45 }, kin));
+    expect(posedParts(t.project, t.lookup, {}, kin, { values: { [id('elbow')]: 45 }, poses: back }).size).toBe(0);
+  });
+
+  it('gives the same poses when a limb was mated from its tip inwards, working each pose out whole', () => {
+    const t = build();
+    const [, upper, lower] = [0, 1, 2].map((n) => partOf(t.project, n).id);
+    // The same robot with its mates the other way round: the elbow comes before the shoulder that carries it.
+    const turned = { ...t.project, mates: [...t.project.mates].reverse() };
+    const kin = kinematics(turned);
+    expect(kin.joints.map((m) => m.joint.name)).toEqual(['elbow', 'shoulder']);
+    expect(kin.ordered).toBe(false);
+    const id = (name: string) => kin.joints.find((m) => m.joint.name === name)!.id;
+    const first = { [id('shoulder')]: 30, [id('elbow')]: -90 };
+    const next = { [id('shoulder')]: 30, [id('elbow')]: 45 };
+    const before = { values: first, poses: posedParts(turned, t.lookup, first, kin) };
+    const after = posedParts(turned, t.lookup, next, kin, before);
+    const straight = posedParts(t.project, t.lookup, next);
+    for (const part of [upper, lower]) {
+      after.get(part)!.position.forEach((n, k) => expect(n).toBeCloseTo(straight.get(part)!.position[k], 6));
+      after.get(part)!.rotation.forEach((n, k) => expect(n).toBeCloseTo(straight.get(part)!.rotation[k], 6));
+    }
   });
 
   it('refuses values outside the travel and limits that exclude where the joint stands', () => {

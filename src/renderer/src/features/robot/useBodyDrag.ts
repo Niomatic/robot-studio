@@ -32,6 +32,7 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, carried: 
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as { enabled: boolean } | null;
+  const setEvents = useThree((s) => s.setEvents);
   const lookup = useLookup();
   const pose = usePosePreview();
   const stop = useRef<(() => void) | null>(null);
@@ -73,6 +74,8 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, carried: 
 
       const move = (ev: PointerEvent) => {
         if (!dragging && from.distanceTo(new Vector2(ev.clientX, ev.clientY)) < SLOP) return;
+        // The drag follows the pointer by itself: until the part is let go the view need not look for what is under it at every move.
+        if (!dragging) setEvents({ enabled: false });
         dragging = true;
         const box = gl.domElement.getBoundingClientRect();
         raycaster.setFromCamera(new Vector2(((ev.clientX - box.left) / box.width) * 2 - 1, 1 - ((ev.clientY - box.top) / box.height) * 2), camera);
@@ -99,6 +102,7 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, carried: 
         window.removeEventListener('pointerup', up);
         window.removeEventListener('pointercancel', up);
         if (controls) controls.enabled = true;
+        setEvents({ enabled: true });
         cursorOn('');
         stop.current = null;
       };
