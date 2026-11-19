@@ -19,10 +19,7 @@
   text-anchor: middle; dominant-baseline: central; pointer-events: none;
 }
 .view-cube .vc-label.hover { fill: #fff; }
-.view-cube .vc-caption {
-  max-width: 100%; font-size: 11.5px; color: var(--text-2); text-align: center;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+.view-cube .vc-caption { max-width: 260px; font-size: 11.5px; color: var(--text-2); text-align: center; text-wrap: balance; }
 
 /* Large, around what the view looks at: see-through, so the robot is seen through it. */
 .view-selector { position: absolute; z-index: 4; pointer-events: none; animation: vc-in 140ms ease-out; }

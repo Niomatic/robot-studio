@@ -17,6 +17,9 @@ describe('the keys of the 3D view (brief 144)', () => {
     // SolidWorks' View Selector (brief 186), wherever the camera can be turned.
     for (const place of ['assembly', 'motion', 'controls'] as const) expect(robotKey('ctrl+space', place)).toEqual({ do: 'selector' });
     expect(chordOf(key(' ', 'Space', { ctrlKey: true }))).toBe('ctrl+space');
+    // Ctrl held alone is listed, and the view acts on it itself: no chord of a key press is it.
+    for (const place of ['assembly', 'motion', 'controls'] as const) expect(rowsFor(place).some((row) => row.keys.some(([chord]) => chord === 'ctrl'))).toBe(true);
+    expect(chordOf(key('Control', 'ControlLeft', { ctrlKey: true }))).not.toBe('ctrl');
     expect(robotKey('f', 'assembly')).toEqual({ do: 'fit' });
     expect(robotKey('z', 'assembly')).toMatchObject({ do: 'zoom' });
     expect((robotKey('z', 'assembly') as { factor: number }).factor).toBeGreaterThan(1);

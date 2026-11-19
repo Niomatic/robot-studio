@@ -93,17 +93,15 @@ describe('the right-click menu of the Robot place (briefs 123, 129)', () => {
   it('gives the view itself its own few actions; adding and picking faces only where the robot is built', () => {
     const { act, menu } = setup();
     const m = menu({ view: true });
-    expect(labels(m.items)).toEqual(['Add…', '—', 'Fit the view', 'View orientation', 'View selector', 'Pick faces', '—', 'Keyboard shortcuts']);
+    expect(labels(m.items)).toEqual(['Add…', '—', 'Fit the view', 'View orientation', 'Pick faces', '—', 'Keyboard shortcuts']);
     pick(m.items, 'Fit the view').run();
     expect(act.fit).toHaveBeenCalled();
     pick(m.items, 'View orientation').run();
     expect(act.orientMenu).toHaveBeenCalled();
-    pick(m.items, 'View selector').run();
-    expect(act.selector).toHaveBeenCalled();
     pick(m.items, 'Keyboard shortcuts').run();
     expect(act.keys).toHaveBeenCalled();
-    expect(labels(menu({ view: true }, { canAdd: false }).items)).toEqual(['Fit the view', 'View orientation', 'View selector', '—', 'Keyboard shortcuts']);
-    expect(labels(menu({ view: true }, { pickMode: true, focus: 'A1' }).items)).toEqual(['Add…', '—', 'Fit the view', 'View orientation', 'View selector', 'Stop picking faces', '—', 'Back to the whole robot', '—', 'Keyboard shortcuts']);
+    expect(labels(menu({ view: true }, { canAdd: false }).items)).toEqual(['Fit the view', 'View orientation', '—', 'Keyboard shortcuts']);
+    expect(labels(menu({ view: true }, { pickMode: true, focus: 'A1' }).items)).toEqual(['Add…', '—', 'Fit the view', 'View orientation', 'Stop picking faces', '—', 'Back to the whole robot', '—', 'Keyboard shortcuts']);
   });
 
   it('lists the standard views of SolidWorks with their keys under Space (brief 144)', () => {
@@ -116,6 +114,9 @@ describe('the right-click menu of the Robot place (briefs 123, 129)', () => {
     expect(act.orient).toHaveBeenCalledWith('top');
     pick(m.items, 'Normal to').run();
     expect(act.orient).toHaveBeenCalledWith('normal');
+    // The View Selector: the cube around the robot (brief 190).
+    pick(m.items, 'View selector').run();
+    expect(act.selector).toHaveBeenCalled();
     // Normal To says what it will look at.
     expect(pick(m.items, 'Normal to').detail).toMatch(/nearest/);
     expect(pick(menu({ orient: true }, { facePicked: true }).items, 'Normal to').detail).toMatch(/face that is picked/);

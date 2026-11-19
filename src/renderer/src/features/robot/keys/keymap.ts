@@ -36,7 +36,7 @@ export type RobotAction =
 /**
  * Where a key works: `view` only moves the camera (also in control mode, which drives the robot), `look` acts
  * on what is selected or opens a menu (Robot and Motion), `build` changes the robot (the Robot place alone).
- * `window` keys are the window's own — listed here, handled in app/shortcuts.ts.
+ * `window` keys are listed here and handled elsewhere: in app/shortcuts.ts, or — Ctrl held — by the view's ViewSelector.
  */
 export type KeyScope = 'view' | 'look' | 'build' | 'window';
 export type KeyGroup = 'View' | 'Edit' | 'Show and hide' | 'Tools';
@@ -61,7 +61,9 @@ const arrows = (mod: string, act: (dx: number, dy: number) => RobotAction): [str
 
 export const ROBOT_KEYS: KeyRow[] = [
   { label: 'View orientation', group: 'View', scope: 'look', sw: true, keys: [['space', { do: 'orientMenu' }]] },
-  { label: 'View selector: the cube around the model', group: 'View', scope: 'view', sw: true, keys: [['ctrl+space', { do: 'selector' }]] },
+  // The view cube around the model (briefs 190, 192): while Ctrl is held over the view — the view's own, ViewSelector — or until a view is chosen.
+  { label: 'View selector, while held over the view', group: 'View', scope: 'window', keys: [['ctrl', null]] },
+  { label: 'View selector, until a view is chosen', group: 'View', scope: 'view', sw: true, keys: [['ctrl+space', { do: 'selector' }]] },
   ...STANDARD_VIEWS.map((v): KeyRow => ({ label: v.label, group: 'View', scope: 'view', sw: true, keys: [[`ctrl+${v.key}`, { do: 'view', view: v.id }]] })),
   { label: 'Normal to the picked face', group: 'View', scope: 'view', sw: true, keys: [['ctrl+8', { do: 'normal' }]] },
   { label: 'Zoom to fit', group: 'View', scope: 'view', sw: true, keys: [['f', { do: 'fit' }]] },

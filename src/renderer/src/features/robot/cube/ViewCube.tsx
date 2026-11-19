@@ -12,9 +12,10 @@ const SHADE = new Map(CUBE_FACES.map((f) => [f.id, (1 - (0.5 + 0.5 * new Vector3
 /**
  * The view cube (brief 186): the robot's orientation as a cube seen from where the camera is. A click on a face,
  * an edge or a corner turns the view to look from there; dragging it turns the view as it goes. It follows the
- * camera live, so it is always the robot as it is shown. `onChose` is told after a click chose a view.
+ * camera live, so it is always the robot as it is shown. `onChose` is told after a click chose a view. With a `hint` it has
+ * a line under it: the place under the pointer, or where the view looks from, or else the hint.
  */
-export function ViewCube({ size, caption = false, onChose }: { size: number; caption?: boolean; onChose?(): void }) {
+export function ViewCube({ size, hint, onChose }: { size: number; hint?: string; onChose?(): void }) {
   const pose = useCameraPose();
   const [hover, setHover] = useState<string | null>(null);
   const press = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -87,7 +88,7 @@ export function ViewCube({ size, caption = false, onChose }: { size: number; cap
           </g>
         ))}
       </svg>
-      {caption && <div className="vc-caption">{named ? named.name : current ? `Looking from: ${current.name}` : 'Click a face, an edge or a corner · drag to turn'}</div>}
+      {hint && <div className="vc-caption">{named ? named.name : current ? `Looking from: ${current.name}` : hint}</div>}
     </div>
   );
 }

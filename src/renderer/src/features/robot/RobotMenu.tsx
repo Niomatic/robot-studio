@@ -3,7 +3,6 @@ import { create } from 'zustand';
 import { client } from '@/state/api';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { ContextMenu } from '@/ui/ContextMenu';
-import { ViewCube } from './cube/ViewCube';
 import { openViewSelector } from './cube/ViewSelector';
 import { openKeys } from './keys/KeysSheet';
 import { sendView } from './keys/viewBus';
@@ -26,7 +25,8 @@ export function openRobotMenu(x: number, y: number, target: RobotMenuTarget): vo
   useMenu.setState({ at: { x, y, target } });
 }
 
-const ACTIONS: RobotMenuActions = {
+/** What the place's menus do — also the bar's orientation menu (ViewModes). */
+export const robotMenuActions: RobotMenuActions = {
   details: (tab) => useApp.getState().setDetails(true, tab),
   openAssembly: (id) => useApp.getState().setFocusAssembly(id),
   setVisible: (id, visible) => void dispatch({ type: 'part.update', id, patch: { visible } }),
@@ -67,8 +67,6 @@ export function RobotMenu() {
     };
   }, [close]);
   if (!at) return null;
-  const menu = robotMenu(project, lookup, at.target, { selection, focus, pickMode, facePicked, canAdd: workspace === 'assembly', editing: client.view }, ACTIONS);
-  // The view's own menus carry the view cube (brief 186): the view is turned right there, by a click or a drag.
-  const cube = 'view' in at.target || 'orient' in at.target ? <ViewCube size={150} caption onChose={close} /> : undefined;
-  return menu && <ContextMenu x={at.x} y={at.y} title={menu.title} header={cube} items={menu.items} close={close} />;
+  const menu = robotMenu(project, lookup, at.target, { selection, focus, pickMode, facePicked, canAdd: workspace === 'assembly', editing: client.view }, robotMenuActions);
+  return menu && <ContextMenu x={at.x} y={at.y} title={menu.title} items={menu.items} close={close} />;
 }

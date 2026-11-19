@@ -1,21 +1,77 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { useApp } from '@/state/store';
+import { viewPointer } from '@/features/robot/keys/viewBus';
 import { useCameraPose } from './cameraPose';
 import { ViewCube } from './ViewCube';
 
-const useSelector = create<{ open: boolean }>(() => ({ open: false }));
+/** `open`: shown until a view is chosen (Ctrl+Space, the menus). `held`: shown while Ctrl is held over the view. */
+const useSelector = create<{ open: boolean; held: boolean }>(() => ({ open: false, held: false }));
 
-/** Shows or puts away SolidWorks' View Selector (Ctrl+Space): with no argument it switches. */
+/** Shows or puts away SolidWorks' View Selector until a view is chosen (Ctrl+Space): with no argument it switches. */
 export const openViewSelector = (open?: boolean): void => useSelector.setState((s) => ({ open: open ?? !s.open }));
 
+/** How long Ctrl is held alone before the cube comes: a quicker Ctrl+Z, Ctrl+click or Ctrl+wheel never shows it. */
+const HOLD_MS = 250;
+
+/** Where Ctrl is not the view's: typing, or a dialog or menu in front. */
+const elsewhere = (target: EventTarget | null) =>
+  (target instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable || !!target.closest('.monaco-editor'))) ||
+  !!document.querySelector('.context-menu-layer, [role="dialog"]');
+
 /**
- * SolidWorks' View Selector (brief 186): the view cube drawn large around what the view looks at, in its
- * perspective. A click on a face, an edge or a corner looks from there and puts it away; dragging it turns the
- * view. Escape, Ctrl+Space or a click on the view beside it put it away too.
+ * SolidWorks' View Selector (briefs 190, 192): the view cube drawn large around what the view looks at, in its
+ * perspective. It is there while Ctrl is held over the 3D view with nothing selected — a click on a face, an edge
+ * or a corner looks from there, and the cube turns with the view until Ctrl is let go — or, from Ctrl+Space and
+ * the menus, until a view is chosen. Dragging it turns the view. Escape or a click beside it put it away.
  */
 export function ViewSelector() {
-  const open = useSelector((s) => s.open);
+  const { open, held } = useSelector();
   const pose = useCameraPose();
+  // With something selected Ctrl is the selection's (Ctrl+click adds to it): the cube does not stand in its way.
+  const busy = useApp((s) => s.selection.length > 0 || s.selectedAssembly !== null);
+
+  // Ctrl held alone over the view brings the cube; any other key, a press or the wheel before it comes is a Ctrl+ something.
+  useEffect(() => {
+    let timer = 0;
+    const cancel = () => {
+      window.clearTimeout(timer);
+      timer = 0;
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.key !== 'Control') {
+        cancel();
+        if (useSelector.getState().held) useSelector.setState({ held: false });
+        return;
+      }
+      if (e.repeat || timer || e.shiftKey || e.altKey || e.metaKey || !viewPointer.over || elsewhere(e.target)) return;
+      const s = useApp.getState();
+      if (s.selection.length || s.selectedAssembly) return;
+      timer = window.setTimeout(() => {
+        timer = 0;
+        useSelector.setState({ held: true });
+      }, HOLD_MS);
+    };
+    const letGo = () => {
+      cancel();
+      if (useSelector.getState().held) useSelector.setState({ held: false });
+    };
+    const up = (e: KeyboardEvent) => void (e.key === 'Control' && letGo());
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
+    window.addEventListener('pointerdown', cancel, true);
+    window.addEventListener('wheel', cancel, true);
+    window.addEventListener('blur', letGo);
+    return () => {
+      letGo();
+      window.removeEventListener('keydown', down, true);
+      window.removeEventListener('keyup', up, true);
+      window.removeEventListener('pointerdown', cancel, true);
+      window.removeEventListener('wheel', cancel, true);
+      window.removeEventListener('blur', letGo);
+    };
+  }, []);
+
   // A place that is left takes its selector with it.
   useEffect(() => () => openViewSelector(false), []);
   useEffect(() => {
@@ -43,13 +99,15 @@ export function ViewSelector() {
       window.removeEventListener('pointerup', up, true);
     };
   }, [open]);
-  if (!open || !pose) return null;
+
+  if (!(open || (held && !busy)) || !pose) return null;
   const size = Math.round(Math.max(180, Math.min(360, pose.height * 0.52)));
   // Around what the view looks at, kept inside the view.
   const keep = (v: number, room: number) => Math.max(size / 2 + 8, Math.min(room - size / 2 - 8, v));
   return (
     <div className="view-selector" style={{ left: keep(pose.center.x, pose.width) - size / 2, top: keep(pose.center.y, pose.height) - size / 2 }}>
-      <ViewCube size={size} caption onChose={() => openViewSelector(false)} />
+      {/* While Ctrl is held the cube stays after a click, so one view after another can be tried; Ctrl let go puts it away. */}
+      <ViewCube size={size} hint={open ? 'Click a face, an edge or a corner · drag to turn' : 'Click a face, an edge or a corner · let go of Ctrl to close'} onChose={() => openViewSelector(false)} />
     </div>
   );
 }

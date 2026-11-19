@@ -85,6 +85,20 @@ function hierarchyRows(project: Project, target: { part: string } | { assembly: 
 }
 
 /**
+ * SolidWorks' View Orientation (Space, and the bar's orientation menu): the standard views with their keys, Ctrl+1 … Ctrl+8,
+ * Normal To, and the View Selector — the view cube large around the model (brief 190).
+ */
+export function orientItems(facePicked: boolean, act: Pick<RobotMenuActions, 'orient' | 'selector' | 'fit'>): MenuItem[] {
+  return [
+    ...STANDARD_VIEWS.map((v): MenuItem => ({ label: v.label, hint: `Ctrl+${v.key}`, icon: <OrientIcon view={v.id} />, run: () => act.orient(v.id) })),
+    { label: 'Normal to', hint: 'Ctrl+8', icon: <ScanFace size={ICON} />, detail: facePicked ? 'Straight at the face that is picked' : 'No face is picked: the nearest of the six square views', run: () => act.orient('normal') },
+    'separator',
+    { label: 'View selector', hint: 'Ctrl+Space', icon: <Rotate3d size={ICON} />, detail: 'The cube around the robot — or hold Ctrl over the view', run: act.selector },
+    { label: 'Fit the view', hint: 'F', icon: <Scan size={ICON} />, run: act.fit },
+  ];
+}
+
+/**
  * The right-click menu of the Robot place (briefs 123, 129), for what is under the pointer. It is where a
  * thing's details are asked for, and where what need not be at hand in the dock lives.
  */
@@ -154,21 +168,11 @@ export function robotMenu(project: Project, lookup: ModuleLookup, target: RobotM
       { label: 'Delete with its parts', disabled: empty, icon: <Trash2 size={ICON} />, run: () => act.removeAssembly(assembly.id, true) },
     ] };
   }
-  if ('orient' in target) {
-    // SolidWorks' View Orientation (Space): the standard views with their keys, Ctrl+1 … Ctrl+8.
-    return { title: 'View orientation', items: [
-      ...STANDARD_VIEWS.map((v): MenuItem => ({ label: v.label, hint: `Ctrl+${v.key}`, icon: <OrientIcon view={v.id} />, run: () => act.orient(v.id) })),
-      { label: 'Normal to', hint: 'Ctrl+8', icon: <ScanFace size={ICON} />, detail: state.facePicked ? 'Straight at the face that is picked' : 'No face is picked: the nearest of the six square views', run: () => act.orient('normal') },
-      'separator',
-      { label: 'View selector', hint: 'Ctrl+Space', icon: <Rotate3d size={ICON} />, run: act.selector },
-      { label: 'Fit the view', hint: 'F', icon: <Scan size={ICON} />, run: act.fit },
-    ] };
-  }
+  if ('orient' in target) return { title: 'View orientation', items: orientItems(!!state.facePicked, act) };
   return { title: 'This view', items: [
     ...(state.canAdd ? [{ label: 'Add…', hint: 'A', icon: <Plus size={ICON} />, run: act.add }, 'separator' as const] : []),
     { label: 'Fit the view', hint: 'F', icon: <Scan size={ICON} />, run: act.fit },
     { label: 'View orientation', hint: 'Space', icon: <OrientIcon view="isometric" />, run: act.orientMenu },
-    { label: 'View selector', hint: 'Ctrl+Space', icon: <Rotate3d size={ICON} />, run: act.selector },
     ...(state.canAdd ? [{ label: state.pickMode ? 'Stop picking faces' : 'Pick faces', hint: 'P', icon: <MousePointerClick size={ICON} />, run: act.pickFaces }] : []),
     ...(state.focus ? ['separator' as const, { label: 'Back to the whole robot', icon: <LogOut size={ICON} />, run: () => act.openAssembly(null) }] : []),
     'separator',
