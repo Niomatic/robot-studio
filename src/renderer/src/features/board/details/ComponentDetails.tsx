@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowUpRight, Cable, CircleAlert, Footprints, Lock, Scan, Trash2, Unlock } from 'lucide-react';
-import { projectForBoard } from '@core/boards';
+import { ArrowUpRight, Cable, CircleAlert, Footprints, Lock, Scan, Trash2, Unlock, Workflow } from 'lucide-react';
+import { boardById, projectForBoard } from '@core/boards';
+import { boardSheets, schematicSheetOfPart } from '@core/schematicSheets';
 import { padPosition, type PcbPad, type RatsLine } from '@core/pcb';
 import { resolvedFootprint } from '@core/pcbFootprint';
 import { padOverrideWords } from '@core/pcbPadOverrides';
@@ -50,6 +51,9 @@ export function ComponentDetails({ project, boardId, lookup, part, def, tab, pad
     </div>)}</div>
   </>;
   if (tab === 'footprint') return <div className="pcbd-footprint"><BoardFootprintDetails def={def} units={units} /></div>;
+  // Its own schematic page (brief 173): the page it is drawn on, of the board it is on.
+  const sheetOf = schematicSheetOfPart(project, part.id), sheet = sheetOf && boardSheets(project, sheetOf.boardId).find((item) => item.id === sheetOf.sheetId);
+  const page = sheetOf && sheet ? { name: sheet.name, board: boardById(project, sheetOf.boardId).name } : null;
   const lock = async () => {
     const problem = placementEditConflict(useApp.getState().project, { projectId: project.id, boardId }, part.id, placement);
     if (problem) return useApp.getState().toast('info', problem);
@@ -65,6 +69,11 @@ export function ComponentDetails({ project, boardId, lookup, part, def, tab, pad
       <Stat icon={<CircleAlert size={12} />} label="Open" value={open.size} sub={open.size ? 'still to route' : 'all connected'} onClick={() => go('pads')} />
       <Stat icon={<Footprints size={12} />} label="Holes" value={footprint.holes.length} sub="mounting" onClick={() => go('footprint')} />
     </div>
+    {page && <button className="dt-go pcbd-schematic" onClick={schematic} title="Open its schematic page, with the part ringed">
+      <span className="ico"><Workflow size={16} /></span>
+      <span className="grow"><b>See it on the schematic</b><i>Page {page.name} · {page.board}</i></span>
+      <ArrowUpRight size={14} />
+    </button>}
     <button className={'dt-go pcbd-lock' + (placement.locked ? ' on' : '')} onClick={() => void lock()} aria-pressed={!!placement.locked}>
       <span className="ico">{placement.locked ? <Lock size={16} /> : <Unlock size={16} />}</span>
       <span className="grow"><b>{placement.locked ? 'Position locked' : 'Position free'}</b><i>{placement.locked ? 'Clicks and drags cannot move it; routing still works' : 'It can be dragged, turned or taken off'}</i></span>

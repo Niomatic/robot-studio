@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import type { Command } from '@core/commands';
 import { makeLookup } from '@core/project';
 import { schematicNavigation } from '@core/schematicView';
+import { schematicSheetOfPart } from '@core/schematicSheets';
 import { DEFAULT_PCB_VIEW, pcbViewState, type PcbViewSettings } from '@core/pcbView';
 import type { SchematicList, SchematicSection } from '@core/electricalRole';
 import { DEFAULT_ROBOT_VIEW, robotView, type RobotView } from '@core/robotView';
@@ -76,6 +77,8 @@ interface AppState {
   details: boolean;
   /** The tab of the Details panel looked at last: kept from one thing to the next where that one has it. */
   detailsTab: DetailsTab;
+  /** A part to show on its schematic page with a ring round it (brief 173): set by "See it on the schematic", taken by the sheet that draws it. */
+  schematicReveal: string | null;
   /** How each standard group is drawn in 3D; a group not named here is shown. The server keeps it, so an agent can set it too. */
   groupView: Partial<Record<PartGroup, GroupView>>;
   /** How the robot is drawn in 3D: projection and display style (brief 135). The server keeps it, like the theme. */
@@ -138,6 +141,8 @@ interface AppState {
   setPcbView(patch: Partial<PcbViewSettings>): void;
   /** Opens or closes the Details panel of what is selected, on a tab when one is named. */
   setDetails(open: boolean, tab?: DetailsTab): void;
+  /** Opens the part's own schematic page, selects it there and rings it (brief 173). */
+  revealOnSchematic(partId: string): void;
   setGroupView(group: PartGroup, view: GroupView): void;
   setRobotView(patch: Partial<RobotView>): void;
   select(ids: string[], additive?: boolean): void;
@@ -199,6 +204,7 @@ export const useApp = create<AppState>((set, get) => ({
   theme: 'dark',
   details: false,
   detailsTab: 'overview',
+  schematicReveal: null,
   groupView: {},
   robotView: DEFAULT_ROBOT_VIEW,
   selection: [],
@@ -286,6 +292,15 @@ export const useApp = create<AppState>((set, get) => ({
       set({ pcbView });
       void client.call('ui.update', { pcbView: patch }).catch((error) => get().toast('error', (error as Error).message));
     } catch (error) { get().toast('error', (error as Error).message); }
+  },
+  revealOnSchematic(partId) {
+    const project = get().project;
+    if (!project) return;
+    const page = schematicSheetOfPart(project, partId);
+    if (page) get().setSchematicView({ section: 'boards', boardId: page.boardId, sheetId: page.sheetId, assemblyId: null, list: null });
+    get().select([partId]);
+    set({ schematicReveal: partId });
+    get().setWorkspace('schematic');
   },
   setDetails(open, tab) {
     set({ details: open, ...(tab ? { detailsTab: tab } : {}) });

@@ -78,6 +78,10 @@
 .dt-go .ico.pcbd-stack-ico i { display: block; height: 3px; margin: 0; border-radius: 1px; }
 
 /* a component's position lock as a switch */
+/* Its own schematic page, the part ringed there (brief 173). */
+.pcbd-schematic { background: var(--accent-soft); }
+.pcbd-schematic .ico { color: var(--accent); }
+.pcbd-schematic > svg { color: var(--accent); }
 .pcbd-lock { background: var(--bg-2); }
 .pcbd-lock .ico { color: var(--text-2); }
 .pcbd-lock.on { background: var(--warn-soft); }

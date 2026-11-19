@@ -44,6 +44,7 @@ import { endOf, netViews, pinKey, sheetExtent, sheetSymbols, wiredPins, type Net
 import { frameSchematic } from '@/features/wiring/schematicCamera';
 import { projectForSchematicScope, scopeKey, type SchematicScope } from '@core/schematicScope';
 import '@/features/wiring/sheetView.css';
+import { SheetSpotlight } from './SheetSpotlight';
 
 const places = new Map<string, { x: number; y: number; k: number; fitted: boolean }>();
 /** A page without notes: one value, so that what depends on the notes is not worked out again. */
@@ -251,8 +252,17 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     // somewhere else (the navigator, another place, an agent): a click on the sheet must not make it jump (brief 129).
     if (!drag.moved && !pickedHere.current) focus(selection);
   }, [selectionKey]);
+  // A part shown here from elsewhere is framed and ringed (brief 173): "See it on the schematic", Find, the navigator.
+  const [spot, setSpot] = useState<{ id: string; key: number } | null>(null);
+  const reveal = useApp((state) => state.schematicReveal);
   useEffect(() => {
-    const locate = (event: Event) => focus([(event as CustomEvent<string>).detail]);
+    if (!reveal || !symbols.some((sym) => sym.part.id === reveal)) return;
+    useApp.setState({ schematicReveal: null });
+    focus([reveal]);
+    setSpot({ id: reveal, key: Date.now() });
+  }, [reveal, symbols]);
+  useEffect(() => {
+    const locate = (event: Event) => { const id = (event as CustomEvent<string>).detail; focus([id]); setSpot({ id, key: Date.now() }); };
     window.addEventListener('rs:schematic-focus', locate);
     return () => window.removeEventListener('rs:schematic-focus', locate);
   }, [symbols, sheet]);
@@ -518,6 +528,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
         {nets.map((view) => <NetLines key={view.net.id} view={view} strong={strong === view.net.id} faded={!!strong && strong !== view.net.id} onPick={() => onNet(view.net.id)} onHover={(over) => setHovered(over ? view.net.id : null)} />)}
         {directives.size > 0 && <SheetDirectives nets={nets} symbols={symbols} directives={directives} strong={strong} />}
         {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => onGrab(e, sym.part.id)} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} onCode={sym.code ? () => openCode({ partId: sym.part.id, path: sym.code!.path, line: 1 }) : undefined} />)}
+        {spot && (() => { const sym = symbols.find((item) => item.part.id === spot.id); return sym ? <SheetSpotlight key={spot.key} box={{ x0: sym.x + sym.layout.bounds.x0, y0: sym.y + sym.layout.bounds.y0, x1: sym.x + sym.layout.bounds.x1, y1: sym.y + sym.layout.bounds.y1 }} done={() => setSpot(null)} /> : null; })()}
         {touches.map((touch) => <circle key={pinKey(touch.pin)} className="pin-touch" cx={touch.x} cy={touch.y} r={9}><title>{`${pinKey(touch.pin)} joins ${touch.label}`}</title></circle>)}
         <SheetNotes notes={notes} selected={note} moving={noteDrag.moving} onGrab={(e, item) => { if (e.button !== 0 || !editable) return; e.stopPropagation(); setNote(item.id); select([]); selectNet(null); noteDrag.begin(e, item.id); }} />
         {busing && <BusPreview points={cursor ? [...busing.points, squareTo(busing.points.at(-1)!, cursor)] : busing.points} />}
