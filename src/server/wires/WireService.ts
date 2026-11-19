@@ -135,11 +135,11 @@ interface Stages {
   steps: { solids: Standing[]; poseOf: PoseOf }[];
 }
 
-/** A wire as the window is given it: the name of what its shape depends on, its points (flat xyz), and which of them each tie holds, with the part that tie is on. */
+/** A wire as the window is given it: the name of what its shape depends on, its points (flat xyz), and which of them a part holds, with that part (`loosely`: only drawn to its place there). */
 export interface WireShape {
   key: string;
   points: number[];
-  pins: { at: number; part: string }[];
+  pins: { at: number; part: string; loosely?: true }[];
 }
 
 /** What there is to say about one wire as it lies in a pose: its facts, what its ends join, what it runs into and whether it reaches. */
@@ -609,7 +609,7 @@ export class WireService {
       else if (points >= ANSWER_POINTS) more++;
       else {
         points += lie.points.length / 3;
-        wires[wire.id] = { key, points: Array.from(lie.points, (n) => round(n, 2)), pins: chain.pins.map((at, t) => ({ at, part: chain.pinParts[t] })) };
+        wires[wire.id] = { key, points: Array.from(lie.points, (n) => round(n, 2)), pins: chain.pins.map((at, t) => ({ at, part: chain.pinParts[t], ...(chain.loosely?.[t] ? { loosely: true as const } : {}) })) };
       }
     });
     // A wire that could not be laid is not tried again with every question of a window: a check tries it again.

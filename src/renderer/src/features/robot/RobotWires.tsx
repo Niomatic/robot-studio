@@ -1,9 +1,9 @@
-import { memo, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import type { Pose } from '@core/joints';
 import type { ViewDisplay } from '@core/robotView';
 import { routeLine, routeWorld, type RoutedPart } from '@core/routes';
-import type { ModuleLookup, Project, Theme } from '@core/types';
-import { wireLook } from '@core/wires';
+import type { ModuleLookup, PartInstance, Project, Theme } from '@core/types';
+import { wireBody, wireLook } from '@core/wires';
 import { useApp } from '@/state/store';
 import { drawn, type PartLook } from '@/three/display';
 import { posesAt, shownJoints, triedJoints } from '@/features/robot/pose/PosePreview';
@@ -41,8 +41,15 @@ interface Routed {
 export const RobotWires = memo(function RobotWires({ project, lookup, wires, lookOf, display, theme, physics = true }: RobotWiresProps) {
   const values = useApp(physics ? shownJoints : triedJoints);
   const preview = useMemo(() => (values ? posesAt(project, lookup, values) : null), [project, lookup, values]);
-  // The wires as they lie: laid once the pose is still, and carried along by their ties while it changes.
-  const lying = useWireShapes(project, values, preview);
+  // The wires as they lie: laid once the pose is still, and following their ties as wires while it changes. None shown: none worked on.
+  const bodyOf = useCallback(
+    (wire: PartInstance) => {
+      const def = lookup(wire.moduleId);
+      return def && wireBody(def);
+    },
+    [lookup],
+  );
+  const lying = useWireShapes(project, values, preview, bodyOf, wires.length > 0);
   // The routes that were worked out, for as long as the modules are what they were (a route's places are a module's pins and ports).
   const routed = useMemo(() => new Map<string, Routed>(), [lookup]);
   const shown = useMemo(() => {

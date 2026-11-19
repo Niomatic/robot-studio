@@ -221,7 +221,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const drive = new DriveService(store, engine);
   // Wires against the solids they run past: which one runs into what, and moving one clear.
   const wires = new WireService(store, solids, opts.dataDir, compute, jobs);
-  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires), new ToleranceAnalyzer(drawings), physics, travel], jobs);
+  // Wires that are not shown are not worked on (brief 207): hiding the Wires group takes them out of every calculation.
+  const wiresShown = (): boolean => store.ui.groups.wiring !== 'hidden';
+  const diagnostics = new DiagnosticsService(store, [ruleAnalyzer, interference], [new BoardAnalyzer(board), new WireAnalyzer(wires, wiresShown), new ToleranceAnalyzer(drawings), physics, travel], jobs);
   const approvals = new ApprovalBroker(() => wss.clients.size > 0);
   // Which places and files are in a window of their own, and where a place is shown when it is asked for.
   const windows = new WindowService(store, { open: hooks.openWindow, focus: hooks.focusWindow, close: hooks.closeWindow });
@@ -386,8 +388,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   drive.on('frame', (frame: DriveFrame) => broadcast({ type: 'sim', frame }));
   drive.on('stopped', (reason: string | null) => broadcast({ type: 'sim', frame: null, ...(reason ? { reason } : {}) }));
   // UI state set by an agent goes to every window; what a window reports goes to the others only (see ui.update).
+  let wiresWereShown = wiresShown();
   store.on('ui', (ui: UiState, origin: string) => {
     if (origin !== 'ui') broadcast({ type: 'ui', ui });
+    // The wires hidden: what the windows were waiting for is let go, and the design's issues are told without them. Shown again: they are looked at again.
+    if (wiresShown() === wiresWereShown) return;
+    wiresWereShown = !wiresWereShown;
+    if (!wiresWereShown) for (const ws of wss.clients) wires.forget(askerOf(ws));
+    diagnostics.recheck('view');
   });
 
   const currentProject = (projectId?: string) => { if (projectId !== undefined && projectId !== store.project.id) throw new Error('The project changed before the PCB operation started. Retry on the current board.'); };
@@ -445,7 +453,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'motion.check': (p: { motion: string }) => motions.check(store.project, store.lookup, motionOf(store.project, p.motion)),
     'wires.settle': (p?: { ids?: string[] }) => wires.settle(p?.ids, 'ui'),
     // Each window asks for the pose it shows: what it asked for before and shows no longer is not laid.
-    'wires.shapes': (p: { values?: Record<string, number>; have?: Record<string, string> } | undefined, from) => wires.shapes(p?.values, p?.have, askerOf(from.ws)),
+    'wires.shapes': (p: { values?: Record<string, number>; have?: Record<string, string> } | undefined, from) => (wiresShown() ? wires.shapes(p?.values, p?.have, askerOf(from.ws)) : { wires: {}, same: [], pending: 0, more: 0 }),
     'sim.start': () => drive.start(),
     'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
     'sim.stop': () => drive.stop(),

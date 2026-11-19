@@ -34,6 +34,13 @@ export function wireLook(def: ModuleDef): { diameter: number; bend: number; colo
   return { diameter, bend: allowed > 0 ? allowed * 1.25 : diameter * 2.5, color: sample?.color ?? '#30343b', material: sample?.material ?? 'rubber' };
 }
 
+/** What a wire of this kind is to its physics: half its thickness, and the tightest radius it may bend to. */
+export function wireBody(def: ModuleDef): { radius: number; bend: number } {
+  const look = wireLook(def);
+  const allowed = Number(def.specs.min_bend_radius_mm);
+  return { radius: look.diameter / 2, bend: allowed > 0 ? allowed : look.diameter * 2 };
+}
+
 /** The line a wire was laid along — through its ties where the parts stand (`poseOf`: in another pose), corners with its own bend radius. */
 export function wireLine(project: Project, lookup: ModuleLookup, wire: RoutedPart, def: ModuleDef, poseOf?: PoseOf): RouteLine {
   return routeLine(routeTies(project, lookup, wire, poseOf).map((tie) => tie.at), wireLook(def).bend);
@@ -110,8 +117,7 @@ export function laidWire(project: Project, lookup: ModuleLookup, wire: RoutedPar
   ties.slice(1).forEach((tie, i) => {
     if (loose[i]) spare += pulledApart(ties[i], tie, frame) + apart(tie.at, ties[i].at) * SLACK;
   });
-  const allowed = Number(def.specs.min_bend_radius_mm);
-  return { line, ties, loose, route_mm: line.length_mm, length_mm: wire.length ?? round(line.length_mm + spare, 1), radius: look.diameter / 2, bend: allowed > 0 ? allowed : look.diameter * 2 };
+  return { line, ties, loose, route_mm: line.length_mm, length_mm: wire.length ?? round(line.length_mm + spare, 1), ...wireBody(def) };
 }
 
 /** A wire in a few facts, for its card and for agents. Lengths are those of the robot as it is built. */

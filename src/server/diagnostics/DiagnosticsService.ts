@@ -49,6 +49,11 @@ export class DiagnosticsService extends EventEmitter {
     this.schedule('load');
   }
 
+  /** Something an analyzer's answer depends on, other than the project, has changed (what is shown): the design is looked at again. */
+  recheck(origin: string): void {
+    this.schedule(origin);
+  }
+
   private schedule(origin: string): void {
     this.origin = origin;
     if (!this.state.pending) {

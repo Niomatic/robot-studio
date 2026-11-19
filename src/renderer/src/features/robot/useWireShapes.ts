@@ -3,10 +3,10 @@ import type { Pose } from '@core/joints';
 import type { PartInstance, Project } from '@core/types';
 import { request } from '@/state/store';
 import { partsById } from '@/features/robot/partsById';
-import { WireCarrier, heldAfter, type HeldWire, type Lying } from '@/features/robot/wireCarry';
+import { WireCarrier, heldAfter, type HeldWire, type Lying, type WireBody } from '@/features/robot/wireCarry';
 
 /** The wires as they lie, by id: points of each, flat xyz, in the frame the robot is drawn in. */
-export type WireShapes = Record<string, number[]>;
+export type WireShapes = Record<string, ArrayLike<number>>;
 
 /** What the server answers: the wires that are laid and are not as the window has them, the ones that are (`same`), how many are still being laid (`pending`), and how many laid ones did not fit into this answer (`more`). */
 interface Answer {
@@ -21,6 +21,8 @@ const NONE: WireShapes = {};
 const STILL_MS = 250;
 /** While wires are still being laid — a robot of hundreds takes a while — the server is asked again this often for the ones that have come. */
 const AGAIN_MS = 700;
+/** Wires that followed a pose and have not come to rest are given another round this often, until they have or the server's shape comes. */
+const SETTLE_MS = 40;
 
 /** What a wire is, as far as its shape goes: another kind, length or route is another wire. */
 const madeOf = (wire: PartInstance): string => `${wire.moduleId}|${wire.length ?? ''}|${JSON.stringify(wire.route)}`;
@@ -29,11 +31,18 @@ const madeOf = (wire: PartInstance): string => `${wire.moduleId}|${wire.length ?
  * How the wires lie (briefs 56, 69). The server lays them by physics, once for a state of
  * the robot and a pose, and keeps the answer; the window asks only when the robot or the
  * pose shown has been still for a moment. While a pose is changing — a joint being dragged,
- * a motion playing, the physics drive — nothing is worked out: each wire as it last lay is
- * carried along by the parts it is tied to, the stretch between two ties sharing out what
- * they moved. So a robot that stands still asks nothing, and its wires do not stir — and of
- * a robot that moves, only the wires tied to a part that moved are carried again: every
- * other wire keeps the list of points it had, which is how its drawing knows to leave it.
+ * a motion playing, the physics drive — the server is not asked: each wire as it last lay
+ * goes with the parts it is tied to, and follows them as a wire — a few steps of its own
+ * physics in the window, without the solids (WireCarrier) — so it is pulled straight, bows
+ * and hangs instead of stretching; where too many wires move at once for that, the stretch
+ * between two ties shares out what they moved. So a robot that stands still asks nothing,
+ * and its wires do not stir — and of a robot that moves, only the wires tied to a part that
+ * moved are worked on: every other wire keeps the list of points it had, which is how its
+ * drawing knows to leave it.
+ *
+ * `bodyOf` says what a wire is as far as its bending goes; `active` is false while no wire
+ * is shown (the Wires group hidden, a view of a piece without wires): then nothing is asked,
+ * nothing is carried, and nothing is held — wires that are not shown cost nothing (brief 207).
  *
  * The server never makes the window wait for all of them: it answers with the wires that are
  * laid — only those the window does not hold already — and says how many are still to come;
@@ -41,7 +50,7 @@ const madeOf = (wire: PartInstance): string => `${wire.moduleId}|${wire.length ?
  * shape of is drawn along its route, and one it has keeps the shape it last had, carried by
  * its parts: a pose that comes to rest changes a wire once, when it is laid, not twice.
  */
-export function useWireShapes(project: Project, values: Record<string, number> | null, preview: Map<string, Pose> | null): WireShapes {
+export function useWireShapes(project: Project, values: Record<string, number> | null, preview: Map<string, Pose> | null, bodyOf: (wire: PartInstance) => WireBody | undefined, active = true): WireShapes {
   /** The wires the window holds of the server's, each with what it was laid for. */
   const [settled, setSettled] = useState<Record<string, HeldWire> | null>(null);
   const wires = useMemo(() => project.parts.filter((p) => p.route), [project]);
@@ -52,6 +61,8 @@ export function useWireShapes(project: Project, values: Record<string, number> |
   /** The same, to say so with the next question. */
   const held = useRef<Record<string, HeldWire>>({});
   const carrier = useMemo(() => new WireCarrier(), []);
+  /** Counts the rounds the following wires were given since the pose stood still: each is a new picture of them. */
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     const state = asked.current;
@@ -62,7 +73,7 @@ export function useWireShapes(project: Project, values: Record<string, number> |
   }, []);
 
   useEffect(() => {
-    if (!wires.length) {
+    if (!wires.length || !active) {
       held.current = {};
       setSettled(null);
       return;
@@ -103,19 +114,36 @@ export function useWireShapes(project: Project, values: Record<string, number> |
       current = false;
       clearTimeout(timer);
     };
-  }, [project, values, wires]);
+  }, [project, values, wires, active]);
 
-  return useMemo(() => {
-    if (!settled) return NONE;
+  const shapes = useMemo(() => {
+    if (!settled || !active) return NONE;
     const out: WireShapes = {};
     const parts = partsById(project.parts);
     const nowOf = (part: string) => preview?.get(part) ?? parts.get(part);
-    for (const wire of wires) {
+    // A wire that was changed since is drawn along its route until its new shape comes.
+    const held = wires.flatMap((wire) => {
       const has = settled[wire.id];
-      // A wire that was changed since is drawn along its route until its new shape comes.
-      if (has && has.made === made.get(wire.id)) out[wire.id] = carrier.carry(wire.id, has.lying, (part) => has.poses.get(part), nowOf);
-    }
+      return has && has.made === made.get(wire.id) ? [{ wire, has }] : [];
+    });
+    // How much wire has a tie that moved: little enough, and those wires follow by their physics.
+    let moving = 0;
+    for (const { has } of held) if (has.lying.pins.some((pin) => has.poses.get(pin.part) !== nowOf(pin.part))) moving += has.lying.points.length / 3;
+    carrier.begin(moving);
+    for (const { wire, has } of held) out[wire.id] = carrier.carry(wire.id, has.lying, (part) => has.poses.get(part), nowOf, bodyOf(wire));
     carrier.keep(made);
     return out;
-  }, [settled, project, preview, wires, made, carrier]);
+    // `round`: the wires that are coming to rest were given another round.
+  }, [settled, project, preview, wires, made, carrier, bodyOf, active, round]);
+
+  // The pose stands still and wires that followed it have not come to rest: another round, and the picture of it.
+  useEffect(() => {
+    if (!carrier.settling) return;
+    const timer = setTimeout(() => {
+      if (carrier.settle()) setRound((n) => n + 1);
+    }, SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [shapes, carrier]);
+
+  return shapes;
 }

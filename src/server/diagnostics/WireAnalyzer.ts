@@ -13,15 +13,23 @@ const REACHES_MM = 0.5;
  * (or is pressed into one) is an issue, with the place and the shortest way out, and so is
  * one that is too short to reach. Where a wire joins the part at its end is its connection
  * and is not reported (brief 55).
+ *
+ * While the wires are not shown (`shown`: the Wires group is hidden) they are not worked on
+ * at all (brief 207): nothing is laid, nothing is reported — and it runs again when they are
+ * shown again, which is why being shown is one of the things its answer depends on.
  */
 export class WireAnalyzer implements Analyzer {
   readonly id = 'wires';
   readonly label = 'Wires against the solids';
-  readonly depends = mechanicalInputs;
+  readonly depends = (project: Project): readonly unknown[] => [...mechanicalInputs(project), this.shown()];
 
-  constructor(private wires: WireService) {}
+  constructor(private wires: WireService, private shown: () => boolean = () => true) {}
 
   async analyze(project: Project, lookup: ModuleLookup, isStale: () => boolean): Promise<Issue[]> {
+    if (!this.shown()) {
+      this.wires.forget('diagnostics');
+      return [];
+    }
     // A robot of hundreds of wires takes a while to lay: a run that a newer change has overtaken stops waiting, and lets go of the wires only it wanted.
     const reports = await this.wires.check(project, lookup, undefined, undefined, { asker: 'diagnostics', isStale });
     return reports.flatMap((wire) => {

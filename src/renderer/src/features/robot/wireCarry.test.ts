@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Pose } from '@core/joints';
-import { WireCarrier, carried, heldAfter, type HeldWire, type Lying } from './wireCarry';
+import { FOLLOW_POINTS, WireCarrier, carried, heldAfter, type HeldWire, type Lying } from './wireCarry';
 
 const pose = (position: [number, number, number], rotation: [number, number, number] = [0, 0, 0]): Pose => ({ position, rotation });
 
@@ -13,7 +13,7 @@ const wire: Lying = {
     { at: 4, part: 'C' },
   ],
 };
-const point = (points: number[], i: number) => points.slice(i * 3, i * 3 + 3);
+const point = (points: ArrayLike<number>, i: number) => Array.from({ length: 3 }, (_, k) => points[i * 3 + k]);
 
 describe('a wire carried along by the parts it is tied to', () => {
   it('is the very list it lay as while none of its parts has moved', () => {
@@ -66,6 +66,60 @@ describe('a wire carried along by the parts it is tied to', () => {
     const again = carrier.carry('W2', wire, (id) => then.get(id), (id) => now.get(id));
     expect(again).toEqual(kept);
     expect(again).not.toBe(kept);
+  });
+});
+
+describe('a wire that follows the parts it is tied to as a wire', () => {
+  /** 120 mm of wire laid straight along x, a point every 4 mm, tied at its two ends. */
+  const long: Lying = { points: Array.from({ length: 31 }, (_, i) => [i * 4, 0, 50]).flat(), pins: [{ at: 0, part: 'A' }, { at: 30, part: 'B' }] };
+  const body = { radius: 1.5, bend: 6 };
+  const lengthOf = (points: ArrayLike<number>) => {
+    let sum = 0;
+    for (let i = 0; i + 1 < points.length / 3; i++) sum += Math.hypot(points[i * 3 + 3] - points[i * 3], points[i * 3 + 4] - points[i * 3 + 1], points[i * 3 + 5] - points[i * 3 + 2]);
+    return sum;
+  };
+  const then = new Map([
+    ['A', pose([0, 0, 50])],
+    ['B', pose([120, 0, 50])],
+  ]);
+
+  it('keeps its length when its ties come nearer: it bows, where carried as it lay it would be squeezed short', () => {
+    const carrier = new WireCarrier();
+    // The far end comes 30 mm nearer.
+    const now = new Map(then).set('B', pose([90, 0, 50]));
+    carrier.begin(31);
+    const plain = carrier.carry('W0', long, (id) => then.get(id), (id) => now.get(id));
+    expect(lengthOf(plain)).toBeCloseTo(90, 3);
+    let shape = carrier.carry('W1', long, (id) => then.get(id), (id) => now.get(id), body);
+    // Its ends are where its parts took them, at once.
+    expect(point(shape, 0)).toEqual([0, 0, 50]);
+    expect(point(shape, 30)).toEqual([90, 0, 50]);
+    // Asked again with the same objects: the same list.
+    expect(carrier.carry('W1', long, (id) => then.get(id), (id) => now.get(id), body)).toBe(shape);
+    // It comes to rest over a few rounds, each a new list to draw; then it is 120 mm long again, and no round is left.
+    expect(carrier.settling).toBe(true);
+    let rounds = 0;
+    while (carrier.settle()) rounds++;
+    expect(rounds).toBeGreaterThan(0);
+    expect(carrier.settling).toBe(false);
+    const rested = carrier.carry('W1', long, (id) => then.get(id), (id) => now.get(id), body);
+    expect(rested).not.toBe(shape);
+    shape = rested;
+    expect(Math.abs(lengthOf(shape) - 120)).toBeLessThan(2);
+    expect(point(shape, 30)).toEqual([90, 0, 50]);
+    // The server's shape for the pose comes: the wire lies as laid, and follows nothing.
+    const laid = { ...long, points: long.points.slice() };
+    expect(carrier.carry('W1', laid, (id) => now.get(id), (id) => now.get(id), body)).toBe(laid.points);
+    expect(carrier.settling).toBe(false);
+  });
+
+  it('is carried as it lay when more wire moves at once than a window follows', () => {
+    const carrier = new WireCarrier();
+    const now = new Map(then).set('B', pose([90, 0, 50]));
+    carrier.begin(FOLLOW_POINTS + 1);
+    const shape = carrier.carry('W1', long, (id) => then.get(id), (id) => now.get(id), body);
+    expect(lengthOf(shape)).toBeCloseTo(90, 3);
+    expect(carrier.settling).toBe(false);
   });
 });
 

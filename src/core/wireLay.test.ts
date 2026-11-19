@@ -24,6 +24,9 @@ function shared<T extends Float32Array | Uint32Array>(values: T): T {
   return out;
 }
 
+/** Where the held points of a chain are while its parts stand as it was laid. */
+const heldAt = (chain: Chain): Vec3[] => chain.pins.map((p) => [chain.rest[p * 3], chain.rest[p * 3 + 1], chain.rest[p * 3 + 2]]);
+
 const A: Vec3 = [-60, 0, 30];
 const B: Vec3 = [60, 0, 30];
 const block = distanceField(boxMesh([30, 30, 30]));
@@ -31,7 +34,7 @@ const block = distanceField(boxMesh([30, 30, 30]));
 const job = (field = block): WireLayJob => ({
   fields: [field],
   chains: [straight(A, B)],
-  stages: [10, 20, 30].map((z) => ({ solids: [{ partId: 'BLOCK', shape: 0, position: [0, 0, z] as Vec3, rotation: [0, 0, 0] as Vec3 }], pins: [[A, B]] })),
+  stages: [10, 20, 30].map((z) => ({ solids: [{ partId: 'BLOCK', shape: 0, position: [0, 0, z] as Vec3, rotation: [0, 0, 0] as Vec3 }], pins: [heldAt(straight(A, B))] })),
 });
 
 describe('laying wires as one job', () => {
@@ -55,7 +58,7 @@ describe('laying wires as one job', () => {
   it('lays every wire of the job, each from how it lay in the pose before', () => {
     const two = job();
     two.chains.push(straight([-60, 40, 30], [60, 40, 30]));
-    two.stages.forEach((stage) => stage.pins.push([[-60, 40, 30], [60, 40, 30]]));
+    two.stages.forEach((stage) => stage.pins.push(heldAt(two.chains[1])));
     const lies = layWires(two);
     expect(lies).toHaveLength(2);
     // The second wire runs clear of the block: it hangs, it does not climb.
