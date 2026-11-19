@@ -81,7 +81,31 @@ describe.skipIf(!exe)('with PrusaSlicer', () => {
   it('slices a part as it lies on the bed, with its own settings and the printer\'s calibration', async () => {
     await expect(slicer.slice('t.bar')).rejects.toThrow(/no 3D printer yet/);
     workshop.setMachine({ name: 'MK4S', kind: 'printer', size: [250, 210, 220], materials: ['PETG'] });
-    await expect(slicer.slice('t.bar')).rejects.toThrow(/has no slicer profiles yet/);
+    // No profiles of its maker: it is sliced for all the same, with a generic profile made from the machine's own numbers
+    // and the filament template PrusaSlicer has for the part's material.
+    const generic = await slicer.slice('t.bar');
+    expect(generic).toMatchObject({ generic: true, printer: 'Generic profile of MK4S', filament: 'Generic PETG', machine: 'mk4s' });
+    expect(generic.time_s).toBeGreaterThan(60);
+    expect(generic.filament_g).toBeGreaterThan(1);
+    const plain = readFileSync(generic.path, 'utf8');
+    expect(plain).toMatch(/^; bed_shape = 0x0,250x0,250x210,0x210$/m);
+    expect(plain).toMatch(/^; gcode_flavor = marlin2$/m);
+    expect(plain).toMatch(/^; nozzle_diameter = 0.4$/m);
+    expect(plain).toMatch(/^; filament_type = PETG$/m);
+    expect(plain).toMatch(/^; temperature = 240$/m);
+    expect(plain).toMatch(/^; perimeters = 3$/m);
+    expect(plain).toMatch(/^M140 S0 ; bed off$/m);
+    // Its firmware and its own start G-code, when the printer says them: another dialect, and another slice.
+    workshop.setMachine({ id: 'mk4s', firmware: 'klipper', start_gcode: 'START_PRINT\nG28' });
+    expect(slicePlan(store.lookup('t.bar')!, workshop.machine('mk4s'))!.key).not.toBe(generic.key);
+    const klipper = readFileSync((await slicer.slice('t.bar')).path, 'utf8');
+    expect(klipper).toMatch(/^; gcode_flavor = klipper$/m);
+    expect(klipper).toMatch(/^START_PRINT$/m);
+    // A material PrusaSlicer has no template for is said, not guessed.
+    store.dispatch({ type: 'module.making', id: 't.upright', material: 'Unobtainium' }, 'test');
+    await expect(slicer.slice('t.upright')).rejects.toThrow(/no filament template for "Unobtainium"/);
+    store.dispatch({ type: 'module.making', id: 't.upright', material: 'PETG' }, 'test');
+    workshop.setMachine({ id: 'mk4s', firmware: null, start_gcode: null });
     workshop.setMachine({ id: 'mk4s', slicer: { ...MK4S, filaments: {} } });
     await expect(slicer.slice('t.bar')).rejects.toThrow(/names no filament profile for PETG/);
     workshop.setMachine({ id: 'mk4s', slicer: MK4S });

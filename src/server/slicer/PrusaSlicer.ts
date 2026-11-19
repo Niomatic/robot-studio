@@ -1,13 +1,15 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { appConfig, progressOf, vendorOf, type SlicerChoices, type SlicerPrinter, type SlicerSetup, type SlicerVendor } from '@core/slicing';
+import { dirname, join } from 'node:path';
+import { appConfig, flatPreset, genericConfig, presetNames, progressOf, vendorOf, type GenericPrinter, type SlicerChoices, type SlicerPrinter, type SlicerSetup, type SlicerVendor } from '@core/slicing';
 import { runProcess } from '../firmware/process';
 import type { LocatedSlicer } from './SlicerLocator';
 
 type Pick3 = Pick<SlicerSetup, 'vendor' | 'model' | 'variant'>;
 
 export interface SliceJob {
-  setup: SlicerSetup;
+  /** The printer's own profiles in PrusaSlicer — or, for a printer without them, the printer itself: a generic profile is made of it. */
+  setup: SlicerSetup | GenericPrinter;
+  /** A filament profile that goes with those profiles; for a generic profile, one of PrusaSlicer's filament templates. */
   filament: string;
   /** The part, already turned onto the bed. */
   stl: string;
@@ -30,6 +32,7 @@ const plain = (text: string): string[] => text.split(/\r?\n/).map((line) => line
  */
 export class PrusaSlicer {
   private vendorList?: SlicerVendor[];
+  private templates?: string;
 
   constructor(readonly located: LocatedSlicer, private readonly workDir: string) {}
 
@@ -41,6 +44,16 @@ export class PrusaSlicer {
       .filter((vendor) => vendor.models.length)
       .sort((a, b) => a.name.localeCompare(b.name));
     return this.vendorList;
+  }
+
+  /** PrusaSlicer's filament templates: profiles of a material for any printer, which a generic profile takes. */
+  private templateBundle(): string {
+    this.templates ??= existsSync(join(this.located.profilesDir, 'Templates.ini')) ? readFileSync(join(this.located.profilesDir, 'Templates.ini'), 'utf8') : '';
+    return this.templates;
+  }
+
+  filamentTemplates(): string[] {
+    return presetNames(this.templateBundle(), 'filament');
   }
 
   /** A data folder of the slicer in which this one printer model is installed. */
@@ -91,7 +104,23 @@ export class PrusaSlicer {
 
   /** Slices one part into G-code. Resolves with what the slicer warned of; rejects with what it refused. */
   async slice(job: SliceJob): Promise<{ warnings: string[] }> {
-    const args = ['--export-gcode', '--datadir', this.dataDir(job.setup), '--printer-profile', job.setup.printer, '--print-profile', job.setup.print, '--material-profile', job.filament];
+    let args: string[];
+    let where: string;
+    if ('vendor' in job.setup) {
+      args = ['--export-gcode', '--datadir', this.dataDir(job.setup), '--printer-profile', job.setup.printer, '--print-profile', job.setup.print, '--material-profile', job.filament];
+      where = `"${job.setup.printer}"`;
+    } else {
+      // No profile of its maker: a flat configuration from the printer's own numbers and a filament template.
+      const filament = flatPreset(this.templateBundle(), 'filament', job.filament);
+      if (!filament) throw new Error(`PrusaSlicer has no filament template "${job.filament}".`);
+      const config = join(dirname(job.stl), 'generic.ini');
+      writeFileSync(config, genericConfig(job.setup, filament));
+      // An empty data folder of our own: the person's own PrusaSlicer settings are never read or changed.
+      const data = join(this.workDir, 'profiles', 'generic');
+      mkdirSync(data, { recursive: true });
+      args = ['--export-gcode', '--datadir', data, '--load', config];
+      where = `${job.setup.name} (${job.setup.size.join(' × ')} mm)`;
+    }
     // Plain G-code: its last lines say the time and the filament, which a binary file keeps elsewhere.
     args.push('--no-binary-gcode', ...job.options, '--output', job.out, job.stl);
     let pending = '';
@@ -112,7 +141,7 @@ export class PrusaSlicer {
     // The slicer ends with 0 also when it wrote nothing (a part outside the print volume): the file decides.
     if (r.timedOut || !r.stdout.includes('Slicing result exported to') || !existsSync(job.out)) {
       const outside = said.some((line) => /outside of the print volume/i.test(line));
-      throw new Error(r.timedOut ? 'PrusaSlicer did not finish within 45 minutes.' : outside ? `It does not fit the print volume of "${job.setup.printer}" as it is turned onto the bed.` : `PrusaSlicer refused it: ${said.join(' ') || `it ended with ${r.code} and wrote no file`}`);
+      throw new Error(r.timedOut ? 'PrusaSlicer did not finish within 45 minutes.' : outside ? `It does not fit the print volume of ${where} as it is turned onto the bed.` : `PrusaSlicer refused it: ${said.join(' ') || `it ended with ${r.code} and wrote no file`}`);
     }
     return { warnings: said };
   }

@@ -22,11 +22,9 @@ export function useSliceOf(item: MakeItem, machine: Machine | undefined) {
       ? 'The workshop has no 3D printer yet'
       : !slicer.status.available
         ? 'PrusaSlicer is not installed: Workshop → the printer → Slicer'
-        : !plan
-          ? `${machine.name} has no slicer profiles yet: Workshop → ${machine.name} → Slicer`
-          : !plan.filament
-            ? `${machine.name} names no filament profile for this material: Workshop → ${machine.name} → Slicer`
-            : undefined;
+        : plan && !plan.generic && !plan.filament
+          ? `${machine.name} names no filament profile for this material: Workshop → ${machine.name} → Slicer`
+          : undefined;
   return { why, result, stale: !!result && result.key !== plan?.key, machine };
 }
 
@@ -57,20 +55,8 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
       </div>
     );
   }
+  // A printer that names no profiles of its maker is sliced for all the same, with a generic profile from its own numbers.
   const setup = machine.slicer;
-  if (!setup) {
-    return (
-      <div className="wk-slice-bar none">
-        <Slice size={14} />
-        <span>
-          PrusaSlicer {slicer.status.version} is ready, and {machine.name} has no slicer profiles yet.
-        </span>
-        <button className="btn sm" onClick={toSlicer}>
-          Choose its profiles…
-        </button>
-      </div>
-    );
-  }
 
   const items = groups.flatMap((g) => g.items.filter((i) => i.formats.includes('stl')));
   const current = items.flatMap((item) => {
@@ -81,7 +67,7 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
   const open_ = items.filter((item) => !current.some((c) => c.item === item));
   const seconds = current.reduce((n, c) => n + (c.result.time_s ?? 0) * c.item.quantity, 0);
   const filament = current.reduce((n, c) => n + (c.result.filament_g ?? 0) * c.item.quantity, 0);
-  const noFilament = [...new Set(groups.flatMap((g) => (g.material && !filamentFor(setup, g.material) ? [g.material] : [])))];
+  const noFilament = setup ? [...new Set(groups.flatMap((g) => (g.material && !filamentFor(setup, g.material) ? [g.material] : [])))] : [];
 
   const sliceAll = async () => {
     for (const item of open_) {
@@ -94,9 +80,18 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
   return (
     <div className="wk-slice-bar">
       <Slice size={14} />
-      <span>
-        Sliced with <b>PrusaSlicer {slicer.status.version}</b> · {setup.printer} · {setup.print}
-      </span>
+      {setup ? (
+        <span>
+          Sliced with <b>PrusaSlicer {slicer.status.version}</b> · {setup.printer} · {setup.print}
+        </span>
+      ) : (
+        <span title="Its bed, height, nozzle and firmware as the Workshop has them, PrusaSlicer's own filament template for each material, and PrusaSlicer's defaults for the rest">
+          Sliced with <b>PrusaSlicer {slicer.status.version}</b> · a generic profile made from {machine.name}'s own numbers.{' '}
+          <button className="bd-link" onClick={toSlicer}>
+            Use its maker's profiles
+          </button>
+        </span>
+      )}
       {items.length > 0 && (
         <span className={`bd-tag ${current.length === items.length ? 'ok' : ''}`}>
           {current.length === items.length && <CircleCheck size={11} style={{ marginRight: 4 }} />}
@@ -162,6 +157,11 @@ export function SliceLine({ item, result, stale, machine }: { item: MakeItem; re
         {item.quantity > 1 && result.time_s !== undefined && <> · {durationText(result.time_s * item.quantity)} for all {item.quantity}</>}
       </span>
       {stale && <span className="bd-tag warn">out of date</span>}
+      {result.generic && (
+        <span className="bd-tag" title="Made from the printer's own numbers and PrusaSlicer's filament template, not from its maker's profiles: look at its start G-code and speeds before the first print">
+          generic profile
+        </span>
+      )}
       {desktop && (
         <button className="bd-link" title={result.path} onClick={() => void request('exports.reveal', { path: result.path })}>
           <FolderOpen size={11} style={{ marginRight: 3, verticalAlign: -1 }} />

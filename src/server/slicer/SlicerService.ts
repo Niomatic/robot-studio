@@ -167,7 +167,6 @@ export class SlicerService extends EventEmitter {
     const machine = ref ? this.workshop.machine(ref) : machineFor(this.workshop.state, '3d-print');
     if (!machine) throw new Error('This workshop has no 3D printer yet: add the person\'s printer in Build → Workshop (set_machine).');
     if (machine.kind !== 'printer') throw new Error(`${machine.name} is not a 3D printer.`);
-    if (!machine.slicer) throw new Error(`${machine.name} has no slicer profiles yet. Choose them in Build → Workshop → ${machine.name} → Slicer (agents: list_slicer_profiles, then set_machine with "slicer").`);
     return machine;
   }
 
@@ -183,12 +182,15 @@ export class SlicerService extends EventEmitter {
     if (!def.solid) throw new Error(`${def.name} is drawn from simple shapes, not from solid features: there is no exact geometry to slice.`);
     if (opts.folder !== undefined && (!isAbsolute(opts.folder) || !existsSync(opts.folder) || !statSync(opts.folder).isDirectory())) throw new Error(`"${opts.folder}" is not an existing folder. Give the full path of a folder.`);
     const machine = this.printer(opts.machine);
-    const setup = machine.slicer!;
+    const setup = machine.slicer;
     const plan = slicePlan(def, machine)!;
-    if (!plan.filament) throw new Error(`${machine.name} names no filament profile for ${made.material ?? 'a part without a material'}. Choose one in Build → Workshop → ${machine.name} → Slicer (agents: set_machine slicer.filaments).`);
+    if (setup && !plan.filament) throw new Error(`${machine.name} names no filament profile for ${made.material ?? 'a part without a material'}. Choose one in Build → Workshop → ${machine.name} → Slicer (agents: set_machine slicer.filaments).`);
     const slicer = await this.need();
     const features = def.solid.features;
-    const filament = plan.filament;
+    // A printer that names no profiles of its maker is sliced for all the same: a generic profile from its own numbers,
+    // with the filament template PrusaSlicer has for the part's material.
+    const filament = plan.filament ?? suggestFilament(made.material ?? '', slicer.filamentTemplates());
+    if (!filament) throw new Error(`PrusaSlicer has no filament template for ${made.material ? `"${made.material}"` : 'a part without a material'}. Name the part's material as the plastic it is (PLA, PETG, ABS, ASA, TPU, PC, PA …) with set_making, or give ${machine.name} its maker's profiles (list_slicer_profiles).`);
 
     return this.jobs.run({ key: `slice:${moduleId}`, label: `Slicing ${def.name}`, place: 'build', cancellable: true }, async (job) => {
       job.progress(0.02, 'Making the solid');
@@ -201,8 +203,9 @@ export class SlicerService extends EventEmitter {
       writeFileSync(model, stlOnBed(stl, made.print?.down));
       const out = join(opts.folder ?? join(this.solids.exportsDir, 'gcode'), `${slug(def.name)}.gcode`);
       mkdirSync(dirname(out), { recursive: true });
-      const { warnings } = await slicer.slice({ setup, filament, stl: model, out, options: plan.options, signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
-      const result: SliceResult = { moduleId, machine: machine.id, printer: setup.printer, print: setup.print, filament, path: out, at: new Date().toISOString(), key: plan.key, options: plan.options, warnings, ...sliceSummary(tail(out)) };
+      const generic = { name: machine.name, size: machine.size, nozzle_mm: machine.nozzle_mm, firmware: machine.firmware, start_gcode: machine.start_gcode, end_gcode: machine.end_gcode };
+      const { warnings } = await slicer.slice({ setup: setup ?? generic, filament, stl: model, out, options: plan.options, signal: job.signal, onProgress: (share, text) => job.progress(0.05 + share * 0.95, text) });
+      const result: SliceResult = { moduleId, machine: machine.id, printer: setup?.printer ?? `Generic profile of ${machine.name}`, print: setup?.print ?? 'PrusaSlicer\'s defaults', filament, path: out, at: new Date().toISOString(), key: plan.key, options: plan.options, warnings, ...(setup ? {} : { generic: true }), ...sliceSummary(tail(out)) };
       this.results.set(moduleId, result);
       this.emit('change');
       return result;

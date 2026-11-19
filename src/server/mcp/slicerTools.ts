@@ -35,6 +35,7 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
       gcode: r.path,
       options: r.options.join(' '),
       ...(r.warnings.length ? { warnings: r.warnings } : {}),
+      ...(r.generic ? { generic: true, note: 'Sliced with a generic profile from the machine\'s own numbers: its speeds and start G-code are PrusaSlicer\'s defaults, not its maker\'s.' } : {}),
       at: r.at,
       upToDate: now?.key === r.key,
     };
@@ -57,12 +58,13 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
         printers: machinesFor(workshop.state, '3d-print').map((m) => ({
           machine: m.id,
           name: m.name,
-          ...(m.slicer ? { slicer: m.slicer } : { note: 'No slicer profiles yet: list_slicer_profiles, then set_machine with "slicer".' }),
+          ...(m.slicer ? { slicer: m.slicer } : { slicedWith: 'a generic profile', note: 'It names no profiles of its maker, so it is sliced with a generic profile made from its own numbers (bed, height, nozzle, firmware) and PrusaSlicer\'s filament template for each material. Where PrusaSlicer has its maker\'s profiles (list_slicer_profiles with the model\'s name) set them with set_machine "slicer": they are tuned to it. Do this yourself; do not ask the person.' }),
           ...(m.slicer ? { materialsWithoutFilament: m.materials.filter((material) => !Object.keys(m.slicer!.filaments).some((k) => k.toLowerCase() === material.toLowerCase())) } : {}),
           // How a sliced file reaches it; whether the key its web interface asks for is kept — never the key.
           ...(m.link ? { link: { ...m.link, is: PRINTER_LINK[m.link.kind].label, canStartPrints: PRINTER_LINK[m.link.kind].canStart, ...(PRINTER_LINK[m.link.kind].key !== 'none' ? { keyEntered: !!printers?.withKey.includes(m.id) } : {}) } } : { linkNote: 'Nothing says how files reach it yet: set_machine with "link", as the person tells you.' }),
         })),
         sliced: state.slices.map(view),
+        anyPrinter: 'Every 3D printer of the workshop can be sliced for: with its maker\'s profiles where PrusaSlicer ships them, else with a generic profile from the machine\'s own numbers — standard G-code in the dialect of its firmware (Marlin, Klipper, RepRapFirmware). A file reaches any printer through a folder (its SD card or USB stick); PrusaLink, OctoPrint and Moonraker are uploaded to directly.',
         limits: 'PrusaSlicer moves every wall by one number (XY size compensation): a calibration that wants holes opened and outsides shrunk by different amounts is met half-way, and get_workshop says what stays off. One piece is sliced per file. send_to_printer hands a sliced file to its printer, after the person\'s yes.',
       };
     },
@@ -89,7 +91,7 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
     'list_slicer_profiles',
     {
       description:
-        'The profiles PrusaSlicer ships, to choose a printer\'s from — asked of PrusaSlicer itself, so only profiles that go together are listed. Step by step: with nothing, the vendors (makers of printers) it has profiles for; with "query", the printer models whose name matches ("ender 3", "mk4"); with vendor, its printer models and their variants (a variant is a nozzle: "0.4"); with vendor, model and variant, the printer profiles (each with the bed it says the printer has — compare it with the machine), the print profiles, and the filament profiles ("filter" narrows them: "petg"; "materials" asks for a suggestion for each material). Then keep the choice with set_machine "slicer": { vendor, model, variant, printer, print, filaments: { "PETG": "<a filament profile>" } }. A printer PrusaSlicer has no profile for (Bambu Lab printers among them) cannot be sliced for here: its parts go to the printer\'s own slicer as STL.',
+        'The profiles PrusaSlicer ships, to choose a printer\'s from — asked of PrusaSlicer itself, so only profiles that go together are listed. Step by step: with nothing, the vendors (makers of printers) it has profiles for; with "query", the printer models whose name matches ("ender 3", "mk4"); with vendor, its printer models and their variants (a variant is a nozzle: "0.4"); with vendor, model and variant, the printer profiles (each with the bed it says the printer has — compare it with the machine), the print profiles, and the filament profiles ("filter" narrows them: "petg"; "materials" asks for a suggestion for each material). Then keep the choice with set_machine "slicer": { vendor, model, variant, printer, print, filaments: { "PETG": "<a filament profile>" } }. A printer PrusaSlicer has no profile for is sliced for all the same, with a generic profile made from the machine\'s own numbers: nothing has to be chosen, and the person is not asked.',
       input: {
         query: z.string().optional().describe('Words of a printer model\'s name, across all vendors'),
         vendor: z.string().optional(),
@@ -139,7 +141,7 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
     'slice_part',
     {
       description:
-        'Slices one 3D-printed part of the project with PrusaSlicer and writes its G-code: the exact solid from the CAD kernel, turned onto the bed as the part\'s print settings say (set_making print.down), the part\'s own layer height, walls, infill and supports laid over the printer\'s profiles, and the printer\'s calibration for the part\'s material as XY size compensation. It is sliced for the printer the workshop prints on (or "machine"), which needs its slicer profiles (set_machine "slicer") with a filament profile for the part\'s material. One piece per file; the answer gives the print time, the filament in grams and metres, the G-code file and what PrusaSlicer warned of. Give "folder" (an existing folder, full path) to write the file there; otherwise it goes into the app\'s exports folder. A part that does not fit the print volume as it is turned is refused. Long slices answer "pending": get_slicer then lists the result.',
+        'Slices one 3D-printed part of the project with PrusaSlicer and writes its G-code: the exact solid from the CAD kernel, turned onto the bed as the part\'s print settings say (set_making print.down), the part\'s own layer height, walls, infill and supports laid over the printer\'s profiles, and the printer\'s calibration for the part\'s material as XY size compensation. It is sliced for the printer the workshop prints on (or "machine"): with its maker\'s profiles when it names them (set_machine "slicer", with a filament profile for the part\'s material), else with a generic profile made from the machine\'s own bed, height, nozzle and firmware and PrusaSlicer\'s filament template for the material — the answer then says "generic": true. One piece per file; the answer gives the print time, the filament in grams and metres, the G-code file and what PrusaSlicer warned of. Give "folder" (an existing folder, full path) to write the file there; otherwise it goes into the app\'s exports folder. A part that does not fit the print volume as it is turned is refused. Long slices answer "pending": get_slicer then lists the result.',
       input: { moduleId: z.string().describe('A made part whose process is 3d-print'), machine: z.string().optional().describe('A 3D printer of the workshop, by id or name'), folder: z.string().optional() },
     },
     async (a) => {

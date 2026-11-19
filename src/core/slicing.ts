@@ -240,6 +240,8 @@ export interface SliceResult extends SliceSummary {
   options: string[];
   /** What PrusaSlicer warned of. */
   warnings: string[];
+  /** Sliced with a generic profile made from the machine's own numbers: for a printer without profiles of its maker. */
+  generic?: boolean;
 }
 
 /** Whether PrusaSlicer is on this computer, and what installing it would fetch. */
@@ -278,10 +280,103 @@ export interface SlicerChoices {
  * ("Generic PETG …") first, then any that names the material. A suggestion for a person or an agent to confirm.
  */
 export function suggestFilament(material: string, filaments: string[]): string | undefined {
-  const word = material.trim().toLowerCase();
-  if (!word) return undefined;
-  // Slicers file the rubbery plastics under "flex".
-  const words = [word, ...(word === 'tpu' || word === 'tpe' ? ['flex'] : [])];
+  // Every word of the material's name counts ("Nylon PA12"); slicers file the rubbery plastics under "flex".
+  const own = material.toLowerCase().split(/[^a-z0-9+]+/).filter((part) => part.length > 1);
+  if (!own.length) return undefined;
+  const words = [...own, ...(own.includes('tpu') || own.includes('tpe') ? ['flex'] : [])];
   const has = (name: string) => name.toLowerCase().split(/[^a-z0-9+]+/).some((part) => words.includes(part));
   return filaments.find((f) => /^generic /i.test(f) && has(f)) ?? filaments.find(has);
+}
+
+// ───────────── any printer: a generic profile ─────────────
+
+/** The firmware a printer runs, which decides the dialect of G-code it is given. */
+export type Firmware = 'marlin' | 'klipper' | 'reprapfirmware';
+export const FIRMWARES: Record<Firmware, { label: string; flavor: string }> = {
+  marlin: { label: 'Marlin', flavor: 'marlin2' },
+  klipper: { label: 'Klipper', flavor: 'klipper' },
+  reprapfirmware: { label: 'RepRapFirmware (Duet)', flavor: 'reprapfirmware' },
+};
+
+/** What is said of a preset in a bundle, but is no setting of it. */
+const NOT_SETTINGS = new Set(['inherits', 'renamed_from', 'compatible_printers', 'compatible_printers_condition', 'compatible_prints', 'compatible_prints_condition']);
+
+/** The sections of one kind in a vendor bundle: "[filament:Generic PETG]" → its keys as they are written. */
+function sectionsOf(ini: string, kind: string): Map<string, [string, string][]> {
+  const out = new Map<string, [string, string][]>();
+  let current: [string, string][] | undefined;
+  for (const raw of ini.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#') || line.startsWith(';')) continue;
+    const head = /^\[(.+)\]$/.exec(line);
+    if (head) {
+      current = undefined;
+      if (head[1].startsWith(`${kind}:`)) out.set(head[1].slice(kind.length + 1), (current = []));
+      continue;
+    }
+    const at = line.indexOf('=');
+    if (current && at > 0) current.push([line.slice(0, at).trim(), line.slice(at + 1).trim()]);
+  }
+  return out;
+}
+
+/** The presets of one kind a person may choose in a bundle: not the hidden parents, written "*name*". */
+export const presetNames = (ini: string, kind: 'filament' | 'print' | 'printer'): string[] => [...sectionsOf(ini, kind).keys()].filter((name) => !/^\*.*\*$/.test(name));
+
+/**
+ * A preset of a bundle with everything it inherits, as plain settings: what PrusaSlicer takes as a flat
+ * configuration. Parents are laid down first, in the order they are named, and the preset's own keys last.
+ */
+export function flatPreset(ini: string, kind: 'filament' | 'print' | 'printer', name: string): Record<string, string> | undefined {
+  const sections = sectionsOf(ini, kind);
+  const build = (which: string, seen: string[]): Record<string, string> | undefined => {
+    const own = sections.get(which);
+    if (!own || seen.includes(which)) return undefined;
+    const out: Record<string, string> = {};
+    const parents = own.find(([key]) => key === 'inherits')?.[1] ?? '';
+    for (const parent of parents.split(';').map((p) => p.trim()).filter(Boolean)) Object.assign(out, build(parent, [...seen, which]));
+    for (const [key, value] of own) if (!NOT_SETTINGS.has(key)) out[key] = value;
+    return out;
+  };
+  return build(name, []);
+}
+
+/** What a printer says of itself, for a generic profile: what it holds, its nozzle, its firmware, and its own start and end G-code when it has them. */
+export interface GenericPrinter {
+  name: string;
+  size: readonly number[];
+  nozzle_mm?: number;
+  firmware?: Firmware;
+  start_gcode?: string;
+  end_gcode?: string;
+}
+
+/** G-code as one value of a configuration file: its lines joined by a backslash and an n. */
+const oneLine = (gcode: string): string => gcode.replace(/\r/g, '').split('\n').map((line) => line.trimEnd()).join(String.fromCharCode(92) + 'n');
+
+/**
+ * A flat PrusaSlicer configuration for a printer PrusaSlicer has no profile of: its bed, height and nozzle as the
+ * machine says them, the G-code dialect of its firmware, layers half the nozzle high, and a filament template of
+ * PrusaSlicer's own for the material. Everything else is PrusaSlicer's default, which is a plain printer: it homes,
+ * heats and prints. Good for any printer that takes standard G-code; tuned to none.
+ */
+export function genericConfig(printer: GenericPrinter, filament: Record<string, string>): string {
+  const [x, y, z] = printer.size;
+  const nozzle = printer.nozzle_mm ?? 0.4;
+  const layer = Math.min(0.3, Math.round(nozzle * 50) / 100);
+  const lines: [string, string][] = [
+    ['printer_technology', 'FFF'],
+    ['bed_shape', `0x0,${x}x0,${x}x${y},0x${y}`],
+    ['max_print_height', String(z)],
+    ['nozzle_diameter', String(nozzle)],
+    ['gcode_flavor', FIRMWARES[printer.firmware ?? 'marlin'].flavor],
+    ['layer_height', String(layer)],
+    ['first_layer_height', String(layer)],
+    ['binary_gcode', '0'],
+    // PrusaSlicer adds the heating itself when the start G-code does not heat.
+    ...(printer.start_gcode ? [['start_gcode', oneLine(printer.start_gcode)] as [string, string]] : []),
+    ['end_gcode', oneLine(printer.end_gcode ?? 'M104 S0 ; nozzle off\nM140 S0 ; bed off\nG28 X0 ; home X\nM84 ; motors off')],
+    ...Object.entries(filament),
+  ];
+  return `# Robot Studio: a generic profile for ${printer.name.replace(/[\r\n]/g, ' ')}, from its own numbers and a filament template of PrusaSlicer\n${lines.map(([key, value]) => `${key} = ${value}`).join('\n')}\n`;
 }

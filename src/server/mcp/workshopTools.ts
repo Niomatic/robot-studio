@@ -28,7 +28,7 @@ const view = (m: Machine) => ({
   ...(m.note ? { note: m.note } : {}),
   // What a calibration asks of a slicer with a number for holes and one for outsides, and what PrusaSlicer — which has one for both — is given.
   calibrations: m.calibrations.map((c) => ({ ...c, says: calibrationText(c), slicer: compensation(c), prusaslicer: { ...xyCompensation(compensation(c)), says: xyCompensationText(xyCompensation(compensation(c))) } })),
-  ...(m.kind === 'printer' ? { slicerProfiles: m.slicer ?? null, link: m.link ?? null } : {}),
+  ...(m.kind === 'printer' ? { slicerProfiles: m.slicer ?? null, link: m.link ?? null, firmware: m.firmware ?? 'marlin (not said)', ...(m.start_gcode ? { start_gcode: m.start_gcode } : {}), ...(m.end_gcode ? { end_gcode: m.end_gcode } : {}) } : {}),
 });
 
 /**
@@ -80,6 +80,9 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
         kerf_mm: z.number().positive().nullable().optional(),
         materials: z.array(z.string()).optional(),
         note: z.string().nullable().optional(),
+        firmware: z.enum(['marlin', 'klipper', 'reprapfirmware']).nullable().optional().describe('What a 3D printer runs — look it up for the model, do not ask the person: it decides the G-code dialect when the printer is sliced for with a generic profile. Marlin when not said'),
+        start_gcode: z.string().max(4000).nullable().optional().describe('A 3D printer\'s own start G-code, as its maker documents it (a Klipper printer: its START_PRINT macro call), for the generic profile; left out, the printer is homed and heated'),
+        end_gcode: z.string().max(4000).nullable().optional().describe('Its own end G-code, for the same; left out, heaters and motors are switched off'),
         slicer: z
           .object({ vendor: z.string(), model: z.string(), variant: z.string(), printer: z.string(), print: z.string(), filaments: z.record(z.string(), z.string()).optional() })
           .strict()

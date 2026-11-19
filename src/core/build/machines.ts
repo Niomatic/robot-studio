@@ -63,17 +63,20 @@ export interface SlicePlan {
   options: string[];
   /** Names the part as it is, its settings and the printer's setup: a slice made under another word is out of date. */
   key: string;
+  /** The printer names no profiles of its maker: a generic profile is made from its own numbers. */
+  generic?: boolean;
 }
 
-/** Undefined while the printer has no slicer profiles. */
+/** Any printer can be sliced for: with its maker's profiles where it names them, else with a generic one. Undefined for a machine that is no printer. */
 export function slicePlan(def: Pick<ModuleDef, 'solid' | 'manufacturing'>, machine: Machine): SlicePlan | undefined {
+  if (machine.kind !== 'printer') return undefined;
   const setup = machine.slicer;
-  if (!setup) return undefined;
   const material = def.manufacturing?.material;
-  const filament = filamentFor(setup, material);
+  const filament = setup ? filamentFor(setup, material) : undefined;
   const calibration = calibrationFor(machine, material);
   const xy = calibration ? xyCompensation(compensation(calibration)) : undefined;
   const options = sliceOptions(def.manufacturing?.print, xy?.xy_mm);
-  const key = JSON.stringify([def.solid?.derived?.hash ?? def.solid?.features ?? null, def.manufacturing?.print?.down ?? '-z', options, setup.printer, setup.print, filament ?? null]);
-  return { ...(filament ? { filament } : {}), ...(xy ? { xy } : {}), options, key };
+  const profiles = setup ? [setup.printer, setup.print, filament ?? null] : ['generic', machine.size, machine.nozzle_mm ?? null, machine.firmware ?? null, machine.start_gcode ?? null, machine.end_gcode ?? null, material ?? null];
+  const key = JSON.stringify([def.solid?.derived?.hash ?? def.solid?.features ?? null, def.manufacturing?.print?.down ?? '-z', options, ...profiles]);
+  return { ...(filament ? { filament } : {}), ...(xy ? { xy } : {}), options, key, ...(setup ? {} : { generic: true }) };
 }

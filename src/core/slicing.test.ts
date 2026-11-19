@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeManufacturing } from './making';
 import { normalizePrint, onBed, printText, stlOnBed, toBed } from './printing';
-import { appConfig, durationText, filamentFor, normalizeSlicerSetup, parseDuration, progressOf, sliceOptions, sliceSummary, suggestFilament, vendorOf, xyCompensation, xyCompensationText } from './slicing';
+import { appConfig, durationText, filamentFor, flatPreset, genericConfig, normalizeSlicerSetup, parseDuration, presetNames, progressOf, sliceOptions, sliceSummary, suggestFilament, vendorOf, xyCompensation, xyCompensationText } from './slicing';
 import type { PrintDown } from './types';
 import { fitOf, normalizeMachine } from './workshop';
 
@@ -106,6 +106,42 @@ describe('a printer and its slicer profiles', () => {
         { id: 'MINI', name: 'Original Prusa MINI', variants: ['0.4'] },
       ],
     });
+  });
+});
+
+describe('a printer PrusaSlicer has no profile of', () => {
+  const bundle = ['[vendor]', 'name = Templates', '[filament:*common*]', 'cooling = 1', 'filament_diameter = 1.75', 'compatible_printers_condition = printer_notes!~/.*X.*/', '[filament:*PET*]', 'inherits = *common*', 'temperature = 240', 'bed_temperature = 90', 'filament_type = PETG', '[filament:Generic PETG]', 'inherits = *PET*', 'filament_vendor = Generic', 'filament_density = 1.27', '[filament:Loop]', 'inherits = Loop', 'temperature = 1', '[print:0.2mm]', 'layer_height = 0.2'].join('\n');
+
+  it('reads a filament template with everything it inherits, as plain settings', () => {
+    expect(presetNames(bundle, 'filament')).toEqual(['Generic PETG', 'Loop']);
+    expect(flatPreset(bundle, 'filament', 'Generic PETG')).toEqual({ cooling: '1', filament_diameter: '1.75', temperature: '240', bed_temperature: '90', filament_type: 'PETG', filament_vendor: 'Generic', filament_density: '1.27' });
+    expect(flatPreset(bundle, 'filament', 'Generic PLA')).toBeUndefined();
+    // A preset that names itself as its parent does not go round for ever.
+    expect(flatPreset(bundle, 'filament', 'Loop')).toEqual({ temperature: '1' });
+    expect(suggestFilament('Nylon PA12', ['Generic PETG', 'Fiberlogy PA12'])).toBe('Fiberlogy PA12');
+  });
+
+  it('makes a generic profile from the machine\'s own numbers: its bed, its nozzle, its firmware', () => {
+    const config = genericConfig({ name: 'My printer', size: [300, 300, 400], nozzle_mm: 0.6, firmware: 'klipper', start_gcode: 'START_PRINT\nG28' }, { temperature: '240', filament_type: 'PETG' });
+    const lines = config.split('\n');
+    expect(lines).toContain('bed_shape = 0x0,300x0,300x300,0x300');
+    expect(lines).toContain('max_print_height = 400');
+    expect(lines).toContain('nozzle_diameter = 0.6');
+    expect(lines).toContain('gcode_flavor = klipper');
+    // Layers half the nozzle high; G-code of several lines is one value.
+    expect(lines).toContain('layer_height = 0.3');
+    expect(lines).toContain('start_gcode = START_PRINT\\nG28');
+    expect(lines).toContain('temperature = 240');
+    expect(lines.find((l) => l.startsWith('end_gcode'))).toMatch(/M104 S0.*M140 S0.*M84/);
+    // Marlin and a 0.4 mm nozzle when nothing is said.
+    const plain = genericConfig({ name: 'P', size: [220, 220, 250] }, {}).split('\n');
+    expect(plain).toContain('gcode_flavor = marlin2');
+    expect(plain).toContain('layer_height = 0.2');
+    expect(plain.some((l) => l.startsWith('start_gcode'))).toBe(false);
+    // A printer says its firmware, and only a printer.
+    expect(normalizeMachine({ name: 'Ender', kind: 'printer', size: [220, 220, 250], firmware: 'klipper' }).firmware).toBe('klipper');
+    expect(() => normalizeMachine({ name: 'Ender', kind: 'printer', size: [220, 220, 250], firmware: 'grbl' })).toThrow(/one of marlin, klipper, reprapfirmware/);
+    expect(() => normalizeMachine({ name: 'Laser', kind: 'laser', size: [600, 400, 8], firmware: 'marlin' })).toThrow(/3D printer/);
   });
 });
 

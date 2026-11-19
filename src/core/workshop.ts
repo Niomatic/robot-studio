@@ -1,7 +1,7 @@
 import { normalizePrinterLink, type PrinterLink } from './printerLink';
 import { PRINT_DOWN, onBed } from './printing';
 import type { Shop } from './shops';
-import { normalizeSlicerSetup, type SlicerSetup } from './slicing';
+import { FIRMWARES, normalizeSlicerSetup, type Firmware, type SlicerSetup } from './slicing';
 import type { PrintDown } from './types';
 
 /**
@@ -64,6 +64,11 @@ export interface Machine {
   slicer?: SlicerSetup;
   /** How a sliced file reaches a printer: a folder, or its address on the local network (core/printerLink.ts). */
   link?: PrinterLink;
+  /** A printer's firmware: the dialect of G-code it is given when it is sliced for without its maker's profiles. Marlin when not said. */
+  firmware?: Firmware;
+  /** A printer's own start and end G-code, as its maker or its owner gives them, for the same case. */
+  start_gcode?: string;
+  end_gcode?: string;
 }
 
 export interface Workshop {
@@ -151,6 +156,17 @@ export function normalizeMachine(raw: any, existing?: Machine): Machine {
   if (slicer !== undefined) {
     if (kind !== 'printer') throw new Error('slicer belongs to a 3D printer: the profiles its parts are sliced with.');
     out.slicer = normalizeSlicerSetup(slicer);
+  }
+  const firmware = raw.firmware === null ? undefined : (raw.firmware ?? existing?.firmware);
+  if (firmware !== undefined) {
+    if (kind !== 'printer' || !(firmware in FIRMWARES)) throw new Error(`firmware is what a 3D printer runs: one of ${Object.keys(FIRMWARES).join(', ')}.`);
+    out.firmware = firmware;
+  }
+  for (const key of ['start_gcode', 'end_gcode'] as const) {
+    const gcode = raw[key] === null ? undefined : (raw[key] ?? existing?.[key]);
+    if (gcode === undefined || String(gcode).trim() === '') continue;
+    if (kind !== 'printer' || typeof gcode !== 'string' || gcode.length > 4000) throw new Error(`${key} is a 3D printer's own G-code, at most 4000 characters.`);
+    out[key] = gcode;
   }
   const link = raw.link === null ? undefined : (raw.link ?? existing?.link);
   if (link !== undefined) {

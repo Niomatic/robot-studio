@@ -183,7 +183,7 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
             ))}
           </select>
         </div>
-        <span className="wk-slicer-hint">Not in the list? PrusaSlicer has no profile for it — Bambu Lab printers among them: its parts go to the printer's own slicer as STL files.</span>
+        <span className="wk-slicer-hint">Not in the list, or nothing chosen: its parts are sliced all the same, with a generic profile made from this machine's own numbers — its bed, height, nozzle and firmware. Its maker's profiles, where PrusaSlicer has them, are tuned to it.</span>
       </div>
 
       {vendor && model && variant && !profiles && <p className="wk-slicer-wait">Asking PrusaSlicer for its profiles…</p>}
