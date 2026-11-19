@@ -51,7 +51,7 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
           shop: s.shop,
           is: SHOP_INFO[s.shop].label,
           machine: s.machine?.id ?? null,
-          ...(s.machine ? {} : { note: `No ${SHOP_INFO[s.shop].machine.toLowerCase()} is set up in this workshop: nothing checks whether these parts fit one.` }),
+          ...(s.machine ? {} : { note: `No machine is set up in this workshop for ${SHOP_INFO[s.shop].label.toLowerCase()}: nothing checks whether these parts fit one.` }),
           parts: s.parts.map((p) => ({ name: p.name, module: p.moduleId, fits: p.fit.fits, ...(p.fit.text ? { why: p.fit.text } : {}) })),
           ...(s.unknownMaterials.length ? { materialsNotSetUp: s.unknownMaterials } : {}),
         })),
