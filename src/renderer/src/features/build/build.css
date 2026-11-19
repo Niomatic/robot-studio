@@ -77,8 +77,6 @@
 .bd-group-title { display: inline-flex; align-items: center; gap: 7px; }
 
 .bd-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.bd-recipe { margin: 0 0 4px; color: var(--text-2); font-size: 12.5px; }
-.bd-recipe b { color: var(--text); font-weight: 600; }
 .bd-table th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: 10.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
 .bd-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .bd-table tbody tr:hover td { background: var(--bg-2); }
@@ -88,12 +86,7 @@
 .bd-strong { font-weight: 600; }
 .bd-refs { display: block; margin-top: 1px; color: var(--text-3); font: 400 11px var(--mono); }
 .bd-how { color: var(--text-2); white-space: pre-line; }
-.bd-stock { display: block; margin-top: 2px; color: var(--text-2); font-size: 11.5px; }
 .bd-where { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bd-files { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
-.bd-file { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: 5px; background: none; color: var(--text-2); font: 600 10.5px var(--mono); cursor: pointer; }
-.bd-file:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.bd-file:disabled { cursor: default; opacity: 0.75; }
 .bd-nofile { color: var(--warn); font-size: 12px; white-space: nowrap; }
 .bd-note { display: block; margin: 16px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); color: var(--text-2); }
 .bd-note b { color: var(--text); }
@@ -178,20 +171,10 @@
 .bd-shop-count b { color: var(--text); font-size: 15px; font-weight: 650; }
 .bd-shop .bd-block { margin-top: 14px; }
 .bd-shop .bd-tools { margin-top: 14px; }
-.bd-shop-note { margin: 12px 0 0; color: var(--text-3); font-size: 12px; }
 .bd-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
 .bd-link:hover { text-decoration: underline; }
 
-/* a part's route, step by step */
-.bd-way { color: var(--text-2); }
-.bd-way-step { display: flex; align-items: baseline; gap: 8px; padding: 1px 0; }
-.bd-way-what { min-width: 0; }
-.bd-way-none { color: var(--warn); }
-.bd-op { flex: none; display: inline-flex; align-items: center; height: 19px; padding: 0 7px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--text-2); font-size: 11px; font-weight: 600; white-space: nowrap; }
-/* The step that gives the part its shape. */
-.bd-op.shape { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
-.bd-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.bd-tags:empty { display: none; }
+/* small labels on a row: a tolerance class, a test point */
 .bd-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; background: var(--bg-3); color: var(--text-2); font: 500 10.5px var(--mono); white-space: nowrap; }
 .bd-tag.accent { background: var(--accent-soft); color: var(--accent); }
 .bd-tag.ok { background: var(--ok-soft); color: var(--ok); }
@@ -200,14 +183,7 @@ td > .bd-tag + .bd-tag { margin-left: 4px; }
 .bd-toolline { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 0 8px; color: var(--text-3); font-size: 12px; }
 .bd-toolline > span:first-of-type { margin-right: 2px; }
 
-/* what the parts still leave unsaid */
-.bd-unsaid { margin-top: 16px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: var(--radius-sm); background: var(--warn-soft); }
-.bd-unsaid-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 4px; color: var(--warn); }
-.bd-unsaid-head b { color: var(--text); font-weight: 650; }
-.bd-unsaid-head span { color: var(--text-2); font-size: 12px; }
-.bd-unsaid-row { display: block; width: 100%; padding: 4px 6px; border: 0; border-radius: 5px; background: none; color: var(--text-2); font-size: 12.5px; line-height: 1.45; text-align: left; cursor: pointer; }
-.bd-unsaid-row:hover { background: var(--bg-1); color: var(--text); }
-.bd-unsaid-more { padding: 4px 6px 0; color: var(--text-3); font-size: 12px; }
+/* a note that warns */
 .bd-note.warn { border-color: color-mix(in srgb, var(--warn) 35%, transparent); background: var(--warn-soft); }
 
 /* the rules a shop's parts are designed by: folded until asked for */
@@ -265,3 +241,10 @@ td > .bd-tag + .bd-tag { margin-left: 4px; }
 .bd-wires-last svg { flex: none; color: var(--text-3); }
 .bd-wires-last b { color: var(--text); }
 .bd-wires-last .bd-link { margin-left: auto; }
+
+/* a part in a list: its picture beside its name (brief 203) */
+.bd-part { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bd-part-text { display: flex; flex-direction: column; min-width: 0; }
+.bd-part-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-table td:has(> .bd-part) { padding-top: 5px; padding-bottom: 5px; vertical-align: middle; }
+.bd-table tr:has(.bd-part) > td { vertical-align: middle; }

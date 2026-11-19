@@ -14,7 +14,7 @@ export function ShopRules({ shop, guide }: { shop: Shop; guide: ProcessGuide }) 
       <button className="bd-rules-head" onClick={() => setOpen(!open)} aria-expanded={open}>
         <ChevronRight size={13} className={`bd-chev ${open ? 'open' : ''}`} />
         <BookOpen size={14} />
-        <b>Design rules of {SHOP_INFO[shop].label.toLowerCase()}</b>
+        <b>Design rules of {SHOP_INFO[shop].label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}</b>
         <span>{open ? guide.summary : `${guide.rules.length} rules the agent designs these parts by`}</span>
       </button>
       {open && (

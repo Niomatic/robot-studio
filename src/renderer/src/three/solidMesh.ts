@@ -64,9 +64,11 @@ async function load(key: string, hash: string, color: string, material: Material
   listeners.forEach((fn) => fn());
 }
 
-/** The kernel mesh of a module, or null while it is on its way / when the module has none. */
-export function useSolid(def: ModuleDef, snapshotHash?: string | null): SolidGeometry | null {
-  useSyncExternalStore(subscribe, () => version);
+/** The loads on their way, so that whoever waits for a mesh waits for the one request there is. */
+const pending = new Map<string, Promise<void>>();
+
+/** Asks for the kernel mesh of a module once; the key it is kept under, or null when the module has none. */
+function request(def: ModuleDef, snapshotHash?: string | null): string | null {
   const hash = snapshotHash === undefined ? def.solid?.derived?.hash : snapshotHash;
   if (!hash) return null;
   const color = def.solid?.color ?? def.geometry.primitives[0]?.color ?? '#aeb4be';
@@ -74,12 +76,28 @@ export function useSolid(def: ModuleDef, snapshotHash?: string | null): SolidGeo
   const key = `${hash}|${color}|${material}`;
   if (!loaded.has(key) && !requested.has(key)) {
     requested.add(key);
-    void load(key, hash, color, material).catch((error: Error) => {
+    const done = load(key, hash, color, material).catch((error: Error) => {
       failures.set(hash, error.message);
       version++;
       listeners.forEach((fn) => fn());
     });
+    pending.set(key, done);
   }
+  return key;
+}
+
+/** The kernel mesh of a module, or null while it is on its way / when the module has none. */
+export function useSolid(def: ModuleDef, snapshotHash?: string | null): SolidGeometry | null {
+  useSyncExternalStore(subscribe, () => version);
+  const key = request(def, snapshotHash);
+  return key ? loaded.get(key) ?? null : null;
+}
+
+/** The kernel mesh of a module once it has arrived; null when the module has none or it cannot be fetched. For code outside React. */
+export async function solidOf(def: ModuleDef): Promise<SolidGeometry | null> {
+  const key = request(def);
+  if (!key) return null;
+  await pending.get(key);
   return loaded.get(key) ?? null;
 }
 

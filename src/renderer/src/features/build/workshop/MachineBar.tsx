@@ -1,61 +1,106 @@
-import { CircleCheck, Ruler, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Plus, Ruler, TriangleAlert } from 'lucide-react';
 import type { ShopMachine } from '@core/build';
-import { SHOP_INFO } from '@core/shops';
 import { coreOf, orcaCompensation, orcaCompensationText, xyCompensation, xyCompensationText } from '@core/slicing';
-import { calibrationText, compensation } from '@core/workshop';
+import { MACHINE_INFO, MACHINE_KINDS, calibrationText, compensation, type Calibration, type Machine } from '@core/workshop';
 import { request, useApp } from '@/state/store';
-import { MACHINE_ICON, sizeLine } from './WorkshopDialog';
+import { MachineArt } from './MachineArt';
+import { sizeLine } from './WorkshopDialog';
 
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)}`;
+/** "Laser cutter" in a sentence is "laser cutter"; "3D printer" stays as it is. */
+const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+
+/** What a calibration comes to for the slicer the printer is sliced with: two numbers in OrcaSlicer, one in PrusaSlicer, the two to type in without profiles. */
+function calibrationNote(machine: Machine, c: Calibration): string {
+  const off = compensation(c);
+  if (machine.slicer && coreOf(machine.slicer) === 'orcaslicer') return `${calibrationText(c)} — sliced with ${orcaCompensationText(orcaCompensation(off))}.`;
+  if (machine.slicer) return `${calibrationText(c)} — sliced with ${xyCompensationText(xyCompensation(off))}.`;
+  const tell = [off.hole_mm !== undefined ? `holes ${signed(off.hole_mm)} mm` : '', off.outside_mm !== undefined ? `outsides ${signed(off.outside_mm)} mm` : ''].filter(Boolean).join(', ');
+  return `${calibrationText(c)}${tell ? ` — tell the slicer: ${tell}` : ''}.`;
+}
 
 /**
- * The machine a shop's parts are made on (brief 174), under the shop's head in the Make sheet: which one, what
- * it holds, whether every part fits it, and — for a printer — what its calibration tells the slicer. Without a
- * machine it says so, and leads to the workshop.
+ * The machine a shop's parts are made on (briefs 174, 203), under the shop's head in the Make sheet: its picture, which
+ * one, what it holds, and in a few marks whether every part fits it and how it is calibrated — what is wrong in a line
+ * under it. Without a machine it says what adding one gives, with the one button that adds it.
  */
 export function MachineBar({ entry, materials }: { entry: ShopMachine; materials: string[] }) {
   const open = useApp((s) => s.setWorkshopDialog);
   const { machine, choices, parts, shop } = entry;
   if (!machine) {
+    const kind = MACHINE_KINDS.find((k) => MACHINE_INFO[k].shops.includes(shop));
+    const label = kind ? lowerFirst(MACHINE_INFO[kind].label) : 'machine';
     return (
-      <div className="wk-bar none">
-        <TriangleAlert size={14} />
-        <span>No machine is set up for {SHOP_INFO[shop].label.toLowerCase()} in your workshop, so nothing checks whether these parts fit one.</span>
-        <button className="btn sm" onClick={() => open({})}>
-          Set up the workshop…
+      <div className="wk-row none">
+        <span className="wk-row-art">
+          <MachineArt kind={kind ?? 'other'} size={36} />
+        </span>
+        <span className="wk-row-text">
+          <b>No {label} in your workshop yet</b>
+          <i>
+            Add the {label} these parts are made on: the studio then checks that every part fits it
+            {kind === 'printer' ? ', calibrates its holes and slices the parts for it' : ''}.
+          </i>
+        </span>
+        <button className="btn sm" onClick={() => open(kind ? { adding: kind } : {})}>
+          <Plus size={13} /> Add a {label}
         </button>
       </div>
     );
   }
-  const Icon = MACHINE_ICON[machine.kind];
   const big = parts.filter((p) => p.fit.fits === 'no');
   const upright = parts.filter((p) => p.fit.fits === 'upright');
   const uncalibrated = machine.kind === 'printer' ? materials.filter((m) => !entry.calibrations.some((c) => c.material.toLowerCase() === m.toLowerCase())) : [];
   return (
-    <div className="wk-bar">
-      <Icon size={14} />
-      <span>Made on</span>
-      {choices.length > 1 ? (
-        <select className="input" value={machine.id} title="The machine these parts are made on" onChange={(e) => void request('workshop.choose', { shop, id: e.target.value })}>
-          {choices.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <b>{machine.name}</b>
-      )}
-      <span>
-        {sizeLine(machine)}
-        {machine.nozzle_mm ? ` · ${machine.nozzle_mm} mm nozzle` : ''}
-        {machine.kerf_mm ? ` · kerf ${machine.kerf_mm} mm` : ''}
+    <div className="wk-row">
+      <span className="wk-row-art">
+        <MachineArt kind={machine.kind} size={36} />
       </span>
-      {parts.length > 0 && !big.length && !upright.length && (
-        <span className="bd-tag ok">
-          <CircleCheck size={11} style={{ marginRight: 4 }} /> every part fits
-        </span>
-      )}
+      <span className="wk-row-text">
+        <span className="wk-row-k">Made on</span>
+        {choices.length > 1 ? (
+          <select className="input" value={machine.id} title="The machine these parts are made on" onChange={(e) => void request('workshop.choose', { shop, id: e.target.value })}>
+            {choices.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <b>{machine.name}</b>
+        )}
+        <i>
+          {sizeLine(machine)}
+          {machine.nozzle_mm ? ` · ${machine.nozzle_mm} mm nozzle` : ''}
+          {machine.kerf_mm ? ` · kerf ${machine.kerf_mm} mm` : ''}
+        </i>
+      </span>
+      <span className="wk-chips">
+        {parts.length > 0 &&
+          (big.length ? (
+            <span className="wk-chip bad">
+              <TriangleAlert size={12} /> {big.length} too large
+            </span>
+          ) : upright.length ? (
+            <span className="wk-chip warn" title={upright.map((p) => `${p.name}: ${p.fit.text}`).join('\n')}>
+              <TriangleAlert size={12} /> {upright.length} only upright
+            </span>
+          ) : (
+            <span className="wk-chip ok">
+              <CircleCheck size={12} /> Every part fits
+            </span>
+          ))}
+        {entry.calibrations.map((c) => (
+          <span key={c.material} className={`wk-chip ${c.source === 'measured' ? 'ok' : 'agent'}`} title={`${c.note ? `${c.note}\n` : ''}${calibrationNote(machine, c)}`}>
+            <Ruler size={12} /> {c.material} · {c.source === 'measured' ? 'measured' : 'estimated'}
+          </span>
+        ))}
+        {uncalibrated.map((m) => (
+          <button key={m} className="wk-chip action" title="Holes print smaller than drawn; by how much is not known yet. Print the gauge and measure it." onClick={() => open({ machine: machine.id, tab: 'calibration' })}>
+            <Ruler size={12} /> Calibrate {m}
+          </button>
+        ))}
+      </span>
       <button className="btn sm ghost" onClick={() => open({ machine: machine.id })}>
         Workshop…
       </button>
@@ -78,49 +123,9 @@ export function MachineBar({ entry, materials }: { entry: ShopMachine; materials
       {entry.unknownMaterials.length > 0 && (
         <div className="wk-bar-line warn">
           <TriangleAlert size={13} />
-          {machine.name} is not set up for {entry.unknownMaterials.join(', ')}.
-        </div>
-      )}
-      {entry.calibrations.map((c) => {
-        const { hole_mm, outside_mm } = compensation(c);
-        // A printer sliced with OrcaSlicer's profiles: a number for holes and one for outsides, both met.
-        if (machine.slicer && coreOf(machine.slicer) === 'orcaslicer') {
-          return (
-            <div key={c.material} className="wk-bar-line" title={c.note}>
-              <Ruler size={13} />
-              <span>
-                <b>{c.material}</b> {calibrationText(c)} — sliced with {orcaCompensationText(orcaCompensation(compensation(c)))}.
-              </span>
-            </div>
-          );
-        }
-        // One sliced with PrusaSlicer's: what its calibration comes to there, where one number serves both.
-        if (machine.slicer) {
-          return (
-            <div key={c.material} className="wk-bar-line" title={c.note}>
-              <Ruler size={13} />
-              <span>
-                <b>{c.material}</b> {calibrationText(c)} — sliced with {xyCompensationText(xyCompensation(compensation(c)))}.
-              </span>
-            </div>
-          );
-        }
-        return (
-          <div key={c.material} className="wk-bar-line" title={c.note}>
-            <Ruler size={13} />
-            <b>{c.material}</b> {calibrationText(c)} — tell the slicer:
-            {hole_mm !== undefined && <span className="bd-tag accent">holes {signed(hole_mm)} mm</span>}
-            {outside_mm !== undefined && <span className="bd-tag accent">outsides {signed(outside_mm)} mm</span>}
-          </div>
-        );
-      })}
-      {uncalibrated.length > 0 && (
-        <div className="wk-bar-line">
-          <Ruler size={13} />
-          Not calibrated for {uncalibrated.join(', ')}: holes print smaller than drawn, by how much is not known yet.
-          <button className="bd-link" onClick={() => open({ machine: machine.id, tab: 'calibration' })}>
-            Print the gauge and measure it
-          </button>
+          <span>
+            {machine.name} is not set up for {entry.unknownMaterials.join(', ')}.
+          </span>
         </div>
       )}
     </div>

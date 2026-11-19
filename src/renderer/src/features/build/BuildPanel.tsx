@@ -7,6 +7,7 @@ import { useApp } from '@/state/store';
 import { FileTree } from './FileTree';
 import { ExportButton, type BuildSheet } from './SheetHead';
 import type { BuildFolder } from './useBuild';
+import { MachineArt } from './workshop/MachineArt';
 import { useWorkshop } from './workshop/useWorkshop';
 
 /** A place inside a step the list can jump to, and what is under it. */
@@ -117,7 +118,15 @@ function FolderFoot({ folder }: { folder: BuildFolder }) {
   return (
     <div className="bd-side-foot">
       <button className="wk-side" title="The machines you make parts on: printers, lasers, mills, lathes — and a printer's calibration" onClick={() => openWorkshop({})}>
-        <Warehouse size={14} />
+        {machines.length ? (
+          <span className="wk-side-arts">
+            {machines.slice(0, 3).map((m) => (
+              <MachineArt key={m.id} kind={m.kind} size={18} />
+            ))}
+          </span>
+        ) : (
+          <Warehouse size={14} />
+        )}
         <span>
           <b>Workshop</b> · {machines.length ? `${machines.length} ${machines.length === 1 ? 'machine' : 'machines'}` : 'no machine yet'}
         </span>

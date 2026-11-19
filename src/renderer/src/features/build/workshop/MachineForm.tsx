@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Box, Cpu, Factory, Package, StickyNote, Tag, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FIRMWARES, type Firmware } from '@core/slicing';
 import { MACHINE_INFO, type Machine, type MachineKind } from '@core/workshop';
@@ -73,16 +73,20 @@ export function MachineForm({ kind, machine, onSaved, onRemoved }: { kind: Machi
   return (
     <div className="wk-form">
       <div className="wk-field">
-        <label>Name</label>
+        <label>
+          <Tag size={13} /> Name
+        </label>
         <input className="input" autoFocus={!machine} value={draft.name} placeholder={kind === 'printer' ? 'What you call it: "Prusa MK4"' : `What you call it`} onChange={(e) => set({ name: e.target.value })} onKeyDown={stop} />
       </div>
       <div className="wk-field">
-        <label>Maker and model</label>
+        <label>
+          <Factory size={13} /> Maker and model
+        </label>
         <input className="input" value={draft.model} placeholder="As written on it" onChange={(e) => set({ model: e.target.value })} onKeyDown={stop} />
       </div>
       <div className="wk-field">
         <label>
-          What it holds <i>mm — {info.sizeHelp}</i>
+          <Box size={13} /> What it holds <i>mm — {info.sizeHelp}</i>
         </label>
         <div className="wk-sizes">
           {info.size.map((label, i) => (
@@ -107,14 +111,14 @@ export function MachineForm({ kind, machine, onSaved, onRemoved }: { kind: Machi
       </div>
       <div className="wk-field">
         <label>
-          Materials <i>what it is set up for, with commas between</i>
+          <Package size={13} /> Materials <i>what it is set up for, with commas between</i>
         </label>
         <input className="input" value={draft.materials} placeholder={kind === 'printer' ? 'PETG, PLA, TPU' : kind === 'laser' ? 'Acrylic 3 mm, Plywood 4 mm' : 'Aluminium 6061, POM'} onChange={(e) => set({ materials: e.target.value })} onKeyDown={stop} />
       </div>
       {kind === 'printer' && (
         <div className="wk-field">
           <label>
-            Firmware <i>the dialect of G-code it is given when it is sliced for without its maker's profiles</i>
+            <Cpu size={13} /> Firmware <i>the dialect of G-code it is given when it is sliced for without its maker's profiles</i>
           </label>
           <select className="input" value={draft.firmware} onChange={(e) => set({ firmware: e.target.value })} onKeyDown={stop}>
             <option value="">Not said — Marlin, which most printers run</option>
@@ -127,7 +131,9 @@ export function MachineForm({ kind, machine, onSaved, onRemoved }: { kind: Machi
         </div>
       )}
       <div className="wk-field">
-        <label>Note</label>
+        <label>
+          <StickyNote size={13} /> Note
+        </label>
         <input className="input" value={draft.note} placeholder="Anything else: an enclosure, where its numbers came from" onChange={(e) => set({ note: e.target.value })} onKeyDown={stop} />
       </div>
       <div className="wk-actions">
@@ -137,7 +143,7 @@ export function MachineForm({ kind, machine, onSaved, onRemoved }: { kind: Machi
           </button>
         )}
         <button className="btn primary" disabled={!ready || (!!machine && !changed)} onClick={() => void save()}>
-          {machine ? 'Save' : `Add this ${info.label.toLowerCase()}`}
+          {machine ? 'Save' : `Add this ${info.label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}`}
         </button>
       </div>
     </div>

@@ -1,35 +1,55 @@
 /* The workshop (brief 174): the dialog of this computer's machines, and the machine a shop's parts are made on.
    Every class starts with wk- : short class names are global in this window. */
 
-.wk-dialog { width: min(940px, calc(100vw - 48px)); height: min(680px, calc(100vh - 80px)); }
+.wk-dialog { width: min(980px, calc(100vw - 48px)); height: min(720px, calc(100vh - 80px)); }
 .wk-head-sub { color: var(--text-3); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wk-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 270px minmax(0, 1fr); }
+.wk-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 286px minmax(0, 1fr); }
 
 /* ── the machines ── */
-.wk-list { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-right: 1px solid var(--line); overflow-y: auto; }
-.wk-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); text-align: left; cursor: pointer; }
-.wk-item:hover { background: var(--bg-3); }
-.wk-item.on { background: var(--accent-soft); }
-.wk-item-icon { flex: none; width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; background: var(--bg-3); color: var(--text); }
-.wk-item.on .wk-item-icon { background: var(--bg-1); color: var(--accent); }
+.wk-list { display: flex; flex-direction: column; gap: 3px; padding: 12px 12px 14px; border-right: 1px solid var(--line); background: var(--bg-2); overflow-y: auto; }
+.wk-list-title { display: flex; align-items: center; gap: 6px; margin: 0 4px 6px; }
+.wk-list-title span { color: var(--text-3); font-weight: 500; }
+.wk-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; color: var(--text); text-align: left; cursor: pointer; }
+.wk-item:hover { background: var(--bg-1); }
+.wk-item.on { background: var(--switch-on-bg); border-color: var(--line); box-shadow: var(--switch-on-shadow); }
+.wk-item-art { flex: none; width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line); }
+.wk-item.on .wk-item-art { background: var(--accent-soft); box-shadow: none; }
 .wk-item-text { min-width: 0; display: flex; flex-direction: column; }
 .wk-item-text b { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wk-item-text span { color: var(--text-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wk-none { margin: 6px 4px 0; color: var(--text-2); font-size: 12.5px; line-height: 1.5; }
-.wk-add-title { margin: 14px 4px 6px; }
-.wk-add { display: grid; grid-template-columns: 1fr; gap: 4px; }
-.wk-add .btn { justify-content: flex-start; }
-.wk-add .btn.on { background: var(--switch-on-bg); color: var(--accent); box-shadow: var(--switch-on-shadow); }
+.wk-add-title { margin: 18px 4px 8px; }
+.wk-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+/* A kind of machine to add: its picture, its name, what it makes. */
+.wk-add-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px 9px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); background: var(--bg-1); color: var(--text); text-align: center; cursor: pointer; }
+.wk-add-card:hover { border-style: solid; border-color: var(--accent); }
+.wk-add-card.on { border-style: solid; border-color: transparent; background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); }
+.wk-add-card b { margin-top: 3px; font-size: 12px; font-weight: 650; }
+.wk-add-card i { font-style: normal; font-size: 11px; line-height: 1.3; color: var(--text-3); }
+.wk-add-plus { position: absolute; top: 6px; right: 6px; color: var(--text-3); }
+.wk-add-card:hover .wk-add-plus, .wk-add-card.on .wk-add-plus { color: var(--accent); }
 
 /* ── the machine that is picked ── */
 .wk-main { min-width: 0; display: flex; flex-direction: column; overflow-y: auto; }
 .wk-tabs { flex: none; padding: 0 18px; }
-.wk-empty { margin: auto; max-width: 420px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--text-3); }
+.wk-empty { margin: auto; max-width: 460px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--text-3); }
+.wk-empty-art { display: flex; gap: 14px; margin-bottom: 8px; }
+/* The machine at the top of its tabs. */
+.wk-hero { flex: none; display: flex; align-items: center; gap: 14px; padding: 16px 18px 12px; }
+.wk-hero-art { flex: none; width: 72px; height: 72px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(160deg, var(--accent-soft), var(--bg-2)); box-shadow: inset 0 0 0 1px var(--line); }
+.wk-hero-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wk-hero-kind { font-size: 10.5px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
+.wk-hero-text b { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wk-hero-text i { font-style: normal; color: var(--text-2); font-size: 12.5px; }
+.wk-hero-marks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.wk-mark { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 11px; background: var(--bg-3); color: var(--text-3); font-size: 11.5px; font-weight: 550; white-space: nowrap; }
+.wk-mark.on { background: var(--ok-soft); color: var(--ok); }
 .wk-empty b { color: var(--text); font-size: 14px; }
 .wk-empty p { margin: 0; color: var(--text-2); line-height: 1.55; }
 .wk-form, .wk-cal { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 16px; }
 .wk-field { display: flex; flex-direction: column; gap: 5px; }
 .wk-field > label, .wk-cal-material > label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.wk-field > label > svg { flex: none; margin-right: 4px; vertical-align: -2px; color: var(--text-3); }
 .wk-field > label i { font-style: normal; font-weight: 400; color: var(--text-3); }
 .wk-field .input, .wk-cal .input { height: 34px; }
 .wk-sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -69,13 +89,7 @@
 .wk-cal-result svg { flex: none; color: var(--accent); }
 .wk-cal-result b { color: var(--text); font-family: var(--mono); font-weight: 600; }
 
-/* ── a shop's machine, in the Make sheet ── */
-.wk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); color: var(--text-2); font-size: 12.5px; }
-.wk-bar > svg { flex: none; color: var(--text-3); }
-.wk-bar b { color: var(--text); font-weight: 650; }
-.wk-bar select.input { height: 26px; width: auto; max-width: 220px; padding: 0 6px; }
-.wk-bar .btn { margin-left: auto; }
-.wk-bar.none { border-style: dashed; }
+/* ── what is wrong with a machine or its slicing, a line each ── */
 .wk-bar-line { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; line-height: 1.45; }
 .wk-bar-line > svg { flex: none; align-self: center; }
 .wk-bar-line > span { flex: 1; min-width: 0; }
@@ -109,19 +123,66 @@
 .wk-link-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .wk-addons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .wk-addons .wk-slicer-hint svg { vertical-align: -2px; margin-right: 3px; }
-/* ── slicing, in the Make sheet ── */
-.wk-slice-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); color: var(--text-2); font-size: 12.5px; }
-.wk-slice-bar > svg { flex: none; color: var(--text-3); }
-.wk-slice-bar b { color: var(--text); font-weight: 650; }
-.wk-slice-bar .btn { margin-left: auto; }
-.wk-slice-bar.none { border-style: dashed; }
+/* ── the slice of one part: in the Make sheet and in a part's Details ── */
 .wk-slice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 5px; color: var(--text-2); font-size: 12px; }
 .wk-slice > svg { flex: none; align-self: center; color: var(--ok); }
 .wk-slice.stale > svg { color: var(--warn); }
 .wk-slice b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .wk-slice-warn { flex-basis: 100%; color: var(--warn); }
-.wk-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 1px; }
 .wk-side { display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: none; color: var(--text-2); font-size: 12.5px; text-align: left; cursor: pointer; }
 .wk-side:hover { border-color: var(--line-strong); color: var(--text); }
 .wk-side span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wk-side b { color: var(--text); font-weight: 600; }
+
+/* ── pictures of the machines (brief 203): flat shapes in the theme's colours, what the machine works with in the accent ── */
+.ma { flex: none; display: block; overflow: visible;
+  --ma-shell: var(--bg-1); --ma-edge: color-mix(in srgb, var(--text) 38%, transparent); --ma-dark: color-mix(in srgb, var(--text) 62%, var(--bg-1));
+  --ma-glass: color-mix(in srgb, var(--accent) 9%, var(--bg-2)); --ma-acc: var(--accent); --ma-acc2: color-mix(in srgb, var(--accent) 55%, var(--bg-1)); }
+.ma .ma-s { fill: var(--ma-shell); stroke: var(--ma-edge); stroke-width: 1.3; stroke-linejoin: round; }
+.ma .ma-d { fill: var(--ma-dark); }
+.ma .ma-e { fill: none; stroke: var(--ma-edge); stroke-width: 1.3; stroke-linecap: round; }
+.ma .ma-glass { fill: var(--ma-glass); stroke: var(--ma-edge); stroke-width: 1; }
+.ma .ma-a { fill: var(--ma-acc); }
+.ma .ma-a2 { fill: var(--ma-acc2); }
+.ma .ma-l { fill: none; stroke: color-mix(in srgb, var(--bg-1) 55%, transparent); stroke-width: 0.8; }
+.ma .ma-scr { fill: color-mix(in srgb, var(--accent) 30%, var(--bg-1)); stroke: var(--ma-edge); stroke-width: 1; }
+.ma .ma-sheet { fill: var(--ma-acc2); }
+.ma .ma-sheet-bent { fill: none; stroke: var(--ma-acc); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.ma .ma-beam { fill: none; stroke: var(--ma-acc); stroke-width: 1.4; stroke-linecap: round; }
+.ma .ma-beam-glow { fill: none; stroke: var(--ma-acc); stroke-width: 5; stroke-opacity: 0.22; stroke-linecap: round; }
+.ma .ma-board { fill: color-mix(in srgb, var(--accent) 14%, var(--bg-1)); stroke: var(--ma-edge); stroke-width: 1.3; }
+.ma .ma-trace { fill: none; stroke: var(--ma-acc); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.ma .ma-pad { fill: var(--ma-acc); }
+.ma .ma-hole { fill: var(--bg-0); stroke: var(--ma-edge); stroke-width: 1; }
+.ma .ma-wrench { fill: var(--ma-acc2); stroke: var(--ma-acc); stroke-width: 1.2; stroke-linejoin: round; }
+
+/* ── a shop's machine and its slicing, in the Make sheet (brief 203): one card, a row each ── */
+.wk-card { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.wk-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; color: var(--text-2); font-size: 12.5px; }
+.wk-row + .wk-row { border-top: 1px solid var(--line); }
+.wk-row.none { background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--text) 2.5%, transparent) 9px 18px); }
+.wk-row-art { flex: none; width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line); }
+.wk-row-icon { flex: none; width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line); color: var(--accent); }
+.wk-row-text { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wk-row-text b { color: var(--text); font-size: 13px; font-weight: 650; }
+.wk-row-text i { font-style: normal; color: var(--text-3); font-size: 12px; line-height: 1.45; }
+.wk-row-k { font-size: 10.5px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
+.wk-row-text select.input { height: 26px; width: auto; max-width: 240px; padding: 0 6px; }
+.wk-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.wk-chip { display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 9px; border: 0; border-radius: 12px; background: var(--bg-3); color: var(--text-3); font-size: 11.5px; font-weight: 600; font-family: inherit; white-space: nowrap; }
+.wk-chip.ok { background: var(--ok-soft); color: var(--ok); }
+.wk-chip.warn { background: var(--warn-soft); color: var(--warn); }
+.wk-chip.bad { background: var(--err-soft); color: var(--err); }
+/* An estimate is the agent's: its colour. */
+.wk-chip.agent { background: var(--agent-soft); color: var(--agent); }
+.wk-chip.action { box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--bg-1); color: var(--text-2); cursor: pointer; }
+.wk-chip.action:hover { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.wk-row .wk-bar-line { padding-left: 60px; }
+/* How many parts are sliced: a meter, with what they take together. */
+.wk-progress { flex: 0 1 220px; min-width: 150px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-3); }
+.wk-progress-top { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.wk-progress b { color: var(--text); font-weight: 650; }
+.wk-meter { height: 5px; border-radius: 3px; background: var(--bg-3); overflow: hidden; }
+.wk-meter > span { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.3s; }
+.wk-meter.full > span { background: var(--ok); }
+.wk-side-arts { flex: none; display: flex; gap: 2px; }

@@ -2,7 +2,10 @@ import { Printer, ShoppingCart } from 'lucide-react';
 import { refRanges, shoppingHtml, type BuyLine } from '@core/build';
 import { GROUP_INFO } from '@core/groups';
 import type { PartGroup } from '@core/types';
+import { useLookup } from '@/state/store';
 import { GroupIcon } from '@/ui/GroupIcon';
+import { CATEGORY_ICON } from '@/ui/CategoryIcon';
+import { PartThumb } from '@/ui/PartThumb';
 import { Block, ExportButton, SheetHead, type SheetProps } from './SheetHead';
 import { printHtml } from './useBuild';
 
@@ -41,9 +44,8 @@ export function BuySheet({ plan, status, folder }: SheetProps) {
                 {plan.wires.map((w) => (
                   <tr key={w.moduleId}>
                     <td className="num bd-q">{w.lengths_mm.length}</td>
-                    <td className="bd-strong">
-                      {w.name}
-                      <span className="bd-refs">{refRanges(w.refs, 30)}</span>
+                    <td>
+                      <PartName moduleId={w.moduleId} name={w.name} refs={refRanges(w.refs, 30)} />
                     </td>
                     <td>{span(w.lengths_mm)}</td>
                     <td className="num">{(w.total_mm / 1000).toFixed(2)} m</td>
@@ -73,6 +75,21 @@ const Columns = () => (
   </colgroup>
 );
 
+/** A bought part as it is recognised: its picture beside its name, small enough that the row stays a row. */
+function PartName({ moduleId, name, refs }: { moduleId: string; name: string; refs?: string }) {
+  const def = useLookup()(moduleId);
+  const Icon = def ? CATEGORY_ICON[def.category] : undefined;
+  return (
+    <span className="bd-part">
+      <PartThumb def={def} size={34} fallback={Icon && <Icon size={15} />} />
+      <span className="bd-part-text">
+        <b>{name}</b>
+        {refs && <span className="bd-refs">{refs}</span>}
+      </span>
+    </span>
+  );
+}
+
 function GroupTitle({ group, text }: { group: PartGroup; text: string }) {
   return (
     <span className="bd-group-title">
@@ -99,7 +116,9 @@ function BuyGroup({ group, lines }: { group: PartGroup; lines: BuyLine[] }) {
           {lines.map((l) => (
             <tr key={l.moduleId}>
               <td className="num bd-q">{l.quantity}</td>
-              <td className="bd-strong">{l.name}</td>
+              <td>
+                <PartName moduleId={l.moduleId} name={l.name} />
+              </td>
               <td className="bd-how">{[l.manufacturer, l.standard].filter(Boolean).join(' · ') || '—'}</td>
               <td className="mono bd-where">{refRanges(l.refs, 30)}</td>
             </tr>

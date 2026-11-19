@@ -1,10 +1,11 @@
 import { CircleCheck, FolderOpen, Loader, Play, Send, Slice, TriangleAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { slicePlan, type MakeGroup, type MakeItem, type ShopMachine } from '@core/build';
 import { printerLinkSpec, type SendResult } from '@core/printerLink';
 import { SLICER_NAME, coreOf, durationText, filamentFor, type SliceResult } from '@core/slicing';
 import type { Machine } from '@core/workshop';
 import { request, useApp, useLookup } from '@/state/store';
+import type { ModuleLookup } from '@core/types';
 import { useSlicer } from './useSlicer';
 
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g >= 100 ? Math.round(g) : Math.round(g * 10) / 10} g`);
@@ -31,6 +32,58 @@ export function useSliceOf(item: MakeItem, machine: Machine | undefined) {
 /** Slices one part for a printer; what the slicer refuses is shown as it says it. */
 export const sliceNow = (moduleId: string, machine: Machine) => request<SliceResult>('slicer.slice', { moduleId, machine: machine.id });
 
+/** The parts being sliced from the Make sheet right now, so that every place that shows a part says so (brief 203). */
+const slicing = new Set<string>();
+let slicingName: string | null = null;
+const slicingListeners = new Set<() => void>();
+let slicingVersion = 0;
+const slicingChanged = () => {
+  slicingVersion++;
+  slicingListeners.forEach((fn) => fn());
+};
+
+/** Slices parts one after another for a printer, saying which one is being sliced. */
+export async function sliceParts(machine: Machine, items: MakeItem[]): Promise<void> {
+  for (const item of items) {
+    slicing.add(item.moduleId);
+    slicingName = item.name;
+    slicingChanged();
+    try {
+      await sliceNow(item.moduleId, machine);
+    } finally {
+      slicing.delete(item.moduleId);
+      slicingName = null;
+      slicingChanged();
+    }
+  }
+}
+
+/** Which parts are being sliced, and the name of the one the slicer is on. */
+export function useSlicing(): { ids: ReadonlySet<string>; name: string | null } {
+  useSyncExternalStore(
+    (fn) => (slicingListeners.add(fn), () => slicingListeners.delete(fn)),
+    () => slicingVersion,
+  );
+  return { ids: slicing, name: slicingName };
+}
+
+/** The printed parts that have a slice of them as they are now for this printer, those that have none, and what the sliced ones take together. */
+export function sliceCounts(items: MakeItem[], machine: Machine, slices: SliceResult[], lookup: ModuleLookup) {
+  const printable = items.filter((i) => i.formats.includes('stl'));
+  const current = printable.flatMap((item) => {
+    const def = lookup(item.moduleId);
+    const result = slices.find((s) => s.moduleId === item.moduleId && s.machine === machine.id);
+    return def && result && slicePlan(def, machine)?.key === result.key ? [{ item, result }] : [];
+  });
+  return {
+    items: printable,
+    current,
+    open: printable.filter((item) => !current.some((c) => c.item === item)),
+    seconds: current.reduce((n, c) => n + (c.result.time_s ?? 0) * c.item.quantity, 0),
+    grams: current.reduce((n, c) => n + (c.result.filament_g ?? 0) * c.item.quantity, 0),
+  };
+}
+
 /**
  * Slicing, under a printer in the Make sheet (brief 174): which slicer and profiles these parts are sliced with,
  * how many are sliced and what they take together, and one button that slices them all. A slicer does the
@@ -40,7 +93,7 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
   const slicer = useSlicer();
   const lookup = useLookup();
   const open = useApp((s) => s.setWorkshopDialog);
-  const [busy, setBusy] = useState<string | null>(null);
+  const busy = useSlicing();
   const machine = entry.machine;
   if (!machine || machine.kind !== 'printer' || !slicer.known) return null;
   const toSlicer = () => open({ machine: machine.id, tab: 'slicer' });
@@ -50,76 +103,73 @@ export function SliceBar({ entry, groups }: { entry: ShopMachine; groups: MakeGr
   const name = SLICER_NAME[core];
   if (!status.available) {
     return (
-      <div className="wk-slice-bar none">
-        <Slice size={14} />
-        <span>
-          {name} is not on this computer{machine.slicer ? `, and ${machine.name}'s profiles are its` : ''}. With it, Robot Studio slices these parts itself: print time, filament and the G-code for {machine.name}.
+      <div className="wk-row none">
+        <span className="wk-row-icon">
+          <Slice size={17} />
+        </span>
+        <span className="wk-row-text">
+          <b>{name} is not on this computer</b>
+          <i>
+            With it, Robot Studio slices these parts itself — print time, filament and the G-code for {machine.name}
+            {machine.slicer ? `, with its ${name} profiles` : ''}.
+          </i>
         </span>
         <button className="btn sm" onClick={toSlicer}>
-          {status.installing ? 'Installing…' : 'Install it…'}
+          {status.installing ? 'Installing…' : `Install ${name}…`}
         </button>
       </div>
     );
   }
   // A printer that names no profiles of its maker is sliced for all the same, with a generic profile from its own numbers.
   const setup = machine.slicer;
-
-  const items = groups.flatMap((g) => g.items.filter((i) => i.formats.includes('stl')));
-  const current = items.flatMap((item) => {
-    const def = lookup(item.moduleId);
-    const result = slicer.slices.find((s) => s.moduleId === item.moduleId && s.machine === machine.id);
-    return def && result && slicePlan(def, machine)?.key === result.key ? [{ item, result }] : [];
-  });
-  const open_ = items.filter((item) => !current.some((c) => c.item === item));
-  const seconds = current.reduce((n, c) => n + (c.result.time_s ?? 0) * c.item.quantity, 0);
-  const filament = current.reduce((n, c) => n + (c.result.filament_g ?? 0) * c.item.quantity, 0);
+  const counts = sliceCounts(groups.flatMap((g) => g.items), machine, slicer.slices, lookup);
   const noFilament = setup ? [...new Set(groups.flatMap((g) => (g.material && !filamentFor(setup, g.material) ? [g.material] : [])))] : [];
-
-  const sliceAll = async () => {
-    for (const item of open_) {
-      setBusy(item.name);
-      await sliceNow(item.moduleId, machine);
-    }
-    setBusy(null);
-  };
+  const share = counts.items.length ? counts.current.length / counts.items.length : 0;
 
   return (
-    <div className="wk-slice-bar">
-      <Slice size={14} />
-      {setup ? (
-        <span>
-          Sliced with <b>
-            {name} {status.version}
-          </b>{' '}
-          · {setup.printer} · {setup.print}
-        </span>
-      ) : (
-        <span title="Its bed, height, nozzle and firmware as the Workshop has them, PrusaSlicer's own filament template for each material, and PrusaSlicer's defaults for the rest">
-          Sliced with <b>PrusaSlicer {status.version}</b> · a generic profile made from {machine.name}'s own numbers.{' '}
-          <button className="bd-link" onClick={toSlicer}>
-            Use its maker's profiles
-          </button>
+    <div className="wk-row">
+      <span className="wk-row-icon">
+        <Slice size={17} />
+      </span>
+      <span className="wk-row-text">
+        <span className="wk-row-k">Sliced with</span>
+        <b>
+          {name} {status.version}
+        </b>
+        {setup ? (
+          <i>
+            {setup.printer} · {setup.print}
+          </i>
+        ) : (
+          <i title="Its bed, height, nozzle and firmware as the Workshop has them, PrusaSlicer's own filament template for each material, and PrusaSlicer's defaults for the rest">
+            A generic profile from {machine.name}'s own numbers ·{' '}
+            <button className="bd-link" onClick={toSlicer}>
+              use its maker's profiles
+            </button>
+          </i>
+        )}
+      </span>
+      {counts.items.length > 0 && (
+        <span className="wk-progress" title="Every piece of every part that is sliced, printed one at a time">
+          <span className="wk-progress-top">
+            <span>
+              <b>{counts.current.length}</b> of {counts.items.length} sliced
+            </span>
+            {counts.seconds > 0 && (
+              <span>
+                {durationText(counts.seconds)}
+                {counts.grams > 0 ? ` · ${grams(counts.grams)}` : ''}
+              </span>
+            )}
+          </span>
+          <span className={`wk-meter ${share === 1 ? 'full' : ''}`}>
+            <span style={{ width: `${Math.round(share * 100)}%` }} />
+          </span>
         </span>
       )}
-      {items.length > 0 && (
-        <span className={`bd-tag ${current.length === items.length ? 'ok' : ''}`}>
-          {current.length === items.length && <CircleCheck size={11} style={{ marginRight: 4 }} />}
-          {current.length} of {items.length} sliced
-        </span>
-      )}
-      {seconds > 0 && (
-        <span title="Every piece of every part that is sliced, printed one at a time">
-          <b>{durationText(seconds)}</b> of printing{filament > 0 ? (
-            <>
-              {' '}
-              · <b>{grams(filament)}</b> of filament
-            </>
-          ) : null}
-        </span>
-      )}
-      <button className="btn sm" disabled={busy !== null || !open_.length} title={open_.length ? 'Slices every part that is not sliced yet, or is out of date' : 'Every part is sliced as it is'} onClick={() => void sliceAll()}>
-        {busy !== null ? <Loader size={13} className="spin" /> : <Slice size={13} />}
-        {busy !== null ? `Slicing ${busy}…` : !open_.length ? 'All sliced' : open_.length === items.length ? 'Slice all' : `Slice the ${open_.length} left`}
+      <button className="btn sm" disabled={busy.name !== null || !counts.open.length} title={counts.open.length ? 'Slices every part that is not sliced yet, or is out of date' : 'Every part is sliced as it is'} onClick={() => void sliceParts(machine, counts.open)}>
+        {busy.name !== null ? <Loader size={13} className="spin" /> : !counts.open.length ? <CircleCheck size={13} /> : <Slice size={13} />}
+        {busy.name !== null ? `Slicing ${busy.name}…` : !counts.open.length ? 'All sliced' : counts.open.length === counts.items.length ? 'Slice all' : `Slice the ${counts.open.length} left`}
       </button>
       {noFilament.length > 0 && (
         <div className="wk-bar-line warn">

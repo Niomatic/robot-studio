@@ -25,9 +25,12 @@ import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunS
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Vec3, Workspace } from '@core/types';
 import { isEditor, placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import type { SlicerState } from '@core/slicing';
-import type { Workshop } from '@core/workshop';
+import type { MachineKind, Workshop } from '@core/workshop';
 import { client } from '@/state/api';
 import { openPopup } from '@/state/popups';
+
+/** Where the Workshop dialog opens: on a machine and one of its tabs, or on adding a machine of a kind. */
+export type WorkshopOpen = { machine?: string; tab?: 'calibration' | 'slicer'; adding?: MachineKind };
 
 export type TransformMode = 'translate' | 'rotate';
 /** What the drawer under the workspace shows; null = closed. */
@@ -137,7 +140,8 @@ interface AppState {
   /** The machines of this computer's workshop (brief 174); null until this window asked for them. */
   workshop: Workshop | null;
   /** The Workshop dialog: closed, or open — on one machine when it is named. */
-  workshopDialog: { machine?: string; tab?: 'calibration' | 'slicer' } | null;
+  /** The Workshop dialog: open on a machine and one of its tabs, or on adding a machine of a kind. */
+  workshopDialog: WorkshopOpen | null;
   /** The slicer of this computer and the parts sliced since the app started (brief 174); null until this window asked. */
   slicer: SlicerState | null;
   drawer: DrawerTab | null;
@@ -205,7 +209,7 @@ interface AppState {
   dismissToast(id: number): void;
   setMcpDialog(open: boolean): void;
   setLibrariesDialog(open: boolean): void;
-  setWorkshopDialog(open: { machine?: string; tab?: 'calibration' | 'slicer' } | null): void;
+  setWorkshopDialog(open: WorkshopOpen | null): void;
   setDrawer(tab: DrawerTab | null): void;
   setAddDialog(kind: AddKind | null): void;
   /** Opens the Add dialog on one library, to look through its parts. */

@@ -1,0 +1,8 @@
+/* A small picture of a part in a list. */
+.pt-thumb { flex: none; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--text) 13%, var(--bg-1)), color-mix(in srgb, var(--text) 4%, var(--bg-2)) 78%); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-3); }
+.pt-thumb img { width: 100%; height: 100%; object-fit: contain; }
+/* A photo or an illustration fills its tile; a drawn part keeps a margin round it. */
+.pt-thumb.photo img { object-fit: cover; }
+.pt-thumb.busy::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--text) 7%, transparent) 50%, transparent 80%); background-size: 200% 100%; animation: pt-shimmer 1.2s linear infinite; }
+@keyframes pt-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .pt-thumb.busy::after { animation: none; } }
