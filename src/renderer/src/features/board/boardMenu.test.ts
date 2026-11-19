@@ -23,6 +23,17 @@ describe('the right-click menu of the PCB canvas (briefs 123, 129)', () => {
     expect(act.robot).toHaveBeenCalled();
   });
 
+  it('selects what is similar to the track or component the menu is about', () => {
+    const act = { ...actions(), selectSimilar: vi.fn() };
+    const menu = boardMenu(state({ copper: 'T1', similar: [{ label: 'Tracks of GND', count: 12 }, { label: 'Tracks on Top copper', count: 0 }] }), act);
+    const similar = pick(menu.items, 'Select similar');
+    expect(similar.items!.map((item) => item !== 'separator' && [item.label, item.hint, !!item.disabled])).toEqual([['Tracks of GND', '12', false], ['Tracks on Top copper', '0', true]]);
+    (similar.items![0] as { run(): void }).run();
+    expect(act.selectSimilar).toHaveBeenCalledWith(0);
+    // Without choices, or without the action, no submenu.
+    expect(labels(boardMenu(state({ copper: 'T1' }), act).items)).not.toContain('Select similar');
+  });
+
   it('deletes the tracks and vias a box selected, as one step (brief 187)', () => {
     const act = actions();
     const menu = boardMenu(state({ copperCount: 7 }), act);

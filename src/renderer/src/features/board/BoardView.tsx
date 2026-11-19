@@ -78,6 +78,7 @@ import { BoardGraphicsDrawingBar } from './graphics/BoardGraphicsDrawingBar';
 import { GRAPHIC_LAYER_SHORT, graphicLayerColor } from './graphics/graphicsModel';
 import { BoardRuleAreas } from './BoardRuleAreas';
 import { copperInBox, partsInBox } from './boardBoxSelect';
+import { similarCopper, similarParts, type SimilarChoice } from './similar';
 
 const NO_GRAPHICS: PcbGraphic[] = [];
 const Pcb3D = lazy(() => import('./three/Pcb3D').then((module) => ({ default: module.Pcb3D })));
@@ -86,6 +87,7 @@ type Dialog = { kind: 'setup'; tab: BoardSetupTab } | { kind: 'name'; boardId?: 
 /** Every selected board is one document shared by 2D design, 3D review and native output. */
 /** No tracks or vias in a box selection: one stable value, so the memoized sheet is not drawn again for nothing. */
 const NO_IDS: string[] = [];
+const NO_SIMILAR: SimilarChoice[] = [];
 
 export function BoardView() {
   const source = useApp((state) => state.project)!, selected = useApp((state) => state.boardId);
@@ -361,6 +363,13 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
       setHoverRegion((before) => before?.kind === over?.kind && before?.id === over?.id ? before : over);
     } else if (hoverRegion) setHoverRegion(null);
   };
+  // Select similar (Altium's Find Similar): from the track, via or component the menu is about, all that share one property.
+  const similar = !menu ? NO_SIMILAR : copper ? similarCopper(project, copper, pcbUnits(pcb)) : partId ? similarParts(project, partId, (moduleId) => lookup(moduleId)?.name ?? moduleId) : NO_SIMILAR;
+  const takeSimilar = (choice: SimilarChoice | undefined) => {
+    if (!choice?.ids.length) return;
+    if (copper || !partId) { if (choice.ids.length === 1) pickCopper(choice.ids[0]); else { setCopper(null); setCopperGroup(choice.ids); select([]); } }
+    else { setCopper(null); select(choice.ids); }
+  };
   // What a box takes (briefs 159, 187): left to right what lies wholly inside, right to left whatever it touches — components,
   // and the tracks and vias of the layer picked out (of every shown copper layer on All), as the selection filter allows.
   const endBox = (drawn: { from: Vec2; to: Vec2; adding: boolean }) => {
@@ -547,7 +556,7 @@ function BoardEditor({ source, boardId }: { source: Project; boardId: string }) 
     {menu && <ContextMenu x={menu.x} y={menu.y} close={() => setMenu(null)} {...boardMenu({ board: boardById(source, boardId).name, group: selection.filter((id) => pcb.placements[id]), part: partId ? { id: partId, name: project.parts.find((part) => part.id === partId)?.name ?? partId, placed: !!pcb.placements[partId], side: pcb.placements[partId]?.side, locked: !!pcb.placements[partId]?.locked } : null, copper, open: context, graphic: graphics.selected ? { id: graphics.selected.id, what: describePcbGraphic(graphics.selected), locked: !!graphics.selected.locked } : null,
       region: zones.selected && !partId && !copper && !graphics.selected ? { kind: zones.selected.kind, id: zones.selected.value.id, name: zones.selected.value.name, locked: !!zones.selected.value.locked, stale: zoneState.status !== 'current' } : null,
       hole: menuHole && !partId && !copper ? { id: menuHole.id, diameter: formatPcbLength(menuHole.diameter, pcbUnits(pcb)) } : null,
-      copperCount: copperGroup.length, empty: !partId && !copper && !copperGroup.length && !graphics.selected && !zones.selected && !menuHole, can: { via: config.copperLayers.length > 1 && project.nets.length > 0, pour: project.nets.length > 0 } }, { editGraphic: () => showGraphics(true), lockGraphic: graphics.toggleLock, removeGraphic: graphics.remove, properties: toggleProperties, focus: focusSelection, rotate, flip, remove, lockPart, schematic: partId ? () => showOnSchematic(partId) : schematic, robot: () => { cancel(); if (partId) useApp.getState().revealInRobot(partId); else useApp.getState().setWorkspace('assembly'); }, fit, setup: () => showDialog({ kind: 'setup', tab: 'board' }),
+      copperCount: copperGroup.length, similar: similar.map(({ label, ids }) => ({ label, count: ids.length })), empty: !partId && !copper && !copperGroup.length && !graphics.selected && !zones.selected && !menuHole, can: { via: config.copperLayers.length > 1 && project.nets.length > 0, pour: project.nets.length > 0 } }, { selectSimilar: (index: number) => takeSimilar(similar[index]), editGraphic: () => showGraphics(true), lockGraphic: graphics.toggleLock, removeGraphic: graphics.remove, properties: toggleProperties, focus: focusSelection, rotate, flip, remove, lockPart, schematic: partId ? () => showOnSchematic(partId) : schematic, robot: () => { cancel(); if (partId) useApp.getState().revealInRobot(partId); else useApp.getState().setWorkspace('assembly'); }, fit, setup: () => showDialog({ kind: 'setup', tab: 'board' }),
       region: { properties: () => { changeView({ zonesPanel: false }); setRegionPanel(true); }, editOutline: zones.editBoundary, addCutout: zones.addCutout, lock: () => void zones.toggleLock(), rebuild: () => void zones.fill(), remove: () => void zones.remove() },
       hole: menuHole ? { edit: () => setAdding({ kind: 'hole', at: menuHole.at, hole: menuHole }), remove: () => removeHole(menuHole) } : undefined,
       align: (how) => void dispatch({ type: 'pcb.align', projectId: project.id, boardId, ids: selection.filter((id) => pcb.placements[id]), how } as never),

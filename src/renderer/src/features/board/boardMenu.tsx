@@ -1,6 +1,11 @@
-import { ArrowUpRight, CircleDot, FlipVertical2, MoveHorizontal, Crosshair, CircleDashed, Focus, Layers2, LockKeyhole, PanelRight, PenTool, RefreshCw, Ruler, RotateCw, Scan, Scissors, Shield, SlidersHorizontal, Spline, SquareDashed, Trash2, Type, UnlockKeyhole } from 'lucide-react';
+import { ArrowUpRight, CircleDot, ListFilter, FlipVertical2, MoveHorizontal, Crosshair, CircleDashed, Focus, Layers2, LockKeyhole, PanelRight, PenTool, RefreshCw, Ruler, RotateCw, Scan, Scissors, Shield, SlidersHorizontal, Spline, SquareDashed, Trash2, Type, UnlockKeyhole } from 'lucide-react';
 import { PCB_ALIGN_NAMES, PCB_ALIGNS, type PcbAlign } from '@core/pcbAlign';
-import type { MenuItem } from '@/ui/ContextMenu';
+import { submenu, type MenuItem } from '@/ui/ContextMenu';
+
+/** Select similar: a submenu of what shares a property with the thing, each with how many it takes. */
+const similarItem = (state: BoardMenuState, act: BoardMenuActions): MenuItem[] => !state.similar?.length || !act.selectSimilar ? [] : [
+  submenu('Select similar', <ListFilter size={ICON} />, state.similar.map((choice, index) => ({ label: choice.label, hint: String(choice.count), disabled: !choice.count, run: () => act.selectSimilar!(index) })), 'All that share one property, selected together'),
+];
 
 /** What the menu is about: the selected component, else the selected copper, else the board itself. */
 export interface BoardMenuState {
@@ -22,6 +27,8 @@ export interface BoardMenuState {
   group?: string[];
   /** Tracks and vias selected together by a box (brief 187). */
   copperCount?: number;
+  /** Select similar: the choices for the track, via or component the menu is about, with how many each takes. */
+  similar?: { label: string; count: number }[];
   /** What the board can take: vias on a board of two or more layers, a pour where a net has a pin. */
   can?: { via: boolean; pour: boolean };
 }
@@ -38,6 +45,8 @@ export interface BoardMenuActions {
   robot(): void;
   /** The component's own position lock, switched (brief 184). */
   lockPart?(): void;
+  /** Selects what the choice of Select similar takes. */
+  selectSimilar?(index: number): void;
   fit(): void;
   setup(): void;
   editGraphic?(): void;
@@ -123,6 +132,7 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
     return { title: `${state.part.id} · ${state.part.name}`, items: [
       properties,
       { label: 'Focus', disabled: !state.part.placed, icon: <Focus size={ICON} />, run: act.focus },
+      ...similarItem(state, act),
       { label: 'Rotate 90°', hint: 'R', disabled: !state.part.placed, icon: <RotateCw size={ICON} />, run: act.rotate },
       { label: state.part.side === 'bottom' ? 'Flip to the top side' : 'Flip to the bottom side', hint: 'L', disabled: !state.part.placed, icon: <FlipVertical2 size={ICON} />, run: act.flip },
       ...(act.lockPart ? [{ label: state.part.locked ? 'Position locked' : 'Lock position', detail: state.part.locked ? 'Clicks and drags do not move it' : 'It can be dragged, turned or taken off', toggle: !!state.part.locked, disabled: !state.part.placed, icon: state.part.locked ? <LockKeyhole size={ICON} /> : <UnlockKeyhole size={ICON} />, run: act.lockPart }] : []),
@@ -137,6 +147,7 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
     return { title: `Copper · ${state.copper}`, items: [
       properties,
       { label: 'Focus', icon: <Focus size={ICON} />, run: act.focus },
+      ...similarItem(state, act),
       'separator',
       { label: 'Remove', hint: 'Del', icon: <Trash2 size={ICON} />, run: act.remove },
     ] };
