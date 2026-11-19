@@ -141,4 +141,24 @@ describe.skipIf(!exe)('with PrusaSlicer', () => {
     expect(existsSync(join(dataDir, 'exports', 'gcode', 'test-huge.gcode'))).toBe(false);
     await expect(slicer.slice('bearing.ball.608zz')).rejects.toThrow(/not a 3D-printed part/);
   }, 300_000);
+
+  it('finds a printer\'s maker profiles by itself from its name, when its bed agrees — and asks nobody', async () => {
+    // Named as its maker names it, with the bed that model has: its own profiles, chosen by the studio.
+    workshop.setMachine({ name: 'The big one', kind: 'printer', model: 'Original Prusa MK4S', size: [250, 210, 220], nozzle_mm: 0.4, materials: ['PETG'] });
+    workshop.choose('3d-print', 'the-big-one');
+    const sliced = await slicer.slice('t.bar');
+    expect(sliced).toMatchObject({ machine: 'the-big-one', printer: MK4S.printer, filament: 'Generic PETG @MK4S' });
+    expect(sliced.generic).toBeUndefined();
+    expect(workshop.machine('the-big-one').slicer).toMatchObject({ vendor: 'PrusaResearch', model: 'MK4S', variant: '0.4', auto: true, filaments: { PETG: 'Generic PETG @MK4S' } });
+    // The same name with another bed is not that printer: a generic profile, and nothing kept.
+    workshop.setMachine({ name: 'Rebuilt', kind: 'printer', model: 'Original Prusa MK4S', size: [300, 300, 300], nozzle_mm: 0.4 });
+    workshop.choose('3d-print', 'rebuilt');
+    expect(await slicer.slice('t.bar')).toMatchObject({ machine: 'rebuilt', generic: true });
+    expect(workshop.machine('rebuilt').slicer).toBeUndefined();
+    // A maker's profile may state the area that is printed on, a little less than the bed: an Ender-3 V2's 220 mm bed is 210 there.
+    workshop.setMachine({ name: 'Shop Ender', kind: 'printer', model: 'Creality Ender-3 V2', size: [220, 220, 250], materials: ['PLA'] });
+    expect(await slicer.match(workshop.machine('shop-ender'))).toMatchObject({ vendor: 'Creality', model: 'ENDER3V2', printer: 'Creality Ender-3 V2 (0.4 mm nozzle)', print: expect.stringMatching(/^0\.20 mm/), filaments: { PLA: 'Generic PLA @CREALITY' }, auto: true });
+    // What a person or an agent chose is never replaced.
+    expect(workshop.machine('mk4s').slicer?.auto).toBeUndefined();
+  }, 300_000);
 });

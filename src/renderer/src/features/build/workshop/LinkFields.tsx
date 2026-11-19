@@ -1,4 +1,6 @@
+import { Radar } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { FoundPrinter } from '@core/discovery';
 import { PRINTER_LINK, PRINTER_LINK_KINDS, type PrinterLinkKind } from '@core/printerLink';
 import type { Machine } from '@core/workshop';
 import { request, useApp } from '@/state/store';
@@ -14,6 +16,12 @@ export function LinkFields({ machine }: { machine: Machine }) {
   const [address, setAddress] = useState(machine.link?.address ?? '');
   const [key, setKey] = useState('');
   const [hasKey, setHasKey] = useState(false);
+  // What the network answered when it was asked who is a printer: null until asked, 'asking' while it is.
+  const [found, setFound] = useState<FoundPrinter[] | 'asking' | null>(null);
+  const look = async () => {
+    setFound('asking');
+    setFound((await request<FoundPrinter[]>('printer.find')) ?? []);
+  };
   useEffect(() => {
     setKind(machine.link?.kind ?? '');
     setAddress(machine.link?.address ?? '');
@@ -54,6 +62,22 @@ export function LinkFields({ machine }: { machine: Machine }) {
           ))}
         </select>
         {info && <input className="input" value={address} placeholder={kind === 'folder' ? `The folder's full path: ${info.example}` : `Its address on your network: ${info.example}`} onChange={(e) => setAddress(e.target.value)} onKeyDown={stop} />}
+      </div>
+      <div className="wk-found">
+        <button className="btn sm" disabled={found === 'asking'} title="Asks the local network who offers a printer's web interface: OctoPrint and Klipper answer" onClick={() => void look()}>
+          <Radar size={13} /> {found === 'asking' ? 'Looking…' : 'Look for printers on this network'}
+        </button>
+        {Array.isArray(found) && !found.length && <span className="wk-slicer-hint">Nothing announced itself as a printer. A folder — its card or stick — works for every printer.</span>}
+        {Array.isArray(found) &&
+          found.map((p) => (
+            <button key={p.address} className="wk-found-item" title={`Use it: ${PRINTER_LINK[p.kind].label} at ${p.address}`} onClick={() => (setKind(p.kind), setAddress(p.address))}>
+              <b>{p.name}</b>
+              <span>
+                {PRINTER_LINK[p.kind].label} · {p.address}
+                {p.says ? ` · ${p.says}` : ''}
+              </span>
+            </button>
+          ))}
       </div>
       {info && info.key !== 'none' && (
         <div className="wk-link-row">

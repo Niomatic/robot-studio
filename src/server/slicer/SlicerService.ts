@@ -3,7 +3,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readSync, statSync, writeFi
 import { dirname, isAbsolute, join } from 'node:path';
 import { slicePlan } from '@core/build';
 import { stlOnBed } from '@core/printing';
-import { normalizeSlicerSetup, sliceSummary, suggestFilament, type SliceResult, type SlicerChoices, type SlicerPrinter, type SlicerSetup, type SlicerState, type SlicerStatus, type SlicerVendor } from '@core/slicing';
+import { matchModel, normalizeSlicerSetup, sliceSummary, suggestFilament, type SliceResult, type SlicerChoices, type SlicerPrinter, type SlicerSetup, type SlicerState, type SlicerStatus, type SlicerVendor } from '@core/slicing';
 import { machineFor, type Machine } from '@core/workshop';
 import type { Jobs } from '../jobs/Jobs';
 import { isJobAbort } from '../jobs/Jobs';
@@ -45,6 +45,8 @@ export class SlicerService extends EventEmitter {
   private readonly results = new Map<string, SliceResult>();
   private readonly asked = new Map<string, Promise<unknown>>();
   private located: Promise<void> | null = null;
+  /** The printers whose maker profiles were looked for already, as they then were: each is tried once. */
+  private readonly tried = new Set<string>();
 
   constructor(private readonly store: ProjectStore, private readonly kernel: KernelApi, private readonly solids: SolidService, private readonly workshop: WorkshopService, private readonly jobs: Jobs, dataDir: string) {
     super();
@@ -76,6 +78,8 @@ export class SlicerService extends EventEmitter {
         ...(this.status.lastFailure ? { lastFailure: this.status.lastFailure } : {}),
       };
       this.emit('change');
+      // Now that the slicer is known: the printers that name no profiles get their maker's, where they are found.
+      if (found) void this.matchAll().catch(() => undefined);
     })();
     return this.located.then(() => this.state);
   }
@@ -162,6 +166,47 @@ export class SlicerService extends EventEmitter {
     return setup;
   }
 
+  /**
+   * The maker's profiles of a printer, found by the studio itself: the model its name says, in the variant of its nozzle,
+   * whose printer profile states the bed the machine has — so a likeness of names alone never decides. Then the 0.2 mm
+   * print profile and, for each material, the filament profile most likely meant. Undefined when it is not sure.
+   */
+  async match(machine: Machine): Promise<SlicerSetup | undefined> {
+    const slicer = await this.need();
+    const pick = matchModel(machine, slicer.vendors());
+    if (!pick) return undefined;
+    // A maker's profile often states a little less than the bed's full size (an Ender-3 V2: 210 of its 220 mm): the area it
+    // prints on. So the profile's bed is the machine's, or up to 15 mm less — never more, and never another printer's.
+    const near = (profile: number | undefined, machine: number) => profile !== undefined && profile <= machine + 2 && machine - profile <= 15;
+    const printer = (await this.printers(pick)).find((p) => near(p.bed_mm?.[0], machine.size[0]) && near(p.bed_mm?.[1], machine.size[1]) && (p.height_mm === undefined || near(p.height_mm, machine.size[2])));
+    if (!printer) return undefined;
+    const { prints } = await this.choices({ ...pick, printer: printer.name });
+    const print = prints.find((p) => p.name.startsWith('0.20')) ?? prints[0];
+    if (!print) return undefined;
+    const filaments: Record<string, string> = {};
+    for (const material of new Set([...machine.materials, ...machine.calibrations.map((c) => c.material)])) {
+      const filament = suggestFilament(material, print.filaments);
+      if (filament) filaments[material] = filament;
+    }
+    return { ...pick, printer: printer.name, print: print.name, filaments, auto: true };
+  }
+
+  /**
+   * Gives every printer of the workshop that names no profiles its maker's, where they are found — once for a printer
+   * as it is. Nothing is asked: a printer nothing is found for is sliced with a generic profile.
+   */
+  async matchAll(): Promise<void> {
+    if (!this.slicer) return;
+    for (const machine of this.workshop.state.machines) {
+      const as = `${machine.id}|${machine.name}|${machine.model ?? ''}|${machine.size.join('x')}|${machine.nozzle_mm ?? ''}`;
+      if (machine.kind !== 'printer' || machine.slicer || this.tried.has(as)) continue;
+      this.tried.add(as);
+      const found = await this.match(machine).catch(() => undefined);
+      // Only if nobody gave it profiles meanwhile.
+      if (found && !this.workshop.state.machines.find((m) => m.id === machine.id)?.slicer) this.workshop.setMachine({ id: machine.id, slicer: found });
+    }
+  }
+
   /** The printer a part is sliced for: the one named, else the one the workshop prints on. */
   private printer(ref?: string): Machine {
     const machine = ref ? this.workshop.machine(ref) : machineFor(this.workshop.state, '3d-print');
@@ -181,11 +226,19 @@ export class SlicerService extends EventEmitter {
     if (made?.process !== '3d-print') throw new Error(`${def.name} is not a 3D-printed part: only a part whose process is "3d-print" is sliced.`);
     if (!def.solid) throw new Error(`${def.name} is drawn from simple shapes, not from solid features: there is no exact geometry to slice.`);
     if (opts.folder !== undefined && (!isAbsolute(opts.folder) || !existsSync(opts.folder) || !statSync(opts.folder).isDirectory())) throw new Error(`"${opts.folder}" is not an existing folder. Give the full path of a folder.`);
-    const machine = this.printer(opts.machine);
+    const slicer = await this.need();
+    // A printer that names no profiles gets its maker's first, where the studio finds them by itself.
+    await this.matchAll();
+    let machine = this.printer(opts.machine);
+    // Profiles the studio chose take the filament profile of a material they do not name yet the same way.
+    if (machine.slicer?.auto && made.material && !slicePlan(def, machine)?.filament) {
+      const choices = await this.choices(machine.slicer).catch(() => undefined);
+      const filament = suggestFilament(made.material, choices?.prints.find((p) => p.name === machine.slicer!.print)?.filaments ?? []);
+      if (filament) machine = this.workshop.setMachine({ id: machine.id, slicer: { ...machine.slicer, filaments: { ...machine.slicer.filaments, [made.material]: filament } } });
+    }
     const setup = machine.slicer;
     const plan = slicePlan(def, machine)!;
     if (setup && !plan.filament) throw new Error(`${machine.name} names no filament profile for ${made.material ?? 'a part without a material'}. Choose one in Build → Workshop → ${machine.name} → Slicer (agents: set_machine slicer.filaments).`);
-    const slicer = await this.need();
     const features = def.solid.features;
     // A printer that names no profiles of its maker is sliced for all the same: a generic profile from its own numbers,
     // with the filament template PrusaSlicer has for the part's material.

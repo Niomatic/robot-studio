@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeManufacturing } from './making';
 import { normalizePrint, onBed, printText, stlOnBed, toBed } from './printing';
-import { appConfig, durationText, filamentFor, flatPreset, genericConfig, normalizeSlicerSetup, parseDuration, presetNames, progressOf, sliceOptions, sliceSummary, suggestFilament, vendorOf, xyCompensation, xyCompensationText } from './slicing';
+import { appConfig, durationText, filamentFor, flatPreset, genericConfig, matchModel, normalizeSlicerSetup, parseDuration, presetNames, progressOf, sliceOptions, sliceSummary, suggestFilament, vendorOf, xyCompensation, xyCompensationText } from './slicing';
 import type { PrintDown } from './types';
 import { fitOf, normalizeMachine } from './workshop';
 
@@ -138,6 +138,14 @@ describe('a printer PrusaSlicer has no profile of', () => {
     expect(plain).toContain('gcode_flavor = marlin2');
     expect(plain).toContain('layer_height = 0.2');
     expect(plain.some((l) => l.startsWith('start_gcode'))).toBe(false);
+    // Its maker's profiles are looked for by its name: the longest model name its own holds, in the variant of its nozzle.
+    const vendors = [{ id: 'PrusaResearch', name: 'Prusa Research', models: [{ id: 'MK4', name: 'Original Prusa MK4', variants: ['0.4', '0.6'] }, { id: 'MK4S', name: 'Original Prusa MK4S', variants: ['0.4'] }] }, { id: 'Creality', name: 'Creality', models: [{ id: 'ENDER3', name: 'Creality Ender-3', variants: ['0.4'] }] }];
+    expect(matchModel({ name: 'Bench printer', model: 'Original Prusa MK4S' }, vendors)).toEqual({ vendor: 'PrusaResearch', model: 'MK4S', variant: '0.4' });
+    expect(matchModel({ name: 'Original Prusa MK4', nozzle_mm: 0.6 }, vendors)).toEqual({ vendor: 'PrusaResearch', model: 'MK4', variant: '0.6' });
+    expect(matchModel({ name: 'creality ender 3' }, vendors)).toEqual({ vendor: 'Creality', model: 'ENDER3', variant: '0.4' });
+    // A nozzle its profiles do not have, or a name that is nobody's: nothing.
+    expect(matchModel({ name: 'Original Prusa MK4S', nozzle_mm: 0.8 }, vendors)).toBeUndefined();
+    expect(matchModel({ name: 'My printer' }, vendors)).toBeUndefined();
     // A printer says its firmware, and only a printer.
     expect(normalizeMachine({ name: 'Ender', kind: 'printer', size: [220, 220, 250], firmware: 'klipper' }).firmware).toBe('klipper');
     expect(() => normalizeMachine({ name: 'Ender', kind: 'printer', size: [220, 220, 250], firmware: 'grbl' })).toThrow(/one of marlin, klipper, reprapfirmware/);

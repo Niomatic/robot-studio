@@ -61,6 +61,7 @@ import { SolidService } from './solids/SolidService';
 import { ClearanceService } from './solids/ClearanceService';
 import { createMcpServer, describeTools, type McpContext } from './mcp';
 import { LibraryService } from './library/LibraryService';
+import { discoverPrinters } from './printer/discover';
 import { PrinterService } from './printer/PrinterService';
 import { SlicerService } from './slicer/SlicerService';
 import { WorkshopService } from './workshop/WorkshopService';
@@ -228,6 +229,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const slicer = new SlicerService(store, kernel, solids, workshop, jobs, opts.dataDir);
   mcpCtx.slicer = slicer;
   slicer.on('change', () => broadcast({ type: 'slicer', slicer: slicer.state }));
+  // A printer added without profiles gets its maker's by itself, where the slicer is there and finds them (brief 185).
+  workshop.on('change', () => void slicer.matchAll().catch(() => undefined));
   // A sliced file handed to its printer: a folder, or the printer's web interface on the local network.
   const printers = new PrinterService(workshop, (moduleId, machine) => slicer.currentResult(moduleId, machine), jobs, opts.dataDir);
   mcpCtx.printers = printers;
@@ -535,6 +538,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'slicer.slice': (p: { moduleId: string; machine?: string }) => slicer.slice(String(p?.moduleId), p?.machine ? { machine: String(p.machine) } : {}),
     // Sending a sliced file to its printer. From the window it is the person's own doing; the key of a printer's web interface is entered only here.
     'printer.keys': () => printers.withKey,
+    'printer.find': () => discoverPrinters(),
     'printer.setKey': (p: { id: string; key: string | null }) => printers.setKey(String(p?.id), p?.key ?? null),
     'printer.send': (p: { moduleId: string; machine?: string; start?: boolean }) => printers.send(String(p?.moduleId), { ...(p?.machine ? { machine: String(p.machine) } : {}), start: p?.start === true }),
     'build.state': () => build.state,

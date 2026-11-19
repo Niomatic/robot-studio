@@ -1,6 +1,6 @@
 import { Download, Loader, Ruler, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { xyCompensation, xyCompensationText, type SlicerPrinter, type SlicerSetup, type SlicerStatus, type SlicerVendor } from '@core/slicing';
+import { matchModel, xyCompensation, xyCompensationText, type SlicerPrinter, type SlicerSetup, type SlicerStatus, type SlicerVendor } from '@core/slicing';
 import { compensation, type Machine } from '@core/workshop';
 import { request, useApp } from '@/state/store';
 import { LinkFields } from './LinkFields';
@@ -15,21 +15,6 @@ interface Profiles {
 }
 
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(0)} MB`;
-const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
-
-/** The printer model of the slicer a machine most likely is, by its name: the longest model name the machine's own holds. */
-function guess(machine: Machine, vendors: SlicerVendor[]): { vendor: string; model: string } | undefined {
-  const own = squash(`${machine.model ?? ''} ${machine.name}`);
-  let best: { vendor: string; model: string; length: number } | undefined;
-  for (const v of vendors) {
-    for (const m of v.models) {
-      const name = squash(m.name);
-      if (name.length > 4 && own.includes(name) && name.length > (best?.length ?? 0)) best = { vendor: v.id, model: m.id, length: name.length };
-    }
-  }
-  return best;
-}
-
 /**
  * A printer's profiles in PrusaSlicer (brief 174): which maker, model and nozzle it is there, the print profile
  * every part starts from, and a filament profile for each of its materials — all asked of PrusaSlicer itself, so
@@ -100,11 +85,11 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
       setVendors(list);
       // A machine without profiles yet: the model its name says, as a start the person confirms by saving.
       if (kept) return;
-      const likely = guess(machine, list);
+      const likely = matchModel(machine, list);
       if (!likely) return;
       setVendor(likely.vendor);
       setModel(likely.model);
-      setVariant(list.find((v) => v.id === likely.vendor)?.models.find((m) => m.id === likely.model)?.variants.find((x) => x === String(machine.nozzle_mm ?? 0.4)) ?? '');
+      setVariant(likely.variant);
     });
     // Once for this machine.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -137,7 +122,8 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
   const differs = bed?.bed_mm && (Math.abs(bed.bed_mm[0] - machine.size[0]) > 1 || Math.abs(bed.bed_mm[1] - machine.size[1]) > 1 || (bed.height_mm !== undefined && Math.abs(bed.height_mm - machine.size[2]) > 1));
   const chosen: SlicerSetup = { vendor, model, variant, printer, print, filaments: Object.fromEntries(Object.entries(filaments).filter(([, f]) => f)) };
   const ready = !!(vendor && model && variant && printer && print);
-  const changed = JSON.stringify(chosen) !== JSON.stringify(kept ?? null);
+  // What the studio chose by itself is the person's own once they save it.
+  const changed = JSON.stringify(chosen) !== JSON.stringify(kept ? { ...kept, auto: undefined } : null);
 
   const save = async (slicer: SlicerSetup | null) => {
     setBusy(true);
@@ -152,6 +138,7 @@ function ProfileForm({ machine, version, managed }: { machine: Machine; version:
       <p className="wk-slicer-is">
         PrusaSlicer {version}
         {managed ? ' — installed by Robot Studio' : ''}. Profiles are PrusaSlicer's own: only those that go together are offered.
+        {kept?.auto ? ' These were found by the studio from the printer\'s name and its bed: change them if they are not right.' : ''}
       </p>
       <div className="wk-field">
         <label>

@@ -74,7 +74,7 @@ export function registerWorkshopTools(tool: ToolRegistrar, ctx: McpContext, work
         id: z.string().optional().describe('Names the machine: lowercase letters, digits and "-". Left out for a new one: made from its name'),
         name: z.string().optional().describe('What the person calls it; required for a new machine'),
         kind: kind.optional().describe('Required for a new machine'),
-        model: z.string().nullable().optional().describe('Maker and model, as written on it'),
+        model: z.string().nullable().optional().describe('Maker and model, as its maker names it ("Original Prusa MK4S", "Creality Ender-3 V2"): a 3D printer\'s slicer profiles are found by it'),
         size: z.array(z.number().positive()).min(2).max(3).optional().describe('What it can hold, mm; required for a new machine'),
         nozzle_mm: z.number().positive().nullable().optional(),
         kerf_mm: z.number().positive().nullable().optional(),

@@ -22,6 +22,8 @@ export interface SlicerSetup {
   print: string;
   /** The filament profile of each material the printer is set up for: { "PETG": "Generic PETG @MK4S" }. */
   filaments: Record<string, string>;
+  /** Found by the studio itself from the printer's name, and checked against its bed: nobody chose it. A person or an agent may change it. */
+  auto?: boolean;
 }
 
 const NAME = /^[^\x00-\x1f"<>|]{1,120}$/;
@@ -49,7 +51,7 @@ export function normalizeSlicerSetup(raw: any): SlicerSetup {
     if (!key || !NAME.test(value)) throw new Error(`slicer.filaments: "${material}" needs the name of a filament profile of PrusaSlicer.`);
     filaments[key] = value;
   }
-  return { vendor: id('vendor'), model: id('model'), variant: id('variant'), printer: name('printer'), print: name('print'), filaments };
+  return { vendor: id('vendor'), model: id('model'), variant: id('variant'), printer: name('printer'), print: name('print'), filaments, ...(raw.auto === true ? { auto: true } : {}) };
 }
 
 /** The filament profile a material is sliced with, by its name whatever its case. */
@@ -108,6 +110,25 @@ export function vendorOf(id: string, ini: string): SlicerVendor {
   }
   close();
   return vendor;
+}
+
+const squash = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/**
+ * The printer model of the slicer a machine most likely is, by its name: the longest model name that the machine's own
+ * maker-and-model or name holds, in the variant of its nozzle. A likeness of names only — whoever uses it checks the bed.
+ */
+export function matchModel(machine: { name: string; model?: string; nozzle_mm?: number }, vendors: SlicerVendor[]): Pick<SlicerSetup, 'vendor' | 'model' | 'variant'> | undefined {
+  const own = squash(`${machine.model ?? ''} ${machine.name}`);
+  const nozzle = String(machine.nozzle_mm ?? 0.4);
+  let best: { vendor: string; model: string; variant: string; length: number } | undefined;
+  for (const vendor of vendors) {
+    for (const model of vendor.models) {
+      const name = squash(model.name);
+      if (name.length > 4 && own.includes(name) && name.length > (best?.length ?? 0) && model.variants.includes(nozzle)) best = { vendor: vendor.id, model: model.id, variant: nozzle, length: name.length };
+    }
+  }
+  return best && { vendor: best.vendor, model: best.model, variant: best.variant };
 }
 
 /** PrusaSlicer's own configuration file for a data folder in which one printer model is installed. */

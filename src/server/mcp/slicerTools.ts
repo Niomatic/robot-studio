@@ -5,6 +5,7 @@ import { PRINTER_LINK } from '@core/printerLink';
 import { durationText, xyCompensationText, type SliceResult } from '@core/slicing';
 import { machinesFor } from '@core/workshop';
 import type { McpContext, ToolRegistrar } from '../mcp';
+import { discoverPrinters } from '../printer/discover';
 import type { PrinterService } from '../printer/PrinterService';
 import type { SlicerService } from '../slicer/SlicerService';
 import type { WorkshopService } from '../workshop/WorkshopService';
@@ -155,6 +156,19 @@ export function registerSlicerTools(tool: ToolRegistrar, ctx: McpContext, slicer
   );
 
   if (!printers) return;
+  tool(
+    'find_printers',
+    {
+      description:
+        'Looks for 3D printers on the local network by itself: asks, by multicast DNS, who offers a printer\'s web interface — OctoPrint and Klipper\'s Moonraker announce themselves so — and answers within a few seconds with each one found: the kind of interface, the name it gives itself and the address it answers at. Use it instead of asking the person for an address: give a printer of the workshop its link with set_machine "link" { kind, address } from what is found, matching by name where several answer. Nothing but the question leaves this computer. A printer that does not announce itself (PrusaLink, a printer on another network segment, one that is switched off) is not found: its link is then a folder, or the address the person reads off its screen.',
+    },
+    async () => {
+      const found = await discoverPrinters();
+      const linked = new Set(workshop.state.machines.flatMap((m) => (m.link ? [m.link.address] : [])));
+      return { found: found.map((p) => ({ ...p, ...(linked.has(p.address) ? { linkedAlready: true } : {}) })), ...(found.length ? {} : { note: 'Nothing announced itself as a printer on this network. A folder (the printer\'s card or stick) works for every printer.' }) };
+    },
+  );
+
   tool(
     'send_to_printer',
     {
