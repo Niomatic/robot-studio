@@ -23,6 +23,14 @@ describe('the right-click menu of the PCB canvas (briefs 123, 129)', () => {
     expect(act.robot).toHaveBeenCalled();
   });
 
+  it('deletes the tracks and vias a box selected, as one step (brief 187)', () => {
+    const act = actions();
+    const menu = boardMenu(state({ copperCount: 7 }), act);
+    expect(menu.title).toBe('7 tracks and vias');
+    pick(menu.items, 'Delete the 7 tracks and vias').run();
+    expect(act.remove).toHaveBeenCalled();
+  });
+
   it('switches a component\'s own position lock, a switch that says where it stands (brief 184)', () => {
     const act = { ...actions(), lockPart: vi.fn() };
     const free = pick(boardMenu(state({ part: { id: 'U1', name: 'Gait controller', placed: true } }), act).items, 'Lock position');

@@ -1,4 +1,4 @@
-import { FlipVertical2, Focus, Layers2, MousePointer2, PanelRight, RotateCw, Route, Ruler, Scan, Sparkles, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
+import { FlipVertical2, Focus, Layers2, MousePointer2, SquareDashedMousePointer, PanelRight, RotateCw, Route, Ruler, Scan, Sparkles, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { PcbViewSettings } from '@core/pcbView';
 
@@ -8,6 +8,8 @@ interface Props {
   positionLock: ReactNode;
   /** The selection filter: what a click picks. */
   pickFilter?: ReactNode;
+  /** Area select (brief 187): a drag draws a box that selects, and moves nothing. */
+  area?: boolean; toggleArea?(): void;
   setTool(tool: 'select' | 'route' | 'drag' | 'slide'): void; rotate(): void; flip(): void; side?: 'top' | 'bottom'; remove(): void; zoom(factor: number): void; fit(): void; focus(): void;
   singleLayer(): void; preset(view: PcbViewSettings['view']): void; exportModel(): void;
   /** The 3D board's two displays (brief 160): review, or realistic. Two choices are one button that switches (brief 135). */
@@ -17,9 +19,10 @@ interface Props {
   /** The measure tool (brief 159): on while measuring. */
   measuring?: boolean; measure?(): void;
 }
-export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, positionLock, pickFilter, editing = [], setTool, rotate, flip, side, remove, zoom, fit, focus, singleLayer, preset, exportModel, realistic, properties, propertiesOpen, measuring = false, measure }: Props) {
+export function BoardCanvasTools({ view, tool, locked, draft, placed, selected, positionLock, pickFilter, area = false, toggleArea, editing = [], setTool, rotate, flip, side, remove, zoom, fit, focus, singleLayer, preset, exportModel, realistic, properties, propertiesOpen, measuring = false, measure }: Props) {
   return <div className="pcb-canvas-tools" role="toolbar" aria-label="PCB canvas tools">{view.mode === '2d' ? <>
-    <button className={'btn sm ' + (tool === 'select' ? 'on' : '')} title="Select & arrange (V)" aria-pressed={tool === 'select'} disabled={locked} onClick={() => setTool('select')}><MousePointer2 size={14} />Select</button>
+    <button className={'btn sm ' + (tool === 'select' && !area ? 'on' : '')} title="Select & arrange (V)" aria-pressed={tool === 'select' && !area} disabled={locked} onClick={() => setTool('select')}><MousePointer2 size={14} />Select</button>
+    {toggleArea && <button className={'btn sm ' + (area ? 'on' : '')} title="Select an area: drag a box — left to right takes what lies wholly inside, right to left whatever it touches; Shift adds. It moves nothing." aria-pressed={area} disabled={locked} onClick={toggleArea}><SquareDashedMousePointer size={14} />Area</button>}
     <button className={'btn sm ' + (tool === 'route' ? 'on' : '')} title="Route copper (X)" aria-pressed={tool === 'route'} disabled={locked} onClick={() => setTool('route')}><Route size={14} />Route</button>
     {measure && view.mode === '2d' && <button className={'btn sm ' + (measuring ? 'on' : '')} title="Measure the distance between two points (M)" aria-pressed={measuring} disabled={locked || draft} onClick={measure}><Ruler size={14} />Measure</button>}
     {pickFilter}

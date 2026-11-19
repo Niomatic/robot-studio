@@ -20,6 +20,8 @@ export interface BoardMenuState {
   empty?: boolean;
   /** Several placed components are selected, the one under the pointer among them (brief 159). */
   group?: string[];
+  /** Tracks and vias selected together by a box (brief 187). */
+  copperCount?: number;
   /** What the board can take: vias on a board of two or more layers, a pour where a net has a pin. */
   can?: { via: boolean; pour: boolean };
 }
@@ -110,6 +112,11 @@ export function boardMenu(state: BoardMenuState, act: BoardMenuActions): { title
       ...PCB_ALIGNS.slice(6).map((how): MenuItem => ({ label: PCB_ALIGN_NAMES[how], disabled: count < 3, icon: <AlignIcon how={how} />, run: () => align(how) })),
       'separator',
       { label: 'Flip to the other side', hint: 'L', icon: <FlipVertical2 size={ICON} />, run: act.flip },
+    ] };
+  }
+  if (state.copperCount && !state.part && !state.group?.length) {
+    return { title: `${state.copperCount} tracks and vias`, items: [
+      { label: `Delete the ${state.copperCount} tracks and vias`, hint: 'Del', icon: <Trash2 size={ICON} />, run: act.remove },
     ] };
   }
   if (state.part) {
