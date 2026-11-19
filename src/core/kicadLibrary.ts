@@ -135,7 +135,8 @@ export function kicadModule(symbol: KicadSymbol, footprint?: { name: string; foo
   const pads = new Map((footprint?.footprint.pads ?? []).map((pad) => [pad.number, pad]));
   const pins: PinDef[] = ordered.map((pin) => {
     const pad = pads.get(pin.number);
-    return { id: ids.get(pin)!, name: named(pin), kind: pinKind(pin.type, pin.name), side: pin.side, ...(pad ? { pos: pad.at } : {}) };
+    // Each pin in its unit (brief 166, S3g): KiCad's unit 0 is common to all, drawn with the first.
+    return { id: ids.get(pin)!, name: named(pin), kind: pinKind(pin.type, pin.name), side: pin.side, ...(pad ? { pos: pad.at } : {}), ...(several && pin.unit > 1 ? { unit: pin.unit } : {}) };
   });
   // A schematic's own copy of a resistor or capacitor may live in its project's library: its name says what it is.
   const standard = symbol.library === 'Device' || options.standardByName ? STANDARD[symbol.name] : undefined;
@@ -155,6 +156,8 @@ export function kicadModule(symbol: KicadSymbol, footprint?: { name: string; foo
     geometry: { primitives: [{ shape: { type: 'box', size: [width, height, tall] }, position: [0, 0, tall / 2], color: '#2b2b2b', material: 'plastic' }] },
     pins: standard && pins.length === 2 ? pins.map((pin) => ({ ...pin, side: undefined })) : pins,
     ...(standard && pins.length === 2 ? { schematicSymbol: { kind: standard, value: symbol.value } } : { schematicPinOrder: pins.map((pin) => pin.id) }),
+    // Its units are its sub-components, lettered as KiCad letters them: one part, one footprint, drawn in several boxes.
+    ...(several && !standard ? { units: Array.from({ length: symbol.units }, (_, i) => String.fromCharCode(65 + i)) } : {}),
     ...(fp ? { footprint: fp } : {}),
   };
 }

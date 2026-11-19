@@ -85,6 +85,13 @@ button.dt-block:hover { border-color: var(--line-strong); background: var(--bg-2
   background: var(--float); color: var(--text-3); font-size: 11px; pointer-events: none; opacity: 0; transition: opacity 0.15s;
 }
 .dt-hero:hover .dt-hero-hint { opacity: 1; }
+/* the square button that shows its footprint, as the PCB draws it, and back (brief 166, S3g) */
+.dt-hero-switch { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--float); color: var(--text-2); cursor: pointer; }
+.dt-hero-switch:hover { color: var(--text); border-color: var(--line-strong); }
+.dt-hero-switch.on { background: var(--switch-on-bg); box-shadow: var(--switch-on-shadow); color: var(--accent); border-color: transparent; }
+.dt-hero-board { display: flex; align-items: center; justify-content: center; padding: 18px 18px 26px; cursor: default; background: var(--pcb-2d-board); }
+.dt-hero-board .footprint-preview { width: 100%; height: 100%; }
+.dt-hero-caption { position: absolute; left: 10px; bottom: 7px; font-size: 11px; color: var(--pcb-2d-silk); opacity: .8; }
 
 /* three numbers in a row */
 .dt-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

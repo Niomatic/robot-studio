@@ -120,7 +120,8 @@ export const isComponent = (def: ModuleDef | undefined): boolean => !!def && isB
 
 /** A module as a component to edit: its pins as its box draws them (in order, side by side), its footprint kept. */
 export function componentOf(def: ModuleDef): ComponentSpec {
-  const layout = symbolLayout(def);
+  // As one box: sub-components are the drawing's, kept apart from what the component is (brief 166, S3g).
+  const layout = symbolLayout(def.units ? { ...def, units: undefined } : def);
   const order = (side: SymbolSide) => layout.pins.filter((pin) => pin.side === side).sort((a, b) => (side === 'top' || side === 'bottom' ? a.x - b.x : a.y - b.y));
   const pins = (['left', 'top', 'right', 'bottom'] as SymbolSide[]).flatMap((side) => order(side).map(({ pin }) => ({ number: pin.id, name: pin.name, kind: pin.kind, side })));
   return {

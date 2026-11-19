@@ -76,6 +76,8 @@ export function makeLookup(project: Project, library: ModuleLookup): ModuleLooku
 const PIN_KINDS: PinKind[] = ['power_in', 'power_out', 'ground', 'io', 'input', 'output', 'passive'];
 const PORT_KINDS: PortKind[] = ['shaft', 'bore', 'face', 'hole', 'axis'];
 const MATERIALS = ['metal', 'plastic', 'rubber', 'pcb'];
+/** The most sub-components a symbol is drawn as (brief 166, S3g): a big chip's banks and blocks, with room to spare. */
+export const MAX_UNITS = 32;
 
 const num = (v: unknown, what: string, min = -Infinity): number => {
   if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`${what} must be a finite number.`);
@@ -162,6 +164,7 @@ function normalizePins(list: any): PinDef[] {
     if (Array.isArray(p.functions) && p.functions.length) out.functions = p.functions.map(String);
     if (p.gpio !== undefined) out.gpio = String(p.gpio);
     for (const k of ['voltage', 'vmin', 'vmax'] as const) if (p[k] !== undefined) out[k] = num(p[k], `pins[${i}].${k}`);
+    if (p.unit !== undefined) out.unit = num(p.unit, `pins[${i}].unit`, 1);
     if (p.side === 'left' || p.side === 'right' || p.side === 'top' || p.side === 'bottom') out.side = p.side;
     if (Array.isArray(p.pos) && p.pos.length === 2 && p.pos.every((n: any) => Number.isFinite(n))) out.pos = [p.pos[0], p.pos[1]];
     return out;
@@ -232,6 +235,12 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
   if (raw.mass_g !== undefined) out.mass_g = num(raw.mass_g, 'mass_g', 0);
   if (pins?.length) out.pins = pins;
   if (raw.schematicSymbol !== undefined) out.schematicSymbol = normalizeSchematicSymbol(raw.schematicSymbol, pins ?? []);
+  // Its sub-components (brief 166, S3g): two or more names, each pin in one of them.
+  if (raw.units !== undefined && pins?.length) {
+    if (!Array.isArray(raw.units) || raw.units.length < 2 || raw.units.length > MAX_UNITS || raw.units.some((name: unknown) => typeof name !== 'string' || !name.trim() || name.length > 40)) throw new Error(`units names the sub-components of its symbol: 2 to ${MAX_UNITS} names of at most 40 characters.`);
+    out.units = raw.units.map((name: string) => name.trim());
+    for (const pin of pins) if (pin.unit !== undefined && (!Number.isInteger(pin.unit) || pin.unit < 1 || pin.unit > out.units!.length)) throw new Error(`Pin ${pin.id} is in sub-component ${pin.unit}: there are ${out.units!.length}.`);
+  } else if (pins) for (const pin of pins) delete pin.unit;
   // The order a box lays its pins out in (brief 166, S3c/S3d): pins of the module only.
   if (Array.isArray(raw.schematicPinOrder) && pins?.length) out.schematicPinOrder = raw.schematicPinOrder.map(String).filter((id: string) => pins.some((pin) => pin.id === id));
   if (raw.electricalRole !== undefined) {
@@ -394,6 +403,12 @@ export function normalizeProject(raw: any): Project {
     if (part.schematic?.noConnect !== undefined) {
       const flags = Array.isArray(part.schematic.noConnect) ? [...new Set(part.schematic.noConnect.filter((pin: unknown) => typeof pin === 'string'))].sort() : [];
       if (flags.length) part.schematic.noConnect = flags; else delete part.schematic.noConnect;
+    }
+    // Where its sub-components stand: an offset from the first for each of the others, finite (brief 166, S3g).
+    if (part.schematic?.units !== undefined) {
+      const units = part.schematic.units as unknown;
+      const kept = units && typeof units === 'object' && !Array.isArray(units) ? Object.entries(units as Record<string, { dx?: unknown; dy?: unknown }>).filter(([key, at]) => /^\d{1,2}$/.test(key) && Number(key) >= 2 && at && Number.isFinite(at.dx) && Number.isFinite(at.dy) && Math.abs(at.dx as number) <= 1e5 && Math.abs(at.dy as number) <= 1e5) : [];
+      if (kept.length) part.schematic.units = Object.fromEntries(kept.map(([key, at]) => [key, { dx: at.dx as number, dy: at.dy as number }])); else delete part.schematic.units;
     }
     // A wire belongs to no sub-assembly (brief 58); its kinds were renamed the day they were made.
     if (part.route) {

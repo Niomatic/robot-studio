@@ -26,10 +26,28 @@ function fixture() {
 }
 
 describe('schematic sheet MCP tools', () => {
+  it('draws a module as sub-components and places one of them (brief 166, S3g)', () => {
+    const t = fixture();
+    try {
+      const esp = String(t.store.dispatch({ type: 'part.add', moduleId: 'controller.esp32-devkit-v1', boardId: 'PCB1', schematic: { x: 600, y: 100 } }, 'test').id);
+      expect(t.call('set_schematic_units', { module: 'controller.esp32-devkit-v1', split: 'power' })).toMatchObject({ units: ['Signals', 'Power'], parts: [esp] });
+      const sheet = t.call('get_schematic_sheet', { boardId: 'PCB1', sheetId: 'SCH1' });
+      const symbol = sheet.drawing.symbols.find((item: { part: string }) => item.part === esp);
+      expect(symbol.units.map((unit: { name: string }) => unit.name)).toEqual(['Signals', 'Power']);
+      expect(symbol.bundle[0]).toBeLessThan(symbol.units[0].box[0]);
+      t.call('move_schematic_unit', { partId: esp, unit: 'Power', x: 600, y: 900 });
+      const at = t.store.project.parts.find((part) => part.id === esp)!.schematic!;
+      expect(at.units).toEqual({ 2: { dx: 600 - at.x, dy: 900 - at.y } });
+      expect(() => t.call('move_schematic_unit', { partId: esp, unit: 'Memory', x: 0, y: 0 })).toThrow(/Signals, Power/);
+      t.call('set_schematic_units', { module: 'controller.esp32-devkit-v1', units: [] });
+      expect(t.call('get_schematic_sheet', { boardId: 'PCB1', sheetId: 'SCH1' }).drawing.symbols.find((item: { part: string }) => item.part === esp).units).toBeUndefined();
+    } finally { t.store.flush(); }
+  });
+
   it('creates and reads real page membership with original remote net references', () => {
     const t = fixture();
     try {
-      expect(t.writes).toEqual(['draw_schematic_wires', 'draw_schematic_net_as_labels', 'move_schematic_symbols', 'copy_schematic_parts', 'repeat_schematic_parts', 'mark_no_connect', 'align_schematic_symbols', 'set_schematic_note', 'set_schematic_frame', 'set_schematic_shape', 'remove_schematic_shapes', 'set_schematic_symbol', 'set_schematic_bus', 'remove_schematic_buses', 'move_schematic_sheet', 'remove_schematic_note', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
+      expect(t.writes).toEqual(['draw_schematic_wires', 'draw_schematic_net_as_labels', 'move_schematic_symbols', 'copy_schematic_parts', 'repeat_schematic_parts', 'mark_no_connect', 'align_schematic_symbols', 'set_schematic_note', 'set_schematic_frame', 'set_schematic_shape', 'remove_schematic_shapes', 'set_schematic_symbol', 'set_schematic_units', 'move_schematic_unit', 'set_schematic_bus', 'remove_schematic_buses', 'move_schematic_sheet', 'remove_schematic_note', 'create_schematic_sheet', 'update_schematic_sheet', 'remove_schematic_sheet', 'assign_to_schematic_sheet']);
       const sheet = t.call('create_schematic_sheet', { boardId: 'PCB1', name: 'Power supply' });
       t.call('assign_to_schematic_sheet', { boardId: 'PCB1', sheetId: sheet.id, partIds: [t.parts[1]] });
       expect(t.call('list_schematic_sheets').sheets.map((page: { id: string; parts: string[] }) => ({ id: page.id, parts: page.parts }))).toEqual([{ id: 'SCH1', parts: [t.parts[0]] }, { id: sheet.id, parts: [t.parts[1]] }]);

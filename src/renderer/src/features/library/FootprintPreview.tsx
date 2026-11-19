@@ -1,6 +1,7 @@
 import { isSmdPad, resolvedFootprint } from '@core/pcbFootprint';
 import { SilkMarks } from '@/features/board/SilkMarks';
 import type { ModuleDef } from '@core/types';
+import '@/features/library/library.css';
 
 /** A part's footprint as the board will carry it, to scale: lands, drills, silkscreen and courtyard, seen from the component side. */
 export function FootprintPreview({ def }: { def: ModuleDef }) {

@@ -14,7 +14,7 @@ function setup(editable = true) {
   const project: Project = { ...createProject('Menu'), parts: [{ id: 'U1', moduleId: 'm', name: 'Gait controller', position: [0, 0, 0], rotation: [0, 0, 0], schematicAppearance: { title: 'ESP32 controller' } }], nets: [{ id: 'N1', name: 'TX', nodes: [] }] };
   const act: SheetActions = {
     editable, allPins: false, selected: 1, details: vi.fn(), customize: vi.fn(), manage: vi.fn(), showIn3D: vi.fn(), showOnPcb: vi.fn(), onBoard: () => false, openCode: vi.fn(), programmable: (id: string) => id === 'U1',
-    turn: vi.fn(), turnable: () => false, mirror: vi.fn(), mirrorable: () => false, copy: vi.fn(), duplicate: vi.fn(), repeat: vi.fn(), symbolEditable: () => false, editSymbol: vi.fn(), componentEditable: () => false, editComponent: vi.fn(), saveBlock: vi.fn(), remove: vi.fn(), revalue: vi.fn(), revaluable: () => false, align: vi.fn(),
+    turn: vi.fn(), turnable: () => false, mirror: vi.fn(), mirrorable: () => false, copy: vi.fn(), duplicate: vi.fn(), repeat: vi.fn(), symbolEditable: () => false, editSymbol: vi.fn(), componentEditable: () => false, editComponent: vi.fn(), saveBlock: vi.fn(), editUnits: vi.fn(), remove: vi.fn(), revalue: vi.fn(), revaluable: () => false, align: vi.fn(),
     selectAll: vi.fn(), connectFrom: vi.fn(), supplies: [{ id: 'G', name: 'GND', ground: true }, { id: 'V', name: '3V3', ground: false }], connectTo: vi.fn(), connectToNet: vi.fn(), netOfPin: () => undefined, disconnect: vi.fn(),
     noConnect: vi.fn(), flagged: () => false, labels: vi.fn(), selectNet: vi.fn(), routeAutomatically: vi.fn(), renameNet: vi.fn(), removeNet: vi.fn(),
     addHere: vi.fn(), noteHere: vi.fn(), editNote: vi.fn(), frameNote: vi.fn(), noteFramed: () => false, removeNote: vi.fn(),
@@ -155,6 +155,10 @@ describe('the right-click menu of a schematic sheet (briefs 123, 129)', () => {
     expect(labels(own.items)).not.toContain('Edit symbol…');
     pick(own.items, 'Edit component…').run();
     expect(act.editComponent).toHaveBeenCalledWith('U1');
+    // Any box is drawn as sub-components from here (brief 166, S3g).
+    expect(labels(own.items)).toContain('Sub-components…');
+    pick(own.items, 'Sub-components…').run();
+    expect(act.editUnits).toHaveBeenCalledWith('U1');
   });
 
   it('changes a standard part\'s value in place (brief 166)', () => {

@@ -292,7 +292,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     if (e.button === 2) { rightPan.current = true; skipMenu.current = false; sheet.beginPan(e, true); return; }
     if (e.button === 0) boxSelect.begin(e);
   };
-  const onGrab = (e: ReactPointerEvent, id: string) => {
+  const onGrab = (e: ReactPointerEvent, id: string, unit?: number) => {
     e.stopPropagation();
     if (e.button === 2) {
       // The menu that follows acts on what is under the pointer: it is selected unless it already is.
@@ -309,10 +309,15 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     const group = current.includes(id) ? symbols.filter((sym) => current.includes(sym.part.id)) : symbols.filter((sym) => sym.part.id === id);
     if (!current.includes(id)) pick(id, false);
     grabbed.current = id;
-    if (editable) {
-      resting.current = nets;
-      drag.begin(e, id, Object.fromEntries(group.map((sym) => [sym.part.id, { x: sym.x, y: sym.y }])));
+    if (!editable) return;
+    resting.current = nets;
+    // One sub-component of a part in several boxes is dragged alone, the others staying where they are (brief 166, S3g).
+    const own = symbols.find((sym) => sym.part.id === id);
+    if (unit !== undefined && own?.layout.units) {
+      drag.begin(e, id, { [id]: { x: own.x, y: own.y } }, { index: unit, offsets: own.layout.units.map((item) => ({ index: item.index, dx: item.dx, dy: item.dy })) });
+      return;
     }
+    drag.begin(e, id, Object.fromEntries(group.map((sym) => [sym.part.id, { x: sym.x, y: sym.y }])));
   };
   const onMove = (e: ReactPointerEvent) => {
     pointer.current = sheet.toSheet(e.clientX, e.clientY);
@@ -342,7 +347,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
     }
     const box = boxSelect.end();
     if (box && 'box' in box) {
-      const taken = symbols.filter((sym) => boxTakes(box.box, { x0: sym.x + sym.layout.body.x0, y0: sym.y + sym.layout.body.y0, x1: sym.x + sym.layout.body.x1, y1: sym.y + sym.layout.body.y1 })).map((sym) => sym.part.id);
+      const taken = symbols.filter((sym) => { const body = sym.layout.bundle ?? sym.layout.body; return boxTakes(box.box, { x0: sym.x + body.x0, y0: sym.y + body.y0, x1: sym.x + body.x1, y1: sym.y + body.y1 }); }).map((sym) => sym.part.id);
       pickedHere.current = true;
       window.setTimeout(() => { pickedHere.current = false; }, 200);
       if (box.additive) select([...new Set([...useApp.getState().selection, ...taken])]);
@@ -438,6 +443,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
       saveBlock: (id) => open({ kind: 'save-block', ids: edit.chosen(id) }),
       symbolEditable: (id) => { const part = project.parts.find((item) => item.id === id); return !!part && isBoxSymbol(lookup(part.moduleId)); },
       editSymbol: (id) => { const part = project.parts.find((item) => item.id === id); if (part) open({ kind: 'symbol', moduleId: part.moduleId }); },
+      editUnits: (id) => { const part = project.parts.find((item) => item.id === id); if (part) open({ kind: 'units', moduleId: part.moduleId }); },
       componentEditable: (id) => { const part = project.parts.find((item) => item.id === id); return !!part && project.customModules.some((def) => def.id === part.moduleId) && isComponent(lookup(part.moduleId)); },
       editComponent: (id) => { const part = project.parts.find((item) => item.id === id); if (part) open({ kind: 'component', moduleId: part.moduleId }); },
       paste: edit.canPaste() ? edit.paste : undefined,
@@ -527,7 +533,7 @@ export function SchematicSheet({ scope, boardId, name, connections, place, custo
         {buses.length > 0 && <SheetBuses buses={buses} nets={nets} strong={strong} />}
         {nets.map((view) => <NetLines key={view.net.id} view={view} strong={strong === view.net.id} faded={!!strong && strong !== view.net.id} onPick={() => onNet(view.net.id)} onHover={(over) => setHovered(over ? view.net.id : null)} />)}
         {directives.size > 0 && <SheetDirectives nets={nets} symbols={symbols} directives={directives} strong={strong} />}
-        {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e) => onGrab(e, sym.part.id)} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} onCode={sym.code ? () => openCode({ partId: sym.part.id, path: sym.code!.path, line: 1 }) : undefined} />)}
+        {symbols.map((sym) => <SymbolBox key={sym.part.id} sym={sym} selected={selection.includes(sym.part.id)} flash={flash.includes(sym.part.id)} wired={wired} from={from} lit={lit} hidden={(sym.def.pins?.length ?? 0) - sym.layout.pins.length} onGrab={(e, unit) => onGrab(e, sym.part.id, unit)} onPin={(ref) => void onPin(ref)} onPeek={(over) => setPeek(over ? sym.part.id : null)} onCode={sym.code ? () => openCode({ partId: sym.part.id, path: sym.code!.path, line: 1 }) : undefined} />)}
         {spot && (() => { const sym = symbols.find((item) => item.part.id === spot.id); return sym ? <SheetSpotlight key={spot.key} box={{ x0: sym.x + sym.layout.bounds.x0, y0: sym.y + sym.layout.bounds.y0, x1: sym.x + sym.layout.bounds.x1, y1: sym.y + sym.layout.bounds.y1 }} done={() => setSpot(null)} /> : null; })()}
         {touches.map((touch) => <circle key={pinKey(touch.pin)} className="pin-touch" cx={touch.x} cy={touch.y} r={9}><title>{`${pinKey(touch.pin)} joins ${touch.label}`}</title></circle>)}
         <SheetNotes notes={notes} selected={note} moving={noteDrag.moving} onGrab={(e, item) => { if (e.button !== 0 || !editable) return; e.stopPropagation(); setNote(item.id); select([]); selectNet(null); noteDrag.begin(e, item.id); }} />

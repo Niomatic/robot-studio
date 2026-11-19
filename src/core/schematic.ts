@@ -55,7 +55,20 @@ export interface SymbolLayout {
   text?: SymbolText;
   /** Flipped left for right on its sheet: its pins and strokes, never its writing. */
   mirrored?: boolean;
+  /**
+   * A part drawn as its sub-components (brief 166, S3g): each one's own box (its layout, in its own frame) and where it stands
+   * from the first. The layout around them holds all their pins and strokes where they stand, so what reads pins, strokes and
+   * bounds needs to know nothing of them; `bundle` is the frame that keeps them together on the sheet.
+   */
+  units?: SymbolUnit[];
+  bundle?: SymbolBounds;
 }
+
+/** One sub-component of a part as drawn: its number (1-based), its name, its box and where it stands from the first. */
+export interface SymbolUnit { index: number; name: string; layout: SymbolLayout; dx: number; dy: number }
+
+/** How far the bundle's frame stands off its sub-components, and the band at its top for the part's name. */
+export const BUNDLE = { margin: 26, label: 34, gap: 60 };
 
 /**
  * The writing of a two-terminal symbol: beside it when it stands upright, above and below it when it lies
@@ -136,9 +149,68 @@ function layoutOf(def: ModuleDef, picture = false): SymbolLayout {
  * pins are drawn (the sheet's "connected pins" view); full bounds and all anchor positions stay fixed.
  * With `picture`, a module box opens with a band for the part's picture and its pins sit lower.
  */
-export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false, turn: SymbolTurn = 0, mirror = false): SymbolLayout {
+export function symbolLayout(def: ModuleDef, only?: Set<string>, picture = false, turn: SymbolTurn = 0, mirror = false, units?: Record<string, { dx: number; dy: number }>): SymbolLayout {
+  if (def.units && def.units.length >= 2 && !def.schematicSymbol && !deviceSymbol(def)) return unitsLayout(def, only, picture, mirror, units);
   const layout = uprightLayout(def, only, picture, turn);
   return mirror && canMirror(def) ? mirrored(layout) : layout;
+}
+
+const unitDefs = new WeakMap<ModuleDef, ModuleDef[]>();
+
+/** A module's sub-components as modules of their own pins, the same objects each time so that their layouts are kept. */
+function unitModules(def: ModuleDef): ModuleDef[] {
+  let kept = unitDefs.get(def);
+  if (!kept) {
+    kept = def.units!.map((_, i) => {
+      const pins = def.pins!.filter((pin) => (pin.unit ?? 1) === i + 1);
+      const ids = new Set(pins.map((pin) => pin.id));
+      const { units: _units, ...rest } = def;
+      return { ...rest, pins, ...(def.schematicPinOrder ? { schematicPinOrder: def.schematicPinOrder.filter((id) => ids.has(id)) } : {}) };
+    });
+    unitDefs.set(def, kept);
+  }
+  return kept;
+}
+
+const shifted = (box: SymbolBounds, dx: number, dy: number): SymbolBounds => ({ x0: box.x0 + dx, y0: box.y0 + dy, x1: box.x1 + dx, y1: box.y1 + dy });
+const shiftPrimitive = (shape: SymbolPrimitive, dx: number, dy: number): SymbolPrimitive => shape.type === 'line'
+  ? { ...shape, x1: shape.x1 + dx, y1: shape.y1 + dy, x2: shape.x2 + dx, y2: shape.y2 + dy }
+  : shape.type === 'rect' ? { ...shape, x: shape.x + dx, y: shape.y + dy } : { ...shape, cx: shape.cx + dx, cy: shape.cy + dy };
+
+/**
+ * A part drawn as its sub-components (brief 166, S3g): each a box of its own pins — the first with the part's picture, if any —
+ * where the part says it stands from the first, else in a row; all of them inside one bundle.
+ */
+function unitsLayout(def: ModuleDef, only: Set<string> | undefined, picture: boolean, mirror: boolean, places: Record<string, { dx: number; dy: number }> = {}): SymbolLayout {
+  const units: SymbolUnit[] = [];
+  let next = 0;
+  unitModules(def).forEach((unitDef, i) => {
+    if (!unitDef.pins!.length) return;
+    const layout = symbolLayout(unitDef, only, picture && !units.length, 0, mirror);
+    const place = places[String(i + 1)];
+    // Unplaced, each stands right of the one before, a gap between their writing.
+    const dx = units.length ? place?.dx ?? Math.ceil((next - layout.bounds.x0) / SCH.grid) * SCH.grid : 0;
+    const dy = units.length ? place?.dy ?? 0 : 0;
+    units.push({ index: i + 1, name: def.units![i], layout, dx, dy });
+    next = Math.max(next, dx + layout.bounds.x1 + BUNDLE.gap);
+  });
+  const [first] = units;
+  const pins = units.flatMap((unit) => unit.layout.pins.map((pin) => ({ ...pin, x: pin.x + unit.dx, y: pin.y + unit.dy })));
+  const union = (boxes: SymbolBounds[]): SymbolBounds => ({ x0: Math.min(...boxes.map((box) => box.x0)), y0: Math.min(...boxes.map((box) => box.y0)), x1: Math.max(...boxes.map((box) => box.x1)), y1: Math.max(...boxes.map((box) => box.y1)) });
+  // The frame holds every box with its pins' leads and the writing above it, and a band on top for the part's name.
+  const reach = (unit: SymbolUnit) => {
+    const { body } = unit.layout, top = unit.layout.pins.some((pin) => pin.side === 'top'), bottom = unit.layout.pins.some((pin) => pin.side === 'bottom');
+    return shifted({ x0: body.x0 - SCH.stub, y0: body.y0 - 24 - (top ? SCH.stub : 0), x1: body.x1 + SCH.stub, y1: body.y1 + (bottom ? SCH.stub + 8 : 0) }, unit.dx, unit.dy);
+  };
+  const held = union(units.map(reach));
+  const bundle = { x0: held.x0 - BUNDLE.margin, y0: held.y0 - BUNDLE.margin - BUNDLE.label, x1: held.x1 + BUNDLE.margin, y1: held.y1 + BUNDLE.margin };
+  return {
+    ...first.layout,
+    pins, byId: Object.fromEntries(pins.map((pin) => [pin.pin.id, pin])),
+    primitives: units.flatMap((unit) => unit.layout.primitives.map((shape) => shiftPrimitive(shape, unit.dx, unit.dy))),
+    bounds: union([bundle, ...units.map((unit) => shifted(unit.layout.bounds, unit.dx, unit.dy))].map((box, i) => i ? { ...box, y1: Math.min(box.y1, bundle.y1) } : box)),
+    units, bundle,
+  };
 }
 
 const flips = new WeakMap<SymbolLayout, SymbolLayout>();
@@ -269,7 +341,7 @@ export const noConnectPins = (part: Pick<PartInstance, 'schematic'>): ReadonlySe
 /** A part's symbol as its sheet draws it: with the band for its picture when it has one, turned as it is turned. */
 export function partSymbolLayout(project: Project, lookup: ModuleLookup, part: PartInstance, only?: Set<string>): SymbolLayout | null {
   const def = lookup(part.moduleId);
-  return def?.pins?.length ? symbolLayout(def, only, !!schematicPicture(project, lookup, part), symbolTurn(part), symbolMirror(part)) : null;
+  return def?.pins?.length ? symbolLayout(def, only, !!schematicPicture(project, lookup, part), symbolTurn(part), symbolMirror(part), part.schematic?.units) : null;
 }
 
 function freeSlot(occupied: Box[], def: ModuleDef, columnX = COLUMN_X, me = symbolLayout(def), accept?: (at: { x: number; y: number }) => boolean): { x: number; y: number } {

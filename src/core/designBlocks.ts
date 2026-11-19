@@ -29,7 +29,7 @@ export interface DesignBlockPart {
   id: string;
   moduleId: string;
   name: string;
-  schematic: { x: number; y: number; rotation?: 0 | 90 | 180 | 270; mirror?: true; noConnect?: string[] };
+  schematic: { x: number; y: number; rotation?: 0 | 90 | 180 | 270; mirror?: true; noConnect?: string[]; units?: Record<string, { dx: number; dy: number }> };
   schematicAppearance?: SchematicAppearance;
 }
 export interface DesignBlockNet {
@@ -83,7 +83,7 @@ export function designBlockOf(project: Project, lookup: ModuleLookup, ids: strin
     const s = at(part);
     return {
       id: part.id, moduleId: part.moduleId, name: part.name,
-      schematic: { x: s.x - ox, y: s.y - oy, ...(s.rotation ? { rotation: s.rotation } : {}), ...(s.mirror ? { mirror: true as const } : {}), ...(s.noConnect?.length ? { noConnect: [...s.noConnect] } : {}) },
+      schematic: { x: s.x - ox, y: s.y - oy, ...(s.rotation ? { rotation: s.rotation } : {}), ...(s.mirror ? { mirror: true as const } : {}), ...(s.noConnect?.length ? { noConnect: [...s.noConnect] } : {}), ...(s.units ? { units: structuredClone(s.units) } : {}) },
       ...(part.schematicAppearance ? { schematicAppearance: structuredClone(part.schematicAppearance) } : {}),
     };
   });
@@ -130,9 +130,10 @@ export function readDesignBlock(raw: unknown): DesignBlock {
     const rotation = s.rotation === undefined ? 0 : s.rotation;
     if (![0, 90, 180, 270].includes(rotation as number)) throw new Error(`${partId}'s turn is 0, 90, 180 or 270.`);
     const noConnect = Array.isArray(s.noConnect) ? [...new Set(s.noConnect.filter((pin): pin is string => typeof pin === 'string'))] : [];
+    const units = record(s.units) ? Object.fromEntries(Object.entries(s.units).filter(([key, at]) => /^\d{1,2}$/.test(key) && record(at)).map(([key, at]) => [key, { dx: finite((at as Record<string, unknown>).dx, `${partId}'s sub-component ${key}`), dy: finite((at as Record<string, unknown>).dy, `${partId}'s sub-component ${key}`) }])) : {};
     return {
       id: partId, moduleId, name: text(value.name ?? partId, `${partId}'s name`, 120),
-      schematic: { x: finite(s.x, `${partId}'s x`), y: finite(s.y, `${partId}'s y`), ...(rotation ? { rotation: rotation as 90 | 180 | 270 } : {}), ...(s.mirror === true ? { mirror: true as const } : {}), ...(noConnect.length ? { noConnect } : {}) },
+      schematic: { x: finite(s.x, `${partId}'s x`), y: finite(s.y, `${partId}'s y`), ...(rotation ? { rotation: rotation as 90 | 180 | 270 } : {}), ...(s.mirror === true ? { mirror: true as const } : {}), ...(noConnect.length ? { noConnect } : {}), ...(Object.keys(units).length ? { units } : {}) },
       ...(value.schematicAppearance !== undefined ? { schematicAppearance: validateSchematicAppearance(value.schematicAppearance) } : {}),
     };
   });

@@ -259,3 +259,10 @@
 .schematic-symbol-preview text { fill: var(--text-2); font: 12px 'Times New Roman', Georgia, serif; }
 .schematic-component-body { height: min(620px, calc(100vh - 220px)); }
 .schematic-component-body .component-editor { margin-top: 0; }
+
+/* A part drawn as its sub-components (brief 166, S3g): a dashed bundle on a faint ground, the part's name in its top band. */
+.schematic-workspace .schematic-bundle { fill: var(--sch-symbol); fill-opacity: .045; stroke: var(--sch-symbol); stroke-opacity: .55; stroke-width: 1.3; stroke-dasharray: 8 6; }
+.schematic-workspace .schematic-bundle-hit { fill: transparent; stroke: none; }
+.schematic-workspace .schematic-bundle-label:hover + .schematic-unit .sym-body, .schematic-workspace .schematic-bundle-label:hover ~ .schematic-symbol-selection { stroke: var(--accent); stroke-opacity: .5; }
+.schematic-workspace .schematic-bundle-name { fill: var(--sch-symbol); font: 600 15px 'Times New Roman', Georgia, serif; pointer-events: none; }
+.schematic-workspace .schematic-bundle-detail { fill: var(--sch-muted); font: italic 12px 'Times New Roman', Georgia, serif; pointer-events: none; }

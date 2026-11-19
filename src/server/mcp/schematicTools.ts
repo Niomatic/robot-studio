@@ -4,6 +4,7 @@ import { netDirectives } from '@core/schematicDirectives';
 import type { Command } from '@core/commands';
 import { SCH } from '@core/schematic';
 import { sheetFindings } from '@core/schematicConnect';
+import { suggestedUnits } from '@core/schematicUnits';
 import { pinKey, sheetNets, sheetSymbols } from '@core/schematicDrawing';
 import { projectForSchematicScope } from '@core/schematicScope';
 import { boardSheets, partsForSchematicSheet, schematicSheetById, schematicSheetOfPart } from '@core/schematicSheets';
@@ -27,7 +28,9 @@ function drawingOf(project: Project, lookup: ModuleLookup, boardId: string, shee
   return {
     grid: SCH.grid,
     symbols: symbols.map(({ part, layout, x, y, picture, title, detail, code }) => ({
-      part: part.id, at: [x, y], box: [x + layout.body.x0, y + layout.body.y0, x + layout.body.x1, y + layout.body.y1], picture: !!picture, ...(title ? { title, ...(detail ? { detail } : {}) } : {}), ...(code ? { code: { opens: code.path, files: code.files } } : {}),
+      part: part.id, at: [x, y], box: [x + layout.body.x0, y + layout.body.y0, x + layout.body.x1, y + layout.body.y1], picture: !!picture,
+      // A part drawn as its sub-components (brief 166, S3g): each one's number, name, box and pins; the bundle around them.
+      ...(layout.units ? { units: layout.units.map((unit) => ({ unit: unit.index, name: unit.name, at: [x + unit.dx, y + unit.dy], box: [x + unit.dx + unit.layout.body.x0, y + unit.dy + unit.layout.body.y0, x + unit.dx + unit.layout.body.x1, y + unit.dy + unit.layout.body.y1], pins: unit.layout.pins.map((pin) => `${part.id}.${pin.pin.id}`) })), bundle: [x + layout.bundle!.x0, y + layout.bundle!.y0, x + layout.bundle!.x1, y + layout.bundle!.y1] } : {}), ...(title ? { title, ...(detail ? { detail } : {}) } : {}), ...(code ? { code: { opens: code.path, files: code.files } } : {}),
       ...(part.schematic?.rotation ? { rotation: part.schematic.rotation } : {}), ...(layout.mirrored ? { mirror: true } : {}), ...(part.schematic?.noConnect?.length ? { noConnect: part.schematic.noConnect.map((pin) => `${part.id}.${pin}`) } : {}),
       pins: layout.pins.map((pin) => ({ pin: `${part.id}.${pin.pin.id}`, at: [x + pin.x, y + pin.y], side: pin.side, ...(netOf.has(`${part.id}.${pin.pin.id}`) ? { net: netOf.get(`${part.id}.${pin.pin.id}`) } : {}) })),
     })),
@@ -136,6 +139,36 @@ export function registerSchematicTools(tool: ToolRegistrar, ctx: McpContext, run
     write: true,
     input: { module: z.string().describe('Module id'), pins: z.array(z.object({ pin: z.string(), side: z.enum(['left', 'right', 'top', 'bottom']) })).nullable() },
   }, ({ module, pins }) => run({ type: 'schematic.symbol.set', moduleId: module, pins: pins?.map((item) => ({ id: item.pin, side: item.side })) ?? null }));
+  tool('set_schematic_units', {
+    description: `Draw a module's box symbol as sub-components, as Altium's parts and KiCad's units but kept together (brief 166): one part, one footprint, its pins in several boxes inside one dashed bundle with the part's name — for a chip of many pins (a microcontroller's ports, a memory's address and data, its supplies). units lists them in order, each with its name and its pins (pin ids); pins not listed go into the first. Or split: "power" puts the supplies in a box of their own, "prefix" groups the pins by the letters their names begin with (PA, PB …), supplies apart. units: [] draws it as one box; null as the module says (a KiCad multi-unit symbol brings its units). Every part of that module follows; nothing is connected or disconnected. One Undo step. get_schematic_sheet gives each part's sub-components; move_schematic_unit places one.`,
+    write: true,
+    input: {
+      module: z.string().describe('Module id'),
+      units: z.array(z.object({ name: z.string().min(1).max(40), pins: z.array(z.string()).max(512) }).strict()).max(32).nullable().optional(),
+      split: z.enum(['power', 'prefix']).optional(),
+    },
+  }, ({ module, units, split }) => {
+    const def = ctx.store.lookup(module);
+    if (!def) throw new Error(`There is no module ${module}.`);
+    if (split) {
+      const suggested = suggestedUnits(def, split);
+      if (!suggested) throw new Error(`${def.name} cannot be split so: it would make fewer than two sub-components.`);
+      return run({ type: 'schematic.symbol.units', moduleId: module, units: suggested });
+    }
+    if (units === undefined) throw new Error('Give units, or a split.');
+    return run({ type: 'schematic.symbol.units', moduleId: module, units: units && { names: units.map((unit) => unit.name), of: Object.fromEntries(units.flatMap((unit, i) => (i ? unit.pins.map((pin) => [pin, i + 1]) : []))) } });
+  });
+  tool('move_schematic_unit', {
+    description: 'Place one sub-component of a part drawn in several boxes (set_schematic_units): the top-left of its box\'s origin to x, y (sheet units, the grid 20); the other boxes stay where they are, the bundle follows them. unit is its number (1 is the first: moving it moves the part) or its name. One Undo step.',
+    write: true,
+    input: { partId: z.string(), unit: z.union([z.number().int().min(1), z.string()]), x: z.number(), y: z.number() },
+  }, ({ partId, unit, x, y }) => {
+    const part = ctx.store.project.parts.find((item) => item.id === partId);
+    const def = part && ctx.store.lookup(part.moduleId);
+    const index = typeof unit === 'number' ? unit : (def?.units?.indexOf(unit) ?? -1) + 1;
+    if (!index) throw new Error(`${partId} has no sub-component ${unit}${def?.units ? `: it has ${def.units.join(', ')}` : ''}.`);
+    return run({ type: 'schematic.unit.move', id: partId, unit: index, x, y });
+  });
   tool('set_schematic_bus', {
     description: `Draw a bus on a board's page, or change one (id), as KiCad's and Altium's buses (brief 166): several nets drawn as one thick line, each member reaching it from its pins through a 45° bus entry with its name there — the pins of a member are no longer wired to each other on that page, the bus carries them. name is what the bus is called (a letter first, then letters, digits, _ . + -); nets are its members by name or id, each with a pin on the page, not a supply, on one bus of a page at most, named without spaces or braces; points is its line through its corners (sheet units, grid ${SCH.grid}, +y down), each segment horizontal or vertical — draw it beside the pins it gathers, e.g. a vertical line right of a column of pins. Drawing only: nothing is connected or disconnected. The KiCad export writes the bus, its entries and a group bus label NAME{A B C}. One Undo step.`,
     write: true,

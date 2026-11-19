@@ -87,7 +87,11 @@ export function mirrorOf(asked: unknown, part: PartInstance, def: ModuleDef): { 
 }
 
 /** What a symbol keeps when it is placed again: its no-connect flags. */
-export const keptMarks = (part: PartInstance): { noConnect?: string[] } => part.schematic?.noConnect?.length ? { noConnect: part.schematic.noConnect } : {};
+export const keptMarks = (part: PartInstance): { noConnect?: string[]; units?: Record<string, { dx: number; dy: number }> } => ({
+  ...(part.schematic?.noConnect?.length ? { noConnect: part.schematic.noConnect } : {}),
+  // Where its sub-components stand from the first (brief 166, S3g) moves with it.
+  ...(part.schematic?.units ? { units: part.schematic.units } : {}),
+});
 
 /** Where a new symbol goes on its sheet: the next free place where none of its pins rests on a pin or a wire (brief 136). */
 function symbolPlace(sheet: Project, lookup: ModuleLookup, part: PartInstance, def: ModuleDef): { x: number; y: number } {
@@ -222,7 +226,7 @@ export function copyOf(p: Project, lookup: ModuleLookup, src: PartInstance, def:
     ...(src.length !== undefined ? { length: src.length } : {}),
   };
   // A copy stands as its original stands: turned and mirrored the same way (its flags are the original's own).
-  const turn = { ...(src.schematic?.rotation ? { rotation: src.schematic.rotation } : {}), ...(src.schematic?.mirror ? { mirror: true as const } : {}) };
+  const turn = { ...(src.schematic?.rotation ? { rotation: src.schematic.rotation } : {}), ...(src.schematic?.mirror ? { mirror: true as const } : {}), ...(src.schematic?.units ? { units: structuredClone(src.schematic.units) } : {}) };
   if (def.pins?.length) { copy.schematic = { x: 0, y: 0, ...turn }; copy.schematic = { ...(place ?? symbolPlace(sheet ? projectForSchematicSheet(p, sheet.boardId, sheet.sheetId) : p, lookup, copy, def)), ...turn }; }
   p.parts.push(copy);
   if (def.programmable) p.firmware.push({ partId: id, ...defaultFirmware(copy, def) });

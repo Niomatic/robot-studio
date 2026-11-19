@@ -140,7 +140,7 @@ export const wiredPins = (project: Project): Set<string> => new Set(project.nets
  * The symbols of the sheet. With `allPins` false a symbol shows only its connected pins,
  * which is what keeps a 40-pin board readable; a part with nothing connected shows them all.
  */
-export function sheetSymbols(project: Project, lookup: ModuleLookup, allPins: boolean, moved: Readonly<Record<string, { x: number; y: number }>> | null): Sym[] {
+export function sheetSymbols(project: Project, lookup: ModuleLookup, allPins: boolean, moved: Readonly<Record<string, { x: number; y: number; units?: Record<string, { dx: number; dy: number }> }>> | null): Sym[] {
   const wired = wiredPins(project);
   const list: Sym[] = [];
   for (const part of project.parts) {
@@ -149,7 +149,8 @@ export function sheetSymbols(project: Project, lookup: ModuleLookup, allPins: bo
     const connected = new Set(def.pins.filter((pin) => wired.has(`${part.id}.${pin.id}`)).map((pin) => pin.id));
     const at = moved?.[part.id] ?? part.schematic ?? { x: 60, y: 40 };
     const picture = schematicPicture(project, lookup, part);
-    const layout = symbolLayout(def, allPins || !connected.size ? undefined : connected, !!picture, symbolTurn(part), symbolMirror(part));
+    // Where its sub-components stand (brief 166, S3g): as one of them is dragged, as the part keeps them otherwise.
+    const layout = symbolLayout(def, allPins || !connected.size ? undefined : connected, !!picture, symbolTurn(part), symbolMirror(part), moved?.[part.id]?.units ?? part.schematic?.units);
     list.push({ part, def, layout, x: at.x, y: at.y, ...(picture ? { picture, ...schematicTitle(part, def) } : {}), ...(def.programmable ? { code: codeEntry(project, part.id, def) } : {}) });
   }
   return list;

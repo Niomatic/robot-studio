@@ -1,0 +1,29 @@
+/* A box split into sub-components (brief 166, S3g): quick splits, the sub-components as named chips, the pins by sub-component
+   with boxes to tick, the part drawn as it will be. The dialog keeps its size: the pins scroll. */
+.schematic-units { display: flex; flex-direction: column; gap: 12px; height: min(600px, calc(100vh - 220px)); }
+.schematic-units-quick { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-3); }
+.schematic-units-quick > span { margin-right: 4px; }
+.schematic-units-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.schematic-units-chip { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 4px 0 8px; border: 1px solid var(--line-strong); border-radius: 15px; background: var(--bg-2); }
+.schematic-units-chip.empty { border-style: dashed; }
+.schematic-units-chip input { width: 92px; height: 22px; padding: 0 4px; border: 0; background: transparent; font-size: 12px; font-weight: 600; color: var(--text); }
+.schematic-units-chip small { font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.schematic-units-chips .btn svg { margin-right: 4px; }
+.schematic-units-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; flex: 1; min-height: 0; }
+.schematic-units-pins { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); }
+.schematic-units-pins section + section { border-top: 1px solid var(--line); }
+.schematic-units-pins h4 { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 7px 10px; background: var(--bg-2); font-size: 11.5px; color: var(--text); }
+.schematic-units-pins h4 label { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 11.5px; font-weight: 600; color: var(--text); }
+.schematic-units-pins h4 small { font-weight: 400; color: var(--text-3); }
+.schematic-units-pin { display: grid; grid-template-columns: 16px minmax(0, auto) auto minmax(0, 1fr); align-items: center; gap: 8px; margin: 0 !important; padding: 3px 10px 3px 10px; font-size: 11.5px; color: var(--text-2); cursor: pointer; }
+.schematic-units-pin:hover { background: var(--bg-3); }
+.schematic-units-pin b { overflow: hidden; font-weight: 600; color: var(--text); white-space: nowrap; text-overflow: ellipsis; }
+.schematic-units-pin small { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); }
+.schematic-units-pin em { justify-self: end; font-style: normal; font-size: 10.5px; color: var(--text-3); }
+.schematic-units-pins .kicad-note { margin: 6px 10px 10px; }
+.schematic-units-preview { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--sch-paper); color: var(--sch-symbol); }
+.schematic-units-preview .symbol-primitive, .schematic-units-preview line, .schematic-units-preview rect:not(.schematic-units-bundle) { stroke: var(--sch-symbol); vector-effect: non-scaling-stroke; }
+.schematic-units-bundle { fill: var(--sch-symbol); fill-opacity: .05; stroke: var(--sch-symbol); stroke-opacity: .5; stroke-dasharray: 8 6; vector-effect: non-scaling-stroke; }
+.schematic-units-label { fill: var(--sch-symbol); font: 600 16px var(--font); }
+.schematic-units-move { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--text-3); }
+.schematic-units-move > span { margin-right: 4px; }

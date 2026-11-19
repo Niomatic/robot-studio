@@ -15,6 +15,7 @@ import { SchematicBusDialog } from '@/features/wiring/SchematicBusDialog';
 import { SchematicSymbolDialog } from '@/features/wiring/SchematicSymbolDialog';
 import { SchematicComponentDialog } from '@/features/wiring/SchematicComponentDialog';
 import { SchematicBlockSaveDialog } from '@/features/wiring/SchematicBlockSaveDialog';
+import { SchematicUnitsDialog } from '@/features/wiring/SchematicUnitsDialog';
 import type { SchematicAppearanceTarget } from '@core/schematicAppearance';
 import type { PinRef, Vec2 } from '@core/types';
 import type { ComponentSource } from '@/features/library/ComponentTabs';
@@ -40,7 +41,8 @@ export type SchematicDialog =
   | { kind: 'bus'; boardId: string; sheetId: string; id?: string; points?: Vec2[] }
   | { kind: 'symbol'; moduleId: string }
   | { kind: 'component'; moduleId: string }
-  | { kind: 'save-block'; ids: string[] };
+  | { kind: 'save-block'; ids: string[] }
+  | { kind: 'units'; moduleId: string };
 
 export function SchematicDialogs({ dialog, change, close }: { dialog: SchematicDialog | null; change(dialog: SchematicDialog): void; close(): void }) {
   if (!dialog) return null;
@@ -54,6 +56,7 @@ export function SchematicDialogs({ dialog, change, close }: { dialog: SchematicD
   if (dialog.kind === 'rename-net') return <SchematicRenameDialog netId={dialog.netId} close={close} />;
   if (dialog.kind === 'frame') return <SchematicFrameDialog key={`${dialog.boardId}/${dialog.sheetId}`} boardId={dialog.boardId} sheetId={dialog.sheetId} close={close} />;
   if (dialog.kind === 'length') return <SchematicLengthDialog key={`${dialog.boardId}/${dialog.netId}`} boardId={dialog.boardId} netId={dialog.netId} close={close} />;
+  if (dialog.kind === 'units') return <SchematicUnitsDialog key={dialog.moduleId} moduleId={dialog.moduleId} close={close} />;
   if (dialog.kind === 'save-block') return <SchematicBlockSaveDialog key={dialog.ids.join()} ids={dialog.ids} close={close} />;
   if (dialog.kind === 'component') return <SchematicComponentDialog key={dialog.moduleId} moduleId={dialog.moduleId} close={close} />;
   if (dialog.kind === 'symbol') return <SchematicSymbolDialog key={dialog.moduleId} moduleId={dialog.moduleId} close={close} />;

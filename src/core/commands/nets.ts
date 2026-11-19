@@ -148,7 +148,7 @@ function arrange(p: Project, lookup: ModuleLookup, boardId?: string | null, shee
   if (sheetId !== undefined && boardId === null) throw new Error('A schematic sheet needs a physical board.');
   const target = sheetId !== undefined ? projectForSchematicSheet(p, boardId ?? undefined, sheetId) : boardId === undefined ? p : projectForBoard(p, boardId);
   const places = arrangeSchematic(target, lookup);
-  for (const part of p.parts) if (places[part.id]) part.schematic = { ...places[part.id], ...(part.schematic?.rotation ? { rotation: part.schematic.rotation } : {}) };
+  for (const part of p.parts) if (places[part.id]) part.schematic = { ...places[part.id], ...(part.schematic?.rotation ? { rotation: part.schematic.rotation } : {}), ...(part.schematic?.units ? { units: part.schematic.units } : {}) };
   // Runs drawn by hand between symbols that were moved apart would make no sense: they are drawn automatically again.
   for (const net of p.nets) if (p.schematicWires?.[net.id] && net.nodes.some((node) => places[node.partId])) delete p.schematicWires[net.id];
   return { arranged: Object.keys(places).length };

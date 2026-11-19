@@ -183,6 +183,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       result = applySchematicErcCommand(p, cmd);
       break;
     case 'schematic.symbol.set':
+    case 'schematic.symbol.units':
+    case 'schematic.unit.move':
       result = applySchematicSymbolCommand(p, cmd, lookup);
       break;
     case 'schematic.align':

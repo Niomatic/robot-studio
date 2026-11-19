@@ -1,9 +1,9 @@
-import { PICTURE_BAND, SCH } from '@core/schematic';
+import { BUNDLE, PICTURE_BAND, SCH, type SymbolLayout } from '@core/schematic';
 import { CodeXml } from 'lucide-react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { standardPictureUrl } from '@core/library/standard';
 import type { SymbolSide } from '@core/symbols';
-import type { PinRef } from '@core/types';
+import type { PartInstance, PinRef } from '@core/types';
 import type { Sym } from '@/features/wiring/wiringModel';
 import { SymbolDrawing } from '@/features/wiring/SymbolGraphic';
 
@@ -20,7 +20,8 @@ interface SymbolBoxProps {
   lit: Set<string> | null;
   /** How many pins of the module are not drawn because nothing is connected to them. */
   hidden: number;
-  onGrab(e: ReactPointerEvent): void;
+  /** A press on the symbol — on one of its sub-components, with its number (brief 166, S3g). */
+  onGrab(e: ReactPointerEvent, unit?: number): void;
   onPin(ref: PinRef): void;
   /** The pointer is on (true) or leaves (false) the part's picture: the sheet shows it large. */
   onPeek?(over: boolean): void;
@@ -90,7 +91,13 @@ function UnitHeader({ sym, onGrab, onPeek }: { sym: Sym; onGrab(e: ReactPointerE
   </>;
 }
 
-export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGrab, onPin, onPeek, onCode }: SymbolBoxProps) {
+export function SymbolBox(props: SymbolBoxProps) {
+  // A part drawn as its sub-components is a bundle of boxes (brief 166, S3g).
+  if (props.sym.layout.units) return <SymbolBundle {...props} />;
+  return <OneSymbol {...props} />;
+}
+
+function OneSymbol({ sym, selected, flash, wired, from, lit, hidden, onGrab, onPin, onPeek, onCode }: SymbolBoxProps) {
   const { part, layout, def } = sym;
   const { width, height, body, bounds } = layout;
   const standard = def.schematicSymbol;
@@ -109,8 +116,6 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
   const captions = standard ? labelLines(metadata, 22).slice(0, 2) : [];
   // A standard component shows what it physically is, small: a tantalum is told from an electrolytic at a glance (brief 134).
   const thumb = standard && standardPictureUrl(def.id);
-  // Pins left unconnected on purpose carry a no-connect flag: an × where a wire would attach.
-  const flagged = new Set(part.schematic?.noConnect ?? []);
   // A box with pins on top or at the bottom keeps its designator above them and its name under them (brief 166, S3c).
   const hasTop = layout.pins.some((pin) => pin.side === 'top'), under = height + 21 + (layout.pins.some((pin) => pin.side === 'bottom') ? SCH.stub + 8 : 0);
   return (
@@ -143,10 +148,20 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
         </>}
       </>}
       <rect className="schematic-symbol-selection" x={body.x0 - 5} y={body.y0 - 5} width={body.x1 - body.x0 + 10} height={body.y1 - body.y0 + 10} />
+      <SymbolPins layout={layout} part={part} standard={!!standard} device={!!device} connector={!!connector} header={sym.picture && layout.title ? SCH.header + PICTURE_BAND : SCH.header} wired={wired} from={from} lit={lit} onPin={onPin} />
+    </g>
+  );
+}
+
+/** A symbol's pins: each one's lead, name and number, where a wire attaches, and its no-connect flag (an × where a wire would attach). */
+function SymbolPins({ layout, part, standard, device, connector, header, wired, from, lit, onPin }: { layout: SymbolLayout; part: PartInstance; standard: boolean; device: boolean; connector: boolean; header: number; wired: Set<string>; from: PinRef | null; lit: Set<string> | null; onPin(ref: PinRef): void }) {
+  const { width, height } = layout;
+  const flagged = new Set(part.schematic?.noConnect ?? []);
+  return <>
       {layout.pins.map(({ pin, x, y, side }) => {
         const key = `${part.id}.${pin.id}`;
         const active = from?.partId === part.id && from.pinId === pin.id;
-        const at = pinText(side, x, y, width, height, sym.picture && layout.title ? SCH.header + PICTURE_BAND : SCH.header);
+        const at = pinText(side, x, y, width, height, header);
         return (
           <g key={pin.id} className="pin" data-pin-id={pin.id} opacity={lit && !lit.has(key) ? 0.35 : 1}>
             {!standard && !device && <>
@@ -180,6 +195,42 @@ export function SymbolBox({ sym, selected, flash, wired, from, lit, hidden, onGr
           </g>
         );
       })}
+  </>;
+}
+
+/** How a sub-component is called on its box: U3A for a lettered one, as KiCad and Altium write it, else U3 · Memory. */
+export const unitRef = (partId: string, name: string): string => /^[A-Z]$/.test(name) ? `${partId}${name}` : `${partId} · ${name}`;
+
+/**
+ * A part drawn as its sub-components (brief 166, S3g): one part with one footprint, its pins in several boxes, kept in a bundle —
+ * a dashed frame on a faint ground with the part's name — so that a reader sees at once that the boxes are one part. Each box is
+ * dragged on its own; the bundle's name drags them all.
+ */
+function SymbolBundle({ sym, selected, flash, wired, from, lit, hidden, onGrab, onPin, onPeek, onCode }: SymbolBoxProps) {
+  const { part, layout, def } = sym;
+  const bundle = layout.bundle!, units = layout.units!;
+  const named = sym.title ?? part.name;
+  return (
+    <g className={`sym schematic-module schematic-bundled ${selected ? 'selected' : ''} ${flash ? 'agent' : ''}`} transform={`translate(${sym.x},${sym.y})`} data-part-id={part.id}>
+      <title>{`${part.id} · ${part.name} · ${def.name} · one part in ${units.length} sub-components${hidden ? ` · ${hidden} free pins hidden` : ''}`}</title>
+      <rect className="schematic-bundle" x={bundle.x0} y={bundle.y0} width={bundle.x1 - bundle.x0} height={bundle.y1 - bundle.y0} rx={10} pointerEvents="none" />
+      <g className="schematic-bundle-label sym-drag" onPointerDown={(e) => onGrab(e)}>
+        <rect className="schematic-bundle-hit" x={bundle.x0} y={bundle.y0} width={bundle.x1 - bundle.x0} height={BUNDLE.label + 6} rx={10} />
+        <text className="schematic-bundle-name" x={bundle.x0 + 14} y={bundle.y0 + 22}>{part.id} · {named}</text>
+        <text className="schematic-bundle-detail" x={bundle.x1 - 14} y={bundle.y0 + 22} textAnchor="end">{`one part · ${units.length} sub-components · one footprint`}</text>
+      </g>
+      {units.map((unit, i) => {
+        const box = unit.layout, top = box.pins.some((pin) => pin.side === 'top');
+        return <g key={unit.index} className="schematic-unit" transform={`translate(${unit.dx},${unit.dy})`} data-unit={unit.index}>
+          <rect className="schematic-symbol-hit sym-drag" x={box.body.x0 - SCH.stub} y={box.body.y0 - 24 - (top ? SCH.stub : 0)} width={box.body.x1 - box.body.x0 + 2 * SCH.stub} height={box.body.y1 - box.body.y0 + 24 + (top ? SCH.stub : 0)} onPointerDown={(e) => onGrab(e, unit.index)} />
+          <rect className="sym-body" width={box.width} height={box.height} pointerEvents="none" />
+          <text className="sym-ref" x={0} y={-12 - (top ? SCH.stub : 0)} pointerEvents="none">{unitRef(part.id, unit.name)}</text>
+          {!i && box.code && sym.code && onCode && <CodeLink sym={{ ...sym, layout: box }} open={onCode} />}
+          {!i && sym.picture && box.picture && box.title && <UnitHeader sym={{ ...sym, layout: box }} onGrab={(e) => onGrab(e, unit.index)} onPeek={onPeek} />}
+          <SymbolPins layout={box} part={part} standard={false} device={false} connector={false} header={!i && sym.picture && box.title ? SCH.header + PICTURE_BAND : SCH.header} wired={wired} from={from} lit={lit} onPin={onPin} />
+        </g>;
+      })}
+      <rect className="schematic-symbol-selection" x={bundle.x0 - 4} y={bundle.y0 - 4} width={bundle.x1 - bundle.x0 + 8} height={bundle.y1 - bundle.y0 + 8} rx={12} />
     </g>
   );
 }

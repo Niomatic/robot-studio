@@ -174,6 +174,8 @@ export interface PinDef {
   side?: 'left' | 'right' | 'top' | 'bottom';
   /** Pad position in the module footprint, mm, origin at module centre, +Y up. */
   pos?: Vec2;
+  /** Which sub-component of its symbol the pin is drawn in, 1-based (brief 166, S3g); the first when absent. */
+  unit?: number;
 }
 
 export type PortKind = 'shaft' | 'bore' | 'face' | 'hole' | 'axis';
@@ -230,6 +232,11 @@ export interface ModuleDef {
   pins?: PinDef[];
   /** The order a box symbol lays its pins out in, by pin id, each side read from its start (brief 166, S3c); the pins' own order when absent. */
   schematicPinOrder?: string[];
+  /**
+   * The sub-components its symbol is drawn as (brief 166, S3g), by name — as KiCad's units and Altium's parts: one part, one
+   * footprint, its pins in several boxes kept in one bundle on the sheet. Two or more; a pin says which with `unit`.
+   */
+  units?: string[];
   /** Compact standard symbol shared by the catalog, sheet and native handoff. */
   schematicSymbol?: SchematicSymbol;
   /** Electrical inventory role, separate from mechanical groups and PCB membership. */
@@ -396,7 +403,9 @@ export interface PartInstance {
    * Where its symbol stands on its sheet; `rotation` turns a two-terminal symbol clockwise in quarter turns (brief 138),
    * `mirror` flips it left for right after the turn; `noConnect` names the pins left unconnected on purpose (their flags).
    */
-  schematic?: { x: number; y: number; rotation?: 0 | 90 | 180 | 270; mirror?: true; noConnect?: string[] };
+  schematic?: { x: number; y: number; rotation?: 0 | 90 | 180 | 270; mirror?: true; noConnect?: string[];
+    /** Where its sub-components stand (brief 166, S3g): each one's box from the first's, by its number ("2", "3" …); in a row when absent. */
+    units?: Record<string, { dx: number; dy: number }> };
   visible?: boolean;
   locked?: boolean;
   /** Firmware target overrides for a controller (board variant, upload port). */

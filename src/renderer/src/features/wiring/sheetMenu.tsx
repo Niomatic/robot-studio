@@ -1,4 +1,4 @@
-import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Layers, Maximize, Minus, MoveRight, PanelRight, PenLine, PencilRuler, Square, Pencil, Plus, RefreshCw, RotateCw, Rows3, Rows4, Ruler, Scan, Search, Settings2, ShieldCheck, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap, Equal } from 'lucide-react';
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround, Box, Cable, ClipboardPaste, CodeXml, Copy, CopyPlus, Cpu, FilePlus2, FlipHorizontal2, Frame, Image, Layers, Maximize, Minus, MoveRight, PanelRight, PenLine, PencilRuler, LayoutGrid, Square, Pencil, Plus, RefreshCw, RotateCw, Rows3, Rows4, Ruler, Scan, Search, Settings2, ShieldCheck, Spline, SquareDashedMousePointer, StickyNote, Tags, Trash2, Unplug, Waypoints, Workflow, X, Zap, Equal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PCB_ALIGN_NAMES, type PcbAlign } from '@core/pcbAlign';
 import type { ShapeKind } from '@core/schematicShapes';
@@ -42,6 +42,8 @@ export interface SheetActions {
   /** A box symbol's pins on their sides (brief 166, S3c): whether the part's symbol is a box, and its editor. */
   symbolEditable(partId: string): boolean;
   editSymbol(partId: string): void;
+  /** A box drawn as sub-components (brief 166, S3g): its pins in several boxes kept in one bundle. */
+  editUnits(partId: string): void;
   /** A component of the project's own, changed whole (brief 166, S3e): its pins, kinds, sides and footprint. */
   componentEditable(partId: string): boolean;
   editComponent(partId: string): void;
@@ -251,6 +253,7 @@ export function sheetMenu(project: Project, target: Element, act: SheetActions):
         { label: `Save as design block…${many}`, detail: 'To place again, here or in another project', icon: <SchematicIcon kind="block" size={ICON} />, run: () => act.saveBlock(part.id) },
         ...(act.componentEditable(part.id) ? [{ label: 'Edit component…', detail: 'Its pins, their kinds and sides, its footprint', icon: <PencilRuler size={ICON} />, run: () => act.editComponent(part.id) }]
           : act.symbolEditable(part.id) ? [{ label: 'Edit symbol…', detail: 'Its pins on the four sides of its box', icon: <PenLine size={ICON} />, run: () => act.editSymbol(part.id) }] : []),
+        ...(act.symbolEditable(part.id) ? [{ label: 'Sub-components…', detail: 'Its pins in several boxes, one part in a bundle', icon: <LayoutGrid size={ICON} />, run: () => act.editUnits(part.id) }] : []),
         'separator' as const,
       ] : []),
       { label: 'Picture and title…', icon: <Image size={ICON} />, run: () => act.customize({ kind: 'part', id: part.id }) },

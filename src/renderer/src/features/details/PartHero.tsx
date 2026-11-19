@@ -1,13 +1,14 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
-import { Rotate3d } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { Box, CircuitBoard, Rotate3d } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { boundsSize, geometryBounds } from '@core/geometry';
 import { DEG2RAD } from '@core/math';
 import type { Bounds, ModuleDef } from '@core/types';
 import { useApp } from '@/state/store';
 import { ModuleMeshes, StudioLights } from '@/three/Scene';
+import { FootprintPreview } from '@/features/library/FootprintPreview';
 
 /** From where the part is looked at first: the front-right, a little from above. */
 const FROM = new THREE.Vector3(1, -1.25, 0.8).normalize();
@@ -56,6 +57,25 @@ function Framing({ bounds }: { bounds: Bounds }) {
  * Drawn only when something changes; the wheel is left to the panel, which scrolls.
  */
 export function PartHero({ def }: { def: ModuleDef }) {
+  const [board, setBoard] = useState(false);
+  // A part that is soldered to a board can be looked at as its footprint, as the PCB draws it (brief 166, S3g): one square button.
+  const pads = def.footprint?.pads?.length ?? 0;
+  if (board && pads) return (
+    <div className="dt-hero dt-hero-board">
+      <FootprintPreview def={def} />
+      <span className="dt-hero-caption">{def.footprint?.name ? `${def.footprint.name} · ` : ''}{pads} pad{pads === 1 ? '' : 's'}, to scale</span>
+      <BoardSwitch on={true} flip={() => setBoard(false)} />
+    </div>
+  );
+  return <PartIn3D def={def} board={pads ? () => setBoard(true) : undefined} />;
+}
+
+/** The square button on the picture: the footprint on the board, and back to the part in 3D. */
+function BoardSwitch({ on, flip }: { on: boolean; flip(): void }) {
+  return <button type="button" className={`dt-hero-switch ${on ? 'on' : ''}`} aria-pressed={on} aria-label={on ? 'Show it in 3D again' : 'Show its footprint, as the PCB draws it'} title={on ? 'Its footprint on the board — click to turn it in 3D again' : 'Turning in 3D — click for its footprint, as the PCB draws it'} onClick={flip}>{on ? <Box size={15} /> : <CircuitBoard size={15} />}</button>;
+}
+
+function PartIn3D({ def, board }: { def: ModuleDef; board?: () => void }) {
   const theme = useApp((s) => s.theme);
   const bounds = useMemo(() => def.solid?.derived?.bounds ?? geometryBounds(def.geometry), [def]);
   return (
@@ -69,6 +89,7 @@ export function PartHero({ def }: { def: ModuleDef }) {
       <span className="dt-hero-hint">
         <Rotate3d size={12} /> Drag to turn
       </span>
+      {board && <BoardSwitch on={false} flip={board} />}
     </div>
   );
 }
