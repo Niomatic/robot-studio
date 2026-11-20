@@ -10,8 +10,8 @@ type Draft = Record<string, string>;
 
 const draftOf = (trainer: TrainerState): Draft => Object.fromEntries(trainer.fields.map((f) => [f.key, f.default === undefined ? '' : String(f.default)]));
 
-/** One field of a recipe, drawn from what its trainer declares. */
-function Field({ field, value, onChange, desktop }: { field: TrainerField; value: string; onChange(next: string): void; desktop: boolean }) {
+/** One field of a recipe or of a task's options, drawn from what its trainer declares. A "task" field offers `tasks`: the project's learning tasks for that trainer. */
+export function Field({ field, value, onChange, desktop, tasks = [] }: { field: TrainerField; value: string; onChange(next: string): void; desktop: boolean; tasks?: { id: string; name: string }[] }) {
   const choose = async () => {
     const out = await request<{ folder?: string }>('settings.chooseFolder', { title: field.label });
     if (out?.folder) onChange(out.folder);
@@ -23,7 +23,16 @@ function Field({ field, value, onChange, desktop }: { field: TrainerField; value
         {field.required && <i title="Needed"> *</i>}
         {field.unit && <small> · {field.unit}</small>}
       </span>
-      {field.kind === 'choice' ? (
+      {field.kind === 'task' ? (
+        <select className="input" value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">{tasks.length ? '— none: a project of your own below' : 'This project has no learning task for it yet (New task)'}</option>
+          {tasks.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name}
+            </option>
+          ))}
+        </select>
+      ) : field.kind === 'choice' ? (
         <select className="input" value={value} onChange={(e) => onChange(e.target.value)}>
           {!field.required && field.default === undefined && <option value="">—</option>}
           {field.choices!.map((c) => (
@@ -48,18 +57,20 @@ function Field({ field, value, onChange, desktop }: { field: TrainerField; value
 }
 
 /** "New training run": the trainers as cards, the chosen one's recipe drawn from its declaration, and Start. */
-export function NewRunDialog({ training, onClose, onStarted }: { training: Training; onClose(): void; onStarted(id: string): void }) {
+export function NewRunDialog({ training, onClose, onStarted, initial }: { training: Training; onClose(): void; onStarted(id: string): void; initial?: { trainer: string; task: string; name?: string } }) {
   const addons = useApp((s) => s.addons);
+  const projectTasks = useApp((s) => s.project?.aiTasks);
   const desktop = useApp((s) => !!s.info?.desktop);
   const trainers = training.trainers;
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(initial?.trainer ?? null);
   const trainer = trainers?.find((t) => t.id === picked) ?? trainers?.find((t) => t.ready) ?? trainers?.[0];
   const [draft, setDraft] = useState<Draft>({});
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initial?.name ?? '');
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
-    if (trainer) setDraft(draftOf(trainer));
+    // A run of a task the person picked: its field of kind "task" names it.
+    if (trainer) setDraft({ ...draftOf(trainer), ...(initial?.trainer === trainer.id ? Object.fromEntries(trainer.fields.filter((f) => f.kind === 'task').map((f) => [f.key, initial.task])) : {}) });
     setFailed(null);
   }, [trainer?.id]);
   const offers = addons ? offersOfTrainers(addons) : [];
@@ -136,7 +147,7 @@ export function NewRunDialog({ training, onClose, onStarted }: { training: Train
                 <input className="input" value={name} placeholder={`${trainer.name} run`} dir="auto" onChange={(e) => setName(e.target.value)} />
               </label>
               {trainer.fields.map((field) => (
-                <Field key={field.key} field={field} value={draft[field.key] ?? ''} desktop={desktop} onChange={(next) => setDraft({ ...draft, [field.key]: next })} />
+                <Field key={field.key} field={field} value={draft[field.key] ?? ''} desktop={desktop} tasks={(projectTasks ?? []).filter((t) => t.trainer === trainer.id)} onChange={(next) => setDraft({ ...draft, [field.key]: next })} />
               ))}
               {failed && (
                 <p className="ai-finding error">

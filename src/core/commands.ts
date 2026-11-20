@@ -288,6 +288,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'ai.model.remove':
     case 'ai.run.set':
     case 'ai.run.remove':
+    case 'ai.task.set':
+    case 'ai.task.remove':
       result = applyAiCommand(p, cmd, lookup);
       break;
 

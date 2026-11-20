@@ -1,4 +1,5 @@
-import { Activity, Plus } from 'lucide-react';
+import { Activity, AlertTriangle, ListChecks, Plus } from 'lucide-react';
+import type { LearningTask } from '@core/ai/tasks';
 import { shownStatus, type TrainingRun } from '@core/ai/training';
 import { AI_TASK_INFO } from '@core/ai/models';
 import type { AiModel } from '@core/ai/types';
@@ -21,10 +22,17 @@ interface ModelListProps {
   selectedRun: string | null;
   onPickRun(id: string): void;
   onTrain(): void;
+  /** The learning tasks (package AI5), those that need writing again, and whether a trainer of this computer writes any. */
+  tasks: LearningTask[];
+  staleTasks: Set<string>;
+  canWriteTasks: boolean;
+  selectedTask: string | null;
+  onPickTask(id: string): void;
+  onNewTask(): void;
 }
 
 /** The left of the AI place: the robot's models by what they are for, and the one way to add another. */
-export function ModelList({ models, parts, findings, selected, onPick, onAdd, runs, live, trainerName, selectedRun, onPickRun, onTrain }: ModelListProps) {
+export function ModelList({ models, parts, findings, selected, onPick, onAdd, runs, live, trainerName, selectedRun, onPickRun, onTrain, tasks, staleTasks, canWriteTasks, selectedTask, onPickTask, onNewTask }: ModelListProps) {
   return (
     <aside className="float ai-side">
       <header className="ai-side-head">
@@ -62,6 +70,30 @@ export function ModelList({ models, parts, findings, selected, onPick, onAdd, ru
             })}
           </section>
         ))}
+        {(tasks.length > 0 || canWriteTasks) && (
+          <section>
+            <div className="ai-group" title="What a policy is trained on, written by a trainer from the robot as it is designed">
+              Learning tasks <span>{tasks.length || ''}</span>
+              <button className="icon-btn sm tk-new" title="Write a new learning task from the robot" aria-label="New learning task" onClick={onNewTask}>
+                <Plus size={13} />
+              </button>
+            </div>
+            {tasks.map((task) => (
+              <button key={task.id} className={`ai-row${task.id === selectedTask ? ' on' : ''}`} onClick={() => onPickTask(task.id)}>
+                <span className="ai-tile tk-tile">
+                  <ListChecks size={15} />
+                </span>
+                <span className="ai-row-text">
+                  <b>{task.name}</b>
+                  <small>
+                    {trainerName(task.trainer)} · {task.trainerName}
+                  </small>
+                </span>
+                {staleTasks.has(task.id) && <AlertTriangle size={13} className="tk-stale" aria-label="Its links or joints changed: write it again" />}
+              </button>
+            ))}
+          </section>
+        )}
         {runs.length > 0 && (
           <section>
             <div className="ai-group" title="Trainings run from here: each made by a trainer's programs, followed as they ran">

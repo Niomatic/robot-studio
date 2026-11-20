@@ -2,24 +2,21 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import { z } from 'zod';
 import { atRest } from '@core/drive';
-import { excluding, writeMjcf } from '@core/mjcf';
+import { writeMjcf } from '@core/mjcf';
 import { motionDuration, motionOf, valuesAt } from '@core/motion';
-import { buildRobotModel, type RobotModel } from '@core/robotModel';
+import { buildRobotModel } from '@core/robotModel';
 import { writeUrdf } from '@core/urdf';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { newFolder } from '../package/locate';
 import { PhysicsShapes } from '../sim/PhysicsShapes';
-import { overlapsAsBuilt, simulateMotion } from '../sim/SimEngine';
+import { settled } from '../sim/robotDescription';
+import { simulateMotion } from '../sim/SimEngine';
 import { settleWithin } from './settle';
 
 /** What the physics model is, in a sentence every physics tool's description shares. */
 const MODEL =
   'The model: each group of parts rigidly mated together is one body with the mass, centre of mass and inertia of its parts (the CAD kernel\'s measurement for a part made here); parts touch the ground and each other — a catalogue part as its own boxes, cylinders and spheres, a part made here as the convex hull of its solid, a foot as a rounded shape — except the two sides of a joint and bodies that already overlap as built; fasteners and wires add their mass but collide as nothing; servos are ideal position servos with their stall torque.';
 
-/** The description with the pairs of bodies that overlap as built kept from colliding, as the engine keeps them (found without the looks: they never collide). */
-async function settled(model: RobotModel): Promise<RobotModel> {
-  return excluding(model, await overlapsAsBuilt(writeMjcf({ ...model, bodies: model.bodies.map((b) => ({ ...b, visuals: [] })) })));
-}
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'robot';
 

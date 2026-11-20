@@ -24,7 +24,8 @@ export const RUN_STATUS: RunStatus[] = ['running', 'finished', 'failed', 'stoppe
 export interface TrainerField {
   key: string;
   label: string;
-  kind: 'text' | 'number' | 'folder' | 'choice';
+  /** 'task' names a learning task of the project made for this trainer (core/ai/tasks.ts): the window offers the project's tasks. */
+  kind: 'text' | 'number' | 'folder' | 'choice' | 'task';
   /** What it means, in a line. */
   hint?: string;
   required?: boolean;
@@ -45,6 +46,17 @@ export interface TrainerSpec {
   what: string;
   /** What a finished run gives the project. */
   makes: string;
+  fields: TrainerField[];
+  /** The kinds of learning task it can write from the robot (host contract 4): each with the fields of its options. */
+  kinds?: TaskKindSpec[];
+}
+
+/** A kind of learning task a trainer writes from the robot's description, as its manifest declares it (core/ai/tasks.ts). */
+export interface TaskKindSpec {
+  id: string;
+  name: string;
+  /** What a policy trained on it learns, in a line. */
+  what: string;
   fields: TrainerField[];
 }
 
@@ -89,36 +101,51 @@ export function normalizeTrainerSpec(raw: any): TrainerSpec {
   if (!TRAINER_ID.test(id)) throw new Error('A trainer\'s id is a short lowercase word: "isaac-lab".');
   const [name, what, makes] = [words(raw.name, 40), words(raw.what, 240), words(raw.makes, 240)];
   if (!name || !what || !makes) throw new Error(`The trainer "${id}" needs a name, what it trains and what a finished run gives.`);
-  if (!Array.isArray(raw.fields) || raw.fields.length > 16) throw new Error(`The trainer "${id}" declares the fields of a recipe: a list of at most 16.`);
-  const fields = raw.fields.map((f: any): TrainerField => {
+  const fields = normalizeFields(raw.fields, `the trainer "${id}"`);
+  if (raw.kinds !== undefined && (!Array.isArray(raw.kinds) || raw.kinds.length > 8)) throw new Error(`The trainer "${id}" declares the kinds of task it writes: a list of at most 8.`);
+  const kinds = (raw.kinds ?? []).map((k: any): TaskKindSpec => {
+    const kid = words(k?.id, 32);
+    if (!/^[a-z][a-z0-9-]{1,31}$/.test(kid)) throw new Error(`A kind of task of the trainer "${id}" has a short lowercase id: "walk".`);
+    const [kname, kwhat] = [words(k.name, 60), words(k.what, 240)];
+    if (!kname || !kwhat) throw new Error(`The kind of task "${kid}" of the trainer "${id}" needs a name and what it teaches.`);
+    return { id: kid, name: kname, what: kwhat, fields: normalizeFields(k.fields ?? [], `the kind of task "${kid}"`) };
+  });
+  if (new Set(kinds.map((k: TaskKindSpec) => k.id)).size !== kinds.length) throw new Error(`The trainer "${id}" names a kind of task twice.`);
+  return { id, name, what, makes, fields, ...(kinds.length ? { kinds } : {}) };
+}
+
+/** The fields of a recipe or of a task's options, as a manifest declares them — untrusted. `who` names their owner in what is said. */
+export function normalizeFields(list: unknown, who: string): TrainerField[] {
+  if (!Array.isArray(list) || list.length > 16) throw new Error(`The fields of ${who} are a list of at most 16.`);
+  const fields = list.map((f: any): TrainerField => {
     const [key, label] = [words(f?.key, 32), words(f?.label, 40)];
-    if (!/^[a-z][A-Za-z0-9_]{0,31}$/.test(key) || !label) throw new Error(`A field of the trainer "${id}" needs a key (a short word) and a label.`);
-    if (!['text', 'number', 'folder', 'choice'].includes(f.kind)) throw new Error(`The field "${key}" of the trainer "${id}" is text, a number, a folder or a choice.`);
+    if (!/^[a-z][A-Za-z0-9_]{0,31}$/.test(key) || !label) throw new Error(`A field of ${who} needs a key (a short word) and a label.`);
+    if (!['text', 'number', 'folder', 'choice', 'task'].includes(f.kind)) throw new Error(`The field "${key}" of ${who} is text, a number, a folder, a choice or a learning task.`);
     const out: TrainerField = { key, label, kind: f.kind, ...(words(f.hint, 240) ? { hint: words(f.hint, 240) } : {}), ...(f.required === true ? { required: true } : {}) };
     if (f.kind === 'number') {
-      for (const edge of ['min', 'max'] as const) if (f[edge] !== undefined && !finite(f[edge])) throw new Error(`The field "${key}" of the trainer "${id}": ${edge} is a number.`);
+      for (const edge of ['min', 'max'] as const) if (f[edge] !== undefined && !finite(f[edge])) throw new Error(`The field "${key}" of ${who}: ${edge} is a number.`);
       Object.assign(out, { ...(finite(f.min) ? { min: f.min } : {}), ...(finite(f.max) ? { max: f.max } : {}), ...(f.whole === true ? { whole: true } : {}), ...(words(f.unit, 12) ? { unit: words(f.unit, 12) } : {}) });
       if (f.default !== undefined) {
-        if (!finite(f.default)) throw new Error(`The field "${key}" of the trainer "${id}": its default is a number.`);
+        if (!finite(f.default)) throw new Error(`The field "${key}" of ${who}: its default is a number.`);
         out.default = f.default;
       }
     } else if (f.default !== undefined) {
-      if (!words(f.default, 400)) throw new Error(`The field "${key}" of the trainer "${id}": its default is text.`);
+      if (!words(f.default, 400)) throw new Error(`The field "${key}" of ${who}: its default is text.`);
       out.default = words(f.default, 400);
     }
     if (f.kind === 'choice') {
-      if (!Array.isArray(f.choices) || !f.choices.length || f.choices.length > 16) throw new Error(`The field "${key}" of the trainer "${id}" offers 1 to 16 choices.`);
+      if (!Array.isArray(f.choices) || !f.choices.length || f.choices.length > 16) throw new Error(`The field "${key}" of ${who} offers 1 to 16 choices.`);
       out.choices = f.choices.map((c: any) => {
         const [value, text] = [words(c?.value, 80), words(c?.label, 80)];
-        if (!value || !text) throw new Error(`A choice of the field "${key}" of the trainer "${id}" needs its value and its label.`);
+        if (!value || !text) throw new Error(`A choice of the field "${key}" of ${who} needs its value and its label.`);
         return { value, label: text };
       });
-      if (out.default !== undefined && !out.choices!.some((c) => c.value === out.default)) throw new Error(`The field "${key}" of the trainer "${id}": its default is none of its choices.`);
+      if (out.default !== undefined && !out.choices!.some((c) => c.value === out.default)) throw new Error(`The field "${key}" of ${who}: its default is none of its choices.`);
     }
     return out;
   });
-  if (new Set(fields.map((f: TrainerField) => f.key)).size !== fields.length) throw new Error(`The trainer "${id}" names a field twice.`);
-  return { id, name, what, makes, fields };
+  if (new Set(fields.map((f: TrainerField) => f.key)).size !== fields.length) throw new Error(`A field is named twice by ${who}.`);
+  return fields;
 }
 
 /**
@@ -202,7 +229,7 @@ export function trainerOf(id: string): TrainerSpec {
 }
 
 /** A recipe checked against its trainer's fields, defaults filled in. Throws, in words, what is wrong. */
-export function normalizeRecipe(spec: TrainerSpec, raw: unknown): Recipe {
+export function normalizeRecipe(spec: Pick<TrainerSpec, 'name' | 'fields'>, raw: unknown): Recipe {
   const given = (raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
   const stray = Object.keys(given).filter((key) => !spec.fields.some((f) => f.key === key));
   if (stray.length) throw new Error(`A recipe for ${spec.name} has no "${stray[0]}". It takes: ${spec.fields.map((f) => f.key).join(', ')}.`);

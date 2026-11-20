@@ -59,6 +59,9 @@ import { OnnxRuntime } from './ai/runtime/OnnxRuntime';
 import { PolicyPlayer } from './ai/runtime/PolicyPlayer';
 import { scriptTrainer } from './training/scriptTrainer';
 import { TrainingService } from './training/TrainingService';
+import { TaskService } from './training/TaskService';
+import { settled } from './sim/robotDescription';
+import { buildRobotModel } from '@core/robotModel';
 import { FirmwareService } from './firmware/FirmwareService';
 import { KicadService } from './kicad/KicadService';
 import { LanguageService, type CodeQuery, type CodeRename } from './language/LanguageService';
@@ -273,7 +276,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const policyPlayer = new PolicyPlayer(store, models, jobs, modelRuntimes, (project, lookup) => physics.mjcf(project, lookup));
   mcpCtx.policyPlayer = policyPlayer;
   // Training runs (package AI4): Robot Studio trains nothing itself — the app's script trainer and the trainers of the added add-ons name the programs, this runs and follows them.
-  const training = new TrainingService(store, models, jobs, () => [scriptTrainer, ...addons.trainerDrivers()], join(dirname(solids.exportsDir), 'tools'));
+  // Learning tasks made from the robot (package AI5): the trainer's add-on writes the task's code from a brief of the robot; the robot's URDF is written beside it.
+  const tasks = new TaskService(store, async (project, lookup) => settled(buildRobotModel(project, lookup, await physicsShapes.of(project, lookup, { visuals: true }))), () => [scriptTrainer, ...addons.trainerDrivers()]);
+  mcpCtx.tasks = tasks;
+  const training = new TrainingService(store, models, jobs, () => [scriptTrainer, ...addons.trainerDrivers()], join(dirname(solids.exportsDir), 'tools'), tasks);
   mcpCtx.training = training;
   // The slicers, for the printed parts: found or installed, then run as background jobs. PrusaSlicer is the app's own; others come with add-ons.
   const slicer = new SlicerService(store, kernel, solids, workshop, jobs, opts.dataDir, () => addons.slicerDrivers(), () => addons.start());
@@ -637,6 +643,16 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'ai.train.start': (p: { name?: string; trainer?: string; recipe?: unknown }) => training.start(p ?? {}, 'ui'),
     'ai.train.stop': (p: { id: string }) => training.stop(String(p?.id)),
     'ai.train.remove': (p: { id: string; deleteFiles?: boolean }) => training.remove(String(p?.id), 'ui', p?.deleteFiles === true),
+    'ai.tasks': () => ({ tasks: tasks.states().map(({ task, fresh, edited, missing }) => ({ id: task.id, fresh, edited, missing })) }),
+    'ai.task.generate': (p: { trainer?: string; kind?: string; name?: string; options?: unknown }) => tasks.generate(p ?? {}, 'ui'),
+    'ai.task.regenerate': (p: { id: string; force?: boolean }) => tasks.regenerate(String(p?.id), { force: p?.force === true }, 'ui'),
+    'ai.task.file': (p: { id: string; path: string }) => tasks.read(String(p?.id), p?.path),
+    'ai.task.remove': (p: { id: string; deleteFiles?: boolean }) => tasks.remove(String(p?.id), 'ui', p?.deleteFiles === true),
+    'ai.task.reveal': (p: { id: string }) => {
+      if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      hooks.revealPath(tasks.dir(tasks.of(String(p?.id)).id));
+      return { ok: true };
+    },
     'ai.model.reveal': (p: { id: string }) => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       // Only the folder of a model of the open project is ever opened.

@@ -18,8 +18,8 @@ import { PRUSASLICER, type SlicerAsset, type SlicerProgramSpec, type SlicerSpec 
 export const ADDON_FORMAT = 'robot-studio-addon';
 export const ADDON_INDEX_FORMAT = 'robot-studio-addons';
 export const ADDON_FORMAT_VERSION = 1;
-/** The version of the host contract this app offers an add-on's code: 1 knew printer links, 2 also slicers, 3 also trainers. */
-export const ADDON_HOST = 3;
+/** The version of the host contract this app offers an add-on's code: 1 knew printer links, 2 also slicers, 3 also trainers, 4 also learning tasks a trainer writes. */
+export const ADDON_HOST = 4;
 
 /** A slicer an add-on brings: what it is, as the core and the window know it, and the program it runs. */
 export interface AddonSlicer extends SlicerSpec {
@@ -154,7 +154,9 @@ export function addonManifest(raw: any): AddonManifest {
   if (new Set(files.map((file: AddonFile) => file.path.toLowerCase())).size !== files.length) throw new Error(`Add-on ${id} lists a file twice.`);
   if (!files.some((file: AddonFile) => file.path === raw.main) || !/\.mjs$/.test(String(raw.main))) throw new Error(`Add-on ${id}: "main" is the ES module (.mjs) among its files that is loaded.`);
   const publisher = words(raw.publisher, 60), license = words(raw.license, 200);
-  return { format: ADDON_FORMAT, formatVersion: ADDON_FORMAT_VERSION, id, name, version: raw.version, description, ...(publisher ? { publisher } : {}), ...(license ? { license } : {}), host: raw.host, main: raw.main, files, provides: provides(raw.provides, id) };
+  const given = provides(raw.provides, id);
+  if (given.trainers?.some((spec) => spec.kinds?.length) && raw.host < 4) throw new Error(`Add-on ${id} declares kinds of learning task, which need host contract 4: "host": 4.`);
+  return { format: ADDON_FORMAT, formatVersion: ADDON_FORMAT_VERSION, id, name, version: raw.version, description, ...(publisher ? { publisher } : {}), ...(license ? { license } : {}), host: raw.host, main: raw.main, files, provides: given };
 }
 
 /** What an add-on brings, in a few words each: what a list of add-ons says of one — of an added one as of one that is offered. */

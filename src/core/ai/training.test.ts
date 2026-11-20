@@ -38,9 +38,9 @@ describe('trainers', () => {
   it('reads a trainer as a manifest declares it, and refuses what is not one', () => {
     expect(ISAAC.fields.map((f) => f.key)).toEqual(['project', 'iterations', 'physics']);
     expect(() => normalizeTrainerSpec({ ...ISAAC, id: 'Isaac Lab' })).toThrow(/short lowercase word/);
-    expect(() => normalizeTrainerSpec({ ...ISAAC, fields: [{ key: 'x', label: 'X', kind: 'colour' }] })).toThrow(/text, a number, a folder or a choice/);
+    expect(() => normalizeTrainerSpec({ ...ISAAC, fields: [{ key: 'x', label: 'X', kind: 'colour' }] })).toThrow(/text, a number, a folder, a choice or a learning task/);
     expect(() => normalizeTrainerSpec({ ...ISAAC, fields: [{ key: 'p', label: 'P', kind: 'choice', default: 'none', choices: [{ value: 'a', label: 'A' }] }] })).toThrow(/none of its choices/);
-    expect(() => normalizeTrainerSpec({ ...ISAAC, fields: [ISAAC.fields[0], ISAAC.fields[0]] })).toThrow(/names a field twice/);
+    expect(() => normalizeTrainerSpec({ ...ISAAC, fields: [ISAAC.fields[0], ISAAC.fields[0]] })).toThrow(/named twice/);
   });
 
   it('has the app\'s script trainer first, and adds the add-ons\' after it without letting one take its place', () => {

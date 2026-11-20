@@ -17,6 +17,12 @@ export const geomName = (partId: string): string => safeName(partId);
 
 /** Full servo torque is reached at this position error. */
 const SERVO_STIFFNESS_RAD = (3 * Math.PI) / 180;
+/**
+ * The servo the studio assumes on every driven joint (no servo is identified yet, package L3): a position servo that
+ * reaches its stall torque at SERVO_STIFFNESS_RAD of error, damped at 3 % of its stiffness, with the joint's armature
+ * and damping below. What a trainer is told to model the same servo with (core/ai/robotBrief.ts).
+ */
+export const SERVO_MODEL = { fullTorqueAtRad: SERVO_STIFFNESS_RAD, dampingRatio: 0.03, armature: 0.005, jointDamping: 0.05 } as const;
 
 export interface MjcfJoint {
   /** Mate id — the joint's id everywhere in Robot Studio. */
@@ -74,7 +80,7 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
     const b = byName.get(name)!;
     const lines = [`${indent}<body name="${b.name}" pos="${vec(b.pos)}">`];
     const j = b.joint ? joints.get(b.joint) : undefined;
-    if (j) lines.push(`${indent}  <joint name="${j.mj}" type="${j.type === 'revolute' ? 'hinge' : 'slide'}" axis="${vec(j.axis)}" range="${n(j.lower)} ${n(j.upper)}" damping="0.05" armature="0.005"/>`);
+    if (j) lines.push(`${indent}  <joint name="${j.mj}" type="${j.type === 'revolute' ? 'hinge' : 'slide'}" axis="${vec(j.axis)}" range="${n(j.lower)} ${n(j.upper)}" damping="${SERVO_MODEL.jointDamping}" armature="${SERVO_MODEL.armature}"/>`);
     else lines.push(`${indent}  <freejoint name="${b.name}_free"/>`);
     const i = b.inertial;
     lines.push(`${indent}  <inertial pos="${vec(i.com)}" mass="${n(i.mass)}" fullinertia="${vec(i.inertia)}"/>`);
@@ -97,7 +103,7 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
     const stall = j.actuator?.stall;
     if (stall === undefined) return [];
     const kp = stall / SERVO_STIFFNESS_RAD;
-    return [`    <position name="${j.mj}" joint="${j.mj}" kp="${n(kp)}" kv="${n(kp * 0.03)}" forcerange="${n(-stall)} ${n(stall)}" inheritrange="1"/>`];
+    return [`    <position name="${j.mj}" joint="${j.mj}" kp="${n(kp)}" kv="${n(kp * SERVO_MODEL.dampingRatio)}" forcerange="${n(-stall)} ${n(stall)}" inheritrange="1"/>`];
   });
 
   const xml = [

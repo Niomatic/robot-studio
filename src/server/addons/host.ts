@@ -1,9 +1,11 @@
+import type { RobotBrief } from '@core/ai/robotBrief';
 import type { FoundPrinter } from '@core/discovery';
 import type { PrinterLink } from '@core/printerLink';
 import type { SlicerEngine } from '../slicer/program';
 
 /**
- * The host contract (ADDON_HOST; version 1 knew printer links, version 2 also slicers, version 3 also trainers): everything an add-on's
+ * The host contract (ADDON_HOST; version 1 knew printer links, version 2 also slicers, version 3 also trainers, version 4 also
+ * learning tasks a trainer writes from the robot): everything an add-on's
  * code may ask of the studio, and everything the studio asks of it. An add-on is one ES module that exports `activate(host)`; in it, it hands the studio a
  * driver for each thing its manifest says it provides. It gets nothing else: no project, no file of the person's,
  * no key but the one of the printer a file is being sent to. Add to this file — never change what is here — and
@@ -86,9 +88,29 @@ export interface TrainResult {
   note?: string;
 }
 
+/**
+ * A learning task of the project, as a run of it is handed it (host contract 4): the folder its add-on's code was written
+ * into, and the robot the studio wrote there for it (`robot/<brief.file>.urdf` and `robot/meshes/`). The studio writes the
+ * robot again whenever the design changed and leaves nothing else in `robot/` (the trainer's own conversion goes there).
+ */
+export interface ProjectTask {
+  id: string;
+  name: string;
+  kind: string;
+  options: Record<string, string | number>;
+  folder: string;
+  robot: string;
+  /** The URDF's file stem: robot/<file>.urdf. */
+  file: string;
+  /** The trainer's own name for it, as its add-on said when it wrote it. */
+  trainerName: string;
+}
+
 export interface TrainJob {
   /** The recipe, checked against the fields the manifest declares. */
   recipe: Record<string, string | number>;
+  /** The learning task of the project a field of the recipe names (host contract 4), resolved by the studio. */
+  task?: ProjectTask;
   /** The run's own folder in the project (it exists): what the trainer is to leave for the studio goes there. */
   dir: string;
   /** The studio's folder of programs on this computer. */
@@ -111,8 +133,29 @@ export interface TrainerRun {
  * add-on starts nothing itself: it names the programs of a run, and the studio runs them — so a run is logged,
  * followed and stopped the same way whatever trains.
  */
+/** What a trainer is asked to write a learning task from (host contract 4). */
+export interface TaskWriteJob {
+  /** A kind its manifest declares, and the options checked against that kind's fields. */
+  kind: string;
+  options: Record<string, string | number>;
+  /** The robot, neutrally: every name in it is a name of the URDF the studio writes beside the task. */
+  robot: RobotBrief;
+  /** The task's id (a folder name: lowercase, digits, "-") and its name. */
+  id: string;
+  name: string;
+}
+
+/** A learning task as a trainer wrote it: its files as text by their path in the task's folder, its own name for it, a note. */
+export interface WrittenTask {
+  files: Record<string, string>;
+  trainerName: string;
+  note?: string;
+}
+
 export interface TrainerDriver {
   id: string;
+  /** Writes a learning task from the robot (host contract 4): needed when its manifest declares kinds of task. Writes nothing to disk itself. */
+  write?(job: TaskWriteJob): WrittenTask | Promise<WrittenTask>;
   /** Whether this computer can train with it now: what it found, or what is missing and what to do about it. */
   ready(where: { toolsDir: string }): Promise<{ ready: boolean; version?: string; problem?: string }>;
   open(job: TrainJob): TrainerRun | Promise<TrainerRun>;

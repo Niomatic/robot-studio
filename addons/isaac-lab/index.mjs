@@ -1,4 +1,5 @@
-// Isaac Lab as a trainer of Robot Studio (package AI4, host contract 3).
+// Isaac Lab as a trainer of Robot Studio (package AI4, host contract 3; learning tasks written from the robot, package AI5,
+// host contract 4).
 //
 // It starts nothing itself: it names the programs of a run — Isaac Lab's own command line, through uv — and reads the
 // lines they print. Robot Studio runs them, logs them, follows them and stops them. Isaac Lab is installed beside the
@@ -13,6 +14,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, isAbsolute, join } from 'node:path';
+import { writeWalkTask } from './task.mjs';
 
 const EXE = process.platform === 'win32' ? 'uv.exe' : 'uv';
 /** The extras every command names, of those the project declares: uv makes the environment exact on every `uv run`, so one set throughout. */
@@ -134,10 +136,90 @@ export function rslReader() {
   };
 }
 
+/** The Python of an environment: where uv made it. */
+const venvPython = (venv) => join(venv, ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']));
+
+/** A USD file below a folder, or undefined. */
+function usdIn(dir, depth = 3) {
+  if (!existsSync(dir)) return undefined;
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (/\.usda?$/.test(name)) return path;
+    if (depth && statSync(path).isDirectory()) {
+      const found = usdIn(path, depth - 1);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The steps of a run of a learning task of the project (host contract 4): the robot converted by Isaac Lab's own
+ * convert_urdf.py when it is not yet, then training and export through the task's launcher (run_task.py), all with the
+ * Python of the Isaac Lab clone — the task has no environment of its own, and uv is not asked to make or change any.
+ * Exported for its tests.
+ */
+export function planTaskRun(job, home) {
+  const { uv, clone } = look(home);
+  const task = job.task;
+  const python = venvPython(join(clone, '.venv'));
+  if (!existsSync(python)) throw new Error(`Isaac Lab's environment has no Python at ${python}: make it once in the clone (uv sync with the extras leapp and importers).`);
+  const launcher = join(task.folder, 'run_task.py');
+  if (!existsSync(launcher)) throw new Error(`The task has no run_task.py (${launcher}): write it again from the robot.`);
+  const urdf = join(task.robot, `${task.file}.urdf`);
+  if (!existsSync(urdf)) throw new Error(`The robot of the task is not written (${urdf}).`);
+  const physics = String(job.recipe.physics ?? 'newton_mjwarp');
+  const env = { ...environment(home, uv, pythonOf(join(clone, '.venv'))), PATH: `${join(clone, '.venv', process.platform === 'win32' ? 'Scripts' : 'bin')}${process.platform === 'win32' ? ';' : ':'}${join(home, 'tools', 'uv')}${process.platform === 'win32' ? ';' : ':'}${process.env.PATH ?? process.env.Path ?? ''}`, VIRTUAL_ENV: join(clone, '.venv') };
+  const timestamp = `${stamp()}_${basename(job.dir)}`;
+  const reader = rslReader();
+  const exportDir = join(job.dir, 'export');
+  const usdDir = join(task.robot, 'usd');
+  let logDir;
+  const steps = [];
+  // Converted again when there is no USD, or the URDF is newer than it (Robot Studio wrote the robot again).
+  const usd = usdIn(usdDir);
+  if (!usd || statSync(usd).mtimeMs < statSync(urdf).mtimeMs) {
+    steps.push(() => ({
+      label: 'Converting the robot',
+      program: python,
+      args: [join(clone, 'scripts', 'tools', 'convert_urdf.py'), urdf, usdDir, '--joint_stiffness', '0.0', '--joint_damping', '0.0', '--joint_target_type', 'none'],
+      cwd: clone,
+      env,
+    }));
+  }
+  steps.push(
+    () => {
+      if (!usdIn(usdDir)) throw new Error(`The robot was not converted: no USD in ${usdDir}.`);
+      return {
+        label: 'Training',
+        program: python,
+        args: [launcher, 'train', '--rl_library', 'rsl_rl', '--task', task.trainerName, '--num_envs', String(job.recipe.environments ?? 256), '--max_iterations', String(job.recipe.iterations ?? 10), '--run_timestamp', timestamp, `physics=${physics}`],
+        cwd: job.dir,
+        env,
+      };
+    },
+    () => {
+      logDir = reader.state.root ? join(reader.state.root, timestamp) : findLog(job.dir, timestamp);
+      const checkpoint = lastCheckpoint(logDir);
+      if (!checkpoint) throw new Error(`The training ended without a checkpoint to export${logDir ? ` in ${logDir}` : ''}.`);
+      return {
+        label: 'Exporting the policy',
+        program: python,
+        args: [launcher, 'leapp', 'export', '--rl_library', 'rsl_rl', '--task', task.trainerName, '--checkpoint', checkpoint, '--export_save_path', exportDir, `physics=${physics}`],
+        cwd: job.dir,
+        env,
+      };
+    },
+  );
+  return { steps, reader, exportDir, logDir: () => logDir };
+}
+
 /** The steps of one run, as a list the driver hands out in order. Exported for its tests. */
 export function planRun(job, home) {
+  if (job.task) return planTaskRun(job, home);
   const { uv } = look(home);
   const project = String(job.recipe.project ?? '');
+  if (!project) throw new Error('Name a learning task of the project ("learning"), or an Isaac Lab project ("project") and its task id ("task").');
   if (!isAbsolute(project) || !existsSync(join(project, 'pyproject.toml'))) throw new Error(`"${project}" is not an Isaac Lab project: give the full path of a folder with its pyproject.toml.`);
   if (!existsSync(join(project, '.venv'))) throw new Error(`The project's environment is not made (${join(project, '.venv')}). Make it once in a terminal with uv sync and the same extras (leapp, importers, video) — a download of several GB, which Robot Studio does not start by itself.`);
   const extras = extrasOf(project);
@@ -197,6 +279,10 @@ export function activate(host) {
       }
       return { ready: true, version: found.version };
     },
+    write(job) {
+      if (job.kind !== 'walk') throw new Error(`Isaac Lab writes no kind of task "${job.kind}".`);
+      return writeWalkTask(job);
+    },
     open(job) {
       const plan = planRun(job, homeOf(job.toolsDir));
       let next = 0;
@@ -206,7 +292,7 @@ export function activate(host) {
         result: () => {
           const folder = bundleIn(plan.exportDir);
           if (!folder) throw new Error(`LEAPP wrote no ONNX into ${plan.exportDir}.`);
-          return { model: { folder, name: `${job.name} policy`, task: 'policy' }, note: `Trained from ${plan.logDir() ?? 'its log folder'}.` };
+          return { model: { folder, name: `${job.name} policy`, task: 'policy' }, note: `${job.task ? `Trained on the learning task ${job.task.name}, ` : ''}from ${plan.logDir() ?? 'its log folder'}.` };
         },
       };
     },

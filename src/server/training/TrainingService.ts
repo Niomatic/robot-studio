@@ -5,7 +5,7 @@ import { cpus } from 'node:os';
 import { join } from 'node:path';
 import type { AiTask } from '@core/ai/types';
 import { checkedRun, normalizeRecipe, runFolder, runIdFor, thinned, trainerOf, trainerSpecs, withPoint, type LiveRun, type TrainerSpec, type TrainingRun } from '@core/ai/training';
-import type { TrainerDriver, TrainerRun, TrainStep } from '../addons/host';
+import type { ProjectTask, TrainerDriver, TrainerRun, TrainStep } from '../addons/host';
 import type { ModelService } from '../ai/ModelService';
 import { isJobAbort, type JobContext, type Jobs } from '../jobs/Jobs';
 import { killTree } from '../python/hosted';
@@ -70,6 +70,8 @@ export class TrainingService extends EventEmitter {
     /** The trainers in effect, with the code that drives each: the app's own and those of the added add-ons. */
     private readonly drivers: () => TrainerDriver[],
     private readonly toolsDir: string,
+    /** The project's learning tasks (package AI5): a recipe field of kind "task" names one, made ready here before its run. */
+    private readonly tasks?: { prepare(id: string): Promise<ProjectTask>; trainerOf(id: string): string },
   ) {
     super();
     this.opened = store.project.id;
@@ -135,6 +137,15 @@ export class TrainingService extends EventEmitter {
     const driver = this.drivers().find((d) => d.id === spec.id);
     if (!driver) throw new Error(`${spec.name} is not running: its add-on did not load (Settings → Add-ons).`);
     const recipe = normalizeRecipe(spec, raw.recipe);
+    // A field that names a learning task of the project: the task is made ready (its robot written again if the design changed) and handed to the trainer.
+    let task: ProjectTask | undefined;
+    for (const field of spec.fields.filter((f) => f.kind === 'task' && recipe[f.key] !== undefined)) {
+      if (!this.tasks) throw new Error('Learning tasks are not available here.');
+      const id = String(recipe[field.key]);
+      if (this.tasks.trainerOf(id) !== spec.id) throw new Error(`The learning task "${id}" was written for another trainer (${this.tasks.trainerOf(id)}), not ${spec.name}.`);
+      task = await this.tasks.prepare(id);
+      recipe[field.key] = task.id;
+    }
     const ready = await readiness(driver, this.toolsDir).catch((e: Error) => ({ ready: false, problem: `${spec.name} could not say whether it is ready: ${e.message}` }));
     if (!ready.ready) throw new Error(ready.problem ?? `${spec.name} is not ready on this computer.`);
     const name = (typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ').slice(0, 80) : '') || `${spec.name} run`;
@@ -146,7 +157,7 @@ export class TrainingService extends EventEmitter {
     mkdirSync(dir, { recursive: true });
     let session: TrainerRun;
     try {
-      session = await driver.open({ recipe, dir, toolsDir: this.toolsDir, name });
+      session = await driver.open({ recipe, dir, toolsDir: this.toolsDir, name, ...(task ? { task } : {}) });
     } catch (e) {
       rmSync(dir, { recursive: true, force: true }); // made just now, empty
       throw e;

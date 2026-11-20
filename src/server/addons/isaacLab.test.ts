@@ -70,11 +70,13 @@ function dirnameOfNode(): string {
 }
 
 describe('the Isaac Lab add-on', () => {
-  it('declares its trainer as data, for host contract 3', () => {
-    expect(MANIFEST).toMatchObject({ id: 'robotstudio.isaac-lab', host: 3, main: 'index.mjs' });
+  it('declares its trainer as data, and the walk it writes from the robot, for host contract 4', () => {
+    expect(MANIFEST).toMatchObject({ id: 'robotstudio.isaac-lab', host: 4, main: 'index.mjs' });
     const spec = MANIFEST.provides.trainers![0]!;
     expect(spec.id).toBe('isaac-lab');
-    expect(spec.fields.map((f) => f.key)).toEqual(['project', 'task', 'iterations', 'environments', 'physics']);
+    expect(spec.fields.map((f) => f.key)).toEqual(['learning', 'project', 'task', 'iterations', 'environments', 'physics']);
+    expect(spec.fields[0]!.kind).toBe('task');
+    expect(spec.kinds!.map((k) => [k.id, k.fields.map((f) => f.key)])).toEqual([['walk', ['top_speed', 'observe_body_velocity']]]);
     expect(spec.fields.find((f) => f.key === 'physics')!.choices!.map((c) => c.value)).toEqual(['newton_mjwarp', 'isaacsim_physx']);
     expect(normalizeRecipe(spec, { project, task: 'HexapodH1-Walk-H1' })).toEqual({ project, task: 'HexapodH1-Walk-H1', iterations: 10, environments: 256, physics: 'newton_mjwarp' });
   });
@@ -123,6 +125,7 @@ describe('the Isaac Lab add-on', () => {
   it('refuses a project that is not one, whose environment is not made, or that cannot export', async () => {
     process.env.ROBOT_STUDIO_ISAACLAB = home;
     const open = (recipe: Record<string, string | number>) => driver.open({ recipe, dir: join(dir, 'run-x'), toolsDir: dir, name: 'x' });
+    expect(() => open({})).toThrow(/Name a learning task of the project/);
     expect(() => open({ project: 'relative', task: 'T' })).toThrow(/is not an Isaac Lab project/);
     const bare = join(dir, 'bare');
     mkdirSync(bare);

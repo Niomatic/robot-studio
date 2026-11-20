@@ -247,7 +247,7 @@ describe('an add-on of a source the person added', () => {
     await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/exports no activate\(host\)/);
     // It is for a newer studio.
     publish('1.4.0', code('x'), (manifest) => (manifest.host = 99));
-    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/written for a newer Robot Studio \(host contract 99; this one offers 3\)/);
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/written for a newer Robot Studio \(host contract 99; this one offers 4\)/);
     // It names a file outside itself.
     publish('1.4.1', code('x'), (manifest) => (manifest.files = [{ ...manifest.files[0], path: '../index.mjs' }]));
     await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/is not the path of a file inside it/);
@@ -275,6 +275,24 @@ describe('an add-on of a source the person added', () => {
     publish('1.5.3', code('x'), (manifest) => ((manifest.host = 3), (manifest.provides.trainers = [{ ...TRAINER, id: 'Demo Trainer' }])));
     await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/short lowercase word/);
     expect(addons.state.installed).toMatchObject([{ id: 'demo.printers', version: '1.5.0', loaded: true }]);
+  });
+
+  it('brings the kinds of learning task a trainer writes (host contract 4), and is refused them without a writer or a newer host', async () => {
+    const KINDS = [{ id: 'walk', name: 'Walk', what: 'Walking.', fields: [{ key: 'top_speed', label: 'Top speed', kind: 'number', min: 0.02, max: 3 }] }];
+    const TRAINER = { id: 'demo-trainer', name: 'Demo trainer', what: 'A trainer of the tests.', makes: 'Nothing.', fields: [{ key: 'learning', label: 'Learning task', kind: 'task' }], kinds: KINDS };
+    const trains = (write: boolean) => code('trains').replace('export function activate(host) {', `export function activate(host) {
+  host.trainer({ id: 'demo-trainer', ready: async () => ({ ready: true }), open: () => ({ next: () => undefined, result: () => ({}) })${write ? ", write: () => ({ files: { 'a.py': 'x = 1' }, trainerName: 'Demo-Walk' })" : ''} });`);
+    publish('1.6.0', trains(true), (manifest) => ((manifest.host = 4), (manifest.provides.trainers = [TRAINER])));
+    expect(await addons.install(source, 'demo.printers')).toMatchObject({ version: '1.6.0', loaded: true });
+    expect(trainerSpecs().find((t) => t.id === 'demo-trainer')!.kinds).toEqual([{ ...KINDS[0], fields: [{ key: 'top_speed', label: 'Top speed', kind: 'number', min: 0.02, max: 3 }] }]);
+    expect(typeof addons.trainerDrivers()[0]!.write).toBe('function');
+    // Kinds declared and nothing to write them with.
+    publish('1.6.1', trains(false), (manifest) => ((manifest.host = 4), (manifest.provides.trainers = [TRAINER])));
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/declares kinds of learning task for the trainer "demo-trainer" and its driver has no write/);
+    // Kinds in a manifest written for host contract 3.
+    publish('1.6.2', trains(true), (manifest) => ((manifest.host = 3), (manifest.provides.trainers = [TRAINER])));
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/need host contract 4/);
+    expect(addons.state.installed).toMatchObject([{ id: 'demo.printers', version: '1.6.0', loaded: true }]);
   });
 
   it('leaves a printer its link when it is taken out: kept, and refused with where it comes from', async () => {

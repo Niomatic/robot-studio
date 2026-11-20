@@ -1,5 +1,6 @@
 import { AI_MODEL_ID, AI_MODEL_ID_RULE, MAX_AI_BYTES, MAX_AI_MODELS, aiModelOf, bytesText, canRunModels, modelBytes, modelFolder, normalizeAiModel, originText, parametersText } from '../ai/models';
 import { MAX_RUNS, checkedRun, type TrainingRun } from '../ai/training';
+import { MAX_TASKS, checkedTask, type LearningTask } from '../ai/tasks';
 import { triedHereText, type TrialSummary } from '../ai/trial';
 import type { AiFormat, AiModel, AiModelFile, AiTask, ModelNeeds, ModelOrigin, TensorSpec } from '../ai/types';
 import { wiredJoints, type PolicyWiring } from '../ai/wiring';
@@ -44,7 +45,10 @@ export type AiCommand =
   | { type: 'ai.model.remove'; id: string }
   /** A training run as it stands (package AI4): written whole by the server, which runs it (server/training). */
   | { type: 'ai.run.set'; run: TrainingRun }
-  | { type: 'ai.run.remove'; id: string };
+  | { type: 'ai.run.remove'; id: string }
+  /** A learning task's record (package AI5): written whole by the server, which writes its files (server/training/TaskService). */
+  | { type: 'ai.task.set'; task: LearningTask }
+  | { type: 'ai.task.remove'; id: string };
 
 type Result = Record<string, unknown>;
 
@@ -125,11 +129,34 @@ function removeRun(p: Project, cmd: Extract<AiCommand, { type: 'ai.run.remove' }
   return { removed: run.id, name: run.name };
 }
 
-/** A run is a record of something that happened on a computer: no step of anybody's Undo (ProjectStore.dispatch). */
-export const isRunCommand = (cmd: { type: string }): boolean => cmd.type === 'ai.run.set' || cmd.type === 'ai.run.remove';
+function setTask(p: Project, cmd: Extract<AiCommand, { type: 'ai.task.set' }>): Result {
+  const task = checkedTask(cmd.task);
+  const tasks = p.aiTasks ?? [];
+  const known = tasks.some((t) => t.id === task.id);
+  if (!known && tasks.length >= MAX_TASKS) throw new Error(`A project keeps ${MAX_TASKS} learning tasks: remove one first.`);
+  if (tasks.some((t) => t.id !== task.id && t.name.toLowerCase() === task.name.toLowerCase())) throw new Error(`Another learning task is already called "${task.name}".`);
+  p.aiTasks = known ? tasks.map((t) => (t.id === task.id ? task : t)) : [...tasks, task];
+  return { task: task.id, files: task.files.length };
+}
+
+function removeTask(p: Project, cmd: Extract<AiCommand, { type: 'ai.task.remove' }>): Result {
+  const task = p.aiTasks?.find((t) => t.id === cmd.id);
+  if (!task) throw new Error(`There is no learning task "${cmd.id}".`);
+  p.aiTasks = p.aiTasks!.filter((t) => t !== task);
+  if (!p.aiTasks.length) delete p.aiTasks;
+  return { removed: task.id, name: task.name };
+}
+
+/**
+ * A run is a record of something that happened on a computer, and a task's record follows files written beside it: no
+ * step of anybody's Undo (ProjectStore.dispatch) — an Undo would leave the record and its files apart.
+ */
+export const isRunCommand = (cmd: { type: string }): boolean => cmd.type === 'ai.run.set' || cmd.type === 'ai.run.remove' || cmd.type === 'ai.task.set' || cmd.type === 'ai.task.remove';
 
 export function applyAiCommand(p: Project, cmd: AiCommand, lookup: ModuleLookup): Result {
   if (cmd.type === 'ai.run.set') return setRun(p, cmd);
   if (cmd.type === 'ai.run.remove') return removeRun(p, cmd);
+  if (cmd.type === 'ai.task.set') return setTask(p, cmd);
+  if (cmd.type === 'ai.task.remove') return removeTask(p, cmd);
   return cmd.type === 'ai.model.set' ? set(p, cmd, lookup) : remove(p, cmd);
 }

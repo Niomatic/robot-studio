@@ -440,6 +440,7 @@ export class AddonService extends EventEmitter {
       for (const kind of declared.links) if (!links.has(kind)) throw new Error(`its manifest declares the link "${kind}" and its code gives no driver for it`);
       for (const slicer of declared.slicers) if (!slicers.has(slicer)) throw new Error(`its manifest declares the slicer "${slicer}" and its code gives no driver for it`);
       for (const trainer of declared.trainers) if (!trainers.has(trainer)) throw new Error(`its manifest declares the trainer "${trainer}" and its code gives no driver for it`);
+      for (const spec of manifest.provides.trainers ?? []) if (spec.kinds?.length && typeof trainers.get(spec.id)?.write !== 'function') throw new Error(`its manifest declares kinds of learning task for the trainer "${spec.id}" and its driver has no write`);
       this.broken.delete(id);
       this.loaded.set(id, { manifest, source, links, slicers, trainers });
     } catch (e) {

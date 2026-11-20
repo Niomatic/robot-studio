@@ -86,3 +86,25 @@
 .tr-start { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
 .tr-start small { flex: 1; font-size: 12px; color: var(--text-3); }
 .tr-start .btn { gap: 6px; }
+
+/* ── learning tasks (package AI5): a task is ink of its own, quiet; a stale one warns ── */
+.tk-tile { --ai-kind: var(--lane-6); }
+.ai-group .tk-new { margin-left: 6px; width: 20px; height: 20px; }
+.tk-stale { flex: none; color: var(--warn); }
+.tk-what { margin: 0 0 12px; }
+.tk-fresh { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-1); }
+.tk-fresh > svg { flex: none; color: var(--ok); }
+.tk-fresh.robot > svg { color: var(--warn); }
+.tk-fresh.names { border-color: color-mix(in srgb, var(--err) 40%, var(--line)); }
+.tk-fresh.names > svg { color: var(--err); }
+.tk-fresh span { min-width: 0; flex: 1; display: grid; gap: 1px; }
+.tk-fresh b { font-size: 13px; font-weight: 600; }
+.tk-fresh small { font-size: 12px; color: var(--text-2); line-height: 1.45; }
+.tk-fresh .btn { flex: none; gap: 6px; }
+.tk-fresh + .ai-finding { margin-top: 10px; }
+.tk-file { cursor: pointer; }
+.tk-file:hover:not(.gone):not(.robot) { background: var(--bg-2); }
+.tk-file.on { background: var(--accent-soft); }
+.tk-file.robot { cursor: default; }
+.tk-file.robot small { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-text { margin-top: 8px; max-height: 420px; }

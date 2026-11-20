@@ -8,6 +8,7 @@
 import type { DrawingSetup } from './drawing/setup';
 import type { ComputeProfile } from './compute';
 import type { TrainingRun } from './ai/training';
+import type { LearningTask } from './ai/tasks';
 import type { AiModel } from './ai/types';
 import type { Annotation } from './annotations';
 import type { DeployTarget } from './deploy';
@@ -805,6 +806,8 @@ export interface Project {
   aiModels?: AiModel[];
   /** The training runs of the project (package AI4): what each was started with, where it stands, its curves, the model it made. */
   aiRuns?: TrainingRun[];
+  /** The learning tasks made from the robot (package AI5): what each is for and the files its trainer's add-on wrote, in ai/tasks/<id>/. */
+  aiTasks?: LearningTask[];
   /** How the robot is put together, step by step, as its designer wrote it (brief 174); absent = only the outline the design gives. */
   assemblySteps?: AssemblyStep[];
   pcb: Pcb;

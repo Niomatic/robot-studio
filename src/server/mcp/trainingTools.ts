@@ -19,7 +19,7 @@ export function registerTrainingTools(tool: ToolRegistrar, ctx: McpContext, trai
     'list_trainers',
     {
       description:
-        `The trainers this computer can train AI models with, each with what it trains, what a finished run gives the project, the fields of its recipe (key, kind, whether required, default, range, choices) and whether it is ready here — or what is missing and what to do. "script" is the app's own: any training program run in its folder (LeRobot, Ultralytics, transformers, one's own); its progress protocol: ${SCRIPT_PROTOCOL} Others come with add-ons (Settings → Add-ons; list_addons): Isaac Lab trains a reinforcement-learning policy of an Isaac Lab project on NVIDIA's stack.`,
+        `The trainers this computer can train AI models with, each with what it trains, what a finished run gives the project, the fields of its recipe (key, kind, whether required, default, range, choices) and whether it is ready here — or what is missing and what to do. "script" is the app's own: any training program run in its folder (LeRobot, Ultralytics, transformers, one's own); its progress protocol: ${SCRIPT_PROTOCOL} Others come with add-ons (Settings → Add-ons; list_addons): Isaac Lab trains a reinforcement-learning policy on NVIDIA's stack — of a learning task made from the robot, or of an Isaac Lab project of one's own. A trainer that writes learning tasks from the robot lists them as "kinds" (each with what it teaches and the fields of its options): generate_learning_task writes one, and a recipe field of kind "task" names it.`,
     },
     async () => ({ trainers: await training.trainers() }),
   );
@@ -32,7 +32,7 @@ export function registerTrainingTools(tool: ToolRegistrar, ctx: McpContext, trai
       write: true,
       input: {
         trainer: z.string().describe('The trainer, by id: "script", "isaac-lab" …'),
-        recipe: z.record(z.string(), z.union([z.string(), z.number()])).describe('The fields of the trainer\'s recipe (list_trainers)'),
+        recipe: z.record(z.string(), z.union([z.string(), z.number()])).describe('The fields of the trainer\'s recipe (list_trainers). A field of kind "task" takes a learning task of the project by id (list_learning_tasks): its robot is written again first when the design changed'),
         name: z.string().optional().describe('What the run is called; it names the run\'s folder too'),
       },
     },

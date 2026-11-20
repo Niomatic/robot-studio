@@ -7,6 +7,10 @@ import { modelFindings } from './aiModel';
 import { ModelList } from './ModelList';
 import { ModelSheet } from './sheet/ModelSheet';
 import { NewRunDialog } from './train/NewRunDialog';
+import { NewTaskDialog } from './train/NewTaskDialog';
+import { TaskSheet } from './train/TaskSheet';
+import { useTasks } from './train/useTasks';
+import type { LearningTask } from '@core/ai/tasks';
 import { RunSheet } from './train/RunSheet';
 import { withLive } from './train/trainingModel';
 import { useTraining } from './train/useTraining';
@@ -14,7 +18,7 @@ import { useModels } from './useModels';
 import './ai.css';
 import './train/training.css';
 
-type Picked = { kind: 'model' | 'run'; id: string } | null;
+type Picked = { kind: 'model' | 'run' | 'task'; id: string } | null;
 
 /** What is shown, kept while the person visits other places. */
 let lastPicked: Picked = null;
@@ -30,6 +34,9 @@ export function AiView() {
   const lookup = useLookup();
   const tools = useModels();
   const training = useTraining();
+  const tasks = useTasks();
+  const [newTask, setNewTask] = useState(false);
+  const [runOf, setRunOf] = useState<LearningTask | null>(null);
   const [picked, setPicked] = useState<Picked>(lastPicked);
   const [adding, setAdding] = useState<'computer' | 'hub' | null>(null);
   const [newRun, setTraining] = useState(false);
@@ -38,7 +45,8 @@ export function AiView() {
     setPicked(next);
   };
   const run = picked?.kind === 'run' ? training.runs.find((r) => r.id === picked.id) : undefined;
-  const model = run ? undefined : (tools.models.find((m) => picked?.kind === 'model' && m.id === picked.id) ?? tools.models[0]);
+  const task = picked?.kind === 'task' ? tasks.tasks.find((t) => t.id === picked.id) : undefined;
+  const model = run || task ? undefined : (tools.models.find((m) => picked?.kind === 'model' && m.id === picked.id) ?? tools.models[0]);
   const findings = useMemo(() => (project ? modelFindings(project, lookup, tools.state?.missing) : new Map()), [project, lookup, tools.state]);
   const live = useMemo(() => new Set(training.running.map((r) => r.id)), [training.running]);
   const runs = useMemo(() => [...training.runs].reverse().map((r) => withLive(r, training.running.find((l) => l.id === r.id))), [training.runs, training.running]);
@@ -48,7 +56,10 @@ export function AiView() {
   useEffect(() => {
     if (picked?.kind === 'model' && !tools.models.some((m) => m.id === picked.id)) pick(null);
     if (picked?.kind === 'run' && !training.runs.some((r) => r.id === picked.id)) pick(null);
-  }, [picked, tools.models, training.runs]);
+    if (picked?.kind === 'task' && !tasks.tasks.some((t) => t.id === picked.id)) pick(null);
+  }, [picked, tools.models, training.runs, tasks.tasks]);
+  const staleTasks = useMemo(() => new Set([...tasks.standing.values()].filter((s) => s.fresh === 'names').map((s) => s.id)), [tasks.standing]);
+  const canWriteTasks = !!training.trainers?.some((t) => t.kinds?.length);
 
   if (!project) return null;
   return (
@@ -67,10 +78,31 @@ export function AiView() {
         onPickRun={(id) => pick({ kind: 'run', id })}
         onTrain={() => {
           training.refreshTrainers();
+          setRunOf(null);
           setTraining(true);
         }}
+        tasks={tasks.tasks}
+        staleTasks={staleTasks}
+        canWriteTasks={canWriteTasks}
+        selectedTask={task?.id ?? null}
+        onPickTask={(id) => pick({ kind: 'task', id })}
+        onNewTask={() => {
+          training.refreshTrainers();
+          setNewTask(true);
+        }}
       />
-      {run ? (
+      {task ? (
+        <TaskSheet
+          key={task.id}
+          task={task}
+          tasks={tasks}
+          onTrain={(t) => {
+            training.refreshTrainers();
+            setRunOf(t);
+            setTraining(true);
+          }}
+        />
+      ) : run ? (
         <RunSheet key={run.id} run={run} training={training} onOpenModel={(id) => pick({ kind: 'model', id })} />
       ) : model ? (
         <ModelSheet key={model.id} model={model} findings={findings.get(model.id) ?? []} tools={tools} />
@@ -109,9 +141,21 @@ export function AiView() {
           }}
         />
       )}
+      {newTask && (
+        <NewTaskDialog
+          trainers={training.trainers}
+          tasks={tasks}
+          onClose={() => setNewTask(false)}
+          onMade={(id) => {
+            setNewTask(false);
+            pick({ kind: 'task', id });
+          }}
+        />
+      )}
       {newRun && (
         <NewRunDialog
           training={training}
+          initial={runOf ? { trainer: runOf.trainer, task: runOf.id, name: `${runOf.name} run` } : undefined}
           onClose={() => setTraining(false)}
           onStarted={(id) => {
             setTraining(false);

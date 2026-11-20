@@ -3,17 +3,22 @@
   "formatVersion": 1,
   "id": "robotstudio.isaac-lab",
   "name": "Isaac Lab",
-  "version": "1.0.0",
-  "description": "Trains reinforcement-learning policies with NVIDIA Isaac Lab, from the command line, on this computer's graphics card: a task of an Isaac Lab project trained with RSL-RL on Newton (MuJoCo Warp), its progress read as it runs, the policy exported with LEAPP and brought into the AI place with its wiring, ready to be played in the studio's own physics. Isaac Lab itself is not part of the add-on: it is installed beside it (uv, the Isaac Lab clone, a project's environment).",
+  "version": "1.1.0",
+  "description": "Trains reinforcement-learning policies with NVIDIA Isaac Lab, from the command line, on this computer's graphics card: a learning task written from the robot designed here — or a task of an Isaac Lab project of one's own — trained with RSL-RL on Newton (MuJoCo Warp), its progress read as it runs, the policy exported with LEAPP and brought into the AI place with its wiring, ready to be played in the studio's own physics. Isaac Lab itself is not part of the add-on: it is installed beside it (uv, the Isaac Lab clone with its environment).",
   "publisher": "Robot Studio",
   "license": "As Robot Studio",
-  "host": 3,
+  "host": 4,
   "main": "index.mjs",
   "files": [
     {
       "path": "index.mjs",
-      "bytes": 9902,
-      "sha256": "4a664bb15f16a116d66c660daf50111dda0f90481ac77408cd2fa1afd51206ee"
+      "bytes": 14324,
+      "sha256": "903cd536c661d422075ea9d28151cc622338f8952eca54a29f6f711df38e38bb"
+    },
+    {
+      "path": "task.mjs",
+      "bytes": 15719,
+      "sha256": "93ce98c9588e67b4de00373908733c97d18f94c84dd4f641aa3fa1f61295c942"
     }
   ],
   "provides": {
@@ -21,22 +26,26 @@
       {
         "id": "isaac-lab",
         "name": "Isaac Lab",
-        "what": "Reinforcement learning on NVIDIA's stack: a task of an Isaac Lab project trained with RSL-RL on Newton (MuJoCo Warp) on this computer's graphics card, then exported with LEAPP.",
+        "what": "Reinforcement learning on NVIDIA's stack: a learning task written from the robot (or one of an Isaac Lab project) trained with RSL-RL on Newton (MuJoCo Warp) on this computer's graphics card, then exported with LEAPP.",
         "makes": "The trained policy as ONNX with LEAPP's wiring beside it, brought into the AI place: it can be played on the robot in the studio's physics at once.",
         "fields": [
+          {
+            "key": "learning",
+            "label": "Learning task",
+            "kind": "task",
+            "hint": "A learning task of this project, written from the robot (New task): its robot is written and converted again when the design changed"
+          },
           {
             "key": "project",
             "label": "Isaac Lab project",
             "kind": "folder",
-            "required": true,
-            "hint": "The folder of an Isaac Lab project whose environment is made (its .venv), beside the Isaac Lab clone"
+            "hint": "Or: the folder of an Isaac Lab project of your own whose environment is made (its .venv), beside the Isaac Lab clone"
           },
           {
             "key": "task",
-            "label": "Task",
+            "label": "Task id",
             "kind": "text",
-            "required": true,
-            "hint": "The task's id as the project registers it: HexapodH1-Walk-H1"
+            "hint": "With a project of your own: the task's id as the project registers it (HexapodH1-Walk-H1)"
           },
           {
             "key": "iterations",
@@ -74,6 +83,41 @@
               }
             ],
             "hint": "The physics backend, as Isaac Lab's physics= preset names it"
+          }
+        ],
+        "kinds": [
+          {
+            "id": "walk",
+            "name": "Walk at a commanded velocity",
+            "what": "Walking on flat ground at the speed and turn it is told, as Isaac Lab's own velocity-tracking task does, made for this robot's links, feet, servos and size. A template's rewards: no gait is asked for.",
+            "fields": [
+              {
+                "key": "top_speed",
+                "label": "Top speed",
+                "kind": "number",
+                "unit": "m/s",
+                "min": 0.02,
+                "max": 3,
+                "hint": "The fastest it is told to walk; left empty, half its footprint's span a second"
+              },
+              {
+                "key": "observe_body_velocity",
+                "label": "Observes its body's speed",
+                "kind": "choice",
+                "default": "no",
+                "choices": [
+                  {
+                    "value": "no",
+                    "label": "No — what a real robot without an estimator can sense"
+                  },
+                  {
+                    "value": "yes",
+                    "label": "Yes — as Isaac Lab's stock task does (needs an estimator on the robot)"
+                  }
+                ],
+                "hint": "A real robot cannot measure its body's linear velocity without an estimator: off, the policy does without it"
+              }
+            ]
           }
         ]
       }

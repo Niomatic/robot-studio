@@ -3,6 +3,7 @@ import { normalizeBoards } from './boards';
 import { normalizeExtensions, pruneExtensions } from './extensions';
 import { normalizeAiModels, pruneAiModels } from './ai/models';
 import { normalizeTrainingRuns } from './ai/training';
+import { normalizeLearningTasks } from './ai/tasks';
 import { normalizeAssemblySteps, pruneAssemblySteps } from './commands/assemblySteps';
 import { normalizeSchematicSheets } from './schematicSheets';
 import { normalizeSchematicAppearance } from './schematicAppearance';
@@ -350,6 +351,7 @@ export function normalizeProject(raw: any): Project {
   const extensions = normalizeExtensions(raw.extensions);
   const aiModels = normalizeAiModels(raw.aiModels);
   const aiRuns = normalizeTrainingRuns(raw.aiRuns);
+  const aiTasks = normalizeLearningTasks(raw.aiTasks);
   const assemblySteps = normalizeAssemblySteps(raw.assemblySteps);
   const p: Project = {
     ...base,
@@ -366,6 +368,7 @@ export function normalizeProject(raw: any): Project {
     ...(extensions.length ? { extensions } : {}),
     ...(aiModels.length ? { aiModels } : {}),
     ...(aiRuns.length ? { aiRuns } : {}),
+    ...(aiTasks.length ? { aiTasks } : {}),
     ...(assemblySteps.length ? { assemblySteps } : {}),
     ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
     ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),

@@ -1,6 +1,7 @@
 import { extensionPath } from '../extensions';
 import { modelPath } from '../ai/models';
 import type { AiModel } from '../ai/types';
+import { taskFolder, type LearningTask } from '../ai/tasks';
 import { joints } from '../joints';
 import { SCHEMATIC_IMAGE_EXTENSION, schematicImageBytes } from '../schematicAppearanceImage';
 import { motionDuration } from '../motion';
@@ -156,6 +157,10 @@ export function packProject({ project, library, generator }: PackInput): Package
   // Training runs: the record of each. Its log and what its trainer wrote stay in ai/runs/<id>/ on the computer that ran it.
   keys('ai/runs.json', 'ai', 'Training runs', ['aiRuns'], count(Array.isArray(loose.aiRuns) ? loose.aiRuns.length : 0, 'run'));
   for (const m of aiModels) for (const file of m.files) add({ path: modelPath(m.id, file.path), holds: 'file', kind: 'model-file', title: file.path.slice(file.path.lastIndexOf('/') + 1), id: m.id });
+  // Learning tasks (package AI5): the record of each, and its code as files on disk. The robot written for its trainer (robot/) is derived: never listed.
+  const aiTasks = (Array.isArray(loose.aiTasks) ? loose.aiTasks : []) as LearningTask[];
+  keys('ai/tasks.json', 'ai', 'Learning tasks', ['aiTasks'], count(aiTasks.length, 'task'));
+  for (const t of aiTasks) for (const file of t.files) add({ path: `${taskFolder(t.id)}/${file.path}`, holds: 'file', kind: 'task-file', title: file.path.slice(file.path.lastIndexOf('/') + 1), id: t.id });
 
   // ── modules: the designs of this project, then its copy of the standard parts it uses ──
   const assets = new Map<string, string>();
