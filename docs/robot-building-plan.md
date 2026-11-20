@@ -83,7 +83,7 @@ catalogue: Arduino Uno and Nano, ESP32 (two variants), Pico, Raspberry Pi 4 and 
 | GC1 | Toolchains beyond arduino-cli: PlatformIO or ESP-IDF, STM32 (arm-none-eabi with CMake, or Zephyr), debug probes (OpenOCD, pyOCD, probe-rs), an RTOS project shape | R4 |
 | GC2 | The robot's Linux computer as a target: start and stop a program there, its output, packages and virtual environments, a service that starts at boot, containers; a Python language server | R2 |
 | GC3 | ROS 2: a workspace per robot computer, the robot description and ros2_control generated from the design, launch files, a build on the robot, topics seen from the studio | R3 |
-| GC4 | Code generated from the model: kinematics, joint and channel tables, bus configuration, motion tables. Today only the sample's own generator does it | R2 |
+| GC4 | Code generated from the model: kinematics, joint and channel tables, bus configuration, motion tables. **Built in part (C4, 2026-11-20):** joint, channel, device, limb and motion tables as files of every controller. Open: kinematics as generated functions, bus configuration | R2 |
 | GC5 | How the programs of all boards relate, as one flow (brief 15), with the messages between them typed | R3 |
 | GC6 | A live link: commands really sent over a connection; telemetry, plots, parameters tuned on the running robot, logs recorded | R2 |
 | GC7 | Firmware run against the simulator | R4 |
@@ -355,7 +355,7 @@ makes it first. "Done when" is the acceptance gate; an unmet gate stays open in 
 
 | Id | Package | Answers | Owns | Depends on | Done when |
 | --- | --- | --- | --- | --- | --- |
-| **M1a** | **Wheels and bases** | GM1 (wheels) | `core/drivebase.ts`, joint type `continuous`, catalogue wheels' contact, controls for a base | — | A wheel joint without limits; differential, mecanum and steered bases recognised from the design; driven by a speed command in control mode under physics; the R1 rover of P1 drives |
+| **M1a** | **Wheels and bases** | GM1 (wheels) | `core/drivebase.ts`, joint type `continuous`, catalogue wheels' contact, controls for a base | L2 (a wheel rolls on its real shape) | A wheel joint without limits; differential, mecanum and steered bases recognised from the design; driven by a speed command in control mode under physics; the R1 rover of P1 drives |
 | **M1b** | **More joints and couplings** | GM1 | `core/joints.ts` kinds, `core/couplings.ts`, the 3D drag for them | L2 | Ball, universal and screw joints; a joint that follows another by a ratio (gears, belts, a differential); written into the description; interference and travel checks hold for them |
 | **M2** | **Closed loops** | GM2 | `core/loops/`, the OndselSolver binding from `spikes/constraints`, MJCF equality constraints | M1b | A part held by two mates is solved; a four-bar, a parallel ankle and a joint driven by a linear actuator move correctly in the window, in travel checks and in our physics |
 | **M3** | **Linked and mirrored sub-assemblies** | GM3 | `core/instances.ts`, commands, the outline | — | A sub-assembly defined once and placed many times, mirrored where asked; an edit of the definition changes every instance; H1's six legs become one definition with the same tests passing |
@@ -386,7 +386,7 @@ makes it first. "Done when" is the acceptance gate; an unmet gate stays open in 
 | **C1** | **More toolchains** | GC1 | `server/firmware/` toolchain interface, PlatformIO adapter, a debug-probe adapter | — | A controller names its toolchain; an STM32 and an ESP-IDF project build; flashing through a probe is a guided step; tested with the real tools where installed |
 | **C2** | **The robot's computer as a target** | GC2, GB6 | `server/python/RunService` remote half, `core/deploy.ts`, a Python language server | — | Start, stop and follow a program on the robot's computer over SSH; a virtual environment made there from the project's requirements; a service installed; completion and checks for Python. a guided set-up of a new robot computer — its system image, JetPack on a Jetson by NVIDIA's own tool — with a check that it took. Proved against a Linux machine or container on this computer |
 | **C3** | **ROS 2** | GC3 | `core/ros/`, generated packages under `code/<controller>/`, `mcp/rosTools.ts` | L2, C2 | From the design: the description package, a ros2_control configuration with a hardware-interface skeleton for the robot's bus, a bring-up launch; built with colcon on the target; topics listed from the studio |
-| **C4** | **Code from the model** | GC4 | `core/codegen/` | — | Kinematics, joint and channel tables, bus configuration and motion tables generated as files a controller includes, regenerated when the design changes; H1's firmware uses them and still builds |
+| **C4** | **Code from the model** | GC4 | `core/codegen/` | — | Kinematics, joint and channel tables, bus configuration and motion tables generated as files a controller includes, regenerated when the design changes; H1's firmware uses them and still builds — **built 2026-11-20** (brief 219): `core/codegen/` (names, chain, drive, model, robotFile, motionsFile), `get_code_model`; `robot_model.h` / `.py` and `robot_motions.h` / `.py` for every controller, each joint's drive read from the wiring, the tree held to L2's description by a test; H1's firmware on it builds for ESP32 (929,416 bytes, no warning) and a sketch that reads every table compiles as C and as C++ for ESP32 and AVR. Not done: kinematics as generated functions, bus configuration (an address per part waits for E2), T2's firmware |
 | **C5** | **The live link** | GC6 | `server/link/`, `core/telemetry.ts`, a tool window | C2 | A control really sent over a connection (serial, UDP); values coming back plotted and recorded; a parameter changed on the running robot; nothing sent without the person having opened the link |
 | **C6** | **Firmware against the simulator** | GC7 | `server/sim/` bridge, a build target | L2, C4 | A controller's program built for the host and run against our physics through its own bus layer; H1's gait walks in simulation as its firmware commands it |
 | **C7** | **The system flow** | GC5 | `core/systemFlow.ts`, a view in Code | C4 | Every board's program and the messages between them as one typed graph, drawn; a message nobody sends or reads is a finding |
@@ -429,6 +429,10 @@ not share files; a wave starts when the gate before it is passed.
 | **4** | **M2**, **M8**, **E5**, **C1**, **C8**, **M6**, **M7**, **E6**, **P2** | R4: closed loops, real actuators and their drivers, structure |
 | **5** | **L8**, **E3**, **C6**, **C7**, **M5**, **M9**, **M10**, **E4**, **E7**, **B2–B5**, **A2**, **P4** | R5 and the long tail |
 | any time | **B1** | It needs the owner's printer and an order, not an agent's wave — and it is the largest unknown |
+
+Where it stands (2026-11-20): **L1** and **L2** are on `main`, and so is **C4**, built ahead of its wave because it depends on
+nothing. **L0** was started as a session of its own. **M3**, **E2** and **M7** were proposed to the owner as the next sessions: each
+owns files no running package touches.
 
 How an agent is started on a package: a fresh session in its own worktree with this brief — *"Read AGENTS.md and
 `docs/robot-building-plan.md`. You are the executor of package ‹id›. Its row is your scope, its dependencies and

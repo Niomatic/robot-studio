@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { runChecks } from '../checks';
 import { applyCommand, type Command } from '../commands';
 import { makeLookup } from '../project';
+import { buildRobotModel } from '../robotModel';
 import { buildSketch } from '../sketch';
 import { buildArm } from '../testing/arm';
+import { buildLegRobot } from '../testing/legRobot';
 import type { ModuleDef, ModuleLookup } from '../types';
 import { kinematicChain } from './chain';
 import { cFloat, ident, num, quoted, uniqueIdents } from './emit';
@@ -79,6 +81,21 @@ describe('the kinematic tree (package C4)', () => {
     const before = kinematicChain(t.project, t.lookup);
     t.run({ type: 'joint.move', values: { [t.shoulder]: 60, [t.elbow]: -45 } });
     expect(kinematicChain(t.project, t.lookup)).toEqual(before);
+  });
+
+  it('is the tree of the robot description the simulators get: a joint hangs on the joint that carries its parent body (package L2)', () => {
+    for (const { project, lookup } of [robot(), buildLegRobot()]) {
+      const chain = kinematicChain(project, lookup);
+      const model = buildRobotModel(project, lookup);
+      expect(chain.joints.map((j) => j.id).sort()).toEqual(model.joints.map((j) => j.id).sort());
+      const inModel = (id: string) => model.joints.find((j) => j.id === id)!;
+      for (const joint of chain.joints) {
+        const mine = inModel(joint.id);
+        const carrier = model.joints.find((j) => j.child === mine.parent);
+        expect(joint.parent < 0 ? undefined : chain.joints[joint.parent]!.id).toBe(carrier?.id);
+        expect(joint.type).toBe(mine.type);
+      }
+    }
   });
 });
 

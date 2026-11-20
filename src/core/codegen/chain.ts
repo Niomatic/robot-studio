@@ -9,8 +9,9 @@ import type { JointType, ModuleLookup, Project, Vec3 } from '../types';
  * hangs on, where its axis is from that joint's, and which way it points. With it a program works out where any
  * part of the robot is from the joint values alone:  T(joint) = T(parent) · move(origin) · turn(axis, value − rest).
  *
- * shortcut: the tree is worked out here from the mates; package L2's robot description (core/robotModel) will
- * hold the same tree for the simulators — read it from there once it is on main.
+ * The simulators' robot description (core/robotModel, package L2) tells the same robot another way: in SI, as bodies
+ * with mass and shapes, in the pose it is written in. This is the firmware's: millimetres and degrees, joints only, at
+ * rest. Both stand on core/joints, and a test holds the two trees to each other.
  */
 
 export interface ChainJoint {
