@@ -20,7 +20,9 @@ more professionally than any of them (briefs 85–87).
 How far the software is from this is measured in `docs/progress-report.html`: the areas the
 goal needs, the milestones of each, and what is done. When the owner says "evaluate", that
 report is brought up to date (section 7). Read it before choosing what to build next: the
-largest gaps are what the goal waits for.
+largest gaps are what the goal waits for. What is missing for every class of robot, from the simplest to a humanoid —
+and for training it on NVIDIA's stack — is laid out as work packages, one agent each, in `docs/robot-building-plan.md`
+(brief 217): an agent that is started on a package finds its scope, its dependencies and its acceptance gate there.
 
 ---
 
@@ -2484,6 +2486,50 @@ bench work; Program's boards with their controllers, then the bought boards; Ass
 player) and its kits; Apps' places with their apps. A section of six places or fewer is open by itself; a longer one waits for its
 chevron.
 
+Added by the owner on 2026-11-20 (what there is and what is missing to build any robot, AI training on NVIDIA's stack, and a plan
+that agents are started from):
+
+217. **Any robot, from the very simple to the very, very complex: audited exactly, with AI training on NVIDIA's stack, as a plan agents execute.**
+     - **An exact audit.** For building a robot — the coding, the mechanical design, the schematic and PCB, the build — work
+       out exactly what there is now and what has to be added, so that robots from very simple ones to very, very complex
+       ones can be built.
+     - **AI boards as parts with their limits.** The AI agent says "bring in this AI board", and the system knows it: it has
+       specifications and limits.
+     - **Programming and training are part of it.** The programming, and the connection to NVIDIA's training simulator:
+       training, fine-tuning and above all reinforcement learning are integrated. Robot Studio is not to do the reinforcement
+       learning: it hooks up to the system NVIDIA provides — and where that system can be driven standalone, from a command
+       prompt, it connects to it that way and works with it.
+     - **A plan, recorded.** A plan is made and recorded, so that agents are then made on its basis, each of which starts
+       executing and completing its part.
+
+How it was taken (`docs/robot-building-plan.md`; section 6b, item 24): the measure is **five classes of robot** — R1 simple (a
+rover, a three-servo arm), R2 hobby multi-joint (H1, T2), R3 mobile and ROS-class, R4 dynamic (brushless actuators on CAN, a
+learned gait), R5 humanoid class — and a table of what each needs with its state: R1 and R2 can be designed end to end in
+software today, R3 waits mainly for code and the parts library, R4 and R5 for mechanisms, actuators, structure, simulation and
+learning. **The audit** names 44 missing things by id (GC… code, GM… mechanics, GE… electronics, GB… build, GS… simulation,
+GA… the agent interface, GP… proof), read from section 6 and from the code (the physics model is boxes that touch the ground
+only; joints are revolute and prismatic; no AI computer is in the catalogue). **Learning** was designed from NVIDIA's own
+documentation, read on 2026-11-20 and named page by page: Isaac Lab 3.0 trains without Isaac Sim on Newton (MuJoCo Warp) with
+one command, `uv run isaaclab train --rl_library rsl_rl --task … physics=newton_mjwarp`, on Windows 11 — the "standalone, from
+a command prompt" the owner named, and the first backend; Isaac Sim with PhysX is the second. So: one neutral **robot
+description** with writers for MJCF and URDF with real meshes, inertia, collision and actuator models (USD is made by Isaac
+Lab's own converter, never written here), which also gives the studio's own MuJoCo real shapes and self-contact; **AI computers
+as typed parts** (`ModuleDef.compute`: memory, accelerator, power, interfaces, each figure with its source) with a budget check;
+a **trainer** as a kind of thing an add-on brings — Isaac Lab as an official add-on, by principle 9 —, runs as background jobs
+on this computer, over SSH or in NVIDIA's container; a **learning task** generated from the robot as an Isaac Lab project the
+agent edits as code; a **policy** exported with LEAPP as ONNX, kept as project data, played in the studio's own physics before
+it moves hardware, and deployed to the robot's computer; fine-tuning GR00T N1.7 on a remote machine as a later step. Robot
+Studio implements no learning algorithm. **The plan** is 47 work packages in seven tracks (L learning, M mechanics, E
+electronics, C code, B build, A agent interface, P proof robots), each with what it answers, what it owns, what it depends on
+and its acceptance gate, in six waves; L0 is a spike that runs the whole chain once by hand before any product code. **Nothing
+of it is built, and nothing of NVIDIA's was run**: what the documentation left open (whether 3.0.0 is the general release, mesh
+formats, what LEAPP's descriptor holds, every Jetson figure against its datasheet) is the spike's to settle. This computer has an
+RTX 4090 with 24 GB: it can train locally; GR00T's fine-tuning (40 GB) cannot run here. "بسشه" in the message was taken as
+"وصل بشه", connect. **Open points for the owner** (the plan's section 6): the downloads the spike needs (`uv`, Isaac Lab, Isaac
+Sim with its licence); a second machine for long runs; Isaac Lab as an add-on or inside the app; where training lives in the
+window (proposed: policies beside motions in Motion, a task's files and its Train action in Code, the trainer in Settings — no
+new place, brief 78); which robot is made first.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -3868,6 +3914,18 @@ On the steps of the Build place (2026-11-19, brief 216; dictated — "مقل" is
 > میخوام گروپینگ مقل قبل باشه روش میزنیم هایراکی درختی زیرش بیاد هر سکشن داخلش برای بخش بیلد. و این دایه ها توی خود هدر گرو باشند .
 > دایره‌ها توی هدر باشن که وقتی موضوع شاور میشه جزء خود هدر باشن ولی کوچیک‌تر باشن. این دایره ها حالا مثلا موس میره روش میتونه همینطوری
 > اسکیل میشه، خیلی هم خوب و عالی و ایناست.
+
+On building any robot, AI training on NVIDIA's stack, and a plan for agents (2026-11-20, brief 217; dictated — "بسشه" is taken as
+"وصل بشه", connect, "رینفورسمنت لرنینگ" is reinforcement learning, "فاین تیونینگ" fine-tuning):
+
+> میخوام بررسی کنی برای ساخت ربات، یعنی بخش کدنویسی، طراحی مکانیکال و شماتیک پی سی بی و بخش ساخت، چه چیزایی الان داریم و چه چیزایی
+> لازمه که اضافه بکنیم. میخوام ازت که دقیقا در بیاری، چون میخوام از ربات‌های خیلی ساده تا ربات‌های بسیار بسیار پیچیده رو بشه ساخت. حتی
+> برای بخش AI ترینینگش هم من این امکان رو میخوام که عملا سیستم بتونه، حالا این AI ایجنت مثلا بگه فلان بورد مثلا AI رو واردش بکنه و بعد
+> خب یه سری مشخصه محدودیت داره. بحث برنامه نویسی و اتصالش به سیمولاتور مربوط به ترینینگ انویدیا رو، همه اینا میخوام درش لحاظ بشه دیگه،
+> چون بحثای ترینینگ و فاین تیونینگ و بحث مخصوصا رینفورسمنت لرنینگ و اینها میخوام در حقیقت اینتگریت باشه. البته قرار نیست این رینفورسمنت
+> لرنینگ انجام بده، این قراره به اون سیستم در حقیقت که انویدیا فراهم کرده بسشه، یا اینکه نه، خودش اگر استندالون هم میتونه با کامند
+> پرامپت به اون سیستم وصل بشه و کار بکنه، عالیه. میتونی این رو هم در نظر بگیری. میخوام یه طرح درست بکنی، ثبتش بکنی که بعد بر اساسش ما
+> یه سری ایجنت بسازیم که هر کدوم رو شروع بکنه به اجرا و تکمیل کردن.
 
 ---
 
@@ -7657,6 +7715,19 @@ they are finished and verified.
     an add-on brings (host contract 2), ✓ the OrcaSlicer adapter moved out as the second add-on. **Then open:** a packaged app
     proved to carry the folder; the OrcaSlicer add-on proposed by itself for a printer PrusaSlicer does not know; a second
     slicer written against the contract.
+
+24. **Any robot, and learning on NVIDIA's stack** (brief 217) — *planned 2026-11-20, nothing built:*
+    `docs/robot-building-plan.md` is the audit against five classes of robot (R1 simple … R5 humanoid) and 47 work packages
+    in seven tracks, one agent each, in six waves. Wave 0: ☐ L0 the learning chain run once by hand (Isaac Lab installed,
+    H1 as URDF, a walk trained on Newton, the ONNX run in Node) — the gate for the learning track, which needs the owner's
+    yes for its downloads; ☐ L1 AI computers as typed parts with a budget check; ☐ L2 one robot description with MJCF and
+    URDF writers, real shapes and self-contact; ☐ M1a wheels and bases. Then, in order: L3 actuator and sensor models, L4
+    the trainer contract with Isaac Lab as an add-on, L5 learning tasks generated from the robot, L6 policies as project
+    data played in our own physics, L7 deployment, L8 datasets and fine-tuning; and beside them the mechanics (closed
+    loops, linked sub-assemblies, parameters, structure, actuators), electronics (semiconductors, buses and power,
+    high-speed stacks, the harness), code (the robot's computer, ROS 2, code from the model, a live link, more
+    toolchains) and build (make H1, CAM files, sourcing, progress and calibration, an installer) packages of the plan.
+    When a package is finished its row in the plan and section 6 here are brought up to date in the same change.
 
 ---
 
