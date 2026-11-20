@@ -7,7 +7,7 @@ import type { PythonInterpreterInfo, RunState } from '@core/protocol';
 import type { ProjectStore } from '../store';
 import { killTree, spawnHosted } from './hosted';
 import { findInterpreters, probe } from './interpreters';
-import { runRoot, writeSourceTree } from './sourceTree';
+import { runRoot, writeSourceTree, type BesideFile } from './sourceTree';
 
 /** What is kept of a job's output: enough to scroll back, bounded. */
 const KEEP = 300_000;
@@ -27,7 +27,8 @@ export class RunService extends EventEmitter {
   private found: PythonInterpreterInfo[] | null = null;
   private chosen: PythonInterpreterInfo | null;
 
-  constructor(private store: ProjectStore, private dataDir: string) {
+  /** `beside`: the files that go with a controller's code as they are — the AI models that run on it (server/ai). */
+  constructor(private store: ProjectStore, private dataDir: string, private beside: (partId: string) => BesideFile[] = () => []) {
     super();
     this.chosen = this.readChoice();
   }
@@ -56,7 +57,7 @@ export class RunService extends EventEmitter {
     this.ensureIdle();
     const { chosen } = await this.interpreters();
     if (!chosen) throw new Error('No Python interpreter was found on this computer. Install Python (python.org), then choose it in the Code place.');
-    const { dir, files } = writeSourceTree(runRoot(this.dataDir), this.store.project, this.store.lookup, partId);
+    const { dir, files } = writeSourceTree(runRoot(this.dataDir), this.store.project, this.store.lookup, partId, this.beside(partId));
     if (!files.includes(path)) throw new Error(`${partId} has no file ${path}.`);
     return this.start({ kind: 'run', partId, path, label: `python ${path}` }, `${chosen.path} -u ${path}   (Python ${chosen.version}, in a copy of ${partId}'s files)\n`, () =>
       // Hosted: a program that opens a window of its own (a control panel) is seen.
@@ -76,7 +77,7 @@ export class RunService extends EventEmitter {
     const part = this.store.project.parts.find((p) => p.id === partId);
     const target = part?.build?.deploy;
     if (!target) throw new Error(`${partId} has no device to deploy to: set its host and folder first (Code place → Deploy, or set_deploy_target).`);
-    const { dir, files } = writeSourceTree(runRoot(this.dataDir), this.store.project, this.store.lookup, partId);
+    const { dir, files } = writeSourceTree(runRoot(this.dataDir), this.store.project, this.store.lookup, partId, this.beside(partId));
     const where = describeTarget(target);
     return this.start({ kind: 'deploy', partId, label: `Deploy ${partId} to ${where}` }, `Copying ${files.length} files of ${partId} (${files.join(', ')}) to ${where} …\n`, () => {
       const ssh = spawn('ssh', [...sshArgs(target), unpackCommand(target.path)], { windowsHide: true });

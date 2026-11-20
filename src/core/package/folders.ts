@@ -9,6 +9,8 @@ export const FOLDERS: Record<string, { label: string; what: string }> = {
   code: { label: 'Code', what: 'The programs on the boards: real source files, one folder per controller.' },
   controls: { label: 'Controls', what: 'What the robot can be told to do, and how commands reach it.' },
   agent: { label: 'For the agent', what: 'Notes the person wrote for the AI agent in the window, each on what it is about, and where the agent stands with each: waiting, taken, done.' },
+  ai: { label: 'AI', what: 'The robot\'s AI models: what each is, where it came from and which computer it runs on.' },
+  'ai/models': { label: 'Models', what: 'The files of each model — its weights and configuration — one folder per model.' },
   extensions: { label: 'Apps & tools', what: 'Extensions: programs made for this robot that run on a computer, not on its boards — a control panel, the installer of one board, a script that builds its system image. Each in a folder of its own, kept as it is.' },
   custom: { label: 'Custom parts', what: 'Parts designed for this robot and made: their features, material and process.' },
   library: { label: 'Library', what: 'The standard parts this robot uses, bought: a copy of each, so the project opens anywhere.' },

@@ -28,8 +28,8 @@ describe('the name of what a window shows', () => {
 });
 
 describe('where a place is shown', () => {
-  it('has eight places, and control mode belongs to Robot', () => {
-    expect(PLACES).toEqual(['assembly', 'motion', 'schematic', 'pcb', 'code', 'mechanical', 'project', 'build']);
+  it('has nine places, and control mode belongs to Robot', () => {
+    expect(PLACES).toEqual(['assembly', 'motion', 'schematic', 'pcb', 'code', 'ai', 'mechanical', 'project', 'build']);
     expect(placeOf('controls')).toBe('assembly');
     expect(placeOf('pcb')).toBe('pcb');
   });

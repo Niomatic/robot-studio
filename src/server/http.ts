@@ -21,6 +21,7 @@ import { motionOf } from '@core/motion';
 import { BoardService } from './board/BoardService';
 import { BoardRobotService } from './board/BoardRobot';
 import type { Vec3 } from '@core/types';
+import type { AiTask } from '@core/ai/types';
 import { PnsRoutingService } from './pns/PnsRoutingService';
 import { PnsUiSessions } from './pns/PnsUiSessions';
 import { ZoneFillService, type ZoneFillArgs } from './zones/ZoneFillService';
@@ -51,6 +52,8 @@ import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
 import { createEda } from './eda/EdaClient';
 import { createCompute } from './compute/ComputeClient';
 import { ExtensionService } from './extensions/ExtensionService';
+import { ModelHub } from './ai/ModelHub';
+import { ModelService } from './ai/ModelService';
 import { FirmwareService } from './firmware/FirmwareService';
 import { KicadService } from './kicad/KicadService';
 import { LanguageService, type CodeQuery, type CodeRename } from './language/LanguageService';
@@ -82,7 +85,7 @@ import { WindowService, type WindowClient } from './windows/WindowService';
 import { Jobs } from './jobs/Jobs';
 import { SettingsService } from './settings/SettingsService';
 
-export type FileKind = 'project' | 'archive' | 'step' | 'stl' | '3mf' | 'pdf' | 'svg' | 'dxf' | 'zip' | 'xml' | 'd356' | 'gcode';
+export type FileKind = 'project' | 'archive' | 'step' | 'stl' | '3mf' | 'pdf' | 'svg' | 'dxf' | 'zip' | 'xml' | 'd356' | 'gcode' | 'model';
 
 /** Native capabilities supplied by the desktop shell. All optional: the server also runs headless. */
 export interface ServerHooks {
@@ -207,7 +210,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const clearance = new ClearanceService(store, kernel, solids);
   const drawings = new DrawingService(store, kernel, solids);
   const language = new LanguageService(store, opts.dataDir);
-  const runs = new RunService(store, opts.dataDir);
+  // The robot's AI models (brief 220): their files in the project folder, read and recorded; they go with the code of the computer they run on.
+  const models = new ModelService(store);
+  const modelHub = new ModelHub(store, models, jobs, { base: process.env.ROBOT_STUDIO_MODEL_HUB });
+  const runs = new RunService(store, opts.dataDir, (partId) => models.deployFiles(partId));
   // The apps and tools made for this robot: their files in the project folder, and what their buttons start.
   const extensions = new ExtensionService(store, runs, opts.dataDir, hooks.revealPath);
   const serial = new SerialMonitor(() => (firmware.state.toolchain.available ? (firmware.state.toolchain.path ?? null) : null));
@@ -240,7 +246,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   windows.on('change', () => boardRobot.consider());
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, boardFiles, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { models, modelHub, store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, boardFiles, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   mcpCtx.physicsShapes = physicsShapes;
   // The machines of this computer's workshop, and a printer's calibrations (brief 174): not part of a project.
   const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
@@ -570,6 +576,32 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'extension.state': () => extensions.state(),
     'extension.run': (p: { id: string; action?: string; allow?: boolean }) => extensions.run(String(p?.id), p?.action, p?.allow === true),
     'extension.remove': (p: { id: string }) => extensions.remove(String(p?.id), false, 'ui'),
+    // The AI place (brief 220). What a model is — its name, where it runs — is changed by commands; these are its files.
+    'ai.state': () => models.state(),
+    'ai.model.add': async (p: { path?: string; folder?: boolean; id?: string; name?: string; task?: AiTask; runsOn?: string }) => {
+      let path = typeof p?.path === 'string' && p.path.trim() ? p.path.trim() : null;
+      if (!path) {
+        const pick = p?.folder ? hooks.pickFolder && ((): Promise<string | null> => hooks.pickFolder!(undefined, 'The folder of the model')) : hooks.pickOpenFile && ((): Promise<string | null> => hooks.pickOpenFile!(undefined, 'model'));
+        if (!pick) throw new Error('Choosing a file needs the desktop app. Type its full path instead.');
+        path = await pick();
+        if (!path) return { cancelled: true };
+      }
+      const { path: _path, folder, ...meta } = p ?? {};
+      return models.add({ ...meta, ...(folder ? { folder: path } : { files: [{ from: path }] }) }, 'ui');
+    },
+    // A model hub (Hugging Face): the person's own click is their yes to the download.
+    'ai.hub.search': async (p: { query?: string; pipeline?: string }) => ({ models: await modelHub.search(String(p?.query ?? ''), p?.pipeline || undefined) }),
+    'ai.hub.repo': (p: { repo: string }) => modelHub.repo(String(p?.repo)),
+    'ai.hub.download': (p: { repo: string; files?: string[]; id?: string; name?: string; task?: AiTask; runsOn?: string }) => modelHub.download({ ...p, repo: String(p?.repo) }, 'ui'),
+    'ai.model.remove': (p: { id: string; deleteFiles?: boolean }) => models.remove(String(p?.id), p?.deleteFiles === true, 'ui'),
+    'ai.model.reread': (p: { id: string }) => models.reread(String(p?.id), 'ui'),
+    'ai.model.reveal': (p: { id: string }) => {
+      if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      // Only the folder of a model of the open project is ever opened.
+      const path = models.folderOf(String(p?.id));
+      hooks.revealPath(path);
+      return { path };
+    },
     'extension.reveal': (p: { id: string }) => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       // Only the folder of an extension of the open project is ever opened.

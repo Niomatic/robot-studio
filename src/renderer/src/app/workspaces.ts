@@ -1,6 +1,7 @@
-import { Boxes, CircuitBoard, CodeXml, Factory, FolderTree, Play, Workflow, Wrench, type LucideIcon } from 'lucide-react';
+import { Boxes, BrainCircuit, CircuitBoard, CodeXml, Factory, FolderTree, Play, Workflow, Wrench, type LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { Workspace } from '@core/types';
+import { AiView } from '@/features/ai/AiView';
 import { BoardView } from '@/features/board/BoardView';
 import { BuildView } from '@/features/build/BuildView';
 import { FirmwareView } from '@/features/code/FirmwareView';
@@ -27,7 +28,8 @@ export const WORKSPACE_LIST: WorkspaceInfo[] = [
   { id: 'motion', label: 'Motion', formal: 'What the robot does, as flows', icon: Play, view: MotionView },
   { id: 'schematic', label: 'Schematic', formal: 'How the parts are wired', icon: Workflow, view: WiringView },
   { id: 'pcb', label: 'PCB', formal: 'The circuit board', icon: CircuitBoard, view: BoardView },
-  { id: 'code', label: 'Code', formal: 'Firmware', icon: CodeXml, view: FirmwareView },
+  { id: 'code', label: 'Code', formal: 'The programs of the robot: firmware, controllers, the software that goes with it', icon: CodeXml, view: FirmwareView },
+  { id: 'ai', label: 'AI', formal: 'The robot\'s AI models: brought in, managed, and put on the computer that runs them', icon: BrainCircuit, view: AiView },
   { id: 'mechanical', label: 'Parts', formal: 'Mechanical design', icon: Wrench, view: Mechanical },
   { id: 'project', label: 'Project', formal: 'Everything the project is made of, as its files', icon: FolderTree, view: ProjectView },
   { id: 'build', label: 'Build', formal: 'Everything it takes to build the robot: buy, make, the circuit boards, assemble, the apps that go with it', icon: Factory, view: BuildView },

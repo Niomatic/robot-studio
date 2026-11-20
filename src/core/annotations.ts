@@ -126,7 +126,7 @@ export function nextAnnotationId(notes: Annotation[]): string {
   return `AN${top + 1}`;
 }
 
-const PLACE_NAMES: Record<Workspace, string> = { assembly: 'Robot', controls: 'Robot', motion: 'Motion', schematic: 'Schematic', pcb: 'PCB', code: 'Code', mechanical: 'Parts', project: 'Project', build: 'Build' };
+const PLACE_NAMES: Record<Workspace, string> = { assembly: 'Robot', controls: 'Robot', motion: 'Motion', schematic: 'Schematic', pcb: 'PCB', code: 'Code', ai: 'AI', mechanical: 'Parts', project: 'Project', build: 'Build' };
 export const annotationPlaceName = (place: Workspace): string => PLACE_NAMES[place] ?? place;
 
 /** Where a note is, in words: "Robot › M3 · DS3218 digital servo". */

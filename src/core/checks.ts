@@ -5,6 +5,7 @@ import { boardIssues } from './boardChecks';
 import { boardRobotIssues } from './boardModule';
 import { computeIssues } from './computeBudget';
 import { codegenIssues } from './codegen/checks';
+import { aiModelIssues } from './ai/checks';
 import { drawingIssues } from './drawing/checks';
 import { makingIssues } from './making';
 import { processIssues } from './processChecks';
@@ -139,6 +140,7 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
   // What a computer is asked to carry against what its maker says it can (brief 217, L1).
   issues.push(...computeIssues(project, lookup));
   issues.push(...codegenIssues(project, lookup));
+  issues.push(...aiModelIssues(project));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);
 }

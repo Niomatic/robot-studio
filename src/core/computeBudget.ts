@@ -1,4 +1,5 @@
 import { acceleratorMemory, isComputer, type ComputeNeed, type ComputeProfile, type StatedFigure } from './compute';
+import { modelNeeds } from './ai/models';
 import { electricalView, type NetFacts } from './electricalReview';
 import type { Finding } from './rules';
 import { runRules, type Rule } from './rules';
@@ -211,5 +212,5 @@ export function computeBudget(project: Project, lookup: ModuleLookup, needs: Rec
 
 /** The budget as design issues, for the checks that run after every change (core/checks.ts). */
 export function computeIssues(project: Project, lookup: ModuleLookup): Issue[] {
-  return computeBudget(project, lookup).issues.map((issue) => ({ severity: issue.severity, code: issue.rule, message: issue.message, parts: issue.parts, ...(issue.nets?.[0] ? { net: issue.nets[0] } : {}) }));
+  return computeBudget(project, lookup, modelNeeds(project)).issues.map((issue) => ({ severity: issue.severity, code: issue.rule, message: issue.message, parts: issue.parts, ...(issue.nets?.[0] ? { net: issue.nets[0] } : {}) }));
 }

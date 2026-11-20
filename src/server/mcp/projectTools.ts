@@ -63,7 +63,7 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
 
   // Each place keeps its own history (brief 191); without a place, the latest change of any.
   const scopeInput = { scope: z.string().optional().describe('Whose history: assembly (the Robot place), motion, schematic, pcb, code, mechanical (Parts), project, build, edit:assembly:<id> / edit:part:<id> (an editor of its own), or edit:drawing:<moduleId> (the drawing of a made part). Left out: the latest change of any place') };
-  const scopeOf = (scope?: string) => { if (scope !== undefined && !isHistoryScope(scope)) throw new Error(`"${scope}" is no place\'s history: assembly, motion, schematic, pcb, code, mechanical, project, build, edit:assembly:<id>, edit:part:<id> or edit:drawing:<moduleId>.`); return scope; };
+  const scopeOf = (scope?: string) => { if (scope !== undefined && !isHistoryScope(scope)) throw new Error(`"${scope}" is no place\'s history: assembly, motion, schematic, pcb, code, ai, mechanical, project, build, edit:assembly:<id>, edit:part:<id> or edit:drawing:<moduleId>.`); return scope; };
   tool('undo', { description: 'Undo the last change to the project (yours or the user\'s). Each place keeps its own history: name scope for the last change of one place; only what that change touched goes back, and it is refused, with the place in the way, when another place changed the same thing since.', write: true, input: scopeInput }, ({ scope }) => ({ undone: store.undo('mcp', scopeOf(scope)) }));
   tool('redo', { description: 'Redo the last undone change — of one place when scope is named, else the last undone of any.', write: true, input: scopeInput }, ({ scope }) => ({ redone: store.redo('mcp', scopeOf(scope)) }));
 }

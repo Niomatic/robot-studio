@@ -1,4 +1,6 @@
 import { extensionPath } from '../extensions';
+import { modelPath } from '../ai/models';
+import type { AiModel } from '../ai/types';
 import { joints } from '../joints';
 import { SCHEMATIC_IMAGE_EXTENSION, schematicImageBytes } from '../schematicAppearanceImage';
 import { motionDuration } from '../motion';
@@ -147,6 +149,11 @@ export function packProject({ project, library, generator }: PackInput): Package
   keys('extensions/extensions.json', 'extensions', 'Apps & tools', ['extensions'], count(extensions.length, 'extension'));
   place();
   for (const e of extensions) for (const file of e.files) add({ path: extensionPath(e.id, file), holds: 'file', kind: 'extension-file', title: file.slice(file.lastIndexOf('/') + 1), id: e.id });
+
+  // ── AI models (brief 220): what each is and where it runs, and its files as they are on disk ──
+  const aiModels = (Array.isArray(loose.aiModels) ? loose.aiModels : []) as AiModel[];
+  keys('ai/models.json', 'ai', 'AI models', ['aiModels'], count(aiModels.length, 'model'));
+  for (const m of aiModels) for (const file of m.files) add({ path: modelPath(m.id, file.path), holds: 'file', kind: 'model-file', title: file.path.slice(file.path.lastIndexOf('/') + 1), id: m.id });
 
   // ── modules: the designs of this project, then its copy of the standard parts it uses ──
   const assets = new Map<string, string>();

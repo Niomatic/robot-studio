@@ -7,6 +7,7 @@
 
 import type { DrawingSetup } from './drawing/setup';
 import type { ComputeProfile } from './compute';
+import type { AiModel } from './ai/types';
 import type { Annotation } from './annotations';
 import type { DeployTarget } from './deploy';
 import type { SolidDef } from './solid';
@@ -799,6 +800,8 @@ export interface Project {
   connections?: Connection[];
   /** Apps and tools made for this robot that run on a computer (brief 133). Optional: most projects have none. */
   extensions?: Extension[];
+  /** The robot's AI models (brief 220): what the AI place makes and manages. Their files are on disk, in ai/models/<id>/. */
+  aiModels?: AiModel[];
   /** How the robot is put together, step by step, as its designer wrote it (brief 174); absent = only the outline the design gives. */
   assemblySteps?: AssemblyStep[];
   pcb: Pcb;
@@ -863,9 +866,9 @@ export interface BomLine {
   manufacturing?: Manufacturing;
 }
 
-export type Workspace = 'assembly' | 'motion' | 'controls' | 'schematic' | 'pcb' | 'code' | 'mechanical' | 'project' | 'build';
+export type Workspace = 'assembly' | 'motion' | 'controls' | 'schematic' | 'pcb' | 'code' | 'ai' | 'mechanical' | 'project' | 'build';
 
-export const WORKSPACES: Workspace[] = ['assembly', 'motion', 'controls', 'schematic', 'pcb', 'code', 'mechanical', 'project', 'build'];
+export const WORKSPACES: Workspace[] = ['assembly', 'motion', 'controls', 'schematic', 'pcb', 'code', 'ai', 'mechanical', 'project', 'build'];
 
 /** The window's colours. */
 export type Theme = 'dark' | 'light';

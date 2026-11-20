@@ -113,6 +113,7 @@ async function main(): Promise<void> {
     d356: [{ name: 'IPC-D-356 netlist', extensions: ['d356', 'ipc'] }],
     // A printer's or a mill's program, to simulate (brief 211).
     gcode: [{ name: 'G-code', extensions: ['gcode', 'gco', 'g', 'nc', 'ngc', 'tap', 'cnc', 'gc'] }],
+    model: [{ name: 'AI model', extensions: ['onnx', 'safetensors', 'gguf', 'tflite', 'pt', 'pth', 'ckpt', 'bin', 'engine', 'plan'] }, { name: 'Any file', extensions: ['*'] }],
   };
   server = await startServer({
     dataDir: app.getPath('userData'),

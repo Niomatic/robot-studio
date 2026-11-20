@@ -12,7 +12,7 @@ export interface BackgroundJob {
   startedAt: number;
   cancellable: boolean;
   /** The place of the window it belongs to. */
-  place?: 'robot' | 'motion' | 'schematic' | 'pcb' | 'code' | 'parts' | 'project' | 'build';
+  place?: 'robot' | 'motion' | 'schematic' | 'pcb' | 'code' | 'ai' | 'parts' | 'project' | 'build';
 }
 
 /** A job that ends this quickly is not worth a flicker at the foot of the window. */

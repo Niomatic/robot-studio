@@ -39,7 +39,7 @@ export function useAnnotatePlace(place: Workspace, handlers: PlaceHandlers): voi
 
 export const handlersOf = (place: Workspace): PlaceHandlers | undefined => places.get(place === 'controls' ? 'assembly' : place)?.current;
 
-const PLACE_LABELS: Record<Workspace, string> = { assembly: 'The robot', controls: 'The robot', motion: 'Motion', schematic: 'The schematic', pcb: 'The PCB', code: 'The code', mechanical: 'Parts', project: 'The project', build: 'Building the robot' };
+const PLACE_LABELS: Record<Workspace, string> = { assembly: 'The robot', controls: 'The robot', motion: 'Motion', schematic: 'The schematic', pcb: 'The PCB', code: 'The code', ai: 'The AI models', mechanical: 'Parts', project: 'The project', build: 'Building the robot' };
 
 const partLabel = (project: Project, ids: string[]): string => {
   const named = ids.map((id) => project.parts.find((part) => part.id === id)).filter((part): part is Project['parts'][number] => !!part);

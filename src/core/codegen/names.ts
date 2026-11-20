@@ -11,7 +11,7 @@ export type CodeLanguage = 'c' | 'python';
 /** A Linux computer is programmed in Python; a microcontroller in C++ (an Arduino sketch). */
 export const languageOf = (def: ModuleDef): CodeLanguage => (def.programmable?.platform === 'linux' ? 'python' : 'c');
 
-export type GeneratedId = 'pins' | 'robot' | 'motions';
+export type GeneratedId = 'pins' | 'robot' | 'motions' | 'ai';
 
 export interface GeneratedKind {
   id: GeneratedId;
@@ -36,6 +36,7 @@ export const GENERATED: readonly GeneratedKind[] = [
     from: 'the design',
   },
   { id: 'motions', file: { c: 'robot_motions.h', python: 'robot_motions.py' }, title: 'Motions', what: 'Every motion as a table of joint values over time, in the order of the robot model', follows: 'the motions', from: 'the motions' },
+  { id: 'ai', file: { c: 'robot_ai.h', python: 'robot_ai.py' }, title: 'AI models', what: 'The AI models that run on this board: where each one\'s file is beside the code, what it reads and what it gives', follows: 'the AI place', from: 'the AI place' },
 ];
 
 export interface GeneratedName {

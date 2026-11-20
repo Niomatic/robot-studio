@@ -11,7 +11,7 @@ import type { Workspace } from './types';
 /** A place's history: a place of the window (`controls` is the Robot place's), or an editor of its own (`edit:assembly:<id>`, `edit:part:<id>`). */
 export type HistoryScope = string;
 
-const PLACE_NAMES: Record<string, string> = { assembly: 'Robot', motion: 'Motion', schematic: 'Schematic', pcb: 'PCB', code: 'Code', mechanical: 'Parts', project: 'Project', build: 'Build' };
+const PLACE_NAMES: Record<string, string> = { assembly: 'Robot', motion: 'Motion', schematic: 'Schematic', pcb: 'PCB', code: 'Code', ai: 'AI', mechanical: 'Parts', project: 'Project', build: 'Build' };
 
 /** The history a place keeps: the Robot place's for its control mode. */
 export const placeScope = (workspace: Workspace): HistoryScope => workspace === 'controls' ? 'assembly' : workspace;
@@ -36,6 +36,7 @@ export function scopeOfCommand(command: Command): HistoryScope {
   if (type.startsWith('firmware.')) return 'code';
   if (type.startsWith('motion.')) return 'motion';
   if (type.startsWith('extension.')) return 'build';
+  if (type.startsWith('ai.')) return 'ai';
   if (type.startsWith('project.')) return 'project';
   return 'assembly';
 }

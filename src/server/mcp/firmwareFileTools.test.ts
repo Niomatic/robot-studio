@@ -26,10 +26,10 @@ it('gives an agent the robot as a controller\'s program needs it, and the files 
 
   const listed = call('list_firmware').find((c: any) => c.partId === mcu);
   expect(listed.generated).toBe('pins.h');
-  expect(listed.generatedFiles.map((g: any) => g.path)).toEqual(['pins.h', 'robot_model.h', 'robot_motions.h']);
+  expect(listed.generatedFiles.map((g: any) => g.path)).toEqual(['pins.h', 'robot_model.h', 'robot_motions.h', 'robot_ai.h']);
 
   const model = call('get_code_model', { partId: mcu });
-  expect(model.files.map((f: any) => f.path)).toEqual(['pins.h', 'robot_model.h', 'robot_motions.h']);
+  expect(model.files.map((f: any) => f.path)).toEqual(['pins.h', 'robot_model.h', 'robot_motions.h', 'robot_ai.h']);
   expect(model.joints).toEqual([expect.objectContaining({ index: 0, name: 'Pan', ident: 'PAN', min: -80, max: 80, parent: -1, actuator: servo, drive: { via: 'pin', pin: 'D13', define: 'PIN_PAN', gpio: '13' }, travel_deg: 180 })]);
   expect([model.commanded, model.driven]).toEqual([1, 1]);
   expect(() => call('get_code_model', { partId: servo })).toThrow(/not a programmable controller/);

@@ -1,4 +1,5 @@
 import { generatePinMap } from '../pinmap';
+import { aiFile } from './aiFile';
 import type { ModuleDef, ModuleLookup, PartInstance, Project } from '../types';
 import { codeModel } from './model';
 import { motionsFile } from './motionsFile';
@@ -30,6 +31,7 @@ const GENERATORS: Record<GeneratedId, (c: Context) => string> = {
   pins: (c) => generatePinMap(c.project, c.lookup, c.part.id),
   robot: (c) => robotFile(codeModel(c.project, c.lookup, c.part.id), controllerName(c), c.language),
   motions: (c) => motionsFile(c.project, controllerName(c), c.language),
+  ai: (c) => aiFile(c.project, c.part.id, controllerName(c), c.language),
 };
 
 export interface GeneratedFile extends GeneratedName {

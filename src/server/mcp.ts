@@ -8,6 +8,8 @@ import type { BoardRobotService } from './board/BoardRobot';
 import type { BuildService } from './build/BuildService';
 import type { DiagnosticsService } from './diagnostics/DiagnosticsService';
 import type { ExtensionService } from './extensions/ExtensionService';
+import type { ModelHub } from './ai/ModelHub';
+import type { ModelService } from './ai/ModelService';
 import type { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import type { MotionSweep } from './diagnostics/MotionSweep';
 import type { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
@@ -36,6 +38,7 @@ import { registerAnalysisTools } from './mcp/analysisTools';
 import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerBuildTools } from './mcp/buildTools';
 import { registerAddonTools } from './mcp/addonTools';
+import { registerAiTools } from './mcp/aiTools';
 import { registerSlicerTools } from './mcp/slicerTools';
 import { registerGcodeTools } from './mcp/gcodeTools';
 import { registerWorkshopTools } from './mcp/workshopTools';
@@ -165,6 +168,9 @@ export interface McpContext {
   runs?: RunService;
   /** The apps and tools made for this robot: their files in the project folder, and running them. */
   extensions?: ExtensionService;
+  /** The robot's AI models and the hub they can be taken from (brief 220). */
+  models?: ModelService;
+  modelHub?: ModelHub;
   /** The library packages a person added, and their sources; absent in tests that build a context without them. */
   libraries?: LibraryService;
   /** The add-ons of this computer (brief 200); set once the server has made it. */
@@ -288,6 +294,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPhysicsTools(tool, ctx);
   registerNetTools(tool, ctx, run);
   registerFirmwareFileTools(tool, ctx, run);
+  if (ctx.models) registerAiTools(tool, ctx, ctx.models, ctx.modelHub, run);
   registerLanguageTools(tool, ctx, run);
   registerFirmwareTools(tool, ctx, run);
   if (ctx.serial) registerSerialTools(tool, ctx.serial);

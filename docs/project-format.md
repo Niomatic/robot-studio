@@ -44,6 +44,9 @@ when the two disagree, fix the code or change this document in the same change.
     extensions.json              the apps and tools made for this robot: what each is, what its buttons start, its files
     <extension id>.png           an extension's picture, when it has one (also .jpg, .webp)
     <extension id>/…             that extension's files, as they are (remote.py, web/index.html, flash.exe …)
+  ai/
+    models.json                  the robot's AI models: what each is, where it came from, what it reads and gives, the computer it runs on
+    models/<model id>/…          that model's files, as they are (policy.onnx, config.json, tokenizer.json …)
   custom/
     <module id>.json             a part designed for this robot, to be made
   library/
@@ -61,6 +64,7 @@ when the two disagree, fix the code or change this document in the same change.
 | `controls/` | What the robot can be told, and by which way. | |
 | `agent/` | What was asked of the AI agent in the window: the person's notes, each on what it is about. | Notes are messages, not design: no Undo takes them back. |
 | `extensions/` | Apps and tools made for this robot that run on a computer, not on its boards: a control panel, the installer of one board, a script that builds its system image. | One folder per extension, named by its id. Its files are kept as they are: a save never rewrites them. |
+| `ai/` | The robot's AI models (the AI place): every trained network the robot runs. Made and managed apart from the code, which only uses them. | `models.json` is the list; one folder per model under `models/`, named by its id, with its files kept as they are. All the models of a project together are at most 768 MB: a project is exported as one plain zip. |
 | `custom/` | Parts designed here and made: features, material, process, ports. A circuit board that is in the robot is here too, as the module its PCB makes (`board.<id>.json`, marked `"board": { "id", "source" }`): it is written by the app from the PCB and never edited by hand (brief 181). | One file per design. |
 | `library/` | Standard parts bought: specs, shape, pins, ports. A copy of each one the robot uses. | One file per module, in a folder per category. |
 | `assets/` | Binary sources other files refer to. | Named by content; never edited. |
@@ -179,7 +183,7 @@ An entry of `files`:
 | `code` | Text: one source file. | appends it to that controller's files. |
 | `asset` | Bytes. | keeps it where the files that name it can find it. |
 | `image` | Bytes: a PNG, JPEG or WebP picture. `id` says whose (`part:U1`, `board:PCB1`, `group:modules`, `extension:remote`). | an appearance — or an extension — that names it by `"image": "<path>"` gets the picture back as its `imageDataUrl`; a picture named but not listed is an error. |
-| `file` | Bytes: one file of an extension, at `extensions/<id>/<its path>`. `id` is the extension. | leaves it where it is. `extensions.json` lists the same file by its path inside the extension; when it is missing, the button that starts it says so and the rest of the project opens. |
+| `file` | Bytes: one file of an extension, at `extensions/<id>/<its path>` (`id` is the extension), or one file of an AI model, at `ai/models/<id>/<its path>` (`kind` is `model-file`, `id` the model). | leaves it where it is. `extensions.json` lists the same file by its path inside the extension; when it is missing, the button that starts it says so and the rest of the project opens. |
 
 So a part is described in one place per concern, always by its id: what and where it is
 in `mechanical/assembly.json`, its symbol in `electrical/schematic/sheet.json`, its route
@@ -352,6 +356,20 @@ projects folder, named after the file, and the project is that folder from then 
 **Not in the package:** anything derived (display meshes, build output, exported
 fabrication files), anything about the window (selection, theme, undo history), and
 anything about one computer (which Python it runs with, which extensions it may run).
+
+### AI models
+
+`ai/models.json` holds the project key `aiModels`, a list. Each model: `id` (2–40 lowercase letters, digits or `-`; it names
+the model's folder), `name`, `task` (`policy`, `vision`, `language`, `speech`, `other`), `origin` (`{ "kind": "file", "name" }`
+for a file brought in from a computer — its name, never its path — or `{ "kind": "hub", "hub": "huggingface", "repo", "revision" }`),
+`files` (each `{ path, bytes, sha256? }`, the path inside `ai/models/<id>/`), `main` (the file that is the model itself) and
+`format` (`onnx`, `safetensors`, `gguf`, `tflite`, `pytorch`, `tensorrt`, `other`). What Robot Studio read from the file is kept
+beside it — `inputs` and `outputs` (each `{ name, dtype, shape }`, a size that is not fixed written as its name or `"?"`),
+`parameters`, `precision`, `producer`, `opset`, `architecture`, `missing` (files an ONNX model names for its weights that are
+not among its files) — and is read again from the file, never trusted over it. `runsOn` is the id of the part that runs the
+model; `needs` (`memory_GB`, `accelerator_memory_GB`, `performance`) is what it is stated to take of that computer.
+`description`, `license`, `notes` and `addedAt` are optional. The files are bytes on disk: a save never rewrites them, and they
+are not in the undo history. Nothing of training is kept in a project yet.
 
 ## 5. Older projects
 

@@ -28,6 +28,8 @@ const KINDS: Record<string, { label: string; place?: Workspace }> = {
   connections: { label: 'Connections', place: 'controls' },
   extensions: { label: 'Apps & tools', place: 'build' },
   'extension-file': { label: 'File of an app', place: 'build' },
+  ai: { label: 'AI models', place: 'ai' },
+  'model-file': { label: 'File of an AI model', place: 'ai' },
   custom: { label: 'Custom part', place: 'mechanical' },
   library: { label: 'Standard part' },
   model: { label: 'Imported model' },

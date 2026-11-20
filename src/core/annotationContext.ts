@@ -21,6 +21,7 @@ const PLACE_WHAT: Record<Workspace, string> = {
   schematic: 'the schematic: what is connected to what',
   pcb: 'the circuit board: footprints and copper',
   code: 'the code of the robot\'s controllers',
+  ai: 'the robot\'s AI models: what each is and where it runs',
   mechanical: 'the design of custom parts',
   project: 'the project\'s files',
   build: 'what it takes to build the robot',

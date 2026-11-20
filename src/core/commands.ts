@@ -5,6 +5,7 @@ import { applyBoardCommand, type BoardCommand } from './commands/boards';
 import { applyBoardRobotCommand, pruneBoardModules, type BoardRobotCommand } from './commands/boardRobot';
 import { applyControlCommand, type ControlCommand } from './commands/controls';
 import { applyExtensionCommand, type ExtensionCommand } from './commands/extensions';
+import { applyAiCommand, type AiCommand } from './commands/ai';
 import { applyAssemblyStepsCommand, pruneAssemblySteps, type AssemblyStepsCommand } from './commands/assemblySteps';
 import { applyFirmwareCommand, type FirmwareCommand } from './commands/firmware';
 import { applyGroupCommand, type GroupCommand } from './commands/groups';
@@ -47,6 +48,7 @@ import { addDesignBlock, placeDesignBlock, type DesignBlockCommand } from './com
 import { writeSchematic, type SchematicWriteCommand } from './commands/schematicWrite';
 import { pruneControls } from './controls';
 import { pruneExtensions } from './extensions';
+import { pruneAiModels } from './ai/models';
 import { pruneMotions } from './motion';
 import { pruneRoutes } from './routes';
 import { prunePcbRoutingReferences } from './pcbRoutingReferences';
@@ -60,7 +62,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = AnnotationCommand | AssemblyCommand | AssemblyStepsCommand | BoardCommand | BoardRobotCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | DrawingCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand | SchematicWriteCommand;
+export type Command = AiCommand | AnnotationCommand | AssemblyCommand | AssemblyStepsCommand | BoardCommand | BoardRobotCommand | ControlCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | DrawingCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand | SchematicWriteCommand;
 
 export type CommandType = Command['type'];
 
@@ -282,6 +284,10 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
     case 'extension.remove':
       result = applyExtensionCommand(p, cmd, lookup);
       break;
+    case 'ai.model.set':
+    case 'ai.model.remove':
+      result = applyAiCommand(p, cmd, lookup);
+      break;
 
     case 'part.group':
       result = applyGroupCommand(p, cmd, lookup);
@@ -313,6 +319,8 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
   pruneControls(p);
   // An extension forgets the board or control it was for when that goes; its files stay.
   pruneExtensions(p);
+  // A model forgets the computer it ran on when that part goes; the model and its files stay.
+  pruneAiModels(p);
   // A written assembly step forgets the parts that are gone (brief 174).
   pruneAssemblySteps(p);
   // A wire goes when the parts it was tied to go.

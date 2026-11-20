@@ -1,0 +1,157 @@
+import { z } from 'zod';
+import { AI_FOLDER, AI_FORMATS, AI_FORMAT_INFO, AI_TASKS, AI_TASK_INFO, MAX_AI_BYTES, MAX_AI_MODELS, MAX_AI_MODEL_FILES, aiModelOf, bytesText, modelHosts } from '@core/ai/models';
+import type { Command } from '@core/commands';
+import type { ModelHub } from '../ai/ModelHub';
+import type { ModelService } from '../ai/ModelService';
+import type { McpContext, ToolRegistrar } from '../mcp';
+import { settleWithin } from './settle';
+
+const task = z.enum(AI_TASKS as [string, ...string[]]).describe(AI_TASKS.map((t) => `${t}: ${AI_TASK_INFO[t].what}`).join('. '));
+const needs = z
+  .object({
+    memory_GB: z.number().positive().nullable().optional().describe('Memory it takes when it runs'),
+    accelerator_memory_GB: z.number().positive().nullable().optional(),
+    performance: z.object({ value: z.number().positive(), unit: z.string(), basis: z.string().optional() }).strict().nullable().optional().describe('A rate of work as the computer\'s maker would state it; met only by a figure of the same unit and basis'),
+  })
+  .strict();
+
+/**
+ * MCP tools of the AI place (brief 220): the robot's AI models — brought in from this computer or from a model hub,
+ * read, put on a computer of the robot. Making a model's weights is this side's; code only uses the model.
+ */
+export function registerAiTools(tool: ToolRegistrar, ctx: McpContext, models: ModelService, hub: ModelHub | undefined, run: (cmd: Command) => Record<string, unknown>): void {
+  const { approvals, store } = ctx;
+
+  tool(
+    'list_ai_models',
+    {
+      description:
+        "The robot's AI models — the AI place of the window: every neural network the robot runs (a walking policy, a vision model, a language or vision-language-action model, speech), each with where it came from, its files in the project, what its file says it reads and gives (inputs and outputs with their shapes), how large it is, and which computer of the robot it runs on. Models are made and managed here; the code of a board only uses them: read_firmware robot_ai.py (robot_ai.h on a microcontroller) is the generated file that names the models on that board, their files beside the code and their tensors. Also the rules: where files go, which formats are read, what a model may run on.",
+    },
+    () => ({
+      models: models.list(),
+      rules: {
+        folder: `${store.folderPath.replace(/\\/g, '/')}/${AI_FOLDER}/models/<id>/`,
+        tasks: Object.fromEntries(AI_TASKS.map((t) => [t, AI_TASK_INFO[t].what])),
+        formats: Object.fromEntries(AI_FORMATS.map((f) => [f, `${AI_FORMAT_INFO[f].what}${AI_FORMAT_INFO[f].read ? ' — read by Robot Studio' : ' — kept as it is, not read'}`])),
+        limits: `${MAX_AI_MODELS} models, ${MAX_AI_MODEL_FILES} files a model, ${bytesText(MAX_AI_BYTES)} for all the models of a project together (a project is exported as one file).`,
+        runsOn: modelHosts(store.project, store.lookup).map((part) => ({ id: part.id, name: part.name, module: store.lookup(part.moduleId)?.name })),
+        deployed: 'When the code of the computer a model runs on is run or deployed, the model\'s files are copied beside it, under models/<id>/ — the paths robot_ai.py names.',
+      },
+    }),
+  );
+
+  tool(
+    'import_ai_model',
+    {
+      description:
+        `Bring a model into the project from files on this computer — a model somebody trained or downloaded. Give "files" (each with "from", the absolute path; "as" renames it inside the model) or "folder" (every file in it). Bring the file that is the model (${AI_FORMATS.filter((f) => f !== 'other').join(', ')}) and what is needed to load it (config.json, a tokenizer, a policy's .yaml, the .onnx_data file of an ONNX model whose weights are beside it). Robot Studio copies them into ${AI_FOLDER}/models/<id>/, reads what the model says of itself and records it. With the id of a model that exists, the files are added to it. Waits for the person's approval: the files become part of the project, where they can be read back. Then say what it is (task), and put it on its computer with set_ai_model runsOn.`,
+      write: true,
+      input: {
+        id: z.string().optional().describe('Names the model and its folder: lowercase letters, digits and "-". Left out, it is made from the name'),
+        name: z.string().optional(),
+        task: task.optional(),
+        description: z.string().optional(),
+        license: z.string().optional(),
+        files: z.array(z.object({ from: z.string().min(1), as: z.string().optional() }).strict()).optional(),
+        folder: z.string().optional(),
+        runsOn: z.string().optional().describe('The computer of the robot it runs on, by id or name'),
+      },
+    },
+    async (a) => {
+      const copied = [...(a.files ?? []).map((f) => f.from), ...(a.folder !== undefined ? [`${a.folder} (the whole folder)`] : [])];
+      if (!copied.length) throw new Error('Give the model its files: "files" (each with "from") or "folder".');
+      const work = approvals
+        .require('files', `Bring in the model ${a.name ?? a.id ?? ''}`.trim(), `An agent wants to copy from this computer into the project's ${AI_FOLDER}/models folder: ${copied.slice(0, 6).join(', ')}${copied.length > 6 ? ` and ${copied.length - 6} more` : ''}. They become part of the project as an AI model, where the agent can read them back.`)
+        .then(() => models.add(a as never, 'mcp'));
+      return settleWithin(work, 'Bringing the model in', 'list_ai_models');
+    },
+  );
+
+  tool(
+    'set_ai_model',
+    {
+      description:
+        'Change what a model is, or put it on a computer: its name, task, description, licence, notes; runsOn — the part of the robot that runs it, a programmed board or an AI computer (list_ai_models → rules.runsOn; null takes it off); needs — what it takes of that computer when that is known (memory_GB, accelerator_memory_GB, a rate of work), which the compute budget holds the computer to (check_compute_budget, and the design checks). Without stated needs the budget takes the size of its weights as the least memory — say the real figure when you know it, with where it comes from in notes. The model\'s files are not changed here (import_ai_model, download_hub_model).',
+      write: true,
+      input: {
+        id: z.string().describe('The model, by id or name'),
+        name: z.string().optional(),
+        task: task.optional(),
+        description: z.string().nullable().optional(),
+        license: z.string().nullable().optional(),
+        runsOn: z.string().nullable().optional(),
+        needs: needs.nullable().optional(),
+        notes: z.string().nullable().optional(),
+      },
+    },
+    (a) => run({ type: 'ai.model.set', ...a, id: aiModelOf(store.project, a.id).id } as Command),
+  );
+
+  tool(
+    'reread_ai_model',
+    { description: 'Read a model\'s files again as they are in the project folder now — after one was replaced on disk: sizes, inputs, outputs and parameters are taken afresh.', write: true, input: { id: z.string() } },
+    (a) => models.reread(a.id, 'mcp'),
+  );
+
+  tool(
+    'remove_ai_model',
+    {
+      description: 'Take a model out of the project (by id or name). Its files stay in the project folder, so Undo brings it back whole; deleteFiles also deletes them from disk, which cannot be undone.',
+      write: true,
+      input: { id: z.string(), deleteFiles: z.boolean().optional() },
+    },
+    (a) => models.remove(a.id, !!a.deleteFiles, 'mcp'),
+  );
+
+  if (!hub) return;
+
+  tool(
+    'search_model_hub',
+    {
+      description:
+        'Search Hugging Face for a model, the most downloaded first: by words of its name or publisher, and optionally by what the hub says it is for (pipeline: "robotics", "reinforcement-learning", "object-detection", "depth-estimation", "image-segmentation", "automatic-speech-recognition", "image-text-to-text" …). Each hit says its repository, task and whether it is gated (its publisher asks for an account\'s agreement — Robot Studio signs in to no account, so a gated model is brought in by the person as files). Then get_hub_model for its files.',
+      input: { query: z.string().describe('Words to look for; may be empty when pipeline is given'), pipeline: z.string().optional(), limit: z.number().int().min(1).max(50).optional() },
+    },
+    async (a) => ({ models: await hub.search(a.query, a.pipeline, a.limit) }),
+  );
+
+  tool(
+    'get_hub_model',
+    {
+      description:
+        'One model of Hugging Face ("publisher/name"): its exact revision, licence, tags, every file with its size, and the files usually wanted (suggested: the model itself — ONNX first, since it carries its own inputs and outputs — and the small files that say how to load it). Read its licence before proposing it: a non-commercial licence binds the robot it runs on. Prefer a variant whose size fits the computer it will run on (a quantised file where the repository has one).',
+      input: { repo: z.string() },
+    },
+    async (a) => {
+      const info = await hub.repo(a.repo);
+      return { ...info, files: info.files.map((f) => ({ path: f.path, size: bytesText(f.bytes), bytes: f.bytes })) };
+    },
+  );
+
+  tool(
+    'download_hub_model',
+    {
+      description:
+        `Download a model of Hugging Face into the project: the files named (get_hub_model lists them; left out, its suggested files), each checked against the size and checksum the hub states, then read and recorded with where it came from and at which revision. Waits for the person's approval every time — it downloads from the Internet. At most ${bytesText(MAX_AI_BYTES)} for all models of the project together: take a smaller or quantised variant of a large model. The download is a background job; when this answers "pending", list_ai_models shows the model once it has arrived (list_background_jobs shows how far it is).`,
+      write: true,
+      input: {
+        repo: z.string(),
+        files: z.array(z.string()).max(MAX_AI_MODEL_FILES).optional(),
+        id: z.string().optional(),
+        name: z.string().optional(),
+        task: task.optional(),
+        runsOn: z.string().optional(),
+      },
+    },
+    async (a) => {
+      const info = await hub.repo(a.repo);
+      const wanted = a.files?.length ? a.files : info.suggested;
+      const bytes = wanted.reduce((sum, path) => sum + (info.files.find((f) => f.path === path)?.bytes ?? 0), 0);
+      const work = approvals
+        .require('install', `Download the model ${info.repo}`, `An agent wants to download ${wanted.length} file${wanted.length === 1 ? '' : 's'} (${bytesText(bytes)}) of ${info.repo} from huggingface.co into the project: ${wanted.slice(0, 6).join(', ')}${wanted.length > 6 ? ` and ${wanted.length - 6} more` : ''}.${info.license ? ` Its licence: ${info.license}.` : ' It states no licence.'}`)
+        .then(() => hub.download(a as never, 'mcp'));
+      return settleWithin(work, 'Downloading the model', 'list_ai_models');
+    },
+  );
+}

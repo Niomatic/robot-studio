@@ -149,12 +149,12 @@ describe('the generated files (package C4)', () => {
   it('are named by the controller\'s language and cannot be written by hand', () => {
     const t = robot();
     const names = (id: string) => generatedNames(t.lookup(t.project.parts.find((p) => p.id === id)!.moduleId)!).map((g) => g.path);
-    expect(names(t.mcu)).toEqual(['pins.h', 'robot_model.h', 'robot_motions.h']);
-    expect(names(t.pi)).toEqual(['pins.py', 'robot_model.py', 'robot_motions.py']);
+    expect(names(t.mcu)).toEqual(['pins.h', 'robot_model.h', 'robot_motions.h', 'robot_ai.h']);
+    expect(names(t.pi)).toEqual(['pins.py', 'robot_model.py', 'robot_motions.py', 'robot_ai.py']);
     expect(isGeneratedPath(t.lookup('test.mcu'), 'robot_model.h')).toBe(true);
     expect(isGeneratedPath(t.lookup('test.mcu'), 'robot_model.py')).toBe(false);
     expect(isGeneratedPath(t.lookup('test.servo'), 'pins.h')).toBe(false);
-    for (const path of ['pins.h', 'robot_model.h', 'robot_motions.h']) {
+    for (const path of ['pins.h', 'robot_model.h', 'robot_motions.h', 'robot_ai.h']) {
       expect(() => t.run({ type: 'firmware.write', partId: t.mcu, path, content: 'x' })).toThrow(/is generated from .* and cannot be written/);
     }
     // A name that is natural for a file of one's own stays free.
@@ -222,8 +222,8 @@ describe('the generated files (package C4)', () => {
   it('go into the sketch with the controller\'s own files, and follow the design', () => {
     const t = robot();
     t.run({ type: 'firmware.write', partId: t.mcu, path: 'main.ino', content: '#include "robot_model.h"\nvoid setup() {}\nvoid loop() {}\n' });
-    expect(buildSketch(t.project, t.lookup, t.mcu).files.map((f) => f.path)).toEqual(['main.ino', 'pins.h', 'robot_model.h', 'robot_motions.h']);
-    expect(withGenerated(t.project, t.lookup, t.mcu, [{ path: 'pins.h', content: '// an older project\'s own' }]).map((f) => [f.path, f.content.length < 40])).toEqual([['pins.h', true], ['robot_model.h', false], ['robot_motions.h', false]]);
+    expect(buildSketch(t.project, t.lookup, t.mcu).files.map((f) => f.path)).toEqual(['main.ino', 'pins.h', 'robot_model.h', 'robot_motions.h', 'robot_ai.h']);
+    expect(withGenerated(t.project, t.lookup, t.mcu, [{ path: 'pins.h', content: '// an older project\'s own' }]).map((f) => [f.path, f.content.length < 40])).toEqual([['pins.h', true], ['robot_model.h', false], ['robot_motions.h', false], ['robot_ai.h', false]]);
     // The same project gives the same text without working it out again; a changed design gives a new one.
     const first = generatedFiles(t.project, t.lookup, t.mcu);
     expect(generatedFiles(t.project, t.lookup, t.mcu)[1].content).toBe(first[1].content);
