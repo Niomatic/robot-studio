@@ -84,4 +84,22 @@ const airTube = builtin({
   geometry: piece(6, '#3b7dd8'),
 });
 
-export const WIRES: ModuleDef[] = [...SIZES.map(single), ...SIZES.filter(([gauge]) => gauge <= 20).map(pair), servoLead, airTube];
+/**
+ * The official camera cable from a camera's 15-way connector to the 22-way one of a Raspberry Pi 5, a Pi Zero or a Jetson kit
+ * (brief 217): what joins a camera to its computer. Pitch and end widths are those of Raspberry Pi's drawing of the display
+ * cable of the same form (RP-008145-DS-1); its PCN 36 says the camera cables are 11.5 mm wide for most of their length since
+ * August 2025. Sold 200, 300 and 500 mm long (its product page).
+ */
+const cameraCable = builtin({
+  id: 'wire.fpc.camera-15-22',
+  name: 'Camera cable, 15-way to 22-way (standard to mini)',
+  domain: 'mechanical',
+  category: 'wire',
+  subcategory: 'Camera cable',
+  description: 'The shielded flat cable from a CSI camera\'s 15-way connector (1 mm pitch) to the 22-way one (0.5 mm pitch) of a Raspberry Pi 5, a Pi Zero, or a Jetson developer kit: 16 mm wide at its 15-way end, 11.5 mm at its 22-way end and along most of it. Raspberry Pi sells it 200, 300 and 500 mm long and states no bend radius: the 3 mm here is a rule of thumb for such a thin ribbon — never crease it. Drawn round at 3 mm, a stand-in for the flat ribbon: keep its full width free where it runs.',
+  tags: ['camera', 'csi', 'mipi', 'ribbon', 'fpc', 'flat cable', 'cable', 'raspberry pi', 'jetson', 'سیم'],
+  specs: { conductors: 15, contacts: '15 / 22', pitch_mm: '1.0 / 0.5', width_mm: '16 / 11.5', lengths_mm: '200, 300, 500', outer_diameter_mm: 3, min_bend_radius_mm: 3, source: 'https://www.raspberrypi.com/products/camera-cable/ ; drawing RP-008145-DS-1 (the display cable of the same form); PCN 36 (2025-09-15)' },
+  geometry: piece(3, '#9aa3ad'),
+});
+
+export const WIRES: ModuleDef[] = [...SIZES.map(single), ...SIZES.filter(([gauge]) => gauge <= 20).map(pair), servoLead, airTube, cameraCable];

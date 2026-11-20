@@ -66,7 +66,7 @@ export function PartDetails({ part, def, pinned = false, schematic = false }: { 
         {tab === 'overview' && <PartOverview part={part} def={def} go={go} schematic={schematic} />}
         {tab === 'design' && <PartDesign def={def} />}
         {tab === 'making' && <Making def={def} />}
-        {tab === 'specs' && <SpecSheet def={def} />}
+        {tab === 'specs' && <SpecSheet def={def} partId={part.id} />}
         {tab === 'wiring' && <Wiring part={part} def={def} />}
         {tab === 'program' && <Program part={part} def={def} />}
         {tab === 'placement' && <Placement part={part} def={def} hierarchy={!schematic} pinned={pinned} />}

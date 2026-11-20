@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { computeSchema } from './computeTools';
 import { CATEGORY_LABEL, PROCESS_LABEL, type Category, type ManufacturingProcess } from '@core/types';
 
 /** Zod shapes that several tool files share. */
@@ -89,6 +90,7 @@ export const moduleSchema = z.object({
     )
     .optional(),
   programmable: z.object({ platform: z.string(), fqbn: z.string().optional(), logicVoltage: z.number() }).optional(),
+  compute: computeSchema.optional(),
   manufacturing: z
     .object({ process: z.enum(processes), material: z.string().optional(), note: z.string().optional() })
     .optional()

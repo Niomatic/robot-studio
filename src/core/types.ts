@@ -6,6 +6,7 @@
  */
 
 import type { DrawingSetup } from './drawing/setup';
+import type { ComputeProfile } from './compute';
 import type { Annotation } from './annotations';
 import type { DeployTarget } from './deploy';
 import type { SolidDef } from './solid';
@@ -249,6 +250,8 @@ export interface ModuleDef {
   /** PCB courtyard (mm). Derived from the geometry when omitted. */
   footprint?: PcbFootprint;
   programmable?: Programmable;
+  /** What a computer can carry, as its maker states it (brief 217, L1): processor, memory, accelerator, power, interfaces. core/compute.ts. */
+  compute?: ComputeProfile;
   refPrefix?: string;
   /** A land of the board itself — a test pad — made with the board, so never on the list of what to buy (brief 159). */
   boardLand?: true;

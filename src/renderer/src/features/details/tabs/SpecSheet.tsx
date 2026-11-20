@@ -3,12 +3,13 @@ import { PORT_COLORS } from '@/three/build';
 import { specLabel } from '@/ui/moduleText';
 import { Block, Fact } from '../blocks';
 import { specParts } from '../detailsModel';
+import { ComputeBlock } from '../compute/ComputeBlock';
 
 /**
  * The data sheet of a bought part: who makes it and to which standard, its specifications
  * with their units, and where other parts can be mounted on it.
  */
-export function SpecSheet({ def }: { def: ModuleDef }) {
+export function SpecSheet({ def, partId }: { def: ModuleDef; partId?: string }) {
   const specs = Object.entries(def.specs);
   return (
     <>
@@ -22,6 +23,9 @@ export function SpecSheet({ def }: { def: ModuleDef }) {
           </Fact>
         </div>
       </Block>
+
+      {/* A computer: what it carries and, in the robot, its budget (brief 217, L1). */}
+      {def.compute && <ComputeBlock def={def} partId={partId} />}
 
       <Block title="Specifications" right={specs.length || undefined}>
         {specs.length ? (

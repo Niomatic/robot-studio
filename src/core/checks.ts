@@ -3,6 +3,7 @@ import { groupIssues } from './groups';
 import { motionIssues } from './motionChecks';
 import { boardIssues } from './boardChecks';
 import { boardRobotIssues } from './boardModule';
+import { computeIssues } from './computeBudget';
 import { drawingIssues } from './drawing/checks';
 import { makingIssues } from './making';
 import { processIssues } from './processChecks';
@@ -134,6 +135,8 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
   // What a part asks of its shop that the shop cannot do (brief 174).
   issues.push(...processIssues(project, lookup));
   issues.push(...boardRobotIssues(project));
+  // What a computer is asked to carry against what its maker says it can (brief 217, L1).
+  issues.push(...computeIssues(project, lookup));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);
 }

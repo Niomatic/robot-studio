@@ -59,6 +59,7 @@ import { registerBoardTools } from './mcp/boardTools';
 import { registerSchematicTools } from './mcp/schematicTools';
 import { registerSchematicWriteTools } from './mcp/schematicWriteTools';
 import { registerElectricalReviewTools } from './mcp/electricalReviewTools';
+import { registerComputeTools } from './mcp/computeTools';
 import { registerSchematicAppearanceTools } from './mcp/schematicAppearanceTools';
 import { registerSchematicOverviewTools } from './mcp/schematicOverviewTools';
 import { registerPcbConfigurationTools } from './mcp/pcbConfigurationTools';
@@ -266,6 +267,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerSchematicTools(tool, ctx, run);
   registerSchematicWriteTools(tool, ctx, run);
   registerElectricalReviewTools(tool, ctx);
+  registerComputeTools(tool, ctx);
   registerSchematicAppearanceTools(tool, ctx, run);
   registerSchematicOverviewTools(tool, ctx, run);
   registerPcbConfigurationTools(tool, ctx, run);

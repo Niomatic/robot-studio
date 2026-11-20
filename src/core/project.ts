@@ -16,6 +16,7 @@ import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
 import { normalizeFeatures } from './solid';
 import { normalizeManufacturing } from './making';
+import { normalizeCompute } from './compute';
 import { normalizeSchematicSymbol, normalizeTurn } from './symbols';
 import { normalizePcbFootprint } from './pcbFootprint';
 import { libraryModule } from './library';
@@ -261,6 +262,8 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
     };
   }
   if (raw.manufacturing) out.manufacturing = normalizeManufacturing(raw.manufacturing);
+  // What a computer can carry (brief 217, L1): every figure checked, none made up.
+  if (raw.compute !== undefined) out.compute = normalizeCompute(raw.compute);
   if (raw.solid) {
     const d = raw.solid.derived;
     if (raw.solid.material !== undefined && !MATERIALS.includes(raw.solid.material)) throw new Error('solid.material must be a supported display material.');
