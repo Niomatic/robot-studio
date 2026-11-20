@@ -167,7 +167,8 @@ system information: {leapp version: 0.7.2, torch version: 2.11.0+cu130, os: Wind
 ```
 
 So, for the plan's question: **joint names and their order — yes**, by name on every joint input and output, in the
-articulation's order (Newton's, leg by leg: `L1_coxa, L1_femur, L1_tibia, L2_coxa …`), which is *not* the URDF's order;
+articulation's order (leg by leg: `L1_coxa, L1_femur, L1_tibia, L2_coxa …` — here the same order both URDFs list their
+joints in, which nothing promises);
 **the observation terms — yes**, each as a raw quantity with its meaning (`kind`) and where it comes from
 (`isaaclab_connection`); the gravity vector is computed inside the graph from the quaternion; **the control rate — yes**
 (`frequency`); **gains — yes**, as outputs (constant tensors); **feedback state — yes** (the last action, with its initial
@@ -314,7 +315,7 @@ of 0.1 ms is 0.5 % of its 20 ms. The ONNX's outputs were not compared with the P
 **L6 — policies as project data, played here**:
 - Import the whole LEAPP folder: `.onnx`, `.yaml`, `_initial_values.safetensors` (and keep `.png` as the picture of it).
 - Map every input and output **by name**, from `element_names`, never by position: the policy's joint order is the
-  articulation's (leg by leg), not the URDF's. Feed `last_action_out` back into `last_action_in`, starting from the
+  articulation's, which matched the URDF's here but is the simulator's to choose. Feed `last_action_out` back into `last_action_in`, starting from the
   safetensors' values. Inputs are raw: body velocities in the body frame, the orientation as a quaternion `x, y, z, w`,
   joint positions and velocities as measured — the graph subtracts the default pose and scales the action.
 - Run at `pipeline.configs.frequency` (50 Hz for H1). onnxruntime-node runs in Electron's main process and in a worker
