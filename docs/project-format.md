@@ -64,7 +64,7 @@ when the two disagree, fix the code or change this document in the same change.
 | `controls/` | What the robot can be told, and by which way. | |
 | `agent/` | What was asked of the AI agent in the window: the person's notes, each on what it is about. | Notes are messages, not design: no Undo takes them back. |
 | `extensions/` | Apps and tools made for this robot that run on a computer, not on its boards: a control panel, the installer of one board, a script that builds its system image. | One folder per extension, named by its id. Its files are kept as they are: a save never rewrites them. |
-| `ai/` | The robot's AI models (the AI place): every trained network the robot runs. Made and managed apart from the code, which only uses them. | `models.json` is the list; one folder per model under `models/`, named by its id, with its files kept as they are. All the models of a project together are at most 768 MB: a project is exported as one plain zip. |
+| `ai/` | The robot's AI models (the AI place): every trained network the robot runs. Made and managed apart from the code, which only uses them. | `models.json` is the list; one folder per model under `models/`, named by its id, with its files kept as they are. `runs.json` lists the training runs; each run's folder under `runs/` (its log, what its trainer wrote there) is on this computer and not listed in the manifest. All the models of a project together are at most 768 MB: a project is exported as one plain zip. |
 | `custom/` | Parts designed here and made: features, material, process, ports. A circuit board that is in the robot is here too, as the module its PCB makes (`board.<id>.json`, marked `"board": { "id", "source" }`): it is written by the app from the PCB and never edited by hand (brief 181). | One file per design. |
 | `library/` | Standard parts bought: specs, shape, pins, ports. A copy of each one the robot uses. | One file per module, in a folder per category. |
 | `assets/` | Binary sources other files refer to. | Named by content; never edited. |
@@ -378,6 +378,17 @@ is: `joint_position`, `command_velocity`, `joint_position_target` …), its `ele
 exporter gave them) and the exporter's own `kind` —, `feedback` (an output's name `from`, an input's `to`) and `initial` (the file
 of the values a fed-back input starts from). It is read again whenever the model is, never typed, and a reader that cannot read
 it drops it, never the model.
+
+`ai/runs.json` holds the project key `aiRuns`, a list of training runs (package AI4), at most 64. Each run: `id` (2–40 lowercase
+letters, digits or `-`; it names the run's folder `ai/runs/<id>/`), `name`, `trainer` (the id of the trainer that ran it: `script`, the
+app's own, or one an add-on brings, `isaac-lab`), `recipe` (the fields that trainer declares, each a string or a number), `status`
+(`running`, `finished`, `failed`, `stopped`), `startedAt` and `endedAt` (ISO times), `machine` (the processor it ran on), `progress`
+(`{ step, of? }`, in the trainer's own counting), `curves` (each metric's `[step, value]` points, at most 24 metrics of 240 points),
+`message` (why it failed or was stopped, or a note of the trainer's) and `model` (the id of the model it brought into `aiModels`). A run
+is a record of what happened, never an Undo step. Its folder holds `log.txt` and whatever its trainer wrote (Isaac Lab's export), and
+`run.json`, the same record as written when the run ended — a project opened again takes it in for a run its list still says is
+running. The folder is not part of the package: a project carried to another computer has its runs' records, not their logs. A
+reader drops a run it cannot read, never the project.
 `description`, `license`, `notes` and `addedAt` are optional. The files are bytes on disk: a save never rewrites them, and they
 are not in the undo history. Nothing of training is kept in a project yet.
 

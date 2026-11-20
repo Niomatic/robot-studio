@@ -54,6 +54,7 @@ fetched, every file held to its manifest, and kept in the data folder (`addons/<
 | --- | --- |
 | `bambu-lab` | A Bambu Lab printer's link on the local network: FTP over TLS, its broker, its notices, its AMS. |
 | `orcaslicer` | OrcaSlicer as a second slicer: its profile files read, a part sliced through presets of a data folder of its own, the bed plate named; its program a pinned download. |
+| `isaac-lab` | NVIDIA Isaac Lab as a trainer: a task of an Isaac Lab project trained with RSL-RL on Newton through `uv run isaaclab train`, its policy exported with LEAPP and brought into the AI place. Isaac Lab itself is installed beside it, not by it. |
 
 ### The manifest (`addon.json`)
 
@@ -63,7 +64,7 @@ fetched, every file held to its manifest, and kept in the data folder (`addons/<
 | `id` | Publisher and name in lowercase: `robotstudio.bambu-lab`. Never changes. |
 | `name`, `version`, `description` | What the person is shown. The version is three numbers; a higher one is offered as an update. |
 | `publisher`, `license` | Optional. |
-| `host` | The version of the host contract the code is written for (`1` knew printer links; `2`, now, also slicers). An add-on for a newer contract is refused. |
+| `host` | The version of the host contract the code is written for (`1` knew printer links; `2` also slicers; `3`, now, also trainers). An add-on for a newer contract is refused. |
 | `main` | The `.mjs` file that is loaded. |
 | `files` | Every file of the add-on with its `bytes` and `sha256`. What runs is what the manifest describes, to the byte: a file that differs is not run — of an official add-on too, so seal the folder after changing one. |
 | `provides` | What the add-on brings, **as data** (below). |
@@ -185,7 +186,44 @@ no project, no file of the person's, no key but the one of the printer a file is
 
 ### A new kind of thing an add-on can bring
 
-Today an add-on brings printer links and slicers. A machine controller, a file format, a calibration routine are
+`trainers` — trainers of AI models (package AI4), beside the app's own script trainer:
+
+```json
+{
+  "id": "isaac-lab",
+  "name": "Isaac Lab",
+  "what": "one sentence: what it trains, with what",
+  "makes": "what a finished run gives the project",
+  "fields": [
+    { "key": "project", "label": "Isaac Lab project", "kind": "folder", "required": true, "hint": "…" },
+    { "key": "iterations", "label": "Iterations", "kind": "number", "whole": true, "min": 1, "max": 100000, "default": 10 },
+    { "key": "physics", "label": "Physics", "kind": "choice", "default": "newton_mjwarp", "choices": [{ "value": "newton_mjwarp", "label": "Newton" }] }
+  ]
+}
+```
+
+The fields are the recipe of a run: text, a number (with its range, whole or not, a unit), a folder of the computer, or a choice. The
+window draws the form from them and the core checks a recipe by them. Its code hands `host.trainer({ id, ready, open })`:
+
+```js
+host.trainer({
+  id: 'isaac-lab',
+  async ready({ toolsDir }) { return { ready: true, version: '3.0.0' } /* or { ready: false, problem: 'what is missing, what to do' } */; },
+  open(job) {                                // job: { recipe, dir (the run's own folder), toolsDir, name }
+    return {
+      next() { return { label: 'Training', program, args, cwd, env } /* or undefined: no program left */; },
+      read(line) { return { step, of, metrics } /* or undefined */; },
+      result() { return { model: { folder /* or file */, name, task } }; },
+    };
+  },
+});
+```
+
+A trainer **starts nothing itself**: it names the programs of a run, one after another, and reads the lines they print. The studio
+starts each, keeps its log, follows it, stops the whole tree when the person stops the run, and brings the model in — so a run is
+logged and stopped the same way whatever trains. A program that ends with another code than 0 fails the run.
+
+Today an add-on brings printer links, slicers and trainers. A machine controller, a file format, a calibration routine are
 added the same way, without changing what exists:
 
 1. the declared half — a key of `AddonProvides` in `src/core/addons.ts`, validated there;
