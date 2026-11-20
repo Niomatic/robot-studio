@@ -2,7 +2,8 @@ import { EventEmitter } from 'node:events';
 import { atRest, type DriveGrab } from '@core/drive';
 import { poseMatrix, v3 } from '@core/math';
 import { buildMjcf } from '@core/mjcf';
-import type { Project, Vec3 } from '@core/types';
+import type { ModelShapes } from '@core/robotModel';
+import type { ModuleLookup, Project, Vec3 } from '@core/types';
 import type { ProjectStore } from '../store';
 import type { DriveApi } from './DriveApi';
 
@@ -30,7 +31,12 @@ export class DriveService extends EventEmitter {
   private rest: Project | null = null;
   private grabbed: DriveGrab | null = null;
 
-  constructor(private store: ProjectStore, private drive: DriveApi) {
+  /** `shapes`: the kernel's hulls of the parts made here (server/sim/PhysicsShapes); without it they collide as their boxes. */
+  constructor(
+    private store: ProjectStore,
+    private drive: DriveApi,
+    private shapes?: { of(project: Project, lookup: ModuleLookup): Promise<ModelShapes> },
+  ) {
     super();
     // The model was made from the design as it was: a changed design ends the drive.
     store.on('project', () => this.stop('The design changed, so the physics was switched off.'));
@@ -46,7 +52,7 @@ export class DriveService extends EventEmitter {
     const { project, lookup } = this.store;
     this.rest = atRest(project, lookup);
     this.grabbed = null;
-    const model = buildMjcf(this.rest, lookup);
+    const model = buildMjcf(this.rest, lookup, (await this.shapes?.of(this.rest, lookup)) ?? {});
     if (!model.joints.some((j) => j.stall_Nm !== undefined)) throw new Error('This robot has no driven joint, so there is nothing for the physics to hold or move. Give a joint an actuator first.');
     this.targets = {};
     this.emit('frame', await this.drive.start(model));

@@ -1,6 +1,6 @@
 import type { DriveFrame, DriveGrab, MotionRun } from '@core/drive';
 import { bandFor, bandForce, type Band } from '@core/elastic';
-import { geomName, type Mjcf } from '@core/mjcf';
+import { geomName, withExcludes, type Mjcf } from '@core/mjcf';
 
 /**
  * The physics engine: MuJoCo (Google DeepMind's official WebAssembly build). Everything
@@ -19,6 +19,73 @@ let loading: Promise<Mujoco> | null = null;
 const load = (): Promise<Mujoco> => (loading ??= import('@mujoco/mujoco').then((m) => (m.default as () => Promise<Mujoco>)()));
 
 const STEP_S = 0.002;
+/** Two bodies whose shapes go further into each other than this as built overlap: they are not tested against each other. */
+const OVERLAP_M = 1e-4;
+
+interface Compiled {
+  model: Mujoco;
+  /** The model as it was compiled: with the pairs that overlap as built excluded, and a note of them. */
+  mjcf: Mjcf;
+}
+
+/** Compiles a model, its mesh files handed over through MuJoCo's virtual file system. */
+function compileXml(mujoco: Mujoco, mjcf: Mjcf): Mujoco {
+  const files = Object.entries(mjcf.files ?? {});
+  if (!files.length) return mujoco.MjModel.from_xml_string(mjcf.xml);
+  const vfs = new mujoco.MjVFS();
+  try {
+    for (const [name, bytes] of files) vfs.addBuffer(name, bytes);
+    return mujoco.MjModel.from_xml_string(mjcf.xml, vfs);
+  } finally {
+    vfs.delete();
+  }
+}
+
+/** The pairs of bodies (by name) whose shapes overlap in the pose the model is written in — what a simplified shape can do to two parts that only touch. */
+function overlapping(mujoco: Mujoco, model: Mujoco): [string, string][] {
+  const data = new mujoco.MjData(model);
+  const pairs = new Map<string, [string, string]>();
+  try {
+    mujoco.mj_forward(model, data);
+    const contacts = data.contact;
+    const bodyName = (b: number): string => mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY.value, b);
+    for (let i = 0; i < (data.ncon as number); i++) {
+      const c = contacts.get(i);
+      const [b1, b2] = [model.geom_bodyid[c.geom1] as number, model.geom_bodyid[c.geom2] as number];
+      const dist = c.dist as number;
+      c.delete?.();
+      if (b1 === 0 || b2 === 0 || !(dist < -OVERLAP_M)) continue;
+      const pair: [string, string] = b1 < b2 ? [bodyName(b1), bodyName(b2)] : [bodyName(b2), bodyName(b1)];
+      pairs.set(pair.join('|'), pair);
+    }
+    contacts.delete?.();
+  } finally {
+    data.delete();
+  }
+  return [...pairs.values()];
+}
+
+/** Compiles a model in which parts touch each other: bodies that overlap as built are kept apart first, so that they do not fly apart. */
+function compile(mujoco: Mujoco, mjcf: Mjcf): Compiled {
+  const model = compileXml(mujoco, mjcf);
+  if (!mjcf.selfContact) return { model, mjcf };
+  const pairs = overlapping(mujoco, model);
+  const settled = withExcludes(mjcf, pairs);
+  if (!pairs.length) return { model, mjcf: settled };
+  model.delete();
+  return { model: compileXml(mujoco, settled), mjcf: settled };
+}
+
+/** The pairs of bodies (by name) whose shapes overlap as built: what the engine keeps from colliding, and an export writes. */
+export async function overlapsAsBuilt(mjcf: Mjcf): Promise<[string, string][]> {
+  const mujoco = await load();
+  const model = compileXml(mujoco, mjcf);
+  try {
+    return overlapping(mujoco, model);
+  } finally {
+    model.delete();
+  }
+}
 const RAD = 180 / Math.PI;
 
 export interface JointLoad {
@@ -50,7 +117,8 @@ export interface StandReport {
 /** Lets the robot stand for a while under gravity, every driven joint holding the pose it was modelled in. */
 export async function simulateStand(mjcf: Mjcf, seconds = 2): Promise<StandReport> {
   const mujoco = await load();
-  const model = mujoco.MjModel.from_xml_string(mjcf.xml);
+  const compiled = compile(mujoco, mjcf);
+  const model = compiled.model;
   const data = new mujoco.MjData(model);
   try {
     const id = (type: { value: number }, name: string): number => mujoco.mj_name2id(model, type.value, name);
@@ -84,7 +152,7 @@ export async function simulateStand(mjcf: Mjcf, seconds = 2): Promise<StandRepor
       fell: blewUp || dropped > 30 || tilt > 20,
       contacts: data.ncon as number,
       joints,
-      notes: mjcf.notes,
+      notes: compiled.mjcf.notes,
     };
   } finally {
     data.delete();
@@ -105,6 +173,8 @@ export interface Drive {
    */
   advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null): DriveFrame;
   close(): void;
+  /** What the model leaves out or simplifies, the pairs of bodies kept apart as built among them. */
+  readonly notes: string[];
 }
 
 /** A point of the robot held by the band: its body, the point in the body's frame (m), the band, where the point was a step ago. */
@@ -119,7 +189,8 @@ interface Held {
 /** Puts a model into the engine, standing where it was written, for driving it in real time (the Controls place) or through a motion. */
 export async function openDrive(mjcf: Mjcf): Promise<Drive> {
   const mujoco = await load();
-  const model = mujoco.MjModel.from_xml_string(mjcf.xml);
+  const compiled = compile(mujoco, mjcf);
+  const model = compiled.model;
   const data = new mujoco.MjData(model);
   const id = (type: { value: number }, name: string): number => mujoco.mj_name2id(model, type.value, name);
   const drives = mjcf.joints.map((j) => ({ joint: j, unit: j.slide ? 0.001 : 1 / RAD, actuator: id(mujoco.mjtObj.mjOBJ_ACTUATOR, j.mj), qpos: model.jnt_qposadr[id(mujoco.mjtObj.mjOBJ_JOINT, j.mj)] as number }));
@@ -170,10 +241,12 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
   const take = (grab: DriveGrab): Held => {
     const key = `${grab.part}@${grab.point.join(',')}`;
     if (held?.key === key) return held;
-    const geom = id(mujoco.mjtObj.mjOBJ_GEOM, geomName(grab.part));
-    if (geom < 0) throw new Error(`${grab.part} is not in the physics model (a wire, or a part that is hidden), so it cannot be held.`);
+    // The body a part is in, by the model's map; a model without one (written by hand) names a part's shape after it.
+    const named = mjcf.bodyOf?.[grab.part];
+    const geom = named ? -1 : id(mujoco.mjtObj.mjOBJ_GEOM, geomName(grab.part));
+    const body = named ? id(mujoco.mjtObj.mjOBJ_BODY, named) : geom >= 0 ? (model.geom_bodyid[geom] as number) : -1;
+    if (body < 0) throw new Error(`${grab.part} is not in the physics model (a wire, or a part that is hidden), so it cannot be held.`);
     letGo();
-    const body = model.geom_bodyid[geom] as number;
     const local = [0, 1, 2].map((i) => grab.point[i] / 1000 - rest[body * 3 + i]) as [number, number, number];
     held = { key, body, local, band: bandFor(mjcf.mass_kg, model.body_subtreemass[body] as number), prev: null };
     return held;
@@ -199,6 +272,7 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
   };
 
   return {
+    notes: compiled.mjcf.notes,
     advance(seconds, targets, grab) {
       // Once the numbers are gone there is nothing to step: the last good moment is all there is to show.
       if (dead) return last;
@@ -257,7 +331,7 @@ export async function simulateMotion(mjcf: Mjcf, targetsAt: (seconds: number) =>
       tilt_max_deg: tilt,
       peak_load_pct: load,
       fell: now.fell,
-      notes: mjcf.notes,
+      notes: drive.notes,
     };
   } finally {
     drive.close();

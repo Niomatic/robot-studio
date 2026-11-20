@@ -20,6 +20,8 @@ import { SolidService } from '../solids/SolidService';
 import { InterferenceAnalyzer } from '../diagnostics/InterferenceAnalyzer';
 import { JointSweepAnalyzer } from '../diagnostics/JointSweepAnalyzer';
 import { PhysicsAnalyzer } from '../diagnostics/PhysicsAnalyzer';
+import { localDrive } from '../sim/DriveApi';
+import { PhysicsShapes } from '../sim/PhysicsShapes';
 import { ProjectStore } from '../store';
 import { simulateMotion } from '../sim/SimEngine';
 import { WireService } from '../wires/WireService';
@@ -173,7 +175,7 @@ describe('Tripod T2 mechanical engineering sample', () => {
         expect(result.unbuildable).toEqual([]);
         failures.push(...result.hits.map((hit) => `${motion.name} at ${frame.at}: ${hit.a}/${hit.b}, ${hit.volume_mm3} mm³`));
       }
-      const result = await simulateMotion(buildMjcf(project, lookup), (seconds) => valuesAt(motion, seconds), motion.keyframes.at(-1)!.at);
+      const result = await simulateMotion(buildMjcf(project, lookup, await new PhysicsShapes(solids).of(project, lookup)), (seconds) => valuesAt(motion, seconds), motion.keyframes.at(-1)!.at);
       physical.push({ motion: motion.name, ...result });
       expect(result.fell, motion.name).toBe(false);
       expect(result.tilt_max_deg, motion.name).toBeLessThan(8);
@@ -223,7 +225,7 @@ describe('Tripod T2 mechanical engineering sample', () => {
   }, 240_000);
 
   it('stands in the MuJoCo screening model without tipping or saturating a servo', async () => {
-    const stand = await new PhysicsAnalyzer().stand(project, lookup, 3);
+    const stand = await new PhysicsAnalyzer(localDrive, new PhysicsShapes(solids)).stand(project, lookup, 3);
     report('standing', stand);
     expect(stand.fell).toBe(false);
     expect(stand.joints.every((joint) => joint.load_pct === undefined || joint.load_pct < 70)).toBe(true);

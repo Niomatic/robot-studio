@@ -79,7 +79,7 @@ export function ControlsView() {
         </button>
         <button
           className={`switch ${physics ? 'on' : ''}`}
-          title="Gravity, the ground and the strength of the servos, simulated by MuJoCo: the robot stands as it is built and really walks — or slips, or falls. Nothing is stored and no hardware moves."
+          title="Gravity, the ground, parts pushing against each other and the strength of the servos, simulated by MuJoCo: the robot stands as it is built and really walks — or slips, or falls, or a leg meets the body. Nothing is stored and no hardware moves."
           onClick={() => setPhysics(!physics)}
         >
           <i /> Physics

@@ -11,6 +11,7 @@ import type { ExtensionService } from './extensions/ExtensionService';
 import type { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import type { MotionSweep } from './diagnostics/MotionSweep';
 import type { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
+import type { PhysicsShapes } from './sim/PhysicsShapes';
 import type { FirmwareService } from './firmware/FirmwareService';
 import type { KicadService } from './kicad/KicadService';
 import type { ClearanceService } from './solids/ClearanceService';
@@ -146,6 +147,8 @@ export interface McpContext {
   /** G-code simulated: a part's slice, or a file (brief 211). */
   gcode?: GcodeService;
   physics: PhysicsAnalyzer;
+  /** The kernel's hulls and surfaces of the parts, for the robot description (package L2). */
+  physicsShapes?: PhysicsShapes;
   firmware: FirmwareService;
   kicad?: KicadService;
   /** A board's files one at a time (brief 211). */

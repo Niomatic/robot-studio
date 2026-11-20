@@ -37,6 +37,8 @@ import { InterferenceAnalyzer } from '../diagnostics/InterferenceAnalyzer';
 import { JointSweepAnalyzer } from '../diagnostics/JointSweepAnalyzer';
 import { MotionSweep } from '../diagnostics/MotionSweep';
 import { PhysicsAnalyzer } from '../diagnostics/PhysicsAnalyzer';
+import { localDrive } from '../sim/DriveApi';
+import { PhysicsShapes } from '../sim/PhysicsShapes';
 import { ruleAnalyzer } from '../diagnostics/RuleAnalyzer';
 import { H1_TEST_POINTS } from '@core/samples/hexapod/pcbTestPoints';
 import { TEST_POINT_SMD } from '@core/catalog/testPoints';
@@ -475,7 +477,8 @@ describe('sample: Hexapod H1', () => {
   }, 1_800_000);
 
   it('stands in the physics engine, every servo holding its joint with torque to spare', async () => {
-    const physics = new PhysicsAnalyzer();
+    // The model the app simulates: the parts made here collide as the kernel's hulls of their solids (package L2).
+    const physics = new PhysicsAnalyzer(localDrive, new PhysicsShapes(solids));
     const stand = await physics.stand(project, lookup);
     report('stand', stand);
     expect(stand.fell).toBe(false);
@@ -491,7 +494,7 @@ describe('sample: Hexapod H1', () => {
   }, 120_000);
 
   it('walks in the physics engine: its gait motions move the body and keep it on its feet', async () => {
-    const model = buildMjcf(atRest(project, lookup), lookup);
+    const model = buildMjcf(atRest(project, lookup), lookup, await new PhysicsShapes(solids).of(project, lookup));
     const runs: Record<string, unknown> = {};
     for (const name of [WALK, 'Walk backward', 'Turn left', 'Turn right']) {
       const motion = motionOf(project, name);

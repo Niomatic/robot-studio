@@ -1,5 +1,6 @@
 import { joints } from '@core/joints';
-import { buildMjcf } from '@core/mjcf';
+import { buildMjcf, type Mjcf } from '@core/mjcf';
+import type { ModelShapes } from '@core/robotModel';
 import type { Issue, ModuleLookup, Project } from '@core/types';
 import { localDrive, type DriveApi } from '../sim/DriveApi';
 import type { StandReport } from '../sim/SimEngine';
@@ -19,10 +20,22 @@ export class PhysicsAnalyzer implements Analyzer {
   readonly label = 'Standing in the physics engine';
   readonly depends = mechanicalInputs;
 
-  constructor(private engine: Pick<DriveApi, 'stand'> = localDrive) {}
+  /**
+   * `shapes` gives the kernel's hulls of the parts made here (server/sim/PhysicsShapes): without it they collide as
+   * their boxes.
+   */
+  constructor(
+    private engine: Pick<DriveApi, 'stand'> = localDrive,
+    private shapes?: { of(project: Project, lookup: ModuleLookup): Promise<ModelShapes> },
+  ) {}
+
+  /** The robot as the engine simulates it, from the project as it is. */
+  async mjcf(project: Project, lookup: ModuleLookup): Promise<Mjcf> {
+    return buildMjcf(project, lookup, (await this.shapes?.of(project, lookup)) ?? {});
+  }
 
   async stand(project: Project, lookup: ModuleLookup, seconds?: number): Promise<StandReport> {
-    return this.engine.stand(buildMjcf(project, lookup), seconds);
+    return this.engine.stand(await this.mjcf(project, lookup), seconds);
   }
 
   async analyze(project: Project, lookup: ModuleLookup): Promise<Issue[]> {

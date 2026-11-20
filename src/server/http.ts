@@ -46,6 +46,7 @@ import { WireService } from './wires/WireService';
 import { WireAnalyzer } from './diagnostics/WireAnalyzer';
 import { createDrive } from './sim/DriveClient';
 import { DriveService } from './sim/DriveService';
+import { PhysicsShapes } from './sim/PhysicsShapes';
 import { ruleAnalyzer } from './diagnostics/RuleAnalyzer';
 import { createEda } from './eda/EdaClient';
 import { createCompute } from './compute/ComputeClient';
@@ -221,9 +222,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const motions = new MotionSweep(interference);
   // The physics engine, in a worker thread where the app has one: the live drive, and the standing analysis after a change.
   const engine = createDrive();
-  const physics = new PhysicsAnalyzer(engine);
+  // What the physics model collides as: the kernel's hulls of the parts made here (package L2).
+  const physicsShapes = new PhysicsShapes(solids);
+  const physics = new PhysicsAnalyzer(engine, physicsShapes);
   // The robot driven in the physics engine for the Controls place: runs only while a window asks for it.
-  const drive = new DriveService(store, engine);
+  const drive = new DriveService(store, engine, physicsShapes);
   // Wires against the solids they run past: which one runs into what, and moving one clear.
   const wires = new WireService(store, solids, opts.dataDir, compute, jobs);
   // Wires that are not shown are not worked on (brief 207): hiding the Wires group takes them out of every calculation.
@@ -238,6 +241,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
   const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, boardFiles, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  mcpCtx.physicsShapes = physicsShapes;
   // The machines of this computer's workshop, and a printer's calibrations (brief 174): not part of a project.
   const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
   mcpCtx.workshop = workshop;
