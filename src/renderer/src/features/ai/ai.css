@@ -111,6 +111,24 @@
 .ai-outputs code { display: block; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .ai-outputs p { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: var(--err); }
 
+/* playing a policy on the robot */
+.ai-watch { margin-left: auto; align-self: flex-end; }
+.ai-try-field small { color: var(--text-3); }
+.ai-play { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.ai-path-view { width: 320px; height: 150px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); }
+.ai-path-view polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ai-path-view .start { fill: var(--bg-1); stroke: var(--text-3); stroke-width: 1.5; }
+.ai-path-view .end { fill: var(--accent); }
+.ai-path-view .end.fell { fill: var(--err); }
+.ai-path-view .scale line { stroke: var(--text-3); stroke-width: 1.5; }
+.ai-path-view text { fill: var(--text-3); font-size: 10.5px; font-family: var(--mono); }
+.ai-play-facts { min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); }
+.ai-play-state { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--ok); }
+.ai-play-state.fell { color: var(--err); }
+.ai-play-facts dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 0; font-size: 12.5px; }
+.ai-play-facts dt { color: var(--text-3); }
+.ai-play-facts dd { margin: 0; color: var(--text); font-variant-numeric: tabular-nums; }
+
 /* where it runs */
 .ai-hosts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
 .ai-host { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); color: var(--text); text-align: left; cursor: pointer; min-width: 0; }
@@ -202,6 +220,8 @@
 @media (max-width: 1180px) {
   .ai-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ai-facts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ai-play { grid-template-columns: minmax(0, 1fr); }
+  .ai-path-view { width: 100%; }
   .ai-signature { grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: center; }
   .ai-signature ul:first-child { justify-items: center; }
   .ai-signature-wire { width: 1px; height: 14px; }

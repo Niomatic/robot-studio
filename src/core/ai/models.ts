@@ -1,6 +1,7 @@
 import type { ComputeNeed } from '../compute';
 import type { ModuleDef, ModuleLookup, Project } from '../types';
 import { normalizeTrialSummary } from './trial';
+import { normalizeWiring } from './wiring';
 import type { AiFormat, AiModel, AiModelFile, AiTask, ModelNeeds, ModelOrigin, TensorSpec } from './types';
 
 /**
@@ -183,6 +184,7 @@ export function normalizeAiModel(raw: unknown): AiModel {
   const text = (key: string, max: number) => { const value = optional(m[key], key, max); return value ? { [key]: value } : {}; };
   const needs = normalizeNeeds(m.needs);
   const trial = m.trial === undefined ? undefined : normalizeTrialSummary(m.trial);
+  const wiring = m.wiring === undefined ? undefined : normalizeWiring(m.wiring);
   const inputs = tensors(m.inputs, 'inputs');
   const outputs = tensors(m.outputs, 'outputs');
   return {
@@ -203,6 +205,7 @@ export function normalizeAiModel(raw: unknown): AiModel {
     ...(opset !== undefined ? { opset: opset as number } : {}),
     ...text('architecture', 80),
     ...(Array.isArray(missing) && missing.length ? { missing: missing as string[] } : {}),
+    ...(wiring ? { wiring } : {}),
     ...text('runsOn', 80),
     ...(needs ? { needs } : {}),
     ...(trial ? { trial } : {}),

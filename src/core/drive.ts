@@ -26,6 +26,18 @@ export interface DriveFrame {
   fell: boolean;
   /** While a person holds the robot with the mouse (brief 198): where the grabbed point is now (mm, the engine's world) and how hard the band pulls it (N), against the robot's weight (N). */
   grab?: { at: Vec3; force: number; weight: number };
+  /** How it moves right now — only when it was asked for (a policy is fed it). */
+  motion?: DriveMotion;
+}
+
+/** How the simulated robot moves at one moment, as a controller on the robot would sense it. */
+export interface DriveMotion {
+  /** The velocity of the body's centre of mass, in the body's own frame, m/s. */
+  linear: Vec3;
+  /** How fast the body turns, about its own axes, rad/s. */
+  angular: Vec3;
+  /** How fast every joint moves, degrees (or mm) a second. */
+  joints: Record<string, number>;
 }
 
 /**
@@ -52,6 +64,21 @@ export interface MotionRun {
   peak_load_pct: number;
   fell: boolean;
   notes: string[];
+}
+
+/** Where the body went between two moments, in the robot's own directions at the first: forward and left (mm), and how far it turned (degrees, counter-clockwise seen from above). */
+export function travelled(start: DriveFrame, now: DriveFrame): { seconds: number; forward_mm: number; left_mm: number; turned_deg: number } {
+  // Heading: the angle of the body's own X axis on the ground.
+  const heading = ([x, y, z, w]: DriveFrame['quaternion']) => Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
+  const h0 = heading(start.quaternion);
+  const [dx, dy] = [now.position[0] - start.position[0], now.position[1] - start.position[1]];
+  const turned = ((((heading(now.quaternion) - h0) * 180) / Math.PI + 540) % 360) - 180;
+  return {
+    seconds: Math.round((now.t - start.t) * 100) / 100,
+    forward_mm: Math.round(dx * Math.cos(h0) + dy * Math.sin(h0)),
+    left_mm: Math.round(-dx * Math.sin(h0) + dy * Math.cos(h0)),
+    turned_deg: Math.round(turned * 10) / 10,
+  };
 }
 
 /**

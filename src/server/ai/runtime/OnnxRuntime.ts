@@ -1,12 +1,14 @@
-import { fork } from 'node:child_process';
+import { fork, type ChildProcess } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { RuntimeState, TrialSpec } from '@core/ai/trial';
 import type { AiFormat } from '@core/ai/types';
-import type { InferenceRuntime, TrialProgress, TrialRun } from './InferenceRuntime';
+import type { InferenceRuntime, InferenceSession, TrialProgress, TrialRun } from './InferenceRuntime';
 
 /** A model that has not answered by then is stopped: a trial is a look, not a benchmark run overnight. */
 const TIMEOUT_MS = 120_000;
+/** A model that has not loaded by then is given up. */
+const OPEN_TIMEOUT_MS = 60_000;
 
 /**
  * ONNX Runtime, from the pinned `runtimes/onnx` folder beside the app. It is native code, so every run is a process
@@ -36,12 +38,62 @@ export class OnnxRuntime implements InferenceRuntime {
     return { ...base, installed: true, version: String((JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')) as { version?: string }).version ?? '') };
   }
 
+  /** The runtime's door as a process of its own. Electron's own program runs the file as Node does when told so; plain Node ignores the variable. */
+  private start(): ChildProcess {
+    return fork(join(this.dir, 'run.mjs'), [], { execPath: process.execPath, execArgv: [], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], windowsHide: true });
+  }
+
+  open(file: string): Promise<InferenceSession> {
+    const state = this.state();
+    if (!state.installed) return Promise.reject(new Error(state.problem));
+    return new Promise<InferenceSession>((resolve, reject) => {
+      const child = this.start();
+      const waiting = new Map<number, { done(outputs: Record<string, number[]>): void; fail(error: Error): void }>();
+      let seq = 0;
+      let opened = false;
+      let gone: Error | null = null;
+      const end = (error: Error): void => {
+        gone ??= error;
+        clearTimeout(timer);
+        if (child.exitCode === null) child.kill();
+        for (const call of waiting.values()) call.fail(gone);
+        waiting.clear();
+        if (!opened) reject(gone);
+      };
+      const timer = setTimeout(() => end(new Error(`The model had not loaded after ${OPEN_TIMEOUT_MS / 1000} s.`)), OPEN_TIMEOUT_MS);
+      child.on('message', (message: { type: string; id?: number; inputs?: InferenceSession['inputs']; outputs?: unknown; message?: string }) => {
+        if (message.type === 'opened') {
+          opened = true;
+          clearTimeout(timer);
+          resolve({
+            inputs: message.inputs ?? [],
+            outputs: (message.outputs as string[]) ?? [],
+            run: (feeds) =>
+              new Promise((done, fail) => {
+                if (gone) return fail(gone);
+                waiting.set(++seq, { done, fail });
+                child.send({ op: 'run', id: seq, feeds });
+              }),
+            close: () => end(new Error('The model was closed.')),
+          });
+        } else if (message.type === 'ran' || message.type === 'failed') {
+          const call = waiting.get(message.id ?? -1);
+          waiting.delete(message.id ?? -1);
+          if (message.type === 'ran') call?.done(message.outputs as Record<string, number[]>);
+          else call?.fail(new Error(message.message ?? 'ONNX Runtime gave no answer.'));
+        } else end(new Error(message.message ?? 'ONNX Runtime gave no answer.'));
+      });
+      child.on('error', (error) => end(new Error(`ONNX Runtime could not be started: ${error.message}`)));
+      child.on('exit', (code, signal) => end(new Error(`ONNX Runtime stopped while it ran the model (${signal ?? `exit code ${code}`}): the model brought it down.`)));
+      child.send({ op: 'open', file, threads: 1 });
+    });
+  }
+
   run(file: string, spec: TrialSpec, opts: { signal?: AbortSignal; onProgress?: (progress: TrialProgress) => void } = {}): Promise<TrialRun> {
     const state = this.state();
     if (!state.installed) return Promise.reject(new Error(state.problem));
     return new Promise<TrialRun>((resolve, reject) => {
-      // Electron's own program runs the file as Node does when told so; plain Node ignores the variable.
-      const child = fork(join(this.dir, 'run.mjs'), [], { execPath: process.execPath, execArgv: [], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], windowsHide: true });
+      const child = this.start();
       let settled = false;
       let said = '';
       const finish = (end: () => void): void => {

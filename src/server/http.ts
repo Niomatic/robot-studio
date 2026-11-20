@@ -56,6 +56,7 @@ import { ModelHub } from './ai/ModelHub';
 import { ModelService } from './ai/ModelService';
 import { ModelTrials } from './ai/runtime/ModelTrials';
 import { OnnxRuntime } from './ai/runtime/OnnxRuntime';
+import { PolicyPlayer } from './ai/runtime/PolicyPlayer';
 import { FirmwareService } from './firmware/FirmwareService';
 import { KicadService } from './kicad/KicadService';
 import { LanguageService, type CodeQuery, type CodeRename } from './language/LanguageService';
@@ -263,8 +264,12 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   mcpCtx.models = models;
   mcpCtx.modelHub = modelHub;
   // Trying a model on this computer (package AI3): each runtime a file, listed here.
-  const modelTrials = new ModelTrials(store, models, jobs, [new OnnxRuntime(opts.runtimesDir ?? join(process.cwd(), 'runtimes'))]);
+  const modelRuntimes = [new OnnxRuntime(opts.runtimesDir ?? join(process.cwd(), 'runtimes'))];
+  const modelTrials = new ModelTrials(store, models, jobs, modelRuntimes);
   mcpCtx.modelTrials = modelTrials;
+  // A policy played on the robot in the studio's own physics, by the wiring its exporter wrote.
+  const policyPlayer = new PolicyPlayer(store, models, jobs, modelRuntimes, (project, lookup) => physics.mjcf(project, lookup));
+  mcpCtx.policyPlayer = policyPlayer;
   // The slicers, for the printed parts: found or installed, then run as background jobs. PrusaSlicer is the app's own; others come with add-ons.
   const slicer = new SlicerService(store, kernel, solids, workshop, jobs, opts.dataDir, () => addons.slicerDrivers(), () => addons.start());
   mcpCtx.slicer = slicer;
@@ -496,6 +501,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
     'sim.stop': () => drive.stop(),
     'sim.grab': (p: { part: string; local: [number, number, number]; target: [number, number, number] } | null) => drive.grab(p ?? null),
+    // A policy of the project drives the robot instead of the window's targets (package AI3); null gives the joints back.
+    'sim.pilot': (p: { id: string; command?: unknown } | null) => (p ? policyPlayer.fly(drive, String(p.id), p.command) : policyPlayer.release(drive)),
+    'sim.command': (p: unknown) => policyPlayer.steer(p),
     'jobs.cancel': (input: { id: number }) => ({ cancelled: jobs.cancel(input.id) }),
     'pcb.native.status': () => nativeRouter.status(),
     'pcb.zones.status': () => zones.status(),
@@ -609,6 +617,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'ai.runtime': () => modelTrials.state(),
     'ai.trial': (p: { id: string }) => modelTrials.of(String(p?.id)),
     'ai.trial.run': (p: { id: string; spec?: unknown }) => modelTrials.run(String(p?.id), p?.spec, 'ui'),
+    // A policy played on the robot in the physics: the last run of this session, and a run.
+    'ai.play': (p: { id: string }) => policyPlayer.of(String(p?.id)),
+    'ai.play.run': (p: { id: string; spec?: unknown }) => policyPlayer.simulate(String(p?.id), p?.spec),
     'ai.model.reveal': (p: { id: string }) => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       // Only the folder of a model of the open project is ever opened.

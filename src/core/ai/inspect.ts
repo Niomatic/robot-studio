@@ -226,18 +226,41 @@ const SAFETENSORS_TYPES: Record<string, string> = {
 };
 const MAX_HEADER = 64 * 1024 * 1024;
 
-/** Reads a safetensors file's header: how many numbers its tensors are and their dominant type. It has no inputs or outputs of its own. */
-export function inspectSafetensors(source: ByteSource): Inspection {
+/** A safetensors file's header, and where its data begins. */
+function safetensorsHeader(source: ByteSource): { header: Record<string, unknown>; data: number } {
   if (source.size < 10) throw new Error('This is not a safetensors file: it is too short.');
   const head = source.read(0, 8);
   const length = new DataView(head.buffer, head.byteOffset, 8).getBigUint64(0, true);
   if (length < 2n || length > BigInt(MAX_HEADER) || Number(length) + 8 > source.size) throw new Error('This is not a safetensors file: its header length makes no sense.');
-  let header: Record<string, unknown>;
   try {
-    header = JSON.parse(text.decode(source.read(8, Number(length)))) as Record<string, unknown>;
+    return { header: JSON.parse(text.decode(source.read(8, Number(length)))) as Record<string, unknown>, data: 8 + Number(length) };
   } catch {
     throw new Error('This is not a safetensors file: its header is not JSON.');
   }
+}
+
+/**
+ * The numbers of a safetensors file's small float32 tensors, by name: what a policy's fed-back input starts from. A
+ * tensor of another type, or of more than `most` numbers, is left out — this is not a way to load weights.
+ */
+export function safetensorsValues(source: ByteSource, most = 65536): Record<string, number[]> {
+  const { header, data } = safetensorsHeader(source);
+  const out: Record<string, number[]> = {};
+  for (const [name, entry] of Object.entries(header)) {
+    const { dtype, data_offsets: at } = (entry ?? {}) as { dtype?: unknown; data_offsets?: unknown };
+    if (name === '__metadata__' || dtype !== 'F32' || !Array.isArray(at) || typeof at[0] !== 'number' || typeof at[1] !== 'number') continue;
+    const bytes = at[1] - at[0];
+    if (bytes < 0 || bytes % 4 || bytes / 4 > most || data + at[1] > source.size) continue;
+    const raw = source.read(data + at[0], bytes);
+    const view = new DataView(raw.buffer, raw.byteOffset, bytes);
+    out[name] = Array.from({ length: bytes / 4 }, (_, i) => view.getFloat32(i * 4, true));
+  }
+  return out;
+}
+
+/** Reads a safetensors file's header: how many numbers its tensors are and their dominant type. It has no inputs or outputs of its own. */
+export function inspectSafetensors(source: ByteSource): Inspection {
+  const { header } = safetensorsHeader(source);
   let parameters = 0;
   const types = new Map<string, number>();
   for (const [name, entry] of Object.entries(header)) {

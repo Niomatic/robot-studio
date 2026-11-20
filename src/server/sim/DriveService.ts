@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { atRest, type DriveGrab } from '@core/drive';
+import { atRest, type DriveFrame, type DriveGrab } from '@core/drive';
 import { poseMatrix, v3 } from '@core/math';
 import { buildMjcf } from '@core/mjcf';
 import type { ModelShapes } from '@core/robotModel';
@@ -13,6 +13,16 @@ const TICK_MS = 20;
 const MAX_LAG_S = 0.1;
 /** A window that drives says so many times a second; this long without a word and it is gone. */
 const SILENCE_MS = 3000;
+
+/**
+ * Something that moves the driven robot by itself — a policy played live (package AI3): asked once for every `step_s`
+ * of simulated time where each joint should go (degrees or mm), from how the robot stands and moves at that moment.
+ */
+export interface DrivePilot {
+  readonly step_s: number;
+  next(frame: DriveFrame): Promise<Record<string, number>>;
+  close(): void;
+}
 
 /**
  * The robot driven in the physics engine in real time, for the Controls place (brief
@@ -30,6 +40,12 @@ export class DriveService extends EventEmitter {
   /** The robot as the model was written from: every joint at rest. A held point is told in its parts. */
   private rest: Project | null = null;
   private grabbed: DriveGrab | null = null;
+  /** Who moves the joints instead of the window's targets, where it sent them last, the simulated time it is owed, and the robot as it last saw it. */
+  private pilot: DrivePilot | null = null;
+  private flown: Record<string, number> = {};
+  private owed = 0;
+  private seen: DriveFrame | null = null;
+  private starting: Promise<unknown> = Promise.resolve();
 
   /** `shapes`: the kernel's hulls of the parts made here (server/sim/PhysicsShapes); without it they collide as their boxes. */
   constructor(
@@ -47,8 +63,14 @@ export class DriveService extends EventEmitter {
   }
 
   /** Stands the robot on the ground as it is built and starts the clock. */
-  async start(): Promise<{ joints: number; mass_kg: number; notes: string[] }> {
+  start(): Promise<{ joints: number; mass_kg: number; notes: string[] }> {
     this.stop();
+    const begun = this.begin();
+    this.starting = begun.catch(() => undefined);
+    return begun;
+  }
+
+  private async begin(): Promise<{ joints: number; mass_kg: number; notes: string[] }> {
     const { project, lookup } = this.store;
     this.rest = atRest(project, lookup);
     this.grabbed = null;
@@ -82,9 +104,27 @@ export class DriveService extends EventEmitter {
     this.grabbed = { part: part.id, point: [at.x, at.y, at.z], target: held.target };
   }
 
+  /**
+   * Hands the joints to a pilot, which is then asked where they go instead of the window; null gives them back. A
+   * drive that is being started is waited for. The pilot is closed when it is replaced and when the drive stops.
+   */
+  async fly(pilot: DrivePilot | null): Promise<void> {
+    await this.starting;
+    this.pilot?.close();
+    this.pilot = null;
+    if (!pilot) return;
+    if (!this.timer) {
+      pilot.close();
+      throw new Error('The physics is not running: switch Physics on in control mode first.');
+    }
+    [this.pilot, this.flown, this.owed, this.seen] = [pilot, {}, 0, null];
+  }
+
   stop(reason: string | null = null): void {
     if (!this.timer) return;
     this.grabbed = null;
+    this.pilot?.close();
+    this.pilot = null;
     clearInterval(this.timer);
     this.timer = null;
     void this.drive.stop().catch(() => undefined);
@@ -98,11 +138,23 @@ export class DriveService extends EventEmitter {
     const seconds = Math.min(MAX_LAG_S, (now - this.last) / 1000);
     this.last = now;
     this.busy = true;
+    const pilot = this.pilot;
     try {
-      const frame = await this.drive.advance(seconds, this.targets, this.grabbed);
-      if (this.timer) this.emit('frame', frame);
+      let frame: DriveFrame | null = null;
+      if (!pilot) frame = await this.drive.advance(seconds, this.targets, this.grabbed);
+      else {
+        // A pilot is asked once for each of its own steps, however the ticks fall: what is left of a step waits for the next tick.
+        this.owed += seconds;
+        for (; this.owed >= pilot.step_s && this.pilot === pilot && this.timer; this.owed -= pilot.step_s) {
+          this.seen ??= await this.drive.advance(0, this.flown, this.grabbed, true);
+          this.flown = await pilot.next(this.seen);
+          frame = this.seen = await this.drive.advance(pilot.step_s, this.flown, this.grabbed, true);
+        }
+      }
+      if (frame && this.timer) this.emit('frame', frame);
     } catch (e) {
-      this.stop(`The physics stopped: ${e instanceof Error ? e.message : String(e)}`);
+      // A pilot that was let go while it was being asked fails that one call: the drive itself goes on.
+      if (!pilot || this.pilot === pilot) this.stop(`The physics stopped: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       this.busy = false;
     }

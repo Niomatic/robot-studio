@@ -18,8 +18,8 @@ class WorkerDrive implements DriveApi {
     return this.host.call('start', [mjcf]) as Promise<DriveFrame>;
   }
 
-  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null): Promise<DriveFrame> {
-    return this.host.call('advance', [seconds, targets, grab ?? null]) as Promise<DriveFrame>;
+  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null, motion?: boolean): Promise<DriveFrame> {
+    return this.host.call('advance', [seconds, targets, grab ?? null, motion ?? false]) as Promise<DriveFrame>;
   }
 
   stop(): Promise<void> {

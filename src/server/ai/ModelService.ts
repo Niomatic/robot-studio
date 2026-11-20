@@ -5,6 +5,7 @@ import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { architectureOf, inspectModel, type ByteSource } from '@core/ai/inspect';
 import { AI_FOLDER, AI_MODEL_ID, AI_MODEL_ID_RULE, MAX_AI_MODEL_FILES, aiModelOf, bytesText, deployedPath, mainFile, modelBytes, modelFileName, modelFolder, originText, parametersText, projectModels, tensorText } from '@core/ai/models';
 import { triedHereText } from '@core/ai/trial';
+import { wiredJoints, wiringFromLeapp, wiringText, type PolicyWiring } from '@core/ai/wiring';
 import type { AiModel, AiModelFile, AiTask, ModelOrigin } from '@core/ai/types';
 import { applyCommand } from '@core/commands';
 import type { AiCommand, ModelReading } from '@core/commands/ai';
@@ -106,6 +107,7 @@ export class ModelService {
       ...(m.producer ? { producer: m.producer } : {}),
       ...(m.runsOn ? { runsOn: m.runsOn, runsOnName: part(m.runsOn)?.name } : { runsOn: null }),
       ...(m.needs ? { needs: m.needs } : {}),
+      ...(m.wiring ? { wiring: { readFrom: m.wiring.file, ...(m.wiring.writer ? { writtenBy: m.wiring.writer } : {}), says: wiringText(m.wiring), joints: wiredJoints(m.wiring) } } : {}),
       ...(m.trial ? { triedHere: triedHereText(m) } : {}),
       ...(m.missing ? { weightsNotAmongItsFiles: m.missing } : {}),
       ...(missing[m.id] ? { notOnDisk: missing[m.id] } : {}),
@@ -170,6 +172,19 @@ export class ModelService {
     return { reading: { ...reading, ...(missing.length ? { missing } : {}) }, ...(architecture ? { architecture } : {}) };
   }
 
+  /** A policy's wiring, from the description its exporter wrote beside its file; nothing when no file of the model is one. */
+  private wiring(where: Map<string, string>, main: string): PolicyWiring | undefined {
+    for (const [path, at] of where) {
+      if (!/\.ya?ml$/i.test(path) || statSync(at).size > MAX_CONFIG) continue;
+      try {
+        return wiringFromLeapp(readFileSync(at, 'utf8'), path, main);
+      } catch {
+        // Another YAML of the folder (a training configuration, a tokenizer's): it says nothing of this model's wiring.
+      }
+    }
+    return undefined;
+  }
+
   /** The command that records a model whose files are (or will be) these, read from where they are now. */
   private compose(id: string, meta: Omit<ModelInput, 'id' | 'files' | 'folder'> & { origin?: ModelOrigin; addedAt?: string }, where: Map<string, string>, hashes: Map<string, string> = new Map()): AiCommand {
     const kept = new Map(this.store.project.aiModels?.find((m) => m.id === id)?.files.map((f) => [f.path, f]) ?? []);
@@ -180,7 +195,7 @@ export class ModelService {
     const main = mainFile(files);
     if (!main) throw new Error('A model needs at least one file.');
     const { reading, architecture } = this.reading(where, main);
-    return { type: 'ai.model.set', id, ...meta, files, main: main.path, format: main.format, reading, architecture: architecture ?? null };
+    return { type: 'ai.model.set', id, ...meta, files, main: main.path, format: main.format, reading, architecture: architecture ?? null, wiring: this.wiring(where, main.path) ?? null };
   }
 
   /**

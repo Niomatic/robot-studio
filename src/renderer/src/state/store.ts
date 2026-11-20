@@ -162,6 +162,8 @@ interface AppState {
    * band's other end is (mm, the engine's world). Null while nothing is held.
    */
   simGrab: { part: string; local: Vec3; target: Vec3 } | null;
+  /** The AI model (a policy) that drives the robot in control mode instead of the linked keys; null = the keys do. This window's own. */
+  pilot: string | null;
   /** A line of a controller's file the Code place is asked to open (a flow step's code); it takes it and clears it. */
   codeTarget: CodeTarget | null;
   /** Who made the project the window shows now: 'mcp' (an agent), 'ui' (this window), 'load'. The Code place marks lines by it. */
@@ -313,6 +315,7 @@ export const useApp = create<AppState>((set, get) => ({
   simFrame: null,
   simEnded: 0,
   simGrab: null,
+  pilot: null,
 
   openCode(target) {
     // The Code place may be in another window: the line is asked for there.

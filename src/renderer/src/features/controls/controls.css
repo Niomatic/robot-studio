@@ -26,6 +26,23 @@
 .key.bound.down { background: var(--accent); border-color: var(--accent); color: #fff; }
 .key.motor.down { background: var(--make); border-color: var(--make); color: #fff; }
 .key.space { width: 215px; }
+/* a policy drives (package AI3): keys that tell it where to go */
+.key.told { width: 82px; }
+.device:has(.key.told) { min-height: 0; padding: 20px 14px; }
+.pilot { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 2px 14px 12px; }
+.pilot-model { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
+.pilot-model svg { flex: none; color: var(--accent); }
+.pilot-model select { flex: 1; min-width: 0; }
+.pilot-model span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pilot-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pilot-fields label { display: grid; gap: 4px; color: var(--text-2); font-size: 12px; }
+.pilot-fields label span { display: flex; align-items: center; gap: 6px; color: var(--text-3); }
+.pilot-fields input { width: 100%; min-width: 0; }
+.pilot-told { margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); font-variant-numeric: tabular-nums; }
+.pilot-told b { margin-right: 8px; color: var(--text-3); font-weight: 500; }
+.pilot-problem { display: flex; gap: 7px; align-items: flex-start; margin: 0; color: var(--err); font-size: 12.5px; }
+.pilot-problem svg { flex: none; margin-top: 2px; }
+.pilot-quiet { margin: 0; color: var(--text-3); font-size: 12px; }
 
 .gp { width: 100%; max-width: 372px; touch-action: none; }
 .gp-body { fill: var(--bg-1); stroke: var(--line-strong); stroke-width: 1.5; }

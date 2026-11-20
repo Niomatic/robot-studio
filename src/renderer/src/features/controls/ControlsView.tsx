@@ -1,10 +1,12 @@
-import { Gamepad2, Hand, Keyboard, RotateCcw, Sparkles } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { BrainCircuit, Gamepad2, Hand, Keyboard, RotateCcw, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { policiesFor } from '@core/ai/wiring';
 import { hasInput, isGamepad } from '@core/controls';
 import { useApp } from '@/state/store';
 import { Assembly3D } from '@/features/robot/Assembly3D';
 import { ControlList } from './ControlList';
 import { GamepadView, KeyboardView } from './DeviceViews';
+import { PolicyPilot } from './PolicyPilot';
 import { useDrive } from './useDrive';
 import { usePhysics } from './usePhysics';
 import './controls.css';
@@ -19,7 +21,8 @@ const PANEL = 428 + 12;
  * unless it is switched off. The panel shows the two devices with their links. The view is
  * the robot's (brief 139): the outline is put away while it is driven, and the dock holds
  * the way out and the Physics switch, nothing else. Entered and left from the dock; nothing
- * is stored and no hardware moves.
+ * is stored and no hardware moves. A project with a policy for this robot (package AI3) has a
+ * third way to drive: the policy moves the servos, and the keys tell it where to go.
  */
 export function ControlsView() {
   const project = useApp((s) => s.project)!;
@@ -33,7 +36,11 @@ export function ControlsView() {
   const [run, setRun] = useState(0);
   const setWorkspace = useApp((s) => s.setWorkspace);
   const toast = useApp((s) => s.toast);
-  const drive = useDrive(project, true);
+  // A policy of the project drives instead of the linked keys, while it is chosen here (or was asked for from the AI place).
+  const policies = useMemo(() => policiesFor(project), [project.aiModels, project.mates]);
+  const asked = useApp((s) => s.pilot);
+  const pilot = policies.find((m) => m.id === asked) ?? null;
+  const drive = useDrive(project, !pilot);
   const fell = useApp((s) => !!s.simFrame?.fell);
   usePhysics(physics, () => setPhysics(false), run);
   // The one thing the dock used to say that a person has to be told: why the keys do nothing any more.
@@ -49,29 +56,40 @@ export function ControlsView() {
         <div className="controls-head">
           <b>Controls</b>
           <div className="seg">
-            <button className={device === 'keyboard' ? 'on' : ''} onClick={() => setDevice('keyboard')}>
+            <button className={!pilot && device === 'keyboard' ? 'on' : ''} onClick={() => (setDevice('keyboard'), useApp.setState({ pilot: null }))}>
               <Keyboard size={14} /> Keyboard
             </button>
-            <button className={device === 'gamepad' ? 'on' : ''} onClick={() => setDevice('gamepad')}>
+            <button className={!pilot && device === 'gamepad' ? 'on' : ''} onClick={() => (setDevice('gamepad'), useApp.setState({ pilot: null }))}>
               <Gamepad2 size={14} /> Gamepad
             </button>
+            {policies.length > 0 && (
+              <button className={pilot ? 'on' : ''} title="Let a policy of the AI place drive the robot: it moves the servos by itself, and the keys tell it where to go" onClick={() => useApp.setState({ pilot: policies[0]!.id })}>
+                <BrainCircuit size={14} /> Policy
+              </button>
+            )}
           </div>
         </div>
-        <p className="controls-sum">Keys and sticks, linked to what the robot does. Press one to try it.</p>
-        <div className="device">{device === 'keyboard' ? <KeyboardView links={links} drive={drive} /> : <GamepadView links={links} drive={drive} />}</div>
-        <div className="binds">
-          {project.controls.length === 0 ? (
-            <div className="bottom-empty">
-              No key is linked yet. Leave control mode and “Add” in the outline makes a control — or ask your agent: “link W to Walk forward and Space to stop”.
+        {pilot ? (
+          <PolicyPilot model={pilot} policies={policies} physics={physics} run={run} />
+        ) : (
+          <>
+            <p className="controls-sum">Keys and sticks, linked to what the robot does. Press one to try it.</p>
+            <div className="device">{device === 'keyboard' ? <KeyboardView links={links} drive={drive} /> : <GamepadView links={links} drive={drive} />}</div>
+            <div className="binds">
+              {project.controls.length === 0 ? (
+                <div className="bottom-empty">
+                  No key is linked yet. Leave control mode and “Add” in the outline makes a control — or ask your agent: “link W to Walk forward and Space to stop”.
+                </div>
+              ) : (
+                <ControlList project={project} links={links} live={drive.down} open={open} onOpen={setOpen} />
+              )}
             </div>
-          ) : (
-            <ControlList project={project} links={links} live={drive.down} open={open} onOpen={setOpen} />
-          )}
-        </div>
-        <div className="agent-note">
-          <Sparkles size={14} />
-          <span>Your AI agent sets these links up. Ask it for a new one — “make F wave the front leg”.</span>
-        </div>
+            <div className="agent-note">
+              <Sparkles size={14} />
+              <span>Your AI agent sets these links up. Ask it for a new one — “make F wave the front leg”.</span>
+            </div>
+          </>
+        )}
       </aside>
       <div className="dock float controls-dock">
         <button className="tool on" title="Leave control mode: back to building the robot" onClick={() => setWorkspace('assembly')}>

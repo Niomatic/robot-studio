@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { PolicyRun } from '@core/ai/policyRun';
 import type { RuntimeState, TrialResult, TrialSpec } from '@core/ai/trial';
 import type { AiModel, AiTask } from '@core/ai/types';
 import type { AiCommand } from '@core/commands/ai';
@@ -39,6 +40,10 @@ export interface Models {
   trialOf(id: string): Promise<{ result?: TrialResult; current: boolean; running: boolean } | null>;
   /** Runs the model on this computer; when it could not, why — which the sheet keeps in view. */
   tryIt(id: string, spec: TrialSpec): Promise<TrialResult | { failed: string }>;
+  /** The last time a policy was played in the physics in this session. */
+  playOf(id: string): Promise<{ result?: PolicyRun; running: boolean } | null>;
+  /** Plays a policy on the robot in the physics; when it could not, why. */
+  playIt(id: string, spec: { seconds?: number; forward_m_s?: number; left_m_s?: number; turn_rad_s?: number }): Promise<PolicyRun | { failed: string }>;
 }
 
 const NONE: AiModel[] = [];
@@ -79,5 +84,7 @@ export function useModels(): Models {
     runtimes,
     trialOf: (id) => request('ai.trial', { id }),
     tryIt: (id, spec) => client.call<TrialResult>('ai.trial.run', { id, spec }).catch((e: Error) => ({ failed: e.message })),
+    playOf: (id) => request('ai.play', { id }),
+    playIt: (id, spec) => client.call<PolicyRun>('ai.play.run', { id, spec }).catch((e: Error) => ({ failed: e.message })),
   };
 }

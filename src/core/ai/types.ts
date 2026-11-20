@@ -5,6 +5,7 @@
  */
 
 import type { TrialSummary } from './trial';
+import type { PolicyWiring } from './wiring';
 
 /** What a model is for: how the AI place groups them. */
 export type AiTask = 'policy' | 'vision' | 'language' | 'speech' | 'other';
@@ -68,6 +69,8 @@ export interface AiModel {
   architecture?: string;
   /** Files an ONNX model names for its weights that are not among its files. */
   missing?: string[];
+  /** A policy's wiring, read from the description its exporter wrote beside it (core/ai/wiring.ts): what each input and output is, the joints in order, how often it is called. */
+  wiring?: PolicyWiring;
   // ── where it runs ──
   /** The computer of the robot it runs on: a part that is programmable or carries a compute profile. */
   runsOn?: string;

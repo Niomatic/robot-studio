@@ -11,6 +11,7 @@ import type { ExtensionService } from './extensions/ExtensionService';
 import type { ModelHub } from './ai/ModelHub';
 import type { ModelService } from './ai/ModelService';
 import type { ModelTrials } from './ai/runtime/ModelTrials';
+import type { PolicyPlayer } from './ai/runtime/PolicyPlayer';
 import type { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import type { MotionSweep } from './diagnostics/MotionSweep';
 import type { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
@@ -173,6 +174,7 @@ export interface McpContext {
   models?: ModelService;
   modelHub?: ModelHub;
   modelTrials?: ModelTrials;
+  policyPlayer?: PolicyPlayer;
   /** The library packages a person added, and their sources; absent in tests that build a context without them. */
   libraries?: LibraryService;
   /** The add-ons of this computer (brief 200); set once the server has made it. */
@@ -296,7 +298,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerPhysicsTools(tool, ctx);
   registerNetTools(tool, ctx, run);
   registerFirmwareFileTools(tool, ctx, run);
-  if (ctx.models) registerAiTools(tool, ctx, ctx.models, ctx.modelHub, run, ctx.modelTrials);
+  if (ctx.models) registerAiTools(tool, ctx, ctx.models, ctx.modelHub, run, ctx.modelTrials, ctx.policyPlayer);
   registerLanguageTools(tool, ctx, run);
   registerFirmwareTools(tool, ctx, run);
   if (ctx.serial) registerSerialTools(tool, ctx.serial);

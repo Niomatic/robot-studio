@@ -6,8 +6,8 @@ import { openDrive, simulateStand, type Drive, type StandReport } from './SimEng
 export interface DriveApi {
   /** Puts the model on the ground, ready to be driven. A drive that was open is closed. */
   start(mjcf: Mjcf): Promise<DriveFrame>;
-  /** Lets `seconds` pass with every joint asked to go to its target (degrees or mm); a joint without one holds its built pose. `grab`: a point held by the band (brief 198). */
-  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null): Promise<DriveFrame>;
+  /** Lets `seconds` pass with every joint asked to go to its target (degrees or mm); a joint without one holds its built pose. `grab`: a point held by the band (brief 198). With `motion` the frame also says how the robot moves (what a policy is fed). */
+  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null, motion?: boolean): Promise<DriveFrame>;
   stop(): Promise<void>;
   /** Lets a model stand for a while under gravity and says how it fared (SimEngine.simulateStand). Its own model: a drive that is open is left alone. */
   stand(mjcf: Mjcf, seconds?: number): Promise<StandReport>;
@@ -21,9 +21,9 @@ export const localDrive: DriveApi = {
     open = await openDrive(mjcf);
     return open.advance(0, {});
   },
-  async advance(seconds, targets, grab) {
+  async advance(seconds, targets, grab, motion) {
     if (!open) throw new Error('The physics drive is not running.');
-    return open.advance(seconds, targets, grab);
+    return open.advance(seconds, targets, grab, motion);
   },
   async stop() {
     open?.close();

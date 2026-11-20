@@ -2,6 +2,9 @@
 // hands it one model and how to call it, and is told what came out and what a call cost. The runtime is native
 // code: a model that brings it down takes this process with it, and nothing else.
 //
+// Two ways in: a trial ({ file, spec }: load, call, measure, answer once, leave) and a session ({ op: 'open', file }:
+// load, then answer every { op: 'run', id, feeds } until told to close) — what playing a policy needs.
+//
 // By hand:  node run.mjs <model.onnx> ['{"fill":"ones","runs":50}']
 import { createRequire } from 'node:module';
 import { cpus } from 'node:os';
@@ -159,12 +162,49 @@ async function trial(file, spec, progress) {
   };
 }
 
+/** An output as plain numbers, whatever type the model gives it in. */
+function numbers(value) {
+  if (!value || value.data === undefined || value.type === 'string') return [];
+  const half = value.type === 'float16' && value.data instanceof Uint16Array;
+  return Array.from(value.data, (v) => (half ? fromHalf(v) : Number(v)));
+}
+
+/** A model kept loaded and called whenever asked: every input's numbers by its name, row by row; a size the model leaves open is 1. */
+async function serve(file, threads) {
+  const ort = require('onnxruntime-node');
+  const session = await ort.InferenceSession.create(file, { executionProviders: ['cpu'], intraOpNumThreads: threads >= 1 ? threads : 1, interOpNumThreads: 1, logSeverityLevel: 3 });
+  const metadata = session.inputMetadata;
+  const meta = (name, i) => (Array.isArray(metadata) ? metadata[i] : metadata?.[name]);
+  const shape = (m) => (m?.shape ?? m?.dims ?? [1]).map((d) => (typeof d === 'number' && d > 0 ? d : 1));
+  process.send({ type: 'opened', inputs: session.inputNames.map((name, i) => ({ name, dtype: meta(name, i)?.type ?? 'float32', shape: shape(meta(name, i)) })), outputs: [...session.outputNames] });
+  let busy = Promise.resolve();
+  process.on('message', (m) => {
+    if (m.op === 'close') return process.exit(0);
+    if (m.op !== 'run') return;
+    // One call at a time, in the order they were asked.
+    busy = busy.then(async () => {
+      try {
+        const feeds = {};
+        session.inputNames.forEach((name, i) => {
+          if (!Array.isArray(m.feeds?.[name])) throw new Error(`Input "${name}" was not given.`);
+          feeds[name] = feed(ort, name, meta(name, i), { values: m.feeds }, () => 0).tensor;
+        });
+        const out = await session.run(feeds);
+        process.send({ type: 'ran', id: m.id, outputs: Object.fromEntries(session.outputNames.map((name) => [name, numbers(out[name])])) });
+      } catch (error) {
+        process.send({ type: 'failed', id: m.id, message: words(error) });
+      }
+    });
+  });
+}
+
 /** An error in a line, without the runtime's own source paths. */
 const words = (error) => String(error?.message ?? error).replace(/(?:[A-Za-z]:\\|\/)\S*?\.(?:cc|h):\d+\s+\S+\s+/g, ' ').split('\n').map((line) => line.trim()).filter(Boolean).join(' ').slice(0, 800);
 
 if (process.send) {
   process.on('disconnect', () => process.exit(0)); // the studio is gone: nobody is waiting for the answer
-  process.once('message', ({ file, spec }) => {
+  process.once('message', ({ op, file, spec, threads }) => {
+    if (op === 'open') return void serve(file, threads).catch((error) => process.send({ type: 'error', message: words(error) }, () => process.exit(0)));
     trial(file, spec ?? {}, (p) => process.send({ type: 'progress', ...p })).then(
       (result) => process.send({ type: 'result', result }, () => process.exit(0)),
       (error) => process.send({ type: 'error', message: words(error) }, () => process.exit(0)),

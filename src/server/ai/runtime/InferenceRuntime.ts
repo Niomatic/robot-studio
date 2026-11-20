@@ -11,6 +11,16 @@ export interface TrialProgress {
 /** What a runtime answers: the measurement, without when it was made and on which file — the caller's to add. */
 export type TrialRun = Omit<TrialResult, 'at' | 'sha256'>;
 
+/** A model kept loaded, to be called again and again: what playing a policy needs. Close it when done — it is a process. */
+export interface InferenceSession {
+  /** The model's inputs as the runtime takes them: a size the model leaves open is 1. */
+  readonly inputs: { name: string; dtype: string; shape: number[] }[];
+  readonly outputs: string[];
+  /** One call: every input's numbers by its name, row by row; every output's numbers by its name. */
+  run(feeds: Record<string, number[]>): Promise<Record<string, number[]>>;
+  close(): void;
+}
+
 /**
  * A runtime that runs a model file on this computer (package AI3). One runtime a file, listed where the server
  * starts; what runs them (ModelTrials), the MCP tools and the window read only this — so the next runtime is a file
@@ -24,4 +34,6 @@ export interface InferenceRuntime {
   /** Whether it can run here, and if not, why and what to do. */
   state(): RuntimeState;
   run(file: string, spec: TrialSpec, opts?: { signal?: AbortSignal; onProgress?: (progress: TrialProgress) => void }): Promise<TrialRun>;
+  /** Loads the model and keeps it, for calling it step by step. */
+  open(file: string): Promise<InferenceSession>;
 }

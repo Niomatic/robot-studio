@@ -9,6 +9,7 @@ import type { Models } from '../useModels';
 import { InCode } from './InCode';
 import { ModelFiles } from './ModelFiles';
 import { ModelSignature } from './ModelSignature';
+import { PlayIt } from './PlayIt';
 import { RunsOn } from './RunsOn';
 import { TryIt } from './TryIt';
 
@@ -98,6 +99,7 @@ export function ModelSheet({ model, findings, tools }: { model: AiModel; finding
 
         <ModelSignature model={model} />
         <TryIt model={model} tools={tools} />
+        <PlayIt model={model} tools={tools} />
         <RunsOn model={model} tools={tools} />
         <InCode model={model} />
         <ModelFiles model={model} tools={tools} />

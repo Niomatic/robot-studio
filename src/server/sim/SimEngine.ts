@@ -1,4 +1,4 @@
-import type { DriveFrame, DriveGrab, MotionRun } from '@core/drive';
+import { travelled, type DriveFrame, type DriveGrab, type DriveMotion, type MotionRun } from '@core/drive';
 import { bandFor, bandForce, type Band } from '@core/elastic';
 import { geomName, withExcludes, type Mjcf } from '@core/mjcf';
 
@@ -170,8 +170,9 @@ export interface Drive {
   /**
    * Lets `seconds` pass with every joint asked to go to its target (degrees or mm); a joint without one holds the pose the
    * model was written in. With `grab`, a point of the robot is held by an elastic band to a point of the world (brief 198).
+   * With `motion`, the frame also says how the robot moves (what a policy is fed).
    */
-  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null): DriveFrame;
+  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null, motion?: boolean): DriveFrame;
   close(): void;
   /** What the model leaves out or simplifies, the pairs of bodies kept apart as built among them. */
   readonly notes: string[];
@@ -193,10 +194,14 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
   const model = compiled.model;
   const data = new mujoco.MjData(model);
   const id = (type: { value: number }, name: string): number => mujoco.mj_name2id(model, type.value, name);
-  const drives = mjcf.joints.map((j) => ({ joint: j, unit: j.slide ? 0.001 : 1 / RAD, actuator: id(mujoco.mjtObj.mjOBJ_ACTUATOR, j.mj), qpos: model.jnt_qposadr[id(mujoco.mjtObj.mjOBJ_JOINT, j.mj)] as number }));
+  const drives = mjcf.joints.map((j) => {
+    const joint = id(mujoco.mjtObj.mjOBJ_JOINT, j.mj);
+    return { joint: j, unit: j.slide ? 0.001 : 1 / RAD, actuator: id(mujoco.mjtObj.mjOBJ_ACTUATOR, j.mj), qpos: model.jnt_qposadr[joint] as number, dof: model.jnt_dofadr[joint] as number };
+  });
   const freeJoint = mjcf.roots.length ? id(mujoco.mjtObj.mjOBJ_JOINT, `${mjcf.roots[0]}_free`) : -1;
   const root = freeJoint >= 0 ? (model.jnt_qposadr[freeJoint] as number) : -1;
   const rootDof = freeJoint >= 0 ? (model.jnt_dofadr[freeJoint] as number) : -1;
+  const rootBody = freeJoint >= 0 ? (model.jnt_bodyid[freeJoint] as number) : -1;
   const round = (v: number, digits: number) => Math.round(v * 10 ** digits) / 10 ** digits;
   // Where every body stands as the model is written: a point of a part in the robot as built is found in its body from here.
   mujoco.mj_forward(model, data);
@@ -225,6 +230,30 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
       fell: tilt > FALLEN_DEG && !held,
       ...(held && pull ? { grab: { at: [round(pull.at[0] * 1000, 1), round(pull.at[1] * 1000, 1), round(pull.at[2] * 1000, 1)], force: round(Math.hypot(...pull.force), 2), weight: round(held.band.weight, 2) } } : {}),
     };
+  };
+
+  /**
+   * How the robot moves now. The engine keeps a free body's velocity as that of its frame, along the world's axes, and its
+   * turn rate about its own axes; a policy is fed the velocity of the body's centre of mass along the body's own axes.
+   */
+  const moving = (): DriveMotion => {
+    const qv = data.qvel, q = data.qpos; // fresh views: they die when the heap grows
+    const joints = Object.fromEntries(drives.map((d) => [d.joint.id, round(qv[d.dof] / d.unit, 3)]));
+    if (root < 0) return { linear: [0, 0, 0], angular: [0, 0, 0], joints };
+    const [w, x, y, z] = [q[root + 3], q[root + 4], q[root + 5], q[root + 6]];
+    const world = [qv[rootDof], qv[rootDof + 1], qv[rootDof + 2]];
+    // The body's rotation turned back: a vector of the world as the body sees it.
+    const v = [
+      (1 - 2 * (y * y + z * z)) * world[0] + 2 * (x * y + w * z) * world[1] + 2 * (x * z - w * y) * world[2],
+      2 * (x * y - w * z) * world[0] + (1 - 2 * (x * x + z * z)) * world[1] + 2 * (y * z + w * x) * world[2],
+      2 * (x * z + w * y) * world[0] + 2 * (y * z - w * x) * world[1] + (1 - 2 * (x * x + y * y)) * world[2],
+    ];
+    const o = [qv[rootDof + 3], qv[rootDof + 4], qv[rootDof + 5]];
+    const ipos = model.body_ipos;
+    const c = [ipos[rootBody * 3], ipos[rootBody * 3 + 1], ipos[rootBody * 3 + 2]];
+    // The centre of mass is carried round the frame's origin by the turning: v + ω × c.
+    const linear: DriveMotion['linear'] = [round(v[0] + o[1] * c[2] - o[2] * c[1], 5), round(v[1] + o[2] * c[0] - o[0] * c[2], 5), round(v[2] + o[0] * c[1] - o[1] * c[0], 5)];
+    return { linear, angular: [round(o[0], 5), round(o[1], 5), round(o[2], 5)], joints };
   };
 
   /** Takes the band off: nothing of it is left on the robot. */
@@ -273,7 +302,7 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
 
   return {
     notes: compiled.mjcf.notes,
-    advance(seconds, targets, grab) {
+    advance(seconds, targets, grab, motion) {
       // Once the numbers are gone there is nothing to step: the last good moment is all there is to show.
       if (dead) return last;
       const ctrl = data.ctrl;
@@ -288,7 +317,7 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
       }
       t += steps * STEP_S;
       dead = !Array.from(data.qpos as ArrayLike<number>).every(Number.isFinite);
-      last = dead ? { ...last, fell: true } : frame();
+      last = dead ? { ...last, fell: true } : motion ? { ...frame(), motion: moving() } : frame();
       return last;
     },
     close() {
@@ -318,16 +347,8 @@ export async function simulateMotion(mjcf: Mjcf, targetsAt: (seconds: number) =>
       tilt = Math.max(tilt, now.tilt);
       load = Math.max(load, now.load);
     }
-    // Heading: the angle of the body's own X axis on the ground.
-    const heading = ([x, y, z, w]: DriveFrame['quaternion']) => Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
-    const h0 = heading(start.quaternion);
-    const [dx, dy] = [now.position[0] - start.position[0], now.position[1] - start.position[1]];
-    const turned = ((heading(now.quaternion) - h0) * RAD + 540) % 360 - 180;
     return {
-      seconds: Math.round((now.t - start.t) * 100) / 100,
-      forward_mm: Math.round(dx * Math.cos(h0) + dy * Math.sin(h0)),
-      left_mm: Math.round(-dx * Math.sin(h0) + dy * Math.cos(h0)),
-      turned_deg: Math.round(turned * 10) / 10,
+      ...travelled(start, now),
       tilt_max_deg: tilt,
       peak_load_pct: load,
       fell: now.fell,
