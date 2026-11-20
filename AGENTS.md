@@ -2441,6 +2441,19 @@ trademarks, named in the footer's notice), which falls away in "With Robot Studi
 agent and an editor where it writes the gait, dark in both themes**, as such tools are; and more of the detail: a section of
 twenty capabilities, "Every detail, engineered in."
 
+Then a fourth message: **the page as a robot hobbyist reads it** — somebody without much expertise who means to build a
+robot of their own with it. The hero, its title and its first animation stay as they are; the numbers (tools, workspaces,
+layers, one project) go; the page shows that any kind of robot can be made, and its copy is put right where it needs it.
+Taken as (`Niomatic/website`, 2026-11-20): **How it works** — an idea typed into a prompt and sent, then four steps lighting
+in turn (describe it, watch it take shape, try it first, build it); **any robot** — beside the motorcycle, the arm and the
+drone, six more drawn moving (a robot dog, a humanoid, a rover over a rock, a self-balancer carrying a cup, a hand, a desk
+companion) and the range named, ending in "Your idea"; **Test before you build** — a robot dog put through its tests (its
+balance over its feet, a front leg swept until it touches the head, its range limited) while a list of checks ticks;
+**Made for makers** — the boards, motors and printers makers own, with the makers' logos, and the parts search by the code
+printed on a part (608ZZ, M3x10, LM8UU, NEMA 17); the features in plain words; the build line in the app's order (Buy, Make,
+Program, Assemble, Play); nine questions makers ask, answered without promising what is not built (a desktop app for
+Windows; any agent that speaks MCP; what the person still does with their own hands).
+
 Added by the owner on 2026-11-19 (on the Build place of brief 214, with a picture of its left panel — the steps with their circles
 under them; numbered 216: 215 was taken the same day on main by the website):
 
@@ -3818,6 +3831,14 @@ Then (brief 215; dictated — "پی سی پی" is PCB):
 > این رو حتما دقت بکن. بعد اون سکشن مثلا بیفور افتر که مثلا شماتیک و پی سی پی و این آلتیوم و این هست عکس لوگوی اونا رو قرار بده دیگه که
 > قشنگ ویژوال باشه چیزی که اتفاق میافته. بعد اون ای آی ایجنت کد می نویسه اون دیگه حالا تو لایت مود هم باید دارک باشه دیگه، محیط شبیه کد
 > نویسی و کامند پرامپت اون بهتر ریالیستیک دارک باشه. بعدم جزئیات و اینا رو اضافه بکن، هنوز جا داره برای این چیزا.
+
+Then (brief 215; dictated — "هیرو" is the hero, "روبوتس دیزاین بای ای آی" its title, "Robots, designed by AI"):
+
+> حالا مثل یه آدم علاقه‌مند به ربات بهش نگاه بکن، ممکنه تخصص خیلی زیادی هم نداشته باشه، ولی با این نرم افزار قراره بتونه ربات شخصیش رو
+> بسازه. فکر کن ببین چه چیزی در این سایت باید بهبود پیدا کنه، کامل بشه و روش کار بکن و پیاده سازیش بکن. مثلا اون قسمت اعداد پایین که 308
+> و 10 و 1 پراجکت فور هاول روبوت و اینو حذف بکن، مثلا این چیز بی خودیه، و بعد نشون بدی که آقا هر نوع رباتی رو عملا میتونن باهاش بسازن. با
+> این دید نگاه بکن، اگر جایی اصلاحی کپی رایتینگ بهتری چیزی میخواد انجام بده. ولی اون هیرو خیلی عالیه، الان اون تایتلی که گذاشتی روبوتس
+> دیزاین بای ای آی عالیه، انیمیشن اول هم عالیه.
 
 On the steps of the Build place (2026-11-19, brief 216; dictated — "مقل" is "مثل", like, "دایه ها" is "دایره‌ها", circles, "گرو" is
 "گروه", the group, "شاور" is taken as "هاور", hovered):
