@@ -2,6 +2,7 @@ import { PART_GROUPS, isPartGroup } from './groups';
 import { normalizeBoards } from './boards';
 import { normalizeExtensions, pruneExtensions } from './extensions';
 import { normalizeAiModels, pruneAiModels } from './ai/models';
+import { normalizeTrainingRuns } from './ai/training';
 import { normalizeAssemblySteps, pruneAssemblySteps } from './commands/assemblySteps';
 import { normalizeSchematicSheets } from './schematicSheets';
 import { normalizeSchematicAppearance } from './schematicAppearance';
@@ -348,6 +349,7 @@ export function normalizeProject(raw: any): Project {
   const base = createProject(typeof raw.name === 'string' ? raw.name : 'Untitled robot');
   const extensions = normalizeExtensions(raw.extensions);
   const aiModels = normalizeAiModels(raw.aiModels);
+  const aiRuns = normalizeTrainingRuns(raw.aiRuns);
   const assemblySteps = normalizeAssemblySteps(raw.assemblySteps);
   const p: Project = {
     ...base,
@@ -363,6 +365,7 @@ export function normalizeProject(raw: any): Project {
     ...(Array.isArray(raw.connections) ? { connections: raw.connections.filter((c: any) => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.kind === 'string') } : {}),
     ...(extensions.length ? { extensions } : {}),
     ...(aiModels.length ? { aiModels } : {}),
+    ...(aiRuns.length ? { aiRuns } : {}),
     ...(assemblySteps.length ? { assemblySteps } : {}),
     ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
     ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),

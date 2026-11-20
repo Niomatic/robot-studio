@@ -1,4 +1,5 @@
 import { AI_MODEL_ID, AI_MODEL_ID_RULE, MAX_AI_BYTES, MAX_AI_MODELS, aiModelOf, bytesText, canRunModels, modelBytes, modelFolder, normalizeAiModel, originText, parametersText } from '../ai/models';
+import { MAX_RUNS, checkedRun, type TrainingRun } from '../ai/training';
 import { triedHereText, type TrialSummary } from '../ai/trial';
 import type { AiFormat, AiModel, AiModelFile, AiTask, ModelNeeds, ModelOrigin, TensorSpec } from '../ai/types';
 import { wiredJoints, type PolicyWiring } from '../ai/wiring';
@@ -40,7 +41,10 @@ export type AiCommand =
       notes?: string | null;
       addedAt?: string;
     }
-  | { type: 'ai.model.remove'; id: string };
+  | { type: 'ai.model.remove'; id: string }
+  /** A training run as it stands (package AI4): written whole by the server, which runs it (server/training). */
+  | { type: 'ai.run.set'; run: TrainingRun }
+  | { type: 'ai.run.remove'; id: string };
 
 type Result = Record<string, unknown>;
 
@@ -98,9 +102,34 @@ function remove(p: Project, cmd: Extract<AiCommand, { type: 'ai.model.remove' }>
   const model = aiModelOf(p, cmd.id);
   p.aiModels = (p.aiModels ?? []).filter((m) => m !== model);
   if (!p.aiModels.length) delete p.aiModels;
+  // A run that made it still says what it was; it no longer names a model that is gone.
+  if (p.aiRuns?.some((run) => run.model === model.id)) p.aiRuns = p.aiRuns.map((run) => (run.model === model.id ? (({ model: _gone, ...rest }) => rest)(run) : run));
   return { removed: model.id, name: model.name, files: model.files.length };
 }
 
+function setRun(p: Project, cmd: Extract<AiCommand, { type: 'ai.run.set' }>): Result {
+  const run = checkedRun(cmd.run);
+  if (run.model && !p.aiModels?.some((m) => m.id === run.model)) throw new Error(`The run ${run.id} names the model "${run.model}", which the project does not have.`);
+  const runs = p.aiRuns ?? [];
+  const known = runs.some((r) => r.id === run.id);
+  if (!known && runs.length >= MAX_RUNS) throw new Error(`A project keeps ${MAX_RUNS} training runs: remove one first.`);
+  p.aiRuns = known ? runs.map((r) => (r.id === run.id ? run : r)) : [...runs, run];
+  return { run: run.id, status: run.status };
+}
+
+function removeRun(p: Project, cmd: Extract<AiCommand, { type: 'ai.run.remove' }>): Result {
+  const run = p.aiRuns?.find((r) => r.id === cmd.id);
+  if (!run) throw new Error(`There is no training run "${cmd.id}".`);
+  p.aiRuns = p.aiRuns!.filter((r) => r !== run);
+  if (!p.aiRuns.length) delete p.aiRuns;
+  return { removed: run.id, name: run.name };
+}
+
+/** A run is a record of something that happened on a computer: no step of anybody's Undo (ProjectStore.dispatch). */
+export const isRunCommand = (cmd: { type: string }): boolean => cmd.type === 'ai.run.set' || cmd.type === 'ai.run.remove';
+
 export function applyAiCommand(p: Project, cmd: AiCommand, lookup: ModuleLookup): Result {
+  if (cmd.type === 'ai.run.set') return setRun(p, cmd);
+  if (cmd.type === 'ai.run.remove') return removeRun(p, cmd);
   return cmd.type === 'ai.model.set' ? set(p, cmd, lookup) : remove(p, cmd);
 }

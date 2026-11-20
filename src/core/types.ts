@@ -7,6 +7,7 @@
 
 import type { DrawingSetup } from './drawing/setup';
 import type { ComputeProfile } from './compute';
+import type { TrainingRun } from './ai/training';
 import type { AiModel } from './ai/types';
 import type { Annotation } from './annotations';
 import type { DeployTarget } from './deploy';
@@ -802,6 +803,8 @@ export interface Project {
   extensions?: Extension[];
   /** The robot's AI models (brief 220): what the AI place makes and manages. Their files are on disk, in ai/models/<id>/. */
   aiModels?: AiModel[];
+  /** The training runs of the project (package AI4): what each was started with, where it stands, its curves, the model it made. */
+  aiRuns?: TrainingRun[];
   /** How the robot is put together, step by step, as its designer wrote it (brief 174); absent = only the outline the design gives. */
   assemblySteps?: AssemblyStep[];
   pcb: Pcb;

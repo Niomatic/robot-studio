@@ -1,0 +1,280 @@
+/**
+ * Training runs, and the trainers that make them (brief 220, package AI4). Pure: no process is started here.
+ *
+ * Robot Studio trains nothing itself. A **trainer** is a program of somebody else's — Isaac Lab, a training script —
+ * that an add-on drives: its manifest declares the trainer as data (what it is, the fields of a recipe), so the window
+ * draws the form and the core checks a recipe without running any of the add-on's code. A **run** is one training:
+ * the recipe it was started with, where it stands, its curves, and the model it made. The record is project data; the
+ * programs it starts, its log and whatever the trainer writes are on this computer.
+ */
+
+export const RUN_ID = /^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$/;
+export const TRAINER_ID = /^[a-z][a-z0-9-]{1,23}$/;
+/** The most runs a project keeps, the most metrics a run keeps, and the most points of each. */
+export const MAX_RUNS = 64;
+export const MAX_METRICS = 24;
+export const MAX_POINTS = 240;
+/** The folder of a run inside the project folder: its log, and what its trainer was told to write there. */
+export const runFolder = (id: string): string => `ai/runs/${id}`;
+
+export type RunStatus = 'running' | 'finished' | 'failed' | 'stopped';
+export const RUN_STATUS: RunStatus[] = ['running', 'finished', 'failed', 'stopped'];
+
+/** One thing a recipe says, as its trainer declares it. */
+export interface TrainerField {
+  key: string;
+  label: string;
+  kind: 'text' | 'number' | 'folder' | 'choice';
+  /** What it means, in a line. */
+  hint?: string;
+  required?: boolean;
+  default?: string | number;
+  /** A number's range, and whether it is whole. */
+  min?: number;
+  max?: number;
+  whole?: boolean;
+  unit?: string;
+  choices?: { value: string; label: string }[];
+}
+
+/** A trainer as the core and the window know it. */
+export interface TrainerSpec {
+  id: string;
+  name: string;
+  /** What it trains, and with what, in a line. */
+  what: string;
+  /** What a finished run gives the project. */
+  makes: string;
+  fields: TrainerField[];
+}
+
+export type Recipe = Record<string, string | number>;
+export type Curve = [step: number, value: number][];
+
+export interface TrainingRun {
+  id: string;
+  name: string;
+  trainer: string;
+  recipe: Recipe;
+  status: RunStatus;
+  startedAt: string;
+  endedAt?: string;
+  /** The computer it ran on, as it names its processor. */
+  machine?: string;
+  /** How far it is: a step of its trainer's own counting (an iteration, an epoch), and how many there are. */
+  progress?: { step: number; of?: number };
+  /** Each metric its trainer reported, over the run, thinned to at most MAX_POINTS points. */
+  curves?: Record<string, Curve>;
+  /** Why it failed or was stopped, in a sentence. */
+  message?: string;
+  /** The model it made, by id. */
+  model?: string;
+}
+
+const words = (value: unknown, most: number): string => (typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, most) : '');
+const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+
+/** A trainer as an add-on's manifest declares it — untrusted. Throws, in words, what is wrong with it. */
+export function normalizeTrainerSpec(raw: any): TrainerSpec {
+  const id = words(raw?.id, 24);
+  if (!TRAINER_ID.test(id)) throw new Error('A trainer\'s id is a short lowercase word: "isaac-lab".');
+  const [name, what, makes] = [words(raw.name, 40), words(raw.what, 240), words(raw.makes, 240)];
+  if (!name || !what || !makes) throw new Error(`The trainer "${id}" needs a name, what it trains and what a finished run gives.`);
+  if (!Array.isArray(raw.fields) || raw.fields.length > 16) throw new Error(`The trainer "${id}" declares the fields of a recipe: a list of at most 16.`);
+  const fields = raw.fields.map((f: any): TrainerField => {
+    const [key, label] = [words(f?.key, 32), words(f?.label, 40)];
+    if (!/^[a-z][A-Za-z0-9_]{0,31}$/.test(key) || !label) throw new Error(`A field of the trainer "${id}" needs a key (a short word) and a label.`);
+    if (!['text', 'number', 'folder', 'choice'].includes(f.kind)) throw new Error(`The field "${key}" of the trainer "${id}" is text, a number, a folder or a choice.`);
+    const out: TrainerField = { key, label, kind: f.kind, ...(words(f.hint, 240) ? { hint: words(f.hint, 240) } : {}), ...(f.required === true ? { required: true } : {}) };
+    if (f.kind === 'number') {
+      for (const edge of ['min', 'max'] as const) if (f[edge] !== undefined && !finite(f[edge])) throw new Error(`The field "${key}" of the trainer "${id}": ${edge} is a number.`);
+      Object.assign(out, { ...(finite(f.min) ? { min: f.min } : {}), ...(finite(f.max) ? { max: f.max } : {}), ...(f.whole === true ? { whole: true } : {}), ...(words(f.unit, 12) ? { unit: words(f.unit, 12) } : {}) });
+      if (f.default !== undefined) {
+        if (!finite(f.default)) throw new Error(`The field "${key}" of the trainer "${id}": its default is a number.`);
+        out.default = f.default;
+      }
+    } else if (f.default !== undefined) {
+      if (!words(f.default, 400)) throw new Error(`The field "${key}" of the trainer "${id}": its default is text.`);
+      out.default = words(f.default, 400);
+    }
+    if (f.kind === 'choice') {
+      if (!Array.isArray(f.choices) || !f.choices.length || f.choices.length > 16) throw new Error(`The field "${key}" of the trainer "${id}" offers 1 to 16 choices.`);
+      out.choices = f.choices.map((c: any) => {
+        const [value, text] = [words(c?.value, 80), words(c?.label, 80)];
+        if (!value || !text) throw new Error(`A choice of the field "${key}" of the trainer "${id}" needs its value and its label.`);
+        return { value, label: text };
+      });
+      if (out.default !== undefined && !out.choices!.some((c) => c.value === out.default)) throw new Error(`The field "${key}" of the trainer "${id}": its default is none of its choices.`);
+    }
+    return out;
+  });
+  if (new Set(fields.map((f: TrainerField) => f.key)).size !== fields.length) throw new Error(`The trainer "${id}" names a field twice.`);
+  return { id, name, what, makes, fields };
+}
+
+// The trainers in effect: those the added add-ons bring. The app has none of its own (principle 9).
+let trainers: TrainerSpec[] = [];
+export function setAddonTrainers(specs: TrainerSpec[]): void {
+  trainers = specs;
+}
+export const trainerSpecs = (): TrainerSpec[] => trainers;
+export function trainerOf(id: string): TrainerSpec {
+  const spec = trainers.find((t) => t.id === id || t.name.toLowerCase() === String(id).toLowerCase());
+  if (!spec) throw new Error(trainers.length ? `There is no trainer "${id}". The trainers here: ${trainers.map((t) => t.id).join(', ')}.` : 'No trainer is added yet. A trainer comes with an add-on (Settings → Add-ons): Isaac Lab is one.');
+  return spec;
+}
+
+/** A recipe checked against its trainer's fields, defaults filled in. Throws, in words, what is wrong. */
+export function normalizeRecipe(spec: TrainerSpec, raw: unknown): Recipe {
+  const given = (raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
+  const stray = Object.keys(given).filter((key) => !spec.fields.some((f) => f.key === key));
+  if (stray.length) throw new Error(`A recipe for ${spec.name} has no "${stray[0]}". It takes: ${spec.fields.map((f) => f.key).join(', ')}.`);
+  const out: Recipe = {};
+  for (const field of spec.fields) {
+    const value = given[field.key] ?? field.default;
+    if (value === undefined || value === '') {
+      if (field.required) throw new Error(`${spec.name} needs "${field.key}": ${field.hint ?? field.label}.`);
+      continue;
+    }
+    if (field.kind === 'number') {
+      const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+      if (!finite(n) || (field.whole && !Number.isInteger(n)) || (field.min !== undefined && n < field.min) || (field.max !== undefined && n > field.max)) {
+        throw new Error(`"${field.key}" is a ${field.whole ? 'whole ' : ''}number${field.min !== undefined || field.max !== undefined ? ` from ${field.min ?? '−∞'} to ${field.max ?? '∞'}` : ''}.`);
+      }
+      out[field.key] = n;
+    } else {
+      const text = words(value, 400);
+      if (!text || typeof value !== 'string') throw new Error(`"${field.key}" is text.`);
+      if (field.kind === 'choice' && !field.choices!.some((c) => c.value === text)) throw new Error(`"${field.key}" is one of: ${field.choices!.map((c) => c.value).join(', ')}.`);
+      out[field.key] = text;
+    }
+  }
+  return out;
+}
+
+/** At most `most` points of a curve, evenly taken, the last one kept. */
+export function thinned(curve: Curve, most = MAX_POINTS): Curve {
+  if (curve.length <= most) return curve;
+  const every = Math.ceil(curve.length / (most - 1));
+  const out = curve.filter((_, i) => i % every === 0);
+  if (out[out.length - 1] !== curve[curve.length - 1]) out.push(curve[curve.length - 1]!);
+  return out;
+}
+
+/** A run's curves with one more report of its trainer; a curve that grows past twice MAX_POINTS is thinned. */
+export function withPoint(curves: Record<string, Curve>, step: number, metrics: Record<string, number>): Record<string, Curve> {
+  const out = { ...curves };
+  for (const [name, value] of Object.entries(metrics)) {
+    const key = words(name, 60);
+    if (!key || !finite(value) || (!(key in out) && Object.keys(out).length >= MAX_METRICS)) continue;
+    const curve = out[key] ?? [];
+    // A step reported again replaces what was said of it.
+    const next: Curve = curve.length && curve[curve.length - 1]![0] === step ? [...curve.slice(0, -1), [step, value]] : [...curve, [step, value]];
+    out[key] = next.length > 2 * MAX_POINTS ? thinned(next) : next;
+  }
+  return out;
+}
+
+/** The curve a person looks at first: a reward, else a loss, else the first there is. */
+export function headline(curves: Record<string, Curve> | undefined): string | undefined {
+  const names = Object.keys(curves ?? {});
+  return names.find((n) => /mean.?reward/i.test(n)) ?? names.find((n) => /reward|return|accuracy|map/i.test(n)) ?? names.find((n) => /loss/i.test(n)) ?? names[0];
+}
+
+/** One run as it is kept — or undefined when it cannot be read. */
+function normalizeRun(raw: any): TrainingRun | undefined {
+  const [id, name, trainer] = [words(raw?.id, 40), words(raw?.name, 80), words(raw?.trainer, 24)];
+  if (!RUN_ID.test(id) || !name || !TRAINER_ID.test(trainer) || !RUN_STATUS.includes(raw.status) || !words(raw.startedAt, 40)) return undefined;
+  const recipe: Recipe = {};
+  for (const [key, value] of Object.entries(raw.recipe && typeof raw.recipe === 'object' ? raw.recipe : {}).slice(0, 16)) {
+    if (finite(value)) recipe[key] = value;
+    else if (words(value, 400)) recipe[key] = words(value, 400);
+  }
+  const curves: Record<string, Curve> = {};
+  for (const [metric, points] of Object.entries(raw.curves && typeof raw.curves === 'object' ? raw.curves : {}).slice(0, MAX_METRICS)) {
+    const curve = (Array.isArray(points) ? points : []).filter((p: any): p is [number, number] => Array.isArray(p) && p.length === 2 && finite(p[0]) && finite(p[1]));
+    if (words(metric, 60) && curve.length) curves[words(metric, 60)] = thinned(curve);
+  }
+  const step = raw.progress?.step;
+  return {
+    id,
+    name,
+    trainer,
+    recipe,
+    status: raw.status,
+    startedAt: words(raw.startedAt, 40),
+    ...(words(raw.endedAt, 40) ? { endedAt: words(raw.endedAt, 40) } : {}),
+    ...(words(raw.machine, 120) ? { machine: words(raw.machine, 120) } : {}),
+    ...(finite(step) ? { progress: { step, ...(finite(raw.progress.of) ? { of: raw.progress.of } : {}) } } : {}),
+    ...(Object.keys(curves).length ? { curves } : {}),
+    ...(words(raw.message, 600) ? { message: words(raw.message, 600) } : {}),
+    ...(RUN_ID.test(words(raw.model, 40)) ? { model: words(raw.model, 40) } : {}),
+  };
+}
+
+/** A project's runs as they may be kept: what cannot be read is dropped, never the project. */
+export function normalizeTrainingRuns(raw: unknown): TrainingRun[] {
+  const seen = new Set<string>();
+  return (Array.isArray(raw) ? raw : []).flatMap((entry) => {
+    const run = normalizeRun(entry);
+    if (!run || seen.has(run.id)) return [];
+    seen.add(run.id);
+    return [run];
+  }).slice(-MAX_RUNS);
+}
+
+/** One run checked whole — what a command stores. Throws when it is no run. */
+export function checkedRun(raw: unknown): TrainingRun {
+  const run = normalizeRun(raw);
+  if (!run) throw new Error('A training run needs an id (lowercase letters, digits, "-"), a name, its trainer, a status and when it started.');
+  return run;
+}
+
+/** An id for a new run, made from its name, that none of `taken` has. */
+export function runIdFor(name: string, taken: string[]): string {
+  const stem = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '') || 'run';
+  const base = stem.length < 2 ? `${stem}-run` : stem;
+  for (let n = 1; ; n++) {
+    const id = n === 1 ? base : `${base}-${n}`;
+    if (!taken.includes(id)) return id;
+  }
+}
+
+/** How a run stands for somebody who looks at it: one the record says is running, with no program behind it, was cut off. */
+export const shownStatus = (run: TrainingRun, live: boolean): RunStatus | 'interrupted' => (run.status === 'running' && !live ? 'interrupted' : run.status);
+
+export const STATUS_WORDS: Record<RunStatus | 'interrupted', string> = {
+  running: 'Running',
+  finished: 'Finished',
+  failed: 'Failed',
+  stopped: 'Stopped',
+  interrupted: 'Cut off: Robot Studio closed while it ran',
+};
+
+/** How long a run took (or has taken), in words. */
+export function runTime(run: Pick<TrainingRun, 'startedAt' | 'endedAt'>, now = Date.now()): string {
+  const seconds = Math.max(0, Math.round(((run.endedAt ? Date.parse(run.endedAt) : now) - Date.parse(run.startedAt)) / 1000));
+  if (!Number.isFinite(seconds)) return '';
+  const [h, m, s] = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60];
+  return h ? `${h} h ${m} min` : m ? `${m} min ${s} s` : `${s} s`;
+}
+
+/** A run as an agent reads it: where it stands, how far it is, the last value of each metric. */
+export function runWords(run: TrainingRun, live = false): Record<string, unknown> {
+  const last = Object.fromEntries(Object.entries(run.curves ?? {}).map(([name, curve]) => [name, curve[curve.length - 1]![1]]));
+  return {
+    id: run.id,
+    name: run.name,
+    trainer: run.trainer,
+    status: shownStatus(run, live),
+    recipe: run.recipe,
+    started: run.startedAt,
+    ...(run.endedAt ? { ended: run.endedAt } : {}),
+    took: runTime(run),
+    ...(run.progress ? { progress: run.progress.of ? `${run.progress.step} of ${run.progress.of}` : String(run.progress.step) } : {}),
+    ...(Object.keys(last).length ? { metrics: last } : {}),
+    ...(run.message ? { message: run.message } : {}),
+    ...(run.model ? { model: run.model } : {}),
+    folder: runFolder(run.id),
+  };
+}

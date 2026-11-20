@@ -3,14 +3,15 @@ import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ADDON_HOST, OWN_SOURCE, addonIndex, addonLinks, addonManifest, addonPath, addonSlicers, type AddonIndex, type AddonIndexEntry, type AddonManifest, type AddonOffer, type AddonSlicer, type AddonSource, type AddonSummary, type AddonsState } from '@core/addons';
+import { ADDON_HOST, OWN_SOURCE, addonIndex, addonLinks, addonManifest, addonPath, addonSlicers, addonTrainers, type AddonIndex, type AddonIndexEntry, type AddonManifest, type AddonOffer, type AddonSlicer, type AddonSource, type AddonSummary, type AddonsState } from '@core/addons';
 import type { FoundPrinter } from '@core/discovery';
 import { sourceAddress } from '@core/library/check';
 import { compareVersions } from '@core/library/packages';
 import { setAddonLinks } from '@core/printerLink';
 import { setAddonSlicers } from '@core/slicing';
+import { setAddonTrainers } from '@core/ai/training';
 import type { Jobs } from '../jobs/Jobs';
-import type { AddonHost, PrinterLinkDriver, SlicerDriver } from './host';
+import type { AddonHost, PrinterLinkDriver, SlicerDriver, TrainerDriver } from './host';
 
 const TIMEOUT_MS = 30_000;
 const MAX_INDEX_BYTES = 1024 * 1024;
@@ -29,6 +30,7 @@ interface Loaded {
   source: string;
   links: Map<string, PrinterLinkDriver>;
   slicers: Map<string, SlicerDriver>;
+  trainers: Map<string, TrainerDriver>;
 }
 
 /**
@@ -127,6 +129,11 @@ export class AddonService extends EventEmitter {
     return undefined;
   }
 
+  /** The trainers the added add-ons bring: the code that drives each (package AI4). */
+  trainerDrivers(): TrainerDriver[] {
+    return [...this.loaded.values()].flatMap((addon) => [...addon.trainers.values()]);
+  }
+
   /** The slicers the added add-ons bring: each as its manifest declares it, with the driver its code gave. */
   slicerDrivers(): { spec: AddonSlicer; driver: SlicerDriver }[] {
     return [...this.loaded.values()].flatMap((addon) => (addon.manifest.provides.slicers ?? []).flatMap((spec) => (addon.slicers.has(spec.id) ? [{ spec, driver: addon.slicers.get(spec.id)! }] : [])));
@@ -152,6 +159,7 @@ export class AddonService extends EventEmitter {
     const state = this.state;
     setAddonLinks(addonLinks(state));
     setAddonSlicers(addonSlicers(state));
+    setAddonTrainers(addonTrainers(state));
     this.emit('change');
   }
 
@@ -405,7 +413,8 @@ export class AddonService extends EventEmitter {
       }
       const links = new Map<string, PrinterLinkDriver>();
       const slicers = new Map<string, SlicerDriver>();
-      const declared = { links: new Set((manifest.provides.printerLinks ?? []).map((spec) => spec.kind)), slicers: new Set((manifest.provides.slicers ?? []).map((spec) => spec.id)) };
+      const trainers = new Map<string, TrainerDriver>();
+      const declared = { links: new Set((manifest.provides.printerLinks ?? []).map((spec) => spec.kind)), slicers: new Set((manifest.provides.slicers ?? []).map((spec) => spec.id)), trainers: new Set((manifest.provides.trainers ?? []).map((spec) => spec.id)) };
       const host: AddonHost = {
         version: ADDON_HOST,
         printerLink: (driver) => {
@@ -418,6 +427,11 @@ export class AddonService extends EventEmitter {
           if (!declared.slicers.has(driver.id)) throw new Error(`it gives a driver for the slicer "${driver.id}", which its manifest does not declare`);
           slicers.set(driver.id, driver);
         },
+        trainer: (driver) => {
+          if (!driver || typeof driver.id !== 'string' || typeof driver.ready !== 'function' || typeof driver.open !== 'function') throw new Error('trainer takes a driver: its id, its ready and its open');
+          if (!declared.trainers.has(driver.id)) throw new Error(`it gives a driver for the trainer "${driver.id}", which its manifest does not declare`);
+          trainers.set(driver.id, driver);
+        },
       };
       // A module is kept by its address: a number in it loads this version's code and not the one before.
       const module = await import(/* @vite-ignore */ `${pathToFileURL(join(dir, ...manifest.main.split('/'))).href}?load=${++this.loads}`);
@@ -425,8 +439,9 @@ export class AddonService extends EventEmitter {
       await Promise.race([Promise.resolve(module.activate(host)), new Promise((_, reject) => setTimeout(() => reject(new Error('it did not finish starting within 10 seconds')), 10_000).unref?.())]);
       for (const kind of declared.links) if (!links.has(kind)) throw new Error(`its manifest declares the link "${kind}" and its code gives no driver for it`);
       for (const slicer of declared.slicers) if (!slicers.has(slicer)) throw new Error(`its manifest declares the slicer "${slicer}" and its code gives no driver for it`);
+      for (const trainer of declared.trainers) if (!trainers.has(trainer)) throw new Error(`its manifest declares the trainer "${trainer}" and its code gives no driver for it`);
       this.broken.delete(id);
-      this.loaded.set(id, { manifest, source, links, slicers });
+      this.loaded.set(id, { manifest, source, links, slicers, trainers });
     } catch (e) {
       this.loaded.delete(id);
       this.broken.set(id, { ...(manifest ? { manifest } : {}), source: source || OWN_SOURCE, problem: (e as Error).message });

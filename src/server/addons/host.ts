@@ -3,7 +3,7 @@ import type { PrinterLink } from '@core/printerLink';
 import type { SlicerEngine } from '../slicer/program';
 
 /**
- * The host contract (ADDON_HOST; version 1 knew printer links, version 2 also slicers): everything an add-on's
+ * The host contract (ADDON_HOST; version 1 knew printer links, version 2 also slicers, version 3 also trainers): everything an add-on's
  * code may ask of the studio, and everything the studio asks of it. An add-on is one ES module that exports `activate(host)`; in it, it hands the studio a
  * driver for each thing its manifest says it provides. It gets nothing else: no project, no file of the person's,
  * no key but the one of the printer a file is being sent to. Add to this file — never change what is here — and
@@ -62,6 +62,62 @@ export interface SlicerDriver {
   open(program: { exe: string; version: string }, work: string): SlicerEngine;
 }
 
+/** One program of a training run: the studio starts it, keeps what it prints, and can end it with everything it started. */
+export interface TrainStep {
+  /** What it is, for the person: "Training", "Exporting the policy". */
+  label: string;
+  program: string;
+  args: string[];
+  cwd: string;
+  /** Laid over the studio's own environment. */
+  env?: Record<string, string>;
+}
+
+/** What a line a program printed says of the run: how far it is (a step of the trainer's own counting, of how many) and its metrics at that step. */
+export interface TrainEvent {
+  step?: number;
+  of?: number;
+  metrics?: Record<string, number>;
+}
+
+/** What a run made. `model.folder` is a folder of this computer the studio brings in as a model, with everything in it. */
+export interface TrainResult {
+  model?: { folder: string; name?: string; task?: string };
+  note?: string;
+}
+
+export interface TrainJob {
+  /** The recipe, checked against the fields the manifest declares. */
+  recipe: Record<string, string | number>;
+  /** The run's own folder in the project (it exists): what the trainer is to leave for the studio goes there. */
+  dir: string;
+  /** The studio's folder of programs on this computer. */
+  toolsDir: string;
+  name: string;
+}
+
+/** One run, as its trainer sees it. The studio asks for a program, runs it to its end, and asks for the next. */
+export interface TrainerRun {
+  /** The next program of the run — the first, then one after each that ended with 0 — or undefined when there is none left. */
+  next(): Promise<TrainStep | undefined> | TrainStep | undefined;
+  /** A line a program printed (colour codes taken out). */
+  read?(line: string): TrainEvent | undefined;
+  /** Asked once every program ended well. */
+  result(): Promise<TrainResult> | TrainResult;
+}
+
+/**
+ * A trainer of AI models, as an add-on drives it (host contract 3). Its `id` is one its manifest declares. The
+ * add-on starts nothing itself: it names the programs of a run, and the studio runs them — so a run is logged,
+ * followed and stopped the same way whatever trains.
+ */
+export interface TrainerDriver {
+  id: string;
+  /** Whether this computer can train with it now: what it found, or what is missing and what to do about it. */
+  ready(where: { toolsDir: string }): Promise<{ ready: boolean; version?: string; problem?: string }>;
+  open(job: TrainJob): TrainerRun | Promise<TrainerRun>;
+}
+
 export interface AddonHost {
   /** The host contract's version: ADDON_HOST. */
   version: number;
@@ -69,4 +125,6 @@ export interface AddonHost {
   printerLink(driver: PrinterLinkDriver): void;
   /** Gives the studio the driver of a slicer the manifest declares (since version 2). */
   slicer(driver: SlicerDriver): void;
+  /** Gives the studio the driver of a trainer the manifest declares (since version 3). */
+  trainer(driver: TrainerDriver): void;
 }

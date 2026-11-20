@@ -1,4 +1,5 @@
 import { normalizeLinkSpec, type PrinterLinkSpec } from './printerLink';
+import { normalizeTrainerSpec, type TrainerSpec } from './ai/training';
 import { PRUSASLICER, type SlicerAsset, type SlicerProgramSpec, type SlicerSpec } from './slicing';
 
 /**
@@ -17,8 +18,8 @@ import { PRUSASLICER, type SlicerAsset, type SlicerProgramSpec, type SlicerSpec 
 export const ADDON_FORMAT = 'robot-studio-addon';
 export const ADDON_INDEX_FORMAT = 'robot-studio-addons';
 export const ADDON_FORMAT_VERSION = 1;
-/** The version of the host contract this app offers an add-on's code: 1 knew printer links, 2 also slicers. */
-export const ADDON_HOST = 2;
+/** The version of the host contract this app offers an add-on's code: 1 knew printer links, 2 also slicers, 3 also trainers. */
+export const ADDON_HOST = 3;
 
 /** A slicer an add-on brings: what it is, as the core and the window know it, and the program it runs. */
 export interface AddonSlicer extends SlicerSpec {
@@ -31,6 +32,8 @@ export interface AddonProvides {
   printerLinks?: PrinterLinkSpec[];
   /** Slicers: each drives a program of its own, which the studio finds or installs from the pinned release named here. */
   slicers?: AddonSlicer[];
+  /** Trainers of AI models (package AI4): each drives a training program of somebody else's, by the steps its code names. */
+  trainers?: TrainerSpec[];
 }
 
 export interface AddonFile {
@@ -112,7 +115,7 @@ export function normalizeAddonSlicer(raw: any): AddonSlicer {
 
 function provides(raw: any, id: string): AddonProvides {
   const out: AddonProvides = {};
-  const stray = Object.keys(raw ?? {}).filter((key) => key !== 'printerLinks' && key !== 'slicers');
+  const stray = Object.keys(raw ?? {}).filter((key) => key !== 'printerLinks' && key !== 'slicers' && key !== 'trainers');
   if (stray.length) throw new Error(`Add-on ${id} provides "${stray[0]}", which this Robot Studio does not know: it is for a newer one.`);
   if (raw?.printerLinks !== undefined) {
     if (!Array.isArray(raw.printerLinks) || raw.printerLinks.length > 8) throw new Error(`Add-on ${id}: printerLinks is a list of at most eight kinds of link.`);
@@ -123,6 +126,11 @@ function provides(raw: any, id: string): AddonProvides {
     if (!Array.isArray(raw.slicers) || raw.slicers.length > 4) throw new Error(`Add-on ${id}: slicers is a list of at most four slicers.`);
     out.slicers = raw.slicers.map(normalizeAddonSlicer);
     if (new Set(out.slicers!.map((spec) => spec.id)).size !== out.slicers!.length) throw new Error(`Add-on ${id} names a slicer twice.`);
+  }
+  if (raw?.trainers !== undefined) {
+    if (!Array.isArray(raw.trainers) || raw.trainers.length > 4) throw new Error(`Add-on ${id}: trainers is a list of at most four trainers.`);
+    out.trainers = raw.trainers.map(normalizeTrainerSpec);
+    if (new Set(out.trainers!.map((spec) => spec.id)).size !== out.trainers!.length) throw new Error(`Add-on ${id} names a trainer twice.`);
   }
   return out;
 }
@@ -150,7 +158,7 @@ export function addonManifest(raw: any): AddonManifest {
 }
 
 /** What an add-on brings, in a few words each: what a list of add-ons says of one — of an added one as of one that is offered. */
-export const providesText = (given: { slicers?: { name: string }[]; printerLinks?: { label: string }[] }): string[] => [...(given.slicers ?? []).map((spec) => `Slicer: ${spec.name}`), ...(given.printerLinks ?? []).map((spec) => `Printer link: ${spec.label}`)];
+export const providesText = (given: { slicers?: { name: string }[]; printerLinks?: { label: string }[]; trainers?: { name: string }[] }): string[] => [...(given.slicers ?? []).map((spec) => `Slicer: ${spec.name}`), ...(given.printerLinks ?? []).map((spec) => `Printer link: ${spec.label}`), ...(given.trainers ?? []).map((spec) => `Trainer: ${spec.name}`)];
 
 /** An add-on as a source lists it: enough to offer it without fetching it. */
 export interface AddonIndexEntry {
@@ -163,7 +171,7 @@ export interface AddonIndexEntry {
   /** All its files together. */
   bytes: number;
   /** What it brings, short: for each kind of link, its kind, its label and whether it finds its printers; for each slicer, its id and name. */
-  provides: { printerLinks?: { kind: string; label: string; finds?: boolean }[]; slicers?: { id: string; name: string }[] };
+  provides: { printerLinks?: { kind: string; label: string; finds?: boolean }[]; slicers?: { id: string; name: string }[]; trainers?: { id: string; name: string }[] };
 }
 
 export interface AddonIndex {
@@ -179,7 +187,8 @@ export function addonIndex(raw: any): AddonIndex {
     if (!/^[a-z0-9]+([.-][a-z0-9]+)+$/.test(id) || !name || !description || !/^\d+\.\d+\.\d+$/.test(String(entry.version ?? '')) || !addonPath(entry.manifest)) return [];
     const links = (Array.isArray(entry.provides?.printerLinks) ? entry.provides.printerLinks : []).flatMap((link: any) => (words(link?.kind, 24) && words(link?.label, 40) ? [{ kind: link.kind, label: link.label, ...(link.finds ? { finds: true } : {}) }] : []));
     const slicers = (Array.isArray(entry.provides?.slicers) ? entry.provides.slicers : []).flatMap((slicer: any) => (words(slicer?.id, 24) && words(slicer?.name, 40) ? [{ id: slicer.id, name: slicer.name }] : []));
-    return [{ id, name, version: entry.version, description, manifest: entry.manifest, bytes: Number.isInteger(entry.bytes) && entry.bytes >= 0 ? entry.bytes : 0, provides: { ...(links.length ? { printerLinks: links } : {}), ...(slicers.length ? { slicers } : {}) } }];
+    const trainers = (Array.isArray(entry.provides?.trainers) ? entry.provides.trainers : []).flatMap((trainer: any) => (words(trainer?.id, 24) && words(trainer?.name, 40) ? [{ id: trainer.id, name: trainer.name }] : []));
+    return [{ id, name, version: entry.version, description, manifest: entry.manifest, bytes: Number.isInteger(entry.bytes) && entry.bytes >= 0 ? entry.bytes : 0, provides: { ...(links.length ? { printerLinks: links } : {}), ...(slicers.length ? { slicers } : {}), ...(trainers.length ? { trainers } : {}) } }];
   });
   return { name: words(raw.name, 80) ?? 'Add-ons', addons };
 }
@@ -232,6 +241,12 @@ export const addonLinks = (state: AddonsState): PrinterLinkSpec[] => state.insta
 
 /** The slicers the running add-ons bring, as the core and the window know them: put in effect beside the links. */
 export const addonSlicers = (state: AddonsState): SlicerSpec[] => state.installed.flatMap((addon) => (addon.loaded ? (addon.provides.slicers ?? []).map(({ program: _program, ...spec }) => spec) : []));
+
+/** The trainers the running add-ons bring: put in effect beside the links and the slicers. */
+export const addonTrainers = (state: AddonsState): TrainerSpec[] => state.installed.flatMap((addon) => (addon.loaded ? (addon.provides.trainers ?? []) : []));
+
+/** The add-ons that would bring a trainer: offered, not added yet. */
+export const offersOfTrainers = (state: AddonsState): AddonOffer[] => state.offers.filter((offer) => offer.state === 'new' && (offer.provides.trainers?.length ?? 0) > 0);
 
 /** The add-on that would bring a slicer, when one is offered and not installed. */
 export const offerOfSlicer = (state: AddonsState, id: string): AddonOffer | undefined => state.offers.find((offer) => offer.state === 'new' && offer.provides.slicers?.some((slicer) => slicer.id === id));

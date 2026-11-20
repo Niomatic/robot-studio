@@ -1,0 +1,288 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, type WriteStream } from 'node:fs';
+import { cpus } from 'node:os';
+import { join } from 'node:path';
+import type { AiTask } from '@core/ai/types';
+import { checkedRun, normalizeRecipe, runFolder, runIdFor, thinned, trainerOf, trainerSpecs, withPoint, type Curve, type TrainerSpec, type TrainingRun } from '@core/ai/training';
+import type { TrainerDriver, TrainerRun, TrainStep } from '../addons/host';
+import type { ModelService } from '../ai/ModelService';
+import { isJobAbort, type JobContext, type Jobs } from '../jobs/Jobs';
+import { killTree } from '../python/hosted';
+import type { ProjectStore } from '../store';
+
+/** A trainer as the window and agents are told of it: what it is, and whether this computer can train with it now. */
+export interface TrainerState extends TrainerSpec {
+  ready: boolean;
+  version?: string;
+  problem?: string;
+}
+
+/** A run while its programs run: what the record does not hold yet. */
+export interface LiveRun {
+  id: string;
+  /** What it is doing now: the label of the program that runs. */
+  doing: string;
+  progress?: { step: number; of?: number };
+  curves: Record<string, Curve>;
+}
+
+interface Live extends LiveRun {
+  run: TrainingRun;
+  project: string;
+  lines: string[];
+  log: WriteStream;
+  child: ChildProcess | null;
+}
+
+const TAIL = 400;
+const READY_MS = 8000;
+const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;
+const TASKS: AiTask[] = ['policy', 'vision', 'language', 'speech', 'other'];
+
+/**
+ * Training runs (brief 220, package AI4). Robot Studio trains nothing itself: a trainer an add-on brings names the
+ * programs of a run, one after the other; this starts each, keeps what it prints in the run's log, reads its progress
+ * through the trainer, can stop it with everything it started, and — when the run made a model — brings that model
+ * into the project. The record of a run is project data; while it runs, how far it is lives here.
+ *
+ * Events: "change" (a run started, moved on or ended).
+ */
+export class TrainingService extends EventEmitter {
+  private live = new Map<string, Live>();
+  private opened = '';
+
+  constructor(
+    private readonly store: ProjectStore,
+    private readonly models: ModelService,
+    private readonly jobs: Jobs,
+    /** The trainers the added add-ons brought, with the code that drives each. */
+    private readonly drivers: () => TrainerDriver[],
+    private readonly toolsDir: string,
+  ) {
+    super();
+    this.opened = store.project.id;
+    this.adopt();
+    // A run that ended while another project was open left its record beside its log: taken in when its project is back.
+    store.on('project', () => {
+      if (store.project.id === this.opened) return;
+      this.opened = store.project.id;
+      this.adopt();
+    });
+  }
+
+  dir(id: string): string {
+    return join(this.store.folderPath, ...runFolder(id).split('/'));
+  }
+
+  /** The trainers in effect, each with whether this computer can train with it. */
+  async trainers(): Promise<TrainerState[]> {
+    const drivers = this.drivers();
+    return Promise.all(
+      trainerSpecs().map(async (spec): Promise<TrainerState> => {
+        const driver = drivers.find((d) => d.id === spec.id);
+        if (!driver) return { ...spec, ready: false, problem: 'Its add-on is not running.' };
+        try {
+          const state = await Promise.race([driver.ready({ toolsDir: this.toolsDir }), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('it did not answer')), READY_MS).unref())]);
+          return { ...spec, ready: state.ready === true, ...(state.version ? { version: String(state.version).slice(0, 40) } : {}), ...(state.problem ? { problem: String(state.problem).slice(0, 600) } : {}) };
+        } catch (e) {
+          return { ...spec, ready: false, problem: `${spec.name} could not say whether it is ready: ${(e as Error).message}` };
+        }
+      }),
+    );
+  }
+
+  /** The runs that have a program behind them right now. */
+  get running(): LiveRun[] {
+    return [...this.live.values()].filter((l) => l.project === this.store.project.id).map(({ id, doing, progress, curves }) => ({ id, doing, ...(progress ? { progress } : {}), curves }));
+  }
+
+  /** One run as it stands — the record, with how far it is when it is running — and the end of its log. */
+  of(id: string, lines = 60): { run: TrainingRun; live: boolean; doing?: string; log: string[] } {
+    const run = this.store.project.aiRuns?.find((r) => r.id === id || r.name === id);
+    if (!run) throw new Error(`There is no training run "${id}".${this.store.project.aiRuns?.length ? ` The runs: ${this.store.project.aiRuns.map((r) => r.id).join(', ')}.` : ''}`);
+    const live = this.live.get(run.id);
+    const most = Math.max(0, Math.min(TAIL, Math.round(lines)));
+    if (live && live.project === this.store.project.id) return { run: { ...run, ...(live.progress ? { progress: live.progress } : {}), curves: live.curves }, live: true, doing: live.doing, log: most ? live.lines.slice(-most) : [] };
+    return { run, live: false, log: this.tail(run.id, most) };
+  }
+
+  private tail(id: string, lines: number): string[] {
+    const file = join(this.dir(id), 'log.txt');
+    if (!lines || !existsSync(file)) return [];
+    // shortcut: the whole log is read for its last lines; a log of many megabytes should be read from its end.
+    return readFileSync(file, 'utf8').split('\n').filter(Boolean).slice(-lines);
+  }
+
+  /**
+   * Starts a run: checks the recipe against its trainer, makes the run's folder, records it and starts its first
+   * program. Resolves as soon as it is under way; follow it with `of`.
+   */
+  async start(raw: { name?: unknown; trainer?: unknown; recipe?: unknown }, origin: string): Promise<TrainingRun> {
+    const spec = trainerOf(String(raw?.trainer ?? ''));
+    const driver = this.drivers().find((d) => d.id === spec.id);
+    if (!driver) throw new Error(`${spec.name} is not running: its add-on did not load (Settings → Add-ons).`);
+    const recipe = normalizeRecipe(spec, raw.recipe);
+    const ready = await driver.ready({ toolsDir: this.toolsDir });
+    if (!ready.ready) throw new Error(ready.problem ?? `${spec.name} is not ready on this computer.`);
+    const name = (typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ').slice(0, 80) : '') || `${spec.name} run`;
+    const id = runIdFor(name, (this.store.project.aiRuns ?? []).map((r) => r.id));
+    const dir = this.dir(id);
+    if (existsSync(dir)) rmSync(dir, { recursive: true, force: true }); // what a removed run of this name left behind
+    mkdirSync(dir, { recursive: true });
+    const session = await driver.open({ recipe, dir, toolsDir: this.toolsDir, name });
+    const run = checkedRun({ id, name, trainer: spec.id, recipe, status: 'running', startedAt: new Date().toISOString(), machine: cpus()[0]?.model.trim() });
+    this.store.dispatch({ type: 'ai.run.set', run }, origin);
+    const live: Live = { id, doing: 'Starting', curves: {}, run, project: this.store.project.id, lines: [], log: createWriteStream(join(dir, 'log.txt'), { flags: 'a' }), child: null };
+    this.live.set(id, live);
+    this.emit('change');
+    void this.jobs
+      .run({ key: `ai.train:${id}`, label: `Training ${name}`, place: 'ai', cancellable: true }, (job) => this.carry(live, session, job, origin))
+      .catch(() => undefined);
+    return run;
+  }
+
+  /** Stops a run with everything it started. What it wrote so far stays in its folder. */
+  stop(id: string): { stopping: string } {
+    const live = this.live.get(this.of(id, 0).run.id);
+    if (!live) throw new Error(`The run "${id}" is not running.`);
+    this.jobs.cancel(this.jobs.list.find((job) => job.key === `ai.train:${live.id}`)?.id ?? -1);
+    return { stopping: live.id };
+  }
+
+  /** Takes a run's record out of the project; with `files`, its folder on this computer too. */
+  remove(id: string, origin: string, files = false): Record<string, unknown> {
+    const { run, live } = this.of(id, 0);
+    if (live) throw new Error(`${run.name} is running: stop it first.`);
+    const result = this.store.dispatch({ type: 'ai.run.remove', id: run.id }, origin);
+    if (files) rmSync(this.dir(run.id), { recursive: true, force: true });
+    this.emit('change');
+    return { ...result, folder: files ? 'deleted' : `${runFolder(run.id)} is left on this computer` };
+  }
+
+  private say(live: Live, line: string): void {
+    live.log.write(`${line}\n`);
+    live.lines.push(line);
+    if (live.lines.length > TAIL) live.lines.splice(0, live.lines.length - TAIL);
+  }
+
+  /** One program of a run, to its end: its exit code. Every line it prints goes to the log and to the trainer. */
+  private exec(live: Live, step: TrainStep, session: TrainerRun, job: JobContext): Promise<number | null> {
+    return new Promise((resolve, reject) => {
+      const child = spawn(step.program, step.args, { cwd: step.cwd, env: { ...process.env, ...step.env }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+      live.child = child;
+      const stop = () => killTree(child);
+      job.signal.addEventListener('abort', stop, { once: true });
+      let told = 0;
+      const take = (line: string) => {
+        const text = line.replace(ANSI, '').trimEnd();
+        if (!text.trim()) return;
+        this.say(live, text);
+        let event;
+        try {
+          event = session.read?.(text);
+        } catch {
+          event = undefined; // a line the trainer cannot read is a line of the log, nothing more
+        }
+        if (!event) return;
+        if (typeof event.step === 'number' && Number.isFinite(event.step)) live.progress = { step: event.step, ...(typeof event.of === 'number' && event.of > 0 ? { of: event.of } : live.progress?.of ? { of: live.progress.of } : {}) };
+        if (event.metrics && live.progress) live.curves = withPoint(live.curves, live.progress.step, event.metrics);
+        if (Date.now() - told < 250) return;
+        told = Date.now();
+        job.progress(live.progress?.of ? Math.min(1, live.progress.step / live.progress.of) : null, `${live.doing}${live.progress ? ` — ${live.progress.step}${live.progress.of ? ` of ${live.progress.of}` : ''}` : ''}`);
+        this.emit('change');
+      };
+      for (const stream of [child.stdout!, child.stderr!]) {
+        let rest = '';
+        stream.setEncoding('utf8');
+        stream.on('data', (chunk: string) => {
+          const lines = (rest + chunk).split(/\r\n|\n|\r/);
+          rest = lines.pop() ?? '';
+          lines.forEach(take);
+        });
+        stream.on('end', () => rest && take(rest));
+      }
+      child.on('error', (e) => reject(new Error(`${step.program} could not be started: ${e.message}`)));
+      child.on('close', (code) => {
+        job.signal.removeEventListener('abort', stop);
+        live.child = null;
+        resolve(code);
+      });
+    });
+  }
+
+  private async carry(live: Live, session: TrainerRun, job: JobContext, origin: string): Promise<void> {
+    const end: Partial<TrainingRun> = {};
+    try {
+      for (;;) {
+        job.check();
+        const step = await session.next();
+        if (!step) break;
+        live.doing = String(step.label).slice(0, 80) || 'Running';
+        this.say(live, `── ${live.doing}: ${step.program} ${step.args.join(' ')}`);
+        job.progress(null, live.doing);
+        this.emit('change');
+        const code = await this.exec(live, step, session, job);
+        job.check();
+        if (code !== 0) throw new Error(`${live.doing} ended with code ${code}. Its last lines: ${live.lines.slice(-4).join(' · ').slice(0, 400)}`);
+      }
+      const result = await session.result();
+      end.status = 'finished';
+      if (result?.note) end.message = String(result.note).slice(0, 600);
+      if (result?.model?.folder && this.store.project.id === live.project) {
+        const task = TASKS.includes(result.model.task as AiTask) ? (result.model.task as AiTask) : 'policy';
+        const made = await this.models.add({ name: String(result.model.name ?? live.run.name).slice(0, 80), task, folder: result.model.folder, description: `Made by the training run ${live.run.name} (${live.run.trainer}).` }, origin);
+        end.model = String(made.id);
+      } else if (result?.model?.folder) {
+        end.message = `Its model is in ${result.model.folder}: bring it in with Add a model.`;
+      }
+    } catch (e) {
+      const stopped = isJobAbort(e) || job.signal.aborted;
+      end.status = stopped ? 'stopped' : 'failed';
+      end.message = stopped ? 'Stopped before it was done.' : (e as Error).message.slice(0, 600);
+      this.say(live, `── ${end.message}`);
+    }
+    const curves = Object.fromEntries(Object.entries(live.curves).map(([name, curve]) => [name, thinned(curve)]));
+    const run = checkedRun({ ...live.run, ...end, endedAt: new Date().toISOString(), ...(live.progress ? { progress: live.progress } : {}), ...(Object.keys(curves).length ? { curves } : {}) });
+    live.log.end();
+    this.live.delete(live.id);
+    // The record goes beside the log as well: a run that ends while another project is open is taken in from there.
+    writeFileSync(join(this.dirOf(live), 'run.json'), `${JSON.stringify(run, null, 2)}\n`);
+    if (this.store.project.id === live.project) this.record(run, origin);
+    this.emit('change');
+  }
+
+  /** The run's folder as it was when the run started (its project may no longer be the open one). */
+  private dirOf(live: Live): string {
+    return (live.log.path as string).replace(/[\\/]log\.txt$/, '');
+  }
+
+  private record(run: TrainingRun, origin: string): void {
+    try {
+      this.store.dispatch({ type: 'ai.run.set', run }, origin);
+    } catch {
+      // The model it names is gone, or the project has no room: the run is kept without what cannot be kept.
+      const { model: _model, ...rest } = run;
+      try {
+        this.store.dispatch({ type: 'ai.run.set', run: rest }, origin);
+      } catch {
+        /* its record stays beside its log */
+      }
+    }
+  }
+
+  /** Runs the project says are running, with no program behind them, whose end was written beside their log. */
+  private adopt(): void {
+    for (const run of this.store.project.aiRuns ?? []) {
+      if (run.status !== 'running' || this.live.has(run.id)) continue;
+      const file = join(this.dir(run.id), 'run.json');
+      if (!existsSync(file)) continue;
+      try {
+        const ended = checkedRun(JSON.parse(readFileSync(file, 'utf8')));
+        if (ended.id === run.id && ended.status !== 'running') this.record(ended, 'training');
+      } catch {
+        /* not a record: the run stays as it is told */
+      }
+    }
+  }
+}
