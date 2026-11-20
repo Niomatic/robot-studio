@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { RuntimeState, TrialResult, TrialSpec } from '@core/ai/trial';
 import type { AiModel, AiTask } from '@core/ai/types';
 import type { AiCommand } from '@core/commands/ai';
+import { client } from '@/state/api';
 import { dispatch, request, useApp } from '@/state/store';
 
 /** What the server says of the models' files: where they are, and which the disk does not have. */
@@ -31,6 +33,12 @@ export interface Models {
   reread(id: string): Promise<void>;
   reveal(id: string): void;
   refresh(): void;
+  /** What can run a model on this computer; null until the server said. */
+  runtimes: RuntimeState[] | null;
+  /** The last result of trying a model in this session, and whether its file is still the one that was run. */
+  trialOf(id: string): Promise<{ result?: TrialResult; current: boolean; running: boolean } | null>;
+  /** Runs the model on this computer; when it could not, why — which the sheet keeps in view. */
+  tryIt(id: string, spec: TrialSpec): Promise<TrialResult | { failed: string }>;
 }
 
 const NONE: AiModel[] = [];
@@ -41,6 +49,8 @@ export function useModels(): Models {
   const desktop = useApp((s) => !!s.info?.desktop);
   const toast = useApp((s) => s.toast);
   const [state, setState] = useState<ModelsState | null>(null);
+  const [runtimes, setRuntimes] = useState<RuntimeState[] | null>(null);
+  useEffect(() => void request<{ runtimes: RuntimeState[] }>('ai.runtime').then((answer) => answer && setRuntimes(answer.runtimes)), []);
   const refresh = useCallback(() => void request<ModelsState>('ai.state').then((answer) => answer && setState(answer)), []);
 
   // What is on disk can change whenever the project's list of models does.
@@ -66,5 +76,8 @@ export function useModels(): Models {
       if (await request('ai.model.reread', { id })) toast('info', 'Read again from its files.');
     },
     reveal: (id) => void request('ai.model.reveal', { id }),
+    runtimes,
+    trialOf: (id) => request('ai.trial', { id }),
+    tryIt: (id, spec) => client.call<TrialResult>('ai.trial.run', { id, spec }).catch((e: Error) => ({ failed: e.message })),
   };
 }

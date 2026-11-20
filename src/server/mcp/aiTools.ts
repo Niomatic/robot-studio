@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { AI_FOLDER, AI_FORMATS, AI_FORMAT_INFO, AI_TASKS, AI_TASK_INFO, MAX_AI_BYTES, MAX_AI_MODELS, MAX_AI_MODEL_FILES, aiModelOf, bytesText, modelHosts } from '@core/ai/models';
+import { MAX_TRIAL_RUNS, MAX_TRIAL_THREADS, TRIAL_FILLS, trialWords } from '@core/ai/trial';
 import type { Command } from '@core/commands';
 import type { ModelHub } from '../ai/ModelHub';
 import type { ModelService } from '../ai/ModelService';
+import type { ModelTrials } from '../ai/runtime/ModelTrials';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { settleWithin } from './settle';
 
@@ -19,7 +21,7 @@ const needs = z
  * MCP tools of the AI place (brief 220): the robot's AI models — brought in from this computer or from a model hub,
  * read, put on a computer of the robot. Making a model's weights is this side's; code only uses the model.
  */
-export function registerAiTools(tool: ToolRegistrar, ctx: McpContext, models: ModelService, hub: ModelHub | undefined, run: (cmd: Command) => Record<string, unknown>): void {
+export function registerAiTools(tool: ToolRegistrar, ctx: McpContext, models: ModelService, hub: ModelHub | undefined, run: (cmd: Command) => Record<string, unknown>, trials?: ModelTrials): void {
   const { approvals, store } = ctx;
 
   tool(
@@ -104,6 +106,7 @@ export function registerAiTools(tool: ToolRegistrar, ctx: McpContext, models: Mo
     (a) => models.remove(a.id, !!a.deleteFiles, 'mcp'),
   );
 
+  if (trials) registerTrialTools(tool, trials);
   if (!hub) return;
 
   tool(
@@ -152,6 +155,51 @@ export function registerAiTools(tool: ToolRegistrar, ctx: McpContext, models: Mo
         .require('install', `Download the model ${info.repo}`, `An agent wants to download ${wanted.length} file${wanted.length === 1 ? '' : 's'} (${bytesText(bytes)}) of ${info.repo} from huggingface.co into the project: ${wanted.slice(0, 6).join(', ')}${wanted.length > 6 ? ` and ${wanted.length - 6} more` : ''}.${info.license ? ` Its licence: ${info.license}.` : ' It states no licence.'}`)
         .then(() => hub.download(a as never, 'mcp'));
       return settleWithin(work, 'Downloading the model', 'list_ai_models');
+    },
+  );
+}
+
+const HERE = "Measured on this computer — one process of ONNX Runtime on its processor — never on the robot's: a check that the model loads, answers and what a call costs here, not the robot's latency or memory.";
+
+/** Trying a model on this computer (package AI3): what can run it, and a run. */
+function registerTrialTools(tool: ToolRegistrar, trials: ModelTrials): void {
+  tool(
+    'get_ai_runtime',
+    {
+      description:
+        "What Robot Studio runs a model with on this computer: each runtime (ONNX Runtime, on the processor), whether it is installed, its version and the formats it runs. With id, also the last result of trying that model in this session (run_ai_model), whether its file is still the one that was run, and whether a run is in progress.",
+      input: { id: z.string().optional().describe('A model of the project, by id or name') },
+    },
+    (a) => {
+      const state = trials.state();
+      if (a.id === undefined) return state;
+      const { result, current, running } = trials.of(a.id);
+      return { ...state, running, ...(result ? { result: { ...trialWords(result), inputs: result.inputs, outputs: result.outputs, at: result.at, current }, note: HERE } : { result: null }) };
+    },
+  );
+
+  tool(
+    'run_ai_model',
+    {
+      description:
+        "Run a model of the project on this computer, to see that it loads, what comes out and what a call costs: the Try it here block of the AI place. ONNX models (get_ai_runtime says what runs). " +
+        "Its inputs are filled by fill — random numbers between -1 and 1 with a fixed seed (the default), zeros or ones; a whole-number input gets zeros unless ones is asked for — or give an input its own numbers in values (by the input's name, row by row, as many as its shape holds: the observation the code will feed a policy, say). A size the model leaves open (batch) is 1 unless sizes names it. " +
+        "The answer: each input as it was fed; each output with its shape, its first numbers, its least, greatest and mean and how many are not finite (NaN or infinite — a model that gives those is broken for that input); the time to load, the first call, and the median of the timed calls after it; the memory the runtime's process gained. " +
+        "All of it is this computer's, on one thread unless threads says more — never the robot's. The measurement in a line is kept with the model (list_ai_models: triedHere); nothing of the design changes. A model that takes long answers pending: read it with get_ai_runtime.",
+      input: {
+        id: z.string().describe('The model, by id or name'),
+        fill: z.enum(TRIAL_FILLS as [string, ...string[]]).optional(),
+        values: z.record(z.string(), z.array(z.number())).optional().describe('The numbers of an input, by its name'),
+        sizes: z.record(z.string(), z.number().int().min(1)).optional().describe('A size for each open dimension, by its name; "?" for one without a name'),
+        runs: z.number().int().min(1).max(MAX_TRIAL_RUNS).optional().describe('Timed calls after the first (20)'),
+        threads: z.number().int().min(1).max(MAX_TRIAL_THREADS).optional(),
+        seed: z.number().int().min(0).optional(),
+      },
+    },
+    async (a) => {
+      const { id, ...spec } = a;
+      const work = trials.run(id, spec, 'mcp').then((result) => ({ model: id, ...trialWords(result), inputs: result.inputs, outputs: result.outputs, note: HERE }));
+      return settleWithin(work, 'Running the model', 'get_ai_runtime');
     },
   );
 }

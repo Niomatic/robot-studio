@@ -54,6 +54,8 @@ import { createCompute } from './compute/ComputeClient';
 import { ExtensionService } from './extensions/ExtensionService';
 import { ModelHub } from './ai/ModelHub';
 import { ModelService } from './ai/ModelService';
+import { ModelTrials } from './ai/runtime/ModelTrials';
+import { OnnxRuntime } from './ai/runtime/OnnxRuntime';
 import { FirmwareService } from './firmware/FirmwareService';
 import { KicadService } from './kicad/KicadService';
 import { LanguageService, type CodeQuery, type CodeRename } from './language/LanguageService';
@@ -115,6 +117,8 @@ export interface ServerOptions {
   samplesDir?: string;
   /** The folder of the add-ons that came beside the app, offered and not installed; the `addons` folder beside it when absent. */
   addonsDir?: string;
+  /** The folder of the runtimes that came beside the app (runtimes/onnx: ONNX Runtime); the `runtimes` folder beside it when absent. */
+  runtimesDir?: string;
 }
 
 export interface StudioServer {
@@ -258,6 +262,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // The robot's AI models and the hub they are taken from (brief 220): set here, away from the context's one long line that every service shares.
   mcpCtx.models = models;
   mcpCtx.modelHub = modelHub;
+  // Trying a model on this computer (package AI3): each runtime a file, listed here.
+  const modelTrials = new ModelTrials(store, models, jobs, [new OnnxRuntime(opts.runtimesDir ?? join(process.cwd(), 'runtimes'))]);
+  mcpCtx.modelTrials = modelTrials;
   // The slicers, for the printed parts: found or installed, then run as background jobs. PrusaSlicer is the app's own; others come with add-ons.
   const slicer = new SlicerService(store, kernel, solids, workshop, jobs, opts.dataDir, () => addons.slicerDrivers(), () => addons.start());
   mcpCtx.slicer = slicer;
@@ -598,6 +605,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'ai.hub.download': (p: { repo: string; files?: string[]; id?: string; name?: string; task?: AiTask; runsOn?: string }) => modelHub.download({ ...p, repo: String(p?.repo) }, 'ui'),
     'ai.model.remove': (p: { id: string; deleteFiles?: boolean }) => models.remove(String(p?.id), p?.deleteFiles === true, 'ui'),
     'ai.model.reread': (p: { id: string }) => models.reread(String(p?.id), 'ui'),
+    // Trying a model here: what can run it, the last result of this session, and a run.
+    'ai.runtime': () => modelTrials.state(),
+    'ai.trial': (p: { id: string }) => modelTrials.of(String(p?.id)),
+    'ai.trial.run': (p: { id: string; spec?: unknown }) => modelTrials.run(String(p?.id), p?.spec, 'ui'),
     'ai.model.reveal': (p: { id: string }) => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       // Only the folder of a model of the open project is ever opened.

@@ -1,5 +1,6 @@
 import { AI_FORMAT_INFO, AI_TASKS, bytesText, modelBytes, modelNeed, modelNeeds } from '@core/ai/models';
-import type { AiModel, AiTask } from '@core/ai/types';
+import { durationText, trialCurrent } from '@core/ai/trial';
+import type { AiFormat, AiModel, AiTask } from '@core/ai/types';
 import { generatedNames } from '@core/codegen';
 import { computeBudget } from '@core/computeBudget';
 import type { ModuleLookup, PartInstance, Project } from '@core/types';
@@ -47,7 +48,7 @@ export function modelLine(model: AiModel, host: PartInstance | undefined): strin
   return `${AI_FORMAT_INFO[model.format].label} · ${bytesText(modelBytes(model))} · ${host ? `on ${host.name}` : 'not on the robot yet'}`;
 }
 
-export type StageId = 'source' | 'computer' | 'code';
+export type StageId = 'source' | 'trial' | 'computer' | 'code';
 export interface Stage {
   id: StageId;
   label: string;
@@ -56,14 +57,27 @@ export interface Stage {
   state: 'done' | 'todo' | 'wrong';
 }
 
-/** A model's way into the robot: it is here, it is on a computer, that computer's code is given it. */
-export function modelStages(project: Project, lookup: ModuleLookup, model: AiModel, findings: ModelFinding[] = []): Stage[] {
+/** Where a model stands with being tried on this computer. */
+function trialStage(model: AiModel): Stage {
+  const trial = model.trial;
+  if (!trial) return { id: 'trial', label: 'Tried here', says: 'Run it once', state: 'todo' };
+  if (!trialCurrent(model)) return { id: 'trial', label: 'Tried here', says: 'Its file changed since', state: 'todo' };
+  if (!trial.finite) return { id: 'trial', label: 'Tried here', says: 'It gave numbers that are not finite', state: 'wrong' };
+  return { id: 'trial', label: 'Tried here', says: `${durationText(trial.call_ms)} a call`, state: 'done' };
+}
+
+/**
+ * A model's way into the robot: it is here, it was tried here, it is on a computer, that computer's code is given it.
+ * `runnable`: the formats this computer can run — a model of another format has no step it could never take.
+ */
+export function modelStages(project: Project, lookup: ModuleLookup, model: AiModel, findings: ModelFinding[] = [], runnable: readonly AiFormat[] = []): Stage[] {
   const host = project.parts.find((p) => p.id === model.runsOn);
   const def = host && lookup(host.moduleId);
   const broken = findings.some((f) => f.severity === 'error');
   const file = def?.programmable ? generatedNames(def).find((g) => g.id === 'ai')?.path : undefined;
   return [
     { id: 'source', label: 'In the project', says: model.origin.kind === 'hub' ? 'From Hugging Face' : 'From this computer', state: 'done' },
+    ...(runnable.includes(model.format) ? [trialStage(model)] : []),
     { id: 'computer', label: 'On a computer', says: host ? host.name : 'Choose where it runs', state: !host ? 'todo' : broken ? 'wrong' : 'done' },
     { id: 'code', label: 'Used by code', says: file ? file : host ? 'That part is not programmed here' : 'After it is on a computer', state: file ? 'done' : 'todo' },
   ];

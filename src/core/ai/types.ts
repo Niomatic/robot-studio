@@ -4,6 +4,8 @@
  * and its files (weights, configuration) are bytes on disk in the project's `ai/models/<id>/` folder.
  */
 
+import type { TrialSummary } from './trial';
+
 /** What a model is for: how the AI place groups them. */
 export type AiTask = 'policy' | 'vision' | 'language' | 'speech' | 'other';
 
@@ -70,6 +72,8 @@ export interface AiModel {
   /** The computer of the robot it runs on: a part that is programmable or carries a compute profile. */
   runsOn?: string;
   needs?: ModelNeeds;
+  /** The last time it was run on a computer of the studio (core/ai/trial.ts): what a call cost there — never the robot's figure. */
+  trial?: TrialSummary;
   notes?: string;
   /** ISO time it was brought into the project. */
   addedAt?: string;

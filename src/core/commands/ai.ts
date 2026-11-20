@@ -1,4 +1,5 @@
 import { AI_MODEL_ID, AI_MODEL_ID_RULE, MAX_AI_BYTES, MAX_AI_MODELS, aiModelOf, bytesText, canRunModels, modelBytes, modelFolder, normalizeAiModel, originText, parametersText } from '../ai/models';
+import { triedHereText, type TrialSummary } from '../ai/trial';
 import type { AiFormat, AiModel, AiModelFile, AiTask, ModelNeeds, ModelOrigin, TensorSpec } from '../ai/types';
 import type { ModuleLookup, Project } from '../types';
 
@@ -31,6 +32,8 @@ export type AiCommand =
       /** The computer it runs on, by id or name; null takes it off. */
       runsOn?: string | null;
       needs?: ModelNeeds | null;
+      /** What running it here measured: set by the server, which ran it (server/ai/runtime). */
+      trial?: TrialSummary | null;
       notes?: string | null;
       addedAt?: string;
     }
@@ -51,6 +54,7 @@ export const aiModelSummary = (p: Project, m: AiModel): Result => ({
   ...(m.parameters !== undefined ? { parameters: parametersText(m.parameters) } : {}),
   from: originText(m.origin),
   ...(m.runsOn ? { runsOn: m.runsOn, runsOnName: p.parts.find((part) => part.id === m.runsOn)?.name } : {}),
+  ...(m.trial ? { triedHere: triedHereText(m) } : {}),
 });
 
 function set(p: Project, cmd: Extract<AiCommand, { type: 'ai.model.set' }>, lookup: ModuleLookup): Result {
@@ -61,7 +65,7 @@ function set(p: Project, cmd: Extract<AiCommand, { type: 'ai.model.set' }>, look
   const next: Record<string, unknown> = existing ? { ...existing } : { id: cmd.id, task: 'other' };
 
   for (const key of ['name', 'task', 'origin', 'files', 'main', 'format', 'addedAt'] as const) if (cmd[key] !== undefined) next[key] = cmd[key];
-  for (const key of ['description', 'license', 'architecture', 'needs', 'notes'] as const) {
+  for (const key of ['description', 'license', 'architecture', 'needs', 'trial', 'notes'] as const) {
     if (cmd[key] === null) delete next[key];
     else if (cmd[key] !== undefined) next[key] = cmd[key];
   }

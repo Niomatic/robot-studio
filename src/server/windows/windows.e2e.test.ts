@@ -177,8 +177,8 @@ describe('windows of their own', () => {
     await expect(tool('open_window', { place: 'pcb', part })).rejects.toThrow(/exactly one of/);
     await expect(tool('close_window', { id: 'place:pcb' })).rejects.toThrow(/No window/);
 
-    // Seven places out: the eighth has to stay in the main window.
-    const out = await Promise.all(['assembly', 'motion', 'schematic', 'pcb', 'code', 'mechanical', 'project'].map((p) => openWindow(`place:${p}`)));
+    // Eight places out: the ninth has to stay in the main window.
+    const out = await Promise.all(['assembly', 'motion', 'schematic', 'pcb', 'code', 'ai', 'mechanical', 'project'].map((p) => openWindow(`place:${p}`)));
     expect(server.store.ui.workspace).toBe('build');
     await expect(tool('open_window', { place: 'build' })).rejects.toThrow(/has to stay in the main window/);
     // One that is out already is only brought forward.

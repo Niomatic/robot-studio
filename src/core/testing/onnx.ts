@@ -32,15 +32,37 @@ export const onnxWeight = (name: string, dims: number[], more: { packed?: boolea
   ...(more.external ? sub(13, [...str(1, 'location'), ...str(2, more.external)]) : []),
 ];
 
-export const onnxFile = (m: { inputs: number[][]; outputs: number[][]; weights?: number[][]; nodes?: number; opset?: number }): Uint8Array =>
+/** A node of the graph: what it does, and the values it reads and gives, by name. */
+export const onnxNode = (op: string, inputs: string[], outputs: string[]): number[] => [...inputs.flatMap((i) => str(1, i)), ...outputs.flatMap((o) => str(2, o)), ...str(4, op)];
+
+/** A float32 weight with its numbers in the file, as a runtime needs them. */
+export const onnxTensor = (name: string, dims: number[], values: number[]): number[] => [...dims.flatMap((d) => int(1, d)), ...int(2, 1), ...str(8, name), ...sub(9, [...new Uint8Array(new Float32Array(values).buffer)])];
+
+/** `nodes`: how many stand-in nodes (a file that is only read), or the real nodes of a graph that runs. */
+export const onnxFile = (m: { inputs: number[][]; outputs: number[][]; weights?: number[][]; nodes?: number | number[][]; opset?: number }): Uint8Array =>
   new Uint8Array([
     ...int(1, 8),
     ...str(2, 'pytorch'),
     ...str(3, '2.5.1'),
-    ...sub(7, [...new Array(m.nodes ?? 2).fill(0).flatMap(() => sub(1, str(4, 'Gemm'))), ...str(2, 'main'), ...(m.weights ?? []).flatMap((w) => sub(5, w)), ...m.inputs.flatMap((i) => sub(11, i)), ...m.outputs.flatMap((o) => sub(12, o))]),
+    ...sub(7, [...(Array.isArray(m.nodes) ? m.nodes : new Array<number[]>(m.nodes ?? 2).fill(str(4, 'Gemm'))).flatMap((node) => sub(1, node)), ...str(2, 'main'), ...(m.weights ?? []).flatMap((w) => sub(5, w)), ...m.inputs.flatMap((i) => sub(11, i)), ...m.outputs.flatMap((o) => sub(12, o))]),
     ...sub(8, [...str(1, ''), ...int(2, m.opset ?? 17)]),
   ]);
 
 /** A small walking policy: 48 observations in, 18 actions out, one layer of weights. */
 export const policyOnnx = (): Uint8Array =>
   onnxFile({ inputs: [onnxValue('obs', 1, ['batch', 48])], outputs: [onnxValue('actions', 1, [-1, 18])], weights: [onnxWeight('fc1.weight', [256, 48], { raw: 64 }), onnxWeight('fc1.bias', [256], { packed: true })] });
+
+/** The numbers of the policy that runs: exact in float32, so a test can say what must come out. */
+export const LINEAR_POLICY = { inputs: 48, outputs: 18, weight: (i: number, j: number) => (((i * 18 + j) % 7) - 3) / 8, bias: (j: number) => j / 16 };
+
+/** A walking policy a runtime can run: actions = obs · W + B, 48 observations in, 18 actions out, any batch. */
+export const linearPolicyOnnx = (): Uint8Array => {
+  const { inputs, outputs, weight, bias } = LINEAR_POLICY;
+  const w = Array.from({ length: inputs * outputs }, (_, k) => weight(Math.floor(k / outputs), k % outputs));
+  return onnxFile({
+    inputs: [onnxValue('obs', 1, ['batch', inputs])],
+    outputs: [onnxValue('actions', 1, ['batch', outputs])],
+    weights: [onnxTensor('W', [inputs, outputs], w), onnxTensor('B', [outputs], Array.from({ length: outputs }, (_, j) => bias(j)))],
+    nodes: [onnxNode('MatMul', ['obs', 'W'], ['hidden']), onnxNode('Add', ['hidden', 'B'], ['actions'])],
+  });
+};

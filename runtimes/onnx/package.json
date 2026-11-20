@@ -1,0 +1,11 @@
+{
+  "name": "robot-studio-onnx-runtime",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ONNX Runtime, pinned exactly and kept in its own folder: the runtime Robot Studio runs and measures an AI model with (the AI place, package AI3). It is native code, so a model is run in a process of its own, started on run.mjs; only src/server/ai/runtime starts it. prune.mjs takes out the binaries of other platforms after an install.",
+  "type": "module",
+  "main": "run.mjs",
+  "dependencies": {
+    "onnxruntime-node": "1.31.1"
+  }
+}

@@ -4,6 +4,7 @@ import { copyFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { architectureOf, inspectModel, type ByteSource } from '@core/ai/inspect';
 import { AI_FOLDER, AI_MODEL_ID, AI_MODEL_ID_RULE, MAX_AI_MODEL_FILES, aiModelOf, bytesText, deployedPath, mainFile, modelBytes, modelFileName, modelFolder, originText, parametersText, projectModels, tensorText } from '@core/ai/models';
+import { triedHereText } from '@core/ai/trial';
 import type { AiModel, AiModelFile, AiTask, ModelOrigin } from '@core/ai/types';
 import { applyCommand } from '@core/commands';
 import type { AiCommand, ModelReading } from '@core/commands/ai';
@@ -105,6 +106,7 @@ export class ModelService {
       ...(m.producer ? { producer: m.producer } : {}),
       ...(m.runsOn ? { runsOn: m.runsOn, runsOnName: part(m.runsOn)?.name } : { runsOn: null }),
       ...(m.needs ? { needs: m.needs } : {}),
+      ...(m.trial ? { triedHere: triedHereText(m) } : {}),
       ...(m.missing ? { weightsNotAmongItsFiles: m.missing } : {}),
       ...(missing[m.id] ? { notOnDisk: missing[m.id] } : {}),
       ...(m.notes ? { notes: m.notes } : {}),

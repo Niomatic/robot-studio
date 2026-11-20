@@ -10,6 +10,7 @@ import { InCode } from './InCode';
 import { ModelFiles } from './ModelFiles';
 import { ModelSignature } from './ModelSignature';
 import { RunsOn } from './RunsOn';
+import { TryIt } from './TryIt';
 
 const scrollTo = (id: StageId | 'files') => document.getElementById(`ai-block-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -25,13 +26,13 @@ function Saved({ value, onSave, className, placeholder, area = false }: { value:
 }
 
 /**
- * One model, on one page (brief 220): what it is, its way into the robot as three steps, what it reads and gives,
- * the computer it runs on, what that computer's code is given, and its files.
+ * One model, on one page (brief 220): what it is, its way into the robot as a strip of steps, what it reads and gives,
+ * trying it here, the computer it runs on, what that computer's code is given, and its files.
  */
 export function ModelSheet({ model, findings, tools }: { model: AiModel; findings: ModelFinding[]; tools: Models }) {
   const project = useApp((s) => s.project)!;
   const lookup = useLookup();
-  const stages = modelStages(project, lookup, model, findings);
+  const stages = modelStages(project, lookup, model, findings, tools.runtimes?.filter((r) => r.installed).flatMap((r) => r.formats));
   const facts = [
     { label: 'Format', value: AI_FORMAT_INFO[model.format].label, note: model.opset !== undefined ? `opset ${model.opset}` : model.architecture },
     { label: 'Parameters', value: model.parameters !== undefined ? parametersText(model.parameters) : '—', note: model.precision },
@@ -96,6 +97,7 @@ export function ModelSheet({ model, findings, tools }: { model: AiModel; finding
         <Saved area className="input ai-description" value={model.description ?? ''} placeholder="What this model does, and what it was trained on" onSave={(description) => void tools.set(model.id, { description: description || null })} />
 
         <ModelSignature model={model} />
+        <TryIt model={model} tools={tools} />
         <RunsOn model={model} tools={tools} />
         <InCode model={model} />
         <ModelFiles model={model} tools={tools} />

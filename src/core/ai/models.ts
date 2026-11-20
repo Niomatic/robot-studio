@@ -1,5 +1,6 @@
 import type { ComputeNeed } from '../compute';
 import type { ModuleDef, ModuleLookup, Project } from '../types';
+import { normalizeTrialSummary } from './trial';
 import type { AiFormat, AiModel, AiModelFile, AiTask, ModelNeeds, ModelOrigin, TensorSpec } from './types';
 
 /**
@@ -181,6 +182,7 @@ export function normalizeAiModel(raw: unknown): AiModel {
   if (missing !== undefined && !(Array.isArray(missing) && missing.length <= 64 && missing.every((x) => typeof x === 'string' && x.length <= 200))) throw new Error('missing is a list of file names.');
   const text = (key: string, max: number) => { const value = optional(m[key], key, max); return value ? { [key]: value } : {}; };
   const needs = normalizeNeeds(m.needs);
+  const trial = m.trial === undefined ? undefined : normalizeTrialSummary(m.trial);
   const inputs = tensors(m.inputs, 'inputs');
   const outputs = tensors(m.outputs, 'outputs');
   return {
@@ -203,6 +205,7 @@ export function normalizeAiModel(raw: unknown): AiModel {
     ...(Array.isArray(missing) && missing.length ? { missing: missing as string[] } : {}),
     ...text('runsOn', 80),
     ...(needs ? { needs } : {}),
+    ...(trial ? { trial } : {}),
     ...text('notes', 2000),
     ...text('addedAt', 40),
   } as AiModel;
