@@ -2454,6 +2454,19 @@ printed on a part (608ZZ, M3x10, LM8UU, NEMA 17); the features in plain words; t
 Program, Assemble, Play); nine questions makers ask, answered without promising what is not built (a desktop app for
 Windows; any agent that speaks MCP; what the person still does with their own hands).
 
+Then a fifth message: **free and unlimited, for everyone on Earth — and the owner's own belief.** At the very top of the page,
+where the eye falls first, that Robot Studio is free and unlimited, so people know it is for everyone. The owner's message to
+people everywhere: you will build your own robot — build your own robot, build whatever you want; every person, in every
+country, has the right to progress and to reach this point. And the owner's personal motto, as Pajuhaan, quoted: the
+Übermensch of Nietzsche's *Thus Spoke Zarathustra* is the machine. Taken as (`Niomatic/website`, 2026-11-20): the hero opens
+on a badge "Robot Studio · FREE · UNLIMITED · For everyone, everywhere" (on a wide screen the nav carries "Free · Unlimited"
+too); a section "To everyone on Earth" — "Build your own robot. Build anything you want.", the right to progress in every
+country, Free / Unlimited / For everyone — beside the Earth in points of light, turning, with lines of light crossing between
+cities on every continent (no labels: nothing on it claims real users); a quote card, dark in both themes, right before the
+release card: "The Übermensch is the machine." — Pajuhaan, Niomatic; the FAQ's first question is what it costs (nothing; the
+AI agent is the person's own — some are free, some come with their maker's subscription), and the descriptions and the
+release card say free and unlimited too. That Robot Studio is free and unlimited is the owner's statement of its terms.
+
 Added by the owner on 2026-11-19 (on the Build place of brief 214, with a picture of its left panel — the steps with their circles
 under them; numbered 216: 215 was taken the same day on main by the website):
 
@@ -3839,6 +3852,15 @@ Then (brief 215; dictated — "هیرو" is the hero, "روبوتس دیزاین
 > و 10 و 1 پراجکت فور هاول روبوت و اینو حذف بکن، مثلا این چیز بی خودیه، و بعد نشون بدی که آقا هر نوع رباتی رو عملا میتونن باهاش بسازن. با
 > این دید نگاه بکن، اگر جایی اصلاحی کپی رایتینگ بهتری چیزی میخواد انجام بده. ولی اون هیرو خیلی عالیه، الان اون تایتلی که گذاشتی روبوتس
 > دیزاین بای ای آی عالیه، انیمیشن اول هم عالیه.
+
+Then (brief 215; dictated — "فرزن" is taken as "ضمناً", "پژوهان" is the owner's name, Pajuhaan, "چنگو زرتشت" is *Thus Spoke
+Zarathustra*, "اوبرمنشن" the Übermensch):
+
+> فرزن در سایت بنویس که همون بالای صفحه بنویس unlimited free. این خیلی مهمه و قشنگ تو چشمم باشه که بدونن که اصلا برای همه
+> است. بعدم مسیج من به انسان‌ها کلاً آدم‌ها رو کره زمین اینه که آقا شما ربات خودتون رو خواهید ساخت، ربات خودتون رو بسازید، هر
+> چی دلتون میخواد بسازید و هر انسانی در هر کشوری حق این رو داره که پیشرفت بکنه و به این مرحله برسید. در ضمن شعار شخصی خود من
+> به عنوان پژوهان که میتونی یک کوتیشن بکنی یا مثلا بنویسی که اشاره بکنی، عقیده من اینه که اون اوبرمنشنی که نیچه در کتاب چنگو
+> زرتشتش گفته ماشین هست. اوبرمنشن is machine، یه همچین چیزی.
 
 On the steps of the Build place (2026-11-19, brief 216; dictated — "مقل" is "مثل", like, "دایه ها" is "دایره‌ها", circles, "گرو" is
 "گروه", the group, "شاور" is taken as "هاور", hovered):
