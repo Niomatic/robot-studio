@@ -246,7 +246,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   windows.on('change', () => boardRobot.consider());
   // The library packages a person added from a source, and the sources themselves (brief 148).
   const libraries = new LibraryService(store);
-  const mcpCtx: McpContext = { models, modelHub, store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, boardFiles, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
+  const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, boardFiles, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   mcpCtx.physicsShapes = physicsShapes;
   // The machines of this computer's workshop, and a printer's calibrations (brief 174): not part of a project.
   const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
@@ -255,6 +255,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // Add-ons (briefs 200, 202): what is one maker's alone, or not for everybody — added on this computer when the person needs it.
   const addons = new AddonService(opts.dataDir, jobs, opts.addonsDir);
   mcpCtx.addons = addons;
+  // The robot's AI models and the hub they are taken from (brief 220): set here, away from the context's one long line that every service shares.
+  mcpCtx.models = models;
+  mcpCtx.modelHub = modelHub;
   // The slicers, for the printed parts: found or installed, then run as background jobs. PrusaSlicer is the app's own; others come with add-ons.
   const slicer = new SlicerService(store, kernel, solids, workshop, jobs, opts.dataDir, () => addons.slicerDrivers(), () => addons.start());
   mcpCtx.slicer = slicer;
