@@ -2469,6 +2469,11 @@ release card: "The Übermensch is the machine." — Pajuhaan, Niomatic; the FAQ'
 AI agent is the person's own — some are free, some come with their maker's subscription), and the descriptions and the
 release card say free and unlimited too. That Robot Studio is free and unlimited is the owner's statement of its terms.
 
+Then a sixth message, with a picture of that badge: **it read as a button, shapeless and busy.** "Free · Unlimited" goes at the
+end of the hero's subtitle, under "Robots, designed by AI.", beside a green dot — cleaner and less crowded. Taken as
+(`Niomatic/website`, 2026-11-20): the badge over the title is gone; the subtitle ends with a line of its own, a green dot that
+breathes and "Free · Unlimited" in the ink's colour, on every width. The nav's "Free · Unlimited" pill on a wide screen stays.
+
 Added by the owner on 2026-11-19 (on the Build place of brief 214, with a picture of its left panel — the steps with their circles
 under them; numbered 216: 215 was taken the same day on main by the website):
 
@@ -4013,6 +4018,13 @@ Zarathustra*, "اوبرمنشن" the Übermensch):
 > چی دلتون میخواد بسازید و هر انسانی در هر کشوری حق این رو داره که پیشرفت بکنه و به این مرحله برسید. در ضمن شعار شخصی خود من
 > به عنوان پژوهان که میتونی یک کوتیشن بکنی یا مثلا بنویسی که اشاره بکنی، عقیده من اینه که اون اوبرمنشنی که نیچه در کتاب چنگو
 > زرتشتش گفته ماشین هست. اوبرمنشن is machine، یه همچین چیزی.
+
+Then (brief 215; dictated, with a picture of the badge over the title — "روبوت دیزاین با ای آی" is the title, "Robots, designed
+by AI", "ultimate free" is taken as "unlimited free"):
+
+> قسمت بالا یه مقداری بی فرمه و شبیه مثلا دکمه است، اینا اصلا زیاد جالب نیست. همون روبوت دیزاین با ای آی که نوشتی، توی اون ساب
+> تایتل آخرش بذار ultimate free، یه همچین چیزی، مثلا free ultimate، همین با یه نقطه سبز مثلا بغلش. اینطوری خیلی تمیزتر و بهتر و
+> غیر شلوغ‌تره.
 
 On the steps of the Build place (2026-11-19, brief 216; dictated — "مقل" is "مثل", like, "دایه ها" is "دایره‌ها", circles, "گرو" is
 "گروه", the group, "شاور" is taken as "هاور", hovered):
