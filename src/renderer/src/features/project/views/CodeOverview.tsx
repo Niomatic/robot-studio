@@ -1,7 +1,7 @@
 import { ArrowUpRight, Braces, Code2, Cpu, FileCode, Gamepad2, Hash, Play, Workflow } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { controlName } from '@core/controls';
-import { pinMapFileName } from '@core/pinmap';
+import { generatedNames } from '@core/codegen/names';
 import { useApp, useLookup } from '@/state/store';
 import { codeOutline } from '../codeOutline';
 import { Block, FileLink, Page, Stats, fileOf, plural, type OverviewProps } from './blocks';
@@ -26,7 +26,7 @@ export function CodeOverview({ file, listing, go, showSource }: OverviewProps) {
   const outline = useMemo(() => codeOutline(path, text), [path, text]);
   const part = project.parts.find((p) => p.id === partId);
   const def = part ? lookup(part.moduleId) : undefined;
-  const pinMap = def ? pinMapFileName(def) : undefined;
+  const made = def?.programmable ? generatedNames(def) : [];
   const stem = path.replace(/\.[^.]+$/, '');
 
   // What leans on this file: other files that bring it in, steps of motions and controls whose code is here.
@@ -135,9 +135,9 @@ export function CodeOverview({ file, listing, go, showSource }: OverviewProps) {
           <div className="pv-tags">
             {outline.includes.map((inc, i) => {
               const sibling = fileOf.code(listing, partId, inc.name) ?? fileOf.code(listing, partId, `${inc.name}.py`);
-              const generated = inc.name === pinMap;
+              const generated = made.find((g) => g.path === inc.name || g.path.replace(/\.[^.]+$/, '') === inc.name);
               return (
-                <FileLink key={`${inc.name}:${i}`} path={sibling} go={go} title={generated ? 'Written by the studio from the schematic: the pin of every wire' : undefined}>
+                <FileLink key={`${inc.name}:${i}`} path={sibling} go={go} title={generated ? `Written by the studio from ${generated.follows}: ${generated.what.charAt(0).toLowerCase()}${generated.what.slice(1)}` : undefined}>
                   <span className="mono">{inc.name}</span>
                   {generated ? <em>generated</em> : !sibling && !inc.local ? <em>library</em> : null}
                 </FileLink>

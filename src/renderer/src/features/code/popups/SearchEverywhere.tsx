@@ -34,7 +34,7 @@ export function SearchEverywhere({ tab, controllers }: { tab: SearchTab; control
   const items = useCallback(
     (query: string): ListItem[] => {
       const files: ListItem[] = controllers.flatMap((c) =>
-        filesOf(c, project.firmware).map((f) => ({ key: `f:${f.partId}/${f.path}`, group: 'Files', icon: <FileIcon path={f.path} />, label: f.path, detail: `${f.partId} · ${c.def.name}${f.generated ? ' · from the schematic' : ''}`, run: () => open(f) })),
+        filesOf(c, project.firmware).map((f) => ({ key: `f:${f.partId}/${f.path}`, group: 'Files', icon: <FileIcon path={f.path} />, label: f.path, detail: `${f.partId} · ${c.def.name}${f.generated ? ` · from ${f.from}` : ''}`, run: () => open(f) })),
       );
       const symbols: ListItem[] = controllers.flatMap((c) =>
         filesOf(c, project.firmware).flatMap((f) =>

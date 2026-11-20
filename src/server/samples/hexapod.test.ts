@@ -21,13 +21,14 @@ import { pcbPads, ratsnest } from '@core/pcb';
 import { pcbConfiguration } from '@core/pcbConfiguration';
 import { pcbEngineeringReport } from '@core/pcbEngineering';
 import { resolvedFootprint } from '@core/pcbFootprint';
-import { generatePinMap, pinAssignments } from '@core/pinmap';
+import { codeModel, generatedFiles, generatedSource } from '@core/codegen';
+import { pinAssignments } from '@core/pinmap';
 import { makeLookup } from '@core/project';
 import { isRouted } from '@core/routes';
 import { wireLine } from '@core/wires';
 import { actionCommand } from '@core/extensions';
 import { REMOTE, WALK, hexapodFiles } from '@core/samples/hexapod';
-import { GAIT, LEGS, STANCE, TRAVEL } from '@core/samples/hexapod/dims';
+import { COXA, FEMUR, GAIT, LEGS, STANCE, TRAVEL } from '@core/samples/hexapod/dims';
 import { channelOf } from '@core/samples/hexapod/electronics';
 import { PART } from '@core/samples/hexapod/parts';
 import type { Issue, ModuleLookup, Project } from '@core/types';
@@ -387,9 +388,29 @@ describe('sample: Hexapod H1', () => {
     };
     const esp = files(ESP32);
     expect(Object.keys(esp).sort()).toEqual(['config.h', 'gait.h', 'kinematics.h', 'main.ino', 'servos.h']);
-    expect(esp['config.h']).toContain('{100.0f, 62.0f, 45.0f, 0, 0},  // L1 front left');
-    expect(esp['config.h']).toContain('{-100.0f, -62.0f, -135.0f, 1, 6},  // R3 rear right');
-    expect(esp['config.h']).toContain(`FEMUR_MIN = ${TRAVEL.femur[0].toFixed(1)}f, FEMUR_MAX = ${TRAVEL.femur[1].toFixed(1)}f`);
+    expect(esp['config.h']).toContain('{100.0f, 62.0f, 45.0f},  // L1 front left');
+    expect(esp['config.h']).toContain('{-100.0f, -62.0f, -135.0f},  // R3 rear right');
+    expect(esp['config.h']).toContain('{JOINT_R3_COXA, JOINT_R3_FEMUR, JOINT_R3_TIBIA},');
+    // Each joint's travel and its servo's driver and channel are no longer written into the firmware: it reads them from the
+    // robot model Robot Studio generates from the design (package C4). So the model is what has to match the robot.
+    const gait = project.parts.find((p) => p.moduleId === ESP32)!;
+    const model = codeModel(project, lookup, gait.id);
+    expect([model.joints.length, model.driven, model.commanded]).toEqual([18, 18, 18]);
+    for (const joint of model.joints) {
+      const [leg, segment] = joint.name.split(' ') as [string, 'coxa' | 'femur' | 'tibia'];
+      expect([joint.min, joint.max]).toEqual([...TRAVEL[segment]]);
+      const { side, channel } = channelOf(leg, segment);
+      expect(joint.drive).toMatchObject({ via: 'channel', channel });
+      expect(project.parts.find((p) => p.id === (joint.drive as { device: string }).device)!.name).toContain(side === 'L' ? 'left' : 'right');
+    }
+    // Its link lengths are the robot's: coxa axis to femur axis, femur axis to knee.
+    expect(model.limbs.map((limb) => [limb.name, ...limb.lengths.slice(0, 2)])).toEqual(LEGS.map((leg) => [leg.id, COXA, FEMUR]));
+    // Every name the firmware takes from the generated file is one the file defines.
+    const made = generatedSource(project, lookup, gait.id, 'robot_model.h')!;
+    const taken = [...new Set(Object.values(esp).flatMap((source) => source.match(/\b(?:JOINT|DEVICE)_[A-Z0-9_]+/g) ?? []))];
+    expect(taken.length).toBe(18 + 2);
+    for (const name of taken) expect(made).toContain(`#define ${name} `);
+    expect(esp['main.ino'] + esp['config.h']).not.toMatch(/DRIVER_ADDRESS\[2\]|uint8_t driver, channel/);
     expect(Object.keys(files(PI)).sort()).toEqual(['main.py', 'planner.py']);
     const setup = esp['main.ino'].slice(esp['main.ino'].indexOf('void setup()'));
     expect(setup).toContain('digitalWrite(PIN_SERVO_EN, HIGH)');
@@ -402,9 +423,10 @@ describe('sample: Hexapod H1', () => {
       const dir = `${process.env.HEXAPOD_REPORT}-sketch/main`;
       mkdirSync(dir, { recursive: true });
       const esp32 = project.parts.find((p) => p.moduleId === ESP32)!;
-      for (const [path, content] of Object.entries({ ...esp, 'pins.h': generatePinMap(project, lookup, esp32.id) })) writeFileSync(join(dir, path), content);
+      const made = (id: string) => Object.fromEntries(generatedFiles(project, lookup, id).map((f) => [f.path, f.content]));
+      for (const [path, content] of Object.entries({ ...esp, ...made(esp32.id) })) writeFileSync(join(dir, path), content);
       const pi = project.parts.find((p) => p.moduleId === PI)!;
-      for (const [path, content] of Object.entries({ ...files(PI), 'pins.py': generatePinMap(project, lookup, pi.id) })) writeFileSync(join(`${process.env.HEXAPOD_REPORT}-sketch`, path), content);
+      for (const [path, content] of Object.entries({ ...files(PI), ...made(pi.id) })) writeFileSync(join(`${process.env.HEXAPOD_REPORT}-sketch`, path), content);
     }
   });
 

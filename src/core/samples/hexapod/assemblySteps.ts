@@ -82,7 +82,7 @@ export function buildAssemblySteps(run: Run, look: () => { project: Project; loo
     },
     {
       title: 'Lay the wires',
-      text: 'Plug each servo lead into the channel the firmware names for its joint (the table in the gait controller\'s code), and lay it along its ties: a lead that crosses a joint needs its slack at the joint, not along the leg. Then the power leads, as the schematic shows them. Cut each wire to the length the cut list gives.',
+      text: 'Plug each servo lead into the channel the design gives its joint (the Schematic, or ROBOT_JOINTS in the gait controller\'s generated robot_model.h), and lay it along its ties: a lead that crosses a joint needs its slack at the joint, not along the leg. Then the power leads, as the schematic shows them. Cut each wire to the length the cut list gives.',
       tools: ['side cutters', 'cable ties'],
     },
     {

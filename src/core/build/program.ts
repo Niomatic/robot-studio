@@ -1,3 +1,4 @@
+import { generatedNames } from '../codegen/names';
 import { pinMapFileName } from '../pinmap';
 import { coreOfFqbn } from '../sketch';
 import type { ModuleLookup, Project } from '../types';
@@ -45,6 +46,8 @@ export interface ProgramItem {
   /** Its source files, and the pin map made from the wiring. */
   files: string[];
   pinMap: string;
+  /** Every file written from the design for this controller, the pin map among them. */
+  generated: string[];
   /** Its folder in the build: designator and board. */
   folder: string;
   /** For a compiled program, the folder its sources go in inside that: named after its main .ino, as Arduino requires. */
@@ -77,6 +80,7 @@ export function programItems(project: Project, lookup: ModuleLookup): ProgramIte
       how: howText(route, fqbn, uploader),
       files,
       pinMap: pinMapFileName(def),
+      generated: generatedNames(def).map((g) => g.path),
       folder: `${part.id}-${folderSlug(def.name)}`,
       ...(route === 'built-in' && main ? { sketch: main.slice(0, -4) } : {}),
     });

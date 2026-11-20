@@ -1,5 +1,5 @@
 import { checkDeployTarget, type DeployTarget } from '../deploy';
-import { pinMapFileName } from '../pinmap';
+import { generatedKind } from '../codegen/names';
 import type { ModuleDef, ModuleLookup, Project } from '../types';
 import { defOf, partOf } from './shared';
 
@@ -19,7 +19,8 @@ function checkFirmwarePath(path: string, def: ModuleDef): string {
   if (!/^[A-Za-z0-9_\-./]{1,120}$/.test(clean) || clean.startsWith('/') || clean.split('/').some((s) => s === '..' || s === '')) {
     throw new Error(`Invalid file path "${path}". Use a relative path such as "main.ino" or "lib/motor.h".`);
   }
-  if (clean === pinMapFileName(def)) throw new Error(`"${clean}" is generated from the schematic and cannot be written. Change the wiring instead.`);
+  const generated = generatedKind(def, clean);
+  if (generated) throw new Error(`"${clean}" is generated from ${generated.follows} and cannot be written. Change ${generated.follows} instead.`);
   return clean;
 }
 

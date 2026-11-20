@@ -1,6 +1,6 @@
 import { FileX } from 'lucide-react';
 import { useMemo } from 'react';
-import { generatePinMap, pinMapFileName } from '@core/pinmap';
+import { generatedSource, isGeneratedPath } from '@core/codegen';
 import { viewKey, type CodeFile } from '@core/windows';
 import '@/features/windows/windows.css';
 import { request, useApp, useLookup } from '@/state/store';
@@ -23,8 +23,8 @@ export function FileWindow({ file }: { file: CodeFile }) {
 
   const part = project.parts.find((p) => p.id === file.partId);
   const def = part && lookup(part.moduleId);
-  const generated = !!def?.programmable && file.path === pinMapFileName(def);
   const source = project.firmware.find((f) => f.partId === file.partId && f.path === file.path);
+  const generated = !source && isGeneratedPath(def, file.path);
 
   // The project that is open may be another one, or the file may have been deleted: the window says so instead of showing an empty page.
   if (!def?.programmable || (!generated && !source)) {
@@ -53,7 +53,7 @@ export function FileWindow({ file }: { file: CodeFile }) {
       <Editor
         key={`${project.id}:${file.partId}:${file.path}`}
         sourceFile={file}
-        value={generated ? generatePinMap(project, lookup, file.partId) : source!.content}
+        value={generated ? (generatedSource(project, lookup, file.partId, file.path) ?? '') : source!.content}
         language={file.path.endsWith('.py') ? 'python' : 'cpp'}
         readOnly={generated}
         diagnostics={diagnostics}

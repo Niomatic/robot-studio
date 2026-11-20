@@ -85,7 +85,7 @@ export function plannedFiles(plan: BuildPlan): PlannedFile[] {
     const at = (path: string, what: string) => add('program', `${programFolder(item)}/${path}`, what);
     const src = item.sketch ? `${item.sketch}/` : '';
     for (const file of item.files) at(`${src}${file}`, `Source of ${item.partId}`);
-    at(`${src}${item.pinMap}`, 'Pin map, made from the wiring');
+    for (const g of item.generated) at(`${src}${g}`, g === item.pinMap ? 'Pin map, made from the wiring' : 'Made from the design: the robot as this board drives it');
     at('HOW-TO.txt', 'How it gets onto the board');
     if (item.route === 'built-in') at('compiled/', 'The compiled program, once it is built');
   }

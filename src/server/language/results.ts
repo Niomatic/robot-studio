@@ -190,10 +190,11 @@ export function toPrepareRename(result: unknown, text: string, at: Position): (C
  * The files a rename rewrites, whole. Refuses a rename that reaches outside the controller's
  * files or into the pin map generated from the schematic.
  */
-export function renameFiles(edit: unknown, files: WorkspaceFile[], pinMap: string): { files: { path: string; content: string }[]; edits: number } {
+export function renameFiles(edit: unknown, files: WorkspaceFile[], generated: { path: string; follows: string }[]): { files: { path: string; content: string }[]; edits: number } {
   const { byPath, outside } = workspaceEdits(edit, files);
   if (outside.length) throw new Error(`This name is also used outside the project's files (${outside.slice(0, 3).join(', ')}): it comes from the toolchain and cannot be renamed here.`);
-  if (byPath.has(pinMap)) throw new Error(`This name is defined in ${pinMap}, which is generated from the schematic. Rename the net in the Schematic instead, and ${pinMap} follows.`);
+  const made = generated.find((g) => byPath.has(g.path));
+  if (made) throw new Error(`This name is defined in ${made.path}, which is generated from ${made.follows}. Change it there instead, and ${made.path} follows.`);
   if (!byPath.size) throw new Error('clangd found nothing to rename at this position.');
   let edits = 0;
   const out = [...byPath].map(([path, list]) => {

@@ -81,7 +81,7 @@ export function buildHexapod(run: Run, look: () => { project: Project; lookup: M
   const cover = buildCover(asm, body);
   const antenna = look().project.parts.find((part) => part.id === electronics.antenna)!;
   asm.mate(`${cover.shell}.antenna_mount`, `${antenna.id}.adhesive`, { expect: poseMatrix(antenna.position, antenna.rotation) });
-  for (const [partId, files] of [[esp32, esp32Firmware()], [pi, piFirmware()]] as const) {
+  for (const [partId, files] of [[esp32, esp32Firmware(electronics.drivers)], [pi, piFirmware()]] as const) {
     for (const [path, content] of Object.entries(files)) run({ type: 'firmware.write', partId, path, content });
   }
   buildBehaviour(run, look, legs, esp32);

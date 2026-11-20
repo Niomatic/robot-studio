@@ -45,10 +45,10 @@ describe('clangd answers in the Code place\'s shape', () => {
 
   it('turns a rename into whole files, and refuses one into the pin map or the toolchain', () => {
     const edit = { changes: { [main.uri]: [{ range: span(0, 4, 0, 9), newText: 'pace' }, { range: span(1, 14, 1, 19), newText: 'pace' }], [header.uri]: [{ range: span(0, 11, 0, 16), newText: 'pace' }] } };
-    expect(renameFiles(edit, files, 'pins.h')).toEqual({ edits: 3, files: [{ path: 'main.ino', content: 'int pace = 1;\nvoid loop() { pace++; }\n' }, { path: 'robot.h', content: 'extern int pace;\n' }] });
-    expect(() => renameFiles({ changes: { [pins.uri]: [{ range: span(0, 8, 0, 15), newText: 'PIN_LAMP' }] } }, files, 'pins.h')).toThrow(/generated from the schematic/);
-    expect(() => renameFiles({ changes: { 'file:///toolchain/Arduino.h': [] } }, files, 'pins.h')).toThrow(/toolchain/);
-    expect(() => renameFiles(null, files, 'pins.h')).toThrow(/nothing to rename/);
+    expect(renameFiles(edit, files, [{ path: 'pins.h', follows: 'the schematic' }])).toEqual({ edits: 3, files: [{ path: 'main.ino', content: 'int pace = 1;\nvoid loop() { pace++; }\n' }, { path: 'robot.h', content: 'extern int pace;\n' }] });
+    expect(() => renameFiles({ changes: { [pins.uri]: [{ range: span(0, 8, 0, 15), newText: 'PIN_LAMP' }] } }, files, [{ path: 'pins.h', follows: 'the schematic' }])).toThrow(/generated from the schematic/);
+    expect(() => renameFiles({ changes: { 'file:///toolchain/Arduino.h': [] } }, files, [{ path: 'pins.h', follows: 'the schematic' }])).toThrow(/toolchain/);
+    expect(() => renameFiles(null, files, [{ path: 'pins.h', follows: 'the schematic' }])).toThrow(/nothing to rename/);
   });
 
   it('reads the three answers prepareRename can give', () => {

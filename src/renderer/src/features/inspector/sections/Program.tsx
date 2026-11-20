@@ -1,5 +1,5 @@
 import { CheckCircle2, CircleDashed, CodeXml, XCircle } from 'lucide-react';
-import { pinMapFileName } from '@core/pinmap';
+import { generatedNames } from '@core/codegen/names';
 import { programSteps } from '@core/programFlow';
 import type { ModuleDef, PartInstance } from '@core/types';
 import { useApp } from '@/state/store';
@@ -54,9 +54,11 @@ export function Program({ part, def }: { part: PartInstance; def: ModuleDef }) {
             {f.path}
           </span>
         ))}
-        <span className="file gen" title="Written from the schematic: one constant for every wired pin">
-          {pinMapFileName(def)}
-        </span>
+        {generatedNames(def).map((g) => (
+          <span key={g.path} className="file gen" title={`Written from ${g.follows}: ${g.what.charAt(0).toLowerCase()}${g.what.slice(1)}`}>
+            {g.path}
+          </span>
+        ))}
       </div>
       <button className="btn sm" title="The files, and the guided way onto the board" onClick={() => setWorkspace('code')}>
         <CodeXml size={13} /> Open the code

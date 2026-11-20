@@ -120,7 +120,7 @@ export function benchText(robot: string, bench: BenchLine[]): string {
 export function howToText(item: ProgramItem, binaries: string[]): string {
   const lines = [`${item.partId} — ${item.board}`, `${item.name}`, '', `How: ${ROUTE_LABEL[item.route]}`, item.how, ''];
   if (item.fqbn) lines.push(`Board name (FQBN): ${item.fqbn}`);
-  lines.push(`Sources: ${item.files.length ? item.files.join(', ') : 'none yet'}`, `Pin map: ${item.pinMap} — made from the wiring, do not edit it by hand.`);
+  lines.push(`Sources: ${item.files.length ? item.files.join(', ') : 'none yet'}`, `Made from the design: ${item.generated.join(', ')} — the pin map, the robot model and the motions. They follow the design: do not edit them by hand.`);
   if (item.route === 'built-in') {
     lines.push(
       binaries.length ? `Compiled program: compiled/${binaries.join(', compiled/')}` : 'Compiled program: none — build it in Robot Studio (Code, or Build → Program) and export again.',

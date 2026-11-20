@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSyn
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path';
 import { BUILD_STEPS, MAKE_FORMATS, MANIFEST, README, STEP_FOLDER, assemblyText, benchText, boardFiles, boardGuideHtml, boardMap, bringUpText, buildFolderName, buildPlan, controllersOf, howToText, programFolder, readmeText, shoppingCsv, shoppingPdf, stepNow, type BuildExport, type BuildPlan, type BuildState, type BuildStepId, type WrittenFile } from '@core/build';
 import { extensionPath } from '@core/extensions';
-import { generatePinMap } from '@core/pinmap';
+import { generatedFiles } from '@core/codegen';
 import type { BoardFiles } from '../board/BoardFiles';
 import type { BoardService } from '../board/BoardService';
 import { zipFiles } from '../board/zip';
@@ -165,7 +165,8 @@ export class BuildService {
         const src = item.sketch ? `${item.sketch}/` : '';
         const path = (file: string) => inStep('program', `${programFolder(item)}/${file}`);
         for (const file of project.firmware.filter((f) => f.partId === item.partId)) put('program', path(`${src}${file.path}`), file.content);
-        put('program', path(`${src}${item.pinMap}`), generatePinMap(project, lookup, item.partId));
+        const own = new Set(project.firmware.filter((f) => f.partId === item.partId).map((f) => f.path));
+        for (const g of generatedFiles(project, lookup, item.partId)) if (!own.has(g.path)) put('program', path(`${src}${g.path}`), g.content);
         const binaries = item.route === 'built-in' ? this.firmware.binaries(item.partId) : [];
         for (const b of binaries) {
           const rel = path(`compiled/${b.file}`);

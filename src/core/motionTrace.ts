@@ -37,36 +37,45 @@ export function traceTips(project: Project, lookup: ModuleLookup, motion: Motion
   });
   const tips: TraceTip[] = [];
   for (const n of leaves) {
-    const mate = kin.joints[n];
-    const a = kin.parts.get(mate.a.partId);
-    const port = a && lookup(a.moduleId)?.ports?.find((p) => p.id === mate.a.portId);
-    if (!a || !port) continue;
-    const anchor = new Vector3(...portWorld(a, port).position);
-    let best: { part: string; local: Vec3; far: number } | null = null;
-    for (const id of kin.carried(n)) {
-      const part = kin.parts.get(id);
-      const def = part && lookup(part.moduleId);
-      if (!part || !def || part.route || def.category === 'fastener' || def.category === 'wire') continue;
-      const box = geometryBounds(def.geometry);
-      const place = poseMatrix(part.position, part.rotation);
-      const corner = new Vector3();
-      let far = 0;
-      for (let k = 0; k < 8; k++) {
-        corner.set(k & 1 ? box.max[0] : box.min[0], k & 2 ? box.max[1] : box.min[1], k & 4 ? box.max[2] : box.min[2]).applyMatrix4(place);
-        far = Math.max(far, corner.distanceTo(anchor));
-      }
-      if (best && far <= best.far) continue;
-      // The end of the part that points away from the joint: the middle of its box, moved out to the face along the axis that points that way most.
-      const middle: Vec3 = [0, 1, 2].map((i) => (box.min[i] + box.max[i]) / 2) as Vec3;
-      const away = new Vector3(...middle).applyMatrix4(place).sub(anchor).applyMatrix4(new Matrix4().extractRotation(place).invert());
-      const axis = [0, 1, 2].reduce((m, i) => (Math.abs(away.getComponent(i)) > Math.abs(away.getComponent(m)) ? i : m), 0);
-      const local = [...middle] as Vec3;
-      local[axis] = away.getComponent(axis) >= 0 ? box.max[axis] : box.min[axis];
-      best = { part: id, local, far };
-    }
-    if (best) tips.push({ part: best.part, local: best.local, joint: mate.id });
+    const tip = limbTip(kin, lookup, n);
+    if (tip) tips.push({ ...tip, joint: kin.joints[n].id });
   }
   return tips.slice(0, MOST_TIPS);
+}
+
+/**
+ * The end of the limb joint number `n` carries: the point of what it carries that is furthest from its axis, on the end
+ * of that part that points away from the joint — in the part's own frame. Null when the joint has no place (a port that is gone).
+ */
+export function limbTip(kin: Kinematics, lookup: ModuleLookup, n: number): { part: string; local: Vec3 } | null {
+  const mate = kin.joints[n];
+  const a = kin.parts.get(mate.a.partId);
+  const port = a && lookup(a.moduleId)?.ports?.find((p) => p.id === mate.a.portId);
+  if (!a || !port) return null;
+  const anchor = new Vector3(...portWorld(a, port).position);
+  let best: { part: string; local: Vec3; far: number } | null = null;
+  for (const id of kin.carried(n)) {
+    const part = kin.parts.get(id);
+    const def = part && lookup(part.moduleId);
+    if (!part || !def || part.route || def.category === 'fastener' || def.category === 'wire') continue;
+    const box = geometryBounds(def.geometry);
+    const place = poseMatrix(part.position, part.rotation);
+    const corner = new Vector3();
+    let far = 0;
+    for (let k = 0; k < 8; k++) {
+      corner.set(k & 1 ? box.max[0] : box.min[0], k & 2 ? box.max[1] : box.min[1], k & 4 ? box.max[2] : box.min[2]).applyMatrix4(place);
+      far = Math.max(far, corner.distanceTo(anchor));
+    }
+    if (best && far <= best.far) continue;
+    // The end of the part that points away from the joint: the middle of its box, moved out to the face along the axis that points that way most.
+    const middle: Vec3 = [0, 1, 2].map((i) => (box.min[i] + box.max[i]) / 2) as Vec3;
+    const away = new Vector3(...middle).applyMatrix4(place).sub(anchor).applyMatrix4(new Matrix4().extractRotation(place).invert());
+    const axis = [0, 1, 2].reduce((m, i) => (Math.abs(away.getComponent(i)) > Math.abs(away.getComponent(m)) ? i : m), 0);
+    const local = [...middle] as Vec3;
+    local[axis] = away.getComponent(axis) >= 0 ? box.max[axis] : box.min[axis];
+    best = { part: id, local, far };
+  }
+  return best ? { part: best.part, local: best.local } : null;
 }
 
 /** Where every tip is over one run of the motion: `samples + 1` moments from its start to its end, each a point per tip (mm, the robot's frame). */

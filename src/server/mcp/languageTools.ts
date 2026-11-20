@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { searchCode, MAX_SEARCH_HITS, type SourceFile } from '@core/codeSearch';
 import type { Command } from '@core/commands';
-import { generatePinMap, pinMapFileName } from '@core/pinmap';
+import { generatedFiles } from '@core/codegen';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { applyRename } from '../language/applyRename';
 import type { LanguageService } from '../language/LanguageService';
@@ -14,20 +14,20 @@ const file = {
 const input = { ...file, line: z.number().int().positive(), column: z.number().int().positive() };
 const CLANGD = 'Asks clangd in that controller\'s isolated source/compilation workspace; line and column are one-based UTF-16 positions. A mode of generic means board headers/flags were unavailable; read warning. Returns source revision and stale state.';
 
-/** Every source file of the project, and the pin map each controller has, generated from the schematic. */
+/** Every source file of the project, and the files each controller has generated from the design. */
 function sources(ctx: McpContext, partId?: string): SourceFile[] {
   const { project, lookup } = ctx.store;
   const controllers = project.parts.filter((p) => lookup(p.moduleId)?.programmable && (!partId || p.id === partId));
   if (partId && !controllers.length) throw new Error(`"${partId}" is not a programmable controller of this project.`);
   return controllers.flatMap((part) => [
     ...project.firmware.filter((f) => f.partId === part.id),
-    { partId: part.id, path: pinMapFileName(lookup(part.moduleId)!), content: generatePinMap(project, lookup, part.id) },
+    ...generatedFiles(project, lookup, part.id).map((g) => ({ partId: part.id, path: g.path, content: g.content })),
   ]);
 }
 
 export function registerLanguageTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
   tool('search_code', {
-    description: `Find in Files: search the source files of one controller (partId) or of all controllers, including each controller's generated pin map. Plain text unless regex is true; ignores case unless matchCase. Returns path, partId, one-based line and column, the match length and the line's text; at most ${MAX_SEARCH_HITS} hits (truncated says when there were more). Needs no language server and changes nothing.`,
+    description: `Find in Files: search the source files of one controller (partId) or of all controllers, including each controller's generated files (pin map, robot model, motions). Plain text unless regex is true; ignores case unless matchCase. Returns path, partId, one-based line and column, the match length and the line's text; at most ${MAX_SEARCH_HITS} hits (truncated says when there were more). Needs no language server and changes nothing.`,
     input: {
       partId: z.string().min(1).optional().describe('One controller; omit for every controller'),
       query: z.string().min(1).max(500), matchCase: z.boolean().optional(), wholeWord: z.boolean().optional(),

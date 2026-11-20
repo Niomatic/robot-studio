@@ -3,7 +3,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { generatedSource } from '@core/codegen';
 import { esp32Firmware } from '@core/samples/hexapod/firmware/esp32';
+import { ProjectStore } from '../store';
 
 const vswhere = 'C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe';
 const installation = process.platform === 'win32' && existsSync(vswhere)
@@ -14,7 +16,19 @@ let folder: string;
 describe.skipIf(!installation)('generated servo firmware fail-safe on a native C++ host', () => {
   beforeAll(() => {
     folder = mkdtempSync(join(tmpdir(), 'robot-pcb-fw-safety-'));
-    for (const [name, content] of Object.entries(esp32Firmware())) writeFileSync(join(folder, name), content);
+    // The robot model the firmware reads its channels and travel from, generated from the shipped sample's own wiring.
+    const data = mkdtempSync(join(tmpdir(), 'robot-pcb-fw-data-'));
+    try {
+      const store = new ProjectStore(data);
+      store.openCopy(join(process.cwd(), 'samples', 'hexapod'), 'test');
+      const { project, lookup } = store;
+      const driver = (side: string) => project.parts.find((p) => lookup(p.moduleId)?.category === 'driver' && p.name.toLowerCase().includes(side))!.id;
+      const esp = project.parts.find((p) => lookup(p.moduleId)?.programmable && lookup(p.moduleId)!.programmable!.platform !== 'linux')!;
+      for (const [name, content] of Object.entries(esp32Firmware({ L: driver('left'), R: driver('right') }))) writeFileSync(join(folder, name), content);
+      writeFileSync(join(folder, 'robot_model.h'), generatedSource(project, lookup, esp.id, 'robot_model.h')!);
+    } finally {
+      rmSync(data, { recursive: true, force: true });
+    }
     writeFileSync(join(folder, 'pins.h'), '#pragma once\nconst int PIN_SERVO_EN = 25;\n');
     writeFileSync(join(folder, 'Arduino.h'), `#pragma once
 #include <cstdint>

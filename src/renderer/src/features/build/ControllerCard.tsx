@@ -50,11 +50,13 @@ export function ControllerCard({ item, folder, show }: { item: ProgramItem; fold
               {f}
             </div>
           ))}
-          <div className="bd-ctl-file muted">
-            <FileCog size={13} />
-            {src}
-            {item.pinMap} — made from the wiring
-          </div>
+          {item.generated.map((g) => (
+            <div key={g} className="bd-ctl-file muted">
+              <FileCog size={13} />
+              {src}
+              {g} — made from {g === item.pinMap ? 'the wiring' : 'the design'}
+            </div>
+          ))}
           {item.route === 'built-in' && (
             <div className={`bd-ctl-file ${result?.compiled ? '' : 'muted'}`}>
               <FileCog size={13} />

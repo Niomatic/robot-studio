@@ -10,7 +10,7 @@ import { filesOf, type Controller } from '../ide/controllers';
 import { FileIcon } from '../ide/FileIcon';
 import { ToolWindowFrame } from '../ide/ToolWindowFrame';
 
-/** Project (Alt+1): the controllers of the robot and the source files of each, the generated pin map last. A file dragged out of it becomes a window of its own (brief 115). */
+/** Project (Alt+1): the controllers of the robot and the source files of each, the files generated from the design last. A file dragged out of it becomes a window of its own (brief 115). */
 export function ProjectWindow({ controllers }: { controllers: Controller[] }) {
   const firmware = useApp((s) => s.project!.firmware);
   const active = useCode((s) => s.active);
@@ -50,7 +50,7 @@ export function ProjectWindow({ controllers }: { controllers: Controller[] }) {
               </div>
               {!shut &&
                 filesOf(c, firmware).map((f) => (
-                  <div key={refKey(f)} className={`ide-row file${sameRef(f, active) ? ' sel' : ''}`} onClick={() => open(f)} title={f.generated ? 'Generated from the schematic — change the wiring and it follows' : `${f.path} — drag it out for a window of its own`} {...tearOff({ file: { partId: f.partId, path: f.path } }, f.path, '.ide-tw')}>
+                  <div key={refKey(f)} className={`ide-row file${sameRef(f, active) ? ' sel' : ''}`} onClick={() => open(f)} title={f.generated ? `Generated from ${f.from}: ${f.what}. Read only — change ${f.from} and it follows` : `${f.path} — drag it out for a window of its own`} {...tearOff({ file: { partId: f.partId, path: f.path } }, f.path, '.ide-tw')}>
                     <FileIcon path={f.path} />
                     <span>{f.path}</span>
                     {windows.some((w) => w.id === viewKey({ file: { partId: f.partId, path: f.path } })) && (
@@ -61,7 +61,7 @@ export function ProjectWindow({ controllers }: { controllers: Controller[] }) {
                     {f.generated && (
                       <>
                         <Lock size={11} className="muted" />
-                        <span className="meta">from the schematic</span>
+                        <span className="meta">from {f.from}</span>
                       </>
                     )}
                     {authors[refKey(f)]?.marks.includes('agent') && <i className="ide-adot" title="Changed by an agent" />}

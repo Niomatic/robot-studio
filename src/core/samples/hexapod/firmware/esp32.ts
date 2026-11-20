@@ -1,39 +1,51 @@
-import { COXA, FEMUR, GAIT, LEGS, STANCE, TIBIA, TRAVEL } from '../dims';
-import { channelOf } from '../electronics';
+import { COXA, FEMUR, GAIT, LEGS, STANCE, TIBIA } from '../dims';
 
 /**
- * Firmware of the gait controller (ESP32, Arduino core). The geometry, the joint travel
- * and the servo channels are written from the same numbers the robot is modelled with.
- * It uses nothing outside the board package (Wire, WiFi), so it builds without libraries.
+ * Firmware of the gait controller (ESP32, Arduino core). The geometry of the gait is written from the
+ * numbers the robot is modelled with; each joint's travel and where its servo is plugged in — the driver
+ * and the channel — are not written here at all: they are read from robot_model.h, which Robot Studio
+ * generates from the design (core/codegen), so rewiring a servo or changing a joint's travel reaches the
+ * firmware by itself. It uses nothing outside the board package (Wire, WiFi), so it builds without libraries.
  */
+
+/** The designators of the two servo drivers, by the side of the robot each serves. */
+export type ServoDrivers = Record<'L' | 'R', string>;
+
+/** A designator as robot_model.h names it: DEVICE_<this>. */
+const device = (partId: string) => `DEVICE_${partId.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase()}`;
 
 const f = (n: number) => `${n.toFixed(1)}f`;
 
-const config = (): string => `#pragma once
-// Hexapod H1 — geometry and wiring, generated with the robot model. Lengths in mm, angles in degrees.
+const config = (drivers: ServoDrivers): string => `#pragma once
+// Hexapod H1 — the geometry of its gait. Lengths in mm, angles in degrees.
+// Each joint's travel and its servo's driver and channel come from robot_model.h (generated from the design).
 #include <Arduino.h>
+#include "robot_model.h"
 
 const uint8_t LEG_COUNT = 6;
 const float COXA_MM = ${f(COXA)};
 const float FEMUR_MM = ${f(FEMUR)};
 const float TIBIA_MM = ${f(TIBIA)};
 
-// Where each coxa axis is on the body (x forward, y left), which way the leg points,
-// and where its three servos are plugged in: driver board (0 = left, 1 = right) and
-// the channel of the coxa servo; femur and tibia follow on the next two channels.
+// Where each coxa axis is on the body (x forward, y left) and which way the leg points.
 struct LegConfig {
   float x, y, dirDeg;
-  uint8_t driver, channel;
 };
 const LegConfig LEGS[LEG_COUNT] = {
-${LEGS.map((l) => `  {${f(l.at[0])}, ${f(l.at[1])}, ${f(l.dir)}, ${l.id[0] === 'L' ? 0 : 1}, ${channelOf(l.id, 'coxa').channel}},  // ${l.id} ${l.label}`).join('\n')}
+${LEGS.map((l) => `  {${f(l.at[0])}, ${f(l.at[1])}, ${f(l.dir)}},  // ${l.id} ${l.label}`).join('\n')}
+};
+
+// Which joint of the robot model each leg's coxa, femur and tibia is. The model says the rest:
+// ROBOT_JOINTS[...] holds each one's travel and the driver and channel its servo is plugged into.
+const uint8_t LEG_JOINT[LEG_COUNT][3] = {
+${LEGS.map((l) => `  {JOINT_${l.id}_COXA, JOINT_${l.id}_FEMUR, JOINT_${l.id}_TIBIA},`).join('\n')}
 };
 
 // Joint travel from the neutral pose (femur level, tibia straight down): the range
-// Robot Studio found free of collisions. Positive lifts the femur and swings the foot out.
-const float COXA_MIN = ${f(TRAVEL.coxa[0])}, COXA_MAX = ${f(TRAVEL.coxa[1])};
-const float FEMUR_MIN = ${f(TRAVEL.femur[0])}, FEMUR_MAX = ${f(TRAVEL.femur[1])};
-const float TIBIA_MIN = ${f(TRAVEL.tibia[0])}, TIBIA_MAX = ${f(TRAVEL.tibia[1])};
+// Robot Studio found free of collisions, the same for every leg. Positive lifts the femur and swings the foot out.
+const float COXA_MIN = ROBOT_JOINTS[JOINT_L1_COXA].min, COXA_MAX = ROBOT_JOINTS[JOINT_L1_COXA].max;
+const float FEMUR_MIN = ROBOT_JOINTS[JOINT_L1_FEMUR].min, FEMUR_MAX = ROBOT_JOINTS[JOINT_L1_FEMUR].max;
+const float TIBIA_MIN = ROBOT_JOINTS[JOINT_L1_TIBIA].min, TIBIA_MAX = ROBOT_JOINTS[JOINT_L1_TIBIA].max;
 
 // Servos: 1500 us is the neutral pose; a 180-degree DS3218 moves 2000 us over its travel.
 // Set a sign to -1 if that joint turns the wrong way on your build, and trim the
@@ -41,7 +53,14 @@ const float TIBIA_MIN = ${f(TRAVEL.tibia[0])}, TIBIA_MAX = ${f(TRAVEL.tibia[1])}
 const float US_PER_DEG = 2000.0f / 180.0f;
 const int8_t SERVO_SIGN[3] = {1, 1, 1};
 const int16_t SERVO_TRIM_US[LEG_COUNT * 3] = {0};
-const uint8_t DRIVER_ADDRESS[2] = {0x40, 0x41};
+
+// The two servo drivers by their place among the model's devices, and the I2C address each is strapped to:
+// the left one as it comes, the right one with A0 bridged. (The design does not hold a part's strapping yet,
+// so the model gives both the module's own address.)
+const uint8_t SERVO_DRIVERS = 2;
+const int16_t SERVO_DRIVER[SERVO_DRIVERS] = {${device(drivers.L)}, ${device(drivers.R)}};
+const uint8_t SERVO_DRIVER_ADDRESS[SERVO_DRIVERS] = {0x40, 0x41};
+inline uint8_t driverAddress(int16_t device) { return device == SERVO_DRIVER[1] ? SERVO_DRIVER_ADDRESS[1] : SERVO_DRIVER_ADDRESS[0]; }
 
 // Walking stance: feet this far out from the coxa axis and this far below the femur axis.
 const float STANCE_REACH_MM = ${f(STANCE.reach)};
@@ -73,19 +92,19 @@ inline void write8(uint8_t address, uint8_t reg, uint8_t value) {
 
 // 50 Hz frames: prescale = 25 MHz / (4096 * 50 Hz) - 1 = 121.
 inline void begin() {
-  for (uint8_t i = 0; i < 2; i++) {
-    write8(DRIVER_ADDRESS[i], MODE1, 0x10);     // sleep, so the prescaler can be set
-    write8(DRIVER_ADDRESS[i], PRESCALE, 121);
-    write8(DRIVER_ADDRESS[i], MODE1, 0x20);     // wake, register auto-increment
+  for (uint8_t i = 0; i < SERVO_DRIVERS; i++) {
+    write8(SERVO_DRIVER_ADDRESS[i], MODE1, 0x10);     // sleep, so the prescaler can be set
+    write8(SERVO_DRIVER_ADDRESS[i], PRESCALE, 121);
+    write8(SERVO_DRIVER_ADDRESS[i], MODE1, 0x20);     // wake, register auto-increment
   }
   delay(1);
 }
 
-inline void writeMicroseconds(uint8_t driver, uint8_t channel, float us) {
+inline void writeMicroseconds(int16_t device, int16_t channel, float us) {
   if (!healthy) return;
   uint16_t off = (uint16_t)(constrain(us, 500.0f, 2500.0f) * 4096.0f / 20000.0f);
-  Wire.beginTransmission(DRIVER_ADDRESS[driver]);
-  Wire.write(LED0_ON_L + 4 * channel);
+  Wire.beginTransmission(driverAddress(device));
+  Wire.write((uint8_t)(LED0_ON_L + 4 * channel));
   Wire.write((uint8_t)0);
   Wire.write((uint8_t)0);
   Wire.write((uint8_t)(off & 0xFF));
@@ -93,13 +112,15 @@ inline void writeMicroseconds(uint8_t driver, uint8_t channel, float us) {
   if (Wire.endTransmission() != 0) fault();
 }
 
-// joint: 0 coxa, 1 femur, 2 tibia. The angle is clamped to the joint's travel.
+// joint: 0 coxa, 1 femur, 2 tibia. The angle is clamped to the joint's travel; the travel, and the driver
+// and channel the servo is plugged into, are the robot model's. A joint the design no longer wires to a
+// driver this board reaches is a fault: the outputs stay off rather than move a robot that is not as designed.
 inline void setJoint(uint8_t leg, uint8_t joint, float degreesFromNeutral) {
-  const float lo[3] = {COXA_MIN, FEMUR_MIN, TIBIA_MIN};
-  const float hi[3] = {COXA_MAX, FEMUR_MAX, TIBIA_MAX};
-  float angle = constrain(degreesFromNeutral, lo[joint], hi[joint]);
+  const RobotJoint &j = ROBOT_JOINTS[LEG_JOINT[leg][joint]];
+  if (j.drive != ROBOT_DRIVE_CHANNEL) { fault(); return; }
+  float angle = constrain(degreesFromNeutral, j.min, j.max);
   float us = 1500.0f + SERVO_SIGN[joint] * angle * US_PER_DEG + SERVO_TRIM_US[leg * 3 + joint];
-  writeMicroseconds(LEGS[leg].driver, LEGS[leg].channel + joint, us);
+  writeMicroseconds(j.device, j.channel, us);
 }
 
 }  // namespace servos
@@ -219,7 +240,8 @@ const main = `// Hexapod H1 — gait controller.
 // Walks on a tripod gait and takes velocity commands as text lines, from the Raspberry Pi
 // over UART and (on the ESP32) from Wi-Fi:
 //   V <vx mm/s> <vy mm/s> <wz deg/s>   walk      S   stand still
-// With no command for a second it stops. Pin numbers come from the schematic (pins.h).
+// With no command for a second it stops. Pin numbers come from the schematic (pins.h); each joint's travel
+// and its servo's driver and channel from the design (robot_model.h). Both are generated: change the design.
 #include <Wire.h>
 #include "pins.h"
 #include "config.h"
@@ -311,4 +333,4 @@ void loop() {
 }
 `;
 
-export const esp32Firmware = (): Record<string, string> => ({ 'main.ino': main, 'config.h': config(), 'servos.h': servos, 'kinematics.h': kinematics, 'gait.h': gait });
+export const esp32Firmware = (drivers: ServoDrivers): Record<string, string> => ({ 'main.ino': main, 'config.h': config(drivers), 'servos.h': servos, 'kinematics.h': kinematics, 'gait.h': gait });

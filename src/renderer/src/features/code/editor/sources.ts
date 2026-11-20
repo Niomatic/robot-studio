@@ -1,4 +1,4 @@
-import { generatePinMap, pinMapFileName } from '@core/pinmap';
+import { generatedSource, isGeneratedPath } from '@core/codegen';
 import { makeLookup } from '@core/project';
 import type { Project } from '@core/types';
 import { useApp } from '@/state/store';
@@ -42,22 +42,26 @@ export function refOfUri(uri: monaco.Uri): SourceRef | null {
   return partId && path.length ? { partId, path: path.join('/') } : null;
 }
 
-/** Whether the file is the controller's generated pin map (read only: it follows the schematic). */
-export function isGenerated(project: Project, ref: SourceRef): boolean {
-  const state = useApp.getState();
-  const lookup = makeLookup(project, (id) => state.catalog.find((m) => m.id === id));
-  const part = project.parts.find((p) => p.id === ref.partId);
-  const def = part && lookup(part.moduleId);
-  return !!def && ref.path === pinMapFileName(def);
+// One lookup for a project and catalogue: the generated files are kept for it (core/codegen), so a tab that is open costs nothing until the design changes.
+let lookedUp: { project: Project; catalog: unknown; lookup: ReturnType<typeof makeLookup> } | null = null;
+function lookupOf(project: Project) {
+  const { catalog } = useApp.getState();
+  if (lookedUp?.project !== project || lookedUp.catalog !== catalog) lookedUp = { project, catalog, lookup: makeLookup(project, (id) => catalog.find((m) => m.id === id)) };
+  return lookedUp.lookup;
 }
 
-/** The text of a file as the project has it now (the pin map as generated from the wiring); null when there is no such file. */
+/** Whether the file is one Robot Studio generates for the controller (read only: it follows the design), and not a file of the project's own. */
+export function isGenerated(project: Project, ref: SourceRef): boolean {
+  if (project.firmware.some((f) => f.partId === ref.partId && f.path === ref.path)) return false;
+  const part = project.parts.find((p) => p.id === ref.partId);
+  return !!part && isGeneratedPath(lookupOf(project)(part.moduleId), ref.path);
+}
+
+/** The text of a file as the project has it now (a generated file as the design gives it now); null when there is no such file. */
 export function textOf(project: Project, ref: SourceRef): string | null {
   const file = project.firmware.find((f) => f.partId === ref.partId && f.path === ref.path);
   if (file) return file.content;
-  if (!isGenerated(project, ref)) return null;
-  const state = useApp.getState();
-  return generatePinMap(project, makeLookup(project, (id) => state.catalog.find((m) => m.id === id)), ref.partId);
+  return generatedSource(project, lookupOf(project), ref.partId, ref.path);
 }
 
 /** The model of a file of the project open now, made on first use; null when the file does not exist. */

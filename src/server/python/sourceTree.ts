@@ -1,20 +1,19 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { generatePinMap, pinMapFileName } from '@core/pinmap';
+import { withGenerated } from '@core/codegen';
 import type { ModuleLookup, Project } from '@core/types';
 import { languageFilePath } from '../language/LanguageWorkspace';
 
 const folderId = (id: string) => `${id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32)}-${createHash('sha256').update(id).digest('hex').slice(0, 10)}`;
 
-/** A controller's source files as they run: its own, and the pin map generated from the wiring. */
+/** A controller's source files as they run: its own, and the files generated from the design (pin map, robot model, motions). */
 export function controllerFiles(project: Project, lookup: ModuleLookup, partId: string): { path: string; content: string }[] {
   const part = project.parts.find((p) => p.id === partId);
   const def = part && lookup(part.moduleId);
   if (!part || !def?.programmable) throw new Error(`${partId} is not a programmable controller of this project.`);
   const own = project.firmware.filter((f) => f.partId === partId).map((f) => ({ path: languageFilePath(f.path), content: f.content }));
-  const pins = pinMapFileName(def);
-  return own.some((f) => f.path === pins) ? own : [...own, { path: pins, content: generatePinMap(project, lookup, partId) }];
+  return withGenerated(project, lookup, partId, own);
 }
 
 /**

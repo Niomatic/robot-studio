@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { pinMapFileName } from '@core/pinmap';
+import { generatedNames } from '@core/codegen/names';
 import { buildSketch } from '@core/sketch';
 import type { ProjectStore } from '../store';
 import { ClangdClient, type ClangdDiagnostics } from './ClangdClient';
@@ -104,10 +104,10 @@ export class LanguageService {
     if (typeof input.newName !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(input.newName)) throw new Error(`"${input.newName}" is not a valid C++ name: use letters, digits and _, not starting with a digit.`);
     this.key(input.partId);
     const part = this.store.project.parts.find((p) => p.id === input.partId)!;
-    const pinMap = pinMapFileName(this.store.lookup(part.moduleId)!);
+    const generated = generatedNames(this.store.lookup(part.moduleId)!);
     const reply = await this.withFile(input, async (file) => {
       const edit = await file.client.request('textDocument/rename', { textDocument: { uri: file.file.uri }, position: file.position, newName: input.newName });
-      return renameFiles(edit, file.files.map((f) => (f.path === input.path ? { ...f, text: file.text } : f)), pinMap);
+      return renameFiles(edit, file.files.map((f) => (f.path === input.path ? { ...f, text: file.text } : f)), generated);
     }, true);
     return { ...reply.result, source: reply.source, stale: reply.stale };
   }

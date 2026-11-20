@@ -32,7 +32,7 @@ export function EditorTabs() {
             role="tab"
             aria-selected={sameRef(t, active)}
             className={`ide-tab${sameRef(t, active) ? ' on' : ''}`}
-            title={`${t.partId} · ${t.path}${generated ? ' — generated from the schematic, read only' : ''}`}
+            title={`${t.partId} · ${t.path}${generated ? ' — generated from the design, read only' : ''}`}
             onClick={() => open(t)}
             onAuxClick={(e) => e.button === 1 && close(t)}
             {...tearOff({ file: { partId: t.partId, path: t.path } }, t.path, '.ide-tabs')}

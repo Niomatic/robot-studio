@@ -3,7 +3,8 @@
 // Walks on a tripod gait and takes velocity commands as text lines, from the Raspberry Pi
 // over UART and (on the ESP32) from Wi-Fi:
 //   V <vx mm/s> <vy mm/s> <wz deg/s>   walk      S   stand still
-// With no command for a second it stops. Pin numbers come from the schematic (pins.h).
+// With no command for a second it stops. Pin numbers come from the schematic (pins.h); each joint's travel
+// and its servo's driver and channel from the design (robot_model.h). Both are generated: change the design.
 #include <Wire.h>
 #include "pins.h"
 #include "config.h"

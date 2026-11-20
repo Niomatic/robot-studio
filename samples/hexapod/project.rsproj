@@ -197,7 +197,7 @@
       "holds": "code",
       "kind": "code",
       "title": "main.ino",
-      "summary": "96 lines",
+      "summary": "97 lines",
       "controller": "U1",
       "file": "main.ino"
     },
@@ -215,7 +215,7 @@
       "holds": "code",
       "kind": "code",
       "title": "config.h",
-      "summary": "46 lines",
+      "summary": "63 lines",
       "controller": "U1",
       "file": "config.h"
     },
@@ -224,7 +224,7 @@
       "holds": "code",
       "kind": "code",
       "title": "servos.h",
-      "summary": "53 lines",
+      "summary": "55 lines",
       "controller": "U1",
       "file": "servos.h"
     },

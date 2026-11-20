@@ -1,4 +1,5 @@
-import { generatePinMap, isPython, pinMapFileName } from './pinmap';
+import { withGenerated } from './codegen';
+import { isPython, pinMapFileName } from './pinmap';
 import type { ModuleDef, ModuleLookup, Project } from './types';
 
 /** A controller's firmware laid out the way the Arduino build system expects it. */
@@ -18,8 +19,8 @@ export interface Sketch {
 export const coreOfFqbn = (fqbn: string): string => fqbn.split(':').slice(0, 2).join(':');
 
 /**
- * Collects everything needed to compile a controller: its source files plus the pin map
- * generated from the schematic. Throws with an actionable message when it cannot be built.
+ * Collects everything needed to compile a controller: its source files plus the files generated
+ * from the design (the pin map, the robot model, the motions). Throws with an actionable message when it cannot be built.
  */
 export function buildSketch(project: Project, lookup: ModuleLookup, partId: string): Sketch {
   const part = project.parts.find((p) => p.id === partId);
@@ -38,14 +39,13 @@ export function buildSketch(project: Project, lookup: ModuleLookup, partId: stri
   if (!main) throw new Error(`${partId} has no .ino sketch file. Create one (for example "main.ino") with setup() and loop().`);
   if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]*\.ino$/i.test(main.path)) throw new Error(`"${main.path}" is not a usable sketch name. Rename it to something like "main.ino".`);
 
-  const map = pinMapFileName(def);
   return {
     partId,
     name: main.path.slice(0, -4),
     main: main.path,
     fqbn,
     core: coreOfFqbn(fqbn),
-    files: [...mine.map((f) => ({ path: f.path, content: f.content })), { path: map, content: generatePinMap(project, lookup, partId) }],
+    files: withGenerated(project, lookup, partId, mine.map((f) => ({ path: f.path, content: f.content }))),
   };
 }
 

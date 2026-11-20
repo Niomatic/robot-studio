@@ -1,5 +1,6 @@
 import { Cpu, Gamepad2, Radio } from 'lucide-react';
 import { useMemo } from 'react';
+import { codeModel, generatedNames } from '@core/codegen';
 import { fileLinks } from '@core/codeLinks';
 import { CONNECTION_KINDS, inputName } from '@core/controls';
 import { pinAssignments } from '@core/pinmap';
@@ -22,6 +23,10 @@ export function RobotWindow({ controller }: { controller: Controller | null }) {
   const text = active ? textOf(project, active) : null;
   const links = useMemo(() => (active && text !== null ? fileLinks(project, lookup, active.partId, active.path, text) : null), [project, lookup, active, text]);
   const wired = controller ? pinAssignments(project, lookup, controller.part.id).length : 0;
+  // The robot as this board drives it (core/codegen): worked out when the design changes, not while the window is closed.
+  const model = useMemo(() => (controller ? codeModel(project, lookup, controller.part.id) : null), [project, lookup, controller]);
+  const through = model ? [...new Set(model.joints.flatMap((j) => (j.drive.via === 'channel' ? [j.drive.device] : j.drive.via === 'pin' ? ['its own pins'] : [])))] : [];
+  const modelFile = controller ? generatedNames(controller.def).find((g) => g.id === 'robot')!.path : '';
   const listens = (project.connections ?? []).filter((c) => c.controller === controller?.part.id);
   const go = (line: number) => active && open(active, { line });
   const schematic = () => useApp.getState().setWorkspace('schematic');
@@ -44,6 +49,15 @@ export function RobotWindow({ controller }: { controller: Controller | null }) {
             <p>
               {controller.def.programmable?.platform === 'linux' ? 'A Linux computer: its files are copied onto it.' : `${controller.def.programmable?.logicVoltage ?? '?'} V logic · ${wired} pins wired in the schematic.`}
             </p>
+            {model && model.driven > 0 && (
+              <p title="Read from the wiring: a joint is commanded when the signal of what drives it reaches a pin of this board, or a driver this board is wired to">
+                Commands {model.commanded} of {model.driven} driven joint{model.driven === 1 ? '' : 's'}
+                {through.length > 0 && <> through {through.join(', ')}</>} ·{' '}
+                <button className="link-btn" title="The robot as this board drives it, generated from the design" onClick={() => open({ partId: controller.part.id, path: modelFile })}>
+                  {modelFile}
+                </button>
+              </p>
+            )}
           </div>
 
           <div className="ide-sec">Pins in {active.path}</div>
