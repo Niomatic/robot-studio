@@ -64,7 +64,7 @@ fetched, every file held to its manifest, and kept in the data folder (`addons/<
 | `id` | Publisher and name in lowercase: `robotstudio.bambu-lab`. Never changes. |
 | `name`, `version`, `description` | What the person is shown. The version is three numbers; a higher one is offered as an update. |
 | `publisher`, `license` | Optional. |
-| `host` | The version of the host contract the code is written for (`1` knew printer links; `2` also slicers; `3`, now, also trainers). An add-on for a newer contract is refused. |
+| `host` | The version of the host contract the code is written for (`1` knew printer links; `2` also slicers; `3` also trainers; `4`, now, also the learning tasks a trainer writes from the robot). An add-on for a newer contract is refused, and one that declares kinds of task needs `4`. |
 | `main` | The `.mjs` file that is loaded. |
 | `files` | Every file of the add-on with its `bytes` and `sha256`. What runs is what the manifest describes, to the byte: a file that differs is not run — of an official add-on too, so seal the folder after changing one. |
 | `provides` | What the add-on brings, **as data** (below). |
@@ -223,7 +223,27 @@ A trainer **starts nothing itself**: it names the programs of a run, one after a
 starts each, keeps its log, follows it, stops the whole tree when the person stops the run, and brings the model in — so a run is
 logged and stopped the same way whatever trains. A program that ends with another code than 0 fails the run.
 
-Today an add-on brings printer links, slicers and trainers. A machine controller, a file format, a calibration routine are
+**Learning tasks written from the robot** (host contract 4, package AI5). A trainer may also declare the `kinds` of task it writes —
+each an `id`, a `name`, `what` a policy trained on it learns, and the `fields` of its options, of the same kinds as a recipe's — and a
+recipe field of kind `"task"`, which names one of the project's tasks:
+
+```json
+"kinds": [{ "id": "walk", "name": "Walk at a commanded velocity", "what": "…", "fields": [{ "key": "top_speed", "label": "Top speed", "kind": "number", "unit": "m/s", "min": 0.02, "max": 3 }] }],
+"fields": [{ "key": "learning", "label": "Learning task", "kind": "task" }, …]
+```
+
+Its driver then has `write(job)` (the loader refuses kinds without it): `job` is `{ kind, options, robot, id, name }`, `robot` the
+studio's neutral brief of the robot (`src/core/ai/robotBrief.ts`: its links and joints by the names of the URDF the studio writes
+beside the task, its base, its feet and the links above them, its actuators grouped with the studio's assumed servo model, how high
+it stands, its footprint). It returns `{ files, trainerName, note }`: the task's files as text by their path in the task's folder, its
+own name for the task (Isaac Lab's gym id) and a note. It writes nothing to disk — the studio checks the files (paths inside the task,
+text only, 256 KiB each, never into `robot/`) and writes them into `ai/tasks/<id>/` of the project, the robot's URDF and meshes into its
+`robot/`. A run of a task gets `job.task`: `{ id, name, kind, options, folder, robot, file, trainerName }` — the folder, the robot's
+folder (written again by the studio whenever the design changed; the trainer may write its own conversion there) and the URDF's stem.
+Isaac Lab's add-on writes a walk this way (`isaac-lab/task.mjs`) and runs it with the Isaac Lab clone's own Python through the task's
+`run_task.py`, so a task needs no environment of its own.
+
+Today an add-on brings printer links, slicers, trainers and the learning tasks a trainer writes. A machine controller, a file format, a calibration routine are
 added the same way, without changing what exists:
 
 1. the declared half — a key of `AddonProvides` in `src/core/addons.ts`, validated there;

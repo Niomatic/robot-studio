@@ -389,6 +389,20 @@ is a record of what happened, never an Undo step. Its folder holds `log.txt` and
 `run.json`, the same record as written when the run ended — a project opened again takes it in for a run its list still says is
 running. The folder is not part of the package: a project carried to another computer has its runs' records, not their logs. A
 reader drops a run it cannot read, never the project.
+
+`ai/tasks.json` holds the project key `aiTasks`, a list of learning tasks (package AI5), at most 32. Each task: `id` (2–40 lowercase
+letters, digits or `-`; it names its folder `ai/tasks/<id>/`), `name`, `trainer` (the trainer that wrote it, `isaac-lab`), `kind` (a
+kind that trainer declares, `walk`), `options` (the fields that kind declares, each a string or a number), `files` (each `{ path,
+generated }`: its path in the task's folder — letters, digits, `_`, `-`, `.`, with `/` between folders, a `.py`, `.toml`, `.yaml`,
+`.json`, `.md`, `.txt`, `.cfg` or `.ini`, never under `robot/` — and the SHA-256 of its text as the trainer wrote it, `""` for one
+written by hand), `madeFrom` (`{ hash, names, robot, at }`: a hash of the design it was written from at rest, a hash of the link and
+joint names it takes from the robot, the robot's name, when), `trainerName` (the trainer's own name for it: Isaac Lab's gym id) and
+`note`. The record is never an Undo step. **Its files are files of the package**: each is listed in the manifest as `holds: "file"`,
+kind `task-file`, at `ai/tasks/<id>/<path>`, and travels with the project like a model's files; a save never rewrites them (the studio
+writes them when the task is written or edited). **Its `robot/` folder is derived and never listed**: the robot written for the trainer
+from the design (`robot.urdf`, `meshes/`, `made-from.json`) and the trainer's own conversion of it (Isaac Lab's `usd/`) — written
+again whenever it is missing or the design changed, so a project carried to another computer makes it again. A reader drops a task
+it cannot read, never the project.
 `description`, `license`, `notes` and `addedAt` are optional. The files are bytes on disk: a save never rewrites them, and they
 are not in the undo history. Nothing of training is kept in a project yet.
 
