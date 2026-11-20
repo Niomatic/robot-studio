@@ -1,10 +1,10 @@
-import { spawn, type ChildProcess } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, type WriteStream } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, type WriteStream } from 'node:fs';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 import type { AiTask } from '@core/ai/types';
-import { checkedRun, normalizeRecipe, runFolder, runIdFor, thinned, trainerOf, trainerSpecs, withPoint, type Curve, type TrainerSpec, type TrainingRun } from '@core/ai/training';
+import { checkedRun, normalizeRecipe, runFolder, runIdFor, thinned, trainerOf, trainerSpecs, withPoint, type LiveRun, type TrainerSpec, type TrainingRun } from '@core/ai/training';
 import type { TrainerDriver, TrainerRun, TrainStep } from '../addons/host';
 import type { ModelService } from '../ai/ModelService';
 import { isJobAbort, type JobContext, type Jobs } from '../jobs/Jobs';
@@ -18,21 +18,14 @@ export interface TrainerState extends TrainerSpec {
   problem?: string;
 }
 
-/** A run while its programs run: what the record does not hold yet. */
-export interface LiveRun {
-  id: string;
-  /** What it is doing now: the label of the program that runs. */
-  doing: string;
-  progress?: { step: number; of?: number };
-  curves: Record<string, Curve>;
-}
 
 interface Live extends LiveRun {
   run: TrainingRun;
   project: string;
+  /** The run's folder as it was when it started: its project may no longer be the open one when it ends. */
+  dir: string;
   lines: string[];
   log: WriteStream;
-  child: ChildProcess | null;
 }
 
 const TAIL = 400;
@@ -40,11 +33,27 @@ const READY_MS = 8000;
 const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;
 const TASKS: AiTask[] = ['policy', 'vision', 'language', 'speech', 'other'];
 
+/** The studio's environment with a step's laid over it. On Windows a name is one variable whatever its case (Path, PATH). */
+function environment(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  for (const [key, value] of Object.entries(extra)) {
+    if (process.platform === 'win32') for (const k of Object.keys(env)) if (k.toLowerCase() === key.toLowerCase()) delete env[k];
+    env[key] = value;
+  }
+  return env;
+}
+
+/** A driver's `ready`, which may hang: it gets READY_MS. */
+function readiness(driver: TrainerDriver, toolsDir: string): Promise<{ ready: boolean; version?: string; problem?: string }> {
+  return Promise.race([driver.ready({ toolsDir }), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('it did not answer')), READY_MS).unref())]);
+}
+
 /**
- * Training runs (brief 220, package AI4). Robot Studio trains nothing itself: a trainer an add-on brings names the
- * programs of a run, one after the other; this starts each, keeps what it prints in the run's log, reads its progress
- * through the trainer, can stop it with everything it started, and — when the run made a model — brings that model
- * into the project. The record of a run is project data; while it runs, how far it is lives here.
+ * Training runs (brief 220, package AI4). Robot Studio trains nothing itself: a trainer — the app's own script trainer,
+ * or one an add-on brings — names the programs of a run, one after the other; this starts each, keeps what it prints in
+ * the run's log, reads its progress through the trainer, can stop it with everything it started, and — when the run
+ * made a model — brings that model into the project. The record of a run is project data; while it runs, how far it
+ * is lives here.
  *
  * Events: "change" (a run started, moved on or ended).
  */
@@ -56,7 +65,7 @@ export class TrainingService extends EventEmitter {
     private readonly store: ProjectStore,
     private readonly models: ModelService,
     private readonly jobs: Jobs,
-    /** The trainers the added add-ons brought, with the code that drives each. */
+    /** The trainers in effect, with the code that drives each: the app's own and those of the added add-ons. */
     private readonly drivers: () => TrainerDriver[],
     private readonly toolsDir: string,
   ) {
@@ -68,6 +77,7 @@ export class TrainingService extends EventEmitter {
       if (store.project.id === this.opened) return;
       this.opened = store.project.id;
       this.adopt();
+      this.emit('change');
     });
   }
 
@@ -83,7 +93,7 @@ export class TrainingService extends EventEmitter {
         const driver = drivers.find((d) => d.id === spec.id);
         if (!driver) return { ...spec, ready: false, problem: 'Its add-on is not running.' };
         try {
-          const state = await Promise.race([driver.ready({ toolsDir: this.toolsDir }), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('it did not answer')), READY_MS).unref())]);
+          const state = await readiness(driver, this.toolsDir);
           return { ...spec, ready: state.ready === true, ...(state.version ? { version: String(state.version).slice(0, 40) } : {}), ...(state.problem ? { problem: String(state.problem).slice(0, 600) } : {}) };
         } catch (e) {
           return { ...spec, ready: false, problem: `${spec.name} could not say whether it is ready: ${(e as Error).message}` };
@@ -92,7 +102,7 @@ export class TrainingService extends EventEmitter {
     );
   }
 
-  /** The runs that have a program behind them right now. */
+  /** The runs of the open project that have a program behind them right now. */
   get running(): LiveRun[] {
     return [...this.live.values()].filter((l) => l.project === this.store.project.id).map(({ id, doing, progress, curves }) => ({ id, doing, ...(progress ? { progress } : {}), curves }));
   }
@@ -102,7 +112,7 @@ export class TrainingService extends EventEmitter {
     const run = this.store.project.aiRuns?.find((r) => r.id === id || r.name === id);
     if (!run) throw new Error(`There is no training run "${id}".${this.store.project.aiRuns?.length ? ` The runs: ${this.store.project.aiRuns.map((r) => r.id).join(', ')}.` : ''}`);
     const live = this.live.get(run.id);
-    const most = Math.max(0, Math.min(TAIL, Math.round(lines)));
+    const most = Math.max(0, Math.min(TAIL, Math.round(Number.isFinite(lines) ? lines : 60)));
     if (live && live.project === this.store.project.id) return { run: { ...run, ...(live.progress ? { progress: live.progress } : {}), curves: live.curves }, live: true, doing: live.doing, log: most ? live.lines.slice(-most) : [] };
     return { run, live: false, log: this.tail(run.id, most) };
   }
@@ -123,17 +133,25 @@ export class TrainingService extends EventEmitter {
     const driver = this.drivers().find((d) => d.id === spec.id);
     if (!driver) throw new Error(`${spec.name} is not running: its add-on did not load (Settings → Add-ons).`);
     const recipe = normalizeRecipe(spec, raw.recipe);
-    const ready = await driver.ready({ toolsDir: this.toolsDir });
+    const ready = await readiness(driver, this.toolsDir).catch((e: Error) => ({ ready: false, problem: `${spec.name} could not say whether it is ready: ${e.message}` }));
     if (!ready.ready) throw new Error(ready.problem ?? `${spec.name} is not ready on this computer.`);
     const name = (typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ').slice(0, 80) : '') || `${spec.name} run`;
-    const id = runIdFor(name, (this.store.project.aiRuns ?? []).map((r) => r.id));
+    // A run's folder is never written over: one a removed run left on this computer keeps its id taken.
+    const runsDir = join(this.store.folderPath, ...runFolder('x').split('/').slice(0, -1));
+    const left = existsSync(runsDir) ? readdirSync(runsDir) : [];
+    const id = runIdFor(name, [...(this.store.project.aiRuns ?? []).map((r) => r.id), ...left]);
     const dir = this.dir(id);
-    if (existsSync(dir)) rmSync(dir, { recursive: true, force: true }); // what a removed run of this name left behind
     mkdirSync(dir, { recursive: true });
-    const session = await driver.open({ recipe, dir, toolsDir: this.toolsDir, name });
+    let session: TrainerRun;
+    try {
+      session = await driver.open({ recipe, dir, toolsDir: this.toolsDir, name });
+    } catch (e) {
+      rmSync(dir, { recursive: true, force: true }); // made just now, empty
+      throw e;
+    }
     const run = checkedRun({ id, name, trainer: spec.id, recipe, status: 'running', startedAt: new Date().toISOString(), machine: cpus()[0]?.model.trim() });
     this.store.dispatch({ type: 'ai.run.set', run }, origin);
-    const live: Live = { id, doing: 'Starting', curves: {}, run, project: this.store.project.id, lines: [], log: createWriteStream(join(dir, 'log.txt'), { flags: 'a' }), child: null };
+    const live: Live = { id, doing: 'Starting', curves: {}, run, project: this.store.project.id, dir, lines: [], log: createWriteStream(join(dir, 'log.txt'), { flags: 'a' }) };
     this.live.set(id, live);
     this.emit('change');
     void this.jobs
@@ -146,7 +164,8 @@ export class TrainingService extends EventEmitter {
   stop(id: string): { stopping: string } {
     const live = this.live.get(this.of(id, 0).run.id);
     if (!live) throw new Error(`The run "${id}" is not running.`);
-    this.jobs.cancel(this.jobs.list.find((job) => job.key === `ai.train:${live.id}`)?.id ?? -1);
+    const job = this.jobs.list.find((j) => j.key === `ai.train:${live.id}`);
+    if (!job || !this.jobs.cancel(job.id)) throw new Error(`The run "${id}" could not be stopped: it is ending by itself.`);
     return { stopping: live.id };
   }
 
@@ -169,8 +188,7 @@ export class TrainingService extends EventEmitter {
   /** One program of a run, to its end: its exit code. Every line it prints goes to the log and to the trainer. */
   private exec(live: Live, step: TrainStep, session: TrainerRun, job: JobContext): Promise<number | null> {
     return new Promise((resolve, reject) => {
-      const child = spawn(step.program, step.args, { cwd: step.cwd, env: { ...process.env, ...step.env }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
-      live.child = child;
+      const child = spawn(step.program, step.args, { cwd: step.cwd, env: environment(step.env), stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
       const stop = () => killTree(child);
       job.signal.addEventListener('abort', stop, { once: true });
       let told = 0;
@@ -202,10 +220,12 @@ export class TrainingService extends EventEmitter {
         });
         stream.on('end', () => rest && take(rest));
       }
-      child.on('error', (e) => reject(new Error(`${step.program} could not be started: ${e.message}`)));
+      child.on('error', (e) => {
+        job.signal.removeEventListener('abort', stop);
+        reject(new Error(`${step.program} could not be started: ${e.message}`));
+      });
       child.on('close', (code) => {
         job.signal.removeEventListener('abort', stop);
-        live.child = null;
         resolve(code);
       });
     });
@@ -226,15 +246,20 @@ export class TrainingService extends EventEmitter {
         job.check();
         if (code !== 0) throw new Error(`${live.doing} ended with code ${code}. Its last lines: ${live.lines.slice(-4).join(' · ').slice(0, 400)}`);
       }
+      live.doing = 'Bringing its model in';
+      this.emit('change');
       const result = await session.result();
       end.status = 'finished';
       if (result?.note) end.message = String(result.note).slice(0, 600);
-      if (result?.model?.folder && this.store.project.id === live.project) {
-        const task = TASKS.includes(result.model.task as AiTask) ? (result.model.task as AiTask) : 'policy';
-        const made = await this.models.add({ name: String(result.model.name ?? live.run.name).slice(0, 80), task, folder: result.model.folder, description: `Made by the training run ${live.run.name} (${live.run.trainer}).` }, origin);
-        end.model = String(made.id);
-      } else if (result?.model?.folder) {
-        end.message = `Its model is in ${result.model.folder}: bring it in with Add a model.`;
+      const made = result?.model?.folder ?? result?.model?.file;
+      if (made && this.store.project.id === live.project) {
+        if (!existsSync(made)) throw new Error(`It ended, but the model it was to leave is not there: ${made}.`);
+        const task = TASKS.includes(result!.model!.task as AiTask) ? (result!.model!.task as AiTask) : 'policy';
+        const files = statSync(made).isDirectory() ? { folder: made } : { files: [{ from: made }] };
+        const model = await this.models.add({ name: String(result!.model!.name ?? live.run.name).slice(0, 80), task, ...files, description: `Made by the training run ${live.run.name} (${live.run.trainer}).` }, origin);
+        end.model = String(model.id);
+      } else if (made) {
+        end.message = `Its model is in ${made}: bring it in with Add a model.`;
       }
     } catch (e) {
       const stopped = isJobAbort(e) || job.signal.aborted;
@@ -244,17 +269,12 @@ export class TrainingService extends EventEmitter {
     }
     const curves = Object.fromEntries(Object.entries(live.curves).map(([name, curve]) => [name, thinned(curve)]));
     const run = checkedRun({ ...live.run, ...end, endedAt: new Date().toISOString(), ...(live.progress ? { progress: live.progress } : {}), ...(Object.keys(curves).length ? { curves } : {}) });
-    live.log.end();
+    await new Promise<void>((resolve) => live.log.end(resolve));
     this.live.delete(live.id);
     // The record goes beside the log as well: a run that ends while another project is open is taken in from there.
-    writeFileSync(join(this.dirOf(live), 'run.json'), `${JSON.stringify(run, null, 2)}\n`);
+    writeFileSync(join(live.dir, 'run.json'), `${JSON.stringify(run, null, 2)}\n`);
     if (this.store.project.id === live.project) this.record(run, origin);
     this.emit('change');
-  }
-
-  /** The run's folder as it was when the run started (its project may no longer be the open one). */
-  private dirOf(live: Live): string {
-    return (live.log.path as string).replace(/[\\/]log\.txt$/, '');
   }
 
   private record(run: TrainingRun, origin: string): void {

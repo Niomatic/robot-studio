@@ -1,0 +1,88 @@
+/* Training runs in the AI place (package AI4). Colours are tokens only: running is the accent, finished ok, failed and
+   cut off err, stopped quiet. A chart is one series in the accent, on hairline grid, its axes in muted ink. */
+
+.ai-side-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.ai-side-actions .btn { justify-content: center; gap: 6px; }
+
+.tr-tile { --ai-kind: var(--text-3); }
+.tr-tile.running { --ai-kind: var(--accent); }
+.tr-tile.finished { --ai-kind: var(--ok); }
+.tr-tile.failed, .tr-tile.interrupted { --ai-kind: var(--err); }
+
+.tr-name { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-status { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--bg-3); }
+.tr-status.running { color: var(--accent); background: var(--accent-soft); }
+.tr-status.finished { color: var(--ok); background: var(--ok-soft); }
+.tr-status.failed, .tr-status.interrupted { color: var(--err); background: var(--err-soft); }
+
+.tr-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-1); }
+.tr-progress-text { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.tr-progress-text b { font-size: 13px; font-weight: 650; }
+.tr-progress-text span { font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.tr-progress .btn { grid-row: 1 / span 2; grid-column: 2; gap: 6px; }
+.tr-bar { grid-column: 1; height: 6px; border-radius: 3px; background: var(--bg-3); overflow: hidden; }
+.tr-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.3s; }
+.tr-bar.unknown i { width: 30% !important; animation: tr-slide 1.4s ease-in-out infinite; }
+@keyframes tr-slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+
+.tr-made { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-1); color: var(--text); text-align: left; cursor: pointer; }
+.tr-made:hover:not(:disabled) { border-color: var(--line-strong); }
+.tr-made:disabled { cursor: default; }
+.tr-made > svg:first-child { flex: none; color: var(--ok); }
+.tr-made > svg:last-child { flex: none; margin-left: auto; color: var(--text-3); }
+.tr-made span { min-width: 0; display: grid; gap: 1px; }
+.tr-made b { font-size: 13px; font-weight: 600; }
+.tr-made small { font-size: 12px; color: var(--text-3); }
+
+/* a metric over its steps */
+.tr-chart { margin: 0; padding: 10px 12px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-1); min-width: 0; }
+.tr-chart figcaption { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.tr-chart figcaption b { min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-chart figcaption span { margin-left: auto; font-size: 15px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
+.tr-chart-plot { position: relative; }
+.tr-chart svg { display: block; }
+.tr-chart .grid { stroke: var(--line); stroke-width: 1; shape-rendering: crispEdges; }
+.tr-chart .axis { fill: var(--text-3); font-size: 10.5px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.tr-chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tr-chart .end { fill: var(--accent); stroke: var(--bg-1); stroke-width: 2; }
+.tr-chart .hover line { stroke: var(--line-strong); stroke-width: 1; }
+.tr-chart .hover circle { fill: var(--bg-1); stroke: var(--accent); stroke-width: 2; }
+.tr-tip { position: absolute; pointer-events: none; display: grid; gap: 1px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); box-shadow: var(--shadow); }
+.tr-tip b { font-size: 13px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
+.tr-tip span { font-size: 11px; color: var(--text-3); }
+.tr-small { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 8px; }
+.tr-small .tr-chart figcaption span { font-size: 13px; }
+
+.tr-recipe { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 0; }
+.tr-recipe div { min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); }
+.tr-recipe dt { font-size: 10.5px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-3); }
+.tr-recipe dd { margin: 2px 0 0; font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-log { margin: 0; max-height: 260px; overflow: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--ide-editor, var(--bg-1)); font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ── a new run ── */
+.tr-dialog { width: min(900px, calc(100vw - 48px)); height: min(640px, calc(100vh - 80px)); }
+.tr-new { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; }
+.tr-trainers { min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.tr-trainer { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); color: var(--text); text-align: left; cursor: pointer; }
+.tr-trainer:hover { border-color: var(--line-strong); }
+.tr-trainer.on { background: var(--switch-on-bg); border-color: transparent; box-shadow: var(--switch-on-shadow); }
+.tr-trainer.on b { color: var(--accent); }
+.tr-trainer b { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; }
+.tr-trainer b small { font-weight: 500; color: var(--text-3); }
+.tr-trainer span { font-size: 12px; line-height: 1.45; color: var(--text-2); }
+.tr-trainer em { display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-size: 11.5px; font-weight: 600; }
+.tr-trainer em.ok { color: var(--ok); }
+.tr-trainer em.no { color: var(--warn); }
+.tr-trainer.offer { cursor: default; border-style: dashed; background: transparent; }
+.tr-trainer.offer .btn { justify-self: start; gap: 6px; margin-top: 4px; }
+.tr-recipe-form { min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 12px; padding-right: 4px; }
+.tr-recipe-form .ai-finding { margin: 0; }
+.tr-field { display: grid; gap: 4px; font-size: 12px; color: var(--text-2); }
+.tr-field > span i { font-style: normal; color: var(--err); }
+.tr-field > span small, .tr-field > small { color: var(--text-3); font-size: 11.5px; }
+.tr-input { display: flex; gap: 6px; }
+.tr-input .input { flex: 1; min-width: 0; }
+.tr-input .btn { gap: 5px; }
+.tr-start { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.tr-start small { flex: 1; font-size: 12px; color: var(--text-3); }
+.tr-start .btn { gap: 6px; }

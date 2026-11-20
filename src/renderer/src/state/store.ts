@@ -16,7 +16,8 @@ import type { BackgroundJob } from '@core/jobs';
 import type { PcbDrcResult } from '@core/pcbDrc';
 import type { SchematicErcResult } from '@core/schematicErc';
 import type { DriveFrame } from '@core/drive';
-import { NO_ADDONS, addonLinks, addonSlicers, type AddonsState } from '@core/addons';
+import { NO_ADDONS, addonLinks, addonSlicers, addonTrainers, type AddonsState } from '@core/addons';
+import { setAddonTrainers, type LiveRun } from '@core/ai/training';
 import { setAddonSlicers } from '@core/slicing';
 import { setAddonLinks } from '@core/printerLink';
 import { setAddedLibraries } from '@core/library/packages';
@@ -73,6 +74,8 @@ interface AppState {
   diagnostics: DiagnosticsState | null;
   /** The server's background work, as it last told it (brief 154). */
   jobs: BackgroundJob[];
+  /** The training runs that run now, with how far each is (package AI4). */
+  training: LiveRun[];
   /** Each board's last design-rule check, as the server keeps it (brief 158). */
   drc: Record<string, PcbDrcResult>;
   /** KiCad's electrical rule check of the schematic, as the server keeps it (brief 166). */
@@ -257,6 +260,7 @@ export const useApp = create<AppState>((set, get) => ({
   approvals: [],
   diagnostics: null,
   jobs: [],
+  training: [],
   drc: {},
   erc: null,
 
@@ -571,6 +575,7 @@ client.onPush((msg) => {
       // The kinds of printer link the added add-ons bring are in effect here as they are on the server.
       setAddonLinks(addonLinks(msg.addons ?? NO_ADDONS));
       setAddonSlicers(addonSlicers(msg.addons ?? NO_ADDONS));
+      setAddonTrainers(addonTrainers(msg.addons ?? NO_ADDONS));
       useApp.setState({
         addons: msg.addons ?? null,
         libraries: msg.libraries ?? null,
@@ -591,6 +596,7 @@ client.onPush((msg) => {
         diagnostics: msg.diagnostics,
         // A server from before brief 154 says nothing of its jobs.
         jobs: msg.jobs ?? [],
+        training: msg.training ?? [],
         drc: Object.fromEntries((msg.drc ?? []).map((result) => [result.boardId, result])),
         erc: msg.erc ?? null,
         // A server from before brief 180 keeps no settings: every one follows its default.
@@ -644,6 +650,7 @@ client.onPush((msg) => {
     case 'addons':
       setAddonLinks(addonLinks(msg.addons));
       setAddonSlicers(addonSlicers(msg.addons));
+      setAddonTrainers(addonTrainers(msg.addons));
       useApp.setState({ addons: msg.addons });
       break;
     case 'libraries':
@@ -729,6 +736,9 @@ client.onPush((msg) => {
       break;
     case 'jobs':
       useApp.setState({ jobs: msg.jobs });
+      break;
+    case 'training':
+      useApp.setState({ training: msg.running });
       break;
     case 'erc':
       useApp.setState({ erc: msg.result });

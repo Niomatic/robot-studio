@@ -71,6 +71,15 @@ export interface TrainingRun {
   model?: string;
 }
 
+/** A run while its programs run: what its record does not hold yet. What the server tells the windows. */
+export interface LiveRun {
+  id: string;
+  /** What it is doing now: the label of the program that runs. */
+  doing: string;
+  progress?: { step: number; of?: number };
+  curves: Record<string, Curve>;
+}
+
 const words = (value: unknown, most: number): string => (typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, most) : '');
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
@@ -112,15 +121,83 @@ export function normalizeTrainerSpec(raw: any): TrainerSpec {
   return { id, name, what, makes, fields };
 }
 
-// The trainers in effect: those the added add-ons bring. The app has none of its own (principle 9).
+/**
+ * The app's own trainer: a script of the person's or an agent's, run in its folder (principle 9: universal and light,
+ * so it is the app's). It is how every kind of training Robot Studio has no add-on for is connected — a LeRobot,
+ * Ultralytics or transformers script, a script of one's own. Its progress is what it prints: SCRIPT_PROTOCOL.
+ */
+export const SCRIPT_TRAINER: TrainerSpec = {
+  id: 'script',
+  name: 'Training script',
+  what: 'Any training program run in its folder — a LeRobot, Ultralytics or transformers script, or one of your own — followed by the lines it prints.',
+  makes: 'The file or folder it was told to leave, brought into the project as a model.',
+  fields: [
+    { key: 'folder', label: 'Folder', kind: 'folder', required: true, hint: 'The folder of this computer it runs in' },
+    { key: 'command', label: 'Command', kind: 'text', required: true, hint: 'The program and its arguments, as typed in a terminal: python train.py --epochs 3' },
+    { key: 'model', label: 'Model it leaves', kind: 'text', hint: 'A file or folder, inside the folder, brought in as a model when it ends: out/policy.onnx' },
+    { key: 'task', label: 'What the model is', kind: 'choice', default: 'other', choices: [{ value: 'policy', label: 'A policy' }, { value: 'vision', label: 'Vision' }, { value: 'language', label: 'Language' }, { value: 'speech', label: 'Speech' }, { value: 'other', label: 'Something else' }] },
+  ],
+};
+
+/** How a script tells its progress: one line of stdout that is a JSON object. */
+export const SCRIPT_PROTOCOL =
+  'A line the script prints that is a JSON object with a numeric "step" is a report: {"step": 3, "of": 10, "loss": 0.41, "accuracy": 0.82}. "of" (optional) is how many steps there are; every other numeric field is a metric, drawn as a curve. Every other line is only kept in the log.';
+
+/** A line a training script printed, read by SCRIPT_PROTOCOL: how far it is and its metrics, or undefined. */
+export function readReport(line: string): { step: number; of?: number; metrics: Record<string, number> } | undefined {
+  const text = line.trim();
+  if (!text.startsWith('{') || !text.endsWith('}')) return undefined;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const { step, of, ...rest } = raw as Record<string, unknown>;
+  if (!finite(step)) return undefined;
+  const metrics = Object.fromEntries(Object.entries(rest).filter(([, v]) => finite(v))) as Record<string, number>;
+  return { step, ...(finite(of) && of > 0 ? { of } : {}), metrics };
+}
+
+/** A command line split into a program and its arguments, as a terminal would without a shell: spaces part words, quotes keep them. */
+export function splitCommand(line: string): string[] {
+  const out: string[] = [];
+  let word = '';
+  let quote: string | null = null;
+  let started = false;
+  for (const ch of line.trim()) {
+    if (quote) {
+      if (ch === quote) quote = null;
+      else word += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      started = true;
+    } else if (/\s/.test(ch)) {
+      if (started) out.push(word);
+      word = '';
+      started = false;
+    } else {
+      word += ch;
+      started = true;
+    }
+  }
+  if (quote) throw new Error(`The command has a ${quote} that is never closed.`);
+  if (started) out.push(word);
+  return out;
+}
+
+// The trainers in effect: the app's own, then those the added add-ons bring.
+const OWN_TRAINERS: TrainerSpec[] = [SCRIPT_TRAINER];
 let trainers: TrainerSpec[] = [];
 export function setAddonTrainers(specs: TrainerSpec[]): void {
-  trainers = specs;
+  trainers = specs.filter((spec) => !OWN_TRAINERS.some((own) => own.id === spec.id));
 }
-export const trainerSpecs = (): TrainerSpec[] => trainers;
+export const trainerSpecs = (): TrainerSpec[] => [...OWN_TRAINERS, ...trainers];
 export function trainerOf(id: string): TrainerSpec {
-  const spec = trainers.find((t) => t.id === id || t.name.toLowerCase() === String(id).toLowerCase());
-  if (!spec) throw new Error(trainers.length ? `There is no trainer "${id}". The trainers here: ${trainers.map((t) => t.id).join(', ')}.` : 'No trainer is added yet. A trainer comes with an add-on (Settings → Add-ons): Isaac Lab is one.');
+  const all = trainerSpecs();
+  const spec = all.find((t) => t.id === id || t.name.toLowerCase() === String(id).toLowerCase());
+  if (!spec) throw new Error(`There is no trainer "${id}". The trainers here: ${all.map((t) => t.id).join(', ')}${trainers.length ? '' : ' — more come with add-ons (Settings → Add-ons): Isaac Lab is one'}.`);
   return spec;
 }
 

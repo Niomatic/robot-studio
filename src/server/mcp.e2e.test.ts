@@ -404,6 +404,7 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(addons.installed).toEqual([]);
     expect(addons.offered).toMatchObject([
       { id: 'robotstudio.bambu-lab', source: 'own', state: 'new', brings: ['Printer link: Bambu Lab (LAN)'] },
+      { id: 'robotstudio.isaac-lab', source: 'own', state: 'new', brings: ['Trainer: Isaac Lab'] },
       { id: 'robotstudio.orcaslicer', source: 'own', state: 'new', brings: ['Slicer: OrcaSlicer'] },
     ]);
     // Its kind of link is not in the app until then: refused, with where it comes from.

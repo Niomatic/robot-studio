@@ -1,44 +1,78 @@
-import { BrainCircuit, Cloud, HardDrive } from 'lucide-react';
+import { Activity, BrainCircuit, Cloud, HardDrive } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { trainerSpecs } from '@core/ai/training';
 import { useApp, useLookup } from '@/state/store';
 import { AddModelDialog } from './add/AddModelDialog';
 import { modelFindings } from './aiModel';
 import { ModelList } from './ModelList';
 import { ModelSheet } from './sheet/ModelSheet';
+import { NewRunDialog } from './train/NewRunDialog';
+import { RunSheet } from './train/RunSheet';
+import { withLive } from './train/trainingModel';
+import { useTraining } from './train/useTraining';
 import { useModels } from './useModels';
 import './ai.css';
+import './train/training.css';
 
-/** The model shown, kept while the person visits other places. */
-let lastModel: string | null = null;
+type Picked = { kind: 'model' | 'run'; id: string } | null;
+
+/** What is shown, kept while the person visits other places. */
+let lastPicked: Picked = null;
 
 /**
  * The AI place (brief 220): the robot's AI models — every trained network it runs — made and managed in one place of
- * their own. On the left the models by what they are for; on the right the one that is picked: what it reads and
- * gives, the computer it runs on, what that computer's code is given, its files. The Code place only uses a model.
+ * their own. On the left the models by what they are for, and the training runs; on the right the one that is picked:
+ * a model — what it reads and gives, the computer it runs on, what that computer's code is given, its files — or a
+ * run — how far it is, its curves, its log, the model it made. The Code place only uses a model.
  */
 export function AiView() {
   const project = useApp((s) => s.project);
   const lookup = useLookup();
   const tools = useModels();
-  const [picked, setPicked] = useState<string | null>(lastModel);
+  const training = useTraining();
+  const [picked, setPicked] = useState<Picked>(lastPicked);
   const [adding, setAdding] = useState<'computer' | 'hub' | null>(null);
-  const pick = (id: string | null) => {
-    lastModel = id;
-    setPicked(id);
+  const [newRun, setTraining] = useState(false);
+  const pick = (next: Picked) => {
+    lastPicked = next;
+    setPicked(next);
   };
-  const model = tools.models.find((m) => m.id === picked) ?? tools.models[0];
+  const run = picked?.kind === 'run' ? training.runs.find((r) => r.id === picked.id) : undefined;
+  const model = run ? undefined : (tools.models.find((m) => picked?.kind === 'model' && m.id === picked.id) ?? tools.models[0]);
   const findings = useMemo(() => (project ? modelFindings(project, lookup, tools.state?.missing) : new Map()), [project, lookup, tools.state]);
+  const live = useMemo(() => new Set(training.running.map((r) => r.id)), [training.running]);
+  const runs = useMemo(() => [...training.runs].reverse().map((r) => withLive(r, training.running.find((l) => l.id === r.id))), [training.runs, training.running]);
+  const trainerName = (id: string) => trainerSpecs().find((t) => t.id === id)?.name ?? id;
 
-  // A model that went (removed, another project) is no longer the one shown.
+  // What went (removed, another project) is no longer what is shown.
   useEffect(() => {
-    if (picked && !tools.models.some((m) => m.id === picked)) pick(null);
-  }, [picked, tools.models]);
+    if (picked?.kind === 'model' && !tools.models.some((m) => m.id === picked.id)) pick(null);
+    if (picked?.kind === 'run' && !training.runs.some((r) => r.id === picked.id)) pick(null);
+  }, [picked, tools.models, training.runs]);
 
   if (!project) return null;
   return (
     <div className="ai-place">
-      <ModelList models={tools.models} parts={project.parts} findings={findings} selected={model?.id ?? null} onPick={pick} onAdd={() => setAdding('computer')} />
-      {model ? (
+      <ModelList
+        models={tools.models}
+        parts={project.parts}
+        findings={findings}
+        selected={model?.id ?? null}
+        onPick={(id) => pick({ kind: 'model', id })}
+        onAdd={() => setAdding('computer')}
+        runs={runs}
+        live={live}
+        trainerName={trainerName}
+        selectedRun={run?.id ?? null}
+        onPickRun={(id) => pick({ kind: 'run', id })}
+        onTrain={() => {
+          training.refreshTrainers();
+          setTraining(true);
+        }}
+      />
+      {run ? (
+        <RunSheet key={run.id} run={run} training={training} onOpenModel={(id) => pick({ kind: 'model', id })} />
+      ) : model ? (
         <ModelSheet key={model.id} model={model} findings={findings.get(model.id) ?? []} tools={tools} />
       ) : (
         <section className="float ai-sheet ai-none">
@@ -57,6 +91,9 @@ export function AiView() {
               <button className="btn" onClick={() => setAdding('hub')}>
                 <Cloud size={14} /> Find one on Hugging Face
               </button>
+              <button className="btn" onClick={() => setTraining(true)}>
+                <Activity size={14} /> Train one
+              </button>
             </div>
           </div>
         </section>
@@ -68,7 +105,17 @@ export function AiView() {
           onClose={() => setAdding(null)}
           onDone={(id) => {
             setAdding(null);
-            pick(id);
+            pick({ kind: 'model', id });
+          }}
+        />
+      )}
+      {newRun && (
+        <NewRunDialog
+          training={training}
+          onClose={() => setTraining(false)}
+          onStarted={(id) => {
+            setTraining(false);
+            pick({ kind: 'run', id });
           }}
         />
       )}

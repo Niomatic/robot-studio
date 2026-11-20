@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { OWN_SOURCE, addonIndex, addonManifest } from '@core/addons';
+import { trainerSpecs } from '@core/ai/training';
 import { printerLinkSpec } from '@core/printerLink';
 import { slicerSpec, type SliceResult } from '@core/slicing';
 import { Jobs } from '../jobs/Jobs';
@@ -95,6 +96,7 @@ describe('the add-ons that come beside the app', () => {
       expect(offered.sources).toEqual([{ id: OWN_SOURCE, name: 'Robot Studio\'s own' }]);
       expect(offered.offers).toMatchObject([
         { id: 'robotstudio.bambu-lab', source: OWN_SOURCE, state: 'new', provides: { printerLinks: [{ kind: 'bambu', label: 'Bambu Lab (LAN)', finds: true }] } },
+        { id: 'robotstudio.isaac-lab', source: OWN_SOURCE, state: 'new', provides: { trainers: [{ id: 'isaac-lab', name: 'Isaac Lab' }] } },
         { id: 'robotstudio.orcaslicer', source: OWN_SOURCE, state: 'new', provides: { slicers: [{ id: 'orcaslicer', name: 'OrcaSlicer' }] } },
       ]);
       // Nothing of them is in the app until they are added.
@@ -110,7 +112,7 @@ describe('the add-ons that come beside the app', () => {
       expect(printerLinkSpec('bambu')).toMatchObject({ label: 'Bambu Lab (LAN)', reach: 'host', key: { label: 'Access code', required: true }, fields: [{ key: 'serial' }, { key: 'ams', kind: 'list', max: 16 }] });
       expect(addons.linkDriver('bambu')).toMatchObject({ kind: 'bambu' });
       expect(addons.finders()).toHaveLength(1);
-      expect(addons.state.offers).toMatchObject([{ id: 'robotstudio.bambu-lab', state: 'installed' }, { id: 'robotstudio.orcaslicer', state: 'new' }]);
+      expect(addons.state.offers).toMatchObject([{ id: 'robotstudio.bambu-lab', state: 'installed' }, { id: 'robotstudio.isaac-lab', state: 'new' }, { id: 'robotstudio.orcaslicer', state: 'new' }]);
       // Nothing was copied: it is used where it is, and only which ones were added is written down.
       expect(existsSync(join(dir, 'addons', 'robotstudio.bambu-lab'))).toBe(false);
       expect(JSON.parse(readFileSync(join(dir, 'addons', '_own.json'), 'utf8'))).toEqual({ added: ['robotstudio.bambu-lab'] });
@@ -161,7 +163,7 @@ describe('the add-ons that come beside the app', () => {
       expect(slicerSpec('orcaslicer')).toBeUndefined();
       expect(changed.slicerDrivers()).toEqual([]);
       expect(existsSync(join(own, 'orcaslicer', 'index.mjs'))).toBe(true);
-      expect(changed.state.offers).toMatchObject([{ id: 'robotstudio.bambu-lab' }, { id: 'robotstudio.orcaslicer', state: 'new' }]);
+      expect(changed.state.offers).toMatchObject([{ id: 'robotstudio.bambu-lab' }, { id: 'robotstudio.isaac-lab' }, { id: 'robotstudio.orcaslicer', state: 'new' }]);
       changed.remove('robotstudio.bambu-lab');
       expect(changed.state.installed).toEqual([]);
       expect(JSON.parse(readFileSync(join(dir, 'addons', '_own.json'), 'utf8'))).toEqual({ added: [] });
@@ -245,7 +247,7 @@ describe('an add-on of a source the person added', () => {
     await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/exports no activate\(host\)/);
     // It is for a newer studio.
     publish('1.4.0', code('x'), (manifest) => (manifest.host = 99));
-    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/written for a newer Robot Studio \(host contract 99; this one offers 2\)/);
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/written for a newer Robot Studio \(host contract 99; this one offers 3\)/);
     // It names a file outside itself.
     publish('1.4.1', code('x'), (manifest) => (manifest.files = [{ ...manifest.files[0], path: '../index.mjs' }]));
     await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/is not the path of a file inside it/);
@@ -253,6 +255,26 @@ describe('an add-on of a source the person added', () => {
     expect(addons.state.installed).toMatchObject([{ id: 'demo.printers', version: '1.1.0', loaded: true }]);
     expect(printerLinkSpec('demo')).toBeDefined();
     expect(readdirSync(join(dataDir, 'addons')).filter((name) => /\.(new|old)$/.test(name))).toEqual([]);
+  });
+
+  it('brings a trainer it declares and gives (host contract 3), and is refused one it does not', async () => {
+    const TRAINER = { id: 'demo-trainer', name: 'Demo trainer', what: 'A trainer of the tests.', makes: 'Nothing.', fields: [{ key: 'steps', label: 'Steps', kind: 'number', default: 2 }] };
+    const trains = (id: string) => code('trains').replace('export function activate(host) {', `export function activate(host) {
+  host.trainer({ id: ${JSON.stringify(id)}, ready: async () => ({ ready: true }), open: () => ({ next: () => undefined, result: () => ({}) }) });`);
+    publish('1.5.0', trains('demo-trainer'), (manifest) => ((manifest.host = 3), (manifest.provides.trainers = [TRAINER])));
+    expect(await addons.install(source, 'demo.printers')).toMatchObject({ version: '1.5.0', loaded: true, provides: { trainers: [{ id: 'demo-trainer' }] } });
+    expect(addons.trainerDrivers().map((d) => d.id)).toEqual(['demo-trainer']);
+    expect(trainerSpecs().map((t) => t.id)).toEqual(['script', 'demo-trainer']);
+    // It gives a driver for a trainer its manifest does not declare.
+    publish('1.5.1', trains('other-trainer'), (manifest) => ((manifest.host = 3), (manifest.provides.trainers = [TRAINER])));
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/it gives a driver for the trainer "other-trainer", which its manifest does not declare/);
+    // It declares a trainer and gives no driver.
+    publish('1.5.2', code('x'), (manifest) => ((manifest.host = 3), (manifest.provides.trainers = [TRAINER])));
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/declares the trainer "demo-trainer" and its code gives no driver for it/);
+    // A trainer's declaration that is not one.
+    publish('1.5.3', code('x'), (manifest) => ((manifest.host = 3), (manifest.provides.trainers = [{ ...TRAINER, id: 'Demo Trainer' }])));
+    await expect(addons.install(source, 'demo.printers')).rejects.toThrow(/short lowercase word/);
+    expect(addons.state.installed).toMatchObject([{ id: 'demo.printers', version: '1.5.0', loaded: true }]);
   });
 
   it('leaves a printer its link when it is taken out: kept, and refused with where it comes from', async () => {

@@ -27,6 +27,7 @@ for (const folder of readdirSync(root, { withFileTypes: true }).filter((e) => e.
     provides: {
       ...(manifest.provides.printerLinks ? { printerLinks: manifest.provides.printerLinks.map((link) => ({ kind: link.kind, label: link.label, ...(link.finds ? { finds: true } : {}) })) } : {}),
       ...(manifest.provides.slicers ? { slicers: manifest.provides.slicers.map((slicer) => ({ id: slicer.id, name: slicer.name })) } : {}),
+      ...(manifest.provides.trainers ? { trainers: manifest.provides.trainers.map((trainer) => ({ id: trainer.id, name: trainer.name })) } : {}),
     },
   });
   console.log(`sealed ${manifest.id} ${manifest.version}`);

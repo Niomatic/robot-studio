@@ -12,6 +12,7 @@ import type { ModelHub } from './ai/ModelHub';
 import type { ModelService } from './ai/ModelService';
 import type { ModelTrials } from './ai/runtime/ModelTrials';
 import type { PolicyPlayer } from './ai/runtime/PolicyPlayer';
+import type { TrainingService } from './training/TrainingService';
 import type { JointSweepAnalyzer } from './diagnostics/JointSweepAnalyzer';
 import type { MotionSweep } from './diagnostics/MotionSweep';
 import type { PhysicsAnalyzer } from './diagnostics/PhysicsAnalyzer';
@@ -41,6 +42,7 @@ import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerBuildTools } from './mcp/buildTools';
 import { registerAddonTools } from './mcp/addonTools';
 import { registerAiTools } from './mcp/aiTools';
+import { registerTrainingTools } from './mcp/trainingTools';
 import { registerSlicerTools } from './mcp/slicerTools';
 import { registerGcodeTools } from './mcp/gcodeTools';
 import { registerWorkshopTools } from './mcp/workshopTools';
@@ -175,6 +177,8 @@ export interface McpContext {
   modelHub?: ModelHub;
   modelTrials?: ModelTrials;
   policyPlayer?: PolicyPlayer;
+  /** Training runs (package AI4): the trainers in effect, and the runs they make. */
+  training?: TrainingService;
   /** The library packages a person added, and their sources; absent in tests that build a context without them. */
   libraries?: LibraryService;
   /** The add-ons of this computer (brief 200); set once the server has made it. */
@@ -299,6 +303,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerNetTools(tool, ctx, run);
   registerFirmwareFileTools(tool, ctx, run);
   if (ctx.models) registerAiTools(tool, ctx, ctx.models, ctx.modelHub, run, ctx.modelTrials, ctx.policyPlayer);
+  if (ctx.training) registerTrainingTools(tool, ctx, ctx.training);
   registerLanguageTools(tool, ctx, run);
   registerFirmwareTools(tool, ctx, run);
   if (ctx.serial) registerSerialTools(tool, ctx.serial);

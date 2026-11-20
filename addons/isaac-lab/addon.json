@@ -1,0 +1,82 @@
+{
+  "format": "robot-studio-addon",
+  "formatVersion": 1,
+  "id": "robotstudio.isaac-lab",
+  "name": "Isaac Lab",
+  "version": "1.0.0",
+  "description": "Trains reinforcement-learning policies with NVIDIA Isaac Lab, from the command line, on this computer's graphics card: a task of an Isaac Lab project trained with RSL-RL on Newton (MuJoCo Warp), its progress read as it runs, the policy exported with LEAPP and brought into the AI place with its wiring, ready to be played in the studio's own physics. Isaac Lab itself is not part of the add-on: it is installed beside it (uv, the Isaac Lab clone, a project's environment).",
+  "publisher": "Robot Studio",
+  "license": "As Robot Studio",
+  "host": 3,
+  "main": "index.mjs",
+  "files": [
+    {
+      "path": "index.mjs",
+      "bytes": 9902,
+      "sha256": "4a664bb15f16a116d66c660daf50111dda0f90481ac77408cd2fa1afd51206ee"
+    }
+  ],
+  "provides": {
+    "trainers": [
+      {
+        "id": "isaac-lab",
+        "name": "Isaac Lab",
+        "what": "Reinforcement learning on NVIDIA's stack: a task of an Isaac Lab project trained with RSL-RL on Newton (MuJoCo Warp) on this computer's graphics card, then exported with LEAPP.",
+        "makes": "The trained policy as ONNX with LEAPP's wiring beside it, brought into the AI place: it can be played on the robot in the studio's physics at once.",
+        "fields": [
+          {
+            "key": "project",
+            "label": "Isaac Lab project",
+            "kind": "folder",
+            "required": true,
+            "hint": "The folder of an Isaac Lab project whose environment is made (its .venv), beside the Isaac Lab clone"
+          },
+          {
+            "key": "task",
+            "label": "Task",
+            "kind": "text",
+            "required": true,
+            "hint": "The task's id as the project registers it: HexapodH1-Walk-H1"
+          },
+          {
+            "key": "iterations",
+            "label": "Iterations",
+            "kind": "number",
+            "whole": true,
+            "min": 1,
+            "max": 100000,
+            "default": 10,
+            "hint": "RSL-RL learning iterations; keep a first run to a few"
+          },
+          {
+            "key": "environments",
+            "label": "Environments",
+            "kind": "number",
+            "whole": true,
+            "min": 1,
+            "max": 65536,
+            "default": 256,
+            "hint": "Robots simulated side by side on the graphics card"
+          },
+          {
+            "key": "physics",
+            "label": "Physics",
+            "kind": "choice",
+            "default": "newton_mjwarp",
+            "choices": [
+              {
+                "value": "newton_mjwarp",
+                "label": "Newton (MuJoCo Warp) — no Isaac Sim needed"
+              },
+              {
+                "value": "isaacsim_physx",
+                "label": "PhysX — needs Isaac Sim installed in the project"
+              }
+            ],
+            "hint": "The physics backend, as Isaac Lab's physics= preset names it"
+          }
+        ]
+      }
+    ]
+  }
+}

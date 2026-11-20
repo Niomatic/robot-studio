@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ADDON_HOST, addonManifest } from '@core/addons';
+import { addonManifest } from '@core/addons';
 import type { PrintSettings } from '@core/types';
 import type { SlicerDriver } from './host';
 
@@ -213,7 +213,7 @@ const LIBRARY = () =>
 
 describe('the OrcaSlicer add-on', () => {
   it('declares its slicer as data: what it is, its two numbers, its plates, and the pinned program it runs', () => {
-    expect(MANIFEST).toMatchObject({ id: 'robotstudio.orcaslicer', host: ADDON_HOST, main: 'index.mjs' });
+    expect(MANIFEST).toMatchObject({ id: 'robotstudio.orcaslicer', host: 2, main: 'index.mjs' });
     const [slicer, ...rest] = MANIFEST.provides.slicers ?? [];
     expect(rest).toEqual([]);
     expect(slicer).toMatchObject({ id: 'orcaslicer', name: 'OrcaSlicer', compensation: 'two', example: { vendor: 'BBL', model: 'Bambu Lab P1S' } });

@@ -49,7 +49,7 @@ describe('a slicer an add-on declares', () => {
   const SLICER = { id: 'acmeslicer', name: 'Acme Slicer', what: 'A slicer for Acme printers.', compensation: 'two', example: { vendor: 'Acme', model: 'Acme One' }, plates: [{ name: 'Smooth Plate', is: 'smooth' }], program: { version: '3.1.0', source: 'example.org/acme', licence: 'AGPL-3.0', exe: 'acme-slicer', env: 'ROBOT_STUDIO_ACMESLICER', installed: ['Acme Slicer'], assets: { 'win32-x64': ASSET } } };
 
   it('is read whole: what it is, how a calibration is told to it, its plates, and the pinned program it runs', () => {
-    expect(ADDON_HOST).toBe(2);
+    expect(ADDON_HOST).toBe(3);
     const manifest = addonManifest({ ...MANIFEST, host: 2, provides: { slicers: [SLICER] } });
     expect(manifest.provides.slicers).toEqual([SLICER]);
     expect(providesText(manifest.provides)).toEqual(['Slicer: Acme Slicer']);

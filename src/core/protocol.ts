@@ -1,3 +1,4 @@
+import type { LiveRun } from './ai/training';
 import type { BackgroundJob } from './jobs';
 import type { PcbDrcResult } from './pcbDrc';
 import type { SchematicErcResult } from './schematicErc';
@@ -250,12 +251,14 @@ export interface ApprovalRequest {
 }
 
 export type ServerPush =
-  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[]; addons?: AddonsState; jobs?: BackgroundJob[]; drc?: PcbDrcResult[]; erc?: SchematicErcResult | null; settings?: SettingValues } & ProjectState)
+  | ({ type: 'hello'; info: ServerInfo; catalog: ModuleDef[]; libraryErrors: LibraryError[]; activity: ActivityEntry[]; ui: UiState; windows: StudioWindow[]; firmware: FirmwareState; approvals: ApprovalRequest[]; diagnostics: DiagnosticsState; libraries?: LibrariesState; libraryData?: LibraryPackage[]; addons?: AddonsState; jobs?: BackgroundJob[]; training?: LiveRun[]; drc?: PcbDrcResult[]; erc?: SchematicErcResult | null; settings?: SettingValues } & ProjectState)
   | ({ type: 'project'; origin: string } & ProjectState)
   | { type: 'firmware'; state: FirmwareState }
   | { type: 'diagnostics'; state: DiagnosticsState }
   /** The server's background work (brief 154): what runs, how far it is. Sent at most ten times a second. */
   | { type: 'jobs'; jobs: BackgroundJob[] }
+  /** The training runs that run now, with how far each is (package AI4). At most four a second. */
+  | { type: 'training'; running: LiveRun[] }
   /** A board's last design-rule check (brief 158); null when it no longer holds (another project). */
   | { type: 'drc'; boardId: string; result: PcbDrcResult | null }
   | { type: 'erc'; result: SchematicErcResult | null }

@@ -80,9 +80,9 @@ export interface TrainEvent {
   metrics?: Record<string, number>;
 }
 
-/** What a run made. `model.folder` is a folder of this computer the studio brings in as a model, with everything in it. */
+/** What a run made: a folder of this computer the studio brings in as a model with everything in it, or one file (`file`). */
 export interface TrainResult {
-  model?: { folder: string; name?: string; task?: string };
+  model?: { folder?: string; file?: string; name?: string; task?: string };
   note?: string;
 }
 

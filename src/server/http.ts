@@ -57,6 +57,8 @@ import { ModelService } from './ai/ModelService';
 import { ModelTrials } from './ai/runtime/ModelTrials';
 import { OnnxRuntime } from './ai/runtime/OnnxRuntime';
 import { PolicyPlayer } from './ai/runtime/PolicyPlayer';
+import { scriptTrainer } from './training/scriptTrainer';
+import { TrainingService } from './training/TrainingService';
 import { FirmwareService } from './firmware/FirmwareService';
 import { KicadService } from './kicad/KicadService';
 import { LanguageService, type CodeQuery, type CodeRename } from './language/LanguageService';
@@ -270,6 +272,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // A policy played on the robot in the studio's own physics, by the wiring its exporter wrote.
   const policyPlayer = new PolicyPlayer(store, models, jobs, modelRuntimes, (project, lookup) => physics.mjcf(project, lookup));
   mcpCtx.policyPlayer = policyPlayer;
+  // Training runs (package AI4): Robot Studio trains nothing itself — the app's script trainer and the trainers of the added add-ons name the programs, this runs and follows them.
+  const training = new TrainingService(store, models, jobs, () => [scriptTrainer, ...addons.trainerDrivers()], join(dirname(solids.exportsDir), 'tools'));
+  mcpCtx.training = training;
   // The slicers, for the printed parts: found or installed, then run as background jobs. PrusaSlicer is the app's own; others come with add-ons.
   const slicer = new SlicerService(store, kernel, solids, workshop, jobs, opts.dataDir, () => addons.slicerDrivers(), () => addons.start());
   mcpCtx.slicer = slicer;
@@ -417,6 +422,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   jobs.on('change', () => {
     if (!jobs.list.length) { if (jobsTimer) clearTimeout(jobsTimer); sendJobs(); return; }
     jobsTimer ??= setTimeout(sendJobs, 100);
+  });
+  // A training run moves on many times a second; the windows hear of it at most four times a second.
+  let trainingTimer: NodeJS.Timeout | null = null;
+  training.on('change', () => {
+    trainingTimer ??= setTimeout(() => { trainingTimer = null; broadcast({ type: 'training', running: training.running }); }, 250);
   });
   firmware.on('state', () => broadcast({ type: 'firmware', state: firmware.state }));
   firmware.on('log', (jobId: number, text: string) => broadcast({ type: 'job-log', jobId, text }));
@@ -620,6 +630,13 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     // A policy played on the robot in the physics: the last run of this session, and a run.
     'ai.play': (p: { id: string }) => policyPlayer.of(String(p?.id)),
     'ai.play.run': (p: { id: string; spec?: unknown }) => policyPlayer.simulate(String(p?.id), p?.spec),
+    // Training runs (package AI4): the person's own click is their yes to starting one.
+    'ai.trainers': async () => ({ trainers: await training.trainers() }),
+    'ai.train.state': () => ({ running: training.running }),
+    'ai.train.of': (p: { id: string; lines?: number }) => training.of(String(p?.id), Number(p?.lines ?? 80)),
+    'ai.train.start': (p: { name?: string; trainer?: string; recipe?: unknown }) => training.start(p ?? {}, 'ui'),
+    'ai.train.stop': (p: { id: string }) => training.stop(String(p?.id)),
+    'ai.train.remove': (p: { id: string; deleteFiles?: boolean }) => training.remove(String(p?.id), 'ui', p?.deleteFiles === true),
     'ai.model.reveal': (p: { id: string }) => {
       if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
       // Only the folder of a model of the open project is ever opened.
@@ -777,7 +794,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
 
   /** Everything a window needs to draw the studio. Sent when a socket connects, and again whenever the window asks. */
   const greet = (ws: WebSocket) =>
-    send(ws, { type: 'hello', info: { ...info, samples: samples.list() }, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, addons: addons.state, jobs: jobs.list, drc: drc.all, erc: erc.current, settings: settings.values, ...store.state });
+    send(ws, { type: 'hello', info: { ...info, samples: samples.list() }, catalog: store.catalog, libraryErrors: store.libraryErrors, activity: store.activity, ui: store.ui, windows: windows.list, firmware: firmware.state, approvals: approvals.requests, diagnostics: diagnostics.state, libraries: libraries.state, libraryData: libraries.data, addons: addons.state, jobs: jobs.list, training: training.running, drc: drc.all, erc: erc.current, settings: settings.values, ...store.state });
 
   wss.on('connection', (ws: WebSocket, upgrade: IncomingMessage) => {
     const nativeSessions = new PnsUiSessions((id) => { nativeRouter.cancel(id); });
