@@ -5,6 +5,7 @@ import { quatFromEulerDeg } from '../math';
 import type { ModuleDef, ModuleLookup, PartInstance, Project, Vec3 } from '../types';
 import { applyQuat, footShape, ownBounds, partShapes, type PartShape } from './collision';
 import { apply3, combine, partMass, rotateTensor, rotation3, type MassProps, type Sym } from './inertia';
+import { jointModelName, safeName } from './names';
 import type { BodyShape, KernelMesh, ModelMesh, ModelShapes, RobotBody, RobotJoint, RobotModel, Shape } from './types';
 
 /**
@@ -21,7 +22,7 @@ const SOLE_MM = 1;
 const MIN_MASS = 1e-6;
 const MIN_INERTIA = 1e-12;
 
-export const safeName = (s: string) => s.replace(/[^A-Za-z0-9_.-]+/g, '_');
+export { safeName };
 
 interface Draft {
   name: string;
@@ -104,7 +105,7 @@ export function buildRobotModel(project: Project, lookup: ModuleLookup, shapes: 
     modelJoints.push({
       id: mate.id,
       name: j.name,
-      mj: safeName(`${mate.id}_${j.name}`),
+      mj: jointModelName(mate.id, j.name),
       parent: parent.name,
       child: child.name,
       type: j.type === 'revolute' ? 'revolute' : 'prismatic',

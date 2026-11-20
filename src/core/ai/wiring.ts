@@ -7,7 +7,7 @@
  * Read today: the YAML that NVIDIA's LEAPP writes beside an exported policy (Isaac Lab's `leapp export`).
  */
 import { joints } from '../joints';
-import { safeName } from '../robotModel/build';
+import { jointModelName } from '../robotModel/names';
 import type { Project } from '../types';
 import type { AiModel } from './types';
 import { parseYamlLite } from './yamlLite';
@@ -185,7 +185,10 @@ export function matchJoints(project: Project, names: string[]): { joints: Record
   const all = joints(project);
   const byKey = new Map(all.map((m) => [jointKey(m.joint.name), m.id]));
   // A policy trained on the robot description the studio writes names a joint as that file does: its model name (core/robotModel).
-  for (const m of all) if (!byKey.has(jointKey(safeName(`${m.id}_${m.joint.name}`)))) byKey.set(jointKey(safeName(`${m.id}_${m.joint.name}`)), m.id);
+  for (const m of all) {
+    const key = jointKey(jointModelName(m.id, m.joint.name));
+    if (!byKey.has(key)) byKey.set(key, m.id);
+  }
   const ids = new Set(all.map((m) => m.id));
   const found: Record<string, string> = {};
   const missing: string[] = [];

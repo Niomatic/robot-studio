@@ -39,8 +39,11 @@ export function registerTrainingTools(tool: ToolRegistrar, ctx: McpContext, trai
     async (a) => {
       const spec = trainerOf(a.trainer);
       const what = spec.id === 'script' ? `the command "${a.recipe.command ?? ''}", in ${a.recipe.folder ?? '(no folder)'}` : `${spec.name} (${Object.entries(a.recipe).map(([k, v]) => `${k} ${v}`).join(', ')})`;
+      // A run of a learning task runs Python of the project, which an agent can write: whoever allows it is told so, and which files were changed.
+      const named = spec.fields.filter((f) => f.kind === 'task' && a.recipe[f.key] !== undefined).map((f) => String(a.recipe[f.key]));
+      const code = ctx.tasks ? named.map((id) => ` ${ctx.tasks!.runs(id)}`).join('') : '';
       const work = approvals
-        .require('run', `Train ${a.name ?? 'a model'} with ${spec.name}`, `An agent wants to start a training run on this computer: ${what}. It runs until it ends or is stopped (the AI place, or stop_training), and may use the graphics card and the processor fully meanwhile.`)
+        .require('run', `Train ${a.name ?? 'a model'} with ${spec.name}`, `An agent wants to start a training run on this computer: ${what}.${code} It runs until it ends or is stopped (the AI place, or stop_training), and may use the graphics card and the processor fully meanwhile.`)
         .then(() => training.start(a, 'mcp'));
       return settleWithin(work.then((run) => ({ started: runWords(run, true), follow: 'get_training_run' })), 'Starting the training run', 'list_training_runs');
     },

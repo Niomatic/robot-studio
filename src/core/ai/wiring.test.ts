@@ -7,6 +7,7 @@ import { normalizeAiModel } from './models';
 import { NO_COMMAND, act, emptyFeedback, observe, planPolicy } from './policy';
 import { jointKey, matchJoints, normalizeWiring, wiredJoints, wiringFromLeapp, wiringText, type PolicyWiring } from './wiring';
 import { parseYamlLite } from './yamlLite';
+import { jointModelName } from '../robotModel/names';
 
 const LEGS = ['L1', 'L2', 'L3', 'R1', 'R2', 'R3'].flatMap((leg) => ['coxa', 'femur', 'tibia'].map((link) => `${leg}_${link}`));
 const h1 = () => wiringFromLeapp(LEAPP_H1_YAML, 'HexapodH1-Walk-H1.yaml', 'HexapodH1-Walk-H1.onnx');
@@ -73,6 +74,10 @@ describe("a policy's wiring, as LEAPP writes it for Isaac Lab", () => {
     expect(jointKey(' L1 coxa ')).toBe('l1_coxa');
     const project = robot(['L1 coxa', 0], ['L1-Femur', 0], ['Gripper (left)', 0]);
     expect(matchJoints(project, ['L1_coxa', 'l1_femur', 'gripper_left', 'J3', 'tail'])).toEqual({ joints: { L1_coxa: 'J1', l1_femur: 'J2', gripper_left: 'J3', J3: 'J3' }, missing: ['tail'] });
+    // A policy trained on the description Robot Studio writes names a joint as that file does: its mate id, then its name.
+    const named = [jointModelName('J1', 'L1 coxa'), jointModelName('J3', 'Gripper (left)')];
+    expect(named).toEqual(['J1_L1_coxa', 'J3_Gripper_left_']);
+    expect(matchJoints(project, named)).toEqual({ joints: { J1_L1_coxa: 'J1', J3_Gripper_left_: 'J3' }, missing: [] });
   });
 });
 

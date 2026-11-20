@@ -149,7 +149,10 @@ export function designHash(project: { name: string; parts: { id: string; moduleI
 
 /** An id for a new task, made from its name, that none of `taken` has. */
 export function taskIdFor(name: string, taken: string[]): string {
-  const stem = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '') || 'task';
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  // A long name is cut at a word where that leaves enough of it: an id never ends in half a word.
+  const whole = slug.slice(0, 33).replace(/-[^-]*$/, '');
+  const stem = (slug.length <= 32 ? slug : whole.length >= 8 && whole.length <= 32 ? whole : slug.slice(0, 32).replace(/-+$/, '')) || 'task';
   const base = stem.length < 2 ? `${stem}-task` : stem;
   for (let n = 1; ; n++) {
     const id = n === 1 ? base : `${base}-${n}`;

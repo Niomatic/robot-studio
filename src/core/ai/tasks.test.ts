@@ -61,6 +61,9 @@ describe('learning tasks', () => {
     moved.parts[0]!.position = [moved.parts[0]!.position[0] + 1, moved.parts[0]!.position[1], moved.parts[0]!.position[2]];
     expect(designHash(moved)).not.toBe(designHash(project));
     expect(taskIdFor('Leg walk', ['leg-walk'])).toBe('leg-walk-2');
+    // A long name is cut at a word; one long word, where it must be.
+    expect(taskIdFor('Hexapod H1 walk at a commanded velocity', [])).toBe('hexapod-h1-walk-at-a-commanded');
+    expect(taskIdFor('Supercalifragilisticexpialidocious walking', [])).toBe('supercalifragilisticexpialidocio');
   });
 
   it('briefs a robot by the names of its description', () => {

@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { robotBrief, type RobotBrief } from '@core/ai/robotBrief';
-import { MAX_TASK_BYTES, MAX_TASK_FILES, MAX_TASK_FILE_BYTES, TASK_ROBOT, checkedTask, designHash, taskFilePath, taskFolder, taskIdFor, taskRequest, taskWords, type LearningTask, type TaskFile, type TaskFreshness } from '@core/ai/tasks';
+import { MAX_TASKS, MAX_TASK_BYTES, MAX_TASK_FILES, MAX_TASK_FILE_BYTES, TASK_ROBOT, checkedTask, designHash, taskFilePath, taskFolder, taskIdFor, taskRequest, taskWords, type LearningTask, type TaskFile, type TaskFreshness } from '@core/ai/tasks';
 import { atRest } from '@core/drive';
 import { buildRobotModel, type RobotModel } from '@core/robotModel';
 import type { ModuleLookup, Project } from '@core/types';
@@ -63,6 +63,16 @@ export class TaskService extends EventEmitter {
     return this.of(id).trainer;
   }
 
+  /**
+   * What a run of a task will run, in a sentence for whoever is asked to allow it: its code is Python in the project,
+   * which an agent may have written or changed.
+   */
+  runs(id: string): string {
+    const { task, edited } = this.state(this.of(id));
+    const by = edited.length ? ` ${edited.length} of its ${task.files.length} files ${edited.length === 1 ? 'was' : 'were'} written or changed since its trainer wrote it: ${edited.slice(0, 6).join(', ')}${edited.length > 6 ? ' …' : ''}.` : ' Its files are as its trainer wrote them.';
+    return `It runs the code of the learning task "${task.name}" — Python in the project's ${taskFolder(task.id)}/ — on this computer.${by}`;
+  }
+
   /** The design at rest, its hash, and the names a task would take from it: cheap — the description without the kernel's shapes says the same names. */
   private current(): { hash: string; names: () => string } {
     const { project, lookup } = this.store;
@@ -73,6 +83,7 @@ export class TaskService extends EventEmitter {
 
   /** Every task of the project with how it stands. */
   states(): TaskState[] {
+    if (!this.store.project.aiTasks?.length) return [];
     const now = this.current();
     return (this.store.project.aiTasks ?? []).map((task) => this.state(task, now));
   }
@@ -142,7 +153,9 @@ export class TaskService extends EventEmitter {
   async generate(raw: { trainer?: unknown; kind?: unknown; name?: unknown; options?: unknown }, origin: string): Promise<Record<string, unknown>> {
     const { spec, kind, options } = taskRequest(String(raw?.trainer ?? ''), String(raw?.kind ?? ''), raw?.options);
     const driver = this.driverOf(spec.id);
-    const name = (typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ').slice(0, 80) : '') || `${this.store.project.name} ${kind.name}`.slice(0, 80);
+    const name = (typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ').slice(0, 80) : '') || `${this.store.project.name} ${kind.id}`.slice(0, 80);
+    // Refused before a file is written: a folder left behind would keep its id taken.
+    if ((this.store.project.aiTasks ?? []).length >= MAX_TASKS) throw new Error(`A project keeps ${MAX_TASKS} learning tasks: remove one first.`);
     if ((this.store.project.aiTasks ?? []).some((t) => t.name.toLowerCase() === name.toLowerCase())) throw new Error(`A learning task is already called "${name}": give another name, or write that one again (regenerate_learning_task).`);
     // A task's folder is never written over: one a removed task left on this computer keeps its id taken.
     const tasksDir = dirname(this.dir('x'));

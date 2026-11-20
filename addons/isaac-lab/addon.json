@@ -17,8 +17,8 @@
     },
     {
       "path": "task.mjs",
-      "bytes": 15719,
-      "sha256": "93ce98c9588e67b4de00373908733c97d18f94c84dd4f641aa3fa1f61295c942"
+      "bytes": 15932,
+      "sha256": "f16805f7ff216b4d3617cc36aed9f4caf8ccdeea9615fc49dd5d888bd3e89aa7"
     }
   ],
   "provides": {

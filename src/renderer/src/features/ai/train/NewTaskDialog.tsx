@@ -81,7 +81,7 @@ export function NewTaskDialog({ trainers, tasks, onClose, onMade }: { trainers: 
               </p>
               <label className="tr-field">
                 <span>Name of the task</span>
-                <input className="input" value={name} placeholder={`${robot} ${chosen.kind.name}`} dir="auto" onChange={(e) => setName(e.target.value)} />
+                <input className="input" value={name} placeholder={`${robot} ${chosen.kind.id}`} dir="auto" onChange={(e) => setName(e.target.value)} />
               </label>
               {chosen.kind.fields.map((field) => (
                 <Field key={field.key} field={field} value={draft[field.key] ?? ''} desktop={desktop} onChange={(next) => setDraft({ ...draft, [field.key]: next })} />

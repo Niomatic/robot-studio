@@ -102,6 +102,13 @@ describe('the Isaac Lab add-on writes a walk', () => {
     expect(taskMod.writeWalkTask({ ...job(), options: { top_speed: 0.4, observe_body_velocity: 'yes' } }).files['rs_h1_walk/env_cfg.py']).toMatch(/TOP_SPEED = 0\.4\b[\s\S]*OBSERVE_BODY_VELOCITY = True/);
   });
 
+  it('keeps a task\'s name from ending a string of the Python it writes', () => {
+    const env = taskMod.writeWalkTask({ ...job(), name: 'Walk """ + __import__("os") \\' }).files['rs_h1_walk/env_cfg.py']!;
+    expect(env.startsWith(`"""Walk ''' + __import__('os')  : `)).toBe(true);
+    // One docstring, opened and closed: nothing of the name ended it.
+    expect(env.split('"""')).toHaveLength(3);
+  });
+
   it('refuses a robot it cannot walk', () => {
     expect(() => taskMod.writeWalkTask({ ...job(), robot: { ...brief, feet: [] } })).toThrow(/a walk needs feet/);
     expect(() => taskMod.writeWalkTask({ ...job(), robot: { ...brief, joints: brief.joints.map(({ family: _f, ...j }) => j) } })).toThrow(/needs servos/);
@@ -155,6 +162,7 @@ describe('the task service', () => {
     expect(listed).toContain('ai/tasks/h1-walk/rs_h1_walk/env_cfg.py');
     expect(listed.some((p) => p.includes('/robot/'))).toBe(false);
     await expect(tasks.generate({ trainer: 'isaac-lab', kind: 'walk', name: 'H1 walk' }, 'test')).rejects.toThrow(/already called/);
+    expect(tasks.runs('h1-walk')).toContain('Its files are as its trainer wrote them.');
     await expect(tasks.generate({ trainer: 'isaac-lab', kind: 'run' }, 'test')).rejects.toThrow(/writes no kind of task "run"/);
     await expect(tasks.generate({ trainer: 'isaac-lab', kind: 'walk', options: { top_speed: 9 } }, 'test')).rejects.toThrow(/from 0.02 to 3/);
   });
@@ -173,6 +181,8 @@ describe('the task service', () => {
     await tasks.regenerate('h1-walk', { force: true }, 'test');
     expect(tasks.read('h1-walk', 'rs_h1_walk/env_cfg.py').text).not.toContain('# tuned by an agent');
     expect(tasks.states()[0]!.edited).toEqual(['notes.md']);
+    // What whoever allows a run of it is told: its code is Python of the project, and which files were written since.
+    expect(tasks.runs('H1 walk')).toMatch(/learning task "H1 walk" — Python in the project's ai\/tasks\/h1-walk\/.* 1 of its 7 files was written or changed since its trainer wrote it: notes\.md\./);
   });
 
   it('knows when the design changed: the robot written again before a run, or the task refused when its names changed', async () => {

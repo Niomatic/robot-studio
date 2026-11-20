@@ -16,6 +16,8 @@ const py = (n) => {
 /** A string or a list of them as Python literals: the names are the URDF's (letters, digits, "_", "-", "."). */
 const str = (s) => JSON.stringify(String(s));
 const list = (names) => `[${names.map(str).join(', ')}]`;
+/** Words put into a docstring or a comment of generated Python: one line, with nothing that ends a string or escapes. */
+const doc = (s) => String(s).replace(/[\\\r\n]+/g, ' ').replace(/"/g, "'");
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const round = (v, d = 3) => Number(v.toFixed(d));
 
@@ -54,7 +56,7 @@ function robotPy(robot) {
     const kp = f.stiffness ?? stall / 0.05236;
     return [
       `        ${str(f.id)}: DCMotorCfg(`,
-      `            # ${f.module ?? 'its part'}: ${f.stall !== undefined ? `stall torque ${py(stall)} (stated)` : 'no stall torque stated — 1 assumed'}, ${f.speed !== undefined ? `no-load speed ${py(speed)} rad/s (stated)` : 'no speed stated — 10 rad/s assumed'}`,
+      `            # ${doc(f.module ?? 'its part')}: ${f.stall !== undefined ? `stall torque ${py(stall)} (stated)` : 'no stall torque stated — 1 assumed'}, ${f.speed !== undefined ? `no-load speed ${py(speed)} rad/s (stated)` : 'no speed stated — 10 rad/s assumed'}`,
       `            joint_names_expr=_exact(${list(f.joints)}),`,
       `            saturation_effort=${py(stall)},`,
       `            actuator_effort_limit=${py(stall)},`,
@@ -73,7 +75,7 @@ function robotPy(robot) {
 The USD is Isaac Lab's own conversion of ../robot/${robot.file}.urdf, which Robot Studio writes from the design (and writes
 again when the design changed). Every name below is a name of that URDF.
 
-The servos: ${robot.servoModel}
+The servos: ${doc(robot.servoModel)}
 Modelled here as Isaac Lab's DC motor with the same stiffness, damping and armature — an assumption, said as one.
 """
 
@@ -123,7 +125,7 @@ ${actuators.join('\n')}
 }
 
 function envPy(robot, n, name) {
-  return `"""${name}: ${robot.name} walking at a commanded velocity on flat ground.
+  return `"""${doc(name)}: ${robot.name} walking at a commanded velocity on flat ground.
 
 Written by Robot Studio's Isaac Lab add-on from the robot's description. It is Isaac Lab's own velocity-tracking task
 (LocomotionVelocityRoughEnvCfg) with what this robot changes: the robot and its links by name, commands and tracking

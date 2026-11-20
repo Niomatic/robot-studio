@@ -42,7 +42,12 @@ export function useTasks(): Tasks {
       if (out) toast('info', out.kept ?? 'The task was written again from the robot as it is now.');
       refresh();
     },
-    read: async (id, path) => (await request<{ text: string }>('ai.task.file', { id, path }))?.text ?? null,
+    read: async (id, path) => {
+      const out = await request<{ text: string }>('ai.task.file', { id, path });
+      // An agent may have edited it since: the marks are asked again with the text.
+      refresh();
+      return out?.text ?? null;
+    },
     remove: async (id, deleteFiles) => {
       const out = await request<{ folder: string }>('ai.task.remove', { id, deleteFiles });
       if (out) toast('info', deleteFiles ? 'The task and its folder were deleted.' : `The task was taken out of the project. ${out.folder}.`);
