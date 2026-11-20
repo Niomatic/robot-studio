@@ -338,6 +338,9 @@ makes it first. "Done when" is the acceptance gate; an unmet gate stays open in 
 
 ### Track L — learning
 
+Since brief 220 (2026-11-20) the AI side has a place of its own, and `docs/ai-place-plan.md` is its design: the packages L4 – L9
+below are carried on there as AI3 – AI8, which is their current scope. L0 – L3 stand as written.
+
 | Id | Package | Answers | Owns | Depends on | Done when |
 | --- | --- | --- | --- | --- | --- |
 | **L0** | **Spike: the whole chain once, by hand** (a gate, no product code) | — | `spikes/learning/` | — | On this computer: `uv` and Isaac Lab installed in a scratch folder (the owner's yes for the downloads); a stock task trained and exported; H1 written by hand as URDF with meshes, converted, loaded, a walking task trained for an hour on Newton; the ONNX run in Node with onnxruntime-node inside an Electron process. Written down: the exact versions, commands, file layouts, times, what broke. Settles: is 3.0.0 the general release, do URDF meshes load as STL, does LEAPP's YAML carry joint order and scales |
@@ -349,7 +352,7 @@ makes it first. "Done when" is the acceptance gate; an unmet gate stays open in 
 | **L6** | **Policies as project data, played here** | learning, GS4 (terrain) | `core/learning/policy.ts`, `server/sim/PolicyDrive.ts`, `mcp/policyTools.ts`, control mode's link to a policy | L2, L4 | A policy bundle imported into the package with its provenance; run in our MuJoCo by ONNX Runtime at its own rate — `simulate_policy` answers like `simulate_motion`; a control links to it with a commanded speed and the keys drive it in control mode; a policy whose robot changed since training says so |
 | **L7** | **Deployment to the robot's computer** | learning | `core/learning/deploy/`, generated runtime under `code/<controller>/`, Build → Program | L6, C2 | For a Linux computer without ROS: a generated Python runtime (ONNX Runtime, TensorRT on a Jetson) that reads the robot's sensors and writes joint targets through its real bus, with limits, a watchdog and a stop; deployed and started with the person's yes. For ROS 2 (after C3): the three packages Isaac ROS Deploy asks for, generated. Proved on a stand-in computer; on hardware when B1 has one |
 | **L8** | **Datasets and fine-tuning a foundation model** | learning | `core/learning/dataset.ts`, the add-on's GR00T part, `mcp/datasetTools.ts` | L4, L6, C6 | A LeRobot dataset recorded from the simulator and, through the live link, from the robot; the modality description generated from the design; a fine-tuning run started on a remote machine and followed; the checkpoint checked against the compute board; never on this computer's 24 GB |
-| **L9** | **The window: where training lives** (mock-up first) | learning | `docs/learning-mockup.html`, `features/learning/` | L4, L6 | No new place in the top bar (brief 78). Proposed: policies beside motions in Motion; a task's files and its Train action in Code (the toolbar follows the file, brief 126) with a Training tool window of curves; the trainer and remote machines in Settings. The owner sees the mock-up before it is built |
+| **L9** | **The window: where training lives** — *decided by the owner (brief 220): a place of its own, AI, built 2026-11-20 as package AI1 of `docs/ai-place-plan.md`; what follows is the earlier proposal* | learning | `docs/learning-mockup.html`, `features/learning/` | L4, L6 | No new place in the top bar (brief 78). Proposed: policies beside motions in Motion; a task's files and its Train action in Code (the toolbar follows the file, brief 126) with a Training tool window of curves; the trainer and remote machines in Settings. The owner sees the mock-up before it is built |
 
 ### Track M — mechanics
 
@@ -404,6 +407,9 @@ makes it first. "Done when" is the acceptance gate; an unmet gate stays open in 
 
 ### Track A — the agent interface, and Track P — proof robots
 
+A proof robot is a test of the tools, as small as proves them (brief 220, AGENTS.md principle 10): none is designed as work of its
+own, and a P package is done when the tools it exercises are shown complete, not when a robot looks finished.
+
 | Id | Package | Answers | Owns | Depends on | Done when |
 | --- | --- | --- | --- | --- | --- |
 | **A1** | **Requirements and a release review** | GA1, GA2 | `core/requirements.ts`, `core/release.ts`, MCP tools | — | Payload, reach, speed, mass, runtime and budget stated on a project and checked against the design and its simulation; a review that lists what a design still owes before it is called ready |
@@ -431,7 +437,7 @@ not share files; a wave starts when the gate before it is passed.
 | any time | **B1** | It needs the owner's printer and an order, not an agent's wave — and it is the largest unknown |
 
 Where it stands (2026-11-20): **L1** and **L2** are on `main`, and so is **C4**, built ahead of its wave because it depends on
-nothing. **L0** was started as a session of its own. **M3**, **E2** and **M7** were proposed to the owner as the next sessions: each
+nothing — and the AI place with its first two packages, **AI1** and **AI2** (`docs/ai-place-plan.md`). **L0** was started as a session of its own. **M3**, **E2** and **M7** were proposed to the owner as the next sessions: each
 owns files no running package touches.
 
 How an agent is started on a package: a fresh session in its own worktree with this brief — *"Read AGENTS.md and
