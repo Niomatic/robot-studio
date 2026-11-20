@@ -30,6 +30,8 @@ interface Live extends LiveRun {
 
 const TAIL = 400;
 const READY_MS = 8000;
+/** How long a stopped program is given to end with everything it started, before the run lets go of it. */
+const STOP_GRACE_MS = 5000;
 const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;
 const TASKS: AiTask[] = ['policy', 'vision', 'language', 'speech', 'other'];
 
@@ -189,8 +191,27 @@ export class TrainingService extends EventEmitter {
   private exec(live: Live, step: TrainStep, session: TrainerRun, job: JobContext): Promise<number | null> {
     return new Promise((resolve, reject) => {
       const child = spawn(step.program, step.args, { cwd: step.cwd, env: environment(step.env), stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
-      const stop = () => killTree(child);
+      let over = false;
+      const finish = (code: number | null) => {
+        if (over) return;
+        over = true;
+        job.signal.removeEventListener('abort', stop);
+        resolve(code);
+      };
+      const stop = () => {
+        killTree(child);
+        // Something it started may outlive it and hold its output open: the run is not held by that. Asked once more, then let go.
+        setTimeout(() => {
+          if (over) return;
+          killTree(child);
+          child.stdout?.destroy();
+          child.stderr?.destroy();
+          finish(null);
+        }, STOP_GRACE_MS).unref();
+      };
       job.signal.addEventListener('abort', stop, { once: true });
+      // Stopped in the moment between two programs: this one is ended as soon as it has begun.
+      if (job.signal.aborted) stop();
       let told = 0;
       const take = (line: string) => {
         const text = line.replace(ANSI, '').trimEnd();
@@ -221,13 +242,11 @@ export class TrainingService extends EventEmitter {
         stream.on('end', () => rest && take(rest));
       }
       child.on('error', (e) => {
+        over = true;
         job.signal.removeEventListener('abort', stop);
         reject(new Error(`${step.program} could not be started: ${e.message}`));
       });
-      child.on('close', (code) => {
-        job.signal.removeEventListener('abort', stop);
-        resolve(code);
-      });
+      child.on('close', (code) => finish(code));
     });
   }
 
