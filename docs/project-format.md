@@ -368,6 +368,10 @@ beside it — `inputs` and `outputs` (each `{ name, dtype, shape }`, a size that
 `parameters`, `precision`, `producer`, `opset`, `architecture`, `missing` (files an ONNX model names for its weights that are
 not among its files) — and is read again from the file, never trusted over it. `runsOn` is the id of the part that runs the
 model; `needs` (`memory_GB`, `accelerator_memory_GB`, `performance`) is what it is stated to take of that computer.
+`trial` is what running the model on a computer of the studio last measured (never the robot's figures): `at`, `runtime`
+("ONNX Runtime 1.31.1 · CPU, 1 thread"), `machine` (its processor), `load_ms`, `call_ms` (the median of `runs` calls),
+`memory_MB`, `finite` (false when an output held NaN or infinity) and the `sha256` of the file it was measured on — it is
+out of date once the model's file has another checksum, and a reader that cannot read it drops it, never the model.
 `description`, `license`, `notes` and `addedAt` are optional. The files are bytes on disk: a save never rewrites them, and they
 are not in the undo history. Nothing of training is kept in a project yet.
 

@@ -42,11 +42,14 @@ One place in the top bar, **AI**, after Code. On the left the robot's models by 
 the right the picked model on one page:
 
 1. its name, where it came from, its task;
-2. **its way into the robot as a strip of steps** — today three: *In the project → On a computer → Used by code*; the
-   strip grows as the lifecycle is built (*Trained → Evaluated* before "On a computer") and never shows a step that
-   does nothing;
+2. **its way into the robot as a strip of steps** — today four: *In the project → Tried here → On a computer → Used by
+   code*; the strip grows as the lifecycle is built (*Trained* before "Tried here") and never shows a step that does
+   nothing, nor one a model could never take (*Tried here* for a format nothing on this computer runs);
 3. what it is in four numbers (format, parameters, size, licence);
 4. **what it reads and gives**, as a picture: inputs → the model → outputs, with their shapes;
+4a. **trying it here** (AI3): one button, what its inputs are fed with, a size for each dimension it leaves open; then
+   what a call costs, how long it loads, the memory it took, and each output with its shape, range and first numbers —
+   said as measured on this computer, never as the robot's;
 5. **where it runs**: the robot's computers as cards, a meter of the memory it takes against what that computer has;
 6. **how code uses it**: the generated file's name, three lines of use, a button into the Code place;
 7. its files.
@@ -67,7 +70,7 @@ download; what is one maker's or heavy is an add-on) decide every row.
 | **Train** | A run: a recipe (the task or the dataset, the trainer, the machine), started, followed live, stopped; its checkpoints become versions of a model | **Trainers as add-ons** behind one contract: Isaac Lab (reinforcement learning, on Newton without Isaac Sim or on PhysX), and a *script trainer* for any Python training project — LeRobot (imitation, vision-language-action), Ultralytics (detection), a `transformers` Trainer. Runs are background jobs on this computer, over SSH, or in a container | AI4 (after spike L0) |
 | **Simulate** | The world a policy is trained and tried in | The robot description of package L2 (MJCF, URDF with meshes): our own MuJoCo for play and quick checks; Isaac Lab's Newton or Isaac Sim for training at scale | L2 built; L3, L5 |
 | **Fine-tune** | Start from a model the project has (or a hub's) and a dataset; the result is a new version | The same trainer contract; GR00T's fine-tuning needs a 40 GB GPU — a remote machine | AI6 |
-| **Evaluate** | Run a model here: a policy played in our physics before it moves hardware; a vision model on sample pictures; latency and memory measured | ONNX Runtime (`onnxruntime-node`) as the runtime in the app — a dependency the owner has to allow; other formats through their own runtime on the device | AI3 |
+| **Evaluate** | Run a model here: a policy played in our physics before it moves hardware; a vision model on sample pictures; latency and memory measured | ONNX Runtime (`onnxruntime-node` 1.31.1, pinned in `runtimes/onnx`, a process a run) as the runtime in the app; other formats through their own runtime on the device | **Built in part (AI3)**: an ONNX model run on made-up or given inputs and measured here. A policy in our physics and a vision model on pictures: not yet |
 | **Convert** | Make the file the computer needs: export to ONNX, quantise, build a TensorRT engine on the Jetson it will run on, a C array for TensorFlow Lite Micro | The frameworks' own exporters, run as jobs; TensorRT only on the target (an engine is tied to its GPU) | AI7 |
 | **Deploy** | Put it on the computer with the code that uses it | Run and Deploy of the Code place: a model's files are copied beside the code, under `models/<id>/` | **Built (AI1)** for copying; runtime set-up on the device: AI8 |
 | **Use** | The program loads the model and calls it | The generated `robot_ai.py` / `robot_ai.h` (package C4's generators) | **Built (AI1)** |
@@ -84,7 +87,7 @@ in both themes before it is called done.
 | --- | --- | --- | --- | --- |
 | **AI1** | **Models as project data, and the AI place** — *built 2026-11-20* | `core/ai/`, `core/commands/ai.ts`, `core/codegen/aiFile.ts`, `server/ai/ModelService.ts`, `mcp/aiTools.ts`, `features/ai/` | C4, L1 | A model brought in from files, read (ONNX, safetensors), kept in the package, put on a computer and held to its memory, named to that computer's code, copied beside it on Run and Deploy; the place in both themes; an agent does all of it |
 | **AI2** | **Model hubs: Hugging Face** — *built 2026-11-20* | `server/ai/ModelHub.ts` | AI1 | Search, a repository's files at an exact revision, a download as a background job checked against the hub's sizes and SHA-256, recorded with its origin and licence; an agent's download waits for the person's yes. Tested against a stand-in; the real hub was searched and read, nothing was downloaded from it |
-| **AI3** | **A runtime in the app: run and measure a model** | `server/ai/runtime/` behind `InferenceRuntime`, `mcp` tools, the sheet's *Evaluate* step | AI1; the owner's yes for `onnxruntime-node` (spike L0 tries it in Electron) | An ONNX model run on given inputs with its outputs, its time per call and peak memory measured here (said as this computer's, not the robot's); a policy played in our MuJoCo in control mode before it moves hardware (the plan's L6); a vision model run on pictures of the project |
+| **AI3** | **A runtime in the app: run and measure a model** — *first part built 2026-11-20* | `runtimes/onnx/`, `core/ai/trial.ts`, `server/ai/runtime/` behind `InferenceRuntime`, `get_ai_runtime` and `run_ai_model`, the sheet's *Try it here* block and the strip's *Tried here* step | AI1; the owner's yes for `onnxruntime-node` (given 2026-11-20) | **Built:** an ONNX model run on made-up or given inputs with its outputs, its time per call and the memory its process gained measured here (said as this computer's, not the robot's); the H1 policy of spike L0 read and run by hand. **Still open:** a policy played in our MuJoCo in control mode before it moves hardware (the plan's L6) — from the wiring LEAPP's YAML holds: joint order, rate, the action fed back, gains —; a vision model run on pictures of the project; real inputs given in the window; a run on the robot's own computer |
 | **AI4** | **Training runs and the trainer contract** | `core/ai/runs.ts`, `server/training/` (jobs, local and SSH runners, log readers), host contract 3, `addons/isaac-lab/`, the *script trainer* | L0 (its findings), AI1 | A run as project data (recipe, machine, status, metrics, checkpoints); started, followed with live curves, stopped and resumed from the window and over MCP; Isaac Lab as an official add-on and a generic trainer that runs a training script of the project and reads its metrics; a finished run's checkpoint becomes a model version (replaces the plan's L4) |
 | **AI5** | **Tasks and datasets** | `core/ai/datasets.ts`, `core/ai/tasks/`, the Isaac Lab add-on's project generator | AI4, L2, L3 | A reinforcement-learning task generated from the robot as an Isaac Lab project the agent edits as code (the plan's L5); a dataset as project data — recorded episodes in LeRobot's format, labelled pictures, one taken from a hub — with what it holds shown, not its bytes |
 | **AI6** | **Fine-tuning** | `core/ai/finetune.ts`, trainer recipes | AI4, AI5 | A fine-tune started from a model and a dataset on this computer or a remote one, its result a new version that names its base; GR00T's as a recipe for a machine with the memory it needs (the plan's L8) |
@@ -98,7 +101,10 @@ as a place of its own, by the owner's decision). L0, L1, L2 and L3 are unchanged
 ## 6. Open points for the owner
 
 1. **A runtime inside the app** (AI3): `onnxruntime-node` is a dependency of some 100 MB with native binaries. As a
-   dependency of the app, or as a program fetched after a yes like the slicers?
+   dependency of the app, or as a program fetched after a yes like the slicers? *Answered 2026-11-20 ("yes, build it"):
+   it comes with the project — pinned in `runtimes/onnx`, a folder of its own beside the app as `eda/` is, installed by
+   the project's `npm install` and pruned to this computer's binaries (68 MB on Windows x64). Say so if it should be
+   fetched on first use instead.*
 2. **Hugging Face in the app or as an add-on.** It is in the app: about 200 lines, and it is to models what KiCad's
    libraries are to footprints. By the test of principle 9 it is *light* but one service; say so if it should move out.
 3. **Large models.** All models of a project together are at most 768 MB, because a project is exported as one plain
@@ -111,7 +117,9 @@ as a place of its own, by the owner's decision). L0, L1, L2 and L3 are unchanged
 
 ## 7. What is not built
 
-Training, fine-tuning, datasets, evaluation, conversion and versions — everything of section 4 not marked built. The
-place says so by not offering them: there is no *Train* button that does nothing. GGUF, TensorFlow Lite, PyTorch and
-TensorRT files are kept and deployed but not read. A model's memory need is what somebody states, else the size of its
-weights taken as the least — nothing is measured. No model has been run by Robot Studio, on this computer or on a robot.
+Training, fine-tuning, datasets, conversion and versions — everything of section 4 not marked built — and of evaluation
+all but the trial of AI3's first part. The place says so by not offering them: there is no *Train* button that does
+nothing. GGUF, TensorFlow Lite, PyTorch and TensorRT files are kept and deployed but not read, and only ONNX is run. A
+model's memory need is what somebody states, else the size of its weights taken as the least — what a trial measures on
+this computer is not taken for it. A model is run here as a check that it loads and answers, on made-up or given
+inputs: no policy has moved a simulated robot in Robot Studio, and none a real one.
