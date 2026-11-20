@@ -372,6 +372,12 @@ model; `needs` (`memory_GB`, `accelerator_memory_GB`, `performance`) is what it 
 ("ONNX Runtime 1.31.1 · CPU, 1 thread"), `machine` (its processor), `load_ms`, `call_ms` (the median of `runs` calls),
 `memory_MB`, `finite` (false when an output held NaN or infinity) and the `sha256` of the file it was measured on — it is
 out of date once the model's file has another checksum, and a reader that cannot read it drops it, never the model.
+`wiring` is what a policy's exporter wrote of it beside the model, as it was read from that description (LEAPP's `.yaml`, one of
+the model's files): `source` ("leapp"), `writer`, `file`, `rate_Hz`, `inputs` and `outputs` — each a `name`, a `role` (what it
+is: `joint_position`, `command_velocity`, `joint_position_target` …), its `elements` in their order (the joints by the names the
+exporter gave them) and the exporter's own `kind` —, `feedback` (an output's name `from`, an input's `to`) and `initial` (the file
+of the values a fed-back input starts from). It is read again whenever the model is, never typed, and a reader that cannot read
+it drops it, never the model.
 `description`, `license`, `notes` and `addedAt` are optional. The files are bytes on disk: a save never rewrites them, and they
 are not in the undo history. Nothing of training is kept in a project yet.
 
