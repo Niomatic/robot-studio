@@ -10,11 +10,17 @@ import { groupOf } from '@core/groups';
 import { movingParts } from '@core/joints';
 import { isRouted } from '@core/routes';
 import type { Bounds, PartInstance, Vec3 } from '@core/types';
-import type { Group } from 'three';
+import { Matrix4, type Group } from 'three';
+import { v3 } from '@core/math';
+import { viewKey } from '@core/windows';
 import { SnapshotSource } from '@/features/home/snapshot';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { drawn, type PartLook } from '@/three/display';
 import { OriginTriad } from '@/three/Scene';
+import { knownFace } from '@/three/topology';
+import { SectionScene } from '@/three/section/SectionScene';
+import { SectionTools } from '@/three/section/SectionTools';
+import { useSectionView } from '@/three/section/useSectionView';
 import { ViewRender } from '@/three/Studio';
 import { SCENE, STUDIO } from '@/three/theme';
 import { DetailsPanel } from '@/features/details/DetailsPanel';
@@ -86,13 +92,15 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
   const groupView = useApp((s) => s.groupView);
   // Faces are picked on a part's exact solid, drawn by itself: while faces are picked, and for the part whose face stays picked.
   const pickMode = useApp((s) => s.pickMode);
-  const pickedPart = useApp((s) => s.pickedFace?.partId);
+  const facePick = useApp((s) => s.pickedFace);
+  const pickedPart = facePick?.partId;
   // How the robot is drawn (brief 135): the projection is the camera's, the display style the materials' and the lights'.
   const { projection, display } = useApp((s) => s.robotView);
   const realistic = display === 'realistic';
   const lookup = useLookup();
   const issues = useIssues();
   const layer = useMemo(() => new PoseLayer(), []);
+  const section = useSectionView(scope ? viewKey(scope) : 'robot');
 
   const [fitSignal, setFitSignal] = useState(0);
   // What the next fit frames when it is not everything: a part shown here from elsewhere (brief 183).
@@ -209,6 +217,18 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
     () => unionBounds(scoped.filter((p) => !inFocus || inFocus.has(p.id)).flatMap((p) => (lookup(p.moduleId) ? [partWorldBounds(lookup(p.moduleId)!, p)] : []))),
     [scoped, inFocus, lookup],
   );
+  const sectionOn = !bare && !!bounds && section.settings.enabled && !placement;
+  const sectionHandle = sectionOn && section.settings.showPlane;
+  const facePart = sectionOn && scoped.find((part) => part.id === pickedPart && (!inFocus || inFocus.has(part.id)));
+  const faceDef = facePart && lookup(facePart.moduleId);
+  const sectionFace = faceDef && facePick && knownFace(faceDef, facePick);
+  function usePickedFace() {
+    const matrix = new Matrix4();
+    if (!facePart || !sectionFace || !layer.standsOf(facePart.id, matrix) || !robot.current) return;
+    robot.current.updateWorldMatrix(true, false);
+    matrix.premultiply(robot.current.matrixWorld);
+    section.useReference({ origin: v3(sectionFace.center).applyMatrix4(matrix).toArray(), normal: v3(sectionFace.axis).transformDirection(matrix).toArray() });
+  }
 
   useEffect(() => {
     // Only for what is left of the flash: a view opened later must not flash an old change again.
@@ -346,21 +366,21 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
       >
         <color attach="background" args={[scene.background]} />
         {/* A simulated robot is kept in the middle: the ground slides away under it instead. A part by itself stands on no ground. */}
-        <DriveGround physics={!scope} realistic={realistic} grid={!scopePart} theme={theme} bounds={bounds} />
+        <DriveGround physics={!scope} realistic={realistic && !sectionOn} grid={!scopePart && !sectionOn} theme={theme} bounds={bounds} />
         {/* The origin: the robot's, or — for a part by itself — the part's own frame, drawn to the part's scale. */}
         {!simOn && !realistic && <OriginTriad length={scopePart && bounds ? Math.max(6, Math.min(40, Math.max(...bounds.max.map((n, k) => n - bounds.min[k])) * 0.45)) : 40} />}
         <SnapshotSource robot={robot} />
         <PoseLayerProvider value={layer}>
           <PosePreview layer={layer} project={project} lookup={lookup} physics={!scope} />
-          <group ref={robot} {...(mover.kind === 'joint' ? bodyDrag : grabbing ? grabEvents : {})}>
+          <group ref={robot} {...(mover.kind === 'joint' && !sectionHandle ? bodyDrag : grabbing ? grabEvents : {})}>
             {solids}
             {wires.length > 0 && <RobotWires project={project} lookup={lookup} wires={wires} lookOf={lookOf} display={display} theme={theme} physics={!scope} />}
           </group>
           <DriveRoot robot={robot} enabled={!scope} />
           {grabbing && <PhysicsGrab handle={held} robot={robot} />}
           {simOn && <GrabBand robot={robot} />}
-          {mover.kind === 'group' && <GroupMover mover={mover} />}
-          {mover.kind === 'joint' && <JointMover mover={mover} carried={carried} drag={drag} />}
+          {!sectionHandle && mover.kind === 'group' && <GroupMover mover={mover} />}
+          {!sectionHandle && mover.kind === 'joint' && <JointMover mover={mover} carried={carried} drag={drag} />}
           {callout && calloutBox && <PartCallout callout={callout} local={calloutBox} rise={rise} onDetails={() => { setCalloutClosed(callout.id); useApp.getState().setDetails(true); }} onClose={() => setCalloutClosed(callout.id)} />}
           {/* AI Annotate (brief 209): what a click would pick lit purple, and the leader of a note being edited. */}
           <AnnotateScene3D robot={robot} />
@@ -376,9 +396,10 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={zoomSpeed} mouseButtons={VIEW_MOUSE} />
         {placement && placementDef && <PartPlacement action={placement} def={placementDef} onReady={setReadyPlacement} />}
         <CameraRig bounds={aim ?? bounds} fitSignal={fitSignal} projection={projection} />
+        {sectionOn && bounds && <SectionScene target={robot} section={section} bounds={bounds} />}
         <ViewKeys />
         <CameraPoseSync />
-        <ViewRender realistic={realistic} />
+        <ViewRender realistic={realistic && !sectionOn} />
         <ViewOffset left={outline} right={right ?? 0} />
         <GizmoHelper alignment="bottom-left" renderPriority={2} margin={[outline ? OUTLINE + 56 : 68, 68]}>
           <GizmoViewport axisColors={['#ff6b6b', '#51cf66', '#4c8dff']} labelColor="#0b0d11" />
@@ -399,7 +420,8 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
           </div>
         </div>
       )}
-      {!bare && <RobotDock mover={mover} onFit={() => fit()} scope={scope} placing={placementDef ? { name: placementDef.name, ready: readyPlacement === placement } : undefined} />}
+      {!bare && <RobotDock mover={sectionHandle ? { kind: 'none' } : mover} onFit={() => fit()} scope={scope} section={section} canSection={!!bounds} placing={placementDef ? { name: placementDef.name, ready: readyPlacement === placement } : undefined} />}
+      {sectionOn && bounds && <SectionTools section={section} bounds={bounds} onUseFace={sectionFace && sectionFace.kind === 'plane' ? usePickedFace : undefined} />}
       {!bare && !scopePart && <DetailsPanel />}
       {!bare && <RobotMenu />}
       {!bare && <KeysSheet />}

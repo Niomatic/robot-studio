@@ -1,100 +1,77 @@
-import { Cpu, Ellipsis, ExternalLink, FolderOpen, Gamepad2, Hammer, Loader, Play, Rocket, Square, Trash2, TriangleAlert } from 'lucide-react';
-import { useState, type MouseEvent } from 'react';
-import { ROLE_LABEL, actionCommand, describeAction, extensionPath, extensionTarget } from '@core/extensions';
-import type { Extension, ExtensionAction } from '@core/types';
-import { formatBytes } from '@/features/project/treeModel';
+import { ChevronRight, Ellipsis, FolderOpen, Square, Trash2, TriangleAlert } from 'lucide-react';
+import { useId, useState } from 'react';
+import { extensionTarget } from '@core/extensions';
+import type { Extension } from '@core/types';
 import { request, useApp } from '@/state/store';
 import { ContextMenu, type MenuItem } from '@/ui/ContextMenu';
+import { ToolActionButton } from './apps/ToolActionButton';
+import { ToolDetails } from './apps/ToolDetails';
+import { runningTool, toolActionState } from './apps/toolActions';
 import { ToolAvatar } from './ToolAvatar';
 import type { Tools } from './useExtensions';
 
-/** One extension as an app (brief 133): what it is, what it is for, a button for each thing it does, and where its files are. */
-export function ToolCard({ extension, tools }: { extension: Extension; tools: Tools }) {
+export function ToolCard({ extension, tools, open, toggle }: { extension: Extension; tools: Tools; open: boolean; toggle(): void }) {
   const project = useApp((s) => s.project)!;
   const run = useApp((s) => s.run);
   const desktop = useApp((s) => s.info?.desktop);
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-
-  const facts = tools.state?.items[extension.id];
-  const missing = new Set(facts?.missing ?? []);
+  const [menu, setMenu] = useState<{ anchor: HTMLElement } | { x: number; y: number } | null>(null);
+  const bodyId = useId();
   const target = extensionTarget(project, extension);
-  // The console runs one job: this card's button, another one, or nothing.
-  const busy = !!run?.running;
-  const mine = busy && run.kind === 'tool' && run.extension === extension.id ? run.action : null;
-  // A button that runs a controller's file shows as the console's Python run.
-  const running = (a: ExtensionAction) => mine === a.id || (busy && a.kind === 'code' && run.kind === 'run' && run.partId === a.partId && run.path === a.path);
+  const facts = tools.state?.items[extension.id];
+  const missing = facts?.missing.length ?? 0;
+  const active = runningTool(extension, run);
+  const [primary, ...secondary] = extension.actions;
+  const availability = primary && toolActionState(extension.id, primary, run, tools.state);
 
   const items: MenuItem[] = [
-    { label: 'Show its folder', icon: <FolderOpen size={14} />, disabled: !desktop || !facts?.bytes, hint: desktop ? undefined : 'desktop app', run: () => tools.reveal(extension.id) },
+    { label: 'Show its folder', icon: <FolderOpen size={14} />, disabled: !desktop || !facts || missing === extension.files.length, hint: desktop ? undefined : 'desktop app', run: () => tools.reveal(extension.id) },
     'separator',
-    { label: 'Remove from the project', icon: <Trash2 size={14} />, disabled: !!mine, run: () => void tools.remove(extension) },
+    { label: 'Remove from the project', icon: <Trash2 size={14} />, disabled: active, run: () => void tools.remove(extension) },
   ];
-  const openMenu = (e: MouseEvent) => {
-    e.preventDefault();
-    setMenu({ x: e.clientX, y: e.clientY });
-  };
 
   return (
-    <article className={`bd-tool ${mine ? 'running' : ''}`} id={`bd-tool-${extension.id}`} onContextMenu={openMenu}>
-      <header className="bd-tool-head">
-        <ToolAvatar extension={extension} />
-        <div className="bd-tool-text">
-          <h3>{extension.title}</h3>
-          {target && (
-            <span className="bd-tool-for" title="What it was made for">
-              {extension.partId ? <Cpu size={11} /> : <Gamepad2 size={11} />}
-              For {target}
-            </span>
-          )}
-        </div>
-        <button className="icon-btn sm" title="More" onClick={openMenu}>
-          <Ellipsis size={15} />
-        </button>
-      </header>
-      {extension.description && <p className="bd-tool-what">{extension.description}</p>}
-
-      <div className="bd-tool-actions">
-        {extension.actions.map((action, i) => {
-          const gone = action.kind !== 'code' && missing.has(action.file);
-          // A file is opened by the computer's own app: only the desktop window can ask for that.
-          const noDesktop = action.kind === 'open' && tools.state?.canOpen === false;
-          const on = running(action);
-          // A button that builds the app or puts it where it runs says so by its icon (brief 174).
-          const Icon = on ? Loader : gone ? TriangleAlert : action.kind === 'open' ? ExternalLink : action.role === 'build' ? Hammer : action.role === 'deploy' ? Rocket : Play;
-          const role = action.role ? `${ROLE_LABEL[action.role]} — ` : '';
-          // One program runs at a time; a page is opened whatever runs.
-          const waits = busy && action.kind !== 'open';
-          const why = gone ? `${action.file} is missing from its folder` : noDesktop ? 'Needs the desktop window' : waits && !on ? 'Another program is running: stop it first' : `${role}${action.detail ? `${action.detail}\n` : ''}${describeAction(project, action)}\n${actionCommand(action)}`;
-          return (
-            <button key={action.id} className={`btn ${i === 0 ? 'primary' : ''}`} disabled={gone || noDesktop || waits} title={why} onClick={() => void tools.press(extension.id, action.id)}>
-              <Icon size={14} className={on ? 'spin' : ''} />
-              {on ? 'Running…' : action.label}
-            </button>
-          );
-        })}
-        {busy && extension.actions.some(running) && (
-          <button className="btn" title="Stop the program" onClick={() => void request('run.stop')}>
-            <Square size={13} /> Stop
-          </button>
-        )}
-        {!extension.actions.length && <span className="bd-tool-quiet">It has no button: it keeps files with the project.</span>}
-      </div>
-
-      <footer className="bd-tool-foot">
-        <span className="mono" title={tools.state ? `${tools.state.folder}` : undefined}>
-          {extensionPath(extension.id)}/
-        </span>
-        <span>
-          {extension.files.length} {extension.files.length === 1 ? 'file' : 'files'}
-          {facts ? ` · ${formatBytes(facts.bytes)}` : ''}
-        </span>
-        {missing.size > 0 && (
-          <span className="bd-tool-missing" title={[...missing].join('\n')}>
-            <TriangleAlert size={12} /> {missing.size} missing
+    <article className={`ba-tool${open ? ' open' : ''}${active ? ' running' : ''}`} id={`bd-tool-${extension.id}`} onContextMenu={(event) => {
+      event.preventDefault();
+      setMenu({ x: event.clientX, y: event.clientY });
+    }}>
+      <header className="ba-tool-head">
+        <button type="button" className="ba-tool-toggle" aria-expanded={open} aria-controls={bodyId} title={open ? 'Hide tool details' : 'Show tool details'} onClick={toggle}>
+          <ToolAvatar extension={extension} size={40} />
+          <span className="ba-tool-identity">
+            <strong dir="auto">{extension.title}</strong>
+            {(target || !primary || active || missing > 0) && (
+              <span className="ba-tool-meta">
+                {target && <span>For {target}</span>}
+                {!primary && <span>Files only</span>}
+                {active && <span className="ba-tool-running"><i /> Running</span>}
+                {missing > 0 && <span className="ba-tool-missing"><TriangleAlert size={12} aria-hidden="true" /> {missing} missing</span>}
+              </span>
+            )}
           </span>
+          <ChevronRight className="ba-tool-chevron" size={16} aria-hidden="true" />
+        </button>
+        <div className="ba-tool-controls">
+          {primary && <ToolActionButton id={extension.id} action={primary} tools={tools} primary />}
+          {active && (
+            <button type="button" className="btn sm" title="Stop the program" onClick={() => void request('run.stop')}>
+              <Square size={13} aria-hidden="true" /> Stop
+            </button>
+          )}
+          <button type="button" className="icon-btn sm" aria-label={`More actions for ${extension.title}`} aria-haspopup="menu" aria-expanded={!!menu}
+            onClick={(event) => setMenu(menu ? null : { anchor: event.currentTarget })}>
+            <Ellipsis size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+      {availability?.blocked && !availability.running && <p className="ba-tool-action-note">{availability.blocked}</p>}
+      <div className="ba-tool-body" id={bodyId} hidden={!open}>
+        {open && (
+          <ToolDetails extension={extension} tools={tools} actions={secondary.length ? secondary.map((action) => (
+            <ToolActionButton key={action.id} id={extension.id} action={action} tools={tools} />
+          )) : undefined} />
         )}
-      </footer>
-      {menu && <ContextMenu x={menu.x} y={menu.y} title={extension.title} items={items} close={() => setMenu(null)} />}
+      </div>
+      {menu && <ContextMenu {...menu} title={extension.title} items={items} close={() => setMenu(null)} />}
     </article>
   );
 }

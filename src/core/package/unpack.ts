@@ -1,6 +1,8 @@
+import { projectCoverDataUrl } from '../projectCover';
 import { schematicImageDataUrl } from '../schematicAppearanceImage';
 import { PROJECT_FORMAT } from '../types';
 import { MANIFEST_NAME, PACKAGE_FORMAT, checkPath, type Manifest, type PackageEntry } from './format';
+import { unpackModuleGuides } from './guides';
 
 export interface Unpacked {
   /** The project as it was stored: still to be validated (normalizeProject). */
@@ -48,6 +50,7 @@ export function unpackProject(manifest: Manifest, read: (path: string) => string
   const assets: string[] = [];
   const ofParts: Record<string, unknown>[] = [];
   const pictures = new Map<string, string>();
+  const guides = new Map<string, Record<string, unknown>>();
 
   const json = (entry: PackageEntry): unknown => {
     try {
@@ -78,6 +81,9 @@ export function unpackProject(manifest: Manifest, read: (path: string) => string
       case 'module':
         (entry.scope === 'project' ? customModules : library).push(json(entry));
         break;
+      case 'guide':
+        guides.set(entry.path, object(entry));
+        break;
       case 'code':
         if (typeof entry.controller !== 'string' || typeof entry.file !== 'string') throw new Error(`${MANIFEST_NAME}: the source file ${entry.path} needs "controller" and "file".`);
         firmware.push({ partId: entry.controller, path: entry.file, content: read(entry.path) });
@@ -91,7 +97,9 @@ export function unpackProject(manifest: Manifest, read: (path: string) => string
       case 'image':
         if (!readBytes) throw new Error(`${entry.path} is a picture, and this reader takes text only.`);
         try {
-          pictures.set(entry.path, schematicImageDataUrl(readBytes(entry.path)));
+          const bytes = readBytes(entry.path);
+          if (entry.kind === 'project-cover') project.coverImageDataUrl = projectCoverDataUrl(bytes);
+          else pictures.set(entry.path, schematicImageDataUrl(bytes));
         } catch (e) {
           throw new Error(`Could not read ${entry.path}: ${(e as Error).message}`);
         }
@@ -122,5 +130,6 @@ export function unpackProject(manifest: Manifest, read: (path: string) => string
     look.imageDataUrl = image;
     delete look.image;
   }
+  for (const module of [...customModules, ...library]) unpackModuleGuides(module, guides, pictures);
   return { project: { ...project, motions, firmware, customModules }, library, assets };
 }

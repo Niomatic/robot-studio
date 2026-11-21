@@ -23,6 +23,7 @@ import { packageEntryOnDisk, type PackageEntryKind } from './package/entryPath';
 import { PackageFolder } from './package/PackageFolder';
 import { locateProject, newFolder, projectFile, stamp } from './package/locate';
 import { capturePackageSnapshot, readSavedPackage } from './package/snapshot';
+import { updateSectionViews } from './sectionView';
 
 const HISTORY_LIMIT = 200;
 
@@ -58,7 +59,7 @@ export class ProjectStore extends EventEmitter {
   packageModules: ModuleDef[] = [];
   /** Standard parts the open project brought in its own library that this app does not have. */
   carried: ModuleDef[] = [];
-  ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null, theme: 'dark', groups: {}, robotView: DEFAULT_ROBOT_VIEW };
+  ui: UiState = { workspace: 'assembly', selection: [], focus: null, playing: null, theme: 'dark', groups: {}, robotView: DEFAULT_ROBOT_VIEW, sectionViews: {} };
   activity: ActivityEntry[] = [];
 
   /** True when nothing had ever been saved in this data folder: a first run. */
@@ -539,7 +540,7 @@ export class ProjectStore extends EventEmitter {
     this.undoStacks.clear();
     this.redoStacks.clear();
     this.coalesce = null;
-    this.ui = { ...this.ui, selection: [], focus: null, playing: null, boardId: null, schematicSection: 'overview', schematicSheetId: null, schematicAssemblyId: null, schematicList: null };
+    this.ui = { ...this.ui, selection: [], focus: null, playing: null, sectionViews: {}, boardId: null, schematicSection: 'overview', schematicSheetId: null, schematicAssemblyId: null, schematicList: null };
     this.recoveryPending = false;
     const had = this.carried.length;
     this.carry(carried);
@@ -619,6 +620,7 @@ export class ProjectStore extends EventEmitter {
       theme: patch.theme === 'dark' || patch.theme === 'light' ? patch.theme : this.ui.theme,
       groups: patch.groups ? groupViews({ ...this.ui.groups, ...patch.groups }) : this.ui.groups,
       robotView: robotView({ ...DEFAULT_ROBOT_VIEW, ...this.ui.robotView }, patch.robotView),
+      sectionViews: updateSectionViews(this.project, this.ui.sectionViews, patch.sectionViews),
     };
     if (patch.theme || patch.robotView) this.writeState();
     this.emit('ui', this.ui, origin);
@@ -628,6 +630,10 @@ export class ProjectStore extends EventEmitter {
   /** Asks every open window to frame the whole robot (or the opened sub-assembly) in its 3D view. */
   requestFit(): void {
     this.emit('view', 'fit');
+  }
+
+  requestSectionLook(target: string, index: number): void {
+    this.emit('section-look', target, index);
   }
 
   log(entry: Omit<ActivityEntry, 'id' | 'time'>): void {

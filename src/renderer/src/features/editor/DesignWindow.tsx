@@ -5,6 +5,7 @@ import type { Feature, PlaneName, Sketch } from '@core/solid';
 import { moduleFeatures } from '@core/solidShape';
 import { TEMPLATES, TEMPLATE_MATERIALS } from '@core/templates';
 import type { Manufacturing, ModuleDef } from '@core/types';
+import { isDesign, viewKey } from '@core/windows';
 import { useKernelPreview } from '@/features/parts/PartPreview';
 import { StartingShapePicker } from '@/features/parts/StartingShapePicker';
 import { TemplateForm, type Design } from '@/features/parts/TemplateForm';
@@ -14,6 +15,7 @@ import { placePartInRobot } from '@/features/robot/fromParts';
 import { AnnotateButton } from '@/features/annotate/AnnotateButton';
 import { BackgroundWork } from '@/shell/BackgroundWork';
 import { historyScope, request, useApp } from '@/state/store';
+import { client } from '@/state/api';
 import { BLANK_PART, buildDraft, designId, templateDimensions, validateMaking } from './designDraft';
 import { partEdits } from './draftHistory';
 import { DesignToolbar, type DesignTab, type HoleKind } from './DesignToolbar';
@@ -378,6 +380,7 @@ function DesignEditor({ source, creating, onCreated }: { source: ModuleDef; crea
         referenceBody={preview.def} points={session.points} onPointsChange={(points) => sketch.update({ points })} onUndoPoint={sketch.undo}
         onChange={(value) => sketch.update({ value, tool: null, points: [] })} onToolChange={(tool) => sketch.update({ tool })} /></div>
         : <ModelViewport module={inspecting ? visibleModel : reference} preview={inspecting ? modelPreview : preview} name={working.name} locked={locked} laser={laser} onNewSketch={() => beginSketch()}
+          sectionTarget={isDesign(client.view) ? viewKey(client.view) : undefined}
           selection={inspecting && !warning ? { features: visibleFeatures, selected: pickedPath, topology, onSelect: pickFeature,
             onEdit: !locked && feature && selected !== null && feature.op !== 'step' ? editSelectedOnModel : undefined,
             onEditSketch: !locked && hasProfile(feature) ? () => previewFeature(feature, selected, undefined, undefined, true) : undefined } : undefined}

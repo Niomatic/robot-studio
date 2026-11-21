@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Studio · Project workspace mock-up</title>
+  <link rel="stylesheet" href="../src/renderer/src/styles/tokens.css">
+  <link rel="stylesheet" href="project-workspace-mockup/workspace.css">
+  <script defer src="project-workspace-mockup/sample.js"></script>
+  <script defer src="project-workspace-mockup/workspace.js"></script>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="brand"><span class="brand-mark" data-icon="Bot"></span><strong>Robot Studio</strong></div>
+    <nav class="places" aria-label="Workspaces">
+      <span data-icon="Box">Robot</span><span data-icon="Activity">Motion</span>
+      <span data-icon="Workflow">Schematic</span><span data-icon="CircuitBoard">PCB</span>
+      <span data-icon="CodeXml">Code</span><span data-icon="BrainCircuit">AI</span>
+      <span data-icon="Shapes">Parts</span><span data-icon="FolderOpen" aria-current="page">Project</span>
+      <span data-icon="Hammer">Build</span>
+    </nav>
+    <button class="button theme" id="theme" type="button" data-icon="Moon" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+  </header>
+
+  <div class="workspace">
+    <aside class="outline panel" aria-label="Project navigation">
+      <div class="outline-head">
+        <div class="outline-project"><span class="outline-mark" data-icon="FolderOpen"></span><div><strong id="outline-name">Hexapod H1</strong><small>Project</small></div></div>
+        <nav class="segment" aria-label="Project views">
+          <button type="button" data-mode="explorer" data-icon="FolderTree" aria-pressed="true">Explorer</button>
+          <button type="button" data-mode="git" data-icon="GitBranch" aria-pressed="false">Git</button>
+        </nav>
+      </div>
+      <div class="outline-body" id="explorer">
+        <h2 class="section-label">Project files</h2>
+        <div id="tree" class="tree"></div>
+      </div>
+      <div class="outline-body" id="git-nav" hidden>
+        <h2 class="section-label">Source control</h2>
+        <div id="git-tree" class="tree">
+          <button class="selected" type="button" data-git="setup" data-icon="GitBranch" aria-current="true">Git setup</button>
+        </div>
+      </div>
+      <footer class="outline-foot"><span data-icon="HardDrive"></span><span><strong>Project package</strong><small id="package-size"></small></span></footer>
+    </aside>
+
+    <main class="sheet panel" aria-label="Project workspace">
+      <header class="sheet-head">
+        <div class="head-mark" id="page-icon" data-icon="FileText"></div>
+        <div class="head-title"><h1 id="page-title" tabindex="-1">Project overview</h1><p id="page-path" class="mono">project.rsproj</p></div>
+        <nav class="segment preview-switch" id="preview-switch" aria-label="File view">
+          <button id="show-overview" type="button" data-view="overview" data-icon="LayoutDashboard" aria-pressed="true">Overview</button>
+          <button id="show-source" type="button" data-view="source" data-icon="CodeXml" aria-pressed="false">Source</button>
+        </nav>
+      </header>
+
+      <div class="sheet-body" id="sheet-body">
+        <div id="overview">
+          <section class="hero" aria-labelledby="project-title">
+            <div class="hero-details">
+              <div id="details">
+                <h2 id="project-title">Hexapod H1</h2>
+                <p id="description"></p>
+                <div class="hero-actions">
+                  <button id="edit" class="button primary" type="button" data-icon="Pencil">Edit details</button>
+                  <button class="button" type="button" data-demo="Open in Robot" data-icon="ArrowUpRight">Open in Robot</button>
+                </div>
+              </div>
+              <form id="edit-details" hidden>
+                <label for="title-field">Project title</label>
+                <input id="title-field" name="title" autocomplete="off" maxlength="120" required>
+                <label for="description-field">Description</label>
+                <textarea id="description-field" name="description" rows="5"></textarea>
+                <label for="projection-field">Drawing projection</label>
+                <select id="projection-field" name="projection"><option>First-angle</option><option>Third-angle</option></select>
+                <div class="hero-actions">
+                  <button class="button primary" type="submit" data-icon="Check">Save changes</button>
+                  <button id="cancel-edit" class="button" type="button">Cancel</button>
+                </div>
+              </form>
+              <dl class="facts" id="facts">
+                <div><dt>Created</dt><dd id="created"></dd></div>
+                <div><dt>Last changed</dt><dd id="updated"></dd></div>
+                <div><dt>Drawing projection</dt><dd id="projection"></dd></div>
+              </dl>
+            </div>
+            <figure class="cover">
+              <button id="cover-picker" type="button" class="cover-picker" aria-label="Replace project image" title="Replace project image">
+                <img id="cover" alt="Hexapod H1 3D model">
+                <span class="cover-action" data-icon="ImagePlus">Replace image</span>
+              </button>
+              <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              <figcaption>
+                <span id="cover-caption" data-icon="Box">3D render</span>
+                <button class="link" id="restore-cover" type="button" data-icon="RotateCcw" hidden>Use default</button>
+              </figcaption>
+              <p class="field-error" id="cover-error" role="alert" hidden></p>
+            </figure>
+          </section>
+          <div class="metrics" id="metrics" aria-label="Robot statistics"></div>
+          <div class="part-groups" id="part-groups"></div>
+          <section class="package" aria-labelledby="package-title">
+            <div class="section-heading"><h2 id="package-title" data-icon="PackageOpen">Package contents</h2><span id="package-count"></span></div>
+            <div class="package-grid" id="package-grid"></div>
+          </section>
+        </div>
+        <div id="file-overview" hidden></div>
+        <div id="source-view" hidden><p class="section-label">Sample file excerpt</p><pre id="source-text" class="mono"></pre></div>
+        <div id="git-view" hidden>
+          <section class="git-intro"><div class="head-mark" data-icon="GitBranch"></div><div><h2>Set up Git for this project</h2><p>Track revisions of the robot, its boards and its code in one repository.</p></div></section>
+          <ol class="git-steps">
+            <li><span data-icon="FolderGit2"></span><div><h3>Initialize repository</h3><p>Create a local repository in this project folder.</p></div><button class="button primary" data-demo="Initialize repository" type="button">Initialize Git</button></li>
+            <li><span data-icon="GitCommitHorizontal"></span><div><h3>Record the first revision</h3><p>Review the project files and create the initial commit.</p></div></li>
+            <li><span data-icon="CloudUpload"></span><div><h3>Connect a remote</h3><p>Choose where the project repository is shared.</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="dock panel" role="group" aria-label="Project tools">
+    <button type="button" data-demo="Open a project" data-icon="FolderOpen">Open…</button>
+    <button type="button" data-demo="Export the project" data-icon="PackageOpen">Export…</button>
+    <button type="button" data-demo="Reveal project folder" data-icon="FolderSearch">Folder</button>
+    <span class="dock-divider"></span>
+    <button type="button" data-demo="AI Annotate" class="annotate" data-icon="MessageSquarePlus">AI Annotate</button>
+  </div>
+  <div id="message" class="toast panel" role="status" hidden></div>
+</body>
+</html>

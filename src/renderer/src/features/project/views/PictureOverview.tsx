@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { boardById } from '@core/boards';
+import { MANIFEST_NAME } from '@core/package';
 import type { SchematicAppearance, SchematicAppearanceGroup } from '@core/schematicAppearance';
 import { useApp } from '@/state/store';
 import { Page, type OverviewProps } from './blocks';
@@ -10,10 +11,18 @@ function owner(id: string | undefined): { kind: string; id: string } | null {
   return id && at > 0 ? { kind: id.slice(0, at), id: id.slice(at + 1) } : null;
 }
 
-/** A picture of a part, a board or a group: the picture itself, whose it is, and where it is shown. */
-export function PictureOverview({ file }: OverviewProps) {
+/** A project cover or a schematic picture, with a link to the place that shows it. */
+export function PictureOverview({ file, go }: OverviewProps) {
   const project = useApp((s) => s.project)!;
   const setWorkspace = useApp((s) => s.setWorkspace);
+  if (file.kind === 'project-cover') return (
+    <Page>
+      {project.coverImageDataUrl
+        ? <img className="pv-picture" src={project.coverImageDataUrl} alt={`Project image for ${project.name}`} />
+        : <div className="pv-none">The project image was removed.</div>}
+      <div className="pv-actions"><button type="button" className="btn" onClick={() => go(MANIFEST_NAME)}>Project overview <ArrowUpRight size={13} /></button></div>
+    </Page>
+  );
   const of = owner(file.id);
   const part = of?.kind === 'part' ? project.parts.find((p) => p.id === of.id) : undefined;
   let look: SchematicAppearance | undefined;

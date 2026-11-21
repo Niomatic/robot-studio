@@ -21,12 +21,13 @@ const filePlaces = new Map<string, Workspace>([
   ['assembly', 'assembly'], ['mates', 'assembly'], ['wires', 'assembly'], ['motion', 'motion'],
   ['nets', 'schematic'], ['schematic', 'schematic'], ['pcb', 'pcb'], ['targets', 'build'],
   ['code', 'code'], ['controls', 'controls'], ['connections', 'controls'], ['extensions', 'build'],
-  ['extension-file', 'build'], ['ai', 'ai'], ['model-file', 'ai'], ['custom', 'mechanical'], ['library', 'mechanical'],
+  ['extension-file', 'build'], ['guide', 'build'], ['guide-image', 'build'],
+  ['ai', 'ai'], ['model-file', 'ai'], ['custom', 'mechanical'], ['library', 'mechanical'],
 ]);
 
 const folderPlaces = new Map<string, Workspace>([
   ['mechanical', 'assembly'], ['electrical', 'schematic'], ['code', 'code'], ['controls', 'controls'],
-  ['extensions', 'build'], ['ai', 'ai'], ['custom', 'mechanical'], ['library', 'mechanical'],
+  ['extensions', 'build'], ['guides', 'build'], ['ai', 'ai'], ['custom', 'mechanical'], ['library', 'mechanical'],
 ]);
 
 const under = (path: string, folder: string) => path === folder || path.startsWith(`${folder}/`);

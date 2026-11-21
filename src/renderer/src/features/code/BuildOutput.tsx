@@ -7,10 +7,11 @@ interface BuildOutputProps {
   partId: string;
   /** Jump to the place a compiler message points at. */
   onReveal(d: BuildDiagnostic): void;
+  autoScroll?: boolean;
 }
 
 /** Compiler messages and the raw toolchain log for one controller. Hidden until there is something to show. */
-export function BuildOutput({ partId, onReveal }: BuildOutputProps) {
+export function BuildOutput({ partId, onReveal, autoScroll = true }: BuildOutputProps) {
   const job = useApp((s) => s.firmware?.job ?? null);
   const result = useApp((s) => s.firmware?.results[partId]);
   const jobLog = useApp((s) => s.jobLog);
@@ -22,8 +23,8 @@ export function BuildOutput({ partId, onReveal }: BuildOutputProps) {
   const diagnostics = live ? [] : (result?.diagnostics ?? []);
 
   useEffect(() => {
-    if (live) end.current?.scrollIntoView({ block: 'end' });
-  }, [log, live]);
+    if (live && autoScroll) end.current?.scrollIntoView({ block: 'end' });
+  }, [log, live, autoScroll]);
 
   if (!live && !result) return null;
   return (

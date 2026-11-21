@@ -4,6 +4,7 @@ import { programSteps, type ProgramStep, type StepAction, type StepId, type Step
 import type { ModuleDef, PartInstance } from '@core/types';
 import { TextField } from '@/ui/TextField';
 import { dispatch, request, useApp } from '@/state/store';
+import { BuildProgramPanel } from './buildProgram/BuildProgramPanel';
 
 const ICON: Record<StepState, typeof Check> = { ok: Check, todo: Circle, blocked: Lock, running: Loader, error: CircleAlert, info: Info };
 
@@ -22,7 +23,7 @@ const attention = (steps: ProgramStep[]): StepId | null => (steps.find((s) => s.
  * The guided path from source code to a running board for one controller: what is
  * ready, what is missing, and the one button that moves it forward.
  */
-export function ProgramPanel({ part, def }: { part: PartInstance; def: ModuleDef }) {
+export function ProgramPanel({ part, def, variant }: { part: PartInstance; def: ModuleDef; variant?: 'build' }) {
   const firmware = useApp((s) => s.firmware);
   const steps = useMemo(() => (firmware ? programSteps(part, def, firmware) : []), [part, def, firmware]);
   const [focus, setFocus] = useState<StepId | null>(null);
@@ -38,6 +39,19 @@ export function ProgramPanel({ part, def }: { part: PartInstance; def: ModuleDef
   const canBuild = !busy && state('compile') !== undefined && state('compile') !== 'blocked';
   const canProgram = !busy && state('upload') !== undefined && state('upload') !== 'blocked';
   const run = (action: StepAction) => void request(RPC[action], { partId: part.id });
+
+  if (variant === 'build') {
+    return <BuildProgramPanel
+      partId={part.id}
+      steps={steps}
+      current={current}
+      busy={busy}
+      canProgram={canProgram}
+      connectionNote={def.programmable?.upload?.note}
+      target={<Target part={part} def={def} variant={variant} />}
+      run={run}
+    />;
+  }
 
   return (
     <div className="program">
@@ -86,24 +100,23 @@ export function ProgramPanel({ part, def }: { part: PartInstance; def: ModuleDef
 }
 
 /** Board variant and port of this controller; empty means "module default" / "find it for me". */
-function Target({ part, def }: { part: PartInstance; def: ModuleDef }) {
+function Target({ part, def, variant }: { part: PartInstance; def: ModuleDef; variant?: 'build' }) {
   const ports = useApp((s) => s.firmware?.toolchain.ports ?? []);
   const chosen = part.build?.port ?? '';
-  return (
-    <>
-      <label>Board</label>
-      <TextField allowEmpty className="input mono" value={part.build?.fqbn ?? ''} placeholder={def.programmable?.fqbn ?? 'package:arch:board'} onCommit={(fqbn) => void dispatch({ type: 'firmware.config', partId: part.id, fqbn: fqbn || null })} />
-      <label>Port</label>
-      <select className="input" value={chosen} onChange={(e) => void dispatch({ type: 'firmware.config', partId: part.id, port: e.target.value || null })}>
-        <option value="">Find the board automatically</option>
-        {chosen && !ports.some((p) => p.address === chosen) && <option value={chosen}>{chosen} (not connected)</option>}
-        {ports.map((p) => (
-          <option key={p.address} value={p.address}>
-            {p.address}
-            {p.board ? ` — ${p.board}` : p.label !== p.address ? ` — ${p.label}` : ''}
-          </option>
-        ))}
-      </select>
-    </>
+  const board = <TextField allowEmpty className="input mono" value={part.build?.fqbn ?? ''} placeholder={def.programmable?.fqbn ?? 'package:arch:board'} onCommit={(fqbn) => void dispatch({ type: 'firmware.config', partId: part.id, fqbn: fqbn || null })} />;
+  const port = (
+    <select className="input" value={chosen} onChange={(e) => void dispatch({ type: 'firmware.config', partId: part.id, port: e.target.value || null })}>
+      <option value="">Find the board automatically</option>
+      {chosen && !ports.some((p) => p.address === chosen) && <option value={chosen}>{chosen} (not connected)</option>}
+      {ports.map((p) => (
+        <option key={p.address} value={p.address}>
+          {p.address}
+          {p.board ? ` — ${p.board}` : p.label !== p.address ? ` — ${p.label}` : ''}
+        </option>
+      ))}
+    </select>
   );
+  return variant === 'build'
+    ? <><label><span>Board</span>{board}</label><label><span>Port</span>{port}</label></>
+    : <><label>Board</label>{board}<label>Port</label>{port}</>;
 }

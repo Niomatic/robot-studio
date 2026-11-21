@@ -154,20 +154,6 @@
 .board-thumb { display: block; width: 100%; height: 100%; padding: 18px; }
 .board-thumb .trace, .board-thumb .pad { cursor: default; }
 
-/* ── the project's own page ── */
-.pv-hero { display: grid; grid-template-columns: minmax(220px, 340px) minmax(0, 1fr); gap: 24px; align-items: center; }
-.pv-hero-pic {
-  position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; color: var(--text-3);
-  background: radial-gradient(60% 70% at 50% 58%, color-mix(in srgb, var(--accent) 10%, var(--bg-2)), var(--bg-2) 75%);
-}
-.pv-hero-pic img { width: 100%; height: 100%; object-fit: contain; }
-.pv-hero-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.pv-hero-text h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.015em; }
-.pv-hero-text p { margin: 0; max-width: 640px; color: var(--text-2); font-size: 13.5px; line-height: 1.6; }
-.pv-hero-text .pv-groupbar { max-width: 420px; height: 5px; }
-.project-tiles .tile-go { flex: none; color: var(--text-3); opacity: 0; transition: opacity 0.12s; }
-.tile-file:hover .tile-go { opacity: 1; }
-
 /* ── a part: in 3D on the left, its sheet on the right ── */
 .pv-part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); height: 100%; min-height: 0; }
 .pv-stage { position: relative; min-height: 320px; }
@@ -185,8 +171,6 @@
 @media (max-width: 1100px) {
   .pv-part { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(320px, 46vh) auto; height: auto; }
   .pv-sheet { --workspace-scroll-clearance: 0px; border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
-  .pv-hero { grid-template-columns: minmax(0, 1fr); }
-  .pv-hero-pic { max-width: 420px; }
   .pv-travel, .pv-meter { width: 90px; }
 }
 @media (max-width: 760px) {

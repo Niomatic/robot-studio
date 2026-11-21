@@ -25,7 +25,8 @@ import type { SettingSection, SettingValues } from '@core/settings';
 import type { PythonEnvironmentState } from '@core/pythonEnvironment';
 import { shared } from '@core/share';
 import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RobotPartsAction, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
-import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Vec3, Workspace } from '@core/types';
+import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, UiState, Vec3, Workspace } from '@core/types';
+import type { SectionView } from '@core/view/section';
 import { isDesign, isEditor, placeOf, showsPlace, viewKey, type CodeTarget, type StudioWindow, type WindowView } from '@core/windows';
 import type { SlicerState } from '@core/slicing';
 import type { ToolpathSource } from '@core/gcode';
@@ -117,6 +118,8 @@ interface AppState {
   groupView: Partial<Record<PartGroup, GroupView>>;
   /** How the robot is drawn in 3D: projection and display style (brief 135). The server keeps it, like the theme. */
   robotView: RobotView;
+  sectionViews: Record<string, SectionView>;
+  sectionLook: { target: string; index: number; sequence: number } | null;
   selection: string[];
   selectedNet: string | null;
   /** Sub-assembly selected as a whole (instead of individual parts). */
@@ -207,6 +210,8 @@ interface AppState {
   revealInRobot(partId: string): void;
   setGroupView(group: PartGroup, view: GroupView): void;
   setRobotView(patch: Partial<RobotView>): void;
+  setSectionView(target: string, next: SectionView): void;
+  clearSectionLook(sequence: number): void;
   select(ids: string[], additive?: boolean): void;
   selectNet(id: string | null): void;
   selectAssembly(id: string | null): void;
@@ -246,6 +251,8 @@ const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringif
 let lastSettingsPage: SettingsPage = 'general';
 /** Whether this page has had its first greeting: what happens only when the app starts happens then. */
 let greeted = false;
+let sectionLookSequence = 0;
+const sectionEdits = new Map<string, { next: SectionView; previous: SectionView | undefined }>();
 
 export const useApp = create<AppState>((set, get) => ({
   connected: false,
@@ -291,6 +298,8 @@ export const useApp = create<AppState>((set, get) => ({
   robotFromParts: null,
   groupView: {},
   robotView: DEFAULT_ROBOT_VIEW,
+  sectionViews: {},
+  sectionLook: null,
   selection: [],
   selectedNet: null,
   selectedAssembly: null,
@@ -446,6 +455,33 @@ export const useApp = create<AppState>((set, get) => ({
     set({ robotView: next });
     void client.call('ui.update', { robotView: patch }).catch(() => undefined);
   },
+  setSectionView(target, next) {
+    const { project, filePath, sectionViews } = get();
+    if (sameJson(sectionViews[target], next)) return;
+    const pending = sectionEdits.get(target);
+    const edit = { next, previous: pending ? pending.previous : sectionViews[target] };
+    sectionEdits.set(target, edit);
+    set({ sectionViews: { ...sectionViews, [target]: next } });
+    const settle = (confirmed?: SectionView) => {
+      const latest = sectionEdits.get(target);
+      if (!latest || get().filePath !== filePath || get().project?.id !== project?.id) return;
+      if (latest !== edit) {
+        if (confirmed) latest.previous = confirmed;
+        return;
+      }
+      sectionEdits.delete(target);
+      const adjusted = { ...get().sectionViews };
+      const value = confirmed ?? edit.previous;
+      if (value) adjusted[target] = value; else delete adjusted[target];
+      set((s) => ({ sectionViews: shared(s.sectionViews, adjusted) }));
+    };
+    void client.call<UiState>('ui.update', { sectionViews: { [target]: next }, sectionProjectId: project?.id })
+      .then((ui) => settle(ui.sectionViews?.[target]))
+      .catch((error: Error) => { settle(); get().toast('error', error.message); });
+  },
+  clearSectionLook(sequence) {
+    if (get().sectionLook?.sequence === sequence) set({ sectionLook: null });
+  },
   select(ids, additive = false) {
     const cur = get().selection;
     let next = ids;
@@ -582,6 +618,7 @@ client.onPush((msg) => {
   const s = useApp.getState();
   switch (msg.type) {
     case 'hello':
+      sectionEdits.clear();
       // The packages a person added make their parts here as they do on the server; a server from before libraries says none.
       setAddedLibraries(msg.libraryData ?? []);
       // The kinds of printer link the added add-ons bring are in effect here as they are on the server.
@@ -621,6 +658,8 @@ client.onPush((msg) => {
         groupView: msg.ui.groups ?? {},
         // A server from before this says nothing of it: the view it always drew.
         robotView: robotView(DEFAULT_ROBOT_VIEW, msg.ui.robotView),
+        sectionViews: msg.ui.sectionViews ?? {},
+        sectionLook: null,
         ...schematicNavigation(msg.project, msg.ui),
         // A server from before windows says nothing of them (in development the page can be newer than its server for a moment).
         windows: msg.windows ?? [],
@@ -634,6 +673,8 @@ client.onPush((msg) => {
       break;
     case 'project': {
       const project = adopt(s.project, msg.project);
+      const switched = s.filePath !== msg.filePath || s.project?.id !== project.id;
+      if (switched) sectionEdits.clear();
       const ids = new Set(project.parts.map((p) => p.id));
       const navigation = schematicNavigation(project, s.project?.id === project.id ? s : {});
       const touched = msg.origin === 'mcp' ? changedParts(s.project, project) : [];
@@ -647,7 +688,7 @@ client.onPush((msg) => {
         history: msg.history ?? {},
         filePath: msg.filePath,
         projectOrigin: msg.origin,
-        ...(s.filePath !== msg.filePath || s.project?.id !== project.id ? { robotFromParts: null } : {}),
+        ...(switched ? { robotFromParts: null, sectionViews: {}, sectionLook: null } : {}),
         selection,
         ...navigation,
         pcbView: pcbViewState(project, s.pcbView, undefined, navigation.boardId ?? undefined),
@@ -683,22 +724,28 @@ client.onPush((msg) => {
     case 'ui': {
       // What an agent sets goes to every window. What another window reports is shared too — the selection, the sheet,
       // the theme — all but the place: each window keeps its own (brief 115).
-      const shared = msg.from === 'window';
+      const otherWindow = msg.from === 'window';
       const navigation = s.project ? schematicNavigation(s.project, msg.ui) : null;
       const sameSelection = sameJson(s.selection, msg.ui.selection);
       const sameSheet = !!navigation && (Object.keys(navigation) as (keyof typeof navigation)[]).every((k) => navigation[k] === s[k]);
+      const sectionViews = { ...msg.ui.sectionViews };
+      for (const [target, edit] of sectionEdits) {
+        edit.previous = sectionViews[target];
+        sectionViews[target] = edit.next;
+      }
       useApp.setState({
         // An agent that shows a place takes the main window there, off its Home page.
-        ...(!shared && !client.view && msg.ui.workspace !== s.workspace ? { workspace: msg.ui.workspace, home: false, settingsPage: null } : {}),
+        ...(!otherWindow && !client.view && msg.ui.workspace !== s.workspace ? { workspace: msg.ui.workspace, home: false, settingsPage: null } : {}),
         ...(s.project && navigation ? { ...navigation, pcbView: pcbViewState(s.project, msg.ui.pcbView, undefined, msg.ui.boardId ?? undefined) } : {}),
         theme: msg.ui.theme,
         groupView: sameJson(s.groupView, msg.ui.groups ?? {}) ? s.groupView : (msg.ui.groups ?? {}),
         robotView: robotView(s.robotView, msg.ui.robotView),
+        sectionViews: shared(s.sectionViews, sectionViews),
         selection: sameSelection ? s.selection : msg.ui.selection,
         focusAssembly: ownFocus ? s.focusAssembly : msg.ui.focus,
         playingMotion: msg.ui.playing,
         // Another window's unrelated change (its theme, a group's eye) leaves what is picked here alone.
-        ...(shared && sameSelection && sameSheet ? {} : { selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) }),
+        ...(otherWindow && sameSelection && sameSheet ? {} : { selectedNet: null, ...(msg.ui.selection.length ? { selectedAssembly: null } : {}) }),
       });
       break;
     }
@@ -773,7 +820,8 @@ client.onPush((msg) => {
       break;
     }
     case 'view':
-      window.dispatchEvent(new CustomEvent('rs:fit'));
+      if (msg.action === 'fit') window.dispatchEvent(new CustomEvent('rs:fit'));
+      else useApp.setState({ sectionLook: { target: msg.target, index: msg.index, sequence: ++sectionLookSequence } });
       break;
   }
 });

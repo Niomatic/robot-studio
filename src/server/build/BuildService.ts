@@ -30,6 +30,7 @@ type Put = (step: BuildStepId | null, path: string, data: string | Uint8Array, e
 export class BuildService {
   private parent: string | null = null;
   private last: BuildExport | null = null;
+  private lastShoppingList: string | null = null;
   private running = false;
 
   constructor(private store: ProjectStore, private solids: SolidService, private board: BoardService, private firmware: FirmwareService, private exportsDir: string, private drawings: DrawingService, private boardFiles?: BoardFiles) {}
@@ -53,27 +54,39 @@ export class BuildService {
 
   /** Where the build goes from now on: inside this existing folder. */
   choose(parent: string): BuildState {
-    if (!isAbsolute(parent) || !existsSync(parent) || !statSync(parent).isDirectory()) throw new Error(`"${parent}" is not an existing folder. Give the full path of a folder; the build is written into a new folder inside it.`);
-    this.parent = resolve(parent);
+    this.parent = this.parentPath(parent);
     return this.state;
   }
 
-  async export(steps: BuildStepId[] = BUILD_STEPS, parent?: string): Promise<BuildExport> {
+  private parentPath(parent: string): string {
+    if (!isAbsolute(parent) || !existsSync(parent) || !statSync(parent).isDirectory()) throw new Error(`"${parent}" is not an existing folder. Give the full path of a folder; the build is written into a new folder inside it.`);
+    return resolve(parent);
+  }
+
+  async export(steps: BuildStepId[] = BUILD_STEPS, parent?: string, { rememberDestination = true } = {}): Promise<BuildExport> {
     if (this.running) throw new Error('The build is being written already. Wait until it finishes.');
-    if (parent) this.choose(parent);
+    const destination = parent ? this.parentPath(parent) : undefined;
+    if (destination && rememberDestination) this.parent = destination;
     this.running = true;
     try {
-      return await this.write(steps.length ? steps : BUILD_STEPS);
+      const done = await this.write(steps.length ? steps : BUILD_STEPS, this.folder(destination));
+      if (done.folder === this.folder()) this.last = done;
+      if (done.steps.includes('buy')) this.lastShoppingList = done.files.some((file) => file.step === 'buy') ? done.folder : null;
+      return done;
     } finally {
       this.running = false;
     }
   }
 
-  private async write(steps: BuildStepId[]): Promise<BuildExport> {
+  shoppingListFolder(folder: string): string {
+    if (folder !== this.lastShoppingList) throw new Error('This is not the destination of the latest shopping list export.');
+    return join(folder, STEP_FOLDER.buy);
+  }
+
+  private async write(steps: BuildStepId[], folder: string): Promise<BuildExport> {
     const started = Date.now();
     const { project, lookup } = this.store;
     const plan = buildPlan(project, lookup);
-    const folder = this.folder();
     const before = this.manifest(folder);
     mkdirSync(folder, { recursive: true });
 
@@ -115,8 +128,7 @@ export class BuildService {
     }
     put(null, README, readmeText(plan, today()));
     const files = [...old.filter((f) => f.step && !steps.includes(f.step)), ...written];
-    this.last = { folder, steps, files, warnings, finishedAt: record(files), ms: Date.now() - started };
-    return this.last;
+    return { folder, steps, files, warnings, finishedAt: record(files), ms: Date.now() - started };
   }
 
   /** The files of each step asked for. */

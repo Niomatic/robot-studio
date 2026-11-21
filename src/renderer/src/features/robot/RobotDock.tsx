@@ -8,6 +8,8 @@ import type { Mover } from '@/features/robot/mover';
 import { useSetting } from '@/state/settings';
 import { cancelPartPlacement } from '@/features/robot/fromParts';
 import { WorkspaceDock } from '@/ui/WorkspaceDock';
+import { SectionButton } from '@/three/section/SectionTools';
+import type { SectionControls } from '@/three/section/useSectionView';
 
 /**
  * The few tools of the 3D view, in one row under the robot. Only what the moment needs:
@@ -19,7 +21,10 @@ import { WorkspaceDock } from '@/ui/WorkspaceDock';
  * No line of text: it took room, and the dock jumped as it changed (brief 81).
  * A view of a piece of the robot (`scope`, brief 175) has no control mode, and a part by itself only Pick faces and Fit.
  */
-export function RobotDock({ mover, onFit, scope, placing }: { mover: Mover; onFit(): void; scope?: RobotScope; placing?: { name: string; ready: boolean } }) {
+export function RobotDock({ mover, onFit, scope, placing, section, canSection }: {
+  mover: Mover; onFit(): void; scope?: RobotScope; placing?: { name: string; ready: boolean };
+  section: SectionControls; canSection: boolean;
+}) {
   const hasMates = useApp((s) => s.project!.mates.length > 0);
   const motion = useApp((s) => s.workspace === 'motion');
   const selection = useApp((s) => s.selection);
@@ -77,6 +82,7 @@ export function RobotDock({ mover, onFit, scope, placing }: { mover: Mover; onFi
         <button className="tool" title="Fit the view (F)" onClick={onFit}>
           <Scan size={15} /> Fit
         </button>
+        <SectionButton section={section} className={`tool ${section.settings.enabled ? 'on' : ''}`} disabled={!canSection} />
         {(mover.kind === 'group' || picked) && <span className="sep" />}
         {mover.kind === 'group' && (
           <>

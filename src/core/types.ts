@@ -7,6 +7,7 @@
 
 import type { DrawingSetup } from './drawing/setup';
 import type { MakingGuideRef } from './makingGuides';
+import type { PartPurchase } from './purchases';
 import type { ComputeProfile } from './compute';
 import type { TrainingRun } from './ai/training';
 import type { LearningTask } from './ai/tasks';
@@ -40,6 +41,7 @@ import type { PcbOutline } from './pcbOutline';
 import type { PcbUnits } from './pcbUnits';
 import type { PcbViewSettings } from './pcbView';
 import type { RobotView } from './robotView';
+import type { SectionView } from './view/section';
 import type { PcbFootprint } from './pcbFootprint';
 import type { SchematicErcSettings } from './schematicErcSettings';
 import type { SchematicBus } from './schematicBuses';
@@ -803,6 +805,8 @@ export interface Project {
   id: string;
   name: string;
   description: string;
+  /** A custom Overview image. The package keeps its bytes under assets/. */
+  coverImageDataUrl?: string;
   customModules: ModuleDef[];
   assemblies: Assembly[];
   parts: PartInstance[];
@@ -829,6 +833,8 @@ export interface Project {
   aiTasks?: LearningTask[];
   /** How the robot is put together, step by step, as its designer wrote it (brief 174); absent = only the outline the design gives. */
   assemblySteps?: AssemblyStep[];
+  /** Optional procurement references and estimates for bought modules, scoped to this project. */
+  purchases?: PartPurchase[];
   pcb: Pcb;
   /** Optional for old projects. First-board metadata does not duplicate Project.pcb. */
   boards?: Board[];
@@ -920,6 +926,8 @@ export interface UiState {
   groups: Partial<Record<PartGroup, GroupView>>;
   /** How the robot is drawn in the 3D view: projection and display style (brief 135); remembered across restarts. */
   robotView?: Partial<RobotView>;
+  /** Temporary 3D inspection settings, keyed by mechanical viewport. */
+  sectionViews?: Record<string, SectionView>;
 }
 
 /** The tool windows of the Code place (brief 116), as agents name them. */

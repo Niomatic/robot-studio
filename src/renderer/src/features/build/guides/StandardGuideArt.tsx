@@ -5,10 +5,10 @@ import { MountGuideArt } from './art/MountGuideArt';
 import { SheetBendArt } from './art/SheetBendArt';
 import './standardGuideArt.css';
 
-export function StandardGuideArt({ id, phase, playing }: { id: MakingGuideId; phase: number; playing: boolean }) {
+export function StandardGuideArt({ id, phase, playing, still = false }: { id: MakingGuideId; phase: number; playing: boolean; still?: boolean }) {
   const uid = useId();
   const paints = Object.fromEntries(['field', 'grid', 'steel', 'brass', 'section', 'printed'].map((part) => [`--guide-${part}`, `url(#${uid}-${part})`])) as CSSProperties;
-  return <svg className={`making-guide-art${playing ? ' is-playing' : ''}`} viewBox={`0 0 ${SVG_GUIDE_WIDTH} ${SVG_GUIDE_HEIGHT}`} aria-hidden="true" style={paints}>
+  return <svg className={`making-guide-art${playing ? ' is-playing' : ''}${still ? ' is-still' : ''}`} viewBox={`0 0 ${SVG_GUIDE_WIDTH} ${SVG_GUIDE_HEIGHT}`} aria-hidden="true" style={paints}>
     <defs>
       <radialGradient id={`${uid}-field`} cx="50%" cy="43%" r="68%"><stop className="guide-field-light" /><stop offset="100%" className="guide-field-dark" /></radialGradient>
       <pattern id={`${uid}-grid`} width="10" height="10" patternUnits="userSpaceOnUse"><path className="guide-grid-line" d="M 10 0 H 0 V 10" /></pattern>

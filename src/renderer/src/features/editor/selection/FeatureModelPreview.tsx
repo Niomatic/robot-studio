@@ -1,8 +1,10 @@
 import { MousePointer2, Pencil, PencilRuler } from 'lucide-react';
 import { useMemo, useState, type ComponentProps } from 'react';
 import type { Topology } from '@core/solid';
+import type { SectionReference } from '@core/view/section';
 import type { ModuleDef, Vec3 } from '@core/types';
 import { MeasuredPartPreview } from '@/features/parts/PartPreview';
+import { useApp } from '@/state/store';
 import { useSolid } from '@/three/solidMesh';
 import { faceOfTriangle } from '@/three/topology';
 import { faceSharesGeometry, featureAtPath } from '../historyOutline';
@@ -13,10 +15,10 @@ import { facesForFeature, featureLabel, type ModelSelection } from './featureFac
 import { sharedFaceTarget } from './sharedFaceTarget';
 
 type FaceHit = { topology: Topology; face: number; owner: number[] };
-type Props = Pick<ComponentProps<typeof MeasuredPartPreview>, 'preview' | 'view' | 'children'>;
+type Props = Pick<ComponentProps<typeof MeasuredPartPreview>, 'preview' | 'view' | 'children' | 'section'>;
 
-export function FeatureModelPreview({ module, selection, children, preview, view }: Props & {
-  module: ModuleDef; selection: ModelSelection;
+export function FeatureModelPreview({ module, selection, children, preview, view, section, pickSectionFace }: Props & {
+  module: ModuleDef; selection: ModelSelection; pickSectionFace?: (face: SectionReference) => void;
 }) {
   const solid = useSolid(preview.def ?? module);
   const { selected, features, onSelect } = selection;
@@ -57,18 +59,25 @@ export function FeatureModelPreview({ module, selection, children, preview, view
     onSelect(owner);
   }
   return <>
-    <MeasuredPartPreview preview={preview} view={view} gridAtBase showPorts={!selected?.length}
-      onPickSurface={topology ? (point, _normal, triangle) => pickFace(faceOfTriangle(topology, triangle), point) : undefined}
+    <MeasuredPartPreview preview={preview} view={view} section={section} gridAtBase showPorts={!selected?.length}
+      onPickSurface={topology ? (point, _normal, triangle) => {
+        const index = faceOfTriangle(topology, triangle);
+        const face = topology.faces[index];
+        if (pickSectionFace) {
+          if (face?.kind === 'plane') pickSectionFace({ origin: face.center, normal: face.axis });
+          else useApp.getState().toast('info', 'Choose a flat face for the section plane.');
+        } else pickFace(index, point);
+      } : undefined}
       onHoverSurface={topology ? (point, _normal, triangle) => hoverFace(faceOfTriangle(topology, triangle), point) : undefined}
       onLeaveSurface={() => hoverFace(null)}
-      onPickBackground={topology ? () => { setPicked(null); hoverFace(null); onSelect(null); } : undefined}>
-      {solid && topology && <>
-        <BoreRimTargets solid={solid} topology={topology} onHover={hoverFace} onPick={pickFace} />
+      onPickBackground={topology && !pickSectionFace ? () => { setPicked(null); hoverFace(null); onSelect(null); } : undefined}
+      modelOverlay={solid && topology && <>
+        {!pickSectionFace && <BoreRimTargets solid={solid} topology={topology} onHover={hoverFace} onPick={pickFace} />}
         <FeatureHighlight solid={solid} topology={topology} faces={marks.strong} />
         <FeatureHighlight solid={solid} topology={topology} faces={marks.shared} tone="shared" />
         <FeatureHighlight solid={solid} topology={topology} faces={hoverFaces} tone="hover" />
-        {operation?.op === 'hole' && <BoreLocations topology={topology} faces={selectedFaces} />}
-      </>}
+        {!section?.settings.enabled && operation?.op === 'hole' && <BoreLocations topology={topology} faces={selectedFaces} />}
+      </>}>
       {children}
     </MeasuredPartPreview>
     {(selectionLabel || hoveredPath) && <div className="cad-model-selection" data-selected={selectionLabel ? true : undefined} data-hovered={hoveredPath ? true : undefined}>

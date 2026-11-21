@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BUILD_STEPS, buildPlan, stepStatus, type BuildExport, type BuildState, type BuildStepId, type StepStatus } from '@core/build';
+import { BUILD_STEPS, buildPlan, stepStatus, type BuildExport, type BuildState, type BuildStepId, type ShoppingListExport, type StepStatus } from '@core/build';
+import { client } from '@/state/api';
 import { request, useApp, useIssues, useLookup } from '@/state/store';
 import { useWorkshop } from './workshop/useWorkshop';
 
@@ -21,6 +22,7 @@ export interface BuildFolder {
   /** The steps being written right now. */
   busy: BuildStepId[] | null;
   write(steps: BuildStepId[]): Promise<void>;
+  saveShoppingList(chooseLocation: boolean): Promise<ShoppingListExport | null>;
   choose(): Promise<void>;
   reveal(): void;
 }
@@ -28,6 +30,7 @@ export interface BuildFolder {
 /** Where the build is written, writing it, and what the last export wrote. */
 export function useBuildFolder(): BuildFolder {
   const robot = useApp((s) => s.project!.name);
+  const projectId = useApp((s) => s.project!.id);
   const toast = useApp((s) => s.toast);
   const [state, setState] = useState<BuildState | null>(null);
   const [busy, setBusy] = useState<BuildStepId[] | null>(null);
@@ -36,7 +39,7 @@ export function useBuildFolder(): BuildFolder {
   // The folder is named after the robot: ask again when the robot is renamed.
   useEffect(() => {
     void refresh();
-  }, [refresh, robot]);
+  }, [refresh, robot, projectId]);
 
   const write = async (steps: BuildStepId[]) => {
     setBusy(steps);
@@ -53,7 +56,19 @@ export function useBuildFolder(): BuildFolder {
     if (r && 'folder' in r) setState(r);
   };
 
-  return { state, busy, write, choose, reveal: () => void request('build.reveal') };
+  const saveShoppingList = async (chooseLocation: boolean) => {
+    setBusy(['buy']);
+    try {
+      const result = await client.call<ShoppingListExport | { cancelled: true }>('build.exportShoppingList', { chooseLocation, projectId });
+      if ('cancelled' in result) return null;
+      await refresh();
+      return result;
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return { state, busy, write, saveShoppingList, choose, reveal: () => void request('build.reveal') };
 }
 
 /** Prints a page of HTML through the window's own print dialog (which can also save it as a PDF). */

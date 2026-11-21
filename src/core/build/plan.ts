@@ -1,6 +1,7 @@
 import { buildBom } from '../checks';
 import { appGroups } from '../extensions';
 import { moduleGroup } from '../groups';
+import type { PurchaseDetails } from '../purchases';
 import { isRouted } from '../routes';
 import type { Extension, ExtensionPlatform, ModuleLookup, PartGroup, Project } from '../types';
 import { wireFacts, wireFrame } from '../wires';
@@ -28,6 +29,7 @@ export interface BuyLine {
   refs: string[];
   manufacturer?: string;
   standard?: string;
+  purchase?: PurchaseDetails;
 }
 
 /** A kind of wire as a cut list: how many pieces, each one's length. */
@@ -37,6 +39,8 @@ export interface WireCut {
   refs: string[];
   lengths_mm: number[];
   total_mm: number;
+  /** The estimate, when present, is per metre of stock. */
+  purchase?: PurchaseDetails;
 }
 
 export interface BuildPlan {
@@ -66,11 +70,13 @@ export function buildPlan(project: Project, lookup: ModuleLookup): BuildPlan {
   const bom = buildBom(project, lookup);
   const buy: BuyLine[] = [];
   const wireKinds = new Set<string>();
+  const purchases = new Map(project.purchases?.map(({ moduleId, ...details }) => [moduleId, details]));
   for (const line of bom) {
     const def = lookup(line.moduleId);
     if (line.sourcing === 'make' && line.manufacturing) continue;
     if (moduleGroup(def) === 'wiring') wireKinds.add(line.moduleId);
     else {
+      const purchase = purchases.get(line.moduleId);
       buy.push({
         moduleId: line.moduleId,
         name: line.name,
@@ -79,6 +85,7 @@ export function buildPlan(project: Project, lookup: ModuleLookup): BuildPlan {
         refs: line.refs,
         ...(def?.manufacturer ? { manufacturer: def.manufacturer } : {}),
         ...(def?.standard ? { standard: def.standard } : {}),
+        ...(purchase ? { purchase } : {}),
       });
     }
   }
@@ -88,7 +95,7 @@ export function buildPlan(project: Project, lookup: ModuleLookup): BuildPlan {
     robot: project.name,
     slug: slug(project.name),
     buy,
-    wires: wireCuts(project, lookup, wireKinds),
+    wires: wireCuts(project, lookup, wireKinds, purchases),
     ...makePlan(bom, lookup),
     ...boardPlans(project, lookup),
     assembly: assemblyPlan(project, lookup),
@@ -97,13 +104,14 @@ export function buildPlan(project: Project, lookup: ModuleLookup): BuildPlan {
 }
 
 /** Wires are bought by the metre and cut: each piece as long as the wire is in the design. */
-function wireCuts(project: Project, lookup: ModuleLookup, kinds: Set<string>): WireCut[] {
+function wireCuts(project: Project, lookup: ModuleLookup, kinds: Set<string>, purchases: ReadonlyMap<string, PurchaseDetails>): WireCut[] {
   const wires = project.parts.filter((p) => kinds.has(p.moduleId));
   if (!wires.length) return [];
   const frame = wireFrame(project, lookup);
   const cuts = new Map<string, WireCut>();
   for (const part of wires) {
-    const cut = cuts.get(part.moduleId) ?? { moduleId: part.moduleId, name: lookup(part.moduleId)?.name ?? part.moduleId, refs: [], lengths_mm: [], total_mm: 0 };
+    const purchase = purchases.get(part.moduleId);
+    const cut = cuts.get(part.moduleId) ?? { moduleId: part.moduleId, name: lookup(part.moduleId)?.name ?? part.moduleId, refs: [], lengths_mm: [], total_mm: 0, ...(purchase ? { purchase } : {}) };
     const length = isRouted(part) ? Math.round(wireFacts(project, lookup, part, frame).length_mm) : 0;
     cut.refs.push(part.id);
     cut.lengths_mm.push(length);

@@ -14,7 +14,6 @@ import './views/views.css';
 
 /** File types as they are shown in the preview. */
 const LABELS: Record<string, string> = {
-  manifest: 'Project manifest',
   assembly: 'Assembly',
   mates: 'Mates and joints',
   wires: 'Wires',
@@ -31,6 +30,9 @@ const LABELS: Record<string, string> = {
   ai: 'AI models',
   'model-file': 'File of an AI model',
   custom: 'Custom part',
+  guide: 'Build guide',
+  'guide-image': 'Guide image',
+  'project-cover': 'Project image',
   library: 'Standard part',
   model: 'Imported model',
 };
@@ -54,8 +56,8 @@ export function FilePreview({ file, listing, root, onSelect }: FilePreviewProps)
 
   const destination = explorerDestination(fileEntry(file), project);
   const overview = overviewOf(file, file.holds === 'module' && file.id ? lookup(file.id) : undefined, root);
-  // An imported model has no text; a file of an app has when it is one a person can read.
-  const hasSource = file.holds !== 'asset' && (file.holds !== 'file' || isTextFile(file.path));
+  const manifest = file.kind === 'manifest';
+  const hasSource = file.holds !== 'asset' && file.holds !== 'image' && (file.holds !== 'file' || isTextFile(file.path));
   const showSource = (line?: number) => {
     setTab('source');
     if (line) setReveal({ line, nonce: Date.now() });
@@ -75,12 +77,12 @@ export function FilePreview({ file, listing, root, onSelect }: FilePreviewProps)
           <FileIcon kind={file.kind} size={18} />
         </div>
         <div className="file-head-text">
-          <div className="file-title">{file.title}</div>
+          <h1 className="file-title" tabIndex={-1}>{manifest ? 'Project overview' : file.title}</h1>
           <div className="file-sub">
-            <span className="file-kind">{Object.hasOwn(LABELS, file.kind) ? LABELS[file.kind] : 'Project data'}</span>
-            {file.summary && <span>{file.summary}</span>}
+            {!manifest && <span className="file-kind">{Object.hasOwn(LABELS, file.kind) ? LABELS[file.kind] : 'Project data'}</span>}
+            {!manifest && file.summary && <span>{file.summary}</span>}
             <span className="file-path mono" title={`${listing.folder}/${file.path}`}>
-              {file.path} · {formatBytes(file.bytes)}
+              {manifest ? file.path : `${file.path} · ${formatBytes(file.bytes)}`}
             </span>
           </div>
         </div>

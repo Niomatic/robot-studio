@@ -3,11 +3,14 @@ import { modelPath } from '../ai/models';
 import type { AiModel } from '../ai/types';
 import { taskFolder, type LearningTask } from '../ai/tasks';
 import { joints } from '../joints';
+import { BITMAP_IMAGE_EXTENSION } from '../bitmapImage';
+import { projectCoverBytes } from '../projectCover';
 import { SCHEMATIC_IMAGE_EXTENSION, schematicImageBytes } from '../schematicAppearanceImage';
 import { motionDuration } from '../motion';
 import { stepAssets } from '../solid';
 import { CATEGORY_LABEL, PROCESS_LABEL, type Extension, type ModuleDef, type Project } from '../types';
 import { PACKAGE_FORMAT, fileName, toJson, type Manifest, type Package, type PackageEntry } from './format';
+import { packModuleGuides } from './guides';
 
 export interface PackInput {
   project: Project;
@@ -26,7 +29,7 @@ const count = (n: number, one: string, many = `${one}s`): string => `${n} ${n ==
  * can grow without leaving older packages behind.
  */
 export function packProject({ project, library, generator }: PackInput): Package {
-  const { format, id, name, description, createdAt, updatedAt, parts, motions, firmware, customModules, ...rest } = project as Project & Record<string, unknown>;
+  const { format, id, name, description, coverImageDataUrl, createdAt, updatedAt, parts, motions, firmware, customModules, ...rest } = project as Project & Record<string, unknown>;
   const files: PackageEntry[] = [];
   const texts: Record<string, string> = {};
   // Two things never share a file — not even on a disk that takes "Main.ino" and "main.ino" for one: the second is numbered.
@@ -167,12 +170,13 @@ export function packProject({ project, library, generator }: PackInput): Package
 
   // ── modules: the designs of this project, then its copy of the standard parts it uses ──
   const assets = new Map<string, string>();
+  const guideFolders = new Set<string>();
   const module = (def: ModuleDef, scope: 'project' | 'library') => {
     const { source: _source, ...json } = def;
     const made = def.manufacturing;
     const path = made ? `custom/${fileName(def.id)}.json` : `library/${def.category}/${fileName(def.id)}.json`;
     const summary = made ? [PROCESS_LABEL[made.process], made.material].filter(Boolean).join(' · ') : CATEGORY_LABEL[def.category];
-    add({ path, holds: 'module', kind: made ? 'custom' : 'library', title: def.name, summary, id: def.id, scope }, toJson(json));
+    add({ path, holds: 'module', kind: made ? 'custom' : 'library', title: def.name, summary, id: def.id, scope }, toJson(packModuleGuides(json, guideFolders, add, binaries)));
     for (const asset of stepAssets(def.solid?.features ?? [])) if (!assets.has(asset)) assets.set(asset, typeof def.specs.source_file === 'string' ? def.specs.source_file : asset);
   };
   for (const def of customModules) module(def, 'project');
@@ -180,6 +184,11 @@ export function packProject({ project, library, generator }: PackInput): Package
   for (const def of library) if (!own.has(def.id)) module(def, 'library');
 
   // ── assets ──
+  if (coverImageDataUrl) {
+    const { bytes, type } = projectCoverBytes(coverImageDataUrl);
+    const path = add({ path: `assets/cover.${BITMAP_IMAGE_EXTENSION[type]}`, holds: 'image', kind: 'project-cover', title: 'Project cover' });
+    binaries[path] = bytes;
+  }
   for (const [asset, title] of assets) add({ path: `assets/models/${asset}`, holds: 'asset', kind: 'model', title });
 
   const manifest: Manifest = {

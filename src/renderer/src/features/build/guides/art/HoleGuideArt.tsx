@@ -10,8 +10,8 @@ const thread: Profile = [[9, 102], [9, 105], ...[106, 113, 120, 127, 134, 141].f
 
 const holes = {
   'drill-hole': { before: [], after: straight(11), travel: 55, tool: 'Twist drill', setup: 'Spot mark', finish: 'Through hole', focus: [171, 119] },
-  'tap-hole': { before: pilot, after: thread, travel: 53, tool: 'Cutting tap', setup: 'Tap drill hole', finish: 'Internal thread', focus: [174, 127] },
-  'ream-hole': { before: pilot, after: straight(12), travel: 54, tool: 'Fluted reamer', setup: 'Predrilled hole', finish: 'Finished wall', focus: [172, 127] },
+  'tap-hole': { before: pilot, after: thread, travel: 56, tool: 'Cutting tap', setup: 'Tap drill hole', finish: 'Internal thread', focus: [174, 127] },
+  'ream-hole': { before: pilot, after: straight(12), travel: 57, tool: 'Fluted reamer', setup: 'Predrilled hole', finish: 'Finished wall', focus: [172, 127] },
   'bore-hole': { before: straight(18), after: straight(25), travel: 51, tool: 'Boring bar', setup: 'Existing hole', finish: 'Enlarged bore', focus: [185, 127] },
   countersink: { before: pilot, after: [[23, 102], [10, 116], [10, 144]], travel: 29, tool: 'Cone cutter', setup: 'Through hole', finish: 'Tapered seat', focus: [178, 108] },
   counterbore: { before: pilot, after: [[23, 102], [23, 121], [10, 121], [10, 144]], travel: 24, tool: 'Piloted cutter', setup: 'Pilot hole', finish: 'Flat seat', focus: [180, 121] },

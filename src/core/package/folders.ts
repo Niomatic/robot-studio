@@ -13,6 +13,7 @@ export const FOLDERS: Record<string, { label: string; what: string }> = {
   'ai/models': { label: 'Models', what: 'The files of each model — its weights and configuration — one folder per model.' },
   extensions: { label: 'Apps & tools', what: 'Extensions: programs made for this robot that run on a computer, not on its boards — a control panel, the installer of one board, a script that builds its system image. Each in a folder of its own, kept as it is.' },
   custom: { label: 'Custom parts', what: 'Parts designed for this robot and made: their features, material and process.' },
+  guides: { label: 'Build guides', what: 'Guides and pictures for this robot’s manufacturing steps, by module and step.' },
   library: { label: 'Library', what: 'The standard parts this robot uses, bought: a copy of each, so the project opens anywhere.' },
   assets: { label: 'Assets', what: 'Files other files refer to.' },
   'assets/models': { label: 'Models', what: 'Geometry imported from STEP files.' },

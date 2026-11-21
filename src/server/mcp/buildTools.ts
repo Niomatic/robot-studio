@@ -1,20 +1,32 @@
 import { z } from 'zod';
-import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardFiles, boardPhases, bringUp, buildPlan, makeGroupTitle, makeIssues, plannedFiles, refRanges, shopMachines, solderGroups, stepLine, stepStatus, unfitted, type BuildStepId, type KitLine } from '@core/build';
+import { BOARD_PHASES, BUILD_STEPS, ROUTE_LABEL, benchTools, boardFiles, boardPhases, bringUp, buildPlan, makeGroupTitle, makeIssues, plannedFiles, purchaseTotals, refRanges, shopMachines, solderGroups, stepLine, stepStatus, unfitted, type BuildStepId, type KitLine } from '@core/build';
 import { MAX_ASSEMBLY_STEPS } from '@core/commands/assemblySteps';
 import { extensionSummary } from '@core/commands/extensions';
 import { PLATFORM_INFO } from '@core/extensions';
 import { MAKING_OP, MAKING_OPS } from '@core/making';
-import { STANDARD_MAKING_GUIDES } from '@core/makingGuides';
+import { STANDARD_MAKING_GUIDES, type MakingGuideRef } from '@core/makingGuides';
 import { GUIDED_SHOPS, processGuide } from '@core/processGuides';
 import { SHOPS, SHOP_INFO, type Shop } from '@core/shops';
 import { materialSettingText } from '@core/materialSettings';
 import { EMPTY_WORKSHOP, calibrationText, compensation } from '@core/workshop';
 import type { McpContext, ToolRegistrar } from '../mcp';
+import { makingGuideSchema } from './makingGuideSchema';
 
 const step = z.enum(BUILD_STEPS as [BuildStepId, ...BuildStepId[]]);
 const shop = z.enum(SHOPS as [Shop, ...Shop[]]);
 
 const kit = (lines: KitLine[]) => lines.map((k) => ({ quantity: k.quantity, name: k.name, module: k.moduleId, parts: refRanges(k.refs), made: k.made, ...(k.fastener ? { fastener: true } : {}) }));
+
+function guideSummary(guide?: MakingGuideRef) {
+  if (!guide?.details) return guide;
+  return {
+    ...guide,
+    details: guide.details.map(({ images, ...detail }) => ({
+      ...detail,
+      ...(images && { images: images.map(({ alt, caption }) => ({ alt, caption })) }),
+    })),
+  };
+}
 
 /** MCP tools for the Build place: what it takes to build the robot, the rules of each shop, the assembly steps, and writing the build folder. */
 export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
@@ -24,7 +36,7 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
     'get_build_plan',
     {
       description:
-        'What it takes to build the robot, in the order it is done — read from the design, the same as the Build place shows: (1) buy: the standard parts by standard group and the wire as a cut list; (2) make: the custom parts by shop (3D printing, laser cutting, CNC milling, CNC turning, sheet metal) and material — each with its size, its route step by step, its threads and fits and the files it is written as — the bench work done after the machines with the tools it takes, what the parts still leave unsaid or ask of their shop that it cannot do, and every circuit board through its three phases — order (is it ready for a board house), assemble (what is soldered on, in the order it is soldered, and the page that shows what goes where) and test (its rails, its test points and the bring-up checklist); (3) program: every controller — on which board, or a bought board — and how its program gets onto it; (4) assemble: the steps written for it (set_assembly_steps) and the kit of every sub-assembly in the order they are built, and the parts no step fits yet; (5) apps: the apps and tools made for this robot, by where they run. Each step has a state (ready / todo / none) and a sentence. Also the build folder and the files export_build writes.',
+        'What it takes to build the robot, in the order it is done — read from the design, the same as the Build place shows: (1) buy: the standard parts by standard group and the wire as a cut list, with any purchase links and approximate prices recorded by set_purchase_details, plus cost totals in each original currency and the number of lines without prices; (2) make: the custom parts by shop (3D printing, laser cutting, CNC milling, CNC turning, sheet metal) and material — each with its size, its route step by step, its threads and fits and the files it is written as — the bench work done after the machines with the tools it takes, what the parts still leave unsaid or ask of their shop that it cannot do, and every circuit board through its three phases — order (is it ready for a board house), assemble (what is soldered on, in the order it is soldered, and the page that shows what goes where) and test (its rails, its test points and the bring-up checklist); (3) program: every controller — on which board, or a bought board — and how its program gets onto it; (4) assemble: the steps written for it (set_assembly_steps) and the kit of every sub-assembly in the order they are built, and the parts no step fits yet; (5) apps: the apps and tools made for this robot, by where they run. Each step has a state (ready / todo / none) and a sentence. Also the build folder and the files export_build writes.',
     },
     () => {
       const { project, lookup } = store;
@@ -40,8 +52,9 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
         folder: build.state.folder,
         buy: {
           ...status('buy'),
-          lines: plan.buy.map((l) => ({ group: l.group, quantity: l.quantity, name: l.name, module: l.moduleId, where: refRanges(l.refs) })),
-          wires: plan.wires.map((w) => ({ name: w.name, module: w.moduleId, pieces: w.lengths_mm.length, lengths_mm: w.lengths_mm, total_m: Math.round(w.total_mm) / 1000 })),
+          cost: purchaseTotals(plan),
+          lines: plan.buy.map((l) => ({ group: l.group, quantity: l.quantity, name: l.name, module: l.moduleId, where: refRanges(l.refs), ...(l.purchase ? { purchase: l.purchase } : {}) })),
+          wires: plan.wires.map((w) => ({ name: w.name, module: w.moduleId, pieces: w.lengths_mm.length, lengths_mm: w.lengths_mm, total_m: Math.round(w.total_mm) / 1000, ...(w.purchase ? { purchase: w.purchase } : {}) })),
         },
         make: {
           ...status('make'),
@@ -51,9 +64,9 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
             machine: SHOP_INFO[g.shop].machine,
             pieces: g.pieces,
             mass_g: g.mass_g,
-            parts: g.items.map((i) => ({ module: i.moduleId, name: i.name, quantity: i.quantity, size_mm: i.size_mm, stock: i.stock, tolerance: i.tolerance, threads: i.threads, fits: i.fits, print: i.print, route: i.steps.map((s) => stepLine(s)), steps: i.steps, files: i.formats.map((f) => `${i.file}.${f}`) })),
+            parts: g.items.map((i) => ({ module: i.moduleId, name: i.name, quantity: i.quantity, size_mm: i.size_mm, stock: i.stock, tolerance: i.tolerance, threads: i.threads, fits: i.fits, print: i.print, route: i.steps.map((s) => stepLine(s)), steps: i.steps.map((s) => ({ ...s, guide: guideSummary(s.guide) })), files: i.formats.map((f) => `${i.file}.${f}`) })),
           })),
-          bench: plan.bench.map((b) => ({ work: MAKING_OP[b.op].label, part: b.part, quantity: b.quantity, what: b.what, tool: b.tool, guide: b.guide })),
+          bench: plan.bench.map((b) => ({ work: MAKING_OP[b.op].label, part: b.part, quantity: b.quantity, what: b.what, tool: b.tool, guide: guideSummary(b.guide) })),
           tools: benchTools(plan.bench),
           // What a workshop would have to ask: complete each with set_making / set_tolerances until none is left.
           unsaid: makeIssues(issues).map((i) => ({ code: i.code, message: i.message })),
@@ -68,7 +81,7 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
             // How the machine works the materials of these parts (set_machine_material): what is set on it, or what its slicer is told.
             materialSettings: s.settings.map((m) => materialSettingText(s.machine!.kind, m)),
           })),
-          guides: 'Read the shop rules with get_process_guide and discover illustrated steps with list_making_guides. The displayed guides are in each part’s steps and in bench.',
+          guides: 'Read the shop rules with get_process_guide and discover illustrated steps with list_making_guides. Each part’s steps and bench show its guide, phase notes and image captions. Use get_module for the original guide with image data.',
           // The circuit boards are made here too (brief 214): ordered, soldered, checked before they go into the robot.
           boards: plan.boards.map((b, i) => {
             const phases = boardPhases(b, issues, i === 0);
@@ -111,12 +124,61 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
   );
 
   tool(
+    'set_purchase_details',
+    {
+      description: 'Record the exact purchase listing and any sourced approximate price for a bought module in this project. Get the module ID from get_build_plan → buy. Record a price only when a source for the exact part supports it. Use the original currency and give the amount per part or per metre of wire stock. Divide a pack price by its count or stock length. The view labels it as an estimate and shows the source. Include the date you checked when known. Omit a field to keep it. Pass null to clear it.',
+      write: true,
+      input: {
+        moduleId: z.string().min(1),
+        url: z.string().nullable().optional().describe('The HTTP(S) product listing to open from Buy'),
+        estimate: z.object({
+          amount: z.number().finite().nonnegative().describe('Approximate amount per item, or per metre for wire'),
+          currency: z.string().describe('Three-letter currency code, such as USD or AED'),
+          sourceUrl: z.string().describe('The HTTP(S) listing showing the price used for the estimate'),
+          checkedAt: z.string().optional().describe('Date you checked the price, YYYY-MM-DD'),
+        }).strict().nullable().optional(),
+      },
+    },
+    (a) => store.dispatch({ type: 'purchase.set', ...a }, 'mcp'),
+  );
+
+  tool(
     'list_making_guides',
     {
-      description: 'Discover standard illustrated manufacturing guides, their compatible operations and their phases. Filter by op to choose a guide for a route step, then assign its id using set_making steps[].guide.',
+      description: 'Discover standard illustrated manufacturing guides, their compatible operations and their numbered phases. Filter by op to choose a guide for a route step. Use set_making_guide to assign the id and optionally add project notes or embedded images to any phase.',
       input: { op: z.enum(MAKING_OPS).optional().describe('One manufacturing operation, such as insert or drill') },
     },
-    (a) => ({ guides: a.op ? STANDARD_MAKING_GUIDES.filter((guide) => guide.operations.some((op) => op === a.op)) : STANDARD_MAKING_GUIDES }),
+    (a) => ({
+      guides: STANDARD_MAKING_GUIDES.filter((guide) => !a.op || guide.operations.some((op) => op === a.op))
+        .map((guide) => ({ ...guide, phases: guide.phases.map((phase, index) => ({ ...phase, phase: index + 1 })) })),
+    }),
+  );
+
+  tool(
+    'set_making_guide',
+    {
+      description: 'Replace the illustrated guide on one existing manufacturing step, keeping the rest of the route and its attachments. Read manufacturing.steps in get_module to choose the one-based step number and preserve any existing guide details you want to keep. Use a compatible id from list_making_guides or custom frames. Either can have per-phase details with text and embedded images. Null detaches the explicit assignment; Build can still show a matching standard guide when inferred from the operation.',
+      write: true,
+      privateArgs: ['guide'],
+      input: {
+        moduleId: z.string().describe('A made part of this project'),
+        step: z.number().int().min(1).describe('One-based index in the part’s manufacturing.steps'),
+        guide: makingGuideSchema.nullable(),
+      },
+    },
+    (a) => {
+      const part = store.project.customModules.find((module) => module.id === a.moduleId);
+      if (!part) throw new Error(`“${a.moduleId}” is not a custom module of this project.`);
+      const steps = part.manufacturing?.steps;
+      const index = a.step - 1;
+      if (!steps?.[index]) throw new Error(`${part.name} has no manufacturing step ${a.step}. Read get_module for its current route.`);
+      store.dispatch({
+        type: 'module.making', id: a.moduleId,
+        steps: steps.map((step, i) => i === index ? { ...step, guide: a.guide ?? undefined } : step),
+      }, 'mcp');
+      const guide = store.lookup(a.moduleId)?.manufacturing?.steps?.[index]?.guide;
+      return { moduleId: a.moduleId, step: a.step, guide: guideSummary(guide) ?? null };
+    },
   );
 
   tool(

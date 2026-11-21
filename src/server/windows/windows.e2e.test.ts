@@ -8,6 +8,7 @@ import { WebSocket } from 'ws';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ServerPush } from '@core/protocol';
 import { buildTemplateModule } from '@core/templates';
+import { defaultSectionView } from '@core/view/section';
 import type { WindowView } from '@core/windows';
 import { startServer, type StudioServer } from '../http';
 
@@ -327,5 +328,45 @@ describe('windows of their own', () => {
     expect(server.store.ui.workspace).toBe('mechanical');
     await design.close();
     await main.close();
+  });
+
+  it('shares temporary section settings by viewport and sends one look-normal request', async () => {
+    const { id } = server.store.dispatch({ type: 'part.add', moduleId: 'controller.arduino-nano' }, 'test');
+    const target = `part:${id}`;
+    const main = await openWindow();
+    const part = await openWindow(target);
+    const before = server.store.project;
+    const revision = server.store.rev;
+    try {
+      const first = { axis: 'y', offset: 11.5, rotation: [20, -35, 90], flipped: true };
+      const second = { ...first, axis: 'z', reference: { origin: [2, 3, 4], normal: [0, 0, 1] } };
+      const robot = { enabled: true, planes: [first, second], activeIndex: 1, mode: 'corner', showCap: false };
+      expect(await tool('set_ui_state', { workspace: 'assembly', sectionView: robot })).toMatchObject({ sectionViews: { robot } });
+
+      const section = { ...defaultSectionView(), enabled: true, showPlane: false };
+      await part.ask('ui.update', { sectionViews: { [target]: section }, sectionProjectId: before.id });
+      expect((await main.last('ui'))?.ui.sectionViews).toMatchObject({ robot, [target]: section });
+
+      await tool('set_ui_state', { sectionView: { target, showCap: false, look: 0 } });
+      expect(await part.last('view')).toEqual({ type: 'view', action: 'section-look', target, index: 0 });
+      expect((await tool('get_ui_state')).sectionViews).toMatchObject({ robot, [target]: { ...section, showCap: false } });
+
+      await expect(tool('set_ui_state', { workspace: 'pcb', sectionView: { target, activeIndex: 2 } })).rejects.toThrow(/Section plane 3 does not exist/);
+      await expect(tool('set_ui_state', { sectionView: { target, planes: [{ ...second, reference: { origin: [0, 0, 0], normal: [0, 0, 0] } }] } })).rejects.toThrow();
+      await expect(part.ask('ui.update', { sectionViews: { 'place:pcb': section } })).rejects.toThrow(/mechanical section viewport/);
+      await expect(part.ask('ui.update', { sectionViews: { [target]: section }, sectionProjectId: 'old' })).rejects.toThrow(/project changed/);
+      expect(server.store.ui.workspace).toBe('assembly');
+      expect(server.store.project).toBe(before);
+      expect(server.store.rev).toBe(revision);
+
+      await tool('set_ui_state', { sectionView: { target, reset: true } });
+      expect((await main.last('ui'))?.ui.sectionViews?.[target]).toEqual(defaultSectionView());
+      await expect(tool('set_ui_state', { sectionView: { target, look: 0 } })).rejects.toThrow(/Enable Section View/);
+      server.store.newProject('Next viewport test project', 'test');
+      expect((await main.last('ui'))?.ui.sectionViews).toEqual({});
+    } finally {
+      await part.close();
+      await main.close();
+    }
   });
 });

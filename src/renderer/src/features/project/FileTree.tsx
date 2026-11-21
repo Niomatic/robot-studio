@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { folderOf, MANIFEST_NAME } from '@core/package';
 import { useApp } from '@/state/store';
 import { ExplorerMenu, type ExplorerContext } from './ExplorerMenu';
 import { FileIcon } from './FileIcon';
@@ -10,19 +11,30 @@ import { formatBytes, type FolderNode } from './treeModel';
 interface FileTreeProps {
   root: FolderNode;
   selected: string;
+  selectedFolder?: string;
   onSelect(path: string): void;
   active?: boolean;
 }
 
-/** The package as folders and files. The library starts folded: it is long, and the same for every robot that uses the parts. */
-export function FileTree({ root, selected, onSelect, active = true }: FileTreeProps) {
-  const [closed, setClosed] = useState<Set<string>>(() => new Set(['library']));
+/** Keep the package compact and reveal the folders above any file opened from a preview. */
+export function FileTree({ root, selected, selectedFolder, onSelect, active = true }: FileTreeProps) {
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [context, setContext] = useState<ExplorerContext | null>(null);
   useEffect(() => { if (!active) setContext(null); }, [active]);
+  useEffect(() => {
+    setExpanded((current) => {
+      const next = new Set(current);
+      for (let path = selectedFolder ?? folderOf(selected); path; path = folderOf(path)) next.add(path);
+      return next.size === current.size ? current : next;
+    });
+  }, [selected, selectedFolder]);
+
   const toggle = (path: string) => {
-    const next = new Set(closed);
-    if (!next.delete(path)) next.add(path);
-    setClosed(next);
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (!next.delete(path)) next.add(path);
+      return next;
+    });
   };
   const choose = (entry: ExplorerEntry) => entry.kind === 'file' ? onSelect(entry.path) : toggle(entry.path);
   const openMenu = (entry: ExplorerEntry, anchor: HTMLElement, x: number, y: number) => {
@@ -62,14 +74,15 @@ export function FileTree({ root, selected, onSelect, active = true }: FileTreePr
         className={`tree-item file-row ${selected === file.path ? 'selected' : ''}`} style={{ paddingLeft: 12 + depth * 14 }}
         title={file.summary ? `${file.path} — ${file.summary}` : file.path} {...events(fileEntry(file))}>
         <FileIcon kind={file.kind} />
-        <span className="name">{file.title}</span>
-        <span className="ref">{formatBytes(file.bytes)}</span>
+        <span className="name">{file.path === MANIFEST_NAME ? 'Project overview' : file.title}</span>
+        {file.path !== MANIFEST_NAME && <span className="ref">{formatBytes(file.bytes)}</span>}
       </div>
     )),
     ...node.folders.flatMap((folder) => {
-      const open = !closed.has(folder.path);
+      const open = expanded.has(folder.path);
       return [
-        <div key={folder.path} role="button" tabIndex={0} aria-expanded={open} className="tree-item folder-row"
+        <div key={folder.path} role="button" tabIndex={0} aria-expanded={open} aria-current={selectedFolder === folder.path ? 'true' : undefined}
+          className={`tree-item folder-row ${selectedFolder === folder.path ? 'selected' : ''}`}
           style={{ paddingLeft: 8 + depth * 14 }} title={folder.what ?? folder.path}
           {...events({ kind: 'folder', path: folder.path, label: folder.label })}>
           {open ? <ChevronDown size={13} className="folder" /> : <ChevronRight size={13} className="folder" />}
@@ -85,6 +98,6 @@ export function FileTree({ root, selected, onSelect, active = true }: FileTreePr
   return <div className="file-tree">
     {rows(root, 0)}
     {active && context && <ExplorerMenu context={context} close={closeMenu}
-      openPreview={() => choose(context.entry)} folderOpen={!closed.has(context.entry.path)} />}
+      openPreview={() => choose(context.entry)} folderOpen={expanded.has(context.entry.path)} />}
   </div>;
 }

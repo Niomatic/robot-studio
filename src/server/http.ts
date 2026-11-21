@@ -38,6 +38,7 @@ import type { SchematicErcResult } from '@core/schematicErc';
 import { nativeStepSchema } from './mcp/pnsTools';
 import { exportDownloadFile } from './board/exportDownload';
 import { BuildService } from './build/BuildService';
+import { exchangeRateReader } from './build/exchangeRates';
 import { BOARD_FILE_FORMATS, BoardFiles, type BoardFileFormat } from './board/BoardFiles';
 import type { Shop } from '@core/shops';
 import { BoardAnalyzer } from './diagnostics/BoardAnalyzer';
@@ -250,6 +251,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // Everything it takes to build the robot, written into one folder (the Build place).
   const build = new BuildService(store, solids, board, firmware, solids.exportsDir, drawings, boardFiles);
   build.defaultParent = () => settings.values['build.folder'] ?? '';
+  const exchangeRates = exchangeRateReader();
   const interference = new InterferenceAnalyzer(kernel, (features) => solids.assetsFor(features));
   const travel = new JointSweepAnalyzer(interference);
   const motions = new MotionSweep(interference);
@@ -445,6 +447,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   void addons.start().catch((e) => console.error('[robot-studio] the add-ons could not be started:', e));
   store.on('activity', (entry) => broadcast({ type: 'activity', entry }));
   store.on('view', (action: 'fit') => broadcast({ type: 'view', action }));
+  store.on('section-look', (target: string, index: number) => broadcast({ type: 'view', action: 'section-look', target, index }));
   diagnostics.on('change', () => broadcast({ type: 'diagnostics', state: diagnostics.state }));
   drc.on('result', (boardId: string, result: PcbDrcResult | null) => broadcast({ type: 'drc', boardId, result }));
   erc.on('result', (result: SchematicErcResult | null) => broadcast({ type: 'erc', result }));
@@ -508,7 +511,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     undo: (p?: { scope?: unknown }) => store.undo('ui', isHistoryScope(p?.scope) ? p.scope : undefined),
     redo: (p?: { scope?: unknown }) => store.redo('ui', isHistoryScope(p?.scope) ? p.scope : undefined),
     // Windows share what they show of the robot; the place is the main window's alone, so a window of its own never sets it.
-    'ui.update': (p: Partial<UiState>, from) => {
+    'ui.update': (p: Partial<UiState> & { sectionProjectId?: string }, from) => {
+      if (p.sectionViews && p.sectionProjectId !== undefined && p.sectionProjectId !== store.project.id) throw new Error('The project changed before the section view was updated.');
       const ui = store.setUi(from.view ? { ...p, workspace: undefined } : p, 'ui');
       broadcast({ type: 'ui', ui, from: 'window' }, from.ws);
       return ui;
@@ -817,18 +821,36 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       return { folder };
     },
     'build.state': () => build.state,
+    'build.exchangeRates': () => exchangeRates(),
     'build.export': (p?: { steps?: BuildStepId[] }) => build.export(p?.steps),
+    'build.exportShoppingList': async (p?: { chooseLocation?: boolean; projectId?: string }) => {
+      const projectId = p?.projectId ?? store.project.id;
+      const assertSameProject = () => {
+        if (projectId !== store.project.id) throw new Error('The project changed before the shopping list was saved. Export it again from Buy.');
+      };
+      assertSameProject();
+      let parent: string | undefined;
+      if (p?.chooseLocation === true && hooks.pickFolder) {
+        parent = (await hooks.pickFolder(build.state.chosen ? dirname(build.state.folder) : undefined, 'Save the shopping list (PDF and CSV)')) ?? undefined;
+        if (!parent) return { cancelled: true };
+      }
+      assertSameProject();
+      const done = await build.export(['buy'], parent, { rememberDestination: false });
+      if (!done.files.some((file) => file.step === 'buy')) throw new Error('There are no parts or wires in the shopping list.');
+      return { ...done, destination: build.shoppingListFolder(done.folder) };
+    },
     'build.choose': async () => {
       if (!hooks.pickFolder) throw new Error("Choosing a folder needs the desktop app. The build is written into the app's exports folder.");
       const parent = await hooks.pickFolder(build.state.chosen ? dirname(build.state.folder) : undefined);
       return parent ? build.choose(parent) : { cancelled: true };
     },
-    'build.reveal': () => {
-      if (!hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
-      // Only the build folder this server writes is ever opened.
-      const { folder } = build.state;
+    'build.reveal': async (p?: { shoppingList?: string }) => {
+      if (!hooks.revealProjectEntry && !hooks.revealPath) throw new Error('Opening folders needs the desktop app.');
+      // Only a build folder or its shopping list subfolder written by this server can be opened.
+      const folder = p?.shoppingList ? build.shoppingListFolder(p.shoppingList) : build.state.folder;
       if (!existsSync(folder)) throw new Error('Nothing has been written yet: export the build first.');
-      hooks.revealPath(folder);
+      if (hooks.revealProjectEntry) await hooks.revealProjectEntry(folder, 'folder');
+      else hooks.revealPath?.(folder);
       return { path: folder };
     },
     'project.open': async () => {

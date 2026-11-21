@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fileTree, formatBytes, type PackageFile } from './treeModel';
+import { fileTree, findFolder, formatBytes, type PackageFile } from './treeModel';
 
 const file = (path: string, bytes: number): PackageFile => ({ path, holds: 'project', kind: 'data', title: path, bytes });
 
@@ -26,6 +26,12 @@ describe('the files of a project as a tree', () => {
     expect(root).toMatchObject({ count: 6, bytes: 143 });
     expect(root.folders[0]).toMatchObject({ count: 2, bytes: 120 });
     expect(root.folders[1]).toMatchObject({ count: 2, bytes: 6 });
+  });
+
+  it('finds the folder opened from an overview link by its package path', () => {
+    expect(findFolder(root, 'code/U1/lib')?.files[0].path).toBe('code/U1/lib/gait.h');
+    expect(findFolder(root, 'code/U1/lib/gait.h')).toBeUndefined();
+    expect(findFolder(root, 'code/other/lib')).toBeUndefined();
   });
 
   it('says a size in words', () => {

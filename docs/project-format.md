@@ -51,9 +51,13 @@ when the two disagree, fix the code or change this document in the same change.
     models/<model id>/…          that model's files, as they are (policy.onnx, config.json, tokenizer.json …)
   custom/
     <module id>.json             a part designed for this robot, to be made
+  guides/
+    <module id>/step-<n>/guide.json            the guide chosen or authored for a manufacturing step
+    <module id>/step-<n>/images/phase-<p>-<i>.png   a picture for a guide phase (also .jpg, .webp)
   library/
     <category>/<module id>.json  a standard part the robot uses, to be bought
   assets/
+    cover.png                    the project's custom Overview image (also .jpg, .webp)
     models/<name>.step           geometry imported from a STEP file
 ```
 
@@ -68,8 +72,9 @@ when the two disagree, fix the code or change this document in the same change.
 | `extensions/` | Apps and tools made for this robot that run on a computer, not on its boards: a control panel, the installer of one board, a script that builds its system image. | One folder per extension, named by its id. Its files are kept as they are: a save never rewrites them. |
 | `ai/` | The robot's AI models (the AI place): every trained network the robot runs. Made and managed apart from the code, which only uses them. | `models.json` is the list; one folder per model under `models/`, named by its id, with its files kept as they are. `runs.json` lists the training runs; each run's folder under `runs/` (its log, what its trainer wrote there) is on this computer and not listed in the manifest. All the models of a project together are at most 768 MB: a project is exported as one plain zip. |
 | `custom/` | Parts designed here and made: features, material, process, ports. A circuit board that is in the robot is here too, as the module its PCB makes (`board.<id>.json`, marked `"board": { "id", "source" }`): it is written by the app from the PCB and never edited by hand (brief 181). | One file per design. |
+| `guides/` | Project-authored Build guides and details attached to standard guides. | One folder per module and manufacturing step, with raster attachments in its `images/` folder. |
 | `library/` | Standard parts bought: specs, shape, pins, ports. A copy of each one the robot uses. | One file per module, in a folder per category. |
-| `assets/` | Binary sources other files refer to. | Named by content; never edited. |
+| `assets/` | The custom Project Overview cover and binary sources other files refer to. | Imported models are named by content. The cover is replaced or reset in Project Overview. |
 
 A file is written only when it has something in it, except the five that every project
 has: `assembly.json`, `mates.json`, `nets.json`, `board.json`, `controls.json`.
@@ -167,6 +172,12 @@ with a `format` of `robot-studio-package/…` — never by its name alone.
 - `settings` — project values that have no file of their own (present only when there
   are any).
 
+`settings.purchases` is an optional array of purchase details keyed by `moduleId`.
+An entry can carry a product listing `url` and an `estimate` with `amount`,
+`currency`, `sourceUrl` and optional `checkedAt` (YYYY-MM-DD). An amount is
+approximate and is quoted per item for bought parts or per metre for wire stock.
+These details belong to this project and follow it in an archive.
+
 An entry of `files`:
 
 | Field | Meaning |
@@ -175,7 +186,7 @@ An entry of `files`:
 | `holds` | How a reader takes it in — see section 3. |
 | `kind` | What it is, for people: decides its icon and its preview. |
 | `title`, `summary` | Its name and one line about it, as the Project place shows them. Information only. |
-| `id` | The module or motion it holds; whose picture it is; the extension a file belongs to. |
+| `id` | The module or motion it holds; whose picture it is; the module a Build guide or guide picture serves; the extension a file belongs to. |
 | `scope` | A module: `project` (defined in this project) or `library` (a copy of a standard part). |
 | `controller`, `file` | A source file: the controller it belongs to and its path within that controller. |
 
@@ -187,9 +198,10 @@ An entry of `files`:
 | `parts` | JSON: `{ "parts": { "<part id>": { …fields } } }`. | merges the fields into the part of that id. |
 | `motion` | JSON: one motion. | appends it to the motions. |
 | `module` | JSON: one module definition. | `scope: project` → a custom module of the project; `scope: library` → the project's copy of a standard part. |
+| `guide` | JSON: a standard guide assignment or custom illustrated guide, with optional phase details. | resolves a manufacturing step's `guideFile` against the manifest and restores the step's guide. |
 | `code` | Text: one source file. | appends it to that controller's files. |
 | `asset` | Bytes. | keeps it where the files that name it can find it. |
-| `image` | Bytes: a PNG, JPEG or WebP picture. `id` says whose (`part:U1`, `board:PCB1`, `group:modules`, `extension:remote`). | an appearance — or an extension — that names it by `"image": "<path>"` gets the picture back as its `imageDataUrl`; a picture named but not listed is an error. |
+| `image` | Bytes: a PNG, JPEG or WebP picture. `id` says whose (`part:U1`, `board:PCB1`, `group:modules`, `extension:remote`, or the module id for a guide picture). The project cover uses `kind: "project-cover"`. | an appearance or extension restores `imageDataUrl` and a guide detail restores `dataUrl` from its `"image": "<path>"` reference. The project cover restores `coverImageDataUrl` from the listed image. A missing picture is an error. |
 | `file` | Bytes: one file of an extension, at `extensions/<id>/<its path>` (`id` is the extension), or one file of an AI model, at `ai/models/<id>/<its path>` (`kind` is `model-file`, `id` the model). | leaves it where it is. `extensions.json` lists the same file by its path inside the extension; when it is missing, the button that starts it says so and the rest of the project opens. |
 
 So a part is described in one place per concern, always by its id: what and where it is
@@ -233,6 +245,17 @@ refreshes the copies.
 its appearance; the package writes each as a file of its own under `electrical/schematic/pictures/`
 (its type read from its bytes), never as text inside JSON, and removes the file when the
 picture goes. There is no built-in picture library: the pictures belong to the project.
+
+**Build guides.** A module's manufacturing step may name a `guideFile` listed in the
+manifest as `holds: "guide"`. A standard assignment stores its guide id. A custom guide
+stores its title and ordered SVG frames as typed drawing data. Both can add `details`
+containing a one-based `phase`, optional `text`, and optional `images` with alt text,
+an optional caption, and the path of the image listed in the manifest. Raster bytes
+travel with the guide in its `images/` folder. The phase order of a standard guide is
+part of its contract because projects attach details by that number. A phase can carry
+up to four pictures and a guide up to eight. Standard guides inferred from the route
+require no project file. Legacy inline `guide` values are still read and move into
+`guides/` on the next save.
 
 **Assembly steps.** `mechanical/assembly-steps.json` holds the project key `assemblySteps`:
 how the robot is put together, in the order it is done, as whoever designs it wrote it.

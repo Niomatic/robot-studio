@@ -155,6 +155,48 @@ describe('a project on disk', () => {
     expect(third.filePath).toBe(to.filePath);
   });
 
+  it('carries manufacturing guides and their pictures through saves, archives, and project copies', () => {
+    const from = robot();
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=';
+    const steps = [
+      { op: 'mill' },
+      { op: 'drill', guide: { kind: 'standard', id: 'drill-hole', details: [{
+        phase: 2, text: 'Locate the drill from the marked face.',
+        images: [{ alt: 'Marked face', dataUrl: `data:image/png;base64,${png}` }],
+      }] } },
+      { op: 'deburr', guide: { kind: 'custom', title: 'Finish the edge', frames: [{
+        title: 'Identify the edge', description: 'The marked edge is the one to finish.',
+        shapes: [{ type: 'line', x1: 60, y1: 120, x2: 260, y2: 120 }],
+      }] } },
+    ];
+    from.dispatch({ type: 'module.making', id: 'rover.plate', steps }, 'test');
+    from.flush();
+    const standard = 'guides/rover.plate/step-2';
+    const picture = `${standard}/images/phase-2-1.png`;
+    expect(readFileSync(join(from.folderPath, picture))).toEqual(Buffer.from(png, 'base64'));
+    expect(readFileSync(join(from.folderPath, standard, 'guide.json'), 'utf8')).toContain(picture);
+    expect(new ProjectStore(from.dataDir).project.customModules[0].manufacturing?.steps).toEqual(steps);
+
+    const archive = join(dataDir(), `Rover${ARCHIVE_EXTENSION}`);
+    from.exportArchive(archive);
+    const archived = unzip(readFileSync(archive));
+    expect(archived[picture]).toEqual(Buffer.from(png, 'base64'));
+    expect(archived['guides/rover.plate/step-3/guide.json'].toString()).toContain('Finish the edge');
+    const to = new ProjectStore(dataDir());
+    to.openFile(archive, 'test');
+    expect(to.project.customModules[0].manufacturing?.steps).toEqual(steps);
+
+    const copy = new ProjectStore(dataDir());
+    copy.openCopy(to.folderPath, 'test');
+    expect(copy.project.id).not.toBe(to.project.id);
+    expect(copy.project.customModules[0].manufacturing?.steps).toEqual(steps);
+    expect(readFileSync(join(copy.folderPath, picture))).toEqual(Buffer.from(png, 'base64'));
+    copy.dispatch({ type: 'module.making', id: 'rover.plate', steps: [{ op: 'mill' }] }, 'test');
+    copy.flush();
+    expect(existsSync(join(copy.folderPath, 'guides'))).toBe(false);
+    expect(readFileSync(join(to.folderPath, picture))).toEqual(Buffer.from(png, 'base64'));
+  }, 15_000);
+
   it('tells an export from a project file by what it holds, not by its name', () => {
     const from = robot();
     // An export of a robot called "project" is project.robotstudio — the old manifest's name.

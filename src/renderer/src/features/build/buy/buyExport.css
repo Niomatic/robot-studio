@@ -1,0 +1,13 @@
+.dialog.buy-export-dialog { width: min(490px, calc(100vw - 32px)); padding: 0; color: var(--text); }
+.buy-export-dialog:not([open]) { display: none; }
+.buy-export-dialog::backdrop { background: var(--scrim); }
+.buy-export-success { color: var(--ok); }
+.buy-export-failure { color: var(--warn); }
+.buy-export-destination {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 12px 0 0;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); font-size: 12px;
+}
+.buy-export-destination dt { color: var(--text-2); }
+.buy-export-destination dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
+.buy-export-dialog .buy-export-error { margin: 8px 0 0; color: var(--warn); }
+.buy-export-dialog footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); }

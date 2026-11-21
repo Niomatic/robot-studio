@@ -42,4 +42,14 @@ export function fileTree(files: PackageFile[], name: (path: string) => string | 
   return root;
 }
 
+export function findFolder(root: FolderNode, path: string): FolderNode | undefined {
+  let current: FolderNode | undefined = root;
+  let prefix = '';
+  for (const segment of path.split('/')) {
+    prefix = prefix ? `${prefix}/${segment}` : segment;
+    current = current?.folders.find((folder) => folder.path === prefix);
+  }
+  return current;
+}
+
 export const formatBytes = (n: number): string => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(n < 10 * 1024 ? 1 : 0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);

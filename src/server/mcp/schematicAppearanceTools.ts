@@ -11,11 +11,11 @@ const targetSchema = z.object({ kind: z.enum(['board', 'part', 'group']), id: z.
 const metadata = (appearance: SchematicAppearance | undefined, includeImage: boolean) => appearance ? { ...(appearance.icon ? { icon: appearance.icon } : {}), ...(appearance.color ? { color: appearance.color } : {}), hasImage: !!appearance.imageDataUrl, ...(appearance.imageDataUrl === null ? { imageDataUrl: null } : includeImage && appearance.imageDataUrl ? { imageDataUrl: appearance.imageDataUrl } : {}) } : null;
 
 /** A picture file on this computer as the data URL the project keeps; only a real PNG, JPEG or WebP of the allowed size is read. */
-export function pictureFile(path: string): string {
+export function pictureFile(path: string, maxBytes = MAX_SCHEMATIC_IMAGE_BYTES, dataUrl = schematicImageDataUrl): string {
   if (!isAbsolute(path)) throw new Error('imageFile must be an absolute path to a PNG, JPEG or WebP file on this computer.');
-  const size = statSync(path).size;
-  if (size > MAX_SCHEMATIC_IMAGE_BYTES) throw new Error(`${path} is ${Math.ceil(size / 1024)} KiB; a picture may be at most 256 KiB (scale it down, 400–800 px wide is plenty).`);
-  return schematicImageDataUrl(readFileSync(path));
+  const file = statSync(path);
+  if (!file.isFile() || file.size > maxBytes) throw new Error(`Choose a PNG, JPEG or WebP file of at most ${maxBytes / 1024} KiB.`);
+  return dataUrl(readFileSync(path));
 }
 
 export function registerSchematicAppearanceTools(tool: ToolRegistrar, { store }: McpContext, run: (command: Command) => Record<string, unknown>): void {

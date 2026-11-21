@@ -14,7 +14,7 @@ function Punch() {
 export function SheetBendArt({ phase }: { phase: number }) {
   const shape = phase === 2 ? bent : flat;
   return <>
-    <Axis />
+    {phase !== 2 && <Axis />}
     <Base x={63} y={148} width={194} />
     <path className="guide-section" d="M71 109 H117 L156 144 Q160 148 164 144 L203 109 H249 V148 H71 Z" />
     <path className="guide-fine" d="M75 114 H114 L153 148 M167 148 L206 114 H245" />
@@ -26,15 +26,15 @@ export function SheetBendArt({ phase }: { phase: number }) {
       <g transform="translate(0 -13)"><Punch /></g>
       <Leader from={[170, 61]} to={[211, 54]}>Punch</Leader>
       <Leader from={[109, 105]} to={[92, 87]}>Sheet blank</Leader>
-      <Leader from={[219, 129]} to={[236, 136]}>V die</Leader>
+      <Leader from={[249, 131]} to={[258, 131]}>V die</Leader>
     </>}
     {phase === 1 && <>
       <Feed travel={26}><Punch /></Feed>
       <FeedArrow x={208} y={35} />
     </>}
     {phase === 2 && <>
-      <Leader from={[161, 129]} to={[211, 104]}>Inside radius</Leader>
-      <path className="guide-motion-ink" d="M141 84 A48 48 0 0 1 179 84 M141 84 l3-5 m-3 5 6 1 M179 84 l-3-5 m3 5 -6 1" />
+      <Leader from={[158, 129]} via={[156, 84]} to={[104, 79]}>Inside radius</Leader>
+      <path className="guide-motion-ink" d="M129 109 A37 37 0 0 1 151 95 M169 95 A37 37 0 0 1 191 109 M129 109 l1-5 m-1 5 5-1 M191 109 l-1-5 m1 5 -5-1" />
       <text x="160" y="72" textAnchor="middle" className="guide-caption">Bend angle</text>
     </>}
   </>;

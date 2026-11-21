@@ -89,12 +89,14 @@ function picture(gl: WebGLRenderer, scene: Scene, view: Camera, robot: Object3D)
 
   const hidden = scene.children.filter((c) => c !== robot && c.visible && !holdsLight(c));
   const background = scene.background;
+  const clipping = gl.localClippingEnabled;
   const clear = { color: gl.getClearColor(new Color()), alpha: gl.getClearAlpha(), auto: gl.autoClear };
   try {
     hidden.forEach((c) => (c.visible = false));
     scene.background = null;
     gl.setClearColor(0x000000, 0);
     gl.autoClear = true;
+    gl.localClippingEnabled = false;
     gl.render(scene, camera);
     const out = document.createElement('canvas');
     out.width = W;
@@ -104,6 +106,7 @@ function picture(gl: WebGLRenderer, scene: Scene, view: Camera, robot: Object3D)
   } finally {
     hidden.forEach((c) => (c.visible = true));
     scene.background = background;
+    gl.localClippingEnabled = clipping;
     gl.setClearColor(clear.color, clear.alpha);
     gl.render(scene, view);
     gl.autoClear = clear.auto;

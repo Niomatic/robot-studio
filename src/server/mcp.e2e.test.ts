@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -49,6 +49,47 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     const names = (await client.listTools()).tools.map((t) => t.name);
     expect(names).toEqual(expect.arrayContaining(['list_assemblies', 'create_assembly', 'move_to_assembly', 'transform_assembly', 'duplicate_assembly', 'remove_assembly']));
     expect(names).toEqual(expect.arrayContaining(['search_code', 'code_references', 'code_symbols', 'code_rename', 'code_format', 'code_actions']));
+  });
+
+  it('lets agents replace and reset the portable Project cover', async () => {
+    const imageFile = join(dataDir, 'cover.png');
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=';
+    writeFileSync(imageFile, Buffer.from(png, 'base64'));
+    try {
+      expect(await call('set_project_cover', { imageFile })).toMatchObject({ hasCustomCover: true });
+      expect(await call('get_project_cover')).toEqual({ hasCustomCover: true });
+      expect(await call('get_project_cover', { includeImageData: true })).toEqual({ hasCustomCover: true, imageDataUrl: `data:image/png;base64,${png}` });
+      expect((await raw('set_project_cover', { imageFile, imageDataUrl: null })).isError).toBe(true);
+      expect(await call('set_project_cover', { imageDataUrl: null })).toMatchObject({ hasCustomCover: false });
+      expect(await call('undo', { scope: 'project' })).toMatchObject({ undone: true });
+      expect(await call('get_project_cover')).toEqual({ hasCustomCover: true });
+    } finally {
+      await call('set_project_cover', { imageDataUrl: null });
+    }
+  });
+
+  it('lets an agent record project-local links and sourced prices in the buying plan', async () => {
+    const moduleId = 'bearing.ball.625zz';
+    const part = await call('add_part', { moduleId });
+    const url = 'https://example.com/parts/bearing';
+    const estimate = { amount: 2.4, currency: 'USD', sourceUrl: url, checkedAt: '2026-11-21' };
+    const buyLine = async () => (await call('get_build_plan')).buy.lines.find((line: { module: string }) => line.module === moduleId);
+    try {
+      await call('set_purchase_details', { moduleId, url, estimate });
+      expect(await buyLine()).toMatchObject({ quantity: 1, purchase: { url, estimate } });
+      expect((await call('get_build_plan')).buy.cost).toEqual({ totals: [{ currency: 'USD', amount: 2.4 }], unpriced: 0, totalLines: 1, pendingWireKinds: 0 });
+      expect((await raw('set_purchase_details', { moduleId, estimate: { amount: 3, currency: 'USD' } })).isError).toBe(true);
+      expect((await raw('set_purchase_details', { moduleId, url: 'javascript:alert(1)' })).isError).toBe(true);
+      expect(await buyLine()).toMatchObject({ purchase: { url, estimate } });
+      await call('set_purchase_details', { moduleId, estimate: null });
+      expect((await buyLine()).purchase).toEqual({ url });
+      expect((await call('get_build_plan')).buy.cost).toMatchObject({ totals: [], unpriced: 1 });
+      await call('undo');
+      expect((await buyLine()).purchase).toEqual({ url, estimate });
+    } finally {
+      await call('set_purchase_details', { moduleId, url: null, estimate: null });
+      await call('remove_parts', { partIds: [part.id] });
+    }
   });
 
   it('copies several parts together as one Undo step, as Ctrl+V does in the window', async () => {
@@ -203,7 +244,7 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect(catalogue.guides.length).toBeGreaterThan(guides.length);
     const guide = guides[0];
     expect(guide).toMatchObject({ id: expect.any(String), title: expect.any(String), summary: expect.any(String), phases: expect.any(Array) });
-    expect(guide.phases.length).toBeGreaterThan(0);
+    expect(guide.phases.map((phase: { phase: number }) => phase.phase)).toEqual([1, 2, 3]);
 
     const { moduleId } = await call('create_solid_part', { name: 'Guide test bracket', material: 'petg', features: [{ op: 'box', size: [20, 15, 6] }] });
     const standard = { kind: 'standard', id: guide.id };
@@ -230,6 +271,47 @@ describe('MCP: building a legged robot out of sub-assemblies', () => {
     expect((await raw('set_making', { moduleId, steps: [{ op: 'print' }, { op: 'deburr', guide: external }] })).isError).toBe(true);
     const saved = (await call('get_bom')).make.find((item: { moduleId: string }) => item.moduleId === moduleId);
     expect(saved.manufacturing.steps).toEqual(steps);
+  });
+
+  it('authors project details on standard and custom guide phases without replacing the route', async () => {
+    const { moduleId } = await call('create_solid_part', { name: 'Supplemented guide bracket', material: 'petg', features: [{ op: 'box', size: [16, 12, 6] }] });
+    const image = {
+      alt: 'Pocket opening', caption: 'Opening on underside',
+      dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=',
+    };
+    const standard = { kind: 'standard', id: 'nut-in-pocket', details: [{ phase: 2, text: 'Start at the underside of this bracket.', images: [image] }] };
+    const custom = {
+      kind: 'custom', title: 'Deburr the bracket',
+      frames: [{ title: 'Remove the burr', description: 'Follow the top edge.', shapes: [{ type: 'line', x1: 20, y1: 40, x2: 120, y2: 40 }] }],
+      details: [{ phase: 1, text: 'Use the edge beside the pocket.', images: [image] }],
+    };
+    const steps = [{ op: 'print', note: 'Keep the pocket facing down.' }, { op: 'insert', note: 'Seat the specified nut.', guide: standard }, { op: 'deburr', note: 'Keep the mating face flat.' }];
+    expect((await call('set_making', { moduleId, steps })).manufacturing.steps).toEqual(steps);
+
+    const setGuide = (step: number, guide: unknown) => call('set_making_guide', { moduleId, step, guide });
+    const route = async () => (await call('get_module', { moduleId })).manufacturing.steps;
+    expect(await setGuide(3, custom)).toMatchObject({ moduleId, step: 3, guide: { title: custom.title } });
+    const withCustom = [steps[0], steps[1], { ...steps[2], guide: custom }];
+    expect(await route()).toEqual(withCustom);
+
+    const make = (await call('get_build_plan')).make;
+    const part = make.groups.flatMap((group: { parts: unknown[] }) => group.parts).find((item: { module: string }) => item.module === moduleId);
+    const details = [{ phase: 2, text: standard.details[0].text, images: [{ alt: image.alt, caption: image.caption }] }];
+    expect(part.steps[1].guide.details).toEqual(details);
+    const jobs = make.bench.filter((item: { part: string }) => item.part === 'Supplemented guide bracket');
+    expect(jobs[0].guide.details).toEqual(details);
+    expect(jobs[1].guide.details[0].images).toEqual(details[0].images);
+
+    const invalid = (guide: unknown, step = 3) => raw('set_making_guide', { moduleId, step, guide });
+    expect((await invalid({ ...custom, details: [{ phase: 2, text: 'This frame does not exist.' }] })).isError).toBe(true);
+    expect((await invalid({ ...custom, details: [{ phase: 1, images: [{ ...image, dataUrl: 'https://example.invalid/pocket.png' }] }] })).isError).toBe(true);
+    expect((await invalid(custom, 4)).isError).toBe(true);
+    expect(await route()).toEqual(withCustom);
+
+    expect(await setGuide(3, null)).toMatchObject({ moduleId, step: 3, guide: null });
+    expect(await route()).toEqual(steps);
+    await call('undo');
+    expect(await route()).toEqual(withCustom);
   });
 
   it('tells the agent when its change makes two parts collide, and when that is fixed', async () => {

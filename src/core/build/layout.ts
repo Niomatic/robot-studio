@@ -116,6 +116,11 @@ export interface BuildExport {
   ms: number;
 }
 
+export interface ShoppingListExport extends BuildExport {
+  /** The folder containing the two shopping list files. */
+  destination: string;
+}
+
 export interface BuildState {
   /** Where the build of this robot is written. */
   folder: string;

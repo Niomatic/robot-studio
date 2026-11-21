@@ -21,7 +21,7 @@ const models: PcbFootprintModel[] = [{ assetId: 'adafruit-mpu6050-3886', offset:
 
 export const ADAFRUIT_MPU6050_3886 = builtin({
   id: 'sensor.adafruit.mpu6050-3886', name: 'Adafruit MPU-6050 #3886', manufacturer: 'Adafruit', domain: 'electronic', category: 'sensor', subcategory: 'IMU',
-  description: 'Sourced25.4×17.78 mm STEMMA QT breakout with two6-pin rows12.70 mm apart. VCC is the logical alias of the physical VIN pin;3Vo is an output and must not be tied to the carrier3V3 output. Component interiors are omitted from the dimensioned substrate model.',
+  description: '25.4 × 17.78 mm STEMMA QT breakout with two 6-pin rows spaced 12.70 mm apart. VCC is the alias for the physical VIN pin. Keep the 3Vo output separate from the carrier’s 3V3 output. The dimensioned substrate model omits component interiors.',
   specs: { mpn: '3886', axes: 6, interface: 'I2C', i2c_address: '0x68 /0x69', supply_V: '3–5', board_mm: '25.4×17.78', carrier_gap_mm: MODULE_GAP },
   geometry: moduleSubstrate(25.4, 17.78, pads, holes, COLOR.pcbBlack, 1.6, 2.54), pins: commonPins(physical), ports: mountingPorts(holes),
   footprint: { width: 25.4, height: 17.78, name: 'Adafruit_3886_DualRow_Carrier', pads, holes, courtyard: courtyard(25.4, 17.78), silk: [boardOutline(25.4, 17.78, 2.54), headerBox(pads.slice(0, 6)), headerBox(pads.slice(6))], silkMarks, models,

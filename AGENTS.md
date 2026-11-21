@@ -2904,6 +2904,19 @@ Added by the owner on 2026-11-21 (animated manufacturing guides):
      guides through MCP and assign one to the relevant making step, or provide a
      custom illustrated guide through the same route.
 
+241. **Keep Build guide diagrams legible and make the steps browsable.** Labels and
+     leaders must stay clear of each other and the illustrated features in every
+     phase. Show the sequence as a tree tied to the animation, with the general
+     instructions and optional agent-authored text or images under the applicable
+     step. Save authored guides and their images in a dedicated, organised
+     `guides/` folder within the project package so they travel with the robot.
+
+242. **Make Build → Program compact and consistent with Robot.** Group controllers
+     by their board and show each controller's identity and programming status in
+     a short row. Open a controller to see its next action. Keep the full checks,
+     target settings, logs and export files available on demand, with the Build
+     tree leading directly to the relevant controller.
+
 Added by the owner on 2026-11-21 (clarifying the model catalog):
 
 243. **Explain the work each AI model does before the user selects it.** Show a plain
@@ -2926,6 +2939,16 @@ Added by the owner on 2026-11-21 (the lifecycle of a model in AI):
      supported models and show samples of operational status. Keep the design review
      before implementation (brief 239).
 
+245. **Make Build → Assemble compact and consistent with Program and Robot.** Keep
+     the left-hand tree and highlight the current step there. Put the current step
+     and playback controls in view together. Open the step's parts and fasteners
+     on demand and keep the assembly kits linked from the tree.
+
+246. **Make Build → Apps & tools compact and consistent with Program and Assemble.**
+     Keep the left-hand tree. Give each tool a short row with its main action
+     immediately available, and open its description, secondary actions and files
+     on demand from the row or the tree.
+
 Added by the owner on 2026-11-21 (the visual walkthrough and flexible AI destinations):
 
 247. **Make the model workflow visual and consistent with Robot and Build.** Use
@@ -2937,6 +2960,12 @@ Added by the owner on 2026-11-21 (the visual walkthrough and flexible AI destina
      computer or service that will run a model, including a personal computer and
      destinations beyond the initial presets.
 
+248. **Make Build → Buy compact and consistent with the other Build steps.** Keep
+     the left-hand tree and show the required quantity and any recorded purchase
+     link on the part row. Open the part details on demand. Agents can record a
+     sourced estimate in the original currency, shown inline only when available,
+     per part or per metre of wire stock.
+
 Added by the owner on 2026-11-21 (approved local AI deployment):
 
 249. **Implement the approved AI workflow, starting with real deployment on this
@@ -2944,6 +2973,13 @@ Added by the owner on 2026-11-21 (approved local AI deployment):
      classifier as the working example, expose custom destination definitions to AI
      agents through MCP, and verify deployment, testing and monitoring through the
      application with the real inference process.
+
+250. **Demonstrate sourced estimates in the official Hexapod H1 sample.** Record
+     verified prices through MCP in the active H1 and keep them in the shipped
+     sample, with original currency, the source and the date checked. Leave prices
+     blank where an exact match cannot be verified. Use a price source in the
+     expanded details and omit separate purchase links from the sample. Place
+     required quantities on the left inside the Buy row's hover and click area.
 
 Added by the owner on 2026-11-21 (AI Overview):
 
@@ -2962,6 +2998,36 @@ Added by the owner on 2026-11-21 (real Wi-Fi inference offload):
      prediction. Verify deployment, the live API test and monitoring through the
      application.
 
+253. **Summarize estimated purchase costs in Build → Buy.** Multiply each
+     recorded part estimate by the required quantity and each wire estimate by its
+     required metres. Calculate subtotals per source currency and count the part
+     and wire kinds that still have no price. Count known lengths when wire cuts
+     are pending and make the incomplete estimate visible.
+
+Added by the owner on 2026-11-21 (Project workspace):
+
+254. **Make Project feel like Robot and Build, starting with a mock-up for approval.**
+     Modernise the Project workspace, check for missing functionality and fix it during
+     implementation. Its initial Overview shows a default image of Hexapod H1 from
+     the robot's 3D model. Clicking the image lets the person choose a replacement
+     with the file picker. The title, description and other editable project metadata
+     have a clear editing flow. Show the mock-up first and implement only after the
+     owner approves it. The mock-up is `docs/project-workspace-mockup.html`.
+
+How it was taken after approval: Project uses the shared bottom dock and a compact
+Explorer/Git outline. Overview opens on H1's bundled Robot render and links its
+counts and package cards to files and folders. Edit details saves the title,
+description and drawing projection. A chosen cover is an image in the project
+package and travels with a `.robotstudio` export. Use default restores the model
+image, and Undo restores the previous choice. MCP exposes `get_project_cover` and `set_project_cover`. Explorer
+offers Retry on a listing failure and shows Source for text previews.
+
+255. **Put one selectable-currency estimate at the foot of the Buy list.** Convert
+     the priced items using dated reference rates and preserve their source
+     currencies on each row. Keep the count of unpriced items visible. When buying
+     files are exported, make the save location clear, open it in Windows Explorer,
+     and show how to open or print the shopping list.
+
 Added by the owner on 2026-11-21 (AI Overview structure and model entry):
 
 256. **Make AI Overview fit the window like Build and give each path a clear entry.**
@@ -2970,6 +3036,18 @@ Added by the owner on 2026-11-21 (AI Overview structure and model entry):
      Import opens the file form directly. Give Training a small text link to the
      existing page. The Models branch of the left hierarchy opens project models
      and the Add model wizard directly.
+
+Added by the owner on 2026-11-21 (3D section views):
+
+257. **Inspect sections of a part, sub-assembly or the whole robot in 3D.** Use
+     SOLIDWORKS Section View as a functional reference. Move the section plane
+     visually and by an exact offset, choose its reference, reverse the cut, rotate
+     it around the axes and look straight at the cut. This is an inspection view of
+     the model. The same view controls are available through MCP.
+
+258. **Open the Buy currency picker from the currency code in the total.** Give
+     the code a dotted underline on hover and keyboard focus. Clicking it opens
+     a compact list searchable by currency code or name.
 
 Added by the owner on 2026-11-21 (a quieter AI Overview, mock-up first):
 

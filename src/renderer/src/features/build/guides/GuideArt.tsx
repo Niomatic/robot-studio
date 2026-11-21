@@ -25,10 +25,10 @@ function Shape({ shape }: { shape: GuideShape }) {
   }
 }
 
-export function GuideArt({ guide, phase, playing = false, animate = false }: { guide: MakingGuideRef; phase: number; playing?: boolean; animate?: boolean }) {
-  if (guide.kind === 'standard') return <StandardGuideArt id={guide.id} phase={phase} playing={playing} />;
+export function GuideArt({ guide, phase, playing = false, still = false, animate = false }: { guide: MakingGuideRef; phase: number; playing?: boolean; still?: boolean; animate?: boolean }) {
+  if (guide.kind === 'standard') return <StandardGuideArt id={guide.id} phase={phase} playing={playing} still={still} />;
   return (
-    <svg viewBox="0 0 320 180" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
+    <svg className={still ? 'mg-still' : undefined} viewBox="0 0 320 180" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
       {guide.frames[phase]?.shapes.map((shape, index) => (
         <g key={index} className={animate && shape.move ? 'mg-moving-shape' : undefined} style={shape.move && animate ? ({
           '--mg-x': `${shape.move.x}px`,

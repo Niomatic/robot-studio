@@ -12,10 +12,10 @@ export function RotationArrow({ x = 160, y = 60 }: { x?: number; y?: number }) {
   return <path transform={`translate(${x} ${y})`} className="guide-motion-ink" d="M-18 0 C-31 6 -24 13 -7 13 M7 13 C24 13 31 6 18 0 M24 1 L18 0 L19 6" />;
 }
 
-export function Leader({ from, to, children }: { from: [number, number]; to: [number, number]; children: string }) {
+export function Leader({ from, via, to, children }: { from: [number, number]; via?: [number, number]; to: [number, number]; children: string }) {
   const end = to[0] > from[0];
   return <g className="guide-leader">
-    <path d={`M${from.join(' ')} L${to[0]} ${to[1]} h${end ? 10 : -10}`} />
+    <path d={`M${from.join(' ')} ${via ? `L${via.join(' ')} ` : ''}L${to.join(' ')} h${end ? 10 : -10}`} />
     <circle cx={from[0]} cy={from[1]} r="2.3" />
     <text x={to[0] + (end ? 13 : -13)} y={to[1] - 4} textAnchor={end ? 'start' : 'end'}>{children}</text>
   </g>;

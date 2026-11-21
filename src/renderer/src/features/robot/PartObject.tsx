@@ -62,7 +62,7 @@ export const PartObject = memo(function PartObject({ part, def, look, style, sho
       ) : <ModuleMeshes def={def} materials={style.faces} edges={style.edges} shadows={style.shadows} />}
       {faces?.snapshot && exact && faces.hover !== null && <FaceHighlight snapshot={faces.snapshot} solid={exact} face={faces.hover} strong={false} />}
       {faces?.snapshot && exact && faces.picked !== null && <FaceHighlight snapshot={faces.snapshot} solid={exact} face={faces.picked} strong />}
-      {showPorts && <PortMarkers def={def} />}
+      {showPorts && <group userData={{ sectionCap: false }}><PortMarkers def={def} /></group>}
     </group>
   );
 });

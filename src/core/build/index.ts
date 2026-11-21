@@ -6,6 +6,7 @@ export * from './machines';
 export * from './make';
 export * from './plan';
 export * from './program';
+export * from './purchaseTotals';
 export * from './readme';
 export * from './shopping';
 export * from './status';

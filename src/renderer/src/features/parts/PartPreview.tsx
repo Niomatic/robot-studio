@@ -15,6 +15,9 @@ import { GroundGrid, OriginTriad, PortMarkers, StudioLights } from '@/three/Scen
 import { SCENE } from '@/three/theme';
 import { EDGE_MATERIAL, useSolid } from '@/three/solidMesh';
 import { DimensionOverlayTarget } from '@/three/DimensionOverlayTarget';
+import { SectionScene } from '@/three/section/SectionScene';
+import { SectionButton, SectionTools } from '@/three/section/SectionTools';
+import { useSectionView, type SectionControls } from '@/three/section/useSectionView';
 import './partPreview.css';
 
 /**
@@ -123,12 +126,17 @@ function Framing({ bounds, compact, view }: { bounds: Bounds; compact: boolean; 
 }
 
 /** Live 3D preview of the part being designed, with what the kernel measured. */
-export function PartPreview({ module, compact = false, view, onPickSurface }: { module: ModuleDef | null; compact?: boolean; view?: CameraView; onPickSurface?: PickSurface }) {
+export function PartPreview({ module, compact = false, view, onPickSurface, sectionTool = false }: { module: ModuleDef | null; compact?: boolean; view?: CameraView; onPickSurface?: PickSurface; sectionTool?: boolean }) {
   const preview = useKernelPreview(module);
-  return <MeasuredPartPreview preview={preview} compact={compact} view={view} onPickSurface={onPickSurface} />;
+  const section = useSectionView();
+  return <MeasuredPartPreview preview={preview} compact={compact} view={view} onPickSurface={onPickSurface} section={sectionTool ? section : undefined} showSectionTools={sectionTool} />;
 }
 
-export function MeasuredPartPreview({ preview, compact = false, view, onPickSurface, onHoverSurface, onLeaveSurface, onPickBackground, gridAtBase, showPorts = true, frameBounds, showMeasurements = true, children }: { preview: ReturnType<typeof useKernelPreview>; compact?: boolean; view?: CameraView; onPickSurface?: PickSurface; onHoverSurface?: PickSurface; onLeaveSurface?(): void; onPickBackground?(): void; gridAtBase?: boolean; showPorts?: boolean; frameBounds?: Bounds; showMeasurements?: boolean; children?: ReactNode }) {
+export function MeasuredPartPreview({ preview, compact = false, view, onPickSurface, onHoverSurface, onLeaveSurface, onPickBackground, gridAtBase, showPorts = true, frameBounds, showMeasurements = true, section, showSectionTools, modelOverlay, children }: {
+  preview: ReturnType<typeof useKernelPreview>; compact?: boolean; view?: CameraView; onPickSurface?: PickSurface; onHoverSurface?: PickSurface;
+  onLeaveSurface?(): void; onPickBackground?(): void; gridAtBase?: boolean; showPorts?: boolean; frameBounds?: Bounds;
+  showMeasurements?: boolean; section?: SectionControls; showSectionTools?: boolean; modelOverlay?: ReactNode; children?: ReactNode;
+}) {
   const { def, error } = preview;
   const measured = def?.solid?.derived ?? preview.measured;
   const theme = useApp((s) => s.theme);
@@ -139,6 +147,7 @@ export function MeasuredPartPreview({ preview, compact = false, view, onPickSurf
   const mass = measured && density ? Math.round(measured.volume_mm3 * density * (def?.manufacturing?.fill ?? 1) * 10) / 10 : def?.mass_g;
   const gesture = useRef({ x: 0, y: 0, dragged: false });
   const dimensionOverlay = useRef<HTMLDivElement>(null);
+  const body = useRef<THREE.Group>(null);
 
   return (
     <div className={`mech-preview${onPickSurface ? ' pick-surface' : ''}`}
@@ -151,18 +160,24 @@ export function MeasuredPartPreview({ preview, compact = false, view, onPickSurf
         onPointerMissed={onPickBackground ? (e) => { if (e.button === 0 && e.type === 'click') onPickBackground(); } : undefined}>
         <color attach="background" args={[SCENE[theme].background]} />
         <StudioLights theme={theme} />
-        {!compact && <group position-z={gridAtBase && bounds ? bounds.min[2] : 0}><GroundGrid size={1000} theme={theme} /></group>}
+        {!compact && !section?.settings.enabled && <group position-z={gridAtBase && bounds ? bounds.min[2] : 0}><GroundGrid size={1000} theme={theme} /></group>}
         {!compact && <OriginTriad length={size ? Math.min(20, Math.max(...size) / 4) : 20} />}
         {def && (
-          <>
+          <group ref={body}>
             <Body def={def} compact={compact} theme={theme} onPickSurface={onPickSurface} onHoverSurface={onHoverSurface} onLeaveSurface={onLeaveSurface} />
-            {!compact && showPorts && <PortMarkers def={def} scale={Math.max(0.6, Math.min(3, (size ? Math.max(...size) : 60) / 90))} />}
-          </>
+            {!compact && showPorts && <group userData={{ sectionCap: false }}><PortMarkers def={def} scale={Math.max(0.6, Math.min(3, (size ? Math.max(...size) : 60) / 90))} /></group>}
+            {modelOverlay && <group userData={{ sectionCap: false }}>{modelOverlay}</group>}
+          </group>
         )}
         {children && <DimensionOverlayTarget.Provider value={dimensionOverlay}>{children}</DimensionOverlayTarget.Provider>}
         <OrbitControls makeDefault enableDamping dampingFactor={0.14} zoomSpeed={zoomSpeed} mouseButtons={VIEW_MOUSE} />
         {bounds && <Framing bounds={bounds} compact={compact} view={view} />}
+        {def && bounds && section?.settings.enabled && <SectionScene target={body} section={section} bounds={bounds} />}
       </Canvas>
+      {def && bounds && section && showSectionTools && <>
+        <div className="part-preview-section"><SectionButton section={section} className="btn sm" /></div>
+        <SectionTools section={section} bounds={bounds} />
+      </>}
       {!compact && showMeasurements && def && size && (
         <div className="preview-badge">
           <div style={{ fontWeight: 650, marginBottom: 3 }}>{def.name}</div>

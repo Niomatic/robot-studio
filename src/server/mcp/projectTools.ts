@@ -7,7 +7,9 @@ import { groupOf } from '@core/groups';
 import { boardOfPart, projectBoards } from '@core/boards';
 import { electricalRole } from '@core/electricalRole';
 import { boardSheets, schematicSheetOfPart } from '@core/schematicSheets';
+import { MAX_PROJECT_COVER_BYTES, projectCoverDataUrl } from '@core/projectCover';
 import type { McpContext, ToolRegistrar } from '../mcp';
+import { pictureFile } from './schematicAppearanceTools';
 
 /** MCP tools for the project as a whole: overview, name, new and sample projects, undo / redo. */
 export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: (cmd: Command) => Record<string, unknown>): void {
@@ -19,6 +21,8 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
     return {
       name: p.name,
       description: p.description,
+      projection: p.projection ?? 'first',
+      hasCustomCover: p.coverImageDataUrl !== undefined,
       file: store.filePath,
       assemblies: p.assemblies.map((a) => ({ id: a.id, name: a.name, parent: a.parentId ?? null, parts: partsIn(p, a.id).length })),
       boards: projectBoards(p).map((board) => ({ id: board.id, name: board.name, sheets: boardSheets(p, board.id) })),
@@ -44,6 +48,23 @@ export function registerProjectTools(tool: ToolRegistrar, ctx: McpContext, run: 
     },
     (a) => run({ type: 'project.meta', name: a.name, description: a.description, projection: a.projection }),
   );
+
+  tool('get_project_cover', {
+    description: 'Read whether Project Overview uses a custom cover or the default project image. The custom bitmap is included only when requested.',
+    input: { includeImageData: z.boolean().optional() },
+  }, ({ includeImageData }) => {
+    const imageDataUrl = store.project.coverImageDataUrl;
+    return { hasCustomCover: imageDataUrl !== undefined, ...(includeImageData ? { imageDataUrl: imageDataUrl ?? null } : {}) };
+  });
+  tool('set_project_cover', {
+    description: 'Replace the Project Overview cover with a PNG, JPEG or WebP of at most 768 KiB and 2048 pixels per side. Supply an absolute imageFile path on this computer or an embedded imageDataUrl. Send imageDataUrl:null to restore the default. The custom cover is saved inside the project package.',
+    write: true,
+    privateArgs: ['imageFile', 'imageDataUrl'],
+    input: { imageFile: z.string().optional(), imageDataUrl: z.string().nullable().optional() },
+  }, ({ imageFile, imageDataUrl }) => {
+    if ((imageFile === undefined) === (imageDataUrl === undefined)) throw new Error('Provide exactly one of imageFile or imageDataUrl.');
+    return run({ type: 'project.cover.set', imageDataUrl: imageFile === undefined ? imageDataUrl! : pictureFile(imageFile, MAX_PROJECT_COVER_BYTES, projectCoverDataUrl) });
+  });
 
   tool(
     'new_project',

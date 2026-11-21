@@ -1,4 +1,6 @@
 .cad-model-stage { isolation: isolate; container-type: inline-size; overflow: hidden; background: var(--bg-0); }
+.cad-model-stage { --section-top: 47px; }
+.cad-model-views > button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
 .cad-model-stage[data-picking] canvas { cursor: crosshair; }
 .cad-finish-actions { display: flex; justify-content: space-between; gap: 8px; padding: 9px 12px; background: var(--bg-1); border-top: 1px solid var(--line); }
 .cad-model-stage[data-empty] { background-color: color-mix(in srgb, var(--bg-0) 65%, var(--bg-1)); }

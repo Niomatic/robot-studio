@@ -3,7 +3,7 @@ import { Axis, Base, Feed, FeedArrow, Leader } from './GuideDrawing';
 type MountGuideId = 'nut-in-pocket' | 'heat-set-insert' | 'press-bearing';
 
 const mounts = {
-  'nut-in-pocket': { travel: 21, part: 'Hex nut', host: 'Printed pocket', installed: 'Nut on shoulder', seatPoint: [183, 130] },
+  'nut-in-pocket': { travel: 21, part: 'Hex nut', host: 'Nut pocket', installed: 'Nut on shoulder', seatPoint: [182, 130] },
   'heat-set-insert': { travel: 28, part: 'Brass insert', host: 'Printed boss', installed: 'Flush insert', seatPoint: [174, 108] },
   'press-bearing': { travel: 25, part: 'Ball bearing', host: 'Bore shoulder', installed: 'Outer ring seated', seatPoint: [191, 133] },
 } satisfies Record<MountGuideId, { travel: number; part: string; host: string; installed: string; seatPoint: [number, number] }>;
@@ -16,12 +16,12 @@ function Threads({ ends = 122 }: { ends?: number }) {
 }
 
 function HexPlan({ installed }: { installed: boolean }) {
-  return <g transform="translate(251 48)">
-    <circle r="24" className="guide-fixture" />
+  return <g transform="translate(255 55)">
+    <circle r="23" className="guide-fixture" />
     <path className={installed ? 'guide-steel' : 'guide-void'} d="M-11 -17 H11 L21 0 L11 17 H-11 L-21 0 Z" />
     <circle r="7.5" className="guide-void" />
     <path className="guide-axis" d="M-10 0 H10 M0 -10 V10" />
-    <text y="34" textAnchor="middle" className="guide-caption">Pocket plan</text>
+    <text y="-30" textAnchor="middle" className="guide-caption">Pocket plan</text>
   </g>;
 }
 
@@ -72,7 +72,7 @@ function Driver({ id }: { id: MountGuideId }) {
     <path className="guide-hot-ink" d="M140 104 q-5 4 -1 8 m42 -8 q5 4 1 8" />
   </>;
   return <>
-    <path className="guide-steel" d="M151 50 H169 V92 H184 V110 H173 V102 H147 V110 H136 V92 H151 Z" />
+    <path className="guide-steel" d="M151 50 H169 V92 H184 V109 H173 V102 H147 V109 H136 V92 H151 Z" />
     <path className="guide-fine" d="M156 55 V91 M139 96 H181" />
   </>;
 }
@@ -84,21 +84,20 @@ export function MountGuideArt({ id, phase }: { id: MountGuideId; phase: number }
     <Axis />
     <Base />
     <Host id={id} />
-    {id === 'nut-in-pocket' && <HexPlan installed={phase === 2} />}
+    {id === 'nut-in-pocket' && !work && <HexPlan installed={phase === 2} />}
     {phase === 0 && <>
-      {id === 'heat-set-insert' && <g transform="translate(0 -30)"><Driver id={id} /></g>}
-      <g transform={`translate(0 ${id === 'heat-set-insert' ? -3 : -data.travel - 8})`}><Hardware id={id} /></g>
-      <Leader from={[147, id === 'heat-set-insert' ? 111 : 87]} to={[102, id === 'heat-set-insert' ? 85 : 59]}>{data.part}</Leader>
-      <Leader from={[id === 'press-bearing' ? 195 : 183, id === 'press-bearing' ? 133 : 116]} to={[209, 96]}>{data.host}</Leader>
+      <g transform={`translate(0 ${-data.travel - 8})`}><Hardware id={id} /></g>
+      <Leader from={[147, id === 'heat-set-insert' ? 85 : 87]} to={[103, 60]}>{data.part}</Leader>
+      <Leader from={id === 'press-bearing' ? [195, 133] : id === 'heat-set-insert' ? [193, 117] : [186, 116]} to={[211, 96]}>{data.host}</Leader>
     </>}
     {work && <>
       <Feed travel={data.travel}><g transform={`translate(0 ${-data.travel})`}><Driver id={id} /><Hardware id={id} /></g></Feed>
-      {id === 'press-bearing' ? <><FeedArrow x={105} y={49} /><FeedArrow x={215} y={49} /><Leader from={[127, 83]} to={[87, 100]}>Outer ring only</Leader></> : <FeedArrow x={202} y={55} />}
+      {id === 'press-bearing' ? <><FeedArrow x={103} y={70} /><FeedArrow x={217} y={70} /><text x="32" y="64" className="guide-caption">Outer ring only</text></> : <FeedArrow x={202} y={55} />}
     </>}
     {phase === 2 && <>
       <Hardware id={id} />
-      <Leader from={data.seatPoint} to={[211, id === 'nut-in-pocket' ? 104 : 90]}>{data.installed}</Leader>
-      <Leader from={[160, 139]} to={[103, 128]}>{id === 'press-bearing' ? 'Clear bore' : 'Open thread'}</Leader>
+      <Leader from={data.seatPoint} to={[202, 98]}>{data.installed}</Leader>
+      <Leader from={[159, 125]} via={[154, 102]} to={[103, 94]}>{id === 'press-bearing' ? 'Clear bore' : 'Open thread'}</Leader>
     </>}
   </>;
 }

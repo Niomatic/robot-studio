@@ -1,9 +1,14 @@
 import type { MakingOp, MakingStep } from './types';
+import { MAX_SCHEMATIC_IMAGE_BYTES, validateSchematicImageDataUrl } from './schematicAppearanceImage';
 
 export const SVG_GUIDE_WIDTH = 320;
 export const SVG_GUIDE_HEIGHT = 180;
 export const GUIDE_TONES = ['part', 'tool', 'hardware', 'accent', 'muted', 'none'] as const;
 export const MAKING_GUIDE_LIMITS = { title: 80, description: 360, frames: 12, shapes: 48, coordinate: 640, size: 640, strokeWidth: 24, path: 2048 } as const;
+export const MAKING_GUIDE_DETAIL_LIMITS = {
+  text: 2000, images: 4, totalImages: 8, alt: 160, caption: 360,
+  dataUrl: Math.ceil(MAX_SCHEMATIC_IMAGE_BYTES / 3) * 4 + 32,
+} as const;
 
 type GuideTone = (typeof GUIDE_TONES)[number];
 type GuideAppearance = { fill?: GuideTone; stroke?: GuideTone; strokeWidth?: number; move?: { x: number; y: number } };
@@ -24,9 +29,23 @@ export interface CustomMakingGuideFrame extends MakingGuidePhase {
   shapes: GuideShape[];
 }
 
-export type MakingGuideRef =
+export interface MakingGuideImage {
+  alt: string;
+  dataUrl: string;
+  caption?: string;
+}
+
+export interface MakingGuideDetail {
+  /** One-based position in the standard or custom guide. */
+  phase: number;
+  text?: string;
+  images?: MakingGuideImage[];
+}
+
+export type MakingGuideRef = (
   | { kind: 'standard'; id: MakingGuideId }
-  | { kind: 'custom'; title: string; frames: CustomMakingGuideFrame[] };
+  | { kind: 'custom'; title: string; frames: CustomMakingGuideFrame[] }
+) & { details?: MakingGuideDetail[] };
 
 type GuideTemplate = {
   id: string;
@@ -225,13 +244,54 @@ function shape(raw: unknown, at: string): GuideShape {
   }
 }
 
+function guideImage(raw: unknown, at: string): MakingGuideImage {
+  const image = object(raw, at);
+  const { alt, caption } = MAKING_GUIDE_DETAIL_LIMITS;
+  let dataUrl: string;
+  try {
+    dataUrl = validateSchematicImageDataUrl(image.dataUrl);
+  } catch {
+    throw new Error(`${at}.dataUrl must be a valid base64 PNG, JPEG or WebP image of at most 256 KiB and 2048 pixels per side.`);
+  }
+  return {
+    alt: plainText(image.alt, alt, `${at}.alt`),
+    dataUrl,
+    ...(image.caption === undefined ? {} : { caption: plainText(image.caption, caption, `${at}.caption`) }),
+  };
+}
+
+function guideDetails(raw: unknown, phases: number, at: string): { details?: MakingGuideDetail[] } {
+  if (raw === undefined) return {};
+  const limits = MAKING_GUIDE_DETAIL_LIMITS;
+  const seen = new Set<number>();
+  let total = 0;
+  const details = list(raw, phases, at).map((rawDetail, index): MakingGuideDetail => {
+    const entry = `${at}[${index}]`;
+    const detail = object(rawDetail, entry);
+    const phase = number(detail.phase, 1, phases, `${entry}.phase`);
+    if (!Number.isInteger(phase) || seen.has(phase)) throw new Error(`${entry}.phase must be a unique whole phase number.`);
+    seen.add(phase);
+    const text = detail.text === undefined ? undefined : plainText(detail.text, limits.text, `${entry}.text`);
+    const images = detail.images === undefined ? undefined : list(detail.images, limits.images, `${entry}.images`);
+    if (!text && !images) throw new Error(`${entry} must contain text or images.`);
+    total += images?.length ?? 0;
+    if (total > limits.totalImages) throw new Error(`${at} can hold at most ${limits.totalImages} images across all phases.`);
+    return {
+      phase,
+      ...(text ? { text } : {}),
+      ...(images ? { images: images.map((image, i) => guideImage(image, `${entry}.images[${i}]`)) } : {}),
+    };
+  });
+  return { details: details.sort((a, b) => a.phase - b.phase) };
+}
+
 export function normalizeMakingGuide(raw: unknown, op: MakingOp, at = 'guide'): MakingGuideRef {
   const guide = object(raw, at);
   if (guide.kind === 'standard') {
     const standard = typeof guide.id === 'string' ? standardMakingGuide(guide.id) : undefined;
     if (!standard) throw new Error(`${at}.id must name a standard making guide.`);
     if (!standard.operations.includes(op)) throw new Error(`${at}.id '${standard.id}' cannot be used for '${op}'.`);
-    return { kind: 'standard', id: standard.id };
+    return { kind: 'standard', id: standard.id, ...guideDetails(guide.details, standard.phases.length, `${at}.details`) };
   }
   if (guide.kind !== 'custom') throw new Error(`${at}.kind must be 'standard' or 'custom'.`);
   const title = plainText(guide.title, limits.title, `${at}.title`);
@@ -244,5 +304,5 @@ export function normalizeMakingGuide(raw: unknown, op: MakingOp, at = 'guide'): 
       shapes: list(frame.shapes, limits.shapes, `${frameAt}.shapes`).map((entry, j) => shape(entry, `${frameAt}.shapes[${j}]`)),
     };
   });
-  return { kind: 'custom', title, frames };
+  return { kind: 'custom', title, frames, ...guideDetails(guide.details, frames.length, `${at}.details`) };
 }

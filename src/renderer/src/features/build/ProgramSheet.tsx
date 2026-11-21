@@ -1,74 +1,69 @@
-import { ArrowUpRight, Cpu } from 'lucide-react';
-import { ROUTE_LABEL, STEP_FOLDER, programFolder, type ProgramRoute } from '@core/build';
+import { ArrowUpRight, CircuitBoard, Cpu } from 'lucide-react';
+import { useId, type ReactNode } from 'react';
+import { STEP_FOLDER, programFolder, type ProgramItem } from '@core/build';
 import { useApp } from '@/state/store';
 import { ControllerCard } from './ControllerCard';
 import { BoardPicture } from './make/BoardsSection';
-import { SectionHead } from './SectionFolder';
 import { ExportButton, SheetHead, type SheetProps } from './SheetHead';
-import { MachineArt } from './workshop/MachineArt';
+import './program/program.css';
 
-const LEGEND: [ProgramRoute, string][] = [
-  ['built-in', 'The whole way is open source — arduino-cli, and the uploader that comes with the board package: avrdude for AVR, esptool for ESP32, picotool for RP2040. Robot Studio runs them itself.'],
-  ['copy', 'A computer that runs Linux gets files, not firmware: they are exported with a note on how to copy them onto it.'],
-  ['vendor', 'A chip Robot Studio cannot write — arduino-cli has no board for it, or it needs an external programmer: its sources are exported for the tool its maker provides.'],
-];
-
-/**
- * Step 3 (brief 214): every controller of the robot programmed — by the board it sits on, made in the step before, and
- * the bought boards that sit on none. Each with how its program gets onto it and the guided way there.
- */
 export function ProgramSheet({ plan, status, folder, show }: SheetProps) {
   const openWindow = useApp((s) => s.openWindow);
-  const boards = plan.boards.filter((b) => b.controllers.length);
-  const any = boards.length > 0 || plan.controllers.length > 0;
+  const disclosureGroup = useId();
+  const boards = plan.boards.filter((board) => board.controllers.length);
+  const all = [...boards.flatMap((board) => board.controllers), ...plan.controllers];
+  const first = all.find((controller) => controller.route === 'built-in' && controller.files.length) ?? all[0];
+  const sheetStatus = status.state === 'todo' || !all.some((controller) => controller.route === 'built-in')
+    ? { ...status, verdict: status.summary } : status;
+  const rows = (items: ProgramItem[]) => items.map((item) => (
+    <ControllerCard key={item.partId} item={item} exportPath={`${STEP_FOLDER.program}/${programFolder(item)}`}
+      group={disclosureGroup} initiallyOpen={item === first} show={show} />
+  ));
+
   return (
     <>
-      <SheetHead step="program" icon={Cpu} title="Program the controllers" lead="Every controller of the robot gets its program: how it gets onto it, the guided way there, and its files." status={status}>
-        {any && <ExportButton folder={folder} steps={['program']} label="Export the programs" />}
+      <SheetHead step="program" icon={Cpu} title="Program the controllers" lead="Set up, build and load programs for your robot." status={sheetStatus}>
+        {all.length > 0 && <ExportButton folder={folder} steps={['program']} label="Export programs" />}
       </SheetHead>
-      <div className="bd-body workspace-dock-scroll">
-        {!any && <p className="bd-none">The robot has no controller yet. A board that runs a program — an ESP32, an Arduino, a Raspberry Pi — appears here when it is added.</p>}
-        {boards.map((board) => (
-          <section key={board.id} className="bd-shop" id={`bd-program-board-${board.id}`}>
-            <SectionHead
-              folder={<MachineArt kind="pcb" />}
-              title={`On ${board.name}`}
-              line={board.facts ? 'Made in step 2: check it as its Test says before it is programmed the first time' : 'Nothing is placed on this board yet'}
-              count={board.controllers.length}
-              unit={board.controllers.length === 1 ? 'controller' : 'controllers'}
-            >
-              {board.facts && (
-                <button className="btn sm ghost bd-sect-link" title="Its files, what goes where, and the check before it is powered" onClick={() => openWindow({ board: board.id })}>
-                  <BoardPicture plan={plan} board={board} size={22} />
-                  The board
-                  <ArrowUpRight size={12} />
+      <div className="bd-body bp-program-body workspace-dock-scroll">
+        <div className="bp-groups">
+          {!all.length && <p className="bd-none">Add a controller to your robot to build or export its program here.</p>}
+          {boards.map((board) => (
+            <ControllerGroup key={board.id} id={`bd-program-board-${board.id}`} title={board.name}
+              avatar={<BoardPicture plan={plan} board={board} size={38} />} count={board.controllers.length}
+              action={board.facts && (
+                <button className="btn sm ghost" title="Open fabrication and bring-up checks" onClick={() => openWindow({ board: board.id })}>
+                  Board details <ArrowUpRight size={13} />
                 </button>
-              )}
-            </SectionHead>
-            {board.controllers.map((item) => (
-              <ControllerCard key={item.partId} item={item} folder={`${STEP_FOLDER.program}/${programFolder(item)}`} show={show} />
-            ))}
-          </section>
-        ))}
-        {plan.controllers.length > 0 && (
-          <section className="bd-shop" id="bd-program-bought">
-            <SectionHead folder={<Cpu />} title="Bought boards" line="Controllers that sit on none of the robot's own boards: they are bought ready, and only programmed." count={plan.controllers.length} unit={plan.controllers.length === 1 ? 'board' : 'boards'} />
-            {plan.controllers.map((item) => (
-              <ControllerCard key={item.partId} item={item} folder={`${STEP_FOLDER.program}/${programFolder(item)}`} show={show} />
-            ))}
-          </section>
-        )}
-        {any && (
-          <div className="bd-legend">
-            {LEGEND.map(([route, text]) => (
-              <div key={route} className="bd-legend-item">
-                <span className={`bd-route ${route}`}>{ROUTE_LABEL[route]}</span>
-                <p>{text}</p>
-              </div>
-            ))}
-          </div>
-        )}
+              )}>
+              {rows(board.controllers)}
+            </ControllerGroup>
+          ))}
+          {plan.controllers.length > 0 && (
+            <ControllerGroup id="bd-program-bought" title="Bought boards" avatar={<span className="bp-group-icon"><CircuitBoard size={19} /></span>} count={plan.controllers.length}>
+              {rows(plan.controllers)}
+            </ControllerGroup>
+          )}
+        </div>
       </div>
     </>
+  );
+}
+
+function ControllerGroup({ id, title, avatar, count, action, children }: {
+  id: string; title: string; avatar: ReactNode; count: number; action?: ReactNode; children: ReactNode;
+}) {
+  return (
+    <section className="bp-group" id={id} aria-labelledby={`${id}-title`}>
+      <header className="bp-group-head">
+        {avatar}
+        <div className="bp-group-label">
+          <h2 id={`${id}-title`}>{title}</h2>
+          <p>{count} {count === 1 ? 'controller' : 'controllers'}</p>
+        </div>
+        {action}
+      </header>
+      <div className="bp-controller-list">{children}</div>
+    </section>
   );
 }

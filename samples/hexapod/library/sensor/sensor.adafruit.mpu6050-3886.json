@@ -5,7 +5,7 @@
   "domain": "electronic",
   "category": "sensor",
   "subcategory": "IMU",
-  "description": "Sourced25.4×17.78 mm STEMMA QT breakout with two6-pin rows12.70 mm apart. VCC is the logical alias of the physical VIN pin;3Vo is an output and must not be tied to the carrier3V3 output. Component interiors are omitted from the dimensioned substrate model.",
+  "description": "25.4 × 17.78 mm STEMMA QT breakout with two 6-pin rows spaced 12.70 mm apart. VCC is the alias for the physical VIN pin. Keep the 3Vo output separate from the carrier’s 3V3 output. The dimensioned substrate model omits component interiors.",
   "specs": {
     "mpn": "3886",
     "axes": 6,

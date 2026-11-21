@@ -94,6 +94,19 @@ describe('the build folder', () => {
     expect(done.files.some((f) => f.path === '1-buy/shopping-list.csv')).toBe(true);
   }, 120_000);
 
+  it('keeps a one-off shopping list export separate and reveals its exact folder', async () => {
+    const before = build.state;
+    const destination = join(dataDir, 'shopping list');
+    mkdirSync(destination);
+    const done = await build.export(['buy'], destination, { rememberDestination: false });
+    const folder = build.shoppingListFolder(done.folder);
+    expect(folder).toBe(join(destination, 'build-bot-build', '1-buy'));
+    expect(existsSync(join(folder, 'shopping-list.pdf'))).toBe(true);
+    expect(existsSync(join(folder, 'shopping-list.csv'))).toBe(true);
+    expect(build.state).toEqual(before);
+    expect(() => build.shoppingListFolder(join(destination, 'unrelated'))).toThrow(/not the destination/);
+  });
+
   it('never writes into a folder that holds files it did not write', async () => {
     const parent = join(dataDir, 'elsewhere');
     mkdirSync(join(parent, 'build-bot-build'), { recursive: true });

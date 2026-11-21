@@ -1,4 +1,4 @@
-import { AppWindow, Box, CircuitBoard, CodeXml, Cog, Cpu, Gamepad2, Image, LayoutGrid, MessageSquareText, Package, Play, Workflow, Wrench, Zap, type LucideIcon } from 'lucide-react';
+import { AppWindow, BookOpen, Box, CircuitBoard, CodeXml, Cog, Cpu, Gamepad2, Image, LayoutGrid, MessageSquareText, Package, Play, Workflow, Wrench, Zap, type LucideIcon } from 'lucide-react';
 import type { Category } from '@core/types';
 import { CATEGORY_ICON } from '@/ui/CategoryIcon';
 
@@ -21,6 +21,7 @@ const STANDARD: Record<string, Look> = {
   agent: { glyph: MessageSquareText, tone: 'var(--note)' },
   extensions: { glyph: LayoutGrid, tone: 'var(--folder-apps)' },
   custom: { glyph: Wrench, tone: 'var(--make)' },
+  guides: { glyph: BookOpen, tone: 'var(--make)' },
   library: { glyph: Package, tone: 'var(--accent)' },
   assets: { glyph: Image, tone: 'var(--text-2)' },
   'assets/models': { glyph: Box, tone: 'var(--text-2)' },

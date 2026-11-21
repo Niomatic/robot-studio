@@ -1,82 +1,70 @@
-import { Boxes, Bot, Cable, Hammer, ListOrdered } from 'lucide-react';
+import { Boxes, Cable, ChevronRight, Hammer, ListOrdered, Wrench } from 'lucide-react';
 import { refRanges, unfitted } from '@core/build';
 import { useApp, useLookup } from '@/state/store';
 import { Kits } from './assemble/Kits';
 import { StepPlayer } from './assemble/StepPlayer';
-import './assemble/assemble.css';
-import { SectionHead } from './SectionFolder';
+import type { AssemblyPlayback } from './assemble/useAssemblyPlayback';
 import { ExportButton, SheetHead, Tag, type SheetProps } from './SheetHead';
+import './assemble/assemble.css';
 
-/**
- * Step 4 (briefs 174, 214): how the robot goes together — the steps its designer wrote, one at a time with a picture of
- * each and of every part it fits; then the kit of every sub-assembly, drawn built, in the order they are built.
- */
-export function AssembleSheet({ plan, status, folder, show }: SheetProps) {
+export function AssembleSheet({ plan, status, folder, show, playback }: SheetProps & { playback: AssemblyPlayback }) {
   const project = useApp((s) => s.project)!;
   const lookup = useLookup();
   const { steps, stages, wires, tools } = plan.assembly;
   const loose = steps.length ? unfitted(project, lookup) : [];
+  const hasPlan = steps.length > 0 || stages.length > 0 || wires > 0;
   return (
     <>
-      <SheetHead step="assemble" icon={Hammer} title="Assemble the robot" lead="The made parts, the bought parts and the boards put together: the steps in the order they are done, and the kit of each sub-assembly." status={status}>
-        {stages.length > 0 && <ExportButton folder={folder} steps={['assemble']} label="Export the assembly guide" />}
+      <SheetHead step="assemble" icon={Hammer} title="Assemble the robot" lead="Follow the assembly sequence for your robot." status={status}>
+        {stages.length > 0 && <ExportButton folder={folder} steps={['assemble']} label="Export assembly guide" />}
       </SheetHead>
-      <div className="bd-body workspace-dock-scroll">
-        {!stages.length && <p className="bd-none">The robot has no parts yet. Once it has, the order it is put together in appears here.</p>}
-        {stages.length > 0 &&
-          (steps.length ? (
-            <section className="bd-shop" id="bd-assemble-steps">
-              <SectionHead folder={<ListOrdered />} title="The steps" line="Written by its designer, in the order they are done: what is fitted, with which tools" count={steps.length} unit={steps.length === 1 ? 'step' : 'steps'}>
-                {tools.length > 0 && (
-                  <span className="as-alltools" title={tools.join(', ')}>
-                    {tools.length} {tools.length === 1 ? 'tool' : 'tools'} in all
-                  </span>
-                )}
-              </SectionHead>
-              <StepPlayer steps={steps} />
+      <div className="bd-body as-body workspace-dock-scroll">
+        <div className="as-content">
+          {steps.length > 0 ? (
+            <section className="as-steps" id="bd-assemble-steps" aria-label="Assembly steps">
+              <StepPlayer steps={steps} playback={playback} />
               {loose.length > 0 && (
                 <p className="bd-note warn">
-                  <b>
-                    {loose.length} {loose.length === 1 ? 'part is' : 'parts are'} in no step yet
-                  </b>{' '}
-                  (fasteners and wires are not counted): <span className="mono">{refRanges(loose.map((p) => p.id), 90)}</span>
+                  <b>{loose.length} {loose.length === 1 ? 'part is' : 'parts are'} still unassigned to a step.</b>{' '}
+                  <span className="mono">{refRanges(loose.map((part) => part.id), 90)}</span>
                 </p>
               )}
             </section>
           ) : (
-            <div className="bd-tools-none">
-              <Bot size={22} />
+            <div className="as-empty">
+              <ListOrdered size={20} aria-hidden="true" />
               <div>
-                <b>Nobody has written the steps yet.</b>
-                <p>What follows is the order the design itself gives: every sub-assembly is built before the one it goes into, each with its kit of parts. The exact steps — what is pressed in first, which servo is centred before its horn goes on — are written by the agent that designs the robot. Ask it for the assembly steps.</p>
+                <strong>{hasPlan ? 'Assembly steps haven’t been written' : 'This robot has no parts yet'}</strong>
+                <p>{stages.length > 0 ? 'Use the kits below for the build order, or ask your agent to write the steps.' : hasPlan ? 'Ask your agent to write the assembly steps.' : 'Add parts to see their assembly order here.'}</p>
               </div>
             </div>
-          ))}
-        {stages.length > 0 && (
-          <section className="bd-shop" id="bd-assemble-kits">
-            <SectionHead folder={<Boxes />} title="The kits, in the order they are built" line="Each sub-assembly before the one it goes into — a click shows what it takes" count={stages.length} unit={stages.length === 1 ? 'stage' : 'stages'} />
-            <Kits stages={stages} />
-          </section>
-        )}
-        {wires > 0 && (
-          <div className="bd-wires-last">
-            <Cable size={15} />
-            <span>
-              Last, lay the <b>{wires}</b> {wires === 1 ? 'wire' : 'wires'}, once what they join is in place.
-            </span>
-            <button className="bd-link" onClick={() => show('buy', 'buy-wires')}>
-              Their cut list is in step 1
-            </button>
-          </div>
-        )}
-        {tools.length > 0 && (
-          <div className="as-toolline">
-            <span>Tools in all</span>
-            {tools.map((t) => (
-              <Tag key={t}>{t}</Tag>
-            ))}
-          </div>
-        )}
+          )}
+          {stages.length > 0 && (
+            <section className="as-kits" id="bd-assemble-kits" aria-labelledby="as-kits-title">
+              <header className="as-section-head">
+                <span className="as-section-icon"><Boxes size={18} aria-hidden="true" /></span>
+                <div>
+                  <h2 id="as-kits-title">Assembly kits</h2>
+                  <p>{stages.length} {stages.length === 1 ? 'stage' : 'stages'} in build order</p>
+                </div>
+              </header>
+              <Kits stages={stages} />
+            </section>
+          )}
+          {wires > 0 && (
+            <div className="as-wire-row">
+              <Cable size={16} aria-hidden="true" />
+              <span>Lay the <b>{wires} {wires === 1 ? 'wire' : 'wires'}</b> after fitting the parts they connect.</span>
+              <button type="button" className="btn sm ghost" onClick={() => show('buy', 'buy-wires')}>Wire cut list</button>
+            </div>
+          )}
+          {tools.length > 0 && (
+            <details className="as-tool-list" onToggle={(event) => { if (event.currentTarget.open) playback.pause(); }}>
+              <summary><Wrench size={15} aria-hidden="true" /> Tools for all steps <span>{tools.length}</span><ChevronRight size={15} aria-hidden="true" /></summary>
+              <div>{tools.map((tool) => <Tag key={tool}>{tool}</Tag>)}</div>
+            </details>
+          )}
+        </div>
       </div>
     </>
   );

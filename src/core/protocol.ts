@@ -277,6 +277,7 @@ export type ServerPush =
   | { type: 'approvals'; requests: ApprovalRequest[] }
   /** A one-off request to the 3D view, e.g. an agent asking to frame everything before a screenshot. */
   | { type: 'view'; action: 'fit' }
+  | { type: 'view'; action: 'section-look'; target: string; index: number }
   | { type: 'catalog'; catalog: ModuleDef[]; libraryErrors: LibraryError[] }
   /** The library packages changed: what is installed and offered, and the added packages themselves — a window makes their parts as the server does (brief 148). */
   | { type: 'libraries'; libraries: LibrariesState; data: LibraryPackage[] }

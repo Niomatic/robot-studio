@@ -16,6 +16,7 @@ import { h1PcbEngineering } from './pcbEngineering';
 import { h1PcbNetClasses } from './pcbNetClasses';
 import { buildH1PcbRegions } from './pcbRegions';
 import { buildH1PcbMarkings } from './pcbMarkings';
+import purchaseEstimates from './purchaseEstimates.json';
 
 /**
  * The reference robot: an 18-servo hexapod that is complete in every view. It is built
@@ -90,5 +91,6 @@ export function buildHexapod(run: Run, look: () => { project: Project; lookup: M
   run({ type: 'pcb.configure', configuration: { netClasses: h1PcbNetClasses(look().project, look().lookup) } });
   buildExtensions(run, esp32);
   buildAssemblySteps(run, look);
+  for (const { moduleId, ...estimate } of purchaseEstimates) run({ type: 'purchase.set', moduleId, estimate });
   run({ type: 'project.meta', name: HEXAPOD.name, description: HEXAPOD.description });
 }

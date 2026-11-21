@@ -2,6 +2,7 @@ import { FolderOpen, FolderPen } from 'lucide-react';
 import { useState } from 'react';
 import { BUILD_STEPS, STEP_TITLE, type BuildPlan, type BuildStepId, type StepStatus } from '@core/build';
 import { useApp } from '@/state/store';
+import type { AssemblyPlayback } from './assemble/useAssemblyPlayback';
 import { FileTree } from './FileTree';
 import { PictureStrip } from './PictureStrip';
 import { StepTree } from './StepTree';
@@ -15,6 +16,7 @@ interface PanelProps {
   sheet: BuildSheet;
   onSheet(sheet: BuildSheet, block?: string): void;
   folder: BuildFolder;
+  playback: AssemblyPlayback;
 }
 
 /**
@@ -22,7 +24,7 @@ interface PanelProps {
  * step shown, its sections as a tree under it (brief 214) — or the build as the folder of files it writes; where that
  * goes.
  */
-export function BuildPanel({ plan, status, sheet, onSheet, folder }: PanelProps) {
+export function BuildPanel({ plan, status, sheet, onSheet, folder, playback }: PanelProps) {
   const [view, setView] = useState<'steps' | 'files'>('steps');
   return (
     <aside className="float bd-side">
@@ -54,7 +56,13 @@ export function BuildPanel({ plan, status, sheet, onSheet, folder }: PanelProps)
                   </span>
                   <span className="bd-dot" />
                 </button>
-                {s === sheet && <StepTree key={s} nodes={stepTree(s, plan)} onPick={(block) => onSheet(s, block)} />}
+                {s === sheet && (
+                  <StepTree key={s} nodes={stepTree(s, plan)} currentAssemblyStep={s === 'assemble' ? playback.index : undefined}
+                    onPick={(node) => {
+                      if (node.assemblyStep !== undefined) playback.seek(node.assemblyStep);
+                      onSheet(s, node.block);
+                    }} />
+                )}
               </div>
             ))}
           </div>

@@ -63,7 +63,7 @@ export function ModuleView({ def }: { def: ModuleDef }) {
   return (
     <div className="pv-part">
       <div className="pv-stage">
-        <PartPreview module={def} />
+        <PartPreview key={def.id} module={def} sectionTool />
         <div className="pv-stage-hint">
           <MousePointer2 size={12} /> Drag to turn · wheel to zoom
         </div>

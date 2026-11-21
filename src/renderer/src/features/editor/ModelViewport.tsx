@@ -1,6 +1,9 @@
 import { Box, ChevronDown, Focus, View, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Bounds, ModuleDef, Vec3 } from '@core/types';
+import { geometryBounds } from '@core/geometry';
+import { SectionButton, SectionTools } from '@/three/section/SectionTools';
+import { useSectionView } from '@/three/section/useSectionView';
 import { MeasuredPartPreview, type PickSurface, type useKernelPreview } from '@/features/parts/PartPreview';
 import { CadToolIcon } from './CadToolIcon';
 import { DimensionSnapControl } from './preview/DimensionSnapControl';
@@ -39,7 +42,7 @@ function DatumPlanes({ laser }: { laser: boolean }) {
   </svg>;
 }
 
-export function ModelViewport({ module, preview, name, locked, laser = false, onNewSketch, onStartingShape, onPickSurface, onHoverSurface, onLeaveSurface, onCancelPick, pickHint, picking, cancelPickLabel, children, selection, featurePreview, showSnap = featurePreview, frameBounds }: {
+export function ModelViewport({ module, preview, name, locked, laser = false, onNewSketch, onStartingShape, onPickSurface, onHoverSurface, onLeaveSurface, onCancelPick, pickHint, picking, cancelPickLabel, children, selection, featurePreview, showSnap = featurePreview, frameBounds, sectionTarget }: {
   module: ModuleDef | null;
   preview: ReturnType<typeof useKernelPreview>;
   name: string;
@@ -56,17 +59,33 @@ export function ModelViewport({ module, preview, name, locked, laser = false, on
   featurePreview?: boolean;
   showSnap?: boolean;
   frameBounds?: Bounds;
+  sectionTarget?: string;
   cancelPickLabel?: string;
   children?: ReactNode;
   onCancelPick?(): void;
 }) {
   const [view, setView] = useState<{ request: number; direction?: Vec3 }>({ request: 0 });
+  const section = useSectionView(sectionTarget);
+  const [pickFace, setPickFace] = useState(false);
+  const pickingFace = section.settings.enabled && pickFace;
+  useEffect(() => {
+    if (!section.settings.enabled) setPickFace(false);
+  }, [section.settings.enabled]);
+  useEffect(() => {
+    if (!pickingFace) return;
+    const cancel = () => setPickFace(false);
+    window.addEventListener('rs:escape', cancel);
+    return () => window.removeEventListener('rs:escape', cancel);
+  }, [pickingFace]);
+  const def = preview.def ?? module;
+  const bounds = frameBounds ?? def?.solid?.derived?.bounds ?? preview.measured?.bounds ?? (def ? geometryBounds(def.geometry) : null);
   const orient = (direction?: Vec3) => setView((last) => ({ request: last.request + 1, direction }));
-  return <section className="cad-viewport cad-model-stage" data-picking={picking || undefined} data-empty={module ? undefined : true} aria-label={`${name || 'Part'} model space`}>
+  return <section className="cad-viewport cad-model-stage" data-picking={picking || pickingFace || undefined} data-empty={module ? undefined : true} aria-label={`${name || 'Part'} model space`}>
     <header className="cad-model-head"><span><Box size={14} /> {featurePreview ? 'Feature preview' : 'Model space'}</span>
       {module && <div className="cad-model-views" role="group" aria-label="Camera views">
         {showSnap && <DimensionSnapControl />}
         <button type="button" title="Fit model to view" onClick={() => orient()}><Focus size={15} />Fit</button>
+        <SectionButton section={section} disabled={!bounds} />
         <label><View size={15} /><span>Views</span><ChevronDown size={12} />
           <select aria-label="Orient model" value="" onChange={(e) => orient(VIEWS[e.target.value])}>
             <option value="" disabled>Choose a view</option>
@@ -75,8 +94,9 @@ export function ModelViewport({ module, preview, name, locked, laser = false, on
         </label>
       </div>}
     </header>
-    {module ? selection ? <FeatureModelPreview module={module} selection={selection} preview={preview} view={view}>{children}</FeatureModelPreview> :
-      <MeasuredPartPreview preview={preview} view={view} onPickSurface={onPickSurface} onHoverSurface={onHoverSurface} onLeaveSurface={onLeaveSurface} frameBounds={frameBounds} gridAtBase={featurePreview} showPorts={!featurePreview} showMeasurements={!featurePreview}>{children}</MeasuredPartPreview> : <div className="cad-model-start">
+    {module ? selection ? <FeatureModelPreview module={module} selection={selection} preview={preview} view={view} section={section}
+      pickSectionFace={pickingFace ? (face) => { section.useReference(face); setPickFace(false); } : undefined}>{children}</FeatureModelPreview> :
+      <MeasuredPartPreview preview={preview} view={view} section={section} onPickSurface={onPickSurface} onHoverSurface={onHoverSurface} onLeaveSurface={onLeaveSurface} frameBounds={frameBounds} gridAtBase={featurePreview} showPorts={!featurePreview} showMeasurements={!featurePreview}>{children}</MeasuredPartPreview> : <div className="cad-model-start">
       <DatumPlanes laser={laser} />
       <h2>Create the first feature</h2>
       <div className="cad-model-start-actions">
@@ -84,6 +104,8 @@ export function ModelViewport({ module, preview, name, locked, laser = false, on
         {onStartingShape && <button type="button" className="btn" disabled={locked} onClick={onStartingShape}><CadToolIcon name="starting-shape" size={24} /> Starting shape</button>}
       </div>
     </div>}
+    {module && bounds && <SectionTools section={section} bounds={bounds} pickingFace={pickingFace}
+      onUseFace={selection?.topology ? () => setPickFace(!pickFace) : undefined} />}
     {(onPickSurface || picking) && <div className="cad-model-pick" role="status">{pickHint ?? 'Click a face to locate the hole'}<button type="button" className="btn sm" onClick={onCancelPick}><X size={13} />{cancelPickLabel ?? (pickHint ? 'Done picking' : 'Cancel')}</button></div>}
   </section>;
 }

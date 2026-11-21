@@ -14,7 +14,7 @@ export const ARCHIVE_EXTENSION = '.robotstudio';
 export const OLD_ARCHIVE_SUFFIX = '.robotstudio.zip';
 
 /** How a reader takes a file in. */
-export type Holds = 'project' | 'parts' | 'motion' | 'module' | 'code' | 'asset' | 'image' | 'file';
+export type Holds = 'project' | 'parts' | 'motion' | 'module' | 'guide' | 'code' | 'asset' | 'image' | 'file';
 
 export interface PackageEntry {
   /** From the project folder: forward slashes, never absolute, never upwards. */

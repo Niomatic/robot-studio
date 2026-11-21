@@ -32,6 +32,7 @@ import { applyPcbPadCommand, type PcbPadCommand } from './commands/pcbPads';
 import { applyPcbRuleCommand, type PcbRuleCommand } from './commands/pcbRules';
 import { applyPcbOutlineCommand, type PcbOutlineCommand } from './commands/pcbOutline';
 import { applyProjectCommand, type ProjectCommand } from './commands/project';
+import { setPurchaseDetails, type PurchaseCommand } from './commands/purchase';
 import { applySchematicSheetCommand, type SchematicSheetCommand } from './commands/schematicSheets';
 import { applySchematicAppearanceCommand, type SchematicAppearanceCommand } from './commands/schematicAppearance';
 import { applyOverviewLayoutCommand, type OverviewLayoutCommand } from './commands/schematicOverview';
@@ -66,7 +67,7 @@ import type { ModuleLookup, Project } from './types';
  * Every change to a project is one of these commands.
  * The UI and the MCP server both go through `applyCommand` — there is no other way to mutate.
  */
-export type Command = ActuatorCommand | SensorCommand | AiCommand | AiDestinationCommand | AnnotationCommand | AssemblyCommand | AssemblyStepsCommand | BoardCommand | BoardRobotCommand | ControlCommand | DriveBaseCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | DrawingCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand | SchematicWriteCommand;
+export type Command = ActuatorCommand | SensorCommand | AiCommand | AiDestinationCommand | AnnotationCommand | AssemblyCommand | AssemblyStepsCommand | BoardCommand | BoardRobotCommand | ControlCommand | DriveBaseCommand | ExtensionCommand | GroupCommand | JointCommand | MotionCommand | PartCommand | NetCommand | MateCommand | ModuleCommand | DrawingCommand | PcbCommand | PcbConfigurationCommand | PcbZoneCommand | PcbTestPointCommand | PcbArrangeCommand | PcbFinishingCommand | PcbCopperCommand | PcbGraphicCommand | PcbPadCommand | PcbRuleCommand | PcbOutlineCommand | FirmwareCommand | ProjectCommand | PurchaseCommand | SchematicSheetCommand | SchematicAppearanceCommand | OverviewLayoutCommand | WireCommand | SchematicCopyCommand | SchematicNoteCommand | SchematicAlignCommand | PartSwapCommand | SchematicPageCommand | SchematicErcCommand | SettingsCommand | SchematicSymbolCommand | ModulePartCommand | ComponentCommand | DesignBlockCommand | SchematicWriteCommand;
 
 export type CommandType = Command['type'];
 
@@ -257,7 +258,12 @@ export function applyCommand(project: Project, cmd: Command, library: ModuleLook
       break;
 
     case 'project.meta':
+    case 'project.cover.set':
       result = applyProjectCommand(p, cmd);
+      break;
+
+    case 'purchase.set':
+      result = setPurchaseDetails(p, cmd, lookup);
       break;
 
     case 'assembly.create':

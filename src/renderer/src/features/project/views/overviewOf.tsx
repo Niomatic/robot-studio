@@ -36,6 +36,7 @@ const BY_KIND: Record<string, ComponentType<OverviewProps>> = {
   'extension-file': ExtensionsOverview,
   model: AssetOverview,
   picture: PictureOverview,
+  'project-cover': PictureOverview,
 };
 
 /** Files of a plain kind ("data") that still have a view: the electrical side's own. */

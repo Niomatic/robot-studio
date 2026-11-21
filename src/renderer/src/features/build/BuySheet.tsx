@@ -1,124 +1,108 @@
 import { Printer, ShoppingCart } from 'lucide-react';
-import { refRanges, shoppingHtml, type BuyLine } from '@core/build';
+import { useState, type ReactNode } from 'react';
+import { refRanges, shoppingHtml, type BuyLine, type WireCut } from '@core/build';
 import { GROUP_INFO } from '@core/groups';
 import type { PartGroup } from '@core/types';
-import { useLookup } from '@/state/store';
 import { GroupIcon } from '@/ui/GroupIcon';
-import { CATEGORY_ICON } from '@/ui/CategoryIcon';
-import { PartThumb } from '@/ui/PartThumb';
-import { SectionHead } from './SectionFolder';
-import { ExportButton, SheetHead, type SheetProps } from './SheetHead';
+import { BuyCostSummary } from './buy/BuyCostSummary';
+import { BuyExportButton } from './buy/BuyExportButton';
+import { BuyPartDetails } from './buy/BuyPartDetails';
+import { BuyRow } from './buy/BuyRow';
+import { PurchaseEstimateDetails } from './buy/PurchasePrice';
+import { WireCutDetails } from './buy/WireCutDetails';
+import { SheetHead, type SheetProps } from './SheetHead';
 import { printHtml } from './useBuild';
+import './buy/buy.css';
 
-const span = (lengths: number[]) => (Math.min(...lengths) === Math.max(...lengths) ? `${lengths[0]} mm` : `${Math.min(...lengths)} – ${Math.max(...lengths)} mm`);
-
-/** Step 1: everything that is bought, by the robot's standard groups, and the wire as a cut list — to print, or as PDF and CSV. */
 export function BuySheet({ plan, status, folder }: SheetProps) {
-  const groups = [...new Set(plan.buy.map((l) => l.group))];
+  const [open, setOpen] = useState<string | null>(null);
+  const groups = [...new Set(plan.buy.map((line) => line.group))];
+  const cutCount = plan.wires.reduce((count, wire) => count + wire.lengths_mm.length, 0);
+  const totalWire = plan.wires.reduce((sum, wire) => sum + wire.total_mm, 0);
   const empty = !plan.buy.length && !plan.wires.length;
+  const toggle = (id: string) => setOpen((current) => current === id ? null : id);
   return (
     <>
-      <SheetHead step="buy" icon={ShoppingCart} title="Buy the standard parts" lead="First, what is bought: everything standard, by the robot's groups, with the wire as a cut list." status={status}>
-        <button className="btn ghost" disabled={empty} title="Print the list — the print dialog can also save it as a PDF" onClick={() => printHtml(shoppingHtml(plan, new Date().toISOString().slice(0, 10)))}>
-          <Printer size={14} /> Print
-        </button>
-        {!empty && <ExportButton folder={folder} steps={['buy']} label="Export PDF and CSV" />}
-      </SheetHead>
-      <div className="bd-body workspace-dock-scroll">
-        {empty && <p className="bd-none">Nothing is bought yet: standard parts added to the robot appear here.</p>}
-        {groups.map((g) => (
-          <BuyGroup key={g} group={g} lines={plan.buy.filter((l) => l.group === g)} />
-        ))}
-        {plan.wires.length > 0 && (
-          <section className="bd-shop" id="bd-buy-wires">
-            <SectionHead folder={<GroupIcon group="wiring" />} title="Wires — cut list" line="Every wire cut to its length, by kind" count={plan.wires.reduce((n, w) => n + w.lengths_mm.length, 0)} unit="pieces" sub={`${(plan.wires.reduce((n, w) => n + w.total_mm, 0) / 1000).toFixed(2)} m in all`} />
-            <table className="bd-table">
-              <Columns />
-              <thead>
-                <tr>
-                  <th className="num">Pcs</th>
-                  <th>Wire</th>
-                  <th>Lengths</th>
-                  <th className="num">In all</th>
-                </tr>
-              </thead>
-              <tbody>
-                {plan.wires.map((w) => (
-                  <tr key={w.moduleId}>
-                    <td className="num bd-q">{w.lengths_mm.length}</td>
-                    <td>
-                      <PartName moduleId={w.moduleId} name={w.name} refs={refRanges(w.refs, 30)} />
-                    </td>
-                    <td>{span(w.lengths_mm)}</td>
-                    <td className="num">{(w.total_mm / 1000).toFixed(2)} m</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        )}
+      <SheetHead step="buy" icon={ShoppingCart} title="Buy the standard parts" lead="Parts and wire lengths for your robot." status={status}>
         {!empty && (
-          <p className="bd-note">
-            Prices and shops are not in the catalogue yet, so the list says <b>what</b> to buy and how many — not where. The CSV has every designator and each wire's cut lengths; the PDF has a box to tick on every line.
-          </p>
+          <>
+            <button type="button" className="btn ghost" title="Print the shopping list" onClick={() => printHtml(shoppingHtml(plan, new Date().toISOString().slice(0, 10)))}>
+              <Printer size={14} /> Print
+            </button>
+            <BuyExportButton folder={folder} plan={plan} />
+          </>
         )}
+      </SheetHead>
+      <div className="bd-body buy-body workspace-dock-scroll">
+        <div className="buy-content">
+          {empty && <p className="bd-none">Standard parts and wires appear here as you add them to the robot.</p>}
+          {groups.map((group) => {
+            const lines = plan.buy.filter((line) => line.group === group);
+            const pieces = lines.reduce((count, line) => count + line.quantity, 0);
+            return (
+              <BuyGroup key={group} id={`bd-buy-${group}`} group={group} title={GROUP_INFO[group].label}
+                subtitle={`${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${lines.length} ${lines.length === 1 ? 'kind' : 'kinds'}`}>
+                {lines.map((line) => {
+                  const id = `part:${line.moduleId}`;
+                  return <PartRow key={id} line={line} open={open === id} toggle={() => toggle(id)} />;
+                })}
+              </BuyGroup>
+            );
+          })}
+          {plan.wires.length > 0 && (
+            <BuyGroup id="bd-buy-wires" group="wiring" title="Wires — cut list"
+              subtitle={[`${cutCount} ${cutCount === 1 ? 'cut' : 'cuts'}`, wireSummary(totalWire, plan.wires.some(hasPendingCut))].filter(Boolean).join(' · ')}>
+              {plan.wires.map((wire) => {
+                const id = `wire:${wire.moduleId}`;
+                return <WireRow key={id} wire={wire} open={open === id} toggle={() => toggle(id)} />;
+              })}
+            </BuyGroup>
+          )}
+          {!empty && <BuyCostSummary plan={plan} />}
+        </div>
       </div>
     </>
   );
 }
 
-/** The same column widths in every group, so the lists line up. */
-const Columns = () => (
-  <colgroup>
-    <col style={{ width: 50 }} />
-    <col style={{ width: '44%' }} />
-    <col style={{ width: '24%' }} />
-    <col />
-  </colgroup>
-);
-
-/** A bought part as it is recognised: its picture beside its name, small enough that the row stays a row. */
-function PartName({ moduleId, name, refs }: { moduleId: string; name: string; refs?: string }) {
-  const def = useLookup()(moduleId);
-  const Icon = def ? CATEGORY_ICON[def.category] : undefined;
+function BuyGroup({ id, group, title, subtitle, children }: {
+  id: string; group: PartGroup; title: string; subtitle: string; children: ReactNode;
+}) {
   return (
-    <span className="bd-part">
-      <PartThumb def={def} size={34} fallback={Icon && <Icon size={15} />} />
-      <span className="bd-part-text">
-        <b>{name}</b>
-        {refs && <span className="bd-refs">{refs}</span>}
-      </span>
-    </span>
+    <section className="buy-group" id={id} aria-labelledby={`${id}-title`}>
+      <header className="buy-group-head">
+        <span className="buy-group-icon"><GroupIcon group={group} size={18} /></span>
+        <div><h2 id={`${id}-title`}>{title}</h2><p>{subtitle}</p></div>
+      </header>
+      <div className="buy-list">{children}</div>
+    </section>
   );
 }
 
-function BuyGroup({ group, lines }: { group: PartGroup; lines: BuyLine[] }) {
+function PartRow({ line, open, toggle }: { line: BuyLine; open: boolean; toggle(): void }) {
+  const summary = [line.manufacturer, line.standard].filter(Boolean).join(' · ') || refRanges(line.refs, 40);
   return (
-    <section className="bd-shop" id={`bd-buy-${group}`}>
-      <SectionHead folder={<GroupIcon group={group} />} title={GROUP_INFO[group].label} line={GROUP_INFO[group].what} count={lines.reduce((n, l) => n + l.quantity, 0)} unit="pieces" sub={`${lines.length} ${lines.length === 1 ? 'kind' : 'kinds'}`} />
-      <table className="bd-table">
-        <Columns />
-        <thead>
-          <tr>
-            <th className="num">Qty</th>
-            <th>Part</th>
-            <th>Maker · standard</th>
-            <th>Where it goes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lines.map((l) => (
-            <tr key={l.moduleId}>
-              <td className="num bd-q">{l.quantity}</td>
-              <td>
-                <PartName moduleId={l.moduleId} name={l.name} />
-              </td>
-              <td className="bd-how">{[l.manufacturer, l.standard].filter(Boolean).join(' · ') || '—'}</td>
-              <td className="mono bd-where">{refRanges(l.refs, 30)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
+    <BuyRow moduleId={line.moduleId} name={line.name} summary={summary} quantity={line.quantity} purchase={line.purchase} unit="each" open={open} toggle={toggle}>
+      <BuyPartDetails line={line} purchase={line.purchase?.estimate
+        ? <PurchaseEstimateDetails purchase={line.purchase} quantity={line.quantity} unit="each" /> : undefined} />
+    </BuyRow>
+  );
+}
+
+const hasPendingCut = (wire: WireCut) => wire.lengths_mm.some((length) => length <= 0);
+const metres = (mm: number) => (mm / 1000).toFixed(2);
+const wireSummary = (total: number, pending: boolean) => [
+  total > 0 && `${metres(total)} m ${pending ? 'specified' : 'total'}`,
+  pending && 'Lengths to confirm',
+].filter(Boolean).join(' · ');
+
+function WireRow({ wire, open, toggle }: { wire: WireCut; open: boolean; toggle(): void }) {
+  const pending = hasPendingCut(wire);
+  const summary = wireSummary(wire.total_mm, pending);
+  return (
+    <BuyRow moduleId={wire.moduleId} name={wire.name} summary={summary} quantity={wire.lengths_mm.length} purchase={wire.purchase} unit="per metre" open={open} toggle={toggle}>
+      <WireCutDetails wire={wire} />
+      <PurchaseEstimateDetails purchase={wire.purchase} quantity={pending ? undefined : wire.total_mm / 1000} unit="per metre" />
+    </BuyRow>
   );
 }

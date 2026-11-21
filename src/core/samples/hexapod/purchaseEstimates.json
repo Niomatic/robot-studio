@@ -1,0 +1,184 @@
+[
+  {
+    "moduleId": "bearing.ball.f693zz",
+    "amount": 2.4,
+    "currency": "EUR",
+    "sourceUrl": "https://www.kugellager-express.de/miniature-flanged-ball-bearing-f-693-ZZ-3x8x4-mm",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "comms.antenna.taoglas-fxp73-ufl",
+    "amount": 5.1,
+    "currency": "USD",
+    "sourceUrl": "https://www.digikey.com/en/products/detail/taoglas-limited/FXP73-07-0100A/2332703",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "connector.phoenix.mkds-1715721",
+    "amount": 1.16,
+    "currency": "USD",
+    "sourceUrl": "https://www.digikey.com/en/products/detail/phoenix-contact/1715721/260631",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "controller.espressif.esp32-devkitc-32ue",
+    "amount": 10,
+    "currency": "USD",
+    "sourceUrl": "https://www.digikey.com/en/products/detail/espressif-systems/ESP32-DEVKITC-32UE/12091813",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "controller.raspberry-pi.zero-2w-carrier",
+    "amount": 19.05,
+    "currency": "USD",
+    "sourceUrl": "https://www.adafruit.com/product/5291",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "driver.adafruit.pca9685-815-revc",
+    "amount": 14.95,
+    "currency": "USD",
+    "sourceUrl": "https://www.adafruit.com/product/815",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.nut.hex-m2",
+    "amount": 0.0104,
+    "currency": "USD",
+    "sourceUrl": "https://www.newark.com/multicomp-pro/mp007386/nut-hex-carbon-steel-m2-pk100/dp/95AJ8923",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.nut.hex-m3",
+    "amount": 0.05,
+    "currency": "USD",
+    "sourceUrl": "https://boltdepot.com/Product-Details?product=4783",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.screw.shcs-m2x10",
+    "amount": 0.17,
+    "currency": "USD",
+    "sourceUrl": "https://boltdepot.com/Product-Details?product=13325",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.screw.shcs-m3x6",
+    "amount": 0.11,
+    "currency": "USD",
+    "sourceUrl": "https://boltdepot.com/Product-Details?product=13634",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.screw.shcs-m3x8",
+    "amount": 0.11,
+    "currency": "USD",
+    "sourceUrl": "https://boltdepot.com/Product-Details?product=13635",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.screw.shcs-m3x10",
+    "amount": 0.11,
+    "currency": "USD",
+    "sourceUrl": "https://boltdepot.com/Metric_socket_cap_Class_12.9_alloy_steel_black_oxide_finish_3mm_x_0.5mm",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.screw.shcs-m3x12",
+    "amount": 0.12,
+    "currency": "USD",
+    "sourceUrl": "https://boltdepot.com/Product-Details?product=13637",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.screw.shcs-m3x16",
+    "amount": 0.13,
+    "currency": "USD",
+    "sourceUrl": "https://boltdepot.com/Product-Details?product=13638",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.standoff.m3x30",
+    "amount": 1.29,
+    "currency": "USD",
+    "sourceUrl": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/970300324/9488588",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "fastener.standoff.m3x35-mf",
+    "amount": 1.78,
+    "currency": "USD",
+    "sourceUrl": "https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/971350324/9488677",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "motor.servo.ds3218",
+    "amount": 20.95,
+    "currency": "EUR",
+    "sourceUrl": "https://www.tiendatec.es/maker-zone/servos/2110-dsservo-ds3218-servo-digital-20kg-180--8472496026123.html",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "passive.vishay.mrs25-1k",
+    "amount": 0.24,
+    "currency": "USD",
+    "sourceUrl": "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/MRS25000C1001FCT00/5063977",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "power.battery.lipo-2s-5000",
+    "amount": 42.95,
+    "currency": "GBP",
+    "sourceUrl": "https://wolfarmouries.co.uk/products/nuprol-lipo-battery-5000mah-7-4v-25c-hs-xt60.html",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "power.pololu.d24v50f5-2851",
+    "amount": 32.95,
+    "currency": "USD",
+    "sourceUrl": "https://www.pololu.com/product/2851",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "sensor.adafruit.mpu6050-3886",
+    "amount": 12.95,
+    "currency": "USD",
+    "sourceUrl": "https://www.adafruit.com/product/3886",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "sensor.camera.rpi-camera-3",
+    "amount": 29.25,
+    "currency": "USD",
+    "sourceUrl": "https://www.adafruit.com/product/5657",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "wire.pair.14awg",
+    "amount": 2.8667,
+    "currency": "GBP",
+    "sourceUrl": "https://www.hobbyrc.co.uk/14-awg-flexible-silicone-wire-black-red-1m",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "wire.pair.18awg",
+    "amount": 1.95,
+    "currency": "GBP",
+    "sourceUrl": "https://www.hobbyrc.co.uk/18-awg-flexible-silicone-wire-black-red-1m-2",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "wire.pair.20awg",
+    "amount": 2.14,
+    "currency": "GBP",
+    "sourceUrl": "https://wheelspinmodels.co.uk/i/silicone-wire-20awg-1m-black1m-red-100-strands-279131/",
+    "checkedAt": "2026-11-21"
+  },
+  {
+    "moduleId": "wire.single.26awg",
+    "amount": 0.6496,
+    "currency": "USD",
+    "sourceUrl": "https://www.adafruit.com/product/2520",
+    "checkedAt": "2026-11-21"
+  }
+]

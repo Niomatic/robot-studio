@@ -22,6 +22,11 @@ const custom = {
 } satisfies MakingGuideRef;
 
 const frame = custom.frames[0];
+const image = {
+  alt: 'Locator under the bracket',
+  dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4AWP4DwQACfsD/c8LaHIAAAAASUVORK5CYII=',
+  caption: 'The marked face points toward the tooling.',
+};
 
 describe('making guide data', () => {
   it('describes eleven distinct standard guides with three phases and checks operation compatibility', () => {
@@ -69,6 +74,22 @@ describe('making guide data', () => {
     expect(inferMakingGuide({ op: 'insert', note: 'Press the bearing' })).toBeUndefined();
   });
 
+  it('validates and orders project-specific notes and raster pictures by phase', () => {
+    const guide = { kind: 'standard', id: 'nut-in-pocket' };
+    const first = { phase: 1, images: [image] };
+    const second = { phase: 2, text: 'Press from the underside.' };
+    const third = { phase: 3, text: '  Read the depth mark.  ' };
+    const standard = (details: unknown) => normalizeMakingGuide({ ...guide, details }, 'insert');
+    expect(standard([third, first, second])).toEqual({ ...guide, details: [first, second, { ...third, text: third.text.trim() }] });
+    expect(normalizeMakingGuide({ ...custom, details: [first] }, 'insert')).toEqual({ ...custom, details: [first] });
+    expect(() => standard([first, first])).toThrow(/unique whole phase number/);
+    expect(() => normalizeMakingGuide({ ...custom, details: [second] }, 'insert')).toThrow(/\.phase.*between 1 and 1/);
+    expect(() => standard([{ phase: 1 }])).toThrow(/must contain text or images/);
+    expect(() => standard([{ ...first, images: [{ ...image, dataUrl: 'https://example.com/guide.png' }] }])).toThrow(/valid base64 PNG/);
+    expect(() => standard([{ ...first, images: [{ ...image, alt: '' }] }])).toThrow(/\.alt.*plain text/);
+    expect(() => standard([first, second, third].map((detail) => ({ ...detail, images: Array(4).fill(image) })))).toThrow(/at most 8 images/);
+  });
+
   it('shows the H1 nut pocket step in Make and Bench without rewriting the stored route', () => {
     const parts = hexapodParts().filter((part) => part.name === 'Coxa bracket' || part.name === 'Tibia');
     expect(parts).toHaveLength(2);
@@ -89,15 +110,31 @@ describe('making guide data', () => {
       id: 'test.dock', name: 'Locator seat', geometry: { primitives: [{ shape: { type: 'box', size: [20, 20, 4] } }] }, manufacturing: { process: '3d-print' },
     } }, library).project;
     project = applyCommand(project, { type: 'part.add', moduleId: 'test.dock' }, library).project;
-    const guide = { kind: 'standard', id: 'heat-set-insert' } satisfies MakingGuideRef;
+    const guide = { kind: 'standard', id: 'heat-set-insert', details: [{ phase: 3, text: 'Compare the depth with the reference.', images: [image] }] } satisfies MakingGuideRef;
     const steps = [{ op: 'print' }, { op: 'insert', note: 'An M3 nut into the pocket.', guide: custom }, { op: 'insert', guide }];
     project = applyCommand(project, { type: 'module.making', id: 'test.dock', steps }, library).project;
     const written = packProject({ project, library: [], generator: 'test' });
-    const reopened = normalizeProject(unpackProject(readManifest(toJson(written.manifest)), (path) => written.texts[path]).project);
+    const fromPackage = (manifest = written.manifest) => normalizeProject(unpackProject(readManifest(toJson(manifest)), (path) => written.texts[path], (path) => written.binaries[path]).project);
+    const reopened = fromPackage();
     const lookup = makeLookup(reopened, library);
     expect(lookup('test.dock')?.manufacturing?.steps).toEqual(steps);
     const plan = buildPlan(reopened, lookup);
     expect(plan.make[0].items[0].steps.map((s) => s.guide)).toEqual([undefined, custom, guide]);
     expect(plan.bench.map((s) => s.guide)).toEqual([custom, guide]);
+    expect(written.manifest.files.filter((file) => file.path.startsWith('guides/')).map(({ path, holds }) => [path, holds])).toEqual([
+      ['guides/test.dock/step-2/guide.json', 'guide'],
+      ['guides/test.dock/step-3/images/phase-3-1.png', 'image'],
+      ['guides/test.dock/step-3/guide.json', 'guide'],
+    ]);
+    expect(written.texts['custom/test.dock.json']).toContain('"guideFile": "guides/test.dock/step-2/guide.json"');
+    expect(written.texts['guides/test.dock/step-3/guide.json']).not.toContain('base64');
+    expect(() => fromPackage({ ...written.manifest, files: written.manifest.files.filter((entry) => entry.holds !== 'image') })).toThrow(/picture.*not listed/);
+    expect(() => fromPackage({ ...written.manifest, files: written.manifest.files.filter((entry) => entry.holds !== 'guide') })).toThrow(/guide.*not listed/);
+    // An old package kept the guides inline in the module.
+    const inline = JSON.parse(written.texts['custom/test.dock.json']);
+    inline.manufacturing.steps = steps;
+    written.texts['custom/test.dock.json'] = toJson(inline);
+    const legacy = fromPackage({ ...written.manifest, files: written.manifest.files.filter((entry) => !entry.path.startsWith('guides/')) });
+    expect(legacy.customModules[0].manufacturing?.steps).toEqual(steps);
   });
 });

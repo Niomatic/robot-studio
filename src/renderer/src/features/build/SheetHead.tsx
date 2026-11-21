@@ -85,6 +85,8 @@ export const Tag = ({ children, tone, title }: { children: ReactNode; tone?: 'ok
 export function scrollToBlock(id: string): void {
   // A block body: scrollIntoView returns a promise in current Chromium (AGENTS.md, "Things that bit us").
   requestAnimationFrame(() => {
-    document.getElementById(`bd-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const block = document.getElementById(`bd-${id}`);
+    if (block instanceof HTMLDetailsElement) block.open = true;
+    block?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }

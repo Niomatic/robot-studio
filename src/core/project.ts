@@ -23,6 +23,8 @@ import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
 import { normalizeFeatures } from './solid';
 import { normalizeManufacturing } from './making';
+import { validateProjectCoverDataUrl } from './projectCover';
+import { normalizePurchases } from './purchases';
 import { normalizeCompute } from './compute';
 import { normalizeSchematicSymbol, normalizeTurn } from './symbols';
 import { normalizePcbFootprint } from './pcbFootprint';
@@ -360,12 +362,14 @@ export function normalizeProject(raw: any): Project {
   const aiRuns = normalizeTrainingRuns(raw.aiRuns);
   const aiTasks = normalizeLearningTasks(raw.aiTasks);
   const assemblySteps = normalizeAssemblySteps(raw.assemblySteps);
+  const purchases = normalizePurchases(raw.purchases);
   const driveBase = normalizeDriveBase(raw.driveBase);
   const sensors = normalizeSimulationSensors(raw.sensors);
   const p: Project = {
     ...base,
     id: typeof raw.id === 'string' ? raw.id : base.id,
     description: typeof raw.description === 'string' ? raw.description : '',
+    ...(raw.coverImageDataUrl == null ? {} : { coverImageDataUrl: validateProjectCoverDataUrl(raw.coverImageDataUrl) }),
     customModules: Array.isArray(raw.customModules) ? raw.customModules.map((m: any) => normalizeModule(m, 'project')) : [],
     assemblies: normalizeAssemblies(raw.assemblies),
     parts: Array.isArray(raw.parts) ? raw.parts.filter((x: any) => x && typeof x.id === 'string' && typeof x.moduleId === 'string').map((part: PartInstance) => part.actuator === undefined ? part : { ...part, actuator: normalizeActuator(part.actuator) }) : [],
@@ -380,6 +384,7 @@ export function normalizeProject(raw: any): Project {
     ...(aiRuns.length ? { aiRuns } : {}),
     ...(aiTasks.length ? { aiTasks } : {}),
     ...(assemblySteps.length ? { assemblySteps } : {}),
+    ...(purchases.length ? { purchases } : {}),
     ...(driveBase ? { driveBase } : {}),
     ...(sensors.length ? { sensors } : {}),
     ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
