@@ -686,7 +686,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
       return models.add({ ...meta, ...(folder ? { folder: path } : { files: [{ from: path }] }) }, 'ui');
     },
     // A model hub (Hugging Face): the person's own click is their yes to the download.
-    'ai.hub.search': async (p: { query?: string; pipeline?: string }) => ({ models: await modelHub.search(String(p?.query ?? ''), p?.pipeline || undefined) }),
+    'ai.hub.search': async (p: { query?: string; pipeline?: string }) => ({ models: await modelHub.search(String(p?.query ?? '').trim() || undefined, p?.pipeline || undefined) }),
     'ai.hub.repo': (p: { repo: string }) => modelHub.repo(String(p?.repo)),
     'ai.hub.download': (p: { repo: string; revision?: string; files?: string[]; id?: string; name?: string; task?: AiTask; runsOn?: string }) => modelHub.download({ ...p, repo: String(p?.repo) }, 'ui'),
     'ai.example.add': (p?: { name?: string }) => statusLightExample.add('ui', p?.name),

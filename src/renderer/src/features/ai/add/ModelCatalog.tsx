@@ -1,9 +1,11 @@
-import { Cloud, File, FolderOpen, HardDrive, Info, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, CircleAlert, Cloud, File, FolderOpen, HardDrive, Info, LoaderCircle, Search, Sparkles } from 'lucide-react';
 import { AI_FORMATS, AI_FORMAT_INFO } from '@core/ai/models';
 import type { AiTask } from '@core/ai/types';
 import '@/ui/tabs.css';
-import { TaskTile } from '../TaskIcon';
 import { CAPABILITIES, pipelineLabel, type ModelChoice, type ModelSource } from './capabilities';
+import { ExampleFlow, ModelChoiceRow, ModelPurpose } from './ModelPurpose';
+import { TaskPicker } from './TaskPicker';
+import { pipelineHelp } from './taskInfo';
 
 const SOURCES = [
   { id: 'recommended', label: 'Recommended', icon: Sparkles },
@@ -28,21 +30,25 @@ interface CatalogProps {
   choice?: ModelChoice;
   busy: boolean;
   searching: boolean;
-  searched: boolean;
+  searchProblem?: string;
+  topModels?: boolean;
   desktop: boolean;
   local: LocalModelSource;
   onSource(source: ModelSource): void;
   onQuery(query: string): void;
   onPipeline(pipeline: string): void;
   onSearch(): void;
+  onRetry(): void;
   onChoice(choice: ModelChoice): void;
   onLocal(local: LocalModelSource): void;
   onBrowse(folder: boolean): void;
 }
 
 export function ModelCatalog(props: CatalogProps) {
-  const { task, source, query, pipeline, choices, choice, busy, searching, searched, desktop, local } = props;
+  const { task, source, query, pipeline, choices, choice, busy, searching, searchProblem, topModels, desktop, local } = props;
   const capability = CAPABILITIES[task];
+  const help = pipelineHelp(pipeline);
+  const showingHub = source === 'hub';
   return (
     <div className="ai-wizard-columns">
       <section className="ai-wizard-panel">
@@ -81,41 +87,43 @@ export function ModelCatalog(props: CatalogProps) {
           </div>
         ) : (
           <>
-            <form className="ai-wizard-fields" onSubmit={(event) => { event.preventDefault(); if (source === 'hub' && !busy) props.onSearch(); }}>
+            <form className="ai-wizard-fields" onSubmit={(event) => { event.preventDefault(); if (showingHub && !busy) props.onSearch(); }}>
               <div className="ai-wizard-search">
                 <label className="search">
                   <Search size={16} aria-hidden />
                   <input type="search" aria-label="Search models" value={query} placeholder={source === 'hub' ? 'Search model names or repository IDs' : 'Search recommended models'} disabled={busy} onChange={(event) => props.onQuery(event.target.value)} />
                 </label>
-                {source === 'hub' ? (
-                  <button className="btn" type="submit" disabled={busy || (!query.trim() && !pipeline)}>{searching ? 'Searching…' : 'Search'}</button>
+                {showingHub ? (
+                  <button className="btn" type="submit" disabled={busy}>Search</button>
                 ) : null}
               </div>
               {capability.pipelines.length > 0 ? (
-                <label className="ai-wizard-field">
-                  Task
-                  <select className="input" value={pipeline} disabled={busy} onChange={(event) => props.onPipeline(event.target.value)}>
-                    <option value="">{source === 'recommended' ? `All ${capability.title.toLowerCase()} models` : 'Any task'}</option>
-                    {capability.pipelines.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-                  </select>
-                </label>
+                <TaskPicker task={task} pipeline={pipeline} allLabel={showingHub ? 'Any task' : `All ${capability.title.toLowerCase()} tasks`}
+                  disabled={busy} onChange={props.onPipeline} />
               ) : null}
             </form>
-            <div className="ai-wizard-choices" aria-live="polite">
-              {choices.map((option) => (
-                <button type="button" className="ai-wizard-choice" key={option.key} aria-pressed={choice?.key === option.key} disabled={busy} onClick={() => props.onChoice(option)}>
-                  <TaskTile task={option.task} />
-                  <span><strong>{option.title}</strong><small>{pipelineLabel(option.task, option.pipeline)} · {option.source}</small></span>
-                  {option.badge ? <span className={`ai-wizard-badge ${option.kind === 'example' ? 'ready' : option.kind === 'training' ? 'active' : 'attention'}`}>{option.badge}</span> : null}
-                </button>
-              ))}
-              {choices.length === 0 ? (
-                <p className="ai-wizard-muted">
-                  {source === 'hub' && !searched ? 'Search public models by name or repository ID. You can use the task filter on its own.'
-                    : source === 'recommended' && !query.trim() && !pipeline ? 'Find more models on Hugging Face or import files from this computer.'
-                    : 'No matching models. Try a shorter name or a broader task filter.'}
-                </p>
-              ) : null}
+            <div className="ai-wizard-choices" aria-busy={searching}>
+              <div className="ai-model-results-heading">
+                <h2>{showingHub ? topModels ? 'Popular on Hugging Face' : 'Search results' : 'Studio suggestions'}</h2>
+                {showingHub && topModels ? <small>Most downloaded{pipeline ? ` · ${pipelineLabel(task, pipeline)}` : ''}</small> : null}
+              </div>
+              {searching ? (
+                <p className="ai-model-result-message" role="status"><LoaderCircle size={16} className="spin" aria-hidden /> Loading models from Hugging Face…</p>
+              ) : searchProblem ? (
+                <div className="ai-model-result-state">
+                  <p className="ai-wizard-notice attention" role="alert"><CircleAlert size={16} aria-hidden /> {searchProblem}</p>
+                  <button type="button" className="btn" onClick={props.onRetry}>Try again</button>
+                </div>
+              ) : choices.length ? (
+                choices.map((option) => <ModelChoiceRow key={option.key} choice={option} selected={choice?.key === option.key}
+                  disabled={busy} onClick={() => props.onChoice(option)} />)
+              ) : (
+                <div className="ai-model-result-state">
+                  <p className="ai-wizard-muted" role="status">{showingHub ? 'No models found. Try another name or choose a different task.'
+                    : 'No Studio suggestions match these filters.'}</p>
+                  {!showingHub ? <button className="btn" type="button" onClick={() => props.onSource('hub')}>Browse Hugging Face <ArrowRight size={14} aria-hidden /></button> : null}
+                </div>
+              )}
             </div>
           </>
         )}
@@ -129,14 +137,19 @@ export function ModelCatalog(props: CatalogProps) {
           </>
         ) : choice ? (
           <>
-            <div className="ai-wizard-inline"><TaskTile task={choice.task} /><h2>{choice.title}</h2></div>
-            <p className="ai-wizard-muted">{choice.note}</p>
+            <ModelPurpose choice={choice} />
             {choice.requirement ? <p className="ai-wizard-notice"><Info size={16} aria-hidden /> {choice.requirement}</p> : null}
+          </>
+        ) : help ? (
+          <>
+            <h2>{pipelineLabel(task, pipeline)}</h2>
+            <p className="ai-wizard-muted">{help.outcome}</p>
+            <ExampleFlow example={help.example} label="Typical input and output" />
           </>
         ) : (
           <>
-            <h2>How to choose</h2>
-            <p className="ai-wizard-muted">Select a model to see what it does and what you need to run it.</p>
+            <h2>Choose a model</h2>
+            <p className="ai-wizard-muted">Select a model to see an example input and output and check what it needs to run.</p>
           </>
         )}
       </aside>

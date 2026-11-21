@@ -116,8 +116,8 @@ export function registerAiTools(tool: ToolRegistrar, ctx: McpContext, models: Mo
     'search_model_hub',
     {
       description:
-        'Search Hugging Face for a model, the most downloaded first: by words of its name or publisher, and optionally by what the hub says it is for (pipeline: "robotics", "reinforcement-learning", "object-detection", "depth-estimation", "image-segmentation", "automatic-speech-recognition", "image-text-to-text" …). Each hit says its repository, task and whether it is gated (its publisher asks for an account\'s agreement — Robot Studio signs in to no account, so a gated model is brought in by the person as files). Then get_hub_model for its files.',
-      input: { query: z.string().describe('Words to look for; may be empty when pipeline is given'), pipeline: z.string().optional(), limit: z.number().int().min(1).max(50).optional() },
+        'Browse the most downloaded Hugging Face models or search by words in the model or publisher name. Optionally filter by pipeline (e.g. "robotics", "object-detection", "image-segmentation", "automatic-speech-recognition"). Each hit gives its repository, task, available library and tags, and whether an account is required for downloading. Use get_hub_model to review its files.',
+      input: { query: z.string().optional().describe('Model or publisher name. Omit to browse popular models.'), pipeline: z.string().optional(), limit: z.number().int().min(1).max(50).optional() },
     },
     async (a) => ({ models: await hub.search(a.query, a.pipeline, a.limit) }),
   );

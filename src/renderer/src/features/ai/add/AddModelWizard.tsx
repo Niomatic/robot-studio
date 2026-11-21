@@ -8,6 +8,8 @@ import { CapabilityCards } from './CapabilityCards';
 import { CAPABILITIES, RECOMMENDED_MODELS, repositoryQuery, STATUS_LIGHT, type ModelChoice, type ModelSource } from './capabilities';
 import { ModelCatalog, type LocalModelSource } from './ModelCatalog';
 import { ModelReview, reviewedHubFiles, type HubHit, type HubRepo, type LocalModelPreview, type Review } from './ModelReview';
+import { pipelineHelp } from './taskInfo';
+import { useHubSearch, type HubSearch } from './useHubSearch';
 
 export interface AddModelStart {
   task?: AiTask;
@@ -25,14 +27,26 @@ interface AddModelProps {
 
 const STEP = { capability: 0, catalog: 1, review: 2 };
 const EMPTY_LOCAL: LocalModelSource = { folder: false, path: '', name: '' };
-type Operation = 'browse' | 'search' | 'review' | 'add';
+type Operation = 'browse' | 'review' | 'add';
 
-const hubChoice = (hit: HubHit): ModelChoice => ({
-  kind: 'hub', key: hit.repo, repo: hit.repo, title: hit.repo, task: hit.task, pipeline: hit.pipeline,
-  source: 'Hugging Face', note: 'Review the model files and how they can run before downloading.',
-  requirement: 'Robot Studio reads the repository details when you review this selection.',
-  ...(hit.gated ? { gated: true, badge: 'Account required' } : {}),
-});
+function hubChoice(hit: HubHit): ModelChoice {
+  const known = RECOMMENDED_MODELS.find((entry) => 'repo' in entry && entry.repo === hit.repo);
+  const [publisher, name] = hit.repo.split('/');
+  const help = pipelineHelp(hit.pipeline);
+  const datasets = hit.tags?.filter((tag) => tag.startsWith('dataset:')).slice(0, 3).map((tag) => tag.slice(8));
+  const details = datasets?.length ? ` Dataset tags: ${datasets.join(', ')}.` : '';
+  const note = known?.note ?? (help
+    ? help.outcome + details
+    : hit.pipeline ? `The publisher lists this model for ${hit.pipeline.replaceAll('-', ' ')}.`
+      : 'Open the publisher’s model card for intended uses and supported inputs.');
+  return {
+    kind: 'hub', key: hit.repo, repo: hit.repo, title: known?.title ?? name ?? publisher, task: known?.task ?? hit.task,
+    pipeline: known?.pipeline ?? hit.pipeline, source: publisher, note, example: known?.example,
+    requirement: known?.requirement ?? 'Review the repository files and check its runtime before downloading.',
+    library: hit.library, downloads: hit.downloads, datasets,
+    badge: hit.gated ? 'Account required' : known?.badge,
+  };
+}
 
 function defaultPipeline(task: AiTask, source: ModelSource): string {
   return source === 'hub' ? CAPABILITIES[task].pipelines[0]?.id ?? '' : '';
@@ -47,9 +61,9 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
   const [step, setStep] = useState<keyof typeof STEP>(start.example ? 'review' : initialTask ? 'catalog' : 'capability');
   const [task, setTask] = useState<AiTask | null>(initialTask);
   const [source, setSource] = useState<ModelSource>(start.source ?? 'recommended');
-  const [pipeline, setPipeline] = useState(initialTask ? defaultPipeline(initialTask, start.source ?? 'recommended') : '');
+  const [selectedPipeline, setSelectedPipeline] = useState<string>();
   const [query, setQuery] = useState('');
-  const [hits, setHits] = useState<HubHit[] | null>(null);
+  const [hubSearch, setHubSearch] = useState<HubSearch>({ query: '' });
   const [choice, setChoice] = useState<ModelChoice | undefined>(start.example ? STATUS_LIGHT : undefined);
   const [local, setLocal] = useState<LocalModelSource>(EMPTY_LOCAL);
   const [review, setReview] = useState<Review | null>(start.example ? { kind: 'catalog', choice: STATUS_LIGHT } : null);
@@ -59,6 +73,8 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
   const [operation, setOperation] = useState<Operation | null>(null);
   const [problem, setProblem] = useState('');
   const job = useApp((state) => operation === 'add' && review?.kind === 'hub' ? state.jobs.find((entry) => entry.label === `Downloading ${review.repo.repo}`) : undefined);
+  const pipeline = selectedPipeline ?? (task ? defaultPipeline(task, source) : '');
+  const hub = useHubSearch(source === 'hub' && step !== 'capability' ? project : undefined, pipeline, hubSearch);
 
   useEffect(() => {
     mounted.current = true;
@@ -94,44 +110,55 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
       return;
     }
     setTask(next);
-    setPipeline(defaultPipeline(next, source));
+    setSelectedPipeline(undefined);
     setQuery('');
-    setHits(null);
+    setHubSearch({ query: '' });
     resetChoice();
     setStep('catalog');
   };
   const changeSource = (next: ModelSource) => {
     if (!task || next === source) return;
     setSource(next);
-    setPipeline(defaultPipeline(task, next));
     setQuery('');
-    setHits(null);
+    setHubSearch({ query: '' });
+    resetChoice();
+  };
+  const changeQuery = (value: string) => {
+    setQuery(value);
+    if (source === 'hub' && !value.trim() && hubSearch.query) setHubSearch({ query: '' });
+    resetChoice();
+  };
+  const changePipeline = (value: string) => {
+    if (value === pipeline) return;
+    setSelectedPipeline(source === 'recommended' && !value ? undefined : value);
+    if (source === 'hub' && hubSearch.direct) {
+      setQuery('');
+      setHubSearch({ query: '' });
+    }
     resetChoice();
   };
 
   const enterHubReview = (repo: HubRepo, selected: ModelChoice) => {
-    setReview({ kind: 'hub', repo, choice: selected });
+    setReview({ kind: 'hub', repo, choice: repo.description ? { ...selected, note: repo.description } : selected });
     setFiles(new Set(repo.suggested));
-    setName(selected.title === repo.repo ? repo.repo.split('/').at(-1) ?? repo.repo : selected.title);
-    setReviewTask(task ?? repo.task);
+    setName(selected.title);
+    setReviewTask(repo.task !== 'other' ? repo.task : selected.task !== 'other' ? selected.task : task ?? 'other');
     setStep('review');
   };
   const search = async () => {
     const words = query.trim();
-    if (!words && !pipeline) return;
     resetChoice();
     const direct = repositoryQuery(words);
     if (direct) {
       const repo = await perform('review', () => client.call<HubRepo>('ai.hub.repo', { repo: direct }));
       if (repo) {
         const selected = hubChoice(repo);
-        setHits([repo]);
+        setHubSearch({ query: words, direct: repo });
         setChoice(selected);
         enterHubReview(repo, selected);
       }
     } else {
-      const result = await perform('search', () => client.call<{ models: HubHit[] }>('ai.hub.search', { query: words, pipeline }));
-      if (result) setHits(result.models);
+      setHubSearch({ query: words });
     }
   };
   const browse = async (folder: boolean) => {
@@ -198,7 +225,7 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
 
   const words = query.trim().toLowerCase();
   const choices = source === 'hub'
-    ? hits?.map(hubChoice) ?? []
+    ? hub.hits?.map(hubChoice) ?? []
     : RECOMMENDED_MODELS.filter((model) => model.task === task && (!pipeline || model.pipeline === pipeline)
       && (!words || `${model.title} ${model.note} ${model.source} ${model.pipeline}`.toLowerCase().includes(words)));
   const reviewing = step === 'review' ? review : null;
@@ -257,17 +284,16 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
             return next;
           })} />
       ) : task ? (
-        <ModelCatalog task={task} source={source} query={query} pipeline={pipeline} choices={choices} choice={choice} busy={busy} searching={operation === 'search'}
-          searched={hits !== null} desktop={tools.desktop} local={local} onSource={changeSource}
-          onQuery={(value) => { setQuery(value); if (source === 'hub') setHits(null); resetChoice(); }}
-          onPipeline={(value) => { setPipeline(value); setHits(null); resetChoice(); }}
-          onSearch={() => void search()} onChoice={(selected) => { setChoice(selected); setReview(null); setProblem(''); }}
+        <ModelCatalog task={task} source={source} query={query} pipeline={pipeline} choices={choices} choice={choice} busy={busy} searching={hub.searching}
+          searchProblem={hub.problem} topModels={!hubSearch.query}
+          desktop={tools.desktop} local={local} onSource={changeSource} onQuery={changeQuery} onPipeline={changePipeline}
+          onSearch={() => void search()} onRetry={() => setHubSearch({ query: hubSearch.query })}
+          onChoice={(selected) => { setChoice(selected); setReview(null); setProblem(''); }}
           onLocal={(value) => { setLocal(value); setReview(null); setProblem(''); }} onBrowse={(folder) => void browse(folder)} />
       ) : null}
       {problem ? <p className="ai-wizard-notice attention" role="alert"><CircleAlert size={16} aria-hidden /> {problem}</p> : null}
       {step === 'catalog' ? (
-        <footer className="ai-wizard-footer">
-          <span className="ai-wizard-muted">Choose a robot controller after adding the model.</span>
+        <footer className="ai-wizard-footer catalog">
           <button className="btn primary" type="button" disabled={busy || (source === 'local' ? !local.path.trim() : !choice)} onClick={() => void enterReview()}>
             {operation === 'review' ? <><LoaderCircle size={15} className="spin" aria-hidden /> Checking files…</>
               : <><ArrowRight size={15} aria-hidden /> {choice?.kind === 'reference' || choice?.kind === 'training' ? 'View requirements' : 'Review selection'}</>}

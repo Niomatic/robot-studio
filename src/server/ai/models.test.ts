@@ -62,8 +62,13 @@ beforeAll(async () => {
     const url = new URL(request.url ?? '/', 'http://hub');
     asked.push(url.pathname + url.search);
     const json = (body: unknown, status = 200) => response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
-    if (url.pathname === '/api/models' && url.searchParams.get('search') === 'walker') return json([{ id: 'acme/walker', pipeline_tag: 'robotics', downloads: 1200, likes: 9, lastModified: '2026-10-01T00:00:00.000Z' }, { id: 'acme/secret', pipeline_tag: 'object-detection', gated: 'manual' }, { id: 'not a repo' }]);
-    if (url.pathname === '/api/models/acme/walker') return json({ id: 'acme/walker', sha: REVISION, pipeline_tag: 'robotics', tags: ['onnx', 'license:apache-2.0'], siblings: siblings(false) });
+    if (url.pathname === '/api/models') {
+      const walker = { id: 'acme/walker', pipeline_tag: 'robotics', library_name: 'lerobot', tags: ['onnx', 'license:apache-2.0'], downloads: 1200, likes: 9, lastModified: '2026-10-01T00:00:00.000Z' };
+      if (url.searchParams.get('search') === 'walker') return json([walker, { id: 'acme/secret', pipeline_tag: 'object-detection', gated: 'manual' }, { id: 'not a repo' }]);
+      if (url.searchParams.get('pipeline_tag') === 'image-segmentation') return json([{ id: 'acme/segmenter', pipeline_tag: 'image-segmentation', downloads: 100 }]);
+      if (!url.searchParams.has('search') && !url.searchParams.has('pipeline_tag')) return json([walker, { id: 'acme/segmenter', pipeline_tag: 'image-segmentation', downloads: 100 }]);
+    }
+    if (url.pathname === '/api/models/acme/walker') return json({ id: 'acme/walker', sha: REVISION, pipeline_tag: 'robotics', library_name: 'lerobot', cardData: { description: ' Returns joint targets\nfrom a robot state. ' }, tags: ['onnx', 'license:apache-2.0'], siblings: siblings(false) });
     if (url.pathname === '/api/models/acme/damaged') return json({ id: 'acme/damaged', sha: REVISION, pipeline_tag: 'robotics', tags: [], siblings: siblings(true) });
     if (url.pathname === '/api/models/acme/elsewhere') return json({ id: 'acme/elsewhere', sha: REVISION, tags: [], siblings: siblings(false) });
     if (url.pathname === '/api/models/acme/secret') return json({ error: 'gated' }, 401);
@@ -186,15 +191,30 @@ describe('a model brought in from this computer', () => {
 describe('a model taken from a hub', () => {
   it('is searched for, and says what a hit is for', async () => {
     expect(await hub.search('walker')).toEqual([
-      { repo: 'acme/walker', pipeline: 'robotics', task: 'policy', downloads: 1200, likes: 9, updated: '2026-10-01T00:00:00.000Z', gated: false },
+      { repo: 'acme/walker', pipeline: 'robotics', task: 'policy', library: 'lerobot', tags: ['onnx', 'license:apache-2.0'], downloads: 1200, likes: 9, updated: '2026-10-01T00:00:00.000Z', gated: false },
       { repo: 'acme/secret', pipeline: 'object-detection', task: 'vision', gated: true },
     ]);
     await expect(hub.search('')).rejects.toThrow(/Say what to look for/);
   });
 
+  it('browses popular models in one bounded request, with or without a pipeline', async () => {
+    asked = [];
+    expect((await hub.search(undefined, undefined, 1)).map((hit) => hit.repo)).toEqual(['acme/walker']);
+    expect(asked).toHaveLength(1);
+    const popular = new URL(asked[0]!, 'http://hub');
+    expect(popular.pathname).toBe('/api/models');
+    expect(Object.fromEntries(popular.searchParams)).toMatchObject({ sort: 'downloads', direction: '-1', limit: '1' });
+    expect(popular.searchParams.has('search')).toBe(false);
+    expect(popular.searchParams.getAll('expand')).toEqual(expect.arrayContaining(['downloads', 'library_name', 'pipeline_tag', 'tags']));
+    expect((await hub.search('', 'image-segmentation', 100)).map((hit) => hit.repo)).toEqual(['acme/segmenter']);
+    const filtered = new URL(asked[1]!, 'http://hub');
+    expect(Object.fromEntries(filtered.searchParams)).toMatchObject({ limit: '50', pipeline_tag: 'image-segmentation' });
+    expect(filtered.searchParams.has('search')).toBe(false);
+  });
+
   it('lists a model\'s files at an exact revision, and the ones a model is usually used with', async () => {
     const info = await hub.repo('https://huggingface.co/acme/walker');
-    expect(info).toMatchObject({ repo: 'acme/walker', revision: REVISION, license: 'apache-2.0', task: 'policy', suggested: ['policy.onnx', 'config.json'] });
+    expect(info).toMatchObject({ repo: 'acme/walker', revision: REVISION, license: 'apache-2.0', task: 'policy', library: 'lerobot', description: 'Returns joint targets from a robot state.', suggested: ['policy.onnx', 'config.json'] });
     expect(info.files.map((f) => f.path)).toEqual(['policy.onnx', 'config.json', 'README.md']);
     await expect(hub.repo('acme/secret')).rejects.toThrow(/private or gated/);
     await expect(hub.repo('acme/nothing')).rejects.toThrow(/not found/);
@@ -270,6 +290,7 @@ describe('an agent at the AI place (MCP)', () => {
 
   it('searches the hub, reads a model of it, and downloads it only after the person\'s yes — told what, how large, under which licence', async () => {
     expect((await call('search_model_hub', { query: 'walker' })).models[0]).toMatchObject({ repo: 'acme/walker', task: 'policy' });
+    expect((await call('search_model_hub', { limit: 1 })).models).toMatchObject([{ repo: 'acme/walker', library: 'lerobot' }]);
     expect((await call('get_hub_model', { repo: 'acme/walker' })).files[0]).toEqual({ path: 'policy.onnx', size: `${policy.length} B`, bytes: policy.length });
     allow = false;
     await expect(call('download_hub_model', { repo: 'acme/walker', id: 'walker-b' })).rejects.toThrow(/said no/);

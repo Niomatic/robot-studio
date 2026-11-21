@@ -136,6 +136,14 @@ main{min-width:0;padding:32px clamp(18px,3.2vw,48px) 46px}
 .tile .icon{width:19px;height:19px}
 .model-list{display:grid;gap:7px}
 .model-list .choice{width:100%}
+.model-list .choice{align-items:flex-start}
+.model-list .choice p{color:var(--ink)}
+.model-list .choice small{display:block;margin-top:4px;color:var(--muted);overflow-wrap:anywhere}
+.task-list{padding:0;border:1px solid var(--line);border-radius:8px}
+.task-list summary{padding:9px 11px}
+.task-list>div{margin:0;padding:0 7px 7px}
+.task-list .choice{width:100%;border-color:transparent}
+.task-list .choice:hover,.task-list .choice[aria-pressed=true]{border-color:var(--accent)}
 .catalog-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 .facts{display:grid;gap:9px;margin:0;font-size:13px}
 .facts div{display:flex;align-items:start;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
@@ -347,20 +355,34 @@ pre{overflow:auto;padding:11px;border-radius:7px;background:var(--surface);borde
     download:'M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4',
     terminal:'M3 4h18v16H3zm4 5 3 3-3 3m6 0h4',
     sliders:'M4 7h16M4 17h16M8 4v6m8 4v6',
+    tag:'M20 13 12 21 3 12V3h9zM7 7h.01',
+    detect:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8h8v8H8z',
+    mask:'m3 9 9-6 9 6-9 6zm0 4 9 6 9-6m-18 4 9 6 9-6',
+    depth:'m3 20 7-12 4 7 3-5 4 10z',
     stop:'M6 6h12v12H6z',
   };
   const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
   const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const capabilities = {
-    vision:{name:'Vision', text:'Identify images or locate objects.', icon:'camera', jobs:['All vision models','Image classification','Object detection']},
+    vision:{name:'Vision', text:'Identify images or locate objects.', icon:'camera', jobs:['Image classification','Object detection','Segmentation','Depth estimation']},
     voice:{name:'Voice recognition', text:'Turn spoken audio into text.', icon:'mic', jobs:['Speech to text']},
     motion:{name:'Robot motion', text:'Use or train a movement policy.', icon:'robot', jobs:['Movement policy']},
     language:{name:'Language & text', text:'Interpret and generate text.', icon:'message', jobs:['Text generation']},
   };
+  const taskExamples = {
+    'Image classification':['tag','Assign a label to the whole image.','Status light photo','Green or amber'],
+    'Object detection':['detect','Find objects and draw a box around each.','Conveyor photo','Boxes around crates'],
+    'Segmentation':['mask','Label individual pixels to trace the shape of each region.','Room photo','Separate floor and wall masks'],
+    'Depth estimation':['depth','Estimate which visible surfaces are near or far.','Hallway photo','Map of near and far surfaces'],
+    'Speech to text':['mic','Transcribe speech into written words.','Spoken command','“Turn left” in writing'],
+    'Movement policy':['robot','Use observations to select robot actions.','Joint and balance readings','Joint targets for a step'],
+    'Text generation':['message','Write a response from a text prompt.','Written request','A short written answer'],
+  };
   const models = {
     signal:{title:'Status light classifier', cap:'vision', task:'Image classification', source:'Studio example', format:'ONNX', status:'Offline example', tone:'good', note:'Classify the green and amber lights in two included images.', uses:'Sample images are supplied with the example. It runs on this computer with ONNX Runtime.', size:'Bundled example'},
     mobile:{title:'MobileNetV2', cap:'vision', task:'Image classification', source:'ONNX Model Zoo', format:'ONNX', status:'Image adapter needed', note:'Predict a class for the main subject of an image.', uses:'Import the graph and inspect its inputs. A model-specific image adapter and labels are needed for a picture test.', size:'14 MB', repo:'onnxmodelzoo/mobilenetv2-10', file:'mobilenetv2-10.onnx', license:'Apache-2.0', revision:'02be6d5'},
-    detect:{title:'SSD MobileNet V1', cap:'vision', task:'Object detection', source:'ONNX Model Zoo', format:'ONNX', status:'Image adapter needed', note:'Locate objects with labelled bounding boxes.', uses:'Import the graph and inspect its inputs. Box conversion and image preprocessing are needed for a picture test.', size:'29.5 MB', repo:'onnxmodelzoo/ssd_mobilenet_v1_12', file:'ssd_mobilenet_v1_12.onnx', license:'Apache-2.0', revision:'019281f'},
+    detect:{title:'SSD MobileNet V1', cap:'vision', task:'Object detection', source:'ONNX Model Zoo', format:'ONNX', status:'Image adapter needed', note:'Find several objects in a photo and draw boxes using COCO categories.', uses:'Import the graph and inspect its inputs. Box conversion and image preprocessing are needed for a picture test.', size:'29.5 MB', repo:'onnxmodelzoo/ssd_mobilenet_v1_12', file:'ssd_mobilenet_v1_12.onnx', license:'Apache-2.0', revision:'019281f'},
+    segment:{title:'SegFormer B0', cap:'vision', task:'Segmentation', source:'NVIDIA', format:'Safetensors', status:'Segmentation runtime needed', note:'Label scene pixels using categories such as floor, wall and furniture.', uses:'The published checkpoint uses Transformers with an image processor and mask postprocessing.', repo:'nvidia/segformer-b0-finetuned-ade-512-512', reference:true},
     whisper:{title:'Whisper Tiny', cap:'voice', task:'Speech to text', source:'ONNX Community', format:'ONNX graphs', status:'Speech adapter needed', note:'Transcribe multilingual speech into text.', uses:'Requires audio preprocessing, encoder and decoder routing, and a tokenizer. Keep this as a reference until a speech adapter is available.', repo:'onnx-community/whisper-tiny', reference:true},
     policy:{title:'Walk at commanded velocity', cap:'motion', task:'Movement policy', source:'Isaac Lab', format:'ONNX + LEAPP', status:'Train from this robot', tone:'blue', note:'Build a walking policy from your robot and simulate it.', uses:'Use this project’s generated walking task with Isaac Lab. A compatible policy can also be imported from files.', reference:true},
     text:{title:'SmolLM2-135M-Instruct', cap:'language', task:'Text generation', source:'Hugging Face', format:'ONNX / Safetensors', status:'Text runtime needed', note:'Generate short text responses from instructions.', uses:'Text generation needs a supported tokenizer and generation runtime. Start by checking the model and its requirements.', repo:'HuggingFaceTB/SmolLM2-135M-Instruct', reference:true},
@@ -429,14 +451,15 @@ pre{overflow:auto;padding:11px;border-radius:7px;background:var(--surface);borde
   function catalogRows() {
     const entries = catalogMatches();
     if (!entries.length) return `<div class="panel stack"><h3>No matching models</h3><p>Try a different name or broaden the task filter.</p>${button('Clear search','clear-search',{kind:'ghost'})}</div>`;
-    return entries.map(([id,m]) => `<button type="button" class="choice" data-action="pick-model" data-value="${id}" aria-pressed="${state.selected===id}">${tile(capabilities[m.cap].icon)}
-      <div><h3>${m.title}</h3><p>${m.task} · ${m.source}</p></div><span class="tail">${badge(m.status,m.tone || 'warn')}</span></button>`).join('');
+    return entries.map(([id,m]) => `<button type="button" class="choice" data-action="pick-model" data-value="${id}" aria-pressed="${state.selected===id}">${tile(taskExamples[m.task]?.[0] || capabilities[m.cap].icon)}
+      <div><h3>${m.title}</h3><p>${m.note}</p><small>${m.task} · ${m.source}</small></div><span class="tail">${badge(m.status,m.tone || 'warn')}</span></button>`).join('');
   }
 
   function catalog() {
     const cap = capabilities[state.cap];
     const m = picked();
-    const jobs = cap.jobs.length>1 ? cap.jobs.slice(1) : cap.jobs;
+    const example = taskExamples[m?.task || state.job];
+    const taskOptions = [['',state.source==='hub' ? 'Any task' : `All ${cap.name.toLowerCase()} tasks`],...cap.jobs.map(j => [j,j])];
     const picker = state.source==='local'
       ? `<label class="field"><span>Model file</span><input id="model-file" type="file" accept=".onnx,.safetensors,.pt,.tflite,.gguf"><small>Choose a model file or open the folder option.</small></label>
         <details><summary>Choose a model folder</summary><div><label class="field"><span>Folder with model files</span><input id="model-folder" type="file" webkitdirectory multiple></label></div></details>
@@ -444,15 +467,22 @@ pre{overflow:auto;padding:11px;border-radius:7px;background:var(--surface);borde
         ${state.file ? note(`${state.file.name} selected`) : button('Use a sample file','sample-file',{symbol:'file'})}
         <label class="field"><span>Model name</span><input id="local-name" value="${esc(state.file?.title || '')}" placeholder="Filled from the file name"></label>`
       : `<label class="search">${icon('search')}<input id="search" type="search" aria-label="Search models" placeholder="${state.source==='hub' ? 'Search model names or repository IDs' : 'Search recommended models'}" value="${esc(state.query)}"></label>
-        <label class="field"><span>Task</span><select id="job"><option value="">${cap.jobs.length>1 ? cap.jobs[0] : 'All tasks'}</option>${jobs.map(j => `<option ${state.job===j ? 'selected' : ''}>${j}</option>`).join('')}</select></label>
+        <div class="field"><span>Task</span><details class="task-list"><summary id="job">${esc(state.job || taskOptions[0][1])}</summary>
+          <div>${taskOptions.map(([value,label]) => {
+            const sample=taskExamples[value];
+            return `<button type="button" class="choice" data-action="pick-task" data-value="${esc(value)}" aria-pressed="${value===state.job}">
+              ${tile(sample?.[0] || 'sliders')}<div><strong>${esc(label)}</strong>${sample ? `<p>${esc(sample[1])} ${esc(sample[2])} → ${esc(sample[3])}</p>` : ''}</div></button>`;
+          }).join('')}</div>
+        </details></div>
+        <div><h2>${state.source==='hub' ? 'Popular on Hugging Face' : 'Studio suggestions'}</h2>${state.source==='hub' ? '<p class="preview-note">Example results. The app sorts by downloads for the selected task.</p>' : ''}</div>
         <div id="catalog-results" class="model-list">${catalogRows()}</div>`;
+    const inputOutput = example ? facts([['Example input',example[2]],['Example output',example[3]]]) : '';
     const inspection = !m
-      ? `<h2>How to choose</h2><p>Pick a model to see its source, use and what you need to try it.</p>`
-      : `<div class="catalog-row">${tile(cap.icon)}<h2>${esc(m.title)}</h2></div><p>${esc(m.note)}</p>${facts([['Task',m.task],['Format',m.format],['Source',m.source]])}${note(m.uses,!!m.reference)}`;
+      ? example ? `<h2>${esc(state.job)}</h2><p>${esc(example[1])}</p>${inputOutput}` : '<h2>Choose a model</h2><p>Pick a model to see an example and check what it needs to run.</p>'
+      : `<div class="catalog-row">${tile(example?.[0] || cap.icon)}<h2>${esc(m.title)}</h2></div><p>${esc(m.note)}</p>${inputOutput}${facts([['Task',m.task],['Format',m.format],['Source',m.source]])}${note(m.uses,!!m.reference)}`;
     return wizard(addSteps,1,{label:'Change capability',action:'capability'},`${title(`Choose a model for ${cap.name.toLowerCase()}`,'Browse suggestions, search the hub, or bring model files you already have.')}
       <div class="grid-2"><section class="panel stack">
         <div class="tabs" role="group" aria-label="Model source">${tab('recommended','Recommended','source',state.source)}${tab('hub','Search Hugging Face','source',state.source)}${tab('local','Local files','source',state.source)}</div>
-        ${state.source==='hub' ? `<p class="preview-note">Search preview uses example results. In the app, the search is filtered by capability.</p>` : ''}
         ${picker}
       </section><aside class="panel stack">${inspection}</aside></div>
       <footer class="wizard-footer spread"><p class="preview-note">${m?.repo ? 'Review the files and download size before adding.' : 'Robot connection can be chosen later.'}</p>
@@ -753,12 +783,14 @@ pre{overflow:auto;padding:11px;border-radius:7px;background:var(--surface);borde
     },
     source: (value) => {
       Object.assign(state,{source:value,query:'',selected:null});
+      if (value==='hub' && !state.job) state.job=capabilities[state.cap].jobs[0];
       if (value==='local') refreshLocal();
       redraw();
       el('screen').querySelector(`button[data-action="source"][data-value="${value}"]`)?.focus();
     },
     catalog: () => go('catalog'),
     'clear-search': () => {state.query='';state.job='';redraw();el('search')?.focus();},
+    'pick-task': (value) => {state.job=value;state.selected=null;redraw();el('job')?.focus();},
     'pick-model': (id) => {
       state.selected=id;
       redraw();
@@ -849,12 +881,6 @@ pre{overflow:auto;padding:11px;border-radius:7px;background:var(--surface);borde
   });
   document.addEventListener('change',(event) => {
     const field=event.target;
-    if (field.id==='job') {
-      state.job=field.value;
-      state.selected=null;
-      redraw();
-      el('job')?.focus();
-    }
     if (field.id==='model-file' && field.files?.[0]) assignFile(field.files[0].name,field.files[0].size);
     if (field.id==='model-folder' && field.files?.length) {
       const file=[...field.files].find(item => /\.(onnx|safetensors|pt|tflite|gguf)$/i.test(item.name));

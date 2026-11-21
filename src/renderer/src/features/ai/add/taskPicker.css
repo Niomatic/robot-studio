@@ -1,0 +1,22 @@
+.ai-wizard-field .ai-task-picker-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: auto;
+  min-height: 42px;
+  padding: 6px 9px;
+  text-align: left;
+  cursor: pointer;
+}
+.ai-task-picker-trigger:hover:not(:disabled), .ai-task-picker-trigger[aria-expanded='true'] { border-color: var(--accent); }
+.ai-task-picker-trigger:disabled { cursor: default; }
+.ai-task-picker-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.ai-task-picker-text strong { font-size: 13px; font-weight: 650; }
+.ai-task-picker-text small { color: var(--text-2); font-size: 12px; line-height: 1.35; }
+.ai-task-picker-arrow { flex: none; color: var(--text-2); }
+.ai-task-picker-trigger[aria-expanded='true'] .ai-task-picker-arrow { transform: rotate(180deg); }
+.menu.context-menu button > .ai-pipeline-tile {
+  margin-left: 0;
+  color: var(--accent);
+  background: var(--accent-soft);
+}

@@ -15,6 +15,8 @@ export interface HubHit {
   /** What the hub says it is for ("object-detection", "robotics"). */
   pipeline?: string;
   task: AiTask;
+  library?: string;
+  tags?: string[];
   downloads?: number;
   likes?: number;
   updated?: string;
@@ -32,6 +34,7 @@ export interface HubFile {
 export interface HubRepo extends HubHit {
   revision: string;
   license?: string;
+  description?: string;
   tags: string[];
   files: HubFile[];
   /** The files a model is usually used with: the model itself and the small files that say how to load it. */
@@ -45,6 +48,7 @@ export interface HubOptions {
 }
 
 const HUB = 'https://huggingface.co';
+const SEARCH_FIELDS = ['pipeline_tag', 'library_name', 'tags', 'downloads', 'likes', 'lastModified', 'gated'];
 const TIMEOUT_MS = 20_000;
 const MAX_JSON = 16 * 1024 * 1024;
 // A segment starts with a letter or digit: never "." or "..", which would climb out of the hub's own paths.
@@ -109,10 +113,14 @@ export class ModelHub {
 
   private hit(raw: Record<string, unknown>): HubHit {
     const pipeline = typeof raw.pipeline_tag === 'string' ? raw.pipeline_tag : undefined;
+    const library = typeof raw.library_name === 'string' ? raw.library_name.trim().slice(0, 80) : undefined;
+    const tags = (Array.isArray(raw.tags) ? raw.tags : []).filter((t): t is string => typeof t === 'string').slice(0, 60);
     return {
       repo: String(raw.id ?? raw.modelId ?? ''),
       ...(pipeline ? { pipeline } : {}),
       task: taskOfPipeline(pipeline),
+      ...(library ? { library } : {}),
+      ...(tags.length ? { tags } : {}),
       ...(typeof raw.downloads === 'number' ? { downloads: raw.downloads } : {}),
       ...(typeof raw.likes === 'number' ? { likes: raw.likes } : {}),
       ...(typeof raw.lastModified === 'string' ? { updated: raw.lastModified } : {}),
@@ -120,17 +128,19 @@ export class ModelHub {
     };
   }
 
-  /** Models whose name or description matches, the most downloaded first. `pipeline` narrows to what the hub says a model is for. */
-  async search(query: string, pipeline?: string, limit = 20): Promise<HubHit[]> {
+  /** Matches model IDs, the most downloaded first. Omit the query to browse by popularity. */
+  async search(query?: string, pipeline?: string, limit = 20): Promise<HubHit[]> {
     const words = String(query ?? '').trim().slice(0, 120);
-    if (!words && !pipeline) throw new Error('Say what to look for: a name, a task or a publisher.');
+    if (query !== undefined && !words && !pipeline) throw new Error('Say what to look for: a name, a task or a publisher.');
     if (pipeline !== undefined && !/^[a-z0-9-]{2,60}$/.test(pipeline)) throw new Error('pipeline is a task as the hub names it, e.g. "object-detection", "robotics", "depth-estimation".');
-    const params = new URLSearchParams({ limit: String(Math.min(50, Math.max(1, Math.round(limit)))), sort: 'downloads', direction: '-1' });
+    const count = Number.isFinite(limit) ? Math.min(50, Math.max(1, Math.round(limit))) : 20;
+    const params = new URLSearchParams({ limit: String(count), sort: 'downloads', direction: '-1' });
     if (words) params.set('search', words);
     if (pipeline) params.set('pipeline_tag', pipeline);
+    for (const field of SEARCH_FIELDS) params.append('expand', field);
     const found = await this.json(`/api/models?${params}`, 'The search');
     if (!Array.isArray(found)) throw new Error('Hugging Face answered the search with something that is not a list.');
-    return found.filter((m): m is Record<string, unknown> => !!m && typeof m === 'object').map((m) => this.hit(m)).filter((m) => REPO.test(m.repo));
+    return found.filter((m): m is Record<string, unknown> => !!m && typeof m === 'object').map((m) => this.hit(m)).filter((m) => REPO.test(m.repo)).slice(0, count);
   }
 
   /** One model: its exact revision and its files with their sizes. */
@@ -144,16 +154,18 @@ export class ModelHub {
       if (typeof s?.rfilename !== 'string' || bytes < 0) return [];
       return [{ path: s.rfilename, bytes, ...(typeof lfs?.sha256 === 'string' && /^[0-9a-f]{64}$/.test(lfs.sha256) ? { sha256: lfs.sha256 } : {}) }];
     });
-    const tags = (Array.isArray(raw.tags) ? raw.tags : []).filter((t): t is string => typeof t === 'string').slice(0, 60);
-    const card = raw.cardData as { license?: unknown } | undefined;
+    const hit = this.hit({ ...raw, id: raw.id ?? repo });
+    const tags = hit.tags ?? [];
+    const card = raw.cardData as { license?: unknown; description?: unknown } | undefined;
     const license = typeof card?.license === 'string' ? card.license : tags.find((t) => t.startsWith('license:'))?.slice(8);
+    const description = typeof card?.description === 'string' ? card.description.trim().replace(/\s+/g, ' ').slice(0, 280) : undefined;
     const main = mainFile(files);
     const folder = main ? main.path.slice(0, Math.max(0, main.path.lastIndexOf('/'))) : '';
     const beside = (path: string) => { const at = path.slice(0, Math.max(0, path.lastIndexOf('/'))); return at === '' || at === folder; };
     const suggested = main
       ? files.filter((f) => f.path === main.path || f.path === `${main.path}_data` || f.path === `${main.path}.data` || (beside(f.path) && f.bytes <= SMALL && /\.(json|ya?ml|txt)$/i.test(f.path) && !/^readme/i.test(f.path))).map((f) => f.path).slice(0, MAX_AI_MODEL_FILES)
       : [];
-    return { ...this.hit({ ...raw, id: raw.id ?? repo }), revision: typeof raw.sha === 'string' ? raw.sha : 'main', ...(license ? { license: license.slice(0, 80) } : {}), tags, files, suggested, url: `${HUB}/${repo}` };
+    return { ...hit, revision: typeof raw.sha === 'string' ? raw.sha : 'main', ...(license ? { license: license.slice(0, 80) } : {}), ...(description ? { description } : {}), tags, files, suggested, url: `${HUB}/${repo}` };
   }
 
   /**

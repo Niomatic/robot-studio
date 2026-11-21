@@ -5,12 +5,16 @@ import type { AiFormat, AiModel, AiTask } from '@core/ai/types';
 import type { RuntimeState } from '@core/ai/trial';
 import { CAPABILITIES, pipelineLabel, type ModelChoice } from './capabilities';
 import type { LocalModelSource } from './ModelCatalog';
+import { ModelExample } from './ModelPurpose';
 
 export interface HubHit {
   repo: string;
   pipeline?: string;
   task: AiTask;
   gated: boolean;
+  library?: string;
+  downloads?: number;
+  tags?: string[];
 }
 
 export interface ModelFile {
@@ -21,6 +25,7 @@ export interface ModelFile {
 export interface HubRepo extends HubHit {
   revision: string;
   license?: string;
+  description?: string;
   files: ModelFile[];
   suggested: string[];
   url: string;
@@ -98,6 +103,7 @@ export function ModelReview(props: ReviewProps) {
         </section>
         <aside className="ai-wizard-panel">
           <h2>{choice.kind === 'example' ? 'After adding' : 'Model facts'}</h2>
+          <ModelExample choice={choice} />
           {choice.kind === 'example' ? (
             <>
               <p className="ai-wizard-muted">Test the included green and amber images on this computer. A robot controller is optional.</p>
@@ -124,19 +130,17 @@ export function ModelReview(props: ReviewProps) {
           { label: 'Format', value: format ? AI_FORMAT_INFO[format].label : 'Choose a model file' },
           { label: 'Size', value: bytesText(size) },
           ...(hub ? [
+            { label: 'Task', value: review.kind === 'hub' ? pipelineLabel(review.choice.task, review.choice.pipeline) : '' },
             { label: 'Licence', value: hub.license || 'Unspecified' },
             { label: 'Revision', value: <code title={hub.revision}>{hub.revision.slice(0, 12)}</code> },
           ] : []),
         ])}
         {hub?.gated ? (
-          <>
-            <p className="ai-wizard-notice attention"><Lock size={16} aria-hidden /> The publisher requires an account agreement. Get the files on Hugging Face and import them from this computer.</p>
-            <a className="link" href={hub.url} target="_blank" rel="noreferrer">Open model card on Hugging Face</a>
-          </>
+          <p className="ai-wizard-notice attention"><Lock size={16} aria-hidden /> The publisher requires an account agreement. Get the files on Hugging Face and import them from this computer.</p>
         ) : null}
+        {hub ? <a className="link" href={hub.url} target="_blank" rel="noreferrer">Open model card on Hugging Face</a> : null}
         <details className="ai-wizard-file-list">
           <summary>Files and source · {hubSelection?.files.length ?? files.length} selected</summary>
-          {hub && !hub.gated ? <a className="link" href={hub.url} target="_blank" rel="noreferrer">Open model card on Hugging Face</a> : null}
           <ul>
             {files.map((file) => (
               <li key={file.path}>
@@ -156,6 +160,7 @@ export function ModelReview(props: ReviewProps) {
       </section>
       <aside className="ai-wizard-panel">
         <h2>Project details</h2>
+        {review.kind === 'hub' ? <ModelExample choice={review.choice} /> : null}
         <label className="ai-wizard-field">
           Model name
           <input className="input" value={name} dir="auto" disabled={busy || hub?.gated} onChange={(event) => props.onName(event.target.value)} />
