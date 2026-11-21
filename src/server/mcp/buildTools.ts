@@ -68,7 +68,7 @@ export function registerBuildTools(tool: ToolRegistrar, ctx: McpContext): void {
             // How the machine works the materials of these parts (set_machine_material): what is set on it, or what its slicer is told.
             materialSettings: s.settings.map((m) => materialSettingText(s.machine!.kind, m)),
           })),
-          guides: 'Read the shop rules with get_process_guide and discover illustrated steps with list_making_guides. Assignments are in each part’s steps and in bench.',
+          guides: 'Read the shop rules with get_process_guide and discover illustrated steps with list_making_guides. The displayed guides are in each part’s steps and in bench.',
           // The circuit boards are made here too (brief 214): ordered, soldered, checked before they go into the robot.
           boards: plan.boards.map((b, i) => {
             const phases = boardPhases(b, issues, i === 0);

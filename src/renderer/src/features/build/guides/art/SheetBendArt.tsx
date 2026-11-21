@@ -1,7 +1,8 @@
+import type { CSSProperties } from 'react';
 import { Axis, Base, Feed, FeedArrow, Leader } from './GuideDrawing';
 
 const flat = 'M81 105 L152 105 Q160 105 168 105 L239 105';
-const bent = 'M99 85 L154 128 Q160 133 166 128 L221 85';
+const bent = 'M87 85 L154 128 Q160 133 166 128 L233 85';
 
 function Punch() {
   return <>
@@ -17,7 +18,7 @@ export function SheetBendArt({ phase }: { phase: number }) {
     <Base x={63} y={148} width={194} />
     <path className="guide-section" d="M71 109 H117 L156 144 Q160 148 164 144 L203 109 H249 V148 H71 Z" />
     <path className="guide-fine" d="M75 114 H114 L153 148 M167 148 L206 114 H245" />
-    <g className={phase === 1 ? 'guide-bending' : undefined}>
+    <g className={phase === 1 ? 'guide-bending' : undefined} style={{ '--guide-bent': `path('${bent}')` } as CSSProperties}>
       <path className="guide-sheet-edge" d={shape} />
       <path className="guide-sheet" d={shape} />
     </g>
@@ -28,11 +29,11 @@ export function SheetBendArt({ phase }: { phase: number }) {
       <Leader from={[219, 129]} to={[236, 136]}>V die</Leader>
     </>}
     {phase === 1 && <>
-      <Feed travel={22}><Punch /></Feed>
+      <Feed travel={26}><Punch /></Feed>
       <FeedArrow x={208} y={35} />
     </>}
     {phase === 2 && <>
-      <Leader from={[161, 129]} to={[211, 117]}>Inside radius</Leader>
+      <Leader from={[161, 129]} to={[211, 104]}>Inside radius</Leader>
       <path className="guide-motion-ink" d="M141 84 A48 48 0 0 1 179 84 M141 84 l3-5 m-3 5 6 1 M179 84 l-3-5 m3 5 -6 1" />
       <text x="160" y="72" textAnchor="middle" className="guide-caption">Bend angle</text>
     </>}

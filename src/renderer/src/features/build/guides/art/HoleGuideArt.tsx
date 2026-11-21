@@ -25,6 +25,12 @@ function Stock({ profile }: { profile: Profile }) {
   }).join(' ')} /> : <path className="guide-section" d="M76 102 H156 L160 105 L164 102 H244 V144 H76 Z" />;
 }
 
+function Diameter({ halfWidth }: { halfWidth: number }) {
+  const left = 160 - halfWidth;
+  const right = 160 + halfWidth;
+  return <path className="guide-motion-ink" d={`M${left} 114 H${right} M${left + 4} 111 L${left} 114 L${left + 4} 117 M${right - 4} 111 L${right} 114 L${right - 4} 117`} />;
+}
+
 function SeatFastener({ conical }: { conical: boolean }) {
   return <g>
     <path className="guide-steel" d={conical ? 'M138 102 H182 L169 116 V136 H151 V116 Z' : 'M138 104 H182 V121 H169 V136 H151 V121 H138 Z'} />
@@ -52,19 +58,20 @@ export function HoleGuideArt({ id, phase }: { id: HoleGuideId; phase: number }) 
       <defs><clipPath id={clip}><rect x="135" y="102" width="50" height="53" className="guide-feed" style={{ '--guide-travel': `${data.travel}px` } as CSSProperties} /></clipPath></defs>
       <g clipPath={`url(#${clip})`}><Stock profile={data.before} /></g>
       {id === 'deburr' && <g className="guide-fade">{burrs}</g>}
-      <Feed travel={data.travel}><HoleTool id={id} /></Feed>
+      <Feed travel={data.travel}>{id === 'deburr' ? <g className="guide-sweep"><HoleTool id={id} /></g> : <HoleTool id={id} />}</Feed>
       {id !== 'deburr' ? <><FeedArrow /><RotationArrow y={42} /></> : <RotationArrow x={180} y={76} />}
       {id === 'deburr' ? <path className="guide-hot-ink guide-fade" d="M151 99 l-3 -5 M168 97 l3 -5 M174 99 l5 -3" /> : <path className="guide-hot-ink guide-chip" d="M124 100 q-6 -5 -9 -2 m12 10 -6 1 m75 -10 q6 -5 9 -2 m-12 10 6 1" />}
     </>}
     {phase === 0 && <>
       {id === 'deburr' && burrs}
       <g transform="translate(0 -7)"><HoleTool id={id} /></g>
-      <Leader from={[id === 'deburr' ? 175 : 153, 68]} to={[100, 58]}>{data.tool}</Leader>
-      <Leader from={[170, id === 'deburr' ? 97 : 103]} to={[215, 92]}>{data.setup}</Leader>
+      <Leader from={id === 'deburr' ? [164, 91] : [153, 68]} to={[100, 58]}>{data.tool}</Leader>
+      <Leader from={id === 'drill-hole' ? [160, 105] : id === 'bore-hole' ? [178, 103] : [170, id === 'deburr' ? 97 : 103]} to={[215, 92]}>{data.setup}</Leader>
     </>}
     {finished && <>
       {(id === 'countersink' || id === 'counterbore') && <SeatFastener conical={id === 'countersink'} />}
       <Leader from={data.focus} to={[216, 90]}>{data.finish}</Leader>
+      {(id === 'bore-hole' || id === 'ream-hole') && <Diameter halfWidth={data.after[0][0]} />}
       {id === 'countersink' && <Leader from={[147, 102]} to={[99, 87]}>Flush head</Leader>}
       {id === 'counterbore' && <Leader from={[146, 105]} to={[100, 86]}>Recessed head</Leader>}
     </>}

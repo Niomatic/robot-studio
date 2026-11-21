@@ -97,7 +97,7 @@ export function MountGuideArt({ id, phase }: { id: MountGuideId; phase: number }
     </>}
     {phase === 2 && <>
       <Hardware id={id} />
-      <Leader from={data.seatPoint} to={[211, 90]}>{data.installed}</Leader>
+      <Leader from={data.seatPoint} to={[211, id === 'nut-in-pocket' ? 104 : 90]}>{data.installed}</Leader>
       <Leader from={[160, 139]} to={[103, 128]}>{id === 'press-bearing' ? 'Clear bore' : 'Open thread'}</Leader>
     </>}
   </>;
