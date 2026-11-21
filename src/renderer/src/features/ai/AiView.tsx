@@ -1,168 +1,148 @@
-import { Activity, BrainCircuit, Cloud, HardDrive } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { trainerSpecs } from '@core/ai/training';
+import { ArrowLeft, Boxes, ChartNoAxesCombined, House } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, useLookup } from '@/state/store';
-import { AddModelDialog } from './add/AddModelDialog';
+import { AddModelWizard, type AddModelStart } from './add/AddModelWizard';
+import { AiOverview } from './AiOverview';
 import { modelFindings } from './aiModel';
 import { ModelList } from './ModelList';
 import { ModelSheet } from './sheet/ModelSheet';
-import { NewRunDialog } from './train/NewRunDialog';
 import { NewTaskDialog } from './train/NewTaskDialog';
-import { TaskSheet } from './train/TaskSheet';
-import { useTasks } from './train/useTasks';
-import type { LearningTask } from '@core/ai/tasks';
 import { RunSheet } from './train/RunSheet';
-import { withLive } from './train/trainingModel';
+import { TaskSheet } from './train/TaskSheet';
+import { TrainingPage, type TrainingStart } from './train/TrainingPage';
+import { TrainingWizard } from './train/TrainingWizard';
+import { useTasks } from './train/useTasks';
 import { useTraining } from './train/useTraining';
+import { withLive } from './train/trainingModel';
 import { useModels } from './useModels';
 import './ai.css';
+import './ai-workspace.css';
 import './train/training.css';
 
-type Picked = { kind: 'model' | 'run' | 'task'; id: string } | null;
+type Page =
+  | { kind: 'overview' | 'models' | 'training' }
+  | { kind: 'model' | 'task' | 'run'; id: string }
+  | { kind: 'add'; start: AddModelStart; from: 'overview' | 'models' }
+  | { kind: 'train'; initial?: TrainingStart; task?: string };
 
-/** What is shown, kept while the person visits other places. */
-let lastPicked: Picked = null;
+const pages = [
+  { kind: 'overview', Icon: House, label: 'Overview' },
+  { kind: 'models', Icon: Boxes, label: 'Models' },
+  { kind: 'training', Icon: ChartNoAxesCombined, label: 'Training' },
+] as const;
 
-/**
- * The AI place (brief 220): the robot's AI models — every trained network it runs — made and managed in one place of
- * their own. On the left the models by what they are for, and the training runs; on the right the one that is picked:
- * a model — what it reads and gives, the computer it runs on, what that computer's code is given, its files — or a
- * run — how far it is, its curves, its log, the model it made. The Code place only uses a model.
- */
+/** Reset wizard drafts on project switches, even for copies of the same robot. */
 export function AiView() {
   const project = useApp((s) => s.project);
+  const path = useApp((s) => s.filePath);
+  return project && <AiWorkspace key={path} />;
+}
+
+function AiWorkspace() {
+  const project = useApp((s) => s.project)!;
   const lookup = useLookup();
   const tools = useModels();
   const training = useTraining();
   const tasks = useTasks();
-  const [newTask, setNewTask] = useState(false);
-  const [runOf, setRunOf] = useState<LearningTask | null>(null);
-  const [picked, setPicked] = useState<Picked>(lastPicked);
-  const [adding, setAdding] = useState<'computer' | 'hub' | null>(null);
-  const [newRun, setTraining] = useState(false);
-  const pick = (next: Picked) => {
-    lastPicked = next;
-    setPicked(next);
+  const [page, setPage] = useState<Page>({ kind: 'overview' });
+  const [creatingTask, setCreatingTask] = useState(false);
+  const content = useRef<HTMLDivElement>(null);
+  const findings = useMemo(() => modelFindings(project, lookup, tools.state?.missing), [project, lookup, tools.state]);
+  const openModel = (id: string) => setPage({ kind: 'model', id });
+  const openTask = (id: string) => setPage({ kind: 'task', id });
+  const openRun = (id: string) => setPage({ kind: 'run', id });
+  const add = (start: AddModelStart, from: 'overview' | 'models' = 'overview') => setPage({ kind: 'add', start, from });
+  const train = (initial?: TrainingStart, task?: string) => {
+    training.refreshTrainers();
+    setPage({ kind: 'train', initial, task });
   };
-  const run = picked?.kind === 'run' ? training.runs.find((r) => r.id === picked.id) : undefined;
-  const task = picked?.kind === 'task' ? tasks.tasks.find((t) => t.id === picked.id) : undefined;
-  const model = run || task ? undefined : (tools.models.find((m) => picked?.kind === 'model' && m.id === picked.id) ?? tools.models[0]);
-  const findings = useMemo(() => (project ? modelFindings(project, lookup, tools.state?.missing) : new Map()), [project, lookup, tools.state]);
-  const live = useMemo(() => new Set(training.running.map((r) => r.id)), [training.running]);
-  const runs = useMemo(() => [...training.runs].reverse().map((r) => withLive(r, training.running.find((l) => l.id === r.id))), [training.runs, training.running]);
-  const trainerName = (id: string) => trainerSpecs().find((t) => t.id === id)?.name ?? id;
 
-  // What went (removed, another project) is no longer what is shown.
   useEffect(() => {
-    if (picked?.kind === 'model' && !tools.models.some((m) => m.id === picked.id)) pick(null);
-    if (picked?.kind === 'run' && !training.runs.some((r) => r.id === picked.id)) pick(null);
-    if (picked?.kind === 'task' && !tasks.tasks.some((t) => t.id === picked.id)) pick(null);
-  }, [picked, tools.models, training.runs, tasks.tasks]);
-  const staleTasks = useMemo(() => new Set([...tasks.standing.values()].filter((s) => s.fresh === 'names').map((s) => s.id)), [tasks.standing]);
-  const canWriteTasks = !!training.trainers?.some((t) => t.kinds?.length);
+    if (content.current) content.current.scrollTop = 0;
+  }, [page]);
 
-  if (!project) return null;
+  const model = page.kind === 'model' ? tools.models.find((item) => item.id === page.id) : undefined;
+  const run = page.kind === 'run' ? training.runs.find((item) => item.id === page.id) : undefined;
+  const task = page.kind === 'task' ? tasks.tasks.find((item) => item.id === page.id) : undefined;
+  const section = page.kind === 'models' || page.kind === 'model' ? 'models'
+    : page.kind === 'training' || page.kind === 'run' || page.kind === 'task' || page.kind === 'train' ? 'training'
+      : page.kind === 'add' ? page.from : 'overview';
+
   return (
-    <div className="ai-place">
-      <ModelList
-        models={tools.models}
-        parts={project.parts}
-        findings={findings}
-        selected={model?.id ?? null}
-        onPick={(id) => pick({ kind: 'model', id })}
-        onAdd={() => setAdding('computer')}
-        runs={runs}
-        live={live}
-        trainerName={trainerName}
-        selectedRun={run?.id ?? null}
-        onPickRun={(id) => pick({ kind: 'run', id })}
-        onTrain={() => {
-          training.refreshTrainers();
-          setRunOf(null);
-          setTraining(true);
-        }}
-        tasks={tasks.tasks}
-        staleTasks={staleTasks}
-        canWriteTasks={canWriteTasks}
-        selectedTask={task?.id ?? null}
-        onPickTask={(id) => pick({ kind: 'task', id })}
-        onNewTask={() => {
-          training.refreshTrainers();
-          setNewTask(true);
-        }}
-      />
-      {task ? (
-        <TaskSheet
-          key={task.id}
-          task={task}
-          tasks={tasks}
-          onTrain={(t) => {
-            training.refreshTrainers();
-            setRunOf(t);
-            setTraining(true);
-          }}
-        />
-      ) : run ? (
-        <RunSheet key={run.id} run={run} training={training} onOpenModel={(id) => pick({ kind: 'model', id })} />
-      ) : model ? (
-        <ModelSheet key={model.id} model={model} findings={findings.get(model.id) ?? []} tools={tools} />
-      ) : (
-        <section className="float ai-sheet ai-none">
-          <div className="ai-none-box">
-            <span className="ai-none-icon">
-              <BrainCircuit size={26} />
-            </span>
-            <h2>The robot has no AI model yet</h2>
-            <p>
-              A model is the robot's trained brain: a policy that walks or grasps, a network that sees, one that understands speech or language. It is made and managed here — its weights, where it came from, which computer of the robot runs it — and the robot's code only uses it.
-            </p>
-            <div className="ai-none-ways">
-              <button className="btn primary" onClick={() => setAdding('computer')}>
-                <HardDrive size={14} /> Bring one in from this computer
-              </button>
-              <button className="btn" onClick={() => setAdding('hub')}>
-                <Cloud size={14} /> Find one on Hugging Face
-              </button>
-              <button className="btn" onClick={() => setTraining(true)}>
-                <Activity size={14} /> Train one
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-      {adding && (
-        <AddModelDialog
-          tools={tools}
-          start={adding}
-          onClose={() => setAdding(null)}
-          onDone={(id) => {
-            setAdding(null);
-            pick({ kind: 'model', id });
-          }}
-        />
-      )}
-      {newTask && (
-        <NewTaskDialog
-          trainers={training.trainers}
-          tasks={tasks}
-          onClose={() => setNewTask(false)}
-          onMade={(id) => {
-            setNewTask(false);
-            pick({ kind: 'task', id });
-          }}
-        />
-      )}
-      {newRun && (
-        <NewRunDialog
-          training={training}
-          initial={runOf ? { trainer: runOf.trainer, task: runOf.id, name: `${runOf.name} run` } : undefined}
-          onClose={() => setTraining(false)}
-          onStarted={(id) => {
-            setTraining(false);
-            pick({ kind: 'run', id });
-          }}
-        />
-      )}
+    <div className="ai-place ai-workspace">
+      <nav className="ai-rail" aria-label="AI workspace">
+        {pages.map(({ kind, Icon, label }) => (
+          <button key={kind} type="button" aria-current={section === kind ? 'page' : undefined} onClick={() => setPage({ kind })}>
+            <Icon size={16} aria-hidden /> {label}
+            {kind === 'models' && tools.models.length > 0 && <span>{tools.models.length}</span>}
+            {kind === 'training' && training.running.length > 0 && <span className="ai-live-pill">{training.running.length} running</span>}
+          </button>
+        ))}
+      </nav>
+
+      <div className="ai-workspace-scroll workspace-dock-scroll" ref={content} role="region" aria-label="AI content">
+        <div className="ai-workspace-page">
+          {page.kind === 'overview' && <AiOverview
+            onCapability={(task) => add({ task })}
+            onExample={() => add({ task: 'vision', example: 'status-light' })}
+            onImport={() => add({ source: 'local' })}
+            onTraining={() => setPage({ kind: 'training' })}
+          />}
+          {page.kind === 'add' && <AddModelWizard
+            tools={tools}
+            start={page.start}
+            onClose={() => setPage({ kind: page.from })}
+            onDone={openModel}
+            onTrain={() => setPage({ kind: 'training' })}
+          />}
+          {(page.kind === 'models' || (page.kind === 'model' && !model)) && <ModelList
+            models={tools.models}
+            parts={project.parts}
+            findings={findings}
+            onPick={openModel}
+            onAdd={() => add({}, 'models')}
+            onExample={() => add({ task: 'vision', example: 'status-light' }, 'models')}
+          />}
+          {model && <>
+            <PageBack label="Models" onBack={() => setPage({ kind: 'models' })} />
+            <ModelSheet key={model.id} model={model} findings={findings.get(model.id) ?? []} tools={tools} />
+          </>}
+          {(page.kind === 'training' || (page.kind === 'run' && !run) || (page.kind === 'task' && !task)) && <TrainingPage
+            training={training}
+            tasks={tasks}
+            onStart={train}
+            onTask={openTask}
+            onRun={openRun}
+            onCreateTask={() => setCreatingTask(true)}
+          />}
+          {page.kind === 'train' && <TrainingWizard
+            initial={page.initial}
+            training={training}
+            tasks={tasks}
+            onBack={() => page.task && tasks.tasks.some((item) => item.id === page.task) ? openTask(page.task) : setPage({ kind: 'training' })}
+            onStarted={openRun}
+            onOpenTask={openTask}
+          />}
+          {task && <>
+            <PageBack label="Training" onBack={() => setPage({ kind: 'training' })} />
+            <TaskSheet key={task.id} task={task} tasks={tasks} onTrain={(item) => train({ trainer: item.trainer, task: item.id, name: item.name + ' run' }, item.id)} />
+          </>}
+          {run && <>
+            <PageBack label="Training" onBack={() => setPage({ kind: 'training' })} />
+            <RunSheet key={run.id} run={withLive(run, training.running.find((item) => item.id === run.id))} training={training} onOpenModel={openModel} />
+          </>}
+          {creatingTask && <NewTaskDialog
+            trainers={training.trainers}
+            tasks={tasks}
+            onClose={() => setCreatingTask(false)}
+            onMade={(id) => { setCreatingTask(false); openTask(id); }}
+          />}
+        </div>
+      </div>
     </div>
   );
+}
+
+function PageBack({ label, onBack }: { label: string; onBack(): void }) {
+  return <button className="btn ai-page-back" onClick={onBack}><ArrowLeft size={14} aria-hidden /> {label}</button>;
 }

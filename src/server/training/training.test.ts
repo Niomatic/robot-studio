@@ -169,6 +169,32 @@ describe('a training run', { timeout: 40_000 }, () => {
     await expect(service.start({ trainer: 'nobody', recipe: {} }, 'test')).rejects.toThrow(/There is no trainer "nobody"/);
   });
 
+  it('abandons setup when another project opens before the trainer returns', async () => {
+    const switched = new ProjectStore(join(dataDir, 'switch-run'));
+    switched.newProject('Original', 'test');
+    const original = switched.folderPath;
+    let release!: () => void;
+    let ready!: () => void;
+    const wait = new Promise<void>((resolve) => { release = resolve; });
+    const opened = new Promise<void>((resolve) => { ready = resolve; });
+    const delayed = { ...standIn, open: async (job: Parameters<TrainerDriver['open']>[0]) => {
+      ready();
+      await wait;
+      return standIn.open(job);
+    } };
+    const guarded = new TrainingService(switched, new ModelService(switched), new Jobs(), () => [delayed], work);
+    const starting = guarded.start({ name: 'Delayed run', trainer: delayed.id, recipe: { script: 'train' } }, 'test');
+    const rejected = expect(starting).rejects.toThrow(/project changed while preparing training/);
+    await opened;
+    switched.newProject('Replacement', 'test');
+    release();
+    await rejected;
+    expect(switched.project.aiRuns ?? []).toEqual([]);
+    expect(guarded.running).toEqual([]);
+    expect(existsSync(join(original, 'ai', 'runs', 'delayed-run'))).toBe(false);
+    expect(existsSync(guarded.dir('delayed-run'))).toBe(false);
+  });
+
   it('never writes over a folder a removed run left behind', async () => {
     expect(service.remove('too-big', 'test')).toMatchObject({ folder: 'ai/runs/too-big is left on this computer' });
     expect(existsSync(service.dir('too-big'))).toBe(true);

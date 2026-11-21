@@ -160,8 +160,13 @@ export class ModelHub {
    * Downloads files of a model into the project and records it: a background job, each file checked against the
    * size the hub states and, where it gives one, its SHA-256. Nothing is recorded unless every file arrived whole.
    */
-  async download(input: { repo: string; files?: string[]; id?: string; name?: string; task?: AiTask; runsOn?: string | null }, origin: string): Promise<Record<string, unknown>> {
+  async download(input: { repo: string; revision?: string; files?: string[]; id?: string; name?: string; task?: AiTask; runsOn?: string | null }, origin: string): Promise<Record<string, unknown>> {
+    const project = this.store.project.id;
+    const folder = this.store.folderPath;
+    const current = () => this.store.project.id === project && this.store.folderPath === folder;
     const info = await this.repo(input.repo);
+    if (!current()) throw new Error('Another project was opened while checking the model. Review the model again.');
+    if (input.revision !== undefined && info.revision !== input.revision) throw new Error('The model changed on Hugging Face. Review its files again before downloading.');
     if (info.gated) throw new Error(`${info.repo} is gated: its publisher asks for an account's agreement, and Robot Studio signs in to no account. Download it yourself and bring its files in from this computer.`);
     const wanted = input.files?.length ? input.files : info.suggested;
     if (!wanted.length) throw new Error(`${info.repo} has no file Robot Studio takes for a model. Name the files to take; it has: ${info.files.slice(0, 30).map((f) => f.path).join(', ')}.`);
@@ -182,8 +187,8 @@ export class ModelHub {
     if (total + others > MAX_AI_BYTES) throw new Error(`These files are ${bytesText(total)}; with the models the project has that is more than the ${bytesText(MAX_AI_BYTES)} its models may be together (a project is exported as one file). Take a smaller variant of the model — a quantised one — or fewer files.`);
 
     const dir = this.models.dir(id);
-    const project = this.store.project.id;
     return this.jobs.run({ key: `ai.download:${id}`, label: `Downloading ${info.repo}`, place: 'ai', cancellable: true, mode: 'queue' }, async (job) => {
+      if (!current()) throw new Error('Another project was opened before the model download began.');
       const hashes = new Map<string, string>();
       const written: string[] = [];
       let done = 0;
@@ -216,7 +221,7 @@ export class ModelHub {
           done += got;
         }
         job.check();
-        if (this.store.project.id !== project) throw new Error('Another project was opened while the model was downloading.');
+        if (!current()) throw new Error('Another project was opened while the model was downloading.');
         job.progress(1, 'Reading the model');
         const task = input.task ?? (existing ? undefined : info.task);
         return await this.models.adopt(id, { name: input.name ?? existing?.name ?? short, ...(task ? { task } : {}), ...(info.license ? { license: info.license } : {}), origin: { kind: 'hub', hub: 'huggingface', repo: info.repo, revision: info.revision }, ...(input.runsOn !== undefined ? { runsOn: input.runsOn } : {}) }, chosen.map((f) => f.path), hashes, origin);

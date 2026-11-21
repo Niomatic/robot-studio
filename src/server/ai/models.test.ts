@@ -273,10 +273,12 @@ describe('an agent at the AI place (MCP)', () => {
     expect((await call('get_hub_model', { repo: 'acme/walker' })).files[0]).toEqual({ path: 'policy.onnx', size: `${policy.length} B`, bytes: policy.length });
     allow = false;
     await expect(call('download_hub_model', { repo: 'acme/walker', id: 'walker-b' })).rejects.toThrow(/said no/);
-    expect(asked.at(-1)).toMatchObject({ kind: 'install', title: 'Download the model acme/walker' });
+    expect(asked.at(-1)).toMatchObject({ kind: 'model-download', title: 'Download the model acme/walker' });
     expect(asked.at(-1)!.detail).toMatch(/2 files \(.*\) of acme\/walker from huggingface\.co .* Its licence: apache-2\.0\./);
     expect(model('walker-b')).toBeUndefined();
     allow = true;
+    await expect(call('download_hub_model', { repo: 'acme/walker', revision: 'stale', id: 'walker-b' })).rejects.toThrow(/changed on Hugging Face/);
+    expect(model('walker-b')).toBeUndefined();
     expect(await call('download_hub_model', { repo: 'acme/walker', id: 'walker-b', name: 'Walker B' })).toMatchObject({ id: 'walker-b', name: 'Walker B' });
   });
 });

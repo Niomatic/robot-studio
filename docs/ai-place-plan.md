@@ -128,3 +128,70 @@ model's memory need is what somebody states, else the size of its weights taken 
 this computer is not taken for it. A model is run here as a check that it loads and answers, on made-up or given
 inputs. A policy with LEAPP's wiring moves the simulated robot in Robot Studio's own physics — a check before hardware, not a
 proof —; no policy has moved a real robot, and nothing generates the loop that would run one there.
+
+## 8. Guided AI workspace redesign
+
+The owner approved the [interactive design review](ai-workspace-mockup.html) on 2026-11-21. The application
+uses the approved Overview and guided Add Model and Training flows in both themes. The design review
+itself uses sample data. The wizard keeps its draft while the user goes back and shows one main action at each step.
+
+| Screen | What the person sees and does | Existing foundation |
+| --- | --- | --- |
+| **AI home** | Start with what the robot should do. Vision, speech recognition, robot motion and language have illustrated capability cards with example outcomes. An offline example is a separate entry. Saved models, learning tasks and runs stay reachable from the workspace navigation. | `AiView.tsx`, `ModelList.tsx`, project model and run state |
+| **Choose a capability** | Pick the job in ordinary language. Vision offers tasks such as finding objects and classifying images. The wizard carries the selection forward as a search filter and an editable model purpose. | `AI_TASK_INFO`, hub pipeline tags |
+| **Find a model** | Browse suggestions, search by task or name, or provide a repository ID. Import a local file or folder as an alternative in this step. Start with the task filter selected. Show a loading state, search results, an empty result with recovery, and a clear retry or local import when offline. | `ModelHub.search`, `ModelHub.repo`, `ModelService.add` |
+| **Review and add** | Show the source, licence when supplied, selected format, total bytes, local runtime availability and any files needed for this model. Suggest companion files and place the file list under Details. Prefill the name from the chosen file or repository. Confirm the network download or local project copy explicitly. | `ModelHub.download`, existing project-file limits and model inspection |
+| **Model and test** | Show the model's purpose and a short input → model → output diagram. Put the next useful action up front. A local test names its input and displays its output; timing, tensor shapes and raw values sit in expandable diagnostics. If the local runtime lacks the model format, explain its status and offer a compatible model or the model's files. | `ModelSheet.tsx`, `ModelTrials`, installed ONNX Runtime |
+| **Use on the robot** | Pick a robot computer once the model is added. Show the known memory budget, with clear wording when only a minimum is known. Open the generated model reference in Code. Device runtime setup and actual execution on the robot have their own states. | `RunsOn.tsx`, `InCode.tsx`, compute budget, Code Run and Deploy |
+| **Choose training** | Guide the user to train robot motion from a learning task or run an existing training script. For motion, offer a current task or create one from the robot. Surface missing runtime and stale-task issues with the relevant next step. | `TaskService`, `TrainingService.trainers`, Isaac Lab add-on, script trainer |
+| **Configure and review** | Prefill the name, selected task and trainer defaults. A short motion preset is labelled as a smoke run. Advanced settings expose the trainer's recipe fields. The review names the runtime, input, computer, output and settings before Start. | Trainer manifest and recipe validation in `core/ai/training.ts` |
+| **Follow a run** | The run has one state and current phase up front. Surface progress and reported curves, a stop action while active, and an Open model action when a model is produced. The detailed recipe and log remain available below. Failed or interrupted runs show the reason and an actionable next step. | `RunSheet.tsx`, `TrainingService` and background jobs |
+
+### Runtime, compatibility and empty states
+
+- Only ONNX models can be tried with the built-in runtime. A format badge is a first check. File completeness
+  and a successful trial determine whether the particular model loads. Timing is measured on this computer.
+- Hub search results identify the repository and task. The review uses repository details for the exact
+  revision, selected-file size and licence. Account-gated downloads, missing external weights, unavailable
+  formats and the remaining 768 MiB project limit each have a reason and recovery action.
+- With no robot computer, the model can still be tested here or kept in the project. Assignment and the
+  generated model reference are distinct from configuring a target runtime and running on the device.
+- Training scripts that call conventional Python use the project's selected environment when one is set.
+  Isaac Lab reports readiness through its own add-on. Starting a run is a separate action from creating a task.
+- The catalogue can help someone find speech and vision models. General image preprocessing, speech recording,
+  audio decoding and transcription are separate capabilities; model import alone provides no such pipeline.
+
+### Offline Status light classifier
+
+**Status light classifier** is a 353-byte two-class ONNX graph for green and amber indicator lights.
+Its fixed linear weights compare colour channels from the supplied synthetic board images. The preview
+images show the same pixels that go into the tensor. Robot Studio adds the actual ONNX file to the project,
+runs it with the built-in CPU runtime, and reports the returned class, model scores and measured local latency.
+The example's source and checksum stay with the project. The two bundled inputs are the example's test scope.
+
+### Verified in the application
+
+- In a private Windows browser workspace, the wizards added the example, ran both images with ONNX Runtime
+  and showed the two actual labels. Assigning it to the T2 controller exposed the generated `robot_ai.py` reference.
+- A local Python training script fitted a classifier, reported its metrics, exported an ONNX model and opened it
+  from the finished run. The run screen also showed a controlled failure and stopped an active process.
+- The Isaac Lab 3.0.0 add-on was detected from the local installation after the initial unavailable state.
+  The wizard generated a walking task from a private Hexapod H1 and reviewed the quick setup preset
+  (3 iterations, 64 environments, Newton). Verification ended at Review for this trainer.
+- Hugging Face search and download were exercised against a localhost stand-in, including a gated model,
+  exact-revision review, checksum verification and rejection of an obsolete revision. A stand-in native
+  picker and private files exercised local file and folder review. Missing required weights kept Add disabled.
+
+### Review and acceptance order
+
+1. Walk through the home, capability cards, catalogue, review, model result and training flow in light and
+   dark themes. Check keyboard navigation, narrow layout, back navigation and the blocked states.
+2. After approval, wire Add model and its review to the existing services and approval flow. Check local
+   import and use a local stand-in for search and download. Test offline and missing-file recovery.
+3. Add the Status light classifier example. Use a disposable project to check its real ONNX outputs for
+   both samples, then verify assignment and the generated model reference where a controller exists.
+4. Wire the training wizard and run screen. Use private project data and an offline short script run to
+   check prefilled settings, validation, progress, stopping, failure and opening the output model. Check the
+   Isaac Lab ready and unavailable paths with the declared trainer fields and existing task contracts.
+5. Verify the revised desktop flows in an isolated web sandbox in both themes and verify matching MCP actions.
+   Keep the owner's running project and window available throughout.

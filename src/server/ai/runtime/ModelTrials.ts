@@ -45,6 +45,7 @@ export class ModelTrials {
   }
 
   async run(ref: string, rawSpec: unknown, origin: string): Promise<TrialResult> {
+    const projectDir = this.store.folderPath;
     const model = aiModelOf(this.store.project, ref);
     const runtime = this.runtimes.find((r) => r.formats.includes(model.format));
     if (!runtime) {
@@ -75,7 +76,7 @@ export class ModelTrials {
       this.last.set(file, result);
       // Kept with the model only while it is still the model that was run.
       const now = projectModels(this.store.project).find((m) => m.id === model.id);
-      if (now && now.main === model.main && this.sha(now) === sha256) this.store.amend({ type: 'ai.model.set', id: model.id, trial: trialSummary(result) }, origin);
+      if (this.store.folderPath === projectDir && now && now.main === model.main && this.sha(now) === sha256) this.store.amend({ type: 'ai.model.set', id: model.id, trial: trialSummary(result) }, origin);
       return result;
     });
   }

@@ -246,7 +246,7 @@ export interface FirmwareState {
 /** Something an agent asked for that the user has to allow in the window. */
 export interface ApprovalRequest {
   id: number;
-  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library' | 'print' | 'addon' | 'python-package';
+  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library' | 'print' | 'addon' | 'python-package' | 'model-download';
   title: string;
   detail: string;
 }

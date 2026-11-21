@@ -172,6 +172,22 @@ export class ModelService {
     return { reading: { ...reading, ...(missing.length ? { missing } : {}) }, ...(architecture ? { architecture } : {}) };
   }
 
+  /** Review a local source before copying its files into the project. */
+  preview(input: ModelInput) {
+    const where = this.gather(input);
+    const files = [...where].map(([path, from]) => ({ path, bytes: statSync(from).size }));
+    const main = mainFile(files);
+    if (!main) throw new Error('Choose a file or a folder that contains the model.');
+    const { reading } = this.reading(where, main);
+    return {
+      name: titled(basename(main.path).replace(/\.[^.]+$/, '')),
+      format: main.format,
+      main: main.path,
+      files,
+      ...(reading.missing?.length ? { missing: reading.missing } : {}),
+    };
+  }
+
   /** A policy's wiring, from the description its exporter wrote beside its file; nothing when no file of the model is one. */
   private wiring(where: Map<string, string>, main: string): PolicyWiring | undefined {
     for (const [path, at] of where) {
@@ -202,7 +218,8 @@ export class ModelService {
    * Brings files of this computer into the project as a model — a new one, or more files for one that is there.
    * Everything is checked as the project would take it before a single file is copied.
    */
-  async add(input: ModelInput, origin: string): Promise<Record<string, unknown>> {
+  async add(input: ModelInput, origin: string, provenance?: ModelOrigin): Promise<Record<string, unknown>> {
+    const projectDir = this.store.folderPath;
     const incoming = this.gather(input);
     if (!incoming.size) throw new Error('Give the model its files: "files" (each with "from", the path of a file on this computer) or "folder".');
     const first = mainFile([...incoming.keys()].map((path) => ({ path, bytes: statSync(incoming.get(path)!).size })))!;
@@ -217,7 +234,7 @@ export class ModelService {
     const dir = this.dir(id);
     const where = new Map<string, string>([...(existing?.files ?? []).filter((f) => existsSync(join(dir, f.path))).map((f): [string, string] => [f.path, join(dir, f.path)]), ...incoming]);
     const { id: _id, files: _files, folder: _folder, ...meta } = input;
-    const given = { ...meta, name, ...(existing ? {} : { task: input.task ?? 'other', origin: { kind: 'file' as const, name: basename(first.path) }, addedAt: new Date().toISOString() }) };
+    const given = { ...meta, name, ...(existing ? {} : { task: input.task ?? 'other', origin: provenance ?? { kind: 'file' as const, name: basename(first.path) }, addedAt: new Date().toISOString() }) };
     // Checked as the project would take it, before a single file is written.
     applyCommand(this.store.project, this.compose(id, given, where), this.store.libraryLookup);
 
@@ -231,6 +248,7 @@ export class ModelService {
       }
       hashes.set(file, await sha256(target));
     }
+    if (this.store.folderPath !== projectDir) throw new Error('The project changed while the model was being added.');
     const placed = new Map([...where.keys()].map((path): [string, string] => [path, join(dir, path)]));
     return { ...this.store.dispatch(this.compose(id, given, placed, hashes), origin), folder: dir, added: [...incoming.keys()] };
   }

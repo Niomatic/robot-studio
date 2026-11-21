@@ -1,9 +1,10 @@
-import { AlertTriangle, ArrowRight, Check, CircleAlert, CircleDashed } from 'lucide-react';
+import { AlertTriangle, Check, CircleAlert, CircleDashed, Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AI_FORMAT_INFO, AI_TASKS, AI_TASK_INFO, bytesText, modelBytes, originText, parametersText } from '@core/ai/models';
+import { isStatusLightExample } from '@core/ai/statusLight';
 import type { AiModel, AiTask } from '@core/ai/types';
 import { useApp, useLookup } from '@/state/store';
-import { modelStages, type ModelFinding, type StageId } from '../aiModel';
+import { modelStages, type ModelFinding } from '../aiModel';
 import { TaskTile } from '../TaskIcon';
 import type { Models } from '../useModels';
 import { InCode } from './InCode';
@@ -11,99 +12,98 @@ import { ModelFiles } from './ModelFiles';
 import { ModelSignature } from './ModelSignature';
 import { PlayIt } from './PlayIt';
 import { RunsOn } from './RunsOn';
+import { StatusLightTest } from './StatusLightTest';
 import { TryIt } from './TryIt';
 
-const scrollTo = (id: StageId | 'files') => document.getElementById(`ai-block-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+const tabs = [{ id: 'test', label: 'Test' }, { id: 'robot', label: 'Use on robot' }, { id: 'details', label: 'Details' }] as const;
 
-/** A text of the model that is saved when the person leaves the field or presses Enter. */
-function Saved({ value, onSave, className, placeholder, area = false }: { value: string; onSave(next: string): void; className: string; placeholder: string; area?: boolean }) {
-  const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
+function Saved({ value, onSave, area = false }: { value: string; onSave(value: string): void; area?: boolean }) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
   const save = () => {
-    if (text.trim() !== value) onSave(text.trim());
+    const next = draft.trim();
+    if (!area && !next) setDraft(value);
+    else if (next !== value) onSave(next);
   };
-  if (area) return <textarea className={className} value={text} placeholder={placeholder} rows={2} dir="auto" onChange={(e) => setText(e.target.value)} onBlur={save} />;
-  return <input className={className} value={text} placeholder={placeholder} dir="auto" onChange={(e) => setText(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />;
+  return area
+    ? <textarea className="input ai-description" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={save} rows={2} dir="auto" />
+    : <input className="input" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} dir="auto" />;
 }
 
-/**
- * One model, on one page (brief 220): what it is, its way into the robot as a strip of steps, what it reads and gives,
- * trying it here, the computer it runs on, what that computer's code is given, and its files.
- */
 export function ModelSheet({ model, findings, tools }: { model: AiModel; findings: ModelFinding[]; tools: Models }) {
+  const [tab, setTab] = useState<(typeof tabs)[number]['id']>('test');
   const project = useApp((s) => s.project)!;
   const lookup = useLookup();
+  const sample = isStatusLightExample(model);
   const stages = modelStages(project, lookup, model, findings, tools.runtimes?.filter((r) => r.installed).flatMap((r) => r.formats));
   const facts = [
-    { label: 'Format', value: AI_FORMAT_INFO[model.format].label, note: model.opset !== undefined ? `opset ${model.opset}` : model.architecture },
+    { label: 'Format', value: AI_FORMAT_INFO[model.format].label, note: model.opset !== undefined ? 'opset ' + model.opset : model.architecture },
     { label: 'Parameters', value: model.parameters !== undefined ? parametersText(model.parameters) : '—', note: model.precision },
-    { label: 'Size', value: bytesText(modelBytes(model)), note: `${model.files.length} file${model.files.length === 1 ? '' : 's'}` },
-    { label: 'Licence', value: model.license ?? '—', note: model.license ? undefined : 'not stated' },
+    { label: 'Size', value: bytesText(modelBytes(model)) },
+    { label: 'Licence', value: model.license ?? 'Not stated' },
   ];
+
   return (
-    <section className="float ai-sheet">
-      <header className="ai-head">
+    <section className="ai-model-page">
+      <header className="ai-model-header">
         <TaskTile task={model.task} large />
-        <div className="ai-head-text">
-          <Saved className="ai-name" value={model.name} placeholder="Name" onSave={(name) => name && void tools.set(model.id, { name })} />
+        <div>
+          <h1>{model.name}</h1>
           <div className="ai-origin">
-            {model.origin.kind === 'hub' ? (
-              <a href={`https://huggingface.co/${model.origin.repo}`} target="_blank" rel="noreferrer" title="Open its page on Hugging Face">
-                {originText(model.origin)}
-              </a>
-            ) : (
-              originText(model.origin)
-            )}
-            {model.producer && <span> · written by {model.producer}</span>}
+            {model.origin.kind === 'hub' ? <a href={'https://huggingface.co/' + model.origin.repo} target="_blank" rel="noreferrer">{originText(model.origin)}</a> : originText(model.origin)}
           </div>
         </div>
-        <select className="input ai-task" value={model.task} title={AI_TASK_INFO[model.task].what} onChange={(e) => void tools.set(model.id, { task: e.target.value as AiTask })}>
-          {AI_TASKS.map((task) => (
-            <option key={task} value={task}>
-              {AI_TASK_INFO[task].label}
-            </option>
-          ))}
-        </select>
       </header>
-
-      <nav className="ai-stages" aria-label="Its way into the robot">
-        {stages.map((stage, i) => (
-          <button key={stage.id} className={`ai-stage ${stage.state}`} onClick={() => scrollTo(stage.id === 'source' ? 'files' : stage.id)}>
-            <span className="ai-stage-mark">{stage.state === 'done' ? <Check size={13} /> : stage.state === 'wrong' ? <CircleAlert size={13} /> : <CircleDashed size={13} />}</span>
-            <span className="ai-stage-text">
-              <b>{stage.label}</b>
-              <small>{stage.says}</small>
-            </span>
-            {i < stages.length - 1 && <ArrowRight size={14} className="ai-stage-arrow" />}
-          </button>
-        ))}
-      </nav>
-
-      <div className="ai-body">
-        {findings.map((finding, i) => (
-          <p key={i} className={`ai-finding ${finding.severity}`}>
-            <AlertTriangle size={14} /> {finding.message}
-          </p>
-        ))}
-
-        <div className="ai-facts">
-          {facts.map((fact) => (
-            <div key={fact.label} className="ai-fact">
-              <small>{fact.label}</small>
-              <b>{fact.value}</b>
-              {fact.note && <span>{fact.note}</span>}
-            </div>
-          ))}
-        </div>
-        <Saved area className="input ai-description" value={model.description ?? ''} placeholder="What this model does, and what it was trained on" onSave={(description) => void tools.set(model.id, { description: description || null })} />
-
-        <ModelSignature model={model} />
-        <TryIt model={model} tools={tools} />
-        <PlayIt model={model} tools={tools} />
-        <RunsOn model={model} tools={tools} />
-        <InCode model={model} />
-        <ModelFiles model={model} tools={tools} />
+      <div className="ai-model-tabs" role="group" aria-label="Model sections">
+        {tabs.map(({ id, label }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
       </div>
+
+      {findings.map((finding, i) => <p key={i} className={'ai-finding ' + finding.severity}><AlertTriangle size={15} aria-hidden />{finding.message}</p>)}
+
+      <div className="ai-model-panel" hidden={tab !== 'test'}>
+        {sample ? <StatusLightTest model={model} tools={tools} onAssign={() => setTab('robot')} /> : (
+          <section className="ai-panel">
+            <h2>{model.wiring ? 'Test movement in simulation' : 'Runtime check'}</h2>
+            {!tools.runtimes && <p role="status">Checking local runtimes…</p>}
+            {model.wiring && <PlayIt model={model} tools={tools} />}
+            {model.wiring ? <details className="ai-detail-group"><summary>Advanced tensor check</summary><TryIt model={model} tools={tools} /></details>
+              : <>
+                <p className="ai-info"><Info size={15} aria-hidden /> Use numeric inputs to check that the model loads and returns outputs here.</p>
+                <TryIt model={model} tools={tools} />
+              </>}
+          </section>
+        )}
+      </div>
+
+      {tab === 'robot' && <div className="ai-two-columns ai-model-panel">
+        <div className="ai-panel"><RunsOn model={model} tools={tools} /></div>
+        <div className="ai-panel"><InCode model={model} /></div>
+      </div>}
+
+      {tab === 'details' && <div className="ai-panel ai-model-panel">
+        <h2>Model facts</h2>
+        <div className="ai-model-edit">
+          <label>Model name<Saved value={model.name} onSave={(name) => name && void tools.set(model.id, { name })} /></label>
+          <label>Purpose<select className="input" value={model.task} title={AI_TASK_INFO[model.task].what} onChange={(e) => void tools.set(model.id, { task: e.target.value as AiTask })}>
+            {AI_TASKS.map((task) => <option key={task} value={task}>{AI_TASK_INFO[task].label}</option>)}
+          </select></label>
+          <label>Description<Saved area value={model.description ?? ''} onSave={(description) => void tools.set(model.id, { description: description || null })} /></label>
+        </div>
+        <div className="ai-facts">
+          {facts.map((fact) => <div className="ai-fact" key={fact.label}><small>{fact.label}</small><b title={fact.value}>{fact.value}</b>{fact.note && <span>{fact.note}</span>}</div>)}
+        </div>
+        <details className="ai-detail-group"><summary>Inputs and outputs</summary><ModelSignature model={model} /></details>
+        <details className="ai-detail-group"><summary>Files and source</summary><ModelFiles model={model} tools={tools} /></details>
+        <details className="ai-detail-group">
+          <summary>Project status</summary>
+          <ul className="ai-model-readiness">
+            {stages.map((stage) => {
+              const Icon = stage.state === 'done' ? Check : stage.state === 'wrong' ? CircleAlert : CircleDashed;
+              return <li key={stage.id}><Icon size={15} aria-hidden /><b>{stage.label}</b><span>{stage.says}</span></li>;
+            })}
+          </ul>
+        </details>
+      </div>}
     </section>
   );
 }

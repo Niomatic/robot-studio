@@ -25,7 +25,8 @@ export interface TensorSpec {
 export type ModelOrigin =
   | { kind: 'file'; name?: string }
   /** A model hub: which one ("huggingface"), the repository, and the exact revision the files were taken at. */
-  | { kind: 'hub'; hub: string; repo: string; revision?: string };
+  | { kind: 'hub'; hub: string; repo: string; revision?: string }
+  | { kind: 'example'; example: 'status-light' };
 
 export interface AiModelFile {
   /** Inside the model's folder, with forward slashes: "policy.onnx", "tokenizer/vocab.json". */

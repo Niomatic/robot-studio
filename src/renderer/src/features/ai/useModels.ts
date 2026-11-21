@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { PolicyRun } from '@core/ai/policyRun';
 import type { RuntimeState, TrialResult, TrialSpec } from '@core/ai/trial';
+import type { StatusLightResult, StatusLightSample } from '@core/ai/statusLight';
 import type { AiModel, AiTask } from '@core/ai/types';
 import type { AiCommand } from '@core/commands/ai';
 import { client } from '@/state/api';
@@ -29,6 +30,8 @@ export interface Models {
   desktop: boolean;
   /** Brings files of this computer in; answers the id of the model they went to, or null when nothing was added. */
   add(input: NewModel): Promise<string | null>;
+  addExample(): Promise<string | null>;
+  runExample(id: string, sample: StatusLightSample): Promise<StatusLightResult | { failed: string }>;
   set(id: string, change: Omit<Extract<AiCommand, { type: 'ai.model.set' }>, 'type' | 'id'>): Promise<boolean>;
   remove(model: AiModel, deleteFiles: boolean): Promise<void>;
   reread(id: string): Promise<void>;
@@ -72,6 +75,12 @@ export function useModels(): Models {
       toast('info', input.id ? `Added to ${out.name ?? out.id}.` : `${out.name ?? out.id} is in the project.`);
       return out.id;
     },
+    addExample: async () => {
+      const out = await request<{ id: string; name: string }>('ai.example.add');
+      if (out) toast('info', out.name + ' is in the project.');
+      return out?.id ?? null;
+    },
+    runExample: (id, sample) => client.call<StatusLightResult>('ai.example.run', { id, sample }).catch((error: Error) => ({ failed: error.message })),
     set: async (id, change) => !!(await dispatch({ type: 'ai.model.set', id, ...change })),
     remove: async (model, deleteFiles) => {
       const out = await request<{ folder: string }>('ai.model.remove', { id: model.id, deleteFiles });

@@ -151,7 +151,8 @@ function origin(raw: unknown): ModelOrigin {
     return { kind: 'hub', hub: words(o.hub, 'origin.hub', 40), repo, ...(optional(o.revision, 'origin.revision', 80) ? { revision: optional(o.revision, 'origin.revision', 80)! } : {}) };
   }
   if (o.kind === 'file') return { kind: 'file', ...(optional(o.name, 'origin.name', 200) ? { name: optional(o.name, 'origin.name', 200)! } : {}) };
-  throw new Error('origin.kind is "file" (brought in from this computer) or "hub" (taken from a model hub).');
+  if (o.kind === 'example' && o.example === 'status-light') return { kind: 'example', example: 'status-light' };
+  throw new Error('origin gives a local file, model hub repository, or Studio example.');
 }
 
 /** One model, checked whole. Throws, in words, what is wrong with it. */
@@ -289,5 +290,6 @@ export const tensorText = (t: TensorSpec): string => `${t.name} · ${t.dtype} [$
 
 export function originText(origin: ModelOrigin): string {
   if (origin.kind === 'hub') return `${origin.hub === 'huggingface' ? 'Hugging Face' : origin.hub} · ${origin.repo}${origin.revision ? ` @ ${origin.revision.slice(0, 12)}` : ''}`;
+  if (origin.kind === 'example') return 'Robot Studio example';
   return origin.name ? `A file of this computer · ${origin.name}` : 'A file of this computer';
 }

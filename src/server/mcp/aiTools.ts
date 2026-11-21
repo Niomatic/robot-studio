@@ -10,7 +10,7 @@ import type { PolicyPlayer } from '../ai/runtime/PolicyPlayer';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { settleWithin } from './settle';
 
-const task = z.enum(AI_TASKS as [string, ...string[]]).describe(AI_TASKS.map((t) => `${t}: ${AI_TASK_INFO[t].what}`).join('. '));
+const task = z.enum(AI_TASKS).describe(AI_TASKS.map((t) => `${t}: ${AI_TASK_INFO[t].what}`).join('. '));
 const needs = z
   .object({
     memory_GB: z.number().positive().nullable().optional().describe('Memory it takes when it runs'),
@@ -143,6 +143,7 @@ export function registerAiTools(tool: ToolRegistrar, ctx: McpContext, models: Mo
       write: true,
       input: {
         repo: z.string(),
+        revision: z.string().optional().describe('Exact reviewed revision from get_hub_model, if already known'),
         files: z.array(z.string()).max(MAX_AI_MODEL_FILES).optional(),
         id: z.string().optional(),
         name: z.string().optional(),
@@ -151,12 +152,20 @@ export function registerAiTools(tool: ToolRegistrar, ctx: McpContext, models: Mo
       },
     },
     async (a) => {
+      const project = ctx.store.project.id;
+      const folder = ctx.store.folderPath;
+      const sameProject = () => ctx.store.project.id === project && ctx.store.folderPath === folder;
       const info = await hub.repo(a.repo);
+      if (!sameProject()) throw new Error('The open project changed while checking the model. Review the model again.');
+      if (a.revision !== undefined && a.revision !== info.revision) throw new Error('The model changed on Hugging Face. Review its files before downloading.');
       const wanted = a.files?.length ? a.files : info.suggested;
       const bytes = wanted.reduce((sum, path) => sum + (info.files.find((f) => f.path === path)?.bytes ?? 0), 0);
       const work = approvals
-        .require('install', `Download the model ${info.repo}`, `An agent wants to download ${wanted.length} file${wanted.length === 1 ? '' : 's'} (${bytesText(bytes)}) of ${info.repo} from huggingface.co into the project: ${wanted.slice(0, 6).join(', ')}${wanted.length > 6 ? ` and ${wanted.length - 6} more` : ''}.${info.license ? ` Its licence: ${info.license}.` : ' It states no licence.'}`)
-        .then(() => hub.download(a as never, 'mcp'));
+        .require('model-download', `Download the model ${info.repo}`, `An agent wants to download ${wanted.length} file${wanted.length === 1 ? '' : 's'} (${bytesText(bytes)}) of ${info.repo} from huggingface.co into the project: ${wanted.slice(0, 6).join(', ')}${wanted.length > 6 ? ` and ${wanted.length - 6} more` : ''}.${info.license ? ` Its licence: ${info.license}.` : ' It states no licence.'}`)
+        .then(() => {
+          if (!sameProject()) throw new Error('The open project changed while approving the download.');
+          return hub.download({ ...a, files: wanted, revision: info.revision }, 'mcp');
+        });
       return settleWithin(work, 'Downloading the model', 'list_ai_models');
     },
   );

@@ -54,6 +54,8 @@ import { createCompute } from './compute/ComputeClient';
 import { ExtensionService } from './extensions/ExtensionService';
 import { ModelHub } from './ai/ModelHub';
 import { ModelService } from './ai/ModelService';
+import { StatusLightExample } from './ai/StatusLightExample';
+import type { StatusLightSample } from '@core/ai/statusLight';
 import { ModelTrials } from './ai/runtime/ModelTrials';
 import { OnnxRuntime } from './ai/runtime/OnnxRuntime';
 import { PolicyPlayer } from './ai/runtime/PolicyPlayer';
@@ -199,6 +201,11 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const settings = new SettingsService(opts.dataDir);
   store.generator = `Robot Studio ${opts.version}`;
   const hooks = opts.hooks ?? {};
+  const chooseModelPath = (folder = false): Promise<string | null> => {
+    if (folder && hooks.pickFolder) return hooks.pickFolder(undefined, 'Choose a folder with model files');
+    if (!folder && hooks.pickOpenFile) return hooks.pickOpenFile(undefined, 'model');
+    throw new Error('Choosing a file needs the desktop app. Type its full path instead.');
+  };
   const wss = new WebSocketServer({ noServer: true });
   const firmware = new FirmwareService(store, opts.dataDir);
   const kernel = createKernel();
@@ -276,6 +283,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const modelRuntimes = [new OnnxRuntime(opts.runtimesDir ?? join(process.cwd(), 'runtimes'))];
   const modelTrials = new ModelTrials(store, models, jobs, modelRuntimes);
   mcpCtx.modelTrials = modelTrials;
+  const statusLightExample = new StatusLightExample(store, models, modelTrials);
+  mcpCtx.statusLightExample = statusLightExample;
   // A policy played on the robot in the studio's own physics, by the wiring its exporter wrote.
   const policyPlayer = new PolicyPlayer(store, models, jobs, modelRuntimes, (project, lookup) => physics.mjcf(project, lookup));
   mcpCtx.policyPlayer = policyPlayer;
@@ -628,12 +637,16 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'extension.remove': (p: { id: string }) => extensions.remove(String(p?.id), false, 'ui'),
     // The AI place (brief 220). What a model is — its name, where it runs — is changed by commands; these are its files.
     'ai.state': () => models.state(),
+    'ai.model.choose': async (p?: { folder?: boolean }) => ({ path: await chooseModelPath(p?.folder) }),
+    'ai.model.preview': (p?: { path?: string; folder?: boolean }) => {
+      const path = typeof p?.path === 'string' ? p.path.trim() : '';
+      if (!path) throw new Error('Give the full path of the model file or folder.');
+      return models.preview(p?.folder ? { folder: path } : { files: [{ from: path }] });
+    },
     'ai.model.add': async (p: { path?: string; folder?: boolean; id?: string; name?: string; task?: AiTask; runsOn?: string }) => {
       let path = typeof p?.path === 'string' && p.path.trim() ? p.path.trim() : null;
       if (!path) {
-        const pick = p?.folder ? hooks.pickFolder && ((): Promise<string | null> => hooks.pickFolder!(undefined, 'The folder of the model')) : hooks.pickOpenFile && ((): Promise<string | null> => hooks.pickOpenFile!(undefined, 'model'));
-        if (!pick) throw new Error('Choosing a file needs the desktop app. Type its full path instead.');
-        path = await pick();
+        path = await chooseModelPath(p?.folder);
         if (!path) return { cancelled: true };
       }
       const { path: _path, folder, ...meta } = p ?? {};
@@ -642,7 +655,9 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     // A model hub (Hugging Face): the person's own click is their yes to the download.
     'ai.hub.search': async (p: { query?: string; pipeline?: string }) => ({ models: await modelHub.search(String(p?.query ?? ''), p?.pipeline || undefined) }),
     'ai.hub.repo': (p: { repo: string }) => modelHub.repo(String(p?.repo)),
-    'ai.hub.download': (p: { repo: string; files?: string[]; id?: string; name?: string; task?: AiTask; runsOn?: string }) => modelHub.download({ ...p, repo: String(p?.repo) }, 'ui'),
+    'ai.hub.download': (p: { repo: string; revision?: string; files?: string[]; id?: string; name?: string; task?: AiTask; runsOn?: string }) => modelHub.download({ ...p, repo: String(p?.repo) }, 'ui'),
+    'ai.example.add': (p?: { name?: string }) => statusLightExample.add('ui', p?.name),
+    'ai.example.run': (p: { id: string; sample: StatusLightSample }) => statusLightExample.run(String(p?.id), p?.sample, 'ui'),
     'ai.model.remove': (p: { id: string; deleteFiles?: boolean }) => models.remove(String(p?.id), p?.deleteFiles === true, 'ui'),
     'ai.model.reread': (p: { id: string }) => models.reread(String(p?.id), 'ui'),
     // Trying a model here: what can run it, the last result of this session, and a run.

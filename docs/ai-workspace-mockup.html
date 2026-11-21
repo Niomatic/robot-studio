@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Studio · AI workspace design</title>
+<style>
+:root {
+  color-scheme: light;
+  --desk:#f3f5f8; --panel:#fff; --surface:#f8f9fc; --raised:#f0f3f8;
+  --line:#dfe5ee; --ink:#17243b; --muted:#53627a; --dim:#65738a;
+  --accent:#4f43d3; --active:#eeeaff; --on-accent:#fff;
+  --good:#09644e; --good-bg:#e0f5ed; --warn:#82540a; --warn-bg:#fff0d6;
+  --blue:#195db4; --blue-bg:#e6f1ff; --shadow:0 14px 34px rgba(29,43,76,.09);
+  --hero-a:#fff; --hero-b:#eeeefe;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --desk:#111722; --panel:#1a2231; --surface:#161e2b; --raised:#242f42;
+  --line:#2e3a50; --ink:#edf1fb; --muted:#bac5d8; --dim:#a0aec4;
+  --accent:#a8a0ff; --active:#332e59; --on-accent:#1b153e;
+  --good:#9ce8cd; --good-bg:#1d3f39; --warn:#f5d098; --warn-bg:#453624;
+  --blue:#a8ceff; --blue-bg:#22364e; --shadow:0 14px 34px rgba(5,9,17,.24);
+  --hero-a:#1c2537; --hero-b:#242341;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.56;cursor:default}
+a{color:var(--accent);text-underline-offset:3px}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+p,h1,h2,h3,h4{margin:0}
+p{color:var(--muted)}
+h1{font-size:clamp(27px,4vw,39px);line-height:1.13;letter-spacing:-.033em}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.018em}
+h3{font-size:16px;line-height:1.3}
+small{color:var(--muted)}
+svg{display:block;max-width:100%}
+.icon{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.top{height:58px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:2}
+.top .brand,.top .project{white-space:nowrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700}
+.logo{display:grid;place-items:center;width:30px;height:30px;color:#fff;background:#6151db;border-radius:9px}
+.project{color:var(--muted);font-weight:600}
+.slash{color:var(--dim)}
+.top-end{margin-left:auto;display:flex;align-items:center;gap:12px}
+.badge{display:inline-flex;width:max-content;max-width:100%;align-items:center;gap:6px;background:var(--raised);color:var(--muted);font-size:12px;font-weight:650;padding:4px 9px;border-radius:6px}
+.badge.good{background:var(--good-bg);color:var(--good)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.blue{background:var(--blue-bg);color:var(--blue)}
+.app{display:grid;grid-template-columns:206px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.rail{background:var(--panel);border-right:1px solid var(--line);padding:23px 13px;position:sticky;top:58px;height:calc(100vh - 58px)}
+.rail-head{display:flex;align-items:center;gap:10px;margin:0 9px 20px;font-size:17px;font-weight:735}
+.rail-head .icon{color:var(--accent)}
+.rail nav{display:grid;gap:4px}
+.rail nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:8px;padding:9px 10px;font-weight:630;color:var(--muted);text-align:left}
+.rail nav button:hover{background:var(--surface)}
+.rail nav button[aria-current=page]{background:var(--active);color:var(--accent)}
+.rail-count{margin-left:auto;font-size:12px}
+.rail-note{margin:22px 10px 0;padding-top:15px;border-top:1px solid var(--line);font-size:12px}
+main{min-width:0;padding:32px clamp(18px,3.2vw,48px) 46px}
+#screen{width:min(1196px,100%);margin:auto}
+#screen.in{animation:enter 180ms ease-out}
+@keyframes enter{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;min-height:36px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-weight:650;text-decoration:none;white-space:normal}
+.btn:hover:not(:disabled){background:var(--raised);border-color:var(--dim)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.icon-btn{padding:7px;min-width:36px}
+.btn .icon{width:16px;height:16px}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.heading{display:grid;gap:7px;margin-bottom:21px}
+.heading h1{font-size:clamp(25px,3vw,33px)}
+.heading p{max-width:66ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr);gap:20px;align-items:center;padding:32px 31px;background:linear-gradient(110deg,var(--hero-a),var(--hero-b));border:1px solid var(--line);border-radius:15px;margin-bottom:27px;overflow:hidden}
+.hero-copy{display:grid;gap:12px;max-width:510px}
+.hero-copy p{font-size:15px;max-width:44ch}
+.hero-copy .actions{margin-top:5px}
+.path{display:grid;gap:8px;position:relative;padding:12px 7px 12px 22px;border-left:1px solid var(--line)}
+.path div{display:flex;align-items:center;gap:11px;padding:8px 11px;background:var(--panel);border:1px solid var(--line);border-radius:9px;font-weight:620}
+.path .icon{color:var(--accent);width:18px;height:18px}
+.path small{margin-left:auto;font-size:11px;text-align:right;line-height:1.25}
+.section-head{margin-bottom:11px}
+.section-head p{margin-top:3px}
+.cap-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.cap{display:flex;flex-direction:column;min-width:0;text-align:left;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:transform .17s ease,border-color .17s ease,box-shadow .17s ease}
+.cap:hover,.cap[aria-pressed=true]{transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--shadow)}
+.cap-art{width:100%;height:115px;overflow:hidden;display:grid;place-items:center;border-bottom:1px solid var(--line);background:var(--blue-bg)}
+.cap-art.voice{background:var(--active)}
+.cap-art.motion{background:var(--good-bg)}
+.cap-art.language{background:var(--warn-bg)}
+.cap-art svg{width:100%;height:100%}
+.cap-copy{display:grid;gap:5px;padding:13px 14px 15px;width:100%}
+.cap-copy .spread{gap:5px}
+.cap-copy .icon{width:15px;height:15px;color:var(--accent)}
+.cap-copy p{font-size:13px}
+.home-minor{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:20px}
+.handoff{display:flex;align-items:center;gap:11px;padding:14px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.handoff .icon{color:var(--accent)}
+.handoff small{display:block;margin-top:2px}
+.handoff .btn{margin-left:auto}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:19px;min-width:0}
+.panel + .panel{margin-top:13px}
+.grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,32%);gap:16px;align-items:start}
+.grid-even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.grid-2 > .panel,.grid-even > .panel{margin:0}
+.stack{display:grid;gap:13px}
+.detail{font-size:13px}
+.wizard-nav{margin-bottom:17px}
+.steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px;color:var(--muted);font-weight:630}
+.step{display:flex;align-items:center;gap:6px;font-size:13px}
+.step .marker{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--raised);font-size:12px}
+.step.current{color:var(--accent)}
+.step.current .marker{background:var(--active);color:var(--accent)}
+.step.done .marker{background:var(--good-bg);color:var(--good)}
+.step .icon,.steps>.icon{width:13px;height:13px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{font-weight:650;border:0;border-bottom:2px solid transparent;padding:8px 12px;background:transparent;color:var(--muted);text-align:left;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.field{display:grid;gap:5px;min-width:0}
+.field>span{font-weight:640}
+.field input,.field select,.field textarea,.search input{width:100%;min-width:0;min-height:37px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:8px 10px}
+.search{display:flex;align-items:center;gap:7px}
+.search .icon{color:var(--muted)}
+.choice{display:flex;align-items:center;gap:11px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:9px;text-align:left;min-width:0}
+.choice:hover,.choice[aria-pressed=true]{border-color:var(--accent)}
+.choice[aria-pressed=true]{background:var(--active)}
+.choice h3{font-size:14px}
+.choice p{font-size:12px;margin-top:4px}
+.choice .tail{margin-left:auto}
+.tile{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--active);color:var(--accent);flex:none}
+.tile .icon{width:19px;height:19px}
+.model-list{display:grid;gap:7px}
+.model-list .choice{width:100%}
+.catalog-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.facts{display:grid;gap:9px;margin:0;font-size:13px}
+.facts div{display:flex;align-items:start;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.facts div:last-child{border-bottom:none;padding-bottom:0}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:650}
+.notice{padding:10px 12px;display:flex;align-items:start;gap:8px;border-radius:8px;background:var(--blue-bg);color:var(--blue);font-size:13px}
+.notice.warn{background:var(--warn-bg);color:var(--warn)}
+.notice .icon{width:16px;height:16px;margin-top:1px}
+.wizard-footer{padding-top:15px;margin-top:15px;border-top:1px solid var(--line)}
+details{color:var(--muted);border-top:1px solid var(--line);padding-top:11px}
+details>summary{cursor:pointer;font-weight:630;color:var(--ink)}
+details>div{margin-top:12px}
+.bar{height:8px;border-radius:999px;background:var(--raised);overflow:hidden}
+.bar span{display:block;height:100%;width:var(--fill);background:var(--accent);border-radius:999px;transition:width .4s ease}
+.board-art{height:clamp(147px,27vw,278px);overflow:hidden;background:#18263a;border-radius:9px}
+.board-art svg{width:100%;height:100%}
+.sample-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0}
+.flow .node{display:flex;align-items:center;gap:6px;background:var(--raised);border-radius:8px;padding:7px 9px;font-size:13px;font-weight:640}
+.flow>.icon{width:15px;color:var(--dim)}
+.outcome{min-height:86px;display:grid;align-content:center;gap:4px}
+.outcome b{font-size:21px}
+.chart{width:100%;height:170px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.chart path{vector-effect:non-scaling-stroke}
+pre{overflow:auto;padding:11px;border-radius:7px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.selected-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.preview-note{font-size:12px;color:var(--dim)}
+.error-text{color:var(--warn);font-size:13px}
+@media(max-width:1000px){
+  .app{grid-template-columns:167px minmax(0,1fr)}
+  .cap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{padding:22px}
+  .home-minor{grid-template-columns:1fr}
+}
+@media(max-width:850px){.grid-2{grid-template-columns:1fr}}
+@media(max-width:700px){
+  .top{padding:0 12px;gap:8px}.top .project{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+  .top-end{gap:5px}.top-end>.badge{display:none}
+  .app{display:block}.rail{height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:8px 9px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+  .rail-head,.rail-note{display:none}.rail nav{display:flex;gap:3px}.rail nav button{width:auto}
+  main{padding:19px 13px 32px}.hero{grid-template-columns:1fr;padding:17px}.path{padding:0;border:0}
+  .cap-art{height:94px}.cap-copy{padding:10px}.grid-2,.grid-even{grid-template-columns:1fr}.panel{padding:14px}
+}
+@media(max-width:390px){.cap-grid{grid-template-columns:1fr}.cap-art{height:110px}.choice{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="vision" viewBox="0 0 240 120">
+      <defs>
+        <linearGradient id="vision-body" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#58b8eb" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#2456b3" stop-opacity=".28"/>
+        </linearGradient>
+        <radialGradient id="vision-lens">
+          <stop stop-color="#b6f8ff" stop-opacity=".9"/>
+          <stop offset=".35" stop-color="#3bd1ee" stop-opacity=".52"/>
+          <stop offset="1" stop-color="#2465c8" stop-opacity=".33"/>
+        </radialGradient>
+      </defs>
+      <g fill="none" stroke="#68b8ef" opacity=".25">
+        <path d="M28 99h185M38 105h150M31 34h22m-11-11v22m164 45h15m-7-7v15"/>
+        <path d="M118 20h18m-17 0v9M205 75h10v-11" stroke-width="1.5"/>
+      </g>
+      <rect x="113" y="26" width="92" height="55" rx="9" fill="#2e8cd5" fill-opacity=".09" stroke="#7ac7fa" stroke-opacity=".57"/>
+      <path d="M114 38h90" stroke="#7ac7fa" stroke-opacity=".38"/>
+      <path d="M123 32h3m4 0h3m4 0h3" fill="none" stroke="#6bbff5" stroke-width="2" stroke-linecap="round"/>
+      <path d="m132 70 16-16 12 11 17-20 21 25z" fill="#2788e2" fill-opacity=".23"/>
+      <path d="M167 54v-5h6m13 0h6v5m0 9v5h-6m-13 0h-6v-5" fill="none" stroke="#67dbf7" stroke-width="1.7" stroke-linecap="round"/>
+      <rect x="177" y="55" width="7" height="6" rx="1" fill="#86efff" fill-opacity=".64"/>
+      <path d="M49 57h12l7-8h21l8 8h22a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H49a9 9 0 0 1-9-9V66a9 9 0 0 1 9-9z"
+            fill="url(#vision-body)" stroke="#52a5ed" stroke-width="1.9"/>
+      <path d="M50 65h14m41 25h13" fill="none" stroke="#7bcef3" stroke-opacity=".72" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="83" cy="77" r="16" fill="#103368" fill-opacity=".32" stroke="#79c8fa" stroke-width="1.6"/>
+      <circle cx="83" cy="77" r="11" fill="url(#vision-lens)" stroke="#86e1ff" stroke-opacity=".82" stroke-width="1.4"/>
+      <circle cx="80" cy="74" r="2.5" fill="#c0f5ff" fill-opacity=".75"/>
+      <circle cx="115" cy="67" r="2.4" fill="#66dbf8"/>
+      <path d="M137 95h17m4 0h10" fill="none" stroke="#57bfea" stroke-width="1.1" stroke-opacity=".63" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="voice" viewBox="0 0 240 120">
+      <defs>
+        <linearGradient id="voice-mic" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#d1a9ff" stop-opacity=".58"/>
+          <stop offset="1" stop-color="#6b46c2" stop-opacity=".27"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="#af8dfb" opacity=".21">
+        <circle cx="82" cy="60" r="44"/>
+        <circle cx="82" cy="60" r="34"/>
+        <path d="M29 60h12m-6-6v12m174 27h12m-6-6v12"/>
+        <path d="M124 91h75M124 26h50m6 0h22"/>
+      </g>
+      <path d="M38 61h170" fill="none" stroke="#bb95f9" stroke-opacity=".28" stroke-dasharray="2 5" stroke-linecap="round"/>
+      <g fill="none" stroke="#a57cf0" stroke-width="3.1" stroke-linecap="round">
+        <path d="M115 58v6m10-10v13m10-22v31m10-23v16m10-36v55m10-48v41m10-29v17m10-29v38m10-26v15m10-10v6"/>
+      </g>
+      <g fill="none" stroke="#d6b5fd" stroke-width="1.8" stroke-linecap="round" opacity=".76">
+        <path d="M135 49v22m20-32v40m10-34v29m20-30v30"/>
+      </g>
+      <path d="M59 58v5a23 23 0 0 0 46 0v-5M82 86v13m-15 0h30"
+            fill="none" stroke="#b891f4" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="67" y="30" width="30" height="47" rx="15" fill="url(#voice-mic)" stroke="#bd96fa" stroke-width="1.8"/>
+      <path d="M76 43h12m-13 7h14m-14 7h14m-13 7h12" fill="none" stroke="#e1c6ff" stroke-opacity=".82" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="202" cy="26" r="2.2" fill="#bc9bfa"/>
+      <circle cx="124" cy="91" r="2.1" fill="#9d77ed"/>
+    </symbol>
+
+    <symbol id="motion" viewBox="0 0 240 120">
+      <defs>
+        <linearGradient id="motion-limb" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#7cf0c3" stop-opacity=".62"/>
+          <stop offset="1" stop-color="#219477" stop-opacity=".26"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="#57bc9e" opacity=".24">
+        <path d="M25 102h191m-166 6h122M31 27h17m-9-8v16M177 92h35m-35 0v7m35 0v-7"/>
+        <path d="M196 14v61M166 33h57" stroke-dasharray="2 5"/>
+        <circle cx="195" cy="32" r="13"/>
+      </g>
+      <path d="M117 28c23-16 47-13 70 0" fill="none" stroke="#59c4a6" stroke-width="1.8" stroke-opacity=".72" stroke-linecap="round" stroke-dasharray="3 5"/>
+      <circle cx="195" cy="32" r="4.5" fill="#92f1bc" fill-opacity=".63" stroke="#64ce97" stroke-width="1.3"/>
+      <path d="M49 91h53l9 11H40z" fill="#50b8a3" fill-opacity=".25" stroke="#56b9a0" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M71 83 94 43a8 8 0 0 1 14 8L85 91z" fill="url(#motion-limb)" stroke="#62c8a5" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m103 41 53 14a7.5 7.5 0 0 1-4 14L99 55z" fill="url(#motion-limb)" stroke="#62c8a5" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m153 56 22-12 4 7-21 14z" fill="url(#motion-limb)" stroke="#62c8a5" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="m177 45 6-3 9 3 2 7m-14-3 3 7 9 3 5-4" fill="none" stroke="#85ddb4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#226a5c" fill-opacity=".48" stroke="#8fe6bf" stroke-width="1.7">
+        <circle cx="77" cy="87" r="9"/>
+        <circle cx="102" cy="48" r="9"/>
+        <circle cx="153" cy="62" r="7"/>
+      </g>
+      <g fill="#b3f6d1" opacity=".86">
+        <circle cx="77" cy="87" r="2.7"/>
+        <circle cx="102" cy="48" r="2.7"/>
+        <circle cx="153" cy="62" r="2.2"/>
+      </g>
+    </symbol>
+
+    <symbol id="language" viewBox="0 0 240 120">
+      <defs>
+        <linearGradient id="language-card" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#ffca93" stop-opacity=".4"/>
+          <stop offset="1" stop-color="#db8b65" stop-opacity=".13"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="#e3a16a" opacity=".25">
+        <path d="M35 90h84m-70 7h51m12 6h92M192 31h19m-10-9v18M26 45h14m-7-7v14"/>
+        <circle cx="137" cy="59" r="33"/>
+      </g>
+      <path d="M95 60h20m48 0h7a9 9 0 0 0 9-9v-3m-16 12h13a7 7 0 0 1 7 7v3" fill="none" stroke="#eab37b" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="105" cy="60" r="2.6" fill="#ffd7a3" stroke="#eeac73" stroke-width="1"/>
+      <circle cx="181" cy="69" r="2.6" fill="#ffd7a3" stroke="#eeac73" stroke-width="1"/>
+      <path d="M51 45h38a8 8 0 0 1 8 8v17a8 8 0 0 1-8 8H65l-8 6v-6h-6a8 8 0 0 1-8-8V53a8 8 0 0 1 8-8z"
+            fill="url(#language-card)" stroke="#e8ad7d" stroke-width="1.8" stroke-linejoin="round"/>
+      <g fill="#ffce98">
+        <circle cx="59" cy="62" r="2.6"/><circle cx="70" cy="62" r="2.6"/><circle cx="81" cy="62" r="2.6"/>
+      </g>
+      <rect x="115" y="43" width="48" height="34" rx="9" fill="url(#language-card)" stroke="#e8ad7d" stroke-width="1.8"/>
+      <path d="M130 66h3l4-14 5 14h4m-11-5h6" fill="none" stroke="#ffd19a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="171" y="26" width="33" height="20" rx="5" fill="#eea671" fill-opacity=".13" stroke="#e8ad7d" stroke-opacity=".64"/>
+      <path d="M178 34h18m-18 4h9" fill="none" stroke="#ecae76" stroke-opacity=".92" stroke-width="1.4" stroke-linecap="round"/>
+      <rect x="172" y="71" width="37" height="23" rx="6" fill="url(#language-card)" stroke="#e8ad7d" stroke-width="1.3"/>
+      <path d="M181 80h19m-19 5h13" fill="none" stroke="#ffd19a" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="brand"><span id="logo" class="logo" aria-hidden="true"></span>Robot Studio</div>
+  <span class="slash" aria-hidden="true">/</span><div class="project">Hexapod H1</div>
+  <div class="top-end"><span class="badge">Design preview</span><button class="btn icon-btn" id="theme" type="button" data-action="theme" aria-label="Switch theme"></button></div>
+</header>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-head" id="rail-head"></div>
+    <nav id="navigation" aria-label="AI workspace"></nav>
+    <p class="rail-note">Prototype uses sample data. Actions stay in this preview.</p>
+  </aside>
+  <main><div id="screen"></div></main>
+</div>
+<script>
+(function preview() {
+  const el = (id) => document.getElementById(id);
+  const paths = {
+    brain:'M12 5a3 3 0 0 0-5.6-1.4A4 4 0 0 0 4 9.3a4 4 0 0 0 .5 6.3A4 4 0 0 0 12 18m0-13a3 3 0 0 1 5.6-1.4A4 4 0 0 1 20 9.3a4 4 0 0 1-.5 6.3A4 4 0 0 1 12 18m0-13v13M8 8v2l-2 2m10-4v2l2 2',
+    robot:'M8 5h8M12 3v2M4 8h16v12H4zM8 14h.01m8 0h.01M9 17h6',
+    home:'M3 11 12 3l9 8M5 10v11h14V10M9 21v-6h6v6',
+    box:'m12 3 9 5-9 5-9-5 9-5zm-9 5v9l9 5 9-5V8m-9 5v9',
+    graph:'M3 3v18h18M6 16l5-6 4 3 6-8',
+    search:'M21 21l-4-4M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z',
+    arrow:'M4 12h15m-6-6 6 6-6 6',
+    next:'m9 6 6 6-6 6',
+    back:'M20 12H5m6 6-6-6 6-6',
+    play:'m8 5 12 7-12 7z',
+    chip:'M6 6h12v12H6zm4 4h4v4h-4zM9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3',
+    file:'M5 3h9l5 5v13H5zM14 3v6h5M8 14h8m-8 3h6',
+    sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-5v2m0 14v2M3 12h2m14 0h2M6 6l1 1m10 10 1 1M6 18l1-1M17 7l1-1',
+    moon:'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z',
+    check:'m5 12 4 4L19 6',
+    camera:'M3 7h5l2-3h4l2 3h5v13H3zM15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+    mic:'M9 4a3 3 0 0 1 6 0v8a3 3 0 0 1-6 0zm-4 7v1a7 7 0 0 0 14 0v-1m-7 8v3m-4 0h8',
+    message:'M3 4h18v13H9l-6 4zM7 9h10m-10 4h7',
+    link:'M10 13l4-4m-6 6-2 2a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m4 6a3 3 0 0 0 4 0l4-4a3 3 0 0 0-4-4l-2 2',
+    info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 8v5m0-8h.01',
+    plus:'M12 5v14M5 12h14',
+    download:'M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4',
+    terminal:'M3 4h18v16H3zm4 5 3 3-3 3m6 0h4',
+    sliders:'M4 7h16M4 17h16M8 4v6m8 4v6',
+    stop:'M6 6h12v12H6z',
+  };
+  const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+  const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const capabilities = {
+    vision:{name:'Vision', text:'Identify images or locate objects.', icon:'camera', jobs:['All vision models','Image classification','Object detection']},
+    voice:{name:'Voice recognition', text:'Turn spoken audio into text.', icon:'mic', jobs:['Speech to text']},
+    motion:{name:'Robot motion', text:'Use or train a movement policy.', icon:'robot', jobs:['Movement policy']},
+    language:{name:'Language & text', text:'Interpret and generate text.', icon:'message', jobs:['Text generation']},
+  };
+  const models = {
+    signal:{title:'Status light classifier', cap:'vision', task:'Image classification', source:'Studio example', format:'ONNX', status:'Offline example', tone:'good', note:'Classify the green and amber lights in two included images.', uses:'Sample images are supplied with the example. It runs on this computer with ONNX Runtime.', size:'Bundled example'},
+    mobile:{title:'MobileNetV2', cap:'vision', task:'Image classification', source:'ONNX Model Zoo', format:'ONNX', status:'Image adapter needed', note:'Predict a class for the main subject of an image.', uses:'Import the graph and inspect its inputs. A model-specific image adapter and labels are needed for a picture test.', size:'14 MB', repo:'onnxmodelzoo/mobilenetv2-10', file:'mobilenetv2-10.onnx', license:'Apache-2.0', revision:'02be6d5'},
+    detect:{title:'SSD MobileNet V1', cap:'vision', task:'Object detection', source:'ONNX Model Zoo', format:'ONNX', status:'Image adapter needed', note:'Locate objects with labelled bounding boxes.', uses:'Import the graph and inspect its inputs. Box conversion and image preprocessing are needed for a picture test.', size:'29.5 MB', repo:'onnxmodelzoo/ssd_mobilenet_v1_12', file:'ssd_mobilenet_v1_12.onnx', license:'Apache-2.0', revision:'019281f'},
+    whisper:{title:'Whisper Tiny', cap:'voice', task:'Speech to text', source:'ONNX Community', format:'ONNX graphs', status:'Speech adapter needed', note:'Transcribe multilingual speech into text.', uses:'Requires audio preprocessing, encoder and decoder routing, and a tokenizer. Keep this as a reference until a speech adapter is available.', repo:'onnx-community/whisper-tiny', reference:true},
+    policy:{title:'Walk at commanded velocity', cap:'motion', task:'Movement policy', source:'Isaac Lab', format:'ONNX + LEAPP', status:'Train from this robot', tone:'blue', note:'Build a walking policy from your robot and simulate it.', uses:'Use this project’s generated walking task with Isaac Lab. A compatible policy can also be imported from files.', reference:true},
+    text:{title:'SmolLM2-135M-Instruct', cap:'language', task:'Text generation', source:'Hugging Face', format:'ONNX / Safetensors', status:'Text runtime needed', note:'Generate short text responses from instructions.', uses:'Text generation needs a supported tokenizer and generation runtime. Start by checking the model and its requirements.', repo:'HuggingFaceTB/SmolLM2-135M-Instruct', reference:true},
+  };
+  const catalogIds = Object.keys(models);
+  const state = {
+    page:'home', cap:'vision', job:'', source:'recommended', query:'', selected:null,
+    added:[], model:null, modelTab:'test', sample:'green', result:null, waiting:false,
+    target:'', file:null, runType:'motion', runName:'', folder:'', command:'', output:'',
+    preset:'standard', runPhase:0, runState:'', runToken:0, taskReady:true, trainerReady:true,
+  };
+  const activeModel = () => models[state.model];
+  const picked = () => models[state.selected];
+  const button = (label, action, { kind='', value='', symbol='', disabled=false } = {}) =>
+    `<button type="button" class="btn ${kind}" data-action="${action}" data-value="${esc(value)}" ${disabled ? 'disabled' : ''}>${symbol ? icon(symbol) : ''}${esc(label)}</button>`;
+  const badge = (label, tone='') => `<span class="badge ${tone}">${esc(label)}</span>`;
+  const note = (message, warn=false) => `<div class="notice${warn ? ' warn' : ''}">${icon('info')}<span>${esc(message)}</span></div>`;
+  const title = (text, sub='') => `<div class="heading"><h1 tabindex="-1">${esc(text)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
+  const facts = (rows) => `<dl class="facts">${rows.map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+  const steps = (labels, current) => `<div class="steps" aria-label="Progress">${labels.map((label,i) =>
+    `${i ? icon('next') : ''}<span class="step ${i===current ? 'current' : i<current ? 'done' : ''}" ${i===current ? 'aria-current="step"' : ''}><span class="marker">${i<current ? icon('check') : i+1}</span>${label}</span>`).join('')}</div>`;
+  const wizard = (labels, current, back, content) =>
+    `<div class="wizard-nav">${button(back.label, back.action, {kind:'ghost',symbol:'back'})}</div>${steps(labels,current)}${content}`;
+  const addSteps = ['Capability','Choose a model','Review and add'];
+  const trainSteps = ['Starting point','Configure','Review and start'];
+  const tile = (name) => `<span class="tile">${icon(name)}</span>`;
+  const capCard = (id) => {
+    const cap = capabilities[id];
+    return `<button type="button" class="cap" data-action="pick-cap" data-value="${id}">
+      <span class="cap-art ${id}"><svg viewBox="0 0 240 120" aria-hidden="true"><use href="#${id}"/></svg></span>
+      <span class="cap-copy"><span class="spread"><strong>${cap.name}</strong>${icon('arrow')}</span><span class="detail">${cap.text}</span></span>
+    </button>`;
+  };
+  const capCards = () => `<div class="cap-grid">${Object.keys(capabilities).map(capCard).join('')}</div>`;
+  const tab = (key,text,action,active) => `<button type="button" data-action="${action}" data-value="${key}" aria-pressed="${active===key}">${text}</button>`;
+  const flow = (nodes) => `<div class="flow" aria-label="${esc(nodes.map((n) => n[0]).join(' then '))}">${nodes.map(([text,symbol],i) => `${i ? icon('arrow') : ''}<span class="node">${icon(symbol)}${esc(text)}</span>`).join('')}</div>`;
+
+  function home() {
+    return `<section class="hero">
+      <div class="hero-copy"><h1 tabindex="-1">Give your robot<br>a new capability</h1><p>Choose what the robot should do, try a model on this computer, and connect it when you’re ready.</p>
+      <div class="actions">${button('Try an offline example','offline',{kind:'primary',symbol:'play'})}</div></div>
+      <div class="path" aria-label="How to get started">
+        <div>${icon('search')} Find a model <small>Explore or bring your own</small></div>
+        <div>${icon('play')} Try it here <small>See what goes in and out</small></div>
+        <div>${icon('link')} Connect it to the robot <small>Choose a controller later</small></div>
+      </div>
+    </section>
+    <div class="section-head"><h2>What should the robot do?</h2></div>
+    ${capCards()}
+    <div class="home-minor">
+      <div class="handoff">${icon('file')}<div><strong>Already have model files?</strong><small>Add them to this project.</small></div>${button('Import files','local')}</div>
+      <div class="handoff">${icon('graph')}<div><strong>Want to train a model?</strong><small>Start from your robot or a script.</small></div>${button('Explore training','training')}</div>
+    </div>`;
+  }
+
+  function capability() {
+    return wizard(addSteps,0,{label:'Overview',action:'home'},`${title('Choose a capability','The capability filters suggestions and sets the model’s purpose in the project.')}${capCards()}`);
+  }
+
+  function catalogMatches() {
+    const query = state.query.trim().toLowerCase();
+    return catalogIds.map(id => [id,models[id]]).filter(([,m]) => m.cap===state.cap &&
+      (state.source !== 'hub' || m.repo) && (!state.job || m.task===state.job) &&
+      (!query || `${m.title} ${m.task} ${m.source} ${m.repo || ''} ${m.format}`.toLowerCase().includes(query)));
+  }
+  function catalogRows() {
+    const entries = catalogMatches();
+    if (!entries.length) return `<div class="panel stack"><h3>No matching models</h3><p>Try a different name or broaden the task filter.</p>${button('Clear search','clear-search',{kind:'ghost'})}</div>`;
+    return entries.map(([id,m]) => `<button type="button" class="choice" data-action="pick-model" data-value="${id}" aria-pressed="${state.selected===id}">${tile(capabilities[m.cap].icon)}
+      <div><h3>${m.title}</h3><p>${m.task} · ${m.source}</p></div><span class="tail">${badge(m.status,m.tone || 'warn')}</span></button>`).join('');
+  }
+
+  function catalog() {
+    const cap = capabilities[state.cap];
+    const m = picked();
+    const jobs = cap.jobs.length>1 ? cap.jobs.slice(1) : cap.jobs;
+    const picker = state.source==='local'
+      ? `<label class="field"><span>Model file</span><input id="model-file" type="file" accept=".onnx,.safetensors,.pt,.tflite,.gguf"><small>Choose a model file or open the folder option.</small></label>
+        <details><summary>Choose a model folder</summary><div><label class="field"><span>Folder with model files</span><input id="model-folder" type="file" webkitdirectory multiple></label></div></details>
+        ${state.fileProblem ? note(state.fileProblem,true) : ''}
+        ${state.file ? note(`${state.file.name} selected`) : button('Use a sample file','sample-file',{symbol:'file'})}
+        <label class="field"><span>Model name</span><input id="local-name" value="${esc(state.file?.title || '')}" placeholder="Filled from the file name"></label>`
+      : `<label class="search">${icon('search')}<input id="search" type="search" aria-label="Search models" placeholder="${state.source==='hub' ? 'Search model names or repository IDs' : 'Search recommended models'}" value="${esc(state.query)}"></label>
+        <label class="field"><span>Task</span><select id="job"><option value="">${cap.jobs.length>1 ? cap.jobs[0] : 'All tasks'}</option>${jobs.map(j => `<option ${state.job===j ? 'selected' : ''}>${j}</option>`).join('')}</select></label>
+        <div id="catalog-results" class="model-list">${catalogRows()}</div>`;
+    const inspection = !m
+      ? `<h2>How to choose</h2><p>Pick a model to see its source, use and what you need to try it.</p>`
+      : `<div class="catalog-row">${tile(cap.icon)}<h2>${esc(m.title)}</h2></div><p>${esc(m.note)}</p>${facts([['Task',m.task],['Format',m.format],['Source',m.source]])}${note(m.uses,!!m.reference)}`;
+    return wizard(addSteps,1,{label:'Change capability',action:'capability'},`${title(`Choose a model for ${cap.name.toLowerCase()}`,'Browse suggestions, search the hub, or bring model files you already have.')}
+      <div class="grid-2"><section class="panel stack">
+        <div class="tabs" role="group" aria-label="Model source">${tab('recommended','Recommended','source',state.source)}${tab('hub','Search Hugging Face','source',state.source)}${tab('local','Local files','source',state.source)}</div>
+        ${state.source==='hub' ? `<p class="preview-note">Search preview uses example results. In the app, the search is filtered by capability.</p>` : ''}
+        ${picker}
+      </section><aside class="panel stack">${inspection}</aside></div>
+      <footer class="wizard-footer spread"><p class="preview-note">${m?.repo ? 'Review the files and download size before adding.' : 'Robot connection can be chosen later.'}</p>
+        ${button(m?.reference ? 'View requirements' : 'Review selection','review',{kind:'primary',symbol:'arrow',disabled:!m})}</footer>`);
+  }
+
+  function review() {
+    const m = picked();
+    const information = m.reference
+      ? `<section class="panel stack"><h2>What this route needs</h2>${note(m.uses,true)}${m.repo ? `<a href="https://huggingface.co/${m.repo}" target="_blank" rel="noreferrer">Open model card on Hugging Face</a>` : ''}
+        ${m.cap==='motion' ? button('Go to training','training',{kind:'primary',symbol:'graph'}) : ''}</section>`
+      : `<section class="panel stack"><h2>Included with the model</h2>${facts([['Source',m.source],['Task',m.task],['Format',m.format],['Size',m.size],...(m.license ? [['Licence',m.license]] : []),...(m.revision ? [['Example revision',m.revision]] : [])])}
+        ${m.file ? `<details><summary>Files and source</summary><div class="stack"><code>${esc(m.file)}</code>${m.repo ? `<a href="https://huggingface.co/${m.repo}" target="_blank" rel="noreferrer">${m.repo}</a>` : ''}</div></details>` : ''}
+        ${m.repo ? note('The app asks before downloading the selected files and shows the resolved version first.') : note('Added to this robot project for a local test.')}</section>`;
+    const labels = m.reference ? ['Capability','Choose a model','Check requirements'] : addSteps;
+    return wizard(labels,2,{label:'Model choices',action:'catalog'},`${title(m.title,m.note)}
+      <div class="grid-2">${information}<aside class="panel stack">${m.reference
+        ? `<h2>Model facts</h2>${facts([['Task',m.task],['Format',m.format],['Source',m.source]])}`
+        : `<h2>After adding</h2><p>${esc(m.uses)}</p>${facts([['Robot controller','Choose later']])}`}</aside></div>
+      ${!m.reference ? `<footer class="wizard-footer spread"><span class="preview-note">Design preview uses sample data.</span>${button(m.repo ? 'Preview download and add' : 'Add to project','commit-model',{kind:'primary',symbol:m.repo ? 'download' : 'plus'})}</footer>` : ''}`);
+  }
+
+
+  function modelLibrary() {
+    return `${title('Models in this project','Open a model to test it, choose a controller or inspect its files.')}
+      ${state.added.length ? `<section class="panel stack"><div class="model-list">${state.added.map(id => {
+        const m=models[id];
+        return `<button class="choice" type="button" data-action="open-model" data-value="${id}">${tile(capabilities[m.cap].icon)}<div><h3>${esc(m.title)}</h3><p>${esc(m.task)} · ${esc(m.format)}</p></div><span class="tail">${badge(id==='signal' ? 'Example' : 'In project',id==='signal' ? 'good' : '')}</span>${icon('next')}</button>`;
+      }).join('')}</div>${button('Add a capability','capability',{kind:'primary',symbol:'plus'})}</section>`
+      : `<section class="panel stack">${tile('box')}<h2>No models added</h2><p>Start with a capability or try the included example.</p><div class="actions">${button('Add a capability','capability',{kind:'primary',symbol:'plus'})}${button('Try the example','offline',{symbol:'play'})}</div></section>`}`;
+  }
+
+  function sampleArt() {
+    const green = state.sample==='green';
+    const led = green ? '#57e2ae' : '#ffbd58';
+    return `<div class="board-art"><svg viewBox="0 0 480 240" role="img" aria-label="Illustrated ${state.sample} status light on a circuit board">
+      <defs><radialGradient id="led-halo"><stop offset="0" stop-color="${led}" stop-opacity=".65"/><stop offset="1" stop-color="${led}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="board-finish" x2="1" y2="1"><stop stop-color="#264245"/><stop offset="1" stop-color="#1a3038"/></linearGradient></defs>
+      <rect width="480" height="240" fill="#18263a"/><path d="M39 34h402v172H39z" fill="url(#board-finish)" stroke="#4d6976" stroke-width="2" rx="10"/>
+      <g fill="none" stroke="#46616a" stroke-width="3"><path d="M67 73h78l34 34h63m-181 53h86l33-30h66m-172 44h96l31-28h47m41-59h50l31-20h49m-126 69h55l27 23h35m-156 8h80l19 15h59"/></g>
+      <g fill="#c4a969"><path d="M75 68h14v10H75zm0 86h14v10H75zm0 16h14v10H75zm313-99h14v10h-14zm6 87h14v10h-14zm-12 21h14v10h-14z"/></g>
+      <rect x="204" y="85" width="88" height="70" rx="10" fill="#141e28" stroke="#72828f" stroke-width="2"/>
+      <circle cx="248" cy="120" r="64" fill="url(#led-halo)"/><circle cx="248" cy="120" r="20" fill="#202a32" stroke="#71898e" stroke-width="3"/><circle cx="248" cy="120" r="13" fill="${led}"/><circle cx="245" cy="116" r="4" fill="#fcfff8" opacity=".72"/>
+      <g fill="#0f1d2b" stroke="#75919a" stroke-width="3"><circle cx="59" cy="52" r="6"/><circle cx="421" cy="52" r="6"/><circle cx="59" cy="188" r="6"/><circle cx="421" cy="188" r="6"/></g>
+    </svg></div>`;
+  }
+
+  function testModel() {
+    const m = activeModel();
+    if (state.model!=='signal') {
+      const policy = state.model.startsWith('trained-') && m.cap==='motion';
+      if (policy) {
+        return `<div class="grid-2"><section class="panel stack"><h2>Simulate movement</h2><p>${esc(m.uses)}</p>
+          ${flow([['Walking command','sliders'],['Movement policy','chip'],['Robot simulation','robot']])}
+          ${note('The actual simulation checks the policy’s joint and sensor mapping against this robot before running.')}
+          ${button('Preview a simulation','run-test',{kind:'primary',symbol:'play',disabled:state.waiting})}</section>
+          <aside class="panel stack"><h2>Result</h2><p role="status">${state.waiting ? 'Preparing the example simulation…' : state.result ? 'Example complete. The simulation result shows the movement that was commanded and what the robot tracked.' : 'Preview how a simulation result will be shown.'}</p></aside></div>`;
+      }
+      const onnx = m.format.startsWith('ONNX');
+      return `<div class="grid-2"><section class="panel stack"><h2>Runtime check</h2><p>${esc(m.uses)}</p>
+        ${onnx ? flow([['Sample tensors','file'],['ONNX model','chip'],['Output signature','graph']]) : ''}
+        ${note(onnx ? 'Tensor output checks that a graph runs. An input adapter is needed for a picture, sound or robot simulation.' : 'This model’s format needs a compatible runtime.',true)}
+        ${onnx ? button('Preview runtime check','run-test',{kind:'primary',symbol:'play',disabled:state.waiting}) : ''}
+      </section><aside class="panel stack"><h2>Result</h2><p role="status">${!onnx ? 'A local runtime check is unavailable for this format.' : state.waiting ? 'Checking the graph…' : state.result ? 'Example check completed. Output tensors would appear here.' : 'Run a check to inspect the output signature.'}</p></aside></div>`;
+    }
+    return `${flow([['Sample image','camera'],['Status light classifier','chip'],['Light colour','graph']])}
+      <div class="grid-2"><section class="panel stack"><div class="spread"><h2>Input</h2>${badge('Sample image','blue')}</div>
+        ${sampleArt()}
+        <div class="sample-row" role="group" aria-label="Choose sample image">
+          ${['green','amber'].map(sample => `<button type="button" class="choice" aria-pressed="${state.sample===sample}" data-action="sample" data-value="${sample}">${tile('camera')}<strong>${sample[0].toUpperCase()+sample.slice(1)} light</strong></button>`).join('')}
+        </div>
+        <div class="actions">${button(state.waiting ? 'Running…' : 'Run test','run-test',{kind:'primary',symbol:'play',disabled:state.waiting})}${badge('This computer · CPU')}</div>
+      </section><aside class="panel stack"><h2>Result</h2>
+        <div class="outcome" role="status" aria-live="polite">${state.waiting ? '<b>Running sample…</b>' : state.result ? `<div>${badge('Example result','good')}</div><b>${state.result==='green' ? 'Green' : 'Amber'}</b><p>Predicted light colour</p>` : '<p>Choose a sample and run the test to see the predicted light colour.</p>'}</div>
+        ${state.result ? `<p class="preview-note">Live inference will show its local execution time here.</p>${button('Use on robot','model-tab',{value:'robot',symbol:'link'})}` : ''}
+      </aside></div>`;
+  }
+
+  function robotUse() {
+    return `<div class="grid-2"><section class="panel stack"><h2>Choose a robot controller</h2>
+      <p>Assigning a controller makes the model available to its code.</p>
+      <label class="field"><span>Controller</span><select id="target"><option value="">Choose later</option><option value="U2" ${state.target==='U2' ? 'selected' : ''}>U2 · Linux controller</option><option disabled>U1 · Microcontroller — different runtime required</option></select></label>
+      ${state.target ? note('Controller selected in this preview. Check its Python runtime and memory before deploying.') : note('You can keep testing the model here before choosing a controller.')}
+      </section><aside class="panel stack"><h2>Use from Code</h2>
+        ${flow([['Model files','box'],['Controller code','terminal']])}
+        ${state.target ? `<p>The generated reference lists the model files for this controller.</p><details><summary>Generated reference</summary><div><code>robot_ai.py</code><p>Open this file in Code to inspect the model ID and paths.</p></div></details>` : '<p>Choose a controller to see its generated reference.</p>'}
+      </aside></div>`;
+  }
+
+  function modelDetail() {
+    const m = activeModel();
+    return `<div class="wizard-nav">${button('Models','models',{kind:'ghost',symbol:'back'})}</div>
+      ${title(m.title,m.note)}
+      <div class="tabs" style="margin-bottom:15px" role="group" aria-label="Model sections">${tab('test','Test','model-tab',state.modelTab)}${tab('robot','Use on robot','model-tab',state.modelTab)}${tab('details','Details','model-tab',state.modelTab)}</div>
+      ${state.modelTab==='test' ? testModel() : state.modelTab==='robot' ? robotUse() :
+      `<section class="panel stack"><h2>Model facts</h2>${facts([['Source',m.source],['Task',m.task],['Format',m.format],['Size',m.size],...(m.license ? [['Licence',m.license]] : [])])}
+        <details><summary>Inputs, outputs and files</summary><div>${state.model==='signal' ? facts([['Input','Sample RGB image · 1 × 3 × 32 × 32'],['Output','Two class scores'],['Model file','status-light.onnx']]) : `<p>${m.file ? esc(m.file) : 'Inspect the model files and the available tensor signatures after importing.'}</p>`}</div></details></section>`}`;
+  }
+
+  function training() {
+    return `${title('Training','Choose how to produce a model, then review the settings and follow the run here.')}
+      <div class="grid-even">
+        <section class="panel stack">${tile('robot')}<h2>Train a movement policy</h2><p>Prepare a task from this robot and train it with Isaac Lab.</p><div class="catalog-row">${badge(state.taskReady ? '1 task available' : 'Task required',state.taskReady ? 'blue' : 'warn')}${badge('Isaac Lab')}</div>
+          ${button('Choose a robot task','train-motion',{kind:'primary',symbol:'arrow'})}</section>
+        <section class="panel stack">${tile('terminal')}<h2>Run a training script</h2><p>Use an existing project folder and a training command.</p><div class="catalog-row">${badge('Local command')}${badge('Project Python environment','blue')}</div>
+          ${button('Configure script','train-script',{symbol:'arrow'})}</section>
+      </div>
+      <section class="panel stack" style="margin-top:15px"><div class="spread"><h2>Training runs</h2>${state.runState ? badge(state.runState,state.runState==='Finished' ? 'good' : '') : ''}</div>
+        ${state.lastRun ? `<button class="choice" type="button" data-action="run">${tile('graph')}<div><strong>${esc(state.lastRun.name)}</strong><p>Latest preview run on this computer</p></div><span class="tail">${icon('next')}</span></button>` : '<p>Progress, logs and exported models appear here when you start a run.</p>'}</section>`;
+  }
+
+  function trainStart() {
+    return wizard(trainSteps,0,{label:'Training',action:'training'},`${title('Choose a robot task','Start from a task already generated for Hexapod H1.')}
+      <div class="grid-2"><section class="panel stack">
+        <h2>Learning task</h2>
+        ${state.taskReady ? `<div class="choice">${tile('robot')}<div><h3>${esc(state.taskName)}</h3><p>Track forward speed, sideways speed and turning rate.</p></div><span class="tail">${badge('Selected','good')}</span></div>`
+          : `${note('Generate a task from this project’s robot before setting up training.',true)}${button('Preview task setup','task-config',{symbol:'plus'})}`}
+        </section><aside class="panel stack"><h2>Trainer</h2>${facts([['Trainer','Isaac Lab'],['Runtime','Add-on environment'],['Machine','This computer']])}
+        ${state.trainerReady ? badge('Ready in this example','good') : note('Isaac Lab is unavailable. Open Settings → Add-ons to check its setup.',true)}
+        <details><summary>Preview prerequisite states</summary><div class="actions">${button(state.taskReady ? 'Show missing task' : 'Restore saved task','toggle-task')}${button(state.trainerReady ? 'Show unavailable trainer' : 'Restore ready trainer','toggle-trainer')}</div></details>
+      </aside></div>
+      <footer class="wizard-footer spread"><span class="preview-note">The task supplies the robot and training objective.</span>${button('Configure training','train-config',{kind:'primary',symbol:'arrow',disabled:!state.taskReady || !state.trainerReady})}</footer>`);
+  }
+
+  function taskConfig() {
+    return `${title('Create a walking task','Robot Studio generates a task from the current robot for Isaac Lab.')}
+      <div class="grid-2"><section class="panel stack"><h2>Task template</h2>
+      <div class="choice">${tile('robot')}<div><h3>Walk at commanded velocity</h3><p>Learn to follow forward, sideways and turn commands.</p></div></div>
+      <label class="field"><span>Task name</span><input id="task-name" value="${esc(state.taskName)}"></label>
+      <div class="actions">${button('Back','train-setup',{symbol:'back'})}${button('Preview generated task','create-task',{kind:'primary',symbol:'plus',disabled:!state.taskName.trim()})}</div>
+      </section><aside class="panel stack"><h2>Source</h2>${facts([['Robot','Hexapod H1'],['Trainer','Isaac Lab']])}<p>The app generates code files and a robot description from the current project.</p></aside></div>`;
+  }
+
+  const limits = () => state.preset==='quick' ? ['3','64'] : state.preset==='custom' ? [state.iterations,state.instances] : ['10','256'];
+  const trainingValid = () => state.runName.trim() && (state.runType==='motion'
+    ? limits().every(value => Number.isInteger(Number(value)) && Number(value)>0)
+    : state.folder.trim() && state.command.trim());
+  const configField = (id,label,value,placeholder='',kind='text') => `<label class="field"><span>${label}</span><input id="${id}" type="${kind}" value="${esc(value)}" placeholder="${esc(placeholder)}" ${kind==='number' ? 'min="1"' : ''}></label>`;
+  function trainConfig() {
+    const motion = state.runType==='motion';
+    const [iterations,instances] = limits();
+    const fields = motion
+      ? `<div class="choice">${tile('robot')}<div><h3>${esc(state.taskName)}</h3><p>Isaac Lab · Newton</p></div>${badge('Task selected','good')}</div>
+          <label class="field"><span>Run preset</span><select id="preset"><option value="standard" ${state.preset==='standard' ? 'selected' : ''}>Trainer defaults · 10 iterations, 256 environments</option><option value="quick" ${state.preset==='quick' ? 'selected' : ''}>Quick setup check · 3 iterations, 64 environments</option><option value="custom" ${state.preset==='custom' ? 'selected' : ''}>Custom</option></select></label>
+          ${state.preset==='custom' ? `<div class="grid-even">${configField('iterations','Iterations',iterations,'','number')}${configField('instances','Simulation environments',instances,'','number')}</div>` : ''}
+          <details><summary>Advanced settings</summary><div>${facts([['Physics','Newton'],['Trainer','Isaac Lab'],['Machine','This computer']])}</div></details>`
+      : `<div class="grid-even">${configField('folder','Training folder',state.folder,'Full path to the script folder')}${configField('command','Command',state.command,'python train.py')}</div>
+          ${configField('output','Model output (optional)',state.output,'outputs/model.onnx')}
+          <div class="actions">${button('Fill example values','fill-script',{symbol:'file'})}</div>
+          <p class="detail">A bare <code>python</code> command uses your project’s selected Python environment.</p>`;
+    return wizard(trainSteps,1,{label:motion?'Change task':'Training',action:motion?'train-setup':'training'},`${title(motion?'Configure training':'Configure a training script','Review the prefilled values and supply anything the project does not know.')}
+      <div class="grid-2"><section class="panel stack">${configField('runName','Run name',state.runName)}${fields}</section>
+      <aside class="panel stack"><h2>What you’ll get</h2><p>${motion ? 'Metrics and logs while the run trains, followed by an exported policy when the trainer produces one.' : 'Console logs, reported metrics and the output model if you provide its path.'}</p>
+      ${facts([['Machine','This computer'],['Runtime',motion?'Isaac Lab add-on':'Project Python environment']])}</aside></div>
+      <footer class="wizard-footer spread"><p class="preview-note">${motion && state.preset==='quick' ? 'The quick preset checks the setup.' : 'Review the run before it starts.'}</p><span id="review-button">${button('Review run','train-review',{kind:'primary',symbol:'arrow',disabled:!trainingValid()})}</span></footer>`);
+  }
+
+  function trainReview() {
+    const motion = state.runType==='motion';
+    return wizard(trainSteps,2,{label:'Edit settings',action:'train-config'},`${title('Review training run','Check exactly what will run on this computer.')}
+      <div class="grid-2"><section class="panel stack"><h2>${esc(state.runName)}</h2>
+      ${facts(motion ? [['Task',state.taskName],['Iterations',limits()[0]],['Simulation environments',limits()[1]],['Physics','Newton']]
+      : [['Folder',state.folder],['Command',state.command],['Model output',state.output || 'None selected']])}</section>
+      <aside class="panel stack"><h2>Execution</h2>${facts([['Machine','This computer'],['Trainer',motion?'Isaac Lab':'Script trainer'],['Runtime',motion?'Isaac Lab add-on':'Project Python environment']])}${note('This screen previews the run workflow with sample data.')}</aside></div>
+      <footer class="wizard-footer spread"><small>Training begins when you confirm.</small>${button('Preview training run','start-run',{kind:'primary',symbol:'play'})}</footer>`);
+  }
+
+  function run() {
+    const { motion, name, output } = state.lastRun;
+    const status = state.runState || 'Preparing';
+    const exported = status==='Finished' && (motion || output);
+    const chart = `<svg class="chart" viewBox="0 0 510 170" role="img" aria-label="Illustrative training metric rising across sample iterations" preserveAspectRatio="none"><path d="M34 25v119h454m-454-33h454m-454-34h454m-454-34h454" stroke="var(--line)" fill="none"/>
+      <path d="M34 134l32-17 29 4 24-13 30-5 28-22 32 8 34-12 34 4 31-20 32 5 30-13 40 2 42-18 36 7" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg>`;
+    const logs = ['Preparing the example run','Training metrics available',...(motion || output ? ['Exporting model preview'] : [])].slice(0,Math.max(1,state.runPhase+1));
+    return `<div class="wizard-nav">${button('Training','training',{kind:'ghost',symbol:'back'})}</div>${title(name,'Preview of progress and output from a local trainer.')}
+      <div class="grid-2"><section class="panel stack">
+        <div class="spread"><h2>Progress</h2>${badge(status,status==='Finished'?'good':status==='Stopped'?'warn':'blue')}</div>
+        <div class="bar" role="progressbar" aria-label="Illustrated run progress" aria-valuenow="${[15,55,82,100][state.runPhase]}" aria-valuemin="0" aria-valuemax="100"><span style="--fill:${[15,55,82,100][state.runPhase]}%"></span></div>
+        ${state.runPhase>0 ? `<div class="spread"><h3>${motion ? 'Mean reward' : 'Reported metric'}</h3><small>Example curve</small></div>${chart}` : '<p>Metrics appear once the trainer reports them.</p>'}
+        <details id="run-log"><summary>Run log</summary><div><pre>${esc([...logs,status==='Finished'?'Run finished':status==='Stopped'?'Run stopped':''].filter(Boolean).join('\n'))}</pre></div></details>
+      </section><aside class="panel stack"><h2>Output</h2>
+        <p>${exported ? 'A model is available in the project.' : status==='Finished' ? 'This script did not specify a model output.' : status==='Stopped' ? 'No model was exported.' : 'The exported model will appear here when the run finishes.'}</p>
+        ${exported ? button('Open output model','trained-output',{kind:'primary',symbol:'box'}) : ''}
+        ${status!=='Stopped' && status!=='Finished' ? button('Stop preview run','stop-run',{symbol:'stop'}) : ''}</aside></div>`;
+  }
+
+
+  Object.assign(state,{taskName:'Walk at commanded velocity',iterations:'10',instances:'256',nextSource:'recommended',testToken:0,targets:{},localSeq:0,lastRun:null,fileProblem:''});
+  const pages = {
+    home,capability,catalog,review,models:modelLibrary,model:modelDetail,training,
+    'train-setup':trainStart,'task-config':taskConfig,'train-config':trainConfig,'train-review':trainReview,run,
+  };
+  const isTraining = () => state.page==='training' || state.page==='run' || state.page.startsWith('train-') || state.page==='task-config';
+  function redraw() {
+    const section = isTraining() ? 'training' : ['models','model'].includes(state.page) ? 'models' : 'home';
+    el('navigation').innerHTML = [
+      ['home','Overview','home'],['models','Models','box'],['training','Training','graph'],
+    ].map(([page,text,symbol]) => `<button type="button" data-action="${page}" ${section===page ? 'aria-current="page"' : ''}>${icon(symbol)}${text}${page==='models' && state.added.length ? `<span class="rail-count">${state.added.length}</span>` : ''}</button>`).join('');
+    const logOpen = el('run-log')?.open;
+    el('screen').innerHTML = pages[state.page]();
+    if (logOpen && el('run-log')) el('run-log').open = true;
+    const dark = document.documentElement.dataset.theme==='dark';
+    el('theme').innerHTML = icon(dark?'sun':'moon');
+    el('theme').setAttribute('aria-label',`Switch to ${dark?'light':'dark'} theme`);
+  }
+  function go(page) {
+    state.page = page;
+    el('screen').classList.remove('in');
+    redraw();
+    requestAnimationFrame(() => el('screen').classList.add('in'));
+    window.scrollTo({top:0});
+    el('screen').querySelector('h1')?.focus({preventScroll:true});
+  }
+  function openModel(id) {
+    state.model = id;
+    state.modelTab = 'test';
+    state.target = state.targets[id] || '';
+    state.result = null;
+    state.waiting = false;
+    state.testToken++;
+    go('model');
+  }
+  function addModel(id) {
+    if (!state.added.includes(id)) state.added.push(id);
+    openModel(id);
+  }
+  function assignFile(name,bytes) {
+    state.file = {name,title:name.replace(/\.[^.]+$/,''),size:bytes ? `${(bytes/1024).toFixed(bytes>1048576?0:1)} KB` : 'Example file'};
+    state.fileProblem = '';
+    refreshLocal();
+    redraw();
+  }
+  function refreshLocal() {
+    const f=state.file;
+    if (!f) return;
+    const format=f.name.split('.').at(-1).toUpperCase();
+    models.local={
+      title:f.title.trim() || f.name, cap:state.cap, task:state.job || `${capabilities[state.cap].name} model`,
+      source:'Local file', file:f.name, format, size:f.size, note:'Model file provided on this computer.',
+      uses:format==='ONNX' ? 'Inspect its format and run a tensor check after importing.' : 'Inspect its format and check the runtime requirements after importing.',
+    };
+    state.selected='local';
+  }
+  function updateResults() {
+    if (state.selected && !catalogMatches().some(([id]) => id===state.selected)) {
+      const caret = el('search')?.selectionStart;
+      state.selected = null;
+      redraw();
+      el('search')?.focus();
+      if (caret!==null && caret!==undefined) el('search')?.setSelectionRange(caret,caret);
+    } else if (el('catalog-results')) el('catalog-results').innerHTML=catalogRows();
+  }
+  function runTest() {
+    const token = ++state.testToken;
+    state.result = null;
+    state.waiting = true;
+    redraw();
+    window.setTimeout(() => {
+      if (state.testToken!==token) return;
+      state.waiting=false;
+      state.result=state.sample;
+      if (state.page==='model') redraw();
+    },450);
+  }
+  function startRun() {
+    const token = ++state.runToken;
+    state.lastRun = {name:state.runName.trim(),motion:state.runType==='motion',output:state.output,outputId:`trained-${token}`};
+    state.runPhase=0;
+    state.runState='Preparing';
+    go('run');
+    const hasOutput = state.runType==='motion' || !!state.output;
+    const phases = hasOutput ? [['Training',1],['Exporting',2],['Finished',3]] : [['Training',1],['Finished',3]];
+    phases.forEach(([label,phase],i) => window.setTimeout(() => {
+      if (state.runToken!==token) return;
+      state.runPhase=phase;
+      state.runState=label;
+      if (state.page==='run' || state.page==='training') redraw();
+    },850*(i+1)));
+  }
+  const actions = {
+    theme: () => {
+      document.documentElement.dataset.theme = document.documentElement.dataset.theme==='dark'?'light':'dark';
+      const dark = document.documentElement.dataset.theme==='dark';
+      el('theme').innerHTML = icon(dark?'sun':'moon');
+      el('theme').setAttribute('aria-label',`Switch to ${dark?'light':'dark'} theme`);
+    },
+    home: () => go('home'), models: () => go('models'), training: () => go('training'),
+    capability: () => {state.nextSource='recommended';go('capability');},
+    'pick-cap': (id) => {
+      Object.assign(state,{cap:id,query:'',job:'',selected:null,file:null,fileProblem:'',source:state.nextSource});
+      if (state.source==='local') state.job=capabilities[id].jobs.length>1 ? '' : capabilities[id].jobs[0];
+      go('catalog');
+    },
+    local: () => {state.nextSource='local';go('capability');},
+    offline: () => {
+      Object.assign(state,{cap:'vision',source:'recommended',query:'',job:'',selected:'signal'});
+      go('review');
+    },
+    source: (value) => {
+      Object.assign(state,{source:value,query:'',selected:null});
+      if (value==='local') refreshLocal();
+      redraw();
+      el('screen').querySelector(`button[data-action="source"][data-value="${value}"]`)?.focus();
+    },
+    catalog: () => go('catalog'),
+    'clear-search': () => {state.query='';state.job='';redraw();el('search')?.focus();},
+    'pick-model': (id) => {
+      state.selected=id;
+      redraw();
+      el('screen').querySelector(`button[data-action="pick-model"][data-value="${id}"]`)?.focus();
+    },
+    'sample-file': () => assignFile('local-example.onnx',0),
+    review: () => {if (picked()) go('review');},
+    'commit-model': () => {
+      const model=picked();
+      if (!model || model.reference) return;
+      if (state.selected!=='local') return addModel(state.selected);
+      const id=`local-${++state.localSeq}`;
+      models[id]={...model};
+      addModel(id);
+    },
+    'open-model': openModel,
+    'model-tab': (value) => {
+      state.modelTab=value;
+      redraw();
+      el('screen').querySelector(`button[data-action="model-tab"][data-value="${value}"]`)?.focus();
+    },
+    sample: (value) => {
+      state.sample=value;
+      state.waiting=false;
+      state.result=null;
+      state.testToken++;
+      redraw();
+      el('screen').querySelector(`button[data-action="sample"][data-value="${value}"]`)?.focus();
+    },
+    'run-test': runTest,
+    'train-motion': () => {
+      Object.assign(state,{runType:'motion',runName:`${state.taskName} run`,preset:'standard'});
+      go('train-setup');
+    },
+    'train-script': () => {
+      Object.assign(state,{runType:'script',runName:'Training script run'});
+      go('train-config');
+    },
+    'train-setup': () => go('train-setup'),
+    'task-config': () => go('task-config'),
+    'create-task': () => {
+      if (!state.taskName.trim()) return;
+      state.taskReady=true;
+      state.runName=`${state.taskName.trim()} run`;
+      go('train-setup');
+    },
+    'toggle-task': () => {state.taskReady=!state.taskReady;go('train-setup');},
+    'toggle-trainer': () => {state.trainerReady=!state.trainerReady;go('train-setup');},
+    'train-config': () => go('train-config'),
+    'fill-script': () => {
+      Object.assign(state,{folder:'C:\\Robots\\Training\\Vision',command:'python train.py',output:'outputs/model.onnx',runName:'Vision training run'});
+      redraw();
+    },
+    'train-review': () => {if (trainingValid()) go('train-review');},
+    'start-run': startRun,
+    run: () => go('run'),
+    'stop-run': () => {state.runToken++;state.runState='Stopped';redraw();},
+    'trained-output': () => {
+      const {motion,name,outputId}=state.lastRun;
+      models[outputId]={
+        title:`${name} output`,cap:motion?'motion':'vision',task:motion?'Movement policy':'Image classification',source:'Training run preview',
+        format:motion?'ONNX + LEAPP':'ONNX',size:'Shown after export',note:'Output model from the preview run.',
+        uses:motion?'Use policy playback when the exported joint and sensor mapping matches the robot.':'Check the output graph and its input signatures before using it.',
+      };
+      addModel(outputId);
+    },
+  };
+  document.addEventListener('click',(event) => {
+    const trigger=event.target.closest('button[data-action]');
+    if (trigger && !trigger.disabled) actions[trigger.dataset.action]?.(trigger.dataset.value);
+  });
+  function updateReviewButton() {
+    const control=el('review-button')?.querySelector('button');
+    if (control) control.disabled=!trainingValid();
+  }
+  document.addEventListener('input',(event) => {
+    const input=event.target;
+    if (input.id==='search') {state.query=input.value;updateResults();}
+    if (input.id==='local-name' && state.file) {state.file.title=input.value;refreshLocal();}
+    if (['runName','folder','command','output','iterations','instances'].includes(input.id)) {
+      state[input.id]=input.value;
+      updateReviewButton();
+    }
+    if (input.id==='task-name') {
+      state.taskName=input.value;
+      el('screen').querySelector('button[data-action="create-task"]').disabled=!input.value.trim();
+    }
+  });
+  document.addEventListener('change',(event) => {
+    const field=event.target;
+    if (field.id==='job') {
+      state.job=field.value;
+      state.selected=null;
+      redraw();
+      el('job')?.focus();
+    }
+    if (field.id==='model-file' && field.files?.[0]) assignFile(field.files[0].name,field.files[0].size);
+    if (field.id==='model-folder' && field.files?.length) {
+      const file=[...field.files].find(item => /\.(onnx|safetensors|pt|tflite|gguf)$/i.test(item.name));
+      if (file) assignFile(file.name,file.size);
+      else {
+        Object.assign(state,{file:null,selected:null,fileProblem:'No supported model file was found in this folder.'});
+        redraw();
+      }
+    }
+    if (field.id==='target') {
+      state.target=field.value;
+      state.targets[state.model]=field.value;
+      redraw();
+      el('target')?.focus();
+    }
+    if (field.id==='preset') {
+      state.preset=field.value;
+      redraw();
+      el('preset')?.focus();
+    }
+  });
+  el('logo').innerHTML=icon('robot');
+  el('rail-head').innerHTML=`${icon('brain')} AI`;
+  if (new URLSearchParams(window.location.search).get('theme')==='dark') document.documentElement.dataset.theme='dark';
+  redraw();
+
+})();
+</script>
+</body>
+</html>

@@ -116,6 +116,15 @@ export class TaskService extends EventEmitter {
     return driver as TrainerDriver & Required<Pick<TrainerDriver, 'write'>>;
   }
 
+  /** A task awaited from an add-on or a robot description still belongs to its original project. */
+  private checkAfterAwait(): () => void {
+    const project = this.store.project.id;
+    const folder = this.store.folderPath;
+    return () => {
+      if (this.store.project.id !== project || this.store.folderPath !== folder) throw new Error('The open project changed while preparing the learning task. Review the task again.');
+    };
+  }
+
   /** What a trainer gave, checked: paths inside the task, text of a size worth reading, its own name for the task. Nothing is written yet. */
   private static checked(written: unknown): { files: Record<string, string>; trainerName: string; note?: string } {
     const out = (written ?? {}) as { files?: unknown; trainerName?: unknown; note?: unknown };
@@ -151,6 +160,7 @@ export class TaskService extends EventEmitter {
    * the robot (URDF and meshes) beside them, and the task is recorded.
    */
   async generate(raw: { trainer?: unknown; kind?: unknown; name?: unknown; options?: unknown }, origin: string): Promise<Record<string, unknown>> {
+    const checkProject = this.checkAfterAwait();
     const { spec, kind, options } = taskRequest(String(raw?.trainer ?? ''), String(raw?.kind ?? ''), raw?.options);
     const driver = this.driverOf(spec.id);
     const name = (typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ').slice(0, 80) : '') || `${this.store.project.name} ${kind.id}`.slice(0, 80);
@@ -162,8 +172,10 @@ export class TaskService extends EventEmitter {
     const left = existsSync(tasksDir) ? readdirSync(tasksDir) : [];
     const id = taskIdFor(name, [...(this.store.project.aiTasks ?? []).map((t) => t.id), ...left]);
     const { brief, model, hash } = await this.brief();
+    checkProject();
     if (!brief.joints.length) throw new Error('The robot has no joint: a policy has nothing to move. Give it joints (set_joint) first.');
     const written = TaskService.checked(await driver.write({ kind: kind.id, options, robot: brief, id, name }));
+    checkProject();
     for (const [path, text] of Object.entries(written.files)) this.put(id, path, text);
     this.writeRobot(id, model, hash);
     const task = checkedTask({
@@ -187,11 +199,14 @@ export class TaskService extends EventEmitter {
    * trainer wrote it is kept unless `force`; a file the trainer no longer writes stays when somebody changed or wrote it, else goes.
    */
   async regenerate(id: string, raw: { options?: unknown; force?: boolean }, origin: string): Promise<Record<string, unknown>> {
+    const checkProject = this.checkAfterAwait();
     const task = this.of(id);
     const { kind, options } = taskRequest(task.trainer, task.kind, raw?.options ?? task.options);
     const driver = this.driverOf(task.trainer);
     const { brief, model, hash } = await this.brief();
+    checkProject();
     const written = TaskService.checked(await driver.write({ kind: kind.id, options, robot: brief, id: task.id, name: task.name }));
+    checkProject();
     const { edited } = this.state(task);
     const kept: string[] = [];
     const files: TaskFile[] = [];
@@ -268,6 +283,7 @@ export class TaskService extends EventEmitter {
    * task whose links, joints or actuator configuration changed must be generated again.
    */
   async prepare(id: string): Promise<ProjectTask> {
+    const checkProject = this.checkAfterAwait();
     const task = this.of(id);
     const { missing } = this.state(task);
     if (missing.length) throw new Error(`${task.name} is missing ${missing.join(', ')} on this computer: write it again (regenerate_learning_task).`);
@@ -283,6 +299,7 @@ export class TaskService extends EventEmitter {
     const hash = designHash(atRest(project, lookup), lookup);
     if (made !== hash || !existsSync(join(robot, 'robot.urdf'))) {
       const { brief, model } = await this.brief();
+      checkProject();
       if (brief.names !== task.madeFrom.names) throw new Error(`The robot's links, joints or actuator models changed since ${task.name} was written. Write the task again before training it (regenerate_learning_task, or "Write it again" in the AI place).`);
       this.writeRobot(task.id, model, hash);
     }

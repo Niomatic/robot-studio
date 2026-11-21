@@ -404,7 +404,8 @@ anything about one computer (which Python it runs with, which extensions it may 
 
 `ai/models.json` holds the project key `aiModels`, a list. Each model: `id` (2–40 lowercase letters, digits or `-`; it names
 the model's folder), `name`, `task` (`policy`, `vision`, `language`, `speech`, `other`), `origin` (`{ "kind": "file", "name" }`
-for a file brought in from a computer — its name, never its path — or `{ "kind": "hub", "hub": "huggingface", "repo", "revision" }`),
+for a file brought in from a computer — its name, never its path — or `{ "kind": "hub", "hub": "huggingface", "repo", "revision" }`,
+or `{ "kind": "example", "example": "status-light" }` for the built-in status-light example),
 `files` (each `{ path, bytes, sha256? }`, the path inside `ai/models/<id>/`), `main` (the file that is the model itself) and
 `format` (`onnx`, `safetensors`, `gguf`, `tflite`, `pytorch`, `tensorrt`, `other`). What Robot Studio read from the file is kept
 beside it — `inputs` and `outputs` (each `{ name, dtype, shape }`, a size that is not fixed written as its name or `"?"`),

@@ -180,6 +180,31 @@ describe('the Isaac Lab add-on writes a walk', () => {
 });
 
 describe('the task service', () => {
+  it('keeps the file and record out of a project opened during task generation', async () => {
+    const switched = new ProjectStore(join(dir, 'switch-task'));
+    switched.openCopy(join(process.cwd(), 'samples', 'hexapod'), 'test');
+    const original = switched.folderPath;
+    let release!: () => void;
+    let ready!: () => void;
+    const wait = new Promise<void>((resolve) => { release = resolve; });
+    const writing = new Promise<void>((resolve) => { ready = resolve; });
+    const delayed = { ...isaac, write: async (job: TaskWriteJob) => {
+      ready();
+      await wait;
+      return isaac.write!(job);
+    } };
+    const guarded = new TaskService(switched, async (project, lookup) => buildRobotModel(project, lookup), () => [delayed]);
+    const generating = guarded.generate({ trainer: isaac.id, kind: 'walk', name: 'Delayed task' }, 'test');
+    const rejected = expect(generating).rejects.toThrow(/project changed while preparing the learning task/);
+    await writing;
+    switched.newProject('Replacement', 'test');
+    release();
+    await rejected;
+    expect(switched.project.aiTasks ?? []).toEqual([]);
+    expect(existsSync(join(original, 'ai', 'tasks', 'delayed-task'))).toBe(false);
+    expect(existsSync(guarded.dir('delayed-task'))).toBe(false);
+  });
+
   it('writes a task from the robot: its files, the robot beside them, its record', async () => {
     const made = await tasks.generate({ trainer: 'isaac-lab', kind: 'walk', name: 'H1 walk' }, 'test');
     expect(made).toMatchObject({ id: 'h1-walk', trainerName: 'RobotStudio-H1Walk', joints: 18, design: expect.stringContaining('as it is now') });

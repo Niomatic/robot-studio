@@ -133,6 +133,11 @@ export class TrainingService extends EventEmitter {
    * program. Resolves as soon as it is under way; follow it with `of`.
    */
   async start(raw: { name?: unknown; trainer?: unknown; recipe?: unknown }, origin: string): Promise<TrainingRun> {
+    const project = this.store.project.id;
+    const folder = this.store.folderPath;
+    const checkProject = () => {
+      if (this.store.project.id !== project || this.store.folderPath !== folder) throw new Error('The open project changed while preparing training. Review the run again.');
+    };
     const spec = trainerOf(String(raw?.trainer ?? ''));
     const driver = this.drivers().find((d) => d.id === spec.id);
     if (!driver) throw new Error(`${spec.name} is not running: its add-on did not load (Settings → Add-ons).`);
@@ -144,9 +149,11 @@ export class TrainingService extends EventEmitter {
       const id = String(recipe[field.key]);
       if (this.tasks.trainerOf(id) !== spec.id) throw new Error(`The learning task "${id}" was written for another trainer (${this.tasks.trainerOf(id)}), not ${spec.name}.`);
       task = await this.tasks.prepare(id);
+      checkProject();
       recipe[field.key] = task.id;
     }
     const ready = await readiness(driver, this.toolsDir).catch((e: Error) => ({ ready: false, problem: `${spec.name} could not say whether it is ready: ${e.message}` }));
+    checkProject();
     if (!ready.ready) throw new Error(ready.problem ?? `${spec.name} is not ready on this computer.`);
     const name = (typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ').slice(0, 80) : '') || `${spec.name} run`;
     // A run's folder is never written over: one a removed run left on this computer keeps its id taken.
@@ -158,6 +165,7 @@ export class TrainingService extends EventEmitter {
     let session: TrainerRun;
     try {
       session = await driver.open({ recipe, dir, toolsDir: this.toolsDir, name, ...(task ? { task } : {}) });
+      checkProject();
     } catch (e) {
       rmSync(dir, { recursive: true, force: true }); // made just now, empty
       throw e;

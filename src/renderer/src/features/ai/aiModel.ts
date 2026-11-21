@@ -76,7 +76,7 @@ export function modelStages(project: Project, lookup: ModuleLookup, model: AiMod
   const broken = findings.some((f) => f.severity === 'error');
   const file = def?.programmable ? generatedNames(def).find((g) => g.id === 'ai')?.path : undefined;
   return [
-    { id: 'source', label: 'In the project', says: model.origin.kind === 'hub' ? 'From Hugging Face' : 'From this computer', state: 'done' },
+    { id: 'source', label: 'In the project', says: model.origin.kind === 'hub' ? 'From Hugging Face' : model.origin.kind === 'example' ? 'Studio example' : 'From this computer', state: 'done' },
     ...(runnable.includes(model.format) ? [trialStage(model)] : []),
     { id: 'computer', label: 'On a computer', says: host ? host.name : 'Choose where it runs', state: !host ? 'todo' : broken ? 'wrong' : 'done' },
     { id: 'code', label: 'Used by code', says: file ? file : host ? 'That part is not programmed here' : 'After it is on a computer', state: file ? 'done' : 'todo' },

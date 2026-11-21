@@ -5,154 +5,96 @@ import { trainerSpecs } from '@core/ai/training';
 import { useApp } from '@/state/store';
 import type { Tasks } from './useTasks';
 
-/**
- * One learning task on one page (package AI5): what it teaches and for which trainer, its options, the robot it was
- * written from (as the design is now, or not), its files — each to read here — and the way to train it.
- */
 export function TaskSheet({ task, tasks, onTrain }: { task: LearningTask; tasks: Tasks; onTrain(task: LearningTask): void }) {
   const desktop = useApp((s) => !!s.info?.desktop);
   const runs = useApp((s) => s.project?.aiRuns);
   const standing = tasks.standing.get(task.id);
-  const spec = trainerSpecs().find((t) => t.id === task.trainer);
-  const kind = spec?.kinds?.find((k) => k.id === task.kind);
+  const spec = trainerSpecs().find((trainer) => trainer.id === task.trainer);
+  const kind = spec?.kinds?.find((kind) => kind.id === task.kind);
   const [open, setOpen] = useState<{ path: string; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [deleteFiles, setDeleteFiles] = useState(false);
   const [busy, setBusy] = useState(false);
-  const fresh = standing?.fresh ?? 'fresh';
-  const trained = (runs ?? []).filter((r) => Object.values(r.recipe).includes(task.id));
+  const fresh = standing?.fresh;
+  const needsRepair = fresh === 'names' || !!standing?.missing.length;
+  const trained = (runs ?? []).filter((run) => Object.values(run.recipe).includes(task.id));
   const show = async (path: string) => {
     if (open?.path === path) return setOpen(null);
     const text = await tasks.read(task.id, path);
     if (text !== null) setOpen({ path, text });
   };
-  const again = async (force: boolean) => {
+  const rewrite = async () => {
     setBusy(true);
-    await tasks.regenerate(task.id, force);
+    await tasks.regenerate(task.id, false);
     setBusy(false);
   };
   return (
-    <section className="float ai-sheet">
-      <header className="ai-head">
-        <span className="ai-tile large tk-tile">
-          <ListChecks size={20} />
-        </span>
-        <div className="ai-head-text">
-          <div className="tr-name">{task.name}</div>
-          <div className="ai-origin">
-            {kind?.name ?? task.kind} · {spec?.name ?? task.trainer} · {task.trainerName} · written {new Date(task.madeFrom.at).toLocaleString()}
-          </div>
-        </div>
-        <button className="btn primary" disabled={fresh === 'names' || !!standing?.missing.length} onClick={() => onTrain(task)} title={fresh === 'names' ? FRESHNESS_WORDS.names : 'Start a run of it: pick how many iterations and environments'}>
-          <Play size={14} /> Train this task
-        </button>
+    <section className="tr-surface" aria-label="Learning task">
+      <header className="tr-flow-head">
+        <h1>{task.name}</h1>
+        <p>{kind?.name ?? task.kind} · {spec?.name ?? task.trainer} · {task.trainerName}</p>
       </header>
-
-      <div className="ai-body">
-        {kind && <p className="ai-quiet tk-what">{kind.what}</p>}
-        <div className={`tk-fresh ${fresh}`}>
-          {fresh === 'fresh' ? <Check size={15} /> : <AlertTriangle size={15} />}
-          <span>
-            <b>{fresh === 'fresh' ? `Made from ${task.madeFrom.robot} as it is now` : fresh === 'robot' ? 'The design changed' : 'The task needs rewriting'}</b>
-            <small>{FRESHNESS_WORDS[fresh]}</small>
-          </span>
-          {fresh !== 'fresh' && (
-            <button className="btn" disabled={busy} onClick={() => void again(false)} title="The trainer writes it again from the robot as it is now; the files you changed are kept">
-              <RefreshCw size={13} className={busy ? 'spin' : undefined} /> Write it again
-            </button>
-          )}
-        </div>
-        {task.note && <p className="ai-finding info">{task.note}</p>}
-        {!!standing?.missing.length && (
-          <p className="ai-finding error">
-            <AlertTriangle size={14} /> Not on this computer: {standing.missing.join(', ')}. Write it again to make them.
-          </p>
-        )}
-
-        <section className="ai-block">
-          <h3>Options</h3>
-          {Object.keys(task.options).length ? (
-            <dl className="tr-recipe">
-              {Object.entries(task.options).map(([key, value]) => {
-                const field = kind?.fields.find((f) => f.key === key);
-                const label = field?.choices?.find((c) => c.value === value)?.label ?? `${value}${field?.unit ? ` ${field.unit}` : ''}`;
-                return (
-                  <div key={key}>
-                    <dt>{field?.label ?? key}</dt>
-                    <dd title={label}>{label}</dd>
-                  </div>
-                );
-              })}
-            </dl>
-          ) : (
-            <p className="ai-quiet">Its defaults: what the trainer derives from the robot's size.</p>
-          )}
-        </section>
-
-        <section className="ai-block">
-          <h3>
-            Its files <span>{taskFolder(task.id)}/</span>
-          </h3>
-          <ul className="ai-files">
+      <div className="tr-layout">
+        <section className="tr-panel">
+          <h2>Task files</h2>
+          <p>{taskFolder(task.id)}/</p>
+          <div className="tr-rows">
             {task.files.map((file) => {
               const edited = standing?.edited.includes(file.path);
-              const gone = standing?.missing.includes(file.path);
+              const missing = standing?.missing.includes(file.path);
               return (
-                <li key={file.path} className={`tk-file${gone ? ' gone' : ''}${open?.path === file.path ? ' on' : ''}`} onClick={() => !gone && void show(file.path)}>
-                  <FileCode2 size={14} />
-                  <b>{file.path}</b>
-                  {edited && !gone && <span className="ai-tag">{file.generated ? 'changed since written' : 'written by hand'}</span>}
-                  {gone && <span className="ai-tag err">not on this computer</span>}
-                </li>
+                <button className="tr-row" type="button" key={file.path} disabled={missing} aria-pressed={open?.path === file.path} onClick={() => void show(file.path)}>
+                  <FileCode2 size={16} /><span><b>{file.path}</b><small>{missing ? 'Missing on this computer' : edited ? (file.generated ? 'Edited after generation' : 'Written by hand') : 'Task source'}</small></span>
+                </button>
               );
             })}
-            <li className="tk-file robot">
-              <FolderOpen size={14} />
-              <b>robot/</b>
-              <small>the robot's URDF and meshes, written by Robot Studio from the design — never edited</small>
-            </li>
-          </ul>
-          {open && <pre className="tr-log tk-text">{open.text}</pre>}
-          <div className="ai-file-actions">
-            {fresh === 'fresh' && (
-              <button className="btn sm" disabled={busy} onClick={() => void again(false)} title="The trainer writes it again; the files you changed are kept">
-                <RefreshCw size={13} className={busy ? 'spin' : undefined} /> Write it again
-              </button>
-            )}
-            {desktop && (
-              <button className="btn sm" onClick={() => tasks.reveal(task.id)}>
-                <FolderOpen size={13} /> Show the folder
-              </button>
-            )}
-            <button className="btn ai-remove" onClick={() => setConfirm(true)}>
-              <Trash2 size={13} /> Remove this task
-            </button>
+            <div className="tr-selection"><FolderOpen size={16} /><div><b>robot/</b><small>URDF and meshes generated from the design</small></div></div>
           </div>
-          {confirm && (
-            <div className="ai-confirm">
-              <p>Take {task.name} out of the project? The runs trained on it and the models they made stay.</p>
-              <label>
-                <input type="checkbox" checked={deleteFiles} onChange={(e) => setDeleteFiles(e.target.checked)} /> Also delete its folder from this computer
-              </label>
-              <div>
-                <button className="btn" onClick={() => setConfirm(false)}>
-                  Cancel
-                </button>
-                <button className="btn danger" onClick={() => void tasks.remove(task.id, deleteFiles)}>
-                  Remove
-                </button>
-              </div>
-            </div>
-          )}
+          {open && <pre className="tr-log tk-text" aria-label={open.path}>{open.text}</pre>}
+          {desktop && <button className="btn" onClick={() => tasks.reveal(task.id)}><FolderOpen size={14} /> Show folder</button>}
+          <details className="tr-disclosure">
+            <summary>Task options</summary>
+            {Object.keys(task.options).length ? (
+              <dl className="tr-summary">
+                {Object.entries(task.options).map(([key, value]) => {
+                  const field = kind?.fields.find((field) => field.key === key);
+                  const label = field?.choices?.find((choice) => choice.value === value)?.label ?? value;
+                  return <div key={key}><dt>{field?.label ?? key}</dt><dd>{label}{field?.unit ? ' ' + field.unit : ''}</dd></div>;
+                })}
+              </dl>
+            ) : <p>The trainer uses its defaults for this robot.</p>}
+          </details>
         </section>
-
-        {trained.length > 0 && (
-          <section className="ai-block">
-            <h3>Trained on it</h3>
-            <p className="ai-quiet">{trained.map((r) => `${r.name} (${r.status})`).join(' · ')}</p>
-          </section>
-        )}
+        <aside className="tr-panel">
+          <span className="tr-route-icon motion"><ListChecks size={20} /></span>
+          <h2>Task readiness</h2>
+          {kind && <p>{kind.what}</p>}
+          <dl className="tr-summary">
+            <div><dt>Robot</dt><dd>{task.madeFrom.robot}</dd></div>
+            <div><dt>Generated</dt><dd>{new Date(task.madeFrom.at).toLocaleDateString()}</dd></div>
+          </dl>
+          {!fresh ? <p role="status">Checking task files…</p> : (
+            <p className={'tr-alert ' + (fresh === 'fresh' && !needsRepair ? 'info' : '')}>
+              {fresh === 'fresh' && !needsRepair ? <Check size={15} /> : <AlertTriangle size={15} />}
+              {standing?.missing.length ? 'Missing files: ' + standing.missing.join(', ') : FRESHNESS_WORDS[fresh]}
+            </p>
+          )}
+          {task.note && <p>{task.note}</p>}
+          <button className="btn primary" disabled={needsRepair || busy} onClick={() => onTrain(task)}><Play size={14} /> Train this task</button>
+          <button className="btn" disabled={busy} onClick={() => void rewrite()} title="Regenerate from the current design and keep edited files"><RefreshCw size={14} className={busy ? 'spin' : undefined} /> {busy ? 'Regenerating…' : 'Regenerate task'}</button>
+        </aside>
       </div>
+      {trained.length > 0 && <section className="tr-panel"><h2>Training history</h2><p>{trained.map((run) => run.name + ' (' + run.status + ')').join(' · ')}</p></section>}
+      <section className="tr-panel">
+        {!confirm && <button className="btn ai-remove" onClick={() => setConfirm(true)}><Trash2 size={14} /> Remove task</button>}
+        {confirm && (
+          <div className="ai-confirm">
+            <p>Remove {task.name} from this project? Existing runs and models stay in the project.</p>
+            <label><input type="checkbox" checked={deleteFiles} onChange={(event) => setDeleteFiles(event.target.checked)} /> Also delete its folder from this computer</label>
+            <div><button className="btn" onClick={() => setConfirm(false)}>Cancel</button><button className="btn danger" onClick={() => void tasks.remove(task.id, deleteFiles)}>Remove</button></div>
+          </div>
+        )}
+      </section>
     </section>
   );
 }

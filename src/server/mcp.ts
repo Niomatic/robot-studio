@@ -45,6 +45,8 @@ import { registerAssemblyTools } from './mcp/assemblyTools';
 import { registerBuildTools } from './mcp/buildTools';
 import { registerAddonTools } from './mcp/addonTools';
 import { registerAiTools } from './mcp/aiTools';
+import { registerAiExampleTools } from './mcp/aiExampleTools';
+import type { StatusLightExample } from './ai/StatusLightExample';
 import { registerTrainingTools } from './mcp/trainingTools';
 import { registerTaskTools } from './mcp/taskTools';
 import { registerSlicerTools } from './mcp/slicerTools';
@@ -182,6 +184,7 @@ export interface McpContext {
   extensions?: ExtensionService;
   /** The robot's AI models and the hub they can be taken from (brief 220). */
   models?: ModelService;
+  statusLightExample?: StatusLightExample;
   modelHub?: ModelHub;
   modelTrials?: ModelTrials;
   policyPlayer?: PolicyPlayer;
@@ -315,6 +318,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerNetTools(tool, ctx, run);
   registerFirmwareFileTools(tool, ctx, run);
   if (ctx.models) registerAiTools(tool, ctx, ctx.models, ctx.modelHub, run, ctx.modelTrials, ctx.policyPlayer);
+  if (ctx.statusLightExample) registerAiExampleTools(tool, ctx.statusLightExample);
   if (ctx.training) registerTrainingTools(tool, ctx, ctx.training);
   if (ctx.tasks) registerTaskTools(tool, ctx, ctx.tasks);
   registerLanguageTools(tool, ctx, run);
