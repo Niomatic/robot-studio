@@ -2913,6 +2913,19 @@ Added by the owner on 2026-11-21 (clarifying the model catalog):
      and masking individual pixels. Opening Hugging Face shows the most downloaded
      models for the selected task automatically, with optional search by model name.
 
+Added by the owner on 2026-11-21 (the lifecycle of a model in AI):
+
+244. **Show how every robot AI model goes from preparation to a monitored deployment.**
+     Use a flowchart and animation to explain training or import, optimization,
+     destination choice, deployment, testing and monitoring. Check which onboard
+     boards can run the model and evaluate performance on the selected target.
+     Support an onboard runtime, a personal computer reached over Wi-Fi and a cloud
+     service reached by API, with steps appropriate to each. Show the active version,
+     deployment date, last check and whether it is running. Agents report progress
+     and results from their work with the chosen kit. Offer image and voice tests for
+     supported models and show samples of operational status. Keep the design review
+     before implementation (brief 239).
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -4388,6 +4401,10 @@ On approving the AI workspace design (2026-11-21, brief 239):
 On explaining models and tasks in Add Model (2026-11-21, brief 243):
 
 > ببین تو طراحی این قسمت، عملاً ما زیاد نمی‌فهمیم. مثلاً چیزی که اومده، مثلاً مدلی که هست اصلاً چی هست، چی کار می‌کنه. این اصلاً مشخص نیست. بعلاوه این‌که در قسمت مثلا ریکامندر و اینا دیگه. بعلاوه این‌که مثلاً تو قسمت سرچ هگینگ فیس، خب قاعدتاً باید همون اولی چیزهایی هدف اون تاپ مدل‌ها رو سرچ کنه بیاره دیگه. بعد برای تسک‌ها باید آیکن داشته باشه، یک لیستی که باز می‌شه، یک آیکنی، ایمیجی بغلش باشه نشون بده چیه، یعنی چی اصلاً. Segmentation چیه، Image Classification چیه، اینا رو بتونه بفهمه. و اینا رو می‌خوام رعایت بکنی.
+
+On the AI model lifecycle and its deployment destinations (2026-11-21, brief 244):
+
+> در کل این مدلهای AIی که برای روبات طراحی میشه، باید یک flowchart و animation اینا هم داشته باشه که کاربر بفهمه که هر کدومش چه کاری انجام می‌ده، مثلا مراحل چیه. ببین AIها خب یک مرحله دارند که بحث training و آماده‌سازی مدله و optimize کردن و ایناش. بعد باید این مدل تصمیم گرفته بشه کجا deploy میشه. آیا onboard روی خود روبات deploy میشه؟ خب احتیاج به یک بوردی، بعد شناسایی بشه چه بوردی توانایی اجرایش رو داره و ارزیابی هم بکنه که مثلا با چه سرعت و performance می‌تونه کار رو انجام بده. یا این‌که نه، این روی یک دونه سرور اجرا بشه. حالا اون سرور می‌تونه کامپیوتر شخصیش باشه که از طریق Wi‑Fi به روباتش وصله، یا نه یک سروری روی کلاودی چیزی باشه و اونجاست برنامه run میشه، این از طریق API بسته میشه و process رو انجام میده. و مرحله deploy کردنه دیگه، حالا روی سرور و کامپیوتر اینا که یک مرحله، یک نوع deploy داره. توی حالت onboard هم خب یک مدل deploy دیگه، یک فرایند deploy دیگه داره که خب یک بخشی visual و نمایش status و اینا رو در همین بخش AI داریم براش. یک سری کاراش هم قاعدتاً توسط AI متناسب با اون کیت و انتخابی که کرده انجام میشه و خب AI باید اینجا statusها و وضعیت رو update کنه که مشخص بشه مثلا اون مدل وضعیتش چیه، چه ورژنی deploy شده، کی deploy شده، مثلا داره کار می‌کنه یا نمی‌کنه. حتی شاید گزینه‌هایی مثل test بخواد داشته باشه. یعنی مثلا کاربر بخواد روی همین کامپیوتر، مثلا حالا مربوط به voice voice یا تصویری، چیزی مثلا بفرسته و ببینه که نتیجهش چی هستش. قاعدتاً و مخصوصاً برای جاهایی که deploy کردن externalه. برای حالت internal شاید اصلاً و همین‌طور monitoring بخواد، یعنی شاید لازم داشته باشه کاربر که مثلا اطلاعات و اینها رو مثلاً sampling بکنه بگیره. کارهای این شکلی باید قابلیتهاش باشه توی این صفحهی تب AI مربوط به روبات.
 
 ---
 
