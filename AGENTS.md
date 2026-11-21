@@ -2904,6 +2904,15 @@ Added by the owner on 2026-11-21 (animated manufacturing guides):
      guides through MCP and assign one to the relevant making step, or provide a
      custom illustrated guide through the same route.
 
+Added by the owner on 2026-11-21 (clarifying the model catalog):
+
+243. **Explain the work each AI model does before the user selects it.** Show a plain
+     description in Recommended and in Hugging Face results, with an example input and
+     output visible in the model details. Give each task its own icon and explanation in
+     the picker, including the difference between tagging a whole image, drawing boxes,
+     and masking individual pixels. Opening Hugging Face shows the most downloaded
+     models for the selected task automatically, with optional search by model name.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -4375,6 +4384,10 @@ On a visual home and guided flows for the AI place (2026-11-21, brief 239):
 On approving the AI workspace design (2026-11-21, brief 239):
 
 > خب اوکیه، همین طرح رو پیاده کن. از ویزارد Add Model و نمونهٔ واقعی و آفلاین تشخیص چراغ شروع کن، بعد Train رو هم طبق طرح بساز و هر دو مسیر رو توی خود برنامه تست کن.
+
+On explaining models and tasks in Add Model (2026-11-21, brief 243):
+
+> ببین تو طراحی این قسمت، عملاً ما زیاد نمی‌فهمیم. مثلاً چیزی که اومده، مثلاً مدلی که هست اصلاً چی هست، چی کار می‌کنه. این اصلاً مشخص نیست. بعلاوه این‌که در قسمت مثلا ریکامندر و اینا دیگه. بعلاوه این‌که مثلاً تو قسمت سرچ هگینگ فیس، خب قاعدتاً باید همون اولی چیزهایی هدف اون تاپ مدل‌ها رو سرچ کنه بیاره دیگه. بعد برای تسک‌ها باید آیکن داشته باشه، یک لیستی که باز می‌شه، یک آیکنی، ایمیجی بغلش باشه نشون بده چیه، یعنی چی اصلاً. Segmentation چیه، Image Classification چیه، اینا رو بتونه بفهمه. و اینا رو می‌خوام رعایت بکنی.
 
 ---
 
