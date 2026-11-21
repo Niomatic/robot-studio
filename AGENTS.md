@@ -2962,6 +2962,15 @@ Added by the owner on 2026-11-21 (real Wi-Fi inference offload):
      prediction. Verify deployment, the live API test and monitoring through the
      application.
 
+Added by the owner on 2026-11-21 (AI Overview structure and model entry):
+
+256. **Make AI Overview fit the window like Build and give each path a clear entry.**
+     Start with a general animated SVG introduction to AI capabilities, then put the
+     four capabilities and direct file import in a separate Add model section.
+     Import opens the file form directly. Give Training a small text link to the
+     existing page. The Models branch of the left hierarchy opens project models
+     and the Add model wizard directly.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -4459,6 +4468,10 @@ On the animated AI Overview and inference destinations (2026-11-21, brief 251):
 On implementing real Wi-Fi offload to the user's computer (2026-11-21, brief 252):
 
 > خب حالا Offload واقعی رو هم پیاده کن. از همون نمونهٔ تشخیص چراغ شروع کن که کامپیوتر نقش سرور رو داشته باشه و ربات از طریق Wi‑Fi با API نتیجه بگیره. کل مسیر Deploy، تست و پایش رو هم توی خود برنامه امتحان کن.
+
+On matching Build and simplifying entry points in AI Overview (2026-11-21, brief 256):
+
+> ببین الان توی این بخش مربوط به overview AI، اولاً این اصلاً ویندوزش extend می‌شه، مثل مثلاً بخش Build، و یک ارزش محدودی داره در حالی که اصلاً بخش Build رو نگاه کن، چی شکلیه. اینجا باید تقریباً همون ساختار رو داشته باشه. و یه‌کم مرتب‌تر کن ساختار رو، بعد Give Your Robot a New AI Capability، این باید یک‌کم ساختار عمومی‌تری داشته باشه. حالا مثلاً ویژن، نمی‌دونم، voice، هر چیزی که هست، و یک‌کم هم animation SVG داشته باشه این عکسهی که گذاشتی دیگه، که یک‌کم جذابیت داشته باشه. بعد این پایینش تفکیک کن، مثلاً بنویس که حالا مثلاً Add Model، بعد این پایین این چهار تا گزینه هست که انتخاب می‌کنه. گزینه Import Files هم با مثلاً باید به عنوان یک گزینه باشه، یه جوری باشه که خیلی سرترتیب باشه دیگه. مثلاً توی، نمی‌دونم چرا، مثلاً اینجا هم Import Files و هم این چهار تا، از Import Files رو بعد می‌زنی، بعد اون چهار تا... اصلاً فلوش درست نیست. این رو مرتب بکن. بخش Explore Training و نمی‌دونم اینجور چیزها هم به صورت یک نوشتهی لینک بذار که روش می‌زنه مثلاً بره توی تب Training، چون سمت چپ Training هست دیگه عملاً. بعد ساختار hierarchy و اینا رو بذار، مثلاً Models هست، hierarchy زیرش، مدل‌ها باشه، یا مدلی Add هستش که روش بتونه کلیک بکنه و بره توی، در حقیقت مدله.
 
 ---
 
