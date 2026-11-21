@@ -65,6 +65,7 @@ export const aiModelSummary = (p: Project, m: AiModel): Result => ({
   ...(m.parameters !== undefined ? { parameters: parametersText(m.parameters) } : {}),
   from: originText(m.origin),
   ...(m.runsOn ? { runsOn: m.runsOn, runsOnName: p.parts.find((part) => part.id === m.runsOn)?.name } : {}),
+  ...(m.destination ? { destination: m.destination } : {}),
   ...(m.wiring ? { wiring: `${m.wiring.writer ?? m.wiring.source}: ${wiredJoints(m.wiring).length} joints, ${m.wiring.rate_Hz} calls a second` } : {}),
   ...(m.trial ? { triedHere: triedHereText(m) } : {}),
 });

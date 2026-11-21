@@ -73,6 +73,8 @@ export interface AiModel {
   /** A policy's wiring, read from the description its exporter wrote beside it (core/ai/wiring.ts): what each input and output is, the joints in order, how often it is called. */
   wiring?: PolicyWiring;
   // ── where it runs ──
+  /** Selected deployment destination. If absent, the lifecycle opens on This computer. */
+  destination?: string;
   /** The computer of the robot it runs on: a part that is programmable or carries a compute profile. */
   runsOn?: string;
   needs?: ModelNeeds;

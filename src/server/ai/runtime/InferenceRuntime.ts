@@ -18,6 +18,8 @@ export interface InferenceSession {
   readonly outputs: string[];
   /** One call: every input's numbers by its name, row by row; every output's numbers by its name. */
   run(feeds: Record<string, number[]>): Promise<Record<string, number[]>>;
+  /** Whether this runtime still owns a reachable process. */
+  alive?(): boolean;
   close(): void;
 }
 
@@ -35,5 +37,5 @@ export interface InferenceRuntime {
   state(): RuntimeState;
   run(file: string, spec: TrialSpec, opts?: { signal?: AbortSignal; onProgress?: (progress: TrialProgress) => void }): Promise<TrialRun>;
   /** Loads the model and keeps it, for calling it step by step. */
-  open(file: string): Promise<InferenceSession>;
+  open(file: string, opts?: { signal?: AbortSignal }): Promise<InferenceSession>;
 }

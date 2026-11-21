@@ -156,6 +156,7 @@ export function packProject({ project, library, generator }: PackInput): Package
   // ── AI models (brief 220): what each is and where it runs, and its files as they are on disk ──
   const aiModels = (Array.isArray(loose.aiModels) ? loose.aiModels : []) as AiModel[];
   keys('ai/models.json', 'ai', 'AI models', ['aiModels'], count(aiModels.length, 'model'));
+  keys('ai/destinations.json', 'ai', 'AI destinations', ['aiDestinations'], count(Array.isArray(loose.aiDestinations) ? loose.aiDestinations.length : 0, 'destination'));
   // Training runs: the record of each. Its log and what its trainer wrote stay in ai/runs/<id>/ on the computer that ran it.
   keys('ai/runs.json', 'ai', 'Training runs', ['aiRuns'], count(Array.isArray(loose.aiRuns) ? loose.aiRuns.length : 0, 'run'));
   for (const m of aiModels) for (const file of m.files) add({ path: modelPath(m.id, file.path), holds: 'file', kind: 'model-file', title: file.path.slice(file.path.lastIndexOf('/') + 1), id: m.id });

@@ -5,6 +5,8 @@ import { isStatusLightExample } from '@core/ai/statusLight';
 import type { AiModel, AiTask } from '@core/ai/types';
 import { useApp, useLookup } from '@/state/store';
 import { modelStages, type ModelFinding } from '../aiModel';
+import { LifecyclePanel } from '../lifecycle/LifecyclePanel';
+import { StatusLightWalkthrough } from '../lifecycle/StatusLightWalkthrough';
 import { TaskTile } from '../TaskIcon';
 import type { Models } from '../useModels';
 import { InCode } from './InCode';
@@ -15,7 +17,10 @@ import { RunsOn } from './RunsOn';
 import { StatusLightTest } from './StatusLightTest';
 import { TryIt } from './TryIt';
 
-const tabs = [{ id: 'test', label: 'Test' }, { id: 'robot', label: 'Use on robot' }, { id: 'details', label: 'Details' }] as const;
+const tabs = [
+  { id: 'story', label: 'How it works' }, { id: 'lifecycle', label: 'Lifecycle & deployment' },
+  { id: 'test', label: 'Test' }, { id: 'robot', label: 'Use on robot' }, { id: 'details', label: 'Details' },
+] as const;
 
 function Saved({ value, onSave, area = false }: { value: string; onSave(value: string): void; area?: boolean }) {
   const [draft, setDraft] = useState(value);
@@ -31,10 +36,11 @@ function Saved({ value, onSave, area = false }: { value: string; onSave(value: s
 }
 
 export function ModelSheet({ model, findings, tools }: { model: AiModel; findings: ModelFinding[]; tools: Models }) {
-  const [tab, setTab] = useState<(typeof tabs)[number]['id']>('test');
+  const sample = isStatusLightExample(model);
+  const [selected, setTab] = useState<(typeof tabs)[number]['id']>(sample ? 'story' : 'test');
+  const tab = selected === 'story' && !sample ? 'test' : selected;
   const project = useApp((s) => s.project)!;
   const lookup = useLookup();
-  const sample = isStatusLightExample(model);
   const stages = modelStages(project, lookup, model, findings, tools.runtimes?.filter((r) => r.installed).flatMap((r) => r.formats));
   const facts = [
     { label: 'Format', value: AI_FORMAT_INFO[model.format].label, note: model.opset !== undefined ? 'opset ' + model.opset : model.architecture },
@@ -55,10 +61,13 @@ export function ModelSheet({ model, findings, tools }: { model: AiModel; finding
         </div>
       </header>
       <div className="ai-model-tabs" role="group" aria-label="Model sections">
-        {tabs.map(({ id, label }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+        {tabs.filter(({ id }) => id !== 'story' || sample).map(({ id, label }) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
       </div>
 
       {findings.map((finding, i) => <p key={i} className={'ai-finding ' + finding.severity}><AlertTriangle size={15} aria-hidden />{finding.message}</p>)}
+
+      {tab === 'story' && <StatusLightWalkthrough model={model} tools={tools} onDeployment={() => setTab('lifecycle')} />}
+      {tab === 'lifecycle' && <LifecyclePanel model={model} tools={tools} />}
 
       <div className="ai-model-panel" hidden={tab !== 'test'}>
         {sample ? <StatusLightTest model={model} tools={tools} onAssign={() => setTab('robot')} /> : (

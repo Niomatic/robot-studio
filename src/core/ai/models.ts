@@ -207,6 +207,7 @@ export function normalizeAiModel(raw: unknown): AiModel {
     ...text('architecture', 80),
     ...(Array.isArray(missing) && missing.length ? { missing: missing as string[] } : {}),
     ...(wiring ? { wiring } : {}),
+    ...(typeof m.destination === 'string' && m.destination.length > 0 && m.destination.length <= 64 ? { destination: m.destination } : {}),
     ...text('runsOn', 80),
     ...(needs ? { needs } : {}),
     ...(trial ? { trial } : {}),

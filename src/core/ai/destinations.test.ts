@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { applyCommand, type Command } from '../commands';
+import { scopeOfCommand } from '../history';
+import { packProject, toJson, readManifest, unpackProject } from '../package';
+import { createProject, normalizeProject } from '../project';
+import {
+  LOCAL_AI_DESTINATION_ID, MAX_AI_DESTINATIONS, aiDestinationOf, checkedAiDestination,
+  isLocalAiDestination, listAiDestinations, selectedAiDestination, type AiDestination,
+} from './destinations';
+import { aiModelOf } from './models';
+
+const WORKSTATION: AiDestination = {
+  id: 'vision-computer', name: 'Vision computer', kind: 'workstation', access: 'local',
+  runtime: 'ONNX Runtime', platform: 'Windows x64', formats: ['onnx'],
+};
+const ENDPOINT: AiDestination = {
+  id: 'cloud-camera', name: 'Cloud camera', kind: 'api', access: 'declared',
+  runtime: 'Inference API', address: 'https://models.example.test/v1/infer', transport: 'HTTPS',
+};
+const lookup = () => undefined;
+const model = (): ReturnType<typeof applyCommand> => applyCommand(createProject('Vision robot'), {
+  type: 'ai.model.set', id: 'vision', name: 'Vision', task: 'vision', format: 'onnx',
+  origin: { kind: 'file' }, files: [{ path: 'vision.onnx', bytes: 1 }], main: 'vision.onnx',
+}, lookup);
+
+describe('AI deployment destinations', () => {
+  it('uses This computer for old projects and classifies local eligibility strictly', () => {
+    const { project } = model();
+    expect(project.aiDestinations).toBeUndefined();
+    expect(listAiDestinations(project)).toEqual([{
+      id: LOCAL_AI_DESTINATION_ID, name: 'This computer', kind: 'workstation', access: 'local', runtime: 'ONNX Runtime', formats: ['onnx'],
+    }]);
+    expect(selectedAiDestination(project, aiModelOf(project, 'vision')).id).toBe(LOCAL_AI_DESTINATION_ID);
+    expect(isLocalAiDestination(WORKSTATION)).toBe(true);
+    expect(isLocalAiDestination({ ...WORKSTATION, access: 'declared' })).toBe(false);
+    expect(isLocalAiDestination({ ...WORKSTATION, address: '127.0.0.1' })).toBe(false);
+    expect(isLocalAiDestination({ ...WORKSTATION, kind: 'board' })).toBe(false);
+  });
+
+  it('validates declarations without embedding credentials or confusing a remote host with this computer', () => {
+    expect(checkedAiDestination(ENDPOINT)).toEqual(ENDPOINT);
+    expect(() => checkedAiDestination({ ...ENDPOINT, address: 'https://user:secret@models.example.test/infer' })).toThrow(/cannot contain credentials/);
+    expect(() => checkedAiDestination({ ...ENDPOINT, address: 'https://models.example.test/infer?key=secret' })).toThrow(/query parameters/);
+    expect(() => checkedAiDestination({ ...WORKSTATION, address: 'workstation.lan' })).toThrow(/cannot specify an address/);
+    expect(() => checkedAiDestination({ ...WORKSTATION, kind: 'board' })).toThrow(/Local access is for a workstation/);
+    expect(() => checkedAiDestination({ ...WORKSTATION, id: LOCAL_AI_DESTINATION_ID })).toThrow(/built-in/);
+    expect(() => checkedAiDestination({ ...WORKSTATION, name: 'Office\nPC' })).toThrow(/plain text/);
+    expect(() => checkedAiDestination({ ...WORKSTATION, formats: ['unknown'] })).toThrow(/supported format names/);
+  });
+
+  it('updates and selects an identity, then saves and reloads it with the model', () => {
+    let { project } = model();
+    const run = (command: Command) => { project = applyCommand(project, command, lookup).project; };
+    run({ type: 'ai.destination.set', destination: ENDPOINT });
+    const select = { type: 'ai.destination.select', model: 'Vision', destination: ENDPOINT.id } as const;
+    expect(scopeOfCommand(select)).toBe('ai');
+    run(select);
+    run({ type: 'ai.destination.set', destination: { ...ENDPOINT, name: 'Vision service' } });
+    run({ type: 'ai.model.set', id: 'vision', description: 'Colour check' });
+    expect(aiModelOf(project, 'vision')).toMatchObject({ destination: ENDPOINT.id, description: 'Colour check' });
+    expect(aiModelOf(project, 'vision').runsOn).toBeUndefined();
+    expect(selectedAiDestination(project, aiModelOf(project, 'vision')).name).toBe('Vision service');
+    expect(() => run({ ...select, destination: 'unknown' })).toThrow(/defined in this project/);
+    expect(() => run({ type: 'ai.destination.set', destination: { ...ENDPOINT, id: 'second', name: 'Vision service' } })).toThrow(/already uses that name/);
+    const pkg = packProject({ project, library: [], generator: 'test' });
+    expect(pkg.manifest.files).toContainEqual(expect.objectContaining({ path: 'ai/destinations.json', kind: 'ai', holds: 'project' }));
+    const back = normalizeProject(unpackProject(readManifest(toJson(pkg.manifest)), (path) => pkg.texts[path]!).project);
+    expect(listAiDestinations(back)).toEqual(listAiDestinations(project));
+    expect(aiModelOf(back, 'vision').destination).toBe(ENDPOINT.id);
+    run({ ...select, destination: null });
+    expect(aiModelOf(project, 'vision').destination).toBeUndefined();
+  });
+
+  it('cleans invalid saved destinations without losing models and bounds the registry', () => {
+    const { project } = model();
+    const damaged = normalizeProject({
+      ...project,
+      aiModels: [{ ...project.aiModels![0], destination: 'missing' }],
+      aiDestinations: [ENDPOINT, { ...ENDPOINT }, { ...WORKSTATION, address: 'not-local.lan' }],
+    });
+    expect(listAiDestinations(damaged).map((target) => target.id)).toEqual([LOCAL_AI_DESTINATION_ID, ENDPOINT.id]);
+    expect(aiModelOf(damaged, 'vision').destination).toBeUndefined();
+    expect(() => aiDestinationOf(damaged, 'missing')).toThrow(/defined in this project/);
+    const full = normalizeProject({
+      ...project, aiDestinations: Array.from({ length: MAX_AI_DESTINATIONS }, (_, i) => ({
+        ...ENDPOINT, id: 'remote-' + i, name: 'Remote ' + i,
+      })),
+    });
+    expect(() => applyCommand(full, { type: 'ai.destination.set', destination: ENDPOINT }, lookup)).toThrow(/up to 64/);
+  });
+});

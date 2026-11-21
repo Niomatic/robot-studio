@@ -11,6 +11,7 @@ import type { ComputeProfile } from './compute';
 import type { TrainingRun } from './ai/training';
 import type { LearningTask } from './ai/tasks';
 import type { AiModel } from './ai/types';
+import type { AiDestination } from './ai/destinations';
 import type { Annotation } from './annotations';
 import type { DriveBase } from './drivebase';
 import type { ActuatorProfile } from './actuators';
@@ -820,6 +821,8 @@ export interface Project {
   extensions?: Extension[];
   /** The robot's AI models (brief 220): what the AI place makes and manages. Their files are on disk, in ai/models/<id>/. */
   aiModels?: AiModel[];
+  /** Deployment destinations defined in this project. The built-in local destination is always available. */
+  aiDestinations?: AiDestination[];
   /** The training runs of the project (package AI4): what each was started with, where it stands, its curves, the model it made. */
   aiRuns?: TrainingRun[];
   /** The learning tasks made from the robot (package AI5): what each is for and the files its trainer's add-on wrote, in ai/tasks/<id>/. */

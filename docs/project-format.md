@@ -423,6 +423,14 @@ exporter gave them) and the exporter's own `kind` —, `feedback` (an output's n
 of the values a fed-back input starts from). It is read again whenever the model is, never typed, and a reader that cannot read
 it drops it, never the model.
 
+`ai/destinations.json` stores the optional `aiDestinations` list. Each destination has a stable `id`, `name`,
+`kind` (`workstation`, `board`, `api` or `other`) and `access` (`local` or `declared`). Optional fields
+record the runtime, transport, platform, address and supported artifact formats. Local access is for a
+workstation on this computer without an address. A model's optional `destination` points to this registry
+and defaults to the built-in `this-computer`. Its `runsOn` board assignment still controls generated code.
+Verified deployment receipts, staged runtime copies and monitoring samples belong to the computer doing
+the deployment. These are outside the project package.
+
 `ai/runs.json` holds the project key `aiRuns`, a list of training runs (package AI4), at most 64. Each run: `id` (2–40 lowercase
 letters, digits or `-`; it names the run's folder `ai/runs/<id>/`), `name`, `trainer` (the id of the trainer that ran it: `script`, the
 app's own, or one an add-on brings, `isaac-lab`), `recipe` (the fields that trainer declares, each a string or a number), `status`

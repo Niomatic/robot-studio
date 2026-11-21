@@ -46,6 +46,9 @@ import { registerBuildTools } from './mcp/buildTools';
 import { registerAddonTools } from './mcp/addonTools';
 import { registerAiTools } from './mcp/aiTools';
 import { registerAiExampleTools } from './mcp/aiExampleTools';
+import { registerAiDestinationTools } from './mcp/aiDestinationTools';
+import { registerAiDeploymentTools } from './mcp/aiDeploymentTools';
+import type { AiDeploymentService } from './ai/deployment/DeploymentService';
 import type { StatusLightExample } from './ai/StatusLightExample';
 import { registerTrainingTools } from './mcp/trainingTools';
 import { registerTaskTools } from './mcp/taskTools';
@@ -132,6 +135,7 @@ export type ToolRegistrar = <S extends z.ZodRawShape>(
 ) => void;
 
 export interface McpContext {
+  aiDeployments?: AiDeploymentService;
   store: ProjectStore;
   versions?: ProjectVersioning;
   /** The person's own settings (brief 180); absent in tests that build a context without them — every setting then follows its default. */
@@ -325,6 +329,8 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerFirmwareFileTools(tool, ctx, run);
   if (ctx.models) registerAiTools(tool, ctx, ctx.models, ctx.modelHub, run, ctx.modelTrials, ctx.policyPlayer);
   if (ctx.statusLightExample) registerAiExampleTools(tool, ctx.statusLightExample);
+  registerAiDestinationTools(tool, ctx, run);
+  if (ctx.aiDeployments) registerAiDeploymentTools(tool, ctx, ctx.aiDeployments);
   if (ctx.training) registerTrainingTools(tool, ctx, ctx.training);
   if (ctx.tasks) registerTaskTools(tool, ctx, ctx.tasks);
   registerLanguageTools(tool, ctx, run);

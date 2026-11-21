@@ -2,6 +2,7 @@ import { PART_GROUPS, isPartGroup } from './groups';
 import { normalizeBoards } from './boards';
 import { normalizeExtensions, pruneExtensions } from './extensions';
 import { normalizeAiModels, pruneAiModels } from './ai/models';
+import { normalizeAiDestinations, pruneAiDestinations } from './ai/destinations';
 import { normalizeTrainingRuns } from './ai/training';
 import { normalizeLearningTasks } from './ai/tasks';
 import { normalizeAssemblySteps, pruneAssemblySteps } from './commands/assemblySteps';
@@ -355,6 +356,7 @@ export function normalizeProject(raw: any): Project {
   const base = createProject(typeof raw.name === 'string' ? raw.name : 'Untitled robot');
   const extensions = normalizeExtensions(raw.extensions);
   const aiModels = normalizeAiModels(raw.aiModels);
+  const aiDestinations = normalizeAiDestinations(raw.aiDestinations);
   const aiRuns = normalizeTrainingRuns(raw.aiRuns);
   const aiTasks = normalizeLearningTasks(raw.aiTasks);
   const assemblySteps = normalizeAssemblySteps(raw.assemblySteps);
@@ -374,6 +376,7 @@ export function normalizeProject(raw: any): Project {
     ...(Array.isArray(raw.connections) ? { connections: raw.connections.filter((c: any) => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.kind === 'string') } : {}),
     ...(extensions.length ? { extensions } : {}),
     ...(aiModels.length ? { aiModels } : {}),
+    ...(aiDestinations.length ? { aiDestinations } : {}),
     ...(aiRuns.length ? { aiRuns } : {}),
     ...(aiTasks.length ? { aiTasks } : {}),
     ...(assemblySteps.length ? { assemblySteps } : {}),
@@ -477,6 +480,7 @@ export function normalizeProject(raw: any): Project {
   normalizeSchematicWires(p);
   pruneExtensions(p);
   pruneAiModels(p);
+  pruneAiDestinations(p);
   pruneAssemblySteps(p);
   return p;
 }

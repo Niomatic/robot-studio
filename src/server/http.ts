@@ -56,6 +56,8 @@ import { ExtensionService } from './extensions/ExtensionService';
 import { ModelHub } from './ai/ModelHub';
 import { ModelService } from './ai/ModelService';
 import { StatusLightExample } from './ai/StatusLightExample';
+import { AiDeploymentService } from './ai/deployment/DeploymentService';
+import type { DeploymentRequest } from '@core/ai/deployment';
 import type { StatusLightSample } from '@core/ai/statusLight';
 import { ModelTrials } from './ai/runtime/ModelTrials';
 import { OnnxRuntime } from './ai/runtime/OnnxRuntime';
@@ -284,11 +286,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   mcpCtx.models = models;
   mcpCtx.modelHub = modelHub;
   // Trying a model on this computer (package AI3): each runtime a file, listed here.
-  const modelRuntimes = [new OnnxRuntime(opts.runtimesDir ?? join(process.cwd(), 'runtimes'))];
+  const onnx = new OnnxRuntime(opts.runtimesDir ?? join(process.cwd(), 'runtimes'));
+  const modelRuntimes = [onnx];
   const modelTrials = new ModelTrials(store, models, jobs, modelRuntimes);
   mcpCtx.modelTrials = modelTrials;
   const statusLightExample = new StatusLightExample(store, models, modelTrials);
   mcpCtx.statusLightExample = statusLightExample;
+  const deployments = new AiDeploymentService(store, models, onnx);
+  mcpCtx.aiDeployments = deployments;
   // A policy played on the robot in the studio's own physics, by the wiring its exporter wrote.
   const policyPlayer = new PolicyPlayer(store, models, jobs, modelRuntimes, (project, lookup) => physics.mjcf(project, lookup));
   mcpCtx.policyPlayer = policyPlayer;
@@ -419,7 +424,10 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
   });
 
-  store.on('project', (origin: string) => broadcast({ type: 'project', origin, ...store.state }));
+  store.on('project', (origin: string) => {
+    deployments.projectChanged();
+    broadcast({ type: 'project', origin, ...store.state });
+  });
   store.on('catalog', () => broadcast({ type: 'catalog', catalog: store.catalog, libraryErrors: store.libraryErrors }));
   libraries.on('change', () => broadcast({ type: 'libraries', libraries: libraries.state, data: libraries.data }));
   // Started here, once there is somebody to tell: a service made above starts nothing by itself.
@@ -477,6 +485,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   });
 
   const currentProject = (projectId?: string) => { if (projectId !== undefined && projectId !== store.project.id) throw new Error('The project changed before the PCB operation started. Retry on the current board.'); };
+  const deploymentTarget = (p: DeploymentRequest): [string, string] => {
+    if ((p?.projectId !== undefined && p.projectId !== store.project.id)
+      || (p?.projectPath !== undefined && p.projectPath !== store.filePath)) {
+      throw new Error('The project changed. Reopen the model in the current project.');
+    }
+    if (typeof p?.id !== 'string' || typeof p?.destinationId !== 'string') throw new Error('Choose a model and destination for the deployment.');
+    return [p.id, p.destinationId];
+  };
   /** A window by a name of its own, for what it is waiting for (the wires of the pose it shows). */
   const askers = new WeakMap<WebSocket, string>();
   let askerSeq = 0;
@@ -691,6 +707,14 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'ai.hub.download': (p: { repo: string; revision?: string; files?: string[]; id?: string; name?: string; task?: AiTask; runsOn?: string }) => modelHub.download({ ...p, repo: String(p?.repo) }, 'ui'),
     'ai.example.add': (p?: { name?: string }) => statusLightExample.add('ui', p?.name),
     'ai.example.run': (p: { id: string; sample: StatusLightSample }) => statusLightExample.run(String(p?.id), p?.sample, 'ui'),
+    'ai.deployment.state': (p: DeploymentRequest) => deployments.state(...deploymentTarget(p)),
+    'ai.deployment.deploy': (p: DeploymentRequest) => deployments.deploy(...deploymentTarget(p)),
+    'ai.deployment.test': (p: DeploymentRequest & { sample: StatusLightSample }) => deployments.test(...deploymentTarget(p), p.sample),
+    'ai.deployment.monitor': (p: DeploymentRequest & { enabled: boolean }) => {
+      if (typeof p?.enabled !== 'boolean') throw new Error('Choose whether to enable deployment sampling.');
+      return deployments.monitor(...deploymentTarget(p), p.enabled);
+    },
+    'ai.deployment.stop': (p: DeploymentRequest) => deployments.stop(...deploymentTarget(p)),
     'ai.model.remove': (p: { id: string; deleteFiles?: boolean }) => models.remove(String(p?.id), p?.deleteFiles === true, 'ui'),
     'ai.model.reread': (p: { id: string }) => models.reread(String(p?.id), 'ui'),
     // Trying a model here: what can run it, the last result of this session, and a run.
@@ -940,6 +964,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
         language.close();
         serial.close();
         runs.close();
+        deployments.close();
         store.flush();
         for (const ws of wss.clients) ws.terminate();
         wss.close();

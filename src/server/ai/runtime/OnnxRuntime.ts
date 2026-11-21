@@ -1,6 +1,6 @@
 import { fork, type ChildProcess } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, toNamespacedPath } from 'node:path';
 import type { RuntimeState, TrialSpec } from '@core/ai/trial';
 import type { AiFormat } from '@core/ai/types';
 import type { InferenceRuntime, InferenceSession, TrialProgress, TrialRun } from './InferenceRuntime';
@@ -43,11 +43,14 @@ export class OnnxRuntime implements InferenceRuntime {
     return fork(join(this.dir, 'run.mjs'), [], { execPath: process.execPath, execArgv: [], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], windowsHide: true });
   }
 
-  open(file: string): Promise<InferenceSession> {
+  open(file: string, opts?: { signal?: AbortSignal }): Promise<InferenceSession> {
     const state = this.state();
     if (!state.installed) return Promise.reject(new Error(state.problem));
+    const stopped = () => Object.assign(new Error('Loading the model was stopped.'), { name: 'AbortError' });
+    if (opts?.signal?.aborted) return Promise.reject(stopped());
     return new Promise<InferenceSession>((resolve, reject) => {
       const child = this.start();
+      child.stderr?.resume();
       const waiting = new Map<number, { done(outputs: Record<string, number[]>): void; fail(error: Error): void }>();
       let seq = 0;
       let opened = false;
@@ -55,16 +58,21 @@ export class OnnxRuntime implements InferenceRuntime {
       const end = (error: Error): void => {
         gone ??= error;
         clearTimeout(timer);
+        opts?.signal?.removeEventListener('abort', stop);
         if (child.exitCode === null) child.kill();
         for (const call of waiting.values()) call.fail(gone);
         waiting.clear();
         if (!opened) reject(gone);
       };
       const timer = setTimeout(() => end(new Error(`The model had not loaded after ${OPEN_TIMEOUT_MS / 1000} s.`)), OPEN_TIMEOUT_MS);
+      const stop = (): void => end(stopped());
+      opts?.signal?.addEventListener('abort', stop, { once: true });
       child.on('message', (message: { type: string; id?: number; inputs?: InferenceSession['inputs']; outputs?: unknown; message?: string }) => {
+        if (gone) return;
         if (message.type === 'opened') {
           opened = true;
           clearTimeout(timer);
+          opts?.signal?.removeEventListener('abort', stop);
           resolve({
             inputs: message.inputs ?? [],
             outputs: (message.outputs as string[]) ?? [],
@@ -74,6 +82,7 @@ export class OnnxRuntime implements InferenceRuntime {
                 waiting.set(++seq, { done, fail });
                 child.send({ op: 'run', id: seq, feeds });
               }),
+            alive: () => !gone && child.connected,
             close: () => end(new Error('The model was closed.')),
           });
         } else if (message.type === 'ran' || message.type === 'failed') {
@@ -85,7 +94,8 @@ export class OnnxRuntime implements InferenceRuntime {
       });
       child.on('error', (error) => end(new Error(`ONNX Runtime could not be started: ${error.message}`)));
       child.on('exit', (code, signal) => end(new Error(`ONNX Runtime stopped while it ran the model (${signal ?? `exit code ${code}`}): the model brought it down.`)));
-      child.send({ op: 'open', file, threads: 1 });
+      if (opts?.signal?.aborted) stop();
+      else child.send({ op: 'open', file: file.length >= 260 ? toNamespacedPath(file) : file, threads: 1 });
     });
   }
 

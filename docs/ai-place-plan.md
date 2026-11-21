@@ -242,3 +242,29 @@ and selected while target compatibility, speed, deployed version and health stil
    pass. For the cloud path, verify an explicitly configured endpoint first and add managed deployment through
    its provider adapter. Keep the Studio MCP listener local. Check a wrong revision, an unreachable endpoint,
    a stopped sampling session and both supported test adapters before calling these paths ready.
+
+### Local deployment of the status-light example
+
+The owner approved the design and started with deployment on this computer. In the AI model sheet,
+How it works follows the two bundled images through the illustrated steps and runs the selected input
+with the local CPU runtime. Lifecycle & deployment shows the artifact, target and runtime state using the
+same project data as the agent tools. Model testing, board assignment and the generated reference remain
+available from the model sheet.
+
+An address-free local workstation can deploy the exact bundled ONNX artifact. Deployment checks SHA-256,
+stages a content-addressed copy and opens it in a supervised ONNX process. It tests both reference images
+before activation. The deployed test uses that running process and labels its version and response time.
+The status panel keeps the version, deployed time and last successful verification. Sampling can be started
+and stopped. It records bounded response times and errors from reference inputs. The deployment stops on
+project close and its receipt remains available on this computer.
+
+The destination tools `list_ai_destinations`, `define_ai_destination` and `select_ai_destination`
+use the same commands and records as the AI sheet. Agents can also read, deploy, test, sample and stop
+through the deployment tools. An agent's deployment uses the app's deployment approval. Board, API and
+other host definitions can be saved and selected. Their transport and runtime adapters are later delivery
+steps. Performance samples are round trips to the local runtime process.
+
+The isolated Windows app check defined and selected a workstation over MCP, staged its actual ONNX
+artifact, tested both colours from the model sheet, sampled timings and stopped the deployment. It
+then exercised an agent's deployment approval in the app. Service tests also cover a failed candidate
+leaving a prior release active, project changes, checksum mismatch and receipt recovery after restart.
