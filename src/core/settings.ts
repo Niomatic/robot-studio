@@ -1,3 +1,5 @@
+import { isPythonEnvironmentId, PYTHON_ENVIRONMENT_SETTING } from './pythonEnvironment';
+
 /**
  * The settings of the studio (brief 180): what a person sets once and every project then follows — how wide the snap
  * steps of the robot are, which pins a schematic opens with, the units of a new board, the editor's font — and what a
@@ -34,6 +36,7 @@ export const SETTING_DEFAULTS = {
   'code.wordWrap': false,
   'code.minimap': false,
   'code.parameterHints': true,
+  [PYTHON_ENVIRONMENT_SETTING]: '',
   'build.folder': '',
 };
 
@@ -59,7 +62,8 @@ export type SettingDef =
   | (Base<SettingKey> & { kind: 'choice'; choices: SettingChoice[] })
   | (Base<SettingKey> & { kind: 'number'; min: number; max: number; step: number; unit: string; presets: number[] })
   | (Base<SettingKey> & { kind: 'switch' })
-  | (Base<SettingKey> & { kind: 'folder' });
+  | (Base<SettingKey> & { kind: 'folder' })
+  | (Base<SettingKey> & { kind: 'environment'; project: true });
 
 /** What each setting is, in the order its page shows it. */
 export const SETTINGS: SettingDef[] = [
@@ -79,6 +83,7 @@ export const SETTINGS: SettingDef[] = [
   { key: 'code.wordWrap', section: 'code', group: 'Editor', label: 'Wrap long lines', detail: 'A line longer than the editor continues on the next row instead of running off the right.', scope: 'user', kind: 'switch' },
   { key: 'code.minimap', section: 'code', group: 'Editor', label: 'Minimap', detail: 'A small picture of the whole file at the right edge of the editor.', scope: 'user', kind: 'switch' },
   { key: 'code.parameterHints', section: 'code', group: 'Editor', label: 'Parameter names in calls', detail: 'clangd writes the name of each parameter before the value it is given: pwm.setPWM(channel: 3, …).', scope: 'user', kind: 'switch' },
+  { key: PYTHON_ENVIRONMENT_SETTING, section: 'code', group: 'Runtime', label: 'Python environment', detail: 'A shared Python environment ID from Settings → Environments. Clear it to use System Python.', scope: 'machine', kind: 'environment', project: true },
   { key: 'build.folder', section: 'build', group: 'Files', label: 'Where the build is written', detail: 'Export all writes a folder for each robot inside this one. Choosing another in Build is for that session.', scope: 'machine', kind: 'folder' },
 ];
 
@@ -101,6 +106,10 @@ export function checkSetting(key: string, value: unknown): SettingValue {
     if (typeof value !== 'boolean') throw new Error(`${key} is true or false.`);
     return value;
   }
+  if (def.kind === 'environment') {
+    if (value !== '' && !isPythonEnvironmentId(value)) throw new Error(`${key} takes a Python environment ID from Settings → Environments, or "" for System Python.`);
+    return value;
+  }
   // A folder: an absolute path, or '' for the app's own place. Whether it exists is the server's to check.
   if (typeof value !== 'string' || value.length > 1024 || (value !== '' && !/^([a-zA-Z]:[\\/]|[\\/])/.test(value))) throw new Error(`${key} is the full path of a folder, or "" for the app's own folder.`);
   return value;
@@ -117,6 +126,7 @@ export function checkSettingsPatch(patch: unknown, project: boolean): Record<str
     const def = settingDef(key);
     if (!def) throw new Error(`There is no setting "${key}". The settings are: ${SETTINGS.map((d) => d.key).join(', ')}.`);
     if (project && !def.project) throw new Error(`${key} is the person's own, not a project's: set it for all projects. Settings a project may set: ${SETTINGS.filter((d) => d.project).map((d) => d.key).join(', ')}.`);
+    if (!project && def.kind === 'environment') throw new Error(`${key} is set by each project. Set it with project scope.`);
     out[key] = value === null ? null : checkSetting(key, value);
   }
   return out;
@@ -128,7 +138,7 @@ export function normalizeSettings(raw: unknown, project = false): SettingValues 
   const out: Record<string, SettingValue> = {};
   for (const [key, value] of Object.entries(raw)) {
     const def = settingDef(key);
-    if (!def || (project && !def.project)) continue;
+    if (!def || (project ? !def.project : def.kind === 'environment')) continue;
     try {
       out[key] = checkSetting(key, value);
     } catch {
@@ -165,6 +175,7 @@ export function settingText(key: SettingKey, value: SettingValue): string {
   if (def.kind === 'choice') return def.choices.find((choice) => choice.value === value)?.label ?? String(value);
   if (def.kind === 'number') return `${value}${def.unit === '°' ? '°' : ` ${def.unit}`}`;
   if (def.kind === 'switch') return value ? 'On' : 'Off';
+  if (def.kind === 'environment') return value === '' ? 'System Python' : String(value);
   return value === '' ? "The app's exports folder" : String(value);
 }
 

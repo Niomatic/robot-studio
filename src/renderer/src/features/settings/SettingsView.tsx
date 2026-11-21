@@ -1,21 +1,21 @@
 import { Settings as Gear, X } from 'lucide-react';
 import { useState } from 'react';
-import { SETTINGS } from '@core/settings';
 import { AgentConnection } from '@/features/agent/McpDialog';
 import { WorkshopBody } from '@/features/build/workshop/WorkshopDialog';
 import { AddonsBody } from '@/features/addons/AddonsBody';
 import { LibrariesBody } from '@/features/libraries/LibrariesDialog';
 import { useApp, type SettingsPage } from '@/state/store';
 import { AppearanceBlock, BuildFolderBlock, CodePreview, RobotViewBlock } from './blocks';
+import { EnvironmentsPage } from './EnvironmentsPage';
 import { SettingRow, type SettingsScope } from './SettingRow';
-import { CONNECTED_PAGES, PLACE_PAGES, isSection, pageGroups, pageHasProjectSettings, pageInfo, type PageInfo } from './settingsPages';
+import { CONNECTED_PAGES, PLACE_PAGES, isSection, pageGroups, pageHasProjectSettings, pageInfo, rowSettings, type PageInfo } from './settingsPages';
 import { ToolsPage } from './ToolsPage';
 import './settings.css';
 
 /** One page in the list on the left, with how many of its settings differ from their default. */
 function NavItem({ page, active, onOpen }: { page: PageInfo; active: boolean; onOpen(): void }) {
-  const changed = useApp((s) => SETTINGS.filter((def) => def.section === page.id && s.settings[def.key] !== undefined).length);
-  const own = useApp((s) => SETTINGS.some((def) => def.section === page.id && def.project && s.project?.preferences?.[def.key] !== undefined));
+  const changed = useApp((s) => rowSettings.filter((def) => def.section === page.id && s.settings[def.key] !== undefined).length);
+  const own = useApp((s) => rowSettings.some((def) => def.section === page.id && def.project && s.project?.preferences?.[def.key] !== undefined));
   const Icon = page.icon;
   return (
     <button className={`settings-nav-item ${active ? 'active' : ''}`} onClick={onOpen} title={page.about}>
@@ -113,6 +113,7 @@ export function SettingsView() {
           {isSection(page) && <SectionPage page={page} scope={shownScope} onScope={setScope} />}
           {page === 'workshop' && <section className="set-group workshop-host"><WorkshopBody /></section>}
           {page === 'agents' && <section className="set-group connected"><AgentConnection /></section>}
+          {page === 'environments' && <EnvironmentsPage />}
           {page === 'tools' && <ToolsPage />}
           {page === 'libraries' && <section className="set-group connected"><LibrariesBody /></section>}
           {page === 'addons' && <section className="set-group connected"><AddonsBody /></section>}

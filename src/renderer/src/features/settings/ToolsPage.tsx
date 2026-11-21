@@ -1,6 +1,6 @@
 import { CircleCheck, CircleDashed, Cpu, Download, FileCode2, RefreshCw, Route, Terminal, Waypoints } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import type { PythonInterpreterInfo } from '@core/protocol';
+import type { SystemInterpreters } from '@/state/pythonEnvironments';
 import { request, useApp } from '@/state/store';
 
 interface Found { available: boolean; path?: string; version?: string; error?: string }
@@ -35,17 +35,18 @@ function ToolCard({ icon, name, does, found, children }: { icon: ReactNode; name
  */
 export function ToolsPage() {
   const toolchain = useApp((s) => s.firmware?.toolchain ?? null);
+  const openSettings = useApp((s) => s.openSettings);
   const [kicad, setKicad] = useState<Found | null>(null);
   const [router, setRouter] = useState<Found | null>(null);
   const [clangd, setClangd] = useState<Found | null>(null);
-  const [python, setPython] = useState<{ list: PythonInterpreterInfo[]; chosen: PythonInterpreterInfo | null } | null>(null);
+  const [python, setPython] = useState<SystemInterpreters | null>(null);
   const [busy, setBusy] = useState(false);
 
   const look = (refresh = false) => {
     void request<Found>('kicad.status').then((s) => setKicad(s ?? { available: false }));
     void request<Found>('pcb.native.status').then((s) => setRouter(s ?? { available: false }));
     void request<Found>('language.status').then((s) => setClangd(s ?? { available: false }));
-    void request<{ list: PythonInterpreterInfo[]; chosen: PythonInterpreterInfo | null }>('python.interpreters', { refresh }).then(setPython);
+    void request<SystemInterpreters>('python.systemInterpreters', { refresh }).then(setPython);
     if (refresh) void request('firmware.refresh');
   };
   useEffect(() => look(), []);
@@ -54,7 +55,7 @@ export function ToolsPage() {
     setBusy(true);
     try {
       await request('python.choose', { path });
-      setPython(await request('python.interpreters'));
+      setPython(await request<SystemInterpreters>('python.systemInterpreters'));
     } finally {
       setBusy(false);
     }
@@ -74,7 +75,7 @@ export function ToolsPage() {
         {toolchain?.available && toolchain.cores.length > 0 && <div className="tool-card-chips">{toolchain.cores.map((core) => <span key={core.id}>{core.id} {core.version}</span>)}</div>}
       </ToolCard>
       <ToolCard icon={<FileCode2 size={18} />} name="clangd" does="Understands the C++ of the boards in the Code place: completion, where a name is defined and used, renaming." found={clangd} />
-      <ToolCard icon={<Terminal size={18} />} name="Python" does="Runs a Python file in the Code place, and the apps of a robot written in Python." found={python ? { available: !!python.chosen, path: python.chosen?.path, version: python.chosen ? `Python ${python.chosen.version}` : undefined, error: 'No Python interpreter was found. Install Python from python.org, then look again.' } : null}>
+      <ToolCard icon={<Terminal size={18} />} name="System Python" does="Runs local Python for projects that use System Python. Manage shared profiles and their packages in Environments." found={python ? { available: !!python.chosen, path: python.chosen?.path, version: python.chosen ? `Python ${python.chosen.version}` : undefined, error: 'No Python interpreter was found. Install Python from python.org, then look again.' } : null}>
         {python && python.list.length > 1 && (
           <div className="tool-card-choices" role="radiogroup" aria-label="Python interpreter">
             {python.list.map((item) => (
@@ -84,6 +85,7 @@ export function ToolsPage() {
             ))}
           </div>
         )}
+        <button className="btn sm" onClick={() => openSettings('environments')}>Open Environments</button>
       </ToolCard>
     </div>
   );

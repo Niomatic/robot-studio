@@ -1,5 +1,5 @@
-import { Bot, Library, Puzzle, SlidersHorizontal, Warehouse, Wrench, type LucideIcon } from 'lucide-react';
-import { SETTINGS, type SettingSection } from '@core/settings';
+import { Bot, Box, Library, Puzzle, SlidersHorizontal, Warehouse, Wrench, type LucideIcon } from 'lucide-react';
+import { SETTINGS, type SettingDef, type SettingSection } from '@core/settings';
 import { workspaceInfo } from '@/app/workspaces';
 import type { SettingsPage } from '@/state/store';
 
@@ -31,17 +31,21 @@ export const PLACE_PAGES: PageInfo[] = [
 export const CONNECTED_PAGES: PageInfo[] = [
   { id: 'workshop', title: 'Workshop', icon: Warehouse, about: 'The machines you make parts on — 3D printers, lasers, mills, lathes — each with its own settings; a printer’s calibration, its slicer profiles and how files reach it.' },
   { id: 'agents', title: 'Agents', icon: Bot, about: 'How an AI agent connects to the studio, and what it can do once it has.' },
-  { id: 'tools', title: 'Programs', icon: Wrench, about: 'The programs the studio works with on this computer: KiCad, the board compiler, clangd, Python.' },
+  { id: 'environments', title: 'Environments', icon: Box, about: 'Python runtimes and packages you can reuse across projects on this computer.' },
+  { id: 'tools', title: 'Programs', icon: Wrench, about: 'Programs on this computer that the studio works with, including KiCad, the board compiler and clangd.' },
   { id: 'libraries', title: 'Libraries', icon: Library, about: 'The libraries of standard parts, and the addresses more come from.' },
   { id: 'addons', title: 'Add-ons', icon: Puzzle, about: 'What is one maker’s alone or not for everybody — another slicer, a printer reached its maker’s own way — part of Robot Studio’s code, added when you need it, never by default.' },
 ];
 
 export const pageInfo = (id: SettingsPage): PageInfo => [...PLACE_PAGES, ...CONNECTED_PAGES].find((page) => page.id === id) ?? PLACE_PAGES[0];
 
+export type SettingRowDef = Exclude<SettingDef, { kind: 'environment' }>;
+export const rowSettings = SETTINGS.filter((def): def is SettingRowDef => def.kind !== 'environment');
+
 /** The settings of the table on a page, by the heading they stand under, in order. */
-export function pageGroups(section: SettingSection): { group: string; defs: typeof SETTINGS }[] {
-  const groups: { group: string; defs: typeof SETTINGS }[] = [];
-  for (const def of SETTINGS.filter((d) => d.section === section)) {
+export function pageGroups(section: SettingSection): { group: string; defs: SettingRowDef[] }[] {
+  const groups: { group: string; defs: SettingRowDef[] }[] = [];
+  for (const def of rowSettings.filter((d) => d.section === section)) {
     const last = groups.at(-1);
     if (last?.group === def.group) last.defs.push(def);
     else groups.push({ group: def.group, defs: [def] });
@@ -51,4 +55,4 @@ export function pageGroups(section: SettingSection): { group: string; defs: type
 
 export const isSection = (page: SettingsPage): page is SettingSection => PLACE_PAGES.some((p) => p.id === page);
 /** A page with settings a project may set for itself: it offers All projects / This project. */
-export const pageHasProjectSettings = (page: SettingsPage): boolean => SETTINGS.some((def) => def.section === page && def.project);
+export const pageHasProjectSettings = (page: SettingsPage): boolean => rowSettings.some((def) => def.section === page && def.project);

@@ -69,7 +69,7 @@ export function RunWindow() {
     >
       <div className="ide-serial">
         <pre ref={out} className="ide-serial-out">
-          {text || 'Shift+F10 runs the open Python file here, with the interpreter of the toolbar. A Raspberry Pi\'s files are deployed from the toolbar too, and what that prints comes here.'}
+          {text || 'Shift+F10 runs the open Python file in the project’s selected environment. This console also shows output from Raspberry Pi deployments.'}
         </pre>
         {run?.kind !== 'deploy' && run?.running && (
           <div className="ide-serial-send">

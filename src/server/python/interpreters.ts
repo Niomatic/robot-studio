@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { delimiter, dirname, join } from 'node:path';
 import { runProcess } from '../firmware/process';
 
 /**
@@ -30,7 +32,7 @@ const key = (path: string) => (process.platform === 'win32' ? path.toLowerCase()
 /** The version an interpreter says it is, or null when it does not behave like Python. */
 export async function probe(path: string): Promise<string | null> {
   if (isStoreStub(path)) return null;
-  const r = await runProcess(path, ['-c', 'import sys; print("%d.%d.%d" % sys.version_info[:3])'], { timeoutMs: 8000 });
+  const r = await runProcess(path, ['-I', '-c', 'import sys; print("%d.%d.%d" % sys.version_info[:3])'], { timeoutMs: 8000 });
   const v = r.code === 0 ? /^(\d+\.\d+\.\d+)\s*$/.exec(r.stdout.trim()) : null;
   return v ? v[1] : null;
 }
@@ -47,4 +49,24 @@ export async function findInterpreters(): Promise<Interpreter[]> {
   return probed
     .filter((i): i is Interpreter => !!i.version)
     .sort((a, b) => Number(!!b.launcherDefault) - Number(!!a.launcherDefault) || b.version.localeCompare(a.version, undefined, { numeric: true }));
+}
+
+/** Give Python's child commands and native libraries access to the same environment as Python. */
+export function interpreterEnvironment(path: string): Record<string, string> {
+  const bin = dirname(path);
+  const prefixes = [bin, dirname(bin)];
+  const venv = prefixes.find((dir) => existsSync(join(dir, 'pyvenv.cfg')));
+  const conda = prefixes.find((dir) => existsSync(join(dir, 'conda-meta')));
+  const dirs = conda && process.platform === 'win32'
+    ? [conda, join(conda, 'Library', 'mingw-w64', 'bin'), join(conda, 'Library', 'usr', 'bin'), join(conda, 'Library', 'bin'), join(conda, 'Scripts'), join(conda, 'bin')]
+    : [bin];
+  const envKey = (name: string) => process.platform === 'win32' ? Object.keys(process.env).find((key) => key.toUpperCase() === name) ?? name : name;
+  const pathKey = envKey('PATH');
+  return {
+    [pathKey]: [...dirs, process.env[pathKey]].filter(Boolean).join(delimiter),
+    [envKey('PYTHONHOME')]: '',
+    [envKey('PYTHONPATH')]: '',
+    [envKey('VIRTUAL_ENV')]: venv ?? '',
+    [envKey('CONDA_PREFIX')]: conda ?? '',
+  };
 }

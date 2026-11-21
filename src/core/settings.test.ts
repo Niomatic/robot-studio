@@ -74,6 +74,17 @@ describe('what a project sets for itself', () => {
     expect(normalizeProject({ ...createProject(), preferences: { 'code.fontSize': 18, 'schematic.pins': 'connected' } }).preferences).toEqual({ 'schematic.pins': 'connected' });
   });
 
+  it('stores only the environment ID in the project package and clears it for System Python', () => {
+    const id = 'e66250f3-072a-4db1-93b0-bb5735a44e6b';
+    const { project } = applyCommand(createProject(), { type: 'settings.project', values: { 'code.environment': id } }, none);
+    const pkg = packProject({ project, library: [], generator: 'test' });
+    const read = unpackProject(readManifest(toJson(pkg.manifest)), (path) => pkg.texts[path]);
+    expect(normalizeProject(read.project).preferences).toEqual({ 'code.environment': id });
+    expect(checkSettingsPatch({ 'code.environment': null }, true)).toEqual({ 'code.environment': null });
+    expect(() => checkSettingsPatch({ 'code.environment': id }, false)).toThrow(/each project/);
+    expect(() => checkSettingsPatch({ 'code.environment': 'C:\\Python312\\python.exe' }, true)).toThrow(/environment ID/);
+  });
+
   it('gives a new board the units and region rebuilding asked for', () => {
     const { project } = applyCommand(createProject(), { type: 'board.create', name: 'Sensor', units: 'mil', regionRebuild: 'auto' }, none);
     const board = project.boards!.find((b) => b.name === 'Sensor')!;

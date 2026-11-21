@@ -22,6 +22,7 @@ import { setAddonSlicers } from '@core/slicing';
 import { setAddonLinks } from '@core/printerLink';
 import { setAddedLibraries } from '@core/library/packages';
 import type { SettingSection, SettingValues } from '@core/settings';
+import type { PythonEnvironmentState } from '@core/pythonEnvironment';
 import { shared } from '@core/share';
 import type { ApprovalRequest, FirmwareState, LibrariesState, LibraryError, RunState, SerialMonitorState, ServerInfo } from '@core/protocol';
 import type { ActivityEntry, GroupView, Issue, ModuleDef, ModuleLookup, PartGroup, Project, Theme, Vec3, Workspace } from '@core/types';
@@ -43,7 +44,7 @@ export type DetailsTab = 'overview' | 'design' | 'making' | 'specs' | 'wiring' |
 /** What the Add dialog is adding: a part from the catalogue, a sub-assembly, a part still to be designed, or a control. */
 export type AddKind = 'part' | 'assembly' | 'design' | 'board' | 'control';
 /** A page of the Settings place (brief 180): the places with settings, then what the studio connects to. */
-export type SettingsPage = SettingSection | 'workshop' | 'agents' | 'tools' | 'libraries' | 'addons';
+export type SettingsPage = SettingSection | 'workshop' | 'agents' | 'environments' | 'tools' | 'libraries' | 'addons';
 
 export interface Toast {
   id: number;
@@ -97,6 +98,7 @@ interface AppState {
   settingsPage: SettingsPage | null;
   /** The person's own settings, for every project, as the server keeps them (brief 180); a project's own are in the project. */
   settings: SettingValues;
+  pythonEnvironments: PythonEnvironmentState | null;
   /** Dark or light window. The server remembers it, so it survives a restart and an agent can set it. */
   theme: Theme;
   /** The Details panel of what is selected is open (brief 129). It is asked for — a click never opens it — follows the selection, and closes with it. */
@@ -276,6 +278,7 @@ export const useApp = create<AppState>((set, get) => ({
   home: false,
   settingsPage: null,
   settings: {},
+  pythonEnvironments: null,
   theme: 'dark',
   details: false,
   detailsTab: 'overview',
@@ -540,7 +543,7 @@ function changedParts(prev: Project | null, next: Project): string[] {
   return next.parts.filter((p) => !old.has(p)).map((p) => p.id);
 }
 
-client.onStatus((connected) => useApp.setState({ connected }));
+client.onStatus((connected) => useApp.setState({ connected, ...(!connected ? { pythonEnvironments: null } : {}) }));
 
 // The style sheet follows the theme through one attribute on the page.
 useApp.subscribe((s) => {
@@ -745,6 +748,9 @@ client.onPush((msg) => {
       break;
     case 'settings':
       useApp.setState({ settings: msg.settings });
+      break;
+    case 'python.environments':
+      useApp.setState({ pythonEnvironments: msg.state });
       break;
     case 'drc': {
       const drc = { ...useApp.getState().drc };

@@ -10,7 +10,7 @@ import { Jobs } from '../jobs/Jobs';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { registerTrainingTools } from '../mcp/trainingTools';
 import { ProjectStore } from '../store';
-import { scriptTrainer } from './scriptTrainer';
+import { createScriptTrainer } from './scriptTrainer';
 import { TrainingService } from './TrainingService';
 
 /**
@@ -104,6 +104,7 @@ beforeAll(() => {
   models = new ModelService(store);
   jobs = new Jobs();
   setAddonTrainers([STAND_IN]);
+  const scriptTrainer = createScriptTrainer();
   service = new TrainingService(store, models, jobs, () => [scriptTrainer, standIn], join(dataDir, 'tools'));
 });
 
@@ -191,6 +192,16 @@ describe('a training run', { timeout: 40_000 }, () => {
 });
 
 describe('the script trainer', { timeout: 40_000 }, () => {
+  it('uses the selected Python for Python aliases and keeps an explicit executable', async () => {
+    const interpreter = { path: join(work, 'python.exe'), version: '3.12.0', source: 'added' as const };
+    const trainer = createScriptTrainer(() => ({ interpreter, env: { VIRTUAL_ENV: work } }));
+    const job = { name: 'Script', dir: work, toolsDir: work };
+    const alias = await trainer.open({ ...job, recipe: { folder: work, command: 'python3 train.py --epochs 3' } });
+    expect(await alias.next()).toMatchObject({ program: interpreter.path, args: ['train.py', '--epochs', '3'], env: { VIRTUAL_ENV: work } });
+    const explicit = await trainer.open({ ...job, recipe: { folder: work, command: `"${NODE}" train.mjs` } });
+    expect(await explicit.next()).toMatchObject({ program: NODE, args: ['train.mjs'], env: { PYTHONUNBUFFERED: '1', PYTHONUTF8: '1' } });
+  });
+
   it('runs a command in its folder, follows its JSON lines and brings in the file it leaves', async () => {
     await service.start({ name: 'My script', trainer: 'script', recipe: { folder: work, command: `"${NODE}" script.py.mjs`, model: 'made.onnx', task: 'vision' } }, 'test');
     await ended('my-script');

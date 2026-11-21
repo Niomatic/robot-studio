@@ -123,6 +123,11 @@ corners of a drawn wire, a new board's units and how its regions are rebuilt). A
 cannot take, is left out and the setting follows the person's. The person's own settings are never in a project: they are
 `settings.json` of the app's data folder.
 
+`preferences["code.environment"]` can hold the ID of a shared Python environment selected for this project.
+Settings → Environments keeps its name, interpreter path and installed packages on the computer. A project package
+carries the ID alone. On another computer, select an available environment if this ID is unresolved. Clearing the
+setting selects System Python. Application add-ons such as Isaac Lab manage their own runtimes.
+
 ## 2. The manifest
 
 `project.rsproj` is JSON (UTF-8). Its name is fixed: a folder is a Robot Studio

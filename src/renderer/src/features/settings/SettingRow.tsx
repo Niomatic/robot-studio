@@ -1,10 +1,11 @@
 import { FolderOpen, Lock, RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { SETTING_DEFAULTS, settingText, type SettingDef, type SettingKey, type SettingValue } from '@core/settings';
+import { SETTING_DEFAULTS, settingText, type SettingKey, type SettingValue } from '@core/settings';
 import { setPersonSettings, setProjectSettings } from '@/state/settings';
 import { request, useApp } from '@/state/store';
 import { NumberField } from '@/ui/NumberField';
 import { CornersPicture, NetNamesPicture, PinsPicture, RegionsPicture, SnapPicture, StartPicture, UnitsPicture, WheelPicture } from './pictures';
+import type { SettingRowDef } from './settingsPages';
 
 export type SettingsScope = 'person' | 'project';
 
@@ -28,7 +29,7 @@ const SNAP: Partial<Record<SettingKey, 'move' | 'turn' | 'joint'>> = { 'robot.sn
  * One setting of the table (core/settings.ts): its name, what it changes, where its value comes from, and its control.
  * In the scope of the project, a setting the project may set is set for it alone; the others are the person's.
  */
-export function SettingRow({ def, scope, onScope }: { def: SettingDef; scope: SettingsScope; onScope(scope: SettingsScope): void }) {
+export function SettingRow({ def, scope, onScope }: { def: SettingRowDef; scope: SettingsScope; onScope(scope: SettingsScope): void }) {
   const person = useApp((s) => s.settings[def.key]);
   const own = useApp((s) => (def.project ? s.project?.preferences?.[def.key] : undefined));
   const projectName = useApp((s) => s.project?.name ?? 'This project');

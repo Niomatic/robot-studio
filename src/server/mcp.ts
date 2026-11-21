@@ -26,12 +26,14 @@ import type { WireService } from './wires/WireService';
 import type { LanguageService } from './language/LanguageService';
 import type { SerialMonitor } from './serial/SerialMonitor';
 import type { RunService } from './python/RunService';
+import type { EnvironmentService } from './python/EnvironmentService';
 import type { SettingsService } from './settings/SettingsService';
 import { registerSettingsTools } from './mcp/settingsTools';
 import { registerAnnotationTools } from './mcp/annotationTools';
 import { ANNOTATIONS_PER_ANSWER, annotationsForAnswer, queuedAnnotations } from '@core/annotations';
 import { annotationContext } from '@core/annotationContext';
 import { registerRunTools } from './mcp/runTools';
+import { registerEnvironmentTools } from './mcp/environmentTools';
 import { registerSerialTools } from './mcp/serialTools';
 import { registerClearanceTools } from './mcp/clearanceTools';
 import { registerDrawingTools } from './mcp/drawingTools';
@@ -175,6 +177,7 @@ export interface McpContext {
   serial?: SerialMonitor;
   /** The Run console: Python run on this computer, files deployed to a Linux controller. */
   runs?: RunService;
+  environments?: EnvironmentService;
   /** The apps and tools made for this robot: their files in the project folder, and running them. */
   extensions?: ExtensionService;
   /** The robot's AI models and the hub they can be taken from (brief 220). */
@@ -318,6 +321,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerFirmwareTools(tool, ctx, run);
   if (ctx.serial) registerSerialTools(tool, ctx.serial);
   if (ctx.runs) registerRunTools(tool, ctx, ctx.runs, run);
+  if (ctx.environments && ctx.runs) registerEnvironmentTools(tool, ctx, ctx.environments, ctx.runs);
   registerPcbTools(tool, ctx, run);
   registerPcbZoneTools(tool, ctx, run);
   registerPcbFinishingTools(tool, ctx, run);

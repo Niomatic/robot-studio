@@ -240,6 +240,7 @@
 .ide-interp, .ide-deploy-to { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px 0 7px; border-radius: var(--radius-sm); background: var(--ide-editor); border: 1px solid var(--line); color: var(--text); white-space: nowrap; cursor: pointer; font: inherit; font-size: 12.5px; }
 .ide-interp:hover, .ide-deploy-to:hover { border-color: var(--line-strong); }
 .ide-interp .py { font: 700 9px/1 var(--font); color: var(--group-motion); background: color-mix(in srgb, var(--group-motion) 16%, transparent); border-radius: 4px; padding: 3px 4px; }
+.ide-environment-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
 .ide-deploy-to { color: var(--text-2); font-family: var(--mono); font-size: 12px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
 .ide-tb.stop:not(:disabled) svg { color: var(--err); }
 .ide-run-head { display: flex; align-items: center; gap: 8px; min-width: 0; }

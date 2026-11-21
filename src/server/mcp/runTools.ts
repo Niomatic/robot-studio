@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path';
 import { z } from 'zod';
 import type { Command } from '@core/commands';
 import { describeTarget } from '@core/deploy';
@@ -14,27 +15,37 @@ export function registerRunTools(tool: ToolRegistrar, ctx: McpContext, runs: Run
 
   tool(
     'list_python_interpreters',
-    { description: "The Python interpreters installed on the person's computer (the py launcher, the PATH), each with its version, and the one runs use. refresh looks again.", write: false, input: { refresh: z.boolean().optional() } },
+    { description: "The Python interpreters installed on the person's computer (the py launcher, the PATH), each with its version, and the one the current project uses. A selected shared environment may use a different interpreter. refresh looks again.", write: false, input: { refresh: z.boolean().optional() } },
     (a) => runs.interpreters(!!a.refresh),
   );
 
   tool(
     'choose_python_interpreter',
-    { description: 'Make runs use this Python interpreter on this computer (a path from list_python_interpreters, or another python.exe that answers with its version). A setting of the computer, not of the project.', input: { path: z.string().min(1) } },
-    (a) => runs.choose(a.path),
+    { description: 'Choose the Python interpreter for projects using the system default. Use a path detected by the operating system or an absolute custom interpreter path. Starting a custom executable to check its version requires approval. Projects with a named environment keep using that environment.', input: { path: z.string().min(1) } },
+    async (a) => {
+      const path = a.path.trim();
+      const { list } = await runs.systemInterpreters();
+      if (!list.some((item) => item.path === path && item.source !== 'added')) {
+        if (!isAbsolute(path)) throw new Error('Give the full path to the custom Python interpreter.');
+        await approvals.require('run', 'Check a Python interpreter', `An agent wants to start ${path} on this computer to check its Python version. The executable runs as you.`);
+      }
+      return runs.choose(path);
+    },
   );
 
   tool(
     'run_python',
     {
       description:
-        "Run a controller's Python file on the person's computer with the chosen interpreter, in a folder holding that controller's files and its generated pins.py; its output goes to the Run console (Code place, Alt+4). Waits for the person's approval: the program runs as them. One job at a time; read_run_output for what it printed; stop_run to stop it. A Raspberry Pi's program that needs the Pi's camera or GPIO will not run here — deploy_controller copies it to the Pi.",
+        "Run a controller's Python file on the person's computer with the project's shared environment or the system default, in a folder holding that controller's files and its generated pins.py. Waits for the person's approval: the program runs as them. One job at a time; read_run_output for what it printed in the Code Run console; stop_run to stop it. A Raspberry Pi's program that needs the Pi's camera or GPIO will not run here — deploy_controller copies it to the Pi.",
       input: { partId: z.string().min(1), path: z.string().min(1).describe('A .py file of that controller, e.g. main.py') },
     },
     async (a) => {
-      const { chosen } = await runs.interpreters();
-      await approvals.require('run', `Run ${a.path} of ${a.partId}`, `An agent wants to run ${a.path} of ${a.partId} on this computer with Python ${chosen?.version ?? '(none found)'}. The program runs as you, with your files and network.`);
-      return runs.run(a.partId, a.path);
+      const prepared = await runs.prepareRun(a.partId, a.path);
+      const { interpreter, environment } = prepared.runtime;
+      const profile = environment ? ` in the "${environment.name}" environment` : '';
+      await approvals.require('run', `Run ${a.path} of ${a.partId}`, `An agent wants to run ${a.path} of ${a.partId}${profile}, with Python ${interpreter.version} (${interpreter.path}). The program runs as you, with your files and network.`);
+      return runs.run(a.partId, a.path, prepared);
     },
   );
 

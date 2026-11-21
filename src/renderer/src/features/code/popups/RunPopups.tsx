@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Settings2 } from 'lucide-react';
+import { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { checkDeployTarget } from '@core/deploy';
-import type { PythonInterpreterInfo } from '@core/protocol';
 import { client } from '@/state/api';
+import { pythonEnvironmentDetail, selectProjectEnvironment, useProjectEnvironmentId, usePythonEnvironments } from '@/state/pythonEnvironments';
 import { dispatch, request, useApp } from '@/state/store';
 import { matchScore } from '../model/match';
 import { useCode } from '../ide/codeStore';
@@ -10,36 +11,57 @@ import { ListPopup, type ListItem } from './ListPopup';
 
 const close = () => useCode.getState().setPopup(null);
 
-type Found = { list: PythonInterpreterInfo[]; chosen: PythonInterpreterInfo | null };
-
-/**
- * The Python interpreter runs use (brief 126), as JetBrains' interpreter switcher: the ones found on
- * this computer with their versions; a path typed in is tried and kept too.
- */
-export function InterpreterPopup() {
-  const [found, setFound] = useState<Found | null>(null);
-  const load = (refresh: boolean) => void client.call<Found>('python.interpreters', { refresh }).then(setFound, () => setFound({ list: [], chosen: null }));
-  useEffect(() => load(false), []);
-  const choose = (path: string) => void request('python.choose', { path }).then((r) => r && useApp.getState().toast('info', `Python files run with ${path} now.`));
+/** The project selects a shared profile for its local Python runs. */
+export function EnvironmentPopup() {
+  const { state } = usePythonEnvironments();
+  const selected = useProjectEnvironmentId();
+  const filePath = useApp((s) => s.filePath);
+  const missing = !!state && !!selected && !state.environments.some((item) => item.id === selected);
   const items = useCallback(
     (q: string): ListItem[] => {
-      const rows: ListItem[] = (found?.list ?? [])
-        .filter((i) => !q || matchScore(q, i.version) > 0 || i.path.toLowerCase().includes(q.toLowerCase()))
-        .map((i) => ({
-          key: i.path,
-          icon: <span className="ide-fi py">py</span>,
-          label: `Python ${i.version}`,
-          detail: i.path,
-          right: found?.chosen?.path === i.path ? 'in use' : i.launcherDefault ? 'py default' : i.source === 'added' ? 'added' : undefined,
-          run: () => choose(i.path),
+      const pick = (id: string) => {
+        if (id !== selected) void selectProjectEnvironment(id, filePath);
+      };
+      const icon = <span className="ide-fi py">py</span>;
+      const rows: ListItem[] = (state?.environments ?? [])
+        .filter((item) => item.available || item.id === selected)
+        .filter((item) => !q || matchScore(q, item.name) > 0 || matchScore(q, item.version ?? '') > 0)
+        .map((item) => ({
+          key: item.id,
+          icon,
+          label: item.name,
+          detail: pythonEnvironmentDetail(item),
+          right: [item.id === selected && 'Selected', !item.available && 'Unavailable'].filter(Boolean).join(' · '),
+          run: () => pick(item.id),
         }));
-      if (/[\\/]/.test(q)) rows.push({ key: 'typed', label: `Use ${q}`, detail: 'a python.exe of your own', run: () => choose(q) });
-      rows.push({ key: 'again', label: 'Look again', detail: 'after installing a Python', run: () => { setFound(null); load(true); useCode.getState().setPopup({ kind: 'interpreter' }); } });
+      if (!q || matchScore(q, 'System Python') > 0) rows.unshift({ key: '', icon, label: 'System Python', detail: 'Uses this computer’s Python setting', right: !selected ? 'Selected' : undefined, run: () => pick('') });
+      rows.sort((a, b) => Number(b.key === selected) - Number(a.key === selected));
+      if (!client.view) rows.push({
+        key: 'manage',
+        icon: <Settings2 size={14} />,
+        label: 'Manage environments',
+        detail: 'Settings',
+        run: () => useApp.getState().openSettings('environments'),
+      });
       return rows;
     },
-    [found],
+    [state, selected, filePath],
   );
-  return <ListPopup title={found ? 'Python interpreter' : 'Looking for Python on this computer…'} placeholder="Filter, or paste the path of a python.exe" items={items} width={620} onClose={close} />;
+  return (
+    <ListPopup
+      title="Project environment"
+      placeholder="Filter environments"
+      items={items}
+      width={620}
+      onClose={close}
+      footer={
+        <>
+          <span>{missing ? 'The saved environment is unavailable.' : '↑ ↓ move · Enter select · Esc close'}</span>
+          {client.view && <span>Manage in Settings → Environments in the main window</span>}
+        </>
+      }
+    />
+  );
 }
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'robot';

@@ -230,6 +230,7 @@ export class ExtensionService {
    */
   async run(ref: string, actionId: string | undefined, allow: boolean | 'once' = false): Promise<RunState | ExtensionConfirm | { opened: string }> {
     const { project } = this.store;
+    const revision = this.store.rev;
     const extension = extensionOf(project, ref);
     const action = actionOf(extension, actionId);
     const dir = this.dir(extension.id);
@@ -249,6 +250,7 @@ export class ExtensionService {
       return { opened: file };
     }
     const [command, args, env] = await this.launcher(action, file);
+    if (this.store.rev !== revision) throw new Error('The project changed before the extension started. Review it and try again.');
     return this.runs.launch({ extension: extension.id, action: action.id, label: `${extension.title} · ${action.label}` }, `${actionCommand(action)}   (in ${dir})\n`, () =>
       spawnHosted(command, args, { cwd: dir, env: { ...process.env, ...env, ROBOT_STUDIO_PROJECT: this.store.folderPath } }),
     );
@@ -259,9 +261,8 @@ export class ExtensionService {
     const args = action.args ?? [];
     switch (launcherOf(action.file)) {
       case 'python': {
-        const { chosen } = await this.runs.interpreters();
-        if (!chosen) throw new Error('No Python interpreter was found on this computer. Install Python (python.org), then choose it in the Code place.');
-        return [chosen.path, ['-u', action.file, ...args], { PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' }];
+        const { interpreter, env } = await this.runs.requireInterpreter();
+        return [interpreter.path, ['-u', action.file, ...args], { ...env, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' }];
       }
       case 'node':
         // Robot Studio's own JavaScript engine: nothing to install. (In the desktop app that is Electron, told to behave as Node.)

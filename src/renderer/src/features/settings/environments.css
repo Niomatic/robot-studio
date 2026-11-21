@@ -1,0 +1,18 @@
+.env-runtime { flex-wrap: wrap; }
+.env-runtime select.input { width: min(100%, 260px); }
+.env-runtime .set-head { min-width: min(100%, 225px); }
+.env-section-head, .env-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.env-section-head { justify-content: space-between; margin-bottom: 8px; }
+.env-section-head h3 { margin: 0; }
+.environments-page .tool-card { flex-wrap: wrap; margin-bottom: 8px; }
+.environments-page .tool-card-text { min-width: min(200px, 65%); }
+.environments-page .tool-card-name { overflow-wrap: anywhere; }
+.environments-page .tool-card-path, .env-form code { user-select: text; }
+.env-card-side { display: grid; justify-items: end; gap: 7px; }
+.env-manage { flex-basis: 100%; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--line); }
+.env-form { max-width: 520px; }
+.env-form h4 { margin: 0; font-size: 14px; }
+.env-form fieldset { display: grid; min-inline-size: 0; gap: 8px; padding: 0; margin: 0; border: 0; }
+.env-form label { display: grid; gap: 4px; color: var(--text-2); }
+.env-form p { margin: 0; overflow-wrap: anywhere; }
+.env-form .env-actions { justify-content: flex-end; }

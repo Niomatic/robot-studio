@@ -1,32 +1,18 @@
 import { ChevronDown, Cpu, Hammer, Keyboard, Play, Search, Square, Unplug, UploadCloud } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { describeTarget } from '@core/deploy';
 import { programSteps } from '@core/programFlow';
-import type { PythonInterpreterInfo } from '@core/protocol';
-import { client } from '@/state/api';
+import { useProjectEnvironmentId, usePythonEnvironments } from '@/state/pythonEnvironments';
 import { useApp } from '@/state/store';
 import { runAction, runKind } from './actions';
 import { useCode } from './codeStore';
 import type { Controller } from './controllers';
 import { AnnotateButton } from '@/features/annotate/AnnotateButton';
 
-/** The interpreter Python files run with (a setting of this computer), read when a Python file is open. */
-function usePythonInterpreter(active: boolean): PythonInterpreterInfo | null | undefined {
-  const [chosen, setChosen] = useState<PythonInterpreterInfo | null | undefined>(undefined);
-  const popup = useCode((s) => s.popup);
-  useEffect(() => {
-    if (!active || popup) return;
-    let live = true;
-    void client.call<{ chosen: PythonInterpreterInfo | null }>('python.interpreters').then((r) => live && setChosen(r.chosen), () => live && setChosen(null));
-    return () => { live = false; };
-  }, [active, popup]);
-  return chosen;
-}
-
 /**
  * The one row of tools of the Code place, as JetBrains' main toolbar — and what it offers follows
  * the open file (brief 126): a sketch is built and uploaded and has a serial monitor; a Python file
- * runs here, with the interpreter it runs with; a Raspberry Pi's files are deployed to it.
+ * runs here in the project's Python environment; a Raspberry Pi's files are deployed to it.
  */
 export function MainToolbar({ controller, onPickController }: { controller: Controller | null; onPickController(): void }) {
   const firmware = useApp((s) => s.firmware);
@@ -34,7 +20,15 @@ export function MainToolbar({ controller, onPickController }: { controller: Cont
   const active = useCode((s) => s.active);
   const serialOpen = useCode((s) => s.open.bottom === 'serial');
   const kind = runKind(controller, active?.path);
-  const interpreter = usePythonInterpreter(kind.python);
+  const { state: environments, failed } = usePythonEnvironments(kind.python);
+  const environmentId = useProjectEnvironmentId();
+  const environment = environments?.environments.find((item) => item.id === environmentId);
+  const unavailable = !!environmentId && !!environments && !environment?.available;
+  const environmentLabel = !environmentId ? 'System Python'
+    : unavailable ? (environment ? `${environment.name} · unavailable` : 'Environment unavailable')
+      : environment?.name ?? (failed ? 'Check environment' : 'Checking environment…');
+  const environmentTitle = unavailable ? `${environmentLabel}. Click to choose another environment.`
+    : `${environmentLabel}${environment?.version ? ` · Python ${environment.version}` : ''}. Click to choose the project’s environment.`;
   const steps = useMemo(() => (controller && firmware && kind.sketch ? programSteps(controller.part, controller.def, firmware) : []), [controller, firmware, kind.sketch]);
   const port = steps.find((s) => s.id === 'port');
   const busy = !!firmware?.job;
@@ -81,13 +75,13 @@ export function MainToolbar({ controller, onPickController }: { controller: Cont
 
       {kind.python && (
         <>
-          <button className="ide-interp" title="The Python this file runs with on this computer — click to choose another" onClick={() => runAction('interpreter')}>
+          <button className="ide-interp" title={environmentTitle} onClick={() => runAction('interpreter')}>
             <span className="py">py</span>
-            {interpreter ? `Python ${interpreter.version}` : interpreter === null ? 'No Python found' : 'Python'}
+            <span className="ide-environment-name">{environmentLabel}</span>
             <ChevronDown size={13} className="muted" />
           </button>
           <span className="ide-vsep" />
-          <button className="ide-tb run" disabled={running} title={`Run ${active?.path} here (Shift+F10)`} onClick={() => runAction('runPython')}>
+          <button className="ide-tb run" disabled={running || unavailable} title={unavailable ? environmentTitle : `Run ${active?.path} here (Shift+F10)`} onClick={() => runAction('runPython')}>
             <Play size={15} />
             <span className="lbl">Run</span>
           </button>

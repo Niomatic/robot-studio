@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Studio · Environments mock-up</title>
+<style>
+  :root { color-scheme: dark; --bg:#0e1117; --card:#171c25; --line:#2c3441; --text:#e9eef7; --muted:#9aa8bc; --accent:#8bb4ff; --soft:#1d324f; --ok:#7eddad; --warn:#ffc28b; }
+  :root[data-theme="light"] { color-scheme: light; --bg:#f1f3f7; --card:#fff; --line:#d9e0eb; --text:#1d293d; --muted:#53637a; --accent:#194fa9; --soft:#e4eeff; --ok:#186a44; --warn:#974800; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,sans-serif; }
+  button,input,select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:7px; min-height:33px; padding:5px 10px; }
+  button { cursor:pointer; }
+  button.primary { background:var(--soft); color:var(--accent); }
+  header { display:flex; align-items:center; gap:10px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  header strong { margin-right:auto; }
+  .shell { min-height:calc(100vh - 58px); display:grid; grid-template-columns:210px minmax(0,1fr); }
+  nav { background:var(--card); border-right:1px solid var(--line); padding:24px 14px; }
+  nav h2,main h1 { margin:0 0 8px; }
+  nav h2 { padding:0 10px; font-size:17px; }
+  nav ul { list-style:none; padding:0; margin:0; }
+  nav li { padding:7px 10px; color:var(--muted); border-radius:6px; }
+  nav li.current { background:var(--soft); color:var(--accent); font-weight:600; }
+  nav li.label { margin-top:12px; border-top:1px solid var(--line); border-radius:0; padding-top:14px; font-size:11px; text-transform:uppercase; letter-spacing:.07em; }
+  main { width:min(100%,850px); margin:0 auto; padding:30px 28px 52px; }
+  .head { display:flex; align-items:flex-start; gap:12px; }
+  .head-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:9px; background:var(--soft); color:var(--accent); font-size:22px; }
+  main h1 { font-size:22px; margin-bottom:2px; }
+  p { margin:0; color:var(--muted); }
+  h2.section { font-size:13px; margin:22px 0 7px; }
+  .row { display:flex; align-items:center; gap:12px; padding:14px; background:var(--card); border:1px solid var(--line); border-radius:9px; margin-bottom:8px; }
+  .spread { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .info { flex:1; min-width:0; }
+  .info strong { display:block; }
+  small { color:var(--muted); }
+  code { display:block; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px; }
+  .ready { color:var(--ok); }
+  .missing { color:var(--warn); }
+  .action { display:flex; align-items:center; gap:7px; }
+  .dialog { position:relative; width:min(100%,505px); padding:18px; margin:22px 0 0; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  .dialog h2 { margin:0 0 10px; font-size:16px; }
+  .dialog label { display:grid; gap:3px; margin:10px 0; }
+  .dialog p { margin:8px 0; }
+  .dialog .action { justify-content:flex-end; margin-top:14px; }
+  .option { padding:7px 0; border-bottom:1px solid var(--line); }
+  .hidden { display:none; }
+  @media(max-width:720px) { .shell { grid-template-columns:145px minmax(0,1fr); } main { padding:18px 14px; } .row { flex-wrap:wrap; } }
+</style>
+<header>
+  <strong>Robot Studio</strong>
+  <button type="button" data-view="settings">Settings</button>
+  <button type="button" data-view="code">Code picker</button>
+  <button type="button" id="theme">Light theme</button>
+</header>
+<div class="shell">
+  <nav aria-label="Settings pages">
+    <h2>Settings</h2>
+    <ul><li>General</li><li>Robot</li><li>Schematic</li><li>PCB</li><li>Code</li><li>Build</li>
+      <li class="label">Tools and connections</li><li>Workshop</li><li>Agents</li><li class="current">Environments</li><li>Programs</li><li>Libraries</li><li>Add-ons</li>
+    </ul>
+  </nav>
+  <main id="settings">
+    <div class="head"><div class="head-icon">◇</div><div><h1>Environments</h1><p>Shared runtime profiles on this computer.</p></div></div>
+    <h2 class="section">Project runtime</h2>
+    <section class="row">
+      <div class="info"><strong>Hexapod H1</strong><small>Runs local Python code and apps with this environment.</small></div>
+      <select aria-label="Project environment"><option>Robotics · Python 3.12.8</option><option>System Python</option><option>Vision · unavailable</option></select>
+    </section>
+    <div class="spread"><h2 class="section">On this computer</h2><button type="button" class="primary" id="add">＋ Add environment</button></div>
+    <section class="row">
+      <div class="info"><strong>Robotics</strong><small>Managed · Python 3.12.8</small><code>D:\Robot Studio\environments\robotics\Scripts\python.exe</code></div>
+      <small class="ready">Ready</small><button type="button" id="package">Install package</button><button type="button">Manage</button>
+    </section>
+    <section class="row">
+      <div class="info"><strong>Vision</strong><small>Existing Python</small><code>D:\Work\Vision\Scripts\python.exe</code></div>
+      <small class="missing">Unavailable</small><button type="button">Manage</button>
+    </section>
+    <form class="dialog hidden" id="add-form">
+      <h2>Add environment</h2>
+      <label>Name<input placeholder="e.g. Robotics"></label>
+      <label>Setup<select><option>Create a managed environment</option><option>Use an existing Python</option></select></label>
+      <label>Base Python<select><option>Python 3.12.8 · C:\Python312\python.exe</option></select></label>
+      <div class="action"><button type="reset">Cancel</button><button type="submit" class="primary">Create environment</button></div>
+    </form>
+    <form class="dialog hidden" id="package-form">
+      <h2>Install package in Robotics</h2>
+      <label>Package<input placeholder="e.g. numpy==2.2.0"></label>
+      <p>Download and install this package for projects using Robotics.</p>
+      <div class="action"><button type="reset">Cancel</button><button type="submit" class="primary">Download and install</button></div>
+    </form>
+  </main>
+  <main id="code" class="hidden">
+    <h1>Code · main.py</h1>
+    <button type="button">◇ Robotics ▾</button> <button type="button" class="primary">▶ Run</button>
+    <section class="dialog">
+      <h2>Project environment</h2>
+      <input placeholder="Filter environments" aria-label="Filter environments">
+      <p class="spread option"><strong>System Python</strong><small>Python 3.12.8</small></p>
+      <p class="spread option"><strong>Robotics</strong><small class="ready">In use</small></p>
+      <div class="action"><button type="button" data-view="settings">Manage environments</button></div>
+    </section>
+  </main>
+</div>
+<script>
+  const $ = (selector) => document.querySelector(selector);
+  $('#theme').onclick = (event) => {
+    const light = document.documentElement.dataset.theme === 'light';
+    document.documentElement.dataset.theme = light ? 'dark' : 'light';
+    event.currentTarget.textContent = light ? 'Light theme' : 'Dark theme';
+  };
+  for (const button of document.querySelectorAll('[data-view]')) button.onclick = () => {
+    for (const id of ['settings', 'code']) $('#' + id).classList.toggle('hidden', id !== button.dataset.view);
+  };
+  for (const key of ['add', 'package']) {
+    const form = $('#' + key + '-form');
+    $('#' + key).onclick = () => { form.classList.toggle('hidden'); if (!form.classList.contains('hidden')) form.querySelector('input').focus(); };
+    form.onsubmit = (event) => { event.preventDefault(); form.reset(); };
+    form.onreset = () => form.classList.add('hidden');
+  }
+</script>
+</html>

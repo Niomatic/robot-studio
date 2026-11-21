@@ -57,7 +57,7 @@ import { ModelService } from './ai/ModelService';
 import { ModelTrials } from './ai/runtime/ModelTrials';
 import { OnnxRuntime } from './ai/runtime/OnnxRuntime';
 import { PolicyPlayer } from './ai/runtime/PolicyPlayer';
-import { scriptTrainer } from './training/scriptTrainer';
+import { createScriptTrainer } from './training/scriptTrainer';
 import { TrainingService } from './training/TrainingService';
 import { TaskService } from './training/TaskService';
 import { settled } from './sim/robotDescription';
@@ -88,6 +88,8 @@ const coreGiven = (core: unknown): SlicerCore => (typeof core === 'string' && co
 import { WorkshopService } from './workshop/WorkshopService';
 import { SerialMonitor, type LineEnding } from './serial/SerialMonitor';
 import { RunService } from './python/RunService';
+import { EnvironmentService } from './python/EnvironmentService';
+import { environmentBase } from './python/environmentBase';
 import { ProjectStore } from './store';
 import { WindowService, type WindowClient } from './windows/WindowService';
 import { Jobs } from './jobs/Jobs';
@@ -223,7 +225,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   // The robot's AI models (brief 220): their files in the project folder, read and recorded; they go with the code of the computer they run on.
   const models = new ModelService(store);
   const modelHub = new ModelHub(store, models, jobs, { base: process.env.ROBOT_STUDIO_MODEL_HUB });
-  const runs = new RunService(store, opts.dataDir, (partId) => models.deployFiles(partId));
+  const environments = new EnvironmentService(opts.dataDir, jobs);
+  const runs = new RunService(store, opts.dataDir, (partId) => models.deployFiles(partId), environments);
   // The apps and tools made for this robot: their files in the project folder, and what their buttons start.
   const extensions = new ExtensionService(store, runs, opts.dataDir, hooks.revealPath);
   const serial = new SerialMonitor(() => (firmware.state.toolchain.available ? (firmware.state.toolchain.path ?? null) : null));
@@ -258,6 +261,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   const libraries = new LibraryService(store);
   const mcpCtx: McpContext = { store, settings, solids, samples, recent, diagnostics, travel, motions, board, boardRobot, nativeRouter, zones, drc, erc, kicadLibraries, designBlocks, openKicad, build, kicad, boardFiles, clearance, drawings, wires, language, serial, runs, extensions, libraries, physics, firmware, approvals, windows, jobs, version: opts.version, captureScreenshot: hooks.captureScreenshot };
   mcpCtx.physicsShapes = physicsShapes;
+  mcpCtx.environments = environments;
   // The machines of this computer's workshop, and a printer's calibrations (brief 174): not part of a project.
   const workshop = new WorkshopService(opts.dataDir, kernel, solids.exportsDir);
   mcpCtx.workshop = workshop;
@@ -277,6 +281,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   mcpCtx.policyPlayer = policyPlayer;
   // Training runs (package AI4): Robot Studio trains nothing itself — the app's script trainer and the trainers of the added add-ons name the programs, this runs and follows them.
   // Learning tasks made from the robot (package AI5): the trainer's add-on writes the task's code from a brief of the robot; the robot's URDF is written beside it.
+  const scriptTrainer = createScriptTrainer(() => runs.projectInterpreter());
   const tasks = new TaskService(store, async (project, lookup) => settled(buildRobotModel(project, lookup, await physicsShapes.of(project, lookup, { visuals: true }))), () => [scriptTrainer, ...addons.trainerDrivers()]);
   mcpCtx.tasks = tasks;
   const training = new TrainingService(store, models, jobs, () => [scriptTrainer, ...addons.trainerDrivers()], join(dirname(solids.exportsDir), 'tools'), tasks);
@@ -440,6 +445,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
   firmware.on('port', () => serial.close());
   serial.on('state', (state) => broadcast({ type: 'serial', state }));
   serial.on('data', (text: string) => broadcast({ type: 'serial-data', text }));
+  environments.on('changed', (state) => broadcast({ type: 'python.environments', state }));
   runs.on('state', (state) => broadcast({ type: 'run', state }));
   runs.on('output', (text: string) => broadcast({ type: 'run-output', text }));
   approvals.on('change', () => broadcast({ type: 'approvals', requests: approvals.requests }));
@@ -591,7 +597,17 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'serial.close': () => serial.close(),
     'serial.clear': () => serial.clear(),
     'python.interpreters': (p?: { refresh?: boolean }) => runs.interpreters(!!p?.refresh),
+    'python.systemInterpreters': (p?: { refresh?: boolean }) => runs.systemInterpreters(!!p?.refresh),
     'python.choose': (p: { path: string }) => runs.choose(p?.path),
+    'python.environments': () => environments.list(),
+    'python.environmentCreate': async (p: { name: string; path: string }) => environments.create(p?.name, await environmentBase(runs, p?.path)),
+    'python.environmentRegister': async (p: { name: string; path: string }) => environments.register(p?.name, await environmentBase(runs, p?.path, true)),
+    'python.environmentRename': (p: { id: string; name: string }) => environments.rename(p?.id, p?.name),
+    'python.environmentRemove': (p: { id: string }) => environments.remove(p?.id),
+    'python.environmentInstall': (p: { id: string; packageSpec: string; confirmed?: boolean }) => {
+      if (p?.confirmed !== true) throw new Error('Confirm the package installation in Settings → Environments first.');
+      return environments.install(environments.prepareInstall(p.id, p.packageSpec));
+    },
     'run.python': (p: { partId: string; path: string }) => runs.run(p?.partId, p?.path),
     'run.deploy': (p: { partId: string }) => runs.deploy(p?.partId),
     'run.stop': () => runs.stop(),

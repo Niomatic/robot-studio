@@ -13,6 +13,7 @@ import type { SlicerState } from './slicing';
 import type { ToolpathSource } from './gcode/types';
 import type { Workshop } from './workshop';
 import type { SettingValues } from './settings';
+import type { PythonEnvironmentState } from './pythonEnvironment';
 
 /** Wire protocol between the UI (WebSocket client) and the studio server. */
 
@@ -245,7 +246,7 @@ export interface FirmwareState {
 /** Something an agent asked for that the user has to allow in the window. */
 export interface ApprovalRequest {
   id: number;
-  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library' | 'print' | 'addon';
+  kind: 'upload' | 'install' | 'run' | 'deploy' | 'files' | 'library' | 'print' | 'addon' | 'python-package';
   title: string;
   detail: string;
 }
@@ -264,6 +265,7 @@ export type ServerPush =
   | { type: 'erc'; result: SchematicErcResult | null }
   /** The person's own settings, for all projects (brief 180); a project's own are in the project. */
   | { type: 'settings'; settings: SettingValues }
+  | { type: 'python.environments'; state: PythonEnvironmentState }
   | { type: 'job-log'; jobId: number; text: string }
   | { type: 'approvals'; requests: ApprovalRequest[] }
   /** A one-off request to the 3D view, e.g. an agent asking to frame everything before a screenshot. */

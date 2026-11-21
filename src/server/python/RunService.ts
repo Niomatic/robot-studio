@@ -1,20 +1,42 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { describeTarget, sshArgs, unpackCommand } from '@core/deploy';
 import type { PythonInterpreterInfo, RunState } from '@core/protocol';
+import { PYTHON_ENVIRONMENT_SETTING, type PythonEnvironment } from '@core/pythonEnvironment';
 import type { ProjectStore } from '../store';
 import { killTree, spawnHosted } from './hosted';
-import { findInterpreters, probe } from './interpreters';
-import { runRoot, writeSourceTree, type BesideFile } from './sourceTree';
+import { findInterpreters, interpreterEnvironment, probe } from './interpreters';
+import { controllerFiles, runRoot, writeSourceTree, type BesideFile } from './sourceTree';
 
 /** What is kept of a job's output: enough to scroll back, bounded. */
 const KEEP = 300_000;
 
+export interface PythonRuntime {
+  interpreter: PythonInterpreterInfo;
+  environment?: PythonEnvironment;
+  env: Record<string, string>;
+}
+
+interface InterpreterSelection {
+  list: PythonInterpreterInfo[];
+  chosen: PythonInterpreterInfo | null;
+  environment?: PythonEnvironment;
+  problem?: string;
+}
+
+interface PythonRunRequest {
+  partId: string;
+  path: string;
+  revision: number;
+  folder: string;
+  runtime: PythonRuntime;
+}
+
 /**
- * The Run console (brief 126): a Python file run on this computer with the interpreter the
- * person chose, a Linux controller's files deployed to the device over SSH, or a program an
+ * The Run console (brief 126): a Python file run in the project's selected environment, or with the
+ * default interpreter, a Linux controller's files deployed to the device over SSH, or a program an
  * extension of the project brings (brief 133, started by src/server/extensions).
  * One job at a time; the files are the project's as they are now, written to a folder of their
  * own (with the generated pin map). Events: "state" (RunState), "output" (text).
@@ -28,19 +50,43 @@ export class RunService extends EventEmitter {
   private chosen: PythonInterpreterInfo | null;
 
   /** `beside`: the files that go with a controller's code as they are — the AI models that run on it (server/ai). */
-  constructor(private store: ProjectStore, private dataDir: string, private beside: (partId: string) => BesideFile[] = () => []) {
+  constructor(private store: ProjectStore, private dataDir: string, private beside: (partId: string) => BesideFile[] = () => [], private environments?: { get(id: string): PythonEnvironment | undefined }) {
     super();
     this.chosen = this.readChoice();
   }
 
-  /** The interpreters of this computer (found once, again on `refresh`), and the one runs use. */
-  async interpreters(refresh = false): Promise<{ list: PythonInterpreterInfo[]; chosen: PythonInterpreterInfo | null }> {
+  /** The installed interpreters and the computer's default choice. */
+  async systemInterpreters(refresh = false): Promise<InterpreterSelection> {
     if (!this.found || refresh) this.found = await findInterpreters();
     const list = this.chosen && !this.found.some((i) => i.path === this.chosen!.path) ? [...this.found, this.chosen] : this.found;
     return { list, chosen: this.chosen ?? list[0] ?? null };
   }
 
-  /** Runs use this interpreter from now on (remembered on this computer). */
+  /** Installed interpreters and the one runs of this project use. */
+  async interpreters(refresh = false): Promise<InterpreterSelection> {
+    const system = await this.systemInterpreters(refresh);
+    const selected = this.selectedEnvironment();
+    return selected ? { ...system, ...selected } : system;
+  }
+
+  /** The selected environment, if the project explicitly names one (used by generic script commands). */
+  projectInterpreter(): PythonRuntime | null {
+    const selected = this.selectedEnvironment();
+    if (!selected) return null;
+    if (!selected.chosen) throw new Error(selected.problem);
+    return { interpreter: selected.chosen, environment: selected.environment, env: interpreterEnvironment(selected.chosen.path) };
+  }
+
+  /** The exact interpreter to start, or an actionable error if it cannot be used. */
+  async requireInterpreter(): Promise<PythonRuntime> {
+    const selected = this.projectInterpreter();
+    if (selected) return selected;
+    const { chosen } = await this.systemInterpreters();
+    if (!chosen) throw new Error('No Python interpreter was found on this computer. Install Python (python.org), then choose it in Settings → Environments.');
+    return { interpreter: chosen, env: {} };
+  }
+
+  /** Projects using the system default run with this interpreter (remembered on this computer). */
   async choose(path: string): Promise<PythonInterpreterInfo> {
     if (typeof path !== 'string' || !path.trim()) throw new Error('Give the path of a Python interpreter (python.exe).');
     const known = (this.found ?? []).find((i) => i.path === path.trim());
@@ -51,17 +97,31 @@ export class RunService extends EventEmitter {
     return this.chosen;
   }
 
-  /** Runs a Python file of a controller on this computer, in a folder that holds the controller's files. */
-  async run(partId: string, path: string): Promise<RunState> {
+  /** Resolve the project and interpreter before asking a person to let an agent start them. */
+  async prepareRun(partId: string, path: string): Promise<PythonRunRequest> {
     if (typeof path !== 'string' || !/\.py$/i.test(path)) throw new Error('Only a Python file (.py) is run here; a sketch is built and uploaded.');
     this.ensureIdle();
-    const { chosen } = await this.interpreters();
-    if (!chosen) throw new Error('No Python interpreter was found on this computer. Install Python (python.org), then choose it in the Code place.');
+    const { rev: revision, folderPath: folder } = this.store;
+    const runtime = await this.requireInterpreter();
+    if (revision !== this.store.rev || folder !== this.store.folderPath) throw new Error('The project changed before Python started. Try again.');
+    if (!controllerFiles(this.store.project, this.store.lookup, partId).some((file) => file.path === path)) throw new Error(`${partId} has no file ${path}.`);
+    return { partId, path, revision, folder, runtime };
+  }
+
+  /** Runs a Python file of a controller on this computer, in a folder that holds the controller's files. */
+  async run(partId: string, path: string, approved?: PythonRunRequest): Promise<RunState> {
+    const request = approved ?? await this.prepareRun(partId, path);
+    const runtime = approved ? await this.requireInterpreter() : request.runtime;
+    if (request.partId !== partId || request.path !== path || request.revision !== this.store.rev || request.folder !== this.store.folderPath) throw new Error('The project changed before Python started. Review the run and try again.');
+    if (request.runtime.interpreter.path !== runtime.interpreter.path || request.runtime.interpreter.version !== runtime.interpreter.version || request.runtime.environment?.id !== runtime.environment?.id) throw new Error('The Python environment changed before the run started. Review the run and try again.');
+    this.ensureIdle();
     const { dir, files } = writeSourceTree(runRoot(this.dataDir), this.store.project, this.store.lookup, partId, this.beside(partId));
     if (!files.includes(path)) throw new Error(`${partId} has no file ${path}.`);
-    return this.start({ kind: 'run', partId, path, label: `python ${path}` }, `${chosen.path} -u ${path}   (Python ${chosen.version}, in a copy of ${partId}'s files)\n`, () =>
+    const { interpreter, environment, env } = runtime;
+    const profile = environment ? `${environment.name} · ` : '';
+    return this.start({ kind: 'run', partId, path, label: `python ${path}` }, `${interpreter.path} -u ${path}   (${profile}Python ${interpreter.version}, in a copy of ${partId}'s files)\n`, () =>
       // Hosted: a program that opens a window of its own (a control panel) is seen.
-      spawnHosted(chosen.path, ['-u', path], { cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' } }),
+      spawnHosted(interpreter.path, ['-u', path], { cwd: dir, env: { ...process.env, ...env, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' } }),
     );
   }
 
@@ -161,6 +221,17 @@ export class RunService extends EventEmitter {
   private set(state: RunState): void {
     this.state = state;
     this.emit('state', state);
+  }
+
+  private selectedEnvironment(): Omit<InterpreterSelection, 'list'> | null {
+    const id = this.store.project.preferences?.[PYTHON_ENVIRONMENT_SETTING];
+    if (!id) return null;
+    const environment = this.environments?.get(id);
+    if (!environment) return { chosen: null, problem: `Python environment "${id}" is missing on this computer. Select an environment in Settings → Environments.` };
+    if (!environment.available || !environment.version || !isAbsolute(environment.interpreter) || !existsSync(environment.interpreter)) {
+      return { environment, chosen: null, problem: `Python environment "${environment.name}" is unavailable at ${environment.interpreter}. Repair it or select another in Settings → Environments.` };
+    }
+    return { environment, chosen: { path: environment.interpreter, version: environment.version, source: 'added' } };
   }
 
   private readChoice(): PythonInterpreterInfo | null {

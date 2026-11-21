@@ -55,7 +55,7 @@ export class ApprovalBroker extends EventEmitter {
     this.pending.delete(id);
     // What reaches a printer is asked for every time: a yes for one print is not a yes for the next.
     // A print, and a program installed on this computer, are asked for every time.
-    if (allow && remember && p.request.kind !== 'print' && p.request.kind !== 'addon') this.rememberedKinds.add(p.request.kind);
+    if (allow && remember && p.request.kind !== 'print' && p.request.kind !== 'addon' && p.request.kind !== 'python-package') this.rememberedKinds.add(p.request.kind);
     p.settle(allow);
     this.emit('change');
   }
