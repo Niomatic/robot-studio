@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Robot Studio · AI model lifecycle</title>
+  <link rel="stylesheet" href="../../src/renderer/src/styles/tokens.css">
   <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="story.css">
   <script src="scenarios.js" defer></script>
+  <script src="flow.js" defer></script>
+  <script src="illustrations.js" defer></script>
+  <script src="story.js" defer></script>
+  <script src="destinations.js" defer></script>
   <script src="preview.js" defer></script>
 </head>
 <body>
@@ -27,23 +34,23 @@
     </aside>
     <main>
       <header id="model-heading" class="model-heading"></header>
-      <div class="preview-notice">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
-        <p>Explore the flow with sample deployments, timings and responses.</p>
-      </div>
-      <section class="panel lifecycle" aria-labelledby="lifecycle-heading">
-        <div class="lifecycle-heading">
-          <h2 id="lifecycle-heading">Model lifecycle</h2>
-          <div id="lifecycle-control"></div>
+      <nav id="workspace-modes" class="workspace-modes" aria-label="Model views"></nav>
+      <div id="story"></div>
+      <div id="lifecycle-content" class="lifecycle-content" hidden>
+        <section class="panel lifecycle" aria-labelledby="lifecycle-heading">
+          <div class="lifecycle-heading">
+            <h2 id="lifecycle-heading">Model lifecycle</h2>
+            <div id="lifecycle-control"></div>
+          </div>
+          <div id="stages" aria-label="Lifecycle stage"></div>
+        </section>
+        <div class="workgrid">
+          <div class="main-column">
+            <section id="stage" class="panel stage" aria-label="Selected lifecycle stage"></section>
+            <section id="route" class="panel route" aria-label="Runtime data flow"></section>
+          </div>
+          <aside id="status" class="panel status" aria-label="Deployment status"></aside>
         </div>
-        <div id="stages" class="stages" aria-label="Lifecycle stage"></div>
-      </section>
-      <div class="workgrid">
-        <div class="main-column">
-          <section id="stage" class="panel stage" aria-label="Selected lifecycle stage"></section>
-          <section id="route" class="panel route" aria-label="Runtime data flow"></section>
-        </div>
-        <aside id="status" class="panel status" aria-label="Deployment status"></aside>
       </div>
     </main>
   </div>
@@ -56,6 +63,7 @@
       </div>
     </form>
   </dialog>
+  <dialog id="destination-editor" aria-labelledby="destination-title"></dialog>
   <div id="announcement" class="sr-only" aria-live="polite"></div>
 </body>
 </html>

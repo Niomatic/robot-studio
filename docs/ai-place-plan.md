@@ -198,10 +198,24 @@ The example's source and checksum stay with the project. The two bundled inputs 
 
 ## 9. Model lifecycle design review
 
-Open the [interactive preview](ai-lifecycle-mockup/index.html) offline in either theme. Select a model
-and a stage, play the sequence, then switch the inference destination to see how the robot exchanges
-data with it. The preview illustrates an imported status-light model and a speech model. Deployment,
-benchmark, test response and monitoring records shown there are sample data.
+Open the [interactive preview](ai-lifecycle-mockup/index.html) offline in either theme. The model
+opens on How it works. Use the input thumbnails, play the example or select a step to inspect
+what it hands to the next stage. The status-light images are the two bundled 32 × 32 inputs.
+The illustrated model shows channel preparation, the centre crop, colour scores and the label
+returned to robot code. The speech walkthrough shows microphone input, audio preparation,
+transcription and output to a separate command parser.
+
+The shell uses the layout and theme tokens of Robot and Build. Model navigation stays in the
+outline, the active sheet has one main action and deeper setup remains behind its own controls.
+Lifecycle & deployment keeps the working stages together and traces the selected runtime path
+with curved, labelled connections. Deployment, benchmark, test response and monitoring records
+in this preview are sample data.
+
+The three initial destinations are practical starting points. Add destination accepts an onboard
+computer, workstation, existing API or other host. The record gives the destination a project
+identity and declares its board or address, transport, runtime and optional platform and artifact
+formats. An agent proposal uses the same fields and opens for review. A definition can be listed
+and selected while target compatibility, speed, deployed version and health still await evidence.
 
 | Stage | What the user sees | What supplies the evidence |
 | --- | --- | --- |
@@ -216,9 +230,11 @@ benchmark, test response and monitoring records shown there are sample data.
 
 1. Add the lifecycle to the model sheet with live evidence from existing import, training, local test and
    board assignment. Check UI and MCP against the same project records.
-2. Add artifact identities and append version-specific checks. Benchmark the exact candidate on the target,
-   recording provider/runtime, input shape, latency distribution, throughput and peak memory. Show a
-   preflight as a candidate assessment while measured results are pending.
+2. Add stable target and artifact identities, with shared project commands and matching MCP operations to
+   define, inspect, update and select destinations. Offer common presets and allow an agent to describe a kit
+   or service through the same fields. Append version-specific checks. Benchmark the exact candidate on
+   the target, recording provider/runtime, input shape, latency distribution, throughput and peak memory.
+   Show a preflight as a candidate assessment while measured results are pending.
 3. Exercise deployment, test and monitoring first with the status-light classifier and a disposable local
    service. Verify health and revision before showing Serving, and check that a staged update preserves the
    previously serving version until activation. Reuse a separately configured service for Wi-Fi access.

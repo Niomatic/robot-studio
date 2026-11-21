@@ -22,6 +22,8 @@ const paths = {
   play: 'm8 5 12 7-12 7z',
   pause: 'M9 5v14m6-14v14',
   arrow: 'M4 12h15m-5-5 5 5-5 5',
+  back: 'M20 12H5m5 5-5-5 5-5',
+  plus: 'M12 5v14M5 12h14',
   sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm-4-9v2m0 14v2M3 12h2m14 0h2M6 6l1 1m10 10 1 1M6 18l1-1M17 7l1-1',
   moon: 'M20 15.5A8.5 8.5 0 1 1 9 4a8.5 8.5 0 0 0 11 11.5Z',
 };
@@ -36,6 +38,8 @@ const metrics = (items) => `<div class="results">${items.map(({ label, value, so
   `<div class="metric"><small>${esc(label)}</small><b>${esc(value)}</b><small>${esc(source)}</small></div>`).join('')}</div>`;
 
 const state = {
+  workspace: 'story',
+  story: { sample: 'green', step: 'capture', timer: null, paused: false, complete: false },
   model: 'status-light', stage: 'target', target: 'onboard', flow: false, sample: 'green', input: '',
   lifecycle: false, testMode: 'auto', testResult: '', sampleTimer: null,
 };
@@ -43,7 +47,10 @@ const plans = new Map();
 const records = new Map();
 const model = () => catalogue.models.find((entry) => entry.id === state.model);
 const target = () => catalogue.targets.find((entry) => entry.id === state.target);
+const targetProfile = (entry = target()) => entry.profile ?? entry.id;
 const art = () => state.model === 'voice' ? 'audio' : 'camera';
+const illustration = (kind, sample = state.sample) => window.robotStudioIllustrations.render(kind, { sample, speech: state.model === 'voice' });
+const flowchart = (nodes, options) => window.robotStudioFlow.render(nodes, options);
 const ready = (record) => record.status === 'healthy';
 const announce = (message) => { byId('announcement').textContent = message; };
 const sampleTime = () => new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
@@ -142,32 +149,43 @@ function selectField(label, options) {
 
 function showTarget(stage) {
   const entry = record();
-  const choices = catalogue.targets.map(({ id, label }) => `<button type="button" class="target" data-action="target"
-    data-value="${id}" aria-pressed="${state.target === id}">${icon(id)}<b>${esc(label)}</b>
-    <small>${esc(({ onboard: 'A board inside the robot', lan: 'Wi-Fi on your local network', cloud: 'HTTPS over the Internet' })[id])}</small></button>`).join('');
+  const destination = target();
+  const choices = catalogue.targets.map((option) => `<button type="button" class="target destination-tile" data-action="target"
+    data-value="${option.id}" aria-pressed="${state.target === option.id}">
+    <span class="destination-art">${illustration(targetProfile(option))}</span><b>${esc(option.label)}</b>
+    <small>${esc(option.custom?.transport ?? ({ onboard: 'Inside the robot', lan: 'Local network', cloud: 'HTTPS API' })[option.id])}</small></button>`).join('');
   const candidates = target().candidates.map(({ id, title, basis, memory, compatibility }) => `<label class="candidate">
     <input type="radio" name="board" value="${id}" data-setting="config"${id === entry.config ? ' checked' : ''}
       ${compatibility === 'blocked' ? ' disabled' : ''}>
     <span><b>${esc(title)}</b><small>${esc(memory)} · ${esc(basis)}</small></span>
     ${compatibility === 'blocked' ? badge('Runtime mismatch', 'warn') : badge('Candidate', 'info')}</label>`).join('');
-  const settings = state.target === 'onboard'
+  const settings = destination.custom
+    ? `<h3>${esc(destination.label)}</h3>${facts([
+      ['Board, host or endpoint', destination.custom.address], ['Runtime', destination.custom.runtime],
+      ['Connection', destination.custom.transport], ['Defined by', destination.custom.source],
+      ...(destination.custom.platform ? [['Platform', destination.custom.platform]] : []),
+      ...(destination.custom.formats ? [['Artifact formats', destination.custom.formats]] : []),
+    ])}`
+    : state.target === 'onboard'
     ? `<h3>Boards in Hexapod H1</h3><div>${candidates}</div>`
     : state.target === 'lan'
       ? `${selectField('Shared environment', [['Vision CPU', 'Vision CPU · workstation Python'], ['Studio Python', 'Studio Python · shared setup']])}
         <p>Studio workstation · <code>vision-workstation.local</code> · robot Wi-Fi</p>`
       : `${selectField('Connection type', [['existing', 'Verify an existing inference API'], ['managed', 'Deploy with a configured provider']])}
         <p>Example endpoint <code>https://inference.example.net/v1/predict</code></p>`;
-  const method = state.target === 'onboard' ? 'Preview board benchmark' : 'Preview target check';
+  const method = !destination.custom && state.target === 'onboard' ? 'Preview board benchmark' : 'Preview target check';
   return `${header(stage, 'Choose where inference runs')}
+    <div class="destination-heading"><h3>Destinations</h3>${button('Add destination', 'destination-add', { symbol: 'plus' })}</div>
     <div class="targets" aria-label="Inference destination">${choices}</div>
     <div id="route-inline" class="route target-flow" aria-label="Runtime data flow"></div>
     <div class="target-detail"><p>${esc(target().detail)}</p>${settings}</div>
-    ${targetReady() ? metrics(benchmark()) : `<p class="callout">Target performance is unmeasured for ${esc(version())}. Check the runtime and representative inputs on the selected target.</p>`}
+    ${targetReady() && !destination.custom ? metrics(benchmark()) : `<p class="callout">Target performance is unmeasured for ${esc(version())}. Check the runtime and representative inputs on the selected target.</p>`}
     <div class="actions">${button(method, 'benchmark', { symbol: 'activity' })}
       ${button('Review deployment', 'stage', { value: 'deploy', tone: 'primary', symbol: 'arrow' })}</div>`;
 }
 
 function benchmark() {
+  if (target().custom) return [];
   if (state.model === 'status-light' && state.target === 'lan' && record().config === 'Vision CPU') return target().monitoring.stats;
   const times = ({ onboard: [state.model === 'voice' ? '370 ms' : '8 ms', '', '42 MB'], lan: ['24 ms', '43 ms', '92 MB'], cloud: ['15 ms', '62 ms', '76 MB'] })[state.target];
   return [
@@ -180,7 +198,7 @@ function benchmark() {
 
 function showDeploy(stage) {
   const entry = record();
-  const external = state.target === 'cloud' && entry.config === 'existing';
+  const external = target().existingApi || (state.target === 'cloud' && entry.config === 'existing');
   const staged = !!entry.stagedVersion;
   const steps = target().deployment.steps.map((step, index) => ({
     ...step,
@@ -191,8 +209,8 @@ function showDeploy(stage) {
   const action = staged || external
     ? button(external ? 'Simulate endpoint verification' : 'Simulate runtime verification', 'verify', { tone: 'primary', symbol: 'check', disabled: !staged && !targetReady() })
     : button('Review simulated deployment', 'review', { tone: 'primary', symbol: 'deploy', disabled: !targetReady() });
-  return `${header(stage, external ? 'Verify the inference endpoint' : `Deploy to ${target().label.toLowerCase()}`)}
-    ${facts([['Candidate', version()], ['Destination', target().route.endpoint], ['Runtime', model().format]])}
+  return `${header(stage, external ? 'Verify the inference endpoint' : 'Deploy the selected version')}
+    ${facts([['Candidate', version()], ['Destination', target().route.endpoint], ['Runtime', target().custom?.runtime ?? model().format]])}
     ${ledger(steps)}
     <p class="callout">${external ? 'An endpoint can answer while serving a different revision. Verify the expected version and artifact checksum.' : 'Review the destination and artifact before staging. Mark the release as serving after the runtime reports its version, checksum and health.'}</p>
     <div class="actions">${action}${!targetReady() ? button('Check target', 'stage', { value: 'target', symbol: 'target' }) : ''}
@@ -200,11 +218,7 @@ function showDeploy(stage) {
 }
 
 function sampleArt(sample) {
-  if (sample.icon === 'audio') return `<span class="sample-art">${icon('audio')}</span>`;
-  return `<span class="sample-art ${sample.icon}">
-    <svg viewBox="0 0 70 46" aria-hidden="true"><rect x="6" y="7" width="58" height="32" rx="4"/>
-      <path d="M12 16h10v14h8m-18 4h6m30-20h9m-9 19h9M27 14h12m-6 13v7"/>
-      <circle class="lamp" cx="47" cy="23" r="4"/></svg></span>`;
+  return `<span class="sample-art">${sample.icon === 'audio' ? icon('audio') : window.robotStudioIllustrations.sampleImage(sample.id)}</span>`;
 }
 
 function showTest(stage) {
@@ -225,14 +239,14 @@ function showTest(stage) {
     <div class="actions">${button('Run sample test', 'test', { symbol: 'play', tone: 'primary', disabled: !!state.input })}</div>
     ${state.testResult ? `<div class="result-box" role="status"><b>${esc(state.testResult)}</b><small>
       ${useDeployment ? 'Example deployment response · includes network time when applicable' : 'Example local response · no target measurement'}</small></div>` : ''}
-    ${state.testResult && useDeployment ? metrics(benchmark().slice(0, state.target === 'onboard' ? 1 : 2)) : ''}`;
+    ${state.testResult && useDeployment && !target().custom ? metrics(benchmark().slice(0, state.target === 'onboard' ? 1 : 2)) : ''}`;
 }
 
 function showMonitor(stage) {
   const entry = record();
   const isRunning = state.sampleTimer !== null;
   return `${header(stage, 'Monitor the active release')}
-    ${ready(entry) ? metrics(benchmark()) : `<p class="callout warn">${entry.status === 'offline'
+    ${ready(entry) ? target().custom ? '<p>Latency and memory appear when the target reports measurements.</p>' : metrics(benchmark()) : `<p class="callout warn">${entry.status === 'offline'
       ? 'The last verified revision is retained. Current health is unknown until the runtime answers again.'
       : 'Verify a deployed version to start sampling.'}</p>`}
     <div class="actions">
@@ -250,19 +264,11 @@ function events(entry) {
 
 const views = { prepare: showPrepare, optimize: showOptimize, target: showTarget, deploy: showDeploy, test: showTest, monitor: showMonitor };
 
-function flowNode(title, note, symbol, style = '') {
-  return `<div class="flow-node ${style}">${icon(symbol)}<b>${esc(title)}</b><small>${esc(note)}</small></div>`;
-}
-
-function flowLink(label, returned = false) {
-  return `<div class="flow-link${returned ? ' returned' : ''}"><small>${esc(label)}</small>
-    <svg viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M2 9h95m-8-5 8 5-8 5"/><path class="trace" d="M2 9h93" pathLength="100"/></svg></div>`;
-}
-
 function showRoute() {
   const route = target().route;
   const vision = state.model === 'status-light';
+  const onboard = targetProfile() === 'onboard';
+  const response = onboard ? 'Local result' : target().custom && !target().existingApi ? 'Result returned' : 'API response';
   const inline = byId('route-inline');
   const standalone = byId('route');
   standalone.hidden = !!inline;
@@ -270,13 +276,14 @@ function showRoute() {
   (inline ?? standalone).innerHTML = `<div class="route-heading"><div><h2>Runtime data flow</h2>
     <p>${esc(target().detail)}</p></div>
     ${button(state.flow ? 'Pause flow' : 'Play flow', 'flow', { symbol: state.flow ? 'pause' : 'play' })}</div>
-    <div class="diagram${state.flow ? ' playing' : ''}">
-      ${flowNode(vision ? 'Robot camera' : 'Robot microphone', vision ? 'Status light image' : 'Short voice clip', art())}
-      ${flowLink(route.transport)}
-      ${flowNode(route.endpoint, state.target === 'onboard' ? 'Target runtime on the board' : 'Inference service', state.target, 'runtime')}
-      ${flowLink(state.target === 'onboard' ? 'Local output' : 'API response', true)}
-      ${flowNode('Robot program', vision ? 'Light colour' : 'Transcript for command parser', 'output')}
-    </div>`;
+    ${flowchart([
+      { id: 'input', title: vision ? 'Robot camera' : 'Robot microphone', subtitle: vision ? 'Status light image' : 'Short voice clip',
+        tag: 'Input', link: route.transport, art: illustration('capture'), accent: 'blue' },
+      { id: 'runtime', title: route.endpoint, subtitle: target().custom?.runtime ?? (onboard ? 'Onboard runtime' : 'Inference service'),
+        tag: 'Inference', link: response, art: illustration(targetProfile()), accent: 'violet' },
+      { id: 'program', title: 'Robot program', subtitle: vision ? 'Light colour' : 'Text for command parser',
+        tag: 'Output', art: illustration('deliver'), accent: 'green' },
+    ], { active: 'runtime', playing: state.flow, mode: 'route' })}`;
 }
 
 function showStatus() {
@@ -296,11 +303,31 @@ function showStatus() {
     <p>An agent can report progress. The serving status comes from version, checksum and health evidence on the target.</p>`;
 }
 
+function renderStory(keepFocus = false) {
+  const story = byId('story');
+  const focus = keepFocus && story.contains(document.activeElement) ? document.activeElement.dataset : undefined;
+  story.innerHTML = window.robotStudioStory.render(model(), { ...state.story, playing: state.story.timer !== null });
+  if (focus?.action) {
+    story.querySelector(`[data-action="${focus.action}"][data-value="${focus.value ?? ''}"]`)?.focus({ preventScroll: true });
+  }
+}
+
 function render() {
   byId('models').innerHTML = catalogue.models.map((entry) => `<button type="button" data-action="model" data-value="${entry.id}"
-    aria-pressed="${entry.id === state.model}">${tile(entry.id === 'voice' ? 'audio' : 'camera')}
+    aria-pressed="${entry.id === state.model}">${entry.id === 'voice' ? tile('audio') : window.robotStudioIllustrations.sampleImage('green')}
     <span><b>${esc(entry.title)}</b><small>${esc(entry.task)}</small></span></button>`).join('');
   byId('model-heading').innerHTML = `${tile(art())}<div><h1>${esc(model().title)}</h1><p>${esc(model().purpose)}</p></div>`;
+  byId('workspace-modes').innerHTML = [
+    ['story', 'How it works', 'activity'], ['lifecycle', 'Lifecycle & deployment', 'deploy'],
+  ].map(([id, label, symbol]) => `<button type="button" data-action="workspace" data-value="${id}" aria-pressed="${state.workspace === id}">
+    ${icon(symbol)}${esc(label)}</button>`).join('');
+  const showingStory = state.workspace === 'story';
+  byId('story').hidden = !showingStory;
+  byId('lifecycle-content').hidden = showingStory;
+  if (showingStory) {
+    renderStory();
+    return;
+  }
   const entry = record();
   const hints = {
     prepare: model().prepare.origin, optimize: plan().compared ? 'Comparison previewed' : 'Optional comparison',
@@ -308,9 +335,10 @@ function render() {
     monitor: state.sampleTimer ? 'Sampling' : ready(entry) ? 'Ready to sample' : 'Awaiting verification',
   };
   byId('lifecycle-control').innerHTML = button(state.lifecycle ? 'Pause sequence' : 'Play sequence', 'lifecycle', { symbol: state.lifecycle ? 'pause' : 'play' });
-  byId('stages').classList.toggle('playing', state.lifecycle);
-  byId('stages').innerHTML = catalogue.stages.map((stage, index) => `<button type="button" class="stage-choice" data-action="stage" data-value="${stage.id}"
-    style="--delay:${index * 1.2}s" aria-pressed="${stage.id === state.stage}" title="${esc(stage.description)}">${icon(stage.id)}<b>${esc(stage.label)}</b><small>${esc(hints[stage.id])}</small></button>`).join('');
+  const stageColors = ['blue', 'cyan', 'violet', 'blue', 'amber', 'green'];
+  byId('stages').innerHTML = flowchart(catalogue.stages.map((stage, index) => ({
+    id: stage.id, title: stage.label, subtitle: hints[stage.id], art: tile(stage.id), accent: stageColors[index],
+  })), { active: state.stage, playing: state.lifecycle, mode: 'lifecycle' });
   byId('stage').innerHTML = views[state.stage](catalogue.stages.find(({ id }) => id === state.stage));
   showRoute();
   showStatus();
@@ -333,6 +361,50 @@ function changeContext() {
   state.testMode = 'auto';
 }
 
+function stopStory(paused = false) {
+  clearInterval(state.story.timer);
+  state.story.timer = null;
+  state.story.paused = paused;
+}
+
+function selectStoryStep(id) {
+  stopStory();
+  state.story.step = id;
+  state.story.complete = false;
+}
+
+function moveStoryStep(direction) {
+  const list = window.robotStudioStory.steps(model());
+  const current = list.findIndex(({ id }) => id === state.story.step);
+  selectStoryStep(list[Math.max(0, Math.min(list.length - 1, current + direction))].id);
+}
+
+function runStory() {
+  if (state.story.timer !== null) {
+    stopStory(true);
+    return;
+  }
+  const list = window.robotStudioStory.steps(model());
+  let index = state.story.paused ? list.findIndex(({ id }) => id === state.story.step) : 0;
+  const finish = () => {
+    stopStory();
+    state.story.step = list.at(-1).id;
+    state.story.complete = true;
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish();
+    return;
+  }
+  state.story.step = list[index].id;
+  state.story.complete = false;
+  state.story.timer = setInterval(() => {
+    index += 1;
+    if (index === list.length - 1) finish();
+    else state.story.step = list[index].id;
+    renderStory(true);
+  }, 2100);
+}
+
 function setTheme() {
   const dark = document.documentElement.dataset.theme === 'dark';
   const toggle = byId('theme');
@@ -341,6 +413,28 @@ function setTheme() {
 }
 
 const actions = {
+  workspace(value) {
+    stopSampling();
+    stopStory(state.story.timer !== null || state.story.paused);
+    state.workspace = value;
+  },
+  'story-step': selectStoryStep,
+  'story-sample'(value) {
+    selectStoryStep('capture');
+    state.story.sample = value;
+  },
+  'story-run': runStory,
+  'story-next': () => moveStoryStep(1),
+  'story-previous': () => moveStoryStep(-1),
+  'destination-add'() {
+    window.robotStudioDestinations.open(byId('destination-editor'), (definition) => {
+      catalogue.targets.push(definition);
+      actions.target(definition.id);
+      render();
+      byId('stage').querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+      announce('Destination added to this preview.');
+    });
+  },
   stage(value) {
     if (value !== 'monitor') stopSampling();
     state.stage = value;
@@ -349,6 +443,8 @@ const actions = {
     changeContext();
     state.model = value;
     state.sample = model().samples[0].id;
+    selectStoryStep('capture');
+    state.story.sample = state.sample;
   },
   target(value) { changeContext(); state.target = value; },
   flow() { state.flow = !state.flow; },
@@ -410,7 +506,7 @@ document.addEventListener('click', (event) => {
   if (!control || control.disabled) return;
   const { action, value } = control.dataset;
   actions[action](value);
-  if (action === 'review') return;
+  if (action === 'review' || action === 'destination-add') return;
   render();
   document.querySelector(`button[data-action="${action}"][data-value="${value}"]`)?.focus({ preventScroll: true });
 });

@@ -1,0 +1,212 @@
+.rf-shell {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  --rf-blue: #3159c2;
+  --rf-cyan: #0b7785;
+  --rf-violet: #7950b5;
+  --rf-green: #16704c;
+  --rf-amber: #9b5919;
+}
+[data-theme='dark'] .rf-shell {
+  --rf-blue: #a2b8ff;
+  --rf-cyan: #6bced7;
+  --rf-violet: #c5a8ff;
+  --rf-green: #75d5aa;
+  --rf-amber: #edb770;
+}
+.rf-tone-blue { --rf-tone: var(--rf-blue); }
+.rf-tone-cyan { --rf-tone: var(--rf-cyan); }
+.rf-tone-violet { --rf-tone: var(--rf-violet); }
+.rf-tone-green { --rf-tone: var(--rf-green); }
+.rf-tone-amber { --rf-tone: var(--rf-amber); }
+
+.rf-flow {
+  --rf-gap: clamp(40px, 5cqw, 72px);
+  display: grid;
+  grid-template-columns: repeat(var(--rf-links), minmax(0, 1fr) var(--rf-gap)) minmax(0, 1fr);
+  align-items: stretch;
+  min-width: 0;
+}
+.rf-flow.rf-single { grid-template-columns: minmax(0, 1fr); }
+.rf-flow--lifecycle { --rf-gap: clamp(20px, 3.5cqw, 47px); }
+.rf-flow--route { --rf-gap: clamp(46px, 11cqw, 100px); }
+
+.rf-node {
+  --rf-ink: var(--rf-tone, var(--accent));
+  --rf-wash: color-mix(in srgb, var(--rf-ink) 7%, var(--surface));
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  justify-items: stretch;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+}
+.rf-node.is-active,
+button.rf-node:hover {
+  border-color: color-mix(in srgb, var(--rf-ink) 72%, var(--line));
+  background: var(--rf-wash);
+}
+.rf-node.is-active { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rf-ink) 35%, transparent); }
+.rf-node:is([data-inlet], [data-outlet])::before,
+.rf-node:is([data-inlet], [data-outlet])::after {
+  position: absolute;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  display: none;
+  border-radius: 50%;
+  border: 1px solid var(--rf-ink);
+  background: var(--surface);
+  transform: translateY(-50%);
+  pointer-events: none;
+  content: '';
+}
+.rf-node[data-inlet]::before {
+  display: block;
+  inset-inline-start: -4px;
+  top: calc(50% + 14px);
+}
+.rf-node[data-outlet]::after {
+  display: block;
+  inset-inline-end: -4px;
+  top: calc(50% - 14px);
+  background: var(--rf-ink);
+}
+.rf-node-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: clamp(88px, 12cqw, 142px);
+  border-radius: 7px;
+  background: var(--rf-wash);
+  color: var(--rf-ink);
+  overflow: hidden;
+}
+.rf-node-art > :is(svg, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.rf-node-copy {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rf-node-copy strong { font-size: 14px; line-height: 1.25; }
+.rf-node-tag {
+  color: var(--rf-ink);
+  font-size: 10.5px;
+  font-weight: 680;
+  line-height: 1.3;
+}
+.rf-node-caption { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.rf-flow--lifecycle .rf-node { gap: 8px; }
+.rf-flow--lifecycle .rf-node-art { width: 35px; height: 30px; padding: 5px; }
+.rf-flow--lifecycle .rf-node-copy strong { font-size: 13px; }
+.rf-flow--route .rf-node-art { height: clamp(42px, 10cqw, 72px); }
+.rf-flow--route .rf-node-art > svg { width: 70%; }
+
+.rf-edge {
+  --rf-ink: var(--rf-tone, var(--accent));
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  color: color-mix(in srgb, var(--rf-ink) 54%, var(--line));
+  pointer-events: none;
+}
+.rf-edge:is(.is-next, .is-complete),
+.rf-flow.is-playing .rf-edge { color: var(--rf-ink); }
+.rf-curve {
+  display: block;
+  width: 100%;
+  height: 64px;
+  overflow: visible;
+}
+.rf-curve--down { display: none; }
+.rf-curve path { stroke: currentColor; vector-effect: non-scaling-stroke; }
+.rf-edge-line { stroke-width: 1.7; }
+.rf-edge-arrow { stroke-width: 1.5; }
+.rf-edge-halo { stroke-width: 6; opacity: .09; }
+.rf-packet {
+  fill: var(--surface);
+  stroke: currentColor;
+  stroke-width: 1;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.rf-edge-label {
+  position: absolute;
+  z-index: 1;
+  inset-inline: -5px;
+  top: calc(50% - 24px);
+  transform: translateY(-100%);
+  min-width: 0;
+  margin-inline: auto;
+  padding: 1px 2px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 705px) {
+  .rf-flow:is(.rf-flow--story, .rf-flow--lifecycle) { grid-template-columns: minmax(0, 1fr); }
+  .rf-flow:is(.rf-flow--story, .rf-flow--lifecycle) > .rf-node { grid-template: auto / 105px minmax(0, 1fr); align-items: center; }
+  .rf-flow--story > .rf-node > .rf-node-art { height: 68px; }
+  .rf-flow--lifecycle > .rf-node { grid-template-columns: 35px minmax(0, 1fr); }
+  .rf-flow:is(.rf-flow--story, .rf-flow--lifecycle) > .rf-edge { height: 48px; justify-items: center; }
+  .rf-flow:is(.rf-flow--story, .rf-flow--lifecycle) .rf-curve--across { display: none; }
+  .rf-flow:is(.rf-flow--story, .rf-flow--lifecycle) .rf-curve--down { display: block; width: 80px; height: 48px; }
+  .rf-flow:is(.rf-flow--story, .rf-flow--lifecycle) .rf-edge-label {
+    inset-inline: calc(50% + 24px) 0;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: start;
+    padding-inline-start: 3px;
+  }
+  .rf-flow:is(.rf-flow--story, .rf-flow--lifecycle) .rf-node[data-inlet]::before {
+    inset: -4px auto auto calc(50% + 14px); transform: translateX(-50%);
+  }
+  .rf-flow:is(.rf-flow--story, .rf-flow--lifecycle) .rf-node[data-outlet]::after {
+    inset: auto auto -4px calc(50% - 14px); transform: translateX(-50%);
+  }
+}
+@container (max-width: 470px) {
+  .rf-flow--route { grid-template-columns: minmax(0, 1fr); }
+  .rf-flow--route > .rf-node { grid-template: auto / 44px minmax(0, 1fr); align-items: center; }
+  .rf-flow--route > .rf-node > .rf-node-art { height: 42px; }
+  .rf-flow--route > .rf-edge { height: 48px; justify-items: center; }
+  .rf-flow--route .rf-curve--across { display: none; }
+  .rf-flow--route .rf-curve--down { display: block; width: 80px; height: 48px; }
+  .rf-flow--route .rf-edge-label {
+    inset-inline: calc(50% + 24px) 0;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: start;
+    padding-inline-start: 3px;
+  }
+  .rf-flow--route .rf-node[data-inlet]::before {
+    inset: -4px auto auto calc(50% + 14px); transform: translateX(-50%);
+  }
+  .rf-flow--route .rf-node[data-outlet]::after {
+    inset: auto auto -4px calc(50% - 14px); transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-packet { display: none; }
+}
