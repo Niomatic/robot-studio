@@ -2971,6 +2971,21 @@ Added by the owner on 2026-11-21 (AI Overview structure and model entry):
      existing page. The Models branch of the left hierarchy opens project models
      and the Add model wizard directly.
 
+Added by the owner on 2026-11-21 (a quieter AI Overview, mock-up first):
+
+259. **Make AI Overview compact and easy to read.** Show a mock-up for approval
+     before changing the app. Give the Add model illustrations restrained SVG
+     animation. Explain the role of this computer and the other inference
+     destinations as one data-flow preview in the main sheet. Keep deployment,
+     testing, retry and execution controls in the model's own workflow. The
+     approval draft is `docs/ai-overview-review/index.html`.
+
+Added by the owner on 2026-11-21 (approved compact AI Overview):
+
+260. **Implement the approved compact AI Overview.** Follow the approved mock-up
+     in the AI place. Verify the five card animations and all four destination
+     previews in the running application.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -4472,6 +4487,14 @@ On implementing real Wi-Fi offload to the user's computer (2026-11-21, brief 252
 On matching Build and simplifying entry points in AI Overview (2026-11-21, brief 256):
 
 > ببین الان توی این بخش مربوط به overview AI، اولاً این اصلاً ویندوزش extend می‌شه، مثل مثلاً بخش Build، و یک ارزش محدودی داره در حالی که اصلاً بخش Build رو نگاه کن، چی شکلیه. اینجا باید تقریباً همون ساختار رو داشته باشه. و یه‌کم مرتب‌تر کن ساختار رو، بعد Give Your Robot a New AI Capability، این باید یک‌کم ساختار عمومی‌تری داشته باشه. حالا مثلاً ویژن، نمی‌دونم، voice، هر چیزی که هست، و یک‌کم هم animation SVG داشته باشه این عکسهی که گذاشتی دیگه، که یک‌کم جذابیت داشته باشه. بعد این پایینش تفکیک کن، مثلاً بنویس که حالا مثلاً Add Model، بعد این پایین این چهار تا گزینه هست که انتخاب می‌کنه. گزینه Import Files هم با مثلاً باید به عنوان یک گزینه باشه، یه جوری باشه که خیلی سرترتیب باشه دیگه. مثلاً توی، نمی‌دونم چرا، مثلاً اینجا هم Import Files و هم این چهار تا، از Import Files رو بعد می‌زنی، بعد اون چهار تا... اصلاً فلوش درست نیست. این رو مرتب بکن. بخش Explore Training و نمی‌دونم اینجور چیزها هم به صورت یک نوشتهی لینک بذار که روش می‌زنه مثلاً بره توی تب Training، چون سمت چپ Training هست دیگه عملاً. بعد ساختار hierarchy و اینا رو بذار، مثلاً Models هست، hierarchy زیرش، مدل‌ها باشه، یا مدلی Add هستش که روش بتونه کلیک بکنه و بره توی، در حقیقت مدله.
+
+On the compact AI Overview and the mock-up approval gate (2026-11-21, brief 259):
+
+> ببین، دیزاین رو من ازت می‌خوام که حالا همین دیزاینی که کردی دوباره بررسیش بکنی که برای طراحی مدرن و اینا چی کار می‌تونی بکنی، یه موکاپ اول طراحی بکنی و بعد از تایید من اجراش بکنی. چون همین الان هم صفحه overview بشه، شلوغه. یعنی مثلاً این personal computer اصلاً معلوم نیست چی هست این بغل باکسش. بعلاوه این‌که عد مدل و اینا هست، گفتم SVGش animation باید داشته باشه، یه چیزی این شکلی باشه. حالا اگر می‌گم... بعدم deployment هم تستینگ، اینم مثلاً تو overview زیاد جالب نیست، مثلاً نمی‌فهمم چه کاری داره انجام می‌ده. این هم باید مثلاً تو همون باکس سفید عملاً یه جورایی ساختار قاطی‌پاتی داره. من نمی‌فهمم. اگر قراره یک در حقیقت یک ساختار، انگار previewی داشته باشه، این ساختار previewی داشته باشه دیگه این داستان try و retry و اینا لازم نیست داشته باشه و ساختارش هم متفاوت باشه. یه همچین چیزی رو می‌خوام در نظر بگیری و اجرا بکنی که این صفحه overviewه خیلی جمع‌وجور و تر و تمیز باشه.
+
+On approving the compact AI Overview (2026-11-21, brief 260):
+
+> خب اوکیه، همین موکاپ رو توی تب AI پیاده کن. انیمیشن کارت‌ها و پیش‌نمایش هر چهار مقصد رو توی خود برنامه تست کن.
 
 ---
 
