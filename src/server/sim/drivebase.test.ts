@@ -88,20 +88,22 @@ it('steers the inside wheel farther and turns a chassis under physics', async ()
 it('cancels a live drive stopped while collision shapes are being prepared', async () => {
   const { project, lookup } = rig('differential');
   const store = Object.assign(new EventEmitter(), { project, lookup }) as unknown as ProjectStore;
-  const shapeReady = Promise.withResolvers<void>();
-  const shapeStarted = Promise.withResolvers<void>();
+  let releaseShape!: () => void;
+  let markStarted!: () => void;
+  const shapeReady = new Promise<void>((resolve) => { releaseShape = resolve; });
+  const shapeStarted = new Promise<void>((resolve) => { markStarted = resolve; });
   let begins = 0;
   const drive = new DriveService(store, { ...localDrive, start: (model) => { begins++; return localDrive.start(model); } }, {
     async of() {
-      shapeStarted.resolve();
-      await shapeReady.promise;
+      markStarted();
+      await shapeReady;
       return {};
     },
   });
   const start = drive.start();
-  await shapeStarted.promise;
+  await shapeStarted;
   drive.stop();
-  shapeReady.resolve();
+  releaseShape();
   await expect(start).rejects.toThrow(/canceled/);
   expect(begins).toBe(0);
   expect(drive.running).toBe(false);
