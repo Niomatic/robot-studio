@@ -2937,6 +2937,14 @@ Added by the owner on 2026-11-21 (the visual walkthrough and flexible AI destina
      computer or service that will run a model, including a personal computer and
      destinations beyond the initial presets.
 
+Added by the owner on 2026-11-21 (approved local AI deployment):
+
+249. **Implement the approved AI workflow, starting with real deployment on this
+     computer.** Put the illustrated lifecycle in the AI place. Use the status-light
+     classifier as the working example, expose custom destination definitions to AI
+     agents through MCP, and verify deployment, testing and monitoring through the
+     application with the real inference process.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -4422,6 +4430,10 @@ On improving the lifecycle diagrams and matching Robot and Build (2026-11-21, br
 > ببین آیکون‌ها و ایمیج‌های بهتری براش پیاده‌سازی بکن. بعد از فلوچارت هم که استفاده می‌کنی، فلوچارت مدرن با خطوط کِر و دیزاین خیلی با جزئیات و جذاب استفاده کن که هم زیبا باشه، هم حرفه‌ای. در ضمن می‌خوام ساختارها رو بهتر پیاده‌سازی بکنی. یعنی مثلا حالا من توی این خیلی راحت نمی‌فهمم. مثلا نمونه لایت کلاسیفایری که گذاشتی و اینا، چه شکلیه اتفاقاتش و سکونساش. آیکون‌ها، ایمیج‌ها. این رو برای یک ساختار بهتری براش بچینی. یه ساختار مدرن همون‌جور که می‌دونی من خوشم میاد.
 
 > می‌تونی بخش مربوط به روبات و بخش مربوط به بیلد رو ببینی که دیزاین مدرن کردن و ازشون الهام بگیری و ساختار و طراحی یک Porsche و همخوان بمونه و کارکردش هم به شدت ساده باشه برای کاربر. و همین‌طور flexible، چون به‌عنوان مدرن یا بوردهایی که روش قراره استفاده بکنن، هر چیزی ممکنه دیگه. این flexibility باید داشته باشه که AI agent هم بتونه تعریف بکنه. ممکنه حتی یا رو کامپیوترش بخواد deploy بکنه، همه‌چی ممکنه. این ساختارها رو نظم مرتب بکنی و یک flow خوب، یک UI/UX خوب داشته باشه.
+
+On approving implementation of the visual AI workflow (2026-11-21, brief 249):
+
+> خب اوکیه، همین طرح رو توی تب AI پیاده کن. از نمونهٔ تشخیص چراغ و Deploy واقعی روی کامپیوتر شروع کن، تعریف مقصد سفارشی رو برای AI agent هم بذار و کل مسیر استقرار، تست و پایش رو توی خود برنامه تست کن.
 
 ---
 
