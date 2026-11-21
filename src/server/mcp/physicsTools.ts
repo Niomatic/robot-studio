@@ -41,7 +41,7 @@ export function registerPhysicsTools(tool: ToolRegistrar, ctx: McpContext): void
   tool(
     'simulate_stand',
     {
-      description: `Stand the robot up in the physics engine (MuJoCo) in the pose it is in now, under gravity, every driven joint holding its position: does it stay up (how far the body sinks and tips), and what torque does each joint need compared with the stall torque of its servo (load_pct). ${MODEL} Pose the robot with move_joints first to test another stance.`,
+      description: `Stand the robot up in the physics engine (MuJoCo) in the pose it is in now, under gravity, every driven joint holding its position: does it stay up (how far the body sinks and tips), and what torque does each joint need compared with the stall torque of its servo (load_pct). Returns ideal readings from declared simulation sensors, keyed by sensor id, in SI units. Joint encoder positions use the model pose as zero. ${MODEL} Pose the robot with move_joints first to test another stance.`,
       input: { seconds: z.number().min(0.2).max(10).optional().describe('Simulated time, default 2 s') },
     },
     (a) => ctx.physics.stand(store.project, store.lookup, a.seconds),
@@ -78,7 +78,7 @@ export function registerPhysicsTools(tool: ToolRegistrar, ctx: McpContext): void
       const meshes = join(ctx.solids.exportsDir, meshdir);
       if (Object.keys(model.files ?? {}).length) mkdirSync(meshes, { recursive: true });
       for (const [name, bytes] of Object.entries(model.files ?? {})) writeFileSync(join(meshes, name), bytes);
-      return { path: file, bodies: (model.xml.match(/<body /g) ?? []).length, joints: model.joints.length, mass_kg: model.mass_kg, notes: model.notes };
+      return { path: file, bodies: (model.xml.match(/<body /g) ?? []).length, joints: model.joints.length, mass_kg: model.mass_kg, notes: model.notes, ...(model.sensors ? { sensors: model.sensors } : {}) };
     },
   );
 
@@ -136,6 +136,7 @@ export function registerPhysicsTools(tool: ToolRegistrar, ctx: McpContext): void
             ...(j.actuator ? { driven_by: j.actuator.part, ...(j.actuator.stall !== undefined ? { stall: j.actuator.stall } : {}) } : {}),
           })),
           mass_kg: model.mass_kg,
+          ...(model.sensors ? { sensors: model.sensors } : {}),
           excluded_pairs: model.exclude.length - built.exclude.length,
           notes,
         };

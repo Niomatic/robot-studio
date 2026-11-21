@@ -1,4 +1,5 @@
 import type { Vec3 } from '../types';
+import type { ActuatorProfile } from '../actuators';
 
 /**
  * The robot as a simulator needs it (package L2 of docs/robot-building-plan.md): bodies with their mass and inertia,
@@ -70,11 +71,18 @@ export type RobotJoint = {
   /** The joint's value (degrees or mm) in the pose the model is written in — the model's zero. */
   value: number;
   /** The part that drives it, its stall torque (N·m, or N for a slide) and its top speed (rad/s or m/s) where the part says them. */
-  actuator?: { part: string; stall?: number; speed?: number };
+  actuator?: { part: string; stall?: number; speed?: number; profile?: ActuatorProfile };
 } & (
   | { type: 'continuous'; lower?: never; upper?: never }
   /** Travel from the model's zero: radians, or metres for a slide. */
   | { type: 'revolute' | 'prismatic'; lower: number; upper: number }
+);
+
+/** Sensors resolved onto the model's bodies and joints, with positions in metres. */
+export type RobotSensor = { id: string; name: string; mj: string } & (
+  | { kind: 'imu'; body: string; pos: Vec3; quat: Quat }
+  | { kind: 'joint_encoder'; joint: string; unit: 'rad' | 'm' }
+  | { kind: 'foot_contact'; body: string; pos: Vec3; radius: number }
 );
 
 /** A triangle mesh of the model, in metres in the frame of the shapes that use it. */
@@ -88,6 +96,7 @@ export interface RobotModel {
   /** Every parent before its children; the roots first. */
   bodies: RobotBody[];
   joints: RobotJoint[];
+  sensors?: RobotSensor[];
   meshes: Record<string, ModelMesh>;
   /** Pairs of bodies that never collide with each other: the two sides of every joint, and pairs whose shapes overlap as built. */
   exclude: [string, string][];

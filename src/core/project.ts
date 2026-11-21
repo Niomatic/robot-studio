@@ -15,6 +15,8 @@ import { normalizeSymbolEdits, withSymbolEdit } from './schematicSymbolEdits';
 import { normalizeSettings } from './settings';
 import { normalizeAnnotations } from './annotations';
 import { normalizeDriveBase } from './drivebase';
+import { normalizeActuator } from './actuators';
+import { normalizeSimulationSensors } from './sensors';
 import { ELECTRICAL_ROLES, isElectricalRole } from './electricalRole';
 import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
@@ -32,6 +34,7 @@ import {
   type Category,
   type MechPort,
   type ModuleDef,
+  type PartInstance,
   type ModuleLookup,
   type PinDef,
   type PinKind,
@@ -240,6 +243,7 @@ export function normalizeModule(raw: any, source: ModuleDef['source']): ModuleDe
     out.group = raw.group;
   }
   if (raw.mass_g !== undefined) out.mass_g = num(raw.mass_g, 'mass_g', 0);
+  if (raw.actuator != null) out.actuator = normalizeActuator(raw.actuator);
   if (pins?.length) out.pins = pins;
   if (raw.schematicSymbol !== undefined) out.schematicSymbol = normalizeSchematicSymbol(raw.schematicSymbol, pins ?? []);
   // Its sub-components (brief 166, S3g): two or more names, each pin in one of them.
@@ -355,13 +359,14 @@ export function normalizeProject(raw: any): Project {
   const aiTasks = normalizeLearningTasks(raw.aiTasks);
   const assemblySteps = normalizeAssemblySteps(raw.assemblySteps);
   const driveBase = normalizeDriveBase(raw.driveBase);
+  const sensors = normalizeSimulationSensors(raw.sensors);
   const p: Project = {
     ...base,
     id: typeof raw.id === 'string' ? raw.id : base.id,
     description: typeof raw.description === 'string' ? raw.description : '',
     customModules: Array.isArray(raw.customModules) ? raw.customModules.map((m: any) => normalizeModule(m, 'project')) : [],
     assemblies: normalizeAssemblies(raw.assemblies),
-    parts: Array.isArray(raw.parts) ? raw.parts.filter((x: any) => x && typeof x.id === 'string' && typeof x.moduleId === 'string') : [],
+    parts: Array.isArray(raw.parts) ? raw.parts.filter((x: any) => x && typeof x.id === 'string' && typeof x.moduleId === 'string').map((part: PartInstance) => part.actuator === undefined ? part : { ...part, actuator: normalizeActuator(part.actuator) }) : [],
     nets: Array.isArray(raw.nets) ? raw.nets : [],
     mates: Array.isArray(raw.mates) ? raw.mates : [],
     motions: Array.isArray(raw.motions) ? raw.motions.filter((m: any) => m && typeof m.id === 'string' && Array.isArray(m.keyframes)) : [],
@@ -373,6 +378,7 @@ export function normalizeProject(raw: any): Project {
     ...(aiTasks.length ? { aiTasks } : {}),
     ...(assemblySteps.length ? { assemblySteps } : {}),
     ...(driveBase ? { driveBase } : {}),
+    ...(sensors.length ? { sensors } : {}),
     ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
     ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),
     ...(raw.schematicWires !== undefined ? { schematicWires: structuredClone(raw.schematicWires) } : {}),

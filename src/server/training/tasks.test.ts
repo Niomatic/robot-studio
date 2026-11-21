@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { ActuatorProfile } from '@core/actuators';
 import { addonManifest } from '@core/addons';
 import { robotBrief, type RobotBrief } from '@core/ai/robotBrief';
 import { normalizeTrainerSpec, setAddonTrainers, type TrainingRun } from '@core/ai/training';
@@ -35,6 +36,11 @@ let dir: string;
 let store: ProjectStore;
 let tasks: TaskService;
 let brief: RobotBrief;
+
+const servo: ActuatorProfile = {
+  mode: 'position', stall_Nm: 2.1, no_load_rad_s: 7, reducer_ratio: 40, rotor_inertia_kg_m2: 0.000002,
+  delay_s: 0.02, kp: 24, kd: 0.6, source: { kind: 'identified', reference: 'Synthetic step response fixture' },
+};
 
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), 'robot-studio-tasks-'));
@@ -107,6 +113,33 @@ describe('the Isaac Lab add-on writes a walk', () => {
     expect(env.startsWith(`"""Walk ''' + __import__('os')  : `)).toBe(true);
     // One docstring, opened and closed: nothing of the name ended it.
     expect(env.split('"""')).toHaveLength(3);
+  });
+
+  it('uses explicit joints by mode, keeps all motors in the articulation and maps delay to physics steps', () => {
+    const rest = atRest(store.project, store.lookup);
+    const model = buildRobotModel(rest, store.lookup);
+    const profiles: ActuatorProfile[] = [servo, { ...servo, mode: 'velocity', delay_s: 0, kd: undefined }, { ...servo, mode: 'torque', delay_s: 0 }];
+    model.joints.slice(0, profiles.length).forEach((joint, i) => { joint.actuator!.profile = profiles[i]; });
+    const speedDriver = model.joints[1]!.actuator!.part;
+    const configured = robotBrief(model, (id) => id === speedDriver ? 'motor.dc.n20-6v-100rpm' : rest.parts.find((p) => p.id === id)?.moduleId);
+    const [position, velocity, torque] = configured.families;
+    expect(configured.passive).toEqual([]);
+    expect(position).toMatchObject({ profile: servo, stiffness: 24, damping: 0.6 });
+    expect(position!.armature).toBeCloseTo(0.0032, 9);
+    expect(velocity).toMatchObject({ id: 'n20_6v_100rpm', profile: { mode: 'velocity' }, stiffness: 0, damping: 0.3 });
+    expect(torque).toMatchObject({ profile: { mode: 'torque' }, stiffness: 0, damping: 0 });
+    const written = taskMod.writeWalkTask({ ...job(), robot: configured });
+    const robot = written.files['rs_h1_walk/robot.py']!;
+    const env = written.files['rs_h1_walk/env_cfg.py']!;
+    expect(robot).toContain(`"${position!.id}": DelayedDCMotorCfg(`);
+    expect(robot).toContain(`"${velocity!.id}": DCMotorCfg(`);
+    expect(robot).toContain(`"${torque!.id}": DCMotorCfg(`);
+    expect(robot).toContain('position control, identified. Synthetic step response fixture');
+    expect(robot).toMatch(/saturation_effort=2\.1,[\s\S]*actuator_velocity_limit=7\.0,[\s\S]*armature=0\.0032,/);
+    expect(robot).toContain(`ACTUATOR_DELAY_S = {"${position!.id}": 0.02}`);
+    expect(env).toContain('steps = max(1, int(delay_s / self.sim.dt + 0.5))');
+    const driven = robot.match(/^DRIVEN = (.*)$/m)?.[1];
+    expect(JSON.parse(driven!)).toEqual(configured.joints.filter((_, i) => i !== 1 && i !== 2).map((joint) => joint.name));
   });
 
   it('refuses a robot it cannot walk', () => {
@@ -194,8 +227,24 @@ describe('the task service', () => {
     expect(existsSync(join(ready.robot, 'robot.urdf'))).toBe(true);
     const part = store.dispatch({ type: 'part.add', moduleId: 'bearing.ball.625zz', position: [900, 900, 0] }, 'test') as { id: string };
     expect(tasks.states()[0]!.fresh).toBe('names');
-    await expect(tasks.prepare('h1-walk')).rejects.toThrow(/links or joints changed/);
+    await expect(tasks.prepare('h1-walk')).rejects.toThrow(/links, joints or actuator models changed/);
     store.dispatch({ type: 'part.remove', ids: [part.id] }, 'test');
+  });
+
+  it('requires fresh task code when a saved actuator model changes without moving the robot', async () => {
+    const partId = joints(store.project)[0]!.joint.actuator!;
+    try {
+      store.dispatch({ type: 'actuator.set', partId, profile: servo }, 'test');
+      expect(tasks.states()[0]!.fresh).toBe('names');
+      await tasks.regenerate('h1-walk', {}, 'test');
+      expect(tasks.states()[0]!.fresh).toBe('fresh');
+      store.dispatch({ type: 'actuator.set', partId, profile: { ...servo, delay_s: 0.025 } }, 'test');
+      expect(tasks.states()[0]!.fresh).toBe('names');
+      await expect(tasks.prepare('h1-walk')).rejects.toThrow(/actuator models changed/);
+    } finally {
+      store.dispatch({ type: 'actuator.set', partId, profile: null }, 'test');
+      await tasks.regenerate('h1-walk', {}, 'test');
+    }
   });
 });
 

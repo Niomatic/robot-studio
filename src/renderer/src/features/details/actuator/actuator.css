@@ -1,0 +1,11 @@
+.actuator-assumed { color: var(--warn); }
+.actuator-values { margin-top: 7px; }
+.actuator-source { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.actuator-source summary, .actuator-fit summary { cursor: pointer; color: var(--text-2); font-size: 12px; }
+.actuator-source p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.actuator-config { margin-top: 10px; }
+.actuator-fit { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.actuator-fit > label, .actuator-fit > p, .actuator-fit-actions { margin: 8px 0 0; }
+.actuator-fit-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actuator-fit input[type='file'] { width: 100%; }
+.actuator-fit-result { font: 500 12px var(--mono); }

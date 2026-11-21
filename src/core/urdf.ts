@@ -103,10 +103,12 @@ export function writeUrdf(model: RobotModel, meshdir = 'meshes'): Urdf {
   if (floating.length) notes.push(`${floating.length} bodies are not joined to the first: URDF holds one tree, so each stands loose on a floating joint from it.`);
   if (unstated.length) notes.push(`The parts driving ${unstated.join(', ')} state no speed: ${UNSTATED_SPEED} rad/s is written as their limit.`);
   if (model.exclude.length) notes.push(`URDF cannot say which pairs of bodies never collide (${model.exclude.length} in the MJCF): a simulator reading it filters each joint's two sides itself, and should leave self-collision off or exclude the rest.`);
+  if (model.sensors?.length) notes.push(`Use the MJCF export for the ${model.sensors.length} configured simulation sensors and their measurement frames. Standard URDF does not describe their simulated readings.`);
   if (model.bodies.some((b) => b.collisions.some((s) => s.shape.type === 'capsule'))) notes.push('A rounded foot that is a capsule in the MJCF is a cylinder with a sphere at each end here: URDF has no capsule.');
   const urdf = [
     '<?xml version="1.0"?>',
     '<!-- Written by Robot Studio from its design: SI units, every frame parallel to the world as built. -->',
+    ...(model.sensors?.length ? ['<!-- Simulated IMUs, joint encoders and foot contacts are defined in the project and MJCF. -->'] : []),
     `<robot name="${safeName(model.name)}">`,
     ...links,
     ...jointLines,

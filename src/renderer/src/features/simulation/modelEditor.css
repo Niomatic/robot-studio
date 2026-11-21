@@ -1,0 +1,20 @@
+.dialog.sim-model-editor { width: min(590px, calc(100vw - 32px)); padding: 0; color: var(--text); }
+.sim-model-editor:not([open]) { display: none; }
+.sim-model-editor::backdrop { background: var(--scrim); }
+.sim-model-editor > form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.sim-model-editor .dialog-head, .sim-model-footer { justify-content: space-between; }
+.sim-model-fields { display: grid; gap: 16px; }
+.sim-model-fields label { display: grid; gap: 5px; color: var(--text-2); font-size: 12px; min-width: 0; }
+.sim-model-fields .input { height: 34px; min-width: 0; }
+.sim-model-fields p { margin: 0; }
+.sim-model-fields .sim-model-error { color: var(--err); }
+.sim-model-pair, .sim-model-vector { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sim-model-vector { grid-template-columns: repeat(3, minmax(0, 1fr)); border: 0; padding: 0; margin: 0; }
+.sim-model-vector legend { padding: 0 0 5px; color: var(--text-2); font-size: 12px; }
+.sim-model-footer { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.sim-model-footer .grow { min-width: 0; }
+
+@media (max-width: 500px) {
+  .sim-model-pair { grid-template-columns: 1fr; }
+  .sim-model-footer { flex-wrap: wrap; }
+}

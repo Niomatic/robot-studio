@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "id": "robotstudio.isaac-lab",
   "name": "Isaac Lab",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Trains reinforcement-learning policies with NVIDIA Isaac Lab, from the command line, on this computer's graphics card: a learning task written from the robot designed here — or a task of an Isaac Lab project of one's own — trained with RSL-RL on Newton (MuJoCo Warp), its progress read as it runs, the policy exported with LEAPP and brought into the AI place with its wiring, ready to be played in the studio's own physics. Isaac Lab itself is not part of the add-on: it is installed beside it (uv, the Isaac Lab clone with its environment).",
   "publisher": "Robot Studio",
   "license": "As Robot Studio",
@@ -17,8 +17,8 @@
     },
     {
       "path": "task.mjs",
-      "bytes": 15932,
-      "sha256": "f16805f7ff216b4d3617cc36aed9f4caf8ccdeea9615fc49dd5d888bd3e89aa7"
+      "bytes": 18028,
+      "sha256": "561cbdf1f7eba2a4e98cecc68a51f917918d7f21d9d9e5d9223b9a0ac4827d42"
     }
   ],
   "provides": {

@@ -22,6 +22,7 @@ when the two disagree, fix the code or change this document in the same change.
     assembly.json                sub-assemblies and every part: its kind, name, place, pose, group
     mates.json                   mates, and the joints among them
     drive-base.json              optional wheel layout for physics Controls
+    sensors.json                 optional IMUs, joint encoders and contact zones for simulation
     assembly-steps.json          how the robot is put together, step by step, as its designer wrote it
     wires.json                   the wires: route and length of each
     motions/<motion id>.json     one motion per file: keyframes and its flow
@@ -266,6 +267,31 @@ as built, with forward +X, left +Y and up +Z. A continuous joint in `mates.json`
 its angle in degrees and omits `min` and `max`. Drive commands are transient simulation
 inputs and have no file. The studio keeps a saved layout after edits to its mates so
 it can report and repair invalid references.
+
+**Rotary actuator model (L3).** A module definition can carry an `actuator` object.
+The same field on an instance in `mechanical/assembly.json` overrides that definition
+for its installation. It contains `mode` (`position`, `velocity` or `torque`),
+`stall_Nm` and `no_load_rad_s` at the driven output, `reducer_ratio` (motor speed over
+output speed), `rotor_inertia_kg_m2` at the motor shaft, `delay_s`, optional `kp`
+and `kd` in N·m/rad and N·m·s/rad, and `source` with `kind` (`assumed`, `datasheet`
+or `identified`) and a `reference`. A fitted response saves the tuned parameters, its
+recording reference and the `nominal_reference` for the original ratings. The recording itself is local input to the fit. Older parts still
+use their catalogue ratings and assumed simulation parameters.
+
+**Simulation sensors (L3).** `mechanical/sensors.json` holds the optional `sensors` list.
+Each declaration has a unique `id`, a display `name`, and a `kind` with its attachment.
+
+| Kind | Attachment and geometry | Simulated reading |
+| --- | --- | --- |
+| `imu` | `partId`, part-local `position_mm`, and part-local Euler XYZ `rotation_deg` | `acceleration_m_s2` including gravity and `angular_velocity_rad_s`, in the sensor's axes |
+| `joint_encoder` | `jointId` names a joint mate | `position` relative to the compiled model's zero, `velocity` per second, and `unit` (`rad` or `m`) |
+| `foot_contact` | `partId`, part-local `position_mm`, and spherical zone `radius_mm` of at least 0.01 mm | `normal_force_N`, summed over contacts of the mounted body in the zone |
+
+These are ideal readings from MuJoCo. They appear while driving in Controls and in the
+`simulate_stand` answer, keyed by sensor id. A missing attachment leaves the declaration
+available for repair. MJCF carries the simulated sensor definitions. The URDF export
+reports the sensor metadata beside its file result and directs readers to MJCF for the
+measurement definitions.
 
 **Notes for the agent.** `agent/annotations.json` holds the project key `annotations` (brief 204): what the person wrote for
 the AI agent with the Annotate button, in the order written, and where the agent stands with each.

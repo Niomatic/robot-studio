@@ -1,3 +1,4 @@
+import type { ModuleLookup, Project } from '../types';
 import { normalizeRecipe, trainerOf, type Recipe, type TaskKindSpec, type TrainerSpec } from './training';
 
 /**
@@ -37,7 +38,7 @@ export interface LearningTask {
   kind: string;
   options: Recipe;
   files: TaskFile[];
-  /** What of the robot it was written from: a hash of its design (designHash), of the names the task uses (briefNames), its name, and when. */
+  /** Design hash, task compatibility hash (briefNames), robot name and generation date. */
   madeFrom: { hash: string; names: string; robot: string; at: string };
   /** The trainer's own name for it: Isaac Lab's gym id. */
   trainerName: string;
@@ -141,10 +142,16 @@ export function hash64(text: string): string {
  * What of the design a robot written for a trainer depends on, as a hash: its parts as they stand, its mates and joints,
  * and the parts designed here. Give it the robot at rest (core/drive atRest), so that posing it changes nothing.
  */
-export function designHash(project: { name: string; parts: { id: string; moduleId: string; position: number[]; rotation: number[]; visible?: boolean; route?: unknown }[]; mates?: unknown[]; customModules?: unknown[] }): string {
+export function designHash(project: Pick<Project, 'name' | 'parts' | 'mates' | 'customModules'>, lookup?: ModuleLookup): string {
   const round = (v: number) => Math.round(v * 1000) / 1000;
   const parts = project.parts.filter((p) => !p.route && p.visible !== false).map((p) => [p.id, p.moduleId, p.position.map(round), p.rotation.map(round)]);
-  return `${project.parts.length.toString(16)}-${hash64(JSON.stringify([project.name, parts, project.mates ?? [], project.customModules ?? []]))}`;
+  const byId = new Map(project.parts.map((p) => [p.id, p]));
+  const profiles = project.mates.flatMap((mate) => {
+    const driver = mate.joint?.actuator && byId.get(mate.joint.actuator);
+    const profile = driver ? driver.actuator ?? lookup?.(driver.moduleId)?.actuator : undefined;
+    return profile ? [[mate.id, profile]] : [];
+  });
+  return `${project.parts.length.toString(16)}-${hash64(JSON.stringify([project.name, parts, project.mates, project.customModules, ...(profiles.length ? [profiles] : [])]))}`;
 }
 
 /** An id for a new task, made from its name, that none of `taken` has. */
@@ -160,12 +167,12 @@ export function taskIdFor(name: string, taken: string[]): string {
   }
 }
 
-/** How a task stands against the design now: as written, the robot changed (written again before a run), or its links or joints changed (the task must be written again). */
+/** How a task stands against the design. A change to links, joints or actuator models can require rewriting its code. */
 export type TaskFreshness = 'fresh' | 'robot' | 'names';
 export const FRESHNESS_WORDS: Record<TaskFreshness, string> = {
   fresh: 'Made from the design as it is now; its robot is written again before a run whenever the design changes.',
-  robot: 'The design changed since it was written; its links and joints did not: the robot is written again before the next run.',
-  names: "The robot's links or joints changed since the task was written: write the task again before training it.",
+  robot: 'The design changed since the task was written. The robot is written again before the next run.',
+  names: "The robot's links, joints or actuator models changed. Write the task again before training it.",
 };
 
 /** A task as an agent reads it. `fresh` is how it stands against the design; `edited`, the files changed since the trainer wrote them. */

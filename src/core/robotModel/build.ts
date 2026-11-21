@@ -1,11 +1,13 @@
 import { Quaternion } from 'three';
 import { joints, rigidGroups, type JointMate } from '../joints';
 import { portWorld } from '../mate';
+import { outputRatings } from '../actuators';
 import { quatFromEulerDeg } from '../math';
 import type { ModuleDef, ModuleLookup, PartInstance, Project, Vec3 } from '../types';
 import { applyQuat, footShape, ownBounds, partShapes, type PartShape } from './collision';
 import { apply3, combine, partMass, rotateTensor, rotation3, type MassProps, type Sym } from './inertia';
 import { jointModelName, safeName } from './names';
+import { resolveRobotSensors } from './sensors';
 import type { BodyShape, KernelMesh, ModelMesh, ModelShapes, RobotBody, RobotJoint, RobotModel, Shape } from './types';
 
 /**
@@ -98,9 +100,14 @@ export function buildRobotModel(project: Project, lookup: ModuleLookup, shapes: 
     parent.children.push(child);
     hung.add(child);
     const j = mate.joint;
-    const driver = j.actuator ? lookup(byId.get(j.actuator)?.moduleId ?? '') : undefined;
-    const stall = Number(driver?.specs.stall_torque_Nm ?? (j.type === 'continuous' ? Number(driver?.specs.stall_torque_kgcm) * 0.0980665 : undefined));
-    const speed = Number(driver?.specs.speed_dps ?? (j.type === 'continuous' ? Number(driver?.specs.no_load_rpm) * 6 : undefined));
+    const motor = j.actuator ? byId.get(j.actuator) : undefined;
+    const driver = motor ? lookup(motor.moduleId) : undefined;
+    const explicit = motor?.actuator ?? driver?.actuator;
+    const profile = j.type === 'prismatic' ? undefined : explicit;
+    if (explicit && !profile) notes.push(`Joint ${j.name} is a slide. Its rotary motor profile needs a linear transmission and is not applied.`);
+    const ratings = outputRatings(driver);
+    const stall = profile?.stall_Nm ?? (j.type === 'prismatic' ? Number(driver?.specs.stall_torque_Nm) : ratings.stall);
+    const speed = profile?.no_load_rad_s ?? ratings.speed;
     const unit = j.type === 'prismatic' ? MM : Math.PI / 180;
     const hasStall = Number.isFinite(stall) && stall > 0;
     const hasSpeed = Number.isFinite(speed) && speed > 0 && j.type !== 'prismatic';
@@ -117,7 +124,7 @@ export function buildRobotModel(project: Project, lookup: ModuleLookup, shapes: 
       value: j.value,
       // The model is written in the pose the robot stands in, so that pose is the joint's zero.
       ...(j.type === 'continuous' ? { type: j.type } : { type: j.type, lower: (j.min - j.value) * unit, upper: (j.max - j.value) * unit }),
-      ...(j.actuator ? { actuator: { part: j.actuator, ...(hasStall ? { stall } : {}), ...(hasSpeed ? { speed: speed * unit } : {}) } } : {}),
+      ...(j.actuator ? { actuator: { part: j.actuator, ...(hasStall ? { stall } : {}), ...(hasSpeed ? { speed } : {}), ...(profile ? { profile } : {}) } } : {}),
     });
   }
   const roots = [...drafts.values()].filter((d) => !hung.has(d));
@@ -218,10 +225,17 @@ export function buildRobotModel(project: Project, lookup: ModuleLookup, shapes: 
   });
   if (fasteners) notes.push(`${fasteners} fasteners add their mass but collide as nothing: they sit inside the parts they hold.`);
   if (boxes) notes.push(`${boxes} parts made here collide as their boxes: the kernel's shape of them was not at hand.`);
+  const sensors = project.sensors?.length ? (() => {
+    const frames = new Map(ordered.map((draft, i) => [draft.name, {
+      name: draft.name, origin: draft.origin, hasContactGeometry: bodies[i].collisions.length > 0,
+    }]));
+    return resolveRobotSensors(project.sensors, byId, modelJoints, (partId) => frames.get(bodyOf[partId]), notes);
+  })() : [];
   return {
     name: project.name,
     bodies,
     joints: modelJoints,
+    ...(sensors.length ? { sensors } : {}),
     meshes,
     // The two sides of a joint touch where they are joined: they never collide with each other.
     exclude: modelJoints.map((j) => [j.parent, j.child]),

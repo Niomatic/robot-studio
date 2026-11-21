@@ -11,7 +11,8 @@
 /** A number as Python writes it. */
 const py = (n) => {
   if (!Number.isFinite(n)) throw new Error(`${n} is not a number`);
-  return Number.isInteger(n) ? `${n}.0` : String(Number(n.toPrecision(6)));
+  const value = Number.isInteger(n) ? String(n) : String(Number(n.toPrecision(6)));
+  return /^-?\d+$/.test(value) ? `${value}.0` : value;
 };
 /** A string or a list of them as Python literals: the names are the URDF's (letters, digits, "_", "-", "."). */
 const str = (s) => JSON.stringify(String(s));
@@ -26,12 +27,20 @@ export const packageOf = (id) => `rs_${String(id).replace(/[^a-z0-9]+/g, '_')}`;
 /** Its gym id: "RobotStudio-HexapodH1Walk". */
 export const gymIdOf = (id) => `RobotStudio-${String(id).split(/[^a-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('')}`;
 
+const positionFamily = (family) => !family.profile || family.profile.mode === 'position';
+const delayedFamily = (family) => family.profile?.delay_s > 0;
+
+function walkJoints(robot) {
+  const families = new Set(robot.families.filter(positionFamily).map((family) => family.id));
+  return robot.joints.filter((joint) => joint.type !== 'continuous' && families.has(joint.family)).map((joint) => joint.name);
+}
+
 /** What the walk asks of a robot of this size: the ranges the brief's footprint and the options give. Exported for its tests. */
 export function walkNumbers(robot, options) {
   const span = robot.standing.span_m > 0.02 ? robot.standing.span_m : 0.3;
   const top = typeof options.top_speed === 'number' ? options.top_speed : clamp(round(span * 0.5, 2), 0.05, 1.5);
   const turn = clamp(round(top / Math.max(span / 2, 0.05), 2), 0.2, 3);
-  const stall = Math.max(0.05, ...robot.families.map((f) => f.stall ?? 0));
+  const stall = Math.max(0.05, ...robot.families.filter(positionFamily).map((f) => f.stall ?? 0));
   return {
     span,
     top,
@@ -48,15 +57,18 @@ export function walkNumbers(robot, options) {
   };
 }
 
-function robotPy(robot) {
+function robotPy(robot, driven, delayed) {
   const families = robot.families.filter((f) => f.joints.length);
   const actuators = families.map((f) => {
     const stall = f.stall ?? 1;
     const speed = f.speed ?? 10;
     const kp = f.stiffness ?? stall / 0.05236;
+    const provenance = f.profile
+      ? `${f.profile.mode} control, ${f.profile.source.kind}. ${doc(f.profile.source.reference)}`
+      : `${f.stall !== undefined ? `stall torque ${py(stall)} (stated)` : 'no stall torque stated — 1 assumed'}, ${f.speed !== undefined ? `no-load speed ${py(speed)} rad/s (stated)` : 'no speed stated — 10 rad/s assumed'}`;
     return [
-      `        ${str(f.id)}: DCMotorCfg(`,
-      `            # ${doc(f.module ?? 'its part')}: ${f.stall !== undefined ? `stall torque ${py(stall)} (stated)` : 'no stall torque stated — 1 assumed'}, ${f.speed !== undefined ? `no-load speed ${py(speed)} rad/s (stated)` : 'no speed stated — 10 rad/s assumed'}`,
+      `        ${str(f.id)}: ${delayedFamily(f) ? 'DelayedDCMotorCfg' : 'DCMotorCfg'}(`,
+      `            # ${doc(f.module ?? 'its part')}: ${provenance}`,
       `            joint_names_expr=_exact(${list(f.joints)}),`,
       `            saturation_effort=${py(stall)},`,
       `            actuator_effort_limit=${py(stall)},`,
@@ -70,13 +82,30 @@ function robotPy(robot) {
   if (robot.passive.length) {
     actuators.push(['        "passive": ImplicitActuatorCfg(', '            # joints nothing drives: free, lightly damped', `            joint_names_expr=_exact(${list(robot.passive)}),`, '            stiffness=0.0,', '            damping=0.05,', '        ),'].join('\n'));
   }
+  const delays = delayed ? `
+from isaaclab.actuators import DelayedPDActuator, DelayedPDActuatorCfg
+from isaaclab.utils import configclass
+
+
+@configclass
+class DelayedDCMotorCfg(DelayedPDActuatorCfg, DCMotorCfg):
+    """Newton authors both delay and DC motor clamping from these config types."""
+
+    class_type = DelayedPDActuator
+
+
+ACTUATOR_DELAY_S = {${families.filter(delayedFamily).map((f) => `${str(f.id)}: ${py(f.profile.delay_s)}`).join(', ')}}
+` : '';
+  const description = families.some((f) => f.profile)
+    ? 'Explicit profiles below give the control mode, joint-side ratings and provenance. Families without profiles use the legacy approximation.'
+    : 'Modelled here as Isaac Lab\'s DC motor with the same stiffness, damping and armature — an assumption, said as one.';
   return `"""${robot.name} as an Isaac Lab articulation: written by Robot Studio's Isaac Lab add-on from the robot's description.
 
 The USD is Isaac Lab's own conversion of ../robot/${robot.file}.urdf, which Robot Studio writes from the design (and writes
 again when the design changed). Every name below is a name of that URDF.
 
 The servos: ${doc(robot.servoModel)}
-Modelled here as Isaac Lab's DC motor with the same stiffness, damping and armature — an assumption, said as one.
+${description}
 """
 
 import re
@@ -84,14 +113,14 @@ from pathlib import Path
 
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import DCMotorCfg, ImplicitActuatorCfg
-from isaaclab.assets import ArticulationCfg
+from isaaclab.assets import ArticulationCfg${delays}
 
 ROBOT_DIR = Path(__file__).resolve().parents[1] / "robot"
 URDF_STEM = ${str(robot.file)}
 BASE = ${str(robot.base)}
 FEET = ${list(robot.feet)}
 ABOVE_FEET = ${list(robot.aboveFeet)}
-DRIVEN = ${list(robot.joints.filter((j) => j.family).map((j) => j.name))}
+DRIVEN = ${list(driven)}
 # How high the base's frame stands above the ground at rest, in metres (every joint at zero there).
 STANDING_HEIGHT = ${py(robot.standing.baseHeight_m)}
 MASS_KG = ${py(robot.mass_kg)}
@@ -124,7 +153,15 @@ ${actuators.join('\n')}
 `;
 }
 
-function envPy(robot, n, name) {
+function envPy(robot, n, name, delayed) {
+  const delays = delayed ? `
+        # Newton stores the positive delay in physics steps, rounded to at least one step.
+        self.sim.use_newton_actuators = True
+        for family, delay_s in ACTUATOR_DELAY_S.items():
+            actuator = self.scene.robot.actuators[family]
+            steps = max(1, int(delay_s / self.sim.dt + 0.5))
+            actuator.min_delay = actuator.max_delay = steps
+` : '';
   return `"""${doc(name)}: ${robot.name} walking at a commanded velocity on flat ground.
 
 Written by Robot Studio's Isaac Lab add-on from the robot's description. It is Isaac Lab's own velocity-tracking task
@@ -141,7 +178,7 @@ from isaaclab.utils import configclass
 
 from isaaclab_tasks.core.velocity.velocity_env_cfg import LocomotionVelocityRoughEnvCfg
 
-from .robot import ABOVE_FEET, BASE, DRIVEN, FEET, ROBOT_CFG
+from .robot import ABOVE_FEET, BASE, DRIVEN, FEET, ROBOT_CFG${delayed ? ', ACTUATOR_DELAY_S' : ''}
 
 TOP_SPEED = ${py(n.top)}  # m/s, forward and back
 TOP_TURN = ${py(n.turn)}  # rad/s
@@ -157,7 +194,7 @@ def _exact(names):
 class TaskEnvCfg(LocomotionVelocityRoughEnvCfg):
     def __post_init__(self):
         super().__post_init__()
-        self.scene.robot = ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot = ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")${delays}
         # The converted USD nests links (base/leg/...): the contact sensor looks at every prim below the robot.
         self.scene.contact_forces.prim_path = "{ENV_REGEX_NS}/Robot/.*"
         self.scene.env_spacing = ${py(n.spacing)}
@@ -300,7 +337,7 @@ at a commanded velocity on flat ground (Isaac Lab's own velocity-tracking task, 
 - The robot: \`robot/${robot.file}.urdf\`, written by Robot Studio from the design (${robot.links.length} links, ${robot.joints.length} joints, ${py(robot.mass_kg)} kg), converted into \`robot/usd/\` before a run. Never edit \`robot/\`: it is written again when the design changes.
 - Base \`${robot.base}\`; feet ${robot.feet.map((f) => `\`${f}\``).join(', ') || 'none found'}.
 - Commands up to ${py(n.top)} m/s and ${py(n.turn)} rad/s; the body's linear velocity is ${n.observeVelocity ? '' : 'not '}observed.
-- The servos are the studio's assumed model, not identified ones.
+- ${robot.families.some((f) => f.profile) ? 'The articulation uses the actuator profiles and sources in `robot.py`. The walking policy targets position-controlled joints.' : 'The servos are the studio\'s assumed model, not identified ones.'}
 
 This is a starting point. Its rewards and ranges are a template's and no gait is asked for; judge them before a long run.
 Run it from the AI place (Train this task) or by an agent (start_training with the task); \`run_task.py\` runs it with the
@@ -310,21 +347,23 @@ Isaac Lab clone's Python.
 
 /** The files of a "walk" task for a robot's brief. Exported for its tests. */
 export function writeWalkTask({ options, robot, id, name }) {
-  if (!robot.joints.some((j) => j.family)) throw new Error('No joint of the robot is driven: a walking policy needs servos to move.');
+  const driven = walkJoints(robot);
+  if (!driven.length) throw new Error('This robot has no position-controlled joints. A walking policy needs servos that take position targets.');
   if (!robot.feet.length) throw new Error('No part of the robot touches the ground as a foot does (a part of a moving body at the lowest point): a walk needs feet.');
   const pkg = packageOf(id);
   const gym = gymIdOf(id);
   const n = walkNumbers(robot, options);
+  const delayed = robot.families.some(delayedFamily);
   return {
     files: {
       'run_task.py': launcherPy(pkg),
       [`${pkg}/__init__.py`]: initPy(gym),
-      [`${pkg}/robot.py`]: robotPy(robot),
-      [`${pkg}/env_cfg.py`]: envPy(robot, n, name),
+      [`${pkg}/robot.py`]: robotPy(robot, driven, delayed),
+      [`${pkg}/env_cfg.py`]: envPy(robot, n, name, delayed),
       [`${pkg}/agent_cfg.py`]: agentPy(pkg),
       'README.md': readme(robot, n, name, gym, pkg),
     },
     trainerName: gym,
-    note: `Walking at up to ${py(n.top)} m/s and ${py(n.turn)} rad/s on flat ground, ${robot.feet.length} feet, ${robot.joints.filter((j) => j.family).length} driven joints. A template's rewards: judge them before a long run.`,
+    note: `Walking at up to ${py(n.top)} m/s and ${py(n.turn)} rad/s on flat ground, ${robot.feet.length} feet, ${driven.length} driven joints. A template's rewards: judge them before a long run.`,
   };
 }

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Studio · Actuators and sensors</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: dark; --bg: #12151c; --panel: #1b2029; --field: #242b37; --line: #354050; --text: #edf3fd; --muted: #aab8cb; --accent: #8fb1ff; --warning: #f1b86b; }
+    [data-theme="light"] { color-scheme: light; --bg: #edf2f8; --panel: #fff; --field: #f3f6fb; --line: #cdd7e5; --text: #172538; --muted: #50637c; --accent: #2158b1; --warning: #8a520b; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.45 system-ui, sans-serif; }
+    body > header, main { max-width: 1120px; margin: auto; padding: 20px; }
+    body > header, .heading, footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    main { display: grid; grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.18fr); align-items: start; gap: 16px; padding-top: 0; }
+    section, dialog { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); }
+    dialog { width: min(560px, calc(100vw - 32px)); padding: 0; }
+    dialog::backdrop { background: #0007; }
+    .heading, footer { border-bottom: 1px solid var(--line); padding: 12px 14px; }
+    footer { justify-content: flex-end; border-top: 1px solid var(--line); border-bottom: 0; }
+    .body { display: grid; gap: 12px; padding: 14px; }
+    h1, h2, h3, p { margin: 0; }
+    h2 { font-size: 15px; }
+    h3 { font-size: 13px; }
+    p, label, small, dt, summary, .context { color: var(--muted); }
+    .context { margin-left: 8px; }
+    .source { color: var(--warning); }
+    button, select, input { min-height: 34px; border: 1px solid var(--line); border-radius: 7px; background: var(--field); color: var(--text); padding: 4px 9px; font: inherit; }
+    button, summary { cursor: pointer; }
+    button.primary { color: var(--accent); }
+    label { display: grid; gap: 4px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    dl { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; row-gap: 8px; margin: 0; }
+    dd { margin: 0; font-family: ui-monospace, monospace; }
+    details { border-top: 1px solid var(--line); padding-top: 8px; }
+    details p { margin-top: 6px; }
+    .rows { display: grid; }
+    .row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .row:last-child { border-bottom: 0; }
+    .row div { flex: 1; min-width: 0; }
+    .row small { display: block; }
+    .glyph { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--field); color: var(--accent); }
+    @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header><div><b>Robot Studio</b><span class="context">Simulation models</span></div><button id="theme">Light theme</button></header>
+  <main>
+    <section>
+      <header class="heading"><div><h2>Knee servo</h2><small>Robot / Details / Specs</small></div></header>
+      <div class="body">
+        <div class="heading" style="padding: 0 0 8px"><h3>Actuator model</h3><span class="source">Assumed</span></div>
+        <dl><dt>Control mode</dt><dd>Position</dd><dt>Stall torque</dt><dd>1.8 N·m</dd><dt>No-load output speed</dt><dd>5.2 rad/s</dd><dt>Response delay</dt><dd>0.022 s</dd></dl>
+        <details><summary>Model source</summary><p>Illustrative servo profile. The response has not been measured.</p></details>
+        <div><button type="button" data-open="actuator">Configure…</button></div>
+      </div>
+    </section>
+    <section>
+      <header class="heading"><div><h2>Simulation sensors</h2><small>Project / Mechanical / Joints</small></div><button type="button" data-open="sensor">Add sensor</button></header>
+      <div class="body rows">
+        <div class="row"><span class="glyph">↻</span><div><b>Body IMU</b><small>IMU · Chassis board · Local part frame</small></div><button type="button" data-open="sensor">Edit</button></div>
+        <div class="row"><span class="glyph">⌖</span><div><b>Knee encoder</b><small>Joint encoder · Left knee joint</small></div><button type="button" data-open="sensor">Edit</button></div>
+        <div class="row"><span class="glyph">↓</span><div><b>Left sole</b><small>Foot contact · Left foot</small></div><button type="button" data-open="sensor">Edit</button></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="actuator" aria-label="Configure actuator model">
+    <header class="heading"><h2>Configure actuator model</h2></header>
+    <div class="body">
+      <label>Control mode<select><option>Position</option><option>Velocity</option><option>Torque</option></select></label>
+      <div class="split"><label>Stall torque (N·m)<input value="1.8"></label><label>No-load speed (rad/s)<input value="5.2"></label></div>
+      <div class="split"><label>Reducer ratio<input value="1"></label><label>Rotor inertia (kg·m²)<input value="0"></label></div>
+      <div class="split"><label>Delay (s)<input value="0.022"></label><label>Source<select><option>Assumed</option><option>Datasheet</option></select></label></div>
+      <label>Source reference<input value="Illustrative servo profile"></label>
+      <details><summary>Fit a recorded step response</summary><p>Choose a JSON recording to preview the fitted gains, delay and residual.</p><input type="file" accept=".json"></details>
+    </div>
+    <form method="dialog"><footer><button>Cancel</button><button class="primary">Save model</button></footer></form>
+  </dialog>
+  <dialog id="sensor" aria-label="Add simulation sensor">
+    <header class="heading"><h2>Add simulation sensor</h2></header>
+    <div class="body">
+      <label>Name<input value="Body IMU"></label>
+      <label>Kind<select><option>IMU</option><option>Joint encoder</option><option>Foot contact</option></select></label>
+      <label>Part<select><option>Chassis board</option></select></label>
+      <div class="split"><label>Position (mm)<input value="0, 0, 0"></label><label>Rotation (°)<input value="0, 0, 0"></label></div>
+    </div>
+    <form method="dialog"><footer><button>Cancel</button><button class="primary">Save sensor</button></footer></form>
+  </dialog>
+  <script>
+    const theme = document.getElementById('theme');
+    function setTheme(value) {
+      document.documentElement.dataset.theme = value;
+      theme.textContent = value === 'dark' ? 'Light theme' : 'Dark theme';
+    }
+    setTheme(new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark');
+    theme.onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    document.querySelectorAll('[data-open]').forEach((button) => {
+      button.onclick = () => document.getElementById(button.dataset.open).showModal();
+    });
+  </script>
+</body>
+</html>

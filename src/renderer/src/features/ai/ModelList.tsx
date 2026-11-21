@@ -89,7 +89,7 @@ export function ModelList({ models, parts, findings, selected, onPick, onAdd, ru
                     {trainerName(task.trainer)} · {task.trainerName}
                   </small>
                 </span>
-                {staleTasks.has(task.id) && <AlertTriangle size={13} className="tk-stale" aria-label="Its links or joints changed: write it again" />}
+                {staleTasks.has(task.id) && <AlertTriangle size={13} className="tk-stale" aria-label="Its links, joints or actuator models changed. Write the task again." />}
               </button>
             ))}
           </section>

@@ -5,6 +5,7 @@ import { hasInput, isGamepad } from '@core/controls';
 import type { BaseVelocity } from '@core/drivebase';
 import { useApp } from '@/state/store';
 import { Assembly3D } from '@/features/robot/Assembly3D';
+import { SensorReadback } from '@/features/simulation/SensorReadback';
 import { ControlList } from './ControlList';
 import { GamepadView, KeyboardView } from './DeviceViews';
 import { DriveBasePanel } from './DriveBasePanel';
@@ -102,6 +103,7 @@ export function ControlsView() {
             </div>
           </>
         )}
+        {!!project.sensors?.length && <SensorReadback sensors={project.sensors} physics={physics} />}
       </aside>
       <div className="dock float controls-dock">
         <button className="tool on" title="Leave control mode: back to building the robot" onClick={() => setWorkspace('assembly')}>

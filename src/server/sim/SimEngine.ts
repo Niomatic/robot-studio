@@ -1,6 +1,9 @@
 import { travelled, type DriveFrame, type DriveGrab, type DriveMotion, type MotionRun } from '@core/drive';
 import { bandFor, bandForce, type Band } from '@core/elastic';
 import { geomName, withExcludes, type Mjcf } from '@core/mjcf';
+import { PHYSICS_STEP_S as STEP_S } from '@core/robotModel/mjcfActuator';
+import type { SensorReading } from '@core/sensors';
+import { sensorReader } from './sensorReadout';
 
 /**
  * The physics engine: MuJoCo (Google DeepMind's official WebAssembly build). Everything
@@ -18,7 +21,6 @@ type Mujoco = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 let loading: Promise<Mujoco> | null = null;
 const load = (): Promise<Mujoco> => (loading ??= import('@mujoco/mujoco').then((m) => (m.default as () => Promise<Mujoco>)()));
 
-const STEP_S = 0.002;
 /** Two bodies whose shapes go further into each other than this as built overlap: they are not tested against each other. */
 const OVERLAP_M = 1e-4;
 
@@ -111,6 +113,7 @@ export interface StandReport {
   /** Parts touching the ground at the end. */
   contacts: number;
   joints: JointLoad[];
+  sensors?: Record<string, SensorReading>;
   notes: string[];
 }
 
@@ -122,6 +125,7 @@ export async function simulateStand(mjcf: Mjcf, seconds = 2): Promise<StandRepor
   const data = new mujoco.MjData(model);
   try {
     const id = (type: { value: number }, name: string): number => mujoco.mj_name2id(model, type.value, name);
+    const readSensors = sensorReader(mjcf.sensors, (name) => model.sensor_adr[id(mujoco.mjtObj.mjOBJ_SENSOR, name)]);
     const drives = mjcf.joints.map((j) => ({ joint: j, actuator: id(mujoco.mjtObj.mjOBJ_ACTUATOR, j.mj), qpos: model.jnt_qposadr[id(mujoco.mjtObj.mjOBJ_JOINT, j.mj)] as number }));
     const root = mjcf.roots.length ? (model.jnt_qposadr[id(mujoco.mjtObj.mjOBJ_JOINT, `${mjcf.roots[0]}_free`)] as number) : -1;
     const steps = Math.round(seconds / STEP_S);
@@ -144,6 +148,7 @@ export async function simulateStand(mjcf: Mjcf, seconds = 2): Promise<StandRepor
       const stall = d.joint.stall_Nm;
       return { id: d.joint.id, name: d.joint.name, holding: Math.round(holding * 1000) / 1000, ...(stall ? { stall_Nm: stall, load_pct: Math.round((holding / stall) * 100) } : {}), sag: Math.round(Math.abs(q[d.qpos]) * RAD * 100) / 100 };
     });
+    const sensors = blewUp ? undefined : readSensors?.(data.sensordata);
     return {
       seconds,
       mass_kg: mjcf.mass_kg,
@@ -152,6 +157,7 @@ export async function simulateStand(mjcf: Mjcf, seconds = 2): Promise<StandRepor
       fell: blewUp || dropped > 30 || tilt > 20,
       contacts: data.ncon as number,
       joints,
+      ...(sensors ? { sensors } : {}),
       notes: compiled.mjcf.notes,
     };
   } finally {
@@ -194,6 +200,7 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
   const model = compiled.model;
   const data = new mujoco.MjData(model);
   const id = (type: { value: number }, name: string): number => mujoco.mj_name2id(model, type.value, name);
+  const readSensors = sensorReader(mjcf.sensors, (name) => model.sensor_adr[id(mujoco.mjtObj.mjOBJ_SENSOR, name)]);
   const drives = mjcf.joints.map((j) => {
     const joint = id(mujoco.mjtObj.mjOBJ_JOINT, j.mj);
     return { joint: j, unit: j.slide ? 0.001 : 1 / RAD, actuator: id(mujoco.mjtObj.mjOBJ_ACTUATOR, j.mj), qpos: model.jnt_qposadr[joint] as number, dof: model.jnt_dofadr[joint] as number };
@@ -219,11 +226,13 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
     const [w, x, y, z] = root >= 0 ? [q[root + 3], q[root + 4], q[root + 5], q[root + 6]] : [1, 0, 0, 0];
     const tilt = Math.acos(Math.min(1, Math.max(-1, 1 - 2 * (x * x + y * y)))) * RAD;
     const load = Math.max(0, ...drives.map((d) => (d.actuator >= 0 && d.joint.stall_Nm ? (Math.abs(force[d.actuator]) / d.joint.stall_Nm) * 100 : 0)));
+    const sensors = readSensors?.(data.sensordata);
     return {
       t: round(t, 3),
       position: root >= 0 ? [round(q[root] * 1000, 2), round(q[root + 1] * 1000, 2), round(q[root + 2] * 1000, 2)] : [0, 0, 0],
       quaternion: [round(x, 5), round(y, 5), round(z, 5), round(w, 5)],
       joints: Object.fromEntries(drives.map((d) => [d.joint.id, round(d.joint.value + q[d.qpos] / d.unit, 2)])),
+      ...(sensors ? { sensors } : {}),
       tilt: round(tilt, 1),
       load: Math.round(load),
       // A robot held up by the band is not lying on the ground, however it hangs.
@@ -309,6 +318,7 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
       const q = data.qpos;
       for (const d of drives) {
         if (d.actuator < 0) continue;
+        if (d.joint.torque) { ctrl[d.actuator] = 0; continue; }
         const position = targets[d.joint.id];
         // A continuous joint ordinarily brakes at zero speed; a pose target requests a proportional approach to its angle.
         ctrl[d.actuator] = d.joint.velocity

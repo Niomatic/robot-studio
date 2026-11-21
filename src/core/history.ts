@@ -37,7 +37,7 @@ export function scopeOfCommand(command: Command): HistoryScope {
   if (type.startsWith('motion.')) return 'motion';
   if (type.startsWith('extension.')) return 'build';
   if (type.startsWith('ai.')) return 'ai';
-  if (type.startsWith('project.')) return 'project';
+  if (type.startsWith('project.') || type.startsWith('sensor.')) return 'project';
   return 'assembly';
 }
 

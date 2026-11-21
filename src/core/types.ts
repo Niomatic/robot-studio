@@ -12,6 +12,8 @@ import type { LearningTask } from './ai/tasks';
 import type { AiModel } from './ai/types';
 import type { Annotation } from './annotations';
 import type { DriveBase } from './drivebase';
+import type { ActuatorProfile } from './actuators';
+import type { SimulationSensor } from './sensors';
 import type { DeployTarget } from './deploy';
 import type { SolidDef } from './solid';
 import type { PcbEngineeringSpec } from './pcbEngineeringSpec';
@@ -256,6 +258,8 @@ export interface ModuleDef {
   programmable?: Programmable;
   /** What a computer can carry, as its maker states it (brief 217, L1): processor, memory, accelerator, power, interfaces. core/compute.ts. */
   compute?: ComputeProfile;
+  /** Simulation model of the module's motor or servo at its output shaft. */
+  actuator?: ActuatorProfile;
   refPrefix?: string;
   /** A land of the board itself — a test pad — made with the board, so never on the list of what to buy (brief 159). */
   boardLand?: true;
@@ -421,6 +425,8 @@ export interface PartInstance {
   id: string;
   moduleId: string;
   name: string;
+  /** Actuator model for this installation, including any measured calibration. */
+  actuator?: ActuatorProfile;
   /** Sub-assembly this part belongs to; absent when it sits directly under the robot. */
   assemblyId?: string;
   /** Electrical sheet membership; older PCB placements can supply it when absent. */
@@ -801,6 +807,8 @@ export interface Project {
   controls: ControlLink[];
   /** How the built wheel joints drive the chassis in physics. */
   driveBase?: DriveBase;
+  /** Explicitly modelled IMUs, joint encoders and foot contacts. */
+  sensors?: SimulationSensor[];
   /** How commands reach the robot. Optional: old projects have none. */
   connections?: Connection[];
   /** Apps and tools made for this robot that run on a computer (brief 133). Optional: most projects have none. */

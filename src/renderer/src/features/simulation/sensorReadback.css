@@ -1,0 +1,9 @@
+.sensor-readback { flex: none; max-height: min(38vh, 260px); overflow-y: auto; border-top: 1px solid var(--line); }
+.sensor-readback summary { padding: 9px 14px; cursor: pointer; color: var(--text-2); font-size: 12px; }
+.sensor-readback summary span { float: right; color: var(--text-3); }
+.sensor-reading-note { margin: 0; padding: 0 14px 10px; color: var(--text-3); font-size: 12px; }
+.sensor-readings { margin: 0; padding: 0 14px 10px; }
+.sensor-readings > div { padding: 6px 0; border-top: 1px solid var(--line); }
+.sensor-readings dt { color: var(--text); font-weight: 600; }
+.sensor-readings dt small { margin-left: 5px; color: var(--text-3); font-weight: 400; }
+.sensor-readings dd { margin: 2px 0 0; color: var(--text-2); font: 12px var(--mono); }

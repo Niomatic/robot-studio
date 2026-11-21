@@ -73,12 +73,12 @@ export class TaskService extends EventEmitter {
     return `It runs the code of the learning task "${task.name}" — Python in the project's ${taskFolder(task.id)}/ — on this computer.${by}`;
   }
 
-  /** The design at rest, its hash, and the names a task would take from it: cheap — the description without the kernel's shapes says the same names. */
+  /** The design at rest, its hash, and the details the task code uses, without building kernel meshes. */
   private current(): { hash: string; names: () => string } {
     const { project, lookup } = this.store;
     const rest = atRest(project, lookup);
     let names: string | undefined;
-    return { hash: designHash(rest), names: () => (names ??= briefOf(rest, buildRobotModel(rest, lookup)).names) };
+    return { hash: designHash(rest, lookup), names: () => (names ??= briefOf(rest, buildRobotModel(rest, lookup)).names) };
   }
 
   /** Every task of the project with how it stands. */
@@ -104,7 +104,7 @@ export class TaskService extends EventEmitter {
   async brief(): Promise<{ brief: RobotBrief; model: RobotModel; hash: string }> {
     const { project, lookup } = this.store;
     const rest = atRest(project, lookup);
-    const hash = designHash(rest);
+    const hash = designHash(rest, lookup);
     const model = await this.describe(rest, lookup);
     return { brief: briefOf(rest, model), model, hash };
   }
@@ -265,7 +265,7 @@ export class TaskService extends EventEmitter {
 
   /**
    * A task ready to be trained (TrainingService): its robot written again when it is missing or the design changed — a
-   * task whose robot's links or joints changed since it was written is refused, as its code names them.
+   * task whose links, joints or actuator configuration changed must be generated again.
    */
   async prepare(id: string): Promise<ProjectTask> {
     const task = this.of(id);
@@ -279,10 +279,11 @@ export class TaskService extends EventEmitter {
     } catch {
       /* never written, or written by hand */
     }
-    const hash = designHash(atRest(this.store.project, this.store.lookup));
+    const { project, lookup } = this.store;
+    const hash = designHash(atRest(project, lookup), lookup);
     if (made !== hash || !existsSync(join(robot, 'robot.urdf'))) {
       const { brief, model } = await this.brief();
-      if (brief.names !== task.madeFrom.names) throw new Error(`The robot's links or joints changed since ${task.name} was written, and its code names them: write it again first (regenerate_learning_task, or "Write it again" in the AI place).`);
+      if (brief.names !== task.madeFrom.names) throw new Error(`The robot's links, joints or actuator models changed since ${task.name} was written. Write the task again before training it (regenerate_learning_task, or "Write it again" in the AI place).`);
       this.writeRobot(task.id, model, hash);
     }
     return { id: task.id, name: task.name, kind: task.kind, options: task.options, folder: dir, robot, file: 'robot', trainerName: task.trainerName };

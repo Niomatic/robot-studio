@@ -84,7 +84,7 @@ export class DriveService extends EventEmitter {
     const base = resolveDriveBase(rest, lookup);
     const model = buildMjcf(rest, lookup, (await this.shapes?.of(rest, lookup)) ?? {}, { base });
     if (generation !== this.generation) throw canceled();
-    if (!model.joints.some((j) => j.stall_Nm !== undefined)) throw new Error('This robot has no driven joint, so there is nothing for the physics to hold or move. Give a joint an actuator first.');
+    if (!model.sensors?.length && !model.joints.some((j) => j.stall_Nm !== undefined)) throw new Error('Give a joint an actuator or add a simulation sensor before starting physics.');
     if (base) checkDriveBaseModel(base, model);
     const frame = await this.drive.start(model);
     if (generation !== this.generation) {

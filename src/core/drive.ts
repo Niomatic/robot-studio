@@ -1,5 +1,6 @@
 import { applyCommand } from './commands';
 import { joints, restValue as rest } from './joints';
+import type { SensorReading } from './sensors';
 import type { ModuleLookup, Project, Vec3 } from './types';
 
 /**
@@ -28,6 +29,8 @@ export interface DriveFrame {
   grab?: { at: Vec3; force: number; weight: number };
   /** How it moves right now — only when it was asked for (a policy is fed it). */
   motion?: DriveMotion;
+  /** Ideal sensor samples from the most recent physics step, keyed by declared sensor id. */
+  sensors?: Record<string, SensorReading>;
 }
 
 /** How the simulated robot moves at one moment, as a controller on the robot would sense it. */

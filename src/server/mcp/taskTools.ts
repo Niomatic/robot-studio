@@ -63,7 +63,7 @@ export function registerTaskTools(tool: ToolRegistrar, _ctx: McpContext, tasks: 
   tool(
     'regenerate_learning_task',
     {
-      description: 'Write a learning task again from the robot as it is designed now (after the robot\'s links or joints changed, a run of the old one is refused), with its options or new ones. A file changed since the trainer wrote it is kept unless force. If it answers pending, call it again.',
+      description: 'Write a learning task again from the current robot, with its options or new ones. A change to links, joints or actuator models requires rewriting the task before training it. A file changed since the trainer wrote it is kept unless force. If it answers pending, call it again.',
       write: true,
       input: { task: z.string().describe('The task, by id or name'), options: z.record(z.string(), z.union([z.string(), z.number()])).optional(), force: z.boolean().optional().describe('Write over files that were changed since') },
     },

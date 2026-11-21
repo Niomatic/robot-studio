@@ -1,3 +1,4 @@
+import { reflectedInertia, type ActuatorProfile } from '../actuators';
 import { SERVO_MODEL } from '../mjcf';
 import { safeName, type RobotModel } from '../robotModel';
 import type { JointType } from '../types';
@@ -27,7 +28,7 @@ export interface BriefJoint {
   family?: string;
 }
 
-/** Joints driven by one kind of part, modelled as one servo. */
+/** Joints driven by the same actuator configuration. */
 export interface ActuatorFamily {
   id: string;
   /** The module of the parts that drive them, where it is known. */
@@ -36,10 +37,12 @@ export interface ActuatorFamily {
   /** Stall torque (N·m, or N for a slide) and no-load speed (rad/s) where the part states them. */
   stall?: number;
   speed?: number;
-  /** The studio's assumed servo (SERVO_MODEL): its stiffness (N·m/rad), damping (N·m·s/rad) and armature (kg·m²). */
+  /** Joint-side stiffness (N·m/rad), damping (N·m·s/rad) and armature (kg·m²). */
   stiffness?: number;
   damping?: number;
   armature: number;
+  /** An explicit profile from the design. The old catalogue approximation has no profile here. */
+  profile?: ActuatorProfile;
 }
 
 export interface RobotBrief {
@@ -66,7 +69,7 @@ export interface RobotBrief {
   };
   /** The servo the studio assumes, in words: a trainer models it the same way and says so. */
   servoModel: string;
-  /** A hash of the names a task takes from this brief: a task written from another is stale. */
+  /** A hash of the names and explicit actuator configurations used in task code. */
   names: string;
 }
 
@@ -107,20 +110,31 @@ export function robotBrief(model: RobotModel, moduleOf: (partId: string) => stri
   const byKey = new Map<string, ActuatorFamily>();
   const joints: BriefJoint[] = model.joints.map((j) => {
     let family: ActuatorFamily | undefined;
-    if (j.actuator && j.type !== 'continuous') {
+    const profile = j.actuator?.profile;
+    if (j.actuator && (profile || j.type !== 'continuous')) {
       const module = moduleOf(j.actuator.part);
-      const key = `${module ?? ''}|${j.actuator.stall ?? ''}|${j.actuator.speed ?? ''}`;
+      const stall = profile?.stall_Nm ?? j.actuator.stall;
+      const speed = profile?.no_load_rad_s ?? j.actuator.speed;
+      const key = JSON.stringify([module, stall, speed, profile]);
       family = byKey.get(key);
       if (!family) {
-        const stiffness = j.actuator.stall !== undefined ? j.actuator.stall / SERVO_MODEL.fullTorqueAtRad : undefined;
+        const stiffness = profile && profile.mode !== 'position' ? 0 : profile?.kp ?? (stall === undefined ? undefined : stall / SERVO_MODEL.fullTorqueAtRad);
+        const damping = profile?.mode === 'torque' ? 0 : profile?.kd ?? (profile?.mode === 'velocity'
+          ? profile.stall_Nm / profile.no_load_rad_s
+          : stiffness === undefined ? undefined : stiffness * SERVO_MODEL.dampingRatio);
+        const name = safeName(module ? module.replace(/^.*\./, '') : `servos_${families.length + 1}`).toLowerCase();
+        // Newton makes a USD prim from each explicit family name.
+        const id = profile ? name.replace(/[^a-z0-9_]/g, '_').replace(/^([0-9])/, '_$1').replace(/^passive$/, 'passive_motor') : name;
         family = {
-          id: safeName(module ? module.replace(/^.*\./, '') : `servos_${families.length + 1}`).toLowerCase(),
+          id,
           ...(module ? { module } : {}),
           joints: [],
-          ...(j.actuator.stall !== undefined ? { stall: round(j.actuator.stall) } : {}),
-          ...(j.actuator.speed !== undefined ? { speed: round(j.actuator.speed) } : {}),
-          ...(stiffness !== undefined ? { stiffness: round(stiffness), damping: round(stiffness * SERVO_MODEL.dampingRatio) } : {}),
-          armature: SERVO_MODEL.armature,
+          ...(stall !== undefined ? { stall: round(stall) } : {}),
+          ...(speed !== undefined ? { speed: round(speed) } : {}),
+          ...(stiffness !== undefined ? { stiffness: round(stiffness) } : {}),
+          ...(damping !== undefined ? { damping: round(damping) } : {}),
+          armature: profile ? reflectedInertia(profile) : SERVO_MODEL.armature,
+          ...(profile ? { profile } : {}),
         };
         // Two families never share an id.
         while (families.some((f) => f.id === family!.id)) family.id = `${family.id}_${families.length + 1}`;
@@ -148,13 +162,15 @@ export function robotBrief(model: RobotModel, moduleOf: (partId: string) => stri
       footprint: { min: [round(xs.length ? Math.min(...xs) : 0, 4), round(ys.length ? Math.min(...ys) : 0, 4)], max: [round(xs.length ? Math.max(...xs) : 0, 4), round(ys.length ? Math.max(...ys) : 0, 4)] },
       span_m: round(span, 4),
     },
-    servoModel: `Robot Studio's assumed servo, as its own physics models it (no servo is identified yet): a position servo that reaches its stall torque at ${round((SERVO_MODEL.fullTorqueAtRad * 180) / Math.PI, 3)}° of error, damped at ${SERVO_MODEL.dampingRatio * 100} % of its stiffness, armature ${SERVO_MODEL.armature} kg·m², limited by the stall torque and no-load speed its part states.`
-      + (joints.some((j) => j.type === 'continuous') ? ' The trainer brief treats continuous joints as passive until it supports speed targets.' : ''),
+    servoModel: `Robot Studio's assumed servo, as its own physics models it${families.some((f) => f.profile) ? '' : ' (no servo is identified yet)'}: a position servo that reaches its stall torque at ${round((SERVO_MODEL.fullTorqueAtRad * 180) / Math.PI, 3)}° of error, damped at ${SERVO_MODEL.dampingRatio * 100} % of its stiffness, armature ${SERVO_MODEL.armature} kg·m², limited by the stall torque and no-load speed its part states.`
+      + (joints.some((j) => j.type === 'continuous' && !j.family) ? ' The trainer brief treats continuous joints without an explicit profile as passive.' : ''),
   };
   return { ...brief, names: briefNames(brief) };
 }
 
-/** A hash of what a task takes from a brief by name: the links it names and the joints with their families. */
-export function briefNames(brief: Pick<RobotBrief, 'base' | 'feet' | 'aboveFeet' | 'joints' | 'links'>): string {
-  return hash64(JSON.stringify([brief.base, brief.feet, brief.aboveFeet, brief.links, brief.joints.map((j) => [j.name, j.type, j.family ?? ''])]));
+/** Older briefs keep the same digest when the robot still uses legacy actuator data. */
+export function briefNames(brief: Pick<RobotBrief, 'base' | 'feet' | 'aboveFeet' | 'joints' | 'links' | 'families'>): string {
+  const profiles = brief.families.flatMap((f) => f.profile ? [[f.id, f.profile]] : []);
+  return hash64(JSON.stringify([brief.base, brief.feet, brief.aboveFeet, brief.links,
+    brief.joints.map((j) => [j.name, j.type, j.family ?? '']), ...(profiles.length ? [profiles] : [])]));
 }

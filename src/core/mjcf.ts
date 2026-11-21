@@ -1,6 +1,9 @@
-import { buildRobotModel, safeName, stlBytes, type BodyShape, type ModelShapes, type RobotModel } from './robotModel';
+import { buildRobotModel, safeName, stlBytes, type BodyShape, type ModelShapes, type RobotModel, type RobotSensor } from './robotModel';
+import { writeMjcfSensors } from './mjcfSensors';
 import { resolveDriveBase, type ResolvedDriveBase } from './drivebase';
 import { mecanumRollers } from './robotModel/mecanum';
+import { reflectedInertia } from './actuators';
+import { PHYSICS_STEP_S, profileMotor, SERVO_MODEL } from './robotModel/mjcfActuator';
 import type { ModuleLookup, Project } from './types';
 
 /**
@@ -18,14 +21,7 @@ const vec = (v: readonly number[]) => v.map(n).join(' ');
 /** The name a part's first collision shape has in the model. The engine finds a part's body by `bodyOf`; this stays for models that carry no map. */
 export const geomName = (partId: string): string => safeName(partId);
 
-/** Full servo torque is reached at this position error. */
-const SERVO_STIFFNESS_RAD = (3 * Math.PI) / 180;
-/**
- * The servo the studio assumes on every driven joint (no servo is identified yet, package L3): a position servo that
- * reaches its stall torque at SERVO_STIFFNESS_RAD of error, damped at 3 % of its stiffness, with the joint's armature
- * and damping below. What a trainer is told to model the same servo with (core/ai/robotBrief.ts).
- */
-export const SERVO_MODEL = { fullTorqueAtRad: SERVO_STIFFNESS_RAD, dampingRatio: 0.03, armature: 0.005, jointDamping: 0.05 } as const;
+export { SERVO_MODEL };
 
 export interface MjcfJoint {
   /** Mate id — the joint's id everywhere in Robot Studio. */
@@ -39,6 +35,8 @@ export interface MjcfJoint {
   slide: boolean;
   /** A rate actuator (degrees per second), rather than a position actuator. */
   velocity?: true;
+  /** Motor input is direct effort. Pose playback does not synthesize a torque controller. */
+  torque?: true;
   /** Stall torque of the part that drives it, N·m; undefined when nothing drives it. */
   stall_Nm?: number;
 }
@@ -48,6 +46,7 @@ export interface Mjcf {
   /** Name of each free-floating root body (a robot standing on the ground has one). */
   roots: string[];
   joints: MjcfJoint[];
+  sensors?: RobotSensor[];
   mass_kg: number;
   /** What was left out or stood in for: joints that would close a loop, parts without a known mass, shapes simplified. */
   notes: string[];
@@ -78,6 +77,7 @@ function geom(s: BodyShape, cls?: string): string {
 
 /** Writes a robot description as MJCF, with its mesh files. */
 export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
+  const { sites, channels } = writeMjcfSensors(model.sensors ?? [], vec);
   const byName = new Map(model.bodies.map((b) => [b.name, b]));
   const children = new Map<string, string[]>();
   for (const b of model.bodies) if (b.parent) children.set(b.parent, [...(children.get(b.parent) ?? []), b.name]);
@@ -87,8 +87,12 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
     const b = byName.get(name)!;
     const lines = [`${indent}<body name="${b.name}" pos="${vec(b.pos)}">`];
     const j = b.joint ? joints.get(b.joint) : undefined;
-    if (j?.type === 'continuous') lines.push(`${indent}  <joint name="${j.mj}" type="hinge" axis="${vec(j.axis)}" limited="false"/>`);
-    else if (j) lines.push(`${indent}  <joint name="${j.mj}" type="${j.type === 'revolute' ? 'hinge' : 'slide'}" axis="${vec(j.axis)}" range="${n(j.lower)} ${n(j.upper)}" damping="${SERVO_MODEL.jointDamping}" armature="${SERVO_MODEL.armature}"/>`);
+    if (j) {
+      const profile = j.actuator?.profile;
+      const travel = j.type === 'continuous' ? 'limited="false"' : `range="${n(j.lower)} ${n(j.upper)}"`;
+      const dynamics = profile ? ` armature="${n(reflectedInertia(profile))}"` : j.type === 'continuous' ? '' : ` damping="${SERVO_MODEL.jointDamping}" armature="${SERVO_MODEL.armature}"`;
+      lines.push(`${indent}  <joint name="${j.mj}" type="${j.type === 'prismatic' ? 'slide' : 'hinge'}" axis="${vec(j.axis)}" ${travel}${dynamics}/>`);
+    }
     else lines.push(`${indent}  <freejoint name="${b.name}_free"/>`);
     const i = b.inertial;
     const wheel = rollers.get(b.name);
@@ -97,6 +101,7 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
     for (const s of b.collisions) lines.push(`${indent}  ${geom(s, wheel?.part === s.part ? 'wheel_hull' : undefined)}`);
     if (wheel) lines.push(...mecanumRollers(wheel, b, `${indent}  `, vec));
     for (const s of b.visuals) lines.push(`${indent}  ${geom(s, 'visual')}`);
+    for (const site of sites.get(b.name) ?? []) lines.push(`${indent}  ${site}`);
     for (const c of children.get(b.name) ?? []) lines.push(...write(c, `${indent}  `));
     lines.push(`${indent}</body>`);
     return lines;
@@ -115,6 +120,11 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
     const base = { id: j.id, name: j.name, mj: j.mj, value: j.value, slide: j.type === 'prismatic' };
     const stall = j.actuator?.stall;
     if (stall === undefined) return base;
+    const profile = j.actuator?.profile;
+    if (profile) {
+      actuators.push(`    ${profileMotor(j.mj, profile, j.type === 'continuous' ? undefined : [j.lower, j.upper])}`);
+      return { ...base, stall_Nm: stall, ...(profile.mode === 'velocity' ? { velocity: true as const } : {}), ...(profile.mode === 'torque' ? { torque: true as const } : {}) };
+    }
     if (j.type === 'continuous') {
       const speed = j.actuator?.speed;
       if (speed === undefined) return base;
@@ -122,7 +132,7 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
       actuators.push(`    <velocity name="${j.mj}" joint="${j.mj}" kv="${n(stall / speed)}" forcerange="${n(-stall)} ${n(stall)}" ctrlrange="${n(-speed)} ${n(speed)}"/>`);
       return { ...base, velocity: true, stall_Nm: stall };
     }
-    const kp = stall / SERVO_STIFFNESS_RAD;
+    const kp = stall / SERVO_MODEL.fullTorqueAtRad;
     actuators.push(`    <position name="${j.mj}" joint="${j.mj}" kp="${n(kp)}" kv="${n(kp * SERVO_MODEL.dampingRatio)}" forcerange="${n(-stall)} ${n(stall)}" inheritrange="1"/>`);
     return { ...base, stall_Nm: stall };
   });
@@ -130,7 +140,7 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
   const xml = [
     `<mujoco model="${safeName(model.name)}">`,
     `  <compiler angle="radian" autolimits="true" inertiafromgeom="false" balanceinertia="true"${opts.meshdir ? ` meshdir="${opts.meshdir}"` : ''}/>`,
-    '  <option timestep="0.002" integrator="implicitfast"/>',
+    `  <option timestep="${PHYSICS_STEP_S}" integrator="implicitfast"/>`,
     '  <size memory="16M"/>',
     '  <default>',
     '    <geom contype="1" conaffinity="1" friction="0.9 0.005 0.0001"/>',
@@ -150,6 +160,7 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
     ...model.exclude.map(([a, b]) => `    <exclude body1="${a}" body2="${b}"/>`),
     '  </contact>',
     ...(actuators.length ? ['  <actuator>', ...actuators, '  </actuator>'] : []),
+    ...(channels.length ? ['  <sensor>', ...channels.map((channel) => `    ${channel}`), '  </sensor>'] : []),
     '</mujoco>',
     '',
   ].join('\n');
@@ -157,6 +168,7 @@ export function writeMjcf(model: RobotModel, opts: MjcfOptions = {}): Mjcf {
     xml,
     roots: roots.map((r) => r.name),
     joints: jointMetadata,
+    ...(model.sensors?.length ? { sensors: model.sensors } : {}),
     mass_kg: model.mass_kg,
     notes: rollers.size ? [...model.notes, 'Mecanum ground contact uses freely rotating 45° elliptical roller proxies sized from the wheel envelope. Their profile and inertia are approximate.'] : model.notes,
     files,

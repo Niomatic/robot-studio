@@ -8,6 +8,7 @@ import { codegenIssues } from './codegen/checks';
 import { aiModelIssues } from './ai/checks';
 import { drawingIssues } from './drawing/checks';
 import { driveBaseIssues } from './drivebaseChecks';
+import { actuatorIssues } from './actuatorChecks';
 import { makingIssues } from './making';
 import { processIssues } from './processChecks';
 import type { BomLine, Issue, ModuleLookup, PinDef, Project } from './types';
@@ -142,6 +143,7 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
   issues.push(...computeIssues(project, lookup));
   issues.push(...codegenIssues(project, lookup));
   issues.push(...driveBaseIssues(project, lookup));
+  issues.push(...actuatorIssues(project, lookup));
   issues.push(...aiModelIssues(project));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);

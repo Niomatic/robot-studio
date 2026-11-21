@@ -53,7 +53,7 @@ export function TaskSheet({ task, tasks, onTrain }: { task: LearningTask; tasks:
         <div className={`tk-fresh ${fresh}`}>
           {fresh === 'fresh' ? <Check size={15} /> : <AlertTriangle size={15} />}
           <span>
-            <b>{fresh === 'fresh' ? `Made from ${task.madeFrom.robot} as it is now` : fresh === 'robot' ? 'The design changed' : 'Its links or joints changed'}</b>
+            <b>{fresh === 'fresh' ? `Made from ${task.madeFrom.robot} as it is now` : fresh === 'robot' ? 'The design changed' : 'The task needs rewriting'}</b>
             <small>{FRESHNESS_WORDS[fresh]}</small>
           </span>
           {fresh !== 'fresh' && (

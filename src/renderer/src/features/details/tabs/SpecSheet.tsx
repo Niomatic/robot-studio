@@ -4,6 +4,7 @@ import { specLabel } from '@/ui/moduleText';
 import { Block, Fact } from '../blocks';
 import { specParts } from '../detailsModel';
 import { ComputeBlock } from '../compute/ComputeBlock';
+import { ActuatorBlock } from '../actuator/ActuatorBlock';
 
 /**
  * The data sheet of a bought part: who makes it and to which standard, its specifications
@@ -26,6 +27,7 @@ export function SpecSheet({ def, partId }: { def: ModuleDef; partId?: string }) 
 
       {/* A computer: what it carries and, in the robot, its budget (brief 217, L1). */}
       {def.compute && <ComputeBlock def={def} partId={partId} />}
+      <ActuatorBlock def={def} partId={partId} />
 
       <Block title="Specifications" right={specs.length || undefined}>
         {specs.length ? (

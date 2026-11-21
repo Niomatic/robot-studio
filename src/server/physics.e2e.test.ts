@@ -84,4 +84,31 @@ describe('MCP: the robot description of the reference hexapod', () => {
     expect(walk.forward_mm).toBeGreaterThan(150);
     expect(walk.fell).toBe(false);
   }, 240_000);
+
+  it('authors a sensor over MCP and reads the simulated joint encoder', async () => {
+    await call('open_sample');
+    const { joints } = await call('list_joints');
+    const sensor = { id: 'SN1', name: 'Joint encoder', kind: 'joint_encoder', jointId: joints[0].id };
+    expect((await call('set_sim_sensor', { sensor })).sensor).toEqual(sensor);
+    expect((await call('list_sim_sensors')).sensors).toEqual([sensor]);
+    const report = await call('simulate_stand');
+    expect(report.sensors.SN1).toMatchObject({ kind: 'joint_encoder', unit: 'rad' });
+    expect(report.sensors.SN1.position).toBeTypeOf('number');
+    await call('remove_sim_sensor', { id: sensor.id });
+    expect((await call('list_sim_sensors')).sensors).toEqual([]);
+  }, 240_000);
+
+  it('keeps the motor catalogue model while assigning an installation profile over MCP', async () => {
+    await call('open_sample');
+    const { joints } = await call('list_joints');
+    const partId = joints[0].actuator;
+    const initial = await call('get_actuator_model', { partId });
+    expect(initial).toMatchObject({ assumed: true, override: null });
+    const profile = { ...initial.profile, delay_s: 0.02, kp: 12, kd: 0.25, source: { kind: 'identified', reference: 'Synthetic test-rig recording' } };
+    expect((await call('set_actuator_model', { partId, profile })).profile).toEqual(profile);
+    await expect(call('set_actuator_model', { partId, profile: { ...profile, unexpected: 1 } })).rejects.toThrow(/unexpected/i);
+    expect(await call('get_actuator_model', { partId })).toMatchObject({ override: profile, module: initial.module, assumed: false });
+    await call('set_actuator_model', { partId, profile: null });
+    expect(await call('get_actuator_model', { partId })).toEqual(initial);
+  }, 60_000);
 });

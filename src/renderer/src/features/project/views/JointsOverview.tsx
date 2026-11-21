@@ -5,6 +5,7 @@ import { joints, jointUnit, type JointMate } from '@core/joints';
 import type { Joint } from '@core/types';
 import { useApp } from '@/state/store';
 import { Block, Page, Stats, plural, type OverviewProps } from './blocks';
+import { SimulationSensors } from './SimulationSensors';
 
 /** Where a joint can go, on a scale every revolute joint shares (a half turn each way), so their travels compare at a glance. */
 function Travel({ joint }: { joint: Joint }) {
@@ -81,6 +82,7 @@ export function JointsOverview(_: OverviewProps) {
         </Block>
       ))}
       {!all.length && <div className="pv-card"><div className="pv-none">No joints yet: every mate holds its part fixed. An agent makes a joint with set_joint.</div></div>}
+      <SimulationSensors />
     </Page>
   );
 }
