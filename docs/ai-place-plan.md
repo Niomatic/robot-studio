@@ -195,3 +195,34 @@ The example's source and checksum stay with the project. The two bundled inputs 
    Isaac Lab ready and unavailable paths with the declared trainer fields and existing task contracts.
 5. Verify the revised desktop flows in an isolated web sandbox in both themes and verify matching MCP actions.
    Keep the owner's running project and window available throughout.
+
+## 9. Model lifecycle design review
+
+Open the [interactive preview](ai-lifecycle-mockup/index.html) offline in either theme. Select a model
+and a stage, play the sequence, then switch the inference destination to see how the robot exchanges
+data with it. The preview illustrates an imported status-light model and a speech model. Deployment,
+benchmark, test response and monitoring records shown there are sample data.
+
+| Stage | What the user sees | What supplies the evidence |
+| --- | --- | --- |
+| Prepare | Source or training run, inputs and outputs, validation results and candidate artifact. Training is optional for an imported model. | Existing model provenance, the Training run and validation inputs. Preserve variant lineage when adding version records. |
+| Optimize | A baseline and a proposed variant compared on representative inputs, with quality, size and latency shown where measured. | AI7 exporters or optimizers as jobs. Record tool/runtime, input set and artifact checksums. ONNX Runtime documents [quantization](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html) and [profiling](https://onnxruntime.ai/docs/performance/tune-performance/profiling-tools.html) for compatible models. |
+| Choose target | A board in the robot, a personal computer on the robot's Wi-Fi, or a cloud API. The animated diagram follows the selected route. | For a board, reuse the project's compute parts and budget. Show hardware capacity, runtime compatibility and benchmark measurements separately. A workstation selects a shared environment and a reachable service. A cloud target selects an existing API or a configured deployment provider. |
+| Deploy | Candidate and active version, readiness, transfer, runtime verification, receipt and timestamps. | Reuse Code and Build to move program and artifact files. Record target identity and the exact checksums of model files. Atomically update the active release when the target verifies its version and health. An agent's progress report has its own source label. Attaching an existing endpoint records verification time. |
+| Test | Use a known input or choose an image/audio clip where the model has that adapter. Pick a local check or a specific deployed version, and read the returned result and timings. | The existing CPU test covers the bundled status-light images. Target test adapters validate input and output, obtain approval where a sample will be sent, and distinguish inference time from end-to-end request time. |
+| Monitor | Last verified version and time, health, response latency, errors and start/stop sampling. Show an unreachable or stale target with its last successful observation. | Versioned health receipts and a bounded sample stream. Keep operational metadata by default. Make capturing sensor data a separate, deliberate choice. |
+
+### Implementation acceptance after design approval
+
+1. Add the lifecycle to the model sheet with live evidence from existing import, training, local test and
+   board assignment. Check UI and MCP against the same project records.
+2. Add artifact identities and append version-specific checks. Benchmark the exact candidate on the target,
+   recording provider/runtime, input shape, latency distribution, throughput and peak memory. Show a
+   preflight as a candidate assessment while measured results are pending.
+3. Exercise deployment, test and monitoring first with the status-light classifier and a disposable local
+   service. Verify health and revision before showing Serving, and check that a staged update preserves the
+   previously serving version until activation. Reuse a separately configured service for Wi-Fi access.
+4. Use the accepted Linux target runner for real board deployment after its SSH, runtime setup and boot gates
+   pass. For the cloud path, verify an explicitly configured endpoint first and add managed deployment through
+   its provider adapter. Keep the Studio MCP listener local. Check a wrong revision, an unreachable endpoint,
+   a stopped sampling session and both supported test adapters before calling these paths ready.

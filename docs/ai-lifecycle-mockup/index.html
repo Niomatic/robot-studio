@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Studio · AI model lifecycle</title>
+  <link rel="stylesheet" href="preview.css">
+  <script src="scenarios.js" defer></script>
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <header class="appbar">
+    <a class="brand" href="../ai-workspace-mockup.html" aria-label="Robot Studio AI workspace design">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4.5 8 12 12l7.5-4M12 12v8.5"/></svg>
+      <b>Robot Studio</b>
+    </a>
+    <span class="bar-divider" aria-hidden="true"></span>
+    <span class="project-name">Hexapod H1</span>
+    <span class="preview-badge">Design preview</span>
+    <button class="icon-button" id="theme" type="button" aria-label="Switch to dark theme"></button>
+  </header>
+  <div class="shell">
+    <aside class="rail">
+      <a class="backlink" href="../ai-workspace-mockup.html">← AI workspace</a>
+      <h2>Project models</h2>
+      <div id="models" class="model-nav" aria-label="Project models"></div>
+    </aside>
+    <main>
+      <header id="model-heading" class="model-heading"></header>
+      <div class="preview-notice">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+        <p>Explore the flow with sample deployments, timings and responses.</p>
+      </div>
+      <section class="panel lifecycle" aria-labelledby="lifecycle-heading">
+        <div class="lifecycle-heading">
+          <h2 id="lifecycle-heading">Model lifecycle</h2>
+          <div id="lifecycle-control"></div>
+        </div>
+        <div id="stages" class="stages" aria-label="Lifecycle stage"></div>
+      </section>
+      <div class="workgrid">
+        <div class="main-column">
+          <section id="stage" class="panel stage" aria-label="Selected lifecycle stage"></section>
+          <section id="route" class="panel route" aria-label="Runtime data flow"></section>
+        </div>
+        <aside id="status" class="panel status" aria-label="Deployment status"></aside>
+      </div>
+    </main>
+  </div>
+  <dialog id="review" aria-labelledby="review-title">
+    <form method="dialog">
+      <div id="review-content"></div>
+      <div class="dialog-actions">
+        <button class="button" value="cancel">Cancel</button>
+        <button class="button primary" value="confirm">Simulate deployment</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
+</body>
+</html>
