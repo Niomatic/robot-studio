@@ -2945,6 +2945,15 @@ Added by the owner on 2026-11-21 (approved local AI deployment):
      agents through MCP, and verify deployment, testing and monitoring through the
      application with the real inference process.
 
+Added by the owner on 2026-11-21 (AI Overview):
+
+251. **Show where the robot's AI runs in Overview.** Match the left navigation,
+     work surface and right inspector in Robot and Build. Use animated SVG to
+     show how a robot captures images or voice, runs the model and gets a result.
+     Explain the onboard board, offload to a personal computer or cloud host for
+     larger models, and use of an existing provider's API. Let users reach the
+     relevant setup and see the status supported by the application.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -4434,6 +4443,10 @@ On improving the lifecycle diagrams and matching Robot and Build (2026-11-21, br
 On approving implementation of the visual AI workflow (2026-11-21, brief 249):
 
 > خب اوکیه، همین طرح رو توی تب AI پیاده کن. از نمونهٔ تشخیص چراغ و Deploy واقعی روی کامپیوتر شروع کن، تعریف مقصد سفارشی رو برای AI agent هم بذار و کل مسیر استقرار، تست و پایش رو توی خود برنامه تست کن.
+
+On the animated AI Overview and inference destinations (2026-11-21, brief 251):
+
+> در صفحه overview می‌خوام که اون flowی که در حقیقت اتفاق می‌افته، حالا با SVG و انیمیشن و دیتیل و اینا نشون بدی. خب این give robot a new capability، مثلاً یه AI هم توش باشه و توش نشون بدی آقا AI مدل‌ها رو می‌تونی deploy بکنی. بعد مشخص باشه، می‌تونی که هم روی روبات برده‌ای onboard چیز بکنی، برای مدلهای خیلی بزرگ سنگین می‌تونی از سرور استفاده کنی، سرور حالا کامپیوترتونه، کلاده، هرچی offload کنی. برای حتی می‌تونی از سرویسهای آنلاین اگر چیزی ارائه می‌دن APIهاشون استفاده کنی. این رو می‌خوام مشخص بکنی، بذاری قابلیتش رو و خیلی روشن و مشخص باشه دیگه. توی این overview عملاً می‌خوام یه دیزاین خوب داشته باشم. بالا ببین که نگاه کن تو تب روبات و bill و اینها چه شکلی ما دیزاین کردیم، منوی چپ، منوی راست، اطلاعاتش، اینها. اون شکلی دیزاین کن و این بخشهایی که SVG و اینا هستن مثلاً ویژه نو، voice record می‌شه، نو روبات باشه، می‌تونی به SVGش انیمیشن هم بدی که خیلی حرفهی‌تر دیده بشه.
 
 ---
 
