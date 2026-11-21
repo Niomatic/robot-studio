@@ -30,7 +30,7 @@ export function StatusLightTest({ model, tools, onAssign }: { model: AiModel; to
       <ol className="ai-example-flow" aria-label="Sample image to model to light colour">
         {flow.map(({ Icon, text }, index) => <li key={text}>{index > 0 && <ArrowRight className="ai-flow-arrow" size={13} aria-hidden />}<span className="ai-flow-node"><Icon size={15} aria-hidden />{text}</span></li>)}
       </ol>
-      <div className="ai-two-columns">
+      <div className="ai-two-columns ai-example-columns">
         <section className="ai-panel ai-example-input">
           <header><h2>Input</h2><span className="ai-status">Sample image</span></header>
           <div className="ai-example-image"><img src={images[sample]} alt={colourLabel[sample] + ' on a sample circuit board'} /></div>

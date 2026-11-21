@@ -1,0 +1,50 @@
+.ai-route-art {
+  --ara-frame: color-mix(in srgb, currentColor 10%, var(--bg-1));
+  --ara-surface: color-mix(in srgb, currentColor 22%, var(--bg-1));
+  --ara-dark: color-mix(in srgb, currentColor 44%, #142136);
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+}
+.ai-route-art :is(.ara-face, .ara-tint, .ara-solid, .ara-wire, .ara-faint, .ara-joints, .ara-wave, .ara-scan) {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ai-route-art .ara-face { fill: var(--ara-frame); }
+.ai-route-art .ara-tint { fill: var(--ara-surface); }
+.ai-route-art .ara-solid { fill: var(--ara-dark); }
+.ai-route-art .ara-shadow { fill: currentColor; opacity: .13; }
+.ai-route-art :is(.ara-wire, .ara-joints, .ara-wave, .ara-scan, .ara-faint) { fill: none; }
+.ai-route-art .ara-faint { opacity: .44; }
+.ai-route-art .ara-joints { stroke-width: 6; }
+.ai-route-art .ara-light { fill: #edf4ff; }
+.ai-route-art .ara-white { stroke: #edf4ff; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.ai-route-art .ara-indicator { fill: var(--ok); }
+.ai-route-art .ara-status, .ai-route-art .ara-detect-label { fill: var(--ok); }
+.ai-route-art .ara-detection { fill: none; stroke: var(--ok); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ai-route-art .ara-detect-caption { fill: #0a261b; font: 700 7px system-ui, sans-serif; }
+.ai-route-art .ara-caption { fill: var(--text); font: 650 10px system-ui, sans-serif; }
+
+.ai-route-art :is(.ara-leg-frame, .ara-leg) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ai-route-art .ara-leg-frame { stroke: var(--ara-dark); stroke-width: 7.5; }
+.ai-route-art .ara-leg { stroke: currentColor; stroke-width: 2.3; }
+.ai-route-art .ara-wave { stroke-width: 2.2; transform-box: fill-box; transform-origin: center; }
+.ai-route-art .ara-scan { opacity: .45; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ai-route-art .ara-scan { animation: ai-route-scan 820ms ease-out; }
+  .ai-route-art .ara-wave { animation: ai-route-wave 480ms ease-out 2 alternate; }
+  .ai-route-art .ara-indicator { animation: ai-route-indicator 1s ease-out; }
+  .ai-route-art .ara-detect { animation: ai-route-detect 1s ease-out; }
+}
+@keyframes ai-route-scan {
+  from { opacity: 0; transform: translateY(-11px); }
+  35% { opacity: .85; }
+  to { opacity: .45; transform: translateY(22px); }
+}
+@keyframes ai-route-wave { from { transform: scaleY(.45); } to { transform: scaleY(1.15); } }
+@keyframes ai-route-indicator { from, 36% { opacity: .25; } 65%, to { opacity: 1; } }
+@keyframes ai-route-detect { from, 62% { opacity: .35; } to { opacity: 1; } }

@@ -1,17 +1,19 @@
 .ai-workspace .ai-overview-sheet {
-  --workspace-scroll-padding: 0px;
-  padding-inline: 0;
-  padding-block-start: 0;
+  --workspace-scroll-padding: 4px;
+  padding-inline: 4px;
+  padding-block-start: 4px;
 }
 
-.ai-overview { --ai-overview-padding: clamp(16px, 2vw, 29px); }
-.ai-overview-heading,
-.ai-overview-capabilities { padding: 18px var(--ai-overview-padding); }
+.ai-overview {
+  --ai-overview-padding: clamp(14px, 1.5vw, 22px);
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
 .ai-overview-heading {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-block-end: 1px solid var(--line);
 }
 .ai-overview-heading-icon {
   flex: none;
@@ -30,6 +32,43 @@
 }
 .ai-overview-heading p { margin: 4px 0 0; }
 
+.ai-overview-models header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.ai-workspace .ai-overview-models h2 { margin: 0; }
+.ai-overview-models ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ai-overview-models li { flex: 0 1 216px; min-width: 0; }
+.ai-overview-model {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--ai-panel);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ai-overview-model:hover { border-color: var(--accent); }
+.ai-overview-model > svg { flex: none; margin-inline-start: auto; color: var(--accent); }
+.ai-overview-model-text { min-width: 0; }
+.ai-overview-model-text strong,
+.ai-overview-model-text small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ai-overview-model-text small { color: var(--text-2); }
+
 .ai-overview-capabilities { container-type: inline-size; }
 .ai-workspace .ai-overview h2 {
   font-size: 16px;
@@ -37,15 +76,20 @@
 }
 .ai-workspace .ai-overview-capabilities h2 { margin-bottom: 10px; }
 .ai-overview-capabilities .ai-capability-grid {
+  width: 100%;
+  max-width: calc(5 * 216px + 4 * 9px);
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 9px;
 }
 .ai-overview .ai-capability-card { border-radius: 10px; }
 .ai-overview .ai-capability-card:hover { transform: none; }
 .ai-overview .ai-capability-art {
-  box-sizing: border-box;
-  height: clamp(72px, 7.2vw, 104px);
-  padding: 3px 8px;
+  display: block;
+  min-height: 0;
+  height: auto;
+  aspect-ratio: 240 / 132;
+  padding: 0;
+  overflow: hidden;
 }
 .ai-overview .ai-capability-copy { gap: 2px; padding: 8px 9px 10px; }
 .ai-overview .ai-capability-copy > span { align-items: flex-start; }

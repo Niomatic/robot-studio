@@ -87,10 +87,12 @@ function AiWorkspace() {
             if (id !== model?.id) openModel(id);
           }} onAdd={() => { if (page.kind !== 'add') add({}, 'models'); }} />
 
-        <div className={`float ai-workspace-scroll workspace-dock-scroll${page.kind === 'overview' ? ' ai-overview-sheet' : ''}`}
+        <div className={`ai-workspace-scroll workspace-dock-scroll ${page.kind === 'overview' ? 'ai-overview-sheet' : 'float'}`}
           ref={content} role="region" aria-label="AI content" tabIndex={-1}>
           <div className="ai-workspace-page">
             {page.kind === 'overview' && <AiOverview
+              models={tools.models}
+              onModel={openModel}
               onCapability={(task) => add({ task })}
               onImport={() => add({ source: 'local' })}
               onTraining={() => openSection('training')}

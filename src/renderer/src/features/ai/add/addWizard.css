@@ -55,6 +55,9 @@
   gap: 16px;
   container-type: inline-size;
 }
+.ai-model-wizard .ai-capability-card { max-width: 226px; }
+.ai-model-wizard .ai-capability-art { height: auto; aspect-ratio: 2; }
+.ai-model-wizard .ai-capability-art img { height: 100%; }
 .ai-model-wizard button:focus-visible, .ai-capability-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;

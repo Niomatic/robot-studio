@@ -271,17 +271,18 @@ leaving a prior release active, project changes, checksum mismatch and receipt r
 
 ### AI Overview
 
-The AI place uses the Build layout with a floating navigation pane and one sheet that fills the
-available width. The Models branch opens the library, Add model wizard and project model pages.
-The [approved Overview design](ai-overview-review/index.html) uses five compact SVG cards for vision,
-voice, motion, language and **Import files**. Each has a short animation. Import opens the file or folder
-form directly. The review checks the files and lets the user choose the purpose. **Explore training**
-opens the Training page.
+The AI place uses the Build layout with a floating navigation pane. The Models branch opens the
+library, Add model wizard and project model pages. Overview puts a short list of project models and
+the Add model options directly on the workspace background. The five animated SVG cards build on the
+[approved Overview draft](ai-overview-review/index.html). The cards keep the illustration's proportions
+and have a maximum width. **Import files** opens the file or folder form. The review checks the files
+and lets the user choose the purpose. **Explore training** opens the Training page.
 
-**Where AI runs** previews the route from a robot's input to a model and back to the robot. Its selector
-illustrates an onboard board, this computer on the local network, a cloud server running your model
-and an online service with a provider-hosted model. The selection updates the preview only. The
-illustrations respect reduced motion.
+The separate **Where AI runs** preview illustrates a camera frame returning a detection or a sound
+clip returning a transcript. It shows how that input reaches an onboard board, a computer on the
+local network, a cloud server running your model or a service with a provider-hosted model. The
+selection updates the preview only. The illustrations and signals respect reduced motion. The
+walkthrough, deployment and import views keep illustrated cards proportionate on wide displays.
 
 On a model's **Lifecycle & deployment** tab, choose a destination and manage deployment, testing
 and monitoring. The offline status-light example is available in Models and in the Vision picker.
