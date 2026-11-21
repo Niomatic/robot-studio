@@ -28,9 +28,9 @@ export const OVERVIEW_ROUTES: Record<OverviewRouteId, OverviewRoute> = {
   computer: {
     label: 'Personal computer',
     short: 'Offload to your PC',
-    description: 'Run the model on this computer. Feed it a local test input, or plan a Wi-Fi or LAN connection for the robot.',
+    description: 'Run the model on this computer. Deploy the Status light classifier as a private Wi-Fi or Ethernet API to receive frames from the robot.',
     kind: 'workstation',
-    connection: 'Local process · optional Wi-Fi or LAN',
+    connection: 'Local process or authenticated LAN API',
     model: 'Your model on this computer',
     action: 'Open local setup',
     setup: 'Reading runtime availability for this computer.',

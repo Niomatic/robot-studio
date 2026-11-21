@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LOCAL_AI_DESTINATION_ID } from '@core/ai/destinations';
-import { STATUS_LIGHT_FILE, STATUS_LIGHT_SHA256 } from '@core/ai/statusLight';
+import { STATUS_LIGHT_FILE, STATUS_LIGHT_SHA256, statusLightPixels } from '@core/ai/statusLight';
 import { Jobs } from '../../jobs/Jobs';
 import { ProjectStore } from '../../store';
 import { ModelService } from '../ModelService';
@@ -13,9 +14,11 @@ import { ModelTrials } from '../runtime/ModelTrials';
 import { OnnxRuntime } from '../runtime/OnnxRuntime';
 import { StatusLightExample } from '../StatusLightExample';
 import { AiDeploymentService } from './DeploymentService';
+import { aiLanInterfaces, StatusLightLan } from './StatusLightLan';
 
 const native = new OnnxRuntime(join(process.cwd(), 'runtimes'));
 const local = LOCAL_AI_DESTINATION_ID;
+const lanHost = aiLanInterfaces()[0]?.address;
 const releases: { service: AiDeploymentService; detach?: () => void }[] = [];
 const scratch: { dir: string; store: ProjectStore }[] = [];
 
@@ -176,4 +179,54 @@ describe('managed local model deployment', () => {
     expect(failed.samples[0]?.error).toContain('exited');
     expect(failed.release?.sha256).toBe(STATUS_LIGHT_SHA256);
   });
+});
+
+it.skipIf(!lanHost || !native.state().installed)('serves the exact release behind LAN authentication and retires its endpoint on project change', async () => {
+  const { id, store, service } = await fixture();
+  const reservation = createServer();
+  await new Promise<void>((resolve, reject) => reservation.once('error', reject).listen(0, lanHost, resolve));
+  const port = (reservation.address() as { port: number }).port;
+  const destination = { id: 'workshop-lan', name: 'Workshop LAN', kind: 'workstation', access: 'lan', address: lanHost, port } as const;
+  store.dispatch({ type: 'ai.destination.set', destination }, 'test');
+  try {
+    await expect(service.deploy(id, destination.id)).rejects.toThrow(/already in use/i);
+    expect(service.state(id, destination.id)).not.toHaveProperty('endpoint');
+  } finally {
+    await new Promise<void>((resolve, reject) => reservation.close((error) => error ? reject(error) : resolve()));
+  }
+  const state = await service.deploy(id, destination.id);
+  expect(state).toMatchObject({ status: 'serving', endpoint: `http://${lanHost}:${port}/v1/status-light`, requests: { succeeded: 0, failed: 0 } });
+  const { token } = service.credentials(id, destination.id);
+  expect(JSON.stringify(state)).not.toContain(token);
+  expect(JSON.stringify(store.project)).not.toContain(token);
+  const send = (body: Uint8Array, bearer?: string) => fetch(state.endpoint!, {
+    method: 'POST', body: new Uint8Array(body), signal: AbortSignal.timeout(5000),
+    headers: { 'Content-Type': 'application/octet-stream', ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}) },
+  });
+  expect((await send(statusLightPixels('amber'))).status).toBe(401);
+  expect((await send(new Uint8Array(16), token)).status).toBe(400);
+  expect(await service.test(id, destination.id, 'green')).toMatchObject({ transport: 'http', label: 'Green', sha256: STATUS_LIGHT_SHA256 });
+  vi.spyOn(StatusLightLan.prototype, 'probe').mockRejectedValueOnce(new Error('temporary connection reset'));
+  service.monitor(id, destination.id, true);
+  const response = await send(statusLightPixels('amber'), token);
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ label: 'Amber', version: state.release?.version });
+  await expect.poll(() => service.state(id, destination.id).samples.some(({ source, latencyMs }) => source === 'probe' && latencyMs !== undefined),
+    { timeout: 3500 }).toBe(true);
+  expect(service.state(id, destination.id)).toMatchObject({
+    status: 'serving',
+    requests: { succeeded: 1, failed: 1 },
+    samples: expect.arrayContaining([
+      expect.objectContaining({ source: 'api' }),
+      expect.objectContaining({ source: 'probe', error: expect.stringContaining('temporary connection reset') }),
+    ]),
+  });
+  const projectPath = store.filePath;
+  store.newProject('Other robot', 'test');
+  await expect(send(statusLightPixels('amber'), token)).rejects.toThrow();
+  store.openFile(projectPath, 'test');
+  expect(service.state(id, destination.id)).toMatchObject({ status: 'stopped' });
+  await service.deploy(id, destination.id);
+  expect(service.credentials(id, destination.id).token).not.toBe(token);
+  expect((await send(statusLightPixels('amber'), token)).status).toBe(401);
 });

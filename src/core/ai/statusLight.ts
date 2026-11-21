@@ -25,7 +25,7 @@ type Colour = [number, number, number];
 const LAMPS: Record<StatusLightSample, Colour> = { green: [85, 226, 175], amber: [255, 186, 78] };
 
 /** The two synthetic sample images. The thumbnail and the model's input use these same RGB bytes. */
-function imagePixels(sample: StatusLightSample): Uint8Array {
+export function statusLightPixels(sample: StatusLightSample) {
   const side = STATUS_LIGHT_SIZE;
   const pixels = new Uint8Array(side * side * 3);
   const paint = (colour: Colour, inside: (x: number, y: number) => boolean) => {
@@ -60,7 +60,10 @@ function imagePixels(sample: StatusLightSample): Uint8Array {
 
 /** Normalized RGB, in NCHW order for the model's image input. */
 export function statusLightInput(sample: StatusLightSample): number[] {
-  const pixels = imagePixels(sample);
+  return statusLightRgbInput(statusLightPixels(sample));
+}
+
+export function statusLightRgbInput(pixels: Uint8Array): number[] {
   const input: number[] = [];
   for (let channel = 0; channel < 3; channel++) {
     for (let index = channel; index < pixels.length; index += 3) input.push(pixels[index]! / 255);
@@ -71,7 +74,7 @@ export function statusLightInput(sample: StatusLightSample): number[] {
 /** A 24-bit bitmap of the sample, encoded as a browser image without loading any files. */
 export function statusLightImage(sample: StatusLightSample): string {
   const side = STATUS_LIGHT_SIZE;
-  const pixels = imagePixels(sample);
+  const pixels = statusLightPixels(sample);
   const headerSize = 54;
   const bytes = new Uint8Array(headerSize + pixels.length);
   const header = new DataView(bytes.buffer);

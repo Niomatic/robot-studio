@@ -57,6 +57,7 @@ import { ModelHub } from './ai/ModelHub';
 import { ModelService } from './ai/ModelService';
 import { StatusLightExample } from './ai/StatusLightExample';
 import { AiDeploymentService } from './ai/deployment/DeploymentService';
+import { aiLanInterfaces } from './ai/deployment/StatusLightLan';
 import type { DeploymentRequest } from '@core/ai/deployment';
 import type { StatusLightSample } from '@core/ai/statusLight';
 import { ModelTrials } from './ai/runtime/ModelTrials';
@@ -708,6 +709,8 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     'ai.example.add': (p?: { name?: string }) => statusLightExample.add('ui', p?.name),
     'ai.example.run': (p: { id: string; sample: StatusLightSample }) => statusLightExample.run(String(p?.id), p?.sample, 'ui'),
     'ai.deployment.state': (p: DeploymentRequest) => deployments.state(...deploymentTarget(p)),
+    'ai.deployment.interfaces': () => aiLanInterfaces(),
+    'ai.deployment.credentials': (p: DeploymentRequest) => deployments.credentials(...deploymentTarget(p)),
     'ai.deployment.deploy': (p: DeploymentRequest) => deployments.deploy(...deploymentTarget(p)),
     'ai.deployment.test': (p: DeploymentRequest & { sample: StatusLightSample }) => deployments.test(...deploymentTarget(p), p.sample),
     'ai.deployment.monitor': (p: DeploymentRequest & { enabled: boolean }) => {

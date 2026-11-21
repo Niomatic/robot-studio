@@ -1,9 +1,10 @@
 import { Plus, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import type { AiDestination } from '@core/ai/destinations';
+import { AI_LAN_DEFAULT_PORT, AI_LAN_MAX_PORT, AI_LAN_MIN_PORT, type AiDestination } from '@core/ai/destinations';
 import { AI_FORMAT_INFO, AI_FORMATS } from '@core/ai/models';
 import type { AiFormat } from '@core/ai/types';
+import { client } from '@/state/api';
 
 export const destinationKinds: Record<AiDestination['kind'], string> = {
   workstation: 'Personal computer',
@@ -20,28 +21,48 @@ function availableId(name: string, existing: readonly AiDestination[]) {
   return id;
 }
 
-export function DestinationDialog({ existing, initial, onSave, onClose }: {
+type NetworkInterface = { name: string; address: string };
+
+export function DestinationDialog({ existing, initial, initialAccess = 'local', onSave, onClose }: {
   existing: readonly AiDestination[];
   initial: AiDestination['kind'];
+  initialAccess?: AiDestination['access'];
   onSave(destination: AiDestination): Promise<boolean>;
   onClose(): void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [kind, setKind] = useState(initial);
-  const [local, setLocal] = useState(initial === 'workstation');
+  const [access, setAccess] = useState(initialAccess);
+  const [interfaces, setInterfaces] = useState<NetworkInterface[] | null>(null);
+  const [interfaceError, setInterfaceError] = useState('');
+  const [interfaceRefresh, setInterfaceRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
-  const isLocal = kind === 'workstation' && local;
+  const selectedAccess = kind === 'workstation' ? access : 'declared';
+  const local = selectedAccess === 'local';
+  const lan = selectedAccess === 'lan';
+  const managed = local || lan;
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
     return () => element?.close();
   }, []);
+  useEffect(() => {
+    if (!lan) return;
+    let open = true;
+    setInterfaces(null);
+    setInterfaceError('');
+    void client.call<NetworkInterface[]>('ai.deployment.interfaces').then(
+      (value) => { if (open) setInterfaces(value); },
+      (error: Error) => { if (open) setInterfaceError(error.message); },
+    );
+    return () => { open = false; };
+  }, [lan, interfaceRefresh]);
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || (lan && !interfaces?.length)) return;
     const form = new FormData(event.currentTarget);
     const read = (field: string) => String(form.get(field) ?? '').trim() || undefined;
     const name = read('name');
@@ -51,12 +72,13 @@ export function DestinationDialog({ existing, initial, onSave, onClose }: {
       id: availableId(name, existing),
       name,
       kind,
-      access: isLocal ? 'local' : 'declared',
-      runtime: isLocal ? 'ONNX Runtime' : read('runtime'),
-      address: isLocal ? undefined : read('address'),
-      transport: isLocal ? 'Local process' : read('transport'),
+      access: selectedAccess,
+      runtime: managed ? 'ONNX Runtime' : read('runtime'),
+      address: local ? undefined : read('address'),
+      port: lan ? Number(read('port')) : undefined,
+      transport: local ? 'Local process' : lan ? 'Wi-Fi / LAN' : read('transport'),
       platform: read('platform'),
-      formats: isLocal ? ['onnx'] : formats.length ? formats : undefined,
+      formats: managed ? ['onnx'] : formats.length ? formats : undefined,
     };
     setBusy(true);
     setProblem('');
@@ -83,13 +105,31 @@ export function DestinationDialog({ existing, initial, onSave, onClose }: {
           <label>Kind<select name="kind" className="input" value={kind} onChange={(event) => setKind(event.target.value as AiDestination['kind'])}>
             {Object.entries(destinationKinds).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
           </select></label>
-          {kind === 'workstation' && (
-            <label className="lc-destination-check">
-              <input type="checkbox" name="local" checked={local} onChange={(event) => setLocal(event.target.checked)} />
-              Use the local ONNX Runtime on this computer
-            </label>
-          )}
-          {!isLocal && <>
+          {kind === 'workstation' && <label>Connection mode
+            <select name="access" className="input" value={access} onChange={(event) => setAccess(event.target.value as AiDestination['access'])}>
+              <option value="local">This computer only</option>
+              <option value="lan">Wi-Fi or Ethernet</option>
+              <option value="declared">Another computer</option>
+            </select>
+          </label>}
+          {lan && <>
+            <p>Choose this computer’s network address. The robot needs to be able to reach it on the same private network.</p>
+            {interfaces?.length ? <div className="lc-lan-fields">
+              <label>Network interface
+                <select name="address" className="input" required>
+                  {interfaces.map(({ name, address }) => <option key={`${name}-${address}`} value={address}>{name} · {address}</option>)}
+                </select>
+              </label>
+              <label>Port<input name="port" className="input" type="number" min={AI_LAN_MIN_PORT} max={AI_LAN_MAX_PORT}
+                defaultValue={AI_LAN_DEFAULT_PORT} required /></label>
+            </div> : <>
+              {interfaceError ? <p className="ai-finding error" role="alert">{interfaceError}</p>
+                : <p role="status">{interfaces ? 'Connect this computer to a private Wi-Fi or Ethernet network.' : 'Finding private network interfaces…'}</p>}
+              {(interfaces || interfaceError) &&
+                <button type="button" className="btn lc-next" onClick={() => setInterfaceRefresh((value) => value + 1)}>Refresh interfaces</button>}
+            </>}
+          </>}
+          {!managed && <>
             <label>Board, host or endpoint<input name="address" className="input" maxLength={160} placeholder="Board name, hostname or URL" /></label>
             <label>Connection<input name="transport" className="input" maxLength={64} placeholder="Wi-Fi, USB or HTTPS" /></label>
             <label>Runtime<input name="runtime" className="input" maxLength={64} placeholder="ONNX Runtime" /></label>
@@ -98,7 +138,7 @@ export function DestinationDialog({ existing, initial, onSave, onClose }: {
             <summary>Compatibility details</summary>
             <div className="lc-compatibility">
               <label>Platform or architecture<input name="platform" className="input" maxLength={64} placeholder="Linux ARM64" /></label>
-              {!isLocal && <div className="lc-format-options" role="group" aria-label="Artifact formats">
+              {!managed && <div className="lc-format-options" role="group" aria-label="Artifact formats">
                 {AI_FORMATS.filter((format) => format !== 'other').map((format) => (
                   <label key={format}><input type="checkbox" name="formats" value={format} />{AI_FORMAT_INFO[format].label}</label>
                 ))}
@@ -109,7 +149,7 @@ export function DestinationDialog({ existing, initial, onSave, onClose }: {
         {problem && <p className="ai-finding error" role="alert">{problem}</p>}
         <footer className="lc-dialog-actions">
           <button type="button" className="btn" disabled={busy} onClick={onClose}>Cancel</button>
-          <button type="submit" className="btn primary" disabled={busy}><Plus size={15} /> {busy ? 'Saving…' : 'Add destination'}</button>
+          <button type="submit" className="btn primary" disabled={busy || (lan && !interfaces?.length)}><Plus size={15} /> {busy ? 'Saving…' : 'Add destination'}</button>
         </footer>
       </form>
     </dialog>,

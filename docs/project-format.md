@@ -424,12 +424,15 @@ of the values a fed-back input starts from). It is read again whenever the model
 it drops it, never the model.
 
 `ai/destinations.json` stores the optional `aiDestinations` list. Each destination has a stable `id`, `name`,
-`kind` (`workstation`, `board`, `api` or `other`) and `access` (`local` or `declared`). Optional fields
+`kind` (`workstation`, `board`, `api` or `other`) and `access` (`local`, `lan` or `declared`). Optional fields
 record the runtime, transport, platform, address and supported artifact formats. Local access is for a
 workstation on this computer without an address. A model's optional `destination` points to this registry
 and defaults to the built-in `this-computer`. Its `runsOn` board assignment still controls generated code.
-Verified deployment receipts, staged runtime copies and monitoring samples belong to the computer doing
-the deployment. These are outside the project package.
+A workstation with `access: "lan"` records the computer's private IPv4 literal in `address`, and a
+TCP `port` from 1024 to 65535 (8765 by default). ONNX Runtime and ONNX are the runtime and format for
+this kind of deployment. Loading or defining the destination does not start its listener.
+Deployment receipts, staged runtime copies and monitoring samples belong to the computer doing the
+deployment. The active API token lives in memory and is excluded from the project package and MCP state.
 
 `ai/runs.json` holds the project key `aiRuns`, a list of training runs (package AI4), at most 64. Each run: `id` (2–40 lowercase
 letters, digits or `-`; it names the run's folder `ai/runs/<id>/`), `name`, `trainer` (the id of the trainer that ran it: `script`, the

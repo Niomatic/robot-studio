@@ -96,6 +96,7 @@ export function useDeployment({ id, destinationId, projectId, projectPath }: Dep
     test: (sample: StatusLightSample) => invoke<DeploymentTest>('test', { sample }),
     monitor: (enabled: boolean) => invoke<DeploymentState>('monitor', { enabled }),
     stop: () => invoke<DeploymentState>('stop'),
+    credentials: () => client.call<{ token: string }>('ai.deployment.credentials', { id, destinationId, projectId, projectPath }),
   };
 }
 

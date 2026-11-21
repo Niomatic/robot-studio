@@ -237,7 +237,7 @@ and selected while target compatibility, speed, deployed version and health stil
    Show a preflight as a candidate assessment while measured results are pending.
 3. Exercise deployment, test and monitoring first with the status-light classifier and a disposable local
    service. Verify health and revision before showing Serving, and check that a staged update preserves the
-   previously serving version until activation. Reuse a separately configured service for Wi-Fi access.
+   previously serving version until activation. Keep the Wi-Fi inference listener separate from Studio.
 4. Use the accepted Linux target runner for real board deployment after its SSH, runtime setup and boot gates
    pass. For the cloud path, verify an explicitly configured endpoint first and add managed deployment through
    its provider adapter. Keep the Studio MCP listener local. Check a wrong revision, an unreachable endpoint,
@@ -283,3 +283,24 @@ in an empty project. Board, cloud and API shortcuts can prefill the destination 
 or save a destination directly in an empty project. The same records remain accessible to MCP agents.
 Actual deployment from the app is supported for the included classifier on this computer. Board and
 remote integration require a deployment runner or a connection to the provider.
+
+### Offload from a robot to this computer
+
+In the Status light classifier model sheet, choose **Lifecycle & deployment → Choose target → Add Wi-Fi server**.
+Select this computer's interface on the robot's private network and the port (default 8765). Review and
+deploy the model, then use **Connect the robot** to copy the published endpoint, reveal its access token
+and download a runnable Python client and reference frame. The robot can connect over Wi-Fi while this
+computer uses Wi-Fi or Ethernet on the same reachable network. The inference listener uses HTTP on the
+selected private address. If an OS firewall blocks the robot, allow the chosen port on the trusted private
+network. The Studio RPC and MCP listeners stay local.
+
+The API accepts `POST /v1/status-light` with `Authorization: Bearer <token>`, content type
+`application/octet-stream`, and exactly 3,072 bytes of packed, row-major RGB8 pixels from a 32 × 32 image.
+It returns the predicted colour, scores, deployed version, checksum and inference latency. The Python client
+captures the centre of a Pi camera image via Picamera2 and produces the required RGB order.
+[Picamera2 manual, pixel formats](https://datasheets.raspberrypi.com/camera/picamera2-manual.pdf)
+
+**Test** sends either included colour through the same serving HTTP endpoint and reports its round trip.
+**Monitor** labels probe and robot samples separately and counts authenticated API requests. There is no
+image storage. Stop or close the project to retire the listener and its token. Starting a stopped
+deployment generates a new token. The bundled classifier is intended for the green and amber examples.

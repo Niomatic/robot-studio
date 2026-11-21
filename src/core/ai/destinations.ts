@@ -4,7 +4,10 @@ import type { AiFormat, AiModel } from './types';
 
 export const LOCAL_AI_DESTINATION_ID = 'this-computer';
 export const AI_DESTINATION_KINDS = ['workstation', 'board', 'api', 'other'] as const;
-export const AI_DESTINATION_ACCESS = ['local', 'declared'] as const;
+export const AI_DESTINATION_ACCESS = ['local', 'lan', 'declared'] as const;
+export const AI_LAN_DEFAULT_PORT = 8765;
+export const AI_LAN_MIN_PORT = 1024;
+export const AI_LAN_MAX_PORT = 65535;
 export const MAX_AI_DESTINATIONS = 64;
 export const AI_DESTINATION_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export const AI_DESTINATION_ID_HELP = 'Use up to 64 lowercase letters, digits and hyphens, starting with a letter or digit.';
@@ -16,10 +19,13 @@ export interface AiDestination {
   access: typeof AI_DESTINATION_ACCESS[number];
   runtime?: string;
   address?: string;
+  port?: number;
   transport?: string;
   platform?: string;
   formats?: AiFormat[];
 }
+
+export type AiLanDestination = AiDestination & { kind: 'workstation'; access: 'lan'; address: string; port: number };
 
 function localDestination(): AiDestination {
   return {
@@ -34,6 +40,27 @@ function localDestination(): AiDestination {
 
 export function isLocalAiDestination(destination: AiDestination): boolean {
   return destination.kind === 'workstation' && destination.access === 'local' && destination.address === undefined;
+}
+
+/** Only canonical IPv4 literals in the three RFC 1918 ranges. */
+export function isPrivateAiLanAddress(address: unknown): address is string {
+  if (typeof address !== 'string') return false;
+  const octets = address.split('.');
+  const values = octets.map(Number);
+  if (values.length !== 4 || values.some((value, index) => !Number.isInteger(value) || value < 0 || value > 255 || String(value) !== octets[index])) {
+    return false;
+  }
+  const [first, second] = values;
+  return first === 10 || (first === 172 && second >= 16 && second <= 31) || (first === 192 && second === 168);
+}
+
+function isLanPort(port: unknown): port is number {
+  return typeof port === 'number' && Number.isInteger(port) && port >= AI_LAN_MIN_PORT && port <= AI_LAN_MAX_PORT;
+}
+
+export function isLanAiDestination(destination: AiDestination): destination is AiLanDestination {
+  return destination.kind === 'workstation' && destination.access === 'lan'
+    && isPrivateAiLanAddress(destination.address) && isLanPort(destination.port);
 }
 
 function words(input: unknown, field: string, max: number): string {
@@ -64,7 +91,7 @@ export function checkedAiDestination(input: unknown): AiDestination {
   const kind = AI_DESTINATION_KINDS.find((value) => value === raw.kind);
   if (!kind) throw new Error(`Destination kind is one of ${AI_DESTINATION_KINDS.join(', ')}.`);
   const access = AI_DESTINATION_ACCESS.find((value) => value === raw.access);
-  if (!access) throw new Error('Destination access is local or declared.');
+  if (!access) throw new Error(`Destination access is one of ${AI_DESTINATION_ACCESS.join(', ')}.`);
   if (access === 'local' && (kind !== 'workstation' || raw.address !== undefined)) {
     throw new Error('Local access is for a workstation on this computer and cannot specify an address.');
   }
@@ -78,6 +105,20 @@ export function checkedAiDestination(input: unknown): AiDestination {
       throw new Error(`Destination formats must be a list of supported format names (${AI_FORMATS.join(', ')}).`);
     }
     target.formats = [...new Set(raw.formats)];
+  }
+  if (access === 'lan') {
+    if (kind !== 'workstation') throw new Error('LAN access is for a workstation.');
+    if (!isPrivateAiLanAddress(target.address)) throw new Error('Enter the computer’s private IPv4 address, such as 192.168.1.42.');
+    const port = raw.port === undefined ? AI_LAN_DEFAULT_PORT : raw.port;
+    if (!isLanPort(port)) throw new Error(`LAN port must be a whole number from ${AI_LAN_MIN_PORT} to ${AI_LAN_MAX_PORT}.`);
+    const runtime = target.runtime?.toLowerCase();
+    if ((runtime && runtime !== 'onnx runtime' && runtime !== 'onnxruntime') || target.formats?.some((format) => format !== 'onnx')) {
+      throw new Error('LAN deployment uses ONNX Runtime and supports ONNX models.');
+    }
+    target.port = port;
+    target.runtime = 'ONNX Runtime';
+    target.formats = ['onnx'];
+    target.transport ??= 'HTTP over LAN';
   }
   return target;
 }

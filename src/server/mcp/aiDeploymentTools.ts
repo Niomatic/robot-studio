@@ -1,9 +1,10 @@
 import { z } from 'zod';
-import { supportsLocalDeployment } from '@core/ai/deployment';
-import { aiDestinationOf, selectedAiDestination } from '@core/ai/destinations';
+import { supportsDeployment } from '@core/ai/deployment';
+import { aiDestinationOf, isLanAiDestination, selectedAiDestination } from '@core/ai/destinations';
 import { aiModelOf } from '@core/ai/models';
 import { isStatusLightExample, STATUS_LIGHT_SAMPLES } from '@core/ai/statusLight';
 import type { AiDeploymentService } from '../ai/deployment/DeploymentService';
+import { aiLanInterfaces } from '../ai/deployment/StatusLightLan';
 import type { McpContext, ToolRegistrar } from '../mcp';
 import { settleWithin } from './settle';
 
@@ -20,6 +21,10 @@ export function registerAiDeploymentTools(tool: ToolRegistrar, { approvals, stor
       : aiDestinationOf(store.project, a.destinationId);
     return { model, destination };
   };
+  tool('list_ai_lan_interfaces', {
+    description: 'List private IPv4 interfaces on the computer running Studio. Choose an assigned address for a Wi-Fi / LAN AI deployment.',
+    input: {},
+  }, () => aiLanInterfaces());
   tool('get_ai_deployment', {
     description: 'Read the state of a model at its destination, including verified release checksum and times, and recent monitoring samples if enabled. A declared destination can exist without a running service.',
     input,
@@ -28,26 +33,32 @@ export function registerAiDeploymentTools(tool: ToolRegistrar, { approvals, stor
     return deployments.state(model.id, destination.id);
   });
   tool('deploy_ai_model', {
-    description: 'Stage the bundled Status light classifier as a verified, running ONNX release on this computer. Requires user approval. Read its status with get_ai_deployment.',
+    description: 'Stage the bundled Status light classifier on this computer. A destination with lan access also opens a separate token-protected inference API on the selected interface. Requires user approval. Read its status with get_ai_deployment.',
     write: true,
     input,
   }, (a) => {
     const { model, destination } = resolve(a);
-    if (!isStatusLightExample(model) || !supportsLocalDeployment(destination)) {
+    if (!isStatusLightExample(model) || !supportsDeployment(destination)) {
       throw new Error('Local deployment currently supports the bundled Status light classifier on this computer.');
     }
     const folder = store.folderPath;
     const project = store.project.id;
+    const connection = isLanAiDestination(destination)
+      ? `Open an authenticated HTTP inference endpoint on ${destination.address}:${destination.port}. Devices on this trusted network can submit frames with the token shown in Studio.`
+      : 'Use a process on this computer.';
     const work = approvals.require('deploy', `Deploy ${model.name} on this computer`,
-      `Start a local ONNX process for ${destination.name} using a checked copy of the bundled model. It remains loaded until stopped or the project is closed.`)
+      `Start ONNX for ${destination.name} with a checked copy of the bundled model. ${connection} It remains loaded until stopped or the project is closed.`)
       .then(() => {
         if (store.project.id !== project || store.folderPath !== folder) throw new Error('The project changed. Request deployment again in the current project.');
+        if (JSON.stringify(aiDestinationOf(store.project, destination.id)) !== JSON.stringify(destination)) {
+          throw new Error('The target changed while deployment was awaiting approval. Request approval for the current destination.');
+        }
         return deployments.deploy(model.id, destination.id);
       });
     return settleWithin(work, 'Preparing the local deployment', 'get_ai_deployment');
   });
   tool('test_ai_deployment', {
-    description: 'Send a bundled green or amber image to a verified local deployment. Returns the predicted label, scores, version and measured response time.',
+    description: 'Test a verified deployment with a bundled green or amber image. For Wi-Fi / LAN targets this sends the frame over the serving HTTP endpoint. Returns scores, version and response time.',
     input: { ...input, sample: z.enum(STATUS_LIGHT_SAMPLES) },
   }, (a) => {
     const { model, destination } = resolve(a);

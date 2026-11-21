@@ -1,6 +1,6 @@
 import { Activity, ArrowRight, Boxes, ClipboardList, MapPin, Pause, Play, SlidersHorizontal, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { supportsLocalDeployment } from '@core/ai/deployment';
+import { supportsDeployment } from '@core/ai/deployment';
 import { listAiDestinations, selectedAiDestination, type AiDestination } from '@core/ai/destinations';
 import { AI_FORMAT_INFO, bytesText, modelBytes, originText } from '@core/ai/models';
 import { isStatusLightExample } from '@core/ai/statusLight';
@@ -23,6 +23,7 @@ const phases = [
   { id: 'monitor', title: 'Monitor', tone: 'green', icon: Activity },
 ] as const;
 type Phase = (typeof phases)[number]['id'];
+type NewDestination = { kind: AiDestination['kind']; access?: AiDestination['access'] };
 
 export function LifecyclePanel({ model, tools, initialDestinationKind }: {
   model: AiModel; tools: Models; initialDestinationKind?: AiDestination['kind'];
@@ -31,17 +32,17 @@ export function LifecyclePanel({ model, tools, initialDestinationKind }: {
   const filePath = useApp((state) => state.filePath);
   const [phase, setPhase] = useState<Phase>('target');
   const [playing, setPlaying] = useState(false);
-  const [creating, setCreating] = useState<AiDestination['kind'] | null>(initialDestinationKind ?? null);
+  const [creating, setCreating] = useState<NewDestination | null>(initialDestinationKind ? { kind: initialDestinationKind } : null);
   const [selecting, setSelecting] = useState(false);
   const destinations = listAiDestinations(project);
   const destination = selectedAiDestination(project, model);
   const sample = isStatusLightExample(model);
   const runtime = tools.runtimes?.find((item) => item.formats.includes('onnx'));
   const missing = Boolean(tools.state?.missing[model.id]?.length || model.missing?.length);
-  const local = supportsLocalDeployment(destination);
-  const supported = sample && local;
-  const blocked = !local ? 'This destination is recorded in the project. Deployment is available on a local ONNX workstation.'
-    : !sample ? 'The local deployment workflow currently supports the bundled Status light classifier.'
+  const runnable = supportsDeployment(destination);
+  const supported = sample && runnable;
+  const blocked = !runnable ? 'This destination is recorded in the project. Deploy from Robot Studio to this computer locally or over its private network.'
+    : !sample ? 'Deployment on this computer supports the bundled Status light classifier.'
     : missing ? 'The model artifact is missing. Add the offline example again before deploying.'
     : runtime?.installed === false ? runtime.problem ?? 'ONNX Runtime is unavailable on this computer.'
     : undefined;
@@ -105,7 +106,7 @@ export function LifecyclePanel({ model, tools, initialDestinationKind }: {
       </>;
       case 'target': return <DestinationPhase model={model} destinations={destinations} destination={destination} example={sample}
         blocked={blocked} disabled={selecting || !!deployment.busy || !deployment.connected} onSelect={(id) => void select(id)}
-        onAdd={setCreating} onContinue={() => setPhase('deploy')} />;
+        onAdd={(kind, access) => setCreating({ kind, access })} onContinue={() => setPhase('deploy')} />;
       case 'deploy': return <DeployPhase model={model} destination={destination} deployment={deployment} blocked={blocked} onTest={() => setPhase('test')} />;
       case 'test': return <DeploymentTestPhase deployment={deployment} supported={supported} />;
       case 'monitor': return <MonitorPhase deployment={deployment} />;
@@ -133,7 +134,8 @@ export function LifecyclePanel({ model, tools, initialDestinationKind }: {
         </section>
         <DeploymentStatus destination={destination} deployment={deployment} ready={supported} />
       </div>
-      {creating && <DestinationDialog existing={destinations} initial={creating} onSave={save} onClose={() => setCreating(null)} />}
+      {creating && <DestinationDialog existing={destinations} initial={creating.kind} initialAccess={creating.access}
+        onSave={save} onClose={() => setCreating(null)} />}
     </div>
   );
 }
