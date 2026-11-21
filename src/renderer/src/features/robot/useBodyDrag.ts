@@ -2,7 +2,7 @@ import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
 import { chainTo, reach } from '@core/ik';
-import type { JointMate } from '@core/joints';
+import { clampJointValue, type JointMate } from '@core/joints';
 import type { Vec3 } from '@core/types';
 import { useApp, useLookup } from '@/state/store';
 import { partOfHit } from '@/features/robot/batch/hit';
@@ -88,10 +88,10 @@ export function useBodyDrag(mate: JointMate, anchor: Vec3, axis: Vec3, carried: 
         }
         const now = grabTravel(joint.type, pivot, direction, grabbed, raycaster.ray);
         if (now === null) return;
-        travelled = joint.type === 'revolute' ? continued(now, travelled) : now;
+        travelled = joint.type === 'prismatic' ? now : continued(now, travelled);
         // Snap steps are the person's settings — or the project's (brief 180): degrees for a turning joint, mm for a sliding one.
-        const step = useApp.getState().snap ? settingNow(joint.type === 'revolute' ? 'robot.snapJoint' : 'robot.snapMove') : 1;
-        pose.show({ [mate.id]: Math.min(joint.max, Math.max(joint.min, Math.round((joint.value + travelled) / step) * step)) });
+        const step = useApp.getState().snap ? settingNow(joint.type === 'prismatic' ? 'robot.snapMove' : 'robot.snapJoint') : 1;
+        pose.show({ [mate.id]: clampJointValue(joint, Math.round((joint.value + travelled) / step) * step) });
       };
       const up = () => {
         stop.current?.();

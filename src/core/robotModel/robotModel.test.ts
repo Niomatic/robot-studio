@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildMjcf, excluding, withExcludes } from '../mjcf';
+import { applyCommand } from '../commands';
 import { rpy, writeUrdf } from '../urdf';
 import type { ModuleDef } from '../types';
 import { buildRobotModel, convexHull, partMass, stlBytes } from '.';
@@ -96,7 +97,7 @@ describe('the robot description', () => {
     expect(model.bodies[2].pos.map((v) => Math.round(v * 1000))).toEqual([0, 0, 40]);
     expect(model.joints[1].axis).toEqual([0, 1, 0]);
     expect(model.joints[1].actuator).toEqual({ part: ids.post, stall: 3, speed: (300 * Math.PI) / 180 });
-    close(model.joints[1].upper, (120 * Math.PI) / 180);
+    expect(model.joints[1].upper).toBeCloseTo((120 * Math.PI) / 180, 6);
     expect(model.exclude).toEqual(model.joints.map((j) => [j.parent, j.child]));
     // The pin is in the limb's body: its mass counts there, it collides as nothing.
     expect(model.bodyOf[ids.pin]).toBe(model.bodies[2].name);
@@ -120,6 +121,28 @@ describe('the robot description', () => {
     expect(urdf.urdf.match(/<joint name="[^"]+" type="revolute">/g)).toHaveLength(2);
     expect([...urdf.urdf.matchAll(/<mass value="([^"]+)"/g)].map((m) => Number(m[1]))).toEqual([2, 0.1, 0.102]);
     expect(urdf.urdf).toContain('effort="3" velocity="5.235988"');
+  });
+
+  it('exports a continuous hinge and the DC motor’s speed and torque limits', () => {
+    const { project, lookup, ids } = buildLegRobot();
+    const updated = applyCommand(project, { type: 'joint.define', mateId: ids.hip, joint: { type: 'continuous' } }, lookup).project;
+    const motorLookup: typeof lookup = (id) => {
+      const part = lookup(id);
+      return id === 'test.post' && part ? { ...part, specs: { stall_torque_kgcm: 2, no_load_rpm: 60 } } : part;
+    };
+    const model = buildRobotModel(updated, motorLookup);
+    const [hinge] = model.joints;
+    expect(hinge).toMatchObject({ type: 'continuous', actuator: { stall: 0.196133, speed: 2 * Math.PI } });
+    const mjcf = buildMjcf(updated, motorLookup);
+    expect(mjcf.joints[0]).toMatchObject({ velocity: true, slide: false, stall_Nm: 0.196133 });
+    expect(mjcf.xml).toContain(`name="${hinge.mj}" type="hinge" axis="0 0 1" limited="false"`);
+    expect(mjcf.xml).toContain(`<velocity name="${hinge.mj}"`);
+    const urdf = writeUrdf(model);
+    const beginning = urdf.urdf.indexOf(`<joint name="${hinge.mj}" type="continuous">`);
+    expect(beginning).toBeGreaterThan(-1);
+    const jointXml = urdf.urdf.slice(beginning, urdf.urdf.indexOf('</joint>', beginning));
+    expect(jointXml).toContain('<limit effort="0.196133" velocity="6.283185"/>');
+    expect(jointXml).not.toContain('lower=');
   });
 
   it('turns a quaternion into URDF’s roll, pitch and yaw', () => {

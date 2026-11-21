@@ -11,6 +11,7 @@ import type { TrainingRun } from './ai/training';
 import type { LearningTask } from './ai/tasks';
 import type { AiModel } from './ai/types';
 import type { Annotation } from './annotations';
+import type { DriveBase } from './drivebase';
 import type { DeployTarget } from './deploy';
 import type { SolidDef } from './solid';
 import type { PcbEngineeringSpec } from './pcbEngineeringSpec';
@@ -502,24 +503,24 @@ export interface Mate {
   joint?: Joint;
 }
 
-export type JointType = 'revolute' | 'prismatic';
+export type JointType = 'revolute' | 'prismatic' | 'continuous';
 
 /**
  * The one freedom a jointed mate keeps: turning about the axis of a's port (revolute,
- * degrees, right-hand rule) or sliding along it (prismatic, mm). Values are measured
+ * or continuous, degrees, right-hand rule) or sliding along it (prismatic, mm). Values are measured
  * from the pose the mate was made in.
  */
-export interface Joint {
-  type: JointType;
+export type Joint = {
   /** Unique label, e.g. "L1 femur". Firmware and motions refer to joints by it. */
   name: string;
-  min: number;
-  max: number;
   /** Where the joint stands now. */
   value: number;
   /** The part that drives it (a servo, a motor), when it is driven. */
   actuator?: string;
-}
+} & (
+  | { type: 'continuous'; min?: never; max?: never }
+  | { type: 'revolute' | 'prismatic'; min: number; max: number }
+);
 
 /** One moment of a motion: where the joints it mentions stand at that time. */
 export interface Keyframe {
@@ -798,6 +799,8 @@ export interface Project {
   motions: Motion[];
   /** Inputs linked to motions and motors. */
   controls: ControlLink[];
+  /** How the built wheel joints drive the chassis in physics. */
+  driveBase?: DriveBase;
   /** How commands reach the robot. Optional: old projects have none. */
   connections?: Connection[];
   /** Apps and tools made for this robot that run on a computer (brief 133). Optional: most projects have none. */

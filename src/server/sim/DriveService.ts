@@ -1,5 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { atRest, type DriveFrame, type DriveGrab } from '@core/drive';
+import { baseTargets, checkBaseVelocity, resolveDriveBase, type ResolvedDriveBase } from '@core/drivebase';
+import { checkDriveBaseModel } from '@core/drivebaseModel';
 import { poseMatrix, v3 } from '@core/math';
 import { buildMjcf } from '@core/mjcf';
 import type { ModelShapes } from '@core/robotModel';
@@ -34,6 +36,8 @@ export interface DrivePilot {
 export class DriveService extends EventEmitter {
   private timer: NodeJS.Timeout | null = null;
   private targets: Record<string, number> = {};
+  private base: ResolvedDriveBase | null = null;
+  private baseDrive: ReturnType<typeof baseTargets> | null = null;
   private last = 0;
   private heard = 0;
   private busy = false;
@@ -46,6 +50,7 @@ export class DriveService extends EventEmitter {
   private owed = 0;
   private seen: DriveFrame | null = null;
   private starting: Promise<unknown> = Promise.resolve();
+  private generation = 0;
 
   /** `shapes`: the kernel's hulls of the parts made here (server/sim/PhysicsShapes); without it they collide as their boxes. */
   constructor(
@@ -65,28 +70,47 @@ export class DriveService extends EventEmitter {
   /** Stands the robot on the ground as it is built and starts the clock. */
   start(): Promise<{ joints: number; mass_kg: number; notes: string[] }> {
     this.stop();
-    const begun = this.begin();
+    const generation = this.generation;
+    const begun = this.starting.then(() => this.begin(generation));
     this.starting = begun.catch(() => undefined);
     return begun;
   }
 
-  private async begin(): Promise<{ joints: number; mass_kg: number; notes: string[] }> {
+  private async begin(generation: number): Promise<{ joints: number; mass_kg: number; notes: string[] }> {
+    const canceled = () => new Error('Starting physics was canceled.');
+    if (generation !== this.generation) throw canceled();
     const { project, lookup } = this.store;
-    this.rest = atRest(project, lookup);
-    this.grabbed = null;
-    const model = buildMjcf(this.rest, lookup, (await this.shapes?.of(this.rest, lookup)) ?? {});
+    const rest = atRest(project, lookup);
+    const base = resolveDriveBase(rest, lookup);
+    const model = buildMjcf(rest, lookup, (await this.shapes?.of(rest, lookup)) ?? {}, { base });
+    if (generation !== this.generation) throw canceled();
     if (!model.joints.some((j) => j.stall_Nm !== undefined)) throw new Error('This robot has no driven joint, so there is nothing for the physics to hold or move. Give a joint an actuator first.');
+    if (base) checkDriveBaseModel(base, model);
+    const frame = await this.drive.start(model);
+    if (generation !== this.generation) {
+      await this.drive.stop();
+      throw canceled();
+    }
+    this.rest = rest;
+    this.base = base;
+    this.grabbed = null;
+    this.baseDrive = null;
     this.targets = {};
-    this.emit('frame', await this.drive.start(model));
     this.last = this.heard = Date.now();
     this.timer = setInterval(() => void this.tick(), TICK_MS);
+    this.emit('frame', frame);
     return { joints: model.joints.length, mass_kg: model.mass_kg, notes: model.notes };
   }
 
   /** Where every joint should go (degrees or mm). Also the sign that the window is still there. */
-  setTargets(values: Record<string, number>): void {
+  setTargets(values: Record<string, number>, baseVelocity?: unknown): void {
     this.heard = Date.now();
     this.targets = Object.fromEntries(Object.entries(values ?? {}).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)).slice(0, 512));
+    this.baseDrive = null;
+    if (baseVelocity !== undefined) {
+      if (!this.timer || !this.base) throw new Error('Start physics on a configured drive base first.');
+      this.baseDrive = baseTargets(this.base, checkBaseVelocity(baseVelocity));
+    }
   }
 
   /**
@@ -121,6 +145,7 @@ export class DriveService extends EventEmitter {
   }
 
   stop(reason: string | null = null): void {
+    this.generation++;
     if (!this.timer) return;
     this.grabbed = null;
     this.pilot?.close();
@@ -139,22 +164,31 @@ export class DriveService extends EventEmitter {
     this.last = now;
     this.busy = true;
     const pilot = this.pilot;
+    const generation = this.generation;
     try {
       let frame: DriveFrame | null = null;
-      if (!pilot) frame = await this.drive.advance(seconds, this.targets, this.grabbed);
+      if (!pilot) {
+        const base = this.baseDrive;
+        frame = await this.drive.advance(seconds, base ? { ...this.targets, ...base.targets } : this.targets, this.grabbed, false, base?.rates);
+      }
       else {
         // A pilot is asked once for each of its own steps, however the ticks fall: what is left of a step waits for the next tick.
         this.owed += seconds;
         for (; this.owed >= pilot.step_s && this.pilot === pilot && this.timer; this.owed -= pilot.step_s) {
-          this.seen ??= await this.drive.advance(0, this.flown, this.grabbed, true);
-          this.flown = await pilot.next(this.seen);
-          frame = this.seen = await this.drive.advance(pilot.step_s, this.flown, this.grabbed, true);
+          const seen = this.seen ?? await this.drive.advance(0, this.flown, this.grabbed, true);
+          if (generation !== this.generation || this.pilot !== pilot) return;
+          const flown = await pilot.next(seen);
+          if (generation !== this.generation || this.pilot !== pilot) return;
+          const next = await this.drive.advance(pilot.step_s, flown, this.grabbed, true);
+          if (generation !== this.generation || this.pilot !== pilot) return;
+          this.flown = flown;
+          frame = this.seen = next;
         }
       }
-      if (frame && this.timer) this.emit('frame', frame);
+      if (frame && this.timer && generation === this.generation) this.emit('frame', frame);
     } catch (e) {
       // A pilot that was let go while it was being asked fails that one call: the drive itself goes on.
-      if (!pilot || this.pilot === pilot) this.stop(`The physics stopped: ${e instanceof Error ? e.message : String(e)}`);
+      if (generation === this.generation && (!pilot || this.pilot === pilot)) this.stop(`The physics stopped: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
       this.busy = false;
     }

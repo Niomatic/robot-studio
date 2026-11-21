@@ -1,5 +1,5 @@
 import { codeOf } from './flow';
-import { jointUnit, joints } from './joints';
+import { clampJointValue, jointUnit, joints } from './joints';
 import { motionDuration, motionSpeeds, valuesAt } from './motion';
 import type { Issue, ModuleLookup, Project } from './types';
 
@@ -25,7 +25,7 @@ export function motionIssues(project: Project, lookup: ModuleLookup): Issue[] {
     for (const frame of motion.keyframes) {
       for (const [id, value] of Object.entries(frame.joints)) {
         const mate = byId.get(id);
-        if (!mate || (value >= mate.joint.min && value <= mate.joint.max)) continue;
+        if (!mate || clampJointValue(mate.joint, value) === value) continue;
         const unit = jointUnit(mate.joint);
         issues.push({ severity: 'error', code: 'motion.limit', message: `Motion ${motion.name} sends joint ${mate.joint.name} to ${value}${unit} at ${frame.at} s, outside its travel of ${mate.joint.min} … ${mate.joint.max}${unit}.`, joint: id });
       }

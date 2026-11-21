@@ -1,4 +1,7 @@
 import { joints } from '@core/joints';
+import { atRest, type MotionRun } from '@core/drive';
+import { baseTargets, checkBaseVelocity, resolveDriveBase, type BaseVelocity } from '@core/drivebase';
+import { checkDriveBaseModel } from '@core/drivebaseModel';
 import { buildMjcf, type Mjcf } from '@core/mjcf';
 import type { ModelShapes } from '@core/robotModel';
 import type { Issue, ModuleLookup, Project } from '@core/types';
@@ -18,14 +21,14 @@ const HOT_PCT = 70;
 export class PhysicsAnalyzer implements Analyzer {
   readonly id = 'physics';
   readonly label = 'Standing in the physics engine';
-  readonly depends = mechanicalInputs;
+  readonly depends = (project: Project) => [...mechanicalInputs(project), project.driveBase];
 
   /**
    * `shapes` gives the kernel's hulls of the parts made here (server/sim/PhysicsShapes): without it they collide as
    * their boxes.
    */
   constructor(
-    private engine: Pick<DriveApi, 'stand'> = localDrive,
+    private engine: Pick<DriveApi, 'stand' | 'base'> = localDrive,
     private shapes?: { of(project: Project, lookup: ModuleLookup): Promise<ModelShapes> },
   ) {}
 
@@ -36,6 +39,15 @@ export class PhysicsAnalyzer implements Analyzer {
 
   async stand(project: Project, lookup: ModuleLookup, seconds?: number): Promise<StandReport> {
     return this.engine.stand(await this.mjcf(project, lookup), seconds);
+  }
+
+  async simulateBase(project: Project, lookup: ModuleLookup, velocity: BaseVelocity, seconds: number): Promise<MotionRun> {
+    const base = resolveDriveBase(project, lookup);
+    if (!base) throw new Error('Configure a drive base before asking it to move.');
+    const { rates, targets } = baseTargets(base, checkBaseVelocity(velocity));
+    const model = await this.mjcf(atRest(project, lookup), lookup);
+    checkDriveBaseModel(base, model);
+    return this.engine.base(model, targets, rates, seconds);
   }
 
   async analyze(project: Project, lookup: ModuleLookup): Promise<Issue[]> {

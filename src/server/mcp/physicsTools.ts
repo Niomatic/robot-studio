@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import { z } from 'zod';
 import { atRest } from '@core/drive';
+import { resolveDriveBase } from '@core/drivebase';
 import { writeMjcf } from '@core/mjcf';
 import { motionDuration, motionOf, valuesAt } from '@core/motion';
 import { buildRobotModel } from '@core/robotModel';
@@ -15,7 +16,7 @@ import { settleWithin } from './settle';
 
 /** What the physics model is, in a sentence every physics tool's description shares. */
 const MODEL =
-  'The model: each group of parts rigidly mated together is one body with the mass, centre of mass and inertia of its parts (the CAD kernel\'s measurement for a part made here); parts touch the ground and each other — a catalogue part as its own boxes, cylinders and spheres, a part made here as the convex hull of its solid, a foot as a rounded shape — except the two sides of a joint and bodies that already overlap as built; fasteners and wires add their mass but collide as nothing; servos are ideal position servos with their stall torque.';
+  'The model: each group of parts rigidly mated together is one body with the mass, centre of mass and inertia of its parts (the CAD kernel\'s measurement for a part made here); parts touch the ground and each other — a catalogue part as its own boxes, cylinders and spheres, a part made here as the convex hull of its solid, a foot as a rounded shape — except the two sides of a joint and bodies that already overlap as built; fasteners and wires add their mass but collide as nothing; bounded joints use ideal position servos, and driven continuous joints use speed actuators limited by the motor\'s published or catalogued stall torque and no-load speed.';
 
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'robot';
@@ -64,13 +65,17 @@ export function registerPhysicsTools(tool: ToolRegistrar, ctx: McpContext): void
   tool(
     'export_mjcf',
     {
-      description: `Write the robot as a MuJoCo model (MJCF XML) as the engine simulates it, its collision meshes (binary STL) in a folder beside it: bodies from the parts rigidly mated together, hinges and slides from the joints, a position servo on every driven joint. ${MODEL} NVIDIA Isaac Sim and Newton import MJCF. For a model with the parts' looks, or for URDF, use export_robot_description. Returns the file path.`,
+      description: `Write the robot as a MuJoCo model (MJCF XML) as the engine simulates it, its collision meshes (binary STL) in a folder beside it: bodies from the parts rigidly mated together, hinges and slides from the joints and their modeled actuators. ${MODEL} NVIDIA Isaac Sim and Newton import MJCF. For a model with the parts' looks, or for URDF, use export_robot_description. Returns the file path.`,
     },
     async () => {
-      const model = writeMjcf(await settled(buildRobotModel(store.project, store.lookup, await shapes.of(store.project, store.lookup))), { meshdir: `${slug(store.project.name)}-meshes` });
-      const file = join(ctx.solids.exportsDir, `${slug(store.project.name)}.xml`);
+      const { project, lookup } = store;
+      const base = project.driveBase?.kind === 'mecanum' ? resolveDriveBase(project, lookup) : undefined;
+      const built = buildRobotModel(project, lookup, await shapes.of(project, lookup));
+      const meshdir = `${slug(project.name)}-meshes`;
+      const model = writeMjcf(await settled(built, base), { meshdir, base });
+      const file = join(ctx.solids.exportsDir, `${slug(project.name)}.xml`);
       writeFileSync(file, model.xml, 'utf8');
-      const meshes = join(ctx.solids.exportsDir, `${slug(store.project.name)}-meshes`);
+      const meshes = join(ctx.solids.exportsDir, meshdir);
       if (Object.keys(model.files ?? {}).length) mkdirSync(meshes, { recursive: true });
       for (const [name, bytes] of Object.entries(model.files ?? {})) writeFileSync(join(meshes, name), bytes);
       return { path: file, bodies: (model.xml.match(/<body /g) ?? []).length, joints: model.joints.length, mass_kg: model.mass_kg, notes: model.notes };
@@ -94,8 +99,10 @@ export function registerPhysicsTools(tool: ToolRegistrar, ctx: McpContext): void
       if (running) return finish(key, running);
       const work = (async () => {
         const { project, lookup } = store;
+        const mecanum = project.driveBase?.kind === 'mecanum';
+        const base = mecanum && a.format === 'mjcf' ? resolveDriveBase(project, lookup) : undefined;
         const built = buildRobotModel(project, lookup, await shapes.of(project, lookup, { visuals: true }));
-        const model = await settled(built);
+        const model = await settled(built, base);
         const folder = newFolder(a.folder ?? ctx.solids.exportsDir, `${project.name}-${a.format}`);
         const name = slug(project.name);
         let path: string;
@@ -105,9 +112,9 @@ export function registerPhysicsTools(tool: ToolRegistrar, ctx: McpContext): void
           const urdf = writeUrdf(model);
           path = join(folder, `${name}.urdf`);
           written = { [`${name}.urdf`]: Buffer.from(urdf.urdf, 'utf8'), ...urdf.files };
-          notes = urdf.notes;
+          notes = mecanum ? [...urdf.notes, 'Passive mecanum roller contact is available in the MJCF export. URDF keeps the wheel envelope.'] : urdf.notes;
         } else {
-          const mjcf = writeMjcf(model, { meshdir: 'meshes' });
+          const mjcf = writeMjcf(model, { meshdir: 'meshes', base });
           path = join(folder, `${name}.xml`);
           written = { [`${name}.xml`]: Buffer.from(mjcf.xml, 'utf8'), ...Object.fromEntries(Object.entries(mjcf.files ?? {}).map(([k, v]) => [`meshes/${k}`, v])) };
           notes = mjcf.notes;
@@ -122,7 +129,12 @@ export function registerPhysicsTools(tool: ToolRegistrar, ctx: McpContext): void
           folder,
           files: Object.keys(written).length,
           bodies: model.bodies.map((b) => ({ name: b.name, parent: b.parent, joint: b.joint ?? null, parts: b.parts.length, mass_kg: Math.round(b.inertial.mass * 1000) / 1000, collision_shapes: b.collisions.length })),
-          joints: model.joints.map((j) => ({ id: j.id, name: j.name, model_name: j.mj, type: j.type, parent: j.parent, child: j.child, axis: j.axis, lower: j.lower, upper: j.upper, unit: j.type === 'revolute' ? 'rad' : 'm', ...(j.actuator ? { driven_by: j.actuator.part, ...(j.actuator.stall !== undefined ? { stall: j.actuator.stall } : {}) } : {}) })),
+          joints: model.joints.map((j) => ({
+            id: j.id, name: j.name, model_name: j.mj, type: j.type, parent: j.parent, child: j.child, axis: j.axis,
+            ...(j.type === 'continuous' ? {} : { lower: j.lower, upper: j.upper }),
+            unit: j.type === 'prismatic' ? 'm' : 'rad',
+            ...(j.actuator ? { driven_by: j.actuator.part, ...(j.actuator.stall !== undefined ? { stall: j.actuator.stall } : {}) } : {}),
+          })),
           mass_kg: model.mass_kg,
           excluded_pairs: model.exclude.length - built.exclude.length,
           notes,

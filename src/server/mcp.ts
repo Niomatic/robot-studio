@@ -103,6 +103,7 @@ import type { KicadLibraries } from './kicad/KicadLibraries';
 import { registerPnsTools } from './mcp/pnsTools';
 import type { PnsRoutingService } from './pns/PnsRoutingService';
 import { registerPhysicsTools } from './mcp/physicsTools';
+import { registerDriveBaseTools } from './mcp/driveBaseTools';
 import { registerProjectTools } from './mcp/projectTools';
 import { registerRecentTools } from './mcp/recentTools';
 import { registerJobTools } from './mcp/jobTools';
@@ -303,6 +304,7 @@ export function createMcpServer(ctx: McpContext, registry?: ToolInfo[]): McpServ
   registerMotionTools(tool, ctx, run);
   registerControlTools(tool, ctx, run);
   registerPhysicsTools(tool, ctx);
+  registerDriveBaseTools(tool, ctx, run);
   registerNetTools(tool, ctx, run);
   registerFirmwareFileTools(tool, ctx, run);
   if (ctx.models) registerAiTools(tool, ctx, ctx.models, ctx.modelHub, run, ctx.modelTrials, ctx.policyPlayer);

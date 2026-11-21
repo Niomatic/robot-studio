@@ -1,11 +1,13 @@
-import { BrainCircuit, Gamepad2, Hand, Keyboard, RotateCcw, Sparkles } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { BrainCircuit, CarFront, Gamepad2, Hand, Keyboard, RotateCcw, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { policiesFor } from '@core/ai/wiring';
 import { hasInput, isGamepad } from '@core/controls';
+import type { BaseVelocity } from '@core/drivebase';
 import { useApp } from '@/state/store';
 import { Assembly3D } from '@/features/robot/Assembly3D';
 import { ControlList } from './ControlList';
 import { GamepadView, KeyboardView } from './DeviceViews';
+import { DriveBasePanel } from './DriveBasePanel';
 import { PolicyPilot } from './PolicyPilot';
 import { useDrive } from './useDrive';
 import { usePhysics } from './usePhysics';
@@ -26,7 +28,7 @@ const PANEL = 428 + 12;
  */
 export function ControlsView() {
   const project = useApp((s) => s.project)!;
-  const [device, setDevice] = useState<'keyboard' | 'gamepad'>('keyboard');
+  const [device, setDevice] = useState<'keyboard' | 'gamepad' | 'drive'>(() => project.driveBase ? 'drive' : 'keyboard');
   const [open, setOpen] = useState<string | null>(null);
   // Physics is on by default (brief 78): the robot is driven as it would really move.
   // On or off as the person's settings say (brief 180); on unless they chose otherwise (brief 78).
@@ -40,28 +42,36 @@ export function ControlsView() {
   const policies = useMemo(() => policiesFor(project), [project.aiModels, project.mates]);
   const asked = useApp((s) => s.pilot);
   const pilot = policies.find((m) => m.id === asked) ?? null;
-  const drive = useDrive(project, !pilot);
+  const hasBase = !!project.driveBase || project.mates.some((mate) => mate.joint?.type === 'continuous');
+  const activeDevice = device === 'drive' && !hasBase ? 'keyboard' : device;
+  const drive = useDrive(project, !pilot && activeDevice !== 'drive');
+  const baseVelocity = useRef<BaseVelocity | undefined>(undefined);
   const fell = useApp((s) => !!s.simFrame?.fell);
-  usePhysics(physics, () => setPhysics(false), run);
+  usePhysics(physics, () => setPhysics(false), run, baseVelocity);
   // The one thing the dock used to say that a person has to be told: why the keys do nothing any more.
   useEffect(() => {
     if (fell) toast('info', 'The robot fell over. Pull it up with the mouse, or Stand up puts it on its feet again.');
   }, [fell, toast]);
-  const links = project.controls.filter(hasInput).filter((c) => isGamepad(c.input) === (device === 'gamepad'));
+  const links = project.controls.filter(hasInput).filter((c) => isGamepad(c.input) === (activeDevice === 'gamepad'));
 
   return (
     <div className="controls-place">
       <Assembly3D bare right={PANEL} grab={physics && grab} />
       <aside className="controls-panel float">
-        <div className="controls-head">
+        <div className={`controls-head ${hasBase ? 'has-drive' : ''}`}>
           <b>Controls</b>
           <div className="seg">
-            <button className={!pilot && device === 'keyboard' ? 'on' : ''} onClick={() => (setDevice('keyboard'), useApp.setState({ pilot: null }))}>
+            <button className={!pilot && activeDevice === 'keyboard' ? 'on' : ''} onClick={() => (setDevice('keyboard'), useApp.setState({ pilot: null }))}>
               <Keyboard size={14} /> Keyboard
             </button>
-            <button className={!pilot && device === 'gamepad' ? 'on' : ''} onClick={() => (setDevice('gamepad'), useApp.setState({ pilot: null }))}>
+            <button className={!pilot && activeDevice === 'gamepad' ? 'on' : ''} onClick={() => (setDevice('gamepad'), useApp.setState({ pilot: null }))}>
               <Gamepad2 size={14} /> Gamepad
             </button>
+            {hasBase && (
+              <button className={!pilot && activeDevice === 'drive' ? 'on' : ''} onClick={() => (setDevice('drive'), useApp.setState({ pilot: null }))}>
+                <CarFront size={14} /> Drive
+              </button>
+            )}
             {policies.length > 0 && (
               <button className={pilot ? 'on' : ''} title="Let a policy of the AI place drive the robot: it moves the servos by itself, and the keys tell it where to go" onClick={() => useApp.setState({ pilot: policies[0]!.id })}>
                 <BrainCircuit size={14} /> Policy
@@ -71,10 +81,12 @@ export function ControlsView() {
         </div>
         {pilot ? (
           <PolicyPilot model={pilot} policies={policies} physics={physics} run={run} />
+        ) : activeDevice === 'drive' ? (
+          <DriveBasePanel key={project.id} physics={physics} run={run} velocity={baseVelocity} />
         ) : (
           <>
             <p className="controls-sum">Keys and sticks, linked to what the robot does. Press one to try it.</p>
-            <div className="device">{device === 'keyboard' ? <KeyboardView links={links} drive={drive} /> : <GamepadView links={links} drive={drive} />}</div>
+            <div className="device">{activeDevice === 'keyboard' ? <KeyboardView links={links} drive={drive} /> : <GamepadView links={links} drive={drive} />}</div>
             <div className="binds">
               {project.controls.length === 0 ? (
                 <div className="bottom-empty">

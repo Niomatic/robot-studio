@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Studio · Drive base</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: dark; --canvas: #11151c; --panel: #191e27; --field: #222a37; --line: #354153; --ink: #eef3fc; --subtle: #aab8cb; --blue: #82aaff; --fill: #263c61; }
+    [data-theme="light"] { color-scheme: light; --canvas: #eff3f8; --panel: #fff; --field: #f1f5fb; --line: #ccd7e5; --ink: #1b2b40; --subtle: #4d627d; --blue: #2058ab; --fill: #e2eeff; }
+    body { margin: 0; min-height: 100vh; background: var(--canvas); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+    header, main { max-width: 1020px; margin: auto; padding: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    header span { margin-left: 8px; color: var(--subtle); }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 16px; padding-top: 0; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .head, .foot, .summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; }
+    .head { border-bottom: 1px solid var(--line); }
+    .foot { justify-content: flex-end; border-top: 1px solid var(--line); }
+    .summary span, p, label { color: var(--subtle); }
+    .summary small { display: block; margin-top: 2px; color: var(--subtle); }
+    .seg { display: flex; gap: 3px; }
+    button, select, input { min-height: 34px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--field); color: var(--ink); font: inherit; }
+    button { cursor: pointer; }
+    button[aria-pressed="true"], .primary { color: var(--blue); background: var(--fill); }
+    p { margin: 0; }
+    .body { display: grid; gap: 14px; padding: 12px 14px 16px; }
+    .fields, .wheel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .wheel { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 34px; align-items: end; }
+    label { display: grid; gap: 4px; font-size: 12px; }
+    input, select { width: 100%; min-width: 0; }
+    .keys { display: grid; gap: 5px; justify-content: center; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); }
+    .keyrow { display: flex; justify-content: center; gap: 5px; }
+    .key { display: grid; width: 79px; min-height: 45px; text-align: left; border-bottom-width: 3px; color: var(--blue); }
+    .key small { color: var(--subtle); }
+    .key:active { background: var(--fill); border-bottom-width: 1px; transform: translateY(2px); }
+    .stop { width: 100%; }
+    @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Robot Studio</strong><span>Robot / Controls</span></div>
+    <button id="theme">Light theme</button>
+  </header>
+  <main>
+    <section aria-label="Drive controls">
+      <div class="head"><b>Controls</b><div class="seg"><button>Keyboard</button><button>Gamepad</button><button aria-pressed="true">Drive</button></div></div>
+      <div class="summary"><div><b>Differential drive</b><small>2 wheels</small></div><button>Configure…</button></div>
+      <div class="body">
+        <p>Hold a key or button to drive. Release to stop.</p>
+        <div class="keys">
+          <div class="keyrow"><button class="key">W <small>Forward</small></button></div>
+          <div class="keyrow"><button class="key">A <small>Turn left</small></button><button class="key">S <small>Reverse</small></button><button class="key">D <small>Turn right</small></button></div>
+        </div>
+        <div class="fields">
+          <label>Speed (m/s)<input type="number" min="0" value="0.2" step="0.1"></label>
+          <label>Turn rate (rad/s)<input type="number" min="0" value="0.6" step="0.1"></label>
+        </div>
+        <button class="stop">Stop</button>
+      </div>
+    </section>
+    <section aria-label="Drive base setup">
+      <div class="head"><b>Configure drive base</b><button aria-label="Close">×</button></div>
+      <div class="body">
+        <label>Drive type<select><option>Differential</option><option>Mecanum</option><option>Steered</option></select></label>
+        <p>Assign the joints that spin the wheels. Robot Studio reads the wheel positions and axes from the assembly.</p>
+        <div class="wheel">
+          <label>Wheel joint<select><option>Left wheel</option></select></label>
+          <label>Radius (mm)<input type="number" min="0" value="32"></label>
+          <button aria-label="Remove left wheel">×</button>
+        </div>
+        <div class="wheel">
+          <label>Wheel joint<select><option>Right wheel</option></select></label>
+          <label>Radius (mm)<input type="number" min="0" value="32"></label>
+          <button aria-label="Remove right wheel">×</button>
+        </div>
+        <div><button>+ Add wheel</button></div>
+      </div>
+      <div class="foot"><button>Remove base</button><span style="flex: 1"></span><button>Cancel</button><button class="primary">Save base</button></div>
+    </section>
+  </main>
+  <script>
+    const theme = document.getElementById('theme');
+    if (new URLSearchParams(location.search).get('theme') === 'light') {
+      document.documentElement.dataset.theme = 'light';
+      theme.textContent = 'Dark theme';
+    }
+    theme.onclick = () => {
+      const dark = document.documentElement.dataset.theme !== 'light';
+      document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+      theme.textContent = dark ? 'Dark theme' : 'Light theme';
+    };
+  </script>
+</body>
+</html>

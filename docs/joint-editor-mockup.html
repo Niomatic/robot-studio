@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Studio · Add joint</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --scene: #11151c; --panel: #191e27; --field: #222a37; --line: #354153; --text: #eef3fc; --muted: #aab8cb; --accent: #80aaff; --active: #263c61; }
+  [data-theme="light"] { color-scheme: light; --scene: #eff3f8; --panel: #fff; --field: #f1f5fb; --line: #ccd7e5; --text: #1b2b40; --muted: #4d627d; --accent: #2058ab; --active: #e2eeff; }
+  body { margin: 0; padding: 24px; background: var(--scene); color: var(--text); font: 14px/1.5 system-ui, sans-serif; }
+  main { display: grid; grid-template-columns: minmax(170px, 240px) minmax(0, 420px); gap: 18px; justify-content: center; align-items: start; margin: min(10vh, 80px) auto 0; }
+  section { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  header, footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 13px 16px; }
+  header { border-bottom: 1px solid var(--line); }
+  footer { justify-content: flex-end; border-top: 1px solid var(--line); }
+  h1, p { margin: 0; }
+  h1 { font-size: 16px; }
+  p { color: var(--muted); }
+  .fields { display: grid; gap: 13px; padding: 16px; }
+  .fields label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+  .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  [hidden] { display: none; }
+  button, input, select { min-height: 32px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; background: var(--field); color: var(--text); font: inherit; }
+  button { cursor: pointer; }
+  .primary { color: var(--accent); background: var(--active); }
+  @media (max-width: 540px) { main { grid-template-columns: 1fr; } }
+</style>
+<button type="button" id="theme">Switch theme</button>
+<main>
+  <section>
+    <header><strong>Joints</strong><button type="button" class="primary" id="open">Add joint</button></header>
+    <p class="fields">Choose a mate to make it movable.</p>
+  </section>
+  <section aria-labelledby="title">
+    <header><h1 id="title">Add joint</h1></header>
+    <div class="fields">
+      <label>Mate <select><option>MT3 · Left motor → Left wheel</option></select></label>
+      <label>Joint type <select id="kind"><option>Continuous rotation</option><option>Limited rotation</option><option>Linear slide</option></select></label>
+      <div class="limits" id="limits" hidden><label>Minimum <input type="number"></label><label>Maximum <input type="number"></label></div>
+      <label>Actuator <select><option>Left motor · M1</option><option>None</option></select></label>
+      <label>Name (optional) <input placeholder="Left wheel axle"></label>
+    </div>
+    <footer><button type="button">Cancel</button><button type="button" class="primary">Add joint</button></footer>
+  </section>
+</main>
+<script>
+  document.getElementById('theme').onclick = () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  };
+  const kind = document.getElementById('kind');
+  kind.onchange = () => { document.getElementById('limits').hidden = kind.selectedIndex === 0; };
+  document.getElementById('open').onclick = () => kind.focus();
+</script>

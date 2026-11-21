@@ -116,8 +116,8 @@ describe('the physics model (package L2)', () => {
         // The joints' travel, as the MJCF has it.
         const ranges = Array.from(read.jnt_range as ArrayLike<number>);
         model.joints.forEach((j, i) => {
-          expect(ranges[i * 2]).toBeCloseTo(j.lower, 5);
-          expect(ranges[i * 2 + 1]).toBeCloseTo(j.upper, 5);
+          expect(j.lower).toBeCloseTo(ranges[i * 2], 5);
+          expect(j.upper).toBeCloseTo(ranges[i * 2 + 1], 5);
         });
       } finally {
         read.delete();

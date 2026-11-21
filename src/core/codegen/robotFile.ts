@@ -14,6 +14,7 @@ const HOW = [
 ];
 
 const DRIVE_C = { none: 'ROBOT_DRIVE_NONE', pin: 'ROBOT_DRIVE_PIN', channel: 'ROBOT_DRIVE_CHANNEL' } as const;
+const JOINT_C = { revolute: 'ROBOT_REVOLUTE', prismatic: 'ROBOT_PRISMATIC', continuous: 'ROBOT_CONTINUOUS' } as const;
 
 /** What a joint's row says about how it is commanded: the device and the channel (or the controller's own pin). */
 function driveC(model: CodeModel, joint: CodeJoint): { kind: string; device: string; channel: string; note: string } {
@@ -43,6 +44,7 @@ function cFile(model: CodeModel, controllerName: string): string {
     '',
     '#define ROBOT_REVOLUTE 0   /* turns, degrees */',
     '#define ROBOT_PRISMATIC 1  /* slides, mm */',
+    ...(joints.some((j) => j.type === 'continuous') ? ['#define ROBOT_CONTINUOUS 2  /* turns continuously, degrees */'] : []),
     '#define ROBOT_DRIVE_NONE 0     /* this controller cannot command it */',
     '#define ROBOT_DRIVE_PIN 1      /* its signal is on a pin of this controller: channel is that pin */',
     '#define ROBOT_DRIVE_CHANNEL 2  /* its signal is on a driver this controller reaches: device and channel */',
@@ -73,8 +75,8 @@ function cFile(model: CodeModel, controllerName: string): string {
       '',
       'typedef struct {',
       '  const char *name;',
-      '  uint8_t type;        /* ROBOT_REVOLUTE or ROBOT_PRISMATIC */',
-      '  float min, max;      /* its travel */',
+      '  uint8_t type;        /* ROBOT_REVOLUTE, ROBOT_PRISMATIC or ROBOT_CONTINUOUS */',
+      '  float min, max;      /* its travel; both ignored for ROBOT_CONTINUOUS */',
       '  float rest;          /* where it stands in the pose the robot is built in */',
       '  int16_t parent;      /* the joint it hangs on; -1 when it hangs on the body */',
       '  float origin[3];     /* its axis point from its parent\'s (from the robot\'s origin for the body), at rest */',
@@ -89,7 +91,7 @@ function cFile(model: CodeModel, controllerName: string): string {
       'static const RobotJoint ROBOT_JOINTS[ROBOT_JOINT_COUNT] = {',
       ...joints.map((j) => {
         const d = driveC(model, j);
-        const cells = [quoted(j.name), j.type === 'revolute' ? 'ROBOT_REVOLUTE' : 'ROBOT_PRISMATIC', cFloat(j.min), cFloat(j.max), cFloat(j.rest), String(j.parent), cVec(j.origin, 3), cVec(j.axis, 6), d.kind, d.device, d.channel, cFloat(j.travel_deg ?? 0), cFloat(j.speed_dps ?? 0)];
+        const cells = [quoted(j.name), JOINT_C[j.type], cFloat(j.min ?? 0), cFloat(j.max ?? 0), cFloat(j.rest), String(j.parent), cVec(j.origin, 3), cVec(j.axis, 6), d.kind, d.device, d.channel, cFloat(j.travel_deg ?? 0), cFloat(j.speed_dps ?? 0)];
         return `  {${cells.join(', ')}},  // ${j.actuator ? `${j.actuator} · ` : ''}${plain(d.note)}`;
       }),
       '};',
@@ -142,8 +144,8 @@ function pyFile(model: CodeModel, controllerName: string): string {
       const cells = [
         `"name": ${quoted(j.name)}`,
         `"type": ${quoted(j.type)}`,
-        `"min": ${pyFloat(j.min)}`,
-        `"max": ${pyFloat(j.max)}`,
+        `"min": ${j.min === undefined ? 'None' : pyFloat(j.min)}`,
+        `"max": ${j.max === undefined ? 'None' : pyFloat(j.max)}`,
         `"rest": ${pyFloat(j.rest)}`,
         `"parent": ${j.parent}`,
         `"origin": ${pyVec(j.origin, 3)}`,

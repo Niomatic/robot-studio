@@ -206,7 +206,7 @@ describe('sample: Hexapod H1', () => {
       return wireLine(project, lookup, wire, lookup(wire.moduleId)!, poses ? (id) => poses.get(id) : undefined);
     };
     // Every joint at one end of its travel, then at the other: the most a lead is ever asked to follow.
-    const extremes = [0, 1].map((end) => Object.fromEntries(joints(project).map((m) => [m.id, end ? m.joint.max : m.joint.min])));
+    const extremes = (['min', 'max'] as const).map((end) => Object.fromEntries(joints(project).flatMap((m) => m.joint.type === 'continuous' ? [] : [[m.id, m.joint[end]]])));
     const facts = wires.map((wire) => {
       const rest = lengthAt(wire);
       const moved = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].map((t) => lengthAt(wire, valuesAt(walk, t)).length_mm);
@@ -262,7 +262,8 @@ describe('sample: Hexapod H1', () => {
     const extremes: string[] = [];
     if (process.env.HEXAPOD_REPORT) {
       for (const end of ['min', 'max'] as const) {
-        for (const r of await wiring.check(store.project, store.lookup, undefined, Object.fromEntries(joints(store.project).map((m) => [m.id, m.joint[end]])))) {
+        const limits = Object.fromEntries(joints(store.project).flatMap((m) => m.joint.type === 'continuous' ? [] : [[m.id, m.joint[end]]]));
+        for (const r of await wiring.check(store.project, store.lookup, undefined, limits)) {
           for (const h of r.hits) extremes.push(`all joints at ${end}: ${r.name} into ${h.name} (${h.part}): ${h.depth_mm} mm deep over ${h.length_mm} mm`);
           if (r.short_mm > 0.5) extremes.push(`all joints at ${end}: ${r.name} is ${r.short_mm} mm too short`);
         }

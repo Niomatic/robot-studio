@@ -7,6 +7,7 @@ import { computeIssues } from './computeBudget';
 import { codegenIssues } from './codegen/checks';
 import { aiModelIssues } from './ai/checks';
 import { drawingIssues } from './drawing/checks';
+import { driveBaseIssues } from './drivebaseChecks';
 import { makingIssues } from './making';
 import { processIssues } from './processChecks';
 import type { BomLine, Issue, ModuleLookup, PinDef, Project } from './types';
@@ -140,6 +141,7 @@ export function runChecks(project: Project, lookup: ModuleLookup): Issue[] {
   // What a computer is asked to carry against what its maker says it can (brief 217, L1).
   issues.push(...computeIssues(project, lookup));
   issues.push(...codegenIssues(project, lookup));
+  issues.push(...driveBaseIssues(project, lookup));
   issues.push(...aiModelIssues(project));
 
   return issues.sort((a, b) => order[a.severity] - order[b.severity]);

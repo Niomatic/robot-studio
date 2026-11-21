@@ -14,8 +14,8 @@ import type { Group } from 'three';
 import { SnapshotSource } from '@/features/home/snapshot';
 import { useApp, useIssues, useLookup } from '@/state/store';
 import { drawn, type PartLook } from '@/three/display';
-import { GroundGrid, OriginTriad, StudioLights } from '@/three/Scene';
-import { RealisticStudio, ViewRender } from '@/three/Studio';
+import { OriginTriad } from '@/three/Scene';
+import { ViewRender } from '@/three/Studio';
 import { SCENE, STUDIO } from '@/three/theme';
 import { DetailsPanel } from '@/features/details/DetailsPanel';
 import { batched, type Shown } from '@/features/robot/batch/batches';
@@ -40,6 +40,7 @@ import { FOV } from '@/features/robot/projection';
 import { RobotDock } from '@/features/robot/RobotDock';
 import { RobotMenu, openRobotMenu } from '@/features/robot/RobotMenu';
 import { RobotWires } from '@/features/robot/RobotWires';
+import { DriveGround, DriveRoot } from '@/features/controls/DriveScene';
 import { GrabBand } from '@/features/controls/grab/GrabBand';
 import { PhysicsGrab, type GrabHandle } from '@/features/controls/grab/PhysicsGrab';
 import type { BodyDrag } from '@/features/robot/useBodyDrag';
@@ -79,8 +80,7 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
   const motionShown = useApp((s) => s.motionShown);
   // Where the physics has the robot as a whole; where it has each joint is the pose layer's. A view of one piece is for
   // editing: the drive of the whole robot (control mode, in the main window) is not shown in it.
-  const sim = useApp((s) => (scope ? null : s.simFrame));
-  const simOn = sim !== null;
+  const simOn = useApp((s) => !scope && s.simFrame !== null);
   const groupView = useApp((s) => s.groupView);
   // Faces are picked on a part's exact solid, drawn by itself: while faces are picked, and for the part whose face stays picked.
   const pickMode = useApp((s) => s.pickMode);
@@ -319,19 +319,18 @@ export function Assembly3D({ bare = false, right, scope, grab = false, extra = n
         }}
       >
         <color attach="background" args={[scene.background]} />
-        {/* Realistic is a studio of its own — its lights, its floor — and no drawing aids. */}
-        {realistic ? <RealisticStudio theme={theme} bounds={bounds} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} /> : <StudioLights theme={theme} />}
         {/* A simulated robot is kept in the middle: the ground slides away under it instead. A part by itself stands on no ground. */}
-        {!realistic && !scopePart && <GroundGrid theme={theme} slide={sim ? [-sim.position[0], -sim.position[1]] : undefined} />}
+        <DriveGround physics={!scope} realistic={realistic} grid={!scopePart} theme={theme} bounds={bounds} />
         {/* The origin: the robot's, or — for a part by itself — the part's own frame, drawn to the part's scale. */}
-        {!sim && !realistic && <OriginTriad length={scopePart && bounds ? Math.max(6, Math.min(40, Math.max(...bounds.max.map((n, k) => n - bounds.min[k])) * 0.45)) : 40} />}
+        {!simOn && !realistic && <OriginTriad length={scopePart && bounds ? Math.max(6, Math.min(40, Math.max(...bounds.max.map((n, k) => n - bounds.min[k])) * 0.45)) : 40} />}
         <SnapshotSource robot={robot} />
         <PoseLayerProvider value={layer}>
           <PosePreview layer={layer} project={project} lookup={lookup} physics={!scope} />
-          <group ref={robot} position={sim ? [0, 0, sim.position[2]] : ORIGIN} quaternion={sim ? sim.quaternion : [0, 0, 0, 1]} {...(mover.kind === 'joint' ? bodyDrag : grabbing ? grabEvents : {})}>
+          <group ref={robot} {...(mover.kind === 'joint' ? bodyDrag : grabbing ? grabEvents : {})}>
             {solids}
-            <RobotWires project={project} lookup={lookup} wires={wires} lookOf={lookOf} display={display} theme={theme} physics={!scope} />
+            {wires.length > 0 && <RobotWires project={project} lookup={lookup} wires={wires} lookOf={lookOf} display={display} theme={theme} physics={!scope} />}
           </group>
+          <DriveRoot robot={robot} enabled={!scope} />
           {grabbing && <PhysicsGrab handle={held} robot={robot} />}
           {simOn && <GrabBand robot={robot} />}
           {mover.kind === 'group' && <GroupMover mover={mover} />}

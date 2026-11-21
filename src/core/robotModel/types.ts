@@ -57,7 +57,7 @@ export interface RobotBody {
   visuals: BodyShape[];
 }
 
-export interface RobotJoint {
+export type RobotJoint = {
   /** Mate id — the joint's id everywhere in Robot Studio. */
   id: string;
   name: string;
@@ -65,17 +65,17 @@ export interface RobotJoint {
   mj: string;
   parent: string;
   child: string;
-  type: 'revolute' | 'prismatic';
   /** Unit axis, in the parent's frame (= the world's as built). Its origin is the child's origin. */
   axis: Vec3;
   /** The joint's value (degrees or mm) in the pose the model is written in — the model's zero. */
   value: number;
-  /** Its travel from that zero: radians, or metres for a slide. */
-  lower: number;
-  upper: number;
   /** The part that drives it, its stall torque (N·m, or N for a slide) and its top speed (rad/s or m/s) where the part says them. */
   actuator?: { part: string; stall?: number; speed?: number };
-}
+} & (
+  | { type: 'continuous'; lower?: never; upper?: never }
+  /** Travel from the model's zero: radians, or metres for a slide. */
+  | { type: 'revolute' | 'prismatic'; lower: number; upper: number }
+);
 
 /** A triangle mesh of the model, in metres in the frame of the shapes that use it. */
 export interface ModelMesh {

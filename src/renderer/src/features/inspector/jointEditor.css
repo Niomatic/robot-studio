@@ -1,0 +1,11 @@
+.joint-editor { width: min(430px, calc(100vw - 32px)); padding: 0; color: var(--text); }
+.joint-editor:not([open]) { display: none; }
+.joint-editor::backdrop { background: var(--scrim); }
+.joint-editor form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+.joint-editor-fields { display: grid; gap: 12px; }
+.joint-editor-fields label { display: grid; min-width: 0; gap: 4px; color: var(--text-2); font-size: 12px; }
+.joint-editor-fields .input { width: 100%; }
+.joint-editor-fields .joint-editor-error { margin: 0; color: var(--err); }
+.joint-editor-limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.joint-editor-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.joint-panel-actions { display: flex; align-items: center; gap: 8px; }

@@ -100,8 +100,8 @@ describe('Tripod T2 mechanical engineering sample', () => {
         }
         for (const mate of joints(project)) {
           const value = values[mate.id];
-          expect(value).toBeGreaterThanOrEqual(mate.joint.min);
-          expect(value).toBeLessThanOrEqual(mate.joint.max);
+          expect(mate.joint.min).toBeLessThanOrEqual(value);
+          expect(mate.joint.max).toBeGreaterThanOrEqual(value);
           if (n) {
             const previous = motion.keyframes[n - 1];
             const before = previous.joints[mate.id] ?? previous.joints[mate.joint.name];

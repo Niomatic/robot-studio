@@ -1,6 +1,5 @@
 import { Gamepad2, Magnet, MousePointerClick, Move3d, PanelRight, Rotate3d, Scan, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { joints } from '@core/joints';
 import { dispatch, useApp, useLookup } from '@/state/store';
 import { JointsPanel } from '@/features/inspector/JointsPanel';
 import { PickedFace } from '@/features/inspector/sections/PickedFace';
@@ -20,7 +19,7 @@ import { AnnotateButton } from '@/features/annotate/AnnotateButton';
  * A view of a piece of the robot (`scope`, brief 175) has no control mode, and a part by itself only Pick faces and Fit.
  */
 export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void; scope?: RobotScope }) {
-  const jointCount = useApp((s) => joints(s.project!).length);
+  const hasMates = useApp((s) => s.project!.mates.length > 0);
   const selection = useApp((s) => s.selection);
   const selectedAssembly = useApp((s) => s.selectedAssembly);
   const details = useApp((s) => s.details);
@@ -63,8 +62,8 @@ export function RobotDock({ mover, onFit, scope }: { mover: Mover; onFit(): void
         )
       )}
       <div className="dock float">
-        {jointCount > 0 && !alone && (
-          <button className={`tool ${pose ? 'on' : ''}`} title="Every joint of the robot as a slider" onClick={() => setPose(!pose)}>
+        {hasMates && !alone && (
+          <button className={`tool ${pose ? 'on' : ''}`} title="Move the robot's joints or make a mate movable" onClick={() => setPose(!pose)}>
             <SlidersHorizontal size={15} /> Pose
           </button>
         )}

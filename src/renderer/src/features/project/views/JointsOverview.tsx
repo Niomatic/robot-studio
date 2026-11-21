@@ -8,6 +8,7 @@ import { Block, Page, Stats, plural, type OverviewProps } from './blocks';
 
 /** Where a joint can go, on a scale every revolute joint shares (a half turn each way), so their travels compare at a glance. */
 function Travel({ joint }: { joint: Joint }) {
+  if (joint.type === 'continuous') return <span className="pv-travel" aria-label="Continuous rotation" />;
   const [lo, hi] = joint.type === 'revolute' ? [-180, 180] : [Math.min(0, joint.min), Math.max(0, joint.max, joint.min + 1)];
   const at = (v: number) => `${((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 100}%`;
   return (
@@ -48,7 +49,7 @@ export function JointsOverview(_: OverviewProps) {
         items={[
           { value: project.mates.length, label: 'mates' },
           { value: project.mates.length - all.length, label: 'fixed' },
-          { value: all.filter((m) => m.joint.type === 'revolute').length, label: 'turning joints' },
+          { value: all.filter((m) => m.joint.type !== 'prismatic').length, label: 'turning joints' },
           { value: all.filter((m) => m.joint.type === 'prismatic').length, label: 'sliding joints' },
           { value: all.filter((m) => m.joint.actuator).length, label: 'driven by a motor' },
         ]}
@@ -57,7 +58,7 @@ export function JointsOverview(_: OverviewProps) {
         <Block key={place} title={place} aside={plural(mates.length, 'joint')}>
           {mates.map((mate) => {
             const { joint } = mate;
-            const Icon = joint.type === 'revolute' ? RotateCw : MoveVertical;
+            const Icon = joint.type === 'prismatic' ? MoveVertical : RotateCw;
             return (
               <div key={mate.id} className="pv-row">
                 <span className="pv-icon tone-motion">
@@ -72,9 +73,7 @@ export function JointsOverview(_: OverviewProps) {
                 </span>
                 <Travel joint={joint} />
                 <span className="pv-range">
-                  {joint.min}
-                  {jointUnit(joint).trim()} … {joint.max}
-                  {jointUnit(joint).trim()}
+                  {joint.type === 'continuous' ? 'Continuous' : `${joint.min}${jointUnit(joint).trim()} … ${joint.max}${jointUnit(joint).trim()}`}
                 </span>
               </div>
             );

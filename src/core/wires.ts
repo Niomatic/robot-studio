@@ -66,7 +66,8 @@ export function wireFrame(project: Project, lookup: ModuleLookup, kin: Kinematic
   const swings = kin.joints.flatMap((mate, n) => {
     const a = kin.parts.get(mate.a.partId);
     if (!a) return [];
-    const ends = [mate.joint.min, mate.joint.max].flatMap((end) => jointStep(mate, end - values[mate.id], built(a.id) ?? a, lookup, a.moduleId) ?? []);
+    const angles = mate.joint.type === 'continuous' ? [0, 90, 180, 270] : [mate.joint.min, mate.joint.max];
+    const ends = angles.flatMap((end) => jointStep(mate, end - values[mate.id], built(a.id) ?? a, lookup, a.moduleId) ?? []);
     return [{ carries: new Set(kin.carried(n)), ends }];
   });
   return { built, groups: rigidGroups(project), swings };

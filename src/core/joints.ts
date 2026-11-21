@@ -16,7 +16,7 @@ export type JointMate = Mate & { joint: Joint };
 export const joints = (project: Project): JointMate[] => project.mates.filter((m): m is JointMate => !!m.joint);
 
 /** Where a joint stands in the pose the robot is built in: 0, or as near to 0 as its travel allows. */
-export const restValue = (joint: Joint): number => Math.min(joint.max, Math.max(joint.min, 0));
+export const restValue = (joint: Joint): number => clampJointValue(joint, 0);
 /** Every joint at rest, by mate id: the pose the robot is built in. */
 export const restValues = (project: Project): Record<string, number> => Object.fromEntries(joints(project).map((m) => [m.id, restValue(m.joint)]));
 
@@ -44,7 +44,10 @@ export function jointOf(project: Project, ref: string): JointMate {
 /** Everything that moves when the joint moves: part b and what is mated onto it, further joints included. */
 export const movingParts = (project: Project, mate: Mate): string[] => [mate.b.partId, ...attachedParts(project, mate.b.partId)];
 
-export const jointUnit = (joint: Joint): string => (joint.type === 'revolute' ? '°' : ' mm');
+export const jointUnit = (joint: Pick<Joint, 'type'>): string => (joint.type === 'prismatic' ? ' mm' : '°');
+
+export const clampJointValue = (joint: Joint, value: number): number =>
+  joint.type === 'continuous' ? value : Math.min(joint.max, Math.max(joint.min, value));
 
 /** A joint, away from rest, that moves one of two parts that meet: the pose it gives is part of why they meet. */
 export interface PosedJoint {
@@ -168,7 +171,8 @@ function turn(kin: Kinematics, lookup: ModuleLookup, values: Record<string, numb
     const target = values[mate.id];
     if (target === undefined || target === mate.joint.value) continue;
     const a = kin.parts.get(mate.a.partId);
-    const delta = a && jointStep(mate, target - mate.joint.value, poses.get(a.id) ?? a, lookup, a.moduleId);
+    const by = mate.joint.type === 'continuous' ? target % 360 - mate.joint.value % 360 : target - mate.joint.value;
+    const delta = a && jointStep(mate, by, poses.get(a.id) ?? a, lookup, a.moduleId);
     if (!delta) continue;
     for (const id of kin.carried(n)) {
       if (only && !only.has(id)) continue;
@@ -224,6 +228,10 @@ export function poseAt(project: Project, lookup: ModuleLookup, values: Record<st
 
 /** Values to test across a joint's travel: both ends, where it stands now, and steps in between. */
 export function travelSamples(joint: Joint, stepSize: number): number[] {
+  if (joint.type === 'continuous') {
+    const count = Math.ceil(360 / stepSize);
+    return Array.from({ length: count + 1 }, (_, i) => joint.value + (i - Math.floor(count / 2)) * 360 / count);
+  }
   const out = new Set<number>([joint.min, joint.max, joint.value]);
   const count = Math.max(1, Math.ceil((joint.max - joint.min) / stepSize));
   for (let i = 1; i < count; i++) out.add(Math.round((joint.min + ((joint.max - joint.min) * i) / count) * 100) / 100);

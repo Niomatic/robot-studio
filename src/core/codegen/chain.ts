@@ -19,8 +19,8 @@ export interface ChainJoint {
   id: string;
   name: string;
   type: JointType;
-  min: number;
-  max: number;
+  min?: number;
+  max?: number;
   /** Where it stands in the pose the robot is built in (0, or as near to 0 as its travel allows). */
   rest: number;
   /** The joint it hangs on, by its number; -1 when it hangs on the body. */
@@ -111,8 +111,7 @@ export function kinematicChain(project: Project, lookup: ModuleLookup): Chain {
     id: mate.id,
     name: mate.joint.name,
     type: mate.joint.type,
-    min: mate.joint.min,
-    max: mate.joint.max,
+    ...(mate.joint.type === 'continuous' ? {} : { min: mate.joint.min, max: mate.joint.max }),
     rest: restValue(mate.joint),
     parent: parents[n],
     point: roundVec(points[n].point),

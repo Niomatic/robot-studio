@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { joints, kinematics, movingParts, poseAt, posedBetween, posedParts, travelSamples } from './joints';
+import { jointOf, joints, kinematics, movingParts, poseAt, posedBetween, posedParts, travelSamples } from './joints';
+import { normalizeProject } from './project';
 import { buildArm as build } from './testing/arm';
 import type { Project } from './types';
 
@@ -139,5 +140,22 @@ describe('joints', () => {
   it('samples a travel at both ends, where it stands, and in between', () => {
     expect(travelSamples({ type: 'revolute', name: 'j', min: -45, max: 45, value: 10 }, 15)).toEqual([-45, -30, -15, 0, 10, 15, 30, 45]);
     expect(travelSamples({ type: 'revolute', name: 'j', min: 0, max: 0, value: 0 }, 15)).toEqual([0]);
+  });
+
+  it('keeps an unlimited angle through a full turn and round-trips it without limits', () => {
+    const t = build();
+    const mateId = jointOf(t.project, 'shoulder').id;
+    expect(() => t.run({ type: 'joint.define', mateId, joint: { type: 'continuous', min: -180, max: 180 } })).toThrow(/no min or max/);
+    expect(() => t.run({ type: 'joint.define', mateId, requireRigid: true, joint: { type: 'continuous' } })).toThrow(/already has a joint/);
+    t.run({ type: 'joint.define', mateId, joint: { type: 'continuous' } });
+    t.run({ type: 'joint.move', values: { shoulder: 810 } });
+    const saved = normalizeProject(JSON.parse(JSON.stringify(t.project)));
+    const joint = jointOf(saved, 'shoulder').joint;
+    expect(joint).toEqual({ name: 'shoulder', type: 'continuous', value: 810 });
+    expect(jointOf(saved, 'elbow').joint).toMatchObject({ type: 'revolute', min: -120, max: 120 });
+    expect(partOf(t.project, 2).position).toEqual([0, 100, 14]);
+    expect(travelSamples(joint, 90)).toEqual([630, 720, 810, 900, 990]);
+    t.run({ type: 'joint.move', values: { shoulder: 0 } });
+    expect(partOf(t.project, 2).position).toEqual([100, 0, 14]);
   });
 });

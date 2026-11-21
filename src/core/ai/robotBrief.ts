@@ -1,5 +1,6 @@
 import { SERVO_MODEL } from '../mjcf';
 import { safeName, type RobotModel } from '../robotModel';
+import type { JointType } from '../types';
 import { hash64 } from './tasks';
 
 /**
@@ -16,12 +17,12 @@ export interface BriefJoint {
   label: string;
   /** Its mate id in the project. */
   id: string;
-  type: 'revolute' | 'prismatic';
+  type: JointType;
   parent: string;
   child: string;
   /** Its travel from zero: radians, or metres for a slide. */
-  lower: number;
-  upper: number;
+  lower?: number;
+  upper?: number;
   /** The family of actuator that drives it (ActuatorFamily.id); none when nothing drives it. */
   family?: string;
 }
@@ -106,7 +107,7 @@ export function robotBrief(model: RobotModel, moduleOf: (partId: string) => stri
   const byKey = new Map<string, ActuatorFamily>();
   const joints: BriefJoint[] = model.joints.map((j) => {
     let family: ActuatorFamily | undefined;
-    if (j.actuator) {
+    if (j.actuator && j.type !== 'continuous') {
       const module = moduleOf(j.actuator.part);
       const key = `${module ?? ''}|${j.actuator.stall ?? ''}|${j.actuator.speed ?? ''}`;
       family = byKey.get(key);
@@ -128,7 +129,8 @@ export function robotBrief(model: RobotModel, moduleOf: (partId: string) => stri
       }
       family.joints.push(j.mj);
     }
-    return { name: j.mj, label: j.name, id: j.id, type: j.type, parent: j.parent, child: j.child, lower: round(j.lower), upper: round(j.upper), ...(family ? { family: family.id } : {}) };
+    const limits = j.type === 'continuous' ? {} : { lower: round(j.lower), upper: round(j.upper) };
+    return { name: j.mj, label: j.name, id: j.id, type: j.type, parent: j.parent, child: j.child, ...limits, ...(family ? { family: family.id } : {}) };
   });
   const brief: Omit<RobotBrief, 'names'> = {
     name: safeName(model.name),
@@ -146,7 +148,8 @@ export function robotBrief(model: RobotModel, moduleOf: (partId: string) => stri
       footprint: { min: [round(xs.length ? Math.min(...xs) : 0, 4), round(ys.length ? Math.min(...ys) : 0, 4)], max: [round(xs.length ? Math.max(...xs) : 0, 4), round(ys.length ? Math.max(...ys) : 0, 4)] },
       span_m: round(span, 4),
     },
-    servoModel: `Robot Studio's assumed servo, as its own physics models it (no servo is identified yet): a position servo that reaches its stall torque at ${round((SERVO_MODEL.fullTorqueAtRad * 180) / Math.PI, 3)}° of error, damped at ${SERVO_MODEL.dampingRatio * 100} % of its stiffness, armature ${SERVO_MODEL.armature} kg·m², limited by the stall torque and no-load speed its part states.`,
+    servoModel: `Robot Studio's assumed servo, as its own physics models it (no servo is identified yet): a position servo that reaches its stall torque at ${round((SERVO_MODEL.fullTorqueAtRad * 180) / Math.PI, 3)}° of error, damped at ${SERVO_MODEL.dampingRatio * 100} % of its stiffness, armature ${SERVO_MODEL.armature} kg·m², limited by the stall torque and no-load speed its part states.`
+      + (joints.some((j) => j.type === 'continuous') ? ' The trainer brief treats continuous joints as passive until it supports speed targets.' : ''),
   };
   return { ...brief, names: briefNames(brief) };
 }

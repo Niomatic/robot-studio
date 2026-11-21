@@ -1,0 +1,30 @@
+.controls-head.has-drive { flex-wrap: wrap; }
+.drive-base-panel { display: grid; align-content: start; gap: 12px; min-height: 0; padding: 5px 14px 14px; overflow: auto; }
+.drive-base-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drive-base-head small { display: block; margin-top: 3px; color: var(--text-3); }
+.drive-base-note, .drive-base-error { margin: 0; color: var(--text-2); font-size: 12px; }
+.drive-base-error, .drive-base-setup p.drive-base-error { color: var(--err); }
+.device.drive-base-keys { margin: 0; touch-action: none; }
+.drive-base-keys .kb > div { justify-content: center; }
+.drive-base-keys .key:disabled { opacity: 0.45; }
+.drive-base-panel .pilot-fields .input, .drive-base-setup .input { height: 34px; }
+.dialog.drive-base-dialog { width: min(600px, calc(100vw - 32px)); padding: 0; color: var(--text); }
+.drive-base-dialog:not([open]) { display: none; }
+.drive-base-dialog::backdrop { background: var(--scrim); }
+.drive-base-dialog form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.drive-base-dialog .dialog-head { justify-content: space-between; }
+.drive-base-setup { display: grid; gap: 16px; }
+.drive-base-setup label { display: grid; min-width: 0; gap: 5px; color: var(--text-2); font-size: 12px; }
+.drive-base-setup input, .drive-base-setup select { width: 100%; min-width: 0; }
+.drive-base-setup p { margin: 0; }
+.drive-wheel { display: flex; align-items: end; gap: 10px; }
+.drive-wheel label { flex: 1; }
+.drive-wheel label:first-child { flex: 2; }
+.drive-wheel .icon-btn { flex: none; height: 34px; }
+.drive-base-footer { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+
+@media (max-width: 480px) {
+  .drive-wheel { flex-wrap: wrap; }
+  .drive-wheel label, .drive-wheel label:first-child { flex: 1 1 39%; }
+  .drive-base-footer { flex-wrap: wrap; }
+}

@@ -99,22 +99,25 @@ export function buildRobotModel(project: Project, lookup: ModuleLookup, shapes: 
     hung.add(child);
     const j = mate.joint;
     const driver = j.actuator ? lookup(byId.get(j.actuator)?.moduleId ?? '') : undefined;
-    const stall = Number(driver?.specs.stall_torque_Nm);
-    const speed = Number(driver?.specs.speed_dps);
-    const unit = j.type === 'revolute' ? Math.PI / 180 : MM;
+    const stall = Number(driver?.specs.stall_torque_Nm ?? (j.type === 'continuous' ? Number(driver?.specs.stall_torque_kgcm) * 0.0980665 : undefined));
+    const speed = Number(driver?.specs.speed_dps ?? (j.type === 'continuous' ? Number(driver?.specs.no_load_rpm) * 6 : undefined));
+    const unit = j.type === 'prismatic' ? MM : Math.PI / 180;
+    const hasStall = Number.isFinite(stall) && stall > 0;
+    const hasSpeed = Number.isFinite(speed) && speed > 0 && j.type !== 'prismatic';
+    if (j.type === 'continuous' && j.actuator && (!hasStall || !hasSpeed)) {
+      notes.push(`Joint ${j.name} is passive in MuJoCo because its motor has no positive stall torque or no-load speed.`);
+    }
     modelJoints.push({
       id: mate.id,
       name: j.name,
       mj: jointModelName(mate.id, j.name),
       parent: parent.name,
       child: child.name,
-      type: j.type === 'revolute' ? 'revolute' : 'prismatic',
       axis: child.joint.axis,
       value: j.value,
       // The model is written in the pose the robot stands in, so that pose is the joint's zero.
-      lower: (j.min - j.value) * unit,
-      upper: (j.max - j.value) * unit,
-      ...(j.actuator ? { actuator: { part: j.actuator, ...(stall > 0 ? { stall } : {}), ...(speed > 0 && j.type === 'revolute' ? { speed: speed * unit } : {}) } } : {}),
+      ...(j.type === 'continuous' ? { type: j.type } : { type: j.type, lower: (j.min - j.value) * unit, upper: (j.max - j.value) * unit }),
+      ...(j.actuator ? { actuator: { part: j.actuator, ...(hasStall ? { stall } : {}), ...(hasSpeed ? { speed: speed * unit } : {}) } } : {}),
     });
   }
   const roots = [...drafts.values()].filter((d) => !hung.has(d));

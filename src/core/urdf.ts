@@ -2,8 +2,8 @@ import { safeName, stlBytes, type BodyShape, type Quat, type RobotModel } from '
 
 /**
  * The robot as URDF (package L2): the format Isaac Lab's converter turns into USD, and ROS 2 reads. Written from the same
- * description as the MJCF: a link for each body with its mass and inertia, its collision shapes and its look; a revolute
- * or prismatic joint for each joint, with its travel, the torque and speed its part states. Meshes are binary STL files
+ * description as the MJCF: a link for each body with its mass and inertia, its collision shapes and its look; revolute,
+ * prismatic and continuous joints with their applicable limits. Meshes are binary STL files
  * in a folder beside it. What URDF cannot say is noted: pairs of bodies kept apart (it has no exclusions), a capsule
  * (written as a cylinder between two spheres), a second robot standing loose (a floating joint).
  */
@@ -85,14 +85,15 @@ export function writeUrdf(model: RobotModel, meshdir = 'meshes'): Urdf {
     const child = model.bodies.find((b) => b.name === j.child)!;
     const effort = j.actuator?.stall ?? 0;
     const speed = j.actuator?.speed ?? UNSTATED_SPEED;
+    const travel = j.type === 'continuous' ? '' : ` lower="${n(j.lower)}" upper="${n(j.upper)}"`;
     if (j.actuator && j.actuator.speed === undefined) unstated.push(j.name);
     return [
       `  <joint name="${j.mj}" type="${j.type}">`,
       `    <parent link="${j.parent}"/><child link="${j.child}"/>`,
       `    ${origin(child.pos, [1, 0, 0, 0])}`,
       `    <axis xyz="${vec(j.axis)}"/>`,
-      `    <limit lower="${n(j.lower)}" upper="${n(j.upper)}" effort="${n(effort)}" velocity="${n(speed)}"/>`,
-      '    <dynamics damping="0.05" friction="0"/>',
+      ...(j.type === 'continuous' && !j.actuator ? [] : [`    <limit${travel} effort="${n(effort)}" velocity="${n(speed)}"/>`]),
+      ...(j.type === 'continuous' ? [] : ['    <dynamics damping="0.05" friction="0"/>']),
       '  </joint>',
     ].join('\n');
   });

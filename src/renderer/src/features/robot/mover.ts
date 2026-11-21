@@ -3,7 +3,7 @@ import { partsIn } from '@core/assembly';
 import type { Command } from '@core/commands';
 import { carriedBy, freedomOf, outsideHolds } from '@core/constraints';
 import { partWorldBounds, unionBounds } from '@core/geometry';
-import type { JointMate } from '@core/joints';
+import { jointUnit, type JointMate } from '@core/joints';
 import { portWorld } from '@core/mate';
 import { RAD2DEG, decomposePose, poseMatrix, round } from '@core/math';
 import type { ModuleLookup, PartInstance, Project, Vec3 } from '@core/types';
@@ -28,8 +28,9 @@ function jointMover(project: Project, lookup: ModuleLookup, mate: JointMate, sub
   if (!a || !port) return NONE;
   const at = portWorld(a, port);
   const { name, min, max, type } = mate.joint;
-  const unit = type === 'revolute' ? '°' : ' mm';
-  return { kind: 'joint', mate, anchor: at.position, axis: at.axis, hint: `${subject} moves with joint ${name} · drag the part${type === 'revolute' ? ' or the ring to turn' : ' or the arrow to slide'} it (${min}${unit} … ${max}${unit}) · Shift-drag moves the whole limb` };
+  const unit = jointUnit(mate.joint);
+  const travel = type === 'continuous' ? 'continuous rotation' : `${min}${unit} … ${max}${unit}`;
+  return { kind: 'joint', mate, anchor: at.position, axis: at.axis, hint: `${subject} moves with joint ${name} · drag the part${type === 'prismatic' ? ' or the arrow to slide' : ' or the ring to turn'} it (${travel}) · Shift-drag moves the whole limb` };
 }
 
 const moved = (m: Matrix4, pivot: Vec3): boolean => {

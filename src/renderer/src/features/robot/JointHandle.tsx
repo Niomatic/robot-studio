@@ -55,7 +55,7 @@ export function JointHandle({ mate, anchor, axis, ring }: JointHandleProps) {
             if (ring) ring.current = gizmo as unknown as Ring | null;
           }}
           object={pivot}
-          mode={joint.type === 'revolute' ? 'rotate' : 'translate'}
+          mode={joint.type === 'prismatic' ? 'translate' : 'rotate'}
           space="local"
           showX={false}
           showY={false}

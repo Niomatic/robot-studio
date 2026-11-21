@@ -21,6 +21,7 @@ when the two disagree, fix the code or change this document in the same change.
   mechanical/
     assembly.json                sub-assemblies and every part: its kind, name, place, pose, group
     mates.json                   mates, and the joints among them
+    drive-base.json              optional wheel layout for physics Controls
     assembly-steps.json          how the robot is put together, step by step, as its designer wrote it
     wires.json                   the wires: route and length of each
     motions/<motion id>.json     one motion per file: keyframes and its flow
@@ -254,6 +255,17 @@ how the robot is put together, in the order it is done, as whoever designs it wr
 
 Without the file a robot has only the outline its sub-assemblies give: each built before
 the one it goes into.
+
+**Drive base (M1a).** `mechanical/drive-base.json` holds the optional `driveBase` key.
+Its `kind` is `differential`, `mecanum` or `steered`. Each entry in `wheels` gives the
+continuous mate `joint` by id and its measured rolling `radius_mm`. A steered wheel also
+names the bounded revolute mate that carries it as `steering`. Mecanum wheels carry
+`roller: -1` at front-left and rear-right and `roller: 1` at the opposite corners.
+Their modules state `width_mm`. Wheel positions and axle signs come from the assembly
+as built, with forward +X, left +Y and up +Z. A continuous joint in `mates.json` stores
+its angle in degrees and omits `min` and `max`. Drive commands are transient simulation
+inputs and have no file. The studio keeps a saved layout after edits to its mates so
+it can report and repair invalid references.
 
 **Notes for the agent.** `agent/annotations.json` holds the project key `annotations` (brief 204): what the person wrote for
 the AI agent with the Annotate button, in the order written, and where the agent stands with each.

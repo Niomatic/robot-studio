@@ -45,8 +45,12 @@ function action(p: Project, lookup: ModuleLookup, given: ControlActionInput): Co
   }
   if (given?.kind === 'joint') {
     const mate = jointOf(p, given.joint);
-    const { min, max, name } = mate.joint;
-    if (!Number.isFinite(given.step) || given.step === 0 || Math.abs(given.step) > max - min) throw new Error(`step is how far joint ${name} moves for each press: not 0, and no more than its travel of ${max - min}${jointUnit(mate.joint)}.`);
+    const joint = mate.joint;
+    const limit = joint.type === 'continuous' ? undefined : joint.max - joint.min;
+    if (!Number.isFinite(given.step) || given.step === 0 || (limit !== undefined && Math.abs(given.step) > limit)) {
+      const travel = limit === undefined ? '' : `, and no more than its travel of ${limit}${jointUnit(joint)}`;
+      throw new Error(`step is how far joint ${joint.name} moves for each press: not 0${travel}.`);
+    }
     return { kind: 'joint', mate: mate.id, step: Math.round(given.step * 100) / 100 };
   }
   if (given?.kind === 'command') {

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { joints, type JointMate } from '@core/joints';
+import { clampJointValue, joints, type JointMate } from '@core/joints';
 import { dispatch, useApp } from '@/state/store';
 
 /**
@@ -35,7 +35,7 @@ export function useJointPose(mate: JointMate) {
     /** Show the joint this far from where it stands (degrees or mm), kept inside its limits. */
     show(travelled: number, step = 1): void {
       const { joint } = mate;
-      pose.show({ [mate.id]: Math.min(joint.max, Math.max(joint.min, Math.round((joint.value + travelled) / step) * step)) });
+      pose.show({ [mate.id]: clampJointValue(joint, Math.round((joint.value + travelled) / step) * step) });
     },
     store: pose.store,
   };

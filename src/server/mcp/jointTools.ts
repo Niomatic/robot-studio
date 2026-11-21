@@ -22,18 +22,19 @@ export function registerJointTools(tool: ToolRegistrar, ctx: McpContext, run: (c
     'set_joint',
     {
       description:
-        'Turn a mate into a joint (or change one): part B of the mate, with everything mated onto it, can then turn about the axis of port A (revolute, degrees, right-hand rule about that axis) or slide along it (prismatic, mm). Travel is measured from the pose the mate was made in, so min ≤ 0 ≤ max for a new joint. Give the servo or motor that drives it as actuator. Robot Studio then tests the whole travel for collisions and reports joints that jam (joint.collision).',
+        'Turn a mate into a joint (or change one): part B and everything mated onto it can turn about the axis of port A (revolute with limits, or continuous with no limits, in degrees by the right-hand rule) or slide along it (prismatic, mm). Give min and max for revolute and prismatic joints around the pose the new mate was made in (0). Omit both for a continuous joint, such as a wheel axle. Give the servo or motor driving it as actuator. Robot Studio tests the travel (one turn for a continuous joint) for collisions and reports jams (joint.collision).',
       write: true,
       input: {
         mateId: z.string().describe('Mate to make movable, e.g. "MT3"'),
-        type: z.enum(['revolute', 'prismatic']).optional().describe('Default revolute'),
+        type: z.enum(['revolute', 'prismatic', 'continuous']).optional().describe('Default revolute'),
         name: z.string().optional().describe('Unique label such as "L1 femur"; firmware and motions use it'),
-        min: z.number(),
-        max: z.number(),
+        min: z.number().optional().describe('Lower travel bound, required except for continuous joints'),
+        max: z.number().optional().describe('Upper travel bound, required except for continuous joints'),
         actuator: z.string().optional().describe('Part id of the servo / motor that drives the joint'),
+        requireRigid: z.literal(true).optional().describe('Only create a new joint, refusing a mate that already has one'),
       },
     },
-    (a) => run({ type: 'joint.define', mateId: a.mateId, joint: { type: a.type, name: a.name, min: a.min, max: a.max, actuator: a.actuator } }),
+    (a) => run({ type: 'joint.define', mateId: a.mateId, requireRigid: a.requireRigid, joint: { type: a.type, name: a.name, min: a.min, max: a.max, actuator: a.actuator } }),
   );
 
   tool('remove_joint', { description: 'Make a joint rigid again (the mate stays, the parts stay where they are).', write: true, input: { joint: z.string().describe('Joint id or name') } }, (a) =>
@@ -43,7 +44,7 @@ export function registerJointTools(tool: ToolRegistrar, ctx: McpContext, run: (c
   tool(
     'move_joints',
     {
-      description: 'Put joints at new values — a pose. Keys are joint ids or names, values are degrees (revolute) or mm (prismatic) within each joint\'s travel. The parts beyond each joint move with it, and the answer tells you if the new pose makes parts collide.',
+      description: 'Put joints at new values — a pose. Keys are joint ids or names, values are degrees (revolute and continuous) or mm (prismatic) within each bounded joint\'s travel. The parts beyond each joint move with it, and the answer tells you if the new pose makes parts collide.',
       write: true,
       input: { values: z.record(z.string(), z.number()).describe('e.g. {"L1 coxa": 20, "L1 femur": -35}') },
     },
@@ -63,7 +64,7 @@ export function registerJointTools(tool: ToolRegistrar, ctx: McpContext, run: (c
       const done = ctx.travel.sweep(store.project, store.lookup, () => store.rev !== rev, only);
       const reports = await Promise.race([done, new Promise<null>((resolve) => setTimeout(() => resolve(null), 45_000).unref?.())]);
       if (!reports) return { pending: true, hint: 'Still testing; the results are remembered, so calling again continues where it was. Name fewer joints for a quicker answer.' };
-      return { checked_every: '15° (revolute) or 1/8 of the travel (prismatic)', joints: reports };
+      return { checked_every: '15° (revolute and continuous) or 1/8 of the travel (prismatic)', joints: reports };
     },
   );
 }

@@ -42,7 +42,7 @@ function JointBlock({ mate, fixedTo }: { mate: JointMate; fixedTo?: string }) {
   const unit = jointUnit(joint);
   const driver = joint.actuator ? project.parts.find((p) => p.id === joint.actuator) : undefined;
   return (
-    <Block title={joint.type === 'revolute' ? 'Turns on a joint' : 'Slides on a joint'} right={joint.name}>
+    <Block title={joint.type === 'prismatic' ? 'Slides on a joint' : 'Turns on a joint'} right={joint.name}>
       <div className="dt-joint">
         {joint.type === 'revolute' ? <Dial min={joint.min} max={joint.max} value={value} /> : null}
         <div className="grow">
@@ -51,11 +51,9 @@ function JointBlock({ mate, fixedTo }: { mate: JointMate; fixedTo?: string }) {
             {unit}
           </div>
           <div className="dt-note">
-            travel {joint.min}
-            {unit} … {joint.max}
-            {unit}
+            {joint.type === 'continuous' ? 'Continuous rotation' : `travel ${joint.min}${unit} … ${joint.max}${unit}`}
           </div>
-          {joint.type !== 'revolute' && <Meter value={travelShare(joint.min, joint.max, value)} tone="accent" />}
+          {joint.type === 'prismatic' && <Meter value={travelShare(joint.min, joint.max, value)} tone="accent" />}
           {driver && (
             <button className="dt-link" title="Select what drives this joint" onClick={() => select([driver.id])}>
               <Cog size={12} /> {driver.name}

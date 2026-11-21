@@ -1,4 +1,4 @@
-import { jointOf, jointUnit } from '../joints';
+import { clampJointValue, jointOf, jointUnit } from '../joints';
 import { MAX_KEYFRAMES, MAX_MOTION_SECONDS, currentPose, motionDuration, motionOf } from '../motion';
 import { MAX_FLOW_LANES, MAX_FLOW_STEPS, laneOverlap } from '../flow';
 import type { FlowStep, Keyframe, Motion, Project } from '../types';
@@ -36,8 +36,9 @@ function keyframe(p: Project, input: KeyframeInput): Keyframe {
   for (const [ref, value] of Object.entries(input.joints ?? {})) {
     const mate = jointOf(p, ref);
     const { min, max, name } = mate.joint;
-    if (!Number.isFinite(value) || value < min || value > max) throw new Error(`At ${at} s joint ${name} is asked to go to ${value}${jointUnit(mate.joint)}; its travel is ${min} … ${max}${jointUnit(mate.joint)}.`);
-    values[mate.id] = Math.round(value * 100) / 100;
+    if (!Number.isFinite(value)) throw new Error(`At ${at} s the value for joint ${name} must be a number.`);
+    if (clampJointValue(mate.joint, value) !== value) throw new Error(`At ${at} s joint ${name} is asked to go to ${value}${jointUnit(mate.joint)}; its travel is ${min} … ${max}${jointUnit(mate.joint)}.`);
+    values[mate.id] = Math.abs(value) < Number.MAX_SAFE_INTEGER / 100 ? Math.round(value * 100) / 100 : value;
   }
   if (!Object.keys(values).length) throw new Error(`The keyframe at ${at} s moves no joint.`);
   return { at, joints: values };

@@ -13,8 +13,8 @@ const SLIDE_POINTS = 8;
 export interface TravelReport {
   joint: string;
   name: string;
-  min: number;
-  max: number;
+  min?: number;
+  max?: number;
   value: number;
   /**
    * Tested values at which the moving parts hit something, with the worst hit at each — and, when there are any,
@@ -41,7 +41,7 @@ export class JointSweepAnalyzer implements Analyzer {
     const { joint } = mate;
     const moving = new Set(movingParts(project, mate));
     const crosses = (a: string, b: string) => moving.has(a) !== moving.has(b);
-    const step = joint.type === 'revolute' ? STEP_DEG : Math.max((joint.max - joint.min) / SLIDE_POINTS, 0.5);
+    const step = joint.type === 'prismatic' ? Math.max((joint.max - joint.min) / SLIDE_POINTS, 0.5) : STEP_DEG;
     const samples = travelSamples(joint, step);
     const collisions: TravelReport['collisions'] = [];
     for (const value of samples) {
@@ -68,7 +68,8 @@ export class JointSweepAnalyzer implements Analyzer {
       while (hi < samples.length - 1 && !blocked.has(samples[hi + 1])) hi++;
       free = { from: samples[lo], to: samples[hi] };
     }
-    return { joint: mate.id, name: joint.name, min: joint.min, max: joint.max, value: joint.value, collisions, free };
+    const limits = joint.type === 'continuous' ? {} : { min: joint.min, max: joint.max };
+    return { joint: mate.id, name: joint.name, ...limits, value: joint.value, collisions, free };
   }
 
   /** Tests the given joints (default: all of them) across their travel. */
@@ -99,10 +100,11 @@ export class JointSweepAnalyzer implements Analyzer {
       const pose = worst.posed
         ? ` It depends on the pose: ${worst.posed.map((p) => `${p.part} moves with ${p.name} (${p.joint}), which stands at ${p.value}${p.unit}, not at rest (${p.rest}${p.unit})`).join('; ')}.`
         : '';
+      const travel = mate.joint.type === 'continuous' ? 'a full turn' : `its travel of ${report.min} … ${report.max}${unit}`;
       issues.push({
         severity: 'error',
         code: 'joint.collision',
-        message: `Joint ${report.name} (${report.joint}) cannot use its travel of ${report.min} … ${report.max}${unit}: ${span}, ${worst.hit.a} (${nameOf(worst.hit.a)}) runs into ${worst.hit.b} (${nameOf(worst.hit.b)}) — ${worst.hit.volume_mm3.toFixed(1)} mm³ at ${worst.value}${unit}.${free}${pose}`,
+        message: `Joint ${report.name} (${report.joint}) cannot use ${travel}: ${span}, ${worst.hit.a} (${nameOf(worst.hit.a)}) runs into ${worst.hit.b} (${nameOf(worst.hit.b)}) — ${worst.hit.volume_mm3.toFixed(1)} mm³ at ${worst.value}${unit}.${free}${pose}`,
         parts: [worst.hit.a, worst.hit.b],
         joint: report.joint,
         at: worst.hit.at,

@@ -514,7 +514,7 @@ export async function startServer(opts: ServerOptions): Promise<StudioServer> {
     // Each window asks for the pose it shows: what it asked for before and shows no longer is not laid.
     'wires.shapes': (p: { values?: Record<string, number>; have?: Record<string, string> } | undefined, from) => (wiresShown() ? wires.shapes(p?.values, p?.have, askerOf(from.ws)) : { wires: {}, same: [], pending: 0, more: 0 }),
     'sim.start': () => drive.start(),
-    'sim.targets': (p: { joints?: Record<string, number> }) => drive.setTargets(p?.joints ?? {}),
+    'sim.targets': (p: { joints?: Record<string, number>; baseVelocity?: unknown }) => drive.setTargets(p?.joints ?? {}, p?.baseVelocity),
     'sim.stop': () => drive.stop(),
     'sim.grab': (p: { part: string; local: [number, number, number]; target: [number, number, number] } | null) => drive.grab(p ?? null),
     // A policy of the project drives the robot instead of the window's targets (package AI3); null gives the joints back.

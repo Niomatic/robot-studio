@@ -172,7 +172,7 @@ export interface Drive {
    * model was written in. With `grab`, a point of the robot is held by an elastic band to a point of the world (brief 198).
    * With `motion`, the frame also says how the robot moves (what a policy is fed).
    */
-  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null, motion?: boolean): DriveFrame;
+  advance(seconds: number, targets: Record<string, number>, grab?: DriveGrab | null, motion?: boolean, rates?: Record<string, number>): DriveFrame;
   close(): void;
   /** What the model leaves out or simplifies, the pairs of bodies kept apart as built among them. */
   readonly notes: string[];
@@ -302,11 +302,19 @@ export async function openDrive(mjcf: Mjcf): Promise<Drive> {
 
   return {
     notes: compiled.mjcf.notes,
-    advance(seconds, targets, grab, motion) {
+    advance(seconds, targets, grab, motion, rates) {
       // Once the numbers are gone there is nothing to step: the last good moment is all there is to show.
       if (dead) return last;
       const ctrl = data.ctrl;
-      for (const d of drives) if (d.actuator >= 0) ctrl[d.actuator] = ((targets[d.joint.id] ?? d.joint.value) - d.joint.value) * d.unit;
+      const q = data.qpos;
+      for (const d of drives) {
+        if (d.actuator < 0) continue;
+        const position = targets[d.joint.id];
+        // A continuous joint ordinarily brakes at zero speed; a pose target requests a proportional approach to its angle.
+        ctrl[d.actuator] = d.joint.velocity
+          ? (rates?.[d.joint.id] ?? (position === undefined ? 0 : 4 * (position - d.joint.value - q[d.qpos] / d.unit))) * d.unit
+          : ((position ?? d.joint.value) - d.joint.value) * d.unit;
+      }
       const band = grab ? take(grab) : null;
       if (!grab) letGo();
       const target = grab ? grab.target.map((x) => x / 1000) : [];
@@ -333,7 +341,7 @@ const SETTLE_S = 0.5;
 const FRAME_S = 0.02;
 
 /** Plays joint targets over time through the physics — as fast as it computes, not in real time — and says what it did to the robot. */
-export async function simulateMotion(mjcf: Mjcf, targetsAt: (seconds: number) => Record<string, number>, seconds: number): Promise<MotionRun> {
+export async function simulateMotion(mjcf: Mjcf, targetsAt: (seconds: number) => Record<string, number>, seconds: number, rates?: Record<string, number>): Promise<MotionRun> {
   const drive = await openDrive(mjcf);
   try {
     const first = targetsAt(0);
@@ -343,7 +351,7 @@ export async function simulateMotion(mjcf: Mjcf, targetsAt: (seconds: number) =>
     let tilt = now.tilt;
     let load = now.load;
     for (let t = 0; t < seconds && !now.fell; t += FRAME_S) {
-      now = drive.advance(FRAME_S, targetsAt(t));
+      now = drive.advance(FRAME_S, targetsAt(t), null, false, rates);
       tilt = Math.max(tilt, now.tilt);
       load = Math.max(load, now.load);
     }

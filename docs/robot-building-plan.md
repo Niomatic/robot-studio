@@ -40,7 +40,7 @@ What each class needs, and its state (● needed, ○ useful):
 | Schematic at component level, KiCad-grade PCB with pours, pairs, 1–10 layers | ○ | ● | ● | ● | ● | Have |
 | Arduino-class firmware built and uploaded, pin map from the wiring | ● | ● | ○ | ○ | ○ | Have (never on a real board) |
 | Motions as keyframes, physics drive, controls | ● | ● | ○ | ○ | ○ | Have |
-| Wheels as a drive: differential, mecanum, steering; a base that is driven by speed | ● | ○ | ● | ○ | ○ | Missing |
+| Wheels as a drive: differential, mecanum, steering; a base that is driven by speed | ● | ○ | ● | ○ | ○ | Have in simulation (M1a, P1) |
 | Programs on the robot's Linux computer: run, logs, packages, containers | | ● | ● | ● | ● | Thin (copy only) |
 | ROS 2: description, ros2_control, launch, build on the robot | | | ● | ● | ● | Missing |
 | A live link to the real robot: commands, telemetry, tuning | ○ | ● | ● | ● | ● | Missing |
@@ -358,7 +358,7 @@ below are carried on there as AI3 – AI8, which is their current scope. L0 – 
 
 | Id | Package | Answers | Owns | Depends on | Done when |
 | --- | --- | --- | --- | --- | --- |
-| **M1a** | **Wheels and bases** | GM1 (wheels) | `core/drivebase.ts`, joint type `continuous`, catalogue wheels' contact, controls for a base | L2 (a wheel rolls on its real shape) | A wheel joint without limits; differential, mecanum and steered bases recognised from the design; driven by a speed command in control mode under physics; the R1 rover of P1 drives |
+| **M1a** | **Wheels and bases** | GM1 (wheels) | `core/drivebase.ts`, joint type `continuous`, catalogue wheels' contact, controls for a base | L2 (a wheel rolls on its real shape) | **Built 2026-11-21.** Unlimited joints and physical wheel drives in MuJoCo. Differential, four-wheel 45° mecanum and individually steered layouts resolve from mates and motor data. Configure the layout or apply speed in Robot Controls, and configure, inspect or simulate through MCP. P1 drives. Mecanum uses approximate passive roller profiles, and motor/steering parameters and terrain remain simulation estimates. No real hardware was run. |
 | **M1b** | **More joints and couplings** | GM1 | `core/joints.ts` kinds, `core/couplings.ts`, the 3D drag for them | L2 | Ball, universal and screw joints; a joint that follows another by a ratio (gears, belts, a differential); written into the description; interference and travel checks hold for them |
 | **M2** | **Closed loops** | GM2 | `core/loops/`, the OndselSolver binding from `spikes/constraints`, MJCF equality constraints | M1b | A part held by two mates is solved; a four-bar, a parallel ankle and a joint driven by a linear actuator move correctly in the window, in travel checks and in our physics |
 | **M3** | **Linked and mirrored sub-assemblies** | GM3 | `core/instances.ts`, commands, the outline | — | A sub-assembly defined once and placed many times, mirrored where asked; an edit of the definition changes every instance; H1's six legs become one definition with the same tests passing |
@@ -414,7 +414,7 @@ own, and a P package is done when the tools it exercises are shown complete, not
 | --- | --- | --- | --- | --- | --- |
 | **A1** | **Requirements and a release review** | GA1, GA2 | `core/requirements.ts`, `core/release.ts`, MCP tools | — | Payload, reach, speed, mass, runtime and budget stated on a project and checked against the design and its simulation; a review that lists what a design still owes before it is called ready |
 | **A2** | **Scale and several agents** | GA3 | `server/store.ts` transactions, claims | — | A batch of commands as one step that holds or fails whole; an agent's claim on a sub-assembly or a board that another agent is told about |
-| **P1** | **A rover, through MCP only** (R1) | GP1 | `src/core/samples/rover/` | M1a | A two-wheel rover designed by an agent from a brief of ten lines; what failed becomes tickets |
+| **P1** | **A rover, through MCP only** (R1) | GP1 | `src/core/samples/rover/` | M1a | **Built 2026-11-21.** A six-part proof assembled by MCP from a small brief, archived and reopened, then driven straight and around a turn in MuJoCo. Results and one CAD port-validation follow-up are in `src/core/samples/rover/BRIEF.md`. The proof stays in the test fixture. No hardware was made. |
 | **P2** | **A six-axis arm** (R2–R3) | GP1 | `src/core/samples/arm/` | M9 | The same, with reach and payload as requirements |
 | **P3** | **A learned walk** (R2 → R4) | GP1 | `src/core/samples/` | L5, L6 | H1, then a 12-joint quadruped, walking by a policy trained through the studio; compared with the firmware gait in our physics |
 | **P4** | **A humanoid lower body** (R5) | GP1 | `src/core/samples/biped/` | M2, M3, M8, L5 | Twelve joints with closed-loop ankles on brushless actuators, a Jetson for its policy, standing and stepping in simulation — the list of what R5 still needs |
@@ -436,9 +436,10 @@ not share files; a wave starts when the gate before it is passed.
 | **5** | **L8**, **E3**, **C6**, **C7**, **M5**, **M9**, **M10**, **E4**, **E7**, **B2–B5**, **A2**, **P4** | R5 and the long tail |
 | any time | **B1** | It needs the owner's printer and an order, not an agent's wave — and it is the largest unknown |
 
-Where it stands (2026-11-20): **L1** and **L2** are on `main`, and so is **C4**, built ahead of its wave because it depends on
-nothing — and the AI place with its first two packages, **AI1** and **AI2** (`docs/ai-place-plan.md`). **L0** was started as a session of its own. **M3**, **E2** and **M7** were proposed to the owner as the next sessions: each
-owns files no running package touches.
+Where it stands (2026-11-21): wave 0 is complete in software (**L0**, **L1**, **L2**, **M1a**).
+**P1** proved the drive with an MCP-only rover. **C4**, **AI1–AI3**, the local training
+foundation of **AI4** and the learning-task half of **AI5** are built as recorded in their
+rows and `docs/ai-place-plan.md`. **L3** is next. The physical proof in **B1** needs the owner.
 
 How an agent is started on a package: a fresh session in its own worktree with this brief — *"Read AGENTS.md and
 `docs/robot-building-plan.md`. You are the executor of package ‹id›. Its row is your scope, its dependencies and

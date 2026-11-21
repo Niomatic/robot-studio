@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasInput, type KeyedControl } from '@core/controls';
-import { joints } from '@core/joints';
+import { clampJointValue, joints } from '@core/joints';
 import type { ControlLink, Motion, Project } from '@core/types';
 import { useApp } from '@/state/store';
 import { usePlayback } from '@/features/motion/usePlayback';
@@ -89,7 +89,7 @@ export function useDrive(project: Project, enabled: boolean): Drive {
       else if (action.kind === 'joint') {
         const mate = joints(projectRef.current).find((m) => m.id === action.mate);
         if (!mate) return;
-        setNudge((n) => ({ ...n, [mate.id]: Math.min(mate.joint.max, Math.max(mate.joint.min, (n[mate.id] ?? mate.joint.value) + action.step)) }));
+        setNudge((n) => ({ ...n, [mate.id]: clampJointValue(mate.joint, (n[mate.id] ?? mate.joint.value) + action.step) }));
       }
     },
     [links, enabled, stop],

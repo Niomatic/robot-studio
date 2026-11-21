@@ -14,6 +14,7 @@ import { normalizeErcSettings } from './schematicErcSettings';
 import { normalizeSymbolEdits, withSymbolEdit } from './schematicSymbolEdits';
 import { normalizeSettings } from './settings';
 import { normalizeAnnotations } from './annotations';
+import { normalizeDriveBase } from './drivebase';
 import { ELECTRICAL_ROLES, isElectricalRole } from './electricalRole';
 import { isFiniteVec3 } from './math';
 import { pruneRoutes } from './routes';
@@ -353,6 +354,7 @@ export function normalizeProject(raw: any): Project {
   const aiRuns = normalizeTrainingRuns(raw.aiRuns);
   const aiTasks = normalizeLearningTasks(raw.aiTasks);
   const assemblySteps = normalizeAssemblySteps(raw.assemblySteps);
+  const driveBase = normalizeDriveBase(raw.driveBase);
   const p: Project = {
     ...base,
     id: typeof raw.id === 'string' ? raw.id : base.id,
@@ -370,6 +372,7 @@ export function normalizeProject(raw: any): Project {
     ...(aiRuns.length ? { aiRuns } : {}),
     ...(aiTasks.length ? { aiTasks } : {}),
     ...(assemblySteps.length ? { assemblySteps } : {}),
+    ...(driveBase ? { driveBase } : {}),
     ...(raw.schematicAppearance !== undefined ? { schematicAppearance: structuredClone(raw.schematicAppearance) } : {}),
     ...(raw.schematicOverview !== undefined ? { schematicOverview: structuredClone(raw.schematicOverview) } : {}),
     ...(raw.schematicWires !== undefined ? { schematicWires: structuredClone(raw.schematicWires) } : {}),
@@ -447,7 +450,11 @@ export function normalizeProject(raw: any): Project {
   // A joint that is not fully described (a hand-edited or older file) goes back to being a rigid mate.
   for (const m of p.mates) {
     const j = m.joint;
-    if (j && !((j.type === 'revolute' || j.type === 'prismatic') && typeof j.name === 'string' && [j.min, j.max, j.value].every(Number.isFinite))) delete m.joint;
+    if (!j) continue;
+    const validTravel = j.type === 'continuous'
+      ? j.min === undefined && j.max === undefined
+      : (j.type === 'revolute' || j.type === 'prismatic') && Number.isFinite(j.min) && Number.isFinite(j.max);
+    if (!validTravel || typeof j.name !== 'string' || !Number.isFinite(j.value)) delete m.joint;
   }
   p.firmware = p.firmware.filter((f) => ids.has(f.partId));
   for (const k of Object.keys(p.pcb.placements)) if (!ids.has(k)) delete p.pcb.placements[k];

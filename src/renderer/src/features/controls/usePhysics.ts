@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
+import type { BaseVelocity } from '@core/drivebase';
 import { client } from '@/state/api';
-import { request, useApp } from '@/state/store';
+import { useApp } from '@/state/store';
 
 /** How often the window tells the engine where the joints should go — which also says it is still here. */
 const SEND_MS = 50;
@@ -13,7 +14,7 @@ const SEND_MS = 50;
  * `onEnded` is called when the server ends the drive by itself (the design changed). Another `run` starts it over: the
  * robot stands as built again.
  */
-export function usePhysics(on: boolean, onEnded: () => void, run = 0): void {
+export function usePhysics(on: boolean, onEnded: () => void, run: number, velocity: RefObject<BaseVelocity | undefined>): void {
   const ended = useApp((s) => s.simEnded);
   const seen = useRef(ended);
   const whenEnded = useRef(onEnded);
@@ -29,11 +30,16 @@ export function usePhysics(on: boolean, onEnded: () => void, run = 0): void {
     if (!on) return;
     let alive = true;
     let timer = 0;
-    void request('sim.start').then((started) => {
+    void client.call('sim.start').then(() => {
       if (!alive) return;
-      if (!started) return whenEnded.current();
       // The pose the kinematic preview holds is the target; none means "stand as built".
-      timer = window.setInterval(() => void client.call('sim.targets', { joints: useApp.getState().jointPreview ?? {} }).catch(() => undefined), SEND_MS);
+      timer = window.setInterval(() => void client.call('sim.targets', {
+        joints: useApp.getState().jointPreview ?? {}, baseVelocity: velocity.current,
+      }).catch(() => undefined), SEND_MS);
+    }, (error: Error) => {
+      if (!alive) return;
+      useApp.getState().toast('error', error.message);
+      whenEnded.current();
     });
     return () => {
       alive = false;
@@ -41,5 +47,5 @@ export function usePhysics(on: boolean, onEnded: () => void, run = 0): void {
       void client.call('sim.stop').catch(() => undefined);
       useApp.setState({ simFrame: null, simGrab: null });
     };
-  }, [on, run]);
+  }, [on, run, velocity]);
 }

@@ -1,6 +1,6 @@
 import { Matrix3, Vector3 } from 'three';
 import { holderOf } from './constraints';
-import type { JointMate } from './joints';
+import { clampJointValue, type JointMate } from './joints';
 import { portWorld } from './mate';
 import { DEG2RAD, v3 } from './math';
 import type { ModuleLookup, Project } from './types';
@@ -8,7 +8,7 @@ import type { ModuleLookup, Project } from './types';
 /**
  * Inverse kinematics for one limb: the joints a part hangs on, and the values that bring
  * a point of that part to a target. It is solved numerically on the robot's own joints —
- * no formulas per robot — so it works for any chain of revolute and prismatic joints.
+ * no formulas per robot — so it works for any chain of turning and sliding joints.
  */
 
 /** A joint of the chain, with its axis where it lies in the world now. */
@@ -68,7 +68,7 @@ const NUDGE = 0.01;
  * joints stand). Damped least squares; a joint that reaches a limit stays inside it.
  */
 export function reach(chain: Link[], point: Vector3, target: Vector3, from?: number[]): Reach {
-  const clamp = (q: number[]) => q.map((v, i) => Math.min(chain[i].mate.joint.max, Math.max(chain[i].mate.joint.min, v)));
+  const clamp = (q: number[]) => q.map((v, i) => clampJointValue(chain[i].mate.joint, v));
   let q = clamp(from ?? chain.map((l) => l.mate.joint.value));
   let at = pointAt(chain, point, q);
   let miss = at.distanceTo(target);
