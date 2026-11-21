@@ -2926,6 +2926,17 @@ Added by the owner on 2026-11-21 (the lifecycle of a model in AI):
      supported models and show samples of operational status. Keep the design review
      before implementation (brief 239).
 
+Added by the owner on 2026-11-21 (the visual walkthrough and flexible AI destinations):
+
+247. **Make the model workflow visual and consistent with Robot and Build.** Use
+     recognisable icons and detailed illustrations, and draw professional curved
+     connections with animation that explains the order of events. Use the
+     status-light classifier to make the input, preparation, inference and result
+     clear at a glance. Keep a compact, simple structure with the same design
+     language as Robot and Build. Let the user or an AI agent define the board,
+     computer or service that will run a model, including a personal computer and
+     destinations beyond the initial presets.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -4405,6 +4416,12 @@ On explaining models and tasks in Add Model (2026-11-21, brief 243):
 On the AI model lifecycle and its deployment destinations (2026-11-21, brief 244):
 
 > در کل این مدلهای AIی که برای روبات طراحی میشه، باید یک flowchart و animation اینا هم داشته باشه که کاربر بفهمه که هر کدومش چه کاری انجام می‌ده، مثلا مراحل چیه. ببین AIها خب یک مرحله دارند که بحث training و آماده‌سازی مدله و optimize کردن و ایناش. بعد باید این مدل تصمیم گرفته بشه کجا deploy میشه. آیا onboard روی خود روبات deploy میشه؟ خب احتیاج به یک بوردی، بعد شناسایی بشه چه بوردی توانایی اجرایش رو داره و ارزیابی هم بکنه که مثلا با چه سرعت و performance می‌تونه کار رو انجام بده. یا این‌که نه، این روی یک دونه سرور اجرا بشه. حالا اون سرور می‌تونه کامپیوتر شخصیش باشه که از طریق Wi‑Fi به روباتش وصله، یا نه یک سروری روی کلاودی چیزی باشه و اونجاست برنامه run میشه، این از طریق API بسته میشه و process رو انجام میده. و مرحله deploy کردنه دیگه، حالا روی سرور و کامپیوتر اینا که یک مرحله، یک نوع deploy داره. توی حالت onboard هم خب یک مدل deploy دیگه، یک فرایند deploy دیگه داره که خب یک بخشی visual و نمایش status و اینا رو در همین بخش AI داریم براش. یک سری کاراش هم قاعدتاً توسط AI متناسب با اون کیت و انتخابی که کرده انجام میشه و خب AI باید اینجا statusها و وضعیت رو update کنه که مشخص بشه مثلا اون مدل وضعیتش چیه، چه ورژنی deploy شده، کی deploy شده، مثلا داره کار می‌کنه یا نمی‌کنه. حتی شاید گزینه‌هایی مثل test بخواد داشته باشه. یعنی مثلا کاربر بخواد روی همین کامپیوتر، مثلا حالا مربوط به voice voice یا تصویری، چیزی مثلا بفرسته و ببینه که نتیجهش چی هستش. قاعدتاً و مخصوصاً برای جاهایی که deploy کردن externalه. برای حالت internal شاید اصلاً و همین‌طور monitoring بخواد، یعنی شاید لازم داشته باشه کاربر که مثلا اطلاعات و اینها رو مثلاً sampling بکنه بگیره. کارهای این شکلی باید قابلیتهاش باشه توی این صفحهی تب AI مربوط به روبات.
+
+On improving the lifecycle diagrams and matching Robot and Build (2026-11-21, brief 247):
+
+> ببین آیکون‌ها و ایمیج‌های بهتری براش پیاده‌سازی بکن. بعد از فلوچارت هم که استفاده می‌کنی، فلوچارت مدرن با خطوط کِر و دیزاین خیلی با جزئیات و جذاب استفاده کن که هم زیبا باشه، هم حرفه‌ای. در ضمن می‌خوام ساختارها رو بهتر پیاده‌سازی بکنی. یعنی مثلا حالا من توی این خیلی راحت نمی‌فهمم. مثلا نمونه لایت کلاسیفایری که گذاشتی و اینا، چه شکلیه اتفاقاتش و سکونساش. آیکون‌ها، ایمیج‌ها. این رو برای یک ساختار بهتری براش بچینی. یه ساختار مدرن همون‌جور که می‌دونی من خوشم میاد.
+
+> می‌تونی بخش مربوط به روبات و بخش مربوط به بیلد رو ببینی که دیزاین مدرن کردن و ازشون الهام بگیری و ساختار و طراحی یک Porsche و همخوان بمونه و کارکردش هم به شدت ساده باشه برای کاربر. و همین‌طور flexible، چون به‌عنوان مدرن یا بوردهایی که روش قراره استفاده بکنن، هر چیزی ممکنه دیگه. این flexibility باید داشته باشه که AI agent هم بتونه تعریف بکنه. ممکنه حتی یا رو کامپیوترش بخواد deploy بکنه، همه‌چی ممکنه. این ساختارها رو نظم مرتب بکنی و یک flow خوب، یک UI/UX خوب داشته باشه.
 
 ---
 
