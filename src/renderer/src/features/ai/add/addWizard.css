@@ -31,6 +31,15 @@
 .capability-speech { --cap-art: #ad91f4; }
 .capability-policy { --cap-art: #62c8a5; }
 .capability-language { --cap-art: #f4af67; }
+.capability-import { --cap-art: var(--accent); }
+.capability-import .ai-capability-art > svg {
+  box-sizing: content-box;
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--bg-1);
+}
 .ai-capability-art img { width: 100%; height: 108px; object-fit: contain; }
 .ai-capability-copy { display: grid; gap: 4px; width: 100%; padding: 12px 14px 14px; }
 .ai-capability-copy > span { display: flex; justify-content: space-between; align-items: center; gap: 7px; }

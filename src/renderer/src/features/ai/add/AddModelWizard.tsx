@@ -54,11 +54,12 @@ function defaultPipeline(task: AiTask, source: ModelSource): string {
 
 export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddModelProps) {
   const initialTask = start.example ? 'vision' : start.task ?? null;
+  const startsWithFiles = !initialTask && start.source === 'local';
   const project = useApp((state) => state.project?.id);
   const heading = useRef<HTMLHeadingElement>(null);
   const mounted = useRef(true);
   const inFlight = useRef(false);
-  const [step, setStep] = useState<keyof typeof STEP>(start.example ? 'review' : initialTask ? 'catalog' : 'capability');
+  const [step, setStep] = useState<keyof typeof STEP>(start.example ? 'review' : initialTask || startsWithFiles ? 'catalog' : 'capability');
   const [task, setTask] = useState<AiTask | null>(initialTask);
   const [source, setSource] = useState<ModelSource>(start.source ?? 'recommended');
   const [selectedPipeline, setSelectedPipeline] = useState<string>();
@@ -104,6 +105,13 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
     setReview(null);
     setProblem('');
   };
+
+  const openFiles = () => {
+    setTask(null);
+    setSource('local');
+    resetChoice();
+    setStep('catalog');
+  };
   const chooseCapability = (next: AiTask) => {
     if (next === task) {
       setStep('catalog');
@@ -117,11 +125,12 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
     setStep('catalog');
   };
   const changeSource = (next: ModelSource) => {
-    if (!task || next === source) return;
+    if (next === source) return;
     setSource(next);
     setQuery('');
     setHubSearch({ query: '' });
     resetChoice();
+    if (!task && next !== 'local') setStep('capability');
   };
   const changeQuery = (value: string) => {
     setQuery(value);
@@ -170,7 +179,7 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
   };
 
   const enterReview = async () => {
-    if (!task) return;
+    if (!task && source !== 'local') return;
     setProblem('');
     if (review && review.kind !== 'hub') {
       setStep('review');
@@ -183,7 +192,7 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
       if (!preview) return;
       setReview({ kind: 'local', preview, local: { ...local, path } });
       setName(local.name.trim() || preview.name);
-      setReviewTask(task);
+      setReviewTask(task ?? 'other');
       setStep('review');
     } else if (choice?.kind === 'hub') {
       const repo = await perform('review', () => client.call<HubRepo>('ai.hub.repo', { repo: choice.repo }));
@@ -232,7 +241,10 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
   const reference = reviewing?.kind === 'catalog' && reviewing.choice.kind !== 'example';
   const gated = reviewing?.kind === 'hub' && reviewing.repo.gated;
   const training = reviewing?.kind === 'catalog' && reviewing.choice.kind === 'training';
-  const labels = ['Capability', 'Choose a model', reference || gated ? 'Check requirements' : 'Review and add'];
+  const choosingFiles = !task && source === 'local';
+  const progress = STEP[step] - (choosingFiles ? 1 : 0);
+  const labels = choosingFiles ? ['Choose files', 'Review and add']
+    : ['Capability', 'Choose a model', reference || gated ? 'Check requirements' : 'Review and add'];
   const reviewedTitle = reviewing?.kind === 'local' ? reviewing.preview.name : reviewing?.choice.title;
   const busy = operation !== null;
   const readyToAdd = reviewing?.kind === 'catalog'
@@ -240,40 +252,52 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
     : !!name.trim() && (reviewing?.kind === 'local' || !!(hubSelection?.files.length && !hubSelection.overBytes && !hubSelection.overFiles && !reviewing?.repo.gated));
   const goBack = () => {
     setProblem('');
-    if (step === 'review') setStep('catalog');
-    else if (step === 'catalog') setStep('capability');
-    else onClose();
+    if (step === 'review') {
+      setStep('catalog');
+    } else if (step === 'catalog' && !(choosingFiles && startsWithFiles)) {
+      if (choosingFiles) setSource(start.source ?? 'recommended');
+      setStep('capability');
+    } else if (step === 'capability' && startsWithFiles) {
+      openFiles();
+    } else {
+      onClose();
+    }
   };
+  const backLabel = step === 'review' ? (reviewing?.kind === 'local' ? 'Local files' : 'Model choices')
+    : step === 'catalog' ? (choosingFiles ? (startsWithFiles ? 'Back' : 'Choose a capability') : 'Change capability')
+      : startsWithFiles ? 'Local files' : 'Back';
 
   return (
     <section className="ai-model-wizard" aria-label="Add Model">
       <div className="ai-wizard-navigation">
         <button className="btn ghost" type="button" disabled={busy} onClick={goBack}>
-          <ArrowLeft size={15} aria-hidden /> {step === 'review' ? 'Model choices' : step === 'catalog' ? 'Change capability' : 'Overview'}
+          <ArrowLeft size={15} aria-hidden /> {backLabel}
         </button>
         {step !== 'capability' ? <button className="btn ghost" type="button" disabled={busy} onClick={onClose}>Cancel</button> : null}
       </div>
       <ol className="ai-wizard-steps" aria-label="Progress">
         {labels.map((label, index) => (
-          <li key={index} className={index === STEP[step] ? 'active' : index < STEP[step] ? 'complete' : ''} aria-current={index === STEP[step] ? 'step' : undefined}>
+          <li key={label} className={index === progress ? 'active' : index < progress ? 'complete' : ''} aria-current={index === progress ? 'step' : undefined}>
             {index > 0 ? <ChevronRight size={14} className="ai-wizard-step-arrow" aria-hidden /> : null}
-            <span className="ai-wizard-step-marker" aria-hidden>{index < STEP[step] ? <Check size={13} /> : index + 1}</span>
+            <span className="ai-wizard-step-marker" aria-hidden>{index < progress ? <Check size={13} /> : index + 1}</span>
             {label}
           </li>
         ))}
       </ol>
       <header className="ai-wizard-heading">
         <h1 ref={heading} tabIndex={-1}>
-          {step === 'capability' ? 'Choose a capability' : reviewedTitle ?? `Choose a model for ${CAPABILITIES[task ?? 'other'].title.toLowerCase()}`}
+          {step === 'capability' ? 'Choose a capability' : reviewedTitle
+            ?? (choosingFiles ? 'Import model files' : `Choose a model for ${CAPABILITIES[task ?? 'other'].title.toLowerCase()}`)}
         </h1>
         <p>{step === 'capability' ? 'What should the robot do?'
           : reviewing && reviewing.kind !== 'local' ? reviewing.choice.note
           : reviewing ? 'Review the files that will be copied into the project.'
+          : choosingFiles ? 'Choose a model file or folder to review before adding it to your project.'
           : 'Browse suggestions, search the hub, or bring model files you already have.'}</p>
       </header>
       {step === 'capability' ? (
         <>
-          <CapabilityCards onChoose={chooseCapability} />
+          <CapabilityCards onChoose={chooseCapability} onImport={openFiles} />
           <button className="btn" type="button" onClick={() => chooseCapability('other')}>Other model <ArrowRight size={15} aria-hidden /></button>
         </>
       ) : reviewing ? (
@@ -283,8 +307,8 @@ export function AddModelWizard({ tools, start, onClose, onDone, onTrain }: AddMo
             if (!next.delete(path)) next.add(path);
             return next;
           })} />
-      ) : task ? (
-        <ModelCatalog task={task} source={source} query={query} pipeline={pipeline} choices={choices} choice={choice} busy={busy} searching={hub.searching}
+      ) : task || choosingFiles ? (
+        <ModelCatalog task={task ?? 'other'} source={source} query={query} pipeline={pipeline} choices={choices} choice={choice} busy={busy} searching={hub.searching}
           searchProblem={hub.problem} topModels={!hubSearch.query}
           desktop={tools.desktop} local={local} onSource={changeSource} onQuery={changeQuery} onPipeline={changePipeline}
           onSearch={() => void search()} onRetry={() => setHubSearch({ query: hubSearch.query })}

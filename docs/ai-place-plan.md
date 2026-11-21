@@ -271,10 +271,15 @@ leaving a prior release active, project changes, checksum mismatch and receipt r
 
 ### AI Overview
 
-The Overview uses the Robot and Build layout with workspace navigation on the left, examples and
-capabilities in the centre, and destination details on the right. Its SVG flow previews a camera frame
-and light classification or a voice clip and transcript. The user chooses where the example inference
-happens and can play or pause the visualisation. The illustrations respect reduced motion.
+The AI place uses the Build layout with a floating navigation pane and a sheet that fills the available
+width. The Models branch opens the model library, the Add model wizard and each project model directly.
+Overview starts with an animated SVG introduction to vision, voice, motion and language. **Add model**
+offers those four capabilities and **Import files**, which opens the file or folder form directly. The
+review checks the files and allows the user to choose the model's capability. **Explore training** opens
+the Training page from Overview.
+
+The separate deployment section has an animated preview of a camera frame or voice clip through the
+selected route, with play and pause. Both illustrations respect reduced motion.
 
 The destination inspector explains onboard inference, offloading to a personal computer or cloud
 server, and calling a provider-hosted API. It reads local ONNX runtime availability and the project's

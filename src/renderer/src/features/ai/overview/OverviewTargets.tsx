@@ -20,7 +20,7 @@ export function OverviewTargets({ route, onRoute }: {
   const group = useId();
   return (
     <section className="ai-overview-targets" aria-labelledby={group}>
-      <h2 id={group}>Where AI runs</h2>
+      <h3 id={group}>Where AI runs</h3>
       <div className="ai-overview-target-options">
         {OVERVIEW_ROUTE_IDS.map((id) => {
           const { label, short } = OVERVIEW_ROUTES[id];
@@ -83,7 +83,7 @@ export function OverviewTargetInspector({ route, project, runtimes, onAction }: 
     <aside className="ai-panel ai-overview-target-inspector" data-ai-route={route} aria-labelledby={title}>
       <header className="ai-overview-target-inspector-head">
         <span className="ai-overview-target-icon"><Icon size={22} aria-hidden="true" /></span>
-        <h2 id={title}>{choice.label}</h2>
+        <h3 id={title}>{choice.label}</h3>
         <p>{choice.description}</p>
       </header>
       <dl className="ai-overview-target-facts">
