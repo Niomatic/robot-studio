@@ -69,7 +69,13 @@ export function DeploymentStatus({ destination, deployment, ready }: {
   );
 }
 
-const artFor = (kind: AiDestination['kind']) => kind === 'board' ? 'onboard' : kind === 'api' ? 'cloud' : 'lan';
+const artFor = (kind: AiDestination['kind']) => kind === 'board' ? 'onboard' : kind === 'workstation' ? 'lan' : 'cloud';
+
+const destinationPresets = [
+  { kind: 'board', title: 'Onboard board' },
+  { kind: 'other', title: 'Cloud host' },
+  { kind: 'api', title: 'Online API' },
+] as const;
 
 function RuntimeFlow({ model, destination, example }: { model: AiModel; destination: AiDestination; example: boolean }) {
   const [playing, setPlaying] = useState(false);
@@ -120,10 +126,10 @@ export function DestinationPhase({ model, destinations, destination, example, bl
             <small>{target.access === 'local' ? 'Local runtime' : destinationKinds[target.kind]}</small>
           </button>
         ))}
-        {(['board', 'api'] as const).filter((kind) => !destinations.some((target) => target.kind === kind)).map((kind) => (
+        {destinationPresets.filter(({ kind }) => !destinations.some((target) => target.kind === kind)).map(({ kind, title }) => (
           <button key={kind} className="lc-target preset" type="button" disabled={disabled} onClick={() => onAdd(kind)}>
             <span aria-hidden="true"><WalkthroughArt kind={artFor(kind)} /></span>
-            <strong>{kind === 'board' ? 'On the robot' : 'Cloud server'}</strong>
+            <strong>{title}</strong>
             <small><Plus size={12} aria-hidden /> Define a destination</small>
           </button>
         ))}

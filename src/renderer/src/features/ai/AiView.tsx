@@ -80,7 +80,12 @@ function AiWorkspace() {
   };
 
   useEffect(() => {
-    if (content.current) content.current.scrollTop = 0;
+    const region = content.current;
+    if (!region) return;
+    region.scrollTop = 0;
+    if ((page.kind === 'models' && page.deployment) || (page.kind === 'model' && page.deployment === 'workstation')) {
+      region.focus({ preventScroll: true });
+    }
   }, [page]);
 
   const model = page.kind === 'model' ? tools.models.find((item) => item.id === page.id) : undefined;
@@ -102,7 +107,7 @@ function AiWorkspace() {
         ))}
       </nav>
 
-      <div className="ai-workspace-scroll workspace-dock-scroll" ref={content} role="region" aria-label="AI content">
+      <div className="ai-workspace-scroll workspace-dock-scroll" ref={content} role="region" aria-label="AI content" tabIndex={-1}>
         <div className="ai-workspace-page">
           {page.kind === 'overview' && <AiOverview
             project={project}
