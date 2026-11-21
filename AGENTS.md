@@ -3064,6 +3064,15 @@ Added by the owner on 2026-11-21 (approved compact AI Overview):
      in the AI place. Verify the five card animations and all four destination
      previews in the running application.
 
+Added by the owner on 2026-11-21 (illustrated AI preview and wide displays):
+
+261. **Illustrate the input and destination in a separate AI preview card.** Put
+     the Overview content on the workspace background and the project models
+     above the preview. Illustrate vision and sound with animated SVG and show
+     how the data goes through the selected destination. Keep the artwork and
+     card proportions together on wide displays. Check and fix the same issue
+     in the model walkthrough, deployment and the other illustrated AI views.
+
 ### 1.2 Original wording (Persian, verbatim)
 
 On the Parts workspace (2026-11-14, brief 104; dictated):
@@ -4573,6 +4582,10 @@ On the compact AI Overview and the mock-up approval gate (2026-11-21, brief 259)
 On approving the compact AI Overview (2026-11-21, brief 260):
 
 > خب اوکیه، همین موکاپ رو توی تب AI پیاده کن. انیمیشن کارت‌ها و پیش‌نمایش هر چهار مقصد رو توی خود برنامه تست کن.
+
+On illustrating AI previews and improving card proportions (2026-11-21, brief 261):
+
+> ببین، برای بخش Overview ازت می‌خوام که اینجا نیازی نیست که مثلاً این باکس سفید باشه و همون بک‌گراند پشتیش مثلاً می‌تونه باشه یه کارت جدید باشه که مجزا باشه از اون بالا و حالا لیست مدل‌ها اینا هم حتی مثلاً بالاش نشون بده. این قسمت در حد یه preview که می‌خواد نشون بده گرافیک بالا خوبی داشته باشه. در حقیقت انتخاب که می‌کنه آن روبوت یا هر چیزی یا مثلاً انتخاب بکنه Vision، Sound یا چیزی، Animation، SVG چیزی باشه که خیلی جذاب باشه، جزئیات داشته باشه که کاربر بفهمه منظور چیه، بتونه illustrate بکنه ببینه. و در ضمن این کارت‌هایی که این بالا هست Add Model یا توی خود همون بخش Flowی این رو نشون می‌ده، این دقت بکن که کارت‌ها متناسب باشه. الان مثلاً نسبت image اون بالا به ارتفاعش یه چیز محدودیه که درسته، بعد از اون ور یههو سمت چپ و راستش یک سری فاصله افتاده. خب می‌تونی این wide کارت‌ها رو محدود بکنی که این فاصله اینطوری نیفته داخل کارت‌ها. جاهای دیگه هم این طب AIM رو چک کنه این مورد مشکل بود رفع کن. مخصوصاً برای صفحه بایدسپلی.
 
 ---
 
